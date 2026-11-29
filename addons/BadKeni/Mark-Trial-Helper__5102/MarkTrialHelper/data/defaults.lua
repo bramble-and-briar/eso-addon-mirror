@@ -36,6 +36,8 @@ _G.MarkTrialHelper = {
         TrackSpawns = true,
         EnableSounds = true,
         EnableTrialMarkers = true,
+        DungeonSearchFilter = true,
+        NotifyDungeonComplete = true,
         CustomMarkers = {},
     },
     ArchiveIndex = 2407,

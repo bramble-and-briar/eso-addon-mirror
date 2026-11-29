@@ -1,0 +1,8 @@
+## Title: IA Vision Tracker
+## Author: You
+## Version: 0.9
+## APIVersion: 101051
+## Description: Shows collected and missing Infinite Archive Visions by category (Offensive / Defensive / Utility).
+## SavedVariables: IAVisionTrackerSV
+
+IAVisionTracker.lua

@@ -39,21 +39,18 @@ local function GetItemLevelTier(bagId, slotId)
     return math.floor(GetItemRequiredLevel(bagId, slotId) / 10) + 1
 end
 
-local function GetRepairKitSlot(repairKitTier)
-    if repairKits[repairKitTier] then
-        for slotId, count in pairs(repairKits[repairKitTier]) do
-            return slotId, count, repairKitTier
-        end
-    elseif ArcanumGuildHall.db.useAnyKit then
-        while repairKitTier < 6 do
-            repairKitTier = repairKitTier + 1
-            if repairKits[repairKitTier] then
-                for slotId, count in pairs(repairKits[repairKitTier]) do
-                    return slotId, count, repairKitTier
-                end
-            end
+local function findSlotInTiers(slotsByTier, tier, useAnyTier)
+    local maxTier = useAnyTier and 6 or tier
+
+    for currentTier = tier, maxTier do
+        if slotsByTier[currentTier] then
+            return next(slotsByTier[currentTier])
         end
     end
+end
+
+local function GetRepairKitSlot(repairKitTier)
+    return findSlotInTiers(repairKits, repairKitTier, ArcanumGuildHall.db.useAnyKit)
 end
 
 function ArcanumGuildHall.RepairItemWithKit(bagId, slotId)
@@ -61,14 +58,8 @@ function ArcanumGuildHall.RepairItemWithKit(bagId, slotId)
     local repaired = false
     local itemCondition = GetItemCondition(bagId, slotId)
     local oldCondition = itemCondition
-    local safetyCounter = 0
 
     while itemCondition and itemCondition < 100 do
-        safetyCounter = safetyCounter + 1
-        if safetyCounter > 20 then
-            break
-        end
-
         local repairKitSlot = GetRepairKitSlot(repairKitTier)
         if repairKitSlot then
             local repairKitAmount = GetAmountRepairKitWouldRepairItem(bagId, slotId, BAG_BACKPACK, repairKitSlot)
@@ -135,20 +126,7 @@ function ArcanumGuildHall.FindSoulGems()
 end
 
 local function GetSoulGemSlot(soulGemTier)
-    if soulGems[soulGemTier] then
-        for slotId, count in pairs(soulGems[soulGemTier]) do
-            return slotId, count, soulGemTier
-        end
-    elseif ArcanumGuildHall.db.useAnyGem then
-        while soulGemTier < 6 do
-            soulGemTier = soulGemTier + 1
-            if soulGems[soulGemTier] then
-                for slotId, count in pairs(soulGems[soulGemTier]) do
-                    return slotId, count, soulGemTier
-                end
-            end
-        end
-    end
+    return findSlotInTiers(soulGems, soulGemTier, ArcanumGuildHall.db.useAnyGem)
 end
 
 function ArcanumGuildHall.RechargeItemWithGem(bagId, slotId)
@@ -156,18 +134,12 @@ function ArcanumGuildHall.RechargeItemWithGem(bagId, slotId)
     local soulGemTier = 1
     local itemCharge, itemMaxCharge = GetChargeInfoForItem(bagId, slotId)
     local oldCharge = itemCharge
-    local safetyCounter = 0
 
     if not itemMaxCharge or itemMaxCharge <= 0 then
         return
     end
 
     while itemCharge and itemCharge < itemMaxCharge do
-        safetyCounter = safetyCounter + 1
-        if safetyCounter > 20 then
-            break
-        end
-
         local soulGemSlot = GetSoulGemSlot(soulGemTier)
         if soulGemSlot then
             local chargeAmount = GetAmountSoulGemWouldChargeItem(bagId, slotId, BAG_BACKPACK, soulGemSlot)
@@ -286,7 +258,7 @@ function ArcanumGuildHall.RepairItemInShop(bagId, slotId)
 
     local link = GetItemLink(bagId, slotId, LINK_STYLE_BRACKETS)
 
-    if cost > GetCurrentMoney() then
+    if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
         if ArcanumGuildHall.db.verboseStore then
             p(zo_strformat(
                     ArcanumGuildHall.GetDefaultLocaleString("CHAT_SHOP_REPAIRED_DECLINED"),
@@ -299,8 +271,6 @@ function ArcanumGuildHall.RepairItemInShop(bagId, slotId)
 
     RepairItem(bagId, slotId)
 
-    -- RepairItem() ist asynchron, der Zustandscheck danach würde immer fehlschlagen.
-    -- Die Voraussetzungen sind oben bereits geprüft, daher direkt Text ausgeben.
     if ArcanumGuildHall.db.verboseStore then
         p(zo_strformat(
                 ArcanumGuildHall.GetDefaultLocaleString("CHAT_SHOP_REPAIRED"),
@@ -341,7 +311,7 @@ function ArcanumGuildHall.OnOpenStore()
             return
         end
 
-        if repairCost > GetCurrentMoney() then
+        if repairCost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
             if ArcanumGuildHall.db.verboseStore then
                 p(zo_strformat(
                         ArcanumGuildHall.GetDefaultLocaleString("CHAT_SHOP_REPAIRED_DECLINED2"),

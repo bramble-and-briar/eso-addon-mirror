@@ -1,6 +1,8 @@
+local MWC = MasterWritsCompanion
 -- MasterWrits Companion: Russian. Loaded after Lang/en.lua: anything not set here stays English.
 -- Corrections are welcome (ESOUI comments): keep every %s, %d and %% in the same order.
 local L = MWC.L
+L.IMPERIAL_NPC = "Сельвари Абелло" -- not checked in game: the addon learns the real name at the first hand-in
 
 -- Game texts the addon recognises ---------------------------------------------------------------------------
 -- "... на создание предмета (платиновое ожерелье) со следующими характеристиками:" -> "платиновое ожерелье"
@@ -120,12 +122,12 @@ L.MOVING_STOPPED = "Перенос остановлен. "
 L.ALREADY_MOVING = "Перенос уже идёт."
 L.OPEN_HOUSE_CHEST = "Сначала откройте сундук-хранилище в доме."
 L.OPEN_BANK_FIRST = "Сначала откройте банк (не сундук в доме)."
-L.NOTHING_WITHDRAW_MARKED = "Нечего забирать: в банке нет отмеченных заказов или в сумке нет места (свободными остаются %d)."
+L.NOTHING_WITHDRAW_MARKED = "Нечего забирать: в банке нет пропущенных заказов или в сумке нет места (свободными остаются %d)."
 L.NOTHING_WITHDRAW_SEALED = "Нечего забирать: в банке нет запечатанных заказов или в сумке нет места (свободными остаются %d)."
 L.NOTHING_WITHDRAW_SELECTED = "Нечего забирать: в банке нет выбранных заказов или в сумке нет места (свободными остаются %d)."
 L.NOTHING_WITHDRAW_READY = "Нечего забирать: в банке нет готовых заказов или в сумке нет места (свободными остаются %d)."
 L.NO_MASTER_WRITS_IN_BAG = "В сумке нет мастерских заказов."
-L.NO_MARKED_IN_BAG = "В сумке нет отмеченных заказов."
+L.NO_MARKED_IN_BAG = "В сумке нет пропущенных заказов."
 L.NO_RECIPE_ITEMS_IN_BAG = "В сумке нет заказов или созданных предметов этих рецептов."
 L.NO_LEFTOVERS = "В сумке нет лишних созданных предметов."
 
@@ -177,12 +179,12 @@ L.BUTTON_CRAFT = "Создать"
 L.BUTTON_STOP = "Стоп"
 L.BUTTON_DEPOSIT_ALL = "Положить всё"
 L.BUTTON_WITHDRAW_ALL = "Забрать всё"
-L.BUTTON_WITHDRAW_MARKED = "Забрать отмеченные"
+L.BUTTON_WITHDRAW_MARKED = "Забрать пропущенные"
 L.BUTTON_OPEN_SEALED = "Открыть"
 L.BUTTON_OPEN_COUNT = "Открыть %d"
 L.BUTTON_DEPOSIT_WRITS = "Положить заказы"
 L.BUTTON_WITHDRAW_SEALED = "Забрать запечатанные"
-L.BUTTON_STORE_MARKED = "Сложить отмеченные"
+L.BUTTON_STORE_MARKED = "Сложить пропущенные"
 L.DRAG_TO_RESIZE = "Потяните, чтобы изменить размер"
 L.COLUMN_RESIZE_TOOLTIP = "Потяните, чтобы изменить ширину колонки. Правый клик: ширина по умолчанию."
 
@@ -305,6 +307,7 @@ L.STEP_CRAFT_FIRST = "Ничего не готово: сначала созда�
 L.STEP_ALL_DONE = "Всё готовое сдано."
 L.STEP_EVENT_STARTING = "Берётся праздничное задание: %s…"
 L.STEP_EVENT_DELIVER = "Праздничное задание готово (%s): сдайте его в ящик для заказов (куда сдаются ежедневные)."
+L.STEP_EVENT_DELIVER_IMPERIAL = "Праздничное задание готово (%s): сдайте его NPC %s (шатёр праздника Новой жизни к югу от Виндхельма)."
 L.STEP_EVENT_CRAFT = "Праздничное задание активно (%s): сначала создайте предмет."
 L.STEP_EVENT_READY_AUTO = "Праздничный заказ готов: %s, следующим берётся его задание."
 L.STEP_EVENT_READY = "Праздничный заказ готов: %s. Используйте его или включите Автосдачу."

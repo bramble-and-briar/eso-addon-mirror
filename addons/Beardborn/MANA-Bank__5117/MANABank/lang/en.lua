@@ -1,5 +1,6 @@
 -- MANA Bank — English (default)
 MANABank = MANABank or {}
+local MANABank = MANABank
 MANABank.L = {
     UNLIMITED = "unlimited",
     ZERO_STACKS = "0 (all to junk)",

@@ -51,6 +51,7 @@ local function clear()
     trailState = "Trail inactive."
     EVENT_MANAGER:UnregisterForUpdate(name)
     EVENT_MANAGER:UnregisterForEvent(name, EVENT_SKYSHARDS_UPDATED)
+    EVENT_MANAGER:UnregisterForEvent(name, EVENT_ACHIEVEMENT_UPDATED)
     addon.HideTrail()
     addon.HideMinimapTrail()
 end
@@ -62,13 +63,13 @@ local function collectUpdate()
         if count > collectedCount then confirmationUntil = GetFrameTimeMilliseconds() + 1500 end
         collectedCount = count
     elseif trackedShard and not trackedShard.alreadyCollected
-        and GetSkyshardDiscoveryStatus(trackedShard.id) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED then
+        and addon.GetShardCollectionStatus(trackedShard.id) then
         confirmationTarget = trackedShard
         confirmationUntil = GetFrameTimeMilliseconds() + 1500
         trackedShard = nil
     end
     if selectedShardId and not selectedWasCollected
-        and GetSkyshardDiscoveryStatus(selectedShardId) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED then
+        and addon.GetShardCollectionStatus(selectedShardId) then
         selectedShardId = nil
         addon.InvalidateMapTooltip()
     end
@@ -85,6 +86,10 @@ local function getPlayerMapZone(player)
     if currentMap then return zone end
 end
 
+function addon.InvalidateTrailCandidates()
+    candidates, trackedShard, confirmationTarget = nil, nil, nil
+end
+
 local function autoTarget(player, zone)
     if not zone then
         candidates, trackedShard, confirmationTarget = nil, nil, nil
@@ -93,7 +98,7 @@ local function autoTarget(player, zone)
     end
     if not candidates or candidateZone ~= player.zone or candidateMap ~= player.map then
         if candidateZone ~= player.zone or candidateMap ~= player.map then confirmationTarget = nil end
-        candidates = addon.GetNavigationShards(zone, player, settings.includeCollectedInTrails, selectedShardId)
+        candidates = addon.GetNavigationShards(zone, player, settings.includeCollectedInTrails, selectedShardId, settings.includeUncollectedInTrails)
         candidateZone, candidateMap = player.zone, player.map
         routeCache, routeAnchor = nil, nil
     end
@@ -120,7 +125,7 @@ local function autoTarget(player, zone)
     end
     trackedShard = ordered[1]
     if trackedShard or confirmationTarget then return ordered, confirmationTarget end
-    trailState = string.format("No eligible uncollected shard coordinates on map %d.", player.map)
+    trailState = string.format("No eligible SkyShards on map %d.", player.map)
 end
 
 local function getTrail(player, target, seconds, secondary)
@@ -174,7 +179,7 @@ local function update()
     local targets, confirmation
     groundSamples = addon.SampleGround(groundSamples, player)
     local zone = getPlayerMapZone(player)
-    if settings.followWalkedPaths and zone and (not IsUnitDead or not IsUnitDead("player"))
+    if settings.learnWalkedPaths and zone and (not IsUnitDead or not IsUnitDead("player"))
         and (not IsUnitSwimming or not IsUnitSwimming("player")) then
         recording = addon.RecordWalkedPoint(settings.walkedPaths, recording, player)
     else
@@ -216,7 +221,7 @@ local function update()
         end
         local first = trails[1]
         trailState = string.format("%d destinations, %d distinct trails%s.", count, #headings,
-            first and string.format(", nearest %.0f m", first.distance) or "")
+            first and ", nearest " .. addon.FormatDistance(first.distance, settings.distanceUnits) or "")
         addon.RenderTrails(trails, settings)
         addon.DrawMinimapTrail(trails, player, settings, seconds)
     elseif selectedShardId then
@@ -231,12 +236,16 @@ end
 local function startTrail()
     if type(WorldPositionToGuiRender3DPosition) ~= "function" then return end
     EVENT_MANAGER:RegisterForEvent(name, EVENT_SKYSHARDS_UPDATED, collectUpdate)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_ACHIEVEMENT_UPDATED, function(_, id)
+        if GetSkyshardAchievementZoneId(id) > 0 then collectUpdate() end
+    end)
     EVENT_MANAGER:RegisterForUpdate(name, 0, update)
 end
 
 function addon.RefreshResumeIcon()
-    addon.ShowResumeIcon(active and settings.collapsed == true and settings.showCollapsedIcon ~= false,
-        settings.distancePanelPosition)
+    local hiddenInCombat = settings.hideCollapsedInCombat and IsUnitInCombat("player")
+    addon.ShowResumeIcon(active and settings.collapsed == true and settings.showCollapsedIcon ~= false
+        and not hiddenInCombat, settings)
 end
 
 local function useAutomaticTrail()
@@ -247,7 +256,10 @@ end
 
 function addon.SetCollapsed(collapsed)
     settings.collapsed = collapsed
-    if not collapsed then settings.showDistancePanel = true end
+    if not collapsed then
+        settings.showDistancePanel = true
+        settings.panelMinimized = false
+    end
     useAutomaticTrail()
 end
 
@@ -302,7 +314,9 @@ local defaultCommand = "/ssp"
 local activeCommand
 
 function addon.MoveDistancePanel()
-    if addon.EnablePanelMove() then
+    if settings.panelLocked then
+        say("The distance panel position is locked.")
+    elseif addon.EnablePanelMove(settings) then
         say("Drag the panel header to move it or the bottom-right grip to resize it. Press your cursor-mode key to return to gameplay.")
     else
         say("The distance panel must be visible before moving it.")
@@ -425,11 +439,21 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
         showDistancePanel = true,
         collapsed = false,
         showCollapsedIcon = true,
+        collapsedLogoOnly = true,
+        hideCollapsedInCombat = false,
+        panelLocked = false,
+        panelMinimized = false,
+        panelTextSize = 18,
+        panelOpacity = 94,
+        panelFrame = "cyan",
+        distanceUnits = "metric",
+        showWorldArrows = true,
         walkedPaths = {},
         arrowsOnly = false,
         trailLimit = 0,
         trailMaxDistance = 0,
         includeCollectedInTrails = false,
+        includeUncollectedInTrails = true,
         distancePanelPosition = {},
         quickSettingsPosition = {},
         uncollectedColor = { 0, 0, 0 },
@@ -441,6 +465,9 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
             collected = { 0.24, 0.85, 0.47 },
         },
     })
+    if settings.learnWalkedPaths == nil then
+        settings.learnWalkedPaths = settings.followWalkedPaths
+    end
     if not addon.SetSlashCommand(settings.slashCommand or defaultCommand) then
         addon.SetSlashCommand(defaultCommand)
     end
@@ -449,10 +476,14 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
     end
     addon.RegisterMapPins(settings)
     addon.RegisterIconSettings(settings, selectIcon, useAutomaticTrail)
-    CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function() candidates = nil end)
+    CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
+        candidates = nil
+        addon.UpdateMapPinVisibility(settings)
+    end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function()
         active = true
         addon.RegisterCompatiblePinClicks()
+        addon.UpdateMapPinVisibility(settings)
         useAutomaticTrail()
     end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEACTIVATED, function()
@@ -460,5 +491,6 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
         addon.CloseQuickSettings()
         useAutomaticTrail()
     end)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_COMBAT_STATE, addon.RefreshResumeIcon)
 end)
 

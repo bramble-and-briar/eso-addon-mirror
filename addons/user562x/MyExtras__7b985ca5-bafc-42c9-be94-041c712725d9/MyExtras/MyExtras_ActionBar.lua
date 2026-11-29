@@ -1175,6 +1175,7 @@ local function IsFood(abilityId, abilityType, effectType)
     if effectType == BUFF_EFFECT_TYPE_DEBUFF then return false end
     return FOOD_IDS[abilityId] == true or abilityType == ABILITY_TYPE_INTERACTIVES
 end
+ME.IsFoodBuff = IsFood
 
 local attackIcons = nil
 
@@ -2077,7 +2078,7 @@ function AB:GetOptions()
                         },
                         {
                             type     = "checklist",
-                            name     = "Apply To",
+                            name     = "Apply to",
                             choices  = AB.readyOnChoices,
                             default  = { "Ultimate" },
                             tooltip  = "Which rings use your When Ready effects.",

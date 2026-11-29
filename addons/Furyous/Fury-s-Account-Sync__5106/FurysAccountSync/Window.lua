@@ -41,6 +41,10 @@ local START = {
         "Copying addon settings can break an addon. Undo addon copies puts this account's own addon settings back, and /fas undo NAME does it for one addon.",
         "Everything starts turned off. The gear at the top right opens the settings, and /fas help lists every command.",
     } },
+    { title = "6. Thanks", lines = {
+        "Account Sync is built from the idea of Synced Account Settings by Jodynn, kept alive by Masteroshi430. The code is my own.",
+        "Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin showed which game functions do the job.",
+    } },
 }
 
 function AS.ShowStart()

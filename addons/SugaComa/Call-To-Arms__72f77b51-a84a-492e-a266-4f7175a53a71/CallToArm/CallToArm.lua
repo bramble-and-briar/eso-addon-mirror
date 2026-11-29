@@ -127,6 +127,7 @@ local function BootSystems()
     end
     if CallToArm.CTA and CallToArm.CTA.Init then
         CallToArm.CTA.Init()
+        CallToArm.Score.Init()
     end
 
     if EM and EM.RegisterForUpdate then

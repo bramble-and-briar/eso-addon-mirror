@@ -1,6 +1,6 @@
 -- Zera UI: PC keyboard combat HUD.
 local ADDON = "ZeraUI"
-local Tracker = ZeraUITracker
+local Tracker = ZeraUI.Tracker
 local A = { slots = {}, nativeAlpha = {}, nativeAlphaWatch = {}, nativeAlphaCount = 0, nativeWatchCount = 0, animated = {}, animCount = 0, procSlots={}, procCount = 0, loopSlots={}, loopCount = 0, loopExits={}, loopExitCount = 0, pressAnims={}, pressCount = 0, togglePulses={}, togglePulseCount = 0, iconTransitions={}, iconTransCount = 0, fillSlots={}, fillCount = 0, lastSynergy = nil, hotkeys = {}, hudVisualGen = 0 }
 local TWO_PI = 2 * math.pi
 local GOLD_LOOP_UV = {}
@@ -111,8 +111,13 @@ local function wholeSeconds(t,durationMs,skillDurationMs)
 end
 local function timeText(t,durationMs,skillDurationMs)
     if t <= 0 then return "" end
-    if t <= A.settings.decimalSeconds then return string.format("%.1f", t) end
-    return tostring(wholeSeconds(t,durationMs,skillDurationMs))
+    local numStr=ZeraUI.NumStr
+    if t <= A.settings.decimalSeconds then
+        local tenth=math.floor(t*10+.5)
+        return (numStr and numStr.DEC and numStr.DEC[tenth]) or string.format("%.1f", t)
+    end
+    local whole=wholeSeconds(t,durationMs,skillDurationMs)
+    return (numStr and numStr.INT and numStr.INT[whole]) or tostring(whole)
 end
 local function place(c, w, h, x, y, parent)
     c:SetDimensions(w, h)
@@ -219,9 +224,12 @@ local function flash(slot,expiry,soft)
     slot.wave:SetDimensions(slot.glowSize,slot.glowSize)
 end
 local function clearFlash(slot)
-    slot.glow:SetAlpha(0); slot.wave:SetAlpha(0)
-    slot.burst:SetAlpha(0); slot.burst:SetHidden(true)
-    slot.glow:SetHidden(true); slot.wave:SetHidden(true)
+    -- These controls start hidden with zero alpha. Only flash reveals them.
+    if A.animated[slot] then
+        slot.glow:SetAlpha(0); slot.wave:SetAlpha(0)
+        slot.burst:SetAlpha(0); slot.burst:SetHidden(true)
+        slot.glow:SetHidden(true); slot.wave:SetHidden(true)
+    end
     if slot.whipFlash then
         paint(slot.glow,A.settings.glowColor); paint(slot.wave,A.settings.glowColor); paint(slot.burst,A.settings.glowColor); slot.whipFlash=nil
     end
@@ -299,6 +307,7 @@ local function startPress(slot)
     local running=A.pressAnims[slot]
     if running and now-running<PRESS_MS*.6 then return end
     mapSet(A.pressAnims,slot,now,"pressCount")
+    slot.pressRingAlpha=nil
     slot.pressRing:SetHidden(false)
 end
 local function setPressDepth(slot,d)
@@ -319,13 +328,16 @@ end
 local function renderPress(slot,start,now)
     local elapsed=now-start
     if elapsed>=PRESS_MS then
-        setPressDepth(slot,0); slot.pressRing:SetAlpha(0); slot.pressRing:SetHidden(true)
+        setPressDepth(slot,0); slot.pressRing:SetAlpha(0); slot.pressRingAlpha=0; slot.pressRing:SetHidden(true)
         mapSet(A.pressAnims,slot,nil,"pressCount"); return
     end
     local k=elapsed<60 and elapsed/60 or elapsed<110 and 1 or 1-(elapsed-110)/(PRESS_MS-110)
     k=k*k*(3-2*k)
     setPressDepth(slot,math.floor(PRESS_DEPTH*k*2+.5)/2)
-    slot.pressRing:SetAlpha(.7*(1-elapsed/PRESS_MS)^1.4)
+    local alpha=.7*(1-elapsed/PRESS_MS)^1.4
+    if slot.pressRingAlpha==nil or math.abs(slot.pressRingAlpha-alpha)>=1/255 then
+        slot.pressRingAlpha=alpha; slot.pressRing:SetAlpha(alpha)
+    end
 end
 local function renderFlash(slot,now,pressMs,expiryMs,glowStrength,burstStrength)
     local elapsed=now-slot.flashAt
@@ -335,17 +347,23 @@ local function renderFlash(slot,now,pressMs,expiryMs,glowStrength,burstStrength)
     if elapsed>=life then clearFlash(slot); return end
     local strength=(glowStrength or A.settings.glowStrength)*(slot.whipFlash and .80 or 1)
     local hold=life*(expiry and .33 or .42)
-    -- Keep exact original curves and values; inline bounds and skip inactive phases.
+    -- Keep exact original curves and values; quantize UI writes to 1/255 alpha and 0.5 px size.
     local glow=elapsed<hold and strength or (1-(elapsed-hold)/(life-hold))^1.22*strength
-    if slot.lastFlashGlow~=glow then slot.lastFlashGlow=glow; slot.glow:SetAlpha(glow) end
+    if slot.lastFlashGlow==nil or math.abs(slot.lastFlashGlow-glow)>=1/255 then
+        slot.lastFlashGlow=glow; slot.glow:SetAlpha(glow)
+    end
     local waveStart=life*.20
     if elapsed>waveStart then
         local p=(elapsed-waveStart)/(life*.80)
         local inv=1-p
         local size=slot.glowSize*(1+(expiry and .55 or .66)*(1-inv*inv))
-        if slot.lastFlashSize~=size then slot.lastFlashSize=size; slot.wave:SetDimensions(size,size) end
+        if slot.lastFlashSize==nil or math.abs(slot.lastFlashSize-size)>=.5 then
+            slot.lastFlashSize=size; slot.wave:SetDimensions(size,size)
+        end
         local wave=.76*inv^1.3*strength
-        if slot.lastFlashWave~=wave then slot.lastFlashWave=wave; slot.wave:SetAlpha(wave) end
+        if slot.lastFlashWave==nil or math.abs(slot.lastFlashWave-wave)>=1/255 then
+            slot.lastFlashWave=wave; slot.wave:SetAlpha(wave)
+        end
     else
         if slot.lastFlashSize~=slot.glowSize then slot.lastFlashSize=slot.glowSize; slot.wave:SetDimensions(slot.glowSize,slot.glowSize) end
         if slot.lastFlashWave~=0 then slot.lastFlashWave=0; slot.wave:SetAlpha(0) end
@@ -354,7 +372,9 @@ local function renderFlash(slot,now,pressMs,expiryMs,glowStrength,burstStrength)
     if t<.45 then
         local burst=t<.14 and (.28+.72*t/.14) or (1-(t-.14)/.31)^2
         local burstAlpha=burst*(burstStrength or A.settings.burstStrength)*strength
-        if slot.lastFlashBurst~=burstAlpha then slot.lastFlashBurst=burstAlpha; slot.burst:SetAlpha(burstAlpha) end
+        if slot.lastFlashBurst==nil or math.abs(slot.lastFlashBurst-burstAlpha)>=1/255 then
+            slot.lastFlashBurst=burstAlpha; slot.burst:SetAlpha(burstAlpha)
+        end
     elseif slot.lastFlashBurst~=0 then
         slot.lastFlashBurst=0; slot.burst:SetAlpha(0)
     end
@@ -418,10 +438,10 @@ local function makeSlot(parent,x,y)
 end
 -- Native circular clipping uses screen-space rects (the same convention
 -- as ESO's ZO_RevealingControl). A move/scale/layout event refreshes the
--- clip, never Tick or Render. Keep strips as a compatibility fallback.
+-- clip, never Tick or Render.
 local function circleIconPieces(parent,iconSize)
-    if parent.SetCircularClip then
-        local icon=texture(parent,nil,iconSize,iconSize,0,0,1)
+    local icon=texture(parent,nil,iconSize,iconSize,0,0,1)
+    if icon.SetCircularClip and icon.SetHandler and icon.GetLeft and icon.GetTop and icon.GetRight and icon.GetBottom then
         local function clip(control,left,top,right,bottom)
             if not (left and top and right and bottom) or right<=left or bottom<=top then return end
             local x,y,r=(left+right)/2,(top+bottom)/2,math.min(right-left,bottom-top)/2
@@ -432,37 +452,13 @@ local function circleIconPieces(parent,iconSize)
         local function refresh(control)
             clip(control,control:GetLeft(),control:GetTop(),control:GetRight(),control:GetBottom())
         end
-        if icon.SetCircularClip and icon.SetHandler and icon.GetLeft and icon.GetTop and icon.GetRight and icon.GetBottom then
-            local ok=pcall(icon.SetCircularClip,icon,0,0,1)
-            if ok then
-                icon:SetHandler("OnRectChanged",clip)
-                icon:SetHandler("OnEffectivelyShown",refresh)
-                refresh(icon)
-                return {icon}
-            end
+        if pcall(icon.SetCircularClip,icon,0,0,1) then
+            icon:SetHandler("OnRectChanged",clip)
+            icon:SetHandler("OnEffectivelyShown",refresh)
+            refresh(icon)
         end
-        icon:SetHidden(true)
     end
-    local strips=math.min(32,math.ceil(iconSize/2))
-    local function edge(i)
-        local dy=math.abs((i+.5)/strips-.5)*2
-        return math.floor((.5-math.sqrt(math.max(0,1-dy*dy))/2)*iconSize+.5)
-    end
-    local result,j={},0
-    while j<strips do
-        local inset=edge(j); local last=j+1
-        while last<strips and edge(last)==inset do last=last+1 end
-        local top,bottom=j/strips,last/strips
-        local left,right=inset/iconSize,1-inset/iconSize
-        if right>left then
-            local piece=texture(parent,nil,iconSize*(right-left),iconSize*(bottom-top),iconSize*left,iconSize*top,1)
-            piece:SetTextureCoords(left,right,top,bottom)
-            piece.vabUV={left,right,top,bottom}
-            result[#result+1]=piece
-        end
-        j=last
-    end
-    return result
+    return {icon}
 end
 local function makeMeter(parent,x,y,size,key,isUltimate)
     local m = { size = size }
@@ -553,7 +549,7 @@ local function ultimateRing(m,active,charge,ready,toggleGroup)
     local lightning=overload and toggle
     local running=toggle and A.settings.togglePulseColor or A.settings.activeUltColor
     active=active or not not toggle
-    local containerHidden=m.container:IsHidden()
+    local containerHidden=(not A.visibilityShow) or (m.containerHidden==true)
     local gold=ready and not overload and A.settings.ultimateReadyGlow and A.settings.animations and not containerHidden
     local showRing=active or gold
     if m.isActiveRing~=showRing then
@@ -852,6 +848,8 @@ function A:HideNative()
     end
     if self.settings.showSynergy and (type(GetCurrentSynergyInfo)=="function" or type(GetSynergyInfo)=="function") then
         changeNative(ZO_SynergyTopLevel or (SYNERGY and SYNERGY.control),true,true)
+    else
+        changeNative(ZO_SynergyTopLevel or (SYNERGY and SYNERGY.control),false)
     end
 end
 -- Use ESO's slot-aware tooltip, including the inactive hotbar and scribed skills.
@@ -939,6 +937,7 @@ function A:ApplyVisibility(sceneOnly)
     end
     local wasEnabled=self.tracker.enabled
     self.tracker:SetEnabled(self.settings.enabled)
+    if self.runtimeEventsInit then self:SyncRuntimeEvents() end
     -- Reconcile the independent follow-target listener on both /zera off and /zera on.
     self.tracker:SyncFollowTarget(self.settings.enabled and self.settings.followTargetTimers~=false)
     if self.settings.enabled and not wasEnabled and self.categories and not self.preview then
@@ -977,6 +976,7 @@ function A:ApplyVisibility(sceneOnly)
         self.root:SetHandler("OnUpdate",function() self:Render(GetFrameTimeMilliseconds()) end)
     elseif not show and self.updating then
         self.updating = false
+        self.hudDueAfter=nil; self.hudStage=nil
         self:ClearCast()
         if self.castShown then self.cast:SetHidden(true); self.castShown=false end
         self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
@@ -1002,7 +1002,8 @@ function A:GamepadModeChanged()
     self:SyncNativeTimers()
 end
 local function clearEmptySlot(self,s)
-    setText(s.timer,""); s.timerTextMode="zero"; s.timerWholeSec=nil; s.timerVisualGen=nil
+    setText(s.timer,""); s.timerTextMode="zero"; s.timerWholeSec=nil; s.timerTenth=nil; s.timerVisualGen=nil
+    s.appearanceFocusReady=nil; s.appearanceEnemy=nil
     if s.estimatedShown then labelHidden(s.estimate,true); s.estimatedShown=false end
     if not s.fillHidden then s.fillHidden=true; s.fill:SetHidden(true) end
     mapSet(self.fillSlots,s,nil,"fillCount")
@@ -1027,6 +1028,7 @@ function A:ResetExpiryState()
         -- State events may have arrived while the custom HUD was hidden.
         slot.appearanceDirty=true
         slot.expiryActive={}
+        slot.timerTenth=nil
         slot.whipTimerKind=nil
         slot.hideWhenAnimDone=nil
         if not self.preview then slot.hasActiveDisplay=nil end
@@ -1037,7 +1039,7 @@ function A:ResetExpiryState()
     if not self.preview and not self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes() end
 end
 function A:ResetCorpseState()
-    for _,row in ipairs(self.slots) do for _,slot in ipairs(row) do slot.corpseBlocked=nil; slot.targetBlocked=nil; slot.targetBlockReason=nil; slot.resourceBlocked=nil; slot.requirementBlocked=nil; slot.appearanceHasStack=nil; slot.appearanceDirty=true end end
+    for _,row in ipairs(self.slots) do for _,slot in ipairs(row) do slot.corpseBlocked=nil; slot.targetBlocked=nil; slot.targetBlockReason=nil; slot.resourceBlocked=nil; slot.requirementBlocked=nil; slot.appearanceHasStack=nil; slot.appearanceFocusReady=nil; slot.appearanceDirty=true end end
     self.resourcePools=nil
 end
 function A:ResetReticleSkillState()
@@ -1049,8 +1051,10 @@ function A:ResetReticleSkillState()
         -- Default follow-target mode (nil per-skill policy) also
         -- changes the displayed timer without an actual effect expiry.
         if self.tracker:CanFollowTarget(s) then s.expiryActive[1]=nil end
-        for i,rule in ipairs(s.track or {}) do
-            if self.tracker:TimerPolicy(s,rule)=="target" then s.expiryActive[i]=nil end
+        if s.track then
+            for i,rule in ipairs(s.track) do
+                if self.tracker:TimerPolicy(s,rule)=="target" then s.expiryActive[i]=nil end
+            end
         end
     end end
 end
@@ -1058,10 +1062,12 @@ function A:StyleIcon(slot,desaturation,alpha,instant)
     if slot.desatTarget==desaturation and slot.alphaTarget==alpha and not (instant and self.iconTransitions[slot]) and (self.settings.swapFade and self.settings.animations or not self.iconTransitions[slot]) then return end
     slot.desatTarget,slot.alphaTarget=desaturation,alpha
     if instant or slot.slotBoxHidden or not self.settings.swapFade or not self.settings.animations or slot.desatNow==nil then
-        slot.desatNow,slot.alphaNow=desaturation,alpha
-        slot.icon:SetDesaturation(desaturation); slot.icon:SetAlpha(alpha); mapSet(self.iconTransitions,slot,nil,"iconTransCount")
+        if slot.desatNow~=desaturation then slot.desatNow=desaturation; slot.icon:SetDesaturation(desaturation) end
+        if slot.alphaNow~=alpha then slot.alphaNow=alpha; slot.icon:SetAlpha(alpha) end
+        mapSet(self.iconTransitions,slot,nil,"iconTransCount")
     else
-        mapSet(self.iconTransitions,slot,{at=GetFrameTimeMilliseconds(),d=slot.desatNow,a=slot.alphaNow},"iconTransCount")
+        slot.iconTransAt,slot.iconTransD,slot.iconTransA=GetFrameTimeMilliseconds(),slot.desatNow,slot.alphaNow
+        mapSet(self.iconTransitions,slot,true,"iconTransCount")
     end
 end
 -- Only skills that truly require a corpse may use target/requirement flags.
@@ -1074,17 +1080,23 @@ local CORPSE_NAMES={["shocking siphon"]=true,["mystic siphon"]=true,["detonating
 -- Use the game's target metadata, not a list of all hostile abilities.
 -- Compare localized descriptions against a known enemy-target skill as well
 -- as the English tooltip. Area, ground, self and cone are not strict targets.
-local function targetDescription(id)
-    if not id or type(GetAbilityTargetDescription)~="function" then return nil end
+local function targetDescription(id,skipCache)
+    if not id then return nil end
+    if Tracker and Tracker.TargetDescription then
+        local value=Tracker.TargetDescription(id,skipCache)
+        return value~="" and value or nil
+    end
+    if type(GetAbilityTargetDescription)~="function" then return nil end
     local value=GetAbilityTargetDescription(id,nil,"player")
     return type(value)=="string" and string.lower(value:match("^%s*(.-)%s*$")) or nil
 end
 local enemyDescription
-local function targetKind(id,category)
+local function targetKind(id,effective,isCrafted,description)
     if not id then return nil end
-    local effective=GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category)
-    local description=targetDescription(effective and effective>0 and effective or id)
-    if (not description or description=="") and effective and effective~=id then description=targetDescription(id) end
+    if description==nil then
+        description=targetDescription(effective and effective>0 and effective or id,isCrafted)
+        if not description and effective and effective~=id then description=targetDescription(id,isCrafted) end
+    end
     if not description or description=="" then return nil end
     if not enemyDescription then enemyDescription=targetDescription(117624) end
     if description=="enemy" or description==enemyDescription then return "enemy" end
@@ -1165,7 +1177,8 @@ end
 local WEAPON_LINE_ANCHORS={twohand={38814,28297},shield={28306,28304},dual={28607,28379},bow={28869,28879},destro={46340,29173},resto={37243,31531}}
 local WEAPON_VARIANT={}
 for family,ids in pairs(WEAPON_LINE_ANCHORS) do for _,id in ipairs(ids) do WEAPON_VARIANT[id]=family end end
-for _,id in ipairs({28858,28807,28854,28849,39052,39053,39073,39067,39011,39012,39018,39028,
+for id in pairs(WALL_ICON_FAMILY) do WEAPON_VARIANT[id]="destro" end
+for _,id in ipairs({
     29091,29073,29089,29078,38984,38985,38993,38989,38990,38937,38944,38978,38970,
     28800,28794,28799,28798,39143,39145,39147,39146,39161,39162,39167,39163,
     83619,83625,83628,83630,85130}) do WEAPON_VARIANT[id]="destro" end
@@ -1178,6 +1191,14 @@ local function abilityLine(id)
     if GetAbilityProgressionXPInfoFromAbilityId and GetSkillAbilityIndicesFromProgressionIndex then
         local has,index=GetAbilityProgressionXPInfoFromAbilityId(id)
         if has and index and index>0 then return GetSkillAbilityIndicesFromProgressionIndex(index) end
+    end
+    local sdm=SKILLS_DATA_MANAGER
+    if sdm and sdm.GetProgressionDataByAbilityId and (not sdm.IsDataReady or sdm:IsDataReady()) then
+        local pd=sdm:GetProgressionDataByAbilityId(id)
+        if pd and pd.GetIndices then
+            local kind,line=pd:GetIndices()
+            if kind and kind~=SKILL_TYPE_NONE and kind~=0 and line and line>0 then return kind,line end
+        end
     end
 end
 local function matchesWeapon(kind,...)
@@ -1221,9 +1242,8 @@ function A:RefreshWeaponLines()
         end
     end
 end
-function A:SkillWeaponFamily(s,slot,category)
+function A:SkillWeaponFamily(s,slot,category,raw)
     if not s.abilityId or (category~=PRIMARY and category~=BACKUP) then return nil end
-    local raw=GetSlotBoundId(slot,category)
     local crafted=s.abilityKey and tonumber(s.abilityKey:match("^c:(%d+):"))
     if not crafted and ACTION_TYPE_CRAFTED_ABILITY and GetSlotType and GetSlotType(slot,category)==ACTION_TYPE_CRAFTED_ABILITY then crafted=raw end
     if not crafted and GetAbilityCraftedAbilityId then local id=GetAbilityCraftedAbilityId(s.abilityId); if id and id>0 then crafted=id end end
@@ -1244,16 +1264,15 @@ end
 local function targetUnavailable(s,slot,category,validEnemy)
     if ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category) then return nil end
     local target=ActionSlotHasTargetFailure and ActionSlotHasTargetFailure(slot,category)
-    local range=ActionSlotHasRangeFailure and ActionSlotHasRangeFailure(slot,category)
-    local usable=nativeUsable(slot,category)
     if s.targetKind=="enemy" and DoesUnitExist and IsUnitAttackable then
         -- A dedicated target failure corroborated by the real reticle is
         -- stronger evidence than a native icon that has not repainted yet.
         if target and validEnemy==false then return true,"target" end
     end
+    local usable=nativeUsable(slot,category)
     -- Otherwise a native 'usable' result trumps a migrated failure bit.
     if usable==true then return false end
-    if range and validEnemy~=false then return true,"range" end
+    if validEnemy~=false and ActionSlotHasRangeFailure and ActionSlotHasRangeFailure(slot,category) then return true,"range" end
     if target and validEnemy~=true then return true,"target" end
     -- Some native buttons report no-target via usability without a dedicated
     -- flag. Restrict that fallback to known enemy skills with no attackable
@@ -1278,7 +1297,8 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
     -- Keep the last trustworthy corpse state attached to the skill's own
     -- hotbar, not the physical active button. Inactive native usability
     -- can refer to the active weapon, so don't sample it across a swap.
-    local stable=category==self.active and not (self.swapPending and now<self.swapPending.untilTime) and slotMatches(s,slot,category,sample)
+    local swapGuard=self.swapPending and now<self.swapPending.untilTime
+    local stable=category==self.active and not swapGuard and slotMatches(s,slot,category,sample)
     if s.focusRequired then
         local count=self.tracker:GetStack(s,now)
         if count==nil then count=stable and self:ReadNativeStack(s,slot,category,now) or s.nativeStack or 0 end
@@ -1307,10 +1327,9 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
             if blocked~=nil then s.corpseBlocked=blocked end
         end
     else s.corpseBlocked=nil end
-    if self.settings.darkenTarget and s.targetKind and not s.corpseRequired then
-        -- The reticle belongs to the player, not the active weapon. Both
-        -- rows can reliably evaluate a known enemy-only skill without
-        -- consulting the inactive native button's stale usability bits.
+    if category==self.active and self.settings.darkenTarget and s.targetKind and not s.corpseRequired then
+        -- Only the active bar darkens on reticle/target state; the inactive bar
+        -- keeps a fixed look and never reads reticle units for target darkening.
         local validEnemy
         if s.targetKind=="enemy" and DoesUnitExist and IsUnitAttackable then
             validEnemy=reticleEnemy(sample)
@@ -1325,7 +1344,7 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
             s.targetBlocked=blocked==true; s.targetBlockReason=reason
             -- Last trustworthy range reading of this skill for this target.
             s.lastRangeKey=blocked==true and reason=="range" and s.abilityKey or nil
-        elseif category==self.active and validEnemy==false and
+        elseif validEnemy==false and
             (nativeUsable(slot,category)~=true or
                 (not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)) and
                  ActionSlotHasTargetFailure and ActionSlotHasTargetFailure(slot,category))) then
@@ -1333,19 +1352,16 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
             -- skill. Darken immediately instead of flashing usable for 300 ms;
             -- settled native state (e.g. tab-lock) reconciles once swapPending ends.
             s.targetBlocked=true; s.targetBlockReason="target"
-        elseif category==self.active and validEnemy==true and s.lastRangeKey and s.lastRangeKey==s.abilityKey then
+        elseif validEnemy==true and s.lastRangeKey and s.lastRangeKey==s.abilityKey then
             -- Swap settle: ESO's range bit is not trusted for 300 ms. Keep the
             -- last reading for the same skill and target instead of lighting
             -- the skill up and darkening it again; the fresh reading follows.
             s.targetBlocked=true; s.targetBlockReason="range"
         else
-            -- Inactive bar: a fixed look. Its native
-            -- bits are stale and the reticle alone made it flicker while
-            -- sweeping between enemies, so target state never darkens it.
             s.targetBlocked=nil; s.targetBlockReason=nil
         end
     else s.targetBlocked=nil; s.targetBlockReason=nil end
-    local activeVerified=stable or (category==self.active and slotMatches(s,slot,category,sample) and
+    local activeVerified=stable or (swapGuard and category==self.active and slotMatches(s,slot,category,sample) and
         not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)))
     if self.settings.darkenResource and activeVerified then
         local blocked,reported=confirmedCostFailure(self,slot,category,now)
@@ -1461,8 +1477,9 @@ function A:ScheduleSlotWork()
             if not self.preview and (self.slotRefreshPending or
                 self.swapPending and GetFrameTimeMilliseconds()>=self.swapPending.untilTime) then
                 self:RefreshSlots(true)
+            else
+                self:ScheduleSlotWork()
             end
-            self:ScheduleSlotWork()
         end
     end
     self.slotWorkDue=due
@@ -1471,17 +1488,16 @@ end
 
 -- Rebind a physical slot only when its canonical identity/metadata changed.
 -- Preserve the existing visual and runtime state for unchanged bindings.
-function A:RefreshSlot(s,i,category,force,settled,verifyOnly)
+function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
     local oldKey,oldCategory=s.abilityKey,s.boundCategory
     -- Icon-family and binding identity consume one synchronous slot sample.
     -- A zero sentinel also avoids repeating an empty-slot query.
-    local raw=GetSlotBoundId(i+2,category)
     setIcon(s,i+2,category,nil,raw or 0)
-    local changed,rebound
+    local changed,rebound,targetText
     if verifyOnly and self.tracker:NativeBindingUnchanged(s,i+2,category,raw or 0) then
         changed,rebound=false,false
     else
-        changed,rebound=self.tracker:Bind(s,i+2,category,not force,nil,raw or 0)
+        changed,rebound,targetText=self.tracker:Bind(s,i+2,category,not force,nil,raw or 0)
     end
     -- A kept binding may still see a new raw ID: chained slots on the inactive
     -- bar report the active weapon's variant (Tracker weaponVariantForm). Record the
@@ -1489,8 +1505,9 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly)
     if rebound==false and s.boundCategory==category then s.boundRaw=raw end
     if rebound~=false then
         -- Metadata may change at the same canonical identity (rank, variant).
-        s.timerWholeSec=nil; s.timerTextMode=nil; s.timerVisualGen=nil
+        s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.timerVisualGen=nil
         s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil
+        s.appearanceFocusReady=nil
         self:CacheSkillDuration(s)
         if changed then
             if oldKey~=s.abilityKey or oldCategory~=category then
@@ -1504,10 +1521,10 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly)
             s.nativeTimer=nil
         end
         if not s.abilityId then clearEmptySlot(self,s) end
-        if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil end
+        if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil end
         s.boundCategory=category
         s.boundRaw=raw
-        s.weaponFamily=self:SkillWeaponFamily(s,i+2,category)
+        s.weaponFamily=self:SkillWeaponFamily(s,i+2,category,raw)
         local name=s.abilityId and GetSlotName(i+2,category) or ""
         if s.corpseName~=name or s.corpseAbility~=s.abilityId then
             s.corpseName,s.corpseAbility=name,s.abilityId
@@ -1515,7 +1532,7 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly)
             local detonating=GetAbilityName and GetAbilityName(118764)
             s.suppressFill=s.abilityId==118764 or name=="Detonating Siphon" or (detonating and detonating~="" and name==detonating)
         end
-        s.targetKind=not s.corpseRequired and targetKind(s.abilityId,category) or nil
+        s.targetKind=not s.corpseRequired and targetKind(s.abilityId,s.bindingEffective,s.abilityKey and s.abilityKey:byte(1)==99,targetText) or nil
         self:PrepareSlotControls(s)
     end
     -- Assignment validation is not a repaint. The swap presentation already
@@ -1547,7 +1564,10 @@ function A:RefreshSlots(deferBindings,snapshot)
     local settled=false
     if categoryChanged then
         local now=GetFrameTimeMilliseconds()
-        self.swapPending={category=active,untilTime=now+300}
+        local sp=self.swapPendingBuf
+        if not sp then sp={}; self.swapPendingBuf=sp end
+        sp.untilTime=now+300
+        self.swapPending=sp
         self.swapTimerUntil=now+300
         if self.ClearStalePending then self:ClearStalePending(active) end
     elseif self.swapPending and GetFrameTimeMilliseconds()>=self.swapPending.untilTime then
@@ -1563,17 +1583,20 @@ function A:RefreshSlots(deferBindings,snapshot)
         -- native slot/skill events during the guard need no second repaint.
         if categoryChanged then self:RefreshBarPresentation() end
         self:ScheduleSlotWork()
-        return
+        return true
     end
     local metadataDirty=self.skillRefreshPending
     if metadataDirty then self:ForgetPassives(); self.tracker.syncDirty=true; self.skillRefreshPending=nil end
     local rankDirty,modifierDirty=self.skillRankRefreshPending,self.skillModifierRefreshPending
     self.skillRankRefreshPending,self.skillModifierRefreshPending=nil,nil
-    local function rankAffected(s)
-        if not rankDirty or not s.abilityId then return false end
-        if rankDirty.all or not GetAbilityProgressionXPInfoFromAbilityId then return true end
-        local has,index=GetAbilityProgressionXPInfoFromAbilityId(s.abilityId)
-        return has and rankDirty[index]==true or false
+    local rankAffected
+    if rankDirty then
+        rankAffected=function(s)
+            if not s.abilityId then return false end
+            if rankDirty.all or not GetAbilityProgressionXPInfoFromAbilityId then return true end
+            local has,index=GetAbilityProgressionXPInfoFromAbilityId(s.abilityId)
+            return has and rankDirty[index]==true or false
+        end
     end
     local ward=self:CharacterHasPassive("wardMastery")==true
     local wardChanged=self.tracker.wardMasteryOwned~=ward
@@ -1585,6 +1608,8 @@ function A:RefreshSlots(deferBindings,snapshot)
     local stable=not force and not rankDirty and not modifierDirty and not settled and not categoryChanged and not allSlots
     local verifyList=stable and listDirty and not self.tracker.syncDirty
     local partial=stable and not listDirty and dirtySlots
+    local fastSettle=settled and normal and not force and not rankDirty and not modifierDirty and not metadataDirty
+        and not allSlots and not listDirty and not dirtySlots and not self.tracker.syncDirty and not wardChanged
     local bindingsUpdated=force
     self.costDirty=true
     if not self.weaponLoadouts or (not self.wornGearEvents and (force or settled or categoryChanged)) then self:RefreshWeaponLoadouts() end
@@ -1593,10 +1618,47 @@ function A:RefreshSlots(deferBindings,snapshot)
     if not normal then other = nil end
     local isSingle=not self.preview and not normal
     local layoutChanged=not self.categories or (self.categories[2]~=nil)~=normal or (self.singleRowLayout~=nil and self.singleRowLayout~=isSingle)
-    self.categories = normal and {PRIMARY,BACKUP} or {active,nil}
+    local cats=self.categories
+    if not cats then cats={}; self.categories=cats end
+    if normal then cats[1],cats[2]=PRIMARY,BACKUP else cats[1],cats[2]=active,nil end
     self.activeRow = active==BACKUP and 2 or 1
     self.otherCategory = other
     if layoutChanged then self:PositionElements() elseif force or categoryChanged then self:PositionSlotRows(); self:PositionArrow() end
+    if fastSettle then
+        local now=GetFrameTimeMilliseconds()
+        local sample=self.slotUpdateSample or {}; self.slotUpdateSample=sample
+        sample.active=active; sample.enemyRead=false; sample.enemy=nil
+        for row=1,2 do
+            local category=self.categories[row]
+            for i=1,5 do
+                local s=self.slots[row][i]
+                local slot=i+2
+                local raw=GetSlotBoundId(slot,category)
+                if raw==s.boundRaw and not (s.abilityKey and s.abilityKey:sub(1,2)=="c:") and not (WALL_ICON_FAMILY[raw] and not s.wallIcon) then
+                    if s.nativeTimer then s.nativeTimer.valid=false end
+                    if s.flameSlot then self.tracker:ObservePowerLashSlot(slot,category,now,category==active,raw or 0) end
+                    if category==active or s.appearanceDirty then self:UpdateSlotAppearance(s,slot,category,now,sample) end
+                else
+                    if self:RefreshSlot(s,i,category,false,true,false,raw) then bindingsUpdated=true end
+                end
+            end
+            local state=self.slots[row][6]
+            local raw=GetSlotBoundId(8,category)
+            if raw==state.boundRaw and not (state.abilityKey and state.abilityKey:sub(1,2)=="c:") then
+                if state.nativeTimer then state.nativeTimer.valid=false end
+            else
+                local _,rebound=self.tracker:Bind(state,8,category,true,nil,raw or 0)
+                state.boundRaw=raw
+                if rebound~=false then
+                    bindingsUpdated=true
+                    self:CacheSkillDuration(state)
+                    state.nativeTimer=nil
+                    state.durationCategory=category; state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
+                end
+                if state.nativeTimer then state.nativeTimer.valid=false end
+            end
+        end
+    else
     for row=1,2 do
         local category = self.categories[row]
         for i=1,5 do
@@ -1604,54 +1666,78 @@ function A:RefreshSlots(deferBindings,snapshot)
             if category then
                 local marked=dirtySlots and dirtySlots[category] and dirtySlots[category][i+2]
                 if not partial or marked then
-                    if self:RefreshSlot(s,i,category,force or rankAffected(s),settled,verifyList and not marked) then bindingsUpdated=true
+                    local forceBind=force or (rankAffected~=nil and rankAffected(s))
+                    local raw=GetSlotBoundId(i+2,category)
+                    if self:RefreshSlot(s,i,category,forceBind,settled,verifyList and not marked,raw) then bindingsUpdated=true
                     elseif modifierDirty then self:CacheSkillDuration(s) end
                 end
-            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
+            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
         end
         local state=self.slots[row][6]
         if category then
             local marked=dirtySlots and dirtySlots[category] and dirtySlots[category][8]
             if not partial or marked then
+                local raw=GetSlotBoundId(8,category)
                 local _,rebound
                 if verifyList and not marked then
-                    local raw=GetSlotBoundId(8,category)
                     if self.tracker:NativeBindingUnchanged(state,8,category,raw or 0) then rebound=false
                     else _,rebound=self.tracker:Bind(state,8,category,true,nil,raw or 0) end
                 else
-                    _,rebound=self.tracker:Bind(state,8,category,not (force or rankAffected(state)))
+                    _,rebound=self.tracker:Bind(state,8,category,not (force or (rankAffected~=nil and rankAffected(state))),nil,raw or 0)
                 end
+                state.boundRaw=raw
                 if rebound~=false then
                     bindingsUpdated=true
                     self:CacheSkillDuration(state)
                     state.nativeTimer=nil
-                    state.durationCategory=category; state.weaponFamily=self:SkillWeaponFamily(state,8,category)
+                    state.durationCategory=category; state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
                 elseif modifierDirty then self:CacheSkillDuration(state) end
                 if settled and state.nativeTimer then state.nativeTimer.valid=false end
             end
-        else state.track=nil; state.trackKey=nil; state.skillDuration=nil; state.nativeTimer=nil; state.durationCategory=nil; state.expiryActive={}; state.weaponFamily=nil end
+        else state.track=nil; state.trackKey=nil; state.skillDuration=nil; state.nativeTimer=nil; state.durationCategory=nil; state.expiryActive={}; state.weaponFamily=nil; state.boundRaw=nil end
     end
-    self.tracker.targetsEnabled=self.settings.showTargets
-    self.tracker.targetBlacklist=self.settings.multiTargetBlacklist or {}
-    self.tracker.soonest=self.settings.targetExpireFirst
-    self.tracker:SyncFollowTarget(self.settings.followTargetTimers~=false and self.settings.enabled)
-    self.tracker.keepLastTarget=self.settings.followKeepLast~=false
-    self.tracker.passivesEnabled=self.settings.showUltimatePassives
-    self.tracker.procEnabled=self.settings.procHighlight
-    self.tracker.nwEnabled=self.settings.showNothingWasted
-    self.tracker.vampirePassiveEnabled=self.settings.showVampirePassive~=false
-    self.tracker.arcanistPassiveMode=self.settings.arcanistPassiveMode or "Fatecarver"
-    self.tracker.trackingPolicies=self.settings.trackingPolicies
-    self.tracker.landslideEnabled=self.settings.showLandslide
-    self.tracker.externalCountsEnabled=self.settings.showExternalCounts
-    self.tracker.groupOnly=self.settings.groupRecipientsOnly
-    if bindingsUpdated or self.tracker.syncDirty then self:EnforceTrackingLocks() end
-    self.tracker:Sync(self.slots,self.categories,snapshot)
-    if self.effectHUD and self.effectHUD.SetWhipBalance then self.effectHUD:SetWhipBalance(self.tracker.flameWanted) end
-    if self.StudioVisible and self:StudioVisible() then self:StudioRefresh() end
+    end
+    if not self.swapPending and not self.bannerTogglePending then
+        self.tracker:RefreshBannerToggle(self.slots[self.activeRow],active)
+    end
+    local hasExh=false
+    for row=1,2 do
+        local rowSlots=self.slots[row]
+        if rowSlots then
+            for i=1,5 do
+                local aid=rowSlots[i] and rowSlots[i].abilityId
+                if aid==183122 or aid==193397 then hasExh=true; break end
+            end
+        end
+        if hasExh then break end
+    end
+    local exhChanged=self.hasExhaustingSlot~=hasExh
+    self.hasExhaustingSlot=hasExh
+    if exhChanged and self.runtimeEventsInit then self:SyncRuntimeEvents() end
+    if not fastSettle or bindingsUpdated or self.tracker.syncDirty then
+        self.tracker.targetsEnabled=self.settings.showTargets
+        self.tracker.targetBlacklist=self.settings.multiTargetBlacklist or {}
+        self.tracker.soonest=self.settings.targetExpireFirst
+        self.tracker:SyncFollowTarget(self.settings.followTargetTimers~=false and self.settings.enabled)
+        self.tracker.keepLastTarget=self.settings.followKeepLast~=false
+        self.tracker.passivesEnabled=self.settings.showUltimatePassives
+        self.tracker.procEnabled=self.settings.procHighlight
+        self.tracker.nwEnabled=self.settings.showNothingWasted
+        self.tracker.vampirePassiveEnabled=self.settings.showVampirePassive~=false
+        self.tracker.arcanistPassiveMode=self.settings.arcanistPassiveMode or "Fatecarver"
+        self.tracker.trackingPolicies=self.settings.trackingPolicies
+        self.tracker.landslideEnabled=self.settings.showLandslide
+        self.tracker.externalCountsEnabled=self.settings.showExternalCounts
+        self.tracker.groupOnly=self.settings.groupRecipientsOnly
+        if bindingsUpdated or self.tracker.syncDirty then self:EnforceTrackingLocks() end
+        self.tracker:Sync(self.slots,self.categories,snapshot)
+        if self.effectHUD and self.effectHUD.SetWhipBalance then self.effectHUD:SetWhipBalance(self.tracker.flameWanted) end
+        if self.StudioVisible and self:StudioVisible() then self:StudioRefresh() end
+    end
     local activeTexture=setIcon(self.ultimate,8,active)
-    self.secondary.container:SetHidden(not other or not self.settings.showBackUlt)
-    labelHidden(self.secondaryCost,not other or not self.settings.showBackUlt or not self.settings.showUltCost)
+    local hideBack=not other or not self.settings.showBackUlt
+    self.secondary.container:SetHidden(hideBack); self.secondary.containerHidden=hideBack
+    labelHidden(self.secondaryCost,hideBack or not self.settings.showUltCost)
     local otherTexture
     if other then otherTexture=setIcon(self.secondary,8,other) end
     -- Only reconcile the hidden banks from stable API samples. Both sizes
@@ -1660,7 +1746,9 @@ function A:RefreshSlots(deferBindings,snapshot)
         setIcon(self.ultimate,8,other,true,nil,otherTexture)
         setIcon(self.secondary,8,active,true,nil,activeTexture)
     end
-    self:RefreshQuickslotBinding()
+    if (not partial or not self.quickSlot) and (not fastSettle or bindingsUpdated or self.tracker.syncDirty) then
+        self:RefreshQuickslotBinding()
+    end
     if not self.swapPending and self.externalIconsPending then self:RefreshExternalIcons() end
     if force and self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes() end
     -- A weapon swap or changed skill must not leave the previous slot's description.
@@ -1672,17 +1760,34 @@ function A:RefreshSlots(deferBindings,snapshot)
     self:ScheduleSlotWork()
 end
 
+function A:RequestBannerToggle()
+    if self.bannerTogglePending then return end
+    self.bannerTogglePending=true
+    -- Coalesce state notifications and read native state after dispatch.
+    zo_callLater(function()
+        self.bannerTogglePending=nil
+        if self.armoryRestore then self.armoryRestore.slots=true; return end
+        if not self.runtimeEventsActive or self.preview or self.swapPending or self.slotRefreshPending then return end
+        local category=GetActiveHotbarCategory()
+        if category==self.active and self.categories and category==self.categories[self.activeRow] then
+            self.tracker:RefreshBannerToggle(self.slots[self.activeRow],category)
+        end
+    end,1)
+end
+
 -- Merge assignment/skill metadata event bursts into one binding refresh.
 -- Render, Tick and combat input may flush it first. The one-shot fallback
 -- also works while the HUD is hidden (e.g. the skills or Studio window).
 function A:RequestSlotRefresh(slot,category,listOnly)
     if self.armoryRestore then self.armoryRestore.slots=true; return end
     if slot and category and slot>=3 and slot<=8 then
-        self.slotRefreshSlots=self.slotRefreshSlots or {}
-        self.slotRefreshSlots[category]=self.slotRefreshSlots[category] or {}
-        self.slotRefreshSlots[category][slot]=true
+        if not self.slotRefreshAll then
+            self.slotRefreshSlots=self.slotRefreshSlots or {}
+            self.slotRefreshSlots[category]=self.slotRefreshSlots[category] or {}
+            self.slotRefreshSlots[category][slot]=true
+        end
     elseif listOnly then self.slotListRefresh=true
-    else self.slotRefreshAll=true end
+    else self.slotRefreshAll=true; self.slotRefreshSlots=nil end
     if not self.preview and self.swapPending and self.active==GetActiveHotbarCategory()
         and self.categories and self.categories[1]==PRIMARY and self.categories[2]==BACKUP
         and GetFrameTimeMilliseconds()<self.swapPending.untilTime then return end
@@ -1722,6 +1827,7 @@ function A:WerewolfStateChanged()
     end
 end
 function A:SkillRankChanged(progression)
+    if Tracker and Tracker.ResetTargetDescriptionCache then Tracker.ResetTargetDescriptionCache() end
     local dirty=self.skillRankRefreshPending or {}; self.skillRankRefreshPending=dirty
     if type(progression)=="number" and progression>0 then dirty[progression]=true else dirty.all=true end
     self:RequestSlotRefresh()
@@ -1756,7 +1862,8 @@ function A:ActiveHotbarRefreshEvent(didChange,assignments,category)
 end
 function A:SlotRefreshEvent(individual,slot,category)
     if self.active~=GetActiveHotbarCategory() then
-        self:RefreshSlots(true)
+        -- A presentation-only swap leaves this assignment for the settle pass.
+        if self:RefreshSlots(true) and individual then self:RequestSlotRefresh(slot,category) end
     elseif individual or not self.swapPending or (self.active~=PRIMARY and self.active~=BACKUP)
         or GetFrameTimeMilliseconds()>=self.swapPending.untilTime then
         self:RequestSlotRefresh(slot,category)
@@ -1831,7 +1938,7 @@ function A:ReadResources(now)
         local value,maximum=GetUnitPower("player",COMBAT_MECHANIC_FLAGS_ULTIMATE)
         self.ultPower=value or 0; self.ultMax=maximum and maximum>0 and maximum or 500; self.powerAt=now
     end
-    if not self.costEvents or self.costDirty or not self.costAt or now-self.costAt>=1000 then
+    if self.costDirty or not self.costAt or ((not self.costEvents or (self.mainCost==0 and (self.backCost or 0)>0)) and now-self.costAt>=1000) then
         self.mainCost=GetSlotAbilityCost(8,COMBAT_MECHANIC_FLAGS_ULTIMATE,self.active) or 0
         self.backCost=self.otherCategory and (GetSlotAbilityCost(8,COMBAT_MECHANIC_FLAGS_ULTIMATE,self.otherCategory) or 0) or nil
         self.costAt=now; self.costDirty=false
@@ -1854,6 +1961,7 @@ function A:SyncWerewolfMode()
     if self.werewolfMode~=ww then
         self.werewolfMode=ww; self.furyPower=nil; self.furyAt=nil
         self.rampageEnd=nil; self.furyReadyUntil=nil; self.ultReady=false
+        if self.runtimeEventsInit then self:SyncRuntimeEvents() end
     end
     local native=_G.ZO_PlayerAttributeWerewolf
     if ww and self.settings.enabled and self.settings.replaceNative and self.updating then
@@ -2029,20 +2137,47 @@ function A:ShowUltDuration(m,remain,estimated,secondary,targets,duration,seconda
     secondary=secondary or 0; targets=targets or 0
     local hideDur=(remain<=0 and secondary<=0) or not self.settings.showUltDuration
     if m.durHidden~=hideDur then labelHidden(m.duration,hideDur); m.durHidden=hideDur end
+    local numStr=ZeraUI.NumStr
+    local numInt,numDec=numStr and numStr.INT,numStr and numStr.DEC
     if not hideDur then
         local decSec=self.settings.decimalSeconds
         local rt=remain>0 and remain/1000 or 0
         local st=secondary>0 and secondary/1000 or 0
-        local fine=(remain>0 and rt<=decSec) or (secondary>0 and st<=decSec)
-        local rWhole=remain>0 and wholeSeconds(rt,duration,skillDuration) or 0
-        local sWhole=secondary>0 and wholeSeconds(st,secondaryDuration) or 0
+        local rFine=remain>0 and rt<=decSec
+        local sFine=secondary>0 and st<=decSec
+        local fine=rFine or sFine
+        local rKey=remain>0 and (rFine and math.floor(rt*10+.5) or wholeSeconds(rt,duration,skillDuration)) or 0
+        local sKey=secondary>0 and (sFine and math.floor(st*10+.5) or wholeSeconds(st,secondaryDuration)) or 0
         local estFlag=estimated and true or false
-        if fine or m.durMode~="whole" or m.durMainWhole~=rWhole or m.durSecWhole~=sWhole or m.durEst~=estFlag or m.durGen~=self.hudVisualGen then
-            local main=remain>0 and (estFlag and "~" or "")..(rt<=decSec and string.format("%.1f",rt) or tostring(rWhole)) or ""
-            local secText=secondary>0 and (st<=decSec and string.format("%.1f",st) or tostring(sWhole)) or nil
+        local mode=fine and (rFine and (sFine and "ff" or "fw") or "wf") or "whole"
+        if m.durMode~=mode or m.durMainWhole~=rKey or m.durSecWhole~=sKey or m.durEst~=estFlag or m.durGen~=self.hudVisualGen then
+            local main
+            if remain>0 then
+                if rFine then
+                    if estFlag then
+                        local numTildeDec=numStr and numStr.TILDE_DEC
+                        main=(numTildeDec and numTildeDec[rKey]) or ("~"..((numDec and numDec[rKey]) or string.format("%.1f",rt)))
+                    else
+                        main=(numDec and numDec[rKey]) or string.format("%.1f",rt)
+                    end
+                else
+                    if estFlag then
+                        local numTildeInt=numStr and numStr.TILDE_INT
+                        main=(numTildeInt and numTildeInt[rKey]) or ("~"..((numInt and numInt[rKey]) or tostring(rKey)))
+                    else
+                        main=(numInt and numInt[rKey]) or tostring(rKey)
+                    end
+                end
+            else
+                main=""
+            end
+            local secText
+            if secondary>0 then
+                secText=sFine and ((numDec and numDec[sKey]) or string.format("%.1f",st)) or ((numInt and numInt[sKey]) or tostring(sKey))
+            end
             setText(m.duration,secText and (main~="" and main.."/" or "")..secText or main)
-            m.durMode=fine and "fine" or "whole"
-            m.durMainWhole,m.durSecWhole,m.durEst,m.durGen=rWhole,sWhole,estFlag,self.hudVisualGen
+            m.durMode=mode
+            m.durMainWhole,m.durSecWhole,m.durEst,m.durGen=rKey,sKey,estFlag,self.hudVisualGen
         end
         setTint(m.duration,remain>0 and rt or st)
     elseif m.durMode~="zero" or m.durGen~=self.hudVisualGen then
@@ -2052,7 +2187,7 @@ function A:ShowUltDuration(m,remain,estimated,secondary,targets,duration,seconda
     local targetVal=(targets>1 or (targets==1 and self.settings.showSingleTarget)) and targets or 0
     if m.lastTargetVal~=targetVal or m.lastTargetGen~=self.hudVisualGen then
         m.lastTargetVal,m.lastTargetGen=targetVal,self.hudVisualGen
-        setText(m.target,targetVal>0 and tostring(targetVal) or "")
+        setText(m.target,targetVal>0 and ((numInt and numInt[targetVal]) or tostring(targetVal)) or "")
     end
 end
 function A:SetProc(slot,active)
@@ -2068,7 +2203,7 @@ function A:FlashWidget(w) flash(w,true) end
 function A.ClearGoldFx(_,slot,hideSnap)
     if slot.goldExit and slot.goldExitShown then slot.goldExit:SetHidden(true); slot.goldExit:SetAlpha(0); slot.goldExitShown=false; slot.goldExitDim=nil; slot.goldExitAlpha=0 end
     if hideSnap and slot.goldSnap and slot.goldSnapShown then slot.goldSnap:SetHidden(true); slot.goldSnap:SetAlpha(0); slot.goldSnapShown=false; slot.goldSnapDim=nil; slot.goldSnapAlpha=0 end
-    if slot.goldFlash and slot.goldFlashShown then slot.goldFlash:SetHidden(true); slot.goldFlash:SetAlpha(0); slot.goldFlashShown=false; slot.goldFlashHold=nil end
+    if slot.goldFlash and slot.goldFlashShown then slot.goldFlash:SetHidden(true); slot.goldFlash:SetAlpha(0); slot.goldFlashShown=false; slot.goldFlashHold=nil; slot.goldFlashAlpha=0 end
 end
 function A:SetGoldLoop(slot,active,playExit)
     if active then
@@ -2090,7 +2225,7 @@ function A:SetGoldLoop(slot,active,playExit)
                 -- DL_OVERLAY frame slamming inward (1.46x -> 1.00x) at full brightness into impact flare.
                 slot.goldLoop:SetAlpha(0); slot.goldLoop:SetHidden(true); slot.goldLoopShown=false
                 slot.goldFlash:SetColor(1,.99,.97,1); slot.goldFlash:SetAlpha(.98); slot.goldFlash:SetHidden(false)
-                slot.goldFlashShown=true; slot.goldFlashHold=true
+                slot.goldFlashShown=true; slot.goldFlashHold=true; slot.goldFlashAlpha=.98
                 local startDim=math.floor((slot.goldLoopSize or (SIZE+40))*1.46+.5)
                 slot.goldSnap:SetDimensions(startDim,startDim); slot.goldSnap:SetAlpha(0); slot.goldSnap:SetHidden(true)
                 slot.goldSnapDim=startDim; slot.goldSnapShown=false; slot.goldSnapAlpha=0
@@ -2107,20 +2242,20 @@ function A:SetGoldLoop(slot,active,playExit)
             -- over neighboring slots while residual bezel glow + icon flash fade out.
             mapSet(self.loopExits,slot,GetFrameTimeMilliseconds(),"loopExitCount")
             if self.animated[slot] then clearFlash(slot) end
-            slot.goldLoop:SetAlpha(.90); slot.goldLoop:SetHidden(false); slot.goldLoopShown=true
+            slot.goldLoop:SetAlpha(.90); slot.goldLoop:SetHidden(false); slot.goldLoopShown=true; slot.loopAlpha=.90
             local baseExit=slot.goldExitSize or math.floor(SIZE*95/64+.5)
             slot.goldExit:SetDimensions(baseExit,baseExit); slot.goldExit:SetAlpha(1); slot.goldExit:SetHidden(false)
             slot.goldExitDim=baseExit; slot.goldExitShown=true; slot.goldExitAlpha=1
             slot.goldFlash:SetColor(1,.97,.86,1); slot.goldFlash:SetAlpha(.98); slot.goldFlash:SetHidden(false)
-            slot.goldFlashShown=true; slot.goldFlashHold=true
+            slot.goldFlashShown=true; slot.goldFlashHold=true; slot.goldFlashAlpha=.98
         else
-            slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false
+            slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false; slot.loopAlpha=nil
             if self.loopExits[slot] then mapSet(self.loopExits,slot,nil,"loopExitCount") end
             self:ClearGoldFx(slot,false)
         end
     elseif not playExit and self.loopExits[slot] then
         mapSet(self.loopExits,slot,nil,"loopExitCount")
-        slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false
+        slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false; slot.loopAlpha=nil
         self:ClearGoldFx(slot,true)
     end
 end
@@ -2426,6 +2561,7 @@ function A:ShowPassiveBadges(slot,left,duration,second,secondDuration,kind)
     local firstShown=left and left>0
     local secondShown=second and second>0
     if not firstShown and not secondShown then
+        slot.passiveCacheFirst,slot.passiveCacheSecond,slot.passiveCacheKind,slot.passiveCacheMask=nil,nil,nil,nil
         if badges then for i=1,2 do
             local badge=badges[i]
             if badge and badge.visible then badge.visible=false; badge.back:SetHidden(true); labelHidden(badge.label,true) end
@@ -2439,21 +2575,32 @@ function A:ShowPassiveBadges(slot,left,duration,second,secondDuration,kind)
     local lowerRight=passiveOccupied(slot,2,badgeW,badgeH)
     local topLeft=passiveOccupied(slot,3,badgeW,badgeH)
     local topRight=passiveOccupied(slot,4,badgeW,badgeH)
+    local mask=(lowerLeft and 1 or 0)+(lowerRight and 2 or 0)+(topLeft and 4 or 0)+(topRight and 8 or 0)
+    local firstSec=firstShown and wholeSeconds(seconds(left),duration) or 0
+    local secondSec=secondShown and wholeSeconds(seconds(second),secondDuration) or 0
+    local hudGen,fontGen=self.hudVisualGen,self.fontGeneration
+    if slot.passiveCacheFirst==firstSec and slot.passiveCacheSecond==secondSec and slot.passiveCacheKind==kind
+        and slot.passiveCacheMask==mask and slot.passiveCacheHudGen==hudGen and slot.passiveCacheFontGen==fontGen then
+        return
+    end
+    slot.passiveCacheFirst,slot.passiveCacheSecond,slot.passiveCacheKind=firstSec,secondSec,kind
+    slot.passiveCacheMask,slot.passiveCacheHudGen,slot.passiveCacheFontGen=mask,hudGen,fontGen
+    local numInt=ZeraUI.NumStr and ZeraUI.NumStr.INT
     local used
     for index=1,2 do
-        local remain=index==1 and left or second
-        local span=index==1 and duration or secondDuration
-        local shown=remain and remain>0
+        local shown=index==1 and firstShown or secondShown
+        local sec=index==1 and firstSec or secondSec
         local badge=badges[index]
         if shown and not badge then badge=self:EnsurePassiveBadge(slot,index) end
         if badge then
             if shown then
                 local prefix=kind=="arcanist" and (index==1 and "A" or "F") or ""
-                local value=prefix..tostring(wholeSeconds(seconds(remain),span))
+                local secStr=(numInt and numInt[sec]) or tostring(sec)
+                local value=prefix=="" and secStr or (prefix..secStr)
+                local sample=sec<=99 and (kind=="arcanist" and (index==1 and "A99" or "F99") or "99") or nil
                 -- Two mastery badges share the bottom row: at most half the icon each.
                 local _,w=self:FitCounterText(badge.label,self.effectiveFont or self:ResolveFont(self.settings.fontFace),
-                    self.settings.fontStyle,true,value,size,badgeW,kind=="arcanist" and SIZE/2 or 40,true,
-                    #value<=#prefix+2 and prefix.."99" or nil)
+                    self.settings.fontStyle,true,value,size,badgeW,kind=="arcanist" and SIZE/2 or 40,true,sample)
                 local corner=passiveCorner(lowerLeft,lowerRight,topLeft,topRight,used,badgeW,badgeH)
                 used=corner
                 if badge.corner~=corner or badge.w~=w or badge.h~=badgeH then
@@ -2690,7 +2837,7 @@ function A:EnterEditorInput()
     else
         if manager and manager.SetBaseScene then manager:SetBaseScene("hudui") end
         if manager and manager.Show then manager:Show("hudui") end
-        if SetGameCameraUIMode then pcall(SetGameCameraUIMode,true) end
+        if SetGameCameraUIMode then SetGameCameraUIMode(true) end
     end
 end
 function A:ReleaseEditorInput()
@@ -2702,7 +2849,7 @@ function A:ReleaseEditorInput()
         manager:SetInUIMode(false)
     else
         if manager.SetBaseScene then manager:SetBaseScene("hud") end
-        if SetGameCameraUIMode then pcall(SetGameCameraUIMode,false) end
+        if SetGameCameraUIMode then SetGameCameraUIMode(false) end
         if manager.Show then manager:Show("hud") end
     end
 end
@@ -2764,35 +2911,62 @@ function A:UpdateQuickslot(now)
     if not cooling and self.quickCooling and not self.quickEmpty then flash(self.quick) end
     self.quickCooling=cooling
 end
--- The effect grids are drawn on the frame after the tick, so the skill
--- timers and the grids do not add up in one frame (a trial boss profile put
--- the tick at 1.4 ms, a quarter to a half of it the grids). It shares the
--- tick's effect readings unless the grids saw an effect or target change
--- since the tick; then it reads the lists fresh, so nothing is scanned
--- from stale readings.
+-- Normally draw the effect grids in two stages after the tick: player first,
+-- then target and Off Balance. Tick can catch up when there is no render gap.
+-- Each stage shares the tick's effect readings unless that unit saw an effect
+-- or target change since the tick; then only that unit is refreshed.
 function A:RunDeferredHUD()
-    self.hudDueAfter=nil
+    local hud=self.effectHUD
+    if not hud then self.hudDueAfter=nil; self.hudStage=nil; return end
     local snapshot=self.effectSnapshot
-    if snapshot and self.effectHUD.changeSeq~=self.hudSeq then snapshot:Begin() end
-    self.effectHUD:Update(nil,snapshot)
+    local stage=self.hudStage
+    if stage==1 then
+        local groups=hud.groups
+        if snapshot and groups and groups.player and groups.player.changeSeq~=self.hudSeqSelf then
+            snapshot:BeginUnit("player")
+        end
+        hud:Update(nil,snapshot,1,true)
+        if hud.HasStage2Work and not hud:HasStage2Work() then
+            self.hudDueAfter=nil; self.hudStage=nil
+        else
+            self.hudStage=2
+            self.hudDueAfter=self.renderFrame or GetFrameTimeMilliseconds()
+        end
+    elseif stage==2 then
+        self.hudDueAfter=nil; self.hudStage=nil
+        local groups=hud.groups
+        if snapshot and groups and groups.reticleover and groups.reticleover.changeSeq~=self.hudSeqTarget then
+            snapshot:BeginUnit("reticleover")
+        end
+        hud:Update(nil,snapshot,2,true)
+    else
+        self.hudDueAfter=nil; self.hudStage=nil
+        if snapshot and hud.changeSeq~=self.hudSeq then snapshot:Begin() end
+        hud:Update(nil,snapshot)
+    end
 end
 function A:Tick()
-    -- No frame was drawn since the last tick (e.g. the bar is hidden): the
-    -- grids update inside this tick, as before, sharing its readings.
+    -- Finish the previous target stage before resetting its snapshot.
+    if self.hudDueAfter and self.hudStage==2 and self.effectHUD then
+        self:RunDeferredHUD()
+    end
+    -- Use this tick's fresh snapshot if Render had no chance to start the
+    -- older player stage. Queuing it again can starve both grids.
     local frame=GetFrameTimeMilliseconds()
-    local inline=not self.renderFrame or not self.tickFrame or self.renderFrame<=self.tickFrame
-    self.tickFrame=frame; self.hudDueAfter=nil
+    local inline=not self.updating or not self.renderFrame or
+        (self.hudStage==1 and self.hudDueAfter and self.hudDueAfter<frame)
+    self.tickFrame=frame; self.hudDueAfter=nil; self.hudStage=nil
     -- Share raw native readings only within this synchronous tick. Event
     -- handlers and recovery outside Tick always read the live API directly.
     local snapshot=self.effectSnapshot
-    if not snapshot then snapshot=ZeraUIEffectSnapshot.New(); self.effectSnapshot=snapshot end
+    if not snapshot then snapshot=ZeraUI.EffectSnapshot.New(); self.effectSnapshot=snapshot end
     snapshot:Begin()
     -- Settle bindings before consuming effects. Recovery triggered by the
     -- binding pass can share these fresh native rows with all tick readers.
     local now,active
     if not self.preview then
         now=GetFrameTimeMilliseconds(); active=GetActiveHotbarCategory()
-        if active~=self.active or self.slotRefreshPending or self.swapPending and now>=self.swapPending.untilTime then self:RefreshSlots(true,snapshot) end
+        if active~=self.active or (not self.updating and (self.slotRefreshPending or self.swapPending and now>=self.swapPending.untilTime)) then self:RefreshSlots(true,snapshot) end
     end
     if self.reticleScanPending then
         self.reticleScanPending=nil
@@ -2802,12 +2976,17 @@ function A:Tick()
     if self.setCooldowns then self.setCooldowns:PaintNow(snapshot) end
     if self.effectHUD then
         if inline then self.effectHUD:Update(nil,snapshot)
-        else self.hudDueAfter=frame; self.hudSeq=self.effectHUD.changeSeq end
+        else
+            local groups=self.effectHUD.groups
+            self.hudDueAfter=frame; self.hudStage=1
+            self.hudSeq=self.effectHUD.changeSeq
+            self.hudSeqSelf=groups and groups.player and groups.player.changeSeq
+            self.hudSeqTarget=groups and groups.reticleover and groups.reticleover.changeSeq
+        end
     end
     if self.preview then return end
     if self.swapTimerUntil and now>=self.swapTimerUntil then self.swapTimerUntil=nil; self:InvalidateNativeTimers() end
     self.tracker:UpdateToggleRecovery(now,snapshot)
-    if not self.swapPending then self.tracker:SampleNativeBanner(self.slots[self.activeRow],active,now) end
     self.tracker:Prune(now)
     -- Sample the channel before its skill timer so both read one endpoint.
     self:SampleCast(now)
@@ -2828,6 +3007,9 @@ function A:UpdateSkillTimers(now,active)
     local follow=tracker.followTarget
     local decSec=cfg.decimalSeconds
     local hudGen,fontGen=self.hudVisualGen,self.fontGeneration
+    local numStr=ZeraUI.NumStr
+    local numInt,numDec=numStr and numStr.INT,numStr and numStr.DEC
+    local numTildeInt,numTildeDec=numStr and numStr.TILDE_INT,numStr and numStr.TILDE_DEC
     local studioTest=self.studioTest
     local hideIdle=cfg.hideInactiveIdle and not self.preview and self.categories[2]~=nil
     for row=1,2 do
@@ -2846,28 +3028,22 @@ function A:UpdateSkillTimers(now,active)
             -- Reticle validity remains responsive on the active row even when
             -- a native event is missing (e.g. death or attackability change).
             -- SlotUnavailable ignores target/range checks on the inactive bar,
-            -- while s.focusRequired stays evaluated on both rows for Focus stacks.
+            -- while s.focusRequired transitions are driven by stack threshold below.
             local targetChanged=false
-            if cat==active and s.targetKind=="enemy" and self.settings.showUnavailable and self.settings.darkenTarget then
+            if cat==active and cfg.showUnavailable and
+                ((s.targetKind=="enemy" and cfg.darkenTarget) or (s.focusRequired and s.focusTarget and s.appearanceFocusReady)) then
                 if not sample.enemyRead then reticleEnemy(sample) end
                 targetChanged=s.appearanceEnemy~=sample.enemy
                 s.appearanceEnemy=sample.enemy
             end
-            if s.appearanceDirty or s.focusRequired or targetChanged or cat==active and
-                (not s.appearanceCheckAt or cfg.showUnavailable and
-                    (now>=s.appearanceCheckAt or s.resourceCheck and s.appearancePowerRevision~=self.appearancePowerRevision)) then
+            if s.appearanceDirty or targetChanged
+                or (cat==active and s.focusRequired and s.appearanceFocusReady and s.focusTarget and cfg.showUnavailable and (not s.appearanceCheckAt or now>=s.appearanceCheckAt))
+                or cat==active and not s.focusRequired and
+                    (not s.appearanceCheckAt or cfg.showUnavailable and
+                        (now>=s.appearanceCheckAt or s.resourceCheck and s.appearancePowerRevision~=self.appearancePowerRevision)) then
                 self:UpdateSlotAppearance(s,slot,cat,now,sample)
             end
             local exhaustingChannel=self.castExhaustingSlot==s and self.castExhaustingKey==s.abilityKey
-            local remain,duration,stack,estimated
-            if s.hasTrackerPrimary then
-                remain,duration,stack,estimated=tracker:Get(s,now)
-            end
-            local nativeRead=remain==nil
-            if remain==nil and not s.flameSlot then
-                if exhaustingChannel then remain,duration=math.max(0,(self.castEnd or now)-now),self.castDuration or 0
-                else remain,duration=self:ReadNativeTimer(s,slot,cat,now) end
-            end
             local whipLeft,whipDuration,whipEstimated,whipKind
             if s.flameSlot then
                 whipLeft,whipDuration,whipEstimated,whipKind=tracker:WhipTimer(s,now)
@@ -2882,11 +3058,28 @@ function A:UpdateSkillTimers(now,active)
                 local bl,bd,mode,be=self.effectHUD:BalanceTimer()
                 if mode then whipLeft,whipDuration,whipEstimated,whipKind=bl,bd,be,mode=="active" and "balance" or "immune" end
             end
-            if whipKind then remain,duration,estimated=whipLeft,whipDuration,whipEstimated end
+            local remain,duration,stack,estimated,nativeRead
             -- Your debuff timers follow the enemy you are looking at.
             if follow and s.followTargetEligible and not whipKind and not exhaustingChannel then
                 local fl,fd=tracker:TargetTimer(s,now)
-                if fl then remain,duration,estimated,nativeRead=fl,fd,false,false end
+                if fl~=nil then
+                    remain,duration,estimated,nativeRead=fl,fd,false,false
+                    if s.hasTrackerPrimary and not (s.suppressStack or s.stackEffect~=nil or s.chargeId or s.shieldCharges or s.targetStackEffect or s.phaseStack) then
+                        local _,_,st=tracker:Get(s,now)
+                        stack=st
+                    end
+                end
+            end
+            if remain==nil then
+                if s.hasTrackerPrimary then
+                    remain,duration,stack,estimated=tracker:Get(s,now)
+                end
+                nativeRead=remain==nil
+                if remain==nil and not s.flameSlot then
+                    if exhaustingChannel then remain,duration=math.max(0,(self.castEnd or now)-now),self.castDuration or 0
+                    else remain,duration=self:ReadNativeTimer(s,slot,cat,now) end
+                end
+                if whipKind then remain,duration,estimated=whipLeft,whipDuration,whipEstimated end
             end
             -- A corner timer marked "move to middle" takes over when it ends.
             local track=s.track
@@ -2914,15 +3107,11 @@ function A:UpdateSkillTimers(now,active)
                 -- Banner aura counts and Knife's slot counters aren't stacks.
                 stack=0
             else
-                local charge,timerDirty
+                local charge
                 if s.deviceParent then
                     charge=stack or 0
                 elseif s.chargeId or s.shieldCharges or s.targetStackEffect or s.phaseStack then
-                    charge,timerDirty=tracker:GetCharge(s,now,s.chargeId==46331 and cat==active and (not s.replacedStackUntil or now>=s.replacedStackUntil) and (not self.swapTimerUntil or now>=self.swapTimerUntil) and self:ReadNativeStack(s,slot,cat,now) or nil)
-                end
-                if s.chargeId==46331 and timerDirty and not testing then
-                    local cl,cd=tracker:Get(s,now)
-                    if cl~=nil then remain,duration,estimated,nativeRead=cl,cd,false,false end
+                    charge=tracker:GetCharge(s,now)
                 end
                 if charge~=nil then stack=charge; s.isCharge=true
                 else
@@ -2944,6 +3133,16 @@ function A:UpdateSkillTimers(now,active)
                 end
                 s.appearanceHasStack=hasStack
             else s.appearanceHasStack=nil end
+            if s.focusRequired and cfg.showUnavailable then
+                local focusReady=(stack or 0)>=s.focusRequired
+                if s.appearanceFocusReady~=focusReady then
+                    s.appearanceFocusReady=focusReady
+                    self:UpdateSlotAppearance(s,slot,cat,now,sample)
+                    if focusReady and cat==active and s.focusTarget and sample.enemyRead then
+                        s.appearanceEnemy=sample.enemy
+                    end
+                end
+            else s.appearanceFocusReady=nil end
             local toggled=tracker:ToggleActive(s,slot,cat)
             local nw=s.nwSlot and cfg.showNothingWasted and self:CharacterHasPassive("nw")~=false
             local nwLeft,nwIndex=0,nil
@@ -2978,23 +3177,30 @@ function A:UpdateSkillTimers(now,active)
             local procActive=tracker.procEnabled and s.canProc and tracker:ProcActive(s,now) or false
             local hideFill=(not cfg.showFill or remain<=0 or toggled or s.unavailable or procActive or s.suppressFill or s.noDurationFill or s.noExpiryGlow or whipKind=="charges" or whipKind=="balance" or whipKind=="immune" or whipKind=="cooldown") and true or false
             if s.fillHidden~=hideFill then s.fillHidden=hideFill; s.fill:SetHidden(hideFill) end
-            mapSet(self.fillSlots,s,not hideFill and duration and duration>0 and true or nil,"fillCount")
+            local wantFill=not hideFill and duration and duration>0 and true or nil
+            if self.fillSlots[s]~=wantFill then mapSet(self.fillSlots,s,wantFill,"fillCount") end
             if exhaustingChannel and t>0 then
-                setText(s.timer,string.format("%.1f",t))
-                s.timerTextMode="fine"; s.timerWholeSec=nil; s.timerVisualGen=hudGen
+                local tenth=math.floor(t*10+.5)
+                if tenth~=s.timerTenth or s.timerTextMode~="fine" or s.timerVisualGen~=hudGen then
+                    setText(s.timer,(numDec and numDec[tenth]) or string.format("%.1f",t))
+                    s.timerTenth=tenth; s.timerTextMode="fine"; s.timerWholeSec=nil; s.timerVisualGen=hudGen
+                end
             elseif t<=0 then
                 if s.timerTextMode~="zero" or s.timerVisualGen~=hudGen then
                     setText(s.timer,"")
-                    s.timerTextMode="zero"; s.timerWholeSec=nil; s.timerVisualGen=hudGen
+                    s.timerTenth=nil; s.timerTextMode="zero"; s.timerWholeSec=nil; s.timerVisualGen=hudGen
                 end
             elseif t<=decSec then
-                setText(s.timer,string.format("%.1f",t))
-                s.timerTextMode="fine"; s.timerWholeSec=nil; s.timerVisualGen=hudGen
+                local tenth=math.floor(t*10+.5)
+                if tenth~=s.timerTenth or s.timerTextMode~="fine" or s.timerVisualGen~=hudGen then
+                    setText(s.timer,(numDec and numDec[tenth]) or string.format("%.1f",t))
+                    s.timerTenth=tenth; s.timerTextMode="fine"; s.timerWholeSec=nil; s.timerVisualGen=hudGen
+                end
             else
                 local wholeSec=wholeSeconds(t,duration,nativeRead and not whipKind and s.skillDuration or nil)
                 if wholeSec~=s.timerWholeSec or s.timerTextMode~="whole" or s.timerVisualGen~=hudGen then
-                    setText(s.timer,tostring(wholeSec))
-                    s.timerWholeSec=wholeSec; s.timerTextMode="whole"; s.timerVisualGen=hudGen
+                    setText(s.timer,(numInt and numInt[wholeSec]) or tostring(wholeSec))
+                    s.timerWholeSec=wholeSec; s.timerTenth=nil; s.timerTextMode="whole"; s.timerVisualGen=hudGen
                 end
             end
             if t>0 or (whipKind and whipKind~="flame") then
@@ -3016,7 +3222,7 @@ function A:UpdateSkillTimers(now,active)
             local targetGroup=s.groupBuffCount==true
             if targetVal~=s.lastTargetCountVal or s.lastTargetCountGen~=hudGen or s.lastTargetCountFontGen~=fontGen or s.lastTargetCountGroup~=targetGroup then
                 s.lastTargetCountVal,s.lastTargetCountGen,s.lastTargetCountFontGen,s.lastTargetCountGroup=targetVal,hudGen,fontGen,targetGroup
-                self:ShowTargetCount(s,targetVal>0 and tostring(targetVal) or "")
+                self:ShowTargetCount(s,targetVal>0 and ((numInt and numInt[targetVal]) or tostring(targetVal)) or "")
             end
             local showProc=procActive and not s.unavailable and not (s.noStackGlow and stack>0) or false
             if showProc or self.procSlots[s] then self:SetProc(s,showProc) end
@@ -3067,33 +3273,50 @@ function A:UpdateSkillTimers(now,active)
                 if label.vabVisible~=visible then labelHidden(label,not visible); label.vabVisible=visible end
                 if visible then
                     local extraSec=left and left>0 and left/1000 or 0
-                    local value
+                    local value,sample
                     if phase then
-                        value=phase
-                        label.extraMode="phase"; label.extraWhole=nil
+                        value=phase; sample="[1/2]"
+                        label.extraMode="phase"; label.extraWhole=nil; label.extraTenth=nil
                     elseif extraSec<=decSec then
-                        value=(approx and "~" or "")..string.format("%.1f",extraSec)
-                        label.extraMode="fine"; label.extraWhole=nil
+                        local tenth=math.floor(extraSec*10+.5)
+                        local approxFlag=approx and true or false
+                        if label.extraMode=="fine" and label.extraTenth==tenth and label.extraApprox==approxFlag and label.extraGen==hudGen and label.extraText then
+                            value=label.extraText
+                        else
+                            if approxFlag then
+                                value=(numTildeDec and numTildeDec[tenth]) or ("~"..((numDec and numDec[tenth]) or string.format("%.1f",extraSec)))
+                            else
+                                value=(numDec and numDec[tenth]) or string.format("%.1f",extraSec)
+                            end
+                            label.extraMode="fine"; label.extraTenth=tenth; label.extraWhole=nil; label.extraApprox=approxFlag; label.extraGen=hudGen; label.extraText=value
+                        end
+                        if tenth<=99 then sample=approxFlag and "~9.9" or "9.9" end
                     else
                         local w=wholeSeconds(extraSec,extraDuration)
                         local approxFlag=approx and true or false
-                        if label.extraMode=="whole" and label.extraWhole==w and label.extraApprox==approxFlag and label.extraGen==hudGen and label.extraFitText then
-                            value=label.extraFitText
+                        if label.extraMode=="whole" and label.extraWhole==w and label.extraApprox==approxFlag and label.extraGen==hudGen and label.extraText then
+                            value=label.extraText
                         else
-                            value=(approxFlag and "~" or "")..tostring(w)
-                            label.extraMode="whole"; label.extraWhole=w; label.extraApprox=approxFlag; label.extraGen=hudGen
+                            if approxFlag then
+                                value=(numTildeInt and numTildeInt[w]) or ("~"..((numInt and numInt[w]) or tostring(w)))
+                            else
+                                value=(numInt and numInt[w]) or tostring(w)
+                            end
+                            label.extraMode="whole"; label.extraWhole=w; label.extraTenth=nil; label.extraApprox=approxFlag; label.extraGen=hudGen; label.extraText=value
                         end
+                        if w<=99 then sample=approxFlag and "~99" or "99" end
                     end
                     setText(label,value)
                     -- Long decimals or unusually high saved values are fitted
                     -- into their own half of the icon, never over the neighbor.
                     local desired=boundedSize(index==2 and cfg.extraLeftSize or cfg.extraRightSize,cfg.extraSize or 16,10,22)
                     if phase then desired=math.min(14,desired) end
-                    if label.extraFitText~=value or label.extraFitSize~=desired or label.extraFitGeneration~=fontGen then
+                    local fitKey=sample or value
+                    if label.extraFitText~=fitKey or label.extraFitSize~=desired or label.extraFitGeneration~=fontGen then
                         local font=self.effectiveFont or self:ResolveFont(cfg.fontFace)
                         local room=phase and 42 or s.extraTimerWidths and s.extraTimerWidths[index] or 30
-                        self:FitCounterText(label,font,cfg.fontStyle,nil,value,desired,room,room,false,phase and "[1/2]" or nil)
-                        label.extraFitText,label.extraFitSize,label.extraFitGeneration=value,desired,fontGen
+                        self:FitCounterText(label,font,cfg.fontStyle,nil,value,desired,room,room,false,sample)
+                        label.extraFitText,label.extraFitSize,label.extraFitGeneration=fitKey,desired,fontGen
                     end
                     local col=index==2 and cfg.secondColor or cfg.thirdColor
                     setTint(label,extraSec,col[1],col[2],col[3])
@@ -3144,25 +3367,18 @@ function A:UpdateUltimate(now)
     local weaponBlocked=self:WrongWeapon(mainState,self.active)
     local ready=cost>0 and ult>=cost and not weaponBlocked
     local m=self.ultimate
+    local numInt=ZeraUI.NumStr and ZeraUI.NumStr.INT
     if m.lastUltVal~=ult or m.lastUltGen~=self.hudVisualGen then
         m.lastUltVal,m.lastUltGen=ult,self.hudVisualGen
-        setText(m.value,tostring(ult))
+        setText(m.value,(numInt and numInt[ult]) or tostring(ult))
     end
     setCost(self.primaryCost,cost,ult,weaponBlocked)
-    local remain,estimate,extra,targets,ultSpan,extraSpan,ultSkillSpan=self:UltDuration(self.active,self.activeRow,now)
-    local ultActive=remain>0
-    local mainToggle=mainState.toggleGroup and self.tracker:ToggleActive(mainState,8,self.active) and mainState.toggleGroup or nil
-    -- Overload stays active after a bar swap. Its ring belongs on the large
-    -- meter whichever bar holds it; the small meter never shows it.
-    local otherState=self.otherCategory and self.slots[3-self.activeRow][6]
-    local ringToggle=mainToggle or (otherState and otherState.toggleGroup=="overload"
-        and self.tracker:ToggleActive(otherState,8,self.otherCategory) and "overload") or nil
+    local remain,estimate,extra,targets,ultSpan,extraSpan,ultSkillSpan,ultActive,ringToggle
     if self.werewolfMode then
         local fury=self.furyPower or 0
         -- Recover the active Rampage timer on reload if the engine exposes
         -- its real 20-second slot effect. Never use a transformation timer.
-        local nativeLeft=GetActionSlotEffectTimeRemaining(8,self.active) or 0
-        local nativeSpan=GetActionSlotEffectDuration(8,self.active) or 0
+        local nativeLeft,nativeSpan=readNativeCached(self,mainState,8,self.active,now,false)
         if nativeLeft>0 and nativeSpan>=19000 and nativeSpan<=21000 then
             self.rampageEnd=now+nativeLeft
         end
@@ -3174,7 +3390,7 @@ function A:UpdateUltimate(now)
         local furyInt=math.floor(fury)
         if m.lastFuryVal~=furyInt or m.lastFuryGen~=self.hudVisualGen then
             m.lastFuryVal,m.lastFuryGen=furyInt,self.hudVisualGen
-            setText(m.furyValue,tostring(furyInt))
+            setText(m.furyValue,(numInt and numInt[furyInt]) or tostring(furyInt))
         end
         if m.furyHidden~=false then labelHidden(m.furyValue,false); m.furyHidden=false end
         if not m.werewolfLayout then self:LayoutUltimateNumbers(true) end
@@ -3197,6 +3413,14 @@ function A:UpdateUltimate(now)
         self:SetTogglePulse(m.aura,false,1)
         ultimateIcon(m,true)
     else
+        remain,estimate,extra,targets,ultSpan,extraSpan,ultSkillSpan=self:UltDuration(self.active,self.activeRow,now)
+        ultActive=remain>0
+        local mainToggle=mainState.toggleGroup and self.tracker:ToggleActive(mainState,8,self.active) and mainState.toggleGroup or nil
+        -- Overload stays active after a bar swap. Its ring belongs on the large
+        -- meter whichever bar holds it; the small meter never shows it.
+        local otherState=self.otherCategory and self.slots[3-self.activeRow][6]
+        ringToggle=mainToggle or (otherState and otherState.toggleGroup=="overload"
+            and self.tracker:ToggleActive(otherState,8,self.otherCategory) and "overload") or nil
         if m.furyHidden~=true then labelHidden(m.furyValue,true); m.furyHidden=true end
         if m.wwControlsShown~=false then
             m.rampageBacking:SetHidden(true); m.furyRing.arc:SetHidden(true); m.rampageInnerRing.arc:SetHidden(true); m.arc:SetHidden(false)
@@ -3289,9 +3513,16 @@ function A:RenderQuickslot(now)
 end
 function A:Render(now)
     self.renderFrame=now
-    if self.hudDueAfter and now>self.hudDueAfter then self:RunDeferredHUD() end
-    -- One coalesced slot refresh per frame (see SlotRefreshEvent).
-    if not self.preview and (self.slotRefreshPending or self.swapPending and now>=self.swapPending.untilTime) then self:RefreshSlots(true) end
+    -- Prefer an inter-tick window for coalesced slot work. At >=120 ms,
+    -- allow it to proceed even if Tick may run later on this frame.
+    local needSlotRefresh=not self.preview and (self.slotRefreshPending or self.swapPending and now>=self.swapPending.untilTime)
+    local tickAge=self.tickFrame and (now-self.tickFrame) or 0
+    local slotWindow=not self.tickFrame or (now>self.tickFrame and (tickAge<80 or tickAge>=120))
+    if needSlotRefresh and slotWindow then
+        self:RefreshSlots(true)
+    elseif self.hudDueAfter and now>self.hudDueAfter and self.tickFrame~=now then
+        self:RunDeferredHUD()
+    end
     -- Reassert hidden alpha if a native fade animation changed it. While
     -- ACTION_BAR_FRAGMENT hides ZO_ActionBar1, its child buttons need no
     -- per-frame GetAlpha() reads; only watch independent controls (Synergy /
@@ -3304,19 +3535,26 @@ function A:Render(now)
         end
     end
     local cfg=self.settings
+    local sets=self.setCooldowns
+    if sets and sets.paintDirty then sets:PaintNow(nil,true) end
     if self.animCount>0 then
         local pressMs,expiryMs,glowStrength,burstStrength=cfg.pressMs,cfg.expiryMs,cfg.glowStrength,cfg.burstStrength
         for s in pairs(self.animated) do renderFlash(s,now,pressMs,expiryMs,glowStrength,burstStrength) end
     end
-    local sets=self.setCooldowns
     if sets and (sets.pillCount or 0)>0 then sets:RenderPills(now) end
     if self.iconTransCount>0 then
-        for slot,t in pairs(self.iconTransitions) do
-            local p=(now-t.at)/135
+        for slot in pairs(self.iconTransitions) do
+            local p=(now-(slot.iconTransAt or now))/135
             if p<0 then p=0 elseif p>1 then p=1 end
             local eased=p*p*(3-2*p)
-            slot.desatNow=t.d+(slot.desatTarget-t.d)*eased; slot.alphaNow=t.a+(slot.alphaTarget-t.a)*eased
-            slot.icon:SetDesaturation(slot.desatNow); slot.icon:SetAlpha(slot.alphaNow)
+            local d=p>=1 and slot.desatTarget or (slot.iconTransD+(slot.desatTarget-slot.iconTransD)*eased)
+            local a=p>=1 and slot.alphaTarget or (slot.iconTransA+(slot.alphaTarget-slot.iconTransA)*eased)
+            if slot.desatNow==nil or math.abs(slot.desatNow-d)>=1/255 or (p>=1 and slot.desatNow~=d) then
+                slot.desatNow=d; slot.icon:SetDesaturation(d)
+            end
+            if slot.alphaNow==nil or math.abs(slot.alphaNow-a)>=1/255 or (p>=1 and slot.alphaNow~=a) then
+                slot.alphaNow=a; slot.icon:SetAlpha(a)
+            end
             if p>=1 then mapSet(self.iconTransitions,slot,nil,"iconTransCount") end
         end
     end
@@ -3385,15 +3623,18 @@ function A:Render(now)
                     if elapsed<260 then
                         if not slot.goldFlashShown then slot.goldFlash:SetHidden(false); slot.goldFlashShown=true end
                         if elapsed<60 then
-                            if not slot.goldFlashHold then slot.goldFlash:SetColor(1,.99,.97,1); slot.goldFlash:SetAlpha(.98); slot.goldFlashHold=true end
+                            if not slot.goldFlashHold then slot.goldFlash:SetColor(1,.99,.97,1); slot.goldFlash:SetAlpha(.98); slot.goldFlashAlpha=.98; slot.goldFlashHold=true end
                         else
                             local p=(elapsed-60)/200
+                            local fa=.98*(1-p)^1.65
                             slot.goldFlashHold=false
-                            slot.goldFlash:SetColor(1,.99-.14*p,.97-.50*p,1)
-                            slot.goldFlash:SetAlpha(.98*(1-p)^1.65)
+                            if slot.goldFlashAlpha==nil or math.abs(slot.goldFlashAlpha-fa)>=1/255 then
+                                slot.goldFlash:SetColor(1,.99-.14*p,.97-.50*p,1)
+                                slot.goldFlash:SetAlpha(fa); slot.goldFlashAlpha=fa
+                            end
                         end
                     elseif slot.goldFlashShown then
-                        slot.goldFlash:SetHidden(true); slot.goldFlash:SetAlpha(0); slot.goldFlashShown=false; slot.goldFlashHold=nil
+                        slot.goldFlash:SetHidden(true); slot.goldFlash:SetAlpha(0); slot.goldFlashShown=false; slot.goldFlashHold=nil; slot.goldFlashAlpha=0
                     end
                 end
                 -- Phase 2 (28..220 ms): rounded DL_OVERLAY champagne frame slamming inward (1.46x -> 1.00x)
@@ -3413,7 +3654,9 @@ function A:Render(now)
                         local dim=math.floor(baseSize*scale+.5)
                         if not slot.goldSnapShown then slot.goldSnap:SetHidden(false); slot.goldSnapShown=true end
                         if slot.goldSnapDim~=dim then slot.goldSnap:SetDimensions(dim,dim); slot.goldSnapDim=dim end
-                        if slot.goldSnapAlpha~=sa then slot.goldSnap:SetAlpha(sa); slot.goldSnapAlpha=sa end
+                        if slot.goldSnapAlpha==nil or math.abs(slot.goldSnapAlpha-sa)>=1/255 or (sa==1 and slot.goldSnapAlpha~=1) then
+                            slot.goldSnap:SetAlpha(sa); slot.goldSnapAlpha=sa
+                        end
                     elseif slot.goldSnapShown then
                         slot.goldSnap:SetHidden(true); slot.goldSnap:SetAlpha(0); slot.goldSnapShown=false; slot.goldSnapAlpha=0
                     end
@@ -3430,7 +3673,9 @@ function A:Render(now)
                     end
                     local la=elapsed<170 and (elapsed-142)/28 or 1
                     local a=la*(.95+.05*math.cos(elapsed*TWO_PI/breathDenom))
-                    slot.goldLoop:SetAlpha(a); slot.loopAlpha=a
+                    if slot.loopAlpha==nil or math.abs(slot.loopAlpha-a)>=1/255 then
+                        slot.goldLoop:SetAlpha(a); slot.loopAlpha=a
+                    end
                 end
                 if elapsed>=260 then
                     self:ClearGoldFx(slot,true)
@@ -3456,7 +3701,7 @@ function A:Render(now)
             if elapsed<0 then elapsed=0 end
             if elapsed>=340 then
                 self:ClearGoldFx(slot,false)
-                if slot.goldLoop and slot.goldLoopShown then slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false end
+                if slot.goldLoop and slot.goldLoopShown then slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false; slot.loopAlpha=nil end
                 mapSet(self.loopExits,slot,nil,"loopExitCount")
                 if slot.hideWhenAnimDone and not (self.animated[slot] and slot.flashExpiry) and not self.loopSlots[slot] then
                     slot.hideWhenAnimDone=nil
@@ -3467,23 +3712,29 @@ function A:Render(now)
                     if elapsed<135 then
                         if not slot.goldFlashShown then slot.goldFlash:SetHidden(false); slot.goldFlashShown=true end
                         if elapsed<42 then
-                            if not slot.goldFlashHold then slot.goldFlash:SetColor(1,.97,.86,1); slot.goldFlash:SetAlpha(.98); slot.goldFlashHold=true end
+                            if not slot.goldFlashHold then slot.goldFlash:SetColor(1,.97,.86,1); slot.goldFlash:SetAlpha(.98); slot.goldFlashAlpha=.98; slot.goldFlashHold=true end
                         else
                             local fp=(elapsed-42)/93
+                            local fa=.98*(1-fp)^1.65
                             slot.goldFlashHold=false
-                            slot.goldFlash:SetColor(1,.97-.14*fp,.86-.42*fp,1)
-                            slot.goldFlash:SetAlpha(.98*(1-fp)^1.65)
+                            if slot.goldFlashAlpha==nil or math.abs(slot.goldFlashAlpha-fa)>=1/255 then
+                                slot.goldFlash:SetColor(1,.97-.14*fp,.86-.42*fp,1)
+                                slot.goldFlash:SetAlpha(fa); slot.goldFlashAlpha=fa
+                            end
                         end
                     elseif slot.goldFlashShown then
-                        slot.goldFlash:SetHidden(true); slot.goldFlash:SetAlpha(0); slot.goldFlashShown=false; slot.goldFlashHold=nil
+                        slot.goldFlash:SetHidden(true); slot.goldFlash:SetAlpha(0); slot.goldFlashShown=false; slot.goldFlashHold=nil; slot.goldFlashAlpha=0
                     end
                 end
                 if slot.goldLoop then
                     if elapsed<135 then
                         if not slot.goldLoopShown then slot.goldLoop:SetHidden(false); slot.goldLoopShown=true end
-                        slot.goldLoop:SetAlpha(.90*(1-elapsed/135)^1.45)
+                        local la=.90*(1-elapsed/135)^1.45
+                        if slot.loopAlpha==nil or math.abs(slot.loopAlpha-la)>=1/255 then
+                            slot.goldLoop:SetAlpha(la); slot.loopAlpha=la
+                        end
                     elseif slot.goldLoopShown then
-                        slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false
+                        slot.goldLoop:SetHidden(true); slot.goldLoop:SetAlpha(1); slot.goldLoopShown=false; slot.loopAlpha=nil
                     end
                 end
                 if slot.goldExit then
@@ -3493,7 +3744,9 @@ function A:Render(now)
                     local dim=math.floor((slot.goldExitSize or math.floor(SIZE*95/64+.5))*scale+.5)
                     if not slot.goldExitShown then slot.goldExit:SetHidden(false); slot.goldExitShown=true end
                     if slot.goldExitDim~=dim then slot.goldExit:SetDimensions(dim,dim); slot.goldExitDim=dim end
-                    if slot.goldExitAlpha~=sa then slot.goldExit:SetAlpha(sa); slot.goldExitAlpha=sa end
+                    if slot.goldExitAlpha==nil or math.abs(slot.goldExitAlpha-sa)>=1/255 or (sa==1 and slot.goldExitAlpha~=1) then
+                        slot.goldExit:SetAlpha(sa); slot.goldExitAlpha=sa
+                    end
                 end
             end
         end
@@ -3657,7 +3910,9 @@ function A:Build()
             self.slots[r][i]=makeSlot(self.root,111+(i-1)*PITCH,36+(r-1)*(SIZE+GAP))
             self:BindSkillTooltip(self.slots[r][i].container,i+2,function() return self.categories and self.categories[row] end)
         end
-        self.slots[r][6]={expiryActive={}} -- invisible ultimate tracking state, one per hotbar
+        local ultSlot={}
+        ultSlot.expiryActive={}
+        self.slots[r][6]=ultSlot -- invisible ultimate tracking state, one per hotbar
     end
     self.skillKeys={}
     for i=1,5 do local l=text(self.root,14,SIZE,20,111+(i-1)*PITCH,164); l:SetText(tostring(i)); self.hotkeys[#self.hotkeys+1]=l; self.skillKeys[i]=l end
@@ -3799,27 +4054,61 @@ function A:PositionArrow()
     local top=36+s.gridY
     local arrowRow=visualRow(self,self.preview and 1 or self.activeRow)
     local rowTop=top+(arrowRow-1)*(s.skillSize+s.gapY)
-    reposition(self.arrow,self.root,left-17,rowTop+(s.skillSize-20)/2)
     local off=not s.showArrow or (not self.preview and self.categories and not self.categories[2])
     local layout=self:ArrowLayout(s,left,top,w)
     local style=layout.style
     local strips,both=style=="Left" or style=="Double",style=="Double"
-    if layout.w then
-        local aw,ah=layout.w,layout.h
-        local ay=rowTop+(s.skillSize-ah)/2
-        self.arrowLarge:SetDimensions(aw,ah)
-        reposition(self.arrowLarge,self.root,style=="Large" and left-5-aw or left-11-aw,ay)
-        if strips then self.stripLeft:SetDimensions(4,s.skillSize); reposition(self.stripLeft,self.root,left-8,rowTop) end
-        if both then
-            self.stripRight:SetDimensions(4,s.skillSize); reposition(self.stripRight,self.root,left+w+4,rowTop)
-            self.arrowRight:SetDimensions(aw,ah); reposition(self.arrowRight,self.root,left+w+11,ay)
+    local hideClassic=off or style~="Classic"
+    local hideLarge=off or style=="Classic"
+    local hideStripL=off or not strips
+    local hideStripR=off or not both
+    local hideArrowR=off or not both
+    if not hideClassic then
+        local c,x,y=self.arrow,left-17,rowTop+(s.skillSize-20)/2
+        if c.vabArrowX~=x or c.vabArrowY~=y then
+            c.vabArrowX,c.vabArrowY=x,y
+            if c.SetAnchorOffsets then c:SetAnchorOffsets(x,y) else reposition(c,self.root,x,y) end
         end
     end
-    self.arrow:SetHidden(off or style~="Classic")
-    self.arrowLarge:SetHidden(off or style=="Classic")
-    self.stripLeft:SetHidden(off or not strips)
-    self.stripRight:SetHidden(off or not both)
-    self.arrowRight:SetHidden(off or not both)
+    if layout.w and not hideLarge then
+        local aw,ah=layout.w,layout.h
+        local ay=rowTop+(s.skillSize-ah)/2
+        local c,x=self.arrowLarge,style=="Large" and left-5-aw or left-11-aw
+        if c.vabArrowW~=aw or c.vabArrowH~=ah then c.vabArrowW,c.vabArrowH=aw,ah; c:SetDimensions(aw,ah) end
+        if c.vabArrowX~=x or c.vabArrowY~=ay then
+            c.vabArrowX,c.vabArrowY=x,ay
+            if c.SetAnchorOffsets then c:SetAnchorOffsets(x,ay) else reposition(c,self.root,x,ay) end
+        end
+        if not hideStripL then
+            local sl,slx,sh=self.stripLeft,left-8,s.skillSize
+            if sl.vabArrowW~=4 or sl.vabArrowH~=sh then sl.vabArrowW,sl.vabArrowH=4,sh; sl:SetDimensions(4,sh) end
+            if sl.vabArrowX~=slx or sl.vabArrowY~=rowTop then
+                sl.vabArrowX,sl.vabArrowY=slx,rowTop
+                if sl.SetAnchorOffsets then sl:SetAnchorOffsets(slx,rowTop) else reposition(sl,self.root,slx,rowTop) end
+            end
+        end
+        if not hideStripR then
+            local sr,srx,sh=self.stripRight,left+w+4,s.skillSize
+            if sr.vabArrowW~=4 or sr.vabArrowH~=sh then sr.vabArrowW,sr.vabArrowH=4,sh; sr:SetDimensions(4,sh) end
+            if sr.vabArrowX~=srx or sr.vabArrowY~=rowTop then
+                sr.vabArrowX,sr.vabArrowY=srx,rowTop
+                if sr.SetAnchorOffsets then sr:SetAnchorOffsets(srx,rowTop) else reposition(sr,self.root,srx,rowTop) end
+            end
+        end
+        if not hideArrowR then
+            local ar,arx=self.arrowRight,left+w+11
+            if ar.vabArrowW~=aw or ar.vabArrowH~=ah then ar.vabArrowW,ar.vabArrowH=aw,ah; ar:SetDimensions(aw,ah) end
+            if ar.vabArrowX~=arx or ar.vabArrowY~=ay then
+                ar.vabArrowX,ar.vabArrowY=arx,ay
+                if ar.SetAnchorOffsets then ar:SetAnchorOffsets(arx,ay) else reposition(ar,self.root,arx,ay) end
+            end
+        end
+    end
+    if self.arrow.vabArrowHidden~=hideClassic then self.arrow.vabArrowHidden=hideClassic; self.arrow:SetHidden(hideClassic) end
+    if self.arrowLarge.vabArrowHidden~=hideLarge then self.arrowLarge.vabArrowHidden=hideLarge; self.arrowLarge:SetHidden(hideLarge) end
+    if self.stripLeft.vabArrowHidden~=hideStripL then self.stripLeft.vabArrowHidden=hideStripL; self.stripLeft:SetHidden(hideStripL) end
+    if self.stripRight.vabArrowHidden~=hideStripR then self.stripRight.vabArrowHidden=hideStripR; self.stripRight:SetHidden(hideStripR) end
+    if self.arrowRight.vabArrowHidden~=hideArrowR then self.arrowRight.vabArrowHidden=hideArrowR; self.arrowRight:SetHidden(hideArrowR) end
 end
 function A:PositionElements()
     local s=self.settings
@@ -3940,8 +4229,9 @@ function A:ApplyLayout()
     font(self.primaryCost,s.ultCostSize); font(self.secondaryCost,math.max(10,s.ultCostSize-5))
     self.primaryCost.ready=nil; self.secondaryCost.ready=nil
     labelHidden(self.primaryCost,not s.showUltCost)
-    self.secondary.container:SetHidden(not s.showBackUlt or not self.otherCategory)
-    labelHidden(self.secondaryCost,not s.showBackUlt or not s.showUltCost or not self.otherCategory)
+    local hideBack=not s.showBackUlt or not self.otherCategory
+    self.secondary.container:SetHidden(hideBack); self.secondary.containerHidden=hideBack
+    labelHidden(self.secondaryCost,hideBack or not s.showUltCost)
     font(self.quick.value,s.quickTimerSize)
     local countSize=boundedSize(s.quickCountSize,12,8,24)
     font(self.quick.sub,countSize)
@@ -4028,7 +4318,8 @@ function A:UpdatePreview()
         self:LayoutUltimateNumbers(false)
     end
     setText(self.ultimate.value,"175")
-    self.secondary.container:SetHidden(not self.settings.showBackUlt)
+    local hideBack=not self.settings.showBackUlt
+    self.secondary.container:SetHidden(hideBack); self.secondary.containerHidden=hideBack
     -- The back ultimate's Overload is active: the large meter shows it.
     ultimateRing(self.ultimate,false,175/125,true,"overload")
     ultimateRing(self.secondary,false,175/100,true)
@@ -4052,7 +4343,7 @@ function A:UpdatePreview()
     setText(self.castName,"Echoing Vigor"); setText(self.castTime,"0.3")
     self.synergy.container:SetHidden(not self.settings.showSynergy); self.synergy.container:SetAlpha(self.settings.synergyOpacity); self.synergy.visual:SetScale(1); self.synergy.visualScale=1; setText(self.synergy.name,"Conduit")
     local icon=GetSlotTexture(3,GetActiveHotbarCategory())
-    if icon and icon~="" then self.synergy.icon:SetTexture(icon); self.castIcon:SetTexture(icon) end
+    if icon and icon~="" then self.synergy.icon:SetTexture(icon); self.castIcon:SetTexture(icon); self.castIconTex=icon end
 end
 function A:ApplySettings()
     self:NormalizeFonts()
@@ -4072,8 +4363,8 @@ function A:ApplySettings()
     if not self.settings.synergyPressFlash or not self.settings.animations then clearFlash(self.synergy); self.synergy.offer=nil; self:WatchSynergy(nil) end
     if not self.settings.enabled then self.preview=false; self.previewWasDisabled=nil end
     if self.preview then self:UpdatePreview() end
-    restoreNative()
     self:RefreshSlots(); self:SyncInactiveSlotBoxes(); self:RefreshSynergy(); self:ApplyVisibility()
+    if self.runtimeEventsInit then self:SyncRuntimeEvents() end
     if self.setCooldowns then self.setCooldowns:ApplyConfig() end
     if self.effectHUD then self.effectHUD:ApplyConfig() end
     self:SyncWidgetScales()
@@ -4128,7 +4419,7 @@ function A:ApplyScopedVisual(scope)
 end
 function A:EnsureSettings()
     if self.settingsRegistered then return end
-    local ok,registered,problem=pcall(ZeraUIRegisterSettings,self)
+    local ok,registered,problem=pcall(ZeraUI.RegisterSettings,self)
     if not ok or not registered then
         if not self.settingsErrorShown then
             d("Zera UI settings unavailable: "..tostring(ok and problem or registered))
@@ -4178,12 +4469,376 @@ function A:ResetCombatSession()
     self.tracker:ResetRuntime(); self:ResetExpiryState(); self:ResetCorpseState()
     self.effectHUD:Invalidate()
 end
+function A:SyncRuntimeEvents()
+    local wasInit=self.runtimeEventsInit
+    local wasActive=self.runtimeEventsActive==true
+    local active=self.settings.enabled and not self.gamepadSuspended and true or false
+    local function reg(ev,fn) if ev then EM:RegisterForEvent(ADDON,ev,fn) end end
+    local function unreg(ev) if ev then EM:UnregisterForEvent(ADDON,ev) end end
+    if (not wasInit and active) or active~=wasActive then
+        self.runtimeEventsActive=active
+        if active then
+            reg(EVENT_PLAYER_COMBAT_STATE,function(_,inCombat)
+                local synced=false
+                if inCombat then
+                    self.setCooldowns:ResetProcCounts(true)
+                    if self.editing then self:FinishEdit(false); synced=true end
+                else
+                    self:FlushCharacterRefresh()
+                end
+                if not synced then
+                    self.setCooldowns:Sync(self.setCooldowns.hudShown)
+                    self.effectHUD:Sync(self.effectHUD.hudShown)
+                end
+                if self.OnAttributeCombatState then self:OnAttributeCombatState(inCombat) end
+            end)
+            reg(EVENT_ACTION_SLOT_ABILITY_USED,function(_,slot) self:OnCast(slot) end)
+            self.cooldownEvents=true
+            reg(EVENT_ACTION_UPDATE_COOLDOWNS,function()
+                self.quickCooldownDirty=true
+                if self.updating and (self.lastCastSlot or self.pendingCast) then
+                    self:OnCastCooldownsUpdated(GetFrameTimeMilliseconds())
+                end
+            end)
+            reg(EVENT_HOTBAR_SLOT_UPDATED,function(_,slot,category)
+                if HOTBAR_CATEGORY_QUICKSLOT_WHEEL and category==HOTBAR_CATEGORY_QUICKSLOT_WHEEL then
+                    self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding(); return
+                end
+                if slot and slot>=3 and slot<=8 then self:SlotRefreshEvent(true,slot,category) end
+            end)
+            -- Preserve the legacy active-slot signal (including runtime morphs).
+            -- Duplicate reports share the same per-category dirty slot.
+            reg(EVENT_ACTION_SLOT_UPDATED,function(_,slot)
+                if not slot or (slot>=3 and slot<=8) then self:SlotRefreshEvent(true,slot,GetActiveHotbarCategory()) end
+            end)
+            reg(EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,function(_,didChange,assignments,category)
+                self:ActiveHotbarRefreshEvent(didChange,assignments,category)
+            end)
+            reg(EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED,function() self:SlotRefreshEvent(false) end)
+            -- Keep allocation, rank, modifier and runtime list notifications separate.
+            local function skillsChanged() self:SkillsChanged() end
+            reg(EVENT_SKILL_LINE_ADDED,skillsChanged)
+            reg(EVENT_SKILLS_FULL_UPDATE,function() self:FullSkillsChanged() end)
+            reg(EVENT_ABILITY_LIST_CHANGED,function() self:AbilityListChanged() end)
+            reg(EVENT_ABILITY_PROGRESSION_RANK_UPDATE,function(_,progression) self:SkillRankChanged(progression) end)
+            reg(EVENT_CRAFTED_ABILITY_RESET,function() self:SkillRankChanged() end)
+            reg(EVENT_SKILL_RESPEC_RESULT,function(_,result) self:SkillRespecResult(result) end)
+            reg(EVENT_ABILITY_PROGRESSION_RESULT,function(_,result)
+                if not ABILITY_PROGRESSION_RESULT_SUCCESS or result==ABILITY_PROGRESSION_RESULT_SUCCESS then self:SkillsChanged() end
+            end)
+            -- Buying or refunding a passive spends or returns skill points.
+            reg(EVENT_SKILL_POINTS_CHANGED,skillsChanged)
+            reg(EVENT_CHAMPION_PURCHASE_RESULT,function() self:SkillModifiersChanged() end)
+            local function refreshGroup() self.tracker:RefreshGroupNames(); self.setCooldowns:RefreshPARoster(false) end
+            reg(EVENT_GROUP_MEMBER_JOINED,refreshGroup)
+            reg(EVENT_GROUP_MEMBER_LEFT,refreshGroup)
+            reg(EVENT_GROUP_UPDATE,refreshGroup)
+            reg(EVENT_RETICLE_TARGET_CHANGED,function()
+                -- Reticle changes invalidate last-known target state on both bars;
+                -- the existing 100 ms tick rechecks the active row safely.
+                self:ResetReticleSkillState()
+                self.tracker:ReticleChanged()
+                self.effectHUD:ReticleChanged()
+                -- Nothing is drawn from the new target's effects before the next
+                -- 100 ms tick, so the tick reads its list once into the shared
+                -- snapshot. A burst of changes (sweeping over a pack) costs one read.
+                -- Without a running tick, read now as before.
+                if self.updating then self.reticleScanPending=true
+                else
+                    self.tracker:ScanUnit("reticleover")
+                    self.setCooldowns:ReticleChanged()
+                end
+            end)
+            reg(EVENT_ACTIVE_WEAPON_PAIR_CHANGED,function(_,_,locked)
+                self.weaponPairLocked=locked==true
+                local outgoing=self.castMode and self.castMode~="gcd" and self.lastCastCategory or nil
+                if outgoing~=nil then self:ClearCast(true) end
+                self:SlotRefreshEvent(false)
+                if self.ClearStalePending then
+                    local activeCat=GetActiveHotbarCategory and GetActiveHotbarCategory() or self.active
+                    self:ClearStalePending(activeCat,outgoing)
+                end
+                if self.setCooldowns and self.setCooldowns.OnWeaponSwap then self.setCooldowns:OnWeaponSwap() end
+            end)
+            reg(EVENT_HOTBAR_SLOT_STATE_UPDATED,function(_,slot,category)
+                local isActive=category==GetActiveHotbarCategory()
+                if isActive and self.active~=category then self:RefreshSlots(true) end
+                -- A slot-state event cannot bypass the category stabilization guard.
+                if slot>=3 and slot<=7 and not self.preview and self.categories then
+                    local row=self.categories[1]==category and 1 or self.categories[2]==category and 2
+                    if not row then return end
+                    local s=self.slots[row][slot-2]
+                    if s.toggleGroup=="banner" then self:RequestBannerToggle() end
+                    if isActive and self.updating then self:UpdateSlotAppearance(s,slot,category) end
+                end
+            end)
+            reg(EVENT_ACTION_SLOT_EFFECT_UPDATE,function(_,category,slot)
+                -- Preserve the last per-bar countdown during the swap transition;
+                -- an early effect event may still describe the outgoing bar.
+                local now=GetFrameTimeMilliseconds()
+                if self.swapTimerUntil and now<self.swapTimerUntil then return end
+                for row=1,2 do
+                    if self.categories[row]==category and slot>=3 and slot<=8 then
+                        local s=slot==8 and self.slots[row][6] or self.slots[row][slot-2]
+                        if s then
+                            if s.nativeTimer then s.nativeTimer.valid=false end
+                            if slot<=7 and s.flameSlot then self.tracker:ObservePowerLashSlot(slot,category,now,category==self.active) end
+                        end
+                    end
+                end
+            end)
+            if EVENT_ACTION_SLOT_EFFECTS_CLEARED then
+                reg(EVENT_ACTION_SLOT_EFFECTS_CLEARED,function() self:InvalidateNativeTimers() end)
+            end
+            if EVENT_ULTIMATE_ABILITY_COST_CHANGED then
+                self.costEvents=true
+                reg(EVENT_ULTIMATE_ABILITY_COST_CHANGED,function() self.costDirty=true end)
+            end
+            do
+                self.wornGearEvents=true
+                local ns=ADDON.."WornGear"
+                -- Only the 14 gear slots that affect equipped sets/weapons (skip poison & costume slots).
+                local wornGearSlots={
+                    [EQUIP_SLOT_HEAD]=true,[EQUIP_SLOT_NECK]=true,[EQUIP_SLOT_CHEST]=true,[EQUIP_SLOT_SHOULDERS]=true,
+                    [EQUIP_SLOT_MAIN_HAND]=true,[EQUIP_SLOT_OFF_HAND]=true,[EQUIP_SLOT_WAIST]=true,[EQUIP_SLOT_LEGS]=true,
+                    [EQUIP_SLOT_FEET]=true,[EQUIP_SLOT_RING1]=true,[EQUIP_SLOT_RING2]=true,[EQUIP_SLOT_HAND]=true,
+                    [EQUIP_SLOT_BACKUP_MAIN]=true,[EQUIP_SLOT_BACKUP_OFF]=true,
+                }
+                EM:RegisterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function(_,_,slot)
+                    if slot and not wornGearSlots[slot] then return end
+                    self:EquipmentChanged(false)
+                end)
+                EM:AddFilterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_WORN)
+                EM:AddFilterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_INVENTORY_UPDATE_REASON,INVENTORY_UPDATE_REASON_DEFAULT)
+            end
+            reg(EVENT_INVENTORY_FULL_UPDATE,function() self:EquipmentChanged(true) end)
+            reg(EVENT_UNIT_DEATH_STATE_CHANGED,function(_,tag,dead)
+                if tag~="player" then return end
+                self:ResetCombatSession()
+                if self.setCooldowns and self.setCooldowns.OnDeathStateChanged then self.setCooldowns:OnDeathStateChanged(dead) else self.setCooldowns:ResetPA(not dead) end
+                if not dead then
+                    self:RequestBannerToggle()
+                    self.tracker:RefreshGroupNames(); self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover"); self:RefreshSynergy()
+                end
+            end)
+            if EVENT_UNIT_DEATH_STATE_CHANGED and REGISTER_FILTER_UNIT_TAG then EM:AddFilterForEvent(ADDON,EVENT_UNIT_DEATH_STATE_CHANGED,REGISTER_FILTER_UNIT_TAG,"player") end
+            reg(EVENT_WEREWOLF_STATE_CHANGED,function() self:WerewolfStateChanged() end)
+            if EVENT_POWER_UPDATE and REGISTER_FILTER_UNIT_TAG then
+                self.powerEvents=true
+                if REGISTER_FILTER_POWER_TYPE then
+                    local function regPower(suffix,powerType,fn)
+                        if not powerType then return end
+                        local ns=ADDON..suffix
+                        EM:RegisterForEvent(ns,EVENT_POWER_UPDATE,fn)
+                        EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
+                        EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_POWER_TYPE,powerType)
+                    end
+                    regPower("PowerUlt",COMBAT_MECHANIC_FLAGS_ULTIMATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
+                        if tag~="player" then return end
+                        self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                        local now=GetFrameTimeMilliseconds()
+                        self.ultPower=value; self.ultMax=maxValue and maxValue>0 and maxValue or self.ultMax or 500; self.powerAt=now
+                    end)
+                    local function onCorePool(_,tag,_,powerType,value,maxValue,effectiveMax)
+                        if tag~="player" then return end
+                        self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                        local now=GetFrameTimeMilliseconds()
+                        self:RememberPower(powerType,value,now)
+                        self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
+                    end
+                    regPower("PowerH",COMBAT_MECHANIC_FLAGS_HEALTH,onCorePool)
+                    regPower("PowerM",COMBAT_MECHANIC_FLAGS_MAGICKA,onCorePool)
+                    regPower("PowerS",COMBAT_MECHANIC_FLAGS_STAMINA,onCorePool)
+                else
+                    reg(EVENT_POWER_UPDATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
+                        if tag~="player" then return end
+                        self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                        local now=GetFrameTimeMilliseconds()
+                        if powerType==COMBAT_MECHANIC_FLAGS_ULTIMATE then
+                            self.ultPower=value; self.ultMax=maxValue and maxValue>0 and maxValue or self.ultMax or 500; self.powerAt=now
+                        elseif powerType==COMBAT_MECHANIC_FLAGS_WEREWOLF then
+                            self:ObserveFury(value,now)
+                        elseif powerType==COMBAT_MECHANIC_FLAGS_MAGICKA or powerType==COMBAT_MECHANIC_FLAGS_STAMINA or powerType==COMBAT_MECHANIC_FLAGS_HEALTH then
+                            self:RememberPower(powerType,value,now)
+                            self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
+                        elseif powerType==COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
+                            self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
+                        end
+                    end)
+                    EM:AddFilterForEvent(ADDON,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
+                end
+            end
+        else
+            self.cooldownEvents=false; self.costEvents=false; self.wornGearEvents=false; self.powerEvents=false
+            unreg(EVENT_PLAYER_COMBAT_STATE)
+            unreg(EVENT_ACTION_SLOT_ABILITY_USED)
+            unreg(EVENT_ACTION_UPDATE_COOLDOWNS)
+            unreg(EVENT_HOTBAR_SLOT_UPDATED)
+            unreg(EVENT_ACTION_SLOT_UPDATED)
+            unreg(EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED)
+            unreg(EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED)
+            unreg(EVENT_SKILL_LINE_ADDED)
+            unreg(EVENT_SKILLS_FULL_UPDATE)
+            unreg(EVENT_ABILITY_LIST_CHANGED)
+            unreg(EVENT_ABILITY_PROGRESSION_RANK_UPDATE)
+            unreg(EVENT_CRAFTED_ABILITY_RESET)
+            unreg(EVENT_SKILL_RESPEC_RESULT)
+            unreg(EVENT_ABILITY_PROGRESSION_RESULT)
+            unreg(EVENT_SKILL_POINTS_CHANGED)
+            unreg(EVENT_CHAMPION_PURCHASE_RESULT)
+            unreg(EVENT_GROUP_MEMBER_JOINED)
+            unreg(EVENT_GROUP_MEMBER_LEFT)
+            unreg(EVENT_GROUP_UPDATE)
+            unreg(EVENT_RETICLE_TARGET_CHANGED)
+            unreg(EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
+            unreg(EVENT_HOTBAR_SLOT_STATE_UPDATED)
+            unreg(EVENT_ACTION_SLOT_EFFECT_UPDATE)
+            unreg(EVENT_ACTION_SLOT_EFFECTS_CLEARED)
+            unreg(EVENT_ULTIMATE_ABILITY_COST_CHANGED)
+            if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then EM:UnregisterForEvent(ADDON.."WornGear",EVENT_INVENTORY_SINGLE_SLOT_UPDATE) end
+            unreg(EVENT_INVENTORY_FULL_UPDATE)
+            unreg(EVENT_UNIT_DEATH_STATE_CHANGED)
+            unreg(EVENT_WEREWOLF_STATE_CHANGED)
+            if EVENT_POWER_UPDATE then
+                if REGISTER_FILTER_POWER_TYPE then
+                    EM:UnregisterForEvent(ADDON.."PowerUlt",EVENT_POWER_UPDATE)
+                    EM:UnregisterForEvent(ADDON.."PowerH",EVENT_POWER_UPDATE)
+                    EM:UnregisterForEvent(ADDON.."PowerM",EVENT_POWER_UPDATE)
+                    EM:UnregisterForEvent(ADDON.."PowerS",EVENT_POWER_UPDATE)
+                else
+                    unreg(EVENT_POWER_UPDATE)
+                end
+            end
+        end
+    end
+    local wantWWPower=active and self.werewolfMode==true
+    if wantWWPower~=(self.wwPowerEventsActive==true) then
+        self.wwPowerEventsActive=wantWWPower
+        if EVENT_POWER_UPDATE and REGISTER_FILTER_UNIT_TAG and REGISTER_FILTER_POWER_TYPE and COMBAT_MECHANIC_FLAGS_WEREWOLF then
+            local ns=ADDON.."PowerWW"
+            if wantWWPower then
+                self.furyAt=nil
+                EM:RegisterForEvent(ns,EVENT_POWER_UPDATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
+                    if tag~="player" then return end
+                    self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                    self:ObserveFury(value,GetFrameTimeMilliseconds())
+                end)
+                EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
+                EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_POWER_TYPE,COMBAT_MECHANIC_FLAGS_WEREWOLF)
+            else
+                EM:UnregisterForEvent(ns,EVENT_POWER_UPDATE)
+            end
+        end
+    end
+    local wantMountPower=active and self.settings.attrMode=="Custom" and self.settings.attrLayout=="Curved"
+    if wantMountPower~=(self.mountPowerEventsActive==true) then
+        self.mountPowerEventsActive=wantMountPower
+        if EVENT_POWER_UPDATE and REGISTER_FILTER_UNIT_TAG and REGISTER_FILTER_POWER_TYPE and COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
+            local ns=ADDON.."PowerMount"
+            if wantMountPower then
+                EM:RegisterForEvent(ns,EVENT_POWER_UPDATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
+                    if tag~="player" then return end
+                    self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                    self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
+                end)
+                EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
+                EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_POWER_TYPE,COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
+            else
+                EM:UnregisterForEvent(ns,EVENT_POWER_UPDATE)
+            end
+        end
+    end
+    local wantQuick=active and self.settings.showQuickslot~=false
+    if wantQuick~=(self.quickEventsActive==true) then
+        self.quickEventsActive=wantQuick
+        if wantQuick then
+            if EVENT_INVENTORY_SINGLE_SLOT_UPDATE and REGISTER_FILTER_BAG_ID and BAG_BACKPACK then
+                self.inventoryEvents=true
+                reg(EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function() self.quickDirty=true end)
+                EM:AddFilterForEvent(ADDON,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
+            end
+            reg(EVENT_ACTIVE_QUICKSLOT_CHANGED,function() self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding() end)
+            reg(EVENT_PERSONALITY_CHANGED,function() self.quickDirty=true; self:RefreshQuickslotBinding() end)
+            if wasInit and wasActive then self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding() end
+        else
+            self.inventoryEvents=false
+            unreg(EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+            unreg(EVENT_ACTIVE_QUICKSLOT_CHANGED)
+            unreg(EVENT_PERSONALITY_CHANGED)
+        end
+    end
+    local wantSynergy=active and self.settings.showSynergy==true
+    if wantSynergy~=(self.synergyEventsActive==true) then
+        self.synergyEventsActive=wantSynergy
+        if wantSynergy then
+            reg(EVENT_SYNERGY_ABILITY_CHANGED,function() self:RefreshSynergy() end)
+            if wasInit and wasActive then self:RefreshSynergy() end
+        else
+            unreg(EVENT_SYNERGY_ABILITY_CHANGED)
+        end
+    end
+    local wantCast=active and (self.settings.showGCD or self.hasExhaustingSlot) and true or false
+    if wantCast~=(self.castEventsActive==true) then
+        self.castEventsActive=wantCast
+        local beginNs,intNs=ADDON.."CastBegin",ADDON.."CastInterrupt"
+        if wantCast then
+            EM:RegisterForEvent(beginNs,EVENT_COMBAT_EVENT,function(_,_,_,_,_,_,_,sourceType,_,targetType,hitValue,_,_,_,sourceUnitId,targetUnitId,abilityId)
+                self:OnCastBegin(abilityId,hitValue,sourceType,targetType,sourceUnitId,targetUnitId)
+            end)
+            EM:AddFilterForEvent(beginNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_BEGIN)
+            EM:AddFilterForEvent(beginNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+            EM:AddFilterForEvent(beginNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+            EM:RegisterForEvent(intNs,EVENT_COMBAT_EVENT,function()
+                if self.castMode and self.castMode~="gcd" then self:CancelCastKeepGcd() end
+            end)
+            EM:AddFilterForEvent(intNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_INTERRUPT)
+            EM:AddFilterForEvent(intNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+            EM:AddFilterForEvent(intNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+            if EVENT_PLAYER_STUNNED_STATE_CHANGED then
+                reg(EVENT_PLAYER_STUNNED_STATE_CHANGED,function(_,stunned)
+                    if stunned and self.castMode and self.castMode~="gcd" then self:CancelCastKeepGcd() end
+                end)
+            end
+        else
+            EM:UnregisterForEvent(beginNs,EVENT_COMBAT_EVENT)
+            EM:UnregisterForEvent(intNs,EVENT_COMBAT_EVENT)
+            unreg(EVENT_PLAYER_STUNNED_STATE_CHANGED)
+        end
+    end
+    local wantWeaponLock=active and self.settings.showGCD and self.settings.castShowHardcasts~=false and true or false
+    if wantWeaponLock~=(self.weaponLockEventsActive==true) then
+        self.weaponLockEventsActive=wantWeaponLock
+        if EVENT_WEAPON_PAIR_LOCK_CHANGED then
+            if wantWeaponLock then
+                self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
+                reg(EVENT_WEAPON_PAIR_LOCK_CHANGED,function(_,locked) self:OnWeaponPairLockChanged(locked) end)
+            else
+                self.weaponPairLocked=false
+                unreg(EVENT_WEAPON_PAIR_LOCK_CHANGED)
+            end
+        end
+    end
+    self.runtimeEventsInit=true
+    if wasInit and active and not wasActive then
+        self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
+        self.powerAt=nil; self.furyAt=nil; self.costDirty=true; self.quickDirty=true; self.quickCooldownDirty=true; self.resourcePools=nil
+        self:ForgetPassives(); Tracker.ResetFormTrust(); self.weaponLoadouts=nil
+        self:InvalidateNativeTimers(); self:ResetCorpseState(); self:ClearCast()
+        self.tracker.syncDirty=true
+        self:RefreshSlots()
+        self:SyncWerewolfMode()
+        self.tracker:RefreshGroupNames()
+        self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover")
+        if self.setCooldowns then self.setCooldowns:Refresh(true) end
+        self:RefreshSynergy()
+    end
+end
 function A:Initialize()
-    ZeraUIAttachDefaults(self,{boundedSize=boundedSize})
-    ZeraUIAttachFonts(self,{addon=ADDON,text=text})
-    ZeraUIAttachSynergy(self,{addon=ADDON,flash=flash,clearFlash=clearFlash,setText=setText,clamp=clamp})
-    ZeraUIAttachCastBar(self,{castTrack=CAST_TRACK,setText=setText,paint=paint})
-    ZeraUIAttachCommands(self,{flash=flash,clearFlash=clearFlash})
+    ZeraUI.AttachDefaults(self,{boundedSize=boundedSize})
+    ZeraUI.AttachFonts(self,{addon=ADDON,text=text})
+    ZeraUI.AttachSynergy(self,{addon=ADDON,flash=flash,clearFlash=clearFlash,setText=setText,clamp=clamp})
+    ZeraUI.AttachCastBar(self,{castTrack=CAST_TRACK,setText=setText,paint=paint})
+    ZeraUI.AttachCommands(self,{flash=flash,clearFlash=clearFlash})
     self:LoadAndMigrateSettings()
     self.tracker=Tracker.New(self.settings.tracking,self.settings.procRules)
     self.tracker.passiveCheck=function(kind) return self:CharacterHasPassive(kind) end
@@ -4203,20 +4858,20 @@ function A:Initialize()
         end)
         skillsData:RegisterCallback("SkillLineAdded",function() self:SkillsChanged() end)
     end
-    self.finder=ZeraUIFinder.New()
+    self.finder=ZeraUI.Finder.New()
     self:Build(); self:RefreshSlots()
-    self.setCooldowns=ZeraUISetCooldowns.New(self,{panel=panel,texture=texture,text=text,path=PATH,
+    self.setCooldowns=ZeraUI.SetCooldowns.New(self,{panel=panel,texture=texture,text=text,path=PATH,
         setText=setText,color=color,hidden=labelHidden})
-    self.effectHUD=ZeraUIEffectHUD.New(self,{panel=panel,texture=texture,text=text,path=PATH,setText=setText,color=color})
-    ZeraUIAttachEditor(self,{panel=panel,texture=texture,text=text,reposition=reposition,path=PATH})
-    ZeraUIAttachEditInspector(self,{path=PATH})
-    ZeraUIAttachStudio(self)
+    self.effectHUD=ZeraUI.EffectHUD.New(self,{panel=panel,texture=texture,text=text,path=PATH,setText=setText,color=color})
+    ZeraUI.AttachEditor(self,{panel=panel,texture=texture,text=text,reposition=reposition,path=PATH})
+    ZeraUI.AttachEditInspector(self,{path=PATH})
+    ZeraUI.AttachStudio(self)
     local attrUI={panel=panel,text=text,texture=texture,path=PATH,reposition=reposition,setText=setText,color=color,hidden=labelHidden}
-    ZeraUIAttachAttributeCore(self,attrUI)
-    ZeraUIAttachAttributes(self,attrUI)
-    ZeraUIAttachCurvedBars(self,{panel=panel,text=text,path=PATH,setText=setText,color=color})
-    ZeraUIAttachCustomBars(self,attrUI)
-    ZeraUIAttachPlayerInteraction(self,{text=text,texture=texture,path=PATH})
+    ZeraUI.AttachAttributeCore(self,attrUI)
+    ZeraUI.AttachAttributes(self,attrUI)
+    ZeraUI.AttachCurvedBars(self,{panel=panel,text=text,path=PATH,setText=setText,color=color})
+    ZeraUI.AttachCustomBars(self,attrUI)
+    ZeraUI.AttachPlayerInteraction(self,{text=text,texture=texture,path=PATH})
     -- Optional AbilityIconsFramework bridge: when AIF is absent, this single
     -- startup type check is the only code that ever executes (zero overhead).
     if type(AbilityIconsFramework)=="table" and type(AbilityIconsFramework.UpdateAllSlots)=="function" and type(SecurePostHook)=="function" then
@@ -4230,213 +4885,33 @@ function A:Initialize()
             self:SyncNativeTimers()
         end
     end)
-    if EVENT_INTERFACE_SETTING_CHANGED and REGISTER_FILTER_SETTING_SYSTEM_TYPE and SETTING_TYPE_UI then
-        EM:AddFilterForEvent(ADDON,EVENT_INTERFACE_SETTING_CHANGED,REGISTER_FILTER_SETTING_SYSTEM_TYPE,SETTING_TYPE_UI)
-    end
+    EVENT_MANAGER:AddFilterForEvent(ADDON,EVENT_INTERFACE_SETTING_CHANGED,REGISTER_FILTER_SETTING_SYSTEM_TYPE,SETTING_TYPE_UI)
     register(EVENT_PLAYER_ACTIVATED,function()
+        if not (self.settings.enabled and not self.gamepadSuspended) then
+            self:EnsureSettings()
+            return
+        end
         self:SyncCanvasScale(); self.armoryRestore=nil; self.gearRefreshPending=nil; self.gearRefreshGen=(self.gearRefreshGen or 0)+1; self.characterRefreshAfterCombat=nil; self:ForgetPassives()
         if self.editing then self:FinishEdit(false) end; self:CloseTrackMenu(); self.setCooldowns:ResetPA(false); self.weaponLoadouts=nil
         self:ResetCombatSession()
         self:EnsureSettings(); self.finder:Stop("Zone changed")
         self.powerAt=nil; self.furyAt=nil; self.quickDirty=true; self.quickCooldownDirty=true; self.swapPending=nil; self.swapTimerUntil=nil
+        self:RequestBannerToggle()
         self:RefreshSlots(); self:SyncWerewolfMode(); self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover"); self:RefreshSynergy(); self:ApplyVisibility(); self.setCooldowns:Refresh(true)
     end)
-    register(EVENT_PLAYER_COMBAT_STATE,function(_,inCombat) if inCombat then self.setCooldowns:ResetProcCounts(); if self.editing then self:FinishEdit(false) end else self:FlushCharacterRefresh() end; self.setCooldowns:Sync(self.setCooldowns.hudShown); self.effectHUD:Sync(self.effectHUD.hudShown) end)
-    register(EVENT_ACTION_SLOT_ABILITY_USED,function(_,slot) self:OnCast(slot) end)
-    if EVENT_ACTION_UPDATE_COOLDOWNS then
-        self.cooldownEvents=true
-        register(EVENT_ACTION_UPDATE_COOLDOWNS,function()
-            self.quickCooldownDirty=true
-            if self.updating and (self.lastCastSlot or self.pendingCast) then
-                self:OnCastCooldownsUpdated(GetFrameTimeMilliseconds())
-            end
-        end)
-    end
-    if EVENT_COMBAT_EVENT and ACTION_RESULT_BEGIN and REGISTER_FILTER_COMBAT_RESULT and REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE and COMBAT_UNIT_TYPE_PLAYER then
-        local ns=ADDON.."CastBegin"
-        EM:RegisterForEvent(ns,EVENT_COMBAT_EVENT,function(_,_,_,_,_,_,_,sourceType,_,targetType,hitValue,_,_,_,sourceUnitId,targetUnitId,abilityId)
-            self:OnCastBegin(abilityId,hitValue,sourceType,targetType,sourceUnitId,targetUnitId)
-        end)
-        EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_BEGIN)
-        EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-        if REGISTER_FILTER_IS_ERROR then EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false) end
-    end
-    if EVENT_COMBAT_EVENT and ACTION_RESULT_INTERRUPT and REGISTER_FILTER_COMBAT_RESULT and REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE and COMBAT_UNIT_TYPE_PLAYER then
-        local ns=ADDON.."CastInterrupt"
-        EM:RegisterForEvent(ns,EVENT_COMBAT_EVENT,function(_,result,isError,_,_,_,_,_,_,targetType)
-            if not isError and result==ACTION_RESULT_INTERRUPT and targetType==COMBAT_UNIT_TYPE_PLAYER and self.castMode and self.castMode~="gcd" then self:CancelCastKeepGcd() end
-        end)
-        EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_INTERRUPT)
-        EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-        if REGISTER_FILTER_IS_ERROR then EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false) end
-    end
-    if EVENT_PLAYER_STUNNED_STATE_CHANGED then
-        register(EVENT_PLAYER_STUNNED_STATE_CHANGED,function(_,stunned)
-            if stunned and self.castMode and self.castMode~="gcd" then self:CancelCastKeepGcd() end
-        end)
-    end
-    if EVENT_WEAPON_PAIR_LOCK_CHANGED then
-        self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
-        register(EVENT_WEAPON_PAIR_LOCK_CHANGED,function(_,locked) self:OnWeaponPairLockChanged(locked) end)
-    end
     if type(SecurePostHook)=="function" and type(ZO_ActionBar_OnActionButtonDown)=="function" then
         -- Never replace or intercept a protected combat input function.
-        pcall(SecurePostHook,"ZO_ActionBar_OnActionButtonDown",function(slot) self:PressedSlot(slot) end)
+        SecurePostHook(_G,"ZO_ActionBar_OnActionButtonDown",function(slot) self:PressedSlot(slot) end)
     end
-    register(EVENT_HOTBAR_SLOT_UPDATED,function(_,slot,category)
-        if HOTBAR_CATEGORY_QUICKSLOT_WHEEL and category==HOTBAR_CATEGORY_QUICKSLOT_WHEEL then
-            self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding(); return
-        end
-        if slot and slot>=3 and slot<=8 then self:SlotRefreshEvent(true,slot,category) end
-    end)
-    -- Preserve the legacy active-slot signal (including runtime morphs).
-    -- Duplicate reports share the same per-category dirty slot.
-    register(EVENT_ACTION_SLOT_UPDATED,function(_,slot)
-        if not slot or (slot>=3 and slot<=8) then self:SlotRefreshEvent(true,slot,GetActiveHotbarCategory()) end
-    end)
-    register(EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,function(_,didChange,assignments,category)
-        self:ActiveHotbarRefreshEvent(didChange,assignments,category)
-    end)
-    register(EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED,function() self:SlotRefreshEvent(false) end)
-    -- Keep allocation, rank, modifier and runtime list notifications separate.
-    local function skillsChanged() self:SkillsChanged() end
-    register(EVENT_SKILL_LINE_ADDED,skillsChanged)
-    register(EVENT_SKILLS_FULL_UPDATE,function() self:FullSkillsChanged() end)
-    register(EVENT_ABILITY_LIST_CHANGED,function() self:AbilityListChanged() end)
-    register(EVENT_ABILITY_PROGRESSION_RANK_UPDATE,function(_,progression) self:SkillRankChanged(progression) end)
-    register(EVENT_CRAFTED_ABILITY_RESET,function() self:SkillRankChanged() end)
-    register(EVENT_SKILL_RESPEC_RESULT,function(_,result) self:SkillRespecResult(result) end)
-    register(EVENT_ABILITY_PROGRESSION_RESULT,function(_,result)
-        if not ABILITY_PROGRESSION_RESULT_SUCCESS or result==ABILITY_PROGRESSION_RESULT_SUCCESS then self:SkillsChanged() end
-    end)
-    -- Buying or refunding a passive spends or returns skill points.
-    register(EVENT_SKILL_POINTS_CHANGED,skillsChanged)
-    register(EVENT_CHAMPION_PURCHASE_RESULT,function() self:SkillModifiersChanged() end)
-    local function refreshGroup() self.tracker:RefreshGroupNames(); self.setCooldowns:RefreshPARoster(false) end
-    register(EVENT_GROUP_MEMBER_JOINED,refreshGroup)
-    register(EVENT_GROUP_MEMBER_LEFT,refreshGroup)
-    register(EVENT_GROUP_UPDATE,refreshGroup)
-    register(EVENT_RETICLE_TARGET_CHANGED,function()
-        -- Reticle changes invalidate last-known target state on both bars;
-        -- the existing 100 ms tick rechecks the active row safely.
-        self:ResetReticleSkillState()
-        self.tracker:ReticleChanged()
-        self.effectHUD:ReticleChanged()
-        -- Nothing is drawn from the new target's effects before the next
-        -- 100 ms tick, so the tick reads its list once into the shared
-        -- snapshot. A burst of changes (sweeping over a pack) costs one read.
-        -- Without a running tick, read now as before.
-        if self.updating then self.reticleScanPending=true
-        else
-            self.tracker:ScanUnit("reticleover")
-            self.setCooldowns:ReticleChanged()
-        end
-    end)
-    register(EVENT_ACTIVE_WEAPON_PAIR_CHANGED,function(_,_,locked)
-        self.weaponPairLocked=locked==true
-        local outgoing=self.castMode and self.castMode~="gcd" and self.lastCastCategory or nil
-        if outgoing~=nil then self:ClearCast(true) end
-        self:SlotRefreshEvent(false)
-        if self.ClearStalePending then
-            local activeCat=GetActiveHotbarCategory and GetActiveHotbarCategory() or self.active
-            self:ClearStalePending(activeCat,outgoing)
-        end
-        if self.setCooldowns and self.setCooldowns.OnWeaponSwap then self.setCooldowns:OnWeaponSwap() end
-    end)
-    register(EVENT_HOTBAR_SLOT_STATE_UPDATED,function(_,slot,category)
-        if category~=GetActiveHotbarCategory() then return end
-        if self.active~=category then self:RefreshSlots(true) end
-        -- A slot-state event cannot bypass the category stabilization guard.
-        if slot>=3 and slot<=7 and not self.preview and self.updating then
-            self:UpdateSlotAppearance(self.slots[self.activeRow][slot-2],slot,category)
-        end
-    end)
-    register(EVENT_ACTION_SLOT_EFFECT_UPDATE,function(_,category,slot)
-        -- Preserve the last per-bar countdown during the swap transition;
-        -- an early effect event may still describe the outgoing bar.
-        local now=GetFrameTimeMilliseconds()
-        if self.swapTimerUntil and now<self.swapTimerUntil then return end
-        for row=1,2 do
-            if self.categories[row]==category and slot>=3 and slot<=8 then
-                local s=slot==8 and self.slots[row][6] or self.slots[row][slot-2]
-                if s then
-                    if s.nativeTimer then s.nativeTimer.valid=false end
-                    if slot<=7 and s.flameSlot then self.tracker:ObservePowerLashSlot(slot,category,now,category==self.active) end
-                end
-            end
-        end
-    end)
-    if EVENT_ACTION_SLOT_EFFECTS_CLEARED then
-        register(EVENT_ACTION_SLOT_EFFECTS_CLEARED,function() self:InvalidateNativeTimers() end)
-    end
-    if EVENT_POWER_UPDATE and REGISTER_FILTER_UNIT_TAG then
-        self.powerEvents=true
-        register(EVENT_POWER_UPDATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
-            if tag~="player" then return end
-            self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
-            local now=GetFrameTimeMilliseconds()
-            if powerType==COMBAT_MECHANIC_FLAGS_ULTIMATE then
-                self.ultPower=value; self.ultMax=maxValue and maxValue>0 and maxValue or self.ultMax or 500; self.powerAt=now
-            elseif powerType==COMBAT_MECHANIC_FLAGS_WEREWOLF then
-                self:ObserveFury(value,now)
-            elseif powerType==COMBAT_MECHANIC_FLAGS_MAGICKA or powerType==COMBAT_MECHANIC_FLAGS_STAMINA or powerType==COMBAT_MECHANIC_FLAGS_HEALTH then
-                self:RememberPower(powerType,value,now)
-                self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
-            elseif powerType==COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
-                self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
-            end
-        end)
-        EM:AddFilterForEvent(ADDON,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
-    end
-    if EVENT_ULTIMATE_ABILITY_COST_CHANGED then
-        self.costEvents=true
-        register(EVENT_ULTIMATE_ABILITY_COST_CHANGED,function() self.costDirty=true end)
-    end
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE and REGISTER_FILTER_BAG_ID and BAG_BACKPACK then
-        self.inventoryEvents=true
-        register(EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function() self.quickDirty=true end)
-        EM:AddFilterForEvent(ADDON,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
-    end
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE and REGISTER_FILTER_BAG_ID and BAG_WORN then
-        self.wornGearEvents=true
-        local ns=ADDON.."WornGear"
-        -- Only the 14 gear slots that affect equipped sets/weapons (skip poison & costume slots).
-        local wornGearSlots={
-            [EQUIP_SLOT_HEAD]=true,[EQUIP_SLOT_NECK]=true,[EQUIP_SLOT_CHEST]=true,[EQUIP_SLOT_SHOULDERS]=true,
-            [EQUIP_SLOT_MAIN_HAND]=true,[EQUIP_SLOT_OFF_HAND]=true,[EQUIP_SLOT_WAIST]=true,[EQUIP_SLOT_LEGS]=true,
-            [EQUIP_SLOT_FEET]=true,[EQUIP_SLOT_RING1]=true,[EQUIP_SLOT_RING2]=true,[EQUIP_SLOT_HAND]=true,
-            [EQUIP_SLOT_BACKUP_MAIN]=true,[EQUIP_SLOT_BACKUP_OFF]=true,
-        }
-        EM:RegisterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function(_,_,slot,_,_,reason)
-            if slot and not wornGearSlots[slot] then return end
-            if not reason or not INVENTORY_UPDATE_REASON_DEFAULT or reason==INVENTORY_UPDATE_REASON_DEFAULT then
-                self:EquipmentChanged(false)
-            end
-        end)
-        EM:AddFilterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_WORN)
-        if REGISTER_FILTER_INVENTORY_UPDATE_REASON and INVENTORY_UPDATE_REASON_DEFAULT then
-            EM:AddFilterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_INVENTORY_UPDATE_REASON,INVENTORY_UPDATE_REASON_DEFAULT)
-        end
-    end
-    register(EVENT_INVENTORY_FULL_UPDATE,function() self:EquipmentChanged(true) end)
-    register(EVENT_ACTIVE_QUICKSLOT_CHANGED,function() self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding() end)
-    register(EVENT_PERSONALITY_CHANGED,function() self.quickDirty=true; self:RefreshQuickslotBinding() end)
     if ZO_COLLECTIBLE_DATA_MANAGER and ZO_COLLECTIBLE_DATA_MANAGER.RegisterCallback then
         ZO_COLLECTIBLE_DATA_MANAGER:RegisterCallback("OnCollectionUpdated",function()
-            self.quickDirty=true; self:RefreshQuickslotBinding()
+            if self.runtimeEventsActive and self.settings.showQuickslot~=false then
+                self.quickDirty=true; self:RefreshQuickslotBinding()
+            end
         end)
     end
-    register(EVENT_SYNERGY_ABILITY_CHANGED,function() self:RefreshSynergy() end)
-    register(EVENT_UNIT_DEATH_STATE_CHANGED,function(_,tag,dead)
-        if tag~="player" then return end
-        self:ResetCombatSession()
-        if self.setCooldowns and self.setCooldowns.OnDeathStateChanged then self.setCooldowns:OnDeathStateChanged(dead) else self.setCooldowns:ResetPA(not dead) end
-        if not dead then self.tracker:RefreshGroupNames(); self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover"); self:RefreshSynergy() end
-    end)
-    if EVENT_UNIT_DEATH_STATE_CHANGED and REGISTER_FILTER_UNIT_TAG then EM:AddFilterForEvent(ADDON,EVENT_UNIT_DEATH_STATE_CHANGED,REGISTER_FILTER_UNIT_TAG,"player") end
     register(EVENT_ARMORY_BUILD_OPERATION_STARTED,function(_,operation,index) self:ArmoryStarted(operation,index) end)
     register(EVENT_ARMORY_BUILD_RESTORE_RESPONSE,function(_,result,index) self:ArmoryResponse(result,index) end)
-    register(EVENT_WEREWOLF_STATE_CHANGED,function() self:WerewolfStateChanged() end)
     register(EVENT_GAMEPAD_PREFERRED_MODE_CHANGED,function() self:GamepadModeChanged() end)
     register(EVENT_GAME_CAMERA_UI_MODE_CHANGED,function() self:SyncWidgetDrag(); self:SyncSkillTooltips() end)
     for _,sceneName in ipairs({"hud","hudui"}) do
@@ -4447,12 +4922,14 @@ function A:Initialize()
     if lootScene then lootScene:RegisterCallback("StateChange",function() self:ApplyVisibility(true) end) end
     SLASH_COMMANDS["/zera"]=function(input) self:Command(input) end
     SLASH_COMMANDS["/zeraui"]=SLASH_COMMANDS["/zera"]
-    ZeraUI_OpenSettings=function()
-        if self.settingsPanel and LibAddonMenu2 and LibAddonMenu2.OpenToPanel then LibAddonMenu2:OpenToPanel(self.settingsPanel)
-        else self:OpenTrackMenu() end
-    end
     self:EnsureSettings()
+    self.gamepadSuspended=not not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
+    self:SyncRuntimeEvents()
     self:ApplySettings()
+end
+function ZeraUI.OpenSettings()
+    if A.settingsPanel and LibAddonMenu2 and LibAddonMenu2.OpenToPanel then LibAddonMenu2:OpenToPanel(A.settingsPanel)
+    elseif A.OpenTrackMenu then A:OpenTrackMenu() end
 end
 EM:RegisterForEvent(ADDON,EVENT_ADD_ON_LOADED,function(_,name)
     if name~=ADDON then return end

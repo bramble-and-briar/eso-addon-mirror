@@ -1,7 +1,5 @@
-2026.11.26
-- Crafting stations now automatically switch to the furnishing tab of any crafting station if your search field isn't empty.
-- Guild trader auto pricing now uses ttc preferred pricing and then rounds down to *99 and anything below 100 up to 99 to keep you on track for financial domination!
-- Stripped out the auto recharge and repair from junk manager into its own more performance refined option. You will need to go into settings panel and turn it on again.. Sorry
-- More localization of functions.
+2026.11.28
+- Enhanced guild spam filter to now also reduce the guild name to "Guild: SPAM" for those that manipulate the guild name into a langthy spammy text while still clickable.
+- Corrected or updated several settings panel feature descriptions to reflect the current reality of what they are doing now =p
 ** POSSIBLE FUTURE OPTIONS **
 - none

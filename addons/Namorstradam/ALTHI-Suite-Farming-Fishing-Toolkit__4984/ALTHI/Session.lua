@@ -94,8 +94,9 @@ function A:RowsAndTotals()
         missingSession = 0, missingStock = 0 }
     for id, item in pairs(self.db.catalog) do
         if self:IsEnabled(id) then
-            local count = self.db.session.counts[id] or 0
-            local stock = self:SessionItemSeen(id) and (self.stock[id] or 0) or 0
+            local count = math.max(0,(self.db.session.counts[id] or 0)-((self.db.session.refinedConsumed or {})[id] or 0))
+            local depleted=count==0 and ((self.db.session.refinedConsumed or {})[id] or 0)>0
+            local stock = not depleted and self:SessionItemSeen(id) and (self.stock[id] or 0) or 0
             local price, source
             if count > 0 or stock > 0 then price, source = self:Price(id) end
             totals.sessionCount = totals.sessionCount + count

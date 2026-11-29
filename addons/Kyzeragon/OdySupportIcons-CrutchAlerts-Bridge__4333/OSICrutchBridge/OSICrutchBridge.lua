@@ -1,6 +1,6 @@
 OSICrutchBridge = {
     name = "OSICrutchBridge",
-    version = "1.0.0",
+    version = "1.1.0",
     OSI = {
         isFakeOSIStub = true, -- So other addons can check it? idk
     }
@@ -10,6 +10,7 @@ local OCB = OSICrutchBridge
 local defaultOptions = {
     size = 128,
     opacity = 0.7,
+    showMessages = true,
 }
 
 
@@ -20,7 +21,7 @@ local queuedMessages = {}
 local function msg(text)
     if (not text) then return end
     text = "|c3bdb5e[OSI-Crutch Bridge] |caaaaaa" .. tostring(text) .. "|r"
-    if (CHAT_ROUNTER) then
+    if (CHAT_ROUTER) then
         CHAT_ROUTER:AddSystemMessage(text)
     else
         table.insert(queuedMessages, text)
@@ -47,7 +48,9 @@ local function BuildBridge()
 
         OSI = OCB.OSI
         isBridging = true
-        msg("Bridge has been built. Addons that optionally use OdySupportIcons will be redirected to CrutchAlerts' icon drawing system.")
+        if (OCB.savedOptions.showMessages) then
+            msg("Bridge has been built. Addons that optionally use OdySupportIcons will be redirected to CrutchAlerts' icon drawing system.")
+        end
     end
 end
 
@@ -56,7 +59,9 @@ local function BurnBridge()
     if (isBridging) then
         OSI = nil
         isBridging = false
-        msg("Bridge has been burned. Addons that use OdySupportIcons will not show their in-world icons.")
+        if (OCB.savedOptions.showMessages) then
+            msg("Bridge has been burned. Addons that use OdySupportIcons will not show their in-world icons.")
+        end
     end
 end
 
@@ -67,9 +72,9 @@ local function OnPlayerActivated()
     -- Show queued messages
     zo_callLater(PrintQueuedMessages, 2000)
 
-    -- Exclude Rockgrove because I don't want to deal with QRH labels
+    -- Exclude Rockgrove because I don't want to deal with QRH labels and KA because of BSC's HowToKynesAegis
     local zoneId = GetZoneId(GetUnitZoneIndex("player"))
-    if (zoneId == 1263) then
+    if (zoneId == 1263 or zoneId == 1196) then
         BurnBridge()
     else
         BuildBridge()

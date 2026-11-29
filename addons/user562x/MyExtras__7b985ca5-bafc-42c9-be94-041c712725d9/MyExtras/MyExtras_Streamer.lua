@@ -47,7 +47,7 @@ Streamer.durationChoices = {
     { name = "5 Minutes",  value = 300  },
     { name = "10 Minutes", value = 600  },
     { name = "30 Minutes", value = 1800 },
-    { name = "∞",          value = 0    },
+    { name = "Until Turned Off", value = 0 },
 }
 
 Streamer.preview  = false
@@ -348,9 +348,9 @@ function Streamer:GetOptions()
             options = {
                 {
                     type    = "toggle",
-                    name    = "Enabled",
+                    name    = "Show Message",
                     preset  = "YES_NO",
-                    tooltip = "Puts your message on screen.",
+                    tooltip = "Puts your message on screen. It turns itself off when your Duration runs out.",
                     getFunc = function() return Streamer.active end,
                     setFunc = function(val) Streamer:SetActive(val) end,
                 },
@@ -427,6 +427,7 @@ function Streamer:GetOptions()
                             type    = "colorpicker",
                             name    = ME.RainbowText("Text Color"),
                             default = defaults.streamerColor,
+                            tooltip = "The color of your message.",
                             sample  = Sample,
                             getFunc = function()
                                 local r, g, b = MessageColor()

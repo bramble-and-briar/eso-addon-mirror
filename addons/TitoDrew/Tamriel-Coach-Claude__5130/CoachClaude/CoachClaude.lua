@@ -1,4 +1,4 @@
--- Coach Claude v1.7.1
+-- Coach Claude v1.7.2
 -- Task list written by the coach (Tasks.lua). Your actions are saved to CoachClaude_SV for the coach to read.
 -- Left-click task: done / undo. Buy tasks the store can act on cycle open -> approved -> done.
 -- Right-click task: menu (approve, done, one partial, skip, remove, reset).
@@ -12,10 +12,11 @@ CoachClaude = CoachClaude or {}
 local CC = CoachClaude
 CC.name = "CoachClaude"
 
-local ROWS, ROW_H, WIDTH, TOP = 22, 22, 600, 88
+local ROWS, ROW_H, WIDTH, TOP = 22, 22, 600, 88   -- defaults; the window is resizable
+local MAX_ROWS, MIN_ROWS, MIN_W, MAX_W = 40, 6, 460, 1100
 local C = { open="FFFFFF", done="66CC66", partial="E8C15A", skip="808080", approved="7FB2FF", head="E8C15A",
             note="A0A0A0", here="5AC8FA", where="C8B48C", prog="9FC5E8", sect="F0E6D2", empty="707070", tab="A0A0A0", tabOn="FFFFFF" }
-local SECT_C = { Crafting="9FC5E8", Buy="7FD3A0", Sell="E8A55A", Listings="E8C15A", Flip="C9A0DC", Other="A0A0A0" }
+local SECT_C = { Crafting="9FC5E8", Buy="7FD3A0", Sell="E8A55A", Listings="E8C15A", Flip="C9A0DC", Intel="5AC8FA", Other="A0A0A0" }
 local BOX = { open="[  ]", done="[x]", partial="[~]", skip="[-]", approved="[A]" }
 
 local function col(hex, s) return "|c" .. hex .. tostring(s) .. "|r" end
@@ -24,7 +25,7 @@ local function fmt(n) return n and ZO_CommaDelimitNumber(n) or "" end
 
 local function groups() return (CoachClaude_Tasks and CoachClaude_Tasks.groups) or {} end
 CC.groups = groups
-local DEFAULT_SECTIONS = { "Crafting", "Buy", "Sell", "Listings", "Flip" }
+local DEFAULT_SECTIONS = { "Crafting", "Buy", "Sell", "Listings", "Flip", "Intel" }
 local function sections() return (CoachClaude_Tasks and CoachClaude_Tasks.sections) or DEFAULT_SECTIONS end
 
 -- state entry: nil (open) or { s = "done"|"partial"|"skip"|"remove", qty = n, have = n, t = ts }
@@ -283,7 +284,7 @@ function CC.Refresh()
     (removed > 0 and col(C.note, "  (" .. removed .. " removed)") or ""))
   CC.fold:SetText(CC.sv.collapsed and "[+]" or "[-]")
   if CC.sv.collapsed then
-    for i = 1, ROWS do CC.rows[i]:SetHidden(true) end
+    for i = 1, MAX_ROWS do CC.rows[i]:SetHidden(true) end
     for _, t in ipairs(CC.tabs or {}) do t:SetHidden(true) end
     if CC.gear then CC.gear:SetHidden(true) end
     CC.sub:SetHidden(true); CC.pager:SetText("")
@@ -294,11 +295,12 @@ function CC.Refresh()
   if CC.gear then CC.gear:SetHidden(false) end
   local dry = CC.sv.rules and CC.sv.rules.dry
   CC.sub:SetText(col(C.note, gen .. "   |   left-click: done   right-click: more") .. (dry and col("9FC5E8", "   |   dry run") or ""))
-  local pages = math.max(1, math.ceil(#lines / ROWS))
+  local nrows = CC.nrows or ROWS
+  local pages = math.max(1, math.ceil(#lines / nrows))
   CC.page = zo_clamp(CC.page or 1, 1, pages)
-  local first, shown = (CC.page - 1) * ROWS, 0
-  for i = 1, ROWS do
-    local row, line = CC.rows[i], lines[first + i]
+  local first, shown = (CC.page - 1) * nrows, 0
+  for i = 1, MAX_ROWS do
+    local row, line = CC.rows[i], (i <= nrows) and lines[first + i] or nil
     row.line = line
     if line then
       row:SetFont((line.kind == "section" or line.kind == "store") and "ZoFontWinH5" or (line.kind == "head" and "ZoFontGameBold" or "ZoFontGame"))
@@ -350,6 +352,17 @@ local function taskMenu(ctrl, t)
   ShowMenu(ctrl)
 end
 
+-- width and rows per page from the saved size
+function CC.ApplySize()
+  local size = CC.sv.size or {}
+  local w = zo_clamp(size.w or WIDTH, MIN_W, MAX_W)
+  CC.nrows = zo_clamp(size.rows or ROWS, MIN_ROWS, MAX_ROWS)
+  if CC.win then CC.win:SetWidth(w) end
+  for _, r in ipairs(CC.rows or {}) do r:SetWidth(w - 24) end
+  CC.page = 1
+  CC.Refresh()
+end
+
 local function buildUI()
   local wm = WINDOW_MANAGER
   local win = wm:CreateTopLevelWindow("CoachClaudeWindow")
@@ -361,6 +374,13 @@ local function buildUI()
   if p then win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, p.x, p.y)
   else win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0) end
   win:SetHandler("OnMoveStop", function(self) CC.sv.pos = { x = self:GetLeft(), y = self:GetTop() } end)
+  win:SetResizeHandleSize(8)
+  win:SetDimensionConstraints(MIN_W, 40, MAX_W, TOP + MAX_ROWS * ROW_H + 34)
+  win:SetHandler("OnResizeStop", function(self)
+    local rows = zo_clamp(math.floor((self:GetHeight() - TOP - 34) / ROW_H), MIN_ROWS, MAX_ROWS)
+    CC.sv.size = { w = zo_clamp(math.floor(self:GetWidth()), MIN_W, MAX_W), rows = rows }
+    CC.ApplySize()
+  end)
 
   local bg = wm:CreateControlFromVirtual("$(parent)BG", win, "ZO_DefaultBackdrop")
   bg:SetAnchorFill(win)
@@ -408,13 +428,19 @@ local function buildUI()
   end
 
   CC.rows = {}
-  for i = 1, ROWS do
+  for i = 1, MAX_ROWS do
     local r = wm:CreateControl("$(parent)Row" .. i, win, CT_LABEL)
     r:SetFont("ZoFontGame")
     r:SetDimensions(WIDTH - 24, ROW_H)
     r:SetAnchor(TOPLEFT, win, TOPLEFT, 12, TOP + (i - 1) * ROW_H)
     r:SetMouseEnabled(true)
-    r:SetHandler("OnMouseEnter", function(self) if self.line then tooltip(self, self.line.kind == "task" and taskTip(self.line.task) or self.line.tip) end end)
+    r:SetMaxLineCount(1); r:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)   -- long rows end in "..."; hover shows them whole
+    r:SetHandler("OnMouseEnter", function(self)
+      if not self.line then return end
+      local tip = self.line.kind == "task" and taskTip(self.line.task) or self.line.tip
+      if self:WasTruncated() then tip = self.line.text .. ((tip and tip ~= "") and ("\n\n" .. tip) or "") end
+      tooltip(self, tip)
+    end)
     r:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
     r:SetHandler("OnMouseUp", function(self, button, upInside)
       if not upInside or not self.line then return end
@@ -455,16 +481,70 @@ local function buildUI()
   CC.pager:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -12, -6)
   CC.pager:SetHandler("OnMouseUp", function(_, button)
     CC.page = (CC.page or 1) + ((button == MOUSE_BUTTON_INDEX_RIGHT) and -1 or 1)
-    local pages = math.max(1, math.ceil(#(CC.lines or {}) / ROWS))
+    local pages = math.max(1, math.ceil(#(CC.lines or {}) / (CC.nrows or ROWS)))
     if CC.page > pages then CC.page = 1 elseif CC.page < 1 then CC.page = pages end
     CC.Refresh()
   end)
+  CC.ApplySize()
 end
 
 function CC.ToggleSettings()
   if CC.view == "settings" then CC.view = nil else CC.view = "settings" end
   CC.page = 1
   CC.Refresh()
+end
+
+-- Active crafting writs (quest steps), saved for your coach so a check can see what they need.
+-- ESO keeps this only in the quest journal; no other addon saves it.
+local function snapshotWrits()
+  local out = { t = GetTimeStamp(), quests = {} }
+  for i = 1, (MAX_JOURNAL_QUESTS or 25) do
+    if IsValidQuestIndex(i) and GetJournalQuestType(i) == QUEST_TYPE_CRAFTING then
+      local q = { name = GetJournalQuestName(i), steps = {} }
+      for step = 1, GetJournalQuestNumSteps(i) do
+        for c = 1, GetJournalQuestNumConditions(i, step) do
+          local text, cur, max, isFail, isComplete, _, isVisible = GetJournalQuestConditionInfo(i, step, c)
+          if text and text ~= "" and isVisible ~= false and not isFail then
+            q.steps[#q.steps + 1] = { text = text, cur = cur, max = max, done = isComplete or nil }
+          end
+        end
+      end
+      out.quests[#out.quests + 1] = q
+    end
+  end
+  CC.sv.writs = out
+end
+CC.SnapshotWrits = snapshotWrits
+
+local function writsChanged()
+  if CC.writTimer then return end
+  CC.writTimer = true
+  zo_callLater(function() CC.writTimer = nil; snapshotWrits() end, 500)
+end
+
+-- Right-click an item in your bags or bank: "Send to Coach" saves it for your next check.
+local function sendToCoach(bag, slot)
+  local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
+  if not link or link == "" then return end
+  local name = zo_strformat("<<1>>", GetItemLinkName(link))
+  local _, count = GetItemInfo(bag, slot)
+  local inbox = CC.sv.inbox
+  inbox[#inbox + 1] = { link = link, name = name, count = count or 1, t = GetTimeStamp() }
+  while #inbox > 50 do table.remove(inbox, 1) end
+  d("[Coach Claude] Sent to your coach: " .. name .. " - it will be in your next check.")
+end
+
+local function hookInventoryMenu()
+  if CC.menuHooked or not (ZO_PostHook and ZO_InventorySlot_ShowContextMenu and ZO_Inventory_GetBagAndIndex) then return end
+  ZO_PostHook("ZO_InventorySlot_ShowContextMenu", function(slotControl)
+    local bag, slot = ZO_Inventory_GetBagAndIndex(slotControl)
+    if not bag or not slot or not GetItemLink(bag, slot) or GetItemLink(bag, slot) == "" then return end
+    zo_callLater(function()
+      AddMenuItem("Send to Coach", function() sendToCoach(bag, slot) end)
+      ShowMenu(slotControl)
+    end, 0)
+  end)
+  CC.menuHooked = true
 end
 
 local function slash(arg)
@@ -498,6 +578,8 @@ local function onLoaded(_, addon)
     if type(v) == "string" then CC.sv.state[id] = { s = v, t = GetTimeStamp() } end
   end
   CC.sv.base = CC.sv.base or {}; CC.sv.folded = CC.sv.folded or {}
+  CC.sv.inbox = CC.sv.inbox or {}
+  hookInventoryMenu()
   CC.Store.Init()
   CC.sv.lastGenerated = CoachClaude_Tasks and CoachClaude_Tasks.generated
   -- baseline inventory per task the first time a plan is seen
@@ -521,6 +603,9 @@ local function onLoaded(_, addon)
       zo_callLater(function() CC.pending = false; CC.Refresh() end, 500)
     end
   end)
+  for _, ev in ipairs({ EVENT_PLAYER_ACTIVATED, EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED, EVENT_QUEST_CONDITION_COUNTER_CHANGED }) do
+    if ev then EVENT_MANAGER:RegisterForEvent(CC.name .. "Writs", ev, writsChanged) end
+  end
   if CC.sv.visible then CC.Show(true) end
 end
 

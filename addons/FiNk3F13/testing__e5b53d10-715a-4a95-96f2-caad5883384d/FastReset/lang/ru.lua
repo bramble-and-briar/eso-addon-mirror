@@ -1,0 +1,2 @@
+-- English fallback: lang/en.lua is loaded before this file.
+-- No ru translation is available; keep the English strings.

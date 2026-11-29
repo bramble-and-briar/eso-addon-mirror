@@ -1,4 +1,5 @@
 -- MANA Bank — Русский
+local MANABank = MANABank
 local L = MANABank.L
 
 local function plural(n, one, few, many)

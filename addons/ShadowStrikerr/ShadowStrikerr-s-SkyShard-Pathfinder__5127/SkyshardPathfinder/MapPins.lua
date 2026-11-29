@@ -44,8 +44,30 @@ function addon.RefreshMapPins(settings, colorKey)
     end
 end
 
+local hiddenMapPinsGroup
+
+local function updateCollectedMapPins(settings)
+    local id = _G.pinType_Skyshards_done
+    if not id then return end
+    local enabled = manager:IsCustomPinEnabled(id)
+    if settings.showCollected == false then
+        if enabled then
+            hiddenMapPinsGroup = id
+            manager:SetCustomPinEnabled(id, false)
+            manager:RefreshCustomPins(id)
+        end
+    elseif hiddenMapPinsGroup == id then
+        hiddenMapPinsGroup = nil
+        if not enabled then
+            manager:SetCustomPinEnabled(id, true)
+            manager:RefreshCustomPins(id)
+        end
+    end
+end
+
 function addon.UpdateMapPinVisibility(settings)
     if not manager then return end
+    updateCollectedMapPins(settings)
     for _, group in ipairs(groups) do
         local visible = not settings.arrowsOnly and settings[group.visibility]
         if group.visible ~= visible then
@@ -58,11 +80,17 @@ function addon.UpdateMapPinVisibility(settings)
     if listening == shouldListen then return end
     listening = shouldListen
     if shouldListen then
-        EVENT_MANAGER:RegisterForEvent(eventName, EVENT_SKYSHARDS_UPDATED, function()
+        local function refresh()
             addon.RefreshMapPins(settings)
+            addon.InvalidateMapTooltip()
+        end
+        EVENT_MANAGER:RegisterForEvent(eventName, EVENT_SKYSHARDS_UPDATED, refresh)
+        EVENT_MANAGER:RegisterForEvent(eventName, EVENT_ACHIEVEMENT_UPDATED, function(_, id)
+            if GetSkyshardAchievementZoneId(id) > 0 then refresh() end
         end)
     else
         EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_SKYSHARDS_UPDATED)
+        EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_ACHIEVEMENT_UPDATED)
     end
 end
 
@@ -120,14 +148,14 @@ local followAction = {
     callback = function(pin)
         local id, tag = getTargetTag(pin)
         if not id then return end
-        local zoneIndex = GetCurrentMapZoneIndex()
-        if tag then
-            addon.FollowShard(id, tag.collected, tag.entrance, zoneIndex)
-        else
-            local entrance = zoneIndex and zoneIndex > 0 and addon.GetShardEntrances(zoneIndex)[id]
-            local collected = GetSkyshardDiscoveryStatus(id) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED
-            addon.FollowShard(id, collected, entrance, zoneIndex)
+        if addon.IsFollowingShard(id) then
+            addon.ClearSelectedShard()
+            return
         end
+        local zoneIndex = GetCurrentMapZoneIndex()
+        local entrance = tag and tag.entrance
+        if not tag and zoneIndex and zoneIndex > 0 then entrance = addon.GetShardEntrances(zoneIndex)[id] end
+        addon.FollowShard(id, addon.GetShardCollectionStatus(id) == true, entrance, zoneIndex)
     end,
 }
 
@@ -157,14 +185,14 @@ local function registerGroup(group, settings)
             if hint and hint ~= "" then
                 tooltip:AddLine(string.format("(%d) %s", tag.ordinal, hint), "ZoFontGame", 1, 0.95, 0.8)
             end
-            local status = group.collected and "Collected" or "Uncollected"
+            local status = addon.GetShardCollectionStatus(tag.id) and "Collected" or "Uncollected"
             local kind = getShardLocationType(zoneIndex, tag.id)
             tooltip:AddLine(kind and (kind .. " / " .. status) or status, "ZoFontGame", .88, .88, .88)
             if tag.entrance then
                 tooltip:AddLine(tag.entrance.name or "Entrance", "ZoFontGame", .65, .87, .9)
             end
             if addon.IsFollowingShard(tag.id) then
-                tooltip:AddLine("SkyShard Pathfinder - Following", "ZoFontGame", .96, .82, .47)
+                tooltip:AddLine("SkyShard Pathfinder - Following (click to stop)", "ZoFontGame", .96, .82, .47)
             else
                 tooltip:AddLine("SkyShard Pathfinder - Click to set target", "ZoFontGame", .65, .87, .9)
             end

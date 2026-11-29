@@ -1,6 +1,5 @@
-2026.11.27
-- Final(i think) scroll image. It's best color I could get to balance all addon elements without losing the scroll and going zos standard flat black.
-- Adjuster header color slightly to compensate for scroll change.
+2026.11.28
+- Final scroll image. It's all I can do while keeping the scroll. You will see its equally annoying to look at for all colors, no racism here!
 
 ** POSSIBLE FUTURE OPTIONS **
 - fix name length issue

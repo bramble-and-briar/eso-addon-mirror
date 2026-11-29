@@ -59,7 +59,7 @@ function A:OpenStandaloneSettings()
         local viewport=WINDOW_MANAGER:CreateControl(nil,window,CT_CONTROL)
         viewport:SetAnchor(TOPLEFT,window,TOPLEFT,22,112); viewport:SetAnchor(BOTTOMRIGHT,window,BOTTOMRIGHT,-44,-60)
         viewport:SetAutoRectClipChildren(true)
-        local body=WINDOW_MANAGER:CreateControl(nil,viewport,CT_CONTROL); body:SetDimensions(850,1390)
+        local body=WINDOW_MANAGER:CreateControl(nil,viewport,CT_CONTROL); body:SetDimensions(850,2380)
         local function Text(text,y,height,font)
             local label=self:Label(body,font); label:SetAnchor(TOPLEFT,body,TOPLEFT,0,y)
             label:SetDimensions(840,height); label:SetMaxLineCount(4); label:SetWrapMode(TEXT_WRAP_MODE_TRUNCATE)
@@ -102,7 +102,47 @@ function A:OpenStandaloneSettings()
         local import=self:MenuButton(body,L('GOLD_IMPORT_BUTTON'),830,function() self:ConfirmGoldImport() end)
         import:SetAnchor(TOPLEFT,body,TOPLEFT,0,1276)
         Text(L('GOLD_IMPORT_HELP'),1312,76,'ZoFontGameSmall')
-        local maxOffset=math.max(0,1390-(window:GetHeight()-172))
+        window.cartography=self:MenuButton(body,'',830,function() self:SetCartographyEnabled(not self:CartographyState().enabled) end)
+        window.cartography:SetAnchor(TOPLEFT,body,TOPLEFT,0,1396)
+        local control=self:MenuButton(body,L('CARTO_CHECK'),830,function() self:CartographySummary() end)
+        control:SetAnchor(TOPLEFT,body,TOPLEFT,0,1436)
+        window.cartographyPins=self:MenuButton(body,'',830,function() self:SetCartographyPins(self:CartographyState().pins==false) end)
+        window.cartographyPins:SetAnchor(TOPLEFT,body,TOPLEFT,0,1476)
+        Text(L('CARTO_PIN_DEPENDENCY'),1510,45,'ZoFontGameSmall')
+        window.biteNotice=self:MenuButton(body,'',830,function() self:SetBiteOption('fishingBiteNotice',self.db.options.fishingBiteNotice==false) end)
+        window.biteNotice:SetAnchor(TOPLEFT,body,TOPLEFT,0,1570)
+        window.biteSound=self:MenuButton(body,'',830,function() self:SetBiteOption('fishingBiteSound',self.db.options.fishingBiteSound==false) end)
+        window.biteSound:SetAnchor(TOPLEFT,body,TOPLEFT,0,1610)
+        window.farmMode=self:MenuButton(body,'',830,function() self:SetNormalFarmMode(not self:FarmRateState().enabled) end)
+        window.farmMode:SetAnchor(TOPLEFT,body,TOPLEFT,0,1660)
+        Text(L('FARM_HELP'),1698,70,'ZoFontGameSmall')
+        window.characterWindows=self:MenuButton(body,'',830,function() self:SetCharacterWindowMode(not self:WindowProfileState().perCharacter) end)
+        window.characterWindows:SetAnchor(TOPLEFT,body,TOPLEFT,0,1784)
+        Text(L('WINDOW_CHARACTER_HELP'),1822,70,'ZoFontGameSmall')
+        window.waymarks=self:MenuButton(body,'',830,function() self:SetWaymarksVisible(not self:WaymarkState().enabled) end)
+        window.waymarks:SetAnchor(TOPLEFT,body,TOPLEFT,0,1910)
+        Text(L('WAY_HELP'),1948,96,'ZoFontGameSmall')
+        window.waymarkStyle=self:MenuButton(body,'',830,function() self:CycleWaymarkStyle() end)
+        window.waymarkStyle:SetAnchor(TOPLEFT,body,TOPLEFT,0,2050)
+        Text(L('WAY_STYLE_HELP'),2088,60,'ZoFontGameSmall')
+        window.waymarkOpacityLabel=Text('',2160,28,'ZoFontGameSmall')
+        local track=WINDOW_MANAGER:CreateControl(nil,body,CT_TEXTURE)
+        track:SetAnchor(TOPLEFT,body,TOPLEFT,6,2210); track:SetDimensions(798,3); track:SetColor(0.65,0.6,0.4,0.6)
+        window.waymarkOpacity=WINDOW_MANAGER:CreateControl(nil,body,CT_SLIDER)
+        local opacity=window.waymarkOpacity
+        opacity:SetAnchor(TOPLEFT,body,TOPLEFT,0,2195); opacity:SetDimensions(810,30)
+        opacity:SetOrientation(ORIENTATION_HORIZONTAL); opacity:SetMouseEnabled(true)
+        opacity:SetMinMax(0,100); opacity:SetValueStep(1)
+        opacity:SetThumbTexture('EsoUI/Art/Miscellaneous/scrollbox_elevator.dds',
+            'EsoUI/Art/Miscellaneous/scrollbox_elevator_disabled.dds',
+            'EsoUI/Art/Miscellaneous/scrollbox_elevator.dds',16,26,0,0,1,1)
+        opacity:SetHandler('OnValueChanged',function(_,value)
+            if not window.waymarkOpacitySync then self:SetWaymarkOpacity(value/100) end
+        end)
+        Text(L('WAY_OPACITY_HELP'),2232,64,'ZoFontGameSmall')
+        local diary=self:MenuButton(body,L('DIARY_TITLE'),830,function() self:OpenFieldDiary() end)
+        diary:SetAnchor(TOPLEFT,body,TOPLEFT,0,2318)
+        local maxOffset=math.max(0,2380-(window:GetHeight()-172))
         local slider=self:MakeSlider("ALTHIMainSettingsSlider",window,116,-64,function(value)
             window.offset=value; body:ClearAnchors(); body:SetAnchor(TOPLEFT,viewport,TOPLEFT,0,-value)
         end)
@@ -155,5 +195,26 @@ function A:RegisterLAM()
     options[#options+1]={type='header',name=L('GOLD_MODULE')}
     options[#options+1]={type='button',name=L('GOLD_IMPORT_BUTTON'),func=function() self:ConfirmGoldImport() end}
     options[#options+1]={type='description',text=L('GOLD_IMPORT_HELP')}
+    options[#options+1]={type='checkbox',name=L('CARTO_ENABLE'),getFunc=function() return self:CartographyState().enabled end,
+        setFunc=function(v) self:SetCartographyEnabled(v) end}
+    options[#options+1]={type='button',name=L('CARTO_CHECK'),func=function() self:CartographySummary() end}
+    options[#options+1]={type='checkbox',name=L('CARTO_MAP_PINS'),tooltip=L('CARTO_PIN_DEPENDENCY'),
+        getFunc=function() return self:CartographyState().pins~=false end,setFunc=function(v) self:SetCartographyPins(v) end}
+    options[#options+1]={type='checkbox',name=L('FISH_BITE_SETTING'),tooltip=L('FISH_BITE_HELP'),
+        getFunc=function() return self.db.options.fishingBiteNotice~=false end,setFunc=function(v) self:SetBiteOption('fishingBiteNotice',v) end}
+    options[#options+1]={type='checkbox',name=L('FISH_BITE_SOUND'),
+        getFunc=function() return self.db.options.fishingBiteSound~=false end,setFunc=function(v) self:SetBiteOption('fishingBiteSound',v) end}
+    options[#options+1]={type='checkbox',name=L('FARM_MODE'),tooltip=L('FARM_HELP'),
+        getFunc=function() return self:FarmRateState().enabled end,setFunc=function(v) self:SetNormalFarmMode(v) end}
+    options[#options+1]={type='checkbox',name=L('WINDOW_CHARACTER_MODE'),tooltip=L('WINDOW_CHARACTER_HELP'),
+        getFunc=function() return self:WindowProfileState().perCharacter end,setFunc=function(v) self:SetCharacterWindowMode(v) end}
+    options[#options+1]={type='slider',name=L('WAY_OPACITY'),tooltip=L('WAY_OPACITY_HELP'),min=0,max=100,step=1,
+        getFunc=function() return self:WaymarkOpacity()*100 end,setFunc=function(value) self:SetWaymarkOpacity(value/100) end}
+    options[#options+1]={type='dropdown',name=L('WAY_STYLE'),tooltip=L('WAY_STYLE_HELP'),
+        choices={L('WAY_STONE'),L('WAY_WOOD'),L('WAY_RANDOM')},choicesValues={'stone','wood','random'},
+        getFunc=function() return self:WaymarkStyle() end,setFunc=function(value) self:SetWaymarkStyle(value) end}
+    options[#options+1]={type='checkbox',name=L('WAY_VISIBLE'),tooltip=L('WAY_HELP'),
+        getFunc=function() return self:WaymarkState().enabled end,setFunc=function(v) self:SetWaymarksVisible(v) end}
+    options[#options+1]={type='button',name=L('DIARY_TITLE'),func=function() self:OpenFieldDiary() end}
     lam:RegisterOptionControls("ALTHIOptions",options)
 end

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="SI_BINDING_CATEGORY_ECA">
+            <Action name="ECA_TOGGLE_DASHBOARD"><Down>ESOCharacterAudit_QuickAccess.Invoke('dashboard')</Down></Action>
+            <Action name="ECA_OPEN_GOALS"><Down>ESOCharacterAudit_QuickAccess.Invoke('goals')</Down></Action>
+            <Action name="ECA_OPEN_QUESTS"><Down>ESOCharacterAudit_QuickAccess.Invoke('quests')</Down></Action>
+        </Category>
+    </Layer>
+</Bindings>

@@ -1,7 +1,7 @@
 -- Bounded dated trade data supplements old totals; it never replaces cash books.
 local A=ALTHarvestItems
 local function now() return GetTimeStamp() end
-local keys={'GOLD_PERIOD_ALL','GOLD_PERIOD_TODAY','GOLD_PERIOD_YESTERDAY','GOLD_PERIOD_7','GOLD_PERIOD_14','GOLD_PERIOD_30','GOLD_PERIOD_WEEK'}
+local keys={'GOLD_PERIOD_ALL','GOLD_PERIOD_TODAY','GOLD_PERIOD_YESTERDAY','GOLD_PERIOD_7','GOLD_PERIOD_14','GOLD_PERIOD_30','GOLD_PERIOD_WEEK','GOLD_PERIOD_LAST_WEEK'}
 function A:GoldPeriodState()
     local g=self:GoldState()
     g.tradePeriods=g.tradePeriods or {since=now(),sales={},costs={}}

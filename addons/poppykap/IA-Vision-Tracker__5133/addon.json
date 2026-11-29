@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/poppykap/IA-Vision-Tracker__5133",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "poppykap",
+  "canonical_id": "esoui:5133",
+  "category_id": "22",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5133",
+  "deleted": false,
+  "directories": [
+    "IAVisionTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5133/",
+  "fingerprint": "5437b2ba960a79753c7526f769d9c3f89a2451480222b71111d3001d31f413a7",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18906.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5133",
+  "source_url": "https://www.esoui.com/downloads/info5133-IAVisionTracker.html",
+  "stats": {
+    "downloads": 8,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "IA Vision Tracker",
+  "updated_at": 1795919992000,
+  "version": "1"
+}

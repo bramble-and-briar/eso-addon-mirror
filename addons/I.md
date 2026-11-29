@@ -9,6 +9,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [I Summon Thee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/I-Summon-Thee__1582) | manavortex | PC / Mac | 0.3b |
 | [I Would Like Auto Run on Console](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/I-Would-Like-Auto-Run-on-Console__47d6c0f1-6f87-46d0-b1a3-3b896b0e2d56) | Vixen_Hunny | Console | — |
 | [I'm Calling U - Don't miss notification and chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/I-m-Calling-U---Don-t-miss-notification-and-chat__3147) | tdenc | PC / Mac | 0.6.0 |
+| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 1 |
 | [IAH Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/IAH-Test__2e7370ba-81d3-4bb3-8b0b-2bff4a943421) | Gamer_sa22 | Console | — |
 | [IC The Next Boss (Imperial City Spawn Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/IC-The-Next-Boss-Imperial-City-Spawn-Tracker__2552) | ownedbynico | PC / Mac | 1.3.0 |
 | [Iconoxe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/grovex_fr/Iconoxe__3623) | grovex_fr | PC / Mac | 4600 |
@@ -132,7 +133,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Item Finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Item-Finder__1541) | Rhyono | PC / Mac | 1.31 |
 | [Item Finder (PTS)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Item-Finder-PTS__1980) | Rhyono | PC / Mac | 1.31 |
 | [Item Quality as Text](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cavalier07/Item-Quality-as-Text__745) | Cavalier07 | PC / Mac | 1.3.0 |
-| [Item Saver Lite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Item-Saver-Lite__4335) | atharti | PC / Mac | 2.6 |
+| [Item Saver Lite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Item-Saver-Lite__4335) | atharti | PC / Mac | 2.7 |
 | [Item Scripting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Amerlite/Item-Scripting__2089) | Amerlite | PC / Mac | 2.3 |
 | [Item Set Browser](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Item-Set-Browser__1480) | code65536 | PC / Mac | 4.7.3 |
 | [Item Set Collection Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/Item-Set-Collection-Tracker__2816) | zelenin | PC / Mac | 0.4.1 |

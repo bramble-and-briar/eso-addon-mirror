@@ -2,12 +2,14 @@
 
 **AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game on my own accounts before it goes up, and I maintain it. Please report any problem in the comments.
 
-> **New:** this addon now requires [Fury's Addons Menu](https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html), a free library like LibAddonMenu-2.0. Minion 3 does not install libraries for you, so if the addon stops loading after this update, install it from the link or in Minion.
+> **New:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) is out (optional): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each. In Minion, search for Fury's Command Center. Fury's Addons Menu is retired: you can uninstall it.
 
 Make your other accounts on this PC match your main one: game settings, keybinds, chat look, addon settings
 and window layout, plus character builds you can load onto any character on any account.
 
-**Requires:** LibAddonMenu-2.0 (version 43 or newer) and [Fury's Addons Menu](https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html) (version 1.3.0 or newer), which gives all of Fury's addons the Fury sidebar and `/fury`. Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI. Without them, this addon will not load.
+**Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
+
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
 Everything starts turned off. Nothing changes on any account until you turn it on there.
 
@@ -96,6 +98,7 @@ A keybind to open the window is under Controls > Keybindings > Fury's Account Sy
 
 ## More from Fury
 
+- [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [Fury's Guild Toolset](https://www.esoui.com/downloads/info5063.html): an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.
 - [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
@@ -105,4 +108,7 @@ All free on ESOUI and in Minion.
 
 ## Credits
 
-By Furyous. Thanks to the authors of Synced Account Settings and Wizard's Wardrobe, whose addons showed which game functions do the job.
+By Furyous.
+
+- Account Sync is built from the idea of **Synced Account Settings** by Jodynn, kept alive by Masteroshi430. The code is my own; thank you for the idea.
+- **Wizard's Wardrobe** by STUDLETON, ownedbynico and JN_Slevin showed which game functions do the job.

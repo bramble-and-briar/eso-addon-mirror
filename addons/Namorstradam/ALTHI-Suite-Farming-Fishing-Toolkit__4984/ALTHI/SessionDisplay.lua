@@ -96,7 +96,7 @@ function A:Refresh()
     self:SetTabEmphasis(self.activityButtons[1],self.db.ui.activity=='resources')
     self:SetTabEmphasis(self.activityButtons[2],self.db.ui.activity=='fishing')
     self:SetTabEmphasis(self.refiningTab,self.db.ui.activity=='refining')
-    for i,button in ipairs(self.goldTabs or {}) do self:SetTabEmphasis(button,(self.db.ui.goldTab or 'overview')==({'overview','characters'})[i]) end
+    for i,button in ipairs(self.goldTabs or {}) do self:SetTabEmphasis(button,(self.db.ui.goldTab or 'overview')==({'overview','characters','live'})[i]) end
     for i,button in ipairs(self.refiningViews or {}) do self:SetTabEmphasis(button,(i==2)==(self.db.ui.refiningLifetime==true)) end
 end
 local create=A.CreateWindow

@@ -84,11 +84,13 @@ local CODE_HOURS_AFTER_START = 2   -- the invite code works until this long afte
 local MAX_GROUP = 12
 
 Events.columns = {
-    { title = "Signed up as", width = 130, tip = "The role on the sign-up sheet (Tank, Healer, DPS, MT, Plar, Standby, Attendees...)." },
-    { title = "Name on sheet", width = 220, tip = "The name on the sign-up sheet: a Discord name, or an @name." },
-    { title = "Account", width = 200, tip = "Their ESO @account. Matched to a member of your guilds or friends by name (also when the name is only close and one account fits), written on the sheet as \"Name (@Account)\", or the one you picked with right-click > Set account." },
-    { title = "Status", width = 300, tip = "In group, online (in one of your guilds or on your friends list), or offline and for how long." },
-    { title = "Group role", width = 100, tip = "The role they picked in the group (from the group window)." },
+    { title = "Signed up as", width = 120, tip = "The role on the sign-up sheet (Tank, Healer, DPS, MT, Plar, Standby, Attendees...)." },
+    { title = "Name on sheet", width = 190, tip = "The name on the sign-up sheet: a Discord name, or an @name." },
+    { title = "Account", width = 190, tip = "Their ESO @account. Matched to a member of your guilds or friends by name (also when the name is only close and one account fits), written on the sheet as \"Name (@Account)\", or the one you picked with right-click > Set account." },
+    -- 1.34.13: their guild rank
+    { title = "Rank", width = 130, tip = "Their rank in your guild. In several of your guilds: the rank in a guild ticked under Guilds to advertise in (Events settings), else the first one; hover the row for the others. Empty for friends who aren't in your guilds." },
+    { title = "Status", width = 230, tip = "In group, online (in one of your guilds or on your friends list), or offline and for how long." },
+    { title = "Group role", width = 90, tip = "The role they picked in the group (from the group window)." },
     { title = "CP", width = 70, tip = "Their champion points, while they are in your group. Red when under the post's CP requirement." },
 }
 
@@ -930,7 +932,7 @@ function Events:BuildIndex()
         local known = index[key]
         if not known then
             size = size + 1
-            index[key] = { name = name, status = status, secs = secs or 0, notes = note and { note } or {} }
+            index[key] = { name = name, status = status, secs = secs or 0, notes = note and { note } or {}, ranks = {} }
         else
             if known.status == PLAYER_STATUS_OFFLINE and status ~= PLAYER_STATUS_OFFLINE then
                 known.status = status
@@ -943,8 +945,11 @@ function Events:BuildIndex()
     end
     for _, guildId in ipairs(U.GetGuildIds()) do
         for i = 1, GetNumGuildMembers(guildId) do
-            local name, note, _, status, secs = GetGuildMemberInfo(guildId, i)
+            local name, note, rankIndex, status, secs = GetGuildMemberInfo(guildId, i)
             Add(name, status, secs, note ~= "" and note or nil)
+            -- 1.34.13: their rank in each of your guilds, for the Rank column
+            local ranks = index[Norm(name)].ranks
+            ranks[#ranks + 1] = { guildId = guildId, rank = GetFinalGuildRankName(guildId, rankIndex) }
         end
     end
     for i = 1, GetNumFriends() do
@@ -1330,6 +1335,21 @@ local function CpText(info, minCP)
     return tostring(info.cp)
 end
 
+-- The Rank column: the rank in a guild you advertise events in, else in the first of your
+-- guilds they are in; and, when they are in several, every one of them for the row's tip.
+function Events:RankText(account, index)
+    local known = account and index[Norm(account)]
+    if not known or #known.ranks == 0 then return "", nil end
+    local pick = known.ranks[1]
+    for _, r in ipairs(known.ranks) do
+        if self.sv.adGuilds[r.guildId] then pick = r; break end
+    end
+    if #known.ranks == 1 then return pick.rank, nil end
+    local all = {}
+    for _, r in ipairs(known.ranks) do all[#all + 1] = r.rank .. " in " .. U.GuildName(r.guildId) end
+    return pick.rank, "Ranks: " .. table.concat(all, ", ") .. "."
+end
+
 function Events:TabRows()
     if not self.sv.enabled then return {} end
     local state = self:State()
@@ -1350,16 +1370,19 @@ function Events:TabRows()
         if (minCP or 0) > 0 and info.cp and info.cp < minCP then
             tip = (tip and (tip .. "\n") or "") .. string.format("Under the CP requirement (%d).", minCP)
         end
+        local rank, rankTip = self:RankText(info.account, state.index)
+        if rankTip then tip = (tip and (tip .. "\n") or "") .. rankTip end
         local row = {
-            cells = { info.section.name, person.raw, accountText, info.statusText, info.groupRole and (ROLE_NAME[info.groupRole] or "-") or "", CpText(info, minCP) },
+            cells = { info.section.name, person.raw, accountText, rank, info.statusText, info.groupRole and (ROLE_NAME[info.groupRole] or "-") or "", CpText(info, minCP) },
             tooltip = tip,
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, self:MenuItems(info, state))
     end
     for _, info in ipairs(state.walkIns) do
+        local rank, rankTip = self:RankText(info.account, state.index)
         local row = {
-            cells = { "|cB4B0D8Not signed up|r", "", info.account, "|c5EE6A0In group|r", ROLE_NAME[info.groupRole] or "-", CpText(info, minCP) },
-            tooltip = "In your group but not on the sign-up sheet, or not matched to a sign-up yet.",
+            cells = { "|cB4B0D8Not signed up|r", "", info.account, rank, "|c5EE6A0In group|r", ROLE_NAME[info.groupRole] or "-", CpText(info, minCP) },
+            tooltip = "In your group but not on the sign-up sheet, or not matched to a sign-up yet." .. (rankTip and ("\n" .. rankTip) or ""),
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, GT.Report.ContactItems(info.account))
     end
@@ -1408,16 +1431,16 @@ function Events:TabFooter()
 end
 
 function Events:TabExportLines()
-    local lines = { "Signed up as\tDiscord name\tAccount\tStatus\tGroup role\tCP" }
+    local lines = { "Signed up as\tDiscord name\tAccount\tRank\tStatus\tGroup role\tCP" }
     local state = self.sv.enabled and self:State()
     if not state then return lines end
     local function Plain(text) return (tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")) end
     for _, info in ipairs(state.entries) do
-        lines[#lines + 1] = table.concat({ info.section.name, info.person.raw, info.account or "", Plain(info.statusText),
+        lines[#lines + 1] = table.concat({ info.section.name, info.person.raw, info.account or "", (self:RankText(info.account, state.index)), Plain(info.statusText),
             info.groupRole and (ROLE_NAME[info.groupRole] or "") or "", info.cp and tostring(info.cp) or "" }, "\t")
     end
     for _, info in ipairs(state.walkIns) do
-        lines[#lines + 1] = table.concat({ "Not signed up", "", info.account, "In group", ROLE_NAME[info.groupRole] or "", info.cp and tostring(info.cp) or "" }, "\t")
+        lines[#lines + 1] = table.concat({ "Not signed up", "", info.account, (self:RankText(info.account, state.index)), "In group", ROLE_NAME[info.groupRole] or "", info.cp and tostring(info.cp) or "" }, "\t")
     end
     return lines
 end

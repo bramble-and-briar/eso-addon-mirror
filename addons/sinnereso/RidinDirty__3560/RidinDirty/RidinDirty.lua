@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.11.26",
+	version = "2026.11.28",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -722,7 +722,7 @@ local function RDInitializeControls()
 			{
 				type = "checkbox",
 				name = "Junk Manager",
-				tooltip = "Marks & sells all trash, monster trophy's, rare fish and ornates plus enabled options below and self cleans junk list",
+				tooltip = "Marks and sells all trash, monster trophy's, rare fish, ornates and enabled options below. Also self cleans junk list and repairs gear at merchants",
 				getFunc = function() return RD.acctVars.junkManager end,
 				setFunc = function(value) RD.JunkManagerToggle(value) end,
 				width = "half",
@@ -789,7 +789,7 @@ local function RDInitializeControls()
 			{
 				type = "checkbox",
 				name = "DESTROY LQ Stolen Items",
-				tooltip = "DESTROYS all newly looted low quality stolen items(not crafting materials) of white quality or less valued < 60 and indicate carried value for the professional thief",
+				tooltip = "DESTROYS all newly looted low quality stolen items(not crafting materials) of white quality or less valued < 60 and indicate carried value, for the professional thief",
 				getFunc = function() return RD.acctVars.destroyLQStolen end,
 				setFunc = function(value) RD.acctVars.destroyLQStolen = (value) end,
 				disabled = function() return not RD.acctVars.junkManager end,
@@ -828,10 +828,10 @@ local function RDInitializeControls()
 			{
 				type = "checkbox",
 				name = "Loot Manager",
-				tooltip = "Outputs group loot to chat and filters out most trash and anything below selected quality with a minimal whitelist & TTC values everywhere",
+				tooltip = "Outputs group loot to chat and filters out most trash and anything below selected quality with a minimal whitelist and TTC values everywhere",
 				getFunc = function() return RD.acctVars.lootManager end,
 				setFunc = function(value) RD.lootManagerToggle(value) end,
-				warning = "NOT compatible with Loot Log. Requires LibCharacterKnowledge to detect what is knownst on other characters & TTC for pricing data",
+				warning = "NOT compatible with Loot Log. Requires LibCharacterKnowledge to detect what is knownst on other characters and TTC for pricing data",
 			},
 			{
 				type = "dropdown",
@@ -851,7 +851,7 @@ local function RDInitializeControls()
 			{
 				type = "dropdown",
 				name = "TTC Preferred Pricing",
-				tooltip = "With loot manager enabled shows TTC values everywhere. Also used for auto pricing with trader enhancements. Fallback to listing average if no preferred data",
+				tooltip = "Preferred pricing for all features to use unless otherwise specified. Fallback to listing average if no preferred data",
 				choices = {"Suggested Price", "Sales Average", "List Average", "List Minimum", "List Maximum"},
 				choicesValues = {"SuggestedPrice", "SaleAvg", "Avg", "Min", "Max"},
 				getFunc = function() return RD.acctVars.ttcPricing end,
@@ -865,10 +865,10 @@ local function RDInitializeControls()
 			{
 				type = "checkbox",
 				name = "Trader Enhancements",
-				tooltip = "Adds QoL trader features including trader cycling, auto pricing(ttc preferred rounded down *99), auto last search, listing counts & totals",
+				tooltip = "Adds QoL trader features including trader cycling, auto pricing(ttc preferred rounded down *99), auto last search, listing counts and totals",
 				getFunc = function() return RD.acctVars.traderEnhance end,
 				setFunc = function(value) RD.TraderEnhanceToggle(value) end,
-				warning = "NOT compatible with AwesomeGuildStore. Requires LibCharacterKnowledge to detect what is knownst on other characters & TTC for pricing data",
+				warning = "NOT compatible with AwesomeGuildStore. Requires LibCharacterKnowledge to detect what is knownst on other characters and TTC for pricing data",
 			},
 		},
 	},
@@ -916,7 +916,7 @@ local function RDInitializeControls()
 			{
 				type = "checkbox",
 				name = "PvP Personal / Group Kill Feed",
-				tooltip = "Enables personal / group kill feed including personal total daily killing blows, deaths and ratio% in cyrodiil, imperial city, battlegrounds & adds a forward camp reuse timer to cyrodiil map",
+				tooltip = "Enables personal / group kill feed including personal total daily killing blows, deaths and ratio% in cyrodiil, imperial city and battlegrounds",
 				getFunc = function() return RD.acctVars.pvpKillFeed end,
 				setFunc = function(value) RD.PvpKillFeedToggle(value) end,
 				warning = "Audio feedback only if ingame global kill feed is enabled",
@@ -925,7 +925,7 @@ local function RDInitializeControls()
 			{
 				type = "button",
 				name = "CLEAR & SET",
-				tooltip = "Set to current time for daily reset & clear daily statistics for pvp personal kill feed",
+				tooltip = "Set to current time for daily reset and clear daily statistics for pvp personal kill feed",
 				func = function() RD.SetClearKillFeed(true) end,
 				disabled = function() return not RD.acctVars.pvpKillFeed end,
 				isDangerous = true,
@@ -968,21 +968,21 @@ local function RDInitializeControls()
 	{
 		type = "checkbox",
 		name = "Lock Armory Save Build",
-		tooltip = "Locks armory save build button from accidental use",
+		tooltip = "Locks armory save build button from accidental use and adds a clickable lock button to the armory window",
 		getFunc = function() return RD.acctVars.lockArmory end,
 		setFunc = function(value) RD.LockArmoryToggle(value) end,
 	},
 	{
 		type = "checkbox",
 		name = "Stack Attribute Bars",
-		tooltip = "Stacks all default attribute bars into a tight pyramid above the ability bars. Does not modify anything else and works well with UI scaling.",
+		tooltip = "Stacks all default attribute bars into a tight pyramid above the ability bars. Does not modify anything else and works well with UI scaling",
 		getFunc = function() return RD.acctVars.stackAttributes end,
 		setFunc = function(value) RD.StackAttributesToggle(value) end,
 	},
 	{
 		type = "checkbox",
 		name = "Log Companion Info",
-		tooltip = "Logs companion rapport changes to chat with display of current / maximum rapport & notifies on companion death",
+		tooltip = "Logs companion rapport changes to chat with display of current / maximum rapport and notifies on companion death",
 		getFunc = function() return RD.acctVars.companionRapport end,
 		setFunc = function(value) RD.CompanionRapportToggle(value) end,
 	},
@@ -996,7 +996,7 @@ local function RDInitializeControls()
 	{
 		type = "checkbox",
 		name = "Guild Spam Filter",
-		tooltip = "Filters most guild spam down to a single small line leaving only the guild link incase you might want to click it.",
+		tooltip = "Filters most guild spam down to a single small line leaving only the still clickable guild link labeled [Guild: SPAM]",
 		getFunc = function() return RD.acctVars.spamFilter end,
 		setFunc = function(value) RD.SpamFilterToggle(value) end,
 	},
@@ -1252,7 +1252,7 @@ local function OnPlayerActivated()
 		local origFormat = CHAT_ROUTER:GetRegisteredMessageFormatters()[EVENT_CHAT_MESSAGE_CHANNEL]
 		CHAT_ROUTER:RegisterMessageFormatter(EVENT_CHAT_MESSAGE_CHANNEL, function(channelType, fromName, text, isCustomerService, fromDisplayName)
 			if RD.acctVars.spamFilter then
-				text = string.gsub(text, ".-(|H.:guild:.-|h.-|h).*", "[SPAM]: %1")
+				text = string.gsub(text, ".-(|H.:guild:.-|h)(.-)(|h).*", "%1SPAM%3")
 			end
 			local text = string.gsub(text, "|H.:item:.-|h.-|h", function(itemLink)
 				local itemNeeded = IsKnowledgeUnknown(itemLink)
@@ -2203,11 +2203,11 @@ function RD.JunkManagerToggle(toggle)
 		EVENT_MANAGER:RegisterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, JunkManager)
 		EVENT_MANAGER:AddFilterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 		EVENT_MANAGER:AddFilterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_IS_NEW_ITEM, true)
-		EVENT_MANAGER:RegisterForEvent("RidinDirtyRepair", EVENT_OPEN_STORE, AutoSellRepair)
+		EVENT_MANAGER:RegisterForEvent("RidinDirtyJunk", EVENT_OPEN_STORE, AutoSellRepair)
 	else
 		RD.acctVars.junkManager = toggle
 		EVENT_MANAGER:UnregisterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
-		EVENT_MANAGER:UnregisterForEvent("RidinDirtyRepair", EVENT_OPEN_STORE)
+		EVENT_MANAGER:UnregisterForEvent("RidinDirtyJunk", EVENT_OPEN_STORE)
 		ReloadUI()
 	end
 end
@@ -2976,7 +2976,7 @@ local function ChatterMonitor(eventCode, optionCount, debugSource)
 		choiceNames[i] = choiceName
 		choiceNumbers[i] = choiceNumber
 	end
-	if ChatterWhiteList(GetChatterOption(1)) and (choiceNames[2] == nil or choiceNumbers[2] == 3800) then
+	if (choiceNames[2] == nil or choiceNumbers[2] == 3800) and ChatterWhiteList(GetChatterOption(1)) then
 		if HasWritQuest() then
 			ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Skip dialogs disabled while writs active.")
 		else
@@ -3490,7 +3490,7 @@ local function RDInitializeSettings()
 		EVENT_MANAGER:RegisterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, JunkManager)
 		EVENT_MANAGER:AddFilterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 		EVENT_MANAGER:AddFilterForEvent("RidinDirtyJunk", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_IS_NEW_ITEM, true)
-		EVENT_MANAGER:RegisterForEvent("RidinDirtyRepair", EVENT_OPEN_STORE, AutoSellRepair)
+		EVENT_MANAGER:RegisterForEvent("RidinDirtyJunk", EVENT_OPEN_STORE, AutoSellRepair)
 	end
 	if RD.acctVars.lockArmory then
 		ARMORY_KEYBOARD.keybindStripDescriptor[2].enabled = false

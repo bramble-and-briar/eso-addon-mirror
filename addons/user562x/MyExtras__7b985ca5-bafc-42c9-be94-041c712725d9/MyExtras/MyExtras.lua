@@ -1,6 +1,6 @@
 MyExtras = {}
 MyExtras.name = "MyExtras"
-MyExtras.version = "9.7"
+MyExtras.version = "13"
 MyExtras.savedVariables = nil
 MyExtras.charVariables = nil
 MyExtras.defaults = {
@@ -17,18 +17,22 @@ MyExtras.features = {}
 --------------------------------------------------
 -- Settings Details
 --------------------------------------------------
-MyExtras.SAVED_ACCOUNT_TIP   = "Account wide: the same on all your characters."
+MyExtras.SAVED_ACCOUNT_TIP   = "Account-wide: the same on all your characters."
 MyExtras.SAVED_CHARACTER_TIP = "Per character: set separately on each of your characters."
 MyExtras.CHARACTER_SETTINGS_TIP = "On: this character has its own settings. Off: it uses your account settings."
 
 local SOCIAL_MENU  = "Social"
-local MENU_ORDER   = { "ActionBar", "Trackers", "Gear", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity" }
-local SOCIAL_ORDER = { "FriendsStatus", "ChatTravel", "TitleLoop", "GuildLoop", "Streamer" }
-local NESTED       = { "Performance" }
+local HUD_MENU     = "HUD"
+local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity" }
+local HUD_ORDER    = { "Trackers", "Streamer" }
+local SOCIAL_ORDER = { "FriendsStatus", "ChatTravel", "TitleLoop", "GuildLoop" }
+local NESTED       = { "Performance", "Meter", "GroupFrames", "GroupShare" }
 
 local ICON_SETTINGS = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_settings.dds"
 local ICON_MENU     = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_misc.dds"
 local ICON_SOCIAL   = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_contacts.dds"
+local ICON_HUD      = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_uiGraphics.dds"
+local ICON_INFO     = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_help.dds"
 
 local FRAME_GREY = { r = 0.55, g = 0.55, b = 0.55 }
 
@@ -129,14 +133,14 @@ function MyExtras:ChatPrefix(feature, icon)
 end
 
 function MyExtras:CallGame(name, ...)
-    local fn = rawget(_G, name)
-    if type(fn) ~= "function" then return false end
     if IsPrivateFunction and IsPrivateFunction(name) then return false end
     if IsProtectedFunction and IsProtectedFunction(name) then
         if type(CallSecureProtected) ~= "function" then return false end
         local ok, done = pcall(CallSecureProtected, name, ...)
         return ok and done ~= false
     end
+    local fn = rawget(_G, name)
+    if type(fn) ~= "function" then return false end
     return (pcall(fn, ...))
 end
 
@@ -496,7 +500,7 @@ local MY_ADDONS = {
     {
         name        = "AutoConsume",
         title       = "AutoConsume",
-        description = "Uses your food, drinks and experience and Alliance Point boosts for you.",
+        description = "Uses your food and drinks, plus your XP and AP boosts, for you.",
     },
     {
         name        = "VerticalBuffsDebuffs",
@@ -609,7 +613,37 @@ function MyExtras:InfoMenu()
     return {
         type    = "submenu",
         name    = "Info",
-        tooltip = "How to reach me, and my other addons.",
+        icon    = ICON_INFO,
+        tooltip = "How to contact me, plus my other addons.",
+        options = options,
+    }
+end
+
+--------------------------------------------------
+-- HUD
+--------------------------------------------------
+local function AddPages(options, list)
+    for j = 1, #list do
+        local option = list[j]
+        if type(option) == "table" and option.type == "submenu" then option.icon = nil end
+        options[#options + 1] = option
+    end
+end
+
+function MyExtras:HudMenu()
+    local options = {}
+    if self.Trackers and type(self.Trackers.GetOptions) == "function" then AddPages(options, self.Trackers:GetOptions()) end
+    if self.QualityOfLife and type(self.QualityOfLife.HudPages) == "function" then AddPages(options, self.QualityOfLife:HudPages()) end
+    if self.Meter and type(self.Meter.GetOptions) == "function" then AddPages(options, self.Meter:GetOptions()) end
+    if self.GroupFrames and type(self.GroupFrames.GetOptions) == "function" then AddPages(options, self.GroupFrames:GetOptions()) end
+    if self.GroupShare and type(self.GroupShare.GetOptions) == "function" then AddPages(options, self.GroupShare:GetOptions()) end
+    if self.Streamer and type(self.Streamer.GetOptions) == "function" then AddPages(options, self.Streamer:GetOptions()) end
+    if #options == 0 then return nil end
+    return {
+        type    = "submenu",
+        name    = "HUD",
+        icon    = ICON_HUD,
+        tooltip = "Puts your trackers, quest tracker, frame rate and ping, DPS and HPS, group frames and a message for your viewers on screen, and shares your info with your group.",
         options = options,
     }
 end
@@ -635,8 +669,7 @@ function MyExtras:SocialMenu()
         type    = "submenu",
         name    = "Social",
         icon    = ICON_SOCIAL,
-        tooltip = "Tells you when friends come online, lets you travel to people from chat, cycles your titles "
-               .. "and guilds, and puts a message on screen for your viewers.",
+        tooltip = "Tells you when friends come online, lets you travel to people from chat, and cycles your titles and guilds.",
         options = options,
     }
 end
@@ -696,11 +729,11 @@ function MyExtras:SettingsMenu()
                 default      = defaults.settingsHighlight,
                 colorDefault = { r = 214 / 255, g = 90 / 255, b = 214 / 255 },
                 details      = function()
-                    local where = ", like the settings window and the MyExtras name in chat."
+                    local what = "Colors the settings window highlights and the MyExtras name in chat with "
                     if self.savedVariables.settingsHighlight == "Custom" then
-                        return "Colors MyExtras' highlights with your color" .. where
+                        return what .. "your color."
                     end
-                    return "Colors MyExtras' highlights with your alliance color" .. where
+                    return what .. "your alliance color."
                 end,
                 getFunc  = function() return self.savedVariables.settingsHighlight end,
                 setFunc  = function(val)
@@ -722,7 +755,7 @@ function MyExtras:SettingsMenu()
                 name    = "Remember Last Page",
                 preset  = "YES_NO",
                 default = defaults.settingsRemember,
-                tooltip = "Reopens the last page where you left off.",
+                tooltip = "Reopens the page where you left off.",
                 getFunc = function() return self.savedVariables.settingsRemember end,
                 setFunc = function(val) self.savedVariables.settingsRemember = val end,
             },
@@ -734,7 +767,6 @@ function MyExtras:SettingsMenu()
                 confirm    = "Reset every MyExtras setting to its default? This can't be undone.",
                 func       = function() self:ResetSettings() end,
             },
-            self:InfoMenu(),
         },
     }
 end
@@ -767,6 +799,7 @@ function MyExtras:CreateSettings()
         end
     end
     List(MENU_ORDER)
+    List(HUD_ORDER)
     List(SOCIAL_ORDER)
     List(NESTED)
     local extra = {}
@@ -790,12 +823,16 @@ function MyExtras:CreateSettings()
         if name == SOCIAL_MENU then
             local social = self:SocialMenu()
             if social then options[#options + 1] = social end
+        elseif name == HUD_MENU then
+            local hud = self:HudMenu()
+            if hud then options[#options + 1] = hud end
         elseif self[name] then
             AddFeatures({ self[name] })
         end
     end
     AddFeatures(extra)
     options[#options + 1] = self:SettingsMenu()
+    options[#options + 1] = self:InfoMenu()
 
     local sv = self.savedVariables
     self.settingsPanel = lib:RegisterSettings({

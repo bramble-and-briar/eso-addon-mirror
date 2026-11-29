@@ -4,8 +4,8 @@
 -- magicka and stamina bars are hidden and their power handler paused
 -- (AttributeCore); the small bars ESO hangs under them (mount stamina,
 -- werewolf, siege) are hung under these bars instead.
-function ZeraUIAttachCustomBars(A,UI)
-    local core=ZeraUIAttributeCore
+function ZeraUI.AttachCustomBars(A,UI)
+    local core=ZeraUI.AttributeCore
     local WM=WINDOW_MANAGER
     local NS="ZeraUICustomBars"
     local BARS={
@@ -154,17 +154,21 @@ function ZeraUIAttachCustomBars(A,UI)
     end
     -- A 2 px line along the top (shield) or bottom (trauma), as a share of
     -- the maximum, never longer than the bar.
-    local function line(e,c,amount,key)
+    local function line(e,c,amount,key,wKey,hKey)
         local fraction=e.maximum and amount>0 and math.max(0,math.min(1,amount/e.maximum)) or 0
-        if e[key]==fraction and e[key.."W"]==e.width then return end
-        e[key],e[key.."W"]=fraction,e.width
-        c:SetHidden(fraction<=0)
-        if fraction>0 then c:SetDimensions(math.max(1,(e.width-4)*fraction),2) end
+        local hidden=fraction<=0
+        if e[hKey]~=hidden then e[hKey]=hidden; c:SetHidden(hidden) end
+        if hidden then e[key]=0; return end
+        local width=math.max(1,(e.width-4)*fraction)
+        local qWidth=math.floor(width*(e.screenScale or 1)*4+.5)
+        if e[key]==qWidth and e[wKey]==e.width then return end
+        e[key],e[wKey]=qWidth,e.width
+        c:SetWidth(width)
     end
     local function healthMarks(e)
         local s=A.settings
-        line(e,e.shield,C.vis.shield,"shieldFraction")
-        line(e,e.trauma,s.attrTrauma~=false and C.vis.trauma or 0,"traumaFraction")
+        line(e,e.shield,C.vis.shield,"shieldFraction","shieldW","shieldHidden")
+        line(e,e.trauma,s.attrTrauma~=false and C.vis.trauma or 0,"traumaFraction","traumaW","traumaHidden")
         local tint=s.attrNoHealing~=false and C.vis.noHealing or false
         if e.tinted~=tint then e.tinted=tint; e.noHealing:SetHidden(not tint) end
     end
@@ -201,7 +205,7 @@ function ZeraUIAttachCustomBars(A,UI)
 
     local function draw(e)
         if not (C.active and e.value and e.maximum) then return end
-        moveFill(e,math.max(0,math.min(100,e.value/e.maximum*100))/100)
+        moveFill(e,math.max(0,math.min(1,e.value/e.maximum)))
         if e.name=="Health" then healthMarks(e); lowHealth(e) end
         A:RenderAttributeNumber(e,e.value,e.maximum,C.vis.shield)
     end

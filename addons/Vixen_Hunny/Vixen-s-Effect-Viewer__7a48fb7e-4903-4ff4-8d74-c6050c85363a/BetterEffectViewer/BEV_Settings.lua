@@ -209,12 +209,20 @@ function BEV:CreateSettingsMenu()
                     "Extra effects beyond this many rows are not shown.", redraw),
                 slider(self, "Icon Spacing", "iconSpacing", 0, 12, 1, nil, relayout),
                 slider(self, "Border Thickness", "borderSize", 1, 4, 1, nil, relayout),
-                checkbox(self, "Duration Sweep", "showDurationSweep",
-                    "Draw a radial sweep over icons as their duration runs down.", relayout),
+                checkbox(self, "Timer Border", "showDurationSweep",
+                    "Draw a line around each icon's edge that shrinks as the effect runs down.", relayout),
+                slider(self, "Timer Border Thickness", "timerLineThickness", 1, 4, 1, nil, relayout,
+                    { disabled = function() return not self.sv.showDurationSweep end }),
                 checkbox(self, "Dim Others' Effects", "dimOtherEffects",
                     "Slightly fade icons for effects you did not apply, so yours stand out.", redraw),
+                checkbox(self, "Lock Target in Combat", "combatLock",
+                    "In combat, keep showing the enemy you last hit while it was under your reticle, even when "
+                        .. "you look away. It only switches when you hit a different enemy, and unlocks when you "
+                        .. "leave combat or the target dies.", function(value)
+                        if not value then self:ReleaseLock() end
+                    end),
                 slider(self, "Target Hold Time (s)", "reticleHoldDuration", 0, 5, 0.1,
-                    "Keep showing the last target this long after your reticle leaves it."),
+                    "Out of combat, keep showing the last target this long after your reticle leaves it."),
                 slider(self, "Fade Out Time (s)", "fadeOutDuration", 0, 2, 0.1,
                     "How long the window takes to fade once the target is gone."),
             },

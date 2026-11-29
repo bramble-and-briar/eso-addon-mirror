@@ -1,5 +1,5 @@
 -- Zera UI: default settings, SavedVariables bootstrap, and versioned migrations.
-function ZeraUIAttachDefaults(A,UI)
+function ZeraUI.AttachDefaults(A,UI)
     local boundedSize=UI.boundedSize
     local APPEARANCE={
         effectSelfEnabled=true,effectTargetEnabled=true,effectOutsideCombat=true,effectHideNative=true,

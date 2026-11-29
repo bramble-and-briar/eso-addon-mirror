@@ -1,6 +1,8 @@
+local MWC = MasterWritsCompanion
 -- MasterWrits Companion: German. Loaded after Lang/en.lua: anything not set here stays English.
 -- Machine-made first draft: corrections are welcome (ESOUI comments). Keep every %s, %d and %% in order.
 local L = MWC.L
+L.IMPERIAL_NPC = "Selvari Abello"
 
 -- Game texts the addon recognises ---------------------------------------------------------------------------
 -- "Stellt einen Platinkette mit bestimmten Eigenschaften her." -> "Platinkette"
@@ -119,12 +121,12 @@ L.MOVING_STOPPED = "Verschieben angehalten. "
 L.ALREADY_MOVING = "Verschieben läuft bereits."
 L.OPEN_HOUSE_CHEST = "Zuerst eine Lagertruhe im Haus öffnen."
 L.OPEN_BANK_FIRST = "Zuerst die Bank öffnen (keine Haustruhe)."
-L.NOTHING_WITHDRAW_MARKED = "Nichts zu entnehmen: keine markierten Schriebe in der Bank oder kein Platz im Inventar (%d Plätze bleiben frei)."
+L.NOTHING_WITHDRAW_MARKED = "Nichts zu entnehmen: keine übersprungenen Schriebe in der Bank oder kein Platz im Inventar (%d Plätze bleiben frei)."
 L.NOTHING_WITHDRAW_SEALED = "Nichts zu entnehmen: keine versiegelten Schriebe in der Bank oder kein Platz im Inventar (%d Plätze bleiben frei)."
 L.NOTHING_WITHDRAW_SELECTED = "Nichts zu entnehmen: keine ausgewählten Schriebe in der Bank oder kein Platz im Inventar (%d Plätze bleiben frei)."
 L.NOTHING_WITHDRAW_READY = "Nichts zu entnehmen: keine fertigen Schriebe in der Bank oder kein Platz im Inventar (%d Plätze bleiben frei)."
 L.NO_MASTER_WRITS_IN_BAG = "Keine Meisterschriebe im Inventar."
-L.NO_MARKED_IN_BAG = "Keine markierten Schriebe im Inventar."
+L.NO_MARKED_IN_BAG = "Keine übersprungenen Schriebe im Inventar."
 L.NO_RECIPE_ITEMS_IN_BAG = "Keine Schriebe oder hergestellten Gegenstände dieser Rezepte im Inventar."
 L.NO_LEFTOVERS = "Keine übrigen hergestellten Gegenstände im Inventar."
 
@@ -176,12 +178,12 @@ L.BUTTON_CRAFT = "Herstellen"
 L.BUTTON_STOP = "Stopp"
 L.BUTTON_DEPOSIT_ALL = "Alles einlagern"
 L.BUTTON_WITHDRAW_ALL = "Alles entnehmen"
-L.BUTTON_WITHDRAW_MARKED = "Markierte entnehmen"
+L.BUTTON_WITHDRAW_MARKED = "Übersprungene entnehmen"
 L.BUTTON_OPEN_SEALED = "Öffnen"
 L.BUTTON_OPEN_COUNT = "%d öffnen"
 L.BUTTON_DEPOSIT_WRITS = "Schriebe einlagern"
 L.BUTTON_WITHDRAW_SEALED = "Versiegelte entnehmen"
-L.BUTTON_STORE_MARKED = "Markierte einlagern"
+L.BUTTON_STORE_MARKED = "Übersprungene einlagern"
 L.DRAG_TO_RESIZE = "Ziehen, um die Größe zu ändern"
 L.COLUMN_RESIZE_TOOLTIP = "Ziehen, um die Spaltenbreite zu ändern. Rechtsklick: Standardbreiten."
 
@@ -304,6 +306,7 @@ L.STEP_CRAFT_FIRST = "Nichts ist fertig: zuerst die eingereihten Schriebe herste
 L.STEP_ALL_DONE = "Alles Fertige ist abgegeben."
 L.STEP_EVENT_STARTING = "Starte die Feiertagsquest von %s…"
 L.STEP_EVENT_DELIVER = "Feiertagsquest bereit (%s): an einer Schriebkiste abgeben (wo tägliche Schriebe hingehen)."
+L.STEP_EVENT_DELIVER_IMPERIAL = "Feiertagsquest bereit (%s): bei %s abgeben (Zelt des Neujahrsfests südlich von Windhelm)."
 L.STEP_EVENT_CRAFT = "Feiertagsquest aktiv (%s): zuerst ihren Gegenstand herstellen."
 L.STEP_EVENT_READY_AUTO = "Feiertagsschrieb fertig: %s, seine Quest startet als Nächstes."
 L.STEP_EVENT_READY = "Feiertagsschrieb fertig: %s. Benutze ihn oder schalte die Autoabgabe ein."

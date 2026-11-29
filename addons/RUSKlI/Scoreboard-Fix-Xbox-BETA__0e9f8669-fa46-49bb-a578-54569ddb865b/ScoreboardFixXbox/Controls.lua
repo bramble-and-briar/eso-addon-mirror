@@ -1,6 +1,6 @@
 -- Keep ESO's scenes, action layers, leave handlers and social dialog.
 -- This file adapts their data/visibility to the replacement visual surface.
--- No addon action layer, stick navigation, custom leave dialog or HUD leave prompt.
+-- LT/RT use a scoreboard-only layer. Player selection stays native.
 local A, C = ScoreboardFixXbox, ScoreboardFixXboxCore
 local function Identity(p)
     return p and C.Key({displayName=p.displayName,characterName=zo_strformat(SI_UNIT_NAME,p.characterName or '')})
@@ -42,7 +42,7 @@ function A:HideNativeVisuals()
     n.backgroundsContainer:SetHidden(true)
     n.headers:SetHidden(true)
     n.panelContainer:SetHidden(true)
-    n.roundsControl:SetHidden(true)
+    n.roundsControl:SetAlpha(0)
 end
 
 
@@ -59,6 +59,7 @@ end
 
 function A:RefreshFromNative()
     if not IsActiveWorldBattleground() then
+        self:SetRoundLayer(false)
         self.visible=false;self.inMatch=false;self.match=nil
         self.window:SetHidden(true)
         return
@@ -85,9 +86,42 @@ function A:LayoutNativePrompts()
     container:SetScale(math.min(1,GuiRoot:GetWidth()*0.94/math.max(1,container:GetWidth())))
 end
 
+function A:SyncNavigation()
+    if self.settings.sort=='Native order' then return end
+    local native, ordered = {}, {}
+    for _, p in ipairs(BATTLEGROUND_SCOREBOARD_FRAGMENT.playerEntryData) do native[Identity(p)] = p end
+    for _, p in ipairs(self.flat) do ordered[#ordered+1] = native[C.Key(p)] end
+    for i, p in ipairs(ordered) do
+        p.previousData = ordered[(i-2) % #ordered+1]
+        p.nextData = ordered[i % #ordered+1]
+    end
+end
+
+function A:SetRoundLayer(active)
+    active = active and true or false
+    if active == (self.roundLayer == true) then return end
+    self.roundLayer = active
+    if active then PushActionLayerByName('ScoreboardFixXboxRounds')
+    else RemoveActionLayerByName('ScoreboardFixXboxRounds') end
+end
+
+function A:MoveRound(step)
+    if not self.roundLayer or not self.visible or not self.match or ZO_Dialogs_IsShowingDialog() then return false end
+    local n = BATTLEGROUND_SCOREBOARD_FRAGMENT
+    local last = self.match.currentRound
+    if n:ShouldShowAggregateScores() then
+        if step < 0 then n:SetViewedRound(last, true) end
+    elseif step > 0 and n:GetViewedRound() == last and self.match.total then
+        n:ShowAggregateScores(true)
+    else
+        n:SetViewedRound((n:GetViewedRound() or last) + step, true)
+    end
+    return true
+end
+
 function A:BuildRoundPrompts()
     self.roundPrompts={}
-    for i,action in ipairs({'BATTLEGROUND_SCOREBOARD_PREVIOUS_ROUND','BATTLEGROUND_SCOREBOARD_NEXT_ROUND'}) do
+    for i,action in ipairs({'UI_SHORTCUT_LEFT_TRIGGER','UI_SHORTCUT_RIGHT_TRIGGER'}) do
         local b=WINDOW_MANAGER:CreateControlFromVirtual('ScoreboardFixXboxRoundHint'..i,self.window,'ZO_KeybindButton')
         b:SetKeybind(action,true,action);b:SetText('');b:SetMouseEnabled(false)
         b:SetAnchor(i==1 and RIGHT or LEFT,self.roundButton,i==1 and LEFT or RIGHT,i==1 and -8 or 8,0)
@@ -134,11 +168,13 @@ function A:InstallNativeIntegration()
             if state==SCENE_FRAGMENT_SHOWING and self.match and self.match.finished
                 and self.match.total then n:ShowAggregateScores(true) end
         elseif state==SCENE_FRAGMENT_HIDING or state==SCENE_FRAGMENT_HIDDEN then
+            self:SetRoundLayer(false)
             self.visible=false;self.window:SetHidden(true)
         end
     end)
     ZO_PostHook(self,'Render',function()
         local rounds=self.match and (self.match.numRounds or 1)>1
+        self:SetRoundLayer(self.visible and rounds and IsInGamepadPreferredMode())
         for _,b in ipairs(self.roundPrompts) do b:SetHidden(not rounds) end
     end)
     EVENT_MANAGER:RegisterForEvent(self.name,EVENT_BATTLEGROUND_STATE_CHANGED,function(_,_,state)
@@ -156,6 +192,7 @@ function A:InstallNativeIntegration()
         if self.visible and self.match and self.match.finished and self.match.total then n:ShowAggregateScores(true) end
     end)
     EVENT_MANAGER:RegisterForEvent(self.name,EVENT_PLAYER_DEACTIVATED,function()
+        self:SetRoundLayer(false)
         self.visible=false;self.inMatch=false;self.window:SetHidden(true)
     end)
     EVENT_MANAGER:RegisterForEvent(self.name..'Prompts',EVENT_SCREEN_RESIZED,function() self:LayoutNativePrompts() end)

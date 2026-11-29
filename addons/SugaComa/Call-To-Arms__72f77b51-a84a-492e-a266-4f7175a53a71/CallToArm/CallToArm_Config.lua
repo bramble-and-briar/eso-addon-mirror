@@ -25,6 +25,9 @@ CallToArm.Config.Defaults = {
     byGuild = {},
 
     ui = {
+        scoreIcon = "Faction",
+        scoreShowNext = true,
+        scorePinned = false,
         highlightGuildies = true,
         guildLeaderboardEnabled = true,
     },

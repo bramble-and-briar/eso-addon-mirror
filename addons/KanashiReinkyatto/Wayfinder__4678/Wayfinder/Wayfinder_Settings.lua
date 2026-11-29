@@ -4,6 +4,7 @@
 -------------------------------------------------------------------------------
 
 Wayfinder = Wayfinder or {}
+local Wayfinder = Wayfinder
 
 Wayfinder.Defaults = {
 	enableOpenMap       = true,
@@ -33,7 +34,7 @@ function Wayfinder.InitSettings()
 		name               = "|cD9A441Wayfinder|r",
 		displayName        = "|cD9A441Wayfinder|r",
 		author             = "|cFF77CCKanashiReinkyatto|r",
-		version            = "1.2.0",
+		version            = "1.2.1",
 		slashCommand       = "/wayfinder",
 		registerForRefresh = true,
 	}
@@ -70,7 +71,7 @@ function Wayfinder.InitSettings()
 					getFunc = function() return Wayfinder.SV.enableMapButton end,
 					setFunc = function(v)
 						Wayfinder.SV.enableMapButton = v
-						if Wayfinder.RefreshMapButton then Wayfinder.RefreshMapButton() end
+						Wayfinder.RefreshMapButton()
 					end,
 				},
 				{
@@ -90,7 +91,7 @@ function Wayfinder.InitSettings()
 					getFunc = function() return Wayfinder.SV.lockMapButton end,
 					setFunc = function(v)
 						Wayfinder.SV.lockMapButton = v
-						if Wayfinder.RefreshMapButton then Wayfinder.RefreshMapButton() end
+						Wayfinder.RefreshMapButton()
 					end,
 					disabled = function() return not Wayfinder.SV.enableMapButton end,
 				},

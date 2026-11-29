@@ -85,8 +85,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Shadowfen's Default Guild Bank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Shadowfen-s-Default-Guild-Bank__2929) | Shadowfen | PC / Mac | 1.25 |
 | [ShadowStrikerr's Crown Crate Codex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-Crown-Crate-Codex__5023) | ShadowStrikerr | PC / Mac | 0.12.7 |
 | [ShadowStrikerr's MountSwap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-MountSwap__5025) | ShadowStrikerr | PC / Mac | 0.8.13 |
-| [ShadowStrikerr's SkyShard Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-SkyShard-Pathfinder__5127) | ShadowStrikerr | PC / Mac | 0.4.24 |
-| [ShadowStrikerr's WayShrine Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-WayShrine-Pathfinder__5129) | ShadowStrikerr | PC / Mac | 0.1.0 |
+| [ShadowStrikerr's SkyShard Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-SkyShard-Pathfinder__5127) | ShadowStrikerr | PC / Mac | 0.4.37 |
+| [ShadowStrikerr's WayShrine Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-WayShrine-Pathfinder__5129) | ShadowStrikerr | PC / Mac | 0.1.3 |
 | [Shai-hulud Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manukikon/Shai-hulud-Guild-Hall__2550) | manukikon | PC / Mac | 1.0.0 |
 | [Shalk Tracker (Warden Subterranean Assault Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/Shalk-Tracker-Warden-Subterranean-Assault-Tracker__2897) | ownedbynico | PC / Mac | 1.0 |
 | [ShardVolley Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Matt_Eweroun/ShardVolley-Alert__4866) | Matt_Eweroun | PC / Mac | 1.0 |
@@ -159,7 +159,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Simple Ultimate Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kaewro/Simple-Ultimate-Tracker__4956) | Kaewro | PC / Mac | 1.0.4 |
 | [Simple Vote](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/Simple-Vote__3077) | M0R | PC / Mac | 1.0 |
 | [SimpleAddonMenu](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/SimpleAddonMenu__441715a3-5c4e-4ba6-8004-86dbf4485eb0) | Vixen_Hunny | Console | — |
-| [SimpleCharName](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/SimpleCharName__5119) | lousytourist | PC / Mac | 26.11.26 |
+| [SimpleCharName](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/SimpleCharName__5119) | lousytourist | PC / Mac | 26.11.28 |
 | [SimpleChatLogger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/SimpleChatLogger__2799) | Coorbin | PC / Mac | 1.0 |
 | [SimpleClock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moshulu/SimpleClock__3559) | moshulu | PC / Mac | 0.0.4 |
 | [SimpleClock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sunoo/SimpleClock__1017) | Sunoo | PC / Mac | 1.2 |

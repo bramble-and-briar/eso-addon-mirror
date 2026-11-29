@@ -1,6 +1,6 @@
 {
   "archive_format": "zip",
-  "archive_path": "addons/Furyous/Fury-s-Addons-Menu__5126",
+  "archive_path": "addons/Furyous/Fury-s-Addons-Menu-Retired__5126",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
   "archived": true,
   "author": "Furyous",
@@ -22,19 +22,19 @@
     "FurysAddonMenu"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5126/",
-  "fingerprint": "4ae5ad6382e37d30acbce36c740e095f4682f99963aa23eb36ab90ee3753149d",
+  "fingerprint": "bbd949c4c9d94145a36c5ff69c053074b3a8ab327440fcba155af7190cb6afe3",
   "images": [],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "5126",
-  "source_url": "https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html",
+  "source_url": "https://www.esoui.com/downloads/info5126-FurysAddonsMenuRetired.html",
   "stats": {
-    "downloads": 13,
-    "favorites": 1,
-    "monthly_downloads": 5
+    "downloads": 25,
+    "favorites": 2,
+    "monthly_downloads": 19
   },
-  "title": "Fury's Addons Menu",
-  "updated_at": 1795824202000,
-  "version": "1.3.2"
+  "title": "Fury's Addons Menu (Retired)",
+  "updated_at": 1795907553000,
+  "version": "1.4.0"
 }

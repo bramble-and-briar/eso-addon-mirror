@@ -75,6 +75,8 @@ local function GetAllianceRGB(alliance)
     return 1, 1, 1
 end
 
+CTA.GetAllianceRGB = GetAllianceRGB
+
 local function Clamp01(value)
     local v = tonumber(value) or 0
     if v < 0 then return 0 end
@@ -89,13 +91,18 @@ local function RGBToHex(r, g, b)
     return string.format("%02X%02X%02X", rr, gg, bb)
 end
 
-local function GetAllianceNameShort(alliance)
+function CTA.GetPlainAllianceNameShort(alliance)
     local name = GetAllianceName and GetAllianceName(alliance) or ""
     if name == "" then return "Alliance" end
     if name == "Aldmeri Dominion" then name = "Dominion"
     elseif name == "Daggerfall Covenant" then name = "Covenant"
     elseif name == "Ebonheart Pact" then name = "Pact" end
-    local r, g, b = GetAllianceRGB(alliance)
+    return name
+end
+
+local function GetAllianceNameShort(alliance)
+    local name = CTA.GetPlainAllianceNameShort(alliance)
+    local r, g, b = CTA.GetAllianceRGB(alliance)
     return "|c" .. RGBToHex(r, g, b) .. name .. "|r"
 end
 
@@ -1340,6 +1347,17 @@ function CTA.ResolveCampaign(gid)
     })
 end
 
+function CTA.GetScoreContext()
+    local campaignId = CTA.ResolveCampaign(GetRepresentedGuildId())
+    if campaignId == 0 and IsPlayerInAvAWorld() then campaignId = GetCurrentCampaignId() end
+    if not campaignId or campaignId == 0 then return nil end
+    local index = GetFreshCampaignSelectionIndex(campaignId)
+    if not index or GetTimeStamp() - CTA._selectionDataReceivedAt >= 110 then
+        EnsureCampaignDataFeed(false)
+    end
+    return campaignId, HasKeepData(campaignId), GetFreshCampaignSelectionIndex(campaignId)
+end
+
 local function BriefingLine(text)
     local line = "|c88ccff[CallToArm]|r " .. text
     if CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then CHAT_SYSTEM:AddMessage(line) else d(line) end
@@ -1619,6 +1637,7 @@ function CTA.Init()
             CTA._assignedFeedRegistered = false
         end
     end)
-    SLASH_COMMANDS["/ctanow"] = CTA.RunNow
+    SLASH_COMMANDS["/ctanow"] = function() CALLTOARM.Score.Open() end
+    SLASH_COMMANDS["/ctabrief"] = CTA.RunNow
 end
 

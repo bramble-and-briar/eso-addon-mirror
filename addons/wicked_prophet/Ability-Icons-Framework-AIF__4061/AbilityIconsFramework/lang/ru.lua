@@ -1,16 +1,4 @@
 local strings = {
-    -- Potion Names (Legacy & Standard)
-    HP_POTION_NAME_3              = "Глоток героизма",
-    HP_POTION_NAME_10             = "Настойка героизма",
-    HP_POTION_NAME_20             = "Микстура героизма",
-    HP_POTION_NAME_30             = "Зелье героизма",
-    HP_POTION_NAME_40             = "Раствор героизма",
-    HP_POTION_NAME_CP10           = "Эликсир героизма",
-    HP_POTION_NAME_CP50           = "Панацея героизма",
-    HP_POTION_NAME_CP100          = "Дистиллят героизма",
-    HP_POTION_NAME_CP150          = "Эссенция героизма",
-
-
     -- Settings Menu
     SI_AIF_PANEL_NAME             = "Ability Icons Framework",
     SI_AIF_PANEL_DESC             = "Фреймворк для настройки иконок способностей и боевого интерфейса.",
@@ -18,7 +6,6 @@ local strings = {
     SI_AIF_GLOBAL_SETTINGS        = "Одинаковые настройки для всех персонажей",
     SI_AIF_SCRIBING_ICONS         = "Использовать особые иконки чарописи",
     SI_AIF_BASE_GAME_ICONS        = "Заменять иконки базовой игры",
-    SI_AIF_HEROISM_POTIONS        = "Включить иконки зелий героизма",
     SI_AIF_RESOLUTION             = "Разрешение иконок базовой игры",
     SI_AIF_RESOLUTION_TIP         = "Разрешение текстур для стандартных иконок",
     SI_AIF_RESOLUTION_WARN        = "Требуется /reloadui для применения изменений",

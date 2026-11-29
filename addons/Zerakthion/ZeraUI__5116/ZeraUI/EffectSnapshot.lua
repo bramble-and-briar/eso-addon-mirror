@@ -1,6 +1,7 @@
 -- A read-only, tick-scoped view of the native player/reticle effect lists.
 -- All consumers retain their own filtering, clocks and gameplay state.
-ZeraUIEffectSnapshot={}
+local S={}
+ZeraUI.EffectSnapshot=S
 local MAX_CACHED_ROWS=256
 
 local function newUnit()
@@ -30,7 +31,7 @@ local function newUnit()
     return unit
 end
 
-function ZeraUIEffectSnapshot.New()
+function S.New()
     local units={player=newUnit(),reticleover=newUnit()}
     local snapshot={}
     function snapshot:Begin()
@@ -38,10 +39,19 @@ function ZeraUIEffectSnapshot.New()
             unit.count=nil; unit.generation=unit.generation+1
         end
     end
+    function snapshot:BeginUnit(tag)
+        local unit=units[tag]
+        if unit then unit.count=nil; unit.generation=unit.generation+1 end
+    end
     function snapshot:Readers(tag)
         local unit=units[tag]
         if not unit then return GetNumBuffs,GetUnitBuffInfo end
         return unit.readCount,unit.readInfo
+    end
+    function snapshot:ReadersIfPopulated(tag)
+        local unit=units[tag]
+        if unit and unit.count~=nil then return unit.readCount,unit.readInfo end
+        return GetNumBuffs,GetUnitBuffInfo
     end
     return snapshot
 end

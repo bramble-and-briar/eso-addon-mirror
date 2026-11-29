@@ -1,5 +1,74 @@
 # Fury's Quality of Life changelog
 
+## 0.6.18
+- **Combat log:** trials are found by the place you are in, not by your group. Before, a trial with a group of four or fewer (or alone) counted as a dungeon, so "Log in trials" did nothing there.
+
+## 0.6.17
+- **Both bars:** fixes the Lua error at login that came with 0.6.16.
+
+## 0.6.16
+- **Both bars:** with the game's action bar hidden, none of its parts answer the mouse any more, so the weapon swap button's tip no longer shows over the first skill.
+
+## 0.6.15
+- **Both bars:** hover tips also show while "Move the action bar" is on; dragging a slot still moves the bar.
+
+## 0.6.14
+- **Both bars:** hovering a slot shows that slot's own tip. Before, the game's hidden bar underneath answered the mouse, so the tip could belong to the slot next to it. With "Hide the game's action bar" on, the game's buttons no longer answer the mouse at all.
+
+## 0.6.13
+- **Both bars:** the bar you are not on really is dimmed now (in 0.6.12 the "can't use" check undid the dimming).
+
+## 0.6.12
+- **Both bars:** every icon on the bar you are not on is now always dimmed and greyed, its ultimate included; timers stay bright. The "Dim the other bar" switch is gone.
+
+## 0.6.11
+- **Combat log:** the LOG marker now shows whenever the game's combat log is on, whatever turned it on: this addon, `/encounterlog` or another addon. It checks once a second.
+
+## 0.6.10
+- **Combat log:** while you are moving the LOG marker and the log is not recording, it says "LOG off", so it can't be mistaken for a running log.
+
+## 0.6.9
+- **Combat log:** the LOG marker is easier to see: while the log records, the whole box lights up with dark text. While you are only moving it, it stays a dark box.
+
+## 0.6.8
+- **Armory style:** a new switch shows "Last loaded:" with the build's icon and name at the top of the armory screen (keyboard mode). The game doesn't say which build you have on, so it is the build you last loaded or saved on this character. Starts turned off.
+
+## 0.6.7
+- **Both bars:** skills you can't use right now are darkened, the way the game's own bar shows them: no target (a taunt with nothing to taunt), out of range, not enough magicka or stamina. The quickslot darkens when you have none left.
+
+## 0.6.6
+- **Both bars:** the ultimate points are smaller (75%), so they cover less of the icon.
+
+## 0.6.5
+- **Both bars** replaces the both-ultimates widget: our own two-row action bar, front bar on top and back bar under it, a green arrow at the bar you are on, the quickslot on the left and both ultimates on the right, with timers on every slot. Ultimate points, key labels, quickslot and dimming each have a switch, and it can hide the game's own action bar. Starts turned off.
+
+## 0.6.4
+Three more features. Everything starts turned off; your current settings don't change.
+- **Armory style:** saving an armory build also saves your look (costume, hat, hair, skin, polymorph, markings, adornments, personality, mount, pet, and with their own switches your title and group finder role). Loading the build puts it back one piece at a time, never in combat. Pets and mounts you can't use where you are go back when you next arrive where you can. `/qol styles` lists what each build keeps.
+- **Bind for the Set Collection:** one click, a key or `/qol bind` binds the set pieces in your bag you haven't collected yet, after a pop-up. Locked, stolen and still-tradeable group loot is left alone, only the lowest quality of each piece is bound, and nothing better than Epic unless you raise it. "Bind when looted" does it as you loot.
+- **Hidden game settings:** the frame rate limit, skipping the start-up logos, detail texture maps and the game language, which the game's menus don't show.
+- **Combat log on autopilot:** group dungeons, trials and arenas each have a normal or veteran choice (both, veteran only, normal only). "Ask first" is now a choice, "When you arrive": Automatically or Ask each time.
+- **Credits:** Armory Style Manager, AutoBind and Advanced Game Settings added, with their authors.
+
+## 0.6.3
+Six new features. Everything starts turned off; your current settings don't change.
+- **Dungeon Finder A to Z:** the normal and veteran dungeon lists in A to Z order, in every game language. Its own switch shows DLC and chapter dungeons in gold.
+- **Combat log on autopilot:** the game's own combat log turns on in the places you pick (group dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial City) and off again when you leave. Or it asks first. A movable LOG marker shows while it records. `/qol log` and a key turn it on or off by hand.
+- **@names in the group window:** the group window, the leaderboards and the Emperor list can show @names, with the character name on hover.
+- **Chest and heavy sack callout:** finishing a chest's lock in a group dungeon or trial, or looking at a Heavy Sack while grouped, fills the group chat box with a short line. You press Enter to send it.
+- **Who pulled:** in group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first.
+- **Both ultimates:** a small movable widget with the ultimates of both weapon bars, each with its cost, a ready frame and a timer, plus your ultimate points.
+- **Credits:** the addons these ideas came from, with their authors, at the end of the settings and Start here pages. Our code is written from scratch.
+- **Fury's Command Center:** a second tile, "Combat log on" (starts turned off).
+
+## 0.6.2
+- **Fury's Command Center tile** (optional, starts turned off): one light for anything that needs you, from the features you turned on: a queue waiting for you to accept, no fishing bait left, worn gear that isn't locked.
+- **Fury's Command Center isn't installed?** A small panel beside this addon's window says what it is and how to get it: in Minion, search for Fury's Command Center, or open its ESOUI page or copy the link. It shows only while the window is open and never pops up by itself. "Don't show again" hides it in every Fury addon.
+- **More from Fury** now lists Fury's Command Center.
+
+## 0.6.1
+- **Fury's Addons Menu is now optional.** This addon no longer needs it to load. With it installed you still get the Fury sidebar, `/fury` and the title-bar icons; without it everything else works the same. Fury's Addons Menu is being replaced by Fury's Command Center soon.
+
 ## 0.6.0
 - **Saved settings now load the standard way** (ZO_SavedVars), as ESOUI's reviewers asked. Your settings are moved over by themselves the first time you log in, so nothing changes for you.
 

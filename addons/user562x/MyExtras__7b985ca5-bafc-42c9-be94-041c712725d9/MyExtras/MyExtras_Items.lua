@@ -22,7 +22,7 @@ function Items:GetOptions()
             type    = "submenu",
             name    = "Items",
             icon    = SUBMENU_ICON,
-            tooltip = "Marks items you're missing, shows your loot in chat, shows what your characters know "
+            tooltip = "Marks items you're missing, puts your loot in chat, shows what your characters know "
                    .. "and stops you from learning things by accident.",
             options = options,
         },

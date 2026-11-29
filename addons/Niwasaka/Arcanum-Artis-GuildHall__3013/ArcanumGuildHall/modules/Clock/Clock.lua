@@ -1,7 +1,7 @@
 local ArcanumGuildHall = _G["ArcanumGuildHall"]
 
-local res = ArcanumGuildHallMediaRes
 local ArcanumClockFragment = ZO_SimpleSceneFragment:New(ArcanumClock)
+local CLOCK_LINE_GAP = 2
 local LMP = LibMediaProvider
 
 LMP:Register("background", "ESO Status", "EsoUI/art/performance/statusmetermunge.dds")
@@ -41,12 +41,7 @@ end
 function ArcanumGuildHall:UpdateClockStyle()
     local font = LMP:Fetch("font", self.db.clockTextFont)
     local fontStr = string.format("%s|%d|%s", font, self.db.clockFontSize, self.db.clockFontOutline)
-    local inGameTimefontStr = string.format(
-            "%s|%d|%s",
-            font,
-            math.max(self.db.clockFontSize - self.db.inGameTimeDelta, 4),
-            self.db.clockFontOutline
-    )
+    local inGameTimefontStr = string.format("%s|%d|%s", font, self.db.inGameTimeFontSize, self.db.clockFontOutline)
     local texture = LMP:Fetch("background", self.db.clockBackground)
 
     if self.db.showClockBG == true then
@@ -78,7 +73,10 @@ function ArcanumGuildHall:UpdateClockStyle()
         ArcanumClockInGameTimeText:SetColor(ir, ig, ib, 1)
 
         kaese, nacho = ArcanumClockInGameTimeText:GetTextDimensions()
-        ArcanumClockText:SetAnchor(CENTER, ArcanumClock, CENTER, 0, -8)
+        nacho = nacho + CLOCK_LINE_GAP
+        ArcanumClockText:SetAnchor(CENTER, ArcanumClock, CENTER, 0, -nacho / 2)
+        ArcanumClockInGameTimeText:ClearAnchors()
+        ArcanumClockInGameTimeText:SetAnchor(TOP, ArcanumClockText, BOTTOM, 0, CLOCK_LINE_GAP)
     else
         ArcanumClockText:SetAnchor(CENTER, ArcanumClock, CENTER, 0, 0)
     end
@@ -104,6 +102,11 @@ function ArcanumGuildHall:UpdateAnchors(panelOpen)
 end
 
 function ArcanumGuildHall:InitClock()
+    if self.db.inGameTimeDelta then
+        self.db.inGameTimeFontSize = zo_max(self.db.clockFontSize - self.db.inGameTimeDelta, 8)
+        self.db.inGameTimeDelta = nil
+    end
+
     EVENT_MANAGER:UnregisterForUpdate("ArcanumClockUpdate")
     HUD_SCENE:RemoveFragment(ArcanumClockFragment)
     HUD_UI_SCENE:RemoveFragment(ArcanumClockFragment)

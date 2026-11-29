@@ -1,4 +1,4 @@
-[SIZE="4"][B]Current version: 1.8.0[/B][/SIZE]
+[SIZE="4"][B]Current version: 1.9.0[/B][/SIZE]
 
 [SIZE="2"][B]Required dependency[/B][/SIZE]
 LibAddonMenu-2.0 version 43 or newer is required.
@@ -10,32 +10,44 @@ Parts of this add-on's codebase and structure were generated with AI assistance.
 
 This overview describes features implemented in the current addon.
 
-[SIZE="5"]Customizable panel layouts [COLOR="#ff8800"]New[/COLOR][/SIZE]
-In addon settings, open [B]Currency Summary Panel[/B] and try the [B]Grid Columns[/B] slider. Use fewer columns for a narrow panel or more for a shorter, wider one. The item tracker, currency panel, and resource bars that normally show stay visible while you use supported keyboard screens, including inventory, banks, the furniture vault, merchants, fences, Inventory Companion editors, and settings. If an ESO window gets in the way, your panels can move aside without losing their saved positions.
+[SIZE="5"]FCO Item Saver Integration [COLOR="#ff8800"]New[/COLOR][/SIZE]
+You can now use your FCO ItemSaver markers as filters in your Inventory Companion groups. When you enable FCO ItemSaver integration, you can add markers to Include and Exclude rules on all existing and new groups. Create a group for "Sell at guild store" and show those items in the Item Tracker, or at the top of your inventory if you use AutoCategory.
 
-Try dragging a bar next to another one and letting go: it snaps into place. Want it exactly where you dropped it instead? [B]Hold Shift as you release.[/B] Your position is saved for that screen and character. Close the screen and your normal layout comes back.
+[LIST]
+[*]Combine markers with name patterns in Manage Groups. An included marker or matching pattern can include an item; an excluded marker or pattern takes precedence.
+[*]Integration is optional and starts off, with no groups created automatically. Suspend and Resume keep your groups and settings. Turn Off requires confirmation: it deletes FCO-dependent custom groups and resets affected built-in groups.
+[/LIST]
 
 [SIZE="5"]Features at a glance[/SIZE]
 [LIST]
-[*][B]AutoCategory integration:[/B] Reorder inventory categories and add your Inventory Companion groups to AutoCategory.
-[*][B]Capacity bars:[/B] Watch backpack space, bank space and Transmute Crystals on movable bars.
+[*][B]Take one or leave one:[/B] Right-click a stack to move one item—or all but one—between your backpack and supported storage.
+[*][B]Chest-stack merging:[/B] Automatically top up matching house-chest stacks from your backpack.
 [*][B]Currency panel:[/B] See selected balances in a configurable grid and get alerts when they change.
-[*][B]Panel layouts:[/B] Keep panels visible on supported screens, save positions per character and screen, and snap panels together when you drop them.
 [*][B]Live Item Tracker:[/B] Keep important items on your HUD and get alerts when you find more.
+[*][B]Capacity bars:[/B] Watch backpack space, bank space and Transmute Crystals on movable bars.
 [*][B]Custom groups:[/B] Track matching items together with Include and Exclude name patterns and wildcards.
+[*][B]FCO ItemSaver integration:[/B] Use your markers in group Include and Exclude rules.
+[*][B]AutoCategory integration:[/B] Reorder inventory categories and add your Inventory Companion groups to AutoCategory.
+[/LIST]
+
+[B]More Features:[/B]
+[LIST]
+[*][B]Panel layouts:[/B] Keep panels visible on supported screens, save positions per character and screen, and snap panels together when you drop them.
 [*][B]Built-in groups:[/B] Start with ready-made groups you can customize.
 [*][B]Profiles:[/B] Share settings account-wide or keep full character-specific setups, and copy profiles between them.
 [*][B]Crafted-item transfers:[/B] Bank or retrieve your character's supported crafted items with a keypress.
-[*][B]Chest-stack merging:[/B] Automatically top up matching house-chest stacks from your backpack.
-[*][B]Partial-stack transfers:[/B] Deposit or withdraw one item, or all but one, with a right-click where the storage supports it.
 [/LIST]
 
 [SIZE="5"]Space and currency panels[/SIZE]
 [SIZE="4"]Backpack and bank capacity bars[/SIZE]
 Ever wonder how much room is left in your backpack or how close you are to the Transmute Crystal cap? Put a movable bar on your screen and check at a glance. In settings, choose which resources get their own bar, such as backpack space, bank space, or Transmute Crystals. You can also choose the warning and danger colors and when they kick in.
 
+Drag a bar next to another panel and it snaps into place. To keep it exactly where you dropped it, [B]hold Shift as you release[/B]. Positions can be saved for each supported screen and character; closing the screen restores your normal layout.
+
 [SIZE="4"]Currency Summary Panel[/SIZE]
 There are a [I]lot[/I] of currencies in this game: Tel Var, Transmute Crystals, Crown Gems, Outfit Change Tokens, Trade Bars, and more. It can be annoying to open your inventory, click the currency tab, and squint at the screen to see how much of each you have. Inventory Companion helps by listing available currencies in the settings, where you can choose which ones to track and whether to show your character's balance, your bank balance, or both. You can also enable a notification for changes to a currency. The panel can hide currencies with a zero balance, too. For example, track Tel Var on your character and it stays out of sight until you collect some; deposit it in the bank and it disappears again if the bank location isn't selected.
+
+Use the [B]Grid Columns[/B] slider in Currency Summary Panel settings to make the panel narrower or shorter and wider.
 
 [SIZE="5"]Item tracking[/SIZE]
 [SIZE="4"]Live Item Tracker[/SIZE]
@@ -62,6 +74,8 @@ Want your crafter and your tank to track different things? They share a profile 
 To reuse a setup, pick a source under [B]Copy From[/B] in Main Settings and select [B]Copy Full Profile[/B]. You'll be asked before it replaces your active profile. Whether AutoCategory integration is on, along with transfer delay, chest-stack merging, and diagnostic controls, still applies account-wide.
 
 [SIZE="5"]Bank and chest helpers[/SIZE]
+Your tracker, currency panel, and resource bars can stay visible while you use the bank and other supported screens. If an ESO window gets in the way, the panels can move aside without losing their saved positions.
+
 [SIZE="4"]Crafted-item deposit and withdrawal[/SIZE]
 If, like me, you craft several days' worth of gear ahead with LazyWritCrafter, you know how repetitive it can be to move it between your backpack and bank by hand. You just want to jump into a trial, but the bank is full of other characters' crafted items. Deposit your tank's gear on top of those, and sorting it all out later can be a pain. Inventory Companion moves supported items between your backpack and bank with a single keypress. It only transfers items crafted by the current character, so your other characters' gear stays safe. The bank must be open, and you need to assign keys to the Deposit and Withdraw actions in the game's keybindings. Transfers are limited to the addon's built-in item list, which currently focuses on max-level crafting writ gear. (I should probably add all the other levels - I'll get to it sometime this year, or you could do it - its all in one file. If you want to - let me know - the repo's on github)
 

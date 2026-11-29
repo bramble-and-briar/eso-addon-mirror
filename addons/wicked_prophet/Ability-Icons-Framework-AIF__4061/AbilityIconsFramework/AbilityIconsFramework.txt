@@ -6,10 +6,10 @@
 ## Title: |c66b2b2Ability|r |cffbf00Icons|r |c6C3BAAFramework|r
 ## DisplayName: |c66b2b2Ability|r |cffbf00Icons|r |c6C3BAAFramework|r
 ## Description: Make icons great again!
-## APIVersion: 101051
+## APIVersion: 101051 101052
 ## Author: |ce6202dKwiebe-Kwibus|r & Asquart
-## Version: 2.0.1
-## AddOnVersion: 201
+## Version: 2.1.0
+## AddOnVersion: 210
 ## SavedVariables: AbilityIconsFramework_SavedVariables
 ## DependsOn: LibAddonMenu-2.0>=41 LibAddonMenuOrderListBox>=13
 ## OptionalDependsOn: FancyActionBar FancyActionBar+ LibSkillBlocker
@@ -23,7 +23,6 @@ Util.lua
 IconPacks.lua
 Scribing.lua
 InactiveActionBarFAB.lua
-HeroismPotions.lua
 AddonSettings.lua
 SlashCommands.lua
 

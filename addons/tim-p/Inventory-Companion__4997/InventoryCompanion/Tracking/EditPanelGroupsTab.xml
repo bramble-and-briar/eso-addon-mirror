@@ -54,6 +54,27 @@
             </Controls>
         </Control>
 
+        <Control name="InventoryCompanion_MarkerEditRow_Template" virtual="true">
+            <Dimensions x="490" y="32" />
+            <Controls>
+                <Texture name="$(parent)LblKind" mouseEnabled="true">
+                    <Dimensions x="25" y="25" />
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" />
+                </Texture>
+                <Control name="$(parent)Marker" inherits="ZO_ComboBox">
+                    <Dimensions x="330" y="30" />
+                    <Anchor point="LEFT" relativeTo="$(parent)LblKind" relativePoint="RIGHT" offsetX="8" />
+                </Control>
+                <Button name="$(parent)BtnKind" mouseEnabled="true">
+                    <Dimensions x="32" y="30" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Marker" relativePoint="RIGHT" offsetX="4" />
+                </Button>
+                <Button name="$(parent)BtnDelete" inherits="ZO_CloseButton">
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnKind" relativePoint="RIGHT" offsetX="5" />
+                </Button>
+            </Controls>
+        </Control>
+
         <!-- Main Groups Management Window -->
         <TopLevelControl name="InventoryCompanion_GroupsWindow" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
             <Dimensions x="860" y="800" />
@@ -155,6 +176,10 @@
                         <Button name="$(parent)BtnAddRule" inherits="ZO_DefaultButton" text="+ Add Pattern">
                             <Dimensions x="120" y="26" />
                             <Anchor point="TOPLEFT" relativeTo="$(parent)PatternScrollContainer" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="10" />
+                        </Button>
+                        <Button name="$(parent)BtnAddMarker" inherits="ZO_DefaultButton" text="+ Add FCO Marker">
+                            <Dimensions x="160" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)BtnAddRule" relativePoint="RIGHT" offsetX="10" />
                         </Button>
 
                         <!-- Special Group Description Label -->

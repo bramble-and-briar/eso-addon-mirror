@@ -18,7 +18,7 @@
     "SimpleCharName"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5119/",
-  "fingerprint": "42670565ee1afbc102d0b6b11eee9cb2498d95407d81c76199d6fb3a40d663a1",
+  "fingerprint": "18a4426e2befac42a2f4685703f533de70aea8c33ec4348187d2c00a4c8fbeb6",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5119",
   "source_url": "https://www.esoui.com/downloads/info5119-SimpleCharName.html",
   "stats": {
-    "downloads": 17,
+    "downloads": 52,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 51
   },
   "title": "SimpleCharName",
-  "updated_at": 1795704117000,
-  "version": "26.11.26"
+  "updated_at": 1795882520000,
+  "version": "26.11.28"
 }

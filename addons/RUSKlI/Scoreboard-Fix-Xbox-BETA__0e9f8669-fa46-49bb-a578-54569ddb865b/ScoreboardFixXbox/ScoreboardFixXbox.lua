@@ -20,7 +20,7 @@ local HEADER_GLOW_TEXTURE = 'ScoreboardFixXbox/Textures/header_glow.dds'
 
 local HEADER_ICON_ARROW_IN_KNEE = 'EsoUI/Art/Armory/BuildIcons/buildicon_71.dds'
 local BG_ICON_LAND_GRAB = 'EsoUI/Art/Battlegrounds/Gamepad/gp_battlegrounds_tabIcon_landgrab.dds'
-local BG_ICON_RELIC_TEST = 'EsoUI/Art/MapPins/battlegrounds_relic_neutral.dds'
+local BG_ICON_RELIC = 'EsoUI/Art/Icons/MapKey/mapkey_bg_relicreturnpoint.dds'
 local BG_ICON_CHAOSBALL = 'EsoUI/Art/MapPins/battlegrounds_murderball_neutral.dds'
 local BG_ICON_CAPTURE_POINT = 'EsoUI/Art/Compass/compass_bg_capturepoint_neutral.dds'
 local HEADER_ICON_DAMAGE = 'EsoUI/Art/LFG/LFG_dps_down_no_glow_64.dds'
@@ -63,11 +63,8 @@ local function CleanName(s) return zo_strformat(SI_UNIT_NAME,s or '') end
 local function ObjectiveIcon(gameType)
     -- Deathmatch uses the exact Armory DDS confirmed by the /icons browser.
     if gameType==BATTLEGROUND_GAME_TYPE_DEATHMATCH then return HEADER_ICON_ARROW_IN_KNEE end
-    -- Use native Battleground objective art. Capture the Relic deliberately has no
-    -- fallback in this test build: if the suspected relic DDS path is wrong, it should
-    -- fail visibly so the asset test is unambiguous.
     if gameType==BATTLEGROUND_GAME_TYPE_MURDERBALL then return BG_ICON_CHAOSBALL end
-    if gameType==BATTLEGROUND_GAME_TYPE_CAPTURE_THE_FLAG then return BG_ICON_RELIC_TEST end
+    if gameType==BATTLEGROUND_GAME_TYPE_CAPTURE_THE_FLAG then return BG_ICON_RELIC end
     if gameType==BATTLEGROUND_GAME_TYPE_DOMINATION or gameType==BATTLEGROUND_GAME_TYPE_CRAZY_KING or gameType==BATTLEGROUND_GAME_TYPE_KING_OF_THE_HILL then
         return BG_ICON_CAPTURE_POINT
     end
@@ -268,7 +265,12 @@ function A:Build()
     self.detailUserID=Label(self.detail,FONT_ROW); Place(self.detailUserID,15,12,280,42)
     self.detailCharacter=Label(self.detail,FONT_ROW); Place(self.detailCharacter,15,50,280,42)
     self.detailCharacter:SetColor(0.66,0.65,0.56,1)
-    self.detailStats=Label(self.detail,FONT_HEADER); Place(self.detailStats,15,98,280,66)
+    self.detailRank=Label(self.detail,'ZoFontGamepad22')
+    -- Separate single-line labels: the shared label helper truncates multiline text.
+    self.detailDamage=Label(self.detail,FONT_HEADER); Place(self.detailDamage,15,98,280,33)
+    self.detailHealing=Label(self.detail,FONT_HEADER); Place(self.detailHealing,15,131,280,33)
+    self.detailDamage:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+    self.detailHealing:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     self.detailTitle=Label(self.detail,FONT_HEADER,'TOP MEDALS'); Place(self.detailTitle,15,175,200,36)
     self.detailPoints=Label(self.detail,FONT_HEADER,'POINTS'); Place(self.detailPoints,224,175,71,36)
     self.detailPoints:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
@@ -301,6 +303,7 @@ function A:Row(index)
     return r
 end
 function A:Render()
+    self:ReadTeamRanks()
     local snapshot=self:Snapshot()
     local teamIds=self.match and self.match.teamIds or order
     local capacity=self.match and self.match.capacity or 6
@@ -326,7 +329,11 @@ function A:Render()
     local inner=panel.width-30
     Place(self.detailUserID,15,12,inner,42)
     Place(self.detailCharacter,15,50,inner,42)
-    Place(self.detailStats,15,98,inner,66)
+    local statsY=self:ShowPlayerRanks() and 114 or 98
+    local statsRowHeight=self:ShowPlayerRanks() and 30 or 33
+    Place(self.detailDamage,15,statsY,inner,statsRowHeight)
+    Place(self.detailHealing,15,statsY+statsRowHeight,inner,statsRowHeight)
+    Place(self.detailRank,15,89,inner,25)
     Place(self.detailTitle,15,175,panel.compact and inner or inner-80,36)
     Place(self.detailPoints,panel.width-86,175,71,36)
     self.detailPoints:SetHidden(panel.compact)
@@ -396,6 +403,7 @@ function A:Render()
         local data=snapshot.teams[team] or {players={},score=0}
         -- Native roster order makes LB/RB selection follow the displayed rows.
         local players=self:NativeOrderedPlayers(data.players,team)
+        self:SortTeam(players)
         local t=self.teamControls[team]
         if t then
             t.line:SetHidden(false);t.score:SetHidden(false);t.icon:SetHidden(false)
@@ -442,6 +450,7 @@ function A:Render()
         for _,p in ipairs(self.flat) do if p.isLocalPlayer then self.selected=C.Key(p);break end end
         if not self.selected and self.flat[1] then self.selected=C.Key(self.flat[1]) end
     end
+    self:SyncNavigation()
     self:UpdateSelection();self:UpdateTimer()
 end
 function A:UpdateSelection()
@@ -470,9 +479,12 @@ function A:UpdateDetailPanel()
     end
     self.detail:SetHidden(not player)
     if not player then return end
+    self.detailRank:SetHidden(not self:ShowPlayerRanks())
+    if self:ShowPlayerRanks() then self.detailRank:SetText(self:RankText(player)) end
     self.detailUserID:SetText(player.displayName)
     self.detailCharacter:SetText(CleanName(player.characterName))
-    self.detailStats:SetText('DAMAGE   '..C.Number(player.damage)..'\nHEALING   '..C.Number(player.healing))
+    self.detailDamage:SetText('DAMAGE   '..C.Number(player.damage))
+    self.detailHealing:SetText('HEALING   '..C.Number(player.healing))
     local medals=player.medalDetails
     local maximum=self.panelLayout and self.panelLayout.rows or 0
     for i,labels in ipairs(self.medalLabels) do
@@ -500,6 +512,8 @@ end
 local function Loaded(_,name)
     if name~=A.name then return end
     EM:UnregisterForEvent(A.name,EVENT_ADD_ON_LOADED)
+    A:InitializeSettings()
+    A:InitializePvpHud()
     if not A:NativeAvailable() then
         d('Scoreboard Fix Xbox: native scoreboard unavailable; vanilla remains active.')
         return

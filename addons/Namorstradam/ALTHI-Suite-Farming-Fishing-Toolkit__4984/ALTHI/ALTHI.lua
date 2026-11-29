@@ -1,5 +1,5 @@
 ALTHarvestItems = ALTHarvestItems or {}
-ALTHarvestItems.name, ALTHarvestItems.version, ALTHarvestItems.offset = "ALTHI", "2.0.0", 0
+ALTHarvestItems.name, ALTHarvestItems.version, ALTHarvestItems.offset = "ALTHI", "2.2.0", 0
 local A = ALTHarvestItems
 A.title = "ALTHI Suite"
 A.authors = "Althi & Roman (@namorstradam & @bakaroobanzai)"

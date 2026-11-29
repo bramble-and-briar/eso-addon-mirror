@@ -1,14 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/Kyzeragon/OdySupportIcons-CrutchAlerts-Bridge__4333",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "Kyzeragon",
   "canonical_id": "esoui:4333",
   "category_id": "25",
   "compatibility": [
     {
-      "name": "Seasons of the Worm Cult Pt2",
-      "version": "11.2.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:4333",
@@ -17,7 +22,7 @@
     "OSICrutchBridge"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4333/",
-  "fingerprint": "b5be57721539085a6a9bce5ed0281aaf4bed2cf11aa49465c96f60a0e6714006",
+  "fingerprint": "d5689489857b8ffc52d00abca99c03dffde543e18b236707fd8a758b2272e96c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14949.png"
   ],
@@ -27,11 +32,11 @@
   "source_id": "4333",
   "source_url": "https://www.esoui.com/downloads/info4333-OdySupportIcons-CrutchAlertsBridge.html",
   "stats": {
-    "downloads": 1466,
-    "favorites": 8,
-    "monthly_downloads": 122
+    "downloads": 2061,
+    "favorites": 10,
+    "monthly_downloads": 177
   },
   "title": "OdySupportIcons-CrutchAlerts Bridge",
-  "updated_at": 1766504782000,
-  "version": "1.0.0"
+  "updated_at": 1795910161000,
+  "version": "1.1.0"
 }

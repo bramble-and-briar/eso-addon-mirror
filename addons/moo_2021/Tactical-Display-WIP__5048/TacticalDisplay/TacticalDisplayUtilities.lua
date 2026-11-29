@@ -12,16 +12,53 @@ function _Utilities.ClearTable(tbl)
     end
 end
 
-function _Utilities.CountTable(table)
+function _Utilities.CopyTable(orig)
+    local copy = {}
+    for k, v in pairs(orig) do
+        copy[k] = v
+    end
+    return copy
+end
+
+function _Utilities.CountTable(tbl)
     local count = 0
-    for _ in pairs(table) do
+    for _ in pairs(tbl) do
         count = count + 1
     end
     return count
 end
 
+function _Utilities.FillDefaults(tbl, defaults)
+    for key, value in pairs(defaults) do
+        if tbl[key] == nil then
+            tbl[key] = value
+        end
+    end
+end
+
+function _Utilities.SortedKeys(tbl)
+    local keyTable = {}
+    for key in pairs(tbl) do
+        keyTable[#keyTable + 1] = key
+    end
+    table.sort(keyTable)
+    return keyTable
+end
+
 -------------------------------------------------------------------------------
--- Basics
+-- Callbacks
+-------------------------------------------------------------------------------
+
+function _Utilities.InvokeCallbackList(callbackList, ...)
+    for _, callback in pairs(callbackList) do
+        if callback then
+            callback(...)
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
+-- ESO
 -------------------------------------------------------------------------------
 
 local _abilityIconCache = {}
@@ -44,9 +81,9 @@ end
 -------------------------------------------------------------------------------
 
 function _Utilities.LogDebug(message)
-    d("[TacticalDisplay] |cCCCCCC" .. message .. "|r")
+    d("[TacticalDisplay] |cCCCCCC" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
 end
 
 function _Utilities.LogError(message)
-    d("[TacticalDisplay] |cFF3030" .. message .. "|r")
+    d("[TacticalDisplay] |cFF3030" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
 end

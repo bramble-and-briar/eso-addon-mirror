@@ -31,6 +31,7 @@ PBS_CRAFT_ASSIST_STRINGS = {
 	headBoxes = "Reward boxes",
 	boxes = "Open writ reward boxes and take what is inside",
 	boxReserve = "Do not open a box while fewer backpack slots than this are free",
+	nestedBoxes = "Also open a box that comes out of a reward box (a box in the box, any depth)",
 	boxOnLogin = "Also open the reward boxes already in the backpack at login",
 	messages = "Also print a line in the chat when a step is done (off: nothing is said in the chat; the panel and this page show it)",
 	openNowLabel = "Open every writ reward box in the backpack now",

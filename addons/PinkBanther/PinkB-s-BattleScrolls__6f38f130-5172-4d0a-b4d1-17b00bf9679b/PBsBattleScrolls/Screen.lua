@@ -104,12 +104,27 @@ local function ShareText(share, rank, group)
     return string.format("%s (%d/%d)", Percent(share), rank or 1, #group)
 end
 
+-- What ended the fight: the row to read when a fight was split in two.
+local END_TEXT = { out = SI_PBSBS_END_OUT, idle = SI_PBSBS_END_IDLE, load = SI_PBSBS_END_LOAD, cmd = SI_PBSBS_END_CMD, off = SI_PBSBS_END_OFF }
+local function EndText(r)
+    if r.live then
+        return L(SI_PBSBS_END_LIVE)
+    end
+    local id = END_TEXT[r.endWhy or ""]
+    if not id then
+        return "-"
+    end
+    return string.format(L(id), r.endIdle or 0)
+end
+
 local HEAL_KIND = { self = SI_PBSBS_TARGET_SELF, group = SI_PBSBS_TARGET_GROUP, other = SI_PBSBS_TARGET_OTHER }
 
 local function SkillName(entry)
     local name = entry.name ~= "" and entry.name or ("#" .. tostring(entry.id))
     if entry.pet then
         name = name .. L(SI_PBSBS_PET_SUFFIX)
+    elseif entry.comp then
+        name = name .. L(SI_PBSBS_COMP_SUFFIX)
     end
     return name
 end
@@ -136,7 +151,8 @@ screen.TABLES = {
         heading = SI_PBSBS_BLOCK_SUMMARY,
         minFlex = 200,
         -- the item names must fit whole: they are measured for the font choice
-        labels = { SI_PBSBS_SUM_DMG_SHARE, SI_PBSBS_SUM_BOSS_SHARE, SI_PBSBS_SUM_HEAL_SHARE, SI_PBSBS_SUM_PROCS, SI_PBSBS_SUM_OVERHEAL },
+        labels = { SI_PBSBS_SUM_DMG_SHARE, SI_PBSBS_SUM_BOSS_SHARE, SI_PBSBS_SUM_HEAL_SHARE, SI_PBSBS_SUM_PROCS, SI_PBSBS_SUM_OVERHEAL,
+            SI_PBSBS_SUM_END },
         columns = { Col(SI_PBSBS_COL_ITEM, { flex = true }), Col(false, Right("999,999 (99.9%)")) },
         rows = function(r)
             local rows = {}
@@ -154,6 +170,7 @@ screen.TABLES = {
             add(SI_PBSBS_SUM_HEAL_CRIT, Percent(Ratio(r.healCrits, r.healHits)))
             add(SI_PBSBS_SUM_HEAL_SHARE, ShareText(r.healShare, r.healRank, r.group))
             add(SI_PBSBS_SUM_TIME, Duration(r.secs))
+            add(SI_PBSBS_SUM_END, EndText(r))
             add(SI_PBSBS_SUM_CASTS, string.format("%d (%s/min)", r.castN, PerMinute(r.castN, r.secs)))
             add(SI_PBSBS_SUM_LIGHT, string.format("%d (%s/min)", r.la, PerMinute(r.la, r.secs)))
             add(SI_PBSBS_SUM_HEAVY, tostring(r.ha))

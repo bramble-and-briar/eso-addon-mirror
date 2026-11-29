@@ -8,16 +8,35 @@ local TIME_REMAINING_UPDATE_INTERVAL_MS = 1000
 local TOME_REROLL_CURRENCY_TYPE = CURT_TOME_CHALLENGE_REROLLS
 local TOME_POINTS_CURRENCY_TYPE = CURT_TOME_POINTS
 local TOME_MONEY_CURRENCY_TYPE = CURT_MONEY
+local TOME_ICON_WEEKLY = "/esoui/art/tamrieltomes/timedactivitycategory_weekly_up.dds"
+local TOME_ICON_SEASONAL = "/esoui/art/tamrieltomes/timedactivitycategory_seasonal_up.dds"
 
 local TAB_ICON_ALPHA_ACTIVE = 1
 local TAB_ICON_ALPHA_INACTIVE = 0.45
 local TAB_ICON_ALPHA_HOVER = 0.8
 
+local COLOR_TRACKED = { 0.34, 0.71, 0.91, 1 }
+local COLOR_QUEUED = { 0.94, 0.89, 0.26, 1 }
+local COLOR_CLAIMABLE = { 0.20, 0.78, 0.60, 1 }
+local COLOR_PROGRESS = { 0.90, 0.62, 0.00, 1 }
+local COLOR_COMPLETED = { 0.62, 0.62, 0.62, 1 }
+local COLOR_OPEN = { 0.82, 0.82, 0.82, 1 }
+local COLOR_TIER = { 1, 0.82, 0.40, 1 }
+
 local COMPACT_WINDOW_WIDTH = 420
-local COMPACT_TOP_HEIGHT = 94
-local COMPACT_BOTTOM_MARGIN = 14
+local TOME_LIST_TOP = 94
+local TOME_BOTTOM_MARGIN = 44
+local COMPACT_BOTTOM_MARGIN = 56
 local TOME_ROW_HEIGHT = 38
 local TOME_COMPACT_ROW_HEIGHT = 55
+local TOME_SECTION_TOP = 40
+local TOME_SECTION_GAP = 8
+local TOME_LIST_BASE_HEIGHT = 182
+local TOME_COMPACT_LIST_BASE_HEIGHT = 166
+local TOME_MIN_VISIBLE_ROWS = 3
+local TOME_MAX_VISIBLE_ROWS = 6
+local TOME_SECTION_BASE_ROWS = 3
+local TRACK_REQUEST_INTERVAL_MS = 1000
 
 local function showTooltip(control, text)
     InitializeTooltip(InformationTooltip, control, TOP, 0, -4, BOTTOM)
@@ -29,18 +48,7 @@ local function hideTooltip()
 end
 
 local function getTomeRewardText(index)
-    local reward = ""
-
-    for rewardIndex = 1, GetNumTimedActivityRewards(index) do
-        local rewardId, quantity = GetTimedActivityRewardInfo(index, rewardIndex)
-        local rewardType = GetRewardType(rewardId)
-
-        if rewardType == REWARD_ENTRY_TYPE_ADD_CURRENCY then
-            local currencyType = GetAddCurrencyRewardInfo(rewardId)
-            local currencyIcon = GetCurrencyLootKeyboardIcon(currencyType)
-            reward = string.format("%s+%s |t15:15:%s|t", reward, quantity, currencyIcon)
-        end
-    end
+    local reward = ArcanumGuildHall.GetTomeRewards(index)
 
     if reward == "" then
         return "-"
@@ -101,13 +109,32 @@ local function canShowRerollUnavailable(entry, rerollsLeft, canAffordGoldReroll)
     return not entry.canClaim and not entry.canReroll
 end
 
-local function rerollTome(index)
-    return RerollTimedActivity(index)
+local function createTabIndicator(tab)
+    local indicator = WINDOW_MANAGER:CreateControl(nil, tab, CT_BACKDROP)
+    indicator:SetAnchor(TOP, tab, BOTTOM, 0, 1)
+    indicator:SetDimensions(32, 2)
+    indicator:SetCenterColor(1, 0.82, 0.40, 0.90)
+    indicator:SetEdgeColor(0, 0, 0, 0)
+    indicator:SetHidden(true)
+
+    return indicator
 end
 
 local function sortTomeEntries(left, right)
     if left.isFullyCompleted ~= right.isFullyCompleted then
         return not left.isFullyCompleted
+    end
+
+    if left.isTracked ~= right.isTracked then
+        return left.isTracked
+    end
+
+    if left.isMarked ~= right.isMarked then
+        return left.isMarked
+    end
+
+    if left.isMarked then
+        return left.queuePosition < right.queuePosition
     end
 
     local leftInProgress = not left.isFullyCompleted and left.progress > 0
@@ -126,16 +153,22 @@ local function applyRowBgColor(control, hovered)
     local data = control.data
     if hovered then
         if data.isTracked then
-            control.bg:SetCenterColor(0.28, 0.42, 0.65, 0.50)
+            control.bg:SetCenterColor(0.00, 0.45, 0.70, 0.50)
         elseif data.canClaim then
-            control.bg:SetCenterColor(0.25, 0.55, 0.25, 0.50)
+            control.bg:SetCenterColor(0.00, 0.62, 0.45, 0.40)
+        elseif data.isMarked then
+            control.bg:SetCenterColor(0.94, 0.89, 0.26, 0.20)
         else
-            control.bg:SetCenterColor(1, 1, 1, 0.06)
+            control.bg:SetCenterColor(1, 1, 1, 0.09)
         end
     elseif data.isTracked then
-        control.bg:SetCenterColor(0.20, 0.32, 0.52, 0.35)
+        control.bg:SetCenterColor(0.00, 0.45, 0.70, 0.35)
     elseif data.canClaim then
-        control.bg:SetCenterColor(0.15, 0.45, 0.15, 0.35)
+        control.bg:SetCenterColor(0.00, 0.62, 0.45, 0.25)
+    elseif data.isMarked then
+        control.bg:SetCenterColor(0.94, 0.89, 0.26, 0.08)
+    elseif data.isStriped then
+        control.bg:SetCenterColor(1, 1, 1, 0.035)
     else
         control.bg:SetCenterColor(0, 0, 0, 0)
     end
@@ -187,7 +220,11 @@ local function refreshTrackButtonVisual(control)
 
     if data.isTracked then
         control.trackButtonIcon:SetTexture(res.IconTomeTrackOn)
-        control.trackButtonIcon:SetColor(0.70, 0.85, 1, 1)
+        control.trackButtonIcon:SetColor(unpack(COLOR_TRACKED))
+        control.trackButtonIcon:SetAlpha(1)
+    elseif data.isMarked then
+        control.trackButtonIcon:SetTexture(res.IconTomeTrackOn)
+        control.trackButtonIcon:SetColor(unpack(COLOR_QUEUED))
         control.trackButtonIcon:SetAlpha(1)
     else
         control.trackButtonIcon:SetTexture(res.IconTomeTrackOff)
@@ -239,9 +276,9 @@ local function refreshProgressBar(control, data)
     end
 
     if data.canClaim then
-        control.progressFill:SetCenterColor(0.40, 0.88, 0.40, 1)
+        control.progressFill:SetCenterColor(unpack(COLOR_CLAIMABLE))
     else
-        control.progressFill:SetCenterColor(1, 0.72, 0.25, 1)
+        control.progressFill:SetCenterColor(unpack(COLOR_PROGRESS))
     end
 
     if data.maxProgress > 0 then
@@ -281,11 +318,11 @@ local function getTomeProgressText(data)
     elseif data.isCycleClaimed then
         progressText = res.IconCheck
     else
-        progressText = string.format("%d/%d", data.progress, data.maxProgress)
+        progressText = string.format("%s/%s", ZO_CommaDelimitNumber(data.progress), ZO_CommaDelimitNumber(data.maxProgress))
     end
 
     if data.runText ~= "" then
-        progressText = string.format("%s - %s", progressText, data.runText)
+        progressText = string.format("%s |c8A8A8A(%s)|r", progressText, data.runText)
     end
 
     return progressText
@@ -322,6 +359,10 @@ local function setupTrackAndActionHandlers(control)
         control.trackButtonIcon:SetAlpha(1)
         if data.isTracked then
             showTooltip(button, ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_UNTRACK"))
+        elseif data.isMarked then
+            showTooltip(button, ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_UNMARK"))
+        elseif GetTrackedTimedActivityInfo() then
+            showTooltip(button, ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_MARK"))
         else
             showTooltip(button, ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_TRACK"))
         end
@@ -333,21 +374,7 @@ local function setupTrackAndActionHandlers(control)
     end)
 
     control.trackButton:SetHandler("OnClicked", function()
-        local data = control.data
-        if not data.canTrack then
-            if data.isTracked then
-                ClearTrackedTimedActivity()
-                ArcanumGuildHall:RefreshTomeWindow()
-            end
-            return
-        end
-
-        if data.isTracked then
-            ClearTrackedTimedActivity()
-        else
-            TrackTimedActivity(data.index)
-        end
-
+        ArcanumGuildHall:ToggleTomeQueue(control.data)
         ArcanumGuildHall:RefreshTomeWindow()
     end)
 
@@ -361,7 +388,7 @@ local function setupTrackAndActionHandlers(control)
             control.actionButtonIcon:SetAlpha(1)
             if data.usesGoldReroll and data.goldRerollCost then
                 local goldIcon = GetCurrencyLootKeyboardIcon(TOME_MONEY_CURRENCY_TYPE)
-                showTooltip(button, string.format("%s (%d |t16:16:%s|t)", ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_REROLL"), data.goldRerollCost, goldIcon))
+                showTooltip(button, string.format("%s (%s |t16:16:%s|t)", ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_REROLL"), ZO_CommaDelimitNumber(data.goldRerollCost), goldIcon))
             else
                 showTooltip(button, string.format("%s (%d)", ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_BUTTON_REROLL"), data.rerollsLeft))
             end
@@ -378,7 +405,7 @@ local function setupTrackAndActionHandlers(control)
     control.actionButton:SetHandler("OnClicked", function()
         local data = control.data
         if data.canReroll then
-            rerollTome(data.index)
+            RerollTimedActivity(data.index)
         end
     end)
 end
@@ -408,7 +435,7 @@ local function setupTomeRow(control, data)
         control.progressBG = control:GetNamedChild("ProgressBG")
         control.progressFill = control:GetNamedChild("ProgressFill")
 
-        control.progressBG:SetCenterColor(0.55, 0.10, 0.10, 0.65)
+        control.progressBG:SetCenterColor(0.32, 0.32, 0.32, 0.55)
         control.progressBG:SetEdgeColor(0, 0, 0, 0)
         control.progressFill:SetEdgeColor(0, 0, 0, 0)
 
@@ -423,17 +450,17 @@ local function setupTomeRow(control, data)
     control.rewardLabel:SetText(data.reward)
 
     if data.isFullyCompleted then
-        control.nameLabel:SetColor(0.62, 0.62, 0.62, 1)
-        control.progressLabel:SetColor(0.62, 0.62, 0.62, 1)
+        control.nameLabel:SetColor(unpack(COLOR_COMPLETED))
+        control.progressLabel:SetColor(unpack(COLOR_COMPLETED))
     elseif data.canClaim then
         control.nameLabel:SetColor(1, 1, 1, 1)
-        control.progressLabel:SetColor(0.40, 0.88, 0.40, 1)
+        control.progressLabel:SetColor(unpack(COLOR_CLAIMABLE))
     elseif data.progress > 0 then
         control.nameLabel:SetColor(1, 1, 1, 1)
-        control.progressLabel:SetColor(1, 0.72, 0.25, 1)
+        control.progressLabel:SetColor(unpack(COLOR_PROGRESS))
     else
         control.nameLabel:SetColor(1, 1, 1, 1)
-        control.progressLabel:SetColor(0.82, 0.82, 0.82, 1)
+        control.progressLabel:SetColor(unpack(COLOR_OPEN))
     end
 
     control.rewardLabel:SetColor(0.78, 0.78, 0.78, 1)
@@ -470,7 +497,7 @@ local function setupTomeCompactEntry(control, data)
         control.progressBG = control:GetNamedChild("ProgressBG")
         control.progressFill = control:GetNamedChild("ProgressFill")
 
-        control.progressBG:SetCenterColor(0.55, 0.10, 0.10, 0.65)
+        control.progressBG:SetCenterColor(0.32, 0.32, 0.32, 0.55)
         control.progressBG:SetEdgeColor(0, 0, 0, 0)
         control.progressFill:SetEdgeColor(0, 0, 0, 0)
 
@@ -490,17 +517,17 @@ local function setupTomeCompactEntry(control, data)
     control.detailsLabel:SetText(detailsText)
 
     if data.isFullyCompleted then
-        control.nameLabel:SetColor(0.62, 0.62, 0.62, 1)
-        control.detailsLabel:SetColor(0.62, 0.62, 0.62, 1)
+        control.nameLabel:SetColor(unpack(COLOR_COMPLETED))
+        control.detailsLabel:SetColor(unpack(COLOR_COMPLETED))
     elseif data.canClaim then
         control.nameLabel:SetColor(1, 1, 1, 1)
-        control.detailsLabel:SetColor(0.40, 0.88, 0.40, 1)
+        control.detailsLabel:SetColor(unpack(COLOR_CLAIMABLE))
     elseif data.progress > 0 then
         control.nameLabel:SetColor(1, 1, 1, 1)
-        control.detailsLabel:SetColor(1, 0.72, 0.25, 1)
+        control.detailsLabel:SetColor(unpack(COLOR_PROGRESS))
     else
         control.nameLabel:SetColor(1, 1, 1, 1)
-        control.detailsLabel:SetColor(0.78, 0.78, 0.78, 1)
+        control.detailsLabel:SetColor(unpack(COLOR_OPEN))
     end
 
     refreshTrackButtonVisual(control)
@@ -508,11 +535,62 @@ local function setupTomeCompactEntry(control, data)
     refreshProgressBar(control, data)
 end
 
-function ArcanumGuildHall:RestoreTomeWindowPosition()
-    local control = self.tomeWindow and self.tomeWindow.control
-    if not control then
-        return
+local function initializeTomeSection(control, activityType)
+    local bg = control:GetNamedChild("BG")
+    local accent = control:GetNamedChild("Accent")
+    local isSeasonal = activityType == TIMED_ACTIVITY_TYPE_SEASONAL
+
+    bg:SetCenterColor(1, 1, 1, 0.06)
+    bg:SetEdgeColor(0, 0, 0, 0)
+    accent:SetCenterColor(unpack(COLOR_TIER))
+    accent:SetEdgeColor(0, 0, 0, 0)
+    control:GetNamedChild("Icon"):SetTexture(isSeasonal and TOME_ICON_SEASONAL or TOME_ICON_WEEKLY)
+
+    return {
+        control = control,
+        activityType = activityType,
+        nameKey = isSeasonal and "TOME_WINDOW_TAB_SEASONAL" or "TOME_WINDOW_TAB_WEEKLY",
+        nameLabel = control:GetNamedChild("Name"),
+        timeLabel = control:GetNamedChild("Time"),
+    }
+end
+
+local function refreshTomeSectionTime(section)
+    section.timeLabel:SetText(zo_strformat(ArcanumGuildHall.GetDefaultLocaleString("TOME_WINDOW_TIME_LEFT"),
+            ArcanumGuildHall:GetTomeTypeTimeRemainingText(section.activityType)))
+end
+
+local function refreshTomeSection(section, numEntries)
+    section.nameLabel:SetText(string.format("%s (%d)", ArcanumGuildHall.GetDefaultLocaleString(section.nameKey), numEntries))
+    refreshTomeSectionTime(section)
+end
+
+local function fillTomeList(list, rowType, entries)
+    local scrollData = ZO_ScrollList_GetDataList(list)
+
+    ZO_ClearNumericallyIndexedTable(scrollData)
+
+    for _, entry in ipairs(entries) do
+        table.insert(scrollData, ZO_ScrollList_CreateDataEntry(rowType, entry))
     end
+
+    ZO_ScrollList_Commit(list)
+end
+
+local function splitTomeRows(numEntries, numSeasonalEntries)
+    local weeklyRows = zo_min(numEntries, TOME_SECTION_BASE_ROWS)
+    local seasonalRows = zo_min(numSeasonalEntries, TOME_SECTION_BASE_ROWS)
+    local freeRows = TOME_MAX_VISIBLE_ROWS - weeklyRows - seasonalRows
+    local extraWeeklyRows = zo_min(freeRows, numEntries - weeklyRows)
+
+    weeklyRows = weeklyRows + extraWeeklyRows
+    seasonalRows = seasonalRows + zo_min(freeRows - extraWeeklyRows, numSeasonalEntries - seasonalRows)
+
+    return zo_max(weeklyRows, 1), zo_max(seasonalRows, 1)
+end
+
+function ArcanumGuildHall:RestoreTomeWindowPosition()
+    local control = self.tomeWindow.control
 
     if self.db.tomeWindowX ~= nil and self.db.tomeWindowY ~= nil then
         control:ClearAnchors()
@@ -521,10 +599,7 @@ function ArcanumGuildHall:RestoreTomeWindowPosition()
 end
 
 function ArcanumGuildHall:SaveTomeWindowPosition()
-    local control = self.tomeWindow and self.tomeWindow.control
-    if not control then
-        return
-    end
+    local control = self.tomeWindow.control
 
     self.db.tomeWindowX = zo_floor(control:GetLeft())
     self.db.tomeWindowY = zo_floor(control:GetTop())
@@ -622,27 +697,50 @@ function ArcanumGuildHall:IsTomeWindowCompactMode()
     return self.db.tomeWindowCompactMode == true
 end
 
-function ArcanumGuildHall:ApplyTomeWindowLayout()
-    if not self.tomeWindow then
+function ArcanumGuildHall:ApplyTomeWindowPointsLayout()
+    local window = self.tomeWindow
+
+    window.pointsLabel:ClearAnchors()
+    window.pointsValue:ClearAnchors()
+
+    if self:IsTomeWindowCompactMode() then
+        local labelWidth = window.pointsLabel:GetTextDimensions()
+
+        window.pointsLabel:SetAnchor(TOPLEFT, window.tier, TOPLEFT, 4, 0)
+        window.pointsLabel:SetDimensions(labelWidth, 20)
+        window.pointsLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+
+        window.pointsValue:SetAnchor(LEFT, window.pointsLabel, RIGHT, 6, 0)
+        window.pointsValue:SetDimensions(120, 20)
+        window.pointsValue:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
         return
     end
 
+    local offsetX = window.currentFilter == "all" and -57 or -228
+
+    window.pointsLabel:SetAnchor(TOPRIGHT, window.control, TOPRIGHT, offsetX, 40)
+    window.pointsLabel:SetDimensions(160, 20)
+    window.pointsLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+
+    window.pointsValue:SetAnchor(TOPRIGHT, window.control, TOPRIGHT, offsetX, 56)
+    window.pointsValue:SetDimensions(160, 20)
+    window.pointsValue:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+end
+
+function ArcanumGuildHall:ApplyTomeWindowLayout()
     local window = self.tomeWindow
     local control = window.control
     local listBg = control:GetNamedChild("ListBG")
+    local isCompact = self:IsTomeWindowCompactMode()
+    local isSplit = window.currentFilter == "all"
+    local mainList = isCompact and window.compactList or window.list
+    local listTop = isSplit and TOME_SECTION_TOP or (isCompact and 6 or 34)
 
-    if self:IsTomeWindowCompactMode() then
-        control:SetDimensions(COMPACT_WINDOW_WIDTH, 424)
+    window.tierLabel:ClearAnchors()
+    window.tierBarBG:ClearAnchors()
 
-        window.pointsLabel:ClearAnchors()
-        window.pointsLabel:SetAnchor(TOP, control, TOP, 0, 40)
-        window.pointsLabel:SetDimensions(120, 20)
-        window.pointsLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-
-        window.pointsValue:ClearAnchors()
-        window.pointsValue:SetAnchor(TOP, control, TOP, 0, 56)
-        window.pointsValue:SetDimensions(120, 20)
-        window.pointsValue:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    if isCompact then
+        control:SetWidth(COMPACT_WINDOW_WIDTH)
 
         window.timeRemainingLabel:ClearAnchors()
         window.timeRemainingLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -14, 40)
@@ -654,32 +752,15 @@ function ArcanumGuildHall:ApplyTomeWindowLayout()
         window.timeRemainingValue:SetDimensions(200, 20)
         window.timeRemainingValue:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 
-        window.headerName:SetHidden(true)
-        window.headerProgress:SetHidden(true)
-        window.headerReward:SetHidden(true)
-
-        window.list:SetHidden(true)
-        window.compactList:SetHidden(false)
-
-        listBg:ClearAnchors()
-        listBg:SetAnchor(TOPLEFT, control, TOPLEFT, 14, COMPACT_TOP_HEIGHT)
-        listBg:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -14, -COMPACT_BOTTOM_MARGIN)
-
-        window.compactList:ClearAnchors()
-        window.compactList:SetAnchor(TOPLEFT, listBg, TOPLEFT, 6, 6)
-        window.compactList:SetAnchor(BOTTOMRIGHT, listBg, BOTTOMRIGHT, -6, -10)
+        window.tier:SetHeight(36)
+        window.tierLabel:SetAnchor(TOPRIGHT, window.tier, TOPRIGHT, -4, 0)
+        window.tierLabel:SetDimensions(190, 20)
+        window.tierLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        window.tierValue:SetHidden(true)
+        window.tierBarBG:SetAnchor(BOTTOMLEFT, window.tier, BOTTOMLEFT, 4, 0)
+        window.tierBarWidth = 384
     else
-        control:SetDimensions(716, 352)
-
-        window.pointsLabel:ClearAnchors()
-        window.pointsLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -248, 40)
-        window.pointsLabel:SetDimensions(120, 20)
-        window.pointsLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-
-        window.pointsValue:ClearAnchors()
-        window.pointsValue:SetAnchor(TOPRIGHT, control, TOPRIGHT, -248, 56)
-        window.pointsValue:SetDimensions(120, 20)
-        window.pointsValue:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        control:SetWidth(716)
 
         window.timeRemainingLabel:ClearAnchors()
         window.timeRemainingLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -42, 40)
@@ -691,37 +772,105 @@ function ArcanumGuildHall:ApplyTomeWindowLayout()
         window.timeRemainingValue:SetDimensions(190, 20)
         window.timeRemainingValue:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 
-        window.headerName:SetHidden(false)
-        window.headerProgress:SetHidden(false)
-        window.headerReward:SetHidden(false)
-
-        window.compactList:SetHidden(true)
-        window.list:SetHidden(false)
-
-        listBg:ClearAnchors()
-        listBg:SetAnchor(TOPLEFT, control, TOPLEFT, 14, 94)
-        listBg:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -14, -14)
-
-        window.list:ClearAnchors()
-        window.list:SetAnchor(TOPLEFT, listBg, TOPLEFT, 6, 34)
-        window.list:SetAnchor(BOTTOMRIGHT, listBg, BOTTOMRIGHT, -6, -10)
+        window.tier:SetHeight(22)
+        window.tierLabel:SetAnchor(LEFT, window.tier, LEFT, 4, 0)
+        window.tierLabel:SetDimensions(130, 22)
+        window.tierLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+        window.tierValue:SetHidden(false)
+        window.tierBarBG:SetAnchor(LEFT, window.tierLabel, RIGHT, 12, 0)
+        window.tierBarWidth = 356
     end
+
+    window.headerName:SetHidden(isCompact or isSplit)
+    window.headerProgress:SetHidden(isCompact or isSplit)
+    window.headerReward:SetHidden(isCompact or isSplit)
+
+    window.list:SetHidden(isCompact)
+    window.seasonalList:SetHidden(isCompact)
+    window.compactList:SetHidden(not isCompact)
+    window.seasonalCompactList:SetHidden(not isCompact)
+
+    window.weeklySection.control:SetHidden(not isSplit)
+    window.seasonalListBg:SetHidden(not isSplit)
+
+    mainList:ClearAnchors()
+    mainList:SetAnchor(TOPLEFT, listBg, TOPLEFT, 6, listTop)
+    mainList:SetAnchor(BOTTOMRIGHT, listBg, BOTTOMRIGHT, -6, -10)
+
+    window.emptyLabel:ClearAnchors()
+    window.emptyLabel:SetAnchor(TOPLEFT, listBg, TOPLEFT, 10, listTop + 4)
+
+    window.tierBarBG:SetWidth(window.tierBarWidth)
+    self:ApplyTomeWindowPointsLayout()
+    self:UpdateTomeTierProgress()
 
     local alpha = self.db.tomeWindowBackgroundAlpha / 100
     control:GetNamedChild("BG"):SetAlpha(alpha)
     listBg:SetCenterColor(0, 0, 0, alpha * 0.8)
     listBg:SetEdgeColor(1, 1, 1, alpha)
+    window.seasonalListBg:SetCenterColor(0, 0, 0, alpha * 0.8)
+    window.seasonalListBg:SetEdgeColor(1, 1, 1, alpha)
 end
 
 function ArcanumGuildHall:UpdateTomeWindowPoints()
-    if not self.tomeWindow then
-        return
-    end
-
     local points = self:GetTomePointsTotal()
     local icon = GetCurrencyLootKeyboardIcon(TOME_POINTS_CURRENCY_TYPE)
 
-    self.tomeWindow.pointsValue:SetText(string.format("%d |t18:18:%s|t", points, icon))
+    self.tomeWindow.pointsLabel:SetText(self.GetDefaultLocaleString("TOME_WINDOW_LABEL_TOTAL"))
+    self.tomeWindow.pointsValue:SetText(string.format("%s |t18:18:%s|t", ZO_CommaDelimitNumber(points), icon))
+end
+
+function ArcanumGuildHall:GetTomeTierProgress()
+    local tomeId = GetActiveReferenceTrackIdsForRewardTrackType(REWARD_TRACK_TYPE_TAMRIEL_TOMES)
+    local tomeIndex = tomeId and GetReferenceTrackIndex(REWARD_TRACK_TYPE_TAMRIEL_TOMES, tomeId)
+
+    if not tomeIndex then
+        return nil
+    end
+
+    local rewardTrackId = GetRewardTrackIdFromReferenceTrackId(REWARD_TRACK_TYPE_TAMRIEL_TOMES, tomeId)
+    local _, currentTier, progress = GetInfoForRewardTrack(REWARD_TRACK_TYPE_TAMRIEL_TOMES, tomeIndex)
+    local numTiers = GetTotalNumTiersForRewardTrack(rewardTrackId)
+
+    if currentTier >= numTiers then
+        return currentTier
+    end
+
+    return currentTier, progress, GetCostToProgressToNextTier(rewardTrackId, currentTier)
+end
+
+function ArcanumGuildHall:UpdateTomeTierProgress()
+    local window = self.tomeWindow
+    local currentTier, progress, cost = self:GetTomeTierProgress()
+
+    window.tier:SetHidden(currentTier == nil)
+    window.tierTooltip = nil
+
+    if not currentTier then
+        return
+    end
+
+    if not cost then
+        window.tierLabel:SetText(self.GetDefaultLocaleString("TOME_WINDOW_TIER_MAX"))
+        window.tierValue:SetText("")
+        window.tierBarFill:SetWidth(window.tierBarWidth)
+        return
+    end
+
+    local icon = GetCurrencyLootKeyboardIcon(TOME_POINTS_CURRENCY_TYPE)
+    local nextTier = currentTier + 1
+
+    if self:IsTomeWindowCompactMode() then
+        window.tierLabel:SetText(zo_strformat(self.GetDefaultLocaleString("TOME_WINDOW_TIER_REMAINING"),
+                ZO_CommaDelimitNumber(zo_max(cost - progress, 0)), nextTier))
+    else
+        window.tierLabel:SetText(zo_strformat(self.GetDefaultLocaleString("TOME_WINDOW_TIER_NEXT"), nextTier))
+    end
+
+    window.tierValue:SetText(string.format("%s / %s |t18:18:%s|t", ZO_CommaDelimitNumber(progress), ZO_CommaDelimitNumber(cost), icon))
+    window.tierBarFill:SetWidth(window.tierBarWidth * (cost > 0 and zo_min(progress / cost, 1) or 1))
+    window.tierTooltip = zo_strformat(self.GetDefaultLocaleString("TOME_WINDOW_TIER_TOOLTIP"),
+            ZO_CommaDelimitNumber(zo_max(cost - progress, 0)), nextTier)
 end
 
 function ArcanumGuildHall:GetTomeTypeTimeRemainingSeconds(activityType)
@@ -758,15 +907,21 @@ function ArcanumGuildHall:GetTomeTypeTimeRemainingText(activityType)
 end
 
 function ArcanumGuildHall:UpdateTomeWindowTimeRemaining()
-    if not self.tomeWindow then
-        return
-    end
-
     if not IsTimedActivitySystemAvailable() then
         self.tomeWindow.pointsLabel:SetText("")
         self.tomeWindow.pointsValue:SetText("")
         self.tomeWindow.timeRemainingLabel:SetText("")
         self.tomeWindow.timeRemainingValue:SetText("")
+        return
+    end
+
+    if self.tomeWindow.currentFilter == "all" then
+        self.tomeWindow.timeRemainingLabel:SetText("")
+        self.tomeWindow.timeRemainingValue:SetText("")
+
+        refreshTomeSectionTime(self.tomeWindow.weeklySection)
+        refreshTomeSectionTime(self.tomeWindow.seasonalSection)
+
         return
     end
 
@@ -795,10 +950,6 @@ function ArcanumGuildHall:StopTomeWindowTimeRemainingUpdate()
 end
 
 function ArcanumGuildHall:ShowTomeWindow()
-    if not self.tomeWindow then
-        return
-    end
-
     local window = self.tomeWindow
 
     if window.isEnabled then
@@ -807,15 +958,12 @@ function ArcanumGuildHall:ShowTomeWindow()
 
     HUD_SCENE:AddFragment(window.fragment)
     HUD_UI_SCENE:AddFragment(window.fragment)
+    window.control:BringWindowToTop()
     window.isEnabled = true
     self.db.tomeWindowVisible = true
 end
 
 function ArcanumGuildHall:HideTomeWindow()
-    if not self.tomeWindow then
-        return
-    end
-
     local window = self.tomeWindow
 
     if not window.isEnabled then
@@ -873,15 +1021,15 @@ function ArcanumGuildHall:InitializeTomeIcon()
 
     self:RestoreTomeIconPosition()
 
-    moveHandle:SetHandler("OnMouseEnter", function(self)
+    moveHandle:SetHandler("OnMouseEnter", function(handle)
         WINDOW_MANAGER:SetMouseCursor(12)
-        self:SetAlpha(1)
+        handle:SetAlpha(1)
     end)
 
-    moveHandle:SetHandler("OnMouseExit", function(self)
+    moveHandle:SetHandler("OnMouseExit", function(handle)
         if not tomeIcon.isDragging then
             WINDOW_MANAGER:SetMouseCursor(0)
-            self:SetAlpha(0)
+            handle:SetAlpha(0)
         end
     end)
 
@@ -892,19 +1040,19 @@ function ArcanumGuildHall:InitializeTomeIcon()
         end
     end)
 
-    moveHandle:SetHandler("OnMouseUp", function(self, buttonIndex)
+    moveHandle:SetHandler("OnMouseUp", function(handle, buttonIndex)
         if buttonIndex == MOUSE_BUTTON_INDEX_LEFT then
             tomeIcon.isDragging = false
             WINDOW_MANAGER:SetMouseCursor(12)
-            self:SetAlpha(1)
-            self:StopMovingOrResizing()
+            handle:SetAlpha(1)
+            handle:StopMovingOrResizing()
         end
     end)
 
-    moveHandle:SetHandler("OnMoveStop", function(self)
+    moveHandle:SetHandler("OnMoveStop", function(handle)
         tomeIcon.isDragging = false
         WINDOW_MANAGER:SetMouseCursor(0)
-        self:SetAlpha(0)
+        handle:SetAlpha(0)
         ArcanumGuildHall:SaveTomeIconPosition()
     end)
 
@@ -933,6 +1081,7 @@ function ArcanumGuildHall:InitializeTomeWindow()
     local viewModeButton = control:GetNamedChild("ViewMode")
     local viewModeButtonIcon = viewModeButton and viewModeButton:GetNamedChild("Icon")
     local compactList = listBg:GetNamedChild("CompactList")
+    local seasonalListBg = control:GetNamedChild("SeasonalListBG")
 
     self.tomeWindow = {
         control = control,
@@ -941,21 +1090,33 @@ function ArcanumGuildHall:InitializeTomeWindow()
         pointsValue = control:GetNamedChild("PointsValue"),
         timeRemainingLabel = control:GetNamedChild("TimeRemainingLabel"),
         timeRemainingValue = control:GetNamedChild("TimeRemainingValue"),
-        weeklyTab = control:GetNamedChild("WeeklyTab"),
-        seasonalTab = control:GetNamedChild("SeasonalTab"),
-        weeklyTabIcon = control:GetNamedChild("WeeklyTab"):GetNamedChild("Icon"),
-        seasonalTabIcon = control:GetNamedChild("SeasonalTab"):GetNamedChild("Icon"),
+        tabs = {
+            weekly = { control = control:GetNamedChild("WeeklyTab"), tooltipKey = "TOME_WINDOW_TAB_WEEKLY" },
+            seasonal = { control = control:GetNamedChild("SeasonalTab"), tooltipKey = "TOME_WINDOW_TAB_SEASONAL" },
+            all = { control = control:GetNamedChild("AllTab"), tooltipKey = "TOME_WINDOW_TAB_ALL" },
+        },
+        tier = control:GetNamedChild("Tier"),
+        tierLabel = control:GetNamedChild("Tier"):GetNamedChild("Label"),
+        tierValue = control:GetNamedChild("Tier"):GetNamedChild("Value"),
+        tierBarBG = control:GetNamedChild("Tier"):GetNamedChild("BarBG"),
+        tierBarFill = control:GetNamedChild("Tier"):GetNamedChild("BarFill"),
+        tierBarWidth = 356,
         claimAllButton = claimAllButton,
         viewModeButton = viewModeButton,
         viewModeButtonIcon = viewModeButtonIcon,
         list = listBg:GetNamedChild("List"),
         compactList = compactList,
+        seasonalListBg = seasonalListBg,
+        seasonalList = seasonalListBg:GetNamedChild("List"),
+        seasonalCompactList = seasonalListBg:GetNamedChild("CompactList"),
+        weeklySection = initializeTomeSection(listBg:GetNamedChild("Section"), TIMED_ACTIVITY_TYPE_WEEKLY),
+        seasonalSection = initializeTomeSection(seasonalListBg:GetNamedChild("Section"), TIMED_ACTIVITY_TYPE_SEASONAL),
         emptyLabel = listBg:GetNamedChild("Empty"),
         headerName = listBg:GetNamedChild("HeaderName"),
         headerProgress = listBg:GetNamedChild("HeaderProgress"),
         headerReward = listBg:GetNamedChild("HeaderReward"),
-        currentFilter = self.db.tomeWindowLastFilter == "seasonal" and "seasonal" or "weekly",
-        entries = {},
+        currentFilter = (self.db.tomeWindowLastFilter == "seasonal" or self.db.tomeWindowLastFilter == "all")
+                and self.db.tomeWindowLastFilter or "weekly",
     }
 
     local window = self.tomeWindow
@@ -971,7 +1132,7 @@ function ArcanumGuildHall:InitializeTomeWindow()
         end)
     end
 
-    window.title:SetText(self.GetDefaultLocaleString("TOME_WINDOW_TITLE"))
+    window.title:SetText(res.IconAA .. " " .. self.GetDefaultLocaleString("TOME_WINDOW_TITLE"))
     window.pointsLabel:SetText(self.GetDefaultLocaleString("TOME_WINDOW_LABEL_TOTAL"))
     window.pointsValue:SetText("")
     window.timeRemainingLabel:SetText("")
@@ -1007,6 +1168,8 @@ function ArcanumGuildHall:InitializeTomeWindow()
         end)
     end
 
+    self:SetupGuideHelp(control:GetNamedChild("Help"), "TOMES_TRACK", self.GetDefaultLocaleString("TOME_WINDOW_HELP"))
+
     if viewModeButton then
         viewModeButton:SetHandler("OnMouseEnter", function()
             self:RefreshTomeViewModeButtonVisual("over")
@@ -1036,38 +1199,41 @@ function ArcanumGuildHall:InitializeTomeWindow()
         end)
     end
 
-    window.weeklyTab:SetHandler("OnClicked", function()
-        self:SetTomeWindowFilter("weekly")
-    end)
+    for filterKey, tab in pairs(window.tabs) do
+        tab.icon = tab.control:GetNamedChild("Icon")
+        tab.indicator = createTabIndicator(tab.control)
 
-    window.weeklyTab:SetHandler("OnMouseEnter", function(button)
-        showTooltip(button, self.GetDefaultLocaleString("TOME_WINDOW_TAB_WEEKLY"))
+        tab.control:SetHandler("OnClicked", function()
+            self:SetTomeWindowFilter(filterKey)
+        end)
 
-        if window.currentFilter ~= "weekly" then
-            window.weeklyTabIcon:SetAlpha(TAB_ICON_ALPHA_HOVER)
+        tab.control:SetHandler("OnMouseEnter", function(button)
+            showTooltip(button, self.GetDefaultLocaleString(tab.tooltipKey))
+
+            if window.currentFilter ~= filterKey then
+                tab.icon:SetAlpha(TAB_ICON_ALPHA_HOVER)
+            end
+        end)
+
+        tab.control:SetHandler("OnMouseExit", function()
+            hideTooltip()
+            self:UpdateTomeTabState()
+        end)
+    end
+
+    window.tierBarBG:SetCenterColor(0.32, 0.32, 0.32, 0.55)
+    window.tierBarBG:SetEdgeColor(0, 0, 0, 0)
+    window.tierBarFill:SetCenterColor(unpack(COLOR_TIER))
+    window.tierBarFill:SetEdgeColor(0, 0, 0, 0)
+
+    window.tier:SetHandler("OnMouseEnter", function()
+        if window.tierTooltip then
+            showTooltip(window.tier, window.tierTooltip)
         end
     end)
 
-    window.weeklyTab:SetHandler("OnMouseExit", function()
+    window.tier:SetHandler("OnMouseExit", function()
         hideTooltip()
-        self:UpdateTomeTabState()
-    end)
-
-    window.seasonalTab:SetHandler("OnClicked", function()
-        self:SetTomeWindowFilter("seasonal")
-    end)
-
-    window.seasonalTab:SetHandler("OnMouseEnter", function(button)
-        showTooltip(button, self.GetDefaultLocaleString("TOME_WINDOW_TAB_SEASONAL"))
-
-        if window.currentFilter ~= "seasonal" then
-            window.seasonalTabIcon:SetAlpha(TAB_ICON_ALPHA_HOVER)
-        end
-    end)
-
-    window.seasonalTab:SetHandler("OnMouseExit", function()
-        hideTooltip()
-        self:UpdateTomeTabState()
     end)
 
     control:SetHandler("OnMoveStop", function()
@@ -1076,10 +1242,9 @@ function ArcanumGuildHall:InitializeTomeWindow()
 
     control:SetHandler("OnEffectivelyShown", function()
         self:RestoreTomeWindowPosition()
+        self:UpdateTomeWindowPoints()
         self:ApplyTomeWindowLayout()
         self:RefreshTomeViewModeButtonVisual("up")
-        window.pointsLabel:SetText(self.GetDefaultLocaleString("TOME_WINDOW_LABEL_TOTAL"))
-        self:UpdateTomeWindowPoints()
         self:UpdateTomeWindowTimeRemaining()
         self:RefreshTomeClaimAllButton()
         self:StartTomeWindowTimeRemainingUpdate()
@@ -1097,6 +1262,8 @@ function ArcanumGuildHall:InitializeTomeWindow()
 
     ZO_ScrollList_AddDataType(window.list, ROW_TYPE_TOME, "ArcanumGuildHallTomeRow", TOME_ROW_HEIGHT, setupTomeRow)
     ZO_ScrollList_AddDataType(window.compactList, ROW_TYPE_TOME_COMPACT, "ArcanumGuildHallTomeCompactEntry", TOME_COMPACT_ROW_HEIGHT, setupTomeCompactEntry)
+    ZO_ScrollList_AddDataType(window.seasonalList, ROW_TYPE_TOME, "ArcanumGuildHallTomeRow", TOME_ROW_HEIGHT, setupTomeRow)
+    ZO_ScrollList_AddDataType(window.seasonalCompactList, ROW_TYPE_TOME_COMPACT, "ArcanumGuildHallTomeCompactEntry", TOME_COMPACT_ROW_HEIGHT, setupTomeCompactEntry)
 
     EVENT_MANAGER:RegisterForEvent(self.name .. "TomeWindow", EVENT_TIMED_ACTIVITIES_UPDATED, requestRefresh)
     EVENT_MANAGER:RegisterForEvent(self.name .. "TomeWindow", EVENT_TIMED_ACTIVITY_PROGRESS_UPDATED, requestRefresh)
@@ -1108,21 +1275,46 @@ function ArcanumGuildHall:InitializeTomeWindow()
             return
         end
 
-        if currencyType == TOME_REROLL_CURRENCY_TYPE or currencyType == TOME_MONEY_CURRENCY_TYPE then
+        if currencyType == TOME_REROLL_CURRENCY_TYPE then
             requestRefresh()
+            return
+        end
+
+        if currencyType == TOME_MONEY_CURRENCY_TYPE then
+            local canAffordGoldReroll = self:GetTomeRerollsLeft() <= 0 and self:CanAffordTomeGoldReroll(self:GetTomeGoldRerollCost())
+
+            if canAffordGoldReroll ~= window.canAffordGoldReroll then
+                window.canAffordGoldReroll = canAffordGoldReroll
+                requestRefresh()
+            end
+
             return
         end
 
         if currencyType == TOME_POINTS_CURRENCY_TYPE and window.isEnabled and not window.control:IsHidden() then
             self:UpdateTomeWindowPoints()
+            self:UpdateTomeTierProgress()
             self:RefreshTomeClaimAllButton()
+        end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent(self.name .. "TomeWindowTier", EVENT_REWARD_TRACK_PROGRESS_GAINED, function(_, rewardTrackType)
+        if rewardTrackType == REWARD_TRACK_TYPE_TAMRIEL_TOMES and window.isEnabled and not window.control:IsHidden() then
+            self:UpdateTomeTierProgress()
         end
     end)
 
     EVENT_MANAGER:RegisterForEvent(self.name .. "TomeWindowRerollPriceReset", EVENT_TIMED_ACTIVITIES_REROLL_PRICE_RESET, requestRefresh)
 
-    EVENT_MANAGER:RegisterForEvent(self.name .. "TomeWindowRerollResult", EVENT_TIMED_ACTIVITY_REROLL_RESULT, function(_, result, index)
-        requestRefresh()
+    EVENT_MANAGER:RegisterForEvent(self.name .. "TomeWindowRerollResult", EVENT_TIMED_ACTIVITY_REROLL_RESULT, requestRefresh)
+
+    EVENT_MANAGER:RegisterForEvent(self.name .. "TomeQueue", EVENT_TIMED_ACTIVITY_PROGRESS_UPDATED, function(_, _, _, _, complete)
+        if complete then
+            self:UpdateTomeQueue()
+        end
+    end)
+    EVENT_MANAGER:RegisterForEvent(self.name .. "TomeQueue", EVENT_TIMED_ACTIVITIES_UPDATED, function()
+        self:UpdateTomeQueue()
     end)
 
     self:UpdateTomeTabState()
@@ -1137,7 +1329,8 @@ function ArcanumGuildHall:InitializeTomeWindow()
 end
 
 function ArcanumGuildHall:RefreshTomeWindowIfVisible()
-    if self.tomeWindow and self.tomeWindow.isEnabled and not self.tomeWindow.control:IsHidden() then
+    if self.tomeWindow.isEnabled and not self.tomeWindow.control:IsHidden() then
+        self:UpdateTomeWindowPoints()
         self:UpdateTomeWindowTimeRemaining()
         self:RefreshTomeWindow()
     end
@@ -1151,32 +1344,26 @@ function ArcanumGuildHall:SetTomeWindowFilter(filterKey)
     self.tomeWindow.currentFilter = filterKey
     self.db.tomeWindowLastFilter = filterKey
     self:UpdateTomeTabState()
+    self:ApplyTomeWindowLayout()
     self:UpdateTomeWindowTimeRemaining()
     self:RefreshTomeWindow()
 end
 
 function ArcanumGuildHall:UpdateTomeTabState()
-    if not self.tomeWindow then
-        return
-    end
-
-    if self.tomeWindow.currentFilter == "weekly" then
-        self.tomeWindow.weeklyTabIcon:SetAlpha(TAB_ICON_ALPHA_ACTIVE)
-        self.tomeWindow.seasonalTabIcon:SetAlpha(TAB_ICON_ALPHA_INACTIVE)
-    else
-        self.tomeWindow.weeklyTabIcon:SetAlpha(TAB_ICON_ALPHA_INACTIVE)
-        self.tomeWindow.seasonalTabIcon:SetAlpha(TAB_ICON_ALPHA_ACTIVE)
+    for filterKey, tab in pairs(self.tomeWindow.tabs) do
+        local isActive = self.tomeWindow.currentFilter == filterKey
+        tab.indicator:SetHidden(not isActive)
+        tab.icon:SetAlpha(isActive and TAB_ICON_ALPHA_ACTIVE or TAB_ICON_ALPHA_INACTIVE)
     end
 end
 
-function ArcanumGuildHall:BuildTomeWindowEntries()
+function ArcanumGuildHall:BuildTomeWindowEntries(activityType)
     local entries = {}
 
     if not IsTimedActivitySystemAvailable() then
         return entries
     end
 
-    local activityType = getFilterActivityType(self.tomeWindow.currentFilter)
     local trackedIndex = select(1, GetTrackedTimedActivityInfo())
     local numTimedActivities = GetNumTimedActivities()
     local rerollsLeft = self:GetTomeRerollsLeft()
@@ -1184,6 +1371,11 @@ function ArcanumGuildHall:BuildTomeWindowEntries()
     local canUseGoldReroll = rerollsLeft <= 0 and goldRerollCost ~= nil and goldRerollCost > 0
     local canAffordGoldReroll = canUseGoldReroll and self:CanAffordTomeGoldReroll(goldRerollCost)
     local seasonEndTimeS = nil
+    local queuePositions = {}
+
+    for position, activityId in ipairs(self.db.tomeQueue) do
+        queuePositions[activityId] = position
+    end
 
     if activityType == TIMED_ACTIVITY_TYPE_SEASONAL then
         seasonEndTimeS = GetActiveTamrielTomeSeasonEndTimeS()
@@ -1191,7 +1383,7 @@ function ArcanumGuildHall:BuildTomeWindowEntries()
 
     for index = 1, numTimedActivities do
         if GetTimedActivityType(index) == activityType then
-            local name = GetTimedActivityName(index)
+            local name = GetTimedActivityName(index):gsub("|t[^:|]+:[^:|]+:", "|t100%%:100%%:")
             local progress = GetTimedActivityProgress(index)
             local maxProgress = GetTimedActivityMaxProgress(index)
             local numTimesClaimed = GetTimedActivityNumTimesClaimed(index)
@@ -1207,15 +1399,7 @@ function ArcanumGuildHall:BuildTomeWindowEntries()
                     and not canClaim
                     and not isFullyCompleted
             local canTrack = not isCompleted and not canClaim and not isFullyCompleted
-            if activityType ~= TIMED_ACTIVITY_TYPE_SEASONAL then
-                canTrack = canTrack and not isCycleClaimed
-            end
             local activityTimeRemainingText = nil
-
-            if trackedIndex == index and not canTrack then
-                ClearTrackedTimedActivity()
-                trackedIndex = nil
-            end
 
             if activityType == TIMED_ACTIVITY_TYPE_SEASONAL and seasonEndTimeS then
                 local activityEndTimeS = GetTimedActivityEndTimeS(index)
@@ -1225,8 +1409,14 @@ function ArcanumGuildHall:BuildTomeWindowEntries()
                 end
             end
 
+            local activityId = GetTimedActivityId(index)
+            local isTracked = trackedIndex == index and canTrack
+
             local entry = {
                 index = index,
+                activityId = activityId,
+                queuePosition = queuePositions[activityId],
+                isMarked = queuePositions[activityId] ~= nil and not isTracked,
                 activityType = activityType,
                 name = name,
                 progress = progress,
@@ -1241,7 +1431,7 @@ function ArcanumGuildHall:BuildTomeWindowEntries()
                 isCycleClaimed = isCycleClaimed,
                 canClaim = canClaim,
                 canTrack = canTrack,
-                isTracked = trackedIndex == index and canTrack,
+                isTracked = isTracked,
                 rerollsLeft = rerollsLeft,
                 goldRerollCost = canUseGoldReroll and goldRerollCost or nil,
             }
@@ -1256,87 +1446,202 @@ function ArcanumGuildHall:BuildTomeWindowEntries()
 
     table.sort(entries, sortTomeEntries)
 
+    for i, entry in ipairs(entries) do
+        entry.isStriped = i % 2 == 0
+    end
+
     return entries
 end
 
-function ArcanumGuildHall:RefreshTomeWindowNormal(entries)
+function ArcanumGuildHall:RefreshTomeLists(entries, seasonalEntries)
     local window = self.tomeWindow
-    local scrollData = ZO_ScrollList_GetDataList(window.list)
 
-    ZO_ClearNumericallyIndexedTable(scrollData)
-
-    for _, entry in ipairs(entries) do
-        table.insert(scrollData, ZO_ScrollList_CreateDataEntry(ROW_TYPE_TOME, entry))
+    if self:IsTomeWindowCompactMode() then
+        fillTomeList(window.compactList, ROW_TYPE_TOME_COMPACT, entries)
+        fillTomeList(window.seasonalCompactList, ROW_TYPE_TOME_COMPACT, seasonalEntries)
+    else
+        fillTomeList(window.list, ROW_TYPE_TOME, entries)
+        fillTomeList(window.seasonalList, ROW_TYPE_TOME, seasonalEntries)
     end
-
-    ZO_ScrollList_Commit(window.list)
 end
 
-function ArcanumGuildHall:RefreshTomeWindowCompact(entries)
-    local window = self.tomeWindow
-    local scrollData = ZO_ScrollList_GetDataList(window.compactList)
+local function isTomeTrackable(index)
+    local progress = GetTimedActivityProgress(index)
+    local maxProgress = GetTimedActivityMaxProgress(index)
+    local numTimesClaimed = GetTimedActivityNumTimesClaimed(index)
+    local totalNumTimesClaimable = GetTimedActivityTotalNumTimesClaimable(index)
 
-    ZO_ClearNumericallyIndexedTable(scrollData)
-
-    for _, entry in ipairs(entries) do
-        table.insert(scrollData, ZO_ScrollList_CreateDataEntry(ROW_TYPE_TOME_COMPACT, entry))
+    if maxProgress > 0 and progress >= maxProgress then
+        return false
     end
 
-    ZO_ScrollList_Commit(window.compactList)
+    return totalNumTimesClaimable == 0 or numTimesClaimed < totalNumTimesClaimable
 end
 
-function ArcanumGuildHall:RefreshTomeWindow()
-    if not self.tomeWindow then
+local function findTomeIndex(activityId)
+    for index = 1, GetNumTimedActivities() do
+        if GetTimedActivityId(index) == activityId then
+            return index
+        end
+    end
+end
+
+local function findBestTomeIndex()
+    local bestIndex = nil
+    local bestProgress = 0
+
+    for index = 1, GetNumTimedActivities() do
+        local activityType = GetTimedActivityType(index)
+        local progress = GetTimedActivityProgress(index)
+
+        if (activityType == TIMED_ACTIVITY_TYPE_WEEKLY or activityType == TIMED_ACTIVITY_TYPE_SEASONAL)
+                and progress > bestProgress
+                and isTomeTrackable(index) then
+            bestIndex = index
+            bestProgress = progress
+        end
+    end
+
+    return bestIndex
+end
+
+local lastTrackRequestTime = -TRACK_REQUEST_INTERVAL_MS
+
+function ArcanumGuildHall:ToggleTomeQueue(data)
+    local queue = self.db.tomeQueue
+
+    if data.isTracked or data.isMarked then
+        ZO_RemoveFirstElementFromNumericallyIndexedTable(queue, data.activityId)
+
+        if data.isTracked then
+            lastTrackRequestTime = GetGameTimeMilliseconds()
+            ClearTrackedTimedActivity()
+        end
+    elseif GetTrackedTimedActivityInfo() then
+        local trackedId = GetTimedActivityId(GetTrackedTimedActivityInfo())
+
+        if not ZO_IsElementInNumericallyIndexedTable(queue, trackedId) then
+            table.insert(queue, 1, trackedId)
+        end
+
+        table.insert(queue, data.activityId)
+    else
+        table.insert(queue, 1, data.activityId)
+        lastTrackRequestTime = GetGameTimeMilliseconds()
+        TrackTimedActivity(data.index)
+    end
+
+    self:UpdateTomeQueue()
+end
+
+function ArcanumGuildHall:UpdateTomeQueue()
+    if not IsTimedActivitySystemAvailable() or GetNumTimedActivities() == 0 then
         return
     end
 
+    local queue = self.db.tomeQueue
+
+    for position = #queue, 1, -1 do
+        local index = findTomeIndex(queue[position])
+
+        if not index or not isTomeTrackable(index) then
+            table.remove(queue, position)
+        end
+    end
+
+    local trackedIndex = GetTrackedTimedActivityInfo()
+
+    if trackedIndex and isTomeTrackable(trackedIndex) then
+        return
+    end
+
+    local nextIndex = queue[1] and findTomeIndex(queue[1])
+
+    if not nextIndex and self.db.autoTrackTomes then
+        nextIndex = findBestTomeIndex()
+    end
+
+    if not nextIndex and not trackedIndex then
+        return
+    end
+
+    local now = GetGameTimeMilliseconds()
+
+    if now - lastTrackRequestTime < TRACK_REQUEST_INTERVAL_MS then
+        ArcanumGuildHall.Debounce("ArcanumTomeQueueRetry", TRACK_REQUEST_INTERVAL_MS - (now - lastTrackRequestTime), function()
+            self:UpdateTomeQueue()
+        end)
+        return
+    end
+
+    lastTrackRequestTime = now
+
+    if nextIndex then
+        TrackTimedActivity(nextIndex)
+    else
+        ClearTrackedTimedActivity()
+    end
+end
+
+function ArcanumGuildHall:UpdateTomeWindowHeight(numEntries, numSeasonalEntries)
+    local window = self.tomeWindow
+    local control = window.control
+    local listBg = control:GetNamedChild("ListBG")
+    local isCompact = self:IsTomeWindowCompactMode()
+    local rowHeight = isCompact and TOME_COMPACT_ROW_HEIGHT or TOME_ROW_HEIGHT
+    local bottomMargin = isCompact and COMPACT_BOTTOM_MARGIN or TOME_BOTTOM_MARGIN
+
+    listBg:ClearAnchors()
+    listBg:SetAnchor(TOPLEFT, control, TOPLEFT, 14, TOME_LIST_TOP)
+
+    if window.currentFilter ~= "all" then
+        local rows = zo_clamp(numEntries, TOME_MIN_VISIBLE_ROWS, TOME_MAX_VISIBLE_ROWS)
+
+        listBg:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -14, -bottomMargin)
+        control:SetHeight((isCompact and TOME_COMPACT_LIST_BASE_HEIGHT or TOME_LIST_BASE_HEIGHT) + rows * rowHeight)
+        return
+    end
+
+    local weeklyRows, seasonalRows = splitTomeRows(numEntries, numSeasonalEntries)
+    local weeklyHeight = TOME_SECTION_TOP + weeklyRows * rowHeight + 10
+    local seasonalHeight = TOME_SECTION_TOP + seasonalRows * rowHeight + 10
+
+    listBg:SetAnchor(TOPRIGHT, control, TOPRIGHT, -14, TOME_LIST_TOP)
+    listBg:SetHeight(weeklyHeight)
+    window.seasonalListBg:SetHeight(seasonalHeight)
+    control:SetHeight(TOME_LIST_TOP + weeklyHeight + TOME_SECTION_GAP + seasonalHeight + bottomMargin)
+end
+
+function ArcanumGuildHall:RefreshTomeWindow()
     local window = self.tomeWindow
 
     if not IsTimedActivitySystemAvailable() then
-        window.entries = {}
         window.emptyLabel:SetText(self.GetDefaultLocaleString("TOME_WINDOW_EMPTY"))
-
-        if self:IsTomeWindowCompactMode() then
-            local scrollData = ZO_ScrollList_GetDataList(window.compactList)
-            ZO_ClearNumericallyIndexedTable(scrollData)
-            ZO_ScrollList_Commit(window.compactList)
-        else
-            local scrollData = ZO_ScrollList_GetDataList(window.list)
-            ZO_ClearNumericallyIndexedTable(scrollData)
-            ZO_ScrollList_Commit(window.list)
-        end
-
+        self:UpdateTomeWindowHeight(0, 0)
+        self:RefreshTomeLists({}, {})
         self:RefreshTomeClaimAllButton()
         return
     end
 
-    local entries = self:BuildTomeWindowEntries()
-    window.entries = entries
+    self:UpdateTomeQueue()
 
-    if self.db.autoTrackTomes then
-        local trackedIndex = select(1, GetTrackedTimedActivityInfo())
-        if not trackedIndex or trackedIndex == 0 then
-            local bestEntry = nil
-            for _, entry in ipairs(entries) do
-                if not entry.isFullyCompleted and not entry.canClaim and entry.progress > 0 then
-                    if not bestEntry or entry.progress > bestEntry.progress then
-                        bestEntry = entry
-                    end
-                end
-            end
-            if bestEntry then
-                TrackTimedActivity(bestEntry.index)
-            end
-        end
-    end
+    local entries
+    local seasonalEntries = {}
 
-    if self:IsTomeWindowCompactMode() then
-        self:RefreshTomeWindowCompact(entries)
+    if window.currentFilter == "all" then
+        entries = self:BuildTomeWindowEntries(TIMED_ACTIVITY_TYPE_WEEKLY)
+        seasonalEntries = self:BuildTomeWindowEntries(TIMED_ACTIVITY_TYPE_SEASONAL)
+        refreshTomeSection(window.weeklySection, #entries)
+        refreshTomeSection(window.seasonalSection, #seasonalEntries)
     else
-        self:RefreshTomeWindowNormal(entries)
+        entries = self:BuildTomeWindowEntries(getFilterActivityType(window.currentFilter))
     end
 
-    if #entries == 0 then
+    self:UpdateTomeWindowHeight(#entries, #seasonalEntries)
+
+    self:RefreshTomeLists(entries, seasonalEntries)
+
+    if #entries + #seasonalEntries == 0 then
         window.emptyLabel:SetText(self.GetDefaultLocaleString("TOME_WINDOW_EMPTY"))
     else
         window.emptyLabel:SetText("")
@@ -1346,13 +1651,10 @@ function ArcanumGuildHall:RefreshTomeWindow()
 end
 
 function ArcanumGuildHall:ToggleTomeWindow()
-    if not self.tomeWindow then
-        return
-    end
-
     if self.tomeWindow.isEnabled then
         self:HideTomeWindow()
     else
+        self:EnsureHudScene()
         self:ShowTomeWindow()
     end
 end

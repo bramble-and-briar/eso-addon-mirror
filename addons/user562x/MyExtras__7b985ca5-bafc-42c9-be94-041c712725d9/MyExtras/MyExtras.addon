@@ -1,9 +1,9 @@
 ## Title: |cD65AD6MyExtras|r
 ## Author: user|c4F81BD5|r|cC2AA496|r|cDE5B4E2|r
-## Version: 9.7
+## Version: 13
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: MyExtras_SavedVars MyExtras_CharVars
-## DependsOn: LibUser562>=15
+## DependsOn: LibUser562>=16
 
 MyExtras.xml
 MyExtras.lua
@@ -15,8 +15,12 @@ MyExtras_Loot.lua
 MyExtras_Antiquity.lua
 MyExtras_ActionBar.lua
 MyExtras_Gear.lua
+MyExtras_Builds.lua
 MyExtras_Streamer.lua
 MyExtras_Performance.lua
+MyExtras_Meter.lua
+MyExtras_GroupShare.lua
+MyExtras_GroupFrames.lua
 MyExtras_FriendsStatus.lua
 MyExtras_DungeonsTrials.lua
 MyExtras_TrialTimer.lua

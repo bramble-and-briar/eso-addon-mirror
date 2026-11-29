@@ -1,0 +1,240 @@
+NEW WORLD x ESO UI P/C  v1.3.7  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+=====================================================================================
+
+NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
+equipo y bancos con el diseño inspirado en New World.
+· Con teclado y ratón funciona igual que NEW WORLD x ESO UI (PC).
+· Con mando se maneja con el stick y la cruceta.
+· Cambia solo entre uno y otro (también con el modo de mando en "Automático").
+Funciona en PlayStation 5, Xbox Series X|S y en PC.
+
+Es un addon distinto de NEW WORLD x ESO UI (PC): tiene su propia carpeta
+(NWInterfazPCConsole), sus propios ajustes y su propio manifiesto (.addon).
+No actives los dos a la vez: si NEW WORLD x ESO UI (PC) está activado, este solo avisa
+en el chat y no hace nada.
+
+CONTROLES
+---------
+  Stick izquierdo / cruceta   mover la selección por los objetos (se resalta
+                              la casilla igual que al pasar el ratón en PC).
+                              Mantener pulsado repite el paso. Pasa del
+                              inventario al equipo, a las pestañas OBJETOS, a la
+                              montura y al banco.
+  Stick derecho               desplazar la información del objeto (si es larga)
+  A    Usar / Abrir / Equipar / Desequipar / Depositar / Retirar
+       Pociones (solo se usan desde la rueda): A las pone en la rueda
+  X    Vista previa (personaje en el centro)
+  Y    Acciones: enlazar en el chat, marcar como basura, bloquear, apilar...
+  El botón de fondos del pie del banco (el mismo de PC) también se elige con
+  el stick: A abre la lista de cantidades para depositar o retirar oro.
+  B    Cerrar
+  LB / RB   sección anterior / siguiente (Armas, Consumibles, Contenedores...)
+  LT / RT   pestaña anterior / siguiente: Objetos, Arcón de artesanía, Moneda,
+            Misión, Objetos rápidos
+            (en el banco del gremio: cambiar de gremio)
+  R3   Buscar          L3   Cambiar el orden (calidad, nombre, valor)
+
+  Objetos rápidos (LT / RT hasta la pestaña): A sobre una casilla de la rueda la
+  elige como destino y A sobre un objeto asignable lo coloca allí. Y > Quitar.
+
+LÍMITE DEL JUEGO
+----------------
+  En pleno combate el juego no deja a los addons usar, equipar ni mover objetos
+  del inventario. Fuera de combate funciona todo. Las pociones en combate se
+  siguen usando con la rueda de objetos rápidos, como siempre.
+
+AJUSTES
+-------
+  Configuración > Add-ons > NEW WORLD x ESO UI P/C.
+  · Con mando y en consola: necesita LibHarvensAddonSettings.
+  · En PC con teclado: necesita LibAddonMenu-2.0 (la misma lista que el resto
+    de addons).
+  Las dos son opcionales: sin ellas el addon funciona con los valores por defecto.
+  Comandos de chat: /nwuic reset (posiciones) y /nwuic diag (diagnóstico).
+
+DEPENDENCIAS
+------------
+  Ninguna obligatoria. Opcionales: LibHarvensAddonSettings (menú de ajustes).
+  En PC también se usan, si están instalados, Tamriel Trade Centre y
+  TTC Simple Price para los precios (no existen en consola).
+
+CRÉDITOS
+--------
+  Autor: Kireto. Discord en https://onitalring-mmo-network.netlify.app/
+  Tipografía de los números de las barras: DejaVu Sans Condensed Bold
+  (licencia libre, fonts/LICENSE_DejaVu.txt).
+  Creado con ayuda de IA (Claude, de Anthropic).
+
+NOVEDADES 1.3.7
+---------------
+  · Armas con mando: al equiparlas (A, o Y > Equipar) se pregunta en qué arma
+    van: Arma 1 o Arma 2 y, si es de una mano, mano principal o secundaria.
+    Cada opción muestra el arma que ya está equipada ahí o "vacío".
+
+NOVEDADES 1.3.6
+---------------
+  · Venenos con mando: al equiparlos (A, o Y > Equipar) se pregunta en qué
+    barra van, mostrando el veneno que ya tiene cada barra o "vacío".
+
+NOVEDADES 1.3.5
+---------------
+  · Objetos rápidos con mando: el destino empieza en la primera casilla vacía
+    de la rueda y, al colocar un objeto con A, pasa solo a la siguiente vacía.
+    Así se llena la rueda seguido, sin elegir cada casilla.
+
+NOVEDADES 1.3.4
+---------------
+  · Estadísticas más grandes y legibles: el texto pasa de 14 a 17 y cada
+    estadística ocupa un solo renglón con su número a la derecha (el bloque se
+    ensancha solo para que nada se corte).
+  · Opción nueva "Tamaño del texto de las estadísticas" (12 a 24). También se
+    cambia con la rueda del ratón sobre el bloque en el modo edición (/nwuic mover).
+
+NOVEDADES 1.3.3
+---------------
+  · Con mando se llega al Mundus (activo o "Sin Mundus activo") bajando desde
+    la joyería, y muestra su información. Antes desde el anillo se saltaba al
+    inventario.
+
+NOVEDADES 1.3.2
+---------------
+  · El nombre visible pasa a ser NEW WORLD x ESO UI P/C.
+
+NOVEDADES 1.3.1
+---------------
+  · Nuevo nombre: NEW WORLD x ESO UI. Solo cambia el nombre que se ve (lista de
+    complementos, ajustes, chat). La carpeta, los comandos (/nwuic) y tus
+    ajustes y posiciones guardados siguen igual.
+
+NOVEDADES 1.3.0
+---------------
+  · Primera apertura del banco y del arcón de artesanía sin bajones de FPS:
+    además de las casillas, ahora también los precios de TTC de la mochila,
+    el banco y el arcón se buscan por adelantado, poco a poco, al entrar al
+    mundo con cada personaje.
+
+NOVEDADES 1.2.9
+---------------
+  · Bancos con mando (propio, de casa y de cualquier gremio): armas y las
+    barras de vida, magia y aguante pasan a la izquierda del inventario, igual
+    que en PC. Ya no tapan ni quedan detrás del panel del banco. En el
+    inventario normal siguen a la derecha del personaje.
+
+NOVEDADES 1.2.8
+---------------
+  · El banco y el arcón de artesanía se abren sin tirones: las casillas se
+    crean poco a poco en segundo plano unos segundos después de entrar al
+    mundo, en vez de crearse todas de golpe al abrirlos.
+
+NOVEDADES 1.2.7
+---------------
+  · Movimiento en línea recta en la cabecera y el pie de los paneles:
+    Calidad → Buscar, bolsa de comprar espacio → Depositar fondos → Retirar
+    fondos (antes subía a los objetos del banco o del inventario).
+
+NOVEDADES 1.2.6
+---------------
+  · Corregido: desde OBJETOS (o cualquier bloque de la derecha) al moverse a la
+    izquierda se saltaba el inventario y llegaba a la armadura. Ahora va siempre
+    a la columna más cercana en esa dirección y, en ella, a lo que está a la
+    misma altura (también a un título de sección plegada).
+  · Con el mando se llega a los títulos de las secciones del inventario
+    (Armas, Consumibles...): A pliega o despliega la sección, como el clic.
+
+NOVEDADES 1.2.5
+---------------
+  · Corregido: "Enlazar en el chat" daba el error "private function
+    'SendChatMessage'". Ahora el enlace se escribe en la caja del chat, que se
+    abre sola, y se envía desde allí.
+  · Corregido: en la cabecera, izquierda/derecha se saltaba Nombre y Valor.
+    Ahora recorre Buscar · Calidad · Nombre · Valor en orden.
+  · Al escribir en "Buscar": A acepta y B cancela (vuelve lo que había antes).
+
+NOVEDADES 1.2.4
+---------------
+  · Con el mando también se llega a la cabecera del inventario: el cuadro
+    "Buscar" (A para escribir; Y > Borrar búsqueda) y el orden Calidad /
+    Nombre / Valor (A para ordenar así).
+  · Nuevo: "Enlazar en el chat" en el menú de Acciones (Y) de cualquier objeto:
+    mochila, banco, gremio, arcón de artesanía, equipado, de misión, de la rueda
+    y la montura.
+
+NOVEDADES 1.2.3
+---------------
+  · Movimiento en cuadrícula con el stick y la cruceta: izquierda/derecha sigue
+    la misma fila en línea recta (de la columna izquierda a la derecha y luego
+    al equipo); arriba/abajo va fila a fila dentro de la misma columna de
+    secciones, sin saltarse objetos. El stick ya no cambia de eje si está algo
+    torcido.
+  · La barra de botones muestra también LT y LB (pestaña y sección anterior),
+    como el inventario de mando del juego.
+
+NOVEDADES 1.2.2
+---------------
+  · Corregido: los contenedores y cofres no se abrían con mando ("El objeto aún
+    no está listo"). El inventario se abre ahora encima del inventario de mando
+    del juego, que es lo que el juego necesita para mostrar el botín.
+  · Corregido: el menú de Acciones (Y) dejaba la barra de botones vacía y no se
+    podía salir. Ahora muestra A Seleccionar / B Atrás y B lo cierra.
+  · El stick y la cruceta se mueven libremente por toda la pantalla: van al
+    objeto más cercano en esa dirección (ya no saltan del equipo a las armas
+    pasando por encima del inventario).
+  · Nuevo: icono de la bolsa junto al espacio del inventario para comprar más
+    espacio (la misma ventana del juego). Con mando también se elige con A.
+
+NOVEDADES 1.2.1
+---------------
+  · Nueva distribución del inventario con mando (con teclado no cambia nada):
+    armadura y estadísticas · INVENTARIO · personaje (en el mismo sitio que pone
+    el juego, un poco a la derecha) · armas, objetos y montura · INFORMACIÓN del
+    objeto en su propia columna a la derecha.
+  · Con mando y con teclado cada uno guarda sus propias posiciones.
+
+NOVEDADES 1.2.0
+---------------
+  · Corregido: error "Attempt to access a private function 'IsKeyDown'" al abrir
+    el inventario con mando. El stick y la cruceta se leen ahora sin la entrada
+    direccional del juego; con eso vuelven a funcionar moverse, bajar en el
+    inventario, abrir contenedores y usar consumibles.
+  · Corregido: error en Core.lua:159 (KeyboardHide) al cambiar de modo.
+  · Ahora también funciona con teclado: con el modo de mando en "Automático" el
+    juego pasa al teclado aunque el mando esté conectado y antes solo se veía la
+    interfaz original.
+  · La información del objeto ya no tapa el inventario ni el equipo: se coloca
+    en el hueco libre más cercano.
+  · Se llega con el mando a las pestañas OBJETOS y a la montura (con su
+    información).
+  · Pociones: A las coloca en la rueda de objetos rápidos.
+  · Barra de habilidades: si en el juego está en "Automático", el juego la oculta
+    fuera de combate. El addon avisa una vez y el menú de ajustes tiene un botón
+    "Mostrar siempre la barra de habilidades".
+
+NOVEDADES 1.1.1
+---------------
+  · Corregido: si el juego empezaba en modo teclado (por ejemplo con el modo
+    de mando en "Automático", que empieza con teclado hasta que tocas el
+    mando), el addon no aparecía y pedía recargar la interfaz. Ahora se pone
+    en marcha solo en cuanto pasas a mando.
+  · Corregido: los ajustes no aparecían en la lista de Configuración > Add-ons
+    de PC. Ahora están en las dos listas: la de PC (LibAddonMenu-2.0) y la de
+    mando / consola (LibHarvensAddonSettings).
+
+NOVEDADES 1.1.0
+---------------
+  · Basada en NEW WORLD x ESO UI 1.9.7 (PC): texto al morir movible, iconos visibles
+    al morir y efectos del juego en la barra de vida.
+  · El diseño es el mismo de PC, sin añadidos: la selección usa el mismo
+    resaltado que el ratón, el botón de fondos se usa con A y los textos de
+    búsqueda, orden y pestañas quedan como en PC (los botones del mando se
+    ven en la barra de teclas del juego, abajo).
+  · El relleno de la definitiva del modo mando ya no se sale del botón.
+
+NOVEDADES 1.0.0
+---------------
+  · Primera versión para mando y consola, con el mismo diseño que la de PC.
+  · Inventario, bancos, almacén de casa y banco del gremio con marco dorado de
+    selección; la información emergente es la del modo mando del juego.
+  · HUD igual que en PC; las teclas 1–5 / R / Q se ven como los botones del
+    mando (X, Y, B, LB, RB, LB+RB y la cruceta).
+  · Ajustes en Configuración > Add-ons (LibHarvensAddonSettings).
+  · En consola se usan las fuentes del modo mando del juego.

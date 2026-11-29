@@ -1,0 +1,16 @@
+ESO CHARACTER AUDIT | CREDITS
+The following projects provide integration contracts, source information or
+implementation references. They are separate projects, not bundled with ECA.
+
+LibSets (Baertram): https://www.esoui.com/downloads/info2241-LibSets.html
+LibCharacterKnowledge (code65536): https://eso.code65536.com/addons/libcharacterknowledge/
+Inventory Insight: https://www.esoui.com/downloads/info731-InventoryInsight.html
+Quest Map and LibQuestData: https://www.esoui.com/downloads/info2625-LibQuestData
+LibGPS: https://www.esoui.com/downloads/info601
+LibMapData, LibLeadDrop, LibTreasure, Lost Treasure, Urich's Skill Point Finder,
+and Tamriel Trade Centre: separately installed or studied integration providers.
+ESO UI API and UI source: https://github.com/esoui/esoui
+
+Third-party projects retain their own copyrights and licensing terms.
+No third-party library or database is bundled with ECA.
+See the provider documentation for applicable terms and installation requirements.

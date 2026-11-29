@@ -22,10 +22,11 @@
     "MarkTrialHelper"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5102/",
-  "fingerprint": "881ad9b517855e3bb4e5f91c8b6991164699c7422a55a791a8d6a86e7344d1cf",
+  "fingerprint": "5ebf4a316533b5c5c3ff4c23d873412b479903075c8215b0d515bf22eb282759",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18739.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18735.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18883.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18884.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18885.png"
   ],
   "platform": "pc",
   "published": true,
@@ -33,11 +34,11 @@
   "source_id": "5102",
   "source_url": "https://www.esoui.com/downloads/info5102-MarkTrialHelper.html",
   "stats": {
-    "downloads": 41,
+    "downloads": 74,
     "favorites": 0,
-    "monthly_downloads": 36
+    "monthly_downloads": 69
   },
   "title": "Mark Trial Helper",
-  "updated_at": 1795631323000,
-  "version": "2.2.0"
+  "updated_at": 1795904223000,
+  "version": "2.4.1"
 }

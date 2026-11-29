@@ -1,0 +1,568 @@
+<GuiXml>
+    <Controls>
+
+        <Control name="ArcanumCalloutSlotRow" virtual="true" mouseEnabled="false">
+            <Dimensions x="364" y="30"/>
+            <Controls>
+                <Button name="$(parent)Color" mouseEnabled="true">
+                    <Dimensions x="26" y="26"/>
+                    <Anchor point="LEFT" offsetX="4"/>
+
+                    <Controls>
+                        <Backdrop name="$(parent)Swatch" mouseEnabled="false">
+                            <AnchorFill/>
+                        </Backdrop>
+                    </Controls>
+                </Button>
+
+                <Control name="$(parent)TextContainer" mouseEnabled="true">
+                    <Dimensions x="140" y="26"/>
+                    <Anchor point="LEFT" offsetX="34"/>
+
+                    <Controls>
+                        <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop">
+                            <AnchorFill/>
+                        </Backdrop>
+
+                        <EditBox name="$(parent)Box"
+                                 font="ZoFontGame"
+                                 multiLine="false"
+                                 mouseEnabled="true"
+                                 maxInputCharacters="15">
+                            <Dimensions x="122" y="20"/>
+                            <Anchor point="LEFT" offsetX="10" offsetY="-2"/>
+                            <OnMouseDown>
+                                self:TakeFocus()
+                            </OnMouseDown>
+                            <OnEnter>
+                                self:LoseFocus()
+                            </OnEnter>
+                            <OnEscape>
+                                self:LoseFocus()
+                            </OnEscape>
+                        </EditBox>
+                    </Controls>
+                </Control>
+
+                <Control name="$(parent)CountdownContainer" mouseEnabled="true">
+                    <Dimensions x="42" y="26"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)TextContainer"
+                            relativePoint="RIGHT" offsetX="6"/>
+
+                    <Controls>
+                        <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop">
+                            <AnchorFill/>
+                        </Backdrop>
+
+                        <EditBox name="$(parent)Box"
+                                 font="ZoFontGame"
+                                 multiLine="false"
+                                 mouseEnabled="true"
+                                 textType="TEXT_TYPE_NUMERIC"
+                                 maxInputCharacters="2">
+                            <Dimensions x="26" y="20"/>
+                            <Anchor point="CENTER" offsetY="-2"/>
+                            <OnMouseDown>
+                                self:TakeFocus()
+                            </OnMouseDown>
+                            <OnEnter>
+                                self:LoseFocus()
+                            </OnEnter>
+                            <OnEscape>
+                                self:LoseFocus()
+                            </OnEscape>
+                        </EditBox>
+                    </Controls>
+                </Control>
+
+                <Button name="$(parent)Target"
+                        inherits="ZO_DefaultButton"
+                        mouseEnabled="true">
+                    <Dimensions x="42" y="26"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)CountdownContainer"
+                            relativePoint="RIGHT" offsetX="6"/>
+                </Button>
+
+                <Button name="$(parent)Send"
+                        inherits="ZO_DefaultButton"
+                        mouseEnabled="true">
+                    <Dimensions x="86" y="26"/>
+                    <Anchor point="RIGHT" offsetX="-4"/>
+                </Button>
+            </Controls>
+        </Control>
+
+        <Control name="ArcanumCalloutMemberRow" virtual="true" mouseEnabled="false">
+            <Dimensions x="364" y="26"/>
+            <Controls>
+                <Button name="$(parent)Group" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="LEFT" offsetX="4"/>
+                    <Dimensions x="34" y="24"/>
+                </Button>
+
+                <Label name="$(parent)Role" font="ZoFontGame" horizontalAlignment="CENTER">
+                    <Anchor point="LEFT" offsetX="42"/>
+                    <Dimensions x="46" y="22"/>
+                </Label>
+
+                <Label name="$(parent)Name" font="ZoFontGame" wrapMode="ELLIPSIS">
+                    <Anchor point="LEFT" offsetX="94"/>
+                    <Dimensions x="200" y="22"/>
+                </Label>
+            </Controls>
+        </Control>
+
+        <Label name="ArcanumCalloutLine" virtual="true" mouseEnabled="false" hidden="true"
+               verticalAlignment="CENTER" horizontalAlignment="CENTER">
+            <Dimensions x="900" y="70"/>
+        </Label>
+
+        <TopLevelControl name="ArcanumCallout" mouseEnabled="false" clampedToScreen="true">
+            <Dimensions x="900" y="400"/>
+            <Anchor point="TOP" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="-260"/>
+        </TopLevelControl>
+
+        <Control name="ArcanumCalloutOverlayRow" virtual="true" mouseEnabled="false">
+            <Dimensions x="180" y="22"/>
+            <Controls>
+                <Label name="$(parent)Name" font="$(MEDIUM_FONT)|17|soft-shadow-thin"
+                       verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="LEFT"/>
+                    <Dimensions x="168" y="20"/>
+                </Label>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="ArcanumCalloutOverlay" mouseEnabled="true" movable="true"
+                         clampedToScreen="true" hidden="true">
+            <Dimensions x="204" y="290"/>
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="40" offsetY="280"/>
+
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill/>
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="ZoFontWinT2">
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="8"/>
+                    <Dimensions x="160" y="22"/>
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-6" offsetY="6"/>
+                    <Dimensions x="20" y="20"/>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <Control name="ArcanumCalloutWheelEntry" inherits="ZO_SelectableItemRadialMenuEntryTemplate" virtual="true">
+            <Controls>
+                <Label name="$(parent)Name" font="ZoFontHeader3" horizontalAlignment="CENTER"
+                       maxLineCount="1" wrapMode="ELLIPSIS">
+                    <Dimensions x="180"/>
+                    <Anchor point="CENTER" relativeTo="$(parent)Icon" relativePoint="CENTER"/>
+                </Label>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="ArcanumCalloutWheel" hidden="true">
+            <AnchorFill/>
+
+            <Controls>
+                <Control name="$(parent)Menu" inherits="ZO_RadialMenuBaseTemplate" hidden="true">
+                    <Controls>
+                        <Label name="$(parent)Hint" font="ZoFontHeader3"
+                               color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL"
+                               horizontalAlignment="CENTER" maxLineCount="2" wrapMode="ELLIPSIS">
+                            <Dimensions x="250"/>
+                            <Anchor point="TOP" relativePoint="BOTTOM" offsetY="150"/>
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <Label name="$(parent)Name" font="ZoFontWinH2"
+                       color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_SELECTED"
+                       horizontalAlignment="CENTER">
+                    <Anchor point="TOP" relativeTo="$(parent)Menu" relativePoint="BOTTOM" offsetY="100"/>
+                </Label>
+
+                <Control name="$(parent)Cycle">
+                    <Controls>
+                        <Label name="$(parent)PreviousKey" inherits="ZO_LargeKeyMarkupLabel" font="ZoFontWinH2">
+                            <Anchor point="TOPRIGHT" relativeTo="$(grandparent)Menu" relativePoint="BOTTOMLEFT" offsetY="100"/>
+                        </Label>
+
+                        <Label name="$(parent)PreviousName" font="ZoFontWinH2">
+                            <Anchor point="RIGHT" relativeTo="$(parent)PreviousKey" relativePoint="LEFT" offsetX="-6"/>
+                        </Label>
+
+                        <Label name="$(parent)NextKey" inherits="ZO_LargeKeyMarkupLabel" font="ZoFontWinH2">
+                            <Anchor point="TOPLEFT" relativeTo="$(grandparent)Menu" relativePoint="BOTTOMRIGHT" offsetY="100"/>
+                        </Label>
+
+                        <Label name="$(parent)NextName" font="ZoFontWinH2">
+                            <Anchor point="LEFT" relativeTo="$(parent)NextKey" relativePoint="RIGHT" offsetX="6"/>
+                        </Label>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="ArcanumCalloutGroupTag" mouseEnabled="true" movable="true" clampedToScreen="true" hidden="true" tier="HIGH">
+            <Dimensions x="60" y="40"/>
+            <Anchor point="BOTTOM" relativeTo="GuiRoot" relativePoint="BOTTOM" offsetX="360" offsetY="-90"/>
+            <Controls>
+                <Label name="$(parent)Text" font="$(BOLD_FONT)|30|soft-shadow-thick"
+                       verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                    <AnchorFill/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="ArcanumCalloutPanel"
+                         hidden="true"
+                         movable="true"
+                         mouseEnabled="true"
+                         clampedToScreen="true">
+            <Dimensions x="404" y="384"/>
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER"/>
+
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill/>
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="ZoFontWinH2">
+                    <Anchor point="TOPLEFT" offsetX="14" offsetY="12"/>
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-8" offsetY="8"/>
+                </Button>
+
+                <Button name="$(parent)TabCallouts" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" offsetX="14" offsetY="44"/>
+                    <Dimensions x="120" y="28"/>
+                </Button>
+
+                <Button name="$(parent)TabGroups" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)TabCallouts" relativePoint="TOPRIGHT"
+                            offsetX="8" offsetY="0"/>
+                    <Dimensions x="120" y="28"/>
+                </Button>
+
+                <Label name="$(parent)ProfileLabel" font="ZoFontWinT2" color="B8B8B8">
+                    <Anchor point="TOPLEFT" offsetX="14" offsetY="86"/>
+                    <Dimensions x="46" y="24"/>
+                </Label>
+
+                <Control name="$(parent)ProfileNameContainer" mouseEnabled="true">
+                    <Dimensions x="170" y="26"/>
+                    <Anchor point="TOPLEFT" offsetX="62" offsetY="84"/>
+
+                    <Controls>
+                        <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop">
+                            <AnchorFill/>
+                        </Backdrop>
+
+                        <EditBox name="$(parent)Box"
+                                 font="ZoFontWinT1"
+                                 multiLine="false"
+                                 mouseEnabled="true"
+                                 maxInputCharacters="24">
+                            <Dimensions x="142" y="20"/>
+                            <Anchor point="LEFT" offsetX="10" offsetY="-2"/>
+                            <OnMouseDown>
+                                self:TakeFocus()
+                            </OnMouseDown>
+                            <OnEnter>
+                                self:LoseFocus()
+                            </OnEnter>
+                            <OnEscape>
+                                self:LoseFocus()
+                            </OnEscape>
+                            <OnFocusLost>
+                                ArcanumGuildHall:RenameCalloutProfile()
+                            </OnFocusLost>
+                        </EditBox>
+                    </Controls>
+                </Control>
+
+                <Button name="$(parent)ProfileMenu" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)ProfileNameContainer"
+                            relativePoint="TOPRIGHT" offsetX="8" offsetY="0"/>
+                    <Dimensions x="76" y="26"/>
+                </Button>
+
+                <Backdrop name="$(parent)SlotsBG" inherits="ZO_DefaultBackdrop">
+                    <Anchor point="TOPLEFT" offsetX="14" offsetY="120"/>
+                    <Dimensions x="376" y="156"/>
+
+                    <Controls>
+                        <Label name="$(parent)HeaderText" font="ZoFontWinT2" color="B8B8B8">
+                            <Anchor point="TOPLEFT" offsetX="20" offsetY="6"/>
+                            <Dimensions x="164" y="24"/>
+                        </Label>
+
+                        <Label name="$(parent)HeaderSeconds" font="ZoFontWinT2" color="B8B8B8"
+                               horizontalAlignment="CENTER">
+                            <Anchor point="TOPLEFT" offsetX="186" offsetY="6"/>
+                            <Dimensions x="42" y="24"/>
+                        </Label>
+
+                        <Label name="$(parent)HeaderTarget" font="ZoFontWinT2" color="B8B8B8"
+                               horizontalAlignment="CENTER">
+                            <Anchor point="TOPLEFT" offsetX="234" offsetY="6"/>
+                            <Dimensions x="42" y="24"/>
+                        </Label>
+
+                        <Control name="$(parent)Slot1" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="32"/>
+                        </Control>
+                        <Control name="$(parent)Slot2" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="62"/>
+                        </Control>
+                        <Control name="$(parent)Slot3" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="92"/>
+                        </Control>
+                        <Control name="$(parent)Slot4" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="122"/>
+                        </Control>
+                        <Control name="$(parent)Slot5" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="152"/>
+                        </Control>
+                        <Control name="$(parent)Slot6" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="182"/>
+                        </Control>
+                        <Control name="$(parent)Slot7" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="212"/>
+                        </Control>
+                        <Control name="$(parent)Slot8" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="242"/>
+                        </Control>
+                        <Control name="$(parent)Slot9" inherits="ArcanumCalloutSlotRow">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="272"/>
+                        </Control>
+
+                        <Label name="$(parent)SlotCountLabel" font="ZoFontWinT2" color="B8B8B8">
+                            <Anchor point="BOTTOMLEFT" offsetX="14" offsetY="-9"/>
+                            <Dimensions x="125" y="24"/>
+                        </Label>
+
+                        <Button name="$(parent)SlotRemove" inherits="ZO_DefaultButton" mouseEnabled="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)SlotCountLabel" relativePoint="RIGHT"
+                                    offsetX="10" offsetY="-1"/>
+                            <Dimensions x="26" y="26"/>
+                        </Button>
+
+                        <Label name="$(parent)SlotCountValue" font="ZoFontWinT1" horizontalAlignment="CENTER">
+                            <Anchor point="LEFT" relativeTo="$(parent)SlotRemove" relativePoint="RIGHT"
+                                    offsetX="4" offsetY="1"/>
+                            <Dimensions x="36" y="24"/>
+                        </Label>
+
+                        <Button name="$(parent)SlotAdd" inherits="ZO_DefaultButton" mouseEnabled="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)SlotCountValue" relativePoint="RIGHT"
+                                    offsetX="4" offsetY="-1"/>
+                            <Dimensions x="26" y="26"/>
+                        </Button>
+                    </Controls>
+                </Backdrop>
+
+                <Label name="$(parent)CustomLabel" font="ZoFontWinT2" color="B8B8B8">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)SlotsBG" relativePoint="BOTTOMLEFT"
+                            offsetX="0" offsetY="12"/>
+                    <Dimensions x="240" y="20"/>
+                </Label>
+
+                <Control name="$(parent)Custom" inherits="ArcanumCalloutSlotRow">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CustomLabel" relativePoint="BOTTOMLEFT"
+                            offsetX="6" offsetY="4"/>
+                </Control>
+
+                <Button name="$(parent)CountdownColor" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Custom" relativePoint="BOTTOMLEFT"
+                            offsetX="4" offsetY="12"/>
+                    <Dimensions x="24" y="24"/>
+
+                    <Controls>
+                        <Backdrop name="$(parent)Swatch" mouseEnabled="false">
+                            <AnchorFill/>
+                        </Backdrop>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)CountdownLabel" font="ZoFontWinT2" color="B8B8B8">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CountdownColor" relativePoint="TOPRIGHT"
+                            offsetX="6" offsetY="0"/>
+                    <Dimensions x="125" y="24"/>
+                </Label>
+
+                <Button name="$(parent)CountdownDown" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CountdownLabel" relativePoint="TOPRIGHT"
+                            offsetX="10" offsetY="-1"/>
+                    <Dimensions x="26" y="26"/>
+                </Button>
+
+                <Label name="$(parent)CountdownValue" font="ZoFontWinT1" horizontalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CountdownDown" relativePoint="TOPRIGHT"
+                            offsetX="4" offsetY="1"/>
+                    <Dimensions x="36" y="24"/>
+                </Label>
+
+                <Button name="$(parent)CountdownUp" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CountdownValue" relativePoint="TOPRIGHT"
+                            offsetX="4" offsetY="-1"/>
+                    <Dimensions x="26" y="26"/>
+                </Button>
+
+                <Button name="$(parent)CountdownStart" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CountdownUp" relativePoint="TOPRIGHT"
+                            offsetX="5" offsetY="0"/>
+                    <Dimensions x="90" y="26"/>
+                </Button>
+
+                <Button name="$(parent)PauseColor" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)CountdownColor" relativePoint="BOTTOMLEFT"
+                            offsetX="0" offsetY="10"/>
+                    <Dimensions x="24" y="24"/>
+
+                    <Controls>
+                        <Backdrop name="$(parent)Swatch" mouseEnabled="false">
+                            <AnchorFill/>
+                        </Backdrop>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)PauseLabel" font="ZoFontWinT2" color="B8B8B8">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseColor" relativePoint="TOPRIGHT"
+                            offsetX="6" offsetY="0"/>
+                    <Dimensions x="125" y="24"/>
+                </Label>
+
+                <Button name="$(parent)PauseDown" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseLabel" relativePoint="TOPRIGHT"
+                            offsetX="10" offsetY="-1"/>
+                    <Dimensions x="26" y="26"/>
+                </Button>
+
+                <Label name="$(parent)PauseValue" font="ZoFontWinT1" horizontalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseDown" relativePoint="TOPRIGHT"
+                            offsetX="4" offsetY="1"/>
+                    <Dimensions x="36" y="24"/>
+                </Label>
+
+                <Button name="$(parent)PauseUp" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseValue" relativePoint="TOPRIGHT"
+                            offsetX="4" offsetY="-1"/>
+                    <Dimensions x="26" y="26"/>
+                </Button>
+
+                <Button name="$(parent)PauseStart" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseUp" relativePoint="TOPRIGHT"
+                            offsetX="5" offsetY="0"/>
+                    <Dimensions x="90" y="26"/>
+                </Button>
+
+                <Label name="$(parent)WheelLabel" font="ZoFontWinT2" color="B8B8B8">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseLabel" relativePoint="BOTTOMLEFT"
+                            offsetX="0" offsetY="10"/>
+                    <Dimensions x="125" y="24"/>
+                </Label>
+
+                <Slider name="$(parent)WheelSlider" inherits="ZO_Slider">
+                    <Anchor point="LEFT" relativeTo="$(parent)WheelLabel" relativePoint="RIGHT"
+                            offsetX="10" offsetY="0"/>
+                    <Dimensions x="136" y="16"/>
+                </Slider>
+
+                <Label name="$(parent)WheelValue" font="ZoFontWinT1" horizontalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)WheelSlider" relativePoint="RIGHT"
+                            offsetX="6" offsetY="0"/>
+                    <Dimensions x="50" y="24"/>
+                </Label>
+
+                <Button name="$(parent)Abort" inherits="ZO_DefaultButton" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PauseColor" relativePoint="BOTTOMLEFT"
+                            offsetX="0" offsetY="44"/>
+                    <Dimensions x="356" y="28"/>
+                </Button>
+
+                <Backdrop name="$(parent)GroupsBG" inherits="ZO_DefaultBackdrop" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="14" offsetY="84"/>
+                    <Dimensions x="376" y="440"/>
+
+                    <Controls>
+                        <Label name="$(parent)CountLabel" font="ZoFontWinT2" color="B8B8B8">
+                            <Anchor point="TOPLEFT" offsetX="14" offsetY="10"/>
+                            <Dimensions x="80" y="24"/>
+                        </Label>
+
+                        <Button name="$(parent)CountDown" inherits="ZO_DefaultButton" mouseEnabled="true">
+                            <Anchor point="TOPLEFT" offsetX="96" offsetY="9"/>
+                            <Dimensions x="26" y="26"/>
+                        </Button>
+
+                        <Label name="$(parent)CountValue" font="ZoFontWinT1" horizontalAlignment="CENTER">
+                            <Anchor point="TOPLEFT" offsetX="126" offsetY="11"/>
+                            <Dimensions x="30" y="24"/>
+                        </Label>
+
+                        <Button name="$(parent)CountUp" inherits="ZO_DefaultButton" mouseEnabled="true">
+                            <Anchor point="TOPLEFT" offsetX="160" offsetY="9"/>
+                            <Dimensions x="26" y="26"/>
+                        </Button>
+
+                        <Button name="$(parent)Distribute" inherits="ZO_DefaultButton" mouseEnabled="true">
+                            <Anchor point="TOPLEFT" offsetX="196" offsetY="9"/>
+                            <Dimensions x="84" y="26"/>
+                        </Button>
+
+                        <Button name="$(parent)Publish" inherits="ZO_DefaultButton" mouseEnabled="true">
+                            <Anchor point="TOPLEFT" offsetX="286" offsetY="9"/>
+                            <Dimensions x="80" y="26"/>
+                        </Button>
+
+                        <Label name="$(parent)Warning" font="ZoFontGameSmall" wrapMode="ELLIPSIS">
+                            <Anchor point="TOPLEFT" offsetX="14" offsetY="44"/>
+                            <Anchor point="TOPRIGHT" offsetX="-10" offsetY="44"/>
+                            <Dimensions y="20"/>
+                        </Label>
+
+                        <Label name="$(parent)Hint" font="ZoFontGameSmall" color="8A8A8A"
+                               verticalAlignment="BOTTOM">
+                            <Anchor point="BOTTOMLEFT" offsetX="14" offsetY="-8"/>
+                            <Anchor point="BOTTOMRIGHT" offsetX="-10" offsetY="-8"/>
+                            <Dimensions y="34"/>
+                        </Label>
+
+                        <Label name="$(parent)HeaderGroup" font="ZoFontWinT2" color="B8B8B8"
+                               horizontalAlignment="CENTER">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="70"/>
+                            <Dimensions x="34" y="22"/>
+                        </Label>
+
+                        <Label name="$(parent)HeaderRole" font="ZoFontWinT2" color="B8B8B8"
+                               horizontalAlignment="CENTER">
+                            <Anchor point="TOPLEFT" offsetX="44" offsetY="70"/>
+                            <Dimensions x="46" y="22"/>
+                        </Label>
+
+                        <Label name="$(parent)HeaderName" font="ZoFontWinT2" color="B8B8B8">
+                            <Anchor point="TOPLEFT" offsetX="96" offsetY="70"/>
+                            <Dimensions x="200" y="22"/>
+                        </Label>
+                    </Controls>
+                </Backdrop>
+
+                <Label name="$(parent)Receivers" font="ZoFontGameSmall" color="B8B8B8">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Abort" relativePoint="BOTTOMLEFT"
+                            offsetX="0" offsetY="10"/>
+                    <Dimensions x="376" y="18"/>
+                </Label>
+
+            </Controls>
+        </TopLevelControl>
+
+    </Controls>
+</GuiXml>

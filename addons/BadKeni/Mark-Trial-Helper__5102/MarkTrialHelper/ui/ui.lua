@@ -627,21 +627,3 @@ function AH.HideCrossingHelper()
         AH.CrossingHelperFrame:SetHidden(true)
     end
 end
--- ФУНКЦИЯ RELEASE С ОСТАНОВКОЙ МИГАНИЯ
-function AH.Release(frame)
-    -- Останавливаем мигание для квестового уведомления
-    if frame == "QuestReminder" or frame == "Quest" then
-        EVENT_MANAGER:UnregisterForUpdate("MarkTrialHelperQuestBlink")
-    end
-    
-    -- Останавливаем мигание для опасных атак
-    if frame == "Danger" then
-        EVENT_MANAGER:UnregisterForUpdate("MarkTrialHelperDangerBlink")
-    end
-    
-    if AH.FrameObjectPool and AH.Keys[frame] then
-        AH.FrameObjectPool:ReleaseObject(AH.Keys[frame])
-        AH.Keys[frame] = nil
-        AH[frame] = nil
-    end
-end

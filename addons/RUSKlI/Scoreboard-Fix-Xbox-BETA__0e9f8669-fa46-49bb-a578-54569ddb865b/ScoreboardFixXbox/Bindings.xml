@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="ScoreboardFixXboxRounds" allowFallthrough="true">
+        <Category>
+            <Action name="SFXBOX_PREVIOUS_ROUND" inheritsBindFrom="UI_SHORTCUT_LEFT_TRIGGER" hideAction="true">
+                <Down>return ScoreboardFixXbox:MoveRound(-1)</Down>
+            </Action>
+            <Action name="SFXBOX_NEXT_ROUND" inheritsBindFrom="UI_SHORTCUT_RIGHT_TRIGGER" hideAction="true">
+                <Down>return ScoreboardFixXbox:MoveRound(1)</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

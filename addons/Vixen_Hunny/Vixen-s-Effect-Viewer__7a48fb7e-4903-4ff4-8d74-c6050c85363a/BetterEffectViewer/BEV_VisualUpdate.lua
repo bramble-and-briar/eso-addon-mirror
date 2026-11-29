@@ -19,16 +19,26 @@ local function updateSlot(self, slot, now, flashThreshold, flashColor, pulse)
         slot.lastTimerText = text
     end
 
+    -- With the timer line on, the line flashes and the border stays a dim track.
     local flashing = remaining > 0 and remaining <= flashThreshold
     if flashing then
         local br, bg, bb, ba = self:UnpackColor(slot.baseBorderColor)
         local tr, tg, tb, ta = self:UnpackColor(slot.baseTimerColor)
         local fr, fg, fb, fa = self:UnpackColor(flashColor)
-        slot.border:SetEdgeColor(lerp(br, fr, pulse), lerp(bg, fg, pulse), lerp(bb, fb, pulse), lerp(ba, fa, pulse))
+        local r, g, b, a = lerp(br, fr, pulse), lerp(bg, fg, pulse), lerp(bb, fb, pulse), lerp(ba, fa, pulse)
+        if slot.showLine then
+            self:SetSlotLineColor(slot, r, g, b, a)
+        else
+            slot.border:SetEdgeColor(r, g, b, a)
+        end
         slot.timer:SetColor(lerp(tr, fr, pulse), lerp(tg, fg, pulse), lerp(tb, fb, pulse), lerp(ta, fa, pulse))
         slot.isFlashing = true
     elseif slot.isFlashing then
-        slot.border:SetEdgeColor(self:UnpackColor(slot.baseBorderColor))
+        if slot.showLine then
+            self:SetSlotLineColor(slot, self:UnpackColor(slot.baseBorderColor))
+        else
+            slot.border:SetEdgeColor(self:UnpackColor(slot.baseBorderColor))
+        end
         slot.timer:SetColor(self:UnpackColor(slot.baseTimerColor))
         slot.isFlashing = false
     end
@@ -101,5 +111,9 @@ function BEV:OnUpdate()
 
     if now >= self.nextVisualUpdateAt then
         self:UpdateVisuals(now, profile)
+    end
+
+    if self.contentShown then
+        self:UpdateTimerLines(now)
     end
 end

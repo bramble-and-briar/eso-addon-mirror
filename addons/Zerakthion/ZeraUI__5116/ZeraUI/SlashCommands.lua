@@ -1,6 +1,6 @@
 -- Zera UI: slash commands (/zera, /zeraui) and custom slot tracking command helpers.
-function ZeraUIAttachCommands(A,UI)
-    local Tracker=ZeraUITracker
+function ZeraUI.AttachCommands(A,UI)
+    local Tracker=ZeraUI.Tracker
     local PRIMARY,BACKUP=HOTBAR_CATEGORY_PRIMARY,HOTBAR_CATEGORY_BACKUP
     local flash,clearFlash=UI.flash,UI.clearFlash
 

@@ -79,7 +79,7 @@ function IC:Option()
         preset  = "YES_NO",
         default = DEFAULTS.qolInstantConfirm,
         tooltip = "Skips the countdown before you can press Yes on a confirmation, like when you delete a gold item, "
-               .. "send mail or change your armory. You still press Yes once.",
+               .. "send mail or use the Armory. You still press Yes once.",
         getFunc = function() return SV().qolInstantConfirm end,
         setFunc = function(val)
             SV().qolInstantConfirm = val

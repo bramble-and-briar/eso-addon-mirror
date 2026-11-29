@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+- Code cleanup: removed defensive pcall wrappers around game and FCO ItemSaver calls.
+- Language files use a local reference to the add-on table.
+
 ## 1.0.1
 - FCO ItemSaver: uses its junk/sell protection API instead of the generic lock check; new setting "Respect FCO ItemSaver protection".
 - Manifest: minimum versions for required libraries (LibAddonMenu-2.0>=43, LibCustomMenu>=730).

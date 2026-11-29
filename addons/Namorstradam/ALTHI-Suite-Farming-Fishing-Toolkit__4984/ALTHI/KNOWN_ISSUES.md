@@ -1,17 +1,17 @@
-# ALTHI Suite 2.0.0 – Scope and limitations
+# Scope and limitations
 
-- Prices and gold/hour are estimates. Listing data, market changes, rounding and relisting costs can differ from actual sale proceeds. AGS is your last own listing price. The optional 7% deduction is applied consistently even to NPC fallback values.
-- Loot identity comes from ESO item IDs. Source detection uses actual interaction evidence; delayed or unusual loot sequences may be missed. Mail, banking, trade, equipment and ordinary crafting/refining outputs are not new resource finds. Player-started fish filleting is handled separately.
-- The catalog combines seed IDs, client style/trait APIs, recipes and observed supported materials. It does not promise every current/future special material or every origin in advance. Unknown fishing catches can be discovered on capture; the prepopulated rare-fish list is not exhaustive.
-- Automatic bait selection supports recognized water labels. Unrecognized water types require manual bait choice; casting and reeling are manual. Some international water/special-node labels still need further testing.
-- White filetable fish are identified through native type, quality and use information. Filleting is player-started and can stop on combat, menu changes, lack of space, cooldowns or native API refusal. Protected/locked and rare/trophy fish are not processed.
-- Filleting previously owned fish does not create new session catches or profit. Mixed old/new batches with ambiguous provenance can undercount session output value. Roe statistics use observed processing results; they do not predict future drop rates or reconstruct unknown within-batch order.
-- Shared session time includes travel while running; active fishing time is separate. A reload pauses the session and excludes offline time. Automatic resuming is controlled by the saved Resume on find option.
-- German and English texts are maintained. French, Spanish, Russian, Simplified Chinese and Japanese translations are drafts; longer labels, native font rendering and controller layouts need broader community testing.
+- Material values and estimated profit use available prices, including NPC fallback; historical single-survey values stay fixed at completion-time prices. No promise of sale proceeds or guaranteed profit. Partial missing-price reports are excluded from mean/min/max.
+- Confirmed interaction evidence determines source. Unknown nodes or unusual/late event sequences may be missed. Inventory transfers, mail and ordinary processing are not new resource finds. Do not infer observed source merely from a catalog hint.
+- Diary time counts the first minute without a confirmed find, then auto-pauses. Long walks/searches can therefore be excluded. Turn recording off before survey trips; recognized survey harvesting stops it. Old unmatched quantities/times are not reconstructed.
+- 30 minutes and 10 interactions is only a minimum observation window. Rare drops can be volatile even when green. Area rankings describe your recorded experience, not universal drop rates.
+- Start a single-survey capture before the first node; confirm after six before the next report. Other professions are ignored. An unconfirmed capture is discarded on reload/login. Saved completed samples persist.
+- Keyboard inventory/link/native trading-house tooltips are supported. Gamepad-specific layouts and third-party tooltip methods that bypass native offer methods may differ. No purchase price means no profit line.
+- Personal arrows are flat UI textures, outside dungeons. Slopes/terrain/native rendering limits can clip them. No automatic route calculation, terrain editing, movement or resource-respawn guarantee. A previously reported brief login stall has not been conclusively attributed; report reproduction details if it recurs.
+- The diary Close/X controls work in reported tests; Escape remains unreliable in some client situations.
+- Live balance is a separate estimated-cost experiment. It does not prove actual material sales or replace currency accounting. Filter/price choices affect its valuation.
+- Other-character/bank data are last recorded snapshots. Mail icons and available guild history can be incomplete or delayed. Historical sales import does not reconstruct old purchases or fees.
+- Casting/reeling are manual. Filleting is player-started and follows native restrictions; ambiguous old/new fish batches can undercount session output. Refining records observed results, not guaranteed future yields.
+- German/English are maintained; five other bundled translations are drafts. Longer text, fonts and gamepad layouts need broader testing. Native item/zone names follow the client language.
+- This candidate uses manifest API 101051, the checked native API baseline. Local regression tests passed only as documented in the internal release record; complete packaged-public client testing remains pending before upload.
 
-For a report, include `/althi version`, ESO client/interface language, exact steps and any Lua error text. Screenshots help with layout issues.
-
-- Gold on other characters is the last recorded balance; log in to each character to capture it. Bank transfers are not income/expenses. Historical trading data can be incomplete, delayed or unavailable; importing own sales does not reconstruct old purchases or listing costs.
-- Mail notifications may precede actual attachment data. Gold amounts require mail headers ESO makes available; the icon alone does not mean gold is attached.
-- Survey bank counts are snapshots from the last bank access. Travel availability may change before a click; all actual requests are revalidated. Existing unlocked wayshrines are used; a default entry shrine or nearest-to-survey destination is not guaranteed.
-- Refining yield is an observed average, not a future probability. Champion abilities and crafting passives affect results. Auxiliary conversions are shown in Current; ambiguous mixed improvement conversions are excluded from lifetime improvement samples.
+Report `/althi version`, client/UI language, steps and any Lua error. Keep SavedVariables when updating.

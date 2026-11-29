@@ -18,7 +18,7 @@
     "CaracBuffDebuff"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5002/",
-  "fingerprint": "a137468ede732a3e9943b1efc0ff5ba47326b096ad424ed7108ce1471ead9220",
+  "fingerprint": "8c8211427ea5bc5a21fdf7875a58ca88019834bf1e0bdb0d29501d85819638b6",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18313.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18312.jpg",
@@ -32,11 +32,11 @@
   "source_id": "5002",
   "source_url": "https://www.esoui.com/downloads/info5002-CaracBuffDebuff.html",
   "stats": {
-    "downloads": 111,
-    "favorites": 2,
-    "monthly_downloads": 108
+    "downloads": 151,
+    "favorites": 3,
+    "monthly_downloads": 133
   },
   "title": "CaracBuffDebuff",
-  "updated_at": 1794776373000,
-  "version": "1.9.5"
+  "updated_at": 1795942602000,
+  "version": "1.9.6"
 }

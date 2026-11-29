@@ -1,7 +1,11 @@
 -- Shared, event-driven player/reticle effect HUD and Off Balance widget.
 -- Snapshots are authoritative: never carry a debuff from one target to another.
+local ZeraUI = ZeraUI
+local math, type, pairs, ipairs, tonumber, tostring, string = math, type, pairs, ipairs, tonumber, tostring, string
+local EVENT_MANAGER, GetFrameTimeMilliseconds, GetGameTimeMilliseconds = EVENT_MANAGER, GetFrameTimeMilliseconds, GetGameTimeMilliseconds
 local H={}; H.__index=H
-ZeraUIEffectHUD=H
+ZeraUI.EffectHUD=H
+local translate=ZeraUI.Translate
 local PREFIX="ZeraUIEffects"
 local SELF,TARGET="player","reticleover"
 local OB_ICON="/esoui/art/icons/ability_debuff_offbalance.dds"
@@ -11,7 +15,7 @@ local PREWARM_ICONS=24 -- minimum per enabled grid, created gradually outside co
 -- Spare slots beyond the largest count a grid has shown. A fight that adds a
 -- few more effects than before then needs no control creation in combat.
 local POOL_HEADROOM=8
-local PREWARM_PER_TICK=2 -- out of combat only (see H:Update)
+local PREWARM_PER_TICK=1 -- out of combat only (see H:Update)
 -- The largest icon count each grid has actually shown is remembered in
 -- SavedVariables, and that many hidden slots are prepared outside combat on
 -- later sessions. A previously observed grid can reach MAX_ICONS: capping
@@ -20,7 +24,7 @@ local PREWARM_PER_TICK=2 -- out of combat only (see H:Update)
 local POOL_HINT_LIMIT=MAX_ICONS
 local BALANCE_CACHE_LIMIT=512
 local function clock() return GetGameTimeMilliseconds and GetGameTimeMilliseconds() or GetFrameTimeMilliseconds() end
-local function clamp(v,lo,hi) return math.max(lo,math.min(hi,v)) end
+local clamp=zo_clamp or function(v,lo,hi) return math.max(lo,math.min(hi,v)) end
 local function number(v,fallback,lo,hi) return clamp(tonumber(v) or fallback,lo,hi) end
 local function hidden(c,v)
     local h
@@ -37,14 +41,26 @@ local function clean(n)
     CLEAN_CACHE[n]=v; cleanCacheCount=cleanCacheCount+1
     return v
 end
-local DEC_STR,INT_STR={},{}
-for i=0,100 do DEC_STR[i]=string.format("%.1f",i/10) end
-for i=0,120 do INT_STR[i]=tostring(i) end
+local numStr=ZeraUI.NumStr
+local DEC_STR=numStr and numStr.DEC or {}
+local INT_STR=numStr and numStr.INT or {}
 local EMPTY={}
 local GOLD={.91,.77,.42}
 -- Mages Guild healing/shield penalty is mislabeled as BUFF by ESO.
 -- 48131 verified in the live client; 48136 is the Spell Symmetry penalty.
 local HEALING_PENALTY={[48131]=true,[48136]=true}
+-- Explicit non-player, non-pet, non-unknown source types for H:IgnoreGain.
+-- Pet/none/unknown sources can still belong to the player and must scan.
+local NON_PLAYER_SOURCE={}
+if COMBAT_UNIT_TYPE_GROUP~=nil then NON_PLAYER_SOURCE[COMBAT_UNIT_TYPE_GROUP]=true end
+if COMBAT_UNIT_TYPE_OTHER~=nil then NON_PLAYER_SOURCE[COMBAT_UNIT_TYPE_OTHER]=true end
+if COMBAT_UNIT_TYPE_PLAYER_COMPANION~=nil then NON_PLAYER_SOURCE[COMBAT_UNIT_TYPE_PLAYER_COMPANION]=true end
+if COMBAT_UNIT_TYPE_TARGET_DUMMY~=nil then NON_PLAYER_SOURCE[COMBAT_UNIT_TYPE_TARGET_DUMMY]=true end
+local function unlistedEffectCode(timed,duration,mine,kind,icon)
+    if kind==nil or (kind~=BUFF_EFFECT_TYPE_BUFF and kind~=BUFF_EFFECT_TYPE_DEBUFF) or type(icon)~="string" then return nil end
+    return (timed and 1 or 0)+(timed and duration>=60000 and 2 or 0)+(mine and 4 or 0)
+        +(kind==BUFF_EFFECT_TYPE_DEBUFF and 8 or 0)+(icon~="" and 16 or 0)
+end
 local function remaining(r,now) return r.finish>0 and math.max(0,r.finish-now) or 0 end
 -- Use the actual remaining time. A reported duration is not necessarily a
 -- reliable ceiling for the expiry timestamp, so do not suppress the excess.
@@ -97,14 +113,14 @@ local function sortDuration(a,b)
     return a.finish<b.finish
 end
 local function finishBucket(bucket,visual)
-    local count=bucket.scanCount
+    local count=bucket.scanCount or 0
     local order=visual.sort=="Shortest first" and "Shortest first" or "Game order"
-    local rebuild=bucket.scanInvalid or bucket.previousScanCount~=count or bucket.previousSort~=order or
-        (order=="Shortest first" and bucket.scanChanged)
-    if rebuild then
-        -- Scratch records are populated in game order. Preserve the previous
-        -- sorted list without rewriting it when a unit scan changes nothing.
-        local list=bucket.records
+    local list=bucket.records
+    local copyScratch=bucket.scanInvalid or bucket.previousScanCount~=count or bucket.previousSort~=order or
+        bucket.scanStructureChanged or #list~=count
+    if copyScratch then
+        -- Scratch records are populated in game order. Rebuild the display
+        -- list only on structural/count/sort changes or explicit invalidation.
         for i=1,count do list[i]=bucket.scratch[i] end
         for i=count+1,#list do list[i]=nil end
         if order=="Shortest first" and count>1 then
@@ -114,27 +130,42 @@ local function finishBucket(bucket,visual)
             end
             if not sorted then table.sort(list,sortDuration) end
         end
-    end
-    if rebuild or bucket.scanChanged then
-        -- Game-order records already point at the reusable scan rows. A
-        -- clock/stack change alone needs neither list writes nor remapping.
-        if rebuild or bucket.scanStructureChanged then bucket.structureDirty=true
-        elseif not bucket.recordsChanged then bucket.structureDirty=false end
+        bucket.structureDirty=true; bucket.recordsChanged=true
+    elseif bucket.scanChanged then
+        -- Existing records already point at the reusable scan rows. Verify
+        -- sort order in place and skip Rebind when relative order holds.
+        if order=="Shortest first" and count>1 then
+            local sorted=true
+            for i=2,count do
+                if sortDuration(list[i],list[i-1]) then sorted=false; break end
+            end
+            if not sorted then
+                table.sort(list,sortDuration)
+                bucket.structureDirty=true
+            elseif not bucket.recordsChanged then
+                bucket.structureDirty=false
+            end
+        elseif not bucket.recordsChanged then
+            bucket.structureDirty=false
+        end
         bucket.recordsChanged=true
     end
-    bucket.previousScanCount=count; bucket.previousSort=order; bucket.scanInvalid=nil
+    bucket.scanInvalid=nil; bucket.sortPending=nil
+    bucket.scanChanged=false; bucket.scanStructureChanged=false
+    bucket.previousScanCount=count; bucket.previousSort=order
 end
 function H.New(owner,ui)
-    local h=setmetatable({owner=owner,ui=ui,groups={},listeners={},native={},nativePaused={},visualGeneration=1},H)
-    h.groups[SELF]={tag=SELF,prefix="effectSelf",records={},pool={},scratch={},dirty=true}
-    h.groups[TARGET]={tag=TARGET,prefix="effectTarget",records={},pool={},scratch={},dirty=true}
+    local h=setmetatable({owner=owner,ui=ui,groups={},listeners={},native={},nativePaused={},nativeWant={},visualGeneration=1,obActiveRec={},obImmuneRec={}},H)
+    h.groups[SELF]={tag=SELF,prefix="effectSelf",records={},pool={},scratch={},dirty=true,changeSeq=0,listedRow={},listedBucket={}}
+    h.groups[TARGET]={tag=TARGET,prefix="effectTarget",records={},pool={},scratch={},dirty=true,changeSeq=0,listedRow={},listedBucket={}}
     for _,g in pairs(h.groups) do
         g.debuffGroup={tag=g.tag,prefix=g.prefix.."Debuff",records={},pool={},scratch={},isDebuff=true}
+        g.buckets={g,g.debuffGroup}
     end
     h.ob={pool={},prefix="offBalance"}
     h.warmupGroups={h.groups[SELF],h.groups[SELF].debuffGroup,h.groups[TARGET],h.groups[TARGET].debuffGroup,h.ob}
     h.warmupIndex=1
-    h.balanceCache={}; h.balanceCacheSize=0
+    h.balanceName={}; h.balanceKind={}; h.balanceCacheSize=0
     local function name(id,fallback)
         local n=GetAbilityName and GetAbilityName(id)
         return type(n)=="string" and n~="" and clean(n) or fallback
@@ -162,9 +193,10 @@ function H:BalanceKind(id,name)
     -- Names can be localized or vary for the same ID. Cache only an exact
     -- ID/name pair and keep the cache bounded; unknown names still fall back.
     local cacheable=type(id)=="number" and id>0 and type(name)=="string" and name~=""
-    local cached=cacheable and self.balanceCache[id]
-    if cached and cached.name==name then
-        if cached.kind then return cached.kind end
+    local cachedName=cacheable and self.balanceName[id]
+    if cachedName==name then
+        local k=self.balanceKind[id]
+        if k then return k end
         return
     end
     local n=clean(name)
@@ -172,11 +204,11 @@ function H:BalanceKind(id,name)
     if n~="" and (n==self.immuneName or n=="off balance immunity") then kind=2
     elseif n~="" and (n==self.obName or n=="off balance") then kind=1 end
     if cacheable then
-        if not cached then
-            if self.balanceCacheSize>=BALANCE_CACHE_LIMIT then self.balanceCache={}; self.balanceCacheSize=0 end
+        if cachedName==nil then
+            if self.balanceCacheSize>=BALANCE_CACHE_LIMIT then self.balanceName={}; self.balanceKind={}; self.balanceCacheSize=0 end
             self.balanceCacheSize=self.balanceCacheSize+1
         end
-        self.balanceCache[id]={name=name,kind=kind or false}
+        self.balanceName[id]=name; self.balanceKind[id]=kind or false
     end
     if kind then return kind end
 end
@@ -185,7 +217,7 @@ function H:Window(group)
     local w=WINDOW_MANAGER:CreateTopLevelWindow(PREFIX..group.prefix)
     w:SetMouseEnabled(false); w:SetMovable(false); w:SetDrawTier(DT_HIGH); w:SetHidden(true)
     w:SetScale(self.owner:HUDCanvasScale())
-    group.window=w
+    group.window=w; group.windowHidden=true
     if self.owner.BindWidgetDrag then self.owner:BindWidgetDrag(w,group.prefix,function() self:Position(group) end) end
     return w
 end
@@ -378,7 +410,9 @@ function H:Layout(g)
     local count=g.shown or 0
     local cols=self:EffectiveColumns(g,count)
     local w=g.window; self:Position(g)
-    w:SetDimensions(cols*size+(cols-1)*gap,math.max(1,math.ceil(count/cols))*(size+gap)-gap)
+    local winW,winH=cols*size+(cols-1)*gap,math.max(1,math.ceil(count/cols))*(size+gap)-gap
+    w:SetDimensions(winW,winH)
+    g.winW,g.winH=winW,winH
     for i,t in ipairs(g.pool) do
         self:Place(g,i,t,size,cols,gap,count)
         t.tintKey=nil; t.nextPaintAt=nil
@@ -467,21 +501,30 @@ function H:EnsureLayout(g,count)
         for i=count+1,oldShown do local slot=g.pool[i]; if slot.pHidden~=true then slot.p:SetHidden(true); slot.pHidden=true end end
         for i=oldShown+1,count do g.pool[i].nextPaintAt=nil end
         g.shown=count
-        g.window:SetDimensions(cols*g.size+(cols-1)*g.gap,math.max(1,math.ceil(count/cols))*(g.size+g.gap)-g.gap)
+        local winW,winH=cols*g.size+(cols-1)*g.gap,math.max(1,math.ceil(count/cols))*(g.size+g.gap)-g.gap
+        if g.winW~=winW or g.winH~=winH then
+            g.window:SetDimensions(winW,winH)
+            g.winW,g.winH=winW,winH
+        end
         if reflow or self:Visual(g).grow=="Center" then
             for i=1,count do self:Place(g,i,g.pool[i],g.size,cols,g.gap,count) end
             placedAll=true
         end
-        hidden(g.window,count==0)
+        local wantHidden=count==0
+        if g.windowHidden~=wantHidden then
+            g.window:SetHidden(wantHidden)
+            g.windowHidden=wantHidden
+        end
     end
     g.layoutDirty=false
     return placedAll
 end
 function H:Clear(g,replaceInTick)
-    for _,bucket in ipairs({g,g.debuffGroup}) do
+    for _,bucket in ipairs(g.buckets) do
         for i=1,#bucket.records do bucket.records[i]=nil end
         bucket.scanCount=0
         bucket.scanInvalid=true
+        bucket.sortPending=nil
         bucket.structureDirty=true
         -- A reticle change is consumed synchronously inside Update. The old
         -- data is discarded immediately; laying out an empty grid and then
@@ -490,11 +533,15 @@ function H:Clear(g,replaceInTick)
         bucket.retarget=replaceInTick or nil
         if not replaceInTick then self:EnsureLayout(bucket,0) end
     end
+    if g.listedRow then
+        local lr,lb=g.listedRow,g.listedBucket
+        for k in pairs(lr) do lr[k]=nil; lb[k]=nil end
+    end
     if g.unlistedId then
         local unId,unName,unCode=g.unlistedId,g.unlistedName,g.unlistedCode
         for k in pairs(unId) do unId[k]=nil; unName[k]=nil; unCode[k]=nil end
     end
-    g.dirty=true; g.nextExpiry=nil
+    g.dirty=true; g.nextExpiry=nil; g.nextExpiryDirty=nil
     g.recordsChanged=true; g.debuffGroup.recordsChanged=true
     g.nextVisualAt=nil; g.debuffGroup.nextVisualAt=nil
 end
@@ -509,7 +556,8 @@ local function cursorShown()
     return SCENE_MANAGER and SCENE_MANAGER.IsShowing and SCENE_MANAGER:IsShowing("hudui") or false
 end
 function H:ReticleChanged()
-    self.reticlePending=true; self.changeSeq=(self.changeSeq or 0)+1
+    local g=self.groups[TARGET]
+    self.reticlePending=true; self.changeSeq=(self.changeSeq or 0)+1; g.changeSeq=(g.changeSeq or 0)+1
     if not self.targetFrozen then
         self.obActive=nil; self.obImmune=nil; self.obFallback=nil; self.obAttackable=false
     end
@@ -517,29 +565,35 @@ end
 function H:ApplyReticleChange()
     self.reticlePending=nil
     self:Clear(self.groups[TARGET],true); self.obActive=nil; self.obImmune=nil; self.obFallback=nil
-    self.obAttackable=false; self:EnsureLayout(self.ob,0)
+    self.obAttackable=false
 end
 function H:PruneFrozen(g,now)
     local nextExpiry
-    for _,bucket in ipairs({g,g.debuffGroup}) do
+    local lr,lb=g.listedRow,g.listedBucket
+    for _,bucket in ipairs(g.buckets) do
         local list,j=bucket.records,0
         for i=1,#list do
             local r=list[i]
             if r.finish==0 or r.finish>now then
                 j=j+1; list[j]=r
                 if r.finish>0 and (not nextExpiry or r.finish<nextExpiry) then nextExpiry=r.finish end
+            elseif lr and r.slot~=nil and lr[r.slot]==r then
+                lr[r.slot]=nil; lb[r.slot]=nil
             end
         end
-        if j<#list then for i=#list,j+1,-1 do list[i]=nil end; bucket.recordsChanged=true; bucket.structureDirty=true end
+        if j<#list then
+            for i=#list,j+1,-1 do list[i]=nil end
+            bucket.scanInvalid=true; bucket.recordsChanged=true; bucket.structureDirty=true
+        end
     end
-    g.nextExpiry=nextExpiry
+    g.nextExpiry=nextExpiry; g.nextExpiryDirty=nil
 end
 function H:Invalidate()
     self:Clear(self.groups[SELF]); self:ReticleChanged()
 end
 -- Hides a unit's icons but keeps its records (frozen target grid).
 function H:Hide(g)
-    for _,bucket in ipairs({g,g.debuffGroup}) do
+    for _,bucket in ipairs(g.buckets) do
         self:EnsureLayout(bucket,0); bucket.recordsChanged=true; bucket.structureDirty=true; bucket.nextVisualAt=nil
     end
 end
@@ -549,7 +603,7 @@ function H:Watch(tag,enabled,keep)
         local group=self.groups[tag]
         -- One dirty bit per unit coalesces any number of queued ESO effect
         -- changes into a single authoritative snapshot on the normal HUD tick.
-        EVENT_MANAGER:RegisterForEvent(key,EVENT_EFFECT_CHANGED,function(_,change,effectSlot,name,unitTag,beginTime,endTime,stackCount,_,_,kind,_,_,_,_,id,sourceType)
+        EVENT_MANAGER:RegisterForEvent(key,EVENT_EFFECT_CHANGED,function(_,change,effectSlot,name,unitTag,beginTime,endTime,stackCount,iconName,_,kind,_,_,_,_,id,sourceType)
             if unitTag~=tag then return end
             if tag==TARGET and not self:UnitEnabled(group) and not self:BalanceKind(id,name) then
                 if not (EFFECT_RESULT_FADED~=nil and change==EFFECT_RESULT_FADED
@@ -562,33 +616,48 @@ function H:Watch(tag,enabled,keep)
             -- Unknown types/identities take the authoritative scan path.
             if tag==SELF and not group.dirty and self.owner.settings.effectSelfEnabled==false
                 and BUFF_EFFECT_TYPE_BUFF~=nil and kind==BUFF_EFFECT_TYPE_BUFF
+                and not (group.listedRow and group.listedRow[effectSlot])
                 and type(id)=="number" and id>0 and type(name)=="string" and name~=""
-                and not HEALING_PENALTY[id] and not self.exchangeNames[clean(name)] then return end
+                and not HEALING_PENALTY[id] and not self.exchangeNames[clean(name)] then
+                group.changeSeq=(group.changeSeq or 0)+1
+                return
+            end
             -- No target buff grid: ordinary target buffs cannot change the
             -- debuff display. Keep Off Balance Immunity (134599), which ESO
             -- reports as BUFF_EFFECT_TYPE_BUFF, when Off Balance is watched.
             if tag==TARGET and not group.dirty and self.owner.settings.effectTargetEnabled==false
                 and BUFF_EFFECT_TYPE_BUFF~=nil and kind==BUFF_EFFECT_TYPE_BUFF
+                and not (group.listedRow and group.listedRow[effectSlot])
                 and type(id)=="number" and id>0 and type(name)=="string" and name~=""
-                and not (self:BalanceWanted() and self:BalanceKind(id,name)) then return end
+                and not (self:BalanceWanted() and self:BalanceKind(id,name)) then
+                group.changeSeq=(group.changeSeq or 0)+1
+                return
+            end
             -- A listed effect's new time or stacks (or an unchanged unlisted
             -- effect): patch in place instead of re-reading the whole unit list.
             if not group.dirty and EFFECT_RESULT_UPDATED~=nil and change==EFFECT_RESULT_UPDATED and
-                self:PatchRecord(group,effectSlot,name,id,beginTime,endTime,stackCount,sourceType) then return end
+                self:PatchRecord(group,effectSlot,name,id,beginTime,endTime,stackCount,sourceType,kind,iconName) then return end
             -- Unlisted or already-expired FADED events (whose clocks can be 0)
             -- cannot change displayed lists or watched Off Balance state.
             if not group.dirty and EFFECT_RESULT_FADED~=nil and change==EFFECT_RESULT_FADED and
                 self:IgnoreFade(group,effectSlot,id,name) then return end
+            -- Provably excluded GAINED events cannot become visible; record
+            -- them as unlisted so subsequent UPDATED/FADED events stay off Scan.
+            if not group.dirty and EFFECT_RESULT_GAINED~=nil and change==EFFECT_RESULT_GAINED and
+                self:IgnoreGain(group,effectSlot,name,id,beginTime,endTime,kind,sourceType,iconName) then return end
             -- The owner's deferred grid update re-reads the lists after this.
-            self.changeSeq=(self.changeSeq or 0)+1
+            self.changeSeq=(self.changeSeq or 0)+1; group.changeSeq=(group.changeSeq or 0)+1
             group.dirty=true
         end)
-        if REGISTER_FILTER_UNIT_TAG then EVENT_MANAGER:AddFilterForEvent(key,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,tag) end
+        EVENT_MANAGER:AddFilterForEvent(key,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,tag)
         local wasEmpty=not next(self.listeners)
         self.listeners[tag]=true; self.groups[tag].dirty=true
         if wasEmpty and EVENT_EFFECTS_FULL_UPDATE then
             EVENT_MANAGER:RegisterForEvent(PREFIX.."Full",EVENT_EFFECTS_FULL_UPDATE,function()
-                for activeTag in pairs(self.listeners) do self.groups[activeTag].dirty=true end
+                for activeTag in pairs(self.listeners) do
+                    local g=self.groups[activeTag]
+                    g.dirty=true; g.changeSeq=(g.changeSeq or 0)+1
+                end
                 self.changeSeq=(self.changeSeq or 0)+1
             end)
         end
@@ -607,81 +676,108 @@ function H:IgnoreFade(g,slot,id,name)
     if target and self:BalanceWanted() then
         if id==39077 or id==62988 or id==134599 then return false end
         if (self.obActive or self.obImmune) and (type(name)~="string" or name=="") then return false end
-        local cached=self.balanceCache[id]
         local kind
-        if cached and cached.name==name then kind=cached.kind else kind=self:BalanceKind(id,name) end
+        if type(name)=="string" and name~="" and self.balanceName[id]==name then kind=self.balanceKind[id] else kind=self:BalanceKind(id,name) end
         if kind then return false end
     end
-    local list=g.scratch
-    for i=1,g.scanCount or 0 do
-        local row=list[i]
-        if row.slot==slot and row.id==id then return false end
-    end
-    local d=g.debuffGroup
-    list=d.scratch
-    for i=1,d.scanCount or 0 do
-        local row=list[i]
-        if row.slot==slot and row.id==id then return false end
-    end
+    local row=g.listedRow and g.listedRow[slot]
+    if row and row.id==id then return false end
     if g.unlistedId and g.unlistedId[slot]==id then
         g.unlistedId[slot]=nil; g.unlistedName[slot]=nil; g.unlistedCode[slot]=nil
     end
+    g.changeSeq=(g.changeSeq or 0)+1
+    return true
+end
+-- A GAINED event that is provably excluded by current grid filters cannot
+-- become visible. Record it as unlisted so subsequent UPDATED/FADED events
+-- also avoid full unit scans. Anything ambiguous takes the authoritative Scan.
+function H:IgnoreGain(g,slot,name,id,beginTime,endTime,kind,sourceType,iconName)
+    local target=g.tag==TARGET
+    if self.demo or (target and (self.targetFrozen or self.reticlePending)) then return false end
+    if slot==nil or type(id)~="number" or id<=0 or type(name)~="string" or name=="" or kind==nil then return false end
+    if g.listedRow and g.listedRow[slot]~=nil then return false end
+    if target and self:BalanceWanted() and self:BalanceKind(id,name) then return false end
+    local beginMs=(tonumber(beginTime) or 0)*1000; local endMs=(tonumber(endTime) or 0)*1000
+    local timed=endMs>0 and endMs>beginMs
+    local debuff=BUFF_EFFECT_TYPE_DEBUFF~=nil and kind==BUFF_EFFECT_TYPE_DEBUFF
+    if not debuff and not target then
+        local duration=endMs-beginMs
+        if HEALING_PENALTY[id] or (duration>=3500 and duration<=4500 and self.exchangeNames[clean(name)]==true) then
+            debuff=true
+        end
+    end
+    local bucket=debuff and g.debuffGroup or g
+    local v=self:Visual(bucket)
+    local c=self.owner.settings
+    local excluded=not v.enabled
+        or (target and v.mine and sourceType~=nil and NON_PLAYER_SOURCE[sourceType]==true)
+        or (not timed and not v.permanent)
+        or (timed and c.effectLongEffects==false and endMs-beginMs>=60000)
+    if not excluded and (self.listAny~=false or v.whitelistOnly) then
+        local black=c.effectBlacklist or EMPTY
+        local white=(target and c.effectWhitelistTarget or c.effectWhitelistSelf) or EMPTY
+        local lname=self.listNames and clean(name) or nil
+        if (black[id] or (lname and black[lname])) or (v.whitelistOnly and not (white[id] or (lname and white[lname]))) then
+            excluded=true
+        end
+    end
+    if not excluded then return false end
+    local unId,unName,unCode=g.unlistedId,g.unlistedName,g.unlistedCode
+    if not unId then unId,unName,unCode={},{},{}; g.unlistedId,g.unlistedName,g.unlistedCode=unId,unName,unCode end
+    unId[slot]=id; unName[slot]=name
+    local mine=target and COMBAT_UNIT_TYPE_PLAYER~=nil and sourceType==COMBAT_UNIT_TYPE_PLAYER
+    unCode[slot]=unlistedEffectCode(timed,endMs-beginMs,mine,kind,iconName)
+    g.changeSeq=(g.changeSeq or 0)+1
     return true
 end
 -- An UPDATED event for an effect the panel already lists (same effect slot,
 -- ID and name) changes only its start, end or stacks. Apply it to that record
--- and redo the bucket's ordering exactly as a scan would.
+-- and defer bucket ordering/expiry recomputation to the next Update tick.
 -- Returns false for anything it cannot prove equal to a full scan: Off
 -- Balance (target tracker), SELF healing-penalty / Exchange name-duration
 -- heuristics, a timed/untimed or long-effect change, an effect already over,
 -- a frozen or pending target, an unlisted effect whose visibility may change.
-function H:PatchRecord(g,slot,name,id,beginTime,endTime,stacks,sourceType)
+function H:PatchRecord(g,slot,name,id,beginTime,endTime,stacks,sourceType,kind,iconName)
     if slot==nil or id==nil then return false end
     local target=g.tag==TARGET
     if self.demo or (target and (self.targetFrozen or self.reticlePending)) then return false end
     local c=self.owner.settings
     if target and self:BalanceWanted() then
         if id==39077 or id==62988 or id==134599 then return false end
-        local cached=self.balanceCache[id]
-        local kind
-        if cached and cached.name==name then kind=cached.kind else kind=self:BalanceKind(id,name) end
-        if kind then return false end
+        local obKind
+        if type(name)=="string" and name~="" and self.balanceName[id]==name then obKind=self.balanceKind[id] else obKind=self:BalanceKind(id,name) end
+        if obKind then return false end
     end
     local beginMs=(tonumber(beginTime) or 0)*1000; local endMs=(tonumber(endTime) or 0)*1000
     local timed=endMs>0 and endMs>beginMs
     if not target then
-        if HEALING_PENALTY[id] or (timed and endMs-beginMs>=3500 and endMs-beginMs<=4500)
-            or (type(name)=="string" and name~="" and self.exchangeNames[clean(name)]) then
+        if type(name)~="string" or name=="" or HEALING_PENALTY[id] or self.exchangeNames[clean(name)] then
             return false
         end
     end
     local r,bucket
-    local list=g.scratch
-    for i=1,g.scanCount or 0 do
-        local row=list[i]
-        if row.slot==slot and row.id==id then r,bucket=row,g; break end
-    end
-    if not r then
-        local d=g.debuffGroup
-        list=d.scratch
-        for i=1,d.scanCount or 0 do
-            local row=list[i]
-            if row.slot==slot and row.id==id then r,bucket=row,d; break end
-        end
-    end
+    local row=g.listedRow and g.listedRow[slot]
+    if row and row.id==id then r,bucket=row,g.listedBucket[slot] end
     local isMine=COMBAT_UNIT_TYPE_PLAYER~=nil and sourceType==COMBAT_UNIT_TYPE_PLAYER
     if not r then
-        -- Not listed at the last scan (another player's debuff, filtered,
-        -- over the icon limit). It stays unlisted unless its timed/long
-        -- state or (on target) player ownership changes, or it is already over.
+        -- The same unlisted effect can qualify if its bucket, icon, owner
+        -- or timing changes. Rescan when the event cannot prove equivalence.
         if not (g.unlistedId and g.unlistedId[slot]==id and g.unlistedName[slot]==name) then return false end
-        if target then
-            local code=(timed and 1 or 0)+((timed and endMs-beginMs>=60000) and 2 or 0)+(isMine and 4 or 0)
-            return code==g.unlistedCode[slot] and (not timed or endMs>clock())
+        if target and not isMine and not NON_PLAYER_SOURCE[sourceType] then
+            local effectBucket=kind==BUFF_EFFECT_TYPE_DEBUFF and g.debuffGroup or g
+            if self:Visual(effectBucket).mine then return false end
         end
-        local code=(timed and 1 or 0)+((timed and endMs-beginMs>=60000) and 2 or 0)
-        return code==(g.unlistedCode[slot] or 0)%4 and (not timed or endMs>clock())
+        local code=unlistedEffectCode(timed,endMs-beginMs,target and isMine,kind,iconName)
+        if code~=nil and code==g.unlistedCode[slot] and (not timed or endMs>clock()) then
+            g.changeSeq=(g.changeSeq or 0)+1
+            return true
+        end
+        return false
     end
+    if kind==nil or (kind~=BUFF_EFFECT_TYPE_BUFF and kind~=BUFF_EFFECT_TYPE_DEBUFF) or r.debuff~=(kind==BUFF_EFFECT_TYPE_DEBUFF) then
+        return false
+    end
+    if r.icon~=iconName then return false end
     local v=self:Visual(bucket)
     if target then
         if v.mine and not isMine then return false end
@@ -693,32 +789,49 @@ function H:PatchRecord(g,slot,name,id,beginTime,endTime,stacks,sourceType)
     local finishTime=timed and endMs or 0
     local stackCount=tonumber(stacks) or 0
     if r.finish==finishTime and r.start==beginMs and r.stacks==stackCount then return true end
+    local oldFinish=r.finish
     r.revision=(r.revision or 0)+1
     r.finish=finishTime; r.start=beginMs; r.stacks=stackCount
-    self.changeSeq=(self.changeSeq or 0)+1
-    bucket.scanChanged=true; bucket.scanStructureChanged=false
-    finishBucket(bucket,v)
-    -- The next natural expiry, as the scan computes it.
-    local nextExpiry
-    list=g.scratch
-    for i=1,g.scanCount or 0 do
-        local f=list[i].finish
-        if f>0 and (not nextExpiry or f<nextExpiry) then nextExpiry=f end
+    self.changeSeq=(self.changeSeq or 0)+1; g.changeSeq=(g.changeSeq or 0)+1
+    bucket.scanChanged=true; bucket.scanStructureChanged=false; bucket.sortPending=true
+    if finishTime>0 and (not g.nextExpiry or finishTime<g.nextExpiry) then
+        g.nextExpiry=finishTime
+    elseif oldFinish>0 and oldFinish==g.nextExpiry and finishTime~=oldFinish then
+        g.nextExpiryDirty=true
     end
-    list=g.debuffGroup.scratch
-    for i=1,g.debuffGroup.scanCount or 0 do
-        local f=list[i].finish
-        if f>0 and (not nextExpiry or f<nextExpiry) then nextExpiry=f end
-    end
-    if target then
-        local active,immune=self.obActive,self.obImmune
-        if active and (not nextExpiry or active.finish<nextExpiry) then nextExpiry=active.finish end
-        if immune and (not nextExpiry or immune.finish<nextExpiry) then nextExpiry=immune.finish end
-    end
-    g.nextExpiry=nextExpiry
     return true
 end
-function H:Scan(g,now,snapshot)
+function H:FlushPatched(g)
+    local d=g.debuffGroup
+    if g.dirty then
+        g.sortPending=nil; d.sortPending=nil; g.nextExpiryDirty=nil
+        return
+    end
+    if g.sortPending then finishBucket(g,self:Visual(g)) end
+    if d.sortPending then finishBucket(d,self:Visual(d)) end
+    if g.nextExpiryDirty then
+        local nextExpiry
+        local list=g.scratch
+        for i=1,g.scanCount or 0 do
+            local f=list[i].finish
+            if f>0 and (not nextExpiry or f<nextExpiry) then nextExpiry=f end
+        end
+        list=d.scratch
+        for i=1,d.scanCount or 0 do
+            local f=list[i].finish
+            if f>0 and (not nextExpiry or f<nextExpiry) then nextExpiry=f end
+        end
+        local target=g.tag==TARGET
+        if target then
+            local active,immune=self.obActive,self.obImmune
+            if active and (not nextExpiry or active.finish<nextExpiry) then nextExpiry=active.finish end
+            if immune and (not nextExpiry or immune.finish<nextExpiry) then nextExpiry=immune.finish end
+        end
+        g.nextExpiry=nextExpiry
+        g.nextExpiryDirty=nil
+    end
+end
+function H:Scan(g,now,snapshot,readersFinal)
     local c=self.owner.settings; local target=g.tag==TARGET; local nextExpiry
     local d=g.debuffGroup
     local gv=self:Visual(g); local dv=self:Visual(d)
@@ -734,7 +847,12 @@ function H:Scan(g,now,snapshot)
     g.scanCount,d.scanCount=0,0
     g.scanChanged,d.scanChanged=false,false
     g.scanStructureChanged,d.scanStructureChanged=false,false
+    g.sortPending,d.sortPending=nil,nil
+    g.nextExpiryDirty=nil
     g.dirty=false
+    local lr,lb=g.listedRow,g.listedBucket
+    if not lr then lr,lb={},{}; g.listedRow,g.listedBucket=lr,lb end
+    for k in pairs(lr) do lr[k]=nil; lb[k]=nil end
     -- Rows this scan does not list, by effect slot: what an UPDATED event
     -- needs to prove it cannot change the panel (see PatchRecord).
     local unId,unName,unCode=g.unlistedId,g.unlistedName,g.unlistedCode
@@ -745,7 +863,10 @@ function H:Scan(g,now,snapshot)
     if target then self.obAttackable=exists and (not IsUnitAttackable or IsUnitAttackable(TARGET)) and (not IsUnitDead or not IsUnitDead(TARGET)) or false end
     if exists and GetNumBuffs and GetUnitBuffInfo then
         local count,info=GetNumBuffs,GetUnitBuffInfo
-        if snapshot then count,info=snapshot:Readers(g.tag) end
+        if snapshot then
+            if readersFinal and snapshot.ReadersIfPopulated then count,info=snapshot:ReadersIfPopulated(g.tag)
+            else count,info=snapshot:Readers(g.tag) end
+        end
         local n=count(g.tag) or 0
         for i=1,n do
             local name,start,finish,slot,stacks,icon,_,kind,_,_,id,_,mine=info(g.tag,i)
@@ -767,28 +888,36 @@ function H:Scan(g,now,snapshot)
                         if id==39077 or id==62988 then obKind=1
                         elseif id==134599 then obKind=2
                         else
-                            local cached=self.balanceCache[id]
-                            if cached and cached.name==name then obKind=cached.kind or nil
+                            if self.balanceName[id]==name then obKind=self.balanceKind[id] or nil
                             else obKind=self:BalanceKind(id,name) end
                         end
                     end
                     if obKind and timed then
-                        if obKind==1 and (not active or endMs>active.finish) then active={finish=endMs,start=beginMs,icon=icon}
-                        elseif obKind==2 and (not immune or endMs>immune.finish) then immune={finish=endMs,start=beginMs,icon=icon} end
+                        if obKind==1 and (not active or endMs>active.finish) then
+                            active=self.obActiveRec
+                            active.finish=endMs; active.start=beginMs; active.icon=icon
+                        elseif obKind==2 and (not immune or endMs>immune.finish) then
+                            immune=self.obImmuneRec
+                            immune.finish=endMs; immune.start=beginMs; immune.icon=icon
+                        end
                     end
                     local bucket=debuff and d or g; local v=debuff and dv or gv
-                    local listed=(debuff and showDebuffs) or (not debuff and showBuffs)
+                    -- Run cheap scalar/setting guards before list lookups and clean(name).
+                    -- ESO's "Long Effects": one minute or more of total duration.
+                    local listed=((debuff and showDebuffs) or (not debuff and showBuffs))
+                        and bucket.scanCount<MAX_ICONS
+                        and (timed or v.permanent)
+                        and (not target or not v.mine or mine)
+                        and (not obKind or not c.offBalanceSeparate)
+                        and (not timed or longOk or endMs-beginMs<60000)
+                        and type(icon)=="string" and icon~=""
                     if listed and (anyList or v.whitelistOnly) then
                         -- Name keys are only resolved when a list holds names.
                         local lname=names and clean(name) or nil
                         listed=not (black[id] or (lname and black[lname])) and
                             (not v.whitelistOnly or white[id] or (lname and white[lname]))
                     end
-                    -- ESO's "Long Effects": one minute or more of total duration.
-                    if listed and timed and not longOk and endMs-beginMs>=60000 then listed=false end
-                    if listed and bucket.scanCount<MAX_ICONS and (timed or v.permanent) and
-                        (not target or not v.mine or mine) and (not obKind or not c.offBalanceSeparate) and
-                        type(icon)=="string" and icon~="" then
+                    if listed then
                         local count=bucket.scanCount+1; bucket.scanCount=count
                         local finishTime=timed and endMs or 0
                         local stackCount=tonumber(stacks) or 0
@@ -805,10 +934,11 @@ function H:Scan(g,now,snapshot)
                             r.finish=finishTime; r.start=beginMs; r.order=count; r.slot=slot; r.id=id; r.icon=icon
                             r.stacks=stackCount; r.debuff=debuff; r.name=name
                         end
+                        if slot~=nil then lr[slot]=r; lb[slot]=bucket end
                         if timed and (not nextExpiry or endMs<nextExpiry) then nextExpiry=endMs end
                     elseif slot~=nil then
                         unId[slot]=id; unName[slot]=name
-                        unCode[slot]=(timed and 1 or 0)+((timed and endMs-beginMs>=60000) and 2 or 0)+(mine and 4 or 0)
+                        unCode[slot]=unlistedEffectCode(timed,endMs-beginMs,target and mine,kind,icon)
                     end
                 end
             end
@@ -1012,7 +1142,7 @@ function H:PaintGroup(g,records,now,demo)
         -- earlier rebind, so one entering it is positioned for its index too.
         -- Place caches each control's geometry: only moved controls reanchor.
         local pool,size,cols,gap=g.pool,g.size,g.cols,g.gap
-        for i=1,n do self:Place(g,i,pool[i],size,cols,gap,n) end
+        for i=(moved and 1 or previous+1),n do self:Place(g,i,pool[i],size,cols,gap,n) end
     end
     local nextAt=math.huge
     local v=self:Visual(g)
@@ -1055,76 +1185,132 @@ function H:DemoList(g,now)
     for i=max+1,#g.demo do g.demo[i]=nil end
     return g.demo
 end
-local TAGS={SELF,TARGET}
 local READY={start=0,finish=0}
-function H:Update(now,snapshot)
+local function canPrewarm(self,demo)
+    return not self.warmupDone and self.owner.settings.enabled and not demo and not self.owner.preview and self.hudShown and
+        not (self.owner.IsNativeHudEditorOpen and self.owner:IsNativeHudEditorOpen()) and
+        IsUnitInCombat and IsUnitInCombat(SELF)==false
+end
+function H:Update(now,snapshot,stage,readersFinal)
     local c=self.owner.settings; local demo=self.demo or self.owner.editing
     -- The main HUD tick still runs when the effect grids are hidden outside
     -- combat. Prepare hidden pools before the visibility early-return so this
     -- setting does not prevent preparation before the next fight.
-    if not self.warmupDone and c.enabled and not demo and not self.owner.preview and self.hudShown and
-        not (self.owner.IsNativeHudEditorOpen and self.owner:IsNativeHudEditorOpen()) and
-        IsUnitInCombat and IsUnitInCombat(SELF)==false then self:Prewarm() end
-    if not self.visible then return end
-    -- The stock HUD may reapply alpha or unhide when a target frame refreshes.
-    -- Skip GetAlpha() on containers already confirmed hidden via nativePaused,
-    -- and avoid empty pairs() traversal when native hiding is off.
-    if next(self.nativePaused) then
-        for control in pairs(self.nativePaused) do if not control:IsControlHidden() then control:SetHidden(true) end end
+    if not self.visible then
+        if (stage==nil or stage==1) and canPrewarm(self,demo) then self:Prewarm() end
+        return
     end
-    if next(self.native) then
-        for control in pairs(self.native) do
-            if not self.nativePaused[control] and control:GetAlpha()~=0 then
-                control:SetAlpha(0)
+    local busy=false
+    if stage==nil or stage==1 then
+        -- The stock HUD may reapply alpha or unhide when a target frame refreshes.
+        -- Skip GetAlpha() on containers already confirmed hidden via nativePaused,
+        -- and avoid empty pairs() traversal when native hiding is off.
+        if next(self.nativePaused) then
+            for control in pairs(self.nativePaused) do if not control:IsControlHidden() then control:SetHidden(true) end end
+        end
+        if next(self.native) then
+            for control in pairs(self.native) do
+                if not self.nativePaused[control] and control:GetAlpha()~=0 then
+                    control:SetAlpha(0)
+                end
             end
         end
     end
     now=now or clock()
-    local frozen=not demo and cursorShown()
-    if frozen then self.targetFrozen=true
-    elseif self.targetFrozen then self.targetFrozen=nil; self.reticlePending=true end
-    if self.reticlePending and not frozen then self:ApplyReticleChange() end
-    for _,tag in ipairs(TAGS) do
-        local g=self.groups[tag]
-        if frozen and tag==TARGET then
-            if g.nextExpiry and g.nextExpiry<=now then self:PruneFrozen(g,now) end
-        elseif not demo and self.listeners[tag] and (g.dirty or g.nextExpiry and g.nextExpiry<=now) then self:Scan(g,now,snapshot) end
-        self:UpdateBucket(g,now,demo,self.listeners[tag])
-        self:UpdateBucket(g.debuffGroup,now,demo,self.listeners[tag])
+    if stage==nil or stage==1 then
+        local g=self.groups[SELF]
+        self:FlushPatched(g)
+        if not demo and self.listeners[SELF] and (g.dirty or g.nextExpiry and g.nextExpiry<=now) then
+            self:Scan(g,now,snapshot,readersFinal); busy=true
+        end
+        if self:UpdateBucket(g,now,demo,self.listeners[SELF]) then busy=true end
+        if self:UpdateBucket(g.debuffGroup,now,demo,self.listeners[SELF]) then busy=true end
     end
-    if not c.offBalanceEnabled or not demo and not self.obAttackable then self:EnsureLayout(self.ob,0); return end
-    local r,mode=self.obActive,"active"
-    if demo then r=self.obDemo or {}; self.obDemo=r; r.start,r.finish=now-2000,now+5000
-    elseif not r or r.finish<=now then r,mode=self.obImmune,"immune" end
-    if not r or r.finish<=now then
-        if c.offBalanceEstimate and self.obFallback and self.obFallback>now then
-            r=self.obEstimate or {}; self.obEstimate=r; r.start,r.finish,r.estimated=self.obFallback-15000,self.obFallback,true; mode="immune"
-        else mode="ready"; r=READY end
+    if stage==nil or stage==2 then
+        local frozen=not demo and cursorShown()
+        if frozen then self.targetFrozen=true
+        elseif self.targetFrozen then self.targetFrozen=nil; self.reticlePending=true end
+        if self.reticlePending and not frozen then self:ApplyReticleChange(); busy=true end
+        local g=self.groups[TARGET]
+        self:FlushPatched(g)
+        if frozen then
+            if g.nextExpiry and g.nextExpiry<=now then self:PruneFrozen(g,now); busy=true end
+        elseif not demo and self.listeners[TARGET] and (g.dirty or g.nextExpiry and g.nextExpiry<=now) then
+            self:Scan(g,now,snapshot,readersFinal); busy=true
+        end
+        if self:UpdateBucket(g,now,demo,self.listeners[TARGET]) then busy=true end
+        if self:UpdateBucket(g.debuffGroup,now,demo,self.listeners[TARGET]) then busy=true end
+        if not c.offBalanceEnabled or not demo and not self.obAttackable then
+            self:EnsureLayout(self.ob,0)
+        else
+            local r,mode=self.obActive,"active"
+            if demo then r=self.obDemo or {}; self.obDemo=r; r.start,r.finish=now-2000,now+5000
+            elseif not r or r.finish<=now then r,mode=self.obImmune,"immune" end
+            if not r or r.finish<=now then
+                if c.offBalanceEstimate and self.obFallback and self.obFallback>now then
+                    r=self.obEstimate or {}; self.obEstimate=r; r.start,r.finish,r.estimated=self.obFallback-15000,self.obFallback,true; mode="immune"
+                else mode="ready"; r=READY end
+            end
+            if mode=="ready" and not c.offBalanceReady then
+                self:EnsureLayout(self.ob,0)
+            else
+                local display=self.obDisplay or {}; self.obDisplay=display
+                display.start,display.finish,display.estimated=r.start,r.finish,r.estimated
+                display.icon=mode=="immune" and IMMUNE_ICON or OB_ICON; display.debuff=false
+                self:EnsureLayout(self.ob,1)
+                local slot=self.ob.pool[1]
+                if not slot.nextPaintAt or not sameRecord(slot,display,mode) then
+                    self:Paint(slot,display,now,self.ob,mode); busy=true
+                elseif now>=slot.nextPaintAt then
+                    self:Paint(slot,display,now,self.ob,mode,true); busy=true
+                end
+            end
+        end
+        if not busy and canPrewarm(self,demo) then self:PrewarmOne() end
     end
-    if mode=="ready" and not c.offBalanceReady then self:EnsureLayout(self.ob,0); return end
-    local display=self.obDisplay or {}; self.obDisplay=display
-    display.start,display.finish,display.estimated=r.start,r.finish,r.estimated
-    display.icon=mode=="immune" and IMMUNE_ICON or OB_ICON; display.debuff=false
-    self:EnsureLayout(self.ob,1)
-    local slot=self.ob.pool[1]
-    if not slot.nextPaintAt or not sameRecord(slot,display,mode) then
-        self:Paint(slot,display,now,self.ob,mode)
-    elseif now>=slot.nextPaintAt then
-        self:Paint(slot,display,now,self.ob,mode,true)
+end
+-- Returns true only when deferred Stage 2 (target buffs/debuffs, Off Balance,
+-- reticle/cursor transitions, or pool prewarm) actually has work to run.
+function H:HasStage2Work()
+    if not self.visible then return false end
+    local c=self.owner.settings
+    if not c then return false end
+    if self.demo or self.owner.editing or self.reticlePending or self.targetFrozen or cursorShown() then return true end
+    local due=clock()+20
+    local g=self.groups[TARGET]
+    if g then
+        local live=self.listeners[TARGET]
+        if live and (g.dirty or g.nextExpiryDirty or (g.nextExpiry and g.nextExpiry<=due)) then return true end
+        local buckets=g.buckets
+        for i=1,2 do
+            local b=buckets[i]
+            if b then
+                if self:Visual(b).enabled and live then
+                    if b.retarget or b.recordsChanged or b.layoutDirty or b.sortPending
+                        or (b.shown or 0)~=#b.records or not b.nextVisualAt or due>=b.nextVisualAt then return true end
+                elseif b.shown and b.shown>0 then return true end
+            end
+        end
     end
+    if c.offBalanceEnabled then
+        if self.obAttackable or (self.ob and (self.ob.shown or 0)>0) then return true end
+    elseif self.ob and (self.ob.shown or 0)>0 then return true end
+    return canPrewarm(self,false)
 end
 function H:UpdateBucket(g,now,demo,live)
     if self:Visual(g).enabled and (demo or live) then
         if not demo and not g.retarget and not g.recordsChanged and not g.layoutDirty and
             (g.shown or 0)==#g.records and g.nextVisualAt and now<g.nextVisualAt then return end
         self:PaintGroup(g,demo and self:DemoList(g,now) or g.records,now,demo)
+        return true
     elseif g.shown and g.shown>0 then
         self:EnsureLayout(g,0)
         g.nextVisualAt=nil
+        return true
     end
 end
 local function tr(owner,text)
-    return owner.settings and owner.settings.menuLanguage=="tr" and ZeraUITranslate and ZeraUITranslate(text) or text
+    return owner.settings and owner.settings.menuLanguage=="tr" and translate(text) or text
 end
 -- Icons take the mouse only when the grid is locked (an unlocked grid is
 -- dragged by its icons) and never in Edit Mode. Checked once per tick.
@@ -1162,17 +1348,25 @@ function H:ListsChanged()
 end
 -- While the target grid is frozen, apply list edits to what it shows.
 function H:FilterFrozen(g)
+    self:FlushPatched(g)
     local c=self.owner.settings
     local black,white=c.effectBlacklist or EMPTY,c.effectWhitelistTarget or EMPTY
-    for _,bucket in ipairs({g,g.debuffGroup}) do
+    local lr,lb=g.listedRow,g.listedBucket
+    for _,bucket in ipairs(g.buckets) do
         local v=self:Visual(bucket)
         local list,j=bucket.records,0
         for i=1,#list do
             local r=list[i]; local lname=clean(r.name)
             local keep=not (black[r.id] or black[lname]) and (not v.whitelistOnly or white[r.id] or white[lname])
-            if keep then j=j+1; list[j]=r end
+            if keep then j=j+1; list[j]=r
+            elseif lr and r.slot~=nil and lr[r.slot]==r then
+                lr[r.slot]=nil; lb[r.slot]=nil
+            end
         end
-        if j<#list then for i=#list,j+1,-1 do list[i]=nil end; bucket.recordsChanged=true; bucket.structureDirty=true end
+        if j<#list then
+            for i=#list,j+1,-1 do list[i]=nil end
+            bucket.scanInvalid=true; bucket.recordsChanged=true; bucket.structureDirty=true
+        end
     end
 end
 function H:SetListed(listKey,id,name,add)
@@ -1229,30 +1423,51 @@ function H:RestoreNative()
     end
     for control in pairs(self.nativePaused) do control:SetHidden(false); self.nativePaused[control]=nil end
 end
+local NATIVE_CONTAINERS={[SELF]="SelfContainer",[TARGET]="TargetContainer"}
 function H:SyncNative()
-    self:RestoreNative()
-    if not self.visible or (self.demo and not self.owner.editing) or not self.owner.settings.effectHideNative then return end
-    local manager=_G.BUFF_DEBUFF_MANAGER or _G.BUFF_DEBUFF
-    local root=_G.ZO_BuffDebuffTopLevel or (manager and manager.control) or _G.ZO_BuffDebuffContainer
-    for tag,child in pairs({[SELF]="SelfContainer",[TARGET]="TargetContainer"}) do
-        if self:UnitEnabled(self.groups[tag]) then
-            -- Direct named controls also work when ESO reparents the target
-            -- buff container under the target frame (HUD editing/layout).
-            local control=_G["ZO_BuffDebuffTopLevel"..child] or (root and root.GetNamedChild and root:GetNamedChild(child))
-            if control and control.GetAlpha and control.SetAlpha then
-                -- Never capture 0 from a faded-out buff container as its restore alpha.
-                local alpha=control:GetAlpha()
-                self.native[control]=(type(alpha)=="number" and alpha>0) and alpha or 1
-                if alpha~=0 then control:SetAlpha(0) end
-                -- An invisible (alpha 0) stock container still rebuilds and
-                -- re-times every icon each frame. Hiding the container itself
-                -- stops its OnUpdate; no ESO setting is changed, and it is
-                -- shown again whenever the custom grid releases it.
-                if control.SetHidden and control.IsControlHidden
-                    and not control:IsControlHidden() then
-                    self.nativePaused[control]=true; control:SetHidden(true)
-                end
+    local want=self.nativeWant
+    if not want then want={}; self.nativeWant=want end
+    for k in pairs(want) do want[k]=nil end
+    if self.visible and not (self.demo and not self.owner.editing) and self.owner.settings.effectHideNative then
+        local manager=_G.BUFF_DEBUFF_MANAGER or _G.BUFF_DEBUFF
+        local root=_G.ZO_BuffDebuffTopLevel or (manager and manager.control) or _G.ZO_BuffDebuffContainer
+        for tag,child in pairs(NATIVE_CONTAINERS) do
+            if self:UnitEnabled(self.groups[tag]) then
+                -- Direct named controls also work when ESO reparents the target
+                -- buff container under the target frame (HUD editing/layout).
+                local control=_G["ZO_BuffDebuffTopLevel"..child] or (root and root.GetNamedChild and root:GetNamedChild(child))
+                if control and control.GetAlpha and control.SetAlpha then want[control]=true end
             end
+        end
+    end
+    for control,alpha in pairs(self.native) do
+        if not want[control] then
+            control:SetAlpha((type(alpha)=="number" and alpha>0) and alpha or 1)
+            self.native[control]=nil
+        end
+    end
+    for control in pairs(self.nativePaused) do
+        if not want[control] then
+            control:SetHidden(false); self.nativePaused[control]=nil
+        end
+    end
+    for control in pairs(want) do
+        if self.native[control]==nil then
+            -- Never capture 0 from a faded-out buff container as its restore alpha.
+            local alpha=control:GetAlpha()
+            self.native[control]=(type(alpha)=="number" and alpha>0) and alpha or 1
+            if alpha~=0 then control:SetAlpha(0) end
+        elseif not self.nativePaused[control] and control:GetAlpha()~=0 then
+            control:SetAlpha(0)
+        end
+        -- An invisible (alpha 0) stock container still rebuilds and
+        -- re-times every icon each frame. Hiding the container itself
+        -- stops its OnUpdate; no ESO setting is changed, and it is
+        -- shown again whenever the custom grid releases it.
+        if self.nativePaused[control] then
+            if control.IsControlHidden and not control:IsControlHidden() then control:SetHidden(true) end
+        elseif control.SetHidden and control.IsControlHidden and not control:IsControlHidden() then
+            self.nativePaused[control]=true; control:SetHidden(true)
         end
     end
 end
@@ -1266,7 +1481,8 @@ function H:SetWhipBalance(on)
     on=on and true or false
     if self.whipBalance==on then return end
     self.whipBalance=on
-    self.groups[TARGET].dirty=true; self.changeSeq=(self.changeSeq or 0)+1
+    local g=self.groups[TARGET]
+    g.dirty=true; self.changeSeq=(self.changeSeq or 0)+1; g.changeSeq=(g.changeSeq or 0)+1
     if self.hudShown~=nil then self:Sync(self.hudShown) end
 end
 -- The target's Off Balance state for the whip: time left and full time in
@@ -1283,6 +1499,9 @@ function H:BalanceTimer()
     return nil
 end
 function H:Sync(show,standalone)
+    local wasVisible,wasLive,wasSeparate=self.visible,self.lastLive,self.previewTick==true
+    local forceUpdate=self.forceSyncUpdate
+    self.forceSyncUpdate=nil
     self.hudShown=show
     -- The action bar's main Tick stops in the loot scene. Its effect grids
     -- still own the native buff controls; retain their 100ms updates there.
@@ -1298,6 +1517,7 @@ function H:Sync(show,standalone)
     local demo=self.demo or self.owner.editing
     self.visible=enabled and not self.owner.gamepadSuspended and (show or self.demo and self.menuOpen) and (demo or c.effectOutsideCombat or not IsUnitInCombat or IsUnitInCombat(SELF)) and true or false
     local live=self.visible and not demo
+    self.lastLive=live
     -- Hidden while the cursor is shown: keep the target's last icons, so
     -- they are back (and hoverable) when the HUD shows again.
     local keepTarget=not self.visible and not demo and cursorShown()
@@ -1315,13 +1535,15 @@ function H:Sync(show,standalone)
     end
     self:SyncNative()
     self:SyncInteractive()
-    local separateTick=self.visible and (self.standalone or self.demo and not show)
+    local separateTick=self.visible and (self.standalone or self.demo and not show) and true or false
     if separateTick and not self.previewTick then
         self.previewTick=true; EVENT_MANAGER:RegisterForUpdate(PREFIX.."Preview",100,function() self:Update() end)
     elseif not separateTick and self.previewTick then
         self.previewTick=false; EVENT_MANAGER:UnregisterForUpdate(PREFIX.."Preview")
     end
-    if self.visible then self:Update() end
+    if self.visible and (not wasVisible or wasLive~=live or wasSeparate~=separateTick or not self.owner.updating or forceUpdate) then
+        self:Update()
+    end
     if self.owner.SyncWidgetDrag then self.owner:SyncWidgetDrag() end
 end
 function H:ApplyConfig()
@@ -1334,7 +1556,10 @@ function H:ApplyConfig()
         self:Layout(g); self:Layout(g.debuffGroup)
     end
     self.ob.visual=nil
-    self:Layout(self.ob); self:Sync(self.hudShown)
+    self:Layout(self.ob)
+    self.forceSyncUpdate=true
+    self:Sync(self.hudShown)
+    self.forceSyncUpdate=nil
 end
 function H:MenuOpened(open)
     self.menuOpen=open
@@ -1342,5 +1567,8 @@ function H:MenuOpened(open)
     self:Sync(self.hudShown)
 end
 function H:ToggleDemo()
-    self.demo=not self.demo; self:Invalidate(); self:Sync(self.hudShown)
+    self.demo=not self.demo; self:Invalidate()
+    self.forceSyncUpdate=true
+    self:Sync(self.hudShown)
+    self.forceSyncUpdate=nil
 end

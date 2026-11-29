@@ -237,6 +237,39 @@ function A:InitSettings()
 	slider("tileX", " px", 10, tilesLayout, tilesOnly)
 	slider("tileY", " px", 10, tilesLayout, tilesOnly)
 
+	-- the skill tiles, both designs: a mode, the slots to follow (left to right in this order), the look
+	panel:AddSetting({ type = SECTION, label = S.skillSection })
+	panel:AddSetting({ type = L.ST_LABEL, label = S.skillNote })
+	local function skillsLayout()
+		self:SkillsUpdateState()
+	end
+	local modeItems = {
+		{ name = S.skillModeCooldown, data = 1 },
+		{ name = S.skillModeEffect, data = 2 },
+	}
+	panel:AddSetting({
+		type = L.ST_DROPDOWN,
+		label = S.skillMode,
+		tooltip = S.skillModeTip,
+		items = modeItems,
+		getFunction = function()
+			return (modeItems[self.sv.skillMode] or modeItems[1]).name
+		end,
+		setFunction = function(_, _, item)
+			if item and item.data then
+				self:Set("skillMode", item.data)
+				self:SkillsUpdateState()
+			end
+		end,
+	})
+	for _, slot in ipairs(self.SKILL_SLOTS) do
+		toggle(slot.key, skillsLayout)
+	end
+	slider("skillWarn", " s", 1, skillsLayout)
+	slider("skillSize", " %", 10, skillsLayout)
+	slider("skillX", " px", 10, skillsLayout)
+	slider("skillY", " px", 10, skillsLayout)
+
 	panel:AddSetting({ type = SECTION, label = S.emberSection })
 	slider("size", " %", 10, layout, emberOnly)
 	local sideItems = {

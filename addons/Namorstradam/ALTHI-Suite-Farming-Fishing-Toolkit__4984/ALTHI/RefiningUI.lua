@@ -110,6 +110,12 @@ function A:RefreshRefining()
     local total=self.db.ui.refiningLifetime==true
     local rows,value,missing=self:RefiningRows(total)
     self.sessionTotal:SetText(total and L('REFINE_TOTAL_VIEW') or L('REFINE_TOTAL_VALUE')..': '..(missing>0 and L('PARTIAL') or '')..self.Gold(value))
+    if not self.refiningSessionYield then self.refiningSessionYield=self:Label(self.refiningPanel,'ZoFontGameSmall') end
+    self.refiningSessionYield:SetHidden(hidden or total)
+    if not total then
+        self.refiningSessionYield:SetText(self:SessionYieldText())
+        place(self.refiningSessionYield,self.refiningPanel,0,98,width-24,26)
+    end
     if hidden then return end
     place(self.refiningPanel,self.window,18,190,width,math.max(160,self.window:GetHeight()-260))
     for i,b in ipairs(self.refiningViews) do
@@ -120,12 +126,13 @@ function A:RefreshRefining()
     place(self.refiningNote,self.refiningPanel,0,34,width-24,36)
     self.refiningSkillNote:SetText(L('REFINE_SKILLS_NOTE'))
     place(self.refiningSkillNote,self.refiningPanel,0,62,width-24,36)
-    local capacity=math.max(1,math.floor((self.refiningPanel:GetHeight()-110)/28))
+    local contentTop=total and 110 or 138
+    local capacity=math.max(1,math.floor((self.refiningPanel:GetHeight()-contentTop)/28))
     self.refiningOffset=math.max(0,math.min(self.refiningOffset or 0,math.max(0,#rows-capacity)))
     self.refiningScrollbar:SetMinMax(0,math.max(1,#rows-capacity))
     self.refiningScrollbar:SetValue(self.refiningOffset); self.refiningScrollbar:SetHidden(#rows<=capacity)
     self.refiningEmpty:SetText(L('REFINE_EMPTY')); self.refiningEmpty:SetHidden(#rows>0)
-    place(self.refiningEmpty,self.refiningPanel,0,110,width-24,50)
+    place(self.refiningEmpty,self.refiningPanel,0,contentTop,width-24,50)
     for i=1,math.max(capacity,#self.refiningLabels) do
         local r=self.refiningLabels[i]
         if not r then
@@ -146,7 +153,7 @@ function A:RefreshRefining()
         for _,key in ipairs({'name','amount','value','line'}) do r[key]:SetHidden(not data) end
         r.toggle:SetHidden(not data or not data.foldKind)
         if data then
-            local y=108+(i-1)*28; local usable=width-28
+            local y=contentTop-2+(i-1)*28; local usable=width-28
             place(r.toggle,self.refiningPanel,0,y,usable,27)
             place(r.name,self.refiningPanel,0,y,usable*0.48,26)
             place(r.amount,self.refiningPanel,usable*0.49,y,usable*0.14,26)

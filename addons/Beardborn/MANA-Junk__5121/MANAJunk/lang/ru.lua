@@ -1,4 +1,5 @@
 -- MANA Junk — Русский
+local MANAJunk = MANAJunk
 function MANAJunk.STACKS(n)
     local m10, m100 = n % 10, n % 100
     local word

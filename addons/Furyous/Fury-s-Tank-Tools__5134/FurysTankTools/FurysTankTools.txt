@@ -1,0 +1,21 @@
+## Title: |cA08CFFFury's Tank Tools|r |c8A86B0v0.4.10|r
+## Description: Tools for tanks: a crosshair warning when your target isn't taunted, a list of the mobs you taunted, a small meter for resistances, block and regen, and a tank page with your mitigation and the caps. Everything starts turned off.
+## Author: Furyous
+## Version: 0.4.10
+## AddOnVersion: 410
+## APIVersion: 101051 101052
+## SavedVariables: FurysTankTools_SV
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: FurysAddonMenu FurysCommandCenter
+
+FurysTankTools.lua
+Theme.lua
+StartHere.xml
+Crosshair.lua
+Meter.lua
+Taunts.lua
+Page.xml
+Page.lua
+Settings.lua
+CommandCenter.lua
+Bindings.xml

@@ -1,8 +1,8 @@
-## Title: MasterWrits Companion |c999999v0.4.7b|r
+## Title: MasterWrits Companion |c999999v0.4.8b|r
 ## Description: Plans, crafts, banks and turns in master writs of all seven crafts, plus holiday writs.
 ## Author: |cFF77CC@KanashiReinkyatto|r & |cFFD700@KuraidamaSetsuro|r
-## Version: 0.4.7b
-## AddOnVersion: 17
+## Version: 0.4.8b
+## AddOnVersion: 18
 ## APIVersion: 101051 101052
 ## SavedVariables: MasterWritsCompanionSV
 ## OptionalDependsOn: TamrielTradeCentre LibCharacterKnowledge LibSets
@@ -10,24 +10,24 @@
 Core.lua
 Lang/en.lua
 Lang/$(language).lua
-Activity.lua
-Price.lua
-Recipes.lua
-Writs.lua
-Journal.lua
-Alchemy.lua
-Enchanting.lua
-Gear.lua
-KeyItems.lua
-Plan.lua
-Report.lua
-Craft.lua
-GearCraft.lua
-TurnIn.lua
-Sealed.lua
-Session.lua
-Marks.lua
-Bank.lua
-UI.xml
-UI.lua
+Logic/Activity.lua
+Data/Price.lua
+Data/Recipes.lua
+Data/Writs.lua
+Logic/Journal.lua
+Crafts/Alchemy.lua
+Crafts/Enchanting.lua
+Crafts/Gear.lua
+Data/KeyItems.lua
+Logic/Plan.lua
+UI/Report.lua
+Actions/Craft.lua
+Actions/GearCraft.lua
+Actions/TurnIn.lua
+Actions/Sealed.lua
+Logic/Session.lua
+UI/Marks.lua
+Actions/Bank.lua
+UI/UI.xml
+UI/UI.lua
 Bindings.xml

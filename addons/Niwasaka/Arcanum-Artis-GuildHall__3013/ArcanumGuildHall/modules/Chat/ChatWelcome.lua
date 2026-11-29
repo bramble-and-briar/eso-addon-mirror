@@ -15,11 +15,6 @@ local function GetTimeBasedGreeting()
 end
 
 function ArcanumGuildHall:ShowWelcomeText()
-    if self.welcomeTextRegistered then
-        return
-    end
-    self.welcomeTextRegistered = true
-
     local eventName = self.name .. "_WelcomeText"
 
     local function ShowGreeting()

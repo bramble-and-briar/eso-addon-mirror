@@ -4,7 +4,7 @@ local res = ArcanumGuildHallMediaRes
 
 local pendingClaims = {}
 
-local function getTomeRewards(index)
+function ArcanumGuildHall.GetTomeRewards(index)
     local reward = ""
 
     for rewardIndex = 1, GetNumTimedActivityRewards(index) do
@@ -14,7 +14,7 @@ local function getTomeRewards(index)
         if rewardType == REWARD_ENTRY_TYPE_ADD_CURRENCY then
             local currencyType = GetAddCurrencyRewardInfo(rewardId)
             local currencyIcon = GetCurrencyLootKeyboardIcon(currencyType)
-            reward = string.format("%s+%s |t15:15:%s|t", reward, quantity, currencyIcon)
+            reward = string.format("%s+%s |t15:15:%s|t", reward, ZO_CommaDelimitNumber(quantity), currencyIcon)
         end
     end
 
@@ -43,7 +43,7 @@ local function printTomeProgress(index, currentProgress)
 
     local name = GetTimedActivityName(index)
     local maxProgress = GetTimedActivityMaxProgress(index)
-    local reward = getTomeRewards(index)
+    local reward = ArcanumGuildHall.GetTomeRewards(index)
     local runText = getTomeRunText(index)
     local messageComplete = ""
     local message
@@ -53,7 +53,7 @@ local function printTomeProgress(index, currentProgress)
     if currentProgress >= maxProgress then
         progressText = res.IconCheck
     else
-        progressText = string.format("%d/%d", currentProgress, maxProgress)
+        progressText = string.format("%s/%s", ZO_CommaDelimitNumber(currentProgress), ZO_CommaDelimitNumber(maxProgress))
     end
 
     if activityType == TIMED_ACTIVITY_TYPE_SEASONAL then

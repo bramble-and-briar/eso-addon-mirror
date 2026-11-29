@@ -1,20 +1,24 @@
-## Title: Combat Bar
-## Author: Private build (reference: Fancy Action Bar+ behavior, independent implementation)
-## Description: PS5/Console向け 自分専用HUD。HP/MP/STバー・表裏バーの自分のスキル効果時間・ULT・クイックスロット・キャスト・GCD。ROYAL CYBER。
-## Version: 1.1.0
-## AddOnVersion: 110
+## Title: CombatBar
+## Author: Incanus, dack_janiels, nogetrandom, andy.s (Fancy Action Bar+ v2.19.9 ベース)
+## Description: Fancy Action Bar+ v2.19.9 をベースにした日本語版・軽量化版アクションバーアドオン。
+## Version: 3.0.0
 ## APIVersion: 101050
+## AddOnVersion: 30000
 ## SavedVariables: CombatBarSV
 ## PCDependsOn: LibAddonMenu-2.0>=40
 ## ConsoleDependsOn: LibAddonMenu-2.0>=40
+## OptionalDependsOn: FancyActionBar+ Azurah BanditsUserInterface DarkUI LibMediaProvider>=118
+## OptionalDependsOn: AdvancedDisableControllerUI LuiExtended PerfectWeave Pre101046UI
+## OptionalDependsOn: ActionBarSkillStyles Untaunted
 
 lang/en.lua
 lang/jp.lua
 
 init.lua
-core.lua
-ui.lua
-resources.lua
-preview.lua
-menu.lua
+presets.lua
+ui_templates.xml
 main.lua
+config.lua
+debuffs.lua
+menu.lua
+ui.xml

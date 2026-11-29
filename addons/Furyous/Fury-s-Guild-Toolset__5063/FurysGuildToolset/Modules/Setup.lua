@@ -300,6 +300,10 @@ function Setup:TabRows()
     rows[#rows + 1] = Heading("Step 2: features", "Click the ones you want. Hover a row for more, right-click it for its tab and its settings.")
     for _, feature in ipairs(FEATURES) do rows[#rows + 1] = self:FeatureRow(feature) end
     rows[#rows + 1] = Heading("Step 3: reload", "If anything says \"after reload\", click Reload to apply below. Then each guild's limits are on the Guild rules page.")
+    -- 1.34.14: credit for the addons a feature's idea came from.
+    rows[#rows + 1] = Heading("Thanks", "Features built from another addon's idea. The code is my own.")
+    rows[#rows + 1] = { cells = { "", "AutoRecruit", "|cB4B0D8The zone tour (Recruit tab) is built from the idea of AutoRecruit by peniku8 and SirNightstorm.|r" },
+        tooltip = "AutoRecruit by peniku8 and SirNightstorm gave me the idea for the zone tour. Thank you!" }
     -- 1.31.2: the other Fury addons, the same lines as in every Fury addon (Theme.lua).
     rows[#rows + 1] = Heading(GT.Theme.MORE_TITLE, GT.Theme.MORE_FOOT .. " Click one for its ESOUI page.")
     for _, entry in ipairs(GT.Theme.More()) do

@@ -1,11 +1,11 @@
 ## Title: Zera UI
 ## Description: Combat HUD, action bar, sets and effects. English / Türkçe settings.
 ## Author: Zerakthion
-## Version: 1.1.6
-## AddOnVersion: 10106
+## Version: 1.1.8
+## AddOnVersion: 10108
 ## APIVersion: 101051
 ## SavedVariables: ZeraUISaved
-## DependsOn: LibAddonMenu-2.0>=40
+## DependsOn: LibAddonMenu-2.0>=43
 
 Fonts.xml
 SkillRules.lua

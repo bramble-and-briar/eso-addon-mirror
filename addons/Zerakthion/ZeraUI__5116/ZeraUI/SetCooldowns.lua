@@ -1,10 +1,14 @@
 -- Independent set-proc HUD. Only equipped, unsuppressed sets register
 -- C++-filtered ability/result/unit events.
+local ZeraUI = ZeraUI
+local math, pairs, ipairs, type, tonumber, tostring, string = math, pairs, ipairs, type, tonumber, tostring, string
+local EVENT_MANAGER, GetFrameTimeMilliseconds, GetGameTimeMilliseconds = EVENT_MANAGER, GetFrameTimeMilliseconds, GetGameTimeMilliseconds
 local C={}
 C.__index=C
-ZeraUISetCooldowns=C
+ZeraUI.SetCooldowns=C
 local PREFIX="ZeraUISetCooldown"
-local catalog=ZeraUISetCatalog
+local catalog=ZeraUI.SetCatalog
+local reachableMax=ZeraUI.AttributeCore.ReachableMax
 local JORVULD_ID=346
 local BODY_SLOTS={
     EQUIP_SLOT_HEAD,EQUIP_SLOT_CHEST,EQUIP_SLOT_SHOULDERS,EQUIP_SLOT_HAND,
@@ -30,22 +34,26 @@ end
 local function normalized(name)
     return (name or ""):gsub("%^.*$",""):lower():gsub("^perfected%s+",""):gsub("^perfect%s+","")
 end
-local function canonicalSetId(id)
+local function canonicalSetId(id,canonicalById)
     id=tonumber(id)
     if not id or id<=0 then return nil end
+    local canonical=canonicalById and canonicalById[id]
+    if canonical then return canonical end
+    canonical=id
     if GetItemSetUnperfectedSetId then
         local unperf=GetItemSetUnperfectedSetId(id)
-        if type(unperf)=="number" and unperf>0 then return unperf end
+        if type(unperf)=="number" and unperf>0 then canonical=unperf end
     end
-    return id
+    if canonicalById then canonicalById[id]=canonical end
+    return canonical
 end
 local function isSetSuppressed(id)
     if not (id and GetItemSetSuppressionInfo and ITEM_BONUS_SUPPRESSION_TYPE_NONE~=nil) then return false end
     local sup=GetItemSetSuppressionInfo(id)
     return sup~=nil and sup~=ITEM_BONUS_SUPPRESSION_TYPE_NONE
 end
-local function rowFor(id,name)
-    local cid=canonicalSetId(id)
+local function rowFor(id,name,canonicalById)
+    local cid=canonicalSetId(id,canonicalById)
     local rule=cid and catalog.byId[cid]
     if not rule and id and id~=cid then rule=catalog.byId[id] end
     if rule then return type(rule)=="string" and catalog.byName[rule] or rule end
@@ -83,7 +91,9 @@ function C:CatalogChoices()
     return choices,keys
 end
 -- Format the actual remaining time, without capping it to the duration.
-local INT_STR={}
+local INT_STR=(ZeraUI.NumStr and ZeraUI.NumStr.INT) or {}
+local NUM_DEC=ZeraUI.NumStr and ZeraUI.NumStr.DEC
+local NUM_PCT=ZeraUI.NumStr and ZeraUI.NumStr.PCT
 local function intStr(n)
     local s=INT_STR[n]
     if not s then
@@ -99,17 +109,11 @@ local function fmtKey(ms,decimal)
     local rounded=ms>0.00001 and ms-0.00001 or ms
     return 2,math.ceil(rounded/1000)
 end
-local function fmt(ms,decimal)
-    if ms<=0 then return "" end
-    if ms<(decimal or 3)*1000 then return string.format("%.1f",ms/1000) end
-    -- Match the main HUD's ten-nanosecond display-boundary tolerance.
-    local rounded=ms>0.00001 and ms-0.00001 or ms
-    return intStr(math.ceil(rounded/1000))
-end
 local function scanGear()
     local gear={}
     if not (GetItemLink and GetItemLinkSetInfo and BAG_WORN) then return {},gear,false,false end
     local jBody,jFront,jBack=0,0,0
+    local canonicalById={}
     local suppressedCache={}
     local function suppressed(id)
         local cached=suppressedCache[id]
@@ -126,7 +130,7 @@ local function scanGear()
                 local has,setName,_,_,required,rawId=GetItemLinkSetInfo(link,false)
                 rawId=tonumber(rawId); required=tonumber(required)
                 if has and rawId and rawId>0 and required and required>0 then
-                    local cid=canonicalSetId(rawId) or rawId
+                    local cid=canonicalSetId(rawId,canonicalById)
                     local pieces=1
                     if bar~="body" and EQUIP_TYPE_TWO_HAND then
                         local equip=GetItemEquipType and GetItemEquipType(BAG_WORN,slot) or GetItemLinkEquipType and GetItemLinkEquipType(link)
@@ -161,7 +165,7 @@ local function scanGear()
     count(BODY_SLOTS,"body"); count(FRONT_SLOTS,"front"); count(BACK_SLOTS,"back")
     local grouped={}
     for cid,g in pairs(gear) do
-        local rule=rowFor(cid,g.name)
+        local rule=rowFor(cid,g.name,canonicalById)
         if rule and not g.suppressed then
             local front=g.body+g.front>=g.required
             local back=g.body+g.back>=g.required
@@ -184,7 +188,7 @@ C.ScanGear=scanGear
 local function reset(s)
     s.activeEnd=0; s.cdEnd=0; s.stacks=0; s.activeLength=0; s.cdLength=0
     s.unit=nil; s.effectStart=nil; s.lastProc=nil; s.markTarget=nil; s.markStart=nil; s.consumePending=nil; s.toggleTarget=nil; s.triggerEnd=nil; s.triggerLength=nil
-    s.value=nil; s.resourcePercent=nil; s.progress=nil; s.valueReady=nil; s.toggle=nil; s.targets=nil; s.preview=nil; s.specialAt=nil
+    s.value=nil; s.resourcePercent=nil; s.progress=nil; s.valueReady=nil; s.toggle=nil; s.targets=nil; s.preview=nil; s.roLastDur=nil; s.roLastText=nil; s.specialAt=nil
     s.zenApplied=nil; s.zenDots=nil; s.zenEnd=nil; s.zenCountVisible=nil
     s.ghostEnd=0; s.ghostLength=0; s.procCount=0; s.targetCDs=nil; s.phase=nil; s.wasOnCooldown=nil
     if s.rule.pa then s.paRecords={}; s.paTextCount=nil; s.paTextSize=nil; s.paCountText="0/"..(s.paSize or 1) end
@@ -234,31 +238,38 @@ function C:ComputeValue(s)
     if not p then return end
     if r.perUltimate then
         local mult=(r.jorvuld and self:HasJorvuld()) and 1.4 or 1
-        if s.valUlt~=p.value or s.valMult~=mult or not s.value then
-            s.valUlt,s.valMult=p.value,mult
-            local seconds=(p.value/r.perUltimate)*mult
-            s.value=string.format("%.1fs",seconds); s.progress=math.min(1,math.max(0,p.value/500)); s.valueReady=p.value>=500
+        s.progress=math.min(1,math.max(0,p.value/500)); s.valueReady=p.value>=500
+        local secTenth=math.floor(((p.value/r.perUltimate)*mult)*10+.5)
+        if s.valUltTenth~=secTenth or not s.value then
+            s.valUltTenth=secTenth
+            local dec=NUM_DEC and NUM_DEC[secTenth]
+            s.value=dec and (dec.."s") or string.format("%.1fs",secTenth/10)
         end
     elseif p.max>0 then
         local ratio=math.max(0,math.min(1,p.value/p.max))
         local pct=math.floor(100*ratio+.5)
         if r.resourceSide and (s.resPctKey~=pct or not s.resourcePercent) then
             s.resPctKey=pct
-            s.resourcePercent=intStr(pct).."%"
+            s.resourcePercent=(NUM_PCT and NUM_PCT[pct]) or (intStr(pct).."%")
         end
         if r.maxBonus then
             local f=math.min(1,(1-ratio)/(1-r.cap))
             s.progress=f; s.valueReady=f>=.9999
             s.pillFrac=f
             if r.percent then
-                if s.valMaxF~=f or not s.value then s.valMaxF=f; s.value=string.format("%.1f%%",r.maxBonus*f) end
+                local tenth=math.floor(r.maxBonus*f*10+.5)
+                if s.valMaxTenth~=tenth or not s.value then
+                    s.valMaxTenth=tenth
+                    local dec=NUM_DEC and NUM_DEC[tenth]
+                    s.value=dec and (dec.."%") or string.format("%.1f%%",tenth/10)
+                end
             else
                 local bonus=math.floor(r.maxBonus*f+.5)
                 if s.valBonusKey~=bonus or not s.value then s.valBonusKey=bonus; s.value=intStr(bonus) end
             end
         elseif r.threshold then
             s.progress=ratio
-            if s.valPctKey~=pct or not s.value then s.valPctKey=pct; s.value=intStr(pct).."%" end
+            if s.valPctKey~=pct or not s.value then s.valPctKey=pct; s.value=(NUM_PCT and NUM_PCT[pct]) or (intStr(pct).."%") end
             s.valueReady=r.above and ratio>=r.threshold or not r.above and ratio<r.threshold
             -- Label fill: how close the resource is to the side that procs.
             s.pillFrac=r.above and math.min(1,ratio/r.threshold) or math.min(1,(1-ratio)/(1-r.threshold))
@@ -270,8 +281,7 @@ function C:OnPower(kind,value,maxValue,effectiveMax,immediate)
     local key=POWER_BY_TYPE[kind]
     if not key or not self.wantedPower[key] then return end
     -- Same reachable maximum as the attribute bars (see AttributeCore.lua).
-    local max=ZeraUIReachableMax and ZeraUIReachableMax(tonumber(maxValue),effectiveMax) or
-        (type(effectiveMax)=="number" and effectiveMax>0 and effectiveMax or tonumber(maxValue)) or 0
+    local max=reachableMax(tonumber(maxValue),effectiveMax) or 0
     local entry=self.power[key]
     if not entry then entry={value=value,max=max}; self.power[key]=entry
     else entry.value=value; entry.max=max end
@@ -309,7 +319,7 @@ function C:OnWeaponSwap()
             end
         end
     end
-    self:PaintNow()
+    self:RequestPaint()
 end
 local DEATH_RESULTS
 local function disarmMarkedDeath(self,s)
@@ -334,9 +344,9 @@ local function armMarkedDeath(self,s)
     local function onMarkedDeath(_,result,_,_,_,_,_,_,_,_,_,_,_,_,_,targetId)
         if not deathResults[result] or not targetId then return end
         if s.rule.mark and s.markTarget==targetId then
-            s.activeEnd=0; s.markTarget=nil; disarmMarkedDeath(self,s); self:PaintNow()
+            s.activeEnd=0; s.markTarget=nil; disarmMarkedDeath(self,s); self:RequestPaint()
         elseif s.rule.toggle=="target" and s.toggleTarget==targetId then
-            s.toggle=false; s.toggleTarget=nil; s.stacks=0; disarmMarkedDeath(self,s); self:PaintNow()
+            s.toggle=false; s.toggleTarget=nil; s.stacks=0; disarmMarkedDeath(self,s); self:RequestPaint()
         end
     end
     local events={}
@@ -344,6 +354,9 @@ local function armMarkedDeath(self,s)
         local name=PREFIX..s.id.."_markedDeath_"..tostring(code)
         EVENT_MANAGER:RegisterForEvent(name,EVENT_COMBAT_EVENT,onMarkedDeath)
         EVENT_MANAGER:AddFilterForEvent(name,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,code)
+        if REGISTER_FILTER_IS_ERROR~=nil then
+            EVENT_MANAGER:AddFilterForEvent(name,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+        end
         events[#events+1]={name,EVENT_COMBAT_EVENT}
     end
     if next(events) then s.deathEvents=events end
@@ -405,12 +418,16 @@ function C.New(owner,ui)
     return setmetatable({owner=owner,ui=ui,states={},order={},pool={},power={},visible=false,pills={},pillCount=0,visualGen=1},C)
 end
 local PROBE=PREFIX.."Probe"
+local PROBE_DAMAGE_RESULTS={ACTION_RESULT_DAMAGE,ACTION_RESULT_CRITICAL_DAMAGE,ACTION_RESULT_BLOCKED_DAMAGE}
 function C:StopProbe(cancel)
     local p=self.probe
     if not p then return end
     self.probe=nil
     EVENT_MANAGER:UnregisterForEvent(PROBE.."Effect",EVENT_EFFECT_CHANGED)
-    EVENT_MANAGER:UnregisterForEvent(PROBE.."Damage",EVENT_COMBAT_EVENT)
+    for i=1,3 do
+        local code=PROBE_DAMAGE_RESULTS[i]
+        if code~=nil then EVENT_MANAGER:UnregisterForEvent(PROBE.."Damage_"..tostring(code),EVENT_COMBAT_EVENT) end
+    end
     EVENT_MANAGER:UnregisterForUpdate(PROBE)
     if cancel then return end
     local learned=self.owner.settings.setCooldownLearned
@@ -460,16 +477,26 @@ function C:StartProbe()
             p.seen[id]=true; p.rows[#p.rows+1]={name=name,id=id,what=what}
         end
     end
-    EVENT_MANAGER:RegisterForEvent(PROBE.."Effect",EVENT_EFFECT_CHANGED,function(_,change,_,name,tag,start,finish,_,_,_,_,_,_,_,_,id,source)
-        if source==COMBAT_UNIT_TYPE_PLAYER and tag=="player" and (change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED) and finish and start and finish>start then
+    EVENT_MANAGER:RegisterForEvent(PROBE.."Effect",EVENT_EFFECT_CHANGED,function(_,change,_,name,_,start,finish,_,_,_,_,_,_,_,_,id)
+        if (change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED) and finish and start and finish>start then
             record(id,name,string.format("buff %.1fs",finish-start),"effect")
         end
     end)
     EVENT_MANAGER:AddFilterForEvent(PROBE.."Effect",EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-    EVENT_MANAGER:RegisterForEvent(PROBE.."Damage",EVENT_COMBAT_EVENT,function(_,result,_,name,_,_,_,source,_,_,_,_,_,_,_,_,id)
-        if source==COMBAT_UNIT_TYPE_PLAYER and (result==ACTION_RESULT_DAMAGE or result==ACTION_RESULT_CRITICAL_DAMAGE or result==ACTION_RESULT_BLOCKED_DAMAGE) then record(id,name,"damage","damage") end
-    end)
-    EVENT_MANAGER:AddFilterForEvent(PROBE.."Damage",EVENT_COMBAT_EVENT,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+    EVENT_MANAGER:AddFilterForEvent(PROBE.."Effect",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
+    local function onProbeDamage(_,_,_,name,_,_,_,_,_,_,_,_,_,_,_,_,id)
+        record(id,name,"damage","damage")
+    end
+    for i=1,3 do
+        local code=PROBE_DAMAGE_RESULTS[i]
+        if code~=nil then
+            local ns=PROBE.."Damage_"..tostring(code)
+            EVENT_MANAGER:RegisterForEvent(ns,EVENT_COMBAT_EVENT,onProbeDamage)
+            EVENT_MANAGER:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+            EVENT_MANAGER:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,code)
+            EVENT_MANAGER:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+        end
+    end
     EVENT_MANAGER:RegisterForUpdate(PROBE,250,function()
         local done=true
         for name in pairs(wanted) do if not p.found[name] then done=false; break end end
@@ -497,7 +524,15 @@ end
 function C:ObservePA(s,change,tag,name,beginTime,endTime,source,now)
     if self.states[s.rule]~=s or source~=COMBAT_UNIT_TYPE_PLAYER then return end
     if tag=="reticleover" or tag=="reticleoverplayer" or tag=="reticleovertarget" then return end
-    local key=paName(name)
+    local key
+    if type(name)=="string" and name~="" then
+        local rawCache=s.paRawToKey
+        if not rawCache then rawCache={}; s.paRawToKey=rawCache end
+        key=rawCache[name]
+        if key==nil then key=paName(name); rawCache[name]=key end
+    else
+        key=""
+    end
     if key=="" then key=s.paTags and s.paTags[tag]
     elseif s.paAliases then key=s.paAliases[key] or key end
     if not key or not s.paMembers or not s.paMembers[key] then return end
@@ -536,7 +571,7 @@ function C:RefreshPARoster(recover)
     add("player")
     local size=GetGroupSize and GetGroupSize() or 0
     if GetGroupUnitTagByIndex then for i=1,size do local tag=GetGroupUnitTagByIndex(i); if tag and tag~="" then add(tag) end end end
-    s.paMembers,s.paTags,s.paAliases,s.paSize=members,tags,aliases,math.max(1,size)
+    s.paMembers,s.paTags,s.paAliases,s.paSize,s.paRawToKey=members,tags,aliases,math.max(1,size),nil
     local now=clock()
     for key in pairs(s.paRecords) do if not members[key] then s.paRecords[key]=nil end end
     -- Initial enable/reload or newly joined members only; never from Update.
@@ -553,7 +588,7 @@ end
 function C:ResetPA(recover)
     local s=self.states[catalog.byName["powerful assault"]]
     if not s then return end
-    s.paRecords={}; s.paMembers=nil; s.paTags=nil; s.paAliases=nil
+    s.paRecords={}; s.paMembers=nil; s.paTags=nil; s.paAliases=nil; s.paRawToKey=nil
     paRecount(s,clock())
     if recover then self:RefreshPARoster(true) end
 end
@@ -572,6 +607,9 @@ function C:Watch(s)
         EVENT_MANAGER:AddFilterForEvent(name,eventCode,REGISTER_FILTER_ABILITY_ID,ability,unitFilter,COMBAT_UNIT_TYPE_PLAYER)
         if extraFilter~=nil and extraValue~=nil then
             EVENT_MANAGER:AddFilterForEvent(name,eventCode,extraFilter,extraValue)
+        end
+        if eventCode==EVENT_COMBAT_EVENT and REGISTER_FILTER_IS_ERROR~=nil then
+            EVENT_MANAGER:AddFilterForEvent(name,eventCode,REGISTER_FILTER_IS_ERROR,false)
         end
         s.events[#s.events+1]={name,eventCode}
     end
@@ -612,7 +650,7 @@ function C:Watch(s)
                     if result==ACTION_RESULT_EFFECT_GAINED or result==ACTION_RESULT_EFFECT_GAINED_DURATION then
                         self:Mark(s,targetId)
                     elseif result==ACTION_RESULT_EFFECT_FADED and targetId and (s.markTarget==targetId or (s.markTarget==nil and (s.activeEnd or 0)>clock())) then
-                        s.activeEnd=0; s.markTarget=nil; disarmMarkedDeath(self,s); self:PaintNow()
+                        s.activeEnd=0; s.markTarget=nil; disarmMarkedDeath(self,s); self:RequestPaint()
                     end
                 end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE)
                 event(ability,"markEffect",EVENT_EFFECT_CHANGED,function(_,change,_,_,tag,beginTime,endTime,_,_,_,_,_,_,_,unit,id,source)
@@ -634,7 +672,7 @@ function C:Watch(s)
                     s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.stacks=0
                     if rule.toggle=="target" then disarmMarkedDeath(self,s) end
                 else return end
-                self:PaintNow()
+                self:RequestPaint()
             end,rule.toggle=="self" and REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE or REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE)
         elseif rule.effect then
             local unitTag=rule.targetStacks and "reticleover" or "player"
@@ -650,7 +688,7 @@ function C:Watch(s)
                     -- Only the armed buff faded, not the ICD or a confirmed
                     -- released effect. Keep the release gate for actual damage
                     -- that may be reported after the buff fade.
-                    s.activeEnd=0; self:PaintNow(); return
+                    s.activeEnd=0; self:RequestPaint(); return
                 end
                 if resultSet and resultSet[result] then self:Proc(s,ability,targetId) end
             end,rule.targetTracking and REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE or REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,
@@ -662,7 +700,7 @@ function C:Watch(s)
         event(ability,"ghost",EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,source,_,_,hit,_,_,_,_,_,id)
             if id==ability and source==COMBAT_UNIT_TYPE_PLAYER and result==ACTION_RESULT_EFFECT_GAINED_DURATION then
                 s.ghostLength=type(hit)=="number" and hit>0 and hit or 6600
-                s.ghostEnd=clock()+s.ghostLength; self:PaintNow()
+                s.ghostEnd=clock()+s.ghostLength; self:RequestPaint()
             end
         end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_EFFECT_GAINED_DURATION)
     end
@@ -684,14 +722,14 @@ function C:Watch(s)
                 return
             else return end
             local count=0; for uid,expiry in pairs(s.targets) do if expiry>now then count=count+1 else s.targets[uid]=nil end end
-            s.stacks=count; self:PaintNow()
+            s.stacks=count; self:RequestPaint()
         end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE)
     end
     if rule.opportunist then
         for _,ability in ipairs({135924,137985}) do
             event(ability,"recipient",EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,source,_,_,_,_,_,_,_,targetId,id)
                 if id==ability and source==COMBAT_UNIT_TYPE_PLAYER and result==ACTION_RESULT_EFFECT_GAINED and targetId then
-                    s.targets=s.targets or {}; s.targets[targetId]=clock()+22000; self:PaintNow()
+                    s.targets=s.targets or {}; s.targets[targetId]=clock()+22000; self:RequestPaint()
                 end
             end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_EFFECT_GAINED)
         end
@@ -705,10 +743,10 @@ function C:Watch(s)
                 if length and length>0 then
                     s.cdLength=length; s.cdEnd=clock()+length
                     if rule.triggerActive then s.triggerEnd=s.cdEnd; s.triggerLength=length end
-                    self:PaintNow()
+                    self:RequestPaint()
                 end
             elseif result==ACTION_RESULT_EFFECT_FADED then
-                s.cdEnd=0; s.triggerEnd=nil; self:PaintNow()
+                s.cdEnd=0; s.triggerEnd=nil; self:RequestPaint()
             end
         end,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE)
     end
@@ -720,7 +758,7 @@ function C:Watch(s)
                     if s.phase~="armed" then return end
                     s.phase="released"; s.activeLength=rule.releaseDuration; s.activeEnd=clock()+rule.releaseDuration
                 else s.activeEnd=0 end
-                s.stacks=0; self:PaintNow()
+                s.stacks=0; self:RequestPaint()
             end
         end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE)
     end
@@ -739,12 +777,12 @@ function C:Mark(s,unit,beginTime,endTime)
     if s.markTarget~=nil then armMarkedDeath(self,s) else disarmMarkedDeath(self,s) end
     s.activeLength=r.duration
     s.activeEnd=type(endTime)=="number" and endTime*1000>now and endTime*1000 or start+r.duration
-    self:PaintNow()
+    self:RequestPaint()
 end
 function C:Proc(s,ability,targetId)
     local now=clock(); local r=s.rule
     if r.countProcs then
-        s.procCount=(s.procCount or 0)+1; self:PaintNow(); return
+        s.procCount=(s.procCount or 0)+1; self:RequestPaint(); return
     end
     -- Target-specific ICDs must not prevent a proc on a different recipient.
     if r.perTarget and targetId and targetId~=0 then
@@ -768,13 +806,13 @@ function C:Proc(s,ability,targetId)
     end
     if r.ghost then s.ghostEnd=0 end
     if r.cd and not r.trigger then s.cdLength=r.cd; s.cdEnd=now+r.cd end
-    self:PaintNow()
+    self:RequestPaint()
 end
-function C:ResetProcCounts()
+function C:ResetProcCounts(noPaint)
     for _,s in pairs(self.states) do
         if s.rule and s.rule.countProcs then s.procCount=0 end
     end
-    self:PaintNow()
+    if not noPaint then self:PaintNow() end
 end
 function C:Effect(s,change,tag,beginTime,endTime,stacks,unit)
     if s.rule.targetStacks then
@@ -817,11 +855,16 @@ function C:Effect(s,change,tag,beginTime,endTime,stacks,unit)
             s.activeLength=math.max(1,(endTime-(beginTime or now/1000))*1000)
         else s.activeEnd=0 end
     else return end
-    self:PaintNow()
+    self:RequestPaint()
 end
 function C:ReticleChanged(snapshot,noPaint)
     if not self.enabled then return end
-    local wanted={}
+    local wanted=self.reticleWantedBuf
+    if wanted then
+        for k in pairs(wanted) do wanted[k]=nil end
+    else
+        wanted={}; self.reticleWantedBuf=wanted
+    end
     for _,s in pairs(self.states) do
         if s.rule.targetStacks then
             s.activeEnd=0; s.stacks=0; s.unit=nil; s.effectStart=nil
@@ -975,7 +1018,7 @@ function C:Sync(show)
     elseif not menuTick and self.menuTick then
         self.menuTick=false; EVENT_MANAGER:UnregisterForUpdate(PREFIX.."MenuPreview")
     end
-    if self.visible then self:PaintNow() end
+    if self.visible then self:PaintNow() else self.paintDirty=nil end
     if self.owner.SyncWidgetDrag then self.owner:SyncWidgetDrag() end
 end
 function C:MenuOpened(open)
@@ -1001,7 +1044,7 @@ local function createTile(self,index)
     tile.icon=u.texture(p,nil,42,42,3,3,1)
     tile.fill=u.texture(p,u.path.."fill.dds",42,42,3,3,2)
     tile.fill:ClearAnchors(); tile.fill:SetAnchor(BOTTOMLEFT,p,BOTTOMLEFT,3,-3)
-    tile.fill:SetHidden(true)
+    tile.fill:SetHidden(true); tile.fillHidden=true
     tile.frame=u.texture(p,u.path.."frame.dds",48,48,0,0,3)
     tile.aura=u.texture(p,u.path.."procglow.dds",60,60,-6,-6,4)
     tile.aura:SetHidden(true)
@@ -1027,7 +1070,10 @@ local function createTile(self,index)
     tile.glow=u.texture(p,u.path.."glow.dds",68,68,-10,-10,7)
     tile.wave=u.texture(p,u.path.."wave.dds",68,68,-10,-10,6)
     tile.burst=u.texture(p,u.path.."burst.dds",48,48,0,0,6)
-    for _,c in ipairs({tile.glow,tile.wave,tile.burst}) do c:SetAlpha(0); c:SetHidden(true) end
+    for _,c in ipairs({tile.glow,tile.wave,tile.burst}) do
+        c:ClearAnchors(); c:SetAnchor(CENTER,tile.base,CENTER,0,0)
+        c:SetAlpha(0); c:SetHidden(true)
+    end
     tile.time=u.text(p,24,48,48,0,0,9)
     tile.stack=u.text(p,15,19,18,28,0,10)
     tile.secondaryBg=u.texture(p,u.path.."square.dds",54,20,0,50,3)
@@ -1078,6 +1124,13 @@ function C:Layout()
     local vertical=cfg.setCooldownDirection=="Vertical"
     self.window:SetScale(self.owner:HUDCanvasScale(cfg.setCooldownScale))
     self:Position()
+    local font,outline,fontGen
+    if count>0 then
+        font=(cfg.setCooldownFont~="HUD font" and self.owner:ResolveFont(cfg.setCooldownFont)) or self.owner.effectiveFont
+        font=font or self.owner:ResolveFont(cfg.fontFace)
+        outline=(cfg.setCooldownOutline~="HUD outline" and cfg.setCooldownOutline) or cfg.fontStyle
+        fontGen=self.owner.fontGeneration or 0
+    end
     local cursor,cross=0,0
     for i=1,count do
         local t=self.pool[i] or createTile(self,i)
@@ -1118,18 +1171,15 @@ function C:Layout()
         local exitDim=math.floor(size*95/64+.5)
         t.goldLoopSize=loopDim; t.goldExitSize=exitDim
         place(t.goldLoop,t.p,loopDim,loopDim,ix+(size-loopDim)/2,iy+(size-loopDim)/2)
-        t.goldSnap:ClearAnchors(); t.goldSnap:SetAnchor(CENTER,t.base,CENTER,0,0)
         t.goldSnap:SetDimensions(loopDim,loopDim); t.goldSnapDim=nil
-        t.goldExit:ClearAnchors(); t.goldExit:SetAnchor(CENTER,t.base,CENTER,0,0)
         t.goldExit:SetDimensions(exitDim,exitDim); t.goldExitDim=nil
         place(t.goldFlash,t.p,inner,inner,ix+inset,iy+inset)
         local flashSize=math.floor(size*1.41+.5)
         t.glowSize=flashSize
-        for _,c in ipairs({t.glow,t.wave,t.burst}) do c:ClearAnchors(); c:SetAnchor(CENTER,t.base,CENTER,0,0) end
         t.glow:SetDimensions(flashSize,flashSize); t.wave:SetDimensions(flashSize,flashSize); t.burst:SetDimensions(size,size)
         t.lastFlashSize=nil
         t.fill:ClearAnchors(); t.fill:SetAnchor(BOTTOMLEFT,t.base,BOTTOMLEFT,inset,-inset)
-        t.fill:SetDimensions(inner,inner); t.inner=inner; t.height=nil; t.baseW=size; t.secondaryBgW=footerW
+        t.fill:SetDimensions(inner,inner); t.inner=inner; t.height=nil; t.fillHidden=nil; t.baseW=size; t.secondaryBgW=footerW
         place(t.time,t.p,size,size,ix+(cfg.setCooldownTimerX or 0)+(override.timerX or 0),iy+(cfg.setCooldownTimerY or 0)+(override.timerY or 0))
         local stackW,stackH=math.max(19,(cfg.setCooldownStackSize or 15)*1.4),math.max(18,(cfg.setCooldownStackSize or 15)+3)
         if s and s.rule.pa then stackW=math.max(stackW,math.ceil((cfg.setCooldownStackSize or 15)*3.1)) end
@@ -1163,16 +1213,12 @@ function C:Layout()
             [t.stack]={ix+size-stackW-1,iy},[t.secondary]={ix+(size-footerW)/2,iy+size+2},
             [t.resource]={ix+size+4,iy+(size-resourceH)/2},[t.name]={nx,ny},
         }
-        local fontGen=self.owner and self.owner.fontGeneration or 0
         t.fonts={}; t.fitText={}; t.fitSize={}; t.fitAppliedGen={}; t.fitGeneration=fontGen; t.tileFontGen=fontGen
+        local timerSize=math.max(8,math.min(tonumber(cfg.setCooldownFontSize) or 24,math.floor(size*.75)))
         for _,label in ipairs({t.time,t.stack,t.secondary,t.resource,t.name}) do
-            local timerSize=math.max(8,math.min(tonumber(cfg.setCooldownFontSize) or 24,math.floor(size*.75)))
             local sizeLabel=label==t.time and timerSize or label==t.stack and (cfg.setCooldownStackSize or 15) or label==t.name and (cfg.setCooldownNameSize or 12) or secondSize
-            local font=(cfg.setCooldownFont~="HUD font" and self.owner:ResolveFont(cfg.setCooldownFont)) or self.owner.effectiveFont
-            local outline=cfg.setCooldownOutline~="HUD outline" and cfg.setCooldownOutline or cfg.fontStyle
-            font=font or self.owner:ResolveFont(cfg.fontFace)
-            self.owner:ApplyNativeFont(label,font,sizeLabel,outline or cfg.fontStyle,"widget")
-            t.fonts[label]={font=font,size=sizeLabel,style=outline or cfg.fontStyle,x=positions[label][1],y=positions[label][2]}
+            self.owner:ApplyNativeFont(label,font,sizeLabel,outline,"widget")
+            t.fonts[label]={font=font,size=sizeLabel,style=outline,x=positions[label][1],y=positions[label][2]}
             t.fitSize[label]=sizeLabel
             t.fitAppliedGen[label]=fontGen
         end
@@ -1217,8 +1263,7 @@ local function fitText(self,t,label,value,room)
         if self.owner and self.owner.MeasureStringUIWidth then
             width=self.owner:MeasureStringUIWidth(label,value)
         else
-            local ok,w=pcall(label.GetStringWidth,label,value)
-            width=ok and w or nil
+            width=label:GetStringWidth(value)
         end
         if type(width)=="number" and width>room and width>0 then
             targetSize=math.max(8,math.floor(spec.size*room/width))
@@ -1237,9 +1282,14 @@ function C:ToggleDemo()
     self:Layout()
     self:Sync(self.hudShown)
 end
-function C:PaintNow(snapshot)
+function C:RequestPaint()
+    if self.owner and self.owner.updating then self.paintDirty=true
+    else self:PaintNow() end
+end
+function C:PaintNow(snapshot,skipSpecial)
+    self.paintDirty=nil
     if not self.visible then return end
-    self:Update(clock(),snapshot)
+    self:Update(clock(),snapshot,skipSpecial)
 end
 function C:UpdateSpecial(s,now,snapshot)
     local rule=s.rule
@@ -1279,7 +1329,7 @@ function C:UpdateSpecial(s,now,snapshot)
         end
         s.zenApplied=applied; s.zenDots=count; s.zenEnd=markEnd
         s.zenCountVisible=method=="Timed" and applied or method~="Timed" and count>0
-        s.value=s.zenCountVisible and tostring(count) or ""
+        s.value=s.zenCountVisible and intStr(count) or ""
         s.progress=applied and math.min(1,count/5) or 0; s.valueReady=applied and count>=5
     end
     if rule.opportunist then
@@ -1287,8 +1337,12 @@ function C:UpdateSpecial(s,now,snapshot)
         local duration=GetAbilityDuration and GetAbilityDuration(roAbility,nil,"player")
         if type(duration)=="number" and duration>0 then
             if rule.jorvuld and self:HasJorvuld() then duration=duration*1.4 end
-            s.preview=string.format("%.1fs",duration/1000)
-        else s.preview=nil end
+            if s.roLastDur~=duration then
+                s.roLastDur=duration
+                s.roLastText=string.format("%.1fs",duration/1000)
+            end
+            s.preview=s.roLastText
+        else s.preview=nil; s.roLastDur=nil; s.roLastText=nil end
         local count=0
         if s.targets then
             for id,expiry in pairs(s.targets) do
@@ -1421,7 +1475,7 @@ function C:ApplyEffects(t,s,now,mode,demo,hide,isAvailable,cd,active,stacks,inCo
     end
     if fire and not hide and cfg.setCooldownProcFlash~=false and cfg.animations~=false then self:Flash(t) end
 end
-function C:Update(now,snapshot)
+function C:Update(now,snapshot,skipSpecial)
     if not self.visible then return end
     local cfg=self.owner.settings
     local list=self.order
@@ -1451,7 +1505,8 @@ function C:Update(now,snapshot)
     for i,s in ipairs(list) do
         local t=self.pool[i]
         if t then
-            self:UpdateSpecial(s,now,snapshot)
+            if not skipSpecial then self:UpdateSpecial(s,now,snapshot)
+            elseif s.rule.pa and (s.activeEnd or 0)>0 and now>=s.activeEnd then paRecount(s,now) end
             local phaseActive=(s.triggerEnd or 0)>now
             local active=math.max(0,math.max(s.activeEnd or 0,s.triggerEnd or 0)-now)
             local cd=math.max(0,(s.cdEnd or 0)-now)
@@ -1512,24 +1567,23 @@ function C:Update(now,snapshot)
                 local value=s.rule.toggle and (s.toggle and "ON" or "OFF") or s.value
                 if s.rule.countProcs and cfg.setCooldownResourceValue==false then value=nil end
                 local decimal=cfg.setCooldownDecimal
-                local timeKind,timeVal,timeMs=0,"",nil
+                local timeKind,timeVal=0,""
                 if s.rule.zen then
                     if zenActive and s.zenEnd then
-                        timeMs=math.max(0,s.zenEnd-now)
-                        timeKind,timeVal=fmtKey(timeMs,decimal)
+                        timeKind,timeVal=fmtKey(math.max(0,s.zenEnd-now),decimal)
                     end
                 elseif active>0 then
-                    timeMs=active; timeKind,timeVal=fmtKey(active,decimal)
+                    timeKind,timeVal=fmtKey(active,decimal)
                 elseif ghost>0 then
-                    timeMs=ghost; timeKind,timeVal=fmtKey(ghost,decimal)
+                    timeKind,timeVal=fmtKey(ghost,decimal)
                 elseif cd>0 and not s.rule.martial then
-                    timeMs=cd; timeKind,timeVal=fmtKey(cd,decimal)
+                    timeKind,timeVal=fmtKey(cd,decimal)
                 elseif isAvailable and not s.rule.martial and value then
                     timeKind,timeVal=3,value
                 end
                 if t.timeKind~=timeKind or t.timeVal~=timeVal or t.timeDec~=decimal or t.timeVisGen~=visualGen or t.timeFontGen~=fontGen then
                     local timerText
-                    if timeKind==1 then timerText=fmt(timeMs,decimal)
+                    if timeKind==1 then timerText=(NUM_DEC and NUM_DEC[timeVal]) or string.format("%.1f",timeVal/10)
                     elseif timeKind==2 then timerText=intStr(timeVal)
                     elseif timeKind==3 then timerText=timeVal
                     else timerText="" end
@@ -1566,13 +1620,13 @@ function C:Update(now,snapshot)
                     self.ui.setText(t.stack,stackText)
                     fitText(self,t,t.stack,stackText,t.stackRoom or t.paStackRoom or 40)
                 end
-                local secKind,secVal,secMs=0,"",nil
+                local secKind,secVal=0,""
                 if s.rule.martial and cd>0 then
-                    secMs=cd; secKind,secVal=fmtKey(cd,decimal)
+                    secKind,secVal=fmtKey(cd,decimal)
                 elseif active>0 and ghost>0 then
-                    secMs=ghost; secKind,secVal=fmtKey(ghost,decimal)
+                    secKind,secVal=fmtKey(ghost,decimal)
                 elseif active>0 and cd>0 and cfg.setCooldownBoth then
-                    secMs=cd; secKind,secVal=fmtKey(cd,decimal)
+                    secKind,secVal=fmtKey(cd,decimal)
                 elseif cfg.setCooldownRODuration~=false and s.preview then
                     secKind,secVal=3,s.preview
                 elseif (active>0 or cd>0) and isAvailable and not s.rule.resourceSide and value then
@@ -1580,7 +1634,7 @@ function C:Update(now,snapshot)
                 end
                 if t.secKind~=secKind or t.secVal~=secVal or t.secDec~=decimal or t.secVisGen~=visualGen or t.secFontGen~=fontGen then
                     local secondary
-                    if secKind==1 then secondary=fmt(secMs,decimal)
+                    if secKind==1 then secondary=(NUM_DEC and NUM_DEC[secVal]) or string.format("%.1f",secVal/10)
                     elseif secKind==2 then secondary=intStr(secVal)
                     elseif secKind==3 then secondary=secVal
                     else secondary="" end
@@ -1600,8 +1654,10 @@ function C:Update(now,snapshot)
                 local inner=t.inner or 42
                 local height=cfg.setCooldownShowFill~=false and math.floor(inner*fraction+.5) or 0
                 if t.height~=height then
-                    t.height=height; t.fill:SetHidden(height==0)
-                    if height>0 then t.fill:SetDimensions(inner,height); t.fill:SetTextureCoords(0,1,1-fraction,1) end
+                    t.height=height
+                    local fillHidden=height==0
+                    if t.fillHidden~=fillHidden then t.fillHidden=fillHidden; t.fill:SetHidden(fillHidden) end
+                    if height>0 then t.fill:SetHeight(height); t.fill:SetTextureCoords(0,1,1-fraction,1) end
                 end
             end
         end

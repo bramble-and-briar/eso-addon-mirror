@@ -28,9 +28,10 @@ ADDON.defaults = {
     hudY = 420,
     hudHoldSec = 10,
     hudAlpha = 50,
-    -- When a fight ends: out of combat this long after the last event, or nothing for this long.
+    -- When a fight ends: nobody in combat for this long, or kept "in combat" with nothing happening
+    -- for this long (PvP). (idleSec before 0.4.4: it ended fights the game still called combat.)
     endSec = 3,
-    idleSec = 12,
+    stuckSec = 120,
     -- Shorter fights are not kept in the history.
     minSecs = 3,
     -- Debuffs the player keeps on enemies, on the buffs page.
@@ -64,7 +65,9 @@ local function OnCombat(_, result, isError, abilityName, _, slotType, _, sourceT
     if isError then
         return
     end
-    local fromPet = sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
+    -- whose: nil the player, "pet" a pet, "comp" the companion (all counted as the player's)
+    local from = (sourceType == COMBAT_UNIT_TYPE_PLAYER_PET and "pet")
+        or (sourceType == COMBAT_UNIT_TYPE_PLAYER_COMPANION and "comp") or nil
     local kind = fights.DamageResult(result)
     if kind then
         hitValue = tonumber(hitValue) or 0
@@ -75,9 +78,9 @@ local function OnCombat(_, result, isError, abilityName, _, slotType, _, sourceT
             debugLeft = debugLeft - 1
             Print(string.format("[BS] dmg id=%s %s > %s type=%s hit=%s result=%s slot=%s pet=%s",
                 tostring(abilityId), tostring(abilityName), tostring(targetName), tostring(targetType),
-                tostring(hitValue), tostring(result), tostring(slotType), tostring(fromPet)))
+                tostring(hitValue), tostring(result), tostring(slotType), tostring(from)))
         end
-        fights:Damage(abilityId, abilityName, hitValue, kind, targetName, fromPet, slotType)
+        fights:Damage(abilityId, abilityName, hitValue, kind, targetName, from, slotType)
         return
     end
     kind = fights.HealResult(result)
@@ -90,9 +93,9 @@ local function OnCombat(_, result, isError, abilityName, _, slotType, _, sourceT
             debugLeft = debugLeft - 1
             Print(string.format("[BS] heal id=%s %s > %s type=%s hit=%s over=%s pet=%s",
                 tostring(abilityId), tostring(abilityName), tostring(targetName), tostring(targetType),
-                tostring(hit), tostring(over), tostring(fromPet)))
+                tostring(hit), tostring(over), tostring(from)))
         end
-        fights:Heal(abilityId, abilityName, hit, over, kind, targetName, HEAL_TARGET[targetType] or "other", fromPet)
+        fights:Heal(abilityId, abilityName, hit, over, kind, targetName, HEAL_TARGET[targetType] or "other", from)
     end
 end
 
@@ -187,6 +190,7 @@ local function ListenToCombat(on)
     combatOn = on
     local em = EVENT_MANAGER
     local playerNs, petNs, castNs = ADDON.name .. "Combat", ADDON.name .. "Pet", ADDON.name .. "Cast"
+    local compNs = ADDON.name .. "Companion"
     if on then
         em:RegisterForEvent(playerNs, EVENT_COMBAT_EVENT, OnCombat)
         em:AddFilterForEvent(playerNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
@@ -194,12 +198,17 @@ local function ListenToCombat(on)
         em:RegisterForEvent(petNs, EVENT_COMBAT_EVENT, OnCombat)
         em:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET,
             REGISTER_FILTER_IS_ERROR, false)
+        -- the companion's damage and heals count as the player's
+        em:RegisterForEvent(compNs, EVENT_COMBAT_EVENT, OnCombat)
+        em:AddFilterForEvent(compNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_COMPANION,
+            REGISTER_FILTER_IS_ERROR, false)
         em:RegisterForEvent(castNs, EVENT_ACTION_SLOT_ABILITY_USED, function(_, slotIndex) fights:SlotUsed(slotIndex) end)
     else
         em:UnregisterForEvent(playerNs, EVENT_COMBAT_EVENT)
         em:UnregisterForEvent(petNs, EVENT_COMBAT_EVENT)
+        em:UnregisterForEvent(compNs, EVENT_COMBAT_EVENT)
         em:UnregisterForEvent(castNs, EVENT_ACTION_SLOT_ABILITY_USED)
-        fights:Close(GetFrameTimeSeconds())
+        fights:Close(GetFrameTimeSeconds(), "off")
     end
 end
 
@@ -259,7 +268,37 @@ local function PrintStatus()
     Print(string.format("[BS] group: %s  can send=%s%s  sent %d  refused %d  heard %d  own echoes %d  other version %d  members now %d",
         group.why, tostring(can), can and "" or (" (" .. tostring(why) .. ")"), group.sent, group.refused, group.heard,
         group.own, group.mismatched, group:CurrentCount(GetFrameTimeSeconds())))
+    -- what to ask for when the sharing does not work: one line from each member
+    local function Ago(t)
+        return t and string.format("%.0fs ago", GetFrameTimeSeconds() - t) or "never"
+    end
+    Print(string.format("[BS] group lib: build %s  my status %s  group size %d  last sent %s  last heard %s  last refusal %s",
+        tostring(group.LibraryBuild()), tostring(type(GetPlayerStatus) == "function" and GetPlayerStatus() or nil),
+        type(GetGroupSize) == "function" and GetGroupSize() or 0, Ago(group.sentAt), Ago(group.heardAt), tostring(group.lastWhy)))
+    for key, m in pairs(group.members) do
+        Print(string.format("[BS] member %s: dps %d hps %d %s %s", tostring(key), m.dps or 0, m.hps or 0,
+            m.live and "live" or "ended", Ago(m.at)))
+    end
+    for _, line in ipairs(group:Warnings()) do
+        Print("[BS] group warning: " .. line)
+    end
     Print(string.format("[BS] bosses: scans %d  health updates %d", ADDON.bosses.scans, ADDON.bosses.updates))
+    -- how the last fights ended: the line to ask for when a fight was split
+    local now = GetFrameTimeSeconds()
+    Print(string.format("[BS] now: inCombat=%s out for %s dead=%s others fighting=%s", tostring(fights.inCombat),
+        fights.outSince and string.format("%.1fs", now - fights.outSince) or "-",
+        tostring(type(IsUnitDead) == "function" and IsUnitDead("player")), tostring(fights.OthersFighting())))
+    if fights.live then
+        local live = fights.live
+        Print(string.format("[BS] live: idle %.1fs  drops %d  held %ds by %s", now - live.lastT, live.drops or 0,
+            math.floor((live.held or 0) + 0.5), tostring(live.heldBy)))
+    end
+    for index = 1, math.min(3, #ADDON.history) do
+        local r = ADDON.history[index]
+        Print(string.format("[BS] end #%d %s %ds: %s idle %ss dead=%s drops %d held %ss by %s", index, ADDON.Clock(r.clock),
+            math.floor(r.secs + 0.5), tostring(r.endWhy), tostring(r.endIdle), tostring(r.endDead or false), r.drops or 0,
+            tostring(r.held or 0), tostring(r.heldBy)))
+    end
     Print(string.format("[BS] names: PSN-IDs noted %d  known %d  show %s  own %s", ADDON.names.noted, ADDON.names.count,
         tostring(sv.showIds), ADDON.names.IdOf("player")))
     if group.lastError then
@@ -292,7 +331,7 @@ local function OnSlash(argument)
         sv.hud = not sv.hud
         ADDON.hud:Refresh()
     elseif command == "end" then
-        fights:Close(GetFrameTimeSeconds())
+        fights:Close(GetFrameTimeSeconds(), "cmd")
     elseif command == "clear" then
         ADDON.ClearHistory()
     else
@@ -336,6 +375,11 @@ local function OnPlayerActivated()
         if #startErrors > 0 then
             Print("[BS] start-up errors: " .. table.concat(startErrors, " | "))
         end
+        -- a library that loses group readings is named once, with what to do
+        local build = sv.share and ADDON.group.LibraryBuild()
+        if build and build < ADDON.group.FIXED_BUILD then
+            Print(string.format(L(SI_PBSBS_LGB_OLD), build))
+        end
     end
 end
 
@@ -350,6 +394,8 @@ local function OnAddOnLoaded(_, addonName)
 
     sv = ZO_SavedVars:NewAccountWide(SAVED_VARS_NAME, SAVED_VARS_VERSION, nil, ADDON.defaults)
     ADDON.sv = sv
+    -- replaced by stuckSec in 0.4.4 (a saved key stays in the file until it is cleared)
+    sv.idleSec = nil
     -- The history is the character's own.
     local store = ZO_SavedVars:NewCharacterIdSettings(SAVED_VARS_NAME, SAVED_VARS_VERSION, "history", { fights = {} })
     ADDON.history = store.fights
@@ -375,7 +421,7 @@ local function OnAddOnLoaded(_, addonName)
         em:AddFilterForEvent(ADDON.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
         em:RegisterForEvent(ADDON.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
         -- A loading screen ends the fight.
-        em:RegisterForEvent(ADDON.name, EVENT_PLAYER_DEACTIVATED, function() fights:Close(GetFrameTimeSeconds()) end)
+        em:RegisterForEvent(ADDON.name, EVENT_PLAYER_DEACTIVATED, function() fights:Close(GetFrameTimeSeconds(), "load") end)
     end)
     Step("settings", function()
         if ADDON.InitializeSettings then

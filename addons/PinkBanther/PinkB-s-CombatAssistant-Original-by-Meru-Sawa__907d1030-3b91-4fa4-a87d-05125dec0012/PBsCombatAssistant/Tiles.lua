@@ -47,6 +47,8 @@ local COLOR = {
 	run = { frame = { 0.42, 0.80, 1.00 }, digit = { 0.56, 0.88, 1.00 }, label = { 1, 1, 1 } },
 	warn = { frame = { 1.00, 0.84, 0.28 }, digit = { 1.00, 0.87, 0.36 }, label = { 1, 0.97, 0.88 } },
 	gone = { frame = { 0.78, 0.82, 0.90 }, digit = { 0.62, 0.66, 0.74 }, label = { 0.72, 0.75, 0.82 } },
+	-- a skill tile whose cooldown is over (Skills.lua): mint green, "OK"
+	ready = { frame = { 0.52, 0.94, 0.70 }, digit = { 0.62, 0.98, 0.78 }, label = { 1, 1, 1 } },
 }
 
 local sin, floor, min = math.sin, math.floor, math.min
@@ -74,7 +76,9 @@ end
 local DASH_PART = M.parts.dig_dash
 local DOT_PART = M.parts.dig_dot
 local OFF_PART = M.parts.dig_off
-local OFF, DASH = -2, -1
+local OK_PART = M.parts.dig_ok
+local OFF, DASH, READY = -2, -1, -3
+local ICON_U, ICON_Y = 34, 2 -- a skill tile's icon: its size and its distance from the tile's top (units)
 
 -- ---------------------------------------------------------------------------------------
 -- What a tile shows. Pure: the offline tests call it with made-up numbers.
@@ -119,6 +123,41 @@ local function Texture(name, parent, part, level)
 	return c
 end
 
+-- One tile: its controls under `parent`, named from `base`. labelPart = the atlas picture of its hand-written
+-- label; without one the tile has a skill icon instead (a texture of the game's, set by Skills.lua).
+local function NewTile(base, parent, kind, labelPart)
+	local root = WINDOW_MANAGER:CreateControl(base, parent, CT_CONTROL)
+	root:SetMouseEnabled(false)
+	local tile = {
+		kind = kind,
+		root = root,
+		labelPart = labelPart,
+		fill = Texture(base .. "Fill", root, M.parts.tile_fill, 10),
+		frame = Texture(base .. "Frame", root, M.parts.tile_frame, 11),
+		glyphs = {
+			Texture(base .. "Digit1", root, DIGIT_PART[0], 13),
+			Texture(base .. "Digit2", root, DIGIT_PART[0], 13),
+			Texture(base .. "Digit3", root, DIGIT_PART[0], 13),
+		},
+		parts = {}, -- the atlas pieces the glyphs show, left to right (filled again, never made anew)
+		count = 0,
+		state = nil, -- what it shows now; nil = not drawn yet
+		value = nil,
+		popAt = nil,
+		scale = 1,
+	}
+	if labelPart then
+		tile.label = Texture(base .. "Label", root, labelPart, 12)
+	else
+		local icon = WINDOW_MANAGER:CreateControl(base .. "Icon", root, CT_TEXTURE)
+		icon:SetDrawLayer(DL_CONTROLS)
+		icon:SetDrawLevel(12)
+		icon:SetMouseEnabled(false)
+		tile.icon = icon
+	end
+	return tile
+end
+
 local function Build(window)
 	view.window = window
 	view.box = WINDOW_MANAGER:CreateControl(WINDOW_NAME .. "Box", window, CT_CONTROL)
@@ -126,27 +165,7 @@ local function Build(window)
 	view.box:SetHidden(true)
 	tiles.box = view.box
 	for _, kind in ipairs(ORDER) do
-		local base = WINDOW_NAME .. kind
-		local root = WINDOW_MANAGER:CreateControl(base, view.box, CT_CONTROL)
-		root:SetMouseEnabled(false)
-		tiles.list[kind] = {
-			kind = kind,
-			root = root,
-			fill = Texture(base .. "Fill", root, M.parts.tile_fill, 10),
-			frame = Texture(base .. "Frame", root, M.parts.tile_frame, 11),
-			label = Texture(base .. "Label", root, M.parts[LABEL_PART[kind]], 12),
-			glyphs = {
-				Texture(base .. "Digit1", root, DIGIT_PART[0], 13),
-				Texture(base .. "Digit2", root, DIGIT_PART[0], 13),
-				Texture(base .. "Digit3", root, DIGIT_PART[0], 13),
-			},
-			parts = {}, -- the atlas pieces the glyphs show, left to right (filled again, never made anew)
-			count = 0,
-			state = nil, -- what it shows now; nil = not drawn yet
-			value = nil,
-			popAt = nil,
-			scale = 1,
-		}
+		tiles.list[kind] = NewTile(WINDOW_NAME .. kind, view.box, kind, M.parts[LABEL_PART[kind]])
 	end
 end
 
@@ -161,8 +180,8 @@ end
 local function StepOf(part)
 	if part == DOT_PART then
 		return DOT_STEP
-	elseif part == OFF_PART then
-		return OFF_PART.w * 0.8
+	elseif part == OFF_PART or part == OK_PART then
+		return part.w * 0.8
 	end
 	return DIGIT_STEP
 end
@@ -179,8 +198,12 @@ local function PlaceTile(tile, unit, k)
 	end
 	at(tile.fill, -g, -g, M.parts.tile_fill.w * unit, M.parts.tile_fill.h * unit)
 	at(tile.frame, -g, -g, M.parts.tile_frame.w * unit, M.parts.tile_frame.h * unit)
-	local lp = M.parts[LABEL_PART[tile.kind]]
-	at(tile.label, (T.w - lp.w) / 2 * unit, LABEL_Y * unit, lp.w * unit, lp.h * unit)
+	local lp = tile.labelPart
+	if lp then
+		at(tile.label, (T.w - lp.w) / 2 * unit, LABEL_Y * unit, lp.w * unit, lp.h * unit)
+	else
+		at(tile.icon, (T.w - ICON_U) / 2 * unit, ICON_Y * unit, ICON_U * unit, ICON_U * unit)
+	end
 	-- the glyphs side by side, each taking its step, the row centred; a picture is wider than its step (outline)
 	local cy = (DIGIT_Y + DIGIT_PART[0].h / 2) * unit
 	local total = 0
@@ -216,6 +239,8 @@ local function Spell(tile, state, value)
 	local p = tile.parts
 	if value == OFF then
 		p[1], tile.count = OFF_PART, 1
+	elseif value == READY then
+		p[1], tile.count = OK_PART, 1
 	elseif value == DASH then
 		p[1], tile.count = DASH_PART, 1
 	elseif state == "warn" then
@@ -233,7 +258,9 @@ local function Show(tile, state, value, unit)
 	if state ~= tile.state then
 		local c = COLOR[state]
 		Tint(tile.frame, c.frame)
-		Tint(tile.label, c.label)
+		if tile.label then
+			Tint(tile.label, c.label) -- a skill icon is tinted by Skills.lua
+		end
 		for _, g in ipairs(tile.glyphs) do
 			Tint(g, c.digit)
 		end
@@ -249,6 +276,19 @@ local function Show(tile, state, value, unit)
 		PlaceTile(tile, unit, tile.scale)
 	end
 end
+
+-- The pieces Skills.lua builds its row of skill tiles from: the same pictures, colours and drawing.
+A.MeruKit = {
+	NewTile = NewTile,
+	Place = PlaceTile,
+	Show = Show,
+	OFF = OFF,
+	DASH = DASH,
+	READY = READY,
+	GAP = GAP,
+	POP_S = POP_S,
+	POP_GROW = POP_GROW,
+}
 
 -- The row: the tiles whose switch is on, side by side; the window is anchored by its bottom centre.
 local function Layout()
@@ -413,6 +453,10 @@ function A:TilesUpdateState()
 	elseif not want and tiles.ticking then
 		tiles.ticking = false
 		em:UnregisterForUpdate(TICK_NAME)
+	end
+	-- the skill tiles depend on the same things (a fight, death, the switch)
+	if self.SkillsUpdateState then
+		self:SkillsUpdateState()
 	end
 end
 

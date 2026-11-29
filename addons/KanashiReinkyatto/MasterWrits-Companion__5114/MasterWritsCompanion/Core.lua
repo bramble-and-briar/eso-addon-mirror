@@ -1,7 +1,8 @@
-MWC = {
+-- The one global: MasterWritsCompanion. Every file starts with a local reference to it.
+local MWC = {
   name = "MasterWritsCompanion",
   -- Shown in both window titles; keep in step with Version in the manifest.
-  VERSION = "0.4.7b",
+  VERSION = "0.4.8b",
   -- The dev build keeps the log (MWC.Log, MWC.Timed); the release build keeps nothing, so playing with the
   -- addon enabled saves no data. The release zip is built with this set to false.
   DEV = false,
@@ -9,6 +10,7 @@ MWC = {
   BAG_RESERVE = 4,
   COLOR = { RED = "FF5555", GREEN = "55FF55", GREY = "999999", YELLOW = "FFDD44", BLUE = "5AAEFF", ORANGE = "F0B44C", PURPLE = "B48CFF" },
 }
+MasterWritsCompanion = MWC
 
 local SV_DEFAULTS = {
   includeBag = true,
@@ -34,8 +36,7 @@ function MWC.Log(fmt, ...)
   if not MWC.DEV or not MWC.sv then return end
   local log = MWC.sv.log or {}
   MWC.sv.log = log
-  local ok, text = pcall(string.format, fmt, ...)
-  table.insert(log, string.format("%s %s", os.date("%Y-%m-%d %H:%M:%S"), ok and text or tostring(fmt)))
+  table.insert(log, string.format("%s %s", os.date("%Y-%m-%d %H:%M:%S"), string.format(fmt, ...)))
   while #log > LOG_LIMIT do
     table.remove(log, 1)
   end
@@ -61,6 +62,16 @@ end
 
 function MWC.ItemName(link)
   return zo_strformat("<<C:1>>", GetItemLinkName(link))
+end
+
+-- The one order of writs, for crafting and for ties in the list: item name, then set, style and trait (the trait's
+-- own name, such as Divines, not its stone), A-Z. Returns true or false, or nil when all four are the same.
+local WRIT_ORDER_FIELDS = { "name", "setName", "styleName", "traitName" }
+function MWC.WritOrder(a, b)
+  for _, field in ipairs(WRIT_ORDER_FIELDS) do
+    local x, y = zo_strlower(a[field] or ""), zo_strlower(b[field] or "")
+    if x ~= y then return x < y end
+  end
 end
 
 -- Puts an item link into the chat input the way the game does it: style "brackets", default text.

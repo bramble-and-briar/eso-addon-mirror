@@ -1,70 +1,163 @@
--- 日本語文字列 (Combat Bar 独自文)
-CombatBar = CombatBar or {}
-CombatBar.LJP = {
-    PANEL_NAME = "Combat Bar",
-    PANEL_DESC = "自分のスキル効果時間・ULT・クイックスロット・キャスト・GCDを表示します。",
-    ENABLE_ALL = "Combat Barを有効にする",
-    LANGUAGE = "言語 (/reloaduiで反映)",
-    LANG_AUTO = "自動", LANG_JP = "日本語", LANG_EN = "English",
-    SUB_GENERAL = "一般", SUB_BARS = "バー表示", SUB_INACTIVE = "非アクティブバー",
-    SUB_TIMER = "タイマー", SUB_HIGHLIGHT = "ハイライト", SUB_ULT = "ULT",
-    SUB_QS = "クイックスロット", SUB_CAST = "キャスト/チャネル", SUB_GCD = "GCDトラッカー",
-    SUB_WIDGET = "浮遊エフェクトウィジェット", SUB_EFFECTID = "スキル別 効果ID設定",
-    SUB_PRESET = "プリセット / 保存",
-    SHOW_FRONT = "標準バー上に効果時間を表示",
-    SHOW_BACK = "標準バーの上にもう一方のバーを表示",
-    MANAGE_STD = "標準アクションバーを移動する (どちらか一方のアドオンだけで管理)",
-    STD_X = "標準バー 横位置", STD_Y = "標準バー 縦位置",
-    BACK_X = "もう一方のバー 横位置", BACK_Y = "もう一方のバー 縦位置", BACK_SCALE = "もう一方のバー サイズ(%)",
-    INACTIVE_ALPHA = "非アクティブバーの不透明度(%)", INACTIVE_DESAT = "非アクティブバーの彩度低下(%)",
-    DUR_MIN = "この秒数より短い効果は非表示", DUR_MAX = "この秒数より長い効果は非表示",
-    TIMER_SIZE = "タイマー文字サイズ", DECIMAL_BELOW = "小数点を表示する残り秒数 (0=表示しない)",
-    EXPIRE_START = "終了間近の色にする残り秒数", EXPIRE_COLOR = "終了間近の色", TIMER_COLOR = "タイマーの色",
-    STACK_SHOW = "スタック数を表示", STACK_SIZE = "スタック文字サイズ", STACK_COLOR = "スタック数の色",
-    HL_SHOW = "効果中のスキルをハイライト", HL_COLOR = "ハイライト色",
-    HL_EXPIRE = "終了間近でハイライト色を変える", HL_EXPIRE_COLOR = "終了間近のハイライト色",
-    ULT_VALUE = "ULT蓄積量を表示", ULT_MODE = "ULT蓄積量の表示形式",
-    ULT_MODE1 = "現在値のみ", ULT_MODE2 = "発動可能になるまで 現在/必要量", ULT_MODE3 = "常に 現在/必要量",
-    ULT_SIZE = "ULT文字サイズ", ULT_USABLE_COLOR = "発動可能時の色", ULT_COLOR = "通常時の色",
-    ULT_DURATION = "ULT使用後の効果時間を表示",
-    QS_TIMER = "クイックスロットのクールダウンを表示", QS_COUNT = "クイックスロットの残数を表示", QS_SIZE = "クイックスロット文字サイズ",
-    CAST_SHOW = "キャスト/チャネル時間を表示", CAST_COLOR = "キャスト表示の色",
-    GCD_ENABLE = "GCDトラッカーを表示", GCD_X = "GCD 横位置", GCD_Y = "GCD 縦位置",
-    GCD_W = "GCD 幅", GCD_H = "GCD 高さ", GCD_COLOR = "GCDの色",
-    WIDGET_ADD_SKILL = "追加するスキル", WIDGET_ADD = "ウィジェットを追加", WIDGET_EDIT = "編集するウィジェット",
-    WIDGET_X = "ウィジェット 横位置", WIDGET_Y = "ウィジェット 縦位置", WIDGET_SIZE = "ウィジェット サイズ",
-    WIDGET_REMOVE = "ウィジェットを削除", WIDGET_INACTIVE = "効果が無い時の不透明度(%)", WIDGET_NONE = "(なし)",
-    WIDGET_DESC = "スキル1つの効果時間を、画面上の好きな位置に浮かせて表示します。位置はスライダーで調整します。",
-    EFFID_SKILL = "スキル", EFFID_VALUE = "効果ID (数字)", EFFID_SET = "保存", EFFID_CLEAR = "解除",
-    EFFID_REFRESH = "スキル一覧を更新", EFFID_DESC = "通常は能力IDまたは能力名で自動的に対応づけます。タイマーが出ないスキルだけ設定してください。",
-    PRESET_PVE = "PvEプリセットを適用", PRESET_PVP = "PvPプリセットを適用", RESET_ALL = "全設定を初期化",
-    RESET_DONE = "設定を初期化しました。", PRESET_DONE = "プリセットを適用しました。",
-    FAB_DETECTED = "Fancy Action Bar+を検出したため、二重表示を避けて標準バー管理ともう一方のバー表示をOFFにしました。",
-    RELOAD_NOTE = "一部の変更は/reloaduiで反映されます。",
-    -- v1.1.0 追加・名称変更
-    SUB_GENERAL = "一般設定", SUB_RES = "HP・MP・STバー", SUB_BARS = "アクションバー",
-    SUB_TIMER = "スキル効果タイマー", SUB_ULT = "ULT表示",
-    SUB_QS = "ポーション・アイテム表示", SUB_CAST = "スキル発動時間表示", SUB_GCD = "スキル再使用時間表示",
-    SUB_WIDGET = "スキル効果の個別表示", SUB_EFFECTID = "スキル効果の手動登録",
-    SUB_DESIGN = "デザイン設定", SUB_PRESET = "プリセット・設定保存",
-    D_GENERAL = "Combat Bar全体のON/OFFと言語を設定します。自分の状態と自分のスキル効果だけを表示するアドオンです。",
-    D_RES = "自分のHP・MP・STをバーで表示します。3本それぞれ独立して、表示・位置・大きさ・色を変えられます。",
-    D_BARS = "アクションバー上の効果時間表示と、もう一方のバー(裏表)の表示を設定します。",
-    D_TIMER = "自分のスキル効果の残り時間・スタック数・ハイライトを設定します。敵に付いた効果は表示しません。",
-    D_ULT = "ULTの蓄積量と、ULT使用後の効果時間を設定します。",
-    D_QS = "使用したポーションやクイックスロットアイテムの残数、再使用可能になるまでの時間を表示します。",
-    D_CAST = "詠唱やチャネルが必要なスキルについて、発動完了までの時間を表示します。",
-    D_GCD = "スキル使用後の短い再使用待ち時間をゲージで表示します。",
-    D_WIDGET = "選択した自分のスキルの効果時間を、通常のアクションバーとは別の場所に表示します。位置はスライダーで調整します。",
-    D_EFFID = "自動認識できない自分のスキル効果について、対応する効果IDを手動で登録します。セット効果や装備Procを登録する機能ではありません。",
-    D_DESIGN = "ROYAL CYBER(黒・金・シアン)の見た目を調整します。",
-    D_PRESET = "PvE/PvP向けの推奨設定を適用します。初期化は全設定を元に戻します。",
-    RES_HP = "HP(体力)", RES_MP = "MP(マジカ)", RES_ST = "ST(スタミナ)",
-    RES_SHOW = "このバーを表示", RES_X = "横位置(アクションバー左端から)", RES_Y = "縦位置",
-    RES_W = "幅", RES_H = "高さ", RES_COLOR = "バーの色", RES_BG = "背景色", RES_ALPHA = "不透明度(%)",
-    RES_VALUE = "数値を表示 (現在値/最大値)", RES_PERCENT = "%を表示", RES_LABEL = "ラベル(HP/MP/ST)を表示", RES_FONT = "文字サイズ",
-    DESIGN_FRAME = "金色の枠線を表示", DESIGN_GLOW = "シアンの発光の強さ(%)",
-    PREVIEW_X = "プレビュー位置 横", PREVIEW_Y = "プレビュー位置 縦",
-    PREVIEW_TITLE = "プレビュー (ダミー表示。実際の効果は反映されません)",
-    PREVIEW_BACK = "もう一方のバー", PREVIEW_UNAVAILABLE = "取得不可",
+-- Japanese translations
+local strings =
+{
+
+    CBAR_SUBMENU_GENERAL = "|cFFFACD一般|r",
+    CBAR_SUBMENU_CUSTOMUI = "|cFFFACDUIカスタマイズ|r",
+    CBAR_SUBMENU_TIMER = "|cFFFACDタイマー表示|r",
+    CBAR_SUBMENU_TIMERKB = "|cFFFACDキーボードUI|r",
+    CBAR_SUBMENU_DECIMALS = "|cFFFACDタイマー小数点|r",
+    CBAR_SUBMENU_MISC = "|cFFFACDその他|r",
+
+    -- Timer descriptions
+    CBAR_SUBMENU_TIMER_DESC = "タイマー、スタック、ターゲットカウントの表示サイズと位置を調整できます。\n設定はキーボードUIとゲームパッドUIでそれぞれ個別に設定でき、現在のUIモードに関係なく変更できます。\nタイマーの小数点オプションは両方のUIモードに適用されます",
+    CBAR_SUBMENU_TIMERKB_DESC = "キーボードUIのタイマー表示設定",
+    CBAR_SUBMENU_STACKKB_DESC = "キーボードUIのスタックカウンター表示設定",
+    CBAR_SUBMENU_TARGETKB_DESC = "キーボードUIのターゲットカウンター表示設定",
+
+    -- Categories
+    CBAR_CAT_FBVISUAL = "[ |cffdf80フロントバーの表示|r ]",
+    CBAR_CAT_BBVISUAL = "[ |cffdf80バックバーの表示|r ]",
+    CBAR_CAT_HOTKEY = "[ |cffdf80ホットキーテキスト|r ]",
+    CBAR_CAT_FRAMES = "[ |cffdf80ボタンフレーム|r ]",
+    CBAR_CAT_HIGHLIGHT = "[ |cffdf80アクティブスキルのハイライト|r ]",
+    CBAR_CAT_ARROW = "[ |cffdf80アクティブバーの矢印|r ]",
+    CBAR_CAT_MARKER = "[ |cffdf80敵マーカー|r ]",
+    CBAR_CAT_DEBUG = "[ |cffdf80デバッグ|r ]",
+
+    -- Category descriptions
+    CBAR_CAT_FRAMES_DESC = "キーボードUIのみ。",
+    CBAR_CAT_ARROW_DESC = "矢印表示ボタンをクリックした後、武器を切り替えて変更を反映させてください。",
+    CBAR_CAT_MARKER_DESC = "はい... これはUntauntedから完全に拝借しました。",
+
+    -- Alpha settings
+    CBAR_ALPHA_NAME = "非アクティブバーの透明度",
+    CBAR_ALPHA_TT = "高い値 = より不透明。\n低い値 = より透明。",
+
+    CBAR_APPLY_ACTIVE_ALPHA_NAME = "アクティブバーの透明度を適用",
+    CBAR_APPLY_ACTIVE_ALPHA_TT = "アクティブバーの透明度の上書きを許可します。ターゲット指定スキルが使用可能であることをベースゲームが示す方法と競合することに注意してください。",
+
+    CBAR_APPLY_ACTIVE_DESAT_NAME = "アクティブバーの彩度を適用",
+    CBAR_APPLY_ACTIVE_DESAT_TT = "アクティブバーの彩度/グレースケールの上書きを許可します。ターゲット指定スキルが使用可能であることをベースゲームが示す方法と競合することに注意してください。",
+
+    CBAR_ALPHA_USABLE_NAME = "使用可能スキルの透明度",
+    CBAR_ALPHA_USABLE_TT = "スキルが使用可能なときのアイコン不透明度。\n100はベースゲームの既定値です。",
+
+    -- Desaturation settings
+    CBAR_DESAT_NAME = "非アクティブバーの彩度",
+    CBAR_DESAT_TT = "高い値 = よりグレー。\n低い値 = より色鮮やか。",
+
+    CBAR_TINT_INACTIVE_NAME = "非アクティブバーの色調",
+    CBAR_TINT_INACTIVE_TT = "非アクティブ（バック）バーのアイコン色調。\n白は色相を変えません。",
+
+    CBAR_ALPHA_UNUSABLE_NAME = "使用不可スキルの透明度",
+    CBAR_ALPHA_UNUSABLE_TT = "スキルが使用不可のときのアイコン不透明度。\n57はベースゲームの既定値です。",
+
+    CBAR_DESAT_USABLE_NAME = "使用可能スキルの彩度",
+    CBAR_DESAT_USABLE_TT = "スキルが使用可能なときのグレースケール。\n0はベースゲームの既定値です。",
+
+    CBAR_DESAT_UNUSABLE_NAME = "使用不可スキルの彩度",
+    CBAR_DESAT_UNUSABLE_TT = "スキルが使用不可のときのグレースケール。\n100はクールダウン時のベースゲーム既定値です。",
+
+    CBAR_APPLY_ACTIVE_TINT_NAME = "アクティブバーのアイコン色調を適用",
+    CBAR_APPLY_ACTIVE_TINT_TT = "アイコンの色調上書きを許可します。ベースゲームは多くの使用不可スキルに暗いグレーの色調（彩度ではなく）を使用します。",
+    CBAR_TINT_USABLE_NAME = "使用可能スキルの色調",
+    CBAR_TINT_USABLE_TT = "スキルが使用可能なときのアイコン色。\n白はベースゲームの既定値です。",
+    CBAR_TINT_UNUSABLE_NAME = "使用不可スキルの色調",
+    CBAR_TINT_UNUSABLE_TT = "スキルが使用不可のときのアイコン色。\n暗いグレー（30%）はコスト不足時のベースゲーム既定値です。",
+
+    CBAR_OVERLAY_FRAME_ACTIVE_NAME = "アクティブバー フレームの透明度",
+    CBAR_OVERLAY_BG_ACTIVE_NAME = "アクティブバー ボタン背景の透明度",
+    CBAR_OVERLAY_FRAME_INACTIVE_NAME = "非アクティブバー フレームの透明度",
+    CBAR_OVERLAY_BG_INACTIVE_NAME = "非アクティブバー ボタン背景の透明度",
+    CBAR_BUTTON_BACKDROP_ALPHA_TT = "スキルアイコン背面の背景の不透明度。\n高い値 = より不透明。\n低い値 = より透明。",
+    CBAR_FRAME_BORDER_ALPHA_TT = "ボタンフレームの不透明度。\nカスタムフレーム表示が有効な場合のみ適用されます。\n高い値 = より不透明。\n低い値 = より透明。",
+
+    -- Hotkey settings
+    CBAR_HOTKEY_NAME = "ホットキーを表示",
+    CBAR_HOTKEY_TT = "アクションバーの下にホットキーを表示します。",
+
+    -- Frame settings
+    CBAR_FRAME_NAME = "フレームを表示",
+    CBAR_FRAME_TT = "アクションバーのボタンの周りにフレームを表示します。",
+    CBAR_FRAME_COLOR = "フレームの色",
+
+    -- Highlight settings
+    CBAR_HIGHLIGHT_NAME = "ハイライトを表示",
+    CBAR_HIGHLIGHT_TT = "アクティブなスキルがハイライト表示されます。",
+    CBAR_HIGHLIGHT_COLOR = "ハイライトの色",
+
+    -- Arrow settings
+    CBAR_ARROW_NAME = "矢印を表示",
+    CBAR_ARROW_TT = "現在アクティブなバーの近くに矢印を表示します。",
+    CBAR_ARROW_COLOR = "矢印の色",
+    CBAR_ARROW_ADJUSTQS_NAME = "クイックスロットの位置を調整",
+    CBAR_ARROW_ADJUSTQS_TT = "矢印が非表示の場合、クイックスロットをアクションバーに近づけます。\nキーボードUIのみ。",
+
+    -- Timer font settings
+    CBAR_TIMER_FONTKB_TT = "キーボードUIのタイマーフォント。",
+    CBAR_TIMER_STYLEKB_TT = "キーボードUIのタイマー数字の縁取り効果。",
+    CBAR_STACK_FONTKB_TT = "キーボードUIのスタックカウンターフォント。",
+    CBAR_STACK_STYLEKB_TT = "キーボードUIのスタックカウンターの縁取り効果。",
+    CBAR_TARGET_FONTKB_TT = "キーボードUIのターゲットカウンターフォント。",
+    CBAR_TARGET_STYLEKB_TT = "キーボードUIのターゲットカウンターの縁取り効果。",
+
+    -- Gamepad font settings
+    CBAR_TIMER_FONTGP_TT = "ゲームパッドUIのタイマーフォント。",
+    CBAR_TIMER_STYLEGP_TT = "ゲームパッドUIのタイマー数字の縁取り効果。",
+    CBAR_STACK_FONTGP_TT = "ゲームパッドUIのスタックカウンターフォント。",
+    CBAR_STACK_STYLEGP_TT = "ゲームパッドUIのスタックカウンターの縁取り効果。",
+    CBAR_TARGET_FONTGP_TT = "ゲームパッドUIのターゲットカウンターフォント。",
+    CBAR_TARGET_STYLEGP_TT = "ゲームパッドUIのターゲットカウンターの縁取り効果。",
+
+    -- Timer settings
+    CBAR_TIMER_FONT = "タイマーフォント",
+    CBAR_TIMER_SIZE = "タイマーサイズ",
+    CBAR_TIMER_STYLE = "タイマースタイル",
+    CBAR_TIMER_Y_NAME = "タイマーの高さを調整",
+    CBAR_TIMER_Y_TT = "タイマーを [<- 下] または [上 ->] に移動",
+
+    -- Stack settings
+    CBAR_STACK_FONT = "スタックカウンターフォント",
+    CBAR_STACK_SIZE = "スタックカウンターサイズ",
+    CBAR_STACK_STYLE = "スタックカウンタースタイル",
+    CBAR_STACK_X_NAME = "スタックの位置を調整",
+    CBAR_STACK_X_TT = "スタックカウンターを [<- 左] または [右 ->] に移動",
+
+    -- Target settings
+    CBAR_TARGET_FONT = "ターゲットカウンターフォント",
+    CBAR_TARGET_SIZE = "ターゲットカウンターサイズ",
+    CBAR_TARGET_STYLE = "ターゲットカウンタースタイル",
+    CBAR_TARGET_X_NAME = "ターゲットの位置を調整",
+    CBAR_TARGET_X_TT = "ターゲットカウンターを [<- 左] または [右 ->] に移動",
+
+    -- Decimal settings
+    CBAR_DECIMAL_CHOICE_NAME = "タイマー小数点を有効化",
+    CBAR_DECIMAL_CHOICE_TT = "常に = タイマーがアクティブな場合、常に小数点を表示します。\n終了時 = より多くのオプションを有効にします。\n表示しない = 表示しません。",
+    CBAR_DECIMAL_THOLD_NAME = "小数点表示のしきい値",
+    CBAR_DECIMAL_THOLD_TT = "タイマーの残り時間が選択した秒数を下回ると小数点が表示されます",
+
+    -- Expiry settings
+    CBAR_EXPIRE_NAME = "終了時のタイマーの色を変更",
+    CBAR_EXPIRE_TT = "持続時間が終了に近づくとタイマーの色が変更されます。",
+    CBAR_EXPIRE_THOLD_NAME = "終了時のしきい値",
+    CBAR_EXPIRE_THOLD_TT = "設定が有効な場合、タイマーの残り時間が選択した秒数を下回ると色が変更されます",
+    CBAR_EXPIRE_COLOR = "終了時のタイマーの色",
+
+    -- Marker settings
+    CBAR_MARKER_NAME = "敵マーカーを表示",
+    CBAR_MARKER_TT = "現在戦闘中の敵の頭上に赤い矢印を表示します。",
+    CBAR_MARKER_SIZE = "敵マーカーのサイズ",
+
+    -- Debug settings
+    CBAR_DBG_NAME = "デバッグモード",
+    CBAR_DBG_TT = "チャットにスキル更新イベントを表示します（|cFF0000スパム警告！|r）。",
+
+    -- Disclaimer
+    CBAR_DISCLAIMER = "すべての功績は |cFFFF00@andy.s|r の素晴らしい仕事とコミュニティへの献身に帰属します。\n最初は個人的なニーズに合わせていくつかのカスタマイズ変更を行い、これらの調整を可能にするオプションを追加しただけでした。\nスキルタイマーのトラッキング機能は Solinur と Phinix の仕事にインスパイアされており、私が知っているすべてのことは彼らのコードを読むことから学びました（そしてまだ学ぶべきことがたくさんあります）。",
+
 }
+
+for stringId, stringValue in pairs(strings) do
+    SafeAddString(_G[stringId], stringValue, 2)
+end

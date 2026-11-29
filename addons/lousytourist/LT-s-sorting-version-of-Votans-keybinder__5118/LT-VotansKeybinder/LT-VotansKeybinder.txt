@@ -1,7 +1,7 @@
 ## Title: LT-VotansKeybinder
 ## Author: votan and LT
 ## Description: Adds checkboxes to key-bind dialog for user-account-wide key-bindings, and alphabetizes the lists
-## APIVersion: 101048 101049 101051
+## APIVersion:  101049 101051
 ## Version: 26.11.26
 ## OptionalDependsOn: libAddonKeybinds>=6
 ## SavedVariables: LT-VotansKeybinder_Data

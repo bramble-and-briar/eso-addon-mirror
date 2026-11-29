@@ -10,12 +10,20 @@
       <Action name="ALTHI_MINIMIZE"><Down>ALTHarvestItems:ToggleMinimized()</Down></Action>
       <Action name="ALTHI_SURVEY_MINIMIZE"><Down>ALTHarvestItems:ToggleSurveyFoldShortcut()</Down></Action>
       <Action name="ALTHI_SURVEYS"><Down>ALTHarvestItems:OpenSurveyShortcut()</Down></Action>
+      <Action name="ALTHARVESTITEMS_SURVEY_VALUE"><Down>ALTHarvestItems:ToggleSurveyValue()</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_ADD"><Down>ALTHarvestItems:AddWaymark()</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_REMOVE"><Down>ALTHarvestItems:RemoveWaymark()</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_LEFT"><Down>ALTHarvestItems:TurnWaymark(-15)</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_RIGHT"><Down>ALTHarvestItems:TurnWaymark(15)</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_ALIGN"><Down>ALTHarvestItems:AlignWaymark()</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_TOGGLE"><Down>ALTHarvestItems:SetWaymarksVisible(not ALTHarvestItems:WaymarkState().enabled)</Down></Action>
     </Category>
   </Layer>
   <Layer name="ALTHarvestItemsDialogs" allowFallthrough="true">
     <Category>
       <Action name="ALTHARVESTITEMS_DIALOG_BACK" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_NEGATIVE"><Down>return ALTHarvestItems:HandleDialogEscape()</Down></Action>
       <Action name="ALTHARVESTITEMS_DIALOG_EXIT" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_EXIT"><Down>return ALTHarvestItems:HandleDialogEscape()</Down></Action>
+      <Action name="ALTHARVESTITEMS_DIARY_MODE_EXIT" hideAction="true" rebindable="false" inheritsBindFrom="TOGGLE_GAME_CAMERA_UI_MODE"><Down>return ALTHarvestItems:HandleDiaryCloseAction()</Down></Action>
       <Action name="ALTHARVESTITEMS_DIALOG_SYSTEM" hideAction="true" rebindable="false" inheritsBindFrom="TOGGLE_SYSTEM"><Down>return ALTHarvestItems:HandleDialogEscape()</Down></Action>
     </Category>
   </Layer>

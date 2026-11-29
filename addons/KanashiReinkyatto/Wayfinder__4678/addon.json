@@ -26,7 +26,7 @@
     "Wayfinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4678/",
-  "fingerprint": "5fb1eb126a020308d9b0e1e820b2ada3feb344c392327cf15645ad26ce0002b5",
+  "fingerprint": "1c9c3e1a452c80ad2e0b67c463d0609535028c4642feffceedfcee64e1b84d72",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16545.png",
     "https://cdn-eso.mmoui.com/preview/pvw16546.png",
@@ -42,11 +42,11 @@
   "source_id": "4678",
   "source_url": "https://www.esoui.com/downloads/info4678-Wayfinder.html",
   "stats": {
-    "downloads": 455,
+    "downloads": 492,
     "favorites": 3,
-    "monthly_downloads": 65
+    "monthly_downloads": 92
   },
   "title": "Wayfinder",
-  "updated_at": 1795714931000,
-  "version": "1.2.0"
+  "updated_at": 1795885811000,
+  "version": "1.2.1"
 }

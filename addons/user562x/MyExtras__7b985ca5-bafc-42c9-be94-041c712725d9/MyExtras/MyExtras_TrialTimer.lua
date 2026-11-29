@@ -424,7 +424,7 @@ function TT:SubmenuOption()
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerShow,
                 tooltip = "Shows your trial's time, vitality and score on screen while you're in a trial. "
-                       .. "It also works in arenas, and stays up after the trial ends until you leave.",
+                       .. "It also works in arenas and stays up after the trial ends until you leave.",
                 getFunc = function() return SV().trialTimerShow end,
                 setFunc = function(val)
                     SV().trialTimerShow = val
@@ -503,6 +503,7 @@ function TT:SubmenuOption()
                         type    = "colorpicker",
                         name    = ME.RainbowText("Text Color"),
                         default = DEFAULTS.trialTimerColor,
+                        tooltip = "The color of your timer's text.",
                         sample  = function()
                             local r, g, b = TextColor()
                             return SampleText(), SampleFont(), r, g, b

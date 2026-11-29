@@ -1,9 +1,10 @@
 -- Skill tracking window. Flat panels in the Zera palette: pick a skill, see
 -- in plain words what its timers show, optionally set your own, and find
 -- effect IDs by casting. Built on first open; nothing runs in normal play.
-function ZeraUIAttachStudio(A)
+local translate=ZeraUI.Translate
+function ZeraUI.AttachStudio(A)
     local WM=WINDOW_MANAGER
-    local T=ZeraUITracker
+    local T=ZeraUI.Tracker
     local PRIMARY=HOTBAR_CATEGORY_PRIMARY or 0
     local BACKUP=HOTBAR_CATEGORY_BACKUP or 1
     local WEREWOLF=HOTBAR_CATEGORY_WEREWOLF
@@ -12,14 +13,25 @@ function ZeraUIAttachStudio(A)
     local ROWS=6
     local ROW_H=34
     -- Palette (pale cream; text is dark ink)
-    local CREAM={.906,.875,.800,1}; local CARD={.941,.914,.855,1}; local FIELD={.886,.847,.761,1}
-    local INK={.086,.086,.086,1}; local INK_SOFT={.33,.32,.30,1}
-    local YELLOW={.953,.800,.310,1}; local TEAL={.373,.776,.682,1}; local CORAL={.871,.353,.447,1}; local BLUE={.365,.604,.827,1}
-    local LINKED={.835,.953,.910,1}; local WARN_FILL={.980,.878,.855,1}
+    local CREAM={.906,.875,.800,1}
+    local CARD={.941,.914,.855,1}
+    local FIELD={.886,.847,.761,1}
+    local INK={.086,.086,.086,1}
+    local INK_SOFT={.33,.32,.30,1}
+    local YELLOW={.953,.800,.310,1}
+    local TEAL={.373,.776,.682,1}
+    local CORAL={.871,.353,.447,1}
+    local BLUE={.365,.604,.827,1}
+    local LINKED={.835,.953,.910,1}
+    local WARN_FILL={.980,.878,.855,1}
     -- Semantic text colors used by the logic below
-    local TEXT=INK; local MUTED=INK_SOFT; local GREEN={.067,.525,.369,1}; local CYAN={.13,.40,.66,1}; local AMBER={.70,.36,.04,1}
+    local TEXT=INK
+    local MUTED=INK_SOFT
+    local GREEN={.067,.525,.369,1}
+    local CYAN={.13,.40,.66,1}
+    local AMBER={.70,.36,.04,1}
     local TIP_GOLD={.95,.78,.36,1}
-    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and ZeraUITranslate and ZeraUITranslate(text) or text end
+    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and translate(text) or text end
     local function fmt(text,...) return string.format(tr(text),...) end
     -- Rajdhani ships with Zera UI (Fonts.xml); ESO's bold font if it is missing.
     local RAJ_SEMI,RAJ_BOLD="ZeraUI/fonts/Rajdhani-SemiBold-OL.slug","ZeraUI/fonts/Rajdhani-Bold-OL.slug"
@@ -141,11 +153,7 @@ function ZeraUIAttachStudio(A)
     -- Text input on ESO's own edit template, inside a sunken ink-edged field.
     local function input(parent,x,y,w,chars)
         local bg=fill(parent,x,y,w,30,FIELD,INK,2,2)
-        local box
-        if WM.CreateControlFromVirtual then
-            local ok,created=pcall(WM.CreateControlFromVirtual,WM,nil,bg,"ZO_DefaultEditForBackdrop")
-            if ok then box=created end
-        end
+        local box=WM:CreateControlFromVirtual(nil,bg,"ZO_DefaultEditForBackdrop")
         if not box then
             box=WM:CreateControl(nil,bg,CT_EDITBOX)
             box:SetAnchor(TOPLEFT,bg,TOPLEFT,7,5); box:SetAnchor(BOTTOMRIGHT,bg,BOTTOMRIGHT,-7,-5)
@@ -478,7 +486,7 @@ function ZeraUIAttachStudio(A)
         A.tracker:ClearRule(key)
         if A.settings.procRules then A.settings.procRules[key]=nil end
         if A.settings.trackingPolicies then A.settings.trackingPolicies[key]=nil end
-        A:ApplySettings(); A:RefreshSlots()
+        A:ApplySettings()
         if CALLBACK_MANAGER and A.settingsPanel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel",A.settingsPanel) end
         if key==S.key then loadSkill() end
         A:RefreshStudioRules()

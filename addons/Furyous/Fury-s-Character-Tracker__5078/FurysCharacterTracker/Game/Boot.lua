@@ -124,6 +124,7 @@ local function OnAddOnLoaded(_, addonName)
 
     -- Account-wide, split per megaserver: NA and EU are different rosters.
     CT.sv = ZO_SavedVars:NewAccountWide("FuryCT_SV", 1, nil, CT.defaults, GetWorldName())
+    CT.Theme.UseSaved(CT.sv)   -- keeps the "Command Center isn't installed" panel's choice (Theme.lua)
     CT.home = { world = GetWorldName(), account = GetDisplayName() }
     CT.view = CT.home
 

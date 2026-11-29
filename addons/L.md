@@ -181,7 +181,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibGroupUIReload](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibGroupUIReload__4403) | sirinsidiator | PC / Mac | 2.0.0 |
 | [LibGuildRoster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ghostbane/LibGuildRoster__2784) | ghostbane | PC / Mac | 1.0.4 |
 | [LibHandler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/LibHandler__3156) | zelenin | PC / Mac | 0.0.3 |
-| [LibHarvensAddonSettings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Harven/LibHarvensAddonSettings__584) | Harven | PC / Mac | 2.2.1 |
+| [LibHarvensAddonSettings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Harven/LibHarvensAddonSettings__584) | Harven | PC / Mac | 2.2.2 |
 | [LibHarvensAddonSettings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/votan73/LibHarvensAddonSettings__ff73a91e-28b3-476c-be2b-ac5e47d079eb) | votan73 | Console | — |
 | [LibHistoire](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibHistoire__f7fc3e7c-b17d-47bd-915b-40c09291efb0) | sirinsidiator | Console | — |
 | [LibHistoire - Guild History](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibHistoire---Guild-History__2817) | sirinsidiator | PC / Mac | 2.8.0 |
@@ -381,7 +381,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LostPassives](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/necco889/LostPassives__3733) | necco889 | PC / Mac | 0.0.2 |
 | [LovelyEmotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes__1890) | ShinyBones | PC / Mac | 5.2 |
 | [LovelyEmotes - EmoteModification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes---EmoteModification__3934) | ShinyBones | PC / Mac | 1.0 |
-| [LT's sorting version of Votans keybinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-sorting-version-of-Votans-keybinder__5118) | lousytourist | PC / Mac | 26.1.27 |
+| [LT's sorting version of Votans keybinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-sorting-version-of-Votans-keybinder__5118) | lousytourist | PC / Mac | 26.1.28 |
 | [Lucent Citadel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SlipperySoap/Lucent-Citadel__3879) | SlipperySoap | PC / Mac | 1.4.3 |
 | [Lucent Citadel Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wondernuts/Lucent-Citadel-Helper__3897) | Wondernuts | PC / Mac | 0.7.0 |
 | [Luck Meter: Critical Strikes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Psiioniic/Luck-Meter-Critical-Strikes__3222) | Psiioniic | PC / Mac | 0.3.1 |

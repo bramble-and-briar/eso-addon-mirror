@@ -1,0 +1,233 @@
+-- Panel de ajustes en Configuración > Add-ons (requiere LibHarvensAddonSettings,
+-- la biblioteca de ajustes que funciona con mando y en consola).
+-- Las opciones se escriben igual que en la versión de PC y se traducen al
+-- formato de LibHarvensAddonSettings al registrarlas (ver Register).
+local NWUI = NWInterfazPCConsole
+local ST = {}
+NWUI.Settings = ST
+
+local function Relayout()
+    if not NWUI.started then return end
+    if NWUI.HUD and NWUI.HUD.LayoutAll then NWUI.HUD.LayoutAll() end
+end
+
+local function ResizeInventory()
+    if not NWUI.started then return end
+    if NWUI.Price and NWUI.Price.ClearCache then NWUI.Price.ClearCache() end
+    if NWUI.Inventory and NWUI.Inventory.ResizeAll then NWUI.Inventory.ResizeAll() end
+    if NWUI.Equipment and NWUI.Equipment.tlw and not NWUI.Equipment.tlw:IsHidden() then NWUI.Equipment.Refresh() end
+end
+
+local function root(name, key, onSet, tooltip)
+    return {
+        type = "checkbox", name = name, tooltip = tooltip,
+        getFunc = function() return NWUI.sv[key] end,
+        setFunc = function(v) NWUI.sv[key] = v; if onSet then onSet() end end,
+    }
+end
+
+local function check(name, tbl, key, onSet, reload, tooltip)
+    return {
+        type = "checkbox", name = name, tooltip = tooltip,
+        getFunc = function() return NWUI.sv[tbl][key] end,
+        setFunc = function(v)
+            NWUI.sv[tbl][key] = v
+            if onSet then onSet() end
+        end,
+        requiresReload = reload,
+    }
+end
+
+local function slider(name, tbl, key, min, max, step, onSet)
+    return {
+        type = "slider", name = name, min = min, max = max, step = step or 1,
+        getFunc = function() return NWUI.sv[tbl][key] end,
+        setFunc = function(v)
+            NWUI.sv[tbl][key] = v
+            if onSet then onSet() end
+        end,
+    }
+end
+
+-- Convierte las opciones (formato de la versión de PC) a LibHarvensAddonSettings
+local function Convert(LHAS, o)
+    if o.type == "header" then
+        return { type = LHAS.ST_SECTION, label = o.name }
+    end
+    local tip = o.tooltip
+    if o.requiresReload then
+        tip = (tip and (tip .. "\n") or "") .. NWUI.T("o_reload")
+    end
+    if o.type == "checkbox" then
+        return {
+            type = LHAS.ST_CHECKBOX, label = o.name, tooltip = tip,
+            getFunction = o.getFunc, setFunction = o.setFunc, default = o.default,
+        }
+    elseif o.type == "slider" then
+        return {
+            type = LHAS.ST_SLIDER, label = o.name, tooltip = tip,
+            min = o.min, max = o.max, step = o.step or 1, format = "%d", unit = "",
+            getFunction = o.getFunc, setFunction = o.setFunc, default = o.default,
+        }
+    elseif o.type == "dropdown" then
+        local items, nameOf = {}, {}
+        for i, text in ipairs(o.choices) do
+            local value = o.choicesValues and o.choicesValues[i] or text
+            items[#items + 1] = { name = text, data = value }
+            nameOf[value] = text
+        end
+        return {
+            type = LHAS.ST_DROPDOWN, label = o.name, tooltip = tip, items = items,
+            getFunction = function() return nameOf[o.getFunc()] or items[1].name end,
+            setFunction = function(_, _, item) o.setFunc(item.data) end,
+            default = o.default and nameOf[o.default] or nil,
+        }
+    elseif o.type == "button" then
+        return {
+            type = LHAS.ST_BUTTON, label = o.name, tooltip = o.warning or tip,
+            buttonText = o.name, clickHandler = function() o.func() end,
+        }
+    end
+end
+
+function ST.Init()
+    local options = {
+        {
+            type = "dropdown", name = NWUI.T("o_lang"), tooltip = NWUI.T("o_lang_tip"),
+            choices = { NWUI.T("o_lang_auto"), "Español", "English", "Português" },
+            choicesValues = { "auto", "es", "en", "pt" },
+            getFunc = function() return NWUI.sv.lang or "auto" end,
+            setFunc = function(v) NWUI.sv.lang = v end,
+            requiresReload = true,
+        },
+        { type = "header", name = NWUI.T("h_bars") },
+        check(NWUI.T("o_hud"), "hud", "enabled", nil, true),
+        check(NWUI.T("o_hidebars"), "hud", "hideDefaultBars", nil, true),
+        slider(NWUI.T("o_barw"), "hud", "barWidth", 200, 800, 10, Relayout),
+        slider(NWUI.T("o_hph"), "hud", "healthHeight", 12, 48, 1, Relayout),
+        slider(NWUI.T("o_resh"), "hud", "resourceHeight", 6, 30, 1, Relayout),
+        {
+            type = "dropdown", name = NWUI.T("o_stacol"),
+            choices = { NWUI.T("o_stacol_nw"), NWUI.T("o_stacol_eso") }, choicesValues = { "nw", "eso" },
+            getFunc = function() return NWUI.sv.hud.staminaColor end,
+            setFunc = function(v) NWUI.sv.hud.staminaColor = v; Relayout() end,
+        },
+        check(NWUI.T("o_bartext"), "hud", "showBarText", Relayout),
+        {
+            type = "dropdown", name = NWUI.T("o_barborder"),
+            choices = { NWUI.T("o_dark"), NWUI.T("o_gold") }, choicesValues = { "dark", "gold" },
+            getFunc = function() return NWUI.sv.hud.barBorder end,
+            setFunc = function(v) NWUI.sv.hud.barBorder = v; Relayout() end,
+        },
+        check(NWUI.T("o_level"), "hud", "showLevel", Relayout),
+        slider(NWUI.T("o_levelsize"), "hud", "levelSize", 10, 40, 1, Relayout),
+        check(NWUI.T("o_xpbar"), "hud", "showXP", Relayout),
+        check(NWUI.T("o_hpfx"), "hud", "healthEffects", function()
+            if NWUI.HUD and NWUI.HUD.UpdateHealthFX then NWUI.HUD.UpdateHealthFX() end
+        end),
+        {
+            type = "dropdown", name = NWUI.T("o_barfont"),
+            choices = { NWUI.T("barfont_nw"), NWUI.T("barfont_eso") }, choicesValues = { "nw", "eso" },
+            getFunc = function() return NWUI.sv.hud.barFont end,
+            setFunc = function(v) NWUI.sv.hud.barFont = v; Relayout() end,
+            default = "nw",
+        },
+
+        { type = "header", name = NWUI.T("h_abil") },
+        check(NWUI.T("o_moveab"), "hud", "moveActionBar", Relayout, true),
+        check(NWUI.T("o_flat"), "hud", "flatAbilities", Relayout, true),
+        slider(NWUI.T("o_abs"), "hud", "abilitySize", 36, 96, 1, Relayout),
+        slider(NWUI.T("o_ult"), "hud", "ultSize", 36, 110, 1, Relayout),
+        slider(NWUI.T("o_abgap"), "hud", "abilityGap", 0, 24, 1, Relayout),
+        slider(NWUI.T("o_iconb"), "hud", "iconBorder", 0, 4, 1, Relayout),
+        check(NWUI.T("o_backbar"), "hud", "backBar", Relayout),
+        check(NWUI.T("o_weapicon"), "hud", "weaponIcon", Relayout),
+        check(NWUI.T("o_swapanim"), "hud", "swapAnim"),
+        NWUI.BUILD_SWEEP and check(NWUI.T("o_sweep"), "hud", "swapSweep") or nil,
+        NWUI.BUILD_SWEEP and slider(NWUI.T("o_sweepms"), "hud", "swapSweepMs", 300, 2000, 50) or nil,
+
+        { type = "header", name = NWUI.T("h_cons") },
+        check(NWUI.T("o_cons"), "hud", "consumablesEnabled", Relayout),
+        slider(NWUI.T("o_consn"), "hud", "consumableCount", 1, 8, 1, Relayout),
+        slider(NWUI.T("o_conss"), "hud", "consumableSize", 30, 80, 1, Relayout),
+        slider(NWUI.T("o_qss"), "hud", "quickslotSize", 30, 90, 1, Relayout),
+
+        { type = "header", name = NWUI.T("h_inv") },
+        check(NWUI.T("o_inv"), "inv", "enabled", nil, true),
+        slider(NWUI.T("o_icons"), "inv", "iconSize", 40, 72, 1, ResizeInventory),
+        slider(NWUI.T("o_perrow"), "inv", "iconsPerRow", 3, 6, 1, ResizeInventory),
+        slider(NWUI.T("o_gap"), "inv", "iconGap", 2, 20, 1, ResizeInventory),
+        slider(NWUI.T("o_slotalpha"), "inv", "slotBgAlpha", 10, 100, 5, ResizeInventory),
+        slider(NWUI.T("o_panelalpha"), "inv", "panelAlpha", 20, 100, 5, function()
+            if NWUI.Inventory and NWUI.Inventory.ApplyPanelAlpha then NWUI.Inventory.ApplyPanelAlpha() end
+        end),
+        slider(NWUI.T("o_eqsize"), "inv", "eqSize", 32, 90, 1, ResizeInventory),
+        slider(NWUI.T("o_statsize"), "inv", "statsTextSize", 12, 24, 1, function()
+            if NWUI.Equipment and NWUI.Equipment.LayoutStats then NWUI.Equipment.LayoutStats() end
+        end),
+        check(NWUI.T("o_eq"), "inv", "equipment", nil, true),
+        check(NWUI.T("o_eqbank"), "inv", "equipmentInBank", nil, true),
+
+        { type = "header", name = NWUI.T("h_price") },
+        check(NWUI.T("o_price"), "inv", "showPrices", ResizeInventory),
+        {
+            type = "dropdown", name = NWUI.T("o_psrc"),
+            tooltip = NWUI.T("o_psrc_tip"),
+            choices = { NWUI.T("o_psrc_auto"), NWUI.T("o_psrc_ttcsp"), NWUI.T("o_psrc_own") },
+            choicesValues = { "auto", "ttcsp", "own" },
+            getFunc = function() return NWUI.sv.inv.priceSource end,
+            setFunc = function(v) NWUI.sv.inv.priceSource = v; ResizeInventory() end,
+        },
+        {
+            type = "dropdown", name = NWUI.T("o_ptype"),
+            choices = { NWUI.T("o_pavg"), NWUI.T("o_psug") }, choicesValues = { "AVERAGE", "TTC" },
+            getFunc = function() return NWUI.sv.inv.priceType end,
+            setFunc = function(v) NWUI.sv.inv.priceType = v; ResizeInventory() end,
+        },
+        slider(NWUI.T("o_pmin"), "inv", "priceMin", 1, 100000, 100, ResizeInventory),
+        check(NWUI.T("o_plow"), "inv", "priceShowLow", ResizeInventory),
+        check(NWUI.T("o_pstack"), "inv", "priceStack", ResizeInventory),
+
+        { type = "header", name = NWUI.T("h_pos") },
+        { type = "button", name = NWUI.T("o_reset"), func = NWUI.ResetPositions,
+          warning = NWUI.T("o_reset_warn") },
+        { type = "button", name = NWUI.T("o_alwaysbar"), tooltip = NWUI.T("o_alwaysbar_tip"), func = function()
+            SetSetting(SETTING_TYPE_UI, UI_SETTING_SHOW_ACTION_BAR, tostring(ACTION_BAR_SETTING_CHOICE_ON))
+        end },
+        { type = "button", name = NWUI.T("o_diag"), func = function() NWUI.PrintDiag() end },
+    }
+    -- quita los huecos (opciones que no existen en esta versión)
+    local maxi = 0
+    for k in pairs(options) do if type(k) == "number" and k > maxi then maxi = k end end
+    local list = {}
+    for i = 1, maxi do
+        if options[i] then list[#list + 1] = options[i] end
+    end
+
+    -- PC con teclado: lista de Configuración > Add-ons de LibAddonMenu
+    local LAM = LibAddonMenu2
+    if LAM then
+        NWUI.settingsPanel = LAM:RegisterAddonPanel("NWInterfazPCConsolePanel", {
+            type = "panel",
+            name = NWUI.title,
+            displayName = "|cC9A35ENEW WORLD|r x ESO UI P/C",
+            author = "Kireto",
+            version = NWUI.version,
+            registerForRefresh = true,
+        })
+        LAM:RegisterOptionControls("NWInterfazPCConsolePanel", list)
+    end
+
+    -- Mando y consola: Configuración > Add-ons de LibHarvensAddonSettings
+    local LHAS = LibHarvensAddonSettings
+    if LHAS then
+        local panel = LHAS:AddAddon(NWUI.title, { allowDefaults = false, allowRefresh = true })
+        local settings = {}
+        for _, o in ipairs(list) do
+            local setting = Convert(LHAS, o)
+            if setting then settings[#settings + 1] = setting end
+        end
+        panel:AddSettings(settings)
+        NWUI.settingsPanelPad = panel
+    end
+end

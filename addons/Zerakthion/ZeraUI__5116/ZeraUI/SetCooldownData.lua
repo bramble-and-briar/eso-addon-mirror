@@ -2,7 +2,7 @@
 -- tracker/UI below are independent Zera UI implementations.
 -- Durations and cooldowns are milliseconds. Perfected variants resolve to
 -- their canonical unperfected ID via ESO's native GetItemSetUnperfectedSetId.
-ZeraUISetCatalog={passive={
+ZeraUI.SetCatalog={passive={
     [346]=true, -- Jorvuld's Guidance: tracked internally as +40% duration modifier, no separate tile
     [270]=true, -- Slimecraw
     [694]=true, -- Velothi Ur-Mage's Amulet

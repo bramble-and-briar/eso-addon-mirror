@@ -1,0 +1,55 @@
+ALTHI Suite 2.2.0 – Schnellstart
+
+1. Einrichten
+
+/althi öffnet die Übersicht, /althi settings die Einstellungen und /althi catalog die Materialfilter. Prüfe zuerst, welche Materialien du erfassen möchtest. Eigene Preise und optionale Preisquellen findest du in den Einstellungen.
+
+Keine Pflichtbibliotheken: LibAddonMenu ergänzt das ESO-Einstellungsmenü, LibMapPins die Kartenpins. Preis-/Handelsaddons wie TTC, AGS, ATT, Master Merchant und LibHistoire sind separat optional. Die eigenständigen Einstellungen funktionieren ohne LibAddonMenu.
+
+2. Drei getrennte Abläufe
+
+Sammelsession: Was habe ich in dieser Runde gesammelt und welchen geschätzten Wert hat es?
+Tagebuchaufzeichnung: Wo war meine normale Farmerei bisher am ergiebigsten?
+Fundbericht-Erfassung: Welchen Materialwert brachte genau dieser eine Bericht?
+
+Die Schalter sind unabhängig. Eine aktive Sammelsession allein bedeutet noch nicht, dass die Tagebuchaufzeichnung eingeschaltet ist.
+
+3. Eine normale Farmrunde aufzeichnen
+
+- Sammelsession mit Weiter/Fortsetzen starten, falls sie pausiert ist.
+- Oben Aufzeichnung auf an stellen; alternativ /althi farm on.
+- Normal sammeln. Rechts neben Gesamt-/Aktivzeit läuft die Aufzeichnungszeit, auch minimiert.
+- Eine Minute ohne bestätigten Fund zählt noch mit, danach steht Automatisch pausiert. Der nächste echte Farmfund setzt die Aufzeichnung fort. Aufzeichnung aus bleibt aus.
+- Vor Fundberichten mit /althi farm off oder dem Schalter ausschalten. Die Sammelsession kann weiterlaufen.
+
+Über das Buchsymbol oder /althi diary öffnest du das Feldtagebuch. Es zeigt nur gemessene Materialien und bis zu drei Gebiete. Orange bedeutet vorläufig; Grün heißt mindestens 30 gemessene Minuten und 10 Sammelvorgänge im Gebiet, keine garantierte Genauigkeit. Gespeicherte Daten zählen an späteren Tagen weiter. Die kleine Runden-Uhr beginnt nach Aus/An oder Neustart neu.
+
+4. Einen Fundbericht auswerten
+
+In ESO unter Steuerung → ALTHI eine freie Taste für Fundbericht starten / abschließen belegen. Alternativ /althi surveyvalue verwenden.
+
+Vor der ersten Ernte drücken: Das Kontrollfenster zeigt 0/6. Die Kategorie wird am ersten erkannten Berichtsvorkommen bestimmt. Alle sechs Vorkommen ernten; mehrere Materialien aus demselben Knoten zählen nur einmal. Normale Ressourcen zwischendurch bleiben aus diesem Wert draußen. Anschließend dieselbe Taste erneut drücken, um den Bericht zu speichern. Erst danach den nächsten starten. Verwerfen bricht nur die offene Erfassung ab; eine unbestätigte Erfassung überlebt keinen Neustart.
+
+/althi surveystats zeigt Anzahl, Gesamtwert und Durchschnitt je Kategorie im Chat. Unidentifizierte Umschläge und geöffnete Berichte zeigen denselben Berufs-Durchschnitt samt Minimum und Maximum im Tooltip. Beim konkreten Händlerangebot kommt der geschätzte Gewinn vor Gebühren hinzu:
+
+Durchschnittlicher Materialwert minus Angebotspreis pro Bericht.
+
+Beispiel: 12.000 Gold Warenwert minus 7.000 Gold Kaufpreis = 5.000 Gold geschätzter Überschuss. Das ist kein bereits verkaufter Goldbetrag. Preise werden beim Abschluss gespeichert; Ergebnisse mit fehlenden Preisen sind markiert und nicht im Durchschnitt enthalten.
+
+5. Wegpfeile und Kartenpins
+
+Freie Tasten für Pfeil setzen, entfernen, drehen, ausrichten und anzeigen in Steuerung → ALTHI vergeben. Zum Setzen in die gewünschte Richtung schauen. In den Einstellungen Stein, Holz oder Zufällig sowie Deckkraft wählen. Zufällig wird pro neuem Pfeil einmal festgelegt. /althi way zeigt die Befehle. Wegpfeile sind persönliche flache Orientierungshilfen außerhalb von Dungeons; sie bewegen deinen Charakter nicht.
+
+Ressourcen- und Fundberichtpins lassen sich in den Kartenfiltern getrennt schalten. Deaktivierte Berufe werden auch für ALTHI-Pins ausgeblendet. Hierfür ist LibMapPins nötig.
+
+6. Live-Bilanz ausprobieren
+
+Unter ALTHI Gold → Live-Bilanz starten. Mit Ausgabe übernehmen kannst du eine bereits erfasste Ausgabe als Investition zuordnen. Während die Live-Bilanz läuft, berücksichtigt sie neue erfasste Ausgaben und den geschätzten Wert ausgewählter gesammelter Materialien. Du kannst sie getrennt starten/pausieren. Rechnerisch gedeckt bedeutet, dass der Materialwert die Kosten erreicht hat – nicht, dass die Gegenstände verkauft sind. Die normale Goldbuchhaltung bleibt davon getrennt.
+
+7. Angeln, Veredeln und Hilfe
+
+Die Angelansicht enthält Fänge, Köder, Filetierergebnisse und Perfekten Rogen. Der optionale Bisshinweis meldet optisch und akustisch; auswerfen und einholen bleiben manuell. Filetieren wird vom Spieler gestartet. Die Veredelungsansicht beobachtet deine Verarbeitung; die Session-Ausbeute zählt verbrauchte Rohstoffe nicht zusätzlich zu ihren Ergebnissen.
+
+Das Tagebuch vorerst mit Schließen oder X schließen; ESC ist nicht in jeder Situation zuverlässig. /althi home holt die Hauptübersicht zurück. Bei Problemen /althi version, Sprache, genaue Schritte und Fehlermeldung angeben.
+
+Beim Update SavedVariables behalten. Für eine Sicherung ESO schließen und die Datei kopieren, nicht verschieben. Ausführliche Grenzen und Quellen stehen in README.md, KNOWN_ISSUES.md und AUTHORS.md.

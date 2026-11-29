@@ -18,13 +18,12 @@
     "WaypointPathfinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5129/",
-  "fingerprint": "3e8c09bada5a5230cdeedce7bc9962a1875f50dd1e0f5ca0fc650799bfd40804",
+  "fingerprint": "4d0381cb98bfddadfaa14d2225736b918c88737826b8a2f66afe79ad2159c33f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18859.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18860.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18907.png",
     "https://cdn-eso.mmoui.com/preview/pvw18861.png",
     "https://cdn-eso.mmoui.com/preview/pvw18862.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18863.png",
     "https://cdn-eso.mmoui.com/preview/pvw18864.png"
   ],
   "platform": "pc",
@@ -33,11 +32,11 @@
   "source_id": "5129",
   "source_url": "https://www.esoui.com/downloads/info5129-ShadowStrikerrsWayShrinePathfinder.html",
   "stats": {
-    "downloads": 3,
+    "downloads": 61,
     "favorites": 1,
-    "monthly_downloads": 0
+    "monthly_downloads": 56
   },
   "title": "ShadowStrikerr's WayShrine Pathfinder",
-  "updated_at": 1795837303000,
-  "version": "0.1.0"
+  "updated_at": 1795921893000,
+  "version": "0.1.3"
 }

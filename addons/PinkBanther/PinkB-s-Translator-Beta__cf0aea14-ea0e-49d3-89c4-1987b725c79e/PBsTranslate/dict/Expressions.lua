@@ -1837,6 +1837,9 @@ baited=だまされた
 
 D("x", [[
 see you next time=また次回
+back soon=すぐ戻ります
+back up=下がってください
+back off=下がってください
 see you next week=また来週
 see you in game=ゲーム内でまた会いましょう
 nice meeting you=お会いできて嬉しいです

@@ -1,8 +1,8 @@
 ## Title: CaracBuffDebuff
 ## Description: [AI-assisted code] Displays buffs and debuffs on customizable panels.
 ## Author: Roccesar & Claude AI, Anthropic.
-## Version: 1.9.5
-## AddOnVersion: 10905
+## Version: 1.9.6
+## AddOnVersion: 10906
 ## APIVersion: 101051
 ## SavedVariables: CaracBuffDebuffSV
 

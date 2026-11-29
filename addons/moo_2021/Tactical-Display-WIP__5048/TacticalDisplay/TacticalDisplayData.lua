@@ -2,6 +2,7 @@ TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Data = TacticalDisplay.Data or {}
 local _Data = TacticalDisplay.Data
 local _GetMeasurablePlayerDamage = TacticalDisplay.Base.GetMeasurablePlayerDamage
+local _InvokeCallbackList = TacticalDisplay.Utilities.InvokeCallbackList
 local _GetAbilityIconCached = TacticalDisplay.Utilities.GetAbilityIconCached
 local _LogError = TacticalDisplay.Utilities.LogError
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
@@ -9,15 +10,16 @@ local _LogDebug = TacticalDisplay.Utilities.LogDebug
 -- DB tables from base are assigned by Initialize
 local _HIDDEN_ABILITIES       -- [ability id] = ability name
 local _TRACKED_DOT_ABILITIES  -- [ability id] = ability name
-local _SIGNATURE_ABILITIES    -- [ability id] = {"main" = main ability id, "name" = ability name}
+local _SIGNATURE_ABILITIES    -- [ability id] = {main = main ability id, name = ability name}
+local _SIGNATURE_BUFFS        -- [main ability id] = {name, duration}
+local _SIGNATURE_PROCS        -- [main ability id] = {name, procRate, maxProcs}
 
 local _debugLog               -- boolean
 local _minDamage              -- skip tracking if lower than this
-local _signatureFilterOff     -- true to mark all attacks as signature
+local _testMode               -- include monsters and mark all their attacks as signature
 local _signatureTTL           -- how long to keep signature; unit = num of received attacks
 local _opponentTable          -- [source_or_target] = opponent data, see GetOrCreateOpponent()
-local _onOpponentUpdated = {} -- [caller_id] = func callback(opponent)
-_Data.OnOpponentUpdated = _onOpponentUpdated
+local _onOpponentUpdated = {} -- [caller_id] = func callback(opponent, activate or deactivate)
 
 local SHIELD_ACTION_RESULTS = {
     ACTION_RESULT_DAMAGE_SHIELDED,
@@ -28,6 +30,12 @@ local DAMAGE_ACTION_RESULTS = {
     ACTION_RESULT_CRITICAL_DAMAGE,
     -- ACTION_RESULT_REFLECTED_DAMAGE, -- FIXME: how to handle this??
     ACTION_RESULT_BLOCKED_DAMAGE,
+}
+
+local KILLING_ACTION_RESULTS = {
+    ACTION_RESULT_KILLING_BLOW,
+    ACTION_RESULT_DIED,
+    ACTION_RESULT_DIED_XP,
 }
 
 local DOT_ACTION_RESULTS = {
@@ -140,6 +148,7 @@ local function GetOrCreateOpponent(key)
         opponent = {
             name = key,
             lastSeen = 0,
+            lastDied = 0,
             lastDealtAttack = nil,
             -- {
             --     abilityId = 123,
@@ -149,22 +158,37 @@ local function GetOrCreateOpponent(key)
             --     isCritical = true,
             --     isBlocked = false,
             --     isShielded = false,
+            --     isSignature = true,
+            --     sessionTimeMs = 10520,
             -- },
             lastBaseDamage = 0,
             lastMitigation = 0,
             numAttacks = 0,
-            signature = {},
+            baseDamages = {},
+            signature = {}, -- {abilityName, abilityIcon, lastUsed}
+            buffs = {},     -- {activeStartMs, activeEndMs}
+            procs = {},     -- {def, numProc, updatedMs}
         }
         _opponentTable[key] = opponent
     end
     return opponent
 end
 
+local function ResetOpponentSession(opponent)
+    if opponent.lastDealtAttack then
+        opponent.lastDealtAttack.sessionTimeMs = nil
+    end
+    opponent.numAttacks = opponent.numAttacks or 0
+    opponent.baseDamages = opponent.baseDamages or {}
+    opponent.signature = opponent.signature or {}
+    opponent.buffs = {}
+    opponent.procs = {}
+end
+
 local MAX_BASE_DAMAGES = 20
 
 local function UpdateOpponentBaseDamage(opponent, damage)
-    local baseDamages = opponent.baseDamages or {}
-    opponent.baseDamages = baseDamages
+    local baseDamages = opponent.baseDamages
 
     if #baseDamages >= MAX_BASE_DAMAGES then
         table.remove(baseDamages, #baseDamages)
@@ -178,17 +202,104 @@ local function UpdateOpponentBaseDamage(opponent, damage)
     opponent.lastBaseDamage = math.floor(total / #baseDamages + 0.5)
 end
 
-local function UpdateOpponentSignature(opponent)
+local function RecordOpponentBuff(opponent, buffDef)
+    local buffTimeMs = opponent.lastDealtAttack.sessionTimeMs
+
+    local ongoingBuff = opponent.buffs[buffDef.name]
+    if not ongoingBuff then
+        ongoingBuff = {}
+        opponent.buffs[buffDef.name] = ongoingBuff
+    end
+
+    -- not handling overlap - shouldn't be possible with current signature abilities
+    if ongoingBuff.activeEndMs == nil
+        or ongoingBuff.activeEndMs < buffTimeMs then
+        ongoingBuff.activeStartMs = buffTimeMs
+        ongoingBuff.activeEndMs = buffTimeMs + buffDef.duration * 1000
+        if _debugLog then
+            _LogDebug(string.format("add buff %s on %s at %d", buffDef.name, opponent.name, buffTimeMs))
+        end
+    end
+end
+
+local function GetCurrentNumProc(procDef, proc, sessionTimeMs)
+    if proc.updatedMs then
+        local delta = procDef.procRate * (sessionTimeMs - proc.updatedMs) / 1000
+        return zo_clamp(proc.numProc + delta, 0, procDef.maxProcs)
+    else
+        return procDef.maxProcs
+    end
+end
+
+local function RecordOpponentProc(opponent, procDef)
+    local procTimeMs = opponent.lastDealtAttack.sessionTimeMs
+
+    local ongoingProc = opponent.procs[procDef.name]
+    if not ongoingProc then
+        ongoingProc = { def = procDef }
+        opponent.procs[procDef.name] = ongoingProc
+    end
+
+    local previousNumProc = GetCurrentNumProc(procDef, ongoingProc, procTimeMs)
+    ongoingProc.numProc = zo_clamp(previousNumProc - 1, 0, procDef.maxProcs)
+    ongoingProc.updatedMs = procTimeMs
+    if _debugLog then
+        _LogDebug(string.format("proc %s fired from %s at %d, remain %d",
+            procDef.name, opponent.name, procTimeMs, ongoingProc.numProc))
+    end
+end
+
+-- Reset is called from UI when opponent is first sighted after a long time
+local function ResetOpponentProcs(opponent)
+    local nowMs = GetGameTimeMilliseconds()
+    for sigAbilityId, sitem in pairs(opponent.signature) do
+        local procDef = _SIGNATURE_PROCS[sigAbilityId]
+        if procDef then
+            opponent.procs[sitem.abilityName] = {
+                def = procDef,
+                numProc = procDef.maxProcs,
+                updatedMs = nowMs,
+            }
+        end
+    end
+end
+
+local function DoOpponentTimeTick(opponent, timeMs)
+    local changed = false
+    for name, buff in pairs(opponent.buffs) do
+        if buff.activeEndMs < timeMs then
+            opponent.buffs[name] = nil
+            changed = true
+            if _debugLog then
+                _LogDebug(string.format("expire buff %s on %s at %d", name, opponent.name, timeMs))
+            end
+        end
+    end
+    for name, proc in pairs(opponent.procs) do
+        local nextNumProc = GetCurrentNumProc(proc.def, proc, timeMs)
+        if zo_floor(nextNumProc) ~= zo_floor(proc.numProc) then
+            changed = true
+            if _debugLog then
+                _LogDebug(string.format("proc %s filling on %s at %d, next %d",
+                    name, opponent.name, timeMs, nextNumProc))
+            end
+        end
+        proc.numProc = nextNumProc
+        proc.updatedMs = timeMs
+    end
+    return changed
+end
+
+local function UpdateOpponentSignature(opponent, isMonster)
     local lastDealtAttack = opponent.lastDealtAttack
     if not lastDealtAttack then
         return
     end
 
-    local numAttacks = opponent.numAttacks or 0
-    local signature = opponent.signature or {}
-    opponent.signature = signature
+    local numAttacks = opponent.numAttacks
+    local signature = opponent.signature
 
-    if _signatureFilterOff or lastDealtAttack.isSignature then
+    if (_testMode and isMonster) or lastDealtAttack.isSignature then
         local sigDef = _SIGNATURE_ABILITIES[lastDealtAttack.abilityId]
         local sigAbilityId = sigDef and sigDef.main or lastDealtAttack.abilityId
         local sitem = signature[sigAbilityId]
@@ -200,6 +311,16 @@ local function UpdateOpponentSignature(opponent)
             signature[sigAbilityId] = sitem
         end
         sitem.lastUsed = numAttacks
+
+        local buffDef = _SIGNATURE_BUFFS[sigAbilityId]
+        if buffDef then
+            RecordOpponentBuff(opponent, buffDef)
+        end
+
+        local procDef = _SIGNATURE_PROCS[sigAbilityId]
+        if procDef then
+            RecordOpponentProc(opponent, procDef)
+        end
     end
 
     if numAttacks % 10 == 0 then
@@ -213,14 +334,6 @@ local function UpdateOpponentSignature(opponent)
                         sitem.lastUsed or 0, numAttacks, _signatureTTL))
                 end
             end
-        end
-    end
-end
-
-local function InvokeOnOpponentUpdated(opponent)
-    for _, callback in pairs(_onOpponentUpdated) do
-        if callback then
-            callback(opponent)
         end
     end
 end
@@ -298,7 +411,7 @@ local function OnIncomingCombatEvent(
             isSignature = _SIGNATURE_ABILITIES[abilityId] ~= nil,
             sessionTimeMs = sessionTimeMs,
         }
-        opponent.numAttacks = (opponent.numAttacks or 0) + 1
+        opponent.numAttacks = opponent.numAttacks + 1
     end
 
     if not isBlocked
@@ -306,7 +419,7 @@ local function OnIncomingCombatEvent(
         UpdateOpponentBaseDamage(opponent, totalDamage)
     end
 
-    UpdateOpponentSignature(opponent)
+    UpdateOpponentSignature(opponent, sourceType == COMBAT_UNIT_TYPE_NONE)
 
     if _debugLog then
         _LogDebug(string.format("Incoming from [%s]: %d %s, %d+%d+%d %s(base %d): %d %d %d",
@@ -317,7 +430,7 @@ local function OnIncomingCombatEvent(
             result, sourceUnitId, targetUnitId))
     end
 
-    InvokeOnOpponentUpdated(opponent)
+    _InvokeCallbackList(_onOpponentUpdated, opponent, true)
 end
 
 local function OnOutgoingCombatEvent(
@@ -395,7 +508,46 @@ local function OnOutgoingCombatEvent(
             result, sourceUnitId, targetUnitId))
     end
 
-    InvokeOnOpponentUpdated(opponent)
+    _InvokeCallbackList(_onOpponentUpdated, opponent, true)
+end
+
+local function OnOutgoingKillingEvent(
+    eventCode,
+    result,
+    isError,
+    abilityName,
+    abilityGraphic,
+    abilityActionSlotType,
+    sourceName,
+    sourceType,
+    targetName,
+    targetType,
+    hitValue,
+    powerType,
+    damageType,
+    log,
+    sourceUnitId,
+    targetUnitId,
+    abilityId,
+    overflow
+)
+    if (targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType == COMBAT_UNIT_TYPE_PLAYER)
+        or not targetName or targetName == ""
+        or not abilityName or abilityName == "" then
+        return
+    end
+
+    local opponentKey = zo_strformat(SI_UNIT_NAME, targetName)
+    local opponent = GetOrCreateOpponent(opponentKey)
+    opponent.lastDied = GetTimeStamp()
+    opponent.buffs = {}
+    opponent.procs = {}
+
+    if _debugLog then
+        _LogDebug(string.format("Killed [%s]: %d %s", opponentKey, abilityId, abilityName))
+    end
+
+    _InvokeCallbackList(_onOpponentUpdated, opponent, false)
 end
 
 -------------------------------------------------------------------------------
@@ -415,6 +567,9 @@ local function RegisterForCombatEvents()
     for _, actionResult in ipairs(DAMAGE_ACTION_RESULTS) do
         handlers[actionResult] = { OnIncomingCombatEvent, OnOutgoingCombatEvent }
     end
+    for _, actionResult in ipairs(KILLING_ACTION_RESULTS) do
+        handlers[actionResult] = { nil, OnOutgoingKillingEvent }
+    end
 
     for actionResult, callbackPair in pairs(handlers) do
         local onIncoming, onOutgoing = unpack(callbackPair)
@@ -423,8 +578,7 @@ local function RegisterForCombatEvents()
             local inReg = INCOMING_COMBAT_EVENT_PREFIX .. tostring(actionResult)
             EVENT_MANAGER:RegisterForEvent(inReg, EVENT_COMBAT_EVENT, onIncoming)
             if not EVENT_MANAGER:AddFilterForEvent(
-                    inReg,
-                    EVENT_COMBAT_EVENT,
+                    inReg, EVENT_COMBAT_EVENT,
                     REGISTER_FILTER_IS_ERROR, false,
                     ---@diagnostic disable-next-line: redundant-parameter
                     REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
@@ -433,6 +587,14 @@ local function RegisterForCombatEvents()
                 ) then
                 _LogError(string.format("Failed to apply filter for %s", inReg))
             end
+            if not _testMode then
+                if not EVENT_MANAGER:AddFilterForEvent(
+                        inReg, EVENT_COMBAT_EVENT,
+                        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_OTHER
+                    ) then
+                    _LogError(string.format("Failed to apply player filter for %s", inReg))
+                end
+            end
             _combatEventRegistrations[#_combatEventRegistrations + 1] = inReg
         end
 
@@ -440,8 +602,7 @@ local function RegisterForCombatEvents()
             local outReg = OUTGOING_COMBAT_EVENT_PREFIX .. tostring(actionResult)
             EVENT_MANAGER:RegisterForEvent(outReg, EVENT_COMBAT_EVENT, onOutgoing)
             if not EVENT_MANAGER:AddFilterForEvent(
-                    outReg,
-                    EVENT_COMBAT_EVENT,
+                    outReg, EVENT_COMBAT_EVENT,
                     REGISTER_FILTER_IS_ERROR, false,
                     ---@diagnostic disable-next-line: redundant-parameter
                     REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
@@ -449,6 +610,14 @@ local function RegisterForCombatEvents()
                     REGISTER_FILTER_COMBAT_RESULT, actionResult
                 ) then
                 _LogError(string.format("Failed to apply filter for %s", outReg))
+            end
+            if not _testMode then
+                if not EVENT_MANAGER:AddFilterForEvent(
+                        outReg, EVENT_COMBAT_EVENT,
+                        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_OTHER
+                    ) then
+                    _LogError(string.format("Failed to apply player filter for %s", outReg))
+                end
             end
             _combatEventRegistrations[#_combatEventRegistrations + 1] = outReg
         end
@@ -497,6 +666,10 @@ end
 -- Public functions
 -------------------------------------------------------------------------------
 
+_Data.DoOpponentTimeTick = DoOpponentTimeTick
+_Data.OnOpponentUpdated = _onOpponentUpdated
+_Data.ResetOpponentProcs = ResetOpponentProcs
+
 function _Data.Initialize(savedVars)
     local serverName = GetWorldName()
     savedVars.data = savedVars.data or {}
@@ -504,10 +677,17 @@ function _Data.Initialize(savedVars)
     savedVars.data[serverName].opponentTable = savedVars.data[serverName].opponentTable or {}
 
     _opponentTable = savedVars.data[serverName].opponentTable
+    _Data.OpponentTable = _opponentTable
 
     _HIDDEN_ABILITIES = TacticalDisplay.Base.HIDDEN_ABILITIES
     _TRACKED_DOT_ABILITIES = TacticalDisplay.Base.TRACKED_DOT_ABILITIES
     _SIGNATURE_ABILITIES = TacticalDisplay.Base.SIGNATURE_ABILITIES
+    _SIGNATURE_BUFFS = TacticalDisplay.Base.SIGNATURE_BUFFS
+    _SIGNATURE_PROCS = TacticalDisplay.Base.SIGNATURE_PROCS
+
+    for _, opponent in pairs(_opponentTable) do
+        ResetOpponentSession(opponent)
+    end
 end
 
 local _enabled = false
@@ -530,9 +710,9 @@ function _Data.Disable()
     _enabled = false
 end
 
-function _Data.UpdateParameters(debug, minDamage, signatureFilterOff, signatureTTL)
+function _Data.UpdateParameters(debug, minDamage, testMode, signatureTTL)
     _debugLog = debug
     _minDamage = minDamage
-    _signatureFilterOff = signatureFilterOff
+    _testMode = testMode
     _signatureTTL = signatureTTL
 end

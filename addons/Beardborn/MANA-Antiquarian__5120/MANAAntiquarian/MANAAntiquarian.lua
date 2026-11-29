@@ -17,7 +17,7 @@ local ML = MANAAntiquarian
 local T = ML.T
 ML.name = "MANAAntiquarian"
 ML.displayName = "MANA Antiquarian"
-ML.version = "1.0.1"
+ML.version = "1.0.2"
 ML.author = "Beardborn"
 
 ZO_CreateStringId("SI_BINDING_NAME_MANA_ANTIQUARIAN_TOGGLE", T"Open MANA Antiquarian")
@@ -57,10 +57,8 @@ local function C(hex, text) return "|c" .. hex .. text .. "|r" end
 
 local QUALITY_HEX = { [1] = "2DC50E", [2] = "3A92FF", [3] = "A02EF7", [4] = "EECA2A", [5] = "FF8000" }
 local function QualityText(quality, text)
-    if GetAntiquityQualityColor then
-        local ok, color = pcall(GetAntiquityQualityColor, quality)
-        if ok and color and color.Colorize then return color:Colorize(text) end
-    end
+    local color = GetAntiquityQualityColor(quality)
+    if color then return color:Colorize(text) end
     return C(QUALITY_HEX[quality] or "FFFFFF", text)
 end
 
@@ -69,18 +67,14 @@ local function Lower(text)
     return zo_strlower(text)
 end
 
+-- Calls a method only if the object has it (antiquity data objects differ between game versions).
 local function SafeMethod(obj, method, ...)
-    if obj and obj[method] then
-        local ok, result = pcall(obj[method], obj, ...)
-        if ok then return result end
-    end
+    if obj and obj[method] then return (obj[method](obj, ...)) end
     return nil
 end
 
 local function SafeCall(fn, ...)
-    if not fn then return nil end
-    local ok, result = pcall(fn, ...)
-    if ok then return result end
+    if fn then return (fn(...)) end
     return nil
 end
 
@@ -647,7 +641,7 @@ end
 function ML.ShowOnMap(antiquityId, zoneId)
     if DoesAntiquityHaveLead(antiquityId) or IsFreeLead(antiquityId) then SafeCall(SetTrackedAntiquityId, antiquityId) end
     ML.Hide()
-    if ZO_WorldMap_ShowWorldMap then ZO_WorldMap_ShowWorldMap() end
+    ZO_WorldMap_ShowWorldMap()
     local mapIndex = SafeCall(GetMapIndexByZoneId, zoneId)
     if mapIndex and ZO_WorldMap_SetMapByIndex then
         zo_callLater(function() ZO_WorldMap_SetMapByIndex(mapIndex) end, 200)

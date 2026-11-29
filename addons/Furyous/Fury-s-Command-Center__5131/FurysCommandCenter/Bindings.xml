@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's Addons">
+            <Action name="FURYSCOMMANDCENTER_VIEW">
+                <Down>FurysCommandCenter.ToggleView()</Down>
+            </Action>
+            <Action name="FURYSCOMMANDCENTER_STRIP">
+                <Down>FurysCommandCenter.ToggleStrip()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

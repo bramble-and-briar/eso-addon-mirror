@@ -8,6 +8,10 @@
   "category_id": "17",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,11 +22,12 @@
     "AbilityIconsFramework"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4061/",
-  "fingerprint": "7cb848d9315bc4234e7b78c1b96e2568652fa288cd8696bd7f5674c0912240de",
+  "fingerprint": "0e4c4d398be790088f5b2fe29a014cdbe2bac030b7f17676a73eaf88e861ade8",
   "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18393.png",
+    "https://cdn-eso.mmoui.com/preview/pvw13831.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw13832.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw13833.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw13831.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw13834.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw13835.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw13836.jpg",
@@ -34,11 +39,11 @@
   "source_id": "4061",
   "source_url": "https://www.esoui.com/downloads/info4061-AbilityIconsFrameworkAIF.html",
   "stats": {
-    "downloads": 25517,
+    "downloads": 26990,
     "favorites": 29,
-    "monthly_downloads": 578
+    "monthly_downloads": 618
   },
   "title": "Ability Icons Framework (AIF)",
-  "updated_at": 1792529806000,
-  "version": "2.0.1"
+  "updated_at": 1795958892000,
+  "version": "2.1.0"
 }

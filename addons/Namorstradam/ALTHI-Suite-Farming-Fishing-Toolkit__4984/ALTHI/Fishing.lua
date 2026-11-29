@@ -206,6 +206,7 @@ function A:Loot(event,who,link,count,sound,kind,isSelf,...)
     link=self:LootItemLink(link,select(3,...))
     if isSelf and kind==LOOT_TYPE_ITEM and type(count)=='number' and count>0 and count==math.floor(count) and self:IsFishingLoot() then
         local id=self:ObserveCatch(link)
+        if id and self.GoldMaterial then self:GoldMaterial(id,count) end
         if id and self:EnsureRunningFishing() then
             local f,t=self:FishingState()
             f.catches[id]=(f.catches[id] or 0)+count; t.catches[id]=(t.catches[id] or 0)+count
@@ -292,6 +293,7 @@ function A:FinishFilletObservation()
         if sameSession then f.counts[id]=math.max(0,(f.counts[id] or 0)-recent) end
     end
     -- Mixed old/new batches have ambiguous output provenance. Never invent session gold.
+    if self.GoldFilleted then self:GoldFilleted(before,removed,meat,roe) end
     if entirelySession then
         f.outputs[33753]=(f.outputs[33753] or 0)+meat
         f.outputs[64222]=(f.outputs[64222] or 0)+roe

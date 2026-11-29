@@ -6,6 +6,7 @@
 --   * Major Resolve, Minor Resolve or Major Brutality is about to run out,
 --   * the player's health falls below a set share (and again, more urgently, below a lower one),
 --   * the player is crowd controlled (stunned, knocked down, feared ...): a sound in both designs.
+-- Besides, a row of tiles shows the cooldowns of the skill slots the player picked (Skills.lua), in both designs.
 --
 -- ---------------------------------------------------------------------------------------
 -- WHERE THE INFORMATION COMES FROM
@@ -51,7 +52,7 @@ PBS_COMBAT_ASSISTANT = {
 	baseTitle = "PB’s Combat Assistant",
 	chatName = "PB’s Combat Assistant",
 	author = "PinkBanther",
-	version = "0.4.1",
+	version = "0.5.0",
 	slash = "/pbca",
 	aliasSlash = "/pbember", -- the command from when the add-on was called PB's Ember
 	savedVar = "PBsCombatAssistant_Data",
@@ -70,6 +71,11 @@ PBS_COMBAT_ASSISTANT = {
 		tileY = { 0, 1000 },
 		tileWarn = { 1, 9 },
 		ccSound = { 0, 4 },
+		skillMode = { 1, 2 },
+		skillWarn = { 1, 9 },
+		skillSize = { 50, 200 },
+		skillX = { -900, 900 },
+		skillY = { 0, 1000 },
 	},
 	defaults = {
 		enabled = true,
@@ -103,10 +109,27 @@ PBS_COMBAT_ASSISTANT = {
 		-- crowd control, both designs
 		cc = true, -- tell the player when they are crowd controlled
 		ccSound = 1, -- which sound (A.CC_SOUNDS); 0 = none
+		-- the skill tiles, both designs: the cooldowns of the slots picked below (none picked = no row)
+		skillMode = 1, -- 1 = the longer of the cooldown and the effect timer (keep the effect up), 2 = the effect only
+		skillWarn = 5, -- seconds left under which a skill tile turns yellow
+		skillSize = 100, -- percent
+		skillX = 0, -- from the middle of the screen, right is positive
+		skillY = 340, -- height above the bottom of the screen (above the buff tiles)
+		skillP1 = false, skillP2 = false, skillP3 = false, skillP4 = false, skillP5 = false, skillPU = false,
+		skillB1 = false, skillB2 = false, skillB3 = false, skillB4 = false, skillB5 = false, skillBU = false,
 	},
 }
 local A = PBS_COMBAT_ASSISTANT
 local S = PBS_COMBAT_ASSISTANT_STRINGS
+
+-- The slots a skill tile can follow, left to right: the five skills and the ultimate of the front bar, then of
+-- the back bar. key = the setting (and the label's string key), n = 1..5 or nil for the ultimate.
+A.SKILL_SLOTS = {
+	{ key = "skillP1", back = false, n = 1 }, { key = "skillP2", back = false, n = 2 }, { key = "skillP3", back = false, n = 3 },
+	{ key = "skillP4", back = false, n = 4 }, { key = "skillP5", back = false, n = 5 }, { key = "skillPU", back = false },
+	{ key = "skillB1", back = true, n = 1 }, { key = "skillB2", back = true, n = 2 }, { key = "skillB3", back = true, n = 3 },
+	{ key = "skillB4", back = true, n = 4 }, { key = "skillB5", back = true, n = 5 }, { key = "skillBU", back = true },
+}
 
 -- The version comes from the manifest, the same way PB's other add-ons read it.
 do
@@ -198,6 +221,11 @@ function A:Sanitize()
 	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc" }) do
 		if type(sv[key]) ~= "boolean" then
 			sv[key] = defaults[key]
+		end
+	end
+	for _, slot in ipairs(A.SKILL_SLOTS) do
+		if type(sv[slot.key]) ~= "boolean" then
+			sv[slot.key] = false
 		end
 	end
 	for key, limits in pairs(self.LIMITS) do

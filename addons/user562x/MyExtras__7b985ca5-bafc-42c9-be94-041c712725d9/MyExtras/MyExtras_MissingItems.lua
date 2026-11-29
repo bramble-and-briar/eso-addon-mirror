@@ -247,7 +247,7 @@ function MI:SubmenuOption()
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.miEnabled,
-                tooltip = "Turns the game's missing-item icons red, and adds a red icon after item links in chat.",
+                tooltip = "Turns the game's missing-item icons red and adds a red icon after item links in chat.",
                 getFunc = function() return SV().miEnabled end,
                 setFunc = function(val) SV().miEnabled = val end,
             },

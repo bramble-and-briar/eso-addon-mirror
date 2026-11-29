@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/Fury-s-Tank-Tools__5134",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5134",
+  "category_id": "151",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5134",
+  "deleted": false,
+  "directories": [
+    "FurysTankTools"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5134/",
+  "fingerprint": "288589d95586af64b429182507577e124f8d3c4b2e0fc411c87a3833ad376c78",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18910.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18909.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18908.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18911.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18912.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5134",
+  "source_url": "https://www.esoui.com/downloads/info5134-FurysTankTools.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "Fury's Tank Tools",
+  "updated_at": 1795933736000,
+  "version": "0.4.10"
+}

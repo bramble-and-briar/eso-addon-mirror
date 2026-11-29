@@ -211,7 +211,7 @@ function integration.GetProblemRowsMessage()
     assert(integration.NeedsRecovery(), "AutoCategory has no failure to display")
     local records = integration.unavailableAssignments
     if #records == 0 then
-        return "No specific problematic assignment rows were identified. Use Show details for the failure report."
+        return "No specific problematic assignment rows were identified. Use Log error to save the failure report."
     end
     local lines = { "Problematic assignments (" .. #records .. "):" }
     for _, record in ipairs(records) do
@@ -221,15 +221,44 @@ function integration.GetProblemRowsMessage()
     return table.concat(lines, "\n")
 end
 
-function integration.ShowRecoveryDetails()
-    assert(integration.NeedsRecovery(), "AutoCategory has no failure details")
-    if integration.IsFaulted() then return integration.ShowLastError() end
-    local lines = { status.message, "", "Problematic assignments:" }
-    for _, record in ipairs(integration.unavailableAssignments) do
-        lines[#lines + 1] = contextByKey[record.context].title .. ": "
-            .. record.line.name .. " [key=" .. record.ruleKey .. "]"
+local function GetLastErrorReport()
+    assert(integration.IsFaulted(), "AutoCategory has no stored integration error")
+    local report = this.autoCategoryFailureTraceback or this.autoCategoryFailure
+    if integration.failureDiagnostics then
+        report = report .. "\n\n" .. integration.failureDiagnostics
     end
-    error(table.concat(lines, "\n"), 0)
+    return report
+end
+
+local function GetLastErrorLines()
+    local lines = {}
+    for line in (GetLastErrorReport() .. "\n"):gmatch("(.-)\n") do
+        lines[#lines + 1] = line
+    end
+    return lines
+end
+
+function integration.LogRecoveryDetails()
+    assert(integration.NeedsRecovery(), "AutoCategory has no failure details")
+    local lines
+    if integration.IsFaulted() then
+        lines = GetLastErrorLines()
+    else
+        lines = { status.message, "", "Problematic assignments:" }
+        for _, record in ipairs(integration.unavailableAssignments) do
+            lines[#lines + 1] = contextByKey[record.context].title .. ": "
+                .. record.line.name .. " [key=" .. record.ruleKey .. "]"
+        end
+    end
+    local recorded, reason = this.DiagnosticLog.Event("acFailure", "AutoCategory failure report requested.", lines, true)
+    if not recorded then
+        local message = "AutoCategory error could not be logged: " .. tostring(reason)
+        d("[InventoryCompanion] " .. message)
+        return false, message
+    end
+    local message = "AutoCategory error logged. /reloadui or log out to save it to disk."
+    d("[InventoryCompanion] " .. message)
+    return true, message
 end
 
 local function ScheduleErrorWindow(message)
@@ -242,12 +271,7 @@ local function ScheduleErrorWindow(message)
 end
 
 function integration.ShowLastError()
-    assert(integration.IsFaulted(), "AutoCategory has no stored integration error")
-    local report = this.autoCategoryFailureTraceback or this.autoCategoryFailure
-    if integration.failureDiagnostics then
-        report = report .. "\n\n" .. integration.failureDiagnostics
-    end
-    error(report, 0)
+    error(GetLastErrorReport(), 0)
 end
 
 function integration.Run(operation, ...)
@@ -308,9 +332,11 @@ local function GetRuntimeRules()
     assert(next(this.preLoadedRulesets) ~= nil, "IC baseline groups have not finished loading")
     assert(rules[otherRuleKey] == nil and profile.trackedRules[otherRuleKey] == nil,
         "IC group identity collides with the internal Other helper")
-    for key in pairs(this.preLoadedRulesets) do
-        assert(rules[key] ~= nil and rules[key].isPreloaded == true,
-            "IC runtime is incomplete: missing baseline group " .. key)
+    for key, baseline in pairs(this.preLoadedRulesets) do
+        if not baseline.isFCOGroup or profile.fcoTestGroupsCreated == true then
+            assert(rules[key] ~= nil and rules[key].isPreloaded == true,
+                "IC runtime is incomplete: missing baseline group " .. key)
+        end
     end
     for key in pairs(profile.trackedRules) do
         assert(rules[key] ~= nil, "IC runtime is incomplete: missing saved group " .. key)
@@ -583,7 +609,8 @@ function integration.BuildDebugReport()
     local runtimeOk, rulesOrFailure = pcall(function()
         assert(type(activeProfile.trackedRules) == "table",
             "Active profile trackedRules are unavailable for read-only inspection")
-        return this.GetRuntimeRules(CopySavedValue(activeProfile.trackedRules))
+        return this.GetRuntimeRules(CopySavedValue(activeProfile.trackedRules),
+            activeProfile.fcoTestGroupsCreated)
     end)
     if not runtimeOk then
         lines[#lines + 1] = "Runtime group inspection failed: " .. tostring(rulesOrFailure)
@@ -830,6 +857,7 @@ function integration.Fail(failure, traceback)
             .. " Open the IC AutoCategory panel for recovery, or IC Settings > Integrations > AutoCategory"
             .. " > Settings. Saved settings are preserved; other IC features remain available.",
     }
+    this.DiagnosticLog.Event("acFailure", "AutoCategory synchronization stopped.", GetLastErrorLines())
     d("[InventoryCompanion] WARNING: " .. status.message)
     if this.state ~= nil and this.state.isLoaded then
         local ok, refreshFailure = pcall(this.RefreshAutoCategoryUI)
@@ -868,6 +896,56 @@ function integration.PreflightSavedDataCleanup()
         end
     end
     return removals
+end
+
+function integration.PreflightDeletedFCOGroups(keys)
+    if AutoCategory == nil or next(keys) == nil then return {} end
+    CheckExternalShape(AutoCategory)
+    local removals, seen = {}, {}
+    for _, profile in ipairs({ AutoCategory.acctSaved, AutoCategory.charSaved, AutoCategory.saved }) do
+        assert(type(profile) == "table" and type(profile.bags) == "table",
+            "AutoCategory saved assignments are unavailable; no FCO cleanup was performed")
+        for _, context in ipairs(contexts) do
+            local bag = profile.bags[context.bagType()]
+            assert(type(bag) == "table" and type(bag.rules) == "table",
+                "AutoCategory assignments are unavailable for " .. context.title)
+            if not seen[bag] then
+                seen[bag] = true
+                assert(bag.icAssignmentTemplates == nil or type(bag.icAssignmentTemplates) == "table",
+                    "AutoCategory IC assignment templates are malformed")
+                if bag.icAssignmentTemplates then
+                    for key in pairs(keys) do
+                        local template = bag.icAssignmentTemplates[key]
+                        if template ~= nil then
+                            assert(type(template) == "table" and template.icOwned == true
+                                and template.icRuleKey == key, "AutoCategory IC assignment template is malformed")
+                            removals[#removals + 1] = { templates = bag.icAssignmentTemplates, key = key }
+                        end
+                    end
+                end
+                for index = #bag.rules, 1, -1 do
+                    local assignment = bag.rules[index]
+                    assert(type(assignment) == "table", "AutoCategory assignment is malformed")
+                    if assignment.icOwned == true and keys[assignment.icRuleKey] then
+                        removals[#removals + 1] = { rules = bag.rules, index = index, assignment = assignment }
+                    end
+                end
+            end
+        end
+    end
+    return removals
+end
+
+function integration.ApplyDeletedFCOGroups(removals)
+    for _, removal in ipairs(removals) do
+        if removal.templates then
+            removal.templates[removal.key] = nil
+        else
+            assert(removal.rules[removal.index] == removal.assignment,
+                "AutoCategory assignments changed after FCO cleanup preflight")
+            table.remove(removal.rules, removal.index)
+        end
+    end
 end
 
 function integration.ApplySavedDataCleanup(removals)
@@ -1028,13 +1106,17 @@ local function RegisterPlugin()
         local function MatchesRule(ruleKey)
             if not this.GetAutoCategoryState().enabled then return false end
             assert(type(ac.checkingItemLink) == "string", "AutoCategory checkingItemLink must be a string")
-            if ruleKey == otherRuleKey then return this.ItemMatchesRuntimeRule(ac.checkingItemLink, otherRule) end
+            if ruleKey == otherRuleKey then
+                return this.ItemMatchesRuntimeRule(ac.checkingItemLink, otherRule,
+                    ac.checkingItemBagId, ac.checkingItemSlotIndex)
+            end
             local rules = GetRuntimeRules()
             local rule = rules[ruleKey]
             assert(rule ~= nil, "Registered AutoCategory expression references unknown Inventory Companion group: "
                 .. tostring(ruleKey))
             assert(type(ac.checkingItemLink) == "string", "AutoCategory checkingItemLink must be a string")
-            return this.ItemMatchesRuntimeRule(ac.checkingItemLink, rule)
+            return this.ItemMatchesRuntimeRule(ac.checkingItemLink, rule,
+                ac.checkingItemBagId, ac.checkingItemSlotIndex)
         end
         ac.AddRuleFunc(predicateName, function(ruleKey)
             return integration.Run(MatchesRule, ruleKey) == true
@@ -1265,7 +1347,6 @@ local function DescribeSavedAssignments(profile, ruleKey, assignmentName)
 end
 
 local function CaptureMissingGroupDiagnostics(context, assignment, ruleKey, rules, definitions)
-    if this.IsDevelopment ~= true then return end
     local ac = AutoCategory
     local runtime = this.GetRuntimeRuleDiagnostics(ruleKey)
     local accountAssignments = DescribeSavedAssignments(ac.acctSaved, ruleKey, assignment.name)
@@ -1279,7 +1360,7 @@ local function CaptureMissingGroupDiagnostics(context, assignment, ruleKey, rule
     end
     local first = runtime.firstAccess
     local lines = {
-        "Inventory Companion DEV AutoCategory diagnostic (read-only; no saved variables changed):",
+        "Inventory Companion AutoCategory diagnostic (read-only; no saved variables changed):",
         "Reconcile trigger: " .. tostring(currentReconcileReason or "direct projection"),
         "IC fully loaded: " .. tostring(this.state.isLoaded == true)
             .. "; selected list: " .. runtime.selectedProfile,
@@ -1316,7 +1397,7 @@ local function CaptureMissingGroupDiagnostics(context, assignment, ruleKey, rule
             .. ", cachePath=" .. tostring(first.cachePath)
             .. ", returnedRules=" .. tostring(first.returnedRuleCount)
     else
-        lines[#lines + 1] = "First natural GetRuntimeRules call: not observed in DEV mode."
+        lines[#lines + 1] = "First natural GetRuntimeRules call: not observed."
     end
     integration.failureDiagnostics = table.concat(lines, "\n")
 end
@@ -2010,6 +2091,42 @@ function integration.GetAreaSummary(reference, fits)
     return ({ [2] = "Two Areas", [3] = "Three Areas", [4] = "Four Areas", [5] = "Five Areas" })[#enabled]
 end
 
+local function ClearAutoCategoryItemCache()
+    if type(PLAYER_INVENTORY) ~= "table" or type(PLAYER_INVENTORY.inventories) ~= "table" then return end
+    local function ClearBag(bagSlots)
+        if type(bagSlots) ~= "table" then return end
+        for _, data in pairs(bagSlots) do
+            if type(data) == "table" then data.AC_hash = nil end
+        end
+    end
+    for _, inventory in pairs(PLAYER_INVENTORY.inventories) do
+        if type(inventory) == "table" then
+            if type(inventory.slots) == "table" then
+                for _, bagSlots in pairs(inventory.slots) do ClearBag(bagSlots) end
+            end
+            if type(inventory.backingBags) == "table" and type(SHARED_INVENTORY) == "table"
+                and type(SHARED_INVENTORY.GetBagCache) == "function" then
+                -- Reopening a bank can reuse shared records that are absent from its current UI slots.
+                for _, bagId in ipairs(inventory.backingBags) do
+                    ClearBag(SHARED_INVENTORY:GetBagCache(bagId))
+                end
+            end
+        end
+    end
+end
+
+function integration.OnFCOAvailabilityChanged()
+    if AutoCategory == nil or status.state == "absent" or not this.GetAutoCategoryState().configuredEnabled
+        or AutoCategory.Inited ~= true or integration.IsFaulted() then return end
+    integration.Run(function()
+        local prepared = integration.PreflightAutoCategory()
+        if prepared == nil then return end
+        for _, plan in pairs(prepared.plans) do plan.forceRefresh = true end
+        ClearAutoCategoryItemCache()
+        integration.ProjectAutoCategory(prepared)
+    end)
+end
+
 function integration.RetrySynchronization()
     assert(integration.NeedsRecovery(), "AutoCategory retry requires a failure state")
     pendingGeneration = pendingGeneration + 1
@@ -2028,6 +2145,7 @@ function integration.RetrySynchronization()
             local prepared = integration.PreflightAutoCategory()
             if prepared == nil then return false end
             for _, plan in pairs(prepared.plans) do plan.forceRefresh = true end
+            ClearAutoCategoryItemCache()
             integration.ProjectAutoCategory(prepared)
             return not integration.NeedsRecovery() and status.state == "available"
         end
@@ -2055,10 +2173,13 @@ local function PrepareAssignmentRepair()
     local rules = GetRuntimeRules()
     assert(next(this.preLoadedRulesets) ~= nil, "Cannot repair assignments without loaded baseline groups")
     for ruleKey in pairs(this.preLoadedRulesets) do
-        assert(rules[ruleKey] ~= nil, "Cannot repair assignments with an incomplete IC runtime: " .. ruleKey)
+        local saved = this.GetAutoCategoryProfile().trackedRules[ruleKey]
+        assert(rules[ruleKey] ~= nil or saved and saved.deletedBuiltIn == true,
+            "Cannot repair assignments with an incomplete IC runtime: " .. ruleKey)
     end
-    for ruleKey in pairs(this.GetAutoCategoryProfile().trackedRules) do
-        assert(rules[ruleKey] ~= nil, "Cannot repair assignments with an incomplete IC runtime: " .. ruleKey)
+    for ruleKey, saved in pairs(this.GetAutoCategoryProfile().trackedRules) do
+        assert(rules[ruleKey] ~= nil or saved.deletedBuiltIn == true,
+            "Cannot repair assignments with an incomplete IC runtime: " .. ruleKey)
     end
     local unavailable = FindUnavailableAssignments(ac, BuildDefinitions(rules), rules)
     assert(#unavailable > 0, "Assignments changed; retry synchronization before attempting repair")
@@ -2096,6 +2217,7 @@ function integration.RepairAffectedAssignments(expectedProfile, expectedSaved, e
     integration.failureDiagnostics = nil
     status = { state = "pending", message = "Repairing AutoCategory assignments." }
     for _, plan in pairs(prepared.plans) do plan.forceRefresh = true end
+    ClearAutoCategoryItemCache()
     integration.ProjectAutoCategory(prepared)
     local recovered = not integration.NeedsRecovery() and status.state == "available"
     if recovered then
@@ -2333,11 +2455,53 @@ local function RemoveTestRows()
 end
 
 local function GetTestAssignmentList()
-    assert(this.IsDevelopment == true, "AutoCategory saved-data testing is DEV-only")
     CheckExternalShape(AutoCategory)
     assert(AutoCategory.Inited == true, "AutoCategory must finish loading before saved-data testing")
     CheckActiveAssignments(AutoCategory)
     return AutoCategory.saved.bags[contextByKey.backpack.bagType()].rules
+end
+
+local testMutationDialogRegistered = false
+
+function integration.ShowTestMutation(action, scenario)
+    assert(action == "inject" or action == "remove", "Unknown AutoCategory test mutation")
+    assert(scenario == nil or action == "inject" and testScenarios[scenario] ~= nil,
+        "Unknown AutoCategory injection scenario")
+    GetTestAssignmentList()
+    if not testMutationDialogRegistered then
+        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_AUTOCATEGORY_TEST_MUTATION", {
+            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
+            title = { text = "Modify AutoCategory Test Data" },
+            mainText = { text = function(dialog)
+                if dialog.data.action == "inject" then
+                    return "Insert deliberately malformed test assignments into the current AutoCategory profile?"
+                        .. "\nThis modifies saved settings and may put the integration into recovery."
+                        .. "\nBack up your settings first. Use /icactest remove to clean up test assignments."
+                end
+                return "Remove reserved Inventory Companion test assignments from the current AutoCategory profile?"
+                    .. "\nThis modifies saved settings and may retry synchronization. Other assignments are preserved."
+            end },
+            buttons = {
+                { text = SI_DIALOG_CONFIRM, callback = function(dialog)
+                    assert(dialog.data.profile == this.GetAutoCategoryProfile(),
+                        "AutoCategory test IC profile changed")
+                    assert(dialog.data.autoCategoryProfile == AutoCategory.saved,
+                        "AutoCategory test AC profile changed")
+                    if dialog.data.action == "inject" then
+                        integration.InjectTestAssignment(dialog.data.scenario)
+                    else
+                        integration.RemoveTestAssignment()
+                    end
+                end },
+                { text = SI_DIALOG_CANCEL },
+            },
+        })
+        testMutationDialogRegistered = true
+    end
+    ZO_Dialogs_ShowDialog("InventoryCompanion_AUTOCATEGORY_TEST_MUTATION", {
+        action = action, scenario = scenario, profile = this.GetAutoCategoryProfile(),
+        autoCategoryProfile = AutoCategory.saved,
+    })
 end
 
 function integration.InjectTestAssignment(scenario)
@@ -2354,7 +2518,7 @@ function integration.InjectTestAssignment(scenario)
     end
     local removed = RemoveTestRows()
     if removed > 0 then
-        d("[InventoryCompanion] Removed " .. removed .. " prior DEV scenario row(s) from the active AC profile.")
+        d("[InventoryCompanion] Removed " .. removed .. " prior test scenario row(s) from the active AC profile.")
         if integration.NeedsRecovery() then integration.RetrySynchronization() end
     end
     assert(integration.IsEditorActive(), "Start with a working enabled integration before injecting test data")
@@ -2367,14 +2531,14 @@ function integration.InjectTestAssignment(scenario)
     end
     d("[InventoryCompanion] Inserted " .. #records .. " malformed-priority IC-owned assignment(s) for "
         .. (scenario and ("scenario " .. scenario) or "the original single-row test") .. " into the active AC profile."
-        .. " Use Repair affected assignments in the IC AutoCategory panel, or /icactest remove in this same AC profile.")
+        .. " Use Repair affected assignments in the IC AutoCategory panel, or confirm /icactest remove in this same AC profile.")
     integration.ProjectAutoCategory()
 end
 
 function integration.RemoveTestAssignment()
     GetTestAssignmentList()
     local removed = RemoveTestRows()
-    d("[InventoryCompanion] Removed " .. removed .. " DEV test assignment(s) from the active AC profile.")
+    d("[InventoryCompanion] Removed " .. removed .. " test assignment(s) from the active AC profile.")
     if integration.NeedsRecovery() then integration.RetrySynchronization() end
     return removed
 end

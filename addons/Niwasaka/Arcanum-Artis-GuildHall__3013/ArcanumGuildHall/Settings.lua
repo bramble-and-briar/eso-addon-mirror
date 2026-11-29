@@ -48,11 +48,26 @@ local challengeDisplayModeChoices = {
     ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CHALLENGES_MODE_WINDOW"),
 }
 
+local calloutSoundValues = { "GROUP_ELECTION_REQUESTED", "OBJECTIVE_DISCOVERED", "NEW_NOTIFICATION", "QUEST_OBJECTIVE_STARTED", "DUEL_START", "BATTLEGROUND_COUNTDOWN_FINISH" }
+local calloutSoundChoices = {
+    ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_SOUND_ELECTION"),
+    ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_SOUND_OBJECTIVE"),
+    ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_SOUND_NOTIFICATION"),
+    ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_SOUND_QUEST"),
+    ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_SOUND_DUEL"),
+    ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_SOUND_BATTLEGROUND"),
+}
+
 local function QualityColoredName(quality)
     return GetItemQualityColor(quality):Colorize(GetString("SI_ITEMQUALITY", quality))
 end
 
-local selectReminderDay = { os.date("%A", 1633932000), os.date("%A", 1634018400), os.date("%A", 1634104800), os.date("%A", 1634191200), os.date("%A", 1634277600), os.date("%A", 1634364000), os.date("%A", 1634450400) }
+local reminderDays = { }
+local reminderDayLabels = { }
+for i = 0, 6 do
+    table.insert(reminderDays, os.date("%A", os.time({ year = 2021, month = 10, day = 11 + i, hour = 12 })))
+    table.insert(reminderDayLabels, ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_NOTIFICATION_CHOICE_" .. i))
+end
 
 function ArcanumGuildHall:InitializeMenu()
     local panelData = {
@@ -172,7 +187,8 @@ function ArcanumGuildHall:InitializeMenu()
                 {
                     type = "dropdown",
                     name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_NOTIFICATION_DAYS"),
-                    choices = selectReminderDay,
+                    choices = reminderDayLabels,
+                    choicesValues = reminderDays,
                     getFunc = function()
                         return self.db.selectedReminderDay
                     end,
@@ -461,6 +477,203 @@ function ArcanumGuildHall:InitializeMenu()
         },
         {
             type = "submenu",
+            name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_TITLE"),
+            tooltip = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_TOOLTIP_CALLOUT"),
+            width = "full",
+            controls = {
+                {
+                    type = "checkbox",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_ENABLED"),
+                    tooltip = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_TOOLTIP_CALLOUT_ENABLED"),
+                    getFunc = function()
+                        return self.db.calloutsEnabled and self:IsCalloutLibraryAvailable()
+                    end,
+                    setFunc = function(value)
+                        if not value then
+                            self:DisableCallouts()
+                            return
+                        end
+
+                        self:ConfirmCalloutsEnabled(function(accepted)
+                            self.db.calloutsEnabled = accepted
+                            CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", self.panel)
+                        end)
+                    end,
+                    disabled = function()
+                        return not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutsEnabled,
+                },
+                {
+                    type = "description",
+                    text = function()
+                        if not self:IsCalloutLibraryAvailable() then
+                            return "|cE69F00" .. ArcanumGuildHall.GetDefaultLocaleString("CALLOUT_LIB_MISSING") .. "|r"
+                        end
+
+                        if self:CanSendCallouts() then
+                            return ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_STATUS_SENDER")
+                        end
+
+                        return ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_STATUS_RECEIVER")
+                    end,
+                },
+                {
+                    type = "slider",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_FONTSIZE"),
+                    min = 24,
+                    max = 120,
+                    step = 2,
+                    getFunc = function()
+                        return self.db.calloutFontSize
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutFontSize = value
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutFontSize,
+                },
+                {
+                    type = "slider",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_DURATION"),
+                    min = 1000,
+                    max = 6000,
+                    step = 250,
+                    getFunc = function()
+                        return self.db.calloutDuration
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutDuration = value
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutDuration,
+                },
+                {
+                    type = "slider",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_OFFSET"),
+                    min = -400,
+                    max = 400,
+                    step = 10,
+                    getFunc = function()
+                        return self.db.calloutOffsetY
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutOffsetY = value
+                        self:ApplyCalloutPosition()
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutOffsetY,
+                },
+                {
+                    type = "colorpicker",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_GROUP_COLOR"),
+                    getFunc = function()
+                        return self:ConvHexToRGB(self.db.calloutGroupTagColor)
+                    end,
+                    setFunc = function(r, g, b)
+                        self.db.calloutGroupTagColor = self:ConvRGBToHex(r, g, b)
+                        self:RefreshGroupTag()
+                        self:RefreshGroupFrames()
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                },
+                {
+                    type = "checkbox",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_GROUP_TAG"),
+                    getFunc = function()
+                        return self.db.calloutShowGroupTag
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutShowGroupTag = value
+                        self:RefreshGroupTag()
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutShowGroupTag,
+                },
+                {
+                    type = "checkbox",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_FRAME_TAGS"),
+                    getFunc = function()
+                        return self.db.calloutShowFrameTags
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutShowFrameTags = value
+                        self:RefreshGroupFrames()
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutShowFrameTags,
+                },
+                {
+                    type = "checkbox",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_SOUND"),
+                    getFunc = function()
+                        return self.db.calloutPlaySound
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutPlaySound = value
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutPlaySound,
+                },
+                {
+                    type = "dropdown",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_SOUND_CHOICE"),
+                    choices = calloutSoundChoices,
+                    choicesValues = calloutSoundValues,
+                    getFunc = function()
+                        return self.db.calloutAlertSound
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutAlertSound = value
+                        PlaySound(SOUNDS[value])
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self.db.calloutPlaySound or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutAlertSound,
+                },
+                {
+                    type = "dropdown",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_COUNTDOWN_SOUND"),
+                    choices = calloutSoundChoices,
+                    choicesValues = calloutSoundValues,
+                    getFunc = function()
+                        return self.db.calloutCountdownSound
+                    end,
+                    setFunc = function(value)
+                        self.db.calloutCountdownSound = value
+                        PlaySound(SOUNDS[value])
+                    end,
+                    disabled = function()
+                        return not self.db.calloutsEnabled or not self.db.calloutPlaySound or not self:IsCalloutLibraryAvailable()
+                    end,
+                    default = self.defaults.calloutCountdownSound,
+                },
+                {
+                    type = "button",
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CALLOUT_PREVIEW"),
+                    func = function()
+                        self:PreviewCallout()
+                    end,
+                },
+            },
+        },
+        {
+            type = "submenu",
             name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CLOCK_TITLE"),
             tooltip = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_TOOLTIP_CLOCK"),
             width = "full",
@@ -659,16 +872,17 @@ function ArcanumGuildHall:InitializeMenu()
                 },
                 {
                     type = "slider",
-                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CLOCK_INGAMETIME_FONTRATIO"),
-                    min = 0,
-                    max = 20,
+                    name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_CLOCK_INGAMETIME_FONTSIZE"),
+                    min = 8,
+                    max = 32,
                     getFunc = function()
-                        return self.db.inGameTimeDelta
+                        return self.db.inGameTimeFontSize
                     end,
                     setFunc = function(value)
-                        self.db.inGameTimeDelta = value
+                        self.db.inGameTimeFontSize = value
                         self:UpdateClockStyle()
                     end,
+                    default = self.defaults.inGameTimeFontSize,
                     disabled = function()
                         return not self.db.showInGameTime
                     end
@@ -782,6 +996,7 @@ function ArcanumGuildHall:InitializeMenu()
                     end,
                     setFunc = function(value)
                         self.db.storeRepairMode = value
+                        self:RegisterRepairEvents()
                     end,
                     default = self.defaults.storeRepairMode,
                 },
@@ -849,6 +1064,7 @@ function ArcanumGuildHall:InitializeMenu()
                     end,
                     setFunc = function(value)
                         self.db.rechargeMode = value
+                        self:RegisterRepairEvents()
                     end,
                     default = self.defaults.rechargeMode,
                 },
@@ -1025,7 +1241,15 @@ function ArcanumGuildHall:InitializeMenu()
             type = "button",
             name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_SHOW_CHANGELOGBUTTON"),
             func = function()
-                ArcanumGuildHall_Changelog:SetHidden(false)
+                ArcanumGuildHall:ToggleChangelog(true)
+            end,
+            width = "half",
+        },
+        {
+            type = "button",
+            name = ArcanumGuildHall.GetDefaultLocaleString("SETTINGS_SHOW_GUIDEBUTTON"),
+            func = function()
+                ArcanumGuildHall:ToggleGuide(true)
             end,
             width = "half",
         },

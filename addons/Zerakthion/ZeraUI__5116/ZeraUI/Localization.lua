@@ -1092,7 +1092,7 @@ Show sample timers, stacks, buffs, sets and meters while configuring Zera UI.	Ze
 Global default HUD font. Widgets set to 'HUD font' inherit this choice.	Genel varsayılan HUD yazı tipi. 'HUD yazı tipi' seçili bileşenler bunu kullanır.
 Global default text outline. Widgets set to 'HUD outline' inherit this choice.	Genel varsayılan yazı konturu. 'HUD konturu' seçili bileşenler bunu kullanır.
 Restore HUD colors, sizes, positioning and animations. Custom skill tracking rules remain intact.	HUD renklerini, boyutlarını, konumlarını ve animasyonlarını varsayılana döndürür. Özel yetenek takip kuralları korunur.
-Zera UI 1.1.6  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.1.6  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
+Zera UI 1.1.8  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.1.8  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
 Darken skills whose Magicka or Stamina cost exceeds your current resource.	Magicka veya Stamina maliyeti mevcut kaynağını aşan yetenekleri karartır.
 Darken Blastbones/corpse consumers when ESO reports a corpse is required and none is available.	ESO ceset gerektiğini bildirdiğinde ve uygun ceset olmadığında Blastbones ve ceset tüketen yetenekleri karartır.
 Darken enemy-targeted skills when you have no valid attackable target or are out of range.	Saldırılabilir geçerli bir hedefin olmadığında veya menzil dışındayken düşman hedefli yetenekleri karartır.
@@ -1126,7 +1126,7 @@ local fragments={
     {"Recording: ","Kayıt: "},{" result(s), "," sonuç, "},{"s left."," sn kaldı."},
     {"Drag boxes or widget icons • Snap ","Kutuları veya ikonları sürükle • Izgara "},
 }
-function ZeraUITranslate(value)
+function ZeraUI.Translate(value)
     if type(value)~="string" or value=="" then return value end
     if TR[value] then return TR[value] end
     local color,inner,finish=value:match("^(|c%x%x%x%x%x%x)(.-)(|r)$")

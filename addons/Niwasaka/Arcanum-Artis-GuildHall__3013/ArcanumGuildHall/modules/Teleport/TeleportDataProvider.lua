@@ -1,5 +1,5 @@
 local ArcanumGuildHall = _G["ArcanumGuildHall"]
-local UI = ArcanumGuildHallTeleportUI
+local UI = ArcanumGuildHall.Teleport.UI
 local Teleport = ArcanumGuildHall.Teleport
 
 local PLAYER_BUILD_DELAY_MS = 5
@@ -7,7 +7,7 @@ local PLAYER_BUILD_BUDGET_MS = 4
 
 local beginPlayerBuild
 
-Teleport.ZoneDatabase = Teleport.ZoneDatabase or {
+Teleport.ZoneDatabase = {
     [1436] = { nodeIndex = 550, category = Teleport.CATEGORY.ARENA, name = "Infinite Archive" },
     [677] = { nodeIndex = 250, category = Teleport.CATEGORY.ARENA, name = "Maelstrom Arena" },
     [1227] = { nodeIndex = 457, category = Teleport.CATEGORY.ARENA, name = "Vateshran Hollows" },
@@ -90,7 +90,7 @@ Teleport.ZoneDatabase = Teleport.ZoneDatabase or {
     [1552] = { nodeIndex = 605, category = Teleport.CATEGORY.DUNGEON, name = "Black Gem Foundry" },
 }
 
-Teleport.ZoneRegistry = Teleport.ZoneRegistry or {
+Teleport.ZoneRegistry = {
     [181] = { hidden = true },
     [584] = { hidden = true },
     [551] = { hidden = true },
@@ -107,7 +107,7 @@ Teleport.ZoneRegistry = Teleport.ZoneRegistry or {
 }
 
 local function isWindowOpen()
-    return ArcanumGuildHallTeleportWindow and not ArcanumGuildHallTeleportWindow:IsHidden()
+    return not ArcanumGuildHallTeleportWindow:IsHidden()
 end
 
 local function isNetworkTab()
@@ -121,32 +121,18 @@ local function refreshDetails()
 end
 
 local function showLoading(text)
-    local label = ArcanumGuildHallTeleportWindow_LoadingLabel
-    if not label then
-        return
-    end
-
-    label:SetText(text or "")
-    label:SetHidden(not isNetworkTab())
+    ArcanumGuildHallTeleportWindow_LoadingLabel:SetText(text)
+    ArcanumGuildHallTeleportWindow_LoadingLabel:SetHidden(not isNetworkTab())
     refreshDetails()
 end
 
 local function hideLoading()
-    local label = ArcanumGuildHallTeleportWindow_LoadingLabel
-    if not label then
-        return
-    end
-
-    label:SetHidden(true)
+    ArcanumGuildHallTeleportWindow_LoadingLabel:SetHidden(true)
     refreshDetails()
 end
 
 local function addTrialAlias(targetTable, sourceName, abbreviation)
-    if not abbreviation or abbreviation == "" then
-        return
-    end
-
-    local cleanName = Teleport.CleanText(sourceName or "")
+    local cleanName = Teleport.CleanText(sourceName)
     if cleanName == "" then
         return
     end
@@ -168,14 +154,7 @@ local function addTrialAlias(targetTable, sourceName, abbreviation)
 end
 
 local function initZoneLookups()
-    if UI.cache.zoneEntryByZoneId
-            and UI.cache.zoneRegistryByZoneId
-            and UI.cache.zoneIdByZoneKey
-            and UI.cache.localizedNameByZoneId
-            and UI.cache.categoryByNodeIndex
-            and UI.cache.trialByNameKey
-            and UI.cache.trialByZoneKey
-            and UI.cache.trialByNodeIndex then
+    if UI.cache.zoneEntryByZoneId then
         return
     end
 
@@ -187,12 +166,11 @@ local function initZoneLookups()
     UI.cache.trialByNameKey = {}
     UI.cache.trialByZoneKey = {}
     UI.cache.trialByNodeIndex = {}
-    UI.cache.zoneCategoryLookup = UI.cache.zoneCategoryLookup or {}
 
     for zoneId, registryEntry in pairs(Teleport.ZoneRegistry) do
         UI.cache.zoneRegistryByZoneId[zoneId] = registryEntry
 
-        local localizedName = Teleport.CleanText(GetZoneNameById(zoneId) or "")
+        local localizedName = Teleport.CleanText(GetZoneNameById(zoneId))
         if localizedName ~= "" then
             UI.cache.localizedNameByZoneId[zoneId] = localizedName
             UI.cache.zoneIdByZoneKey[Teleport.NormalizeZoneMatchKey(localizedName)] = zoneId
@@ -203,8 +181,8 @@ local function initZoneLookups()
         UI.cache.zoneEntryByZoneId[zoneId] = entry
         UI.cache.categoryByNodeIndex[entry.nodeIndex] = entry.category
 
-        local localizedName = Teleport.CleanText(GetZoneNameById(zoneId) or "")
-        local configName = Teleport.CleanText(entry.name or "")
+        local localizedName = Teleport.CleanText(GetZoneNameById(zoneId))
+        local configName = Teleport.CleanText(entry.name)
 
         if localizedName ~= "" then
             UI.cache.localizedNameByZoneId[zoneId] = localizedName
@@ -217,7 +195,7 @@ local function initZoneLookups()
             UI.cache.zoneIdByZoneKey[Teleport.NormalizeZoneMatchKey(configName)] = zoneId
         end
 
-        if entry.category == Teleport.CATEGORY.TRIAL and entry.abbreviation and entry.abbreviation ~= "" then
+        if entry.abbreviation then
             UI.cache.trialByNodeIndex[entry.nodeIndex] = entry.abbreviation
             addTrialAlias(UI.cache.trialByNameKey, localizedName, entry.abbreviation)
             addTrialAlias(UI.cache.trialByNameKey, configName, entry.abbreviation)
@@ -230,70 +208,20 @@ end
 local function isHiddenZone(zoneId)
     initZoneLookups()
 
-    if not zoneId then
-        return false
-    end
-
     local entry = UI.cache.zoneRegistryByZoneId[zoneId]
     return entry and entry.hidden
 end
 
 local function buildHouseNameLookup()
     local names = {}
+    local housingData = ZO_COLLECTIBLE_DATA_MANAGER:GetAllCollectibleDataObjects({ ZO_CollectibleCategoryData.IsHousingCategory })
 
-    local function addHouseName(name)
-        local cleanName = Teleport.CleanText(name or "")
-        if cleanName == "" then
-            return
-        end
-
+    for _, collectibleData in ipairs(housingData) do
+        local cleanName = Teleport.CleanText(collectibleData:GetName())
         local zoneKey = Teleport.NormalizeZoneMatchKey(cleanName)
+
         if zoneKey ~= "" then
             names[zoneKey] = cleanName
-        end
-    end
-
-    if ZO_COLLECTIBLE_DATA_MANAGER
-            and ZO_COLLECTIBLE_DATA_MANAGER.GetAllCollectibleDataObjects
-            and ZO_CollectibleCategoryData
-            and ZO_CollectibleCategoryData.IsHousingCategory then
-
-        local housingData = ZO_COLLECTIBLE_DATA_MANAGER:GetAllCollectibleDataObjects({
-            ZO_CollectibleCategoryData.IsHousingCategory,
-        })
-
-        if type(housingData) == "table" then
-            for i = 1, #housingData do
-                local collectibleData = housingData[i]
-                if collectibleData and collectibleData.GetName then
-                    addHouseName(collectibleData:GetName())
-                end
-            end
-        end
-    end
-
-    if COLLECTIONS_BOOK_SINGLETON and COLLECTIONS_BOOK_SINGLETON.GetOwnedHouses then
-        local ownedHouses = COLLECTIONS_BOOK_SINGLETON:GetOwnedHouses()
-
-        if ownedHouses then
-            for key, houseEntry in pairs(ownedHouses) do
-                local houseId = 0
-
-                if type(houseEntry) == "table" then
-                    houseId = houseEntry.houseId or houseEntry.id or 0
-                elseif type(houseEntry) == "number" then
-                    houseId = houseEntry
-                elseif type(key) == "number" then
-                    houseId = key
-                end
-
-                if houseId > 0 and GetCollectibleIdForHouse and GetCollectibleName then
-                    local collectibleId = GetCollectibleIdForHouse(houseId) or 0
-                    if collectibleId > 0 then
-                        addHouseName(GetCollectibleName(collectibleId))
-                    end
-                end
-            end
         end
     end
 
@@ -308,6 +236,20 @@ local function initHouseNodes()
     if not UI.cache.houseNameByKey then
         UI.cache.houseNameByKey = buildHouseNameLookup()
     end
+end
+
+local function getCategoryByZoneDisplayType(nodeIndex)
+    local zoneDisplayType = GetFastTravelNodeZoneDisplayType(nodeIndex)
+
+    if zoneDisplayType == ZONE_DISPLAY_TYPE_DUNGEON or zoneDisplayType == ZONE_DISPLAY_TYPE_SOLO_DUNGEON then
+        return Teleport.CATEGORY.DUNGEON
+    end
+
+    if zoneDisplayType == ZONE_DISPLAY_TYPE_RAID then
+        return Teleport.CATEGORY.TRIAL
+    end
+
+    return nil
 end
 
 local function refreshNodesIfOpen()
@@ -370,11 +312,7 @@ function Teleport.RegisterInvalidationEvents()
         end
     end)
 
-    if EVENT_FAST_TRAVEL_NETWORK_UPDATED then
-        EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_FAST_TRAVEL_NETWORK_UPDATED", EVENT_FAST_TRAVEL_NETWORK_UPDATED, function()
-            refreshNodesIfOpen()
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_FAST_TRAVEL_NETWORK_UPDATED", EVENT_FAST_TRAVEL_NETWORK_UPDATED, refreshNodesIfOpen)
 
     EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_GROUP_JOIN", EVENT_GROUP_MEMBER_JOINED, function()
         Teleport.MarkPlayerCacheDirty()
@@ -433,11 +371,13 @@ function Teleport.GetFastTravelNodes()
                 category = Teleport.CATEGORY.HOUSE
                 houseNodeNames[zoneKey] = cleanName
 
-                houseId = GetFastTravelNodeHouseId(nodeIndex) or 0
+                houseId = GetFastTravelNodeHouseId(nodeIndex)
             elseif not category then
                 local zoneId = UI.cache.zoneIdByZoneKey[zoneKey]
                 local zoneEntry = zoneId and UI.cache.zoneEntryByZoneId[zoneId]
-                category = zoneEntry and zoneEntry.category or Teleport.CATEGORY.ZONE
+                category = zoneEntry and zoneEntry.category
+                        or getCategoryByZoneDisplayType(nodeIndex)
+                        or Teleport.CATEGORY.ZONE
             end
 
             nodes[#nodes + 1] = {
@@ -713,9 +653,7 @@ function Teleport.GetKnownWayshrines()
         end
     end
 
-    table.sort(entries, function(a, b)
-        return a.details.searchTarget < b.details.searchTarget
-    end)
+    table.sort(entries, Teleport.CompareEntries)
 
     if #entries == 0 then
         entries[1] = Teleport.CreateDividerEntry(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_EMPTY_ENTRIES"))
@@ -726,73 +664,12 @@ function Teleport.GetKnownWayshrines()
 end
 
 local function getHouseName(houseId, collectibleId)
-    local resolvedCollectibleId = collectibleId or 0
-
-    if resolvedCollectibleId <= 0 and houseId and houseId > 0 and GetCollectibleIdForHouse then
-        resolvedCollectibleId = GetCollectibleIdForHouse(houseId) or 0
+    local collectibleName = Teleport.CleanText(GetCollectibleName(collectibleId))
+    if collectibleName ~= "" then
+        return collectibleName
     end
 
-    if resolvedCollectibleId > 0 and GetCollectibleName then
-        local collectibleName = Teleport.CleanText(GetCollectibleName(resolvedCollectibleId) or "")
-        if collectibleName ~= "" then
-            return collectibleName
-        end
-    end
-
-    return zo_strformat(
-            ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_FALLBACK_HOUSE_NAME"),
-            tostring(houseId or 0)
-    )
-end
-
-local function getHousingData()
-    if not ZO_COLLECTIBLE_DATA_MANAGER
-            or not ZO_COLLECTIBLE_DATA_MANAGER.GetAllCollectibleDataObjects
-            or not ZO_CollectibleCategoryData
-            or not ZO_CollectibleCategoryData.IsHousingCategory then
-        return nil
-    end
-
-    local housingData = ZO_COLLECTIBLE_DATA_MANAGER:GetAllCollectibleDataObjects({
-        ZO_CollectibleCategoryData.IsHousingCategory,
-    })
-
-    if type(housingData) ~= "table" or #housingData == 0 then
-        return nil
-    end
-
-    return housingData
-end
-
-local function getOwnedHouseIds()
-    local ownedLookup = {}
-
-    if not COLLECTIONS_BOOK_SINGLETON or not COLLECTIONS_BOOK_SINGLETON.GetOwnedHouses then
-        return ownedLookup
-    end
-
-    local ownedHouses = COLLECTIONS_BOOK_SINGLETON:GetOwnedHouses()
-    if not ownedHouses then
-        return ownedLookup
-    end
-
-    for key, houseEntry in pairs(ownedHouses) do
-        local houseId = 0
-
-        if type(houseEntry) == "table" then
-            houseId = houseEntry.houseId or houseEntry.id or 0
-        elseif type(houseEntry) == "number" then
-            houseId = houseEntry
-        elseif type(key) == "number" then
-            houseId = key
-        end
-
-        if houseId > 0 then
-            ownedLookup[houseId] = true
-        end
-    end
-
-    return ownedLookup
+    return zo_strformat(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_FALLBACK_HOUSE_NAME"), houseId)
 end
 
 function Teleport.GetHouseEntries()
@@ -804,94 +681,23 @@ function Teleport.GetHouseEntries()
     local ownedEntries = {}
     local unownedEntries = {}
     local primaryEntry = nil
-    local primaryHouseId = Teleport.GetPrimaryHouseId()
-    local ownedLookup = getOwnedHouseIds()
+    local primaryHouseId = GetHousingPrimaryHouse()
     local seenHouseIds = {}
+    local housingData = ZO_COLLECTIBLE_DATA_MANAGER:GetAllCollectibleDataObjects({ ZO_CollectibleCategoryData.IsHousingCategory })
 
-    local housingData = getHousingData()
-    local hasHousingData = housingData ~= nil
+    for _, collectibleData in ipairs(housingData) do
+        local houseId = collectibleData:GetReferenceId()
+        local collectibleId = collectibleData:GetId()
 
-    if housingData then
-        for i = 1, #housingData do
-            local collectibleData = housingData[i]
+        if houseId > 0 and not seenHouseIds[houseId] then
+            seenHouseIds[houseId] = true
 
-            if collectibleData
-                    and collectibleData.GetReferenceId
-                    and collectibleData.GetId
-                    and collectibleData.IsUnlocked then
+            local isOwned = collectibleData:IsUnlocked()
+            local houseName = getHouseName(houseId, collectibleId)
+            local isPrimary = isOwned and primaryHouseId > 0 and houseId == primaryHouseId
+            local callback
 
-                local houseId = collectibleData:GetReferenceId() or 0
-                local collectibleId = collectibleData:GetId() or 0
-
-                if houseId > 0 and not seenHouseIds[houseId] then
-                    seenHouseIds[houseId] = true
-
-                    local isOwned = ownedLookup[houseId] or collectibleData:IsUnlocked()
-                    local houseName = getHouseName(houseId, collectibleId)
-                    local isPrimary = isOwned and primaryHouseId > 0 and houseId == primaryHouseId
-                    local callback
-
-                    if isOwned then
-                        if isPrimary then
-                            callback = function()
-                                return Teleport.TravelToPrimaryHouse(false, houseName)
-                            end
-                        else
-                            callback = function()
-                                return Teleport.TravelToKnownHouse(houseId, false, houseName)
-                            end
-                        end
-                    else
-                        callback = function()
-                            return Teleport.PreviewUnownedHouse(houseId, houseName)
-                        end
-                    end
-
-                    local entry = Teleport.CreateSearchEntry(
-                            houseName,
-                            "",
-                            callback,
-                            {
-                                target = houseName,
-                                displayName = "",
-                                source = "",
-                                zone = "",
-                                cost = "",
-                                category = Teleport.CATEGORY.HOUSE,
-                                wayshrine = houseName,
-                                houseId = houseId,
-                                collectibleId = collectibleId,
-                                isPrimaryHouse = isPrimary,
-                                isOwnedHouse = isOwned,
-                                isLocked = not isOwned,
-                                isDimmed = not isOwned,
-                                isPreviewHouse = not isOwned,
-                            }
-                    )
-
-                    if isOwned then
-                        if isPrimary then
-                            primaryEntry = entry
-                        else
-                            ownedEntries[#ownedEntries + 1] = entry
-                        end
-                    else
-                        unownedEntries[#unownedEntries + 1] = entry
-                    end
-                end
-            end
-        end
-    end
-
-    if not hasHousingData or (#ownedEntries == 0 and #unownedEntries == 0 and not primaryEntry) then
-        for houseId in pairs(ownedLookup) do
-            if houseId > 0 and not seenHouseIds[houseId] then
-                seenHouseIds[houseId] = true
-
-                local houseName = getHouseName(houseId, 0)
-                local isPrimary = primaryHouseId > 0 and houseId == primaryHouseId
-                local callback
-
+            if isOwned then
                 if isPrimary then
                     callback = function()
                         return Teleport.TravelToPrimaryHouse(false, houseName)
@@ -901,45 +707,49 @@ function Teleport.GetHouseEntries()
                         return Teleport.TravelToKnownHouse(houseId, false, houseName)
                     end
                 end
+            else
+                callback = function()
+                    return Teleport.PreviewUnownedHouse(houseId, houseName)
+                end
+            end
 
-                local entry = Teleport.CreateSearchEntry(
-                        houseName,
-                        "",
-                        callback,
-                        {
-                            target = houseName,
-                            displayName = "",
-                            source = "",
-                            zone = "",
-                            cost = "",
-                            category = Teleport.CATEGORY.HOUSE,
-                            wayshrine = houseName,
-                            houseId = houseId,
-                            collectibleId = 0,
-                            isPrimaryHouse = isPrimary,
-                            isOwnedHouse = true,
-                            isLocked = false,
-                            isDimmed = false,
-                            isPreviewHouse = false,
-                        }
-                )
+            local entry = Teleport.CreateSearchEntry(
+                    houseName,
+                    "",
+                    callback,
+                    {
+                        target = houseName,
+                        displayName = "",
+                        source = "",
+                        zone = "",
+                        cost = "",
+                        category = Teleport.CATEGORY.HOUSE,
+                        wayshrine = houseName,
+                        houseId = houseId,
+                        collectibleId = collectibleId,
+                        isPrimaryHouse = isPrimary,
+                        isOwnedHouse = isOwned,
+                        isLocked = not isOwned,
+                        isDimmed = not isOwned,
+                        isPreviewHouse = not isOwned,
+                    }
+            )
 
+            if isOwned then
                 if isPrimary then
                     primaryEntry = entry
                 else
                     ownedEntries[#ownedEntries + 1] = entry
                 end
+            else
+                unownedEntries[#unownedEntries + 1] = entry
             end
         end
     end
 
-    table.sort(ownedEntries, function(a, b)
-        return a.details.searchTarget < b.details.searchTarget
-    end)
+    table.sort(ownedEntries, Teleport.CompareEntries)
 
-    table.sort(unownedEntries, function(a, b)
-        return a.details.searchTarget < b.details.searchTarget
-    end)
+    table.sort(unownedEntries, Teleport.CompareEntries)
 
     if primaryEntry then
         entries[#entries + 1] = Teleport.CreateDividerEntry(
@@ -991,16 +801,17 @@ function Teleport.GetUnknownWayshrines()
     for i = 1, #nodes do
         local node = nodes[i]
 
-        if node.category == Teleport.CATEGORY.HOUSE then
-        elseif node.known then
-            local zoneId = Teleport.GetZoneIdByName(node.name)
-            local displayName = Teleport.FormatTargetDisplayName(node.name, node.category, zoneId, node.id)
-            local key = Teleport.NormalizeKey(displayName)
-            if key ~= "" then
-                knownKeys[key] = true
+        if node.category ~= Teleport.CATEGORY.HOUSE then
+            if node.known then
+                local zoneId = Teleport.GetZoneIdByName(node.name)
+                local displayName = Teleport.FormatTargetDisplayName(node.name, node.category, zoneId, node.id)
+                local key = Teleport.NormalizeKey(displayName)
+                if key ~= "" then
+                    knownKeys[key] = true
+                end
+            else
+                unknownNodes[#unknownNodes + 1] = node
             end
-        else
-            unknownNodes[#unknownNodes + 1] = node
         end
     end
 
@@ -1034,9 +845,7 @@ function Teleport.GetUnknownWayshrines()
         end
     end
 
-    table.sort(entries, function(a, b)
-        return a.details.searchTarget < b.details.searchTarget
-    end)
+    table.sort(entries, Teleport.CompareEntries)
 
     if #entries == 0 then
         entries[1] = Teleport.CreateDividerEntry(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_EMPTY_ENTRIES"))
@@ -1052,7 +861,7 @@ local function newPlayerBuild()
         entries = {},
         seenTargets = {},
         seenAccounts = {},
-        playerDisplayName = Teleport.GetPlayerDisplayName(),
+        playerDisplayName = GetDisplayName(),
         headers = {
             group = false,
             friend = false,
@@ -1117,7 +926,7 @@ local function addPlayerEntry(state, sourceLabel, sourceType, displayName, zoneN
             {
                 target = targetName,
                 displayName = displayName or "-",
-                source = state.sourceClean[sourceType] or sourceLabel:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""),
+                source = state.sourceClean[sourceType],
                 zone = Teleport.CleanDisplayNameByCategory(zoneName, category),
                 zoneId = resolvedZoneId or 0,
                 cost = "",
@@ -1179,10 +988,34 @@ local function addFriendEntries(state)
     end
 end
 
+local function sortPlayerSections(entries)
+    local section = {}
+    local sectionStart = 1
+
+    for index = 1, #entries + 1 do
+        local entry = entries[index]
+
+        if entry and entry.entryType == "action" then
+            section[#section + 1] = entry
+        else
+            table.sort(section, Teleport.CompareEntries)
+
+            for offset = 1, #section do
+                entries[sectionStart + offset - 1] = section[offset]
+            end
+
+            section = {}
+            sectionStart = index + 1
+        end
+    end
+end
+
 local function finishPlayerBuild(state)
     if state.cancelled then
         return
     end
+
+    sortPlayerSections(state.entries)
 
     if #state.entries == 0 then
         state.entries[#state.entries + 1] = Teleport.CreateDividerEntry(

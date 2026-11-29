@@ -3,8 +3,8 @@
 -- per effect and target type, and linked to the skill you cast just before
 -- it. Casting the same skill a few times shows which effects really belong
 -- to it ("seen after 3 of 3 casts").
-ZeraUIFinder={}
-local F=ZeraUIFinder
+local F={}
+ZeraUI.Finder=F
 F.__index=F
 local NS="ZeraUIFinder"
 local LIMIT=150
@@ -47,10 +47,8 @@ function F:Start()
     local function record(...) self:Record(...) end
     EVENT_MANAGER:RegisterForEvent(NS,EVENT_EFFECT_CHANGED,record)
     EVENT_MANAGER:AddFilterForEvent(NS,EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-    if COMBAT_UNIT_TYPE_PLAYER_PET then
-        EVENT_MANAGER:RegisterForEvent(NS.."Pet",EVENT_EFFECT_CHANGED,record)
-        EVENT_MANAGER:AddFilterForEvent(NS.."Pet",EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER_PET)
-    end
+    EVENT_MANAGER:RegisterForEvent(NS.."Pet",EVENT_EFFECT_CHANGED,record)
+    EVENT_MANAGER:AddFilterForEvent(NS.."Pet",EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER_PET)
     EVENT_MANAGER:RegisterForUpdate(NS,500,function()
         if GetFrameTimeMilliseconds()>=self.deadline then self:Stop("finished") else self:Notify() end
     end)

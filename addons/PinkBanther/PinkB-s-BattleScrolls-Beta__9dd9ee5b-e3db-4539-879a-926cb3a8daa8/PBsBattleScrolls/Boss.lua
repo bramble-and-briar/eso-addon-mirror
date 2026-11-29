@@ -69,6 +69,20 @@ function bosses:Scan(fight)
     end
 end
 
+-- A boss that is up, alive and in combat: the fight is still on even if the player is not in it
+-- (ported away by a mechanic, down). Read only when a fight would otherwise end.
+function bosses.Fighting()
+    if type(DoesUnitExist) ~= "function" or type(IsUnitInCombat) ~= "function" then
+        return false
+    end
+    for _, tag in ipairs(Tags()) do
+        if DoesUnitExist(tag) and not (type(IsUnitDead) == "function" and IsUnitDead(tag)) and IsUnitInCombat(tag) then
+            return true
+        end
+    end
+    return false
+end
+
 -- EVENT_POWER_UPDATE for a boss's health.
 function bosses:PowerUpdate(tag, value, max)
     local fight = ADDON.fights.live

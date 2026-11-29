@@ -1,6 +1,6 @@
 # ShadowStrikerr's SkyShard Pathfinder
 
-Version 0.4.24
+Version 0.4.37
 
 AI disclosure. OpenAI Codex generated and revised portions of the Lua code.
 
@@ -56,11 +56,26 @@ Open the quick settings popup with `/ssp`, the Quick settings button in
 Pathfinder's settings, or the Open quick settings keybind. The popup provides
 trail and minimap controls and shortcuts to full settings and keybindings.
 
-Click the SkyShard crystal beside the title to collapse the panel and pause automatic guidance. Click the crystal again to reopen the panel and resume guidance. Drag the collapsed crystal to move both the icon and the panel. Turn off **Show collapsed SkyShard icon** to hide it and use `/ssp panel` to resume.
+Click the square crystal beside the title to open Settings. Click the chevron at the right to minimize to the title bar or restore the list. Right-click that chevron to collapse to the standalone crystal and pause guidance. Click the standalone crystal to reopen the panel and resume guidance. Use the padlock to lock position and size. The ground-arrow button toggles SkyShard world arrows. To close the panel entirely, turn off **Show distance panel (expanded)** in Settings. Drag the collapsed crystal to move both the icon and the panel. Turn off **Show collapsed SkyShard icon** to hide it and use `/ssp panel` to resume.
+
+The line under the title shows the active character's SkyShard progress in the player zone. Hover over the count for the achievement name and its completed and missing clues. Filled cyan dots mark collected shards, and hollow circles mark shards still needed. Showing uncollected shards turns on their automatic trails and map pins. Hiding them with the panel button stops automatic trails and leaves the pins visible. The collected shard button controls its automatic trails and map pins together, including compatible Map Pins markers on the world map and AUI minimap. The individual trail and pin settings are also available in the AddOns menu. The chevron controls all world arrows. A manually followed shard can still be guided independently of the automatic filters. They use the selected world-map pin style. To guide someone to a shard you already have, show collected pins and select the shard on the world map.
+
+Drag the triangular bottom-right grip left or right to change width and up or down to change height. Long clues wrap within the panel. Route notes appear below each destination. When the distance list extends below the panel, use the mouse wheel or drag the slim cyan scrollbar.
+
+Use the header chevron to toggle ground arrows while preserving the panel and
+AUI dots. Use **Lock** to prevent moving or resizing, or **−** to minimize to
+the header while guidance continues. Click **+** to restore the distance rows.
+The corner grip changes the width. Under **Distance panel**, set text size
+(12–30), meters/kilometers or feet/miles, the frame, and background opacity
+(0–100). The compact cyan crystal can show its name or hide during combat.
+
+**Learn paths while walking** controls recording. **Follow walked paths**
+controls whether guidance uses saved paths. You can turn either setting off
+independently and keep your saved routes.
 
 Close the distance panel with its top-right ×. To show it again, use `/ssp panel` or enable **Show distance panel (expanded)** below the Settings and Keybindings shortcuts in the popup.
 
-Use `/ssp help` to list the available commands. Click a Pathfinder world-map pin to set a target. Its ground arrows and minimap dots use your distance colors, and automatic trails pause. The distance panel labels the target. Announce selected targets in chat is on by default and can be turned off in settings. Use **Auto SkyShards** on the distance panel, **Clear target** in quick settings, or `/ssp reset` to resume automatic selection. When ESO supplies a linked entrance POI, the overland trail leads to that entrance and continues toward the SkyShard inside.
+Use `/ssp help` to list the available commands. Click a Pathfinder world-map pin to start following it. Click the same pin again to stop following and resume automatic guidance. Its ground arrows and minimap dots use your distance colors, and automatic trails pause. The distance panel labels the target. Announce selected targets in chat is on by default and can be turned off in settings. Use **Auto** on the distance panel, **Clear target** in quick settings, or `/ssp reset` to resume automatic selection. When ESO supplies a linked entrance POI, the overland trail leads to that entrance and continues toward the SkyShard inside.
 
 Ground trails also offer **Flat Chevron**, **Double Chevron**, and **Needle Arrow**.
 Choose **ESO Default** or use `/ssp icon eso` for ESO's outlined SkyShard map

@@ -6,8 +6,8 @@
 ## Title: MANA Antiquarian
 ## Description: A friendly antiquity leads window: your leads grouped by zone, one-click scrying and map, set collection progress, all leads with hints, expiry reminders.
 ## Author: Beardborn
-## Version: 1.0.1
-## AddOnVersion: 10001
+## Version: 1.0.2
+## AddOnVersion: 10002
 ## APIVersion: 101051 101052
 ## SavedVariables: MANAAntiquarian_SV
 ## DependsOn: LibAddonMenu-2.0>=43

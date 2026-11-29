@@ -1,8 +1,8 @@
 ## Title: Companion Exporter (private test build)
 ## Description: Shows your own character data (research, known traits/recipes/motifs, bags, bank, craft bag, house chests) as QR codes for the Companion phone app. Only when you press Export (Settings > Add-Ons) or run /export. No automation, no network.
 ## Author: eso-companion
-## Version: 0.2.1
-## AddOnVersion: 3
+## Version: 0.2.2
+## AddOnVersion: 4
 ## APIVersion: 101050 101051
 ## SavedVariables: CompanionExport_SV
 ## OptionalDependsOn: LibHarvensAddonSettings

@@ -15,5 +15,10 @@
 			<Dimensions x="320" y="96"/>
 			<Anchor point="BOTTOM" relativeTo="GuiRoot" relativePoint="BOTTOM" offsetX="0" offsetY="-230"/>
 		</TopLevelControl>
+		<!-- The row of skill tiles: the cooldowns of the slots the player picked (Skills.lua builds the tiles in it). -->
+		<TopLevelControl name="PBsCombatAssistantSkills" hidden="true" mouseEnabled="false" tier="HIGH">
+			<Dimensions x="320" y="96"/>
+			<Anchor point="BOTTOM" relativeTo="GuiRoot" relativePoint="BOTTOM" offsetX="0" offsetY="-340"/>
+		</TopLevelControl>
 	</Controls>
 </GuiXml>

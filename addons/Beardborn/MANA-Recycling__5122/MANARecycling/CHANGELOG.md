@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+- New option "Keep ornate items" (on by default): gear with the Ornate trait (gold pouch icon) is not deconstructed, so it can be sold.
+
+## 1.0.2
+- Code cleanup: removed defensive pcall wrappers and unnecessary existence checks for game globals (SMITHING, ENCHANTING).
+- Language files use a local reference to the add-on table.
+
 ## 1.0.1
 - Safety: the station is switched to the Deconstruction / Refinement / Extraction tab before any action.
 - FCO ItemSaver: dedicated API per action (deconstruction, glyph extraction, refinement) instead of the generic lock check; new setting "Respect FCO ItemSaver protection".

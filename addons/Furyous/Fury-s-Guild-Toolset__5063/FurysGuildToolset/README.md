@@ -2,7 +2,7 @@
 
 **AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds before it goes up, and I maintain it. Please report any problem in the comments.
 
-> **New:** this addon now requires [Fury's Addons Menu](https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html), a free library like LibAddonMenu-2.0. Minion 3 does not install libraries for you, so if the addon stops loading after this update, install it from the link or in Minion.
+> **New:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) is out (optional): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each. In Minion, search for Fury's Command Center. Fury's Addons Menu is retired: you can uninstall it.
 
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*
 
@@ -16,15 +16,17 @@
 - **You stay in control.** Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send.
 - **Easy on the server.** Guild history comes through **LibHistoire**, the way the ESO addon community asks. No polling. The one exception is an optional fallback that starts turned off: when LibHistoire skips a stretch of bank history, the Toolset can fetch just that window itself (see **History > When LibHistoire leaves a hole**).
 
-**Requires:** **LibHistoire** (AddOn version 1112 or newer), **LibAddonMenu-2.0** (version 43 or newer) and **[Fury's Addons Menu](https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html)** (version 1.3.0 or newer), which gives all of Fury's addons the Fury sidebar and `/fury`. All three are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
+**Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
-**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.8.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.8.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
+
+**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.11.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.11.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
 **Contents:** [Getting started](#getting-started) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
 
 ## Getting started
 
-1. Install **LibHistoire**, **LibAddonMenu-2.0** and **Fury's Addons Menu** (see Requires above). The addon won't load without them.
+1. Install **LibHistoire** and **LibAddonMenu-2.0** (see Requires above). The addon won't load without them.
 2. Log in and type `/gt`. On a new install the window opens on the **Start here** page (later: the **Start here** button next to the window title, or `/gt start`).
 3. Click the guilds you look after (step 1 on the page). Bank, hopper, inactivity and bank space alerts only happen in these.
 4. Click the features you want (step 2). Each row says what the feature does; hover it for more, right-click it for its tab and its settings.
@@ -64,8 +66,7 @@
 - `/gt tour`: start or stop the recruiting zone tour.
 - `/gt raffle add @name 3 (reason)` and `/gt raffle remove @name 3`: change someone's raffle tickets by hand.
 - `/gt congrats`: put the next member anniversary congratulation in chat.
-- `/fury`: shows or hides the Fury sidebar, a slim bar with one icon per Fury addon, shown whenever your cursor is out. Left-click an icon to open that addon, right-click for its settings; drag its violet line to move it. It starts turned off and has a key under Controls > Keybindings > Fury's Addons.
-- `/fury menu`: the list of your Fury addons, each with an Open and a Settings button, and the sidebar's options: a row or a column, bigger icons, lock in place, hide in combat, stay on screen without the cursor.
+- `/fury` (with the optional [Fury's Command Center](https://www.esoui.com/downloads/info5131.html)): opens the Command Center window, with a card for each Fury addon. `/fury strip` shows or hides its strip of counts, `/fury settings` opens its settings.
 - `/crier`: the Guild Crier menu. `/crier next` posts the next message, `/crier reset` restarts the rotation.
 - `/gt status`: how much history has loaded per guild, and the biggest withdrawers. `/gt guilds`: which guilds have alerts on.
 - `/gt holes`: every hole LibHistoire left in the bank history that the Toolset found, and what it filled.
@@ -363,7 +364,7 @@ See who signed up for a guild event in Discord and who actually showed up, then 
 
 ### Who's here, who's missing
 
-- Each sign-up shows as **In group**, **In group as (another role)**, **Online, not in group** or **Offline** (with how long), plus their group role and CP. CP under the requirement shows in red.
+- Each sign-up shows as **In group**, **In group as (another role)**, **Online, not in group** or **Offline** (with how long), plus their guild rank, group role and CP. CP under the requirement shows in red. With people in several of your guilds, the rank comes from a guild ticked under Guilds to advertise in; hover the row for the others.
 - People in your group who didn't sign up show as **Not signed up**.
 - Names are matched to @accounts in your guilds and friends by name (fancy letters, emoji and spaces are ignored). An @name on a sheet is often a Discord name, so it's looked up too. "Name (@Account)" uses the account written there, "@Revan (Cantgetright86)" also tries the name in brackets, and when no name matches exactly but only one account has a name like it ("zephyrus" in @zephyrus_eso), that one is used; the row's tip says so. If a match is wrong or missing, right-click the row > **Set account**. **Set account (type it)** suggests names from your guilds, friends, group and recent contacts as you type; click one or use the arrow keys and Tab. A name you type is checked when you save and saved with the game's spelling; if it isn't found, the addon says so and suggests close names, and **Save anyway** keeps it as typed. The addon remembers it for every event.
 - The line at the top shows each section's sign-ups and how many are here, and the open slots:
@@ -410,6 +411,7 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 ## More from Fury
 
+- [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
@@ -423,6 +425,7 @@ All free on ESOUI and in Minion.
 - Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - Thanks to Dack for code review feedback on how guild history should be read.
+- The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
 - The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
 - License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 

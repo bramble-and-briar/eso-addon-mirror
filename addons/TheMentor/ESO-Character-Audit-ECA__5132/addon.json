@@ -1,0 +1,47 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/TheMentor/ESO-Character-Audit-ECA__5132",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "TheMentor",
+  "canonical_id": "esoui:5132",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5132",
+  "deleted": false,
+  "directories": [
+    "ESOCharacterAudit"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5132/",
+  "fingerprint": "e713b0dcb3cb7ef0f574fdd363c40610c3b593dc847f17a1cfb090739dec3976",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18887.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18888.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18889.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18890.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18891.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18892.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18893.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18894.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18895.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18896.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5132",
+  "source_url": "https://www.esoui.com/downloads/info5132-ESOCharacterAuditECA.html",
+  "stats": {
+    "downloads": 20,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "ESO Character Audit (ECA)",
+  "updated_at": 1795888342000,
+  "version": "8.1.0"
+}

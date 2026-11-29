@@ -76,7 +76,7 @@ AR.charDefaults = {
 }
 
 AR.checkChoices = {
-    { name = "Log In",      value = "login" },
+    { name = "Login",       value = "login" },
     { name = "Zone Change", value = "zone"  },
     { name = "Timer",       value = "timer" },
 }
@@ -125,19 +125,41 @@ local function CharSettings()
     return settings
 end
 
-function AR:UsesCharacterSettings()
-    return ME.charVariables ~= nil and ME.charVariables.antiquityUseCharacter == true
+local EYE_KEYS = { antiquityAutoEye = true, antiquityEyeStill = true }
+
+local function KeyGroup(key)
+    if EYE_KEYS[key] then return "eye" end
+    return "reminder"
 end
 
-local function SV()
-    if AR:UsesCharacterSettings() then
+function AR:UsesCharacterSettings(group)
+    local cv = ME.charVariables
+    if not cv then return false end
+    if group == "eye" then
+        if cv.antiquityEyeUseCharacter == nil then cv.antiquityEyeUseCharacter = cv.antiquityUseCharacter == true end
+        return cv.antiquityEyeUseCharacter == true
+    end
+    return cv.antiquityUseCharacter == true
+end
+
+local function Store(key)
+    if AR:UsesCharacterSettings(KeyGroup(key)) then
         return CharSettings() or ME.savedVariables
     end
     return ME.savedVariables
 end
 
-local function SavedTip()
-    if AR:UsesCharacterSettings() then return ME.SAVED_CHARACTER_TIP end
+local settingsProxy = setmetatable({}, {
+    __index    = function(_, key) return Store(key)[key] end,
+    __newindex = function(_, key, value) Store(key)[key] = value end,
+})
+
+local function SV()
+    return settingsProxy
+end
+
+local function SavedTip(group)
+    if AR:UsesCharacterSettings(group) then return ME.SAVED_CHARACTER_TIP end
     return ME.SAVED_ACCOUNT_TIP
 end
 
@@ -260,7 +282,7 @@ function AR:CreatePopup()
     title:SetDrawLevel(2)
     title:SetFont("$(GAMEPAD_MEDIUM_FONT)|34|soft-shadow-thick")
     title:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    title:SetText("Antiquity Reminder")
+    title:SetText("Lead Reminder")
 
     local body = wm:CreateControl("MyExtras_AntiquityPopupBody", popup, CT_LABEL)
     body:SetDrawLevel(2)
@@ -803,10 +825,21 @@ function AR:SetEnabled(value)
     self:ApplyTimer()
 end
 
+function AR:SetUseEyeCharacterSettings(value)
+    local cv = ME.charVariables
+    if not cv then return end
+    value = value == true
+    if self:UsesCharacterSettings("eye") == value then return end
+    cv.antiquityEyeUseCharacter = value
+    self:RefreshEye()
+    RefreshPanelPages()
+end
+
 function AR:SetUseCharacterSettings(value)
     local cv = ME.charVariables
     if not cv then return end
     value = value == true
+    self:UsesCharacterSettings("eye")
     if (cv.antiquityUseCharacter == true) == value then return end
     cv.antiquityUseCharacter = value
     if not SV().antiquityEnabled then
@@ -829,16 +862,11 @@ function AR:SettingOptions()
 
     self.settingOptions = {
         {
-            type    = "toggle",
-            name    = "Character Settings",
-            tooltip = MyExtras.CHARACTER_SETTINGS_TIP,
-            getFunc = function() return AR:UsesCharacterSettings() end,
-            setFunc = function(val) AR:SetUseCharacterSettings(val) end,
-        },
-        {
             type    = "submenu",
             name    = "Lead Reminder",
-            tooltip = "Shows a pop-up when your leads are about to expire.",
+            tooltip = function()
+                return "Shows a pop-up when your leads are about to expire.\n\n" .. SavedTip("reminder")
+            end,
             options = {
                 {
                     type    = "toggle",
@@ -850,6 +878,13 @@ function AR:SettingOptions()
                     setFunc = function(val) AR:SetEnabled(val) end,
                 },
                 {
+                    type    = "toggle",
+                    name    = "Character Settings",
+                    tooltip = MyExtras.CHARACTER_SETTINGS_TIP,
+                    getFunc = function() return AR:UsesCharacterSettings("reminder") end,
+                    setFunc = function(val) AR:SetUseCharacterSettings(val) end,
+                },
+                {
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
@@ -859,7 +894,7 @@ function AR:SettingOptions()
                 },
                 {
                     type     = "checklist",
-                    name     = "Check On",
+                    name     = "Check When",
                     choices  = self.checkChoices,
                     default  = { "login" },
                     tooltip  = "When it checks your leads.",
@@ -890,7 +925,7 @@ function AR:SettingOptions()
                     name    = "Days",
                     min     = 0, max = 30, step = 1,
                     default = defaults.antiquityDays,
-                    tooltip = "Leads with less time left than your Days and Hours show up here and in the pop-up.\n\n"
+                    tooltip = "Leads with less time left than your Days and Hours show up in Expiring Leads and in the pop-up.\n\n"
                            .. "Default is " .. defaults.antiquityDays .. ".",
                     getFunc = function() return SV().antiquityDays end,
                     setFunc = function(val)
@@ -904,7 +939,7 @@ function AR:SettingOptions()
                     name    = "Hours",
                     min     = 0, max = 23, step = 1,
                     default = defaults.antiquityHours,
-                    tooltip = "Leads with less time left than your Days and Hours show up here and in the pop-up.\n\n"
+                    tooltip = "Leads with less time left than your Days and Hours show up in Expiring Leads and in the pop-up.\n\n"
                            .. "Default is " .. defaults.antiquityHours .. ".",
                     getFunc = function() return SV().antiquityHours end,
                     setFunc = function(val)
@@ -946,8 +981,17 @@ function AR:SettingOptions()
         {
             type    = "submenu",
             name    = "Antiquarian's Eye",
-            tooltip = "Uses your Antiquarian's Eye for you.",
+            tooltip = function()
+                return "Uses your Antiquarian's Eye for you.\n\n" .. SavedTip("eye")
+            end,
             options = {
+                {
+                    type    = "toggle",
+                    name    = "Character Settings",
+                    tooltip = MyExtras.CHARACTER_SETTINGS_TIP,
+                    getFunc = function() return AR:UsesCharacterSettings("eye") end,
+                    setFunc = function(val) AR:SetUseEyeCharacterSettings(val) end,
+                },
                 {
                     type    = "toggle",
                     name    = "Auto Use",
@@ -1183,10 +1227,7 @@ function AR:GetOptions()
             type    = "submenu",
             name    = "Antiquities",
             icon    = SUBMENU_ICON,
-            tooltip = function()
-                return "Reminds you when your leads are about to expire, lists them here and uses your Antiquarian's Eye for you.\n\n"
-                    .. SavedTip()
-            end,
+            tooltip = "Reminds you when your leads are about to expire, lists them here and uses your Antiquarian's Eye for you.",
             options = function() return AR:PageOptions() end,
         }
     end
@@ -1244,8 +1285,8 @@ end
 
 function AR:ResetSkipKeys()
     local keys = {}
-    if self:UsesCharacterSettings() then
-        for key in pairs(self.defaults) do keys[#keys + 1] = key end
+    for key in pairs(self.defaults) do
+        if self:UsesCharacterSettings(KeyGroup(key)) then keys[#keys + 1] = key end
     end
     return keys
 end
@@ -1254,12 +1295,10 @@ function AR:OnReset()
     zo_callLater(function() AR:RefreshEye() end, 0)
     self.pending = nil
     EVENT_MANAGER:UnregisterForUpdate(WAIT_NAME)
-    if self:UsesCharacterSettings() then
-        local settings = CharSettings()
-        if settings then
-            for key, value in pairs(self.defaults) do
-                settings[key] = value
-            end
+    local settings = CharSettings()
+    if settings then
+        for key, value in pairs(self.defaults) do
+            if self:UsesCharacterSettings(KeyGroup(key)) then settings[key] = value end
         end
     end
     self.preview = false

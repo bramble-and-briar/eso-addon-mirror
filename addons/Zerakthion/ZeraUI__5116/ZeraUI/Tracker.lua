@@ -1,9 +1,12 @@
 -- Lightweight custom-effect tracker. Saved rules are independent of bar position.
 -- All durations shown by the HUD use the frame clock (milliseconds).
-ZeraUITracker = {}
-local T = ZeraUITracker
+local ZeraUI = ZeraUI
+local pairs, ipairs, type, tonumber, math, string = pairs, ipairs, type, tonumber, math, string
+local EVENT_MANAGER, GetFrameTimeMilliseconds, GetGameTimeSeconds = EVENT_MANAGER, GetFrameTimeMilliseconds, GetGameTimeSeconds
+local T = {}
+ZeraUI.Tracker = T
 T.__index = T
-local BUILTIN=ZeraUISkillRules
+local BUILTIN=ZeraUI.SkillRules
 local NW_ID,NW_DURATION=263461,12000
 local OFF_BALANCE={[39077]=true,[62988]=true}
 local NW_SIPHONS={[116445]=true,[118009]=true,[118764]=true,[115924]=true,[118008]=true,[118763]=true}
@@ -45,13 +48,33 @@ local function siphonSlot(id,index,category)
     end
     return false
 end
+-- Arena-weapon-specific nativeFallback effect IDs (SkillRules.lua:77-80).
+-- After one recovery scan finds no equipped proc, skip repeat scans until gear/rules reset.
+local ARENA_NATIVE_FALLBACK={[99806]=true,[100474]=true,[100306]=true,[113627]=true,[140334]=true,[115003]=true}
+local UNIT_NAME_CACHE,unitNameCacheCount={},0
 local function unitNameKey(name)
-    return type(name)=="string" and name:gsub("%^.*$","") or ""
+    if type(name)~="string" or name=="" then return "" end
+    local clean=UNIT_NAME_CACHE[name]
+    if clean~=nil then return clean end
+    if unitNameCacheCount>=256 then
+        for k in pairs(UNIT_NAME_CACHE) do UNIT_NAME_CACHE[k]=nil end
+        unitNameCacheCount=0
+    end
+    clean=name:gsub("%^.*$","")
+    UNIT_NAME_CACHE[name]=clean; unitNameCacheCount=unitNameCacheCount+1
+    return clean
 end
-local function selfName(name)
+local cachedPlayerRaw,cachedPlayerClean
+local function selfName(name,cleanName)
     if not GetUnitName then return false end
-    local clean=unitNameKey(name)
-    return clean~="" and clean==unitNameKey(GetUnitName("player"))
+    local clean=cleanName~=nil and cleanName or unitNameKey(name)
+    if clean=="" then return false end
+    local raw=GetUnitName("player")
+    if raw~=cachedPlayerRaw then
+        cachedPlayerRaw=raw
+        cachedPlayerClean=unitNameKey(raw)
+    end
+    return clean==cachedPlayerClean
 end
 local function unknownSource(source)
     return source==nil or source==0 or source==COMBAT_UNIT_TYPE_NONE
@@ -61,16 +84,17 @@ end
 local KNIFE_GRIMOIRE=7
 local KNIFE_SCRIPTS={[41]="martial",[29]="status"}
 local function automaticRules(key,ability)
-    if not key then return end
+    if not key or key:byte(1)~=99 then return end
     local crafted,_,signature=key:match("^c:(%d+):(%d+):(%d+):%d+$")
-    if crafted and tonumber(crafted)==KNIFE_GRIMOIRE then
+    if not crafted then return end
+    local craftedId=tonumber(crafted)
+    if craftedId==KNIFE_GRIMOIRE then
         local kind=KNIFE_SCRIPTS[tonumber(signature)]
         if kind then return KNIFE_RULES[kind],key end
+    else
+        return
     end
-    if not crafted or not GetCraftedAbilityScriptDisplayName then return end
-    local grimoire=GetCraftedAbilityDisplayName and normalizedName(GetCraftedAbilityDisplayName(tonumber(crafted))) or ""
-    if not grimoire:find("knife",1,true) and ability and GetAbilityName then grimoire=normalizedName(GetAbilityName(ability)) end
-    if not grimoire:find("knife",1,true) then return end
+    if not GetCraftedAbilityScriptDisplayName then return end
     local script=normalizedName(GetCraftedAbilityScriptDisplayName(tonumber(signature)))
     if script:find("warrior's opportunity",1,true) then return KNIFE_RULES.martial,key end
     if script:find("assassin's misery",1,true) then return KNIFE_RULES.status,key end
@@ -78,7 +102,8 @@ end
 
 local function isCraftedTaunt(key,id)
     if BUILTIN.craftedTaunt[id] then return true end
-    local focus=key and tonumber(key:match("^c:%d+:(%d+):%d+:%d+$"))
+    if not key or key:byte(1)~=99 then return false end
+    local focus=tonumber(key:match("^c:%d+:(%d+):%d+:%d+$"))
     if focus and GetCraftedAbilityScriptDisplayName then
         return normalizedName(GetCraftedAbilityScriptDisplayName(focus))=="taunt"
     end
@@ -107,9 +132,7 @@ local PROC_IDS={[46324]=46327,[114716]=46327}
 local ALLY_COUNT_EFFECTS=BUILTIN.allyCounts
 
 -- Player buff IDs for toggles whose native slot flag can lag until a swap.
--- Banner variants share one activation; never treat an ally's banner as ours.
-local BANNER_IDS={217699,227085,227600,230289,217704,217705,217706,227003,227004,227007,227008,227009,227029,227030,227066,227067,227069,227070,227071,227073,227082,227086,227087,227088,227089,227091,227092,227093,227094,227095,227096,227101,227102,227103,227104,227106,227107,227108,227109,227110,227111,227112,227113,227115,227116,227120,227123,230293,231753}
-local TOGGLE_GROUPS={banner=BANNER_IDS,
+local TOGGLE_GROUPS={
     frenzy={132141,172418},simmering={134160,134166},sated={135841,172648},
     mend={103543},mendspirit={103747},symbiosis={103755},
     meditate={103492},deepthoughts={103652},introspection={103665},
@@ -118,6 +141,9 @@ local TOGGLE_GROUPS={banner=BANNER_IDS,
 }
 local TOGGLE_KEYS={}
 for group,ids in pairs(TOGGLE_GROUPS) do for _,id in ipairs(ids) do TOGGLE_KEYS[id]=group end end
+local function bumpRev(map,key)
+    if key~=nil then map[key]=(map[key] or 0)+1 end
+end
 
 -- Estimate key of a rule: fixed (cast) timers are keyed by position.
 local function fallbackKey(rule,index) return rule.mode=="cast" and -index or rule.effect end
@@ -214,10 +240,17 @@ function T.New(rules,procRules)
     end
     local tracker=setmetatable({rules=rules,procRules=procRules or {},procState={},procWanted={},stackWanted={},stackSeen={},stackZeroUntil={},permanentStacks={},snapshotStacks={},toggleWanted={},toggleBuffs={},toggleObserved={},toggleState={},toggleRetry={},watched={}, requested={}, real={}, scan={}, fallback={}, bindings={}, effectSeen={}, phaseSeen={}, sharedRecords={},sharedCast={},chargeState={},targetBlacklist={},trackingPolicies={},chainState={},chainSpecs={},targetLearn={},lastTarget={},procGame={},toggleGame={},auxWanted={},auxWatched={},passiveWanted={},passiveEffects={},external={},reticle={},enabled=true,targetsEnabled=true,procEnabled=true,retVersion=1,targetRev=1},T)
     tracker.stackGame={}
+    tracker.nativeFallbackScanned={}
     tracker.passiveTextCache={count=0,text=""}
+    tracker.effectRev={}
+    tracker.sharedRev={}
+    tracker.fallbackRev={}
+    tracker.stateGen=1
+    tracker.watchedMode={}
     -- Reuse callbacks across ability namespaces; the engine still filters
     -- each registration independently, with no broad combat-event handler.
     tracker.effectCallback=function(...) tracker:OnEffect(...) end
+    tracker.reticleEffectCallback=function(...) tracker:OnReticleEffect(...) end
     tracker.auxCallback=function(...) tracker:OnAuxEffect(...) end
     tracker.specialCallback=function(...) tracker:OnSpecialCombat(...) end
     tracker.nwCombatCallback=function(...) tracker:OnNWCombat(...) end
@@ -301,12 +334,20 @@ local function weaponVariantForm(raw,category)
     if not barsHoldDifferentWeapons() then return nil,true end
     return form,true
 end
-function T.ResetFormTrust() for k in pairs(formDistrust) do formDistrust[k]=nil end end
+function T.ResetFormTrust()
+    for k in pairs(formDistrust) do formDistrust[k]=nil end
+    if T.ResetTargetDescriptionCache then T.ResetTargetDescriptionCache() end
+end
 -- The slot's display name follows the same active-weapon variant as the raw
 -- ID, so chained slots use the resolved ability's name on both bars.
-local function bindingSlotName(index,category,id,chained)
-    if chained and GetAbilityName then return GetAbilityName(id) end
-    return GetSlotName and GetSlotName(index,category)
+local function bindingNames(index,category,id,chained)
+    if not id then return nil,nil end
+    if chained and GetAbilityName then
+        local name=GetAbilityName(id)
+        return name,name
+    end
+    local slotName=GetSlotName and GetSlotName(index,category)
+    return slotName,GetAbilityName and GetAbilityName(id)
 end
 
 -- Returns key, ability (resolved), raw (as reported by GetSlotBoundId),
@@ -334,38 +375,33 @@ end
 -- ID that only mirrors the active weapon does not count as a binding change.
 local function identityRaw(id,raw,chained) if chained then return id end return raw end
 
--- A crafted ability may have a new runtime ID after its scripts change.
--- Identify Banner by its grimoire as well as known buff/ability IDs.
-local function toggleGroupFor(key,id,index,category,sampledRaw)
+-- Banner Bearer has the same grimoire ID across Scribing combinations.
+local BANNER_GRIMOIRE=12
+local function toggleGroupFor(key,id,index,category)
     if TOGGLE_KEYS[id] then return TOGGLE_KEYS[id] end
     if not id then return end
-    local raw=sampledRaw or GetSlotBoundId(index,category)
-    if TOGGLE_KEYS[raw]=="banner" then return "banner" end
-    local crafted=key and tonumber(key:match("^c:(%d+):"))
-    if crafted then
-        local bannerCrafted=GetAbilityCraftedAbilityId and integer(GetAbilityCraftedAbilityId(217699))
-        if bannerCrafted and bannerCrafted==crafted then return "banner" end
-        local name=GetCraftedAbilityDisplayName and normalizedName(GetCraftedAbilityDisplayName(crafted)) or ""
-        if name:find("banner bearer",1,true) then return "banner" end
+    local crafted=key and key:byte(1)==99 and tonumber(key:match("^c:(%d+):")) or nil
+    if crafted then return crafted==BANNER_GRIMOIRE and "banner" or nil end
+    if GetAbilityCraftedAbilityId then
+        local g=integer(GetAbilityCraftedAbilityId(id))
+        return g==BANNER_GRIMOIRE and "banner" or nil
     end
     local name=GetSlotName and normalizedName(GetSlotName(index,category)) or ""
     local abilityName=GetAbilityName and normalizedName(GetAbilityName(id)) or ""
     if name:find("banner bearer",1,true) or abilityName:find("banner bearer",1,true) then return "banner" end
-    if crafted and (name:find("banner",1,true) or abilityName:find("banner",1,true)) then return "banner" end
-    local icon=GetAbilityIcon and normalizedName(GetAbilityIcon(217699)) or ""
-    if icon~="" and GetSlotTexture and normalizedName(GetSlotTexture(index,category))==icon then return "banner" end
 end
 
 local function isKnife(key,id,index,category)
     if not id then return false end
-    local crafted=key and tonumber(key:match("^c:(%d+):"))
-    if crafted==KNIFE_GRIMOIRE then return true end
-    local name=crafted and GetCraftedAbilityDisplayName and normalizedName(GetCraftedAbilityDisplayName(crafted)) or ""
-    if name:find("knife",1,true) then return true end
-    name=GetAbilityName and normalizedName(GetAbilityName(id)) or ""
-    if name:find("traveling knife",1,true) or (crafted and name:find("knife",1,true)) then return true end
+    local crafted=key and key:byte(1)==99 and tonumber(key:match("^c:(%d+):")) or nil
+    if crafted then return crafted==KNIFE_GRIMOIRE end
+    if GetAbilityCraftedAbilityId then
+        return integer(GetAbilityCraftedAbilityId(id))==KNIFE_GRIMOIRE
+    end
+    local name=GetAbilityName and normalizedName(GetAbilityName(id)) or ""
+    if name:find("traveling knife",1,true) then return true end
     name=GetSlotName and normalizedName(GetSlotName(index,category)) or ""
-    return name:find("traveling knife",1,true)~=nil or (crafted and name:find("knife",1,true)~=nil)
+    return name:find("traveling knife",1,true)~=nil
 end
 
 -- Visual preferences follow explicitly known forms of the same skill. Do not
@@ -451,7 +487,9 @@ function T:SetRule(key,effect,duration,mode,index)
         bucket[rule.effect]=nil; bucket[-index]=nil
     end
     self.targetLearn[key]=nil; self.lastTarget[key]=nil
+    self.nativeFallbackScanned={}
     self.retVersion=(self.retVersion or 0)+1; self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     return true,rule
 end
 
@@ -488,13 +526,17 @@ function T:SetRules(key,list)
     end
     self.rules[key]=last>0 and copy or nil
     self.fallback[key]=nil; self.chainSpecs[key]=nil; self.targetLearn[key]=nil; self.lastTarget[key]=nil
+    self.nativeFallbackScanned={}
     self.retVersion=(self.retVersion or 0)+1; self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     return true,#copy
 end
 function T:ClearRule(key,index)
     if not key then return end
     self.chainSpecs[key]=nil; self.targetLearn[key]=nil; self.lastTarget[key]=nil
+    self.nativeFallbackScanned={}
     self.retVersion=(self.retVersion or 0)+1; self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     local list=self.rules[key]
     if not index then self.rules[key]=nil; self.fallback[key]=nil
     elseif list and list[index] then
@@ -521,31 +563,49 @@ end
 -- Classify the actual slot target at bind time. Localized descriptions for
 -- Self and Enemy can be anchored to two known skills in the same client.
 local targetEnemyDescription,targetSelfDescription,targetGroundDescription,targetAreaDescription,targetConeDescription
-local function timerTargetDescription(ability)
-    return normalizedName(GetAbilityTargetDescription(ability,nil,"player")):match("^%s*(.-)%s*$")
+local targetDescCache,targetDescCount={},0
+local function clearTargetDescCache()
+    for k in pairs(targetDescCache) do targetDescCache[k]=nil end
+    targetDescCount=0
 end
-local function timerTargetScope(id,category)
+T.ResetTargetDescriptionCache=clearTargetDescCache
+local function timerTargetDescription(ability,skipCache)
+    if not ability or not GetAbilityTargetDescription then return "" end
+    if not skipCache then
+        local cached=targetDescCache[ability]
+        if cached~=nil then return cached end
+    end
+    local raw=GetAbilityTargetDescription(ability,nil,"player")
+    local value=normalizedName(raw):match("^%s*(.-)%s*$") or ""
+    if not skipCache and type(ability)=="number" and ability>0 then
+        if targetDescCount>=256 then clearTargetDescCache() end
+        targetDescCache[ability]=value; targetDescCount=targetDescCount+1
+    end
+    return value
+end
+T.TargetDescription=timerTargetDescription
+local function timerTargetScope(id,category,effective,isCrafted)
     if not id then return nil end
     if BUILTIN.groundTimers[id] then return "ground" end
     if not GetAbilityTargetDescription then return nil end
-    local effective=GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category)
+    if effective==nil then effective=GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category) end
     if BUILTIN.groundTimers[effective] then return "ground" end
-    local value=timerTargetDescription(effective and effective>0 and effective or id)
-    if value=="" and effective and effective~=id then value=timerTargetDescription(id) end
-    if value=="" then return nil end
+    local value=timerTargetDescription(effective and effective>0 and effective or id,isCrafted)
+    if value=="" and effective and effective~=id then value=timerTargetDescription(id,isCrafted) end
+    if value=="" then return nil,value end
     if not targetEnemyDescription then local enemy=timerTargetDescription(117624); if enemy~="" then targetEnemyDescription=enemy end end
-    if value=="enemy" or value==targetEnemyDescription then return "enemy" end
+    if value=="enemy" or value==targetEnemyDescription then return "enemy",value end
     if not targetSelfDescription then local own=timerTargetDescription(61507); if own~="" then targetSelfDescription=own end end
-    if value=="self" or value==targetSelfDescription then return "self" end
+    if value=="self" or value==targetSelfDescription then return "self",value end
     -- Localized anchors: Caltrops is placed on the ground, Vigor is an area
     -- cast, Dragonfire Breath is a cone. Never equate a ground label with
     -- area/cone if a client reports identical descriptions for both.
     if not targetGroundDescription then local v=timerTargetDescription(33376); if v~="" then targetGroundDescription=v end end
     if not targetAreaDescription then local v=timerTargetDescription(61503); if v~="" then targetAreaDescription=v end end
     if not targetConeDescription then local v=timerTargetDescription(20917); if v~="" then targetConeDescription=v end end
-    if value=="ground" or (value==targetGroundDescription and value~=targetAreaDescription and value~=targetConeDescription) then return "ground" end
-    if value=="area" or value=="cone" or value==targetAreaDescription or value==targetConeDescription then return "area" end
-    return "other"
+    if value=="ground" or (value==targetGroundDescription and value~=targetAreaDescription and value~=targetConeDescription) then return "ground",value end
+    if value=="area" or value=="cone" or value==targetAreaDescription or value==targetConeDescription then return "area",value end
+    return "other",value
 end
 local selfTargetEffects,selfTargetCount={},0
 local function isSelfTargetEffect(id)
@@ -578,8 +638,7 @@ function T:NativeBindingUnchanged(slot,index,category,sampledRaw)
     if not id then return slot.bindingEffective==nil and slot.bindingName==nil and slot.bindingAbilityName==nil end
     local effective=GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category) or id
     if effective~=slot.bindingEffective then return false end
-    local name=bindingSlotName(index,category,id,chained)
-    local abilityName=GetAbilityName and GetAbilityName(id)
+    local name,abilityName=bindingNames(index,category,id,chained)
     return name and name~="" and abilityName and abilityName~=""
         and name==slot.bindingName and abilityName==slot.bindingAbilityName
 end
@@ -619,19 +678,29 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     -- Only the incremental hotbar path may reuse metadata. Explicit skill,
     -- settings, passive and lifecycle invalidations still run a full bind.
     local effective=id and GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category) or id
-    local name=id and bindingSlotName(index,category,id,chained) or nil
-    local abilityName=id and GetAbilityName and GetAbilityName(id) or nil
+    local name,abilityName=bindingNames(index,category,id,chained)
     if reuse and slot.bindingOwner==self and slot.bindingIndex==index and slot.bindingCategory==category
         and slot.abilityKey==key and slot.abilityId==id and slot.bindingIdentityRaw==idRaw and slot.bindingEffective==effective
         and slot.bindingName==name and slot.bindingAbilityName==abilityName and slot.track==rule and slot.trackKey==ruleKey
         and (not id or (name and name~="" and abilityName and abilityName~="")) then
         return false,false
     end
-    if slot.bindingEffective~=effective or slot.bindingIdentityRaw~=idRaw or slot.bindingCategory~=category or slot.bindingName~=name or slot.bindingAbilityName~=abilityName then self.syncDirty=true end
-    slot.ttRetVer=nil; slot.tcRev=nil
+    local oldCategory,oldKey,oldVisualKey,oldId=slot.bindingCategory,slot.abilityKey,slot.visualKey,slot.abilityId
+    local oldTrack,oldTrackKey,oldScope,oldCustom=slot.track,slot.trackKey,slot.timerTargetScope,slot.customTimer
+    local oldTargetEff,oldProcEff,oldHasReady,oldToggle=slot.targetEffect,slot.procEffect,slot.readyEffects~=nil,slot.toggleGroup
+    local oldPrimary=oldTrack and oldTrack[1]
+    if oldPrimary and oldPrimary.mode=="off" then oldPrimary=nil end
+    local oldWasArea=(oldScope=="area" and not oldCustom and not oldPrimary and oldTargetEff~=nil and oldTargetEff==oldId)
+    local oldRecipEff,oldRecipAliases,oldSharedEff=slot.recipientEffect,slot.recipientAliases,slot.sharedEffect
+    local oldChargeId,oldChain,oldStackEff,oldTargetStackEff=slot.chargeId,slot.chain,slot.stackEffect,slot.targetStackEffect
+    local oldDevice,oldShield,oldCombatTimer=slot.deviceParent,slot.shieldCharges,slot.combatTimer
+    local oldNw,oldFlame,oldLandslide,oldExt=slot.nwSlot,slot.flameSlot,slot.landslideSlot,slot.externalCountEffect
+    local oldVamp,oldArc,oldFollow=slot.vampirePassiveSlot,slot.arcanistPassiveSlot,slot.followTargetEligible
+    local oldGroupBuff=slot.groupBuffCount
+    slot.ttRetVer=nil; slot.tcGen=nil; slot.stGen=nil; slot.getCache=nil
     slot.bindingOwner,slot.bindingIndex,slot.bindingCategory=self,index,category
-    slot.bindingRaw,slot.bindingIdentityRaw,slot.bindingEffective,slot.bindingName,slot.bindingAbilityName=raw,idRaw,effective,name,abilityName
-    local changed=slot.abilityKey~=key or slot.abilityId~=id or slot.track~=rule or slot.trackKey~=ruleKey
+    slot.bindingIdentityRaw,slot.bindingEffective,slot.bindingName,slot.bindingAbilityName=idRaw,effective,name,abilityName
+    local changed=oldKey~=key or oldId~=id or oldTrack~=rule or oldTrackKey~=ruleKey
     if changed then
         slot.effectEnd=nil; slot.lastHeight=nil
         slot.expiryActive={}
@@ -639,7 +708,8 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     slot.abilityKey,slot.abilityId=key,id
     slot.visualKey=T.VisualKey(key)
     slot.track,slot.trackKey=rule,ruleKey
-    slot.timerTargetScope=timerTargetScope(id,category)
+    local targetScope,targetText=timerTargetScope(id,category,effective,key and key:byte(1)==99)
+    slot.timerTargetScope=targetScope
     slot.customTimer=not not custom
     local primary=rule and rule[1]
     if primary and primary.mode=="off" then primary=nil end
@@ -647,9 +717,14 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     if id==39113 and primary and primary.mode=="cast" and primary.effect==109966 then targetEffect=109966 end
     local procEffect=key and self:GetProcRule(key,id) or nil
     local readyEffects=self.procRules[key]==nil and (BUILTIN.contingency[id] and BUILTIN.contingencyProcs or BUILTIN.readyProcs[id] and {BUILTIN.readyProcs[id]}) or nil
-    local toggleGroup=toggleGroupFor(key,id,index,category,raw)
-    if toggleGroup=="banner" then targetEffect=nil end
-    if changed or slot.targetEffect~=targetEffect or slot.procEffect~=procEffect or (slot.readyEffects~=nil)~=(readyEffects~=nil) or slot.toggleGroup~=toggleGroup then self.syncDirty=true end
+    local toggleGroup=toggleGroupFor(key,id,index,category)
+    -- Instant proc-transform skills without a custom primary rule (Power Lash,
+    -- Grim Focus/Merciless Resolve, Banner) have no per-target DoT count;
+    -- leaving targetEffect nil prevents morph flips from churning event
+    -- subscriptions and full buff recovery mid-combat.
+    if toggleGroup=="banner" or (not primary and id and (FLAME_WHIPS[id] or BUILTIN.focusRequired[id])) then
+        targetEffect=nil
+    end
     slot.targetEffect=targetEffect
     slot.recipientEffect=BUILTIN.sharedRecipients[id]
     slot.recipientAliases=BUILTIN.groupRecipientAliases[id]
@@ -673,11 +748,11 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     slot.noStackGlow=BUILTIN.noStackGlow[id] or false
     slot.stackReadyAt=BUILTIN.stackReadyAt[id]
     slot.fragProc=BUILTIN.fragProc[id] or false
-    slot.noExpiryGlow=BUILTIN.noExpiryGlow[targetEffect] or (targetEffect and self:IsOffBalance(targetEffect,GetAbilityName and GetAbilityName(targetEffect))) or false
-    if not slot.noExpiryGlow then
-        for _,entry in ipairs(rule or {}) do
+    slot.noExpiryGlow=BUILTIN.noExpiryGlow[targetEffect] or (targetEffect and self:IsOffBalance(targetEffect,targetEffect==id and abilityName or GetAbilityName and GetAbilityName(targetEffect))) or false
+    if not slot.noExpiryGlow and rule then
+        for _,entry in ipairs(rule) do
             local effect=entry.effect
-            if effect and effect>0 and (BUILTIN.noExpiryGlow[effect] or self:IsOffBalance(effect,GetAbilityName and GetAbilityName(effect))) then
+            if effect and effect>0 and (BUILTIN.noExpiryGlow[effect] or self:IsOffBalance(effect,effect==id and abilityName or GetAbilityName and GetAbilityName(effect))) then
                 slot.noExpiryGlow=true; break
             end
         end
@@ -705,12 +780,26 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     slot.canProc=slot.readyEffects~=nil or slot.procEffect~=nil or (slot.chain~=nil and slot.chain.trigger=="contingency")
     local customPrimary=slot.customTimer and primary~=nil
     slot.followTargetEligible=id~=nil and not (slot.chain or slot.toggleGroup or slot.deviceParent or slot.combatTimer
-        or slot.chargeId or slot.phaseStack or slot.groupBuffCount or slot.sharedEffect or slot.noNativeTimer)
+        or slot.chargeId or slot.phaseStack or slot.groupBuffCount or slot.sharedEffect or slot.noNativeTimer or slot.focusRequired)
         and not (primary and primary.mode=="cast")
         and (slot.timerTargetScope~="self" or customPrimary)
         and (not slot.groundTimer or customPrimary)
         and (slot.timerTargetScope~="other" or primary~=nil or (targetEffect~=nil and targetEffect~=id))
-    return changed,true
+    -- Only mark syncDirty when an input consumed by T:Sync actually changed
+    -- (avoids full 12-slot sync + buff recovery on Flame Lash / Focus proc flips).
+    if oldCategory~=category or oldTrack~=rule or oldTrackKey~=ruleKey
+        or ((targetEffect~=nil or rule~=nil) and oldScope~=slot.timerTargetScope)
+        or oldTargetEff~=targetEffect or oldProcEff~=procEffect or oldHasReady~=(readyEffects~=nil) or oldToggle~=toggleGroup
+        or oldRecipEff~=slot.recipientEffect or oldRecipAliases~=slot.recipientAliases or oldSharedEff~=slot.sharedEffect
+        or oldChargeId~=slot.chargeId or oldChain~=slot.chain or oldStackEff~=slot.stackEffect or oldTargetStackEff~=slot.targetStackEffect
+        or oldDevice~=slot.deviceParent or oldShield~=slot.shieldCharges or oldCombatTimer~=slot.combatTimer
+        or oldNw~=slot.nwSlot or oldFlame~=slot.flameSlot or oldLandslide~=slot.landslideSlot or oldExt~=slot.externalCountEffect
+        or oldVamp~=slot.vampirePassiveSlot or oldArc~=slot.arcanistPassiveSlot or oldFollow~=slot.followTargetEligible
+        or oldGroupBuff~=slot.groupBuffCount
+        or (oldKey~=key and (oldWasArea or (self.trackingPolicies[key] or self.trackingPolicies[slot.visualKey])~=(oldKey and (self.trackingPolicies[oldKey] or self.trackingPolicies[oldVisualKey])) or slot.track~=nil or slot.sharedEffect~=nil or slot.recipientAliases~=nil or slot.recipientEffect~=nil or slot.chain~=nil or (slot.timerTargetScope=="area" and not slot.customTimer and not primary and targetEffect==id))) then
+        self.syncDirty=true
+    end
+    return changed,true,targetText
 end
 function T:ChainSpec(key,id,ignoreCustom)
     if not key or not id then return nil end
@@ -807,11 +896,9 @@ function T:SyncFollowTarget(enabled)
     self.followTarget=enabled
     self.retVersion=(self.retVersion or 0)+1
     if enabled and not self.followRegistered and EVENT_EFFECT_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED,function() self.retDirty=true end)
-        if REGISTER_FILTER_UNIT_TAG then EVENT_MANAGER:AddFilterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"reticleover") end
-        if REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE and COMBAT_UNIT_TYPE_PLAYER then
-            EVENT_MANAGER:AddFilterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-        end
+        EVENT_MANAGER:RegisterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED,self.reticleEffectCallback)
+        EVENT_MANAGER:AddFilterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"reticleover")
+        EVENT_MANAGER:AddFilterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
         self.followRegistered=true; self.retDirty=true
     elseif not enabled and self.followRegistered then
         EVENT_MANAGER:UnregisterForEvent(RETICLE_NS,EVENT_EFFECT_CHANGED)
@@ -821,7 +908,7 @@ function T:SyncFollowTarget(enabled)
         self.followRegistered=false
         self.retMine=nil; self.retHostile=false
         -- Only a real ON->OFF transition invalidates learned targets/bindings.
-        if wasEnabled then self.targetLearn={}; self.lastTarget={}; self.syncDirty=true; self.targetRev=(self.targetRev or 0)+1 end
+        if wasEnabled then self.targetLearn={}; self.lastTarget={}; self.syncDirty=true; self.targetRev=(self.targetRev or 0)+1; self.stateGen=(self.stateGen or 1)+1 end
     end
 end
 function T:ReticleChanged() self.retDirty=true end
@@ -841,50 +928,173 @@ local function reticleName(name)
     reticleNames[name]=clean; reticleNameCount=reticleNameCount+1
     return clean
 end
+local function recomputeReticleKey(m,targetId,targetLname)
+    local bestId,bestName,bestDmg
+    local checkName=targetLname and targetLname~=""
+    for _,r in pairs(m.bySlot) do
+        if targetId and r.id==targetId then
+            if not bestId or r.finish>bestId.finish then bestId=r end
+        end
+        if checkName and r.lname==targetLname then
+            if not bestName or r.finish>bestName.finish then bestName=r end
+            if r.damage then
+                if bestDmg==nil then bestDmg=r
+                elseif bestDmg and bestDmg.id~=r.id then bestDmg=false
+                elseif bestDmg and r.finish>bestDmg.finish then bestDmg=r end
+            end
+        end
+    end
+    if targetId then m.byId[targetId]=bestId end
+    if checkName then
+        m.byName[targetLname]=bestName
+        m.byDamageName[targetLname]=bestDmg
+    end
+end
+function T:OnReticleEffect(_,change,effectSlot,name,_,beginTime,endTime,_,_,_,effectType,abilityType,_,_,_,id)
+    if change==EFFECT_RESULT_FULL_REFRESH then self.retDirty=true; return end
+    if BUFF_EFFECT_TYPE_BUFF and effectType==BUFF_EFFECT_TYPE_BUFF then return end
+    if not effectSlot or effectSlot<=0 or type(id)~="number" then self.retDirty=true; return end
+    local m=self.retMine
+    if self.retDirty or not self.retHostile or not m or not m.bySlot then self.retDirty=true; return end
+    if change==EFFECT_RESULT_FADED then
+        local old=m.bySlot[effectSlot]
+        if not old then return end
+        m.bySlot[effectSlot]=nil
+        local free=m.free
+        if #free<32 then free[#free+1]=old end
+        recomputeReticleKey(m,old.id,old.lname)
+        if m.idRev then bumpRev(m.idRev,old.id) end
+        self.retVersion=(self.retVersion or 0)+1
+        return
+    elseif change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED then
+        local game=GetGameTimeSeconds()
+        local old=m.bySlot[effectSlot]
+        if type(endTime)~="number" or endTime<=game then
+            if old then
+                m.bySlot[effectSlot]=nil
+                local free=m.free
+                if #free<32 then free[#free+1]=old end
+                recomputeReticleKey(m,old.id,old.lname)
+                if m.idRev then bumpRev(m.idRev,old.id) end
+                self.retVersion=(self.retVersion or 0)+1
+            end
+            return
+        end
+        local frame=GetFrameTimeMilliseconds()
+        local lname=reticleName(name)
+        local dmg=ABILITY_TYPE_DAMAGE~=nil and abilityType==ABILITY_TYPE_DAMAGE
+        local finish=frame+(endTime-game)*1000
+        local duration=(endTime-(tonumber(beginTime) or game))*1000
+        local pureRefresh=false
+        if old then
+            local oldId,oldLname,oldFinish,oldDmg,oldDur=old.id,old.lname,old.finish,old.damage,old.duration
+            old.id=id; old.finish=finish; old.duration=duration; old.damage=dmg; old.lname=lname
+            if oldId==id and oldLname==lname and finish>=oldFinish and dmg==oldDmg then
+                pureRefresh=(oldDur==duration)
+                local curId=m.byId[id]
+                if not curId or finish>curId.finish then m.byId[id]=old end
+                if lname~="" then
+                    local curName=m.byName[lname]
+                    if not curName or finish>curName.finish then m.byName[lname]=old end
+                    if dmg then
+                        local curDmg=m.byDamageName[lname]
+                        if curDmg==nil then m.byDamageName[lname]=old
+                        elseif curDmg and curDmg.id~=id then m.byDamageName[lname]=false
+                        elseif curDmg and finish>curDmg.finish then m.byDamageName[lname]=old end
+                    end
+                end
+            else
+                recomputeReticleKey(m,oldId,oldLname)
+                if oldId~=id or oldLname~=lname then recomputeReticleKey(m,id,lname) end
+                if m.idRev and oldId~=id then bumpRev(m.idRev,oldId) end
+            end
+        else
+            local free=m.free
+            local freeN=#free
+            local r
+            if freeN>0 then r=free[freeN]; free[freeN]=nil else r={} end
+            r.id=id; r.finish=finish; r.duration=duration; r.damage=dmg; r.lname=lname
+            m.bySlot[effectSlot]=r
+            local curId=m.byId[id]
+            if not curId or finish>curId.finish then m.byId[id]=r end
+            if lname~="" then
+                local curName=m.byName[lname]
+                if not curName or finish>curName.finish then m.byName[lname]=r end
+                if dmg then
+                    local curDmg=m.byDamageName[lname]
+                    if curDmg==nil then m.byDamageName[lname]=r
+                    elseif curDmg and curDmg.id~=id then m.byDamageName[lname]=false
+                    elseif curDmg and finish>curDmg.finish then m.byDamageName[lname]=r end
+                end
+            end
+        end
+        if m.idRev then bumpRev(m.idRev,id) end
+        m.refreshRev=(m.refreshRev or 0)+1
+        if not pureRefresh then self.retVersion=(self.retVersion or 0)+1 end
+    end
+end
 function T:RefreshReticle(snapshot)
-    if not self.followTarget or not self.retDirty then return end
-    self.retDirty=false
+    if not self.followTarget then return end
     local tag="reticleover"
     local hostile=(DoesUnitExist and DoesUnitExist(tag) and not (IsUnitDead and IsUnitDead(tag)) and (not IsUnitAttackable or IsUnitAttackable(tag))) and true or false
+    if hostile~=self.retHostile then self.retDirty=true end
+    if not self.retDirty then return end
+    self.retDirty=false
     if not hostile then
         if self.retHostile then
             self.retHostile=false
             self.retVersion=(self.retVersion or 0)+1
             local m=self.retMine
             if m then
+                local free=m.free
+                local freeN=free and #free or 0
+                if m.bySlot then
+                    for sk,rec in pairs(m.bySlot) do
+                        m.bySlot[sk]=nil
+                        if free and freeN<32 then freeN=freeN+1; free[freeN]=rec end
+                    end
+                end
                 for k in pairs(m.byId) do m.byId[k]=nil end
                 for k in pairs(m.byName) do m.byName[k]=nil end
                 if m.byDamageName then for k in pairs(m.byDamageName) do m.byDamageName[k]=nil end end
+                if m.idRev then for k in pairs(m.idRev) do m.idRev[k]=nil end end
             end
         end
         return
     end
     self.retVersion=(self.retVersion or 0)+1
-    local m=self.retMine or {byId={},byName={},byDamageName={},pool={}}; self.retMine=m
+    local m=self.retMine or {byId={},byName={},byDamageName={},bySlot={},free={},idRev={}}; self.retMine=m
+    m.bySlot=m.bySlot or {}; m.free=m.free or {}; m.byDamageName=m.byDamageName or {}; m.idRev=m.idRev or {}
+    local free=m.free
+    local freeN=#free
+    for sk,rec in pairs(m.bySlot) do
+        m.bySlot[sk]=nil
+        if freeN<32 then freeN=freeN+1; free[freeN]=rec end
+    end
     for k in pairs(m.byId) do m.byId[k]=nil end
     for k in pairs(m.byName) do m.byName[k]=nil end
-    m.byDamageName=m.byDamageName or {}
     for k in pairs(m.byDamageName) do m.byDamageName[k]=nil end
+    for k in pairs(m.idRev) do m.idRev[k]=nil end
     self.retHostile=true
     if not GetNumBuffs or not GetUnitBuffInfo then return end
     local frame,game=GetFrameTimeMilliseconds(),GetGameTimeSeconds()
     -- One reused record per matching effect: nothing outside this cache
     -- keeps a record (TargetTimer copies the numbers it needs).
-    local pool,used=m.pool,0
     local count,info=GetNumBuffs,GetUnitBuffInfo
     if snapshot then count,info=snapshot:Readers(tag) end
     for i=1,count(tag) or 0 do
-        local name,start,finish,_,_,_,_,kind,abilityType,_,id,_,mine=info(tag,i)
+        local name,start,finish,effectSlot,_,_,_,kind,abilityType,_,id,_,mine=info(tag,i)
         -- A known buff is not a hostile debuff even when cast by us.
         if mine and (not BUFF_EFFECT_TYPE_BUFF or kind~=BUFF_EFFECT_TYPE_BUFF) and type(finish)=="number" and finish>game and type(id)=="number" then
-            used=used+1
-            local r=pool[used]
-            if not r then r={}; pool[used]=r end
+            local r
+            if freeN>0 then r=free[freeN]; free[freeN]=nil; freeN=freeN-1 else r={} end
+            local lname=reticleName(name)
             r.id=id; r.finish=frame+(finish-game)*1000; r.duration=(finish-(tonumber(start) or game))*1000
             r.damage=ABILITY_TYPE_DAMAGE~=nil and abilityType==ABILITY_TYPE_DAMAGE
+            r.lname=lname
+            m.bySlot[effectSlot and effectSlot>0 and effectSlot or -i]=r
             local old=m.byId[id]
             if not old or r.finish>old.finish then m.byId[id]=r end
-            local lname=reticleName(name)
             local byName=m.byName[lname]
             if lname~="" and (not byName or r.finish>byName.finish) then m.byName[lname]=r end
             if r.damage and lname~="" then
@@ -967,11 +1177,32 @@ function T:CanFollowTarget(slot,probe)
     if slot.timerTargetScope=="other" and not (primary and primary.mode~="off") and not (slot.targetEffect and slot.targetEffect~=slot.abilityId) then return false end
     return true
 end
-local function cacheTargetTimer(self,slot,retVer,key,kind,finish,duration)
+local function isSingleReticleId(self,slot)
+    local primary=slot.track and slot.track[1]
+    if primary and primary.mode~="off" then return primary.followup==nil end
+    if slot.targetEffect and slot.targetEffect~=slot.abilityId then return true end
+    if areaProbe(slot) and slot.abilityKey and self.targetLearn[slot.abilityKey]~=nil then return true end
+    return false
+end
+local function cacheTargetTimer(self,slot,retVer,key,kind,finish,duration,matchedId)
     slot.ttRetVer=retVer; slot.ttKey=key; slot.ttSkillDur=slot.skillDuration
     slot.ttTrack=slot.track
     slot.ttRetHostile=self.retHostile; slot.ttKeepLast=self.keepLastTarget; slot.ttFollow=self.followTarget
     slot.ttKind=kind; slot.ttFinish=finish; slot.ttDuration=duration
+    slot.ttMatchedId=matchedId
+    local m=self.retMine
+    if kind=="match" and matchedId then
+        local single=isSingleReticleId(self,slot)
+        slot.ttSingleId=single
+        if single then
+            local idRev=m and m.idRev
+            slot.ttIdRev=idRev and (idRev[matchedId] or 0) or 0
+        else
+            slot.ttRefreshRev=m and (m.refreshRev or 0) or 0
+        end
+    else
+        slot.ttSingleId=false; slot.ttIdRev=0; slot.ttRefreshRev=0
+    end
 end
 function T:TargetTimer(slot,now)
     local retVer=self.retVersion or 1
@@ -980,9 +1211,19 @@ function T:TargetTimer(slot,now)
         and slot.ttTrack==slot.track
         and slot.ttRetHostile==self.retHostile and slot.ttKeepLast==self.keepLastTarget and slot.ttFollow==self.followTarget then
         local kind=slot.ttKind
-        if kind=="match" or kind=="last" then return math.max(0,slot.ttFinish-now),slot.ttDuration end
-        if kind=="zero" then return 0,0 end
-        return nil
+        if kind=="match" then
+            local m=self.retMine
+            if slot.ttSingleId then
+                local idRev=m and m.idRev
+                if (idRev and (idRev[slot.ttMatchedId] or 0) or 0)==slot.ttIdRev then
+                    return math.max(0,slot.ttFinish-now),slot.ttDuration
+                end
+            elseif (m and (m.refreshRev or 0) or 0)==slot.ttRefreshRev then
+                return math.max(0,slot.ttFinish-now),slot.ttDuration
+            end
+        elseif kind=="last" then return math.max(0,slot.ttFinish-now),slot.ttDuration
+        elseif kind=="zero" then return 0,0
+        else return nil end
     end
     local learned=key and self.targetLearn[key] or nil
     if not self.retHostile and not (key and self.lastTarget[key]) then
@@ -999,6 +1240,7 @@ function T:TargetTimer(slot,now)
             if learned~=r.id then
                 self.targetLearn[key]=r.id
                 self.targetRev=(self.targetRev or 0)+1
+                self.stateGen=(self.stateGen or 1)+1
                 self.retVersion=(self.retVersion or 0)+1
                 retVer=self.retVersion
                 if areaProbe(slot) and self.targetsEnabled then
@@ -1011,7 +1253,7 @@ function T:TargetTimer(slot,now)
             end
             local last=self.lastTarget[key] or {}; self.lastTarget[key]=last
             last.finish,last.duration=r.finish,r.duration
-            cacheTargetTimer(self,slot,retVer,key,"match",r.finish,r.duration)
+            cacheTargetTimer(self,slot,retVer,key,"match",r.finish,r.duration,r.id)
             return math.max(0,r.finish-now),r.duration
         end
         if learned then
@@ -1042,34 +1284,24 @@ function T:RefreshToggleGroup(group)
     for _,id in ipairs(TOGGLE_GROUPS[group]) do if self.toggleBuffs[id] then active=true; break end end
     self.toggleState[group]=active
 end
+function T:RefreshBannerToggle(activeSlots,category)
+    -- Only the settled active bar supplies the toggle shared by both rows.
+    for i=1,5 do
+        local s=activeSlots[i]
+        if s.toggleGroup=="banner" and s.boundCategory==category and s.boundRaw==GetSlotBoundId(i+2,category) then
+            self.toggleState.banner=not IsUnitDead("player") and IsSlotToggled(i+2,category)==true
+            return
+        end
+    end
+    self.toggleState.banner=nil
+end
 function T:ToggleActive(slot,index,category)
     local group=slot.toggleGroup
+    if group=="banner" then return self.toggleState.banner==true end
     if group and self.toggleObserved[group] then return self.toggleState[group]==true end
     return IsSlotToggled(index,category)==true
 end
 
--- Banner is resolved on the active hotbar via IsSlotToggled, then shares
--- one state between every Banner variant. A short grace period preserves an
--- immediate buff event while the native toggle catches up, but old aura IDs
--- can never keep the glow on indefinitely after the native toggle turns off.
-function T:SampleNativeBanner(row,category,now)
-    if not row or not IsSlotToggled then return end
-    for i=1,5 do
-        local s=row[i]
-        if s and s.toggleGroup=="banner" and T.IdentifySlot(i+2,category,nil,true)==s.abilityKey then
-            local native=IsSlotToggled(i+2,category)==true
-            local previous=self.bannerNative
-            local oldState=self.toggleState.banner
-            self.bannerNative=native
-            if (previous~=nil and previous~=native) or oldState==native or now>=(self.bannerGrace or 0) then
-                self.toggleObserved.banner=true; self.toggleState.banner=native; self.bannerGrace=nil
-                if native then self.bannerOffConfirmed=nil elseif previous==true then self.bannerOffConfirmed=true end
-                if not native and (previous~=false or oldState~=false) then for _,id in ipairs(BANNER_IDS) do self.toggleBuffs[id]=nil end end
-            end
-            return
-        end
-    end
-end
 function T:GetProcRule(key,id)
     local value=self.procRules[key]
     if value==false then return nil end
@@ -1106,27 +1338,53 @@ function T:ProcActive(slot,now)
     if state then self.procState[slot.procEffect]=nil end
     return false
 end
-local function cacheTargetCount(self,slot,rev,key,count,minExpiry)
-    slot.tcRev=rev; slot.tcKey=key; slot.tcTargetEff=slot.targetEffect; slot.tcTrack=slot.track
+local function cacheTargetCount(self,slot,gen,key,targetId,followId,sharedId,count,minExpiry)
+    local er,sr=self.effectRev,self.sharedRev
+    slot.tcGen=gen; slot.tcTargetRev=self.targetRev or 1
+    slot.tcKey=key; slot.tcTargetEff=slot.targetEffect; slot.tcTrack=slot.track
     slot.tcGroupOnly=self.groupOnly; slot.tcTargetsEnabled=self.targetsEnabled; slot.tcBlacklist=self.targetBlacklist
+    slot.tcTargetId=targetId; slot.tcFollowId=followId; slot.tcSharedId=sharedId
+    slot.tcEffRev=targetId and (er[targetId] or 0) or 0
+    slot.tcFollowRev=followId and (er[followId] or 0) or 0
+    slot.tcSharedRev=sharedId and (sr[sharedId] or 0) or 0
+    local aliases=slot.recipientAliases
+    if aliases then
+        local aRev=0
+        for i=1,#aliases do aRev=aRev+(sr[aliases[i]] or 0) end
+        slot.tcAliasRev=aRev
+    else
+        slot.tcAliasRev=0
+    end
     slot.tcCount=count; slot.tcMinExpiry=minExpiry
     return count
 end
 function T:TargetCount(slot,now)
-    local rev=self.targetRev or 1
+    local gen=self.stateGen or 1
     local key=slot.abilityKey
-    if slot.tcRev==rev and slot.tcKey==key and slot.tcTargetEff==slot.targetEffect and slot.tcTrack==slot.track
+    if slot.tcGen==gen and slot.tcKey==key and slot.tcTargetEff==slot.targetEffect and slot.tcTrack==slot.track
         and slot.tcGroupOnly==self.groupOnly and slot.tcTargetsEnabled==self.targetsEnabled and slot.tcBlacklist==self.targetBlacklist
         and (not slot.tcMinExpiry or now<slot.tcMinExpiry) then
-        return slot.tcCount
+        local targetRev=self.targetRev or 1
+        if slot.tcTargetRev==targetRev then return slot.tcCount end
+        local er,sr=self.effectRev,self.sharedRev
+        local tId,fId,sId=slot.tcTargetId,slot.tcFollowId,slot.tcSharedId
+        if (tId and (er[tId] or 0) or 0)==slot.tcEffRev
+            and (fId and (er[fId] or 0) or 0)==slot.tcFollowRev
+            and (sId and (sr[sId] or 0) or 0)==slot.tcSharedRev then
+            local aliases=slot.recipientAliases
+            if not aliases then slot.tcTargetRev=targetRev; return slot.tcCount end
+            local aRev=0
+            for i=1,#aliases do aRev=aRev+(sr[aliases[i]] or 0) end
+            if aRev==slot.tcAliasRev then slot.tcTargetRev=targetRev; return slot.tcCount end
+        end
     end
-    if slot.toggleGroup=="banner" or not self.targetsEnabled or not slot.targetEffect then return cacheTargetCount(self,slot,rev,key,0,nil) end
+    if slot.toggleGroup=="banner" or not self.targetsEnabled or not slot.targetEffect then return cacheTargetCount(self,slot,gen,key,nil,nil,nil,0,nil) end
     -- A ground instance has a duration, not a number of victims. Preserve
     -- intentional overrides and explicit friendly recipient displays.
-    if groundTimer(slot) and not slot.customTimer and not slot.groupBuffCount then return cacheTargetCount(self,slot,rev,key,0,nil) end
+    if groundTimer(slot) and not slot.customTimer and not slot.groupBuffCount then return cacheTargetCount(self,slot,gen,key,nil,nil,nil,0,nil) end
     local targetId=areaProbe(slot) and self.targetLearn[key] or slot.targetEffect
-    if self.targetBlacklist[key] or self.targetBlacklist[slot.visualKey] or self.targetBlacklist[slot.targetEffect] or (slot.recipientEffect and self.targetBlacklist[slot.recipientEffect]) then return cacheTargetCount(self,slot,rev,key,0,nil) end
-    if self.targetBlacklist[targetId] then return cacheTargetCount(self,slot,rev,key,0,nil) end
+    if self.targetBlacklist[key] or self.targetBlacklist[slot.visualKey] or self.targetBlacklist[slot.targetEffect] or (slot.recipientEffect and self.targetBlacklist[slot.recipientEffect]) then return cacheTargetCount(self,slot,gen,key,nil,nil,nil,0,nil) end
+    if self.targetBlacklist[targetId] then return cacheTargetCount(self,slot,gen,key,nil,nil,nil,0,nil) end
     local minExpiry=nil
     if slot.recipientAliases then
         -- Union direct morph records and attributed stat-buff records.
@@ -1161,15 +1419,16 @@ function T:TargetCount(slot,now)
                 end
             end end
         end end
-        return cacheTargetCount(self,slot,rev,key,n,minExpiry)
+        return cacheTargetCount(self,slot,gen,key,not slot.sharedEffect and slot.targetEffect or nil,nil,nil,n,minExpiry)
     end
     local follow=BUILTIN.nextPhase[targetId]
+    local sharedId=slot.recipientEffect or slot.sharedEffect
     local bucket
-    if slot.recipientEffect or slot.sharedEffect then
+    if sharedId then
         local records=self.sharedRecords[key]
-        bucket=records and records[slot.recipientEffect or slot.sharedEffect]
+        bucket=records and records[sharedId]
     else bucket=(follow and self.real[follow]) or self.real[targetId] end
-    if not bucket and not (slot.recipientEffect and not slot.sharedEffect) then return cacheTargetCount(self,slot,rev,key,0,nil) end
+    if not bucket and not (slot.recipientEffect and not slot.sharedEffect) then return cacheTargetCount(self,slot,gen,key,targetId,follow,sharedId,0,nil) end
     local n=0
     local groupOnly=self.groupOnly
     if bucket then
@@ -1193,21 +1452,29 @@ function T:TargetCount(slot,now)
             end
         end end
     end
-    return cacheTargetCount(self,slot,rev,key,n,minExpiry)
+    return cacheTargetCount(self,slot,gen,key,targetId,follow,sharedId,n,minExpiry)
 end
 
 function T:ClearEstimate(effectId)
-    for key,entries in pairs(self.bindings) do
-        for _,rule in ipairs(entries) do
-            if rule.effect==effectId and rule.mode=="auto" and self.fallback[key] then
-                self.fallback[key][effectId]=nil
+    if not next(self.fallback) then return end
+    for key,bucket in pairs(self.fallback) do
+        if bucket[effectId]~=nil then
+            local entries=self.bindings[key]
+            if entries then
+                for _,rule in ipairs(entries) do
+                    if rule.effect==effectId and rule.mode=="auto" then
+                        bucket[effectId]=nil
+                        bumpRev(self.fallbackRev,key)
+                        break
+                    end
+                end
             end
         end
     end
 end
 
 local function targetKey(unitId,unitTag,unitName,effectSlot)
-    if unitId and unitId>0 then return "id:"..unitId end
+    if unitId and unitId>0 then return unitId end
     if unitTag and unitTag~="" then return "tag:"..unitTag..":"..tostring(unitName or "")..":"..tostring(effectSlot or 0) end
     return "unknown:"..tostring(unitName or "")..":"..tostring(effectSlot or 0)
 end
@@ -1242,10 +1509,11 @@ end
 -- cast. Refreshes from unrelated skills must not extend that skill's timer.
 function T:RefreshGroupNames()
     self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     self.groupRosterKnown=false
     self.groupAliases=nil; self.playerDisplayName=nil
-    if not self.enabled or (not self.groupOnly and not self.groupBuffWanted and (not self.sharedWanted or not next(self.sharedWanted))) then self.groupNames=nil; self.playerName=nil; return end
-    self.groupNames={}
+    if not self.enabled or (not self.groupOnly and not self.groupBuffWanted and (not self.sharedWanted or not next(self.sharedWanted))) then self.groupNames=nil; self.groupKeyByName=nil; self.playerName=nil; return end
+    self.groupNames={}; self.groupKeyByName={}
     if not GetUnitName then return end
     self.playerName=unitNameKey(GetUnitName("player"))
     self.playerDisplayName=GetUnitDisplayName and unitNameKey(GetUnitDisplayName("player")) or ""
@@ -1259,6 +1527,7 @@ function T:RefreshGroupNames()
             if name=="" then self.groupRosterKnown=false end
             if name~="" and name~=self.playerName then
                 self.groupNames[name]=true
+                self.groupKeyByName[name]="name:"..name
                 local display=GetUnitDisplayName and unitNameKey(GetUnitDisplayName(tag)) or ""
                 if display~="" and display~=self.playerDisplayName then self.groupAliases[display]=name end
             end
@@ -1269,9 +1538,9 @@ function T:IsGroupRecipient(r)
     if self.groupRosterKnown and r.groupName and r.groupName~="" then return self.groupNames and self.groupNames[r.groupName] or false end
     return r.isGroup
 end
-local function groupBuffIdentity(self,id,unitTag,unitName)
+local function groupBuffIdentity(self,id,unitTag,unitName,cleanName)
     if not BUILTIN.groupBuffEffects[id] or unitTag=="player" then return nil end
-    local name=unitNameKey(unitName)
+    local name=cleanName~=nil and cleanName or unitNameKey(unitName)
     if name~="" and name==self.playerDisplayName then return nil end
     if self.groupAliases and self.groupAliases[name] then name=self.groupAliases[name] end
     local tagged=unitTag and unitTag:match("^group%d+$")~=nil
@@ -1281,17 +1550,17 @@ local function groupBuffIdentity(self,id,unitTag,unitName)
     -- A native recipient name survives a group-tag change, even while the
     -- roster is incomplete. Do not switch a named recipient to a tag key
     -- just because the roster has not caught up with the effect event.
-    if self.groupNames and self.groupNames[name] then return "name:"..name,name end
+    if self.groupNames and self.groupNames[name] then return (self.groupKeyByName and self.groupKeyByName[name]) or ("name:"..name),name end
     if tagged then
         local rosterName=GetUnitName and unitNameKey(GetUnitName(unitTag)) or ""
         if rosterName~="" and rosterName==self.playerName then return nil end
-        if rosterName~="" then return "name:"..rosterName,rosterName end
+        if rosterName~="" then return (self.groupKeyByName and self.groupKeyByName[rosterName]) or ("name:"..rosterName),rosterName end
         if name~="" then return "name:"..name,name end
         return "group:"..unitTag,name
     end
-    return "name:"..name,name
+    return (self.groupKeyByName and self.groupKeyByName[name]) or ("name:"..name),name
 end
-function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,abilityType,unitName)
+function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,abilityType,unitName,cleanName)
     if not self.sharedWanted or not self.sharedWanted[id] then return end
     if change==EFFECT_RESULT_FADED then
         local removed=false
@@ -1299,7 +1568,7 @@ function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,a
             local bucket=byEffect[id]; local old=bucket and bucket[key]
             if old and (not endTime or endTime==0 or endTime>=old.gameEnd-.05) then bucket[key]=nil; removed=true end
         end
-        if removed then self.targetRev=(self.targetRev or 0)+1 end
+        if removed then self.targetRev=(self.targetRev or 0)+1; bumpRev(self.sharedRev,id) end
         return
     elseif change~=EFFECT_RESULT_GAINED and change~=EFFECT_RESULT_UPDATED then
         return
@@ -1310,11 +1579,11 @@ function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,a
     if not finish then return end
     local byEffect=self.sharedRecords[cast.key] or {}; self.sharedRecords[cast.key]=byEffect
     local bucket=byEffect[id] or {}; byEffect[id]=bucket
-    local name=unitNameKey(unitName)
+    local name=cleanName~=nil and cleanName or unitNameKey(unitName)
     local ally=cast.recipient and ((unitTag and unitTag:match("^group%d+$")~=nil) or (self.groupNames and self.groupNames[name]))
     if self.playerName and self.playerName~="" and name==self.playerName then ally=false end
     if ally and AreUnitsEqual and AreUnitsEqual("player",unitTag) then ally=false end
-    local groupIdentity,groupName=groupBuffIdentity(self,id,unitTag,unitName)
+    local groupIdentity,groupName=groupBuffIdentity(self,id,unitTag,unitName,name)
     if cast.recipient and BUILTIN.groupBuffEffects[id] then ally=groupIdentity~=nil; name=groupName or name end
     if ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT and not groupIdentity then ally=false end
     -- Keep timer observations for self or hostile targets, but only count
@@ -1332,6 +1601,7 @@ function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,a
             isGroup=ally,isDebuff=debuff,groupName=name,isTarget=isTarget}
     end
     self.targetRev=(self.targetRev or 0)+1
+    bumpRev(self.sharedRev,id)
 end
 
 function T:OnDeviceEffect(parent,id,change,effectSlot,beginTime,endTime)
@@ -1490,19 +1760,8 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
         if started and (not known or started>known) then self.toggleGame[effectId]=started end
         if change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED or change==EFFECT_RESULT_FADED then
             self.toggleBuffs[effectId]=change~=EFFECT_RESULT_FADED or nil
-            if group=="banner" then
-                -- A fade is an off signal for the shared Banner activation,
-                -- not just one member of an OR of potentially stale aura IDs.
-                -- A stale UPDATED event must not resurrect an off Banner.
-                if not (gained and self.bannerOffConfirmed) and (change~=EFFECT_RESULT_UPDATED or self.toggleState.banner or self.bannerNative==nil) then
-                    self.toggleObserved.banner=true; self.toggleState.banner=gained
-                    self.bannerGrace=GetFrameTimeMilliseconds()+300
-                    if not gained then for _,id in ipairs(BANNER_IDS) do self.toggleBuffs[id]=nil end end
-                end
-            else
-                self.toggleRetry[group]=nil
-                self.toggleObserved[group]=true; self:RefreshToggleGroup(group)
-            end
+            self.toggleRetry[group]=nil
+            self.toggleObserved[group]=true; self:RefreshToggleGroup(group)
         end
     end
     if self.procWanted[effectId] and unitTag=="player" then
@@ -1524,7 +1783,8 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             end
         elseif change==EFFECT_RESULT_FADED and not older then self.procState[effectId]=nil; self.procGame[effectId]=nil end
     end
-    local groupIdentity,groupName=groupBuffIdentity(self,effectId,unitTag,unitName)
+    local cleanName=unitNameKey(unitName)
+    local groupIdentity,groupName=groupBuffIdentity(self,effectId,unitTag,unitName,cleanName)
     -- A confirmed group member is not a ground-area object. Use a stable
     -- key even when the engine reports a missing/zero runtime unit ID.
     local key=authoritative and "player" or groupIdentity or targetKey(unitId,unitTag,unitName,effectSlot)
@@ -1536,7 +1796,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
     end
     if self.sharedWanted and self.sharedWanted[effectId] then
         local debuff=BUFF_EFFECT_TYPE_DEBUFF and (effectType==BUFF_EFFECT_TYPE_DEBUFF or buffType==BUFF_EFFECT_TYPE_DEBUFF)
-        self:ObserveShared(change,effectId,key,beginTime,endTime,unitTag,unitId,debuff,abilityType,unitName)
+        self:ObserveShared(change,effectId,key,beginTime,endTime,unitTag,unitId,debuff,abilityType,unitName,cleanName)
     end
     local bucket=self.real[effectId] or {}; self.real[effectId]=bucket
     local prior=bucket[key]
@@ -1556,12 +1816,14 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
     end
     if self.stackWanted[effectId] then
         local count=tonumber(stackCount) or 0
+        local stackMutated=false
         if authoritative and (gained or change==EFFECT_RESULT_FADED) then
             self.stackSeen[effectId]=true
             self.permanentStacks[effectId]=gained and count or 0
             self.snapshotStacks[effectId]=nil
             if not self.stackEventAt then self.stackEventAt={} end
             self.stackEventAt[effectId]=GetFrameTimeMilliseconds()
+            stackMutated=true
         end
         if gained and count>0 then
             self.stackSeen[effectId]=true; self.stackZeroUntil[effectId]=nil
@@ -1569,6 +1831,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
                 self.permanentStacks[effectId]=(not endTime or endTime<=GetGameTimeSeconds()) and count or nil
                 self.snapshotStacks[effectId]=nil
             end
+            stackMutated=true
         elseif change==EFFECT_RESULT_FADED or (change==EFFECT_RESULT_UPDATED and self.stackSeen[effectId] and count==0) then
             -- A real reset wins over a stale native count briefly, not for
             -- the rest of the session. Unrelated zero-stack gain events
@@ -1576,7 +1839,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             self.stackZeroUntil[effectId]=GetFrameTimeMilliseconds()+350
             if unitTag=="player" then self.permanentStacks[effectId]=authoritative and 0 or nil; self.snapshotStacks[effectId]=nil end
             if authoritative then
-                self.real[effectId]={}; bucket=self.real[effectId]
+                for k in pairs(bucket) do bucket[k]=nil end
                 self.scan[effectId]=nil
                 self.targetRev=(self.targetRev or 0)+1
             end
@@ -1584,7 +1847,9 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
                 if self.scan[effectId][unitTag]~=nil then self.targetRev=(self.targetRev or 0)+1 end
                 self.scan[effectId][unitTag]=nil
             end
+            stackMutated=true
         end
+        if stackMutated then bumpRev(self.effectRev,effectId) end
     end
     if gained then
         local phase=BUILTIN.phaseInfo[effectId]
@@ -1625,7 +1890,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             if ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT and not groupIdentity then ally=false end
             if ally and not groupIdentity and unitTag and unitTag~="" and IsUnitPlayer and DoesUnitExist and DoesUnitExist(unitTag) and not IsUnitPlayer(unitTag) then ally=false end
             if ally and unitTag and unitTag~="" and AreUnitsEqual and AreUnitsEqual("player",unitTag) then ally=false end
-            if ally and selfName(unitName) then ally=false end
+            if ally and selfName(unitName,cleanName) then ally=false end
             local isTarget=((unitId and unitId>0) or groupIdentity~=nil) and unitTag~="player" and
                 (ally or debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover")) or false
             if BUILTIN.singleTarget[effectId] and isTarget then
@@ -1641,17 +1906,18 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
                 self.scan[effectId]=nil
             end
             local other=BUILTIN.nextPhase[effectId] or BUILTIN.previousPhase[effectId]
-            if other then self.real[other]=nil; self.scan[other]=nil; self.reticle[other]=nil end
+            if other then self.real[other]=nil; self.scan[other]=nil; self.reticle[other]=nil; bumpRev(self.effectRev,other) end
             -- Update existing bucket[key] in-place when exclusively owned by this
             -- unit (never mutate a table aliased by self.reticle for a different tag).
             local r=(prior and (self.reticle[effectId]~=prior or unitTag=="reticleover")) and prior or {}
             r.finish=finish; r.duration=duration; r.stacks=recStacks or 0; r.gameEnd=gameEnd; r.gameBegin=gameBegin
             r.isTarget=isTarget
             r.isDebuff=debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover")
-            r.isGroup=(unitTag and unitTag:match("^group%d+$")~=nil) or (self.groupNames and self.groupNames[unitNameKey(unitName)])
-            r.groupName=groupName or unitNameKey(unitName)
+            r.isGroup=(unitTag and unitTag:match("^group%d+$")~=nil) or (self.groupNames and self.groupNames[cleanName])
+            r.groupName=groupName or cleanName
             bucket[key]=r
             self.targetRev=(self.targetRev or 0)+1
+            bumpRev(self.effectRev,effectId)
             -- An exact own debuff gain on the hostile reticle is already
             -- proof of target ownership, even if the player aims elsewhere
             -- before our next reticle snapshot. The snapshot still decides
@@ -1665,13 +1931,15 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
                             and (not IsUnitAttackable or IsUnitAttackable(unitTag)) then
                             self.targetLearn[slot.abilityKey]=effectId
                             self.retVersion=(self.retVersion or 0)+1
+                            self.stateGen=(self.stateGen or 1)+1
                         end
                     end
                 end
             end
             if unitTag=="reticleover" and self.reticleWanted and self.reticleWanted[effectId] then self.reticle[effectId]=r end
             self.effectSeen[effectId]=true
-            if BUILTIN.previousPhase[effectId] then self.effectSeen[BUILTIN.previousPhase[effectId]]=true end
+            local prev=BUILTIN.previousPhase[effectId]
+            if prev then self.effectSeen[prev]=true; bumpRev(self.effectRev,prev) end
             self.phaseSeen[effectId]=true
             -- Real observations supersede any estimates for this effect.
             self:ClearEstimate(effectId)
@@ -1679,6 +1947,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
     elseif change==EFFECT_RESULT_FADED then
         local mutated=false
         if prior then bucket[key]=nil; mutated=true end
+        local wasSeen=self.effectSeen[effectId]
         self.effectSeen[effectId]=true
         local rr=self.reticle[effectId]
         if unitTag=="reticleover" and rr and (not endTime or endTime==0 or endTime>=rr.gameEnd-.05) then self.reticle[effectId]=nil; mutated=true end
@@ -1688,6 +1957,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             if snapshot and (not endTime or endTime==0 or endTime>=snapshot.gameEnd-.05) then self.scan[effectId][unitTag]=nil; mutated=true end
         end
         if mutated then self.targetRev=(self.targetRev or 0)+1 end
+        if mutated or not wasSeen then bumpRev(self.effectRev,effectId) end
         -- If no matching observed gain, still stop an estimate for a known fade.
         self:ClearEstimate(effectId)
     end
@@ -1793,6 +2063,7 @@ function T:ReconcileNothingWasted(plan)
         self.nwListening=true
         EVENT_MANAGER:RegisterForEvent(NW_COMBAT,EVENT_COMBAT_EVENT,self.nwCombatCallback)
         EVENT_MANAGER:AddFilterForEvent(NW_COMBAT,EVENT_COMBAT_EVENT,REGISTER_FILTER_ABILITY_ID,NW_ID)
+        if REGISTER_FILTER_IS_ERROR then EVENT_MANAGER:AddFilterForEvent(NW_COMBAT,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false) end
         -- Hidden buff combat events may have source NONE. Exact ability ID
         -- remains engine-filtered; verify the local source/recipient in Lua.
         EVENT_MANAGER:RegisterForEvent(NW_EFFECT,EVENT_EFFECT_CHANGED,self.nwEffectCallback)
@@ -1871,10 +2142,10 @@ function T:OnAuxEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stacks,_,
     local bucket=self.external[id] or {}; self.external[id]=bucket
     local old=bucket[effectSlot]
     if change==EFFECT_RESULT_FADED then
-        if old and (not endTime or endTime==0 or endTime>=old.gameEnd-.05) then bucket[effectSlot]=nil end
+        if old and (not endTime or endTime==0 or endTime>=old.gameEnd-.05) then bucket[effectSlot]=nil; bumpRev(self.effectRev,id) end
     elseif change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED then
         if old and olderApplication(old.gameBegin,old.gameEnd,beginTime,endTime) then return end
-        if effectSlot and effectSlot>0 then bucket[effectSlot]=record(beginTime,endTime,0) end
+        if effectSlot and effectSlot>0 then bucket[effectSlot]=record(beginTime,endTime,0); bumpRev(self.effectRev,id) end
     end
 end
 
@@ -1885,6 +2156,7 @@ function T:ReconcileAux(plan)
         if not wanted[id] then
             EVENT_MANAGER:UnregisterForEvent(ns,EVENT_EFFECT_CHANGED)
             self.auxWatched[id]=nil; self.external[id]=nil; self.passiveEffects[id]=nil; changed=true
+            bumpRev(self.effectRev,id)
             if id==LANDSLIDE then self.landslide=nil end
         end
     end
@@ -1978,7 +2250,6 @@ function T:ObservePowerLashSlot(slotIndex,category,now,isActiveBar,boundId)
     end
     local stacks=GetActionSlotEffectStackCount and (GetActionSlotEffectStackCount(slotIndex,category) or 0) or 0
     local remain=GetActionSlotEffectTimeRemaining and (GetActionSlotEffectTimeRemaining(slotIndex,category) or 0) or 0
-    local dur=GetActionSlotEffectDuration and (GetActionSlotEffectDuration(slotIndex,category) or 0) or 0
     if remain>0 then
         -- ESOUI actionbar.lua only queries GetActionSlotEffectStackCount on
         -- the active bar; preserve a known positive count if an inactive bar
@@ -1991,11 +2262,16 @@ function T:ObservePowerLashSlot(slotIndex,category,now,isActiveBar,boundId)
             state.count=stacks
             state.finish=now+remain
             local freshWindow=not state.cdFinish or now>=state.cdFinish or (now+remain)>state.cdFinish+1000
+            local duration=state.cdDuration
+            if freshWindow or not duration then
+                local dur=GetActionSlotEffectDuration and (GetActionSlotEffectDuration(slotIndex,category) or 0) or 0
+                duration=dur>0 and dur or 20000
+            end
             if freshWindow then
                 state.cdFinish=now+remain
-                state.cdDuration=dur>0 and dur or 20000
+                state.cdDuration=duration
             end
-            state.duration=state.cdDuration or (dur>0 and dur or 20000)
+            state.duration=duration
             return
         end
     end
@@ -2025,9 +2301,8 @@ function T:ReconcilePowerLash()
         self.flameListening=true
         EVENT_MANAGER:RegisterForEvent(POWER_LASH_COMBAT,EVENT_COMBAT_EVENT,self.powerLashCallback)
         EVENT_MANAGER:AddFilterForEvent(POWER_LASH_COMBAT,EVENT_COMBAT_EVENT,REGISTER_FILTER_ABILITY_ID,POWER_LASH_ID)
-        if REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE then
-            EVENT_MANAGER:AddFilterForEvent(POWER_LASH_COMBAT,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-        end
+        EVENT_MANAGER:AddFilterForEvent(POWER_LASH_COMBAT,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+        if REGISTER_FILTER_IS_ERROR then EVENT_MANAGER:AddFilterForEvent(POWER_LASH_COMBAT,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false) end
     elseif not wanted and self.flameListening then
         EVENT_MANAGER:UnregisterForEvent(POWER_LASH_COMBAT,EVENT_COMBAT_EVENT)
         self.flameListening=nil
@@ -2053,10 +2328,25 @@ function T:WhipTimer(slot,now)
 end
 
 function T:ScanUnit(unitTag,snapshot)
-    if unitTag=="reticleover" then self.reticle={}; self.targetRev=(self.targetRev or 0)+1 end
+    local reticle=unitTag=="reticleover"
+    if reticle then
+        if self.reticle then for k in pairs(self.reticle) do self.reticle[k]=nil end else self.reticle={} end
+        self.targetRev=(self.targetRev or 0)+1; self.stateGen=(self.stateGen or 1)+1
+    end
     if not self.enabled or (not next(self.watched) and not self.nwListening and not next(self.auxWatched)) or type(GetNumBuffs)~="function" or type(GetUnitBuffInfo)~="function" then return end
-    self.targetRev=(self.targetRev or 0)+1
-    for _,bucket in pairs(self.scan) do bucket[unitTag]=nil end
+    if not reticle then
+        self.targetRev=(self.targetRev or 0)+1; self.stateGen=(self.stateGen or 1)+1
+    end
+    local scanPool=self.scanPool
+    if not scanPool then scanPool={}; self.scanPool=scanPool end
+    local scanPoolN=#scanPool
+    for _,bucket in pairs(self.scan) do
+        local rec=bucket[unitTag]
+        if rec then
+            bucket[unitTag]=nil
+            if scanPoolN<32 then scanPoolN=scanPoolN+1; scanPool[scanPoolN]=rec end
+        end
+    end
     local seenProcs=unitTag=="player" and {} or nil
     local authoritativeSnapshot=unitTag=="player" and self.stackRecoveryScan and {} or nil
     local seenToggles=unitTag=="player" and {} or nil
@@ -2065,7 +2355,9 @@ function T:ScanUnit(unitTag,snapshot)
         for id in pairs(self.snapshotStacks) do self.snapshotStacks[id]=nil end
         for id in pairs(self.external) do self.external[id]=nil end
     end
-    if unitTag=="reticleover" then self.reticleStacks={} end
+    if reticle then
+        if self.reticleStacks then for k in pairs(self.reticleStacks) do self.reticleStacks[k]=nil end else self.reticleStacks={} end
+    end
     local count,info=GetNumBuffs,GetUnitBuffInfo
     if snapshot then count,info=snapshot:Readers(unitTag) end
     local gameNow,frameNow=GetGameTimeSeconds(),GetFrameTimeMilliseconds()
@@ -2120,15 +2412,26 @@ function T:ScanUnit(unitTag,snapshot)
                     ((not endTime or endTime==0) and math.huge or nil)
             end
             local phase=BUILTIN.phaseInfo[ability]
-            local r=record(beginTime,phase and type(beginTime)=="number" and beginTime+phase.duration or endTime,phase and phase.count or stacks,gameNow,frameNow)
-            if r then
+            local finish,duration,gameEnd,gameBegin=recordFields(beginTime,phase and type(beginTime)=="number" and beginTime+phase.duration or endTime,gameNow,frameNow)
+            if finish then
+                local recStacks=(phase and phase.count or stacks) or 0
                 self.effectSeen[ability]=true
                 if BUILTIN.previousPhase[ability] then self.effectSeen[BUILTIN.previousPhase[ability]]=true end
                 self.phaseSeen[ability]=true
-                self.scan[ability]=self.scan[ability] or {}
-                local old=self.scan[ability][unitTag]
-                if not old or r.finish>old.finish then self.scan[ability][unitTag]=r end
-                if unitTag=="reticleover" and self.reticleWanted and self.reticleWanted[ability] then self.reticle[ability]=self.scan[ability][unitTag] end
+                local bucket=self.scan[ability]
+                if not bucket then bucket={}; self.scan[ability]=bucket end
+                local old=bucket[unitTag]
+                if not old then
+                    local r
+                    if scanPoolN>0 then r=scanPool[scanPoolN]; scanPool[scanPoolN]=nil; scanPoolN=scanPoolN-1
+                    else r={} end
+                    r.finish=finish; r.duration=duration; r.stacks=recStacks; r.gameEnd=gameEnd; r.gameBegin=gameBegin
+                    bucket[unitTag]=r
+                    old=r
+                elseif finish>old.finish then
+                    old.finish=finish; old.duration=duration; old.stacks=recStacks; old.gameEnd=gameEnd; old.gameBegin=gameBegin
+                end
+                if unitTag=="reticleover" and self.reticleWanted and self.reticleWanted[ability] then self.reticle[ability]=old end
             end
         end
     end
@@ -2155,41 +2458,67 @@ function T:ScanUnit(unitTag,snapshot)
             else self.toggleBuffs[id]=nil end
         end
         for group in pairs(self.toggleObserved) do
-            -- Once sampled, native Banner state owns both bars. A stale
-            -- player buff snapshot cannot override it after deactivation.
-            if group~="banner" or self.bannerNative==nil then self:RefreshToggleGroup(group) end
+            self:RefreshToggleGroup(group)
         end
     end
 end
 
+local function desiredWatchedMode(self,id)
+    if not REGISTER_FILTER_UNIT_TAG or id==52790 or id==143808 then return "source" end
+    if BUILTIN.authoritativeStacks[id] then return "player" end
+    if (self.targetWanted and self.targetWanted[id]) or (self.sharedWanted and self.sharedWanted[id]) then return "source" end
+    if (self.primeWanted and self.primeWanted[id]) or id==46331
+        or (self.toggleWanted and self.toggleWanted[id] and self.toggleWanted[id]~="guard") then
+        return "player"
+    end
+    return "source"
+end
+
 function T:RegisterWatchedEffect(id)
-    if self.watched[id] or not self.enabled or not EVENT_MANAGER or not EVENT_EFFECT_CHANGED or not REGISTER_FILTER_ABILITY_ID or not REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE or not COMBAT_UNIT_TYPE_PLAYER then return false end
+    if not self.enabled or not EVENT_MANAGER or not EVENT_EFFECT_CHANGED or not REGISTER_FILTER_ABILITY_ID or not REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE or not COMBAT_UNIT_TYPE_PLAYER then return false end
+    local desired=desiredWatchedMode(self,id)
+    local existing=self.watched[id]
+    if existing then
+        if self.watchedMode[id]==desired then return false end
+        EVENT_MANAGER:UnregisterForEvent(existing,EVENT_EFFECT_CHANGED)
+        self.watched[id]=nil; self.watchedMode[id]=nil
+    end
     local ns="ZeraUIEffect_"..id
     EVENT_MANAGER:RegisterForEvent(ns,EVENT_EFFECT_CHANGED,self.effectCallback)
     EVENT_MANAGER:AddFilterForEvent(ns,EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,id)
-    if BUILTIN.authoritativeStacks[id] and REGISTER_FILTER_UNIT_TAG then
+    if desired=="player" then
         EVENT_MANAGER:AddFilterForEvent(ns,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
-    elseif id~=52790 then EVENT_MANAGER:AddFilterForEvent(ns,EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER) end
+        if not BUILTIN.authoritativeStacks[id] then
+            EVENT_MANAGER:AddFilterForEvent(ns,EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+        end
+    elseif id~=52790 then
+        EVENT_MANAGER:AddFilterForEvent(ns,EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+    end
     self.watched[id]=ns
+    self.watchedMode[id]=desired
     return true
 end
 
 function T:Reconcile(plan)
     local wanted=self.enabled and self.requested or {}
-    local changed=false
+    local addedPlayer,addedReticle=false,false
     for id,ns in pairs(self.watched) do
         if not wanted[id] then
             EVENT_MANAGER:UnregisterForEvent(ns,EVENT_EFFECT_CHANGED)
-            self.watched[id]=nil; self.real[id]=nil; self.scan[id]=nil; self.procState[id]=nil
-            self.effectSeen[id]=nil; self.phaseSeen[id]=nil; changed=true
+            self.watched[id]=nil; self.watchedMode[id]=nil; self.real[id]=nil; self.scan[id]=nil; self.procState[id]=nil
+            self.effectSeen[id]=nil; self.phaseSeen[id]=nil
             self.targetRev=(self.targetRev or 0)+1
+            bumpRev(self.effectRev,id)
         end
     end
     if not EVENT_EFFECT_CHANGED or not REGISTER_FILTER_ABILITY_ID or not REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE or not COMBAT_UNIT_TYPE_PLAYER then return end
     for id in pairs(wanted) do
-        if self:RegisterWatchedEffect(id) then changed=true end
+        if self:RegisterWatchedEffect(id) then
+            addedPlayer=true
+            if self.watchedMode[id]~="player" then addedReticle=true end
+        end
     end
-    if changed then recoverUnits(self,plan,true,true) end
+    if addedPlayer or addedReticle then recoverUnits(self,plan,addedPlayer,addedReticle) end
     self:ReconcileSpecialCombat()
 end
 
@@ -2223,6 +2552,9 @@ function T:ReconcileSpecialCombat()
                 end
                 if resultCode and REGISTER_FILTER_COMBAT_RESULT then
                     EVENT_MANAGER:AddFilterForEvent(name,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,resultCode)
+                end
+                if REGISTER_FILTER_IS_ERROR then
+                    EVENT_MANAGER:AddFilterForEvent(name,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
                 end
             end
             local resultCode=spec.result and _G[spec.result] or nil
@@ -2278,8 +2610,8 @@ function T:OnSpecialCombat(_,result,isError,_,_,_,_,sourceType,_,targetType,_,_,
     end
 end
 
-function T:ActivePassiveLines()
-    local lines={}
+function T:ActivePassiveLines(lines)
+    lines=lines or {}
     local manager=SKILLS_DATA_MANAGER
     if self.passivesEnabled and manager and manager.GetActiveClassSkillLine then
         if not manager.IsDataReady or manager:IsDataReady() then
@@ -2294,6 +2626,8 @@ function T:ActivePassiveLines()
 end
 
 local PASSIVE_LABELS={}
+local ULT_PASSIVE_KEYS={}
+for line in pairs(BUILTIN.ultPassives) do ULT_PASSIVE_KEYS[line]="ult:"..line end
 function T:PassiveText(now)
     if not self.enabled or not self.passivesEnabled then return "" end
     local lines=self.passiveLines
@@ -2301,7 +2635,7 @@ function T:PassiveText(now)
     local cache=self.passiveTextCache
     local count,changed=0,false
     for _,line in ipairs(lines) do
-        local state=self.specialCombatState and self.specialCombatState["ult:"..line]
+        local state=self.specialCombatState and self.specialCombatState[ULT_PASSIVE_KEYS[line] or ("ult:"..line)]
         if state and state.finish>now then
             count=count+1
             local sec=math.ceil((state.finish-now)/1000)
@@ -2331,6 +2665,11 @@ local function hasPassive(self,kind)
     return not self.passiveCheck or self.passiveCheck(kind)~=false
 end
 
+local function wipeTable(t)
+    for k in pairs(t) do t[k]=nil end
+    return t
+end
+
 function T:Sync(slots,categories,snapshot)
     local nwAllowed=self.nwEnabled and hasPassive(self,"nw")
     local vampAllowed=self.vampirePassiveEnabled and hasPassive(self,"vampire")
@@ -2342,6 +2681,7 @@ function T:Sync(slots,categories,snapshot)
         and self.syncedArcAllowed==arcAllowed and self.syncedLandslide==landAllowed then return end
     self.syncDirty=false
     self.retVersion=(self.retVersion or 0)+1; self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     self.syncedCat1,self.syncedCat2=categories[1],categories[2]
     self.syncedTargets,self.syncedProcs=self.targetsEnabled,self.procEnabled
     self.syncedNW=nwAllowed
@@ -2350,16 +2690,36 @@ function T:Sync(slots,categories,snapshot)
     self.syncedArcAllowed,self.syncedLandslide=arcAllowed,landAllowed
     local nwWanted,flameWanted=false,false
     local vampireWanted,arcanistWanted=false,false
-    local aux,reticleWanted,followExact={},{},{}
+    -- Reuse plan tables across Sync passes. Keep two buffers for sets that
+    -- must still be compared with the previous plan.
+    local pool=self.syncPool
+    if not pool then
+        pool={
+            aux={},followExact={},bindings={},wanted={},procs={},toggles={},groups={},
+            targetStacks={},devices={},specialCombat={},targetWanted={},specialParents={},
+            sharedWanted={},sharedKeys={},chargeWanted={},chargeParents={},readyWanted={},
+            primeWanted={},passiveWanted={},recovery={},passiveLines={},activePassiveLines={},
+            retA={},retB={},stkA={},stkB={},trfA={},trfB={},
+        }
+        self.syncPool=pool
+    end
+    local aux=wipeTable(pool.aux)
+    local followExact=pool.followExact
+    for _,list in pairs(followExact) do wipeTable(list) end
+    local reticleWanted=wipeTable(self.reticleWanted==pool.retA and pool.retB or pool.retA)
     local function bindFollowEffect(id,slot)
         if not id then return end
-        local list=followExact[id] or {}; followExact[id]=list
+        local list=followExact[id]
+        if not list then list={}; followExact[id]=list end
         list[#list+1]=slot
     end
-    local bindings,wanted,procs,toggles,groups,stacks,targetStacks,devices,specialCombat,targetWanted={},{},{},{},{},{},{},{},{},{}
-    local specialParents={}
-    local sharedWanted,sharedKeys,chargeWanted,chargeParents,transformed,readyWanted={},{},{},{},{},{}
-    local primeWanted,contingencyKey={},nil
+    local bindings,wanted,procs,toggles,groups=wipeTable(pool.bindings),wipeTable(pool.wanted),wipeTable(pool.procs),wipeTable(pool.toggles),wipeTable(pool.groups)
+    local stacks=wipeTable(self.stackWanted==pool.stkA and pool.stkB or pool.stkA)
+    local targetStacks,devices,specialCombat,targetWanted=wipeTable(pool.targetStacks),wipeTable(pool.devices),wipeTable(pool.specialCombat),wipeTable(pool.targetWanted)
+    local specialParents=wipeTable(pool.specialParents)
+    local sharedWanted,sharedKeys,chargeWanted,chargeParents=wipeTable(pool.sharedWanted),wipeTable(pool.sharedKeys),wipeTable(pool.chargeWanted),wipeTable(pool.chargeParents)
+    local transformed=wipeTable(self.transformed==pool.trfA and pool.trfB or pool.trfA)
+    local readyWanted,primeWanted,contingencyKey=wipeTable(pool.readyWanted),wipeTable(pool.primeWanted),nil
     for r=1,2 do
         if categories[r] then for i=1,6 do
             local s=slots[r][i]
@@ -2373,8 +2733,8 @@ function T:Sync(slots,categories,snapshot)
                 if landAllowed and s.landslideSlot then aux[LANDSLIDE]=true end
                 if self.externalCountsEnabled and s.externalCountEffect then aux[s.externalCountEffect]=true end
                 local p=self:Policy(s)
-                if p and p.external then
-                    for _,rule in ipairs(s.track or {}) do
+                if p and p.external and s.track then
+                    for _,rule in ipairs(s.track) do
                         if rule.mode~="off" and self:ExternalEligible(s,rule) then aux[rule.effect]=true end
                     end
                 end
@@ -2408,9 +2768,8 @@ function T:Sync(slots,categories,snapshot)
                 if learned then wanted[learned]=true; targetWanted[learned]=true end
             end
             if s and s.abilityKey then
-                for _,effectId in ipairs({s.sharedEffect or false,s.recipientEffect or false}) do
-                    if effectId then wanted[effectId]=true; sharedWanted[effectId]=true; sharedKeys[s.abilityKey]=true end
-                end
+                if s.sharedEffect then wanted[s.sharedEffect]=true; sharedWanted[s.sharedEffect]=true; sharedKeys[s.abilityKey]=true end
+                if s.recipientEffect then wanted[s.recipientEffect]=true; sharedWanted[s.recipientEffect]=true; sharedKeys[s.abilityKey]=true end
                 if self.targetsEnabled and s.recipientAliases then
                     sharedKeys[s.abilityKey]=true
                     for _,effectId in ipairs(s.recipientAliases) do wanted[effectId]=true; sharedWanted[effectId]=true end
@@ -2450,25 +2809,29 @@ function T:Sync(slots,categories,snapshot)
             end
             if s and self.procEnabled and s.procEffect then wanted[s.procEffect]=true; procs[s.procEffect]=true end
             if s and s.toggleGroup then
-                groups[s.toggleGroup]=true
-                for _,id in ipairs(TOGGLE_GROUPS[s.toggleGroup]) do wanted[id]=true; toggles[id]=s.toggleGroup end
+                local ids=TOGGLE_GROUPS[s.toggleGroup]
+                if ids then
+                    groups[s.toggleGroup]=true
+                    for _,id in ipairs(ids) do wanted[id]=true; toggles[id]=s.toggleGroup end
+                end
             end
         end end
     end
-    self.passiveLines={}
-    for line in pairs(self:ActivePassiveLines()) do
-        self.passiveLines[#self.passiveLines+1]=line
-        local spec=BUILTIN.ultPassives[line]; local parent="ult:"..line
+    local passiveLines=wipeTable(pool.passiveLines)
+    self.passiveLines=passiveLines
+    for line in pairs(self:ActivePassiveLines(wipeTable(pool.activePassiveLines))) do
+        passiveLines[#passiveLines+1]=line
+        local spec=BUILTIN.ultPassives[line]; local parent=ULT_PASSIVE_KEYS[line] or ("ult:"..line)
         specialParents[parent]=true
         for _,id in ipairs(spec.ids) do specialCombat[id]={parent=parent,passive=true,duration=spec.duration,result="ACTION_RESULT_POWER_ENERGIZE"} end
     end
-    table.sort(self.passiveLines)
+    table.sort(passiveLines)
     self.sharedWanted,self.chargeWanted=sharedWanted,chargeWanted
     self.groupBuffWanted=false
     for id in pairs(BUILTIN.groupBuffEffects) do if wanted[id] then self.groupBuffWanted=true; break end end
     if next(sharedWanted) or self.groupOnly or self.groupBuffWanted then
         if not self.groupNames then self:RefreshGroupNames() end
-    else self.groupNames=nil; self.playerName=nil; self.groupAliases=nil; self.playerDisplayName=nil; self.groupRosterKnown=false end
+    else self.groupNames=nil; self.playerName=nil; self.groupAliases=nil; self.playerDisplayName=nil; self.groupRosterKnown=false; self.groupKeyByName=nil end
     self.readyWanted=readyWanted
     self.primeWanted,self.contingencyKey=primeWanted,contingencyKey
     if self.primed and self.primed.key~=contingencyKey then self.primed=nil end
@@ -2488,10 +2851,13 @@ function T:Sync(slots,categories,snapshot)
     end
     self.transformed=transformed
     self.bindings,self.requested,self.procWanted=bindings,wanted,procs
+    for id,list in pairs(followExact) do if #list==0 then followExact[id]=nil end end
     self.followExact=followExact
-    local reticleChanged=false
-    for id in pairs(self.reticleWanted or {}) do if not reticleWanted[id] then self.reticle[id]=nil; reticleChanged=true end end
-    for id in pairs(reticleWanted) do if not (self.reticleWanted and self.reticleWanted[id]) then reticleChanged=true end end
+    local reticleAdded=false
+    if self.reticleWanted then
+        for id in pairs(self.reticleWanted) do if not reticleWanted[id] then self.reticle[id]=nil end end
+    end
+    for id in pairs(reticleWanted) do if not (self.reticleWanted and self.reticleWanted[id]) then reticleAdded=true end end
     self.reticleWanted=reticleWanted
     for id in pairs(self.stackWanted) do if not stacks[id] then self.stackSeen[id]=nil; self.permanentStacks[id]=nil; self.snapshotStacks[id]=nil; self.stackZeroUntil[id]=nil; self.stackGame[id]=nil end end
     self.stackWanted=stacks
@@ -2505,12 +2871,12 @@ function T:Sync(slots,categories,snapshot)
     for id in pairs(self.toggleBuffs) do if not toggles[id] then self.toggleBuffs[id]=nil end end
     for group in pairs(self.toggleObserved) do if not groups[group] then self.toggleObserved[group]=nil; self.toggleState[group]=nil end end
     for group in pairs(self.toggleRetry) do if not groups[group] then self.toggleRetry[group]=nil end end
-    if not groups.banner then self.bannerNative=nil; self.bannerGrace=nil; self.bannerOffConfirmed=nil end
     for id in pairs(self.procState) do if not procs[id] then self.procState[id]=nil end end
     for key in pairs(self.fallback) do if not bindings[key] then self.fallback[key]=nil end end
-    local recovery={reticle=reticleChanged}
+    local recovery=wipeTable(pool.recovery)
+    if reticleAdded then recovery.reticle=true end
     self:Reconcile(recovery)
-    local passiveWanted={}
+    local passiveWanted=wipeTable(pool.passiveWanted)
     if vampireWanted then for id in pairs(PASSIVE_VAMPIRE) do passiveWanted[id]=true; aux[id]=true end end
     if arcanistWanted then for id in pairs(PASSIVE_ARCANIST) do passiveWanted[id]=true; aux[id]=true end end
     self.passiveWanted=passiveWanted
@@ -2521,21 +2887,21 @@ function T:Sync(slots,categories,snapshot)
 end
 
 local function resetTrackingState(self,full)
+    self.stateGen=(self.stateGen or 1)+1
     self.sharedRecords={}; self.sharedCast={}; self.chargeState={}; self.transformed=nil; self.readyPermanent={}
     self.chainState={}; self.primed=nil; self.stackRecoveryIds=nil; self.stackRecoveryAt=nil; self.stackEventAt=nil; self.stackGame={}
     self.fallback={}; self.toggleBuffs={}; self.toggleObserved={}; self.toggleState={}; self.toggleRetry={}
-    self.bannerNative=nil; self.bannerGrace=nil; self.bannerOffConfirmed=nil
     self.stackSeen={}; self.permanentStacks={}; self.snapshotStacks={}; self.stackZeroUntil={}
     self.deviceState={}; self.specialCombatState={}; self.reticleStacks={}; self.reticleStackRecovery=nil
     self.targetLearn={}; self.lastTarget={}; self.retMine=nil; self.retHostile=false; self.retDirty=true
     if not full then return end
     self.real={}; self.scan={}; self.procState={}
-    self.effectSeen={}; self.phaseSeen={}; self.recoveryAt=nil; self.recoveryPending=nil; self.effectAt=nil
+    self.effectSeen={}; self.nativeFallbackScanned={}; self.phaseSeen={}; self.recoveryAt=nil; self.recoveryPending=nil; self.effectAt=nil
     self.primeRecover=true; self.syncDirty=true
     -- Skill data may not have been ready when a lookup came back empty.
     for key,spec in pairs(self.chainSpecs) do if spec==false then self.chainSpecs[key]=nil end end
     self.toggleGame={}; self.procGame={}
-    self.groupNames=nil; self.playerName=nil; self.groupAliases=nil; self.playerDisplayName=nil; self.groupRosterKnown=false
+    self.groupNames=nil; self.playerName=nil; self.groupAliases=nil; self.playerDisplayName=nil; self.groupRosterKnown=false; self.groupKeyByName=nil
     self:ClearNothingWasted()
     self.external={}; self.landslide=nil; self.reticle={}
     self.passiveEffects={}
@@ -2546,6 +2912,7 @@ function T:SetEnabled(enabled)
     self.enabled=enabled
     self.syncDirty=true
     self.retVersion=(self.retVersion or 0)+1; self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     if not enabled then resetTrackingState(self,false) end
     local recovery={}
     self:Reconcile(recovery)
@@ -2559,38 +2926,52 @@ end
 -- gear. Forget that, so its skill falls back to the native timer again.
 function T:GearChanged()
     self.effectSeen={}
+    self.nativeFallbackScanned={}
+    self.stateGen=(self.stateGen or 1)+1
 end
 function T:ResetRuntime()
     self.retVersion=(self.retVersion or 0)+1; self.targetRev=(self.targetRev or 0)+1
+    self.stateGen=(self.stateGen or 1)+1
     resetTrackingState(self,true)
 end
 
 -- Bound retained target data even for effects observed but not currently
 -- displayed. No full buff scan or per-tick allocation in the hot path.
-local function pruneCollection(collection,now)
+local function pruneCollection(collection,now,revMap)
     local pruned=false
     for id,bucket in pairs(collection) do
-        for key,r in pairs(bucket) do if r.finish<=now then bucket[key]=nil; pruned=true end end
-        if not next(bucket) then collection[id]=nil; pruned=true end
+        local idPruned=false
+        for key,r in pairs(bucket) do if r.finish<=now then bucket[key]=nil; idPruned=true end end
+        if not next(bucket) then collection[id]=nil; idPruned=true end
+        if idPruned then
+            pruned=true
+            if revMap then bumpRev(revMap,id) end
+        end
     end
     return pruned
 end
 function T:Prune(now)
     if self.nextPrune and now<self.nextPrune then return end
     self.nextPrune=now+1000
-    local pruned=pruneCollection(self.real,now)
-    if pruneCollection(self.scan,now) then pruned=true end
-    pruneCollection(self.fallback,now)
+    local pruned=pruneCollection(self.real,now,self.effectRev)
+    if pruneCollection(self.scan,now,self.effectRev) then pruned=true end
+    pruneCollection(self.fallback,now,self.fallbackRev)
     for _,byEffect in pairs(self.sharedRecords) do
-        for _,bucket in pairs(byEffect) do
-            for key,r in pairs(bucket) do if r.finish<=now then bucket[key]=nil; pruned=true end end
+        for id,bucket in pairs(byEffect) do
+            local idPruned=false
+            for key,r in pairs(bucket) do if r.finish<=now then bucket[key]=nil; idPruned=true end end
+            if idPruned then pruned=true; bumpRev(self.sharedRev,id) end
             -- Keep the empty container until unbinding: after an observed
             -- fade, a stale native timer must not resurrect the effect.
         end
     end
     if pruned then self.targetRev=(self.targetRev or 0)+1 end
     for id,cast in pairs(self.sharedCast) do if now>cast.untilTime then self.sharedCast[id]=nil end end
-    for _,bucket in pairs(self.external) do for k,r in pairs(bucket) do if r.finish<=now then bucket[k]=nil end end end
+    for id,bucket in pairs(self.external) do
+        local idPruned=false
+        for k,r in pairs(bucket) do if r.finish<=now then bucket[k]=nil; idPruned=true end end
+        if idPruned then bumpRev(self.effectRev,id) end
+    end
     if self.landslide and self.landslide.finish<=now then self.landslide=nil end
 end
 
@@ -2604,17 +2985,43 @@ function T:UpdateToggleRecovery(now,snapshot)
         end
     end
     local recover=self.recoveryAt and now>=self.recoveryAt
+    local pendingRecover
     if recover then
         self.recoveryAt=nil
-        local missing=self.recoveryPending and next(self.recoveryPending)~=nil
+        pendingRecover=self.recoveryPending
+        local missing=pendingRecover and next(pendingRecover)~=nil
         self.recoveryPending=nil
-        if missing then self:ScanUnit("reticleover",snapshot) else recover=false end
+        if missing then self:ScanUnit("reticleover",snapshot) else recover=false; pendingRecover=nil end
     end
     local nwRecover=self.nwRecoverAt and now>=self.nwRecoverAt
     if nwRecover then self.nwRecoverAt=nil end
     local stackRecover=self.stackRecoveryAt and now>=self.stackRecoveryAt
-    if stackRecover then self.stackRecoveryAt=nil; self.stackRecoveryScan=true end
+    if stackRecover then
+        self.stackRecoveryAt=nil
+        -- Mirror ScanUnit's 350 ms event freshness check before scanning player
+        -- buffs so recent EVENT_EFFECT_CHANGED updates skip a wasted scan while
+        -- preserving LA-weave recovery semantics.
+        local needsStackScan=false
+        if self.stackRecoveryIds then
+            local stackEventAt=self.stackEventAt
+            for id in pairs(self.stackRecoveryIds) do
+                if self.stackWanted[id] and (not stackEventAt or now-(stackEventAt[id] or -10000)>350) then
+                    needsStackScan=true; break
+                end
+            end
+        end
+        if needsStackScan then self.stackRecoveryScan=true
+        else self.stackRecoveryIds=nil; stackRecover=false end
+    end
     if scan or recover or nwRecover or stackRecover then self:ScanUnit("player",snapshot) end
+    if pendingRecover then
+        for id in pairs(pendingRecover) do
+            if ARENA_NATIVE_FALLBACK[id] and not self.effectSeen[id] then
+                self.nativeFallbackScanned=self.nativeFallbackScanned or {}
+                self.nativeFallbackScanned[id]=true
+            end
+        end
+    end
     self.stackRecoveryScan=nil
     if stackRecover then self.stackRecoveryIds=nil end
     if self.reticleStackRecovery and now>=self.reticleStackRecovery then
@@ -2625,28 +3032,50 @@ function T:UpdateToggleRecovery(now,snapshot)
     end
 end
 
+local function setSharedCast(sharedCast,pool,id,key,untilTime,recipient)
+    local entry=sharedCast[id]
+    if not entry then
+        local n=#pool
+        if n>0 then entry=pool[n]; pool[n]=nil
+        else entry={} end
+        sharedCast[id]=entry
+    end
+    entry.key=key; entry.untilTime=untilTime; entry.recipient=recipient
+end
+
 function T:OnCast(slot,now)
     if self.enabled and BUILTIN.fragProc[slot.abilityId] then
         self.real[46327]=nil; self.scan[46327]=nil; self.procState[46327]=nil; self.effectSeen[46327]=true
         self.targetRev=(self.targetRev or 0)+1
+        bumpRev(self.effectRev,46327)
     end
     if self.enabled and slot.stackEffect and BUILTIN.authoritativeStacks[slot.stackEffect] then
         self.stackRecoveryIds=self.stackRecoveryIds or {}
         self.stackRecoveryIds[slot.stackEffect]=true
         self.stackRecoveryAt=now+450
     end
-    if self.enabled and slot.toggleGroup then self.toggleRetry[slot.toggleGroup]=now+300 end
-    if self.enabled and slot.toggleGroup=="banner" then self.bannerOffConfirmed=nil end
+    if self.enabled and slot.toggleGroup and TOGGLE_GROUPS[slot.toggleGroup] then self.toggleRetry[slot.toggleGroup]=now+300 end
     if self.enabled then
-        self.sharedCast={}
-        for _,id in ipairs({slot.sharedEffect or false,slot.recipientEffect or false}) do
-            if id then self.sharedCast[id]={key=slot.abilityKey,untilTime=now+1200,recipient=slot.recipientEffect==id} end
+        local sharedCast=self.sharedCast
+        local pool=self.sharedCastPool
+        if not pool then pool={}; self.sharedCastPool=pool end
+        local poolN=#pool
+        for id,entry in pairs(sharedCast) do
+            sharedCast[id]=nil
+            if poolN<8 then poolN=poolN+1; pool[poolN]=entry end
         end
+        local sharedId=slot.sharedEffect
+        local recipId=slot.recipientEffect
+        local untilTime=now+1200
+        if sharedId then setSharedCast(sharedCast,pool,sharedId,slot.abilityKey,untilTime,recipId==sharedId) end
+        if recipId and recipId~=sharedId then setSharedCast(sharedCast,pool,recipId,slot.abilityKey,untilTime,true) end
         if self.targetsEnabled and slot.recipientAliases then
-            for _,id in ipairs(slot.recipientAliases) do self.sharedCast[id]={key=slot.abilityKey,untilTime=now+1200,recipient=true} end
+            for _,id in ipairs(slot.recipientAliases) do setSharedCast(sharedCast,pool,id,slot.abilityKey,untilTime,true) end
         end
-        for _,rule in ipairs(slot.track or {}) do
-            if rule.shared and not self.sharedCast[rule.effect] then self.sharedCast[rule.effect]={key=slot.abilityKey,untilTime=now+1200} end
+        if slot.track then
+            for _,rule in ipairs(slot.track) do
+                if rule.shared and not sharedCast[rule.effect] then setSharedCast(sharedCast,pool,rule.effect,slot.abilityKey,untilTime,nil) end
+            end
         end
         local parent=slot.chargeId
         if parent then
@@ -2684,15 +3113,24 @@ function T:OnCast(slot,now)
         -- Only explicit fixed-duration own casts; observed effect endpoints
         -- already include game-side modifiers and must not be multiplied.
         if rule.mode~="effect" and rule.mode~="off" and duration>0 then
-            if not bucket then bucket={}; self.fallback[key]=bucket end
-            bucket[fallbackKey(rule,index)]={finish=now+duration,duration=duration,stacks=0}
+            if not bucket then
+                bucket=self.fallback[key]
+                if not bucket then bucket={}; self.fallback[key]=bucket end
+            end
+            local fk=fallbackKey(rule,index)
+            local rec=bucket[fk]
+            if rec then rec.finish=now+duration; rec.duration=duration; rec.stacks=0
+            else bucket[fk]={finish=now+duration,duration=duration,stacks=0} end
+            bumpRev(self.fallbackRev,key)
         end
         if rule.placement then
             self.phaseSeen[rule.effect]=nil
             self.real[rule.placement]=nil; self.scan[rule.placement]=nil
             self.targetRev=(self.targetRev or 0)+1
+            bumpRev(self.effectRev,rule.effect)
+            bumpRev(self.effectRev,rule.placement)
         end
-        if rule.mode~="cast" and rule.mode~="off" and (not rule.nativeFallback or not self.effectSeen[rule.effect]) then
+        if rule.mode~="cast" and rule.mode~="off" and (not rule.nativeFallback or (not self.effectSeen[rule.effect] and not (ARENA_NATIVE_FALLBACK[rule.effect] and self.nativeFallbackScanned and self.nativeFallbackScanned[rule.effect]))) then
             -- Expect this effect unless our own copy of it was just handled
             -- (the effect event can come just before the slot-use event).
             local at=self.effectAt and self.effectAt[rule.effect]
@@ -2735,12 +3173,13 @@ local function preferredReal(bucket,now,soonest)
     return target or other
 end
 function T:Get(slot,now,index)
-    local rule=slot.track and slot.track[index or 1]
+    local idx=index or 1
+    local rule=slot.track and slot.track[idx]
     -- Keep Blood Hunger's real effect/stack state intact, but never turn it
     -- into a central or corner countdown (including the native fallback).
-    if ((not index or index==1) and slot.stackOnlyPrimary) or
+    if (idx==1 and slot.stackOnlyPrimary) or
         (rule and BUILTIN.stackOnlyEffects[rule.effect]) then return 0,0,0,false end
-    if slot.chargeId==46331 and (not index or index==1) and slot.track==BUILTIN.duration["a:46331"] then
+    if slot.chargeId==46331 and idx==1 and slot.track==BUILTIN.duration["a:46331"] then
         local state=self.chargeState[46331]
         if state and state.count>0 and state.finish and state.finish>now then
             return state.finish-now,state.duration or 6000,state.count,false
@@ -2750,53 +3189,84 @@ function T:Get(slot,now,index)
         return nil
     end
     if slot.chain then
-        if (index or 1)<=2 then return self:ChainGet(slot,now,index or 1) end
+        if idx<=2 then return self:ChainGet(slot,now,idx) end
         return nil
     end
-    if slot.combatTimer and (not index or index==1) and not slot.track then
+    if slot.combatTimer and idx==1 and not slot.track then
         local state=self.specialCombatState and self.specialCombatState[slot.combatTimer]
         if state and state.finish then return math.max(0,state.finish-now),state.duration,0,false end
     end
-    if slot.deviceParent and (not index or index==1) then
+    if slot.deviceParent and idx==1 then
         local count,left,duration=self:DeviceState(slot,now)
         if count~=nil then return left,duration,count,false end
     end
     local key=slot.trackKey
     if not rule or rule.mode=="off" then return nil end
-    local best
-    if rule.shared then
-        local policy=self:Policy(slot)
-        local timerPolicy=resolveTimerPolicy(policy,rule)
-        local soonest=timerPolicy=="first" or (timerPolicy~="last" and self.soonest)
-        local byEffect=self.sharedRecords[slot.abilityKey]
-        local bucket=byEffect and byEffect[rule.effect]
-        if not bucket then if slot.noNativeTimer then return 0,0,0,false end; return nil end
-        best=preferredReal(bucket,now,soonest)
-        if best then return best.finish-now,best.duration,0,false end
+    local policy=self:Policy(slot)
+    local timerPolicy=resolveTimerPolicy(policy,rule)
+    -- Explicit target mode never borrows another enemy's timer or uses
+    -- a native/estimated countdown when the reticle has no matching effect.
+    if not rule.shared and rule.mode~="cast" and timerPolicy=="target" then
+        local best=self.reticle[rule.effect]
+        local follow=rule.followup and self.reticle[rule.followup]
+        if follow and follow.finish>now and (not best or best.finish<follow.finish) then best=follow end
+        if best and best.finish>now then return best.finish-now,best.duration,best.stacks,false end
         return 0,0,0,false
     end
-    if rule.mode~="cast" then
-        local policy=self:Policy(slot)
-        local timerPolicy=resolveTimerPolicy(policy,rule)
-        local soonest=timerPolicy=="first" or (timerPolicy~="last" and self.soonest)
-        -- Explicit target mode never borrows another enemy's timer or uses
-        -- a native/estimated countdown when the reticle has no matching effect.
-        if timerPolicy=="target" then
-            best=self.reticle[rule.effect]
-            local follow=rule.followup and self.reticle[rule.followup]
-            if follow and follow.finish>now and (not best or best.finish<follow.finish) then best=follow end
-            if best and best.finish>now then return best.finish-now,best.duration,best.stacks,false end
-            return 0,0,0,false
+    local soonest=(timerPolicy=="first" or (timerPolicy~="last" and self.soonest)) and true or false
+    local ext=(policy and policy.external) and true or false
+    local gen=self.stateGen or 1
+    local r1,r2,r3,r4
+    if rule.shared then
+        r1=self.sharedRev[rule.effect] or 0; r2,r3,r4=0,0,0
+    else
+        local er=self.effectRev
+        r1=er[rule.effect] or 0
+        r2=rule.followup and (er[rule.followup] or 0) or 0
+        r3=rule.placement and (er[rule.placement] or 0) or 0
+        r4=key and (self.fallbackRev[key] or 0) or 0
+    end
+    local cache=slot.getCache
+    local c=cache and cache[idx]
+    if c and c.gen==gen and c.rule==rule and c.key==key and c.soonest==soonest and c.ext==ext
+        and c.r1==r1 and c.r2==r2 and c.r3==r3 and c.r4==r4
+        and (c.finish==nil or now<c.finish) then
+        if c.kind=="hit" then return c.finish-now,c.duration,c.stacks,c.est end
+        if c.kind=="zero" then return 0,0,0,false end
+        return nil
+    end
+    if not cache then cache={}; slot.getCache=cache end
+    if not c then c={}; cache[idx]=c end
+    c.gen=gen; c.rule=rule; c.key=key; c.soonest=soonest; c.ext=ext
+    c.r1=r1; c.r2=r2; c.r3=r3; c.r4=r4
+    local best
+    if rule.shared then
+        local byEffect=self.sharedRecords[slot.abilityKey]
+        local bucket=byEffect and byEffect[rule.effect]
+        if not bucket then
+            if slot.noNativeTimer then c.kind="zero"; c.finish=nil; return 0,0,0,false end
+            c.kind="nil"; c.finish=nil; return nil
         end
-        if (slot.groundTimer~=nil and slot.groundTimer or groundTimer(slot)) and not slot.customTimer and (not index or index==1) and rule.nativeFallback then
+        best=preferredReal(bucket,now,soonest)
+        if best then
+            c.kind="hit"; c.finish=best.finish; c.duration=best.duration; c.stacks=0; c.est=false
+            return best.finish-now,best.duration,0,false
+        end
+        c.kind="zero"; c.finish=nil; return 0,0,0,false
+    end
+    if rule.mode~="cast" then
+        if (slot.groundTimer~=nil and slot.groundTimer or groundTimer(slot)) and not slot.customTimer and idx==1 and rule.nativeFallback then
             -- A curated placed-area effect can also emit per-victim records.
             -- Own placement/player records or the game's native cast timer
             -- are authoritative; a victim entering later cannot extend it.
             best=longest(self.real[rule.effect],now,nil,false,false,true)
             local own=self.scan[rule.effect] and self.scan[rule.effect].player
             if own and own.finish>now and (not best or own.finish>best.finish) then best=own end
-            if best then return best.finish-now,best.duration,best.stacks,false end
-            return nil
+            if best then
+                c.kind="hit"; c.finish=best.finish; c.duration=best.duration; c.stacks=best.stacks; c.est=false
+                return best.finish-now,best.duration,best.stacks,false
+            end
+            c.kind="nil"; c.finish=nil; return nil
         end
         best=preferredReal(self.real[rule.effect],now,soonest)
         if not best then
@@ -2807,31 +3277,48 @@ function T:Get(slot,now,index)
             best=longest(self.real[rule.followup],now,best,soonest)
             best=longest(self.scan[rule.followup],now,best,soonest)
         end
-        if not best and policy and policy.external and self:ExternalEligible(slot,rule) then
+        if not best and ext and self:ExternalEligible(slot,rule) then
             best=longest(self.external[rule.effect],now,nil,soonest)
         end
     end
     if best then
         if rule.mode=="auto" then
             local bucket=self.fallback[key]
-            if bucket then bucket[fallbackKey(rule,index or 1)]=nil end
+            local fk=bucket and fallbackKey(rule,idx) or nil
+            if bucket and bucket[fk]~=nil then
+                bucket[fk]=nil
+                bumpRev(self.fallbackRev,key)
+                c.r4=self.fallbackRev[key] or 0
+            end
         end
+        c.kind="hit"; c.finish=best.finish; c.duration=best.duration; c.stacks=best.stacks; c.est=false
         return best.finish-now,best.duration,best.stacks,false
     end
     if rule.placement and not self.phaseSeen[rule.effect] then
         best=longest(self.real[rule.placement],now,nil)
         best=longest(self.scan[rule.placement],now,best)
-        if best then return best.finish-now,best.duration,best.stacks,false end
+        if best then
+            c.kind="hit"; c.finish=best.finish; c.duration=best.duration; c.stacks=best.stacks; c.est=false
+            return best.finish-now,best.duration,best.stacks,false
+        end
         -- The engine can report the placed trap before the DOT is applied.
-        if rule.nativeFallback then return nil end
+        if rule.nativeFallback then c.kind="nil"; c.finish=nil; return nil end
     end
     local bucket=self.fallback[key]
-    local fk=bucket and fallbackKey(rule,index or 1) or nil
+    local fk=bucket and fallbackKey(rule,idx) or nil
     local estimated=rule.mode~="effect" and bucket and bucket[fk]
-    if estimated and estimated.finish>now then return estimated.finish-now,estimated.duration,0,rule.mode~="cast" end
-    if bucket then bucket[fk]=nil end
-    if rule.nativeFallback and not self.effectSeen[rule.effect] then return nil end
-    return 0,0,0,false
+    if estimated and estimated.finish>now then
+        local isEst=rule.mode~="cast"
+        c.kind="hit"; c.finish=estimated.finish; c.duration=estimated.duration; c.stacks=0; c.est=isEst
+        return estimated.finish-now,estimated.duration,0,isEst
+    end
+    if bucket and bucket[fk]~=nil then
+        bucket[fk]=nil
+        bumpRev(self.fallbackRev,key)
+        c.r4=self.fallbackRev[key] or 0
+    end
+    if rule.nativeFallback and not self.effectSeen[rule.effect] then c.kind="nil"; c.finish=nil; return nil end
+    c.kind="zero"; c.finish=nil; return 0,0,0,false
 end
 
 function T:PhaseBadge(slot,now)
@@ -2848,36 +3335,24 @@ local function positiveStackRecord(bucket,now)
         if r.finish<=now then bucket[k]=nil
         elseif r.stacks>0 and (not best or r.finish>best.finish) then best=r end
     end end
-    return best and best.stacks
+    return best and best.stacks,best and best.finish
 end
 -- Keep the feature gate in A:UpdateSkillTimers aligned with these charge
 -- sources whenever another charge-bearing slot type is introduced.
-function T:GetCharge(slot,now,native)
+function T:GetCharge(slot,now)
     if slot.chargeId then
         local id=slot.chargeId
         local state=self.chargeState[id]
         if state then
-            if state.finish and now>=state.finish then state.count=0; state.native=false end
+            if state.finish and now>=state.finish then state.count=0 end
             if state.untilTime and now>=state.untilTime then state.count=0 end
-            if id==46331 and native and native>0 and (not state.castAt or now-state.castAt>=250) then
-                state.native=true
-                if native<state.count then state.count=native; state.hit=now end
-            elseif id==46331 and state.native and native==0 and state.count>0 then
-                state.count=0; state.hit=now
-                return 0,true
-            end
             if BUILTIN.trapEffects[id] then
                 local active=self.real[id]; local best=longest(active,now,nil)
                 if state.count>0 and not state.untilTime and not best then state.count=0 end
             end
-            return state.count,false
+            return state.count
         end
-        if id==46331 and native and native>0 then
-            self.chargeState[id]={count=native,native=true,finish=slot.nativeTimer and slot.nativeTimer.finish>now and slot.nativeTimer.finish or now+6000,
-                duration=slot.nativeTimer and slot.nativeTimer.duration or 6000}
-            return native,true
-        end
-        return 0,false
+        return 0
     end
     if slot.shieldCharges then
         local state=self.specialCombatState and self.specialCombatState[slot.shieldCharges]
@@ -2895,10 +3370,38 @@ end
 function T:GetStack(slot,now)
     local id=slot.stackEffect
     if not id then return nil end
-    local observed=self.permanentStacks[id] or positiveStackRecord(self.real[id],now)
-    if observed then return observed end
-    if self.stackZeroUntil[id] and now<self.stackZeroUntil[id] then return 0 end
-    local scanned=self.snapshotStacks[id] or positiveStackRecord(self.scan[id],now)
-    if scanned~=nil then return scanned end
-    if BUILTIN.authoritativeStacks[id] and self.stackSeen[id] then return 0 end
+    local gen=self.stateGen or 1
+    local rev=self.effectRev[id] or 0
+    if slot.stGen==gen and slot.stId==id and slot.stRev==rev and (not slot.stUntil or now<slot.stUntil) then
+        return slot.stVal
+    end
+    local zeroUntil=self.stackZeroUntil[id]
+    if zeroUntil and now>=zeroUntil then zeroUntil=nil end
+    local val,untilTime
+    local perm=self.permanentStacks[id]
+    if perm then
+        val=perm
+    else
+        local observed,obsFinish=positiveStackRecord(self.real[id],now)
+        if observed then
+            val=observed
+            untilTime=(zeroUntil and zeroUntil<obsFinish) and zeroUntil or obsFinish
+        elseif zeroUntil then
+            val=0; untilTime=zeroUntil
+        else
+            local snap=self.snapshotStacks[id]
+            if snap then
+                val=snap
+            else
+                local scanned,scanFinish=positiveStackRecord(self.scan[id],now)
+                if scanned~=nil then
+                    val=scanned; untilTime=scanFinish
+                elseif BUILTIN.authoritativeStacks[id] then
+                    val=0
+                end
+            end
+        end
+    end
+    slot.stGen=gen; slot.stId=id; slot.stRev=rev; slot.stVal=val; slot.stUntil=untilTime
+    return val
 end

@@ -24,20 +24,6 @@ local TAB_TEXT_HOVER_COLOR = { 0.92, 0.92, 0.92, 1 }
 local ACTION_BUTTON_TEXT = { 0.92, 0.92, 0.92, 1 }
 local ACTION_BUTTON_TEXT_HOVER = { 1, 1, 1, 1 }
 
-local PLEDGE_ROTATION_REFERENCE_TIMESTAMP = 1615168800
-local DAY_IN_SECONDS = 86400
-
-local function getNextPledgeChangeTimestamp()
-    local now = GetTimeStamp()
-    local todayMidnightUTC = now - (now % 86400)
-    local todayResetUTC = todayMidnightUTC + 10800 -- 03:00 UTC
-
-    if now < todayResetUTC then
-        return todayResetUTC
-    end
-
-    return todayResetUTC + 86400
-end
 
 local function roundToMinute(timestamp)
     return math.floor(timestamp / 60) * 60
@@ -78,6 +64,8 @@ function ArcanumGuildHall:InitializeChallengesWindow()
     local pledgesPane = contentBg:GetNamedChild("PledgesPane")
     local weekliesPane = contentBg:GetNamedChild("WeekliesPane")
     local closeButton = control:GetNamedChild("Close")
+
+    self:CreateGuideHelp(control, closeButton, "CHALLENGES_PLEDGES")
 
     self.challengesWindow = {
         control = control,
@@ -228,24 +216,10 @@ function ArcanumGuildHall:InitializeChallengesWindow()
     EVENT_MANAGER:RegisterForEvent(self.name .. "ChallengesActivated", EVENT_PLAYER_ACTIVATED, function()
         if not ArcanumGuildHallChallengesWindow:IsHidden() then
             self.challengesWindow.isEnabled = true
-            local attempts = 0
-            local function tryRefresh()
-                local _, trialRaidId = GetRaidOfTheWeekLeaderboardInfo(RAID_CATEGORY_TRIAL)
-                if trialRaidId and trialRaidId > 0 then
-                    self:RefreshChallengesWindowWeeklies()
-                    self:RefreshChallengesWindowInfo()
-                    return
-                end
-                attempts = attempts + 1
-                if attempts < 5 then
-                    QueryRaidLeaderboardData(RAID_CATEGORY_TRIAL, 0, 0)
-                    QueryRaidLeaderboardData(RAID_CATEGORY_CHALLENGE, 0, 0)
-                    zo_callLater(tryRefresh, 500)
-                end
-            end
-            QueryRaidLeaderboardData(RAID_CATEGORY_TRIAL, 0, 0)
-            QueryRaidLeaderboardData(RAID_CATEGORY_CHALLENGE, 0, 0)
-            zo_callLater(tryRefresh, 500)
+            self:RequestRaidOfTheWeek(function()
+                self:RefreshChallengesWindowWeeklies()
+                self:RefreshChallengesWindowInfo()
+            end)
         end
     end)
 end
@@ -257,7 +231,7 @@ function ArcanumGuildHall:UpdateChallengesWindowTabState()
     window.pledgesPane:SetHidden(not isPledges)
     window.weekliesPane:SetHidden(isPledges)
 
-    window.title:SetText(ArcanumGuildHall.GetDefaultLocaleString("CHALLENGES_WINDOW_TITLE"))
+    window.title:SetText(res.IconAA .. " " .. ArcanumGuildHall.GetDefaultLocaleString("CHALLENGES_WINDOW_TITLE"))
 
     if isPledges then
         window.pledgesTabBg:SetCenterColor(unpack(TAB_COLOR_ACTIVE_BG))
@@ -298,11 +272,7 @@ end
 
 function ArcanumGuildHall:RefreshChallengesWindowPledges()
     local window = self.challengesWindow
-    local elapsedDays = zo_floor((GetTimeStamp() - PLEDGE_ROTATION_REFERENCE_TIMESTAMP) / DAY_IN_SECONDS)
-
-    if elapsedDays < 0 then
-        elapsedDays = 0
-    end
+    local elapsedDays = self:GetPledgeDayIndex()
 
     local valueLabels = {
         window.pledgesNpc1Value,
@@ -338,7 +308,7 @@ function ArcanumGuildHall:RefreshChallengesWindowWeeklies()
     local periodStart = secsUntilNextStart and secsUntilNextStart > 0 and roundToMinute((now + secsUntilNextStart) - 604800) or 0
 
     if periodStart > 0 and periodEnd > 0 then
-        window.weekliesPeriodValue:SetText(formatWindowTime(periodStart) .. " – " .. formatWindowTime(periodEnd))
+        window.weekliesPeriodValue:SetText(formatWindowTime(periodStart) .. " - " .. formatWindowTime(periodEnd))
     else
         window.weekliesPeriodValue:SetText("")
     end
@@ -350,7 +320,7 @@ function ArcanumGuildHall:RefreshChallengesWindowInfo()
     if window.currentTab == "pledges" then
         window.infoLabel:SetText(
                 ArcanumGuildHall.GetDefaultLocaleString("CHALLENGES_WINDOW_NEXT_DAILY_CHANGE")
-                        .. formatWindowTime(getNextPledgeChangeTimestamp())
+                        .. formatWindowTime(self:GetNextDailyReset())
         )
     else
         window.infoLabel:SetText(
@@ -370,9 +340,10 @@ function ArcanumGuildHall:ShowChallengesWindow()
 
     HUD_SCENE:AddFragment(self.challengesWindow.fragment)
     HUD_UI_SCENE:AddFragment(self.challengesWindow.fragment)
+    self.challengesWindow.control:BringWindowToTop()
 
-    QueryRaidLeaderboardData(RAID_CATEGORY_TRIAL, 0, 0)
-    QueryRaidLeaderboardData(RAID_CATEGORY_CHALLENGE, 0, 0)
+    QueryRaidLeaderboardData(RAID_CATEGORY_TRIAL, 0)
+    QueryRaidLeaderboardData(RAID_CATEGORY_CHALLENGE, 0)
 end
 
 function ArcanumGuildHall:HideChallengesWindow()
@@ -391,6 +362,7 @@ function ArcanumGuildHall:ToggleChallengesWindow()
     if self.challengesWindow.isEnabled then
         self:HideChallengesWindow()
     else
+        self:EnsureHudScene()
         self:ShowChallengesWindow()
     end
 end

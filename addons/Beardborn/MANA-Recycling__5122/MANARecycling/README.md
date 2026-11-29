@@ -21,6 +21,7 @@ At an **enchanting station** it deconstructs glyphs with their own settings.
 | Keep crafted items (e.g. for daily writs) | on |
 | Keep items with unresearched traits | on |
 | Keep set items | on |
+| Keep ornate items (gold pouch icon) | on |
 | Refine raw materials / from the bank | on / on |
 | Deconstruct glyphs, glyph quality limit, keep crafted glyphs | on, green, on |
 

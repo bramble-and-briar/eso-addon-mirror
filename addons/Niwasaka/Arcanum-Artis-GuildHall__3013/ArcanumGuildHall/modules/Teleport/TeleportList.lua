@@ -1,11 +1,7 @@
 local ArcanumGuildHall = _G["ArcanumGuildHall"]
-local UI = ArcanumGuildHallTeleportUI
 local Teleport = ArcanumGuildHall.Teleport
+local UI = Teleport.UI
 local res = ArcanumGuildHallMediaRes
-
-UI.TeleportWindow = UI.TeleportWindow or {}
-UI.TeleportDetails = UI.TeleportDetails or {}
-UI.TeleportList = UI.TeleportList or {}
 
 local Window = UI.TeleportWindow
 local Details = UI.TeleportDetails
@@ -19,7 +15,7 @@ local function matchFilter(entry)
         return true
     end
 
-    local details = entry.details or {}
+    local details = entry.details
 
     if UI.activeTab == "network" and details.category == Teleport.CATEGORY.HOUSE then
         return false
@@ -30,7 +26,7 @@ local function matchFilter(entry)
     end
 
     if Window.UsesHouseFilter() then
-        local houseFilter = UI.filters.house or "all"
+        local houseFilter = UI.filters.house
 
         if houseFilter == "owned" then
             return details.isOwnedHouse
@@ -47,7 +43,7 @@ local function matchFilter(entry)
         return true
     end
 
-    local filterValue = UI.filters.category or "all"
+    local filterValue = UI.filters.category
     if filterValue == "all" then
         return true
     end
@@ -61,13 +57,13 @@ local function matchSearch(entry)
         return true
     end
 
-    local details = entry.details or {}
+    local details = entry.details
 
-    return Teleport.ContainsSearch(details.searchTarget or "", needle)
-            or Teleport.ContainsSearch(details.searchDisplayName or "", needle)
-            or Teleport.ContainsSearch(details.searchSource or "", needle)
-            or Teleport.ContainsSearch(details.searchZone or "", needle)
-            or Teleport.ContainsSearch(Teleport.NormalizeKey(entry.text or ""), needle)
+    return Teleport.ContainsSearch(details.searchTarget, needle)
+            or Teleport.ContainsSearch(details.searchDisplayName, needle)
+            or Teleport.ContainsSearch(details.searchSource, needle)
+            or Teleport.ContainsSearch(details.searchZone, needle)
+            or Teleport.ContainsSearch(Teleport.NormalizeKey(entry.text), needle)
 end
 
 local function filterEntries(sourceEntries)
@@ -105,10 +101,10 @@ local function getSelectionKey(entry)
         return nil
     end
 
-    local details = entry.details or {}
+    local details = entry.details
 
     return table.concat({
-        UI.activeTab or "",
+        UI.activeTab,
         tostring(details.houseId or 0),
         tostring(details.nodeId or 0),
         tostring(details.collectibleId or 0),
@@ -312,7 +308,7 @@ local function setupEntryRow(control, entry)
     control.entryData = entry
     control.isDisabled = entry.callback == nil
 
-    local details = entry.details or {}
+    local details = entry.details
     local iconPath = details.customIcon or Window.CATEGORY_ICONS[details.category]
     local isSelected = UI.selectionKey and getSelectionKey(entry) == UI.selectionKey
     local isFavorite = Teleport.IsFavorite(entry)
@@ -382,7 +378,7 @@ local function setupEntryRow(control, entry)
     end
 
     if avaBlocked then
-        control.textLabel:SetText((res.Ccolor3 or "") .. (entry.text or "") .. "|r")
+        control.textLabel:SetText(res.Ccolor3 .. (entry.text or "") .. "|r")
         control.textLabel:SetColor(1, 1, 1, 1)
         return
     end
@@ -458,7 +454,7 @@ function List.Fill(entries)
 end
 
 function List.RefreshList(self)
-    local sourceEntries = Window.GetEntries() or {}
+    local sourceEntries = Window.GetEntries()
     local filteredEntries = filterEntries(sourceEntries)
 
     local selectedEntry = findSavedSelection(filteredEntries) or findFirstEntry(filteredEntries)

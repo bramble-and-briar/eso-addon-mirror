@@ -1,10 +1,12 @@
--- My UI: lock only the horizontal dimensions of native ESO player attribute bars.
+-- My UI: fixed 270-UI-unit native ESO player attribute bars.
 -- Food and max-stat buffs cause ESO to rebuild the background, fill and frame.
 -- Constrain each horizontal component instead of hiding the outline or resizing height.
 BUI.AttributeWidth = BUI.AttributeWidth or {}
 local M = BUI.AttributeWidth
 local names = {"ZO_PlayerAttributeHealth", "ZO_PlayerAttributeMagicka", "ZO_PlayerAttributeStamina"}
 local busy = false
+local FIXED_GAMEPAD_WIDTH = 270
+local FILL_RIGHT_PADDING = 4
 
 local function LockWidth(control, width)
     if not control or not control.SetWidth or not control.GetWidth then return end
@@ -49,16 +51,29 @@ local function Reflow(control, width)
         LockWidth(center, width - leftWidth - rightWidth)
     end
 
-    -- The status-bar fill is a separate native control; do not allow food to
-    -- enlarge it beyond the background while the outer frame stays fixed.
+    -- ESO's status-bar fill is offset differently from the outer frame.
+    -- Never derive its inset from a previous width: buffs and layout refreshes
+    -- can make that cached measurement invalid.  Instead, use the *current*
+    -- screen-space left edge and the container's right edge.  Leave a small
+    -- inset to guarantee that colored Magicka/Stamina cannot extend past
+    -- the visible right-hand frame cap.
     local fill = Child(control, "Bar")
-    if fill then LockWidth(fill, width) end
+    if fill then
+        local desired = width - 8 -- safe fallback before ESO resolves anchors
+        if control.GetRight and fill.GetLeft then
+            local frameRight, fillLeft = control:GetRight(), fill:GetLeft()
+            if type(frameRight) == "number" and type(fillLeft) == "number" and frameRight > fillLeft then
+                desired = math.min(desired, frameRight - fillLeft - FILL_RIGHT_PADDING)
+            end
+        end
+        LockWidth(fill, math.max(1, desired))
+    end
 end
 
 function M.Apply()
     if busy or not (BUI and BUI.Vars) then return end
     busy = true
-    local width = math.max(250, math.min(370, tonumber(BUI.Vars.MyUI_NativeAttributeWidth) or 300))
+    local width = FIXED_GAMEPAD_WIDTH
     for _, name in ipairs(names) do
         local control = _G[name]
         if control then Reflow(control, width) end
@@ -67,9 +82,6 @@ function M.Apply()
 end
 
 EVENT_MANAGER:RegisterForEvent("MyUI_NativeWidthReady", EVENT_PLAYER_ACTIVATED, function()
-    if BUI and BUI.Vars and BUI.Vars.MyUI_NativeAttributeWidth == nil then
-        BUI.Vars.MyUI_NativeAttributeWidth = 300
-    end
     M.Apply()
     if zo_callLater then zo_callLater(M.Apply, 0); zo_callLater(M.Apply, 100) end
 end)

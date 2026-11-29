@@ -617,7 +617,7 @@ function Loot:PageOption()
             },
             {
                 type     = "toggle",
-                name     = "Hide In Loot Log",
+                name     = "Hide in Loot Log",
                 preset   = "YES_NO",
                 default  = defaults.lootHideLog,
                 disabled = function() return IsOff() or not SV().lootSelf end,

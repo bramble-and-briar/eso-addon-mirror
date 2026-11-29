@@ -27,10 +27,17 @@ function A:RefreshTimedDisplay()
                 text(self.fishingCards[i].rate,stats.elapsed>0 and string.format('%.1f /h',count*3600/stats.elapsed) or '— /h')
             end
         end
+    elseif activity=='gold' and self.db.ui.goldTab=='live' and not self.db.ui.minimized then
+        self:GoldAccrue()
+        local elapsed=self.Time(self:GoldState().live.elapsed)
+        for i,control in ipairs(self.goldValues or {}) do
+            if not control:IsHidden() and self.goldLineKeys[(self.goldOffset or 0)+i]=='GOLD_LIVE_TIME' then text(control,elapsed) end
+        end
     end
     -- Keep the existing minute-scale price freshness, without whole-window
     -- rebuilds every second. No price work for an empty session or refining.
     local priced=(activity=='resources' or activity=='fishing') and self.displayTotals and self.displayTotals.sessionCount>0
+    if activity=='gold' and self.db.ui.goldTab=='live' then priced=next(self:GoldState().live.counts)~=nil end
     if priced and self.Now()-(self.timedPricesAt or self.Now())>=60 then self:QueueRefresh() end
     -- Rolling trade periods also advance without new sales. Minute-scale
     -- maintenance replaces the old full rebuild on every second.

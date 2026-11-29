@@ -12,8 +12,10 @@
 -- 124..188); the dodge fatigue / mount arc runs concentric further out on
 -- the upper stamina (rows 12..100), its badge just under it. Every piece is
 -- a full-frame texture; fills are cropped by row.
-function ZeraUIAttachCurvedBars(A,UI)
-    local core=ZeraUIAttributeCore
+function ZeraUI.AttachCurvedBars(A,UI)
+    local core=ZeraUI.AttributeCore
+    local numStr=ZeraUI.NumStr
+    local NUM_INT,NUM_PCT=numStr and numStr.INT,numStr and numStr.PCT
     local WM=WINDOW_MANAGER
     local FW,FH=96,384
     local TOP,MID,BOTTOM,SAG,XMID=12,192,372,47,18
@@ -66,7 +68,7 @@ function ZeraUIAttachCurvedBars(A,UI)
             b.fill=tex(w,UI.path.."curve_"..key.."_fill.dds",2)
             if name=="Health" then
                 b.shield=tex(w,UI.path.."curve_shield_fill.dds",3)
-                b.shield:SetColor(1,1,1,.95); b.shield:SetHidden(true)
+                b.shield:SetColor(1,1,1,.95); b.shield:SetHidden(true); b.shield.vabFillHidden=true
                 -- Trauma: the top of the health arc that must be healed first
                 -- (ESO's trauma colour).
                 b.trauma=tex(w,UI.path.."curve_shield_fill.dds",3)
@@ -78,9 +80,9 @@ function ZeraUIAttachCurvedBars(A,UI)
         end
         C.dodgeLine=tex(w,UI.path.."square.dds",5); C.dodgeLine:SetHidden(true)
         C.regenTrack=tex(w,UI.path.."curve_regen_track.dds",1); C.regenTrack:SetHidden(true)
-        C.regenFill=tex(w,UI.path.."curve_regen_fill.dds",2); C.regenFill:SetHidden(true)
+        C.regenFill=tex(w,UI.path.."curve_regen_fill.dds",2); C.regenFill:SetHidden(true); C.regenFill.vabFillHidden=true
         C.thinTrack=tex(w,UI.path.."curve_dodge_track.dds",1); C.thinTrack:SetHidden(true)
-        C.thinFill=tex(w,UI.path.."curve_dodge_fill.dds",2); C.thinFill:SetColor(.06,.5,.02,1); C.thinFill:SetHidden(true)
+        C.thinFill=tex(w,UI.path.."curve_dodge_fill.dds",2); C.thinFill:SetColor(.06,.5,.02,1); C.thinFill:SetHidden(true); C.thinFill.vabFillHidden=true
         C.badge=UI.panel(w,BADGE,BADGE,0,0); C.badge:SetHidden(true)
         C.badgeFrame=tex(C.badge,UI.path.."square.dds",6); C.badgeFrame:SetColor(.05,.05,.06,.95)
         C.badgeIcon=tex(C.badge,nil,7)
@@ -187,11 +189,14 @@ function ZeraUIAttachCurvedBars(A,UI)
         local key=frac<=0 and -1 or math.floor((bottom-top)*k*2+.5)
         if b[keyName]==key then return end
         b[keyName]=key
-        if frac<=0 then c:SetHidden(true); return end
+        if frac<=0 then
+            if c.vabFillHidden~=true then c.vabFillHidden=true; c:SetHidden(true) end
+            return
+        end
         c:SetHeight((bottom-top)*k)
         local mirrored=name~="Health"
         c:SetTextureCoords(mirrored and 1 or 0,mirrored and 0 or 1,top/FH,bottom/FH)
-        c:SetHidden(false)
+        if c.vabFillHidden~=false then c.vabFillHidden=false; c:SetHidden(false) end
     end
     local function blink(c,on)
         if on then
@@ -240,7 +245,7 @@ function ZeraUIAttachCurvedBars(A,UI)
         local percent=s.attrPercent~=false and math.floor(pct+.5) or -1
         if b.shownPercent~=percent then
             b.shownPercent=percent
-            setText(b.percent,percent>=0 and tostring(percent).."%" or "")
+            setText(b.percent,percent>=0 and ((NUM_PCT and NUM_PCT[percent]) or (tostring(percent).."%")) or "")
         end
         paint(b.percent,b.low)
         if b.name=="Health" then
@@ -390,21 +395,28 @@ function ZeraUIAttachCurvedBars(A,UI)
     local function showRegen(on)
         if C.regenShown==on then return end
         C.regenShown=on; C.regenTrack:SetHidden(not on)
-        if not on then C.regenFill:SetHidden(true) end
+        if not on and C.regenFill.vabFillHidden~=true then C.regenFill.vabFillHidden=true; C.regenFill:SetHidden(true) end
         C.regenKey=nil
     end
     local function drawThin(frac)
         local on=frac~=nil
         if C.thinOn~=on then C.thinOn=on; C.thinTrack:SetHidden(not on); C.badge:SetHidden(not on) end
-        if not on then C.thinKey=nil; C.thinFill:SetHidden(true); return end
+        if not on then
+            C.thinKey=nil
+            if C.thinFill.vabFillHidden~=true then C.thinFill.vabFillHidden=true; C.thinFill:SetHidden(true) end
+            return
+        end
         drawFill(C.thinFill,"Thin",frac,C,"thinKey")
     end
     local function setBadge(icon,count)
         if C.badgeIcon.vabIcon~=icon then C.badgeIcon.vabIcon=icon; C.badgeIcon:SetTexture(icon or "") end
-        local text=count and count>0 and tostring(count) or ""
-        setText(C.badgeCount,text)
-        local hide=text==""
-        if C.badgeHidden~=hide then C.badgeHidden=hide; C.badgeCount:SetHidden(hide) end
+        count=count and count>0 and count or 0
+        if C.badgeCountVal~=count then
+            C.badgeCountVal=count
+            setText(C.badgeCount,count>0 and ((NUM_INT and NUM_INT[count]) or tostring(count)) or "")
+            local hide=count==0
+            if C.badgeHidden~=hide then C.badgeHidden=hide; C.badgeCount:SetHidden(hide) end
+        end
     end
     local function resolveMountIcon()
         if GetActiveCollectibleByType and COLLECTIBLE_CATEGORY_TYPE_MOUNT then
@@ -449,9 +461,9 @@ function ZeraUIAttachCurvedBars(A,UI)
                 C.tickTrusted=false
             end
             local frac=math.min(1,elapsed/TICK_MS)
-            -- The regen stat is read every frame: blocking changes it with
-            -- no event, and the colour must follow at once both ways.
-            local color=regenColor(readRegen(),frac)
+            -- Check the block edge on each animation pass so the colour
+            -- follows the current regen stat without waiting for a stat event.
+            local color=regenColor(readRegen(false,now),frac)
             if C.regenColor~=color then C.regenColor=color; C.regenFill:SetColor(color[1],color[2],color[3],color[4]) end
             drawFill(C.regenFill,"Regen",math.max(.002,frac),C,"regenKey")
             showRegen(true)
@@ -459,11 +471,16 @@ function ZeraUIAttachCurvedBars(A,UI)
         if C.fatigue and not C.mounted then updateThin(now) end
         syncLoop()
     end
-    readRegen=function()
-        C.regen=GetPlayerStat and GetPlayerStat(C.inCombat and STAT_STAMINA_REGEN_COMBAT or STAT_STAMINA_REGEN_IDLE,STAT_BONUS_OPTION_APPLY_BONUS) or 0
+    readRegen=function(force,now)
+        now=now or GetFrameTimeMilliseconds()
+        local blocked=IsBlockActive and IsBlockActive() or false
+        if force or C.regen==nil or C.lastBlocked~=blocked or C.lastRegenCombat~=C.inCombat or not C.regenAt or now-C.regenAt>=100 then
+            C.regen=GetPlayerStat and GetPlayerStat(C.inCombat and STAT_STAMINA_REGEN_COMBAT or STAT_STAMINA_REGEN_IDLE,STAT_BONUS_OPTION_APPLY_BONUS) or 0
+            C.regenAt=now; C.lastBlocked=blocked; C.lastRegenCombat=C.inCombat
+        end
         return C.regen
     end
-    local function refreshRegen() C.regenKey=nil; return readRegen() end
+    local function refreshRegen() return readRegen(true) end
     -- Tick detection: a rise equal to the live regen stat is a
     -- tick, unless it comes within 1750 ms of a trusted tick (a resource
     -- return of the same size). The stat is read on each rise, since regen
@@ -496,8 +513,7 @@ function ZeraUIAttachCurvedBars(A,UI)
             if C.mounted then updateThin(GetFrameTimeMilliseconds()) end
         end
     end
-    local function onFatigue(_,change,_,_,unitTag,beginTime,endTime,stacks,_,_,_,_,_,_,_,abilityId)
-        if unitTag~="player" or abilityId~=FATIGUE then return end
+    local function onFatigue(_,change,_,_,_,beginTime,endTime,stacks)
         if change==EFFECT_RESULT_FADED then C.fatigue=nil
         else
             local span=math.max(1,(endTime-beginTime)*1000)
@@ -517,34 +533,48 @@ function ZeraUIAttachCurvedBars(A,UI)
         C.thinKey=nil
         updateThin(GetFrameTimeMilliseconds()); syncLoop()
     end
-    local function onStats() refreshRegen(); updateDodge(true); animate() end
-    local function onCombat(_,inCombat) C.inCombat=inCombat and true or false; onStats() end
+    function C.flushStats()
+        EVENT_MANAGER:UnregisterForUpdate(NS.."StatsCoalesce")
+        C.statsScheduled=nil
+        if not C.statsDirty then return end
+        C.statsDirty=nil
+        if not C.active then return end
+        refreshRegen(); updateDodge(true); animate()
+    end
+    local function onStats()
+        C.statsDirty=true
+        if not C.statsScheduled then
+            C.statsScheduled=true
+            EVENT_MANAGER:RegisterForUpdate(NS.."StatsCoalesce",100,C.flushStats)
+        end
+    end
+    local function onCombat(inCombat) C.inCombat=inCombat and true or false; onStats() end
     local function register()
         local E=EVENT_MANAGER
         C.inCombat=IsUnitInCombat and IsUnitInCombat("player") or false
-        E:RegisterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED,onFatigue)
-        E:AddFilterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,FATIGUE,REGISTER_FILTER_UNIT_TAG,"player")
-        E:RegisterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED,function() updateDodge(true) end)
-        E:AddFilterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,EXPERT_EVASION,REGISTER_FILTER_UNIT_TAG,"player")
+        EVENT_MANAGER:RegisterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED,onFatigue)
+        EVENT_MANAGER:AddFilterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,FATIGUE)
+        EVENT_MANAGER:AddFilterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
+        EVENT_MANAGER:RegisterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED,function() updateDodge(true) end)
+        EVENT_MANAGER:AddFilterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,EXPERT_EVASION)
+        EVENT_MANAGER:AddFilterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
         E:RegisterForEvent(NS.."Stats",EVENT_STATS_UPDATED,onStats)
         E:AddFilterForEvent(NS.."Stats",EVENT_STATS_UPDATED,REGISTER_FILTER_UNIT_TAG,"player")
-        E:RegisterForEvent(NS.."Combat",EVENT_PLAYER_COMBAT_STATE,onCombat)
         E:RegisterForEvent(NS.."Mount",EVENT_MOUNTED_STATE_CHANGED,onMounted)
-        if EVENT_ACTIVE_MOUNT_CHANGED then
-            E:RegisterForEvent(NS.."ActiveMount",EVENT_ACTIVE_MOUNT_CHANGED,function()
-                C.mountIcon=resolveMountIcon()
-                if C.mounted then updateThin(GetFrameTimeMilliseconds()) end
-            end)
-        end
+        EVENT_MANAGER:RegisterForEvent(NS.."ActiveMount",EVENT_ACTIVE_MOUNT_CHANGED,function()
+            C.mountIcon=resolveMountIcon()
+            if C.mounted then updateThin(GetFrameTimeMilliseconds()) end
+        end)
     end
     local function unregister()
         local E=EVENT_MANAGER
-        E:UnregisterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED)
-        E:UnregisterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED)
+        E:UnregisterForUpdate(NS.."StatsCoalesce")
+        C.statsScheduled=nil; C.statsDirty=nil
+        EVENT_MANAGER:UnregisterForEvent(NS.."Fatigue",EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(NS.."Evasion",EVENT_EFFECT_CHANGED)
         E:UnregisterForEvent(NS.."Stats",EVENT_STATS_UPDATED)
-        E:UnregisterForEvent(NS.."Combat",EVENT_PLAYER_COMBAT_STATE)
         E:UnregisterForEvent(NS.."Mount",EVENT_MOUNTED_STATE_CHANGED)
-        if EVENT_ACTIVE_MOUNT_CHANGED then E:UnregisterForEvent(NS.."ActiveMount",EVENT_ACTIVE_MOUNT_CHANGED) end
+        EVENT_MANAGER:UnregisterForEvent(NS.."ActiveMount",EVENT_ACTIVE_MOUNT_CHANGED)
     end
     -- A dodge fatigue already running at reload.
     local function recoverFatigue()
@@ -613,5 +643,5 @@ function ZeraUIAttachCurvedBars(A,UI)
         s.curvedGap=math.max(250,math.min(800,math.floor(value+.5)))
         if C.active then syncCurved(true,true) end
     end
-    core.RegisterAdapter("curved",{Sync=syncCurved,OnPower=onPower})
+    core.RegisterAdapter("curved",{Sync=syncCurved,OnPower=onPower,OnCombat=onCombat})
 end

@@ -286,7 +286,7 @@ function DT:GetOptions()
         },
         {
             type     = "checklist",
-            name     = "Hide In",
+            name     = "Hide in",
             choices  = self.placeChoices,
             default  = { "dungeons", "trials" },
             tooltip  = "Where it hides players.",

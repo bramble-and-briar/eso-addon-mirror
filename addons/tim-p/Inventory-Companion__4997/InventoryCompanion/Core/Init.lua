@@ -1,11 +1,9 @@
-local isDevelopment = InventoryCompanion and InventoryCompanion.IsDevelopment == true
 InventoryCompanion = {
-    Name = isDevelopment and "InventoryCompanion_DEV" or "InventoryCompanion",
-    IsDevelopment = isDevelopment,
+    Name = "InventoryCompanion",
 	DisplayName = "Inventory Companion",
     Author = "@Tim-P",
-    Version = "1.8.1",
-    SettingsVersion = 11,
+    Version = "1.9.0",
+    SettingsVersion = 15,
     SettingsName = "InventoryCompanion_SavedVariables",
 }
 local this = InventoryCompanion
@@ -59,7 +57,16 @@ function this.ValidateGuildBankPartialWithdrawSetting()
     this.accountWide.guildBankPartialWithdrawEnabled = enabled
 end
 
+function this.ValidateDiagnosticLoggingSetting()
+    local enabled = this.accountWide.diagnosticLoggingEnabled
+    if enabled == nil then enabled = this.defaultsAccount.diagnosticLoggingEnabled end
+    assert(type(enabled) == "boolean", "Saved diagnosticLoggingEnabled must be a boolean")
+    this.accountWide.diagnosticLoggingEnabled = enabled
+end
+
 local function Initialize()
+    this.DiagnosticLog.Initialize()
+    this.FCOItemSaver.RegisterBuiltInGroups()
     this.PrepareSavedVariables()
 
     -- Register keybind display names in ESO controls menu
@@ -75,6 +82,8 @@ local function Initialize()
     this.ValidateTrackerSettings()
     this.ValidateDebugSettings()
     this.ValidateGuildBankPartialWithdrawSetting()
+    this.ValidateDiagnosticLoggingSetting()
+    this.DiagnosticLog.Start()
     this.ValidateSavedRuleProfiles()
     this.PanelLayout.Initialize()
     this.AutoCategoryIntegration.Initialize()
@@ -87,15 +96,13 @@ local function Initialize()
     this.InitializeCurrencyGridColumns()
     this.InitResourceProgressBars()
     this.InitItemTrackerPanel()
+    this.StartTrackerMarkerPolling()
     this.InitCurrencyPanel()
     this.CreateSettingsPanel()
     this.PanelLayout.CompleteInitialization()
     this.UpdateEventRegistry()
 
     this.state.isLoaded = true
-    if this.IsDevelopment then
-        d("[InventoryCompanion] DEV version loaded.")
-    end
 end
 
 local function OnAddOnLoaded(eventCode, name)
@@ -172,21 +179,19 @@ SLASH_COMMANDS["/iclistbackup"] = function(arguments)
     end
 end
 
-if this.IsDevelopment then
-    SLASH_COMMANDS["/icactest"] = function(arguments)
-        local action = arguments:lower():match("^%s*(.-)%s*$")
-        if action == "inject" then
-            this.AutoCategoryIntegration.InjectTestAssignment()
-        elseif action:match("^inject[1-4]$") then
-            this.AutoCategoryIntegration.InjectTestAssignment(tonumber(action:sub(-1)))
-        elseif action == "remove" then
-            this.AutoCategoryIntegration.RemoveTestAssignment()
-        elseif action == "verify" then
-            this.AutoCategoryIntegration.ShowTestVerification()
-        else
-            d("Usage: /icactest inject1 | inject2 | inject3 | inject4 | remove | verify"
-                .. " (DEV only; inject retains the original single-row test; verify is read-only)")
-        end
+SLASH_COMMANDS["/icactest"] = function(arguments)
+    local action = arguments:lower():match("^%s*(.-)%s*$")
+    if action == "inject" then
+        this.AutoCategoryIntegration.ShowTestMutation("inject")
+    elseif action:match("^inject[1-4]$") then
+        this.AutoCategoryIntegration.ShowTestMutation("inject", tonumber(action:sub(-1)))
+    elseif action == "remove" then
+        this.AutoCategoryIntegration.ShowTestMutation("remove")
+    elseif action == "verify" then
+        this.AutoCategoryIntegration.ShowTestVerification()
+    else
+        d("Usage: /icactest inject1 | inject2 | inject3 | inject4 | remove | verify"
+            .. " (inject/remove require confirmation; verify is read-only)")
     end
 end
 

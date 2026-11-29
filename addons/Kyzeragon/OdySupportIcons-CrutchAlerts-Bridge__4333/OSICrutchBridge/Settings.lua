@@ -40,6 +40,17 @@ local function CreateSettingsMenu()
                 OCB.savedOptions.opacity = value / 100
             end,
         },
+        {
+            type = "checkbox",
+            name = "Show messages",
+            tooltip = "Shows chat messages when OSI-Crutch Bridge activates or deactivates",
+            default = true,
+            getFunc = function() return OCB.savedOptions.showMessages end,
+            setFunc = function(value)
+                OCB.savedOptions.showMessages = value
+            end,
+            width = "full",
+        },
     }
 
     LAM:RegisterAddonPanel("OSICrutchBridgeOptions", panelData)

@@ -609,7 +609,7 @@ function Trackers:GetOptions()
             name    = "Trackers",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Shows timers for your Crux and Huntsman's Warmask on screen.\n\n" .. LayoutTip()
+                return "Shows your Crux stacks and Huntsman's Warmask mark on screen, with timers.\n\n" .. LayoutTip()
             end,
             options = {
                 {
@@ -639,6 +639,7 @@ function Trackers:GetOptions()
                     name    = "Crux",
                     preset  = "YES_NO",
                     default = defaults.showCrux,
+                    tooltip = "Shows how many Crux you have and how long they last.",
                     sampleIcon = function()
                         ResolveIcons()
                         if ValidIcon(icons.crux) then return icons.crux, 96 end
@@ -654,6 +655,7 @@ function Trackers:GetOptions()
                     name    = "Huntsman's Warmask",
                     preset  = "YES_NO",
                     default = defaults.showWarmask,
+                    tooltip = "Shows how long your Huntsman's Warmask mark has left.",
                     sampleIcon = function()
                         ResolveIcons()
                         if ValidIcon(icons.warmask) then return icons.warmask, 96 end

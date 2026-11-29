@@ -11,6 +11,16 @@ function addon.RegisterSettings()
     if not lam then return end
     local settings = addon.settings
     local preview
+    local function slider(name, key, min, max, tip)
+        return {
+            type = "slider", name = name, min = min, max = max, step = 1, tooltip = tip,
+            getFunc = function() return settings[key] end,
+            setFunc = function(value)
+                settings[key] = value
+                addon.RefreshPanel()
+            end,
+        }
+    end
     local function refreshPreview()
         if not preview then return end
         local color = settings.groundColors.near
@@ -49,7 +59,8 @@ function addon.RegisterSettings()
     local dropdownId = panelId .. "GroundStyle"
     addon.settingsPanel = lam:RegisterAddonPanel(panelId, {
         type = "panel", name = "WayShrine Pathfinder", displayName = "WayShrine Pathfinder",
-        author = "ShadowStrikerr", version = "0.1.0",
+        author = "ShadowStrikerr", version = "0.1.3",
+        website = "https://www.esoui.com/downloads/info5129-ShadowStrikerrsWayShrinePathfinder.html",
         registerForRefresh = true,
     })
     local function onControlsCreated(createdPanel)
@@ -67,7 +78,11 @@ function addon.RegisterSettings()
         lam:OpenToPanel(addon.settingsPanel)
     end
     lam:RegisterOptionControls(panelId, {
-        checkbox("Show ground arrows", "groundTrail"),
+        {
+            type = "checkbox", name = "Show ground arrows",
+            getFunc = function() return settings.groundTrail end,
+            setFunc = addon.SetGroundArrows,
+        },
         checkbox("Follow recorded walked paths", "followWalkedPaths",
             "Records your overland movement locally for future waypoint routes."),
         checkbox("Show arrows through terrain", "visibleThroughTerrain"),
@@ -93,16 +108,50 @@ function addon.RegisterSettings()
         colorPicker("Nearby (over 100-500 m)", "middle"),
         colorPicker("Distant (over 500 m)", "far"),
         { type = "header", name = "Auto Wayshrines" },
-        checkbox("Show nearby wayshrines with no waypoint selected", "autoWayshrines",
-            "A personal waypoint takes priority and shows only its own trail."),
+        checkbox("Show discovered wayshrine trails", "autoWayshrines",
+            "Guide to wayshrines your character has already discovered. A selected waypoint takes priority."),
         {
-            type = "slider", name = "Maximum wayshrine trails", min = 1, max = 5, step = 1,
+            type = "dropdown", name = "Maximum wayshrine trails",
+            choices = { "1", "2", "3", "4", "5", "All" },
+            choicesValues = { 1, 2, 3, 4, 5, "all" },
+            tooltip = "All shows every eligible wayshrine on this map from the enabled discovery groups.",
             getFunc = function() return settings.autoWayshrineCount end,
             setFunc = function(value)
                 settings.autoWayshrineCount = value
                 addon.Refresh()
             end,
-            disabled = function() return not settings.autoWayshrines end,
+            disabled = function() return not (settings.autoWayshrines or settings.autoUndiscoveredWayshrines) end,
+        },
+        checkbox("Show undiscovered wayshrine trails", "autoUndiscoveredWayshrines",
+            "Guide to undiscovered wayshrines when ESO exposes their position on this map."),
+        { type = "header", name = "Panel appearance" },
+        slider("Panel text size", "panelTextSize", 12, 30),
+        slider("Panel background opacity", "panelOpacity", 0, 100),
+        checkbox("Show panel frame", "panelFrame"),
+        checkbox("Lock distance panel", "panelLocked"),
+        checkbox("Minimize distance panel to title bar", "panelMinimized"),
+        {
+            type = "dropdown", name = "Distance units",
+            choices = { "Meters and kilometers", "Feet and miles" },
+            choicesValues = { "metric", "imperial" },
+            getFunc = function() return settings.distanceUnits end,
+            setFunc = function(value)
+                settings.distanceUnits = value
+                addon.RefreshPanel()
+            end,
+        },
+        { type = "header", name = "Ground trail appearance" },
+        slider("Lighten or deepen trail colors", "groundBrightness", -50, 50,
+            "Default: 0, which uses your chosen colors. Negative values deepen the colors. Positive values lighten them."),
+        slider("Ground trail opacity", "groundOpacity", 0, 100,
+            "Default: 100%, the original visibility. At 0% the arrows are hidden. AUI minimap dots are controlled separately."),
+        {
+            type = "button", name = "Reset trail appearance",
+            tooltip = "Restore color adjustment to 0 and opacity to 100%. Keeps your custom distance colors.",
+            func = function()
+                settings.groundBrightness, settings.groundOpacity = 0, 100
+                addon.RefreshPanel()
+            end,
         },
     })
 end

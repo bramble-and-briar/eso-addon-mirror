@@ -22,7 +22,7 @@
     "FurysCharacterTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5078/",
-  "fingerprint": "3997546f7c452ce8cc1439747a2c33d8542ef4c5761a59f3f690e121575e032e",
+  "fingerprint": "84c1ed34026cd9f61645d92e44aff61b683e6f7a97907acada001d76bfbb1e9c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18627.png",
     "https://cdn-eso.mmoui.com/preview/pvw18628.png",
@@ -40,11 +40,11 @@
   "source_id": "5078",
   "source_url": "https://www.esoui.com/downloads/info5078-FurysCharacterTracker.html",
   "stats": {
-    "downloads": 114,
+    "downloads": 129,
     "favorites": 4,
-    "monthly_downloads": 105
+    "monthly_downloads": 122
   },
   "title": "Fury's Character Tracker",
-  "updated_at": 1795824209000,
-  "version": "1.9.0"
+  "updated_at": 1795907553000,
+  "version": "1.9.3"
 }

@@ -85,8 +85,8 @@ function A:RefreshSuiteGold()
     if not self.suiteGoldRows then return end
     local panel=self.goldPanel; local width=self.window:GetWidth()-36; local mode=self.db.ui.goldTab or 'overview'
     for i,button in ipairs(self.goldTabs) do
-        place(button,panel,(i-1)*(width+6)/2,0,(width-6)/2,30,nil,'ZoFontWinT2')
-        button:SetHidden(false); button:SetAlpha(mode==({'overview','characters'})[i] and 1 or 0.55)
+        place(button,panel,(i-1)*(width+6)/3,0,(width-12)/3,30,nil,'ZoFontWinT2')
+        button:SetHidden(false); button:SetAlpha(mode==({'overview','characters','live'})[i] and 1 or 0.55)
     end
     self.goldHero:SetHidden(true)
     for _,label in ipairs(self.goldLines) do label:SetHidden(true) end
@@ -101,7 +101,7 @@ function A:RefreshSuiteGold()
     self.goldExpand:SetText(L(self.db.ui.goldShowDetails and 'GOLD_HIDE_DETAILS' or 'GOLD_SHOW_DETAILS'))
     for _,button in ipairs(self.goldActions) do button:SetHidden(true) end
     if mode=='overview' then
-        local reset=self.goldActions[1]; reset:SetHidden(false); reset:ClearAnchors()
+        local reset=self.goldActions[3]; reset:SetHidden(false); reset:ClearAnchors()
         reset:SetAnchor(BOTTOMRIGHT,panel,BOTTOMRIGHT,0,0); reset:SetWidth((width-12)/3)
     end
     local top=78
@@ -184,6 +184,7 @@ function A:Refresh()
     refresh(self)
     if not self.suiteButtons then return end
     self.goldInfo:SetHidden(true)
+    if self.db.ui.goldTab=='live' and self.db.ui.activity=='gold' then self.goldExpand:SetHidden(false) end
     local width=self.window:GetWidth()-36; local gold=self.db.ui.activity=='gold'; local minimized=self.db.ui.minimized
     self.filterButton:SetHidden(true)
     self.mainSettingsButton:ClearAnchors(); self.mainSettingsButton:SetAnchor(TOPRIGHT,self.window,TOPRIGHT,-54,12)
@@ -211,8 +212,8 @@ function A:Refresh()
             line:ClearAnchors(); line:SetAnchor(TOPLEFT,self.window,TOPLEFT,18,y); line:SetAnchor(TOPRIGHT,self.window,TOPRIGHT,-24,y)
         end
     end
-    if not gold or minimized then
-        for _,row in ipairs(self.suiteGoldRows) do row.label:SetHidden(true); row.value:SetHidden(true); row.line:SetHidden(true); for _,c in ipairs(row.columns) do c:SetHidden(true) end end
+    if not gold or minimized or self.db.ui.goldTab=='live' then
+        for _,row in ipairs(self.suiteGoldRows) do row.label:SetHidden(true); row.value:SetHidden(true); row.line:SetHidden(true); for _,line in ipairs(row.endLines or {}) do line:SetHidden(true) end; for _,c in ipairs(row.columns) do c:SetHidden(true) end end
         for _,label in pairs(self.suiteCharacterLabels) do label:SetHidden(true) end
     end
 end

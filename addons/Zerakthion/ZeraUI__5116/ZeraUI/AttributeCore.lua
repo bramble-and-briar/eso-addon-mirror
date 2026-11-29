@@ -2,9 +2,27 @@
 -- flat, and Curved arcs): reachable-max calculation, value formatting/cache
 -- keys, anchor snapshot/restore, single visual-event subscription, shared
 -- update-rate gate, and pausing ESO's hidden attribute bars and warners.
-ZeraUIAttributeCore={}
-local core=ZeraUIAttributeCore
+local core={}
+ZeraUI.AttributeCore=core
 local unpack=unpack or table.unpack
+
+-- Prebuilt numeric display strings shared across HUD, CastBar, Attributes,
+-- CurvedBars, and SetCooldowns to eliminate hot-path tostring/string.format churn.
+if not ZeraUI.NumStr then
+    local intStr,decStr,tildeDec,tildeInt,pctStr={},{},{},{},{}
+    for i=0,999 do intStr[i]=tostring(i) end
+    for i=0,200 do
+        local w,d=math.floor(i/10),i%10
+        decStr[i]=intStr[w].."."..intStr[d]
+        if i<=100 then tildeDec[i]="~"..decStr[i] end
+    end
+    for i=0,120 do tildeInt[i]="~"..intStr[i] end
+    for i=0,100 do pctStr[i]=intStr[i].."%" end
+    ZeraUI.NumStr={INT=intStr,DEC=decStr,TILDE_DEC=tildeDec,TILDE_INT=tildeInt,PCT=pctStr}
+end
+local NUM_INT=ZeraUI.NumStr.INT
+local NUM_PCT=ZeraUI.NumStr.PCT
+local SHORT_STR={}
 
 -- The largest value a resource pool can actually reach. ESO's own bar fills
 -- current/powerMax and uses effectiveMax only for its number label
@@ -17,16 +35,31 @@ function core.ReachableMax(maxValue,effectiveMax)
     if m and e then return m<e and m or e end
     return m or e
 end
-ZeraUIReachableMax=core.ReachableMax
 
 -- Match the native ESO abbreviated resource number (one decimal) while
 -- supporting Zera's Short, Full, and Full / Max formats with zero allocation
 -- when display keys are unchanged.
 function core.FormatValue(v,format,maxValue)
     if format=="Full / Max" then return tostring(v).." / "..tostring(maxValue) end
-    if format=="Full" or v<1000 then return tostring(v) end
+    if format=="Full" or v<1000 then return (v>=0 and NUM_INT[v]) or tostring(v) end
     local tenths=math.floor(v/100+.5)
-    if tenths%10==0 then return tostring(tenths/10):gsub("%.0$","").."k" end
+    if tenths>=10 and tenths<=1500 then
+        local cached=SHORT_STR[tenths]
+        if cached then return cached end
+        local s
+        if tenths%10==0 then
+            local w=math.floor(tenths/10)
+            s=(NUM_INT[w] or tostring(w)).."k"
+        else
+            s=string.format("%.1fk",tenths/10)
+        end
+        SHORT_STR[tenths]=s
+        return s
+    end
+    if tenths%10==0 then
+        local w=math.floor(tenths/10)
+        return (NUM_INT[w] or tostring(w)).."k"
+    end
     return string.format("%.1fk",tenths/10)
 end
 function core.DisplayKey(n,format)
@@ -70,10 +103,11 @@ end
 local FIELD
 function core.ReadVisual(out,kind)
     if not FIELD then
-        FIELD={}
-        if ATTRIBUTE_VISUAL_POWER_SHIELDING then FIELD[ATTRIBUTE_VISUAL_POWER_SHIELDING]="shield" end
-        if ATTRIBUTE_VISUAL_TRAUMA then FIELD[ATTRIBUTE_VISUAL_TRAUMA]="trauma" end
-        if ATTRIBUTE_VISUAL_NO_HEALING then FIELD[ATTRIBUTE_VISUAL_NO_HEALING]="noHealing" end
+        FIELD={
+            [ATTRIBUTE_VISUAL_POWER_SHIELDING]="shield",
+            [ATTRIBUTE_VISUAL_TRAUMA]="trauma",
+            [ATTRIBUTE_VISUAL_NO_HEALING]="noHealing",
+        }
     end
     local field=FIELD[kind]
     if not field then return false end
@@ -114,9 +148,7 @@ function core.SetVisualConsumer(fn)
             local ev=_G[name]
             if ev then
                 E:RegisterForEvent(VISUAL_NS..i,ev,onVisual)
-                if REGISTER_FILTER_UNIT_TAG then
-                    E:AddFilterForEvent(VISUAL_NS..i,ev,REGISTER_FILTER_UNIT_TAG,"player")
-                end
+                E:AddFilterForEvent(VISUAL_NS..i,ev,REGISTER_FILTER_UNIT_TAG,"player")
             end
         end
         visualRegistered=true
@@ -196,13 +228,14 @@ local function pauseWarner(c,on)
         -- ShrinkExpand (OnStop) and Unwavering (OnPlay) call warner:SetPaused(false);
         -- keep the hidden bar's warner paused until native bars are restored,
         -- and remember that the host requested unpause if it was mid-animation.
-        if not warnerHooks[warner] and type(SecurePostHook)=="function" then
-            warnerHooks[warner]=pcall(SecurePostHook,warner,"SetPaused",function(_,isPaused)
+        if not warnerHooks[warner] then
+            SecurePostHook(warner,"SetPaused",function(_,isPaused)
                 if isPaused==false and pausedWarners[warner] then
                     pausedWarners[warner].paused=false
                     warner:SetPaused(true)
                 end
             end)
+            warnerHooks[warner]=true
         end
         if not warner.paused then warner:SetPaused(true) end
         if warner.warning and warner.warning.SetAlpha then warner.warning:SetAlpha(0) end
@@ -252,13 +285,14 @@ local function playerModules()
 end
 local function isA(m,cls) return cls and m.IsInstanceOf and m:IsInstanceOf(cls) end
 local function quietModules()
-    if type(ZO_PreHook)~="function" then return end
     for m in pairs(playerModules()) do
         if not hooked[m] then
             if isA(m,ZO_UnitVisualizer_PowerShieldModule) and m.OnStatusBarValueChanged then
-                hooked[m]=pcall(ZO_PreHook,m,"OnStatusBarValueChanged",function() return quiet end)
+                ZO_PreHook(m,"OnStatusBarValueChanged",function() return quiet end)
+                hooked[m]=true
             elseif isA(m,ZO_UnitVisualizer_ArrowRegenerationModule) and m.PlayArrow then
-                hooked[m]=pcall(ZO_PreHook,m,"PlayArrow",function() return quiet end)
+                ZO_PreHook(m,"PlayArrow",function() return quiet end)
+                hooked[m]=true
             end
         end
     end
@@ -302,17 +336,19 @@ function core.RegisterAdapter(name,adapter)
 end
 
 local function preHook(obj,name,fn)
-    if obj and type(obj[name])=="function" and type(ZO_PreHook)=="function" then
-        return pcall(ZO_PreHook,obj,name,fn)
+    if obj and type(obj[name])=="function" then
+        ZO_PreHook(obj,name,fn)
+        return true
     end
 end
 local function postHook(obj,name,fn)
-    if obj and type(obj[name])=="function" and type(SecurePostHook)=="function" then
-        return pcall(SecurePostHook,obj,name,fn)
+    if obj and type(obj[name])=="function" then
+        SecurePostHook(obj,name,fn)
+        return true
     end
 end
 
-function ZeraUIAttachAttributeCore(A,UI)
+function ZeraUI.AttachAttributeCore(A,UI)
     function A:IsNativeHudEditorOpen()
         local editor=HUD_EDITOR_KEYBOARD
         return self.attrNativeSuspended or (editor and editor.IsShowing and editor:IsShowing()) or false
@@ -363,8 +399,7 @@ function ZeraUIAttachAttributeCore(A,UI)
             if self.MeasureStringUIWidth then
                 width=self:MeasureStringUIWidth(number,sample)
             elseif number.GetStringWidth then
-                local ok,w=pcall(number.GetStringWidth,number,sample)
-                width=ok and w or nil
+                width=number:GetStringWidth(sample)
             end
             return type(width)=="number" and width>0 and width+pad or nil
         end
@@ -411,7 +446,7 @@ function ZeraUIAttachAttributeCore(A,UI)
             if richLow then display="|cFF3030"..display.."|r" end
             if shieldText~="" then display=display.." |c4DA6FF("..shieldText..")|r" end
             if rounded>=0 then
-                local percent=tostring(rounded).."%"
+                local percent=NUM_PCT[rounded] or (tostring(rounded).."%")
                 display=display.." "..(richLow and "|cFF3030"..percent.."|r" or percent)
             end
             UI.setText(e.number,display)
@@ -430,6 +465,12 @@ function ZeraUIAttachAttributeCore(A,UI)
         local adapter=core.activeAdapter
         if adapter and adapter.OnPower then
             adapter.OnPower(kind,value,maxValue,effectiveMax)
+        end
+    end
+    function A:OnAttributeCombatState(inCombat)
+        local adapter=core.activeAdapter
+        if adapter and adapter.OnCombat then
+            adapter.OnCombat(inCombat)
         end
     end
     -- Unified mode router for Off, Default, Custom flat, and Curved modes.
@@ -493,27 +534,20 @@ function ZeraUIAttachAttributeCore(A,UI)
     local editor=HUD_EDITOR_KEYBOARD
     if editor then
         local opening,closing=false,false
-        for _,name in ipairs({"Show","OnShowing","ShowEditor"}) do if preHook(editor,name,suspend) then opening=true end end
+        if preHook(editor,"OnShowing",suspend) then opening=true end
         preHook(editor,"RebuildAllElements",function() if editor:IsShowing() then suspend() end end)
-        for _,name in ipairs({"Hide","OnHidden","HideEditor"}) do if postHook(editor,name,resume) then closing=true end end
+        if postHook(editor,"OnHidden",resume) then closing=true end
         local c=editor.control
-        if c and ZO_PreHookHandler then
+        if c and c.GetHandler and c.SetHandler then
             for _,pair in ipairs({{"OnShow","OnHide"},{"OnEffectivelyShown","OnEffectivelyHidden"}}) do
-                opening=pcall(ZO_PreHookHandler,c,pair[1],suspend) or opening
-                if ZO_PostHookHandler then closing=pcall(ZO_PostHookHandler,c,pair[2],resume) or closing
-                elseif zo_callLater then closing=pcall(ZO_PreHookHandler,c,pair[2],resume) or closing end
+                ZO_PreHookHandler(c,pair[1],suspend); opening=true
+                ZO_PostHookHandler(c,pair[2],resume); closing=true
             end
         end
-        local scene=editor.scene or (SCENE_MANAGER and SCENE_MANAGER.GetScene and SCENE_MANAGER:GetScene("hud_editor_keyboard"))
+        local scene=HUD_EDITOR_SCENE_KEYBOARD or (SCENE_MANAGER and SCENE_MANAGER.GetScene and SCENE_MANAGER:GetScene("hud_editor_keyboard"))
         if scene and scene.RegisterCallback and SCENE_SHOWING and SCENE_HIDDEN then
             scene:RegisterCallback("StateChange",function(_,state)
                 if state==SCENE_SHOWING then suspend() elseif state==SCENE_HIDDEN then resume() end
-            end); opening,closing=true,true
-        end
-        local fragment=editor.fragment
-        if fragment and fragment.RegisterCallback and SCENE_FRAGMENT_SHOWING and SCENE_FRAGMENT_HIDDEN then
-            fragment:RegisterCallback("StateChange",function(_,state)
-                if state==SCENE_FRAGMENT_SHOWING then suspend() elseif state==SCENE_FRAGMENT_HIDDEN then resume() end
             end); opening,closing=true,true
         end
         A.attrEditorGuard=opening and closing

@@ -287,15 +287,11 @@ function ISL.OnAddonLoaded(eventCode, addonName)
 		LCM:RegisterContextMenu(ISL.AddItemContextMenu, LCM.CATEGORY_LATE)
 	end
 
-	EM:RegisterForEvent(
-		ISL.name,
-		EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-		function(_, bagId, _, isNew, _, reason)
-			if bagId == BAG_WORN and not isNew and reason == 0 then
-				ISL.RefreshEquipmentControls()
-			end
-		end
-	)
+	EM:RegisterForEvent(ISL.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ISL.RefreshEquipmentControls)
+	EM:AddFilterForEvent(ISL.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+		REGISTER_FILTER_BAG_ID, BAG_WORN,
+		REGISTER_FILTER_IS_NEW_ITEM, false,
+		REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
 end
 
 EM:RegisterForEvent(ISL.name, EVENT_ADD_ON_LOADED, ISL.OnAddonLoaded)

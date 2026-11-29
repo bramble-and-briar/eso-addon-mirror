@@ -5,8 +5,9 @@
 -------------------------------------------------------------------------------
 
 Wayfinder = Wayfinder or {}
+local Wayfinder = Wayfinder
 
-local ADDON_VERSION = "1.2.0"
+local ADDON_VERSION = "1.2.1"
 local wfDebug = false
 
 -- POI display name -> list of candidate mapIds. The click handler's show() check can run often,
@@ -54,10 +55,10 @@ end
 -- instances via their own teleport). Three stages, each with its own "ends after" cutoff (Stage 3
 -- is open-ended) and color, all configurable in Settings.
 local function GetRecentTeleportIndicator(displayName, zoneId)
-	if not Wayfinder.SV or not Wayfinder.SV.enableRecentTeleportIndicator then return "" end
+	if not Wayfinder.SV.enableRecentTeleportIndicator then return "" end
 	local ts = zoneId and recentTeleports[zoneId] and recentTeleports[zoneId][displayName]
-	local stage1Min = Wayfinder.SV.recentTeleportGreenMin or 5
-	local stage2Min = Wayfinder.SV.recentTeleportGrayMin or 15
+	local stage1Min = Wayfinder.SV.recentTeleportGreenMin
+	local stage2Min = Wayfinder.SV.recentTeleportGrayMin
 	if ts then
 		local elapsedMin = (GetTimeStamp() - ts) / 60
 		if elapsedMin <= stage1Min then
@@ -74,7 +75,7 @@ end
 -- "left the zone's player list" is the only signal available that they may have hopped to a
 -- different instance (e.g. via their own teleport-to-reset-instance) and back.
 local function PruneStaleZoneTeleports(zoneId, players)
-	if not Wayfinder.SV or not Wayfinder.SV.recentTeleportClearOnLeave then return end
+	if not Wayfinder.SV.recentTeleportClearOnLeave then return end
 	local bucket = zoneId and recentTeleports[zoneId]
 	if not bucket then return end
 	local present = {}
@@ -175,7 +176,7 @@ end
 -- ">=" so a poll firing exactly one interval after the last scan gets fresh data.
 local function GetOnlinePlayers()
 	local now = GetGameTimeMilliseconds()
-	local maxAgeMs = (Wayfinder.SV and Wayfinder.SV.mapButtonPollIntervalSec or 5) * 1000
+	local maxAgeMs = Wayfinder.SV.mapButtonPollIntervalSec * 1000
 	if not onlinePlayersCache or (now - onlinePlayersCacheTime) >= maxAgeMs then
 		onlinePlayersCache = ScanOnlinePlayers()
 		onlinePlayersCacheTime = now
@@ -211,7 +212,7 @@ local MAX_TOOLTIP_NAMES = 3
 local _lastPOITooltipKey = nil
 
 local function TryAddPlayersInPOITooltip(poiName)
-	if Wayfinder.SV and not Wayfinder.SV.enableNearbyPlayers then return end
+	if not Wayfinder.SV.enableNearbyPlayers then return end
 	if not poiName or poiName == "" then return end
 
 	if poiName == _lastPOITooltipKey then return end
@@ -286,8 +287,8 @@ local function HookMapPins()
 		if mapNameIndex then return mapNameIndex end
 		mapNameIndex = {}
 		for mapId = 1, MAP_ID_SCAN_MAX do
-			local ok, rawName = pcall(GetMapNameById, mapId)
-			if ok and rawName and rawName ~= "" then
+			local rawName = GetMapNameById(mapId)
+			if rawName ~= "" then
 				local name = zo_strformat("<<t:1>>", rawName)
 				if name ~= "" then
 					local list = mapNameIndex[name]
@@ -391,7 +392,7 @@ local function HookMapPins()
 			AddCustomMenuItem("Open Map", function()
 				-- Close any switcher panel left open from a previously viewed multi-map dungeon -
 				-- otherwise its floor list (and clicking it) would still point at that old dungeon.
-				if Wayfinder.HideMapSwitcher then Wayfinder.HideMapSwitcher() end
+				Wayfinder.HideMapSwitcher()
 				WORLD_MAP_MANAGER:SetMapById(mapId)
 			end)
 			return true
@@ -406,11 +407,9 @@ local function HookMapPins()
 	-- Public dungeons and delves (incl. Craglorn-style group delves) via the same POI
 	-- classification the base game itself uses (GetPOIType / GetPOIZoneCompletionType).
 	local function IsGroupPOI(zoneIndex, poiIndex)
-		local ok1, poiType = pcall(GetPOIType, zoneIndex, poiIndex)
-		local ok2, completionType = pcall(GetPOIZoneCompletionType, zoneIndex, poiIndex)
-		if ok1 and poiType == POI_TYPE_PUBLIC_DUNGEON then return true end
-		if ok2 and (completionType == ZONE_COMPLETION_TYPE_DELVES or completionType == ZONE_COMPLETION_TYPE_GROUP_DELVES) then return true end
-		return false
+		if GetPOIType(zoneIndex, poiIndex) == POI_TYPE_PUBLIC_DUNGEON then return true end
+		local completionType = GetPOIZoneCompletionType(zoneIndex, poiIndex)
+		return completionType == ZONE_COMPLETION_TYPE_DELVES or completionType == ZONE_COMPLETION_TYPE_GROUP_DELVES
 	end
 
 	local function GetPinPOIName(pin)
@@ -421,13 +420,10 @@ local function HookMapPins()
 	-- What we could offer for this pin: whether to try an Open Map item, and who's inside.
 	-- Shared by the show() check and the menu itself so the two can't disagree.
 	local function GetPOIOffer(zoneIndex, poiIndex, poiName)
-		local openMapEnabled = not (Wayfinder.SV and not Wayfinder.SV.enableOpenMap)
-		local teleportEnabled = not (Wayfinder.SV and not Wayfinder.SV.enableNearbyPlayers)
-
-		local hasMaps = openMapEnabled and IsGroupPOI(zoneIndex, poiIndex)
+		local hasMaps = Wayfinder.SV.enableOpenMap and IsGroupPOI(zoneIndex, poiIndex)
 			and #FindCandidateMaps(poiName) > 0
 		local players = {}
-		if teleportEnabled then
+		if Wayfinder.SV.enableNearbyPlayers then
 			players = GetPlayersInPOI(poiName)
 		end
 		return hasMaps, players
@@ -489,15 +485,15 @@ local function HookMapPins()
 		zo_callLater(function() ShowPOIMenu(zoneIndex, poiIndex, poiName) end, 10)
 	end
 
-	if ZO_MapPin.PIN_CLICK_HANDLERS then
-		local left = ZO_MapPin.PIN_CLICK_HANDLERS[MOUSE_BUTTON_INDEX_LEFT]
-		if not left[MAP_PIN_TYPE_POI_SEEN] then left[MAP_PIN_TYPE_POI_SEEN] = {} end
-		if not left[MAP_PIN_TYPE_POI_COMPLETE] then left[MAP_PIN_TYPE_POI_COMPLETE] = {} end
-		-- name labels our entry in the overlapping-pins menu; without it the entry is blank.
-		local handler = { name = GetPinPOIName, show = HasPOIOffer, callback = OnPOIPinClicked }
-		table.insert(left[MAP_PIN_TYPE_POI_SEEN],     handler)
-		table.insert(left[MAP_PIN_TYPE_POI_COMPLETE], handler)
-	end
+	local left = ZO_MapPin.PIN_CLICK_HANDLERS[MOUSE_BUTTON_INDEX_LEFT]
+	-- The game has no click handlers of its own for POI pins, so the lists may not exist yet
+	-- (or another addon may have created them already).
+	left[MAP_PIN_TYPE_POI_SEEN] = left[MAP_PIN_TYPE_POI_SEEN] or {}
+	left[MAP_PIN_TYPE_POI_COMPLETE] = left[MAP_PIN_TYPE_POI_COMPLETE] or {}
+	-- name labels our entry in the overlapping-pins menu; without it the entry is blank.
+	local handler = { name = GetPinPOIName, show = HasPOIOffer, callback = OnPOIPinClicked }
+	table.insert(left[MAP_PIN_TYPE_POI_SEEN],     handler)
+	table.insert(left[MAP_PIN_TYPE_POI_COMPLETE], handler)
 end
 
 -------------------------------------------------------------------------------
@@ -671,17 +667,15 @@ local function WFHookLinkHandler()
 		if wfDebug then DebugPrint("parsed name=" .. tostring(name)) end
 		if not name then return end
 		if name == GetDisplayName() then return end
-		if Wayfinder.SV and not Wayfinder.SV.enableTravelMenu then return end
+		if not Wayfinder.SV.enableTravelMenu then return end
 
 		local rel = WFGetRelationship(name)
 		if wfDebug then DebugPrint("relationship for " .. name .. " = " .. tostring(rel)) end
 		if not rel then return end
 
-		-- Vanilla chat doesn't build/show a context menu for plain @name links at all - only
-		-- chat replacement addons like pChat do that themselves. So this can't just add an item
-		-- and assume something else calls ShowMenu() - it has to show it, same as PriceTooltip's
-		-- own link-menu extension does (confirmed by reading its code: no ClearMenu(), just adds
-		-- items and calls ShowMenu() itself so it works with or without other chat addons present).
+		-- The default chat doesn't always show a menu for these links, so the item is added to
+		-- whatever menu is being built (without clearing it) and the menu is shown here. That way
+		-- it works both alone and next to a chat addon's own menu.
 		-- If one of our map menus is still up (nothing replaced it), don't append to it.
 		if ownedMenu then ClearMenu() end
 		AddCustomMenuItem("Travel to Player", function()
@@ -727,8 +721,7 @@ local function InitMapTeleportButton()
 
 	-- Eye toggle: quick show/hide for the button itself, independent of the Settings on/off
 	-- switch, and independent of the lock state so it's always reachable. No button chrome -
-	-- a bare icon, same pattern BeamMeUp uses for its clickable map-window icons: a plain
-	-- mouse-enabled CT_TEXTURE with an explicit SetDrawLayer (that's what makes it take mouse-hit
+	-- a bare icon: a plain mouse-enabled CT_TEXTURE with an explicit SetDrawLayer (that's what makes it take mouse-hit
 	-- priority over the parent movable window's own drag-start; without it the click gets
 	-- swallowed into a drag instead of reaching this control's own handler). Hover highlight is a
 	-- simple color tint for now since we don't have separate hover-state icon art yet.
@@ -917,7 +910,7 @@ local function InitMapTeleportButton()
 			end
 
 			SchedulePoll(generation)
-		end, (Wayfinder.SV.mapButtonPollIntervalSec or 5) * 1000)
+		end, Wayfinder.SV.mapButtonPollIntervalSec * 1000)
 	end
 
 	WORLD_MAP_SCENE:RegisterCallback("StateChange", function(oldState, newState)
@@ -942,9 +935,8 @@ local function InitMapSwitcherPanel()
 	local panel = WINDOW_MANAGER:CreateTopLevelWindow("WFMapSwitcherPanel")
 	panel:SetDimensions(450, 158)
 	-- Movable top-level windows need to be anchored to GuiRoot with absolute coordinates for the
-	-- engine's drag tracking to actually reposition them (confirmed by how 3DMarkers/BeamMeUp
-	-- anchor their movable frames) - anchoring relative to another UI element like ZO_WorldMap
-	-- looked fine visually but silently didn't drag. Compute a one-time starting position next
+	-- engine's drag tracking to actually reposition them - anchoring relative to another UI
+	-- element like ZO_WorldMap looked fine visually but silently didn't drag. Compute a one-time starting position next
 	-- to the map from its current screen rect, then anchor to GuiRoot from there - unless a saved
 	-- position already exists, same pattern as the map teleport button.
 	if Wayfinder.SV.mapSwitcherX and Wayfinder.SV.mapSwitcherY then
@@ -961,8 +953,7 @@ local function InitMapSwitcherPanel()
 	panel:SetDrawTier(DT_HIGH)
 	panel:SetHidden(true)
 	-- Top-level windows with movable+mouseEnabled drag automatically via the engine's own
-	-- default mouse handling - no StartMoving/StopMovingOrResizing needed (confirmed: 3DMarkers'
-	-- movable frames have zero drag-related Lua code, just these two flags in the XML).
+	-- default mouse handling - no StartMoving/StopMovingOrResizing needed.
 	panel:SetHandler("OnMoveStop", function()
 		Wayfinder.SV.mapSwitcherX = panel:GetLeft()
 		Wayfinder.SV.mapSwitcherY = panel:GetTop()
@@ -1028,8 +1019,8 @@ local function InitMapSwitcherPanel()
 	local state = { mapIds = {}, index = 1 }
 
 	local function MapLabel(mapId)
-		local ok, mapName = pcall(GetMapNameById, mapId)
-		return (ok and mapName and mapName ~= "") and zo_strformat("<<t:1>>", mapName) or ("Map " .. mapId)
+		local mapName = GetMapNameById(mapId)
+		return mapName ~= "" and zo_strformat("<<t:1>>", mapName) or ("Map " .. mapId)
 	end
 
 	-- Dropdown entries get the mapId appended so same-named floors/duplicates stay distinguishable.

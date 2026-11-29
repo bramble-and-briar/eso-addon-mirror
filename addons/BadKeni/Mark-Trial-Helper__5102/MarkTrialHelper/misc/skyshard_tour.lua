@@ -2,7 +2,8 @@ local AH = _G.MarkTrialHelper
 ZO_CreateStringId("SI_BINDING_NAME_MARKTRIALHELPER_SKYSHARD_ROUTE", "Маршрут по несобранным скайшардам зоны")
 ZO_CreateStringId("SI_BINDING_NAME_MARKTRIALHELPER_SKYSHARD_NEXT", "Следующий скайшард в маршруте")
 
-local activeRoute, activeZoneId, currentStep, lineControls = nil, nil, 0, {}
+local activeRoute, activeZoneId, currentStep = nil, nil, 0
+local worldLines, miniLines = {}, {}
 local checkTimerName = "MarkTrialHelper_SkyshardWatch"
 local DUMB_ZONE_FIX = { ["1160"] = 1160, ["1207"] = 1207, ["1413"] = 1413, ["1011"] = 1011, ["1286"] = 1286 }
 local EXTRA_ZONE_SHARDS = {
@@ -14,20 +15,30 @@ local EXTRA_ZONE_SHARDS = {
     }
 }
 
-local function GetLineControl(idx)
-    if not lineControls[idx] then
-        local line = (Harvest and Harvest.mapPins) and WINDOW_MANAGER:CreateControlFromVirtual("MarkTrialHelper_SkyLine_" .. idx, ZO_WorldMapContainer, "HarvestLink") or WINDOW_MANAGER:CreateControl("MarkTrialHelper_SkyLine_" .. idx, ZO_WorldMapContainer, CT_TEXTURE)
+local function GetWorldLine(idx)
+    if not worldLines[idx] then
+        local line = (Harvest and Harvest.mapPins) and WINDOW_MANAGER:CreateControlFromVirtual("MarkTrialHelper_SkyLine_" .. idx, ZO_WorldMapContainer, "HarvestLink") or WINDOW_MANAGER:CreateControl("MarkTrialHelper_SkyLine_" .. idx, ZO_WorldMapContainer, CT_LINE)
         line:SetDrawTier(DT_HIGH)
         line:SetDrawLayer(DL_OVERLAY)
-        lineControls[idx] = line
+        worldLines[idx] = line
     end
-    return lineControls[idx]
+    return worldLines[idx]
+end
+
+local function GetMiniLine(parent, idx)
+    if not miniLines[idx] then
+        local line = WINDOW_MANAGER:CreateControl("MarkTrialHelper_MiniSkyLine_" .. idx, parent, CT_LINE)
+        line:SetDrawTier(DT_HIGH)
+        line:SetDrawLayer(DL_OVERLAY)
+        miniLines[idx] = line
+    end
+    return miniLines[idx]
 end
 
 local function ClearRouteLines()
-    for _, line in pairs(lineControls) do line:SetHidden(true) end
+    for _, line in pairs(worldLines) do line:SetHidden(true) end
+    for _, line in pairs(miniLines) do line:SetHidden(true) end
 end
-
 local function GetUnlockedWayshrines()
     local list = {}
     for i = 1, GetNumFastTravelNodes() do
@@ -49,42 +60,51 @@ local function FindBestWayshrine(targetX, targetY, fromX, fromY, wayshrines)
     return bestWs
 end
 
+local function RenderLines(getLineFn, container, w, h, thickness)
+    if not container or not w or w <= 0 or not h or h <= 0 then return end
+    local lineIdx, target = 0, activeRoute[currentStep]
+    local px, py = GetMapPlayerPosition("player")
+
+    if target.wayshrine and ((px > 0 and py > 0 and math.sqrt((px - target.wayshrine.x)^2 + (py - target.wayshrine.y)^2) > 0.03) or px <= 0) then
+        lineIdx = lineIdx + 1
+        local wsLine = getLineFn(lineIdx)
+        wsLine:SetColor(1.0, 0.8, 0.1, 0.95)
+        wsLine:SetHidden(false)
+        ZO_Anchor_LineInContainer(wsLine, nil, target.wayshrine.x * w, target.wayshrine.y * h, target.x * w, target.y * h, thickness)
+    elseif px > 0 and py > 0 then
+        lineIdx = lineIdx + 1
+        local pLine = getLineFn(lineIdx)
+        pLine:SetColor(0.2, 0.9, 1.0, 0.95)
+        pLine:SetHidden(false)
+        ZO_Anchor_LineInContainer(pLine, nil, px * w, py * h, target.x * w, target.y * h, thickness)
+    end
+
+    for i = currentStep, #activeRoute - 1 do
+        local p1, p2 = activeRoute[i], activeRoute[i + 1]
+        lineIdx = lineIdx + 1
+        local line = getLineFn(lineIdx)
+        line:SetColor(0.2, 0.9, 1.0, 0.75)
+        line:SetHidden(false)
+        ZO_Anchor_LineInContainer(line, nil, p1.x * w, p1.y * h, p2.x * w, p2.y * h, thickness)
+    end
+end
+
 local function DrawRouteLines()
     ClearRouteLines()
     if not activeRoute or not activeRoute[currentStep] then return end
     local currentZone = GetZoneId(GetCurrentMapZoneIndex())
     currentZone = DUMB_ZONE_FIX[tostring(currentZone)] or currentZone
     if currentZone ~= activeZoneId or GetMapType() == MAPTYPE_SUBZONE then return end
+
     local mapW, mapH = ZO_WorldMapContainer:GetDimensions()
-    if not mapW or mapW <= 0 then return end
+    RenderLines(GetWorldLine, ZO_WorldMapContainer, mapW, mapH, 3)
 
-    local lineIdx, target = 0, activeRoute[currentStep]
-    local px, py = GetMapPlayerPosition("player")
-
-    if target.wayshrine and ((px > 0 and py > 0 and math.sqrt((px - target.wayshrine.x)^2 + (py - target.wayshrine.y)^2) > 0.03) or px <= 0) then
-        lineIdx = lineIdx + 1
-        local wsLine = GetLineControl(lineIdx)
-        wsLine:SetColor(1.0, 0.8, 0.1, 0.95)
-        wsLine:SetHidden(false)
-        ZO_Anchor_LineInContainer(wsLine, nil, target.wayshrine.x * mapW, target.wayshrine.y * mapH, target.x * mapW, target.y * mapH, 3)
-    elseif px > 0 and py > 0 then
-        lineIdx = lineIdx + 1
-        local pLine = GetLineControl(lineIdx)
-        pLine:SetColor(0.2, 0.9, 1.0, 0.95)
-        pLine:SetHidden(false)
-        ZO_Anchor_LineInContainer(pLine, nil, px * mapW, py * mapH, target.x * mapW, target.y * mapH, 3)
-    end
-
-    for i = currentStep, #activeRoute - 1 do
-        local p1, p2 = activeRoute[i], activeRoute[i + 1]
-        lineIdx = lineIdx + 1
-        local line = GetLineControl(lineIdx)
-        line:SetColor(0.2, 0.9, 1.0, 0.75)
-        line:SetHidden(false)
-        ZO_Anchor_LineInContainer(line, nil, p1.x * mapW, p1.y * mapH, p2.x * mapW, p2.y * mapH, 3)
+    local miniContainer = (AUI and AUI.Minimap and AUI.Minimap.GetMapContainer and AUI.Minimap.GetMapContainer()) or _G.AUI_MapContainer
+    if miniContainer then
+        local sz = (AUI and AUI.Minimap and AUI.Minimap.GetMapContainerSize and AUI.Minimap.GetMapContainerSize()) or miniContainer:GetWidth()
+        RenderLines(function(idx) return GetMiniLine(miniContainer, idx) end, miniContainer, sz, sz, 2)
     end
 end
-
 local function EnsureZoneMap()
     SetMapToPlayerLocation()
     if GetMapType() == MAPTYPE_SUBZONE then MapZoomOut() end

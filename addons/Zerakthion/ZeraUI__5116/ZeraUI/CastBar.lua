@@ -1,5 +1,5 @@
 -- Zera UI: native event-driven cast bar / GCD / channel lifecycle and rendering.
-function ZeraUIAttachCastBar(A,UI)
+function ZeraUI.AttachCastBar(A,UI)
     local CAST_TRACK=UI.castTrack
     local setText,paint=UI.setText,UI.paint
     local EM=EVENT_MANAGER
@@ -54,6 +54,9 @@ function ZeraUIAttachCastBar(A,UI)
         EM:AddFilterForEvent(CAST_END_NS,EVENT_COMBAT_EVENT,REGISTER_FILTER_ABILITY_ID,abilityId)
         EM:AddFilterForEvent(CAST_END_NS,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_EFFECT_FADED)
         EM:AddFilterForEvent(CAST_END_NS,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+        if REGISTER_FILTER_IS_ERROR~=nil then
+            EM:AddFilterForEvent(CAST_END_NS,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+        end
     end
 
     local function validAbilityCooldown(rem,dur,global,globalSlotType,sameBar)
@@ -175,7 +178,10 @@ function ZeraUIAttachCastBar(A,UI)
         self.castLabelName=name or ""
         self.castIconPath=icon
         setText(self.castName,self.castLabelName)
-        if icon and icon~="" then self.castIcon:SetTexture(icon) end
+        if icon and icon~="" and self.castIconTex~=icon then
+            self.castIconTex=icon
+            self.castIcon:SetTexture(icon)
+        end
     end
 
     function A:TryPromotePendingCast(now)
@@ -489,12 +495,13 @@ function ZeraUIAttachCastBar(A,UI)
             self.castTimeAfter=indefinite and (self.lastCastTime+(nextStep+.5)*100) or (castEnd-(nextStep-.5)*100)
             if step~=nextStep then
                 self.castTimeStep=nextStep
-                local display=string.format("%.1f",shownTime/1000)
+                local numDec=ZeraUI.NumStr and ZeraUI.NumStr.DEC
+                local display=(numDec and numDec[nextStep]) or string.format("%.1f",shownTime/1000)
                 setText(self.castTime,display)
                 local slot=self.castExhaustingSlot
                 if slot and slot.abilityKey==self.castExhaustingKey then
                     setText(slot.timer,display)
-                    slot.timerTextMode="fine"; slot.timerWholeSec=nil
+                    slot.timerTextMode="fine"; slot.timerWholeSec=nil; slot.timerTenth=nextStep
                 end
             end
         end

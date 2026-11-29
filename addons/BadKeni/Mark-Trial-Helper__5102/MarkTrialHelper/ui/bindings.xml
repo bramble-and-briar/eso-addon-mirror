@@ -20,6 +20,9 @@
                 <Down>MarkTrialHelper.StartSkyshardRoute()</Down>
             </Action>
             <Action name="MARKTRIALHELPER_SKYSHARD_NEXT"><Down>MarkTrialHelper.NextSkyshard()</Down></Action>
+            <Action name="MARKTRIALHELPER_LEAVE_INSTANCE">
+                <Down>MarkTrialHelper.LeaveGroupInstance()</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

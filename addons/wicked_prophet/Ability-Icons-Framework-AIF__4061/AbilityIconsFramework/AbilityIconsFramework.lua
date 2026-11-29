@@ -24,7 +24,7 @@ local zo_callLater            = zo_callLater
 -- Declarations & Versioning
 --------------------------------------------------------------------------------
 
-local ADDON_VERSION = "2.0.1"
+local ADDON_VERSION = "2.1.0"
 
 AbilityIconsFramework.version = ADDON_VERSION
 AbilityIconsFramework.name    = "AbilityIconsFramework"
@@ -56,8 +56,7 @@ end
 ---   3. Compile the comprehensive replacement dictionary (Base + Packs + Scribing).
 ---   4. Apply delta-checked redirects for base-game mismatched abilities.
 ---   5. Inspect slotted Grimoires and redirect textures to match their active Focus Scripts.
----   6. Hook Heroism Potion visual overrides and metadata filters.
----   7. Force a synchronous action bar repaint (unless deferred to post-activation).
+---   6. Force a synchronous action bar repaint (unless deferred to post-activation).
 ---
 --- @param skipSlotUpdate boolean? If true, defers immediate bar repaints to the caller.
 function AbilityIconsFramework.Initialize(skipSlotUpdate)
@@ -67,14 +66,7 @@ function AbilityIconsFramework.Initialize(skipSlotUpdate)
     AbilityIconsFramework.ReplaceMismatchedIcons()
     AbilityIconsFramework.UpdateDefaultScribingIcons()
 
-    if AbilityIconsFramework.InitializeHeroismPotions then
-        AbilityIconsFramework.InitializeHeroismPotions()
-    end
-
     if not skipSlotUpdate then
-        if AbilityIconsFramework.RefreshInventoryHeroismPotions then
-            AbilityIconsFramework.RefreshInventoryHeroismPotions()
-        end
         AbilityIconsFramework.UpdateAllSlots()
     end
     AbilityIconsFramework.isInitialized = true
@@ -161,9 +153,6 @@ function AbilityIconsFramework.OnAddOnLoaded(eventCode, addOnName)
             -- and inventory managers a brief moment to finish their own initial layouts
             -- so our texture overrides aren't immediately clobbered by their startup logic.
             zo_callLater(AbilityIconsFramework.UpdateAllSlots, 100)
-            if AbilityIconsFramework.RefreshInventoryHeroismPotions then
-                zo_callLater(AbilityIconsFramework.RefreshInventoryHeroismPotions, 200)
-            end
         end)
 end
 

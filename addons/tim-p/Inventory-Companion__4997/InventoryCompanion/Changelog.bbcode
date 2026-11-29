@@ -1,5 +1,54 @@
 [SIZE="4"][B]Inventory Companion Changelog[/B][/SIZE]
 
+[SIZE="2"][B]1.9.0[/B][/SIZE]
+
+[B]Headline Feature - FCO Item Saver Integration[/B]
+
+You can now use your FCO ItemSaver markers as filters in your Inventory Companion groups. When you enable FCO ItemSaver integration, you can add markers to Include and Exclude rules on all existing and new groups. Create a group for "Sell at guild store" and show those items in the Item Tracker, or at the top of your inventory if you use AutoCategory.
+
+[LIST]
+[*]Combine markers with name patterns in Manage Groups. An included marker or matching pattern can include an item; an excluded marker or pattern takes precedence.
+[*]Integration is optional and starts off, with no groups created automatically. Suspend and Resume keep your groups and settings. Turn Off requires confirmation: it deletes FCO-dependent custom groups and resets affected built-in groups.
+[/LIST]
+
+[B]Before upgrading:[/B] To support this integration, your SavedVariables file will be migrated to version 15. We recommend taking a backup first. Previous versions of Inventory Companion cannot read the file once it has been upgraded.
+
+[B]Other changes[/B]
+[LIST]
+[*]The Item Tracker now counts items separately for each tracked group. It flattens repeated items only when their backpack and bank-side counts match across visible groups; different counts retain source-labeled rows instead of being added together. Single-item groups keep their headers.
+[/LIST]
+
+[B]Bug fixes[/B]
+[LIST]
+[*]Fixed the untracked-items filter failing when an active group uses FCO markers.
+[*]Fixed currency panel or progress bar updates being missed when different currencies change together.
+[*]Full-inventory updates caused by bulk stacking now record a quiet tracker resynchronization instead of a misleading F16 alert. Unexpected differences against a still-valid incremental baseline retain the alert and protected evidence; existing rescans and transfers are unchanged.
+[*]Fixed empty FCO marker selectors when standard markers use their default names, corrected the unselected marker's help icon, and kept saved marker IDs visible when their names are unavailable.
+[*]Unsaved pattern text is no longer lost when marker edits redraw Manage Groups.
+[*]The tracker can reflect FCO marking changes without requiring the item to be moved. Marker polling runs while the tracker is visible in supported inventory contexts, not while it is hidden or on the HUD.
+[*]Fixed AutoCategory stopping synchronization when opening the bank with FCO marker groups.
+[*]Retry synchronization and confirmed assignment repair now recheck item categories instead of retaining stale cached results.
+[*]Fixed FCO group notifications interrupting tracker updates when items enter the backpack or stacks change.
+[*]The item tracker shows the first inventory update immediately, then batches redraws to roughly three per second during continued activity, including a final update when transfers stop. Internal counts continue updating immediately.
+[/LIST]
+
+[B]Back End Fixes[/B]
+[LIST]
+[*][B]Marker editing:[/B] Choose an enabled marker, switch it between Include and Exclude, replace it without duplicates, or delete it. Unselected marker rows remain unsaved and are discarded when leaving the group or editor. Removing the last marker preserves the group's patterns; resetting a built-in group restores its matching defaults while preserving display settings.
+[*][B]Integration lifecycle:[/B] Turn Off applies across profiles and retained backups while preserving affected built-in groups' AutoCategory positions. Inactive groups are hidden in Manage Groups and Manage Tracking but retain their positions and inactivity reason in Manage AutoCategory.
+[*][B]Performance enhancement:[/B]
+[LIST]
+[*]Inventory tracking reuses inventory and group-matching work, updating changed items incrementally instead of repeatedly rescanning everything.
+[*]Large background scans and FCO marker checks run in short slices, keeping the current tracker view visible while checks finish. Marker polling stops when the tracker is hidden or on the HUD.
+[/LIST]
+[*][B]Debugging change:[/B] Two confirmed actions create ordinary custom test groups: three single-marker groups, or overlapping groups using available markers and mixed conditions. The three single-marker groups start backpack-only in the tracker. Their saved AutoCategory configuration is profile-specific and does not enable AutoCategory globally.
+[*][B]Logging change:[/B] Debugging includes diagnostic logging and a confirmed Clear action. Background events and performance samples retain only their newest entries; logging defaults off in both DEV and release, preserving existing saved choices. /ictest and Debug Key runs retain their latest ten complete reports even with logging off, with long lines stored safely. AutoCategory recovery's Log error also saves the full failure and traceback with logging off. Diagnostic format 4 protects the first recorded tracker mismatch and recent context from normal log rollover while logging continues. Archive that evidence before Clear, which removes events, samples, test reports and protected evidence; reload the UI or log out to write changes to SavedVariables.
+[*]Additional rule-cache, missing-group and FCO priority diagnostics are available in release builds as well as DEV when applicable. AutoCategory saved-data injection/removal commands now require explicit confirmation and reject profile changes before applying; verification remains read-only.
+[*][B]Saved-data change:[/B] Saved-variable schema 15 preserves the new FCO lifecycle and custom-group marker conditions. Back up SavedVariables before upgrading; builds with schemas 12 or 13 are not supported by this migration.
+[*]The Debug Key runs diagnostics without the long tracker benchmark; run /ictrackperf explicitly when needed.
+[*]Debug Key and /ictest reports include safe acceptance checks for FCO matching/editing, profile and draft behavior, quiet bulk resyncs and protected evidence. Synthetic checks use private state; live marker metadata and slot checks are read-only, with unavailable prerequisites reported as WARN.
+[/LIST]
+
 [SIZE="2"][B]1.8.1[/B][/SIZE]
 
 [LIST]

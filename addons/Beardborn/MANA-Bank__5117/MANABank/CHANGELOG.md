@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+- Character-bound check now uses the documented API (IsItemBound / GetItemBindType).
+- Code cleanup: no defensive pcall around FCO ItemSaver calls, local reference to the add-on table in language files.
+
 ## 1.0.1
 - FCO ItemSaver: uses its junk/sell protection API instead of the generic lock check; new setting "Respect FCO ItemSaver protection".
 - Manifest: minimum versions for required libraries (LibAddonMenu-2.0>=43, LibCustomMenu>=730).

@@ -50,7 +50,7 @@ QoL.claimChoices = {
 QoL.errorChoices = {
     { name = "Show",         value = "show" },
     { name = "Hide",         value = "hide" },
-    { name = "List In Chat", value = "chat" },
+    { name = "List in Chat", value = "chat" },
 }
 
 local SKIP_KEYS  = { travel = "qolSkipTravel", logout = "qolSkipLogout" }
@@ -825,16 +825,6 @@ function QoL:GetOptions()
         Page("Mounts", "mounts", "Keeps you on your mount and reminds you about riding lessons.", mounts),
         Page("Auto Claim", "claims", "Claims rewards for you as soon as they're ready.", claims),
     }
-    local function Add(submenu, group)
-        if not submenu then return end
-        if group then AddCharacterOption(submenu, group) end
-        options[#options + 1] = submenu
-    end
-    if ME.QuestTracker then Add(ME.QuestTracker:SubmenuOption(), "questTracker") end
-    if ME.Performance then
-        local performance = ME.Performance:GetOptions()
-        for i = 1, #performance do options[#options + 1] = performance[i] end
-    end
     options[#options + 1] = Page("Lua Errors", "luaErrors", "What happens when an addon has an error.", luaErrors)
 
     return {
@@ -846,6 +836,19 @@ function QoL:GetOptions()
             options = options,
         },
     }
+end
+
+function QoL:HudPages()
+    local pages = {}
+    if ME.QuestTracker then
+        local page = ME.QuestTracker:SubmenuOption()
+        if page then pages[#pages + 1] = AddCharacterOption(page, "questTracker") end
+    end
+    if ME.Performance then
+        local performance = ME.Performance:GetOptions()
+        for i = 1, #performance do pages[#pages + 1] = performance[i] end
+    end
+    return pages
 end
 
 function QoL:ItemPages()

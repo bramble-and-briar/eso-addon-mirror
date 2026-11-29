@@ -6,6 +6,7 @@ local function remember(self,button)
     local node=self:SurveyRecallNode(button.area)
     if node then button.quoteNode={index=node.index,name=node.name} end
 end
+function A:CacheSurveyQuote(button) remember(self,button) end
 local rows=A.RefreshSurveyTravelRows
 function A:RefreshSurveyTravelRows()
     rows(self)
@@ -35,9 +36,12 @@ function A:RefreshVisibleSurveyQuotes()
     self.surveyQuoteTickAt=now
     local w=self.surveyWindow
     local buttons=self.db.ui.surveyMinimized and {w.nextTravel} or w.travelButtons or {}
+    local visible={}
+    for _,button in ipairs(buttons) do visible[#visible+1]=button end
+    if w.areaTravel then visible[#visible+1]=w.areaTravel end
     local cash -- One carried-gold read for all visible paid quotes.
     local costs={}
-    for _,button in ipairs(buttons) do
+    for _,button in ipairs(visible) do
         local node=button.quoteNode
         if node and not button:IsHidden() then
             local cost=costs[node.index]

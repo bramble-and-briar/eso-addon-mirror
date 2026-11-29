@@ -1,5 +1,11 @@
--- CaracBuffDebuff : tes buffs, les debuffs de ta cible et tes propres debuffs, en blocs déplaçables
-local ADDON = "CaracBuffDebuff"
+--------------------------------------------------------------------------
+-- CaracBuffDebuff
+-- Codé par Claude AI, Anthropic selon mes spécifications et testé par moi.
+-- tes buffs, les debuffs de ta cible et tes propres debuffs, en blocs déplaçables.
+-- Aucune librairie requise.
+--------------------------------------------------------------------------
+
+local ADDON   = "CaracBuffDebuff"
 local SV_NAME = "CaracBuffDebuffSV" -- nom de la variable sauvegardée (inchangé, déclaré dans le .txt de l'addon)
 
 ------------------------------------------------------------
@@ -82,6 +88,7 @@ local CFG = {
     -- Nourriture ou boisson précise repérée par son numéro, si son icône ne contient aucun de ces termes.
     foodIds        = {
         -- [123456] = true,
+        [127596] = true, -- Bewitched Sugar Skulls, Crânes en sucre ensorcelé
     },
 
     -- VAMPIRISME (case « Vampirisme & Lycanthropie. ») : repéré par son numéro. Le niveau apparaît dans le libellé du jeu.

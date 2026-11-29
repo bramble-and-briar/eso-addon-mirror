@@ -1,12 +1,8 @@
 local ArcanumGuildHall = _G["ArcanumGuildHall"]
-local UI = ArcanumGuildHallTeleportUI
 local Teleport = ArcanumGuildHall.Teleport
+local UI = Teleport.UI
 local LAM2 = LibAddonMenu2
 local res = ArcanumGuildHallMediaRes
-
-UI.TeleportWindow = UI.TeleportWindow or {}
-UI.TeleportDetails = UI.TeleportDetails or {}
-UI.TeleportList = UI.TeleportList or {}
 
 local Window = UI.TeleportWindow
 local Details = UI.TeleportDetails
@@ -24,7 +20,7 @@ Window.FONT_FILTER = "$(BOLD_FONT)|17|soft-shadow-thin"
 Window.FONT_LOADING = "$(MEDIUM_FONT)|14|soft-shadow-thin"
 Window.FONT_HINT = "$(MEDIUM_FONT)|15|soft-shadow-thin"
 
-Window.STYLE = Window.STYLE or {
+Window.STYLE = {
     tabs = {
         active = 1.00,
         inactive = 0.48,
@@ -274,7 +270,7 @@ function Window.UpdateTeleportButton(entry)
 
     local text = ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_BUTTON_TELEPORT")
     if blockedByAvA then
-        text = (res.Ccolor3 or "") .. text .. "|r"
+        text = res.Ccolor3 .. text .. "|r"
     end
 
     button:SetText(text)
@@ -327,22 +323,13 @@ function Window.CenterFilterText(filterKey)
     local icon = filter.icon
     local label = filter.label
 
-    local controlWidth = control:GetWidth() or 93
-    local controlHeight = control:GetHeight() or 32
+    local controlWidth = control:GetWidth()
+    local controlHeight = control:GetHeight()
     local iconWidth = Window.STYLE.filters.iconSize
     local spacing = Window.STYLE.filters.spacing
     local minPad = 4
 
-    local text = label:GetText() or ""
-    local textWidth = 0
-
-    if label.GetStringWidth then
-        textWidth = math.floor(label:GetStringWidth() or 0)
-    end
-
-    if textWidth <= 0 then
-        textWidth = zo_strlen(text) * 8
-    end
+    local textWidth = zo_ceil(label:GetStringWidth(label:GetText()) / GetUIGlobalScale())
 
     local totalWidth = iconWidth + spacing + textWidth
     local availableWidth = controlWidth - (minPad * 2)
@@ -377,6 +364,7 @@ local function applyTabAlpha(tabKey, alpha)
     tab.icon:SetAlpha(alpha)
     tab.icon:SetHidden(false)
     tab.label:SetHidden(true)
+    tab.activeBg:SetHidden(UI.activeTab ~= tabKey)
 end
 
 function Window.RefreshTabs()
@@ -411,6 +399,13 @@ end
 
 local function initTabIcon(tabKey)
     local tab = Window.GetTab(tabKey)
+
+    tab.activeBg = WINDOW_MANAGER:CreateControl(nil, tab.control, CT_BACKDROP)
+    tab.activeBg:SetAnchorFill()
+    tab.activeBg:SetCenterColor(0.34, 0.48, 0.82, 0.34)
+    tab.activeBg:SetEdgeColor(0.90, 0.96, 1.00, 0.46)
+    tab.activeBg:SetHidden(true)
+    tab.icon:SetDrawLevel(1)
 
     tab.icon:ClearAnchors()
     tab.icon:SetAnchor(CENTER, tab.control, CENTER, 0, 0)
@@ -613,7 +608,7 @@ function Window.RefreshGuildTab()
 end
 
 function Window.RefreshTexts()
-    ArcanumGuildHallTeleportWindow_Title:SetText(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_WINDOW_TITLE"))
+    ArcanumGuildHallTeleportWindow_Title:SetText(res.IconAA .. " " .. ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_WINDOW_TITLE"))
     Window.GetSearchHint():SetText(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_SEARCH_PLACEHOLDER"))
     ArcanumGuildHallTeleportWindow_DetailsTitle:SetText(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_DETAILS_TITLE"))
     ArcanumGuildHallTeleportWindow_DetailsSubtitle:SetText(ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_DETAILS_SUBTITLE"))
@@ -630,7 +625,7 @@ function Window.RefreshSearchHint()
     local placeholder = Window.GetSearchHint()
     local searchBox = Window.GetSearchBox()
 
-    placeholder:SetHidden((searchBox:GetText() or "") ~= "")
+    placeholder:SetHidden((searchBox:GetText()) ~= "")
 end
 
 function Window.HideSearchHint()
@@ -706,7 +701,7 @@ function Window.SetTab(self, tabName)
 end
 
 function Window.ApplySearch(self)
-    local text = Window.GetSearchBox():GetText() or ""
+    local text = Window.GetSearchBox():GetText()
     self.searchText = text
     self.pendingSearchText = text
     List.RefreshList(self)
@@ -722,7 +717,7 @@ function Window.SoftRefresh(self)
         Teleport.MarkNodeCacheDirty()
     end
 
-    local text = Window.GetSearchBox():GetText() or ""
+    local text = Window.GetSearchBox():GetText()
     self.searchText = text
     self.pendingSearchText = text
     List.RefreshList(self)
@@ -762,7 +757,7 @@ function ArcanumGuildHall:CityTeleport(node)
         return
     end
 
-    local goldCost = Teleport.GetRecallCostSafe(node.id)
+    local goldCost = GetRecallCost(node.id)
 
     Teleport.pendingNodeRefreshAfterTravel = true
     FastTravelToNode(node.id)
@@ -775,6 +770,13 @@ function ArcanumGuildHall:InitializeTeleportModule()
     end
 
     Window.InitRefs()
+
+    Window.fragment = ZO_HUDFadeSceneFragment:New(ArcanumGuildHallTeleportWindow, nil, 0)
+    Window.fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWN then
+            refreshWindowState(true)
+        end
+    end)
 
     Teleport.RegisterInvalidationEvents()
     Teleport.MigrateFavoriteKeys()
@@ -806,10 +808,6 @@ function ArcanumGuildHall:InitializeTeleportModule()
     Window.GetTab("unknown").icon:SetTexture(res.IconPortTabUnknown)
     Window.GetTab("houses").icon:SetTexture(res.IconPortTabHouses)
     Window.GetTab("guildhouses").icon:SetTexture(res.IconPortTabGuildHouses)
-
-    ArcanumGuildHallTeleportWindow_ButtonClose:SetNormalTexture(res.IconPortCloseButtonN)
-    ArcanumGuildHallTeleportWindow_ButtonClose:SetMouseOverTexture(res.IconPortCloseButtonO)
-    ArcanumGuildHallTeleportWindow_ButtonClose:SetPressedTexture(res.IconPortCloseButtonD)
 
     ArcanumGuildHallTeleportWindow_ButtonSettings_Icon:SetTexture(res.IconOptTexture)
 
@@ -871,6 +869,8 @@ function ArcanumGuildHall:InitializeTeleportModule()
         ArcanumGuildHall:HideTeleportWindow()
     end)
 
+    ArcanumGuildHall:CreateGuideHelp(ArcanumGuildHallTeleportWindow, ArcanumGuildHallTeleportWindow_ButtonSettings, "TELEPORT_WINDOW")
+
     ArcanumGuildHallTeleportWindow_ButtonSettings_Icon:SetAlpha(0.86)
 
     ArcanumGuildHallTeleportWindow_ButtonSettings:SetHandler("OnMouseEnter", function()
@@ -907,7 +907,7 @@ function ArcanumGuildHall:InitializeTeleportModule()
     end)
 
     searchBox:SetHandler("OnTextChanged", function(selfControl)
-        UI.pendingSearchText = selfControl:GetText() or ""
+        UI.pendingSearchText = selfControl:GetText()
 
         if UI.pendingSearchText ~= "" then
             Window.HideSearchHint()
@@ -929,15 +929,14 @@ function ArcanumGuildHall:InitializeTeleportModule()
     searchBox:SetHandler("OnEscape", function(selfControl)
         selfControl:LoseFocus()
         Window.RefreshSearchHint()
-        ArcanumGuildHall:HideTeleportWindow()
         return true
     end)
 
-    EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_GUILD_SELF_JOINED", EVENT_GUILD_SELF_JOINED, function()
+    EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_GUILD_SELF_JOINED", EVENT_GUILD_SELF_JOINED_GUILD, function()
         Window.RefreshGuildTab()
     end)
 
-    EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_GUILD_SELF_LEFT", EVENT_GUILD_SELF_LEFT, function()
+    EVENT_MANAGER:RegisterForEvent(Teleport.EVENT_NAMESPACE .. "_GUILD_SELF_LEFT", EVENT_GUILD_SELF_LEFT_GUILD, function()
         Window.RefreshGuildTab()
     end)
 
@@ -982,6 +981,7 @@ end
 
 function ArcanumGuildHall:ToggleTeleportWindow()
     if ArcanumGuildHallTeleportWindow:IsHidden() then
+        self:EnsureHudScene()
         self:ShowTeleportWindow()
     else
         self:HideTeleportWindow()
@@ -996,33 +996,22 @@ function ArcanumGuildHall:ShowTeleportWindow()
     Window.RefreshTexts()
     Window.RefreshGuildTab()
 
-    if self.db then
-        UI.filters.category = self.db.lastTeleportCategoryFilter or "all"
-        UI.filters.house = self.db.lastTeleportHouseFilter or "all"
-        UI.filters.favoriteOnly = self.db.lastTeleportFavoriteOnly or false
-    else
-        UI.filters.category = UI.filters.category or "all"
-        UI.filters.house = UI.filters.house or "all"
-        UI.filters.favoriteOnly = UI.filters.favoriteOnly or false
-    end
+    UI.filters.category = self.db.lastTeleportCategoryFilter
+    UI.filters.house = self.db.lastTeleportHouseFilter
+    UI.filters.favoriteOnly = self.db.lastTeleportFavoriteOnly
 
-    local savedTab = self.db and self.db.lastTeleportTab or "network"
-
-    Window.SetTab(UI, savedTab)
-    ArcanumGuildHallTeleportWindow:SetHidden(false)
+    Window.SetTab(UI, self.db.lastTeleportTab)
+    HUD_SCENE:AddFragment(Window.fragment)
+    HUD_UI_SCENE:AddFragment(Window.fragment)
+    ArcanumGuildHallTeleportWindow:BringWindowToTop()
 
     Details.UpdateLoading(UI)
     Details.RefreshDetails(UI)
     refreshWindowState(true)
-
-    zo_callLater(function()
-        if not ArcanumGuildHallTeleportWindow:IsHidden() then
-            refreshWindowState(true)
-        end
-    end, 10)
 end
 
 function ArcanumGuildHall:HideTeleportWindow()
     Teleport.CancelPlayerBuild()
-    ArcanumGuildHallTeleportWindow:SetHidden(true)
+    HUD_SCENE:RemoveFragment(Window.fragment)
+    HUD_UI_SCENE:RemoveFragment(Window.fragment)
 end

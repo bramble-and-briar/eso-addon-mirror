@@ -148,7 +148,7 @@ function A:ResetSession()
     self.refiningPending=nil; self.refiningBuild=nil
     reset(self); self:RefiningState().current=fresh()
 end
--- Never let processing results leak into gathering or fishing.
+-- Never let processing results leak into gathering, fishing or live farm value.
 local loot=A.Loot
 function A:Loot(...)
     if self.refiningPending then return end

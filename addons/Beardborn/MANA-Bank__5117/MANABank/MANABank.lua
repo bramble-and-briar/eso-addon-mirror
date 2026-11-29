@@ -12,7 +12,7 @@ local L = BR.L
 
 BR.name = "MANABank"
 BR.displayName = "MANA Bank"
-BR.version = "1.0.1"
+BR.version = "1.0.2"
 BR.author = "Beardborn"
 
 local SV_VERSION = 1
@@ -163,7 +163,8 @@ end
 local function IsBankable(bagId, slotIndex)
     if IsItemJunk(bagId, slotIndex) then return false end  -- junk stays in the inventory
     if IsItemStolen(bagId, slotIndex) then return false end
-    if IsItemBoundToCharacter and IsItemBoundToCharacter(bagId, slotIndex) then return false end
+    -- character-bound items cannot be stored in the bank
+    if IsItemBound(bagId, slotIndex) and GetItemBindType(bagId, slotIndex) == BIND_TYPE_ON_PICKUP_BACKPACK then return false end
     return true
 end
 
@@ -180,18 +181,14 @@ local function IsFCOISProtected(bagId, slotIndex, action)
     for _, fnName in ipairs(FCOIS_API[action] or {}) do
         local fn = FCOIS[fnName]
         if fn then
-            local ok, locked
             if fnName == "IsDeconstructionLocked" then
-                ok, locked = pcall(fn, bagId, slotIndex, nil)  -- nil: FCOIS also checks jewelry itself
-            else
-                ok, locked = pcall(fn, bagId, slotIndex)
+                return fn(bagId, slotIndex, nil) == true  -- nil: FCOIS also checks jewelry itself
             end
-            return ok and locked == true
+            return fn(bagId, slotIndex) == true
         end
     end
     if FCOIS.IsMarked then
-        local ok, marked = pcall(FCOIS.IsMarked, bagId, slotIndex, -1)
-        return ok and marked == true
+        return FCOIS.IsMarked(bagId, slotIndex, -1) == true
     end
     return false
 end

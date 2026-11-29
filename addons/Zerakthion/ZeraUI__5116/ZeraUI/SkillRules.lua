@@ -1,8 +1,9 @@
 -- Curated exact effect IDs. Only
 -- ability-specific observations override native duration; common Major/Minor
 -- buffs, set procs, ambiguous scribing affixes and channels are excluded.
-ZeraUISkillRules={duration={},stacks={},singleTarget={}}
-local R=ZeraUISkillRules
+ZeraUI=ZeraUI or {}
+local R={duration={},stacks={},singleTarget={}}
+ZeraUI.SkillRules=R
 -- Persistent placed areas own one cast timer, not a timer for each victim.
 -- Explicit identities also protect weapon variants that report Area rather
 -- than Ground in the tooltip. Triggered traps/runes are intentionally absent.

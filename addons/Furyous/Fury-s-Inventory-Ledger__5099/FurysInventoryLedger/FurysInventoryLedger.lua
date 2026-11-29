@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "1.8.1"
+FIL.version = "1.8.3"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -919,6 +919,8 @@ local function BuildSettings()
           tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
           func = function() RequestOpenUnsafeURL(FIL.toolsUrl) end },
     }
+    -- 1.8.3: the Command Center tiles' settings, when the Command Center is installed (CommandCenter.lua)
+    if FIL.CommandCenterOptions then FIL.CommandCenterOptions(options) end
     FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end
     LAM:RegisterOptionControls("FurysInventoryLedgerSettings", options)
 end
@@ -1059,6 +1061,7 @@ FIL.Msg           = Msg
 function FIL.GetAccount() return acct end
 function FIL.GetAllAccounts() return SV.accounts end
 function FIL.TooltipWanted() return SV.settings.tooltip end
+function FIL.GetSettings() return SV.settings end
 
 ------------------------------------------------------------------------------
 -- Init

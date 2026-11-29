@@ -49,6 +49,7 @@ function BEV:CreateUI()
     self.headerBg = header:GetNamedChild("Bg")
     self.headerAccent = header:GetNamedChild("Accent")
     self.headerName = header:GetNamedChild("Name")
+    self.headerLock = header:GetNamedChild("Lock")
 
     self.groups = {
         buff = { kind = "Buff", container = content:GetNamedChild("Buffs"), slots = {}, list = {}, visible = 0 },
@@ -116,6 +117,9 @@ end
 -- Slots
 ---------------------------------------------------------------------------
 
+-- How bright the border track stays while the timer line is drawn over it.
+local TRACK_ALPHA = 0.3
+
 local function styleSlotChrome(self, slot)
     local edge = self.sv.borderSize
     local timerSize = self.fontSize
@@ -124,15 +128,15 @@ local function styleSlotChrome(self, slot)
     slot.border:SetEdgeTexture("", 1, 1, edge, 0)
     slot.border:SetCenterColor(0, 0, 0, 0.8)
 
-    for _, child in ipairs({ slot.icon, slot.sweep }) do
-        child:ClearAnchors()
-        child:SetAnchor(TOPLEFT, slot, TOPLEFT, edge, edge)
-        child:SetAnchor(BOTTOMRIGHT, slot, BOTTOMRIGHT, -edge, -edge)
-    end
+    slot.icon:ClearAnchors()
+    slot.icon:SetAnchor(TOPLEFT, slot, TOPLEFT, edge, edge)
+    slot.icon:SetAnchor(BOTTOMRIGHT, slot, BOTTOMRIGHT, -edge, -edge)
 
     slot.timer:SetFont(fontString("$(BOLD_FONT)", timerSize, "soft-shadow-thick"))
     slot.count:SetFont(fontString("$(BOLD_FONT)", countSize, "soft-shadow-thick"))
     slot.count:SetColor(self:UnpackColor(self.sv.stackColor))
+
+    slot.lineKey = nil
 end
 
 function BEV:AcquireSlot(group, index)
@@ -145,12 +149,13 @@ function BEV:AcquireSlot(group, index)
         "BetterEffectViewer_SlotTemplate")
     slot.icon = slot:GetNamedChild("Icon")
     slot.border = slot:GetNamedChild("Border")
-    slot.sweep = slot:GetNamedChild("Sweep")
+    slot.timeline = slot:GetNamedChild("Timeline")
+    slot.segments = {}
+    for i = 1, 5 do
+        slot.segments[i] = slot.timeline:GetNamedChild("Seg" .. i)
+    end
     slot.timer = slot:GetNamedChild("Timer")
     slot.count = slot:GetNamedChild("Count")
-    if slot.sweep.SetFillColor then
-        slot.sweep:SetFillColor(0, 0, 0, 0.6)
-    end
 
     styleSlotChrome(self, slot)
     group.slots[index] = slot
@@ -160,9 +165,50 @@ end
 
 local function clearSlot(slot)
     slot.effect = nil
-    slot.sweepEnd = nil
+    slot.showLine = false
     slot.isFlashing = false
     slot:SetHidden(true)
+end
+
+-- Sets the timer line colour. The border underneath stays as a dim track.
+function BEV:SetSlotLineColor(slot, r, g, b, a)
+    for i = 1, 5 do
+        slot.segments[i]:SetColor(r, g, b, a)
+    end
+end
+
+-- Draws the perimeter line for `fraction` (0..1) of the effect left. The line
+-- starts at top centre and runs clockwise, so it retracts anticlockwise back
+-- towards the top as time runs out. Only touches controls when a pixel changes.
+function BEV:UpdateSlotLine(slot, fraction)
+    local side = self.iconSize
+    local thickness = self.sv.timerLineThickness
+    local length = math.floor(fraction * 4 * side + 0.5)
+    local key = length * 4096 + side * 8 + thickness
+    if slot.lineKey == key then
+        return
+    end
+    slot.lineKey = key
+
+    local half = side / 2
+    local spans = { half, side, side, side, half }
+    local left = length
+    for i = 1, 5 do
+        local segment = slot.segments[i]
+        local span = math.min(left, spans[i])
+        left = left - span
+        if span <= 0 then
+            segment:SetHidden(true)
+        else
+            segment:SetHidden(false)
+            -- Odd segments run horizontally (top, bottom); even ones vertically.
+            if i == 2 or i == 4 then
+                segment:SetDimensions(thickness, span)
+            else
+                segment:SetDimensions(span, thickness)
+            end
+        end
+    end
 end
 
 local function setupSlot(self, slot, effect, now)
@@ -185,30 +231,49 @@ local function setupSlot(self, slot, effect, now)
     slot.count:SetText(effect.stackCount > 1 and tostring(effect.stackCount) or "")
 
     local borderColor, timerColor = self:GetColorsForEffect(effect)
+    local r, g, b, a = self:UnpackColor(borderColor)
     slot.baseBorderColor = borderColor
     slot.baseTimerColor = timerColor
-    slot.border:SetEdgeColor(self:UnpackColor(borderColor))
     slot.timer:SetColor(self:UnpackColor(timerColor))
     slot.isFlashing = false
     slot.lastTimerText = nil
 
-    -- Radial sweep, restarted only when the effect is (re)applied.
-    local sweep = slot.sweep
-    if sv.showDurationSweep and not effect.isPermanent and effect.endTime > now then
-        if slot.sweepEnd ~= effect.endTime or slot.sweepKey ~= effect.key then
-            local durationMs = math.max(1, (effect.endTime - effect.startTime) * 1000)
-            local remainingMs = (effect.endTime - now) * 1000
-            sweep:StartCooldown(remainingMs, durationMs, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
-            slot.sweepEnd = effect.endTime
-            slot.sweepKey = effect.key
-        end
-        sweep:SetHidden(false)
+    -- Timed effects get the perimeter line in the border colour over a dim track;
+    -- permanent ones (or with the line turned off) get a solid border.
+    slot.showLine = sv.showDurationSweep and not effect.isPermanent and effect.endTime > effect.startTime
+    if slot.showLine then
+        slot.border:SetEdgeColor(r, g, b, a * TRACK_ALPHA)
+        self:SetSlotLineColor(slot, r, g, b, a)
+        self:UpdateSlotLine(slot, self:GetEffectFraction(effect, now))
+        slot.timeline:SetHidden(false)
     else
-        sweep:SetHidden(true)
-        slot.sweepEnd = nil
+        slot.border:SetEdgeColor(r, g, b, a)
+        slot.timeline:SetHidden(true)
     end
 
     slot:SetHidden(false)
+end
+
+function BEV:GetEffectFraction(effect, now)
+    local duration = effect.endTime - effect.startTime
+    if duration <= 0 then
+        return 0
+    end
+    return zo_clamp((effect.endTime - now) / duration, 0, 1)
+end
+
+-- Advances every visible timer line. Cheap enough to run every tick because
+-- UpdateSlotLine skips slots whose line length hasn't changed by a pixel.
+function BEV:UpdateTimerLines(now)
+    for _, group in pairs(self.groups) do
+        local slots = group.slots
+        for i = 1, group.visible do
+            local slot = slots[i]
+            if slot.showLine and slot.effect then
+                self:UpdateSlotLine(slot, self:GetEffectFraction(slot.effect, now))
+            end
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -235,15 +300,20 @@ function BEV:SetHeaderText(text, color)
     -- Measure at full width, then shrink the plate to fit the name.
     header:SetWidth(HEADER_MAX_WIDTH)
     label:SetText(text)
-    local width = zo_clamp(label:GetTextWidth() + HEADER_PADDING, HEADER_MIN_WIDTH, HEADER_MAX_WIDTH)
+    -- Leave room on both sides for the lock icon so the name stays centred.
+    local lockRoom = self.headerLocked and 36 or 0
+    local width = zo_clamp(label:GetTextWidth() + HEADER_PADDING + lockRoom, HEADER_MIN_WIDTH, HEADER_MAX_WIDTH)
     header:SetWidth(width)
 
     local r, g, b = color[1], color[2], color[3]
     label:SetColor(r, g, b, 1)
     self.headerAccent:SetColor(r, g, b, 0.9)
+    self.headerLock:SetColor(r, g, b, 1)
+    self.headerLock:SetHidden(not self.headerLocked)
 end
 
 function BEV:UpdateTargetHeader(unitTag)
+    self.headerLocked = self.lockedUnitId ~= nil
     self:SetHeaderStale(false)
     if unitTag then
         local name = zo_strformat(SI_UNIT_NAME, GetUnitName(unitTag))
@@ -276,7 +346,6 @@ function BEV:RefreshAppearance()
     for _, group in pairs(self.groups) do
         for _, slot in ipairs(group.slots) do
             styleSlotChrome(self, slot)
-            slot.sweepEnd = nil
         end
         group.positionKey = nil
     end

@@ -1,0 +1,32 @@
+## APIVersion: 101051
+## Title: FastReset
+## Description: Reset instances faster
+## Author: FiNk3--F13--
+## Version: 1.0.4
+## AddOnVersion: 2026112903
+## SavedVariables: FastResetVars
+## DependsOn: LibHarvensAddonSettings>=20103 LibGroupBroadcast>=95 LibRadialMenu
+
+lang/en.lua
+lang/$(language).lua
+
+globals/globals.lua
+modules/util/util.lua
+modules/util/ultihome.lua
+modules/platform.lua
+modules/resetQueue.lua
+modules/exitRoute.lua
+
+logic/leader.lua
+logic/member.lua
+logic/shared.lua
+
+modules/share/dataShare.lua
+
+modules/cmd/cmd.lua
+modules/cmd/bindings.xml
+
+modules/menu/menu.lua
+
+FastReset.lua
+

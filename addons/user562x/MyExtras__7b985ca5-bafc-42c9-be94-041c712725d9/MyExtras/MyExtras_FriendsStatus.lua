@@ -110,9 +110,31 @@ end
 
 local function RawCharacter(friendIndex)
     if not GetFriendCharacterInfo then return "" end
-    local hasCharacter, characterName = GetFriendCharacterInfo(friendIndex)
+    local hasCharacter, characterName, _, _, alliance = GetFriendCharacterInfo(friendIndex)
     if not hasCharacter or type(characterName) ~= "string" then return "" end
-    return characterName
+    return characterName, alliance
+end
+
+local function AllianceText(text, alliance)
+    if not alliance or alliance == ALLIANCE_NONE or not GetAllianceColor then return text end
+    local color = GetAllianceColor(alliance)
+    if not color then return text end
+    return "|c" .. color:ToHex() .. text .. "|r"
+end
+
+local function NameText(displayName, alliance)
+    local decorated = displayName
+    if IsDecoratedDisplayName and not IsDecoratedDisplayName(displayName) then
+        decorated = DecorateDisplayName(displayName)
+    end
+    local shown = ZO_FormatUserFacingDisplayName and ZO_FormatUserFacingDisplayName(decorated) or decorated
+    return "[" .. AllianceText(shown, alliance) .. "]"
+end
+
+local function GuildTag(guildId)
+    local name = GetGuildName(guildId)
+    if not GetGuildAlliance then return name end
+    return AllianceText(name, GetGuildAlliance(guildId))
 end
 
 local function SetCharacter(entry, raw)
@@ -137,52 +159,73 @@ local function Line(text, online, tag)
     return ME:ChatPrefix(tag or CHAT_FEATURE) .. icon .. text
 end
 
-local function Print(text)
+local function LatestChatEntry()
+    local entries = CHAT_MENU_GAMEPAD and CHAT_MENU_GAMEPAD.messageEntries
+    if type(entries) ~= "table" then return nil end
+    return entries[#entries]
+end
+
+local function Print(text, displayName)
+    local before = LatestChatEntry()
     ME:Chat(text)
+    if not displayName or displayName == "" then return end
+    local entry = LatestChatEntry()
+    if entry and entry ~= before and type(entry.data) == "table" and not entry.data.fromDisplayName then
+        if IsDecoratedDisplayName and not IsDecoratedDisplayName(displayName) then
+            displayName = DecorateDisplayName(displayName)
+        end
+        entry.data.fromDisplayName = displayName
+    end
 end
 
 --------------------------------------------------
 -- Messages
 --------------------------------------------------
-local function PrintStatus(displayName, characterName, online, tag)
+local function PrintStatus(displayName, characterName, online, tag, alliance)
     local sv = SV()
     if online and not sv.friendsStatusOnline then return end
     if not online and not sv.friendsStatusOffline then return end
 
-    local nameLink = ZO_LinkHandler_CreateDisplayNameLink(displayName)
+    local name = NameText(displayName, alliance)
     if sv.friendsStatusCharacter and characterName ~= "" then
-        Print(Line(zo_strformat(online and ONLINE_CHARACTER_TEXT or OFFLINE_CHARACTER_TEXT, nameLink, characterName), online, tag))
+        local character = AllianceText(characterName, alliance)
+        Print(Line(zo_strformat(online and ONLINE_CHARACTER_TEXT or OFFLINE_CHARACTER_TEXT, name, character), online, tag), displayName)
     else
-        Print(Line(zo_strformat(online and ONLINE_TEXT or OFFLINE_TEXT, nameLink), online, tag))
+        Print(Line(zo_strformat(online and ONLINE_TEXT or OFFLINE_TEXT, name), online, tag), displayName)
     end
 end
 
-local function PrintSwitch(displayName, characterName, tag)
+local function PrintSwitch(displayName, characterName, tag, alliance)
     if not SV().friendsStatusCharacter then return end
-    Print(Line(zo_strformat(SWITCH_TEXT, ZO_LinkHandler_CreateDisplayNameLink(displayName), characterName), nil, tag))
+    local name = NameText(displayName, alliance)
+    Print(Line(zo_strformat(SWITCH_TEXT, name, AllianceText(characterName, alliance)), nil, tag), displayName)
 end
 
 local function Track(displayName, state, silent)
-    local online, raw, report, tag = state.online, state.raw, state.report, state.tag
+    local online, raw, report, tag, alliance = state.online, state.raw, state.report, state.tag, state.alliance
     local entry = people[displayName]
     if not entry then
-        entry = { online = online, raw = nil, character = "", tag = tag }
+        entry = { online = online, raw = nil, character = "", tag = tag, alliance = alliance }
         SetCharacter(entry, raw)
         people[displayName] = entry
     elseif entry.online ~= online then
         if online then
             entry.tag = tag
             SetCharacter(entry, raw)
-            if report and not silent then PrintStatus(displayName, entry.character, true, entry.tag) end
+            if alliance then entry.alliance = alliance end
+            if report and not silent then PrintStatus(displayName, entry.character, true, entry.tag, entry.alliance) end
         else
-            if report and not silent then PrintStatus(displayName, entry.character, false, entry.tag) end
+            if report and not silent then PrintStatus(displayName, entry.character, false, entry.tag, entry.alliance) end
             SetCharacter(entry, "")
         end
         entry.online = online
     elseif online and raw ~= "" and raw ~= entry.raw then
         local hadCharacter = entry.character ~= ""
         SetCharacter(entry, raw)
-        if hadCharacter and report and not silent then PrintSwitch(displayName, entry.character, entry.tag) end
+        if alliance then entry.alliance = alliance end
+        if hadCharacter and report and not silent then PrintSwitch(displayName, entry.character, entry.tag, entry.alliance) end
+    elseif online and alliance and not entry.alliance then
+        entry.alliance = alliance
     end
     entry.seen = checkId
 end
@@ -197,10 +240,13 @@ local function ReadFriends(states)
         local displayName, _, status = GetFriendInfo(friendIndex)
         if type(displayName) == "string" and displayName ~= "" then
             local online = status ~= nil and status ~= PLAYER_STATUS_OFFLINE
+            local raw, alliance = "", nil
+            if online then raw, alliance = RawCharacter(friendIndex) end
             states[displayName] = {
-                online = online,
-                raw    = online and RawCharacter(friendIndex) or "",
-                report = not showFavorites or IsFavorite(displayName),
+                online   = online,
+                raw      = raw or "",
+                alliance = alliance,
+                report   = not showFavorites or IsFavorite(displayName),
             }
         end
     end
@@ -223,9 +269,9 @@ end
 
 local function RawMemberCharacter(guildId, memberIndex)
     if not GetGuildMemberCharacterInfo then return "" end
-    local hasCharacter, characterName = GetGuildMemberCharacterInfo(guildId, memberIndex)
+    local hasCharacter, characterName, _, _, alliance = GetGuildMemberCharacterInfo(guildId, memberIndex)
     if not hasCharacter or type(characterName) ~= "string" then return "" end
-    return characterName
+    return characterName, alliance
 end
 
 function FS:ReadGuilds(states)
@@ -235,24 +281,28 @@ function FS:ReadGuilds(states)
         local guildId = GetGuildId(guildIndex)
         local favorites = guildId and all[tostring(guildId)]
         if type(favorites) == "table" then
-            local tag = GetGuildName(guildId)
+            local tag = GuildTag(guildId)
             for displayName in pairs(favorites) do
                 local memberIndex = GetGuildMemberIndexFromDisplayName(guildId, displayName)
                 if memberIndex then
                     local _, _, _, status = GetGuildMemberInfo(guildId, memberIndex)
                     local online = status ~= nil and status ~= PLAYER_STATUS_OFFLINE
-                    local raw = online and RawMemberCharacter(guildId, memberIndex) or ""
+                    local raw, alliance = "", nil
+                    if online then raw, alliance = RawMemberCharacter(guildId, memberIndex) end
+                    raw = raw or ""
                     local state = states[displayName]
                     if not state then
-                        states[displayName] = { online = online, raw = raw, report = true, tag = tag }
+                        states[displayName] = { online = online, raw = raw, alliance = alliance, report = true, tag = tag }
                     else
                         state.report = true
                         if online and not state.online then
                             state.online = true
                             state.raw = raw
+                            state.alliance = alliance
                             state.tag = tag
                         elseif online and state.raw == "" then
                             state.raw = raw
+                            state.alliance = state.alliance or alliance
                         end
                     end
                 end
@@ -492,10 +542,13 @@ local function SystemColor()
 end
 
 local function SampleText(online)
+    local alliance = GetUnitAlliance and GetUnitAlliance("player")
+    local name = NameText(SAMPLE_NAME, alliance)
     if SV().friendsStatusCharacter then
-        return Line(zo_strformat(online and ONLINE_CHARACTER_TEXT or OFFLINE_CHARACTER_TEXT, SAMPLE_NAME, SAMPLE_CHARACTER), online)
+        local character = AllianceText(SAMPLE_CHARACTER, alliance)
+        return Line(zo_strformat(online and ONLINE_CHARACTER_TEXT or OFFLINE_CHARACTER_TEXT, name, character), online)
     end
-    return Line(zo_strformat(online and ONLINE_TEXT or OFFLINE_TEXT, SAMPLE_NAME), online)
+    return Line(zo_strformat(online and ONLINE_TEXT or OFFLINE_TEXT, name), online)
 end
 
 local function Sample(online)
@@ -526,7 +579,8 @@ function FS:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.friendsStatusEnabled,
-                    tooltip = "Shows a message in chat when a friend or guild favorite comes online or goes offline.",
+                    tooltip = "Shows a message in chat when a friend or guild favorite comes online or goes offline. "
+                       .. "Highlight one in text chat and press Select to see that player's options.",
                     getFunc = function() return SV().friendsStatusEnabled end,
                     setFunc = function(val)
                         SV().friendsStatusEnabled = val

@@ -66,6 +66,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ESO Assistant by ESO-hub.com](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ESO-Hub/ESO-Assistant-by-ESO-hub.com__3b053cc9-5963-4eb9-96b7-de3d29a5fa8b) | ESO-Hub | Console | — |
 | [ESO Build Tracker - Prototype](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ItsCraniBaby1/ESO-Build-Tracker---Prototype__23c4dbd3-8273-4fc3-8416-f6c79eeb76ab) | ItsCraniBaby1 | Console | — |
 | [ESO Calendar Reborn: RP Edition](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Priapia/ESO-Calendar-Reborn-RP-Edition__1685) | Priapia | PC / Mac | 1.0 |
+| [ESO Character Audit (ECA)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheMentor/ESO-Character-Audit-ECA__5132) | TheMentor | PC / Mac | 8.1.0 |
 | [ESO Combat Lock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/solaegis/ESO-Combat-Lock__4754) | solaegis | PC / Mac | 1.2.0 |
 | [ESO combat watch (console only)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Stormy/ESO-combat-watch-console-only__5043) | Stormy | PC / Mac | 1.0 |
 | [ESO Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khazaril/ESO-Companion__cbd43537-05b7-405f-b75d-511a3ceb083b) | Khazaril | Console | — |

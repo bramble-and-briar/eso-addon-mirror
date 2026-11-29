@@ -5,18 +5,22 @@
 ; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
 ## Title: ArcanumGuildHall
-## APIVersion: 101050
+## APIVersion: 101051 101052
 ## Author: Niwasaka
-## Description: A guild add-on for the Arcanum Artis guild with several useful features. Required libraries: LibAddonMenu-2.0, LibCustomMenu, LibNotification, LibMediaProvider.
-## Version: 1.22.0
+## Description: A guild add-on for the Arcanum Artis guild with several useful features. Required libraries: LibAddonMenu-2.0, LibCustomMenu, LibNotification, LibMediaProvider. Optional: LibGroupBroadcast.
+## Version: 1.23.0
+## AddOnVersion: 12300
 
-## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730 LibNotification>=15 LibMediaProvider>=37
+## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730 LibNotification>=15 LibMediaProvider>=39
+## OptionalDependsOn: LibGroupBroadcast>=20
 ## SavedVariables: ArcanumArtisSavedVars
 
 data/media.lua
 
 modules/Clock/Clock.xml
+modules/Callouts/Callouts.xml
 modules/Changelog/Changelog.xml
+modules/Guide/Guide.xml
 modules/Teleport/TeleportWindow.xml
 modules/Tomes/TomesWindow.xml
 modules/Challenges/ChallengesWindow.xml
@@ -29,6 +33,7 @@ Settings.lua
 data/pledges.lua
 
 modules/Clock/Clock.lua
+modules/Callouts/Callouts.lua
 modules/Clock/Timezone.lua
 
 modules/Teleport/GuildHouses.lua
@@ -46,6 +51,7 @@ modules/Chat/ChatTools.lua
 modules/Chat/ChatWelcome.lua
 
 modules/Changelog/Changelog.lua
+modules/Guide/Guide.lua
 
 modules/Challenges/Quests.lua
 modules/Challenges/ChallengesWindow.lua

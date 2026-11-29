@@ -979,6 +979,11 @@ AbilityIconsFramework.REPLACEMENT_ICONS = {
     "consumable_potion_004_type_005.dds",
     "consumable_potion_006_type_005.dds",
     "consumable_potion_007_type_005.dds",
+    "consumable_potion_011_type_001.dds",
+    "consumable_potion_011_type_002.dds",
+    "consumable_potion_011_type_003.dds",
+    "consumable_potion_011_type_004.dds",
+    "consumable_potion_011_type_005.dds",
     "u38_ability_armor_ultimatetransfer.dds",
 
     -- -------------------------------------------------------------------------

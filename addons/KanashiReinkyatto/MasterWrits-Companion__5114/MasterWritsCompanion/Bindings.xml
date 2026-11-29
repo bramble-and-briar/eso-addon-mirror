@@ -2,7 +2,7 @@
   <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
     <Category name="MasterWrits Companion">
       <Action name="MWB_TOGGLE">
-        <Down>MWC.UI.Toggle()</Down>
+        <Down>MasterWritsCompanion.UI.Toggle()</Down>
       </Action>
     </Category>
   </Layer>

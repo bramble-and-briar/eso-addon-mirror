@@ -1608,7 +1608,7 @@ function GF:SubmenuOption()
             },
             {
                 type    = "toggle",
-                name    = "Close On Join",
+                name    = "Close on Join",
                 preset  = "YES_NO",
                 default = DEFAULTS.groupFinderCloseOnJoin,
                 tooltip = "Turns Group Finder off when you join a group.",

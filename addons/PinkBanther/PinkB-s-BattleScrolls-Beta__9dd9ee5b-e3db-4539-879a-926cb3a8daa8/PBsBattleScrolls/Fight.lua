@@ -6,15 +6,17 @@ local ADDON = PBsBattleScrolls
 --
 -- WHEN A FIGHT IS
 --   It starts with the first damage the player or a pet deals to anything but the player, or with
---   the first heal while the player is in combat. It ends when the player has been out of combat
---   for `endSec` seconds after the last event, or when nothing has happened for `idleSec` seconds
---   (in PvP the game can keep a player "in combat" for a long time), or at a loading screen.
+--   the first heal while the player is in combat. It goes on as long as the GAME says the player is
+--   in combat (EVENT_PLAYER_COMBAT_STATE), and ends once nobody has been fighting for `endSec`
+--   seconds: not the player, not a group member nearby, not a boss, not the companion (a dead player
+--   is out of combat while the rest still fight). Also at a loading screen, and when the game keeps
+--   the player "in combat" without a hit or heal for `stuckSec` seconds (PvP).
 --   Its length is the ACTIVE time, first event to last event, as other meters count it; a fight
 --   shorter than `minSecs` is not kept.
 --
 -- WHAT IS COUNTED
---   damage   EVENT_COMBAT_EVENT, source the player or a pet: direct hits, crits, damage over time
---            ticks, damage that hit a block or a shield. Per ability (total, hits, crits, biggest)
+--   damage   EVENT_COMBAT_EVENT, source the player, a pet or the companion (all the player's): direct
+--            hits, crits, damage over time ticks, damage that hit a block or a shield. Per ability (total, hits, crits, biggest)
 --            and per target.
 --   healing  the same events' heal results. hitValue is taken as the heal that landed and overflow
 --            as the overheal (unmeasured on console; /pbbs debug shows the raw numbers).
@@ -322,12 +324,16 @@ function fights:Open(now)
     return fight
 end
 
-function fights:Close(now)
+-- why: "out" (nobody in combat for endSec), "idle" (in combat with nothing for stuckSec),
+-- "load" (loading screen), "cmd" (/pbbs end), "off" (recording switched off); kept in the record so a split fight shows what ended it.
+function fights:Close(now, why)
     local fight = self.live
     if not fight then
         return nil
     end
     self.live = nil
+    fight.endWhy = why
+    fight.endDead = type(IsUnitDead) == "function" and IsUnitDead("player") or nil
     local record = self:Fold(fight)
     self.lastClosed = record
     self.closedAt = now or Now()
@@ -349,6 +355,43 @@ function fights:Close(now)
     return record
 end
 
+-- The fight is held open while somebody else still fights it, up to this long without a hit from
+-- the player (a member stuck in combat elsewhere must not keep it forever).
+fights.HOLD_MAX_SECONDS = 300
+
+local function IsPlayer(tag)
+    if type(AreUnitsEqual) == "function" then
+        return AreUnitsEqual(tag, "player")
+    end
+    return tag == "player"
+end
+
+-- Somebody else still fights: a group member near the player (the player may be the one who is
+-- down: dead players are out of combat), a boss, or the companion. Returns "group", "boss",
+-- "companion" or nil.
+function fights.OthersFighting()
+    if type(IsUnitInCombat) ~= "function" then
+        return nil
+    end
+    local size = type(GetGroupSize) == "function" and GetGroupSize() or 0
+    if size > 1 then
+        for index = 1, size do
+            local tag = GetGroupUnitTagByIndex(index)
+            if tag and not IsPlayer(tag) and IsUnitOnline(tag) and IsUnitInGroupSupportRange(tag) and IsUnitInCombat(tag) then
+                return "group"
+            end
+        end
+    end
+    if ADDON.bosses and ADDON.bosses.Fighting() then
+        return "boss"
+    end
+    -- solo: the companion still fights
+    if type(DoesUnitExist) == "function" and DoesUnitExist("companion") and IsUnitInCombat("companion") then
+        return "companion"
+    end
+    return nil
+end
+
 function fights:Tick(now)
     local fight = self.live
     if not fight then
@@ -357,15 +400,47 @@ function fights:Tick(now)
     ExpireEffects(fight, now)
     local sv = ADDON.sv
     local idle = now - fight.lastT
-    if (not self.inCombat and idle >= sv.endSec) or idle >= sv.idleSec then
-        self:Close(now)
-    elseif ADDON.group then
+    if self.inCombat then
+        -- the game says the fight goes on; only a player kept "in combat" with nothing happening ends it
+        if idle >= sv.stuckSec then
+            fight.endIdle = idle
+            self:Close(now, "idle")
+            return
+        end
+    else
+        local by = idle < fights.HOLD_MAX_SECONDS and fights.OthersFighting() or nil
+        if by then
+            -- held: somebody still fights; the longest the player was out meanwhile, and who held it
+            fight.busyT = now
+            local out = now - math.max(fight.lastT, self.outSince or 0)
+            if out > (fight.held or 0) then
+                fight.held, fight.heldBy = out, by
+            end
+        elseif now - math.max(fight.busyT or 0, fight.lastT, self.outSince or 0) >= sv.endSec then
+            -- nobody has fought for endSec: since the player left combat, the last hit, or the hold
+            fight.endIdle = idle
+            self:Close(now, "out")
+            return
+        end
+    end
+    if ADDON.group then
         ADDON.group:OnFightTick(fight, now)
     end
 end
 
 function fights:SetCombat(inCombat)
-    self.inCombat = inCombat and true or false
+    inCombat = inCombat and true or false
+    -- how often the game took the player out of combat during the fight (death, mechanics)
+    if self.live and self.inCombat and not inCombat then
+        self.live.drops = (self.live.drops or 0) + 1
+    end
+    -- when the player left combat: the end is counted from here
+    if inCombat then
+        self.outSince = nil
+    elseif self.inCombat or not self.outSince then
+        self.outSince = Now()
+    end
+    self.inCombat = inCombat
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -389,6 +464,15 @@ local function TargetName(raw)
     return name
 end
 
+-- Whose skill it is, for the name's suffix on the screen.
+local function Mark(entry, from)
+    if from == "pet" then
+        entry.pet = true
+    elseif from == "comp" then
+        entry.comp = true
+    end
+end
+
 local function Ability(list, fight, abilityId, name)
     local entry = list[abilityId]
     if not entry then
@@ -403,7 +487,8 @@ local function Ability(list, fight, abilityId, name)
     return entry
 end
 
-function fights:Damage(abilityId, name, hit, kind, targetName, fromPet, slotType)
+-- from: nil the player, "pet" a pet, "comp" the companion.
+function fights:Damage(abilityId, name, hit, kind, targetName, from, slotType)
     counters.dmg = counters.dmg + 1
     local now = Now()
     local fight = self.live or self:Open(now)
@@ -423,15 +508,13 @@ function fights:Damage(abilityId, name, hit, kind, targetName, fromPet, slotType
     if hit > entry.max then
         entry.max = hit
     end
-    if fromPet then
-        entry.pet = true
-    end
+    Mark(entry, from)
     local target = TargetName(targetName)
     fight.dmgTgt[target] = (fight.dmgTgt[target] or 0) + hit
     if not kind.shield then
         fight.hpDmg[target] = (fight.hpDmg[target] or 0) + hit
     end
-    if not fromPet then
+    if not from then
         if slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK then
             fight.la = fight.la + 1
         elseif slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK then
@@ -441,7 +524,7 @@ function fights:Damage(abilityId, name, hit, kind, targetName, fromPet, slotType
 end
 
 -- targetKind: "self", "group" or "other".
-function fights:Heal(abilityId, name, hit, over, kind, targetName, targetKind, fromPet)
+function fights:Heal(abilityId, name, hit, over, kind, targetName, targetKind, from)
     counters.heal = counters.heal + 1
     local now = Now()
     local fight = self.live
@@ -473,9 +556,7 @@ function fights:Heal(abilityId, name, hit, over, kind, targetName, targetKind, f
     if hit > entry.max then
         entry.max = hit
     end
-    if fromPet then
-        entry.pet = true
-    end
+    Mark(entry, from)
     local target = TargetName(targetName)
     local row = fight.healTgt[target]
     if not row then
@@ -548,12 +629,16 @@ function fights:Fold(fight, endT)
         dmg = fight.dmg, dmgHits = fight.dmgHits, dmgCrits = fight.dmgCrits,
         heal = fight.heal, over = fight.over, healHits = fight.healHits, healCrits = fight.healCrits,
         la = fight.la, ha = fight.ha, castN = fight.castN, serial = fight.serial,
+        -- how it ended (nil while live): reason, seconds since the last hit, combat drops, longest hold
+        endWhy = fight.endWhy, endIdle = fight.endIdle and math.floor(fight.endIdle + 0.5) or nil,
+        endDead = fight.endDead or nil, drops = fight.drops,
+        held = fight.held and math.floor(fight.held + 0.5) or nil, heldBy = fight.heldBy,
     }
 
     local list = {}
     for _, entry in pairs(fight.dmgAb) do
         list[#list + 1] = { id = entry.id, name = entry.name, total = entry.total, hits = entry.hits, crits = entry.crits,
-            ticks = entry.ticks, max = entry.max, pet = entry.pet, set = entry.set }
+            ticks = entry.ticks, max = entry.max, pet = entry.pet, comp = entry.comp, set = entry.set }
     end
     table.sort(list, ByTotal)
     record.dmgAb = Capped(list, CAP_ABILITIES)
@@ -561,7 +646,7 @@ function fights:Fold(fight, endT)
     list = {}
     for _, entry in pairs(fight.healAb) do
         list[#list + 1] = { id = entry.id, name = entry.name, total = entry.total, over = entry.over, hits = entry.hits,
-            crits = entry.crits, ticks = entry.ticks, max = entry.max, pet = entry.pet, set = entry.set }
+            crits = entry.crits, ticks = entry.ticks, max = entry.max, pet = entry.pet, comp = entry.comp, set = entry.set }
     end
     table.sort(list, ByTotal)
     record.healAb = Capped(list, CAP_ABILITIES)

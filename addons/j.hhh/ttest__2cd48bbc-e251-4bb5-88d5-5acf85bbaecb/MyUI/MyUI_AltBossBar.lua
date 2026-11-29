@@ -474,10 +474,7 @@ end
 
 -- Preserve enough room below the compass for waypoint/destination distances
 -- in the gamepad HUD, even when a boss health bar is present.
--- ESO's native target control contains vertical padding before its visible health bar.
--- Use a -3 control-anchor offset to obtain approximately 15 UI units of *visible* clearance
--- below the compass/boss bar in the observed gamepad HUD (prior +15 looked ~33).
-local GAMEPAD_TARGET_GAP = -3
+local GAMEPAD_TARGET_GAP = 15
 local KEYBOARD_TARGET_GAP = 20
 local GAMEPAD_TARGET_WIDTH = 320
 local TARGET_WIDTH_CHECK_NAME = "MyUI_AltBossBar_GamepadTargetWidth"

@@ -30,7 +30,6 @@ AbilityIconsFramework.DEFAULT_SETTINGS = {
     version                    = AbilityIconsFramework.SAVEDVARIABLES_VERSION,
     showCustomScribeIcons      = true,  -- Swap generic grimoire textures for Focus-specific art
     replaceMismatchedBaseIcons = true,  -- Swap blurry vanilla 64px textures for clean HD versions
-    enableHeroismPotionIcons   = true,  -- Distinct glowing purple art for Major/Minor Heroism pots
     iconPacksData              = {},    -- Saved load order and metadata per registered external pack
     resolution                 = 256    -- Active icon texture resolution (64, 128, or 256)
 }
@@ -135,14 +134,6 @@ function AbilityIconsFramework.InitializeSettings()
                 return AbilityIconsFramework.GetSettings().replaceMismatchedBaseIcons
             end,
             setFunc = AbilityIconsFramework.SetOptionMismatchedIcons
-        },
-        {
-            type = "checkbox",
-            name = GetString(SI_AIF_HEROISM_POTIONS),
-            getFunc = function()
-                return AbilityIconsFramework.GetSettings().enableHeroismPotionIcons
-            end,
-            setFunc = AbilityIconsFramework.SetHeroismPotionIconsEnabled
         },
         {
             type = "dropdown",
@@ -272,7 +263,6 @@ function AbilityIconsFramework.SetOptionGlobalIcons(value)
     if oldSettings and newSettings then
         newSettings.showCustomScribeIcons = oldSettings.showCustomScribeIcons
         newSettings.replaceMismatchedBaseIcons = oldSettings.replaceMismatchedBaseIcons
-        newSettings.enableHeroismPotionIcons = oldSettings.enableHeroismPotionIcons
         newSettings.resolution = oldSettings.resolution
     end
     AbilityIconsFramework.InitializeSortOrderEntries()
@@ -292,16 +282,5 @@ end
 function AbilityIconsFramework.SetOptionMismatchedIcons(value)
     AbilityIconsFramework.GetSettings().replaceMismatchedBaseIcons = value
     AbilityIconsFramework.ReplaceMismatchedIcons()
-    AbilityIconsFramework.UpdateAllSlots()
-end
-
---- Toggles custom glowing purple icons and colorized tooltips for Heroism potions.
---- Immediately refreshes bag slot caches to reflect the change.
---- @param value boolean True to enable heroism potion overrides, false for vanilla.
-function AbilityIconsFramework.SetHeroismPotionIconsEnabled(value)
-    AbilityIconsFramework.GetSettings().enableHeroismPotionIcons = value
-    if AbilityIconsFramework.RefreshInventoryHeroismPotions then
-        AbilityIconsFramework.RefreshInventoryHeroismPotions()
-    end
     AbilityIconsFramework.UpdateAllSlots()
 end

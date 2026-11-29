@@ -12,7 +12,7 @@ local T = MJ.T
 
 MJ.name = "MANAJunk"
 MJ.displayName = "MANA Junk"
-MJ.version = "1.0.1"
+MJ.version = "1.0.2"
 MJ.author = "Beardborn"
 
 local SV_VERSION = 1
@@ -175,18 +175,14 @@ local function IsFCOISProtected(bagId, slotIndex, action)
     for _, fnName in ipairs(FCOIS_API[action] or {}) do
         local fn = FCOIS[fnName]
         if fn then
-            local ok, locked
             if fnName == "IsDeconstructionLocked" then
-                ok, locked = pcall(fn, bagId, slotIndex, nil)  -- nil: FCOIS also checks jewelry itself
-            else
-                ok, locked = pcall(fn, bagId, slotIndex)
+                return fn(bagId, slotIndex, nil) == true  -- nil: FCOIS also checks jewelry itself
             end
-            return ok and locked == true
+            return fn(bagId, slotIndex) == true
         end
     end
     if FCOIS.IsMarked then
-        local ok, marked = pcall(FCOIS.IsMarked, bagId, slotIndex, -1)
-        return ok and marked == true
+        return FCOIS.IsMarked(bagId, slotIndex, -1) == true
     end
     return false
 end
@@ -210,18 +206,16 @@ end
 -- Raw materials (ore, dust...) are rated by the material they refine into:
 -- e.g. jewelry dust reports tier 1, while its ounce reports the real tier.
 local function GetRefinedLink(link)
-    if not GetItemLinkRefinedMaterialItemLink then return nil end
-    local ok, refined = pcall(GetItemLinkRefinedMaterialItemLink, link)
-    if ok and refined and refined ~= "" then return refined end
+    local refined = GetItemLinkRefinedMaterialItemLink(link)
+    if refined and refined ~= "" then return refined end
     return nil
 end
 
 local function GetMaterialTier(link)
-    if not (GetItemLinkCraftingSkillType and GetItemLinkRequiredCraftingSkillRank) then return nil end
     link = GetRefinedLink(link) or link
-    local ok1, craftType = pcall(GetItemLinkCraftingSkillType, link)
-    local ok2, rank = pcall(GetItemLinkRequiredCraftingSkillRank, link)
-    if not ok1 or not ok2 or not craftType or not rank then return nil end
+    local craftType = GetItemLinkCraftingSkillType(link)
+    local rank = GetItemLinkRequiredCraftingSkillRank(link)
+    if not craftType or not rank then return nil end
     return craftType, rank
 end
 

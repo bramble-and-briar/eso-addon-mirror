@@ -415,7 +415,7 @@ function PF:GetOptions()
                         },
                         {
                             type    = "toggle",
-                            name    = "Color By Value",
+                            name    = "Color by Value",
                             preset  = "YES_NO",
                             default = DEFAULTS.perfColorByValue,
                             tooltip = "Colors each number by how good it is.",
@@ -437,6 +437,7 @@ function PF:GetOptions()
                             type     = "colorpicker",
                             name     = ME.RainbowText("Text Color"),
                             default  = DEFAULTS.perfColor,
+                            tooltip  = "The color of your frame rate and ping. Turn off Color by Value to use it.",
                             disabled = function() return SV().perfColorByValue end,
                             sample   = Sample,
                             getFunc  = function()

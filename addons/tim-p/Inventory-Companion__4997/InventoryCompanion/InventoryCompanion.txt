@@ -2,9 +2,9 @@
 ## Title: InventoryCompanion - Auto Bank, Item Tracker & Set Manager
 ## Description: All-in-one inventory automation, item tracking, stack restocking, and gear set management.
 ## Author: @Tim-P
-## Version: 1.8.1
-## AddOnVersion: 10801
-## SavedVariables: InventoryCompanion_SavedVariables
+## Version: 1.9.0
+## AddOnVersion: 10900
+## SavedVariables: InventoryCompanion_SavedVariables InventoryCompanion_Diagnostics
 ## DependsOn: LibAddonMenu-2.0>=43
 ## OptionalDependsOn: AutoCategory
 
@@ -14,11 +14,14 @@ Bindings.xml
 -- 1. Core Framework, Utilities & Settings
 Core/Init.lua
 Core/Utils.lua
+Core/DiagnosticLog.lua
 
 Core/Constants.lua
 Core/ContextMenus.lua
 Core/Settings.lua
 Core/Scanning.lua
+Core/FCOItemSaver.lua
+Core/AcceptanceTests.lua
 
 -- 2. Banking & Inventory Progress Modules
 Banking/CurrencyHelper.lua
@@ -36,6 +39,7 @@ Tracking/EditPanelAutoCategoryTab.xml
 Tracking/CurrencyPanel.xml
 
 Tracking/ItemDatabase.lua
+Tracking/PreparedScanning.lua
 Tracking/PanelLayout.lua
 Tracking/AutoCategoryIntegration.lua
 Tracking/EditPanelTabManager.lua
@@ -51,3 +55,4 @@ Tracking/ItemTrackerPanel.lua
 Core/Events.lua
 Core/RuleTests.lua
 Core/Tests.lua
+Core/ScanPerformance.lua

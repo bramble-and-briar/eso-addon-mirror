@@ -4,9 +4,10 @@ local ADDON = PBsBattleScrolls
 ---------------------------------------------------------------------------------------------------
 -- The HUD box
 --
---     DPS 45,210   boss 18%             the fight's damage per second (active time), and in a boss
---                                        fight the player's share of the damage the bosses took
---     HPS 3,120   1:23                   healing per second and the fight's length
+--     DPS 45,210   group 33%            the fight's damage per second (active time) and, with members'
+--                                        readings, the player's share of the group's sum of DPS (in a
+--                                        boss fight without readings: the share of the boss's health)
+--     HPS 3,120  27%   1:23              healing per second, its share of the group's HPS, the length
 --     Group          DPS    %    HPS    %     members running this add-on (Group.lua), and the
 --     1 Alice     52,100  38%   1,200  10%    player, by DPS, with each one's share of the
 --     2 You       45,210  33%   3,120  27%    group's DPS and HPS
@@ -106,7 +107,8 @@ function hud:Layout()
 
     local widest = math.max(MIN_WIDTH - PADDING * 2,
         Measure(bigFont, string.format(L(SI_PBSBS_HUD_FMT_DPS), "999,999") .. string.format(L(SI_PBSBS_HUD_FMT_BOSS), "100%")),
-        Measure(rowFont, string.format(L(SI_PBSBS_HUD_FMT_HPS), "999,999", "59:59")))
+        Measure(bigFont, string.format(L(SI_PBSBS_HUD_FMT_DPS), "999,999") .. string.format(L(SI_PBSBS_HUD_FMT_GROUP), "100%")),
+        Measure(rowFont, string.format(L(SI_PBSBS_HUD_FMT_HPS), "999,999  100%", "59:59")))
     if sv.hudGroup then
         widest = math.max(widest, groupWidth)
     end
@@ -245,14 +247,27 @@ end
 
 function hud:Draw(mine, rows)
     if mine then
+        -- the player's row of the group list: shares of the sums of the readings exchanged
+        local me
+        for _, row in ipairs(rows) do
+            if row.self then
+                me = row
+            end
+        end
         local text = string.format(L(SI_PBSBS_HUD_FMT_DPS), ADDON.Commas(mine.dps))
-        if mine.boss then
-            -- the share of the bosses' health: everybody's damage counted, add-on or not
+        if me then
+            text = text .. string.format(L(SI_PBSBS_HUD_FMT_GROUP), Pct(me.dpsShare))
+        elseif mine.boss then
+            -- no readings: the share of the bosses' health (everybody's damage counted, add-on or not)
             text = text .. string.format(L(SI_PBSBS_HUD_FMT_BOSS), Pct(mine.boss))
         end
         SetText(self, self.big, "big", text, mine.ended and GREY or LIVE)
         if ADDON.sv.hudHps then
-            SetText(self, self.row, "row", string.format(L(SI_PBSBS_HUD_FMT_HPS), ADDON.Commas(mine.hps), ADDON.Duration(mine.secs)), mine.ended and GREY or WHITE)
+            local hps = ADDON.Commas(mine.hps)
+            if me then
+                hps = hps .. "  " .. Pct(me.hpsShare)
+            end
+            SetText(self, self.row, "row", string.format(L(SI_PBSBS_HUD_FMT_HPS), hps, ADDON.Duration(mine.secs)), mine.ended and GREY or WHITE)
         end
     else
         SetText(self, self.big, "big", string.format(L(SI_PBSBS_HUD_FMT_DPS), "-"), GREY)

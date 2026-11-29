@@ -11,7 +11,7 @@ local T = MR.T
 
 MR.name = "MANARecycling"
 MR.displayName = "MANA Recycling"
-MR.version = "1.0.1"
+MR.version = "1.0.3"
 MR.author = "Beardborn"
 
 local SV_VERSION = 1
@@ -21,6 +21,7 @@ local DEFAULTS = {
     skipCrafted = true,      -- keep player-crafted items
     skipUnresearched = true, -- keep items with unresearched traits
     skipSets = true,         -- keep set items
+    skipOrnate = true,       -- keep Ornate items (gold pouch icon), they sell for more
 
     refine = true,           -- refine raw materials (ore -> ingots etc.)
     refineFromBank = true,   -- also refine raw materials stored in the bank
@@ -112,15 +113,9 @@ local function GetQuality(bagId, slotIndex)
     return GetItemQuality(bagId, slotIndex)
 end
 
--- Quality colors as in the game; fallback values if the function is unavailable.
-local QUALITY_FALLBACK_HEX = { [1] = "FFFFFF", [2] = "2DC50E", [3] = "3A92FF", [4] = "A02EF7", [5] = "EECA2A" }
-
+-- Quality colors as in the game.
 local function ColorizeQuality(value, text)
-    if GetItemQualityColor then
-        local ok, color = pcall(GetItemQualityColor, value)
-        if ok and color and color.Colorize then return color:Colorize(text) end
-    end
-    return "|c" .. (QUALITY_FALLBACK_HEX[value] or "FFFFFF") .. text .. "|r"
+    return GetItemQualityColor(value):Colorize(text)
 end
 
 local function QualityName(value)
@@ -160,18 +155,14 @@ local function IsFCOISProtected(bagId, slotIndex, action)
     for _, fnName in ipairs(FCOIS_API[action] or {}) do
         local fn = FCOIS[fnName]
         if fn then
-            local ok, locked
             if fnName == "IsDeconstructionLocked" then
-                ok, locked = pcall(fn, bagId, slotIndex, nil)  -- nil: FCOIS also checks jewelry itself
-            else
-                ok, locked = pcall(fn, bagId, slotIndex)
+                return fn(bagId, slotIndex, nil) == true  -- nil: FCOIS also checks jewelry itself
             end
-            return ok and locked == true
+            return fn(bagId, slotIndex) == true
         end
     end
     if FCOIS.IsMarked then
-        local ok, marked = pcall(FCOIS.IsMarked, bagId, slotIndex, -1)
-        return ok and marked == true
+        return FCOIS.IsMarked(bagId, slotIndex, -1) == true
     end
     return false
 end
@@ -220,6 +211,9 @@ local function CheckGear(bagId, slotIndex, craftSkill)
         local hasSet = GetItemLinkSetInfo(link, false)
         if hasSet then return false, T"set item" end
     end
+    if sv.skipOrnate and GetItemTraitInformation(bagId, slotIndex) == ITEM_TRAIT_INFORMATION_ORNATE then
+        return false, T"ornate (for sale)"
+    end
     return true
 end
 
@@ -241,11 +235,7 @@ for _, constName in ipairs({ "ITEMTYPE_BLACKSMITHING_RAW_MATERIAL", "ITEMTYPE_CL
 end
 
 local function RefineStackSize()
-    if GetRequiredSmithingRefinementStackSize then
-        local ok, size = pcall(GetRequiredSmithingRefinementStackSize)
-        if ok and size and size > 0 then return size end
-    end
-    return 10
+    return GetRequiredSmithingRefinementStackSize()
 end
 
 -- Gear/glyphs to deconstruct: { { slot =, qty = }, ... }
@@ -315,22 +305,14 @@ end
 -- apply their protection to the currently open panel. Returns true if the panel was switched.
 local function EnsureCraftingMode(phase)
     if IsEnchantingStation(stationSkill) then
-        if ENCHANTING and ENCHANTING.GetEnchantingMode and ENCHANTING:GetEnchantingMode() ~= ENCHANTING_MODE_EXTRACTION then
-            if ENCHANTING.modeBar then
-                ZO_MenuBar_SelectDescriptor(ENCHANTING.modeBar, ENCHANTING_MODE_EXTRACTION)
-            else
-                ENCHANTING:SetEnchantingMode(ENCHANTING_MODE_EXTRACTION)
-            end
+        if ENCHANTING:GetEnchantingMode() ~= ENCHANTING_MODE_EXTRACTION then
+            ZO_MenuBar_SelectDescriptor(ENCHANTING.modeBar, ENCHANTING_MODE_EXTRACTION)
             return true
         end
-    elseif SMITHING then
+    else
         local wanted = (phase == "raw") and SMITHING_MODE_REFINEMENT or SMITHING_MODE_DECONSTRUCTION
         if SMITHING.mode ~= wanted then
-            if SMITHING.modeBar then
-                ZO_MenuBar_SelectDescriptor(SMITHING.modeBar, wanted)
-            else
-                SMITHING:SetMode(wanted)
-            end
+            ZO_MenuBar_SelectDescriptor(SMITHING.modeBar, wanted)
             return true
         end
     end
@@ -518,6 +500,10 @@ local function CreateSettings()
         { type = "checkbox", name = T"Keep set items",
           getFunc = function() return sv.skipSets end,
           setFunc = function(v) sv.skipSets = v end },
+        { type = "checkbox", name = T"Keep ornate items",
+          tooltip = T"Gear with the Ornate trait (gold pouch icon) sells to merchants for more.",
+          getFunc = function() return sv.skipOrnate end,
+          setFunc = function(v) sv.skipOrnate = v end },
         { type = "header", name = T"Raw materials" },
         { type = "checkbox", name = T"Refine raw materials",
           tooltip = T"Ore, raw cloth and hides, rough wood and jewelry dust are refined at their station after gear is deconstructed. Only full tens are refined; junk-marked and locked raw materials are not touched.",

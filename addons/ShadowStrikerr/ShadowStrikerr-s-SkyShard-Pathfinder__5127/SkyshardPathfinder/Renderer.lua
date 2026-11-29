@@ -6,15 +6,26 @@ local trailWindow
 local resumeWindow, resumeButton
 local resumeDragEvent = "SkyshardPathfinderResumeDrag"
 local distanceWindow
-local distanceLabel
+local distanceContent, distanceScroll, zoneLabel
+local distanceRows, distanceLines = {}, {}
+local scrollTrack, scrollThumb
+local scrollRange, thumbTravel, thumbHeight = 0, 0, 0
+local scrollDragEvent = "SkyshardPathfinderScrollDrag"
+local zoneProgressTooltip, checklistWindow, checklistText
+local zoneHeight = 0
 local headingLabel
+local header, background, grip, panelButtons, resumeName
+local panelFontSize, panelWidth, panelFrame, panelOpacity
+local updatePanelControls, previousMinimized
+local headerHeight = 33
 local autoButton
+local frameCorners = {}
 local autoButtonEnabled = false
 local tooltipOwner
 local previousText
 local dragOffsetX, dragOffsetY
 local resizing
-local defaultPanelWidth, minPanelWidth, maxPanelWidth = 460, 445, 1000
+local defaultPanelWidth, minPanelWidth, maxPanelWidth = 580, 440, 1000
 local dragEvent = "SkyshardPathfinderPanelDrag"
 local skyshardIconTexture = "EsoUI/Art/MapPins/skyshard_seen.dds"
 local textures = {
@@ -30,17 +41,56 @@ local activeTexture = textures.chevron
 
 local function clearPanelTooltip(control)
     if tooltipOwner and (not control or tooltipOwner == control) then
+        if tooltipOwner == zoneLabel and checklistWindow then
+            checklistWindow:SetHidden(true)
+        else
+            ZO_Tooltips_HideTextTooltip()
+        end
         tooltipOwner = nil
-        ZO_Tooltips_HideTextTooltip()
     end
 end
 
 local function setPanelTooltip(control, description)
     control:SetHandler("OnMouseEnter", function()
-        ZO_Tooltips_ShowTextTooltip(control, BOTTOM, description)
+        ZO_Tooltips_ShowTextTooltip(control, BOTTOM, type(description) == "function" and description() or description)
         tooltipOwner = control
     end)
     control:SetHandler("OnMouseExit", clearPanelTooltip)
+end
+
+local function showZoneChecklist()
+    if not zoneProgressTooltip then return end
+    clearPanelTooltip()
+    if not checklistWindow then
+        checklistWindow = WINDOW_MANAGER:CreateTopLevelWindow("SkyshardPathfinderZoneChecklist")
+        checklistWindow:SetDrawTier(DT_HIGH)
+        checklistWindow:SetClampedToScreen(true)
+        checklistWindow:SetMouseEnabled(false)
+        local fill = WINDOW_MANAGER:CreateControl(nil, checklistWindow, CT_BACKDROP)
+        fill:SetAnchorFill(checklistWindow)
+        fill:SetCenterColor(.025, .055, .075, .98)
+        fill:SetEdgeColor(.34, .67, .71, 1)
+        fill:SetEdgeTexture(nil, 1, 1, 1)
+        fill:SetMouseEnabled(false)
+        checklistText = WINDOW_MANAGER:CreateControl(nil, checklistWindow, CT_LABEL)
+        checklistText:SetAnchor(TOPLEFT, checklistWindow, TOPLEFT, 12, 10)
+        checklistText:SetFont("ZoFontGame")
+        checklistText:SetVerticalAlignment(TEXT_ALIGN_TOP)
+        checklistText:SetMouseEnabled(false)
+    end
+    local width = math.min(480, GuiRoot:GetWidth() - 16)
+    checklistText:SetWidth(width - 24)
+    checklistText:SetText(zoneProgressTooltip)
+    local height = checklistText:GetTextHeight() + 20
+    checklistWindow:SetDimensions(width, height)
+    checklistWindow:ClearAnchors()
+    if zoneLabel:GetBottom() + height + 4 > GuiRoot:GetBottom() and zoneLabel:GetTop() - height - 4 >= GuiRoot:GetTop() then
+        checklistWindow:SetAnchor(BOTTOMLEFT, zoneLabel, TOPLEFT, 0, -4)
+    else
+        checklistWindow:SetAnchor(TOPLEFT, zoneLabel, BOTTOMLEFT, 0, 4)
+    end
+    checklistWindow:SetHidden(false)
+    tooltipOwner = zoneLabel
 end
 
 function addon.GetIconTexture(style)
@@ -76,7 +126,14 @@ function addon.SetIconStyle(style)
     return true
 end
 
+local function stopScrollDrag()
+    if not scrollTrack then return end
+    scrollTrack:SetHandler("OnUpdate", nil)
+    EVENT_MANAGER:UnregisterForEvent(scrollDragEvent, EVENT_GLOBAL_MOUSE_UP)
+end
+
 local function stopPanelDrag()
+    stopScrollDrag()
     if not dragOffsetX and not resizing then return end
     distanceWindow:SetHandler("OnUpdate", nil)
     EVENT_MANAGER:UnregisterForEvent(dragEvent, EVENT_GLOBAL_MOUSE_UP)
@@ -92,8 +149,8 @@ function addon.HideTrail()
     end
 end
 
-function addon.EnablePanelMove()
-    if not distanceWindow or distanceWindow:IsHidden() then return false end
+function addon.EnablePanelMove(settings)
+    if settings.panelLocked or not distanceWindow or distanceWindow:IsHidden() then return false end
     SetGameCameraUIMode(true)
     return true
 end
@@ -106,7 +163,7 @@ function addon.GetTrailColor(trail, palette)
     return color
 end
 
-local function createPanelButton(name, text, width, offset, description, onClick, parent)
+local function createPanelButton(name, text, width, offset, description, onClick, parent, round)
     parent = parent or distanceWindow
     local button = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
     button:SetDimensions(width, 26)
@@ -119,12 +176,27 @@ local function createPanelButton(name, text, width, offset, description, onClick
     button:SetText(text)
     button:SetMouseEnabled(true)
     setPanelTooltip(button, description)
-    button:SetHandler("OnClicked", function()
+    button:SetHandler("OnClicked", function(_, mouseButton)
         clearPanelTooltip(button)
-        onClick()
+        onClick(mouseButton)
     end)
+    if round then
+        for index, size in ipairs({round, round - 4}) do
+            local fill = WINDOW_MANAGER:CreateControl(nil, button, CT_TEXTURE)
+            fill:SetTexture("/esoui/art/dye/gamepad/dye_circle.dds")
+            fill:SetDimensions(size, size)
+            fill:SetAnchor(CENTER, button, CENTER)
+            fill:SetMouseEnabled(false)
+            fill:SetDrawLayer(DL_BACKGROUND)
+            fill:SetDrawLevel(index)
+            if index == 1 then fill:SetColor(.38, .82, .86, 1)
+            else fill:SetColor(.07, .15, .20, .96) end
+        end
+        return button
+    end
     local fill = WINDOW_MANAGER:CreateControl(nil, button, CT_BACKDROP)
     fill:SetAnchorFill(button)
+    fill:SetMouseEnabled(false)
     fill:SetDrawLayer(DL_BACKGROUND)
     fill:SetCenterColor(.13, .21, .28, 1)
     fill:SetEdgeColor(.35, .51, .60, 1)
@@ -132,21 +204,49 @@ local function createPanelButton(name, text, width, offset, description, onClick
     return button
 end
 
-function addon.ShowResumeIcon(show, position)
+local function createIconBar(parent, anchor, width, height, x, y)
+    local bar = WINDOW_MANAGER:CreateControl(nil, parent, CT_BACKDROP)
+    bar:SetDimensions(width, height)
+    bar:SetAnchor(anchor, parent, anchor, x, y)
+    bar:SetDrawLayer(DL_OVERLAY)
+    bar:SetMouseEnabled(false)
+    bar:SetEdgeColor(0, 0, 0, 0)
+    bar:SetCenterColor(.48, .9, .93, 1)
+    return bar
+end
+
+function addon.SetWorldArrowsEnabled(settings, enabled)
+    settings.showWorldArrows = enabled
+    if not enabled then
+        for _, control in ipairs(chevrons) do
+            control:SetHidden(true)
+        end
+    end
+end
+
+function addon.ShowResumeIcon(show, settings)
+    local position = settings.distancePanelPosition
     if show and not resumeWindow then
         resumeWindow = WINDOW_MANAGER:CreateTopLevelWindow("SkyshardPathfinderPaused")
-        resumeWindow:SetDimensions(40, 34)
+        resumeWindow:SetDimensions(40, 40)
         resumeWindow:SetDrawTier(DT_MEDIUM)
         resumeWindow:SetClampedToScreen(true)
         local moved
-        resumeButton = createPanelButton("SkyshardPathfinderResume", "", 34, -3,
-            "Click to reopen the distance panel. Drag to move it.", function()
+        resumeButton = createPanelButton("SkyshardPathfinderResume", "", 36, -2,
+            function()
+                return settings.panelLocked and "Click to reopen the distance panel. Position locked."
+                    or "Click to reopen the distance panel. Drag to move it."
+            end, function()
             if not moved then addon.SetCollapsed(false) end
-        end, resumeWindow)
+        end, resumeWindow, 36)
+        resumeButton:ClearAnchors()
+        resumeButton:SetAnchor(TOPLEFT, resumeWindow, TOPLEFT, 2, 2)
+        resumeButton:SetDimensions(36, 36)
         resumeButton:SetHandler("OnMouseDown", function(_, button)
             if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
             clearPanelTooltip(resumeButton)
             moved = false
+            if settings.panelLocked then return end
             local startX, startY = GetUIMousePosition()
             local left = resumeWindow:GetLeft() - GuiRoot:GetLeft()
             local top = resumeWindow:GetTop() - GuiRoot:GetTop()
@@ -173,17 +273,27 @@ function addon.ShowResumeIcon(show, position)
             end)
         end)
         local icon = WINDOW_MANAGER:CreateControl(nil, resumeButton, CT_TEXTURE)
-        icon:SetDimensions(23, 23)
-        icon:SetAnchor(CENTER, resumeButton, CENTER)
+        icon:SetDimensions(28, 28)
+        icon:SetAnchor(LEFT, resumeButton, LEFT, 4, 0)
         icon:SetDrawLayer(DL_OVERLAY)
         icon:SetTexture(skyshardIconTexture)
+        icon:SetColor(.48, .9, .93, 1)
         icon:SetMouseEnabled(false)
+        resumeName = WINDOW_MANAGER:CreateControl(nil, resumeButton, CT_LABEL)
+        resumeName:SetFont("ZoFontGameOutline")
+        resumeName:SetText("|c7be6edSkyShard Pathfinder|r")
+        resumeName:SetAnchor(LEFT, icon, RIGHT, 9, 0)
+        resumeName:SetMouseEnabled(false)
         local fragment = ZO_SimpleSceneFragment:New(resumeWindow)
         HUD_SCENE:AddFragment(fragment)
         HUD_UI_SCENE:AddFragment(fragment)
     end
     if not resumeWindow then return end
     if show then
+        local logoOnly = settings.collapsedLogoOnly ~= false
+        resumeName:SetHidden(logoOnly)
+        resumeWindow:SetWidth(logoOnly and 40 or 215)
+        resumeButton:SetWidth(logoOnly and 36 or 211)
         resumeWindow:ClearAnchors()
         if position.x and position.y then
             resumeWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.x, position.y)
@@ -199,6 +309,134 @@ function addon.ShowResumeIcon(show, position)
     resumeButton:SetHidden(not show)
 end
 
+function addon.FormatDistance(meters, units)
+    if units == "imperial" then
+        local feet = meters / .3048
+        if feet >= 5280 then return string.format("%.2f mi", feet / 5280) end
+        return string.format("%.0f ft", feet)
+    end
+    if meters >= 1000 then return string.format("%.2f km", meters / 1000) end
+    return string.format("%.0f m", meters)
+end
+
+local function getMinPanelWidth(size)
+    return math.ceil(minPanelWidth * math.max(1, size / 18))
+end
+
+local function panelHeightLimit()
+    return math.max(1, GuiRoot:GetHeight() - (distanceWindow:GetTop() - GuiRoot:GetTop()))
+end
+
+local function layoutDistanceRows()
+    local width, height = panelWidth - 24, 0
+    local font = "$(MEDIUM_FONT)|" .. panelFontSize .. "|soft-shadow-thin"
+    for index, line in ipairs(distanceLines) do
+        local row = distanceRows[index]
+        if not row then
+            row = WINDOW_MANAGER:CreateControl(nil, distanceContent, CT_LABEL)
+            row:SetVerticalAlignment(TEXT_ALIGN_TOP)
+            row:SetMouseEnabled(false)
+            row:SetColor(1, 1, 1, 1)
+            distanceRows[index] = row
+        end
+        local indent = line:sub(1, 4) == "    " and 16 or 0
+        row:SetHidden(false)
+        row:SetFont(font)
+        row:SetDimensions(width - indent, 0)
+        row:SetText(indent > 0 and line:sub(5) or line)
+        local rowHeight = math.max(panelFontSize, row:GetTextHeight())
+        row:SetHeight(rowHeight)
+        row:ClearAnchors()
+        row:SetAnchor(TOPLEFT, distanceContent, TOPLEFT, indent, height)
+        height = height + rowHeight
+    end
+    for index = #distanceLines + 1, #distanceRows do distanceRows[index]:SetHidden(true) end
+    distanceContent:SetDimensions(width, height)
+    return height
+end
+
+local function setDistanceScroll(offset)
+    offset = math.max(0, math.min(offset, scrollRange))
+    distanceScroll:SetVerticalScroll(offset)
+    if scrollRange == 0 then return end
+    scrollThumb:ClearAnchors()
+    scrollThumb:SetAnchor(TOP, scrollTrack, TOP, 0, thumbTravel * offset / scrollRange)
+end
+
+local function updatePanelHeight(position, minimized)
+    if minimized then
+        stopScrollDrag()
+        scrollTrack:SetHidden(true)
+        distanceWindow:SetHeight(headerHeight)
+        return
+    end
+    local fixedHeight = headerHeight + zoneHeight + 14
+    local textHeight = layoutDistanceRows()
+    local available = math.max(fixedHeight + 20, panelHeightLimit())
+    local height = math.min(available, math.max(fixedHeight + 20, position.height or textHeight + fixedHeight))
+    distanceWindow:SetHeight(height)
+    local viewport = height - fixedHeight
+    local trackHeight = viewport - 6
+    scrollRange = math.max(0, textHeight - viewport)
+    if scrollRange > 0 then
+        thumbHeight = math.min(trackHeight, math.max(12, trackHeight * viewport / textHeight))
+        thumbTravel = trackHeight - thumbHeight
+        scrollThumb:SetHeight(thumbHeight)
+    else
+        stopScrollDrag()
+    end
+    scrollTrack:SetHidden(scrollRange == 0)
+    setDistanceScroll(distanceScroll:GetVerticalScroll())
+end
+
+local function updatePanelLayout(settings)
+    local size = settings.panelTextSize or 18
+    local minimum = getMinPanelWidth(size)
+    local width = math.max(minimum, settings.distancePanelPosition.width or defaultPanelWidth)
+    local changed = size ~= panelFontSize or width ~= panelWidth
+    if size ~= panelFontSize then
+        local scale = math.max(1, size / 18)
+        local outline = "$(MEDIUM_FONT)|" .. size .. "|soft-shadow-thin"
+        headingLabel:SetFont(outline)
+        zoneLabel:SetFont(outline)
+        headerHeight = math.ceil(33 * scale)
+        header:SetHeight(headerHeight)
+        local offset = -6
+        for _, entry in ipairs(panelButtons) do
+            local button, baseWidth = entry[1], entry[2]
+            local buttonWidth = math.ceil(baseWidth * scale)
+            button:SetFont(outline)
+            button:SetDimensions(buttonWidth, headerHeight - 7)
+            button:ClearAnchors()
+            button:SetAnchor(TOPRIGHT, distanceWindow, TOPRIGHT, offset, 4)
+            offset = offset - buttonWidth - 3
+        end
+        panelFontSize = size
+    end
+    if width ~= panelWidth then
+        distanceWindow:SetWidth(width)
+        panelWidth = width
+    end
+    local opacity = settings.panelOpacity or 94
+    if opacity ~= panelOpacity then
+        background:SetCenterColor(.025, .055, .075, opacity / 100)
+        panelOpacity = opacity
+    end
+    local frame = settings.panelFrame or "cyan"
+    if frame ~= panelFrame then
+        if frame == "none" then background:SetEdgeColor(0, 0, 0, 0)
+        elseif frame == "muted" then background:SetEdgeColor(.33, .39, .42, .8)
+        else background:SetEdgeColor(.26, .49, .56, 1) end
+        for _, corner in ipairs(frameCorners) do
+            corner:SetHidden(frame == "none")
+            if frame == "muted" then corner:SetCenterColor(.40, .49, .52, .9)
+            else corner:SetCenterColor(.34, .67, .71, 1) end
+        end
+        panelFrame = frame
+    end
+    return changed
+end
+
 local function showDistances(lines, settings, hasTarget)
     local position = settings.distancePanelPosition
     if #lines == 0 or settings.showDistancePanel == false then
@@ -207,7 +445,7 @@ local function showDistances(lines, settings, hasTarget)
         if distanceWindow then distanceWindow:SetHidden(true) end
         return
     end
-    if not distanceLabel then
+    if not distanceContent then
         distanceWindow = WINDOW_MANAGER:CreateTopLevelWindow("SkyshardPathfinderDistances")
         if position.x and position.y then
             distanceWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.x, position.y)
@@ -220,21 +458,25 @@ local function showDistances(lines, settings, hasTarget)
         distanceWindow:SetClampedToScreen(true)
         distanceWindow:SetDimensions(math.max(minPanelWidth, position.width or defaultPanelWidth), 58)
 
-        local background = WINDOW_MANAGER:CreateControl(nil, distanceWindow, CT_BACKDROP)
+        background = WINDOW_MANAGER:CreateControl(nil, distanceWindow, CT_BACKDROP)
         background:SetAnchorFill(distanceWindow)
         background:SetCenterColor(.025, .055, .075, .94)
         background:SetEdgeColor(.26, .49, .56, 1)
         background:SetEdgeTexture(nil, 1, 1, 1)
         background:SetDrawLayer(DL_BACKGROUND)
         background:SetMouseEnabled(false)
+        for _, anchor in ipairs({TOPLEFT, TOPRIGHT, BOTTOMLEFT, BOTTOMRIGHT}) do
+            frameCorners[#frameCorners + 1] = createIconBar(distanceWindow, anchor, 9, 2, 0, 0)
+            frameCorners[#frameCorners + 1] = createIconBar(distanceWindow, anchor, 2, 9, 0, 0)
+        end
 
-        local header = WINDOW_MANAGER:CreateControl(nil, distanceWindow, CT_CONTROL)
+        header = WINDOW_MANAGER:CreateControl(nil, distanceWindow, CT_CONTROL)
         header:SetAnchor(TOPLEFT, distanceWindow, TOPLEFT)
         header:SetAnchor(TOPRIGHT, distanceWindow, TOPRIGHT)
         header:SetHeight(33)
         header:SetMouseEnabled(true)
         header:SetHandler("OnMouseDown", function(_, button)
-            if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+            if button ~= MOUSE_BUTTON_INDEX_LEFT or settings.panelLocked then return end
             stopPanelDrag()
             local mouseX, mouseY = GetUIMousePosition()
             dragOffsetX = distanceWindow:GetLeft() - mouseX
@@ -253,15 +495,19 @@ local function showDistances(lines, settings, hasTarget)
             end)
         end)
 
-        local collapseButton = createPanelButton("SkyshardPathfinderCollapse", "", 34, 0,
-            "Collapse the distance panel and pause SkyShard guidance.", function()
-            addon.SetCollapsed(true)
+        local settingsButton = createPanelButton("SkyshardPathfinderSettingsIcon", "", 32, 0,
+            "Open SkyShard Pathfinder settings.", function()
+            if addon.OpenSettings then
+                addon.OpenSettings()
+            else
+                d("[SkyShard Pathfinder] Settings requires LibAddonMenu-2.0.")
+            end
         end, header)
-        collapseButton:ClearAnchors()
-        collapseButton:SetAnchor(TOPLEFT, header, TOPLEFT, 3, 4)
-        local headingIcon = WINDOW_MANAGER:CreateControl("SkyshardPathfinderHeadingIcon", collapseButton, CT_TEXTURE)
+        settingsButton:ClearAnchors()
+        settingsButton:SetAnchor(TOPLEFT, header, TOPLEFT, 3, 4)
+        local headingIcon = WINDOW_MANAGER:CreateControl("SkyshardPathfinderHeadingIcon", settingsButton, CT_TEXTURE)
         headingIcon:SetDimensions(23, 23)
-        headingIcon:SetAnchor(CENTER, collapseButton, CENTER)
+        headingIcon:SetAnchor(CENTER, settingsButton, CENTER)
         headingIcon:SetDrawLayer(DL_OVERLAY)
         headingIcon:SetTexture(skyshardIconTexture)
         headingIcon:SetColor(123 / 255, 230 / 255, 237 / 255, 1)
@@ -269,66 +515,245 @@ local function showDistances(lines, settings, hasTarget)
 
         headingLabel = WINDOW_MANAGER:CreateControl(nil, header, CT_LABEL)
         headingLabel:SetFont("ZoFontGameOutline")
-        headingLabel:SetAnchor(LEFT, collapseButton, RIGHT, 5, 0)
+        headingLabel:SetAnchor(LEFT, settingsButton, RIGHT, 5, 0)
         headingLabel:SetMouseEnabled(false)
-        distanceLabel = WINDOW_MANAGER:CreateControl(nil, distanceWindow, CT_LABEL)
-        distanceLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 12, 2)
-        distanceLabel:SetFont("ZoFontGame")
-        distanceLabel:SetWidth((math.max(minPanelWidth, position.width or defaultPanelWidth)) - 24)
-        distanceLabel:SetVerticalAlignment(TEXT_ALIGN_TOP)
-        distanceLabel:SetColor(1, 1, 1, 1)
-        distanceLabel:SetMouseEnabled(false)
+        zoneLabel = WINDOW_MANAGER:CreateControl(nil, distanceWindow, CT_LABEL)
+        zoneLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 12, 0)
+        zoneLabel:SetAnchor(TOPRIGHT, header, BOTTOMRIGHT, -12, 0)
+        zoneLabel:SetColor(.78, .89, .93, 1)
+        zoneLabel:SetMouseEnabled(true)
+        zoneLabel:SetHandler("OnMouseEnter", showZoneChecklist)
+        zoneLabel:SetHandler("OnMouseExit", clearPanelTooltip)
+
+        distanceScroll = WINDOW_MANAGER:CreateControl("SkyshardPathfinderDistanceScroll", distanceWindow, CT_SCROLL)
+        distanceScroll:SetAnchor(TOPLEFT, zoneLabel, BOTTOMLEFT, 0, 2)
+        distanceScroll:SetAnchor(BOTTOMRIGHT, distanceWindow, BOTTOMRIGHT, -12, -12)
+        distanceScroll:SetMouseEnabled(true)
+        local function scrollWheel(_, delta)
+            setDistanceScroll(distanceScroll:GetVerticalScroll() - delta * panelFontSize * 3)
+        end
+        distanceScroll:SetHandler("OnMouseWheel", scrollWheel)
+        scrollTrack = WINDOW_MANAGER:CreateControl("SkyshardPathfinderScrollTrack", distanceWindow, CT_CONTROL)
+        scrollTrack:SetWidth(10)
+        scrollTrack:SetDrawLayer(DL_OVERLAY)
+        scrollTrack:SetDrawLevel(4)
+        scrollTrack:SetAnchor(TOPRIGHT, distanceScroll, TOPRIGHT, 9, 0)
+        scrollTrack:SetAnchor(BOTTOMRIGHT, distanceScroll, BOTTOMRIGHT, 9, -6)
+        local trackFill = WINDOW_MANAGER:CreateControl(nil, scrollTrack, CT_BACKDROP)
+        trackFill:SetAnchorFill(scrollTrack)
+        trackFill:SetCenterColor(.14, .30, .34, .75)
+        trackFill:SetEdgeColor(0, 0, 0, 0)
+        trackFill:SetMouseEnabled(false)
+        scrollTrack:SetMouseEnabled(true)
+        scrollTrack:SetHidden(true)
+        scrollTrack:SetHandler("OnMouseWheel", scrollWheel)
+        scrollThumb = WINDOW_MANAGER:CreateControl("SkyshardPathfinderScrollThumb", scrollTrack, CT_CONTROL)
+        scrollThumb:SetWidth(10)
+        scrollThumb:SetDrawLayer(DL_OVERLAY)
+        scrollThumb:SetDrawLevel(5)
+        scrollThumb:SetMouseEnabled(true)
+        scrollThumb:SetHandler("OnMouseWheel", scrollWheel)
+        local thumbFill = WINDOW_MANAGER:CreateControl(nil, scrollThumb, CT_BACKDROP)
+        thumbFill:SetAnchor(TOPLEFT, scrollThumb, TOPLEFT, 2, 0)
+        thumbFill:SetAnchor(BOTTOMRIGHT, scrollThumb, BOTTOMRIGHT, -2, 0)
+        thumbFill:SetCenterColor(.38, .77, .82, 1)
+        thumbFill:SetEdgeColor(0, 0, 0, 0)
+        thumbFill:SetMouseEnabled(false)
+
+        local function beginScrollDrag(control, button)
+            if button ~= MOUSE_BUTTON_INDEX_LEFT or scrollRange == 0 or thumbTravel <= 0 then return end
+            stopScrollDrag()
+            local _, mouseY = GetUIMousePosition()
+            local localY = mouseY - scrollTrack:GetTop()
+            local thumbTop = thumbTravel * distanceScroll:GetVerticalScroll() / scrollRange
+            local grab = localY - thumbTop
+            if control == scrollTrack then
+                grab = thumbHeight / 2
+            else
+                grab = math.max(0, math.min(grab, thumbHeight))
+            end
+            local function dragThumb()
+                local _, y = GetUIMousePosition()
+                if thumbTravel > 0 then
+                    setDistanceScroll((y - scrollTrack:GetTop() - grab) * scrollRange / thumbTravel)
+                end
+            end
+            dragThumb()
+            scrollTrack:SetHandler("OnUpdate", dragThumb)
+            EVENT_MANAGER:RegisterForEvent(scrollDragEvent, EVENT_GLOBAL_MOUSE_UP, function(_, released)
+                if released == MOUSE_BUTTON_INDEX_LEFT then stopScrollDrag() end
+            end)
+        end
+        scrollTrack:SetHandler("OnMouseDown", beginScrollDrag)
+        scrollThumb:SetHandler("OnMouseDown", beginScrollDrag)
+        distanceContent = WINDOW_MANAGER:CreateControl(nil, distanceScroll, CT_CONTROL)
+        distanceContent:SetAnchor(TOPLEFT, distanceScroll, TOPLEFT)
+        distanceContent:SetMouseEnabled(false)
 
         autoButton = createPanelButton("SkyshardPathfinderDistanceAutoButton",
-            "Auto SkyShards", 122, -104, "Clear the selected SkyShard and resume automatic guidance.",
+            "Auto", 50, 0, "Clear the selected SkyShard and resume automatic guidance.",
             function() addon.ClearSelectedShard() end)
         autoButton:SetEnabled(false)
-        createPanelButton("SkyshardPathfinderDistanceSettingsButton", "Settings", 66, -35,
-            "Open SkyShard Pathfinder settings.", function()
-            if addon.OpenSettings then
-                addon.OpenSettings()
-            else
-                d("[SkyShard Pathfinder] Settings requires LibAddonMenu-2.0.")
+        local minimizeButton = createPanelButton("SkyshardPathfinderMinimize", "", 28, 0,
+            function()
+                local action = settings.panelMinimized and "Restore the distance panel." or "Minimize to the title bar."
+                return action .. " Right-click to collapse to the crystal and pause guidance."
+            end,
+            function(mouseButton)
+                if mouseButton == MOUSE_BUTTON_INDEX_RIGHT then
+                    addon.SetCollapsed(true)
+                else
+                    settings.panelMinimized = not settings.panelMinimized
+                end
+            end)
+        minimizeButton:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
+        local minimizeIcon = WINDOW_MANAGER:CreateControl(nil, minimizeButton, CT_TEXTURE)
+        minimizeIcon:SetTexture(textures.chevron)
+        minimizeIcon:SetDimensions(16, 16)
+        minimizeIcon:SetAnchor(CENTER, minimizeButton, CENTER)
+        minimizeIcon:SetDrawLayer(DL_OVERLAY)
+        minimizeIcon:SetMouseEnabled(false)
+        minimizeIcon:SetColor(.48, .9, .93, 1)
+        local lockButton = createPanelButton("SkyshardPathfinderLock", "", 28, 0,
+            function() return settings.panelLocked and "Position locked. Click to unlock." or "Position unlocked. Click to lock." end,
+            function()
+                stopPanelDrag()
+                settings.panelLocked = not settings.panelLocked
+            end)
+        createIconBar(lockButton, CENTER, 12, 8, 0, 4)
+        local keyholeTop = createIconBar(lockButton, CENTER, 3, 3, 0, 3)
+        local keyholeStem = createIconBar(lockButton, CENTER, 1, 3, 0, 5)
+        keyholeTop:SetDrawLevel(1)
+        keyholeStem:SetDrawLevel(1)
+        keyholeTop:SetCenterColor(.07, .15, .20, 1)
+        keyholeStem:SetCenterColor(.07, .15, .20, 1)
+        local shackle = WINDOW_MANAGER:CreateControl(nil, lockButton, CT_CONTROL)
+        shackle:SetDimensions(10, 10)
+        shackle:SetMouseEnabled(false)
+        createIconBar(shackle, CENTER, 6, 2, 0, -4)
+        createIconBar(shackle, CENTER, 2, 2, -3, -3)
+        createIconBar(shackle, CENTER, 2, 2, 3, -3)
+        createIconBar(shackle, CENTER, 2, 7, -4, 1)
+        local shackleEnd = createIconBar(shackle, CENTER, 2, 5, 4, 0)
+        local navButton = createPanelButton("SkyshardPathfinderNav", "Nav", 37, 0,
+            function()
+                return settings.showWorldArrows == false and "SkyShard ground arrows off. Click to turn on."
+                    or "SkyShard ground arrows on. Click to turn off."
+            end,
+            function()
+                addon.SetWorldArrowsEnabled(settings, settings.showWorldArrows == false)
+                updatePanelControls()
+            end)
+        local navIcon = WINDOW_MANAGER:CreateControl(nil, navButton, CT_TEXTURE)
+        navIcon:SetTexture(textures.chevron)
+        navIcon:SetDimensions(22, 22)
+        navIcon:SetAnchor(CENTER, navButton, CENTER)
+        navIcon:SetDrawLayer(DL_OVERLAY)
+        navIcon:SetMouseEnabled(false)
+        navButton:SetText("")
+        local mapButtons = {}
+        for _, entry in ipairs({
+            { "showCollected", "includeCollectedInTrails", "collected", true, "SkyshardPathfinderShowCollected" },
+            { "showUncollected", "includeUncollectedInTrails", "uncollected", false, "SkyshardPathfinderShowUncollected" },
+        }) do
+            local key, routeKey, label, collected, name = unpack(entry)
+            local button = createPanelButton(name, "", 28, 0, function()
+                local enabled = settings[routeKey] and settings[key]
+                if enabled and not collected then
+                    return "Hide uncollected SkyShard automatic trails. Map pins stay visible."
+                end
+                local action = enabled and "Hide " or "Show "
+                return action .. label .. " SkyShard map pins and automatic trails."
+            end, function()
+                local enabled = not (settings[routeKey] and settings[key])
+                settings[routeKey] = enabled
+                if enabled or collected then
+                    settings[key] = enabled
+                    addon.UpdateMapPinVisibility(settings)
+                end
+                addon.InvalidateTrailCandidates()
+                updatePanelControls()
+            end)
+            local icon = WINDOW_MANAGER:CreateControl(nil, button, CT_TEXTURE)
+            icon:SetDimensions(23, 23)
+            icon:SetAnchor(CENTER, button, CENTER)
+            icon:SetDrawLayer(DL_OVERLAY)
+            icon:SetMouseEnabled(false)
+            mapButtons[#mapButtons + 1] = { button = button, icon = icon, key = key, routeKey = routeKey, collected = collected }
+        end
+        panelButtons = {
+            {minimizeButton, 28}, {lockButton, 28}, {navButton, 30},
+            {mapButtons[1].button, 28}, {mapButtons[2].button, 28}, {autoButton, 50},
+        }
+        local lastLocked, lastMinimized, lastNav
+        updatePanelControls = function()
+            for _, entry in ipairs(mapButtons) do
+                local path, r, g, b = addon.GetMapPinAppearance(settings, entry.collected)
+                local pins, routes = settings[entry.key], settings[entry.routeKey]
+                local alpha = routes and 1 or .38
+                if pins ~= routes and (entry.collected or routes) then alpha = .68 end
+                local style = entry.style
+                if not style or path ~= style[1] or r ~= style[2] or g ~= style[3]
+                    or b ~= style[4] or alpha ~= style[5] then
+                    entry.icon:SetTexture(path)
+                    entry.icon:SetColor(r, g, b, alpha)
+                    entry.style = { path, r, g, b, alpha }
+                end
             end
-        end)
+            local locked = settings.panelLocked == true
+            local minimized = settings.panelMinimized == true
+            local nav = settings.showWorldArrows ~= false
+            if locked ~= lastLocked then
+                shackle:ClearAnchors()
+                shackle:SetAnchor(CENTER, lockButton, CENTER, locked and 0 or 2, locked and -3 or -5)
+                shackleEnd:SetHeight(locked and 7 or 4)
+                if locked then stopPanelDrag() end
+                lastLocked = locked
+            end
+            if minimized ~= lastMinimized then
+                minimizeIcon:SetTextureRotation(minimized and math.pi or 0, .5, .5)
+                lastMinimized = minimized
+            end
+            if nav ~= lastNav then
+                if nav then navIcon:SetColor(.48, .9, .93, 1)
+                else navIcon:SetColor(.5, .56, .6, .7) end
+                lastNav = nav
+            end
+        end
 
-        createPanelButton("SkyshardPathfinderDistanceCloseButton", "\195\151", 26, -6,
-            "Close the distance panel. Turn it back on in settings.", function()
-            settings.showDistancePanel = false
-            stopPanelDrag()
-            distanceWindow:SetHidden(true)
-        end)
-
-        local grip = WINDOW_MANAGER:CreateControl("SkyshardPathfinderResizeGrip", distanceWindow, CT_LABEL)
+        grip = WINDOW_MANAGER:CreateControl("SkyshardPathfinderResizeGrip", distanceWindow, CT_CONTROL)
         grip:SetDimensions(21, 19)
-        grip:SetAnchor(BOTTOMRIGHT, distanceWindow, BOTTOMRIGHT, -3, -1)
-        grip:SetFont("ZoFontGameOutline")
-        grip:SetText("//")
-        grip:SetColor(.45, .7, .75, 1)
-        grip:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        grip:SetAnchor(BOTTOMRIGHT, distanceWindow, BOTTOMRIGHT, 0, 0)
+        for size = 2, 12, 2 do
+            local strip = createIconBar(grip, BOTTOMRIGHT, size, 2, -3, size - 15)
+            strip:SetCenterColor(.40, .76, .79, 1)
+        end
         grip:SetMouseEnabled(true)
         setPanelTooltip(grip, "Drag to resize the distance panel.")
         grip:SetHandler("OnMouseDown", function(_, button)
-            if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+            if button ~= MOUSE_BUTTON_INDEX_LEFT or settings.panelLocked or settings.panelMinimized then return end
             clearPanelTooltip(grip)
             stopPanelDrag()
             resizing = true
-            local startX = GetUIMousePosition()
-            local startWidth = math.max(minPanelWidth, position.width or defaultPanelWidth)
+            local startX, startY = GetUIMousePosition()
+            local startHeight = distanceWindow:GetHeight()
+            local minimum = getMinPanelWidth(settings.panelTextSize or 18)
+            local startWidth = math.max(minimum, position.width or defaultPanelWidth)
             position.x = distanceWindow:GetLeft() - GuiRoot:GetLeft()
             position.y = distanceWindow:GetTop() - GuiRoot:GetTop()
             distanceWindow:ClearAnchors()
             distanceWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.x, position.y)
             local available = GuiRoot:GetWidth() - position.x
-            local limit = math.max(minPanelWidth, math.min(maxPanelWidth, available))
+            local limit = math.max(minimum, math.min(maxPanelWidth, available))
             distanceWindow:SetHandler("OnUpdate", function()
-                local mouseX = GetUIMousePosition()
-                local width = math.floor(math.max(minPanelWidth, math.min(limit, startWidth + mouseX - startX)))
-                if width == position.width then return end
-                position.width = width
-                distanceWindow:SetWidth(width)
-                distanceLabel:SetWidth(width - 24)
-                distanceWindow:SetHeight(distanceLabel:GetTextHeight() + 46)
+                local mouseX, mouseY = GetUIMousePosition()
+                local width = math.floor(math.max(minimum, math.min(limit, startWidth + mouseX - startX)))
+                local minHeight = headerHeight + zoneHeight + 34
+                local height = math.floor(math.max(minHeight, math.min(panelHeightLimit(), startHeight + mouseY - startY)))
+                if mouseX ~= startX or position.width then position.width = width end
+                if mouseY ~= startY or position.height then position.height = height end
+                updatePanelLayout(settings)
+                updatePanelHeight(position, false)
             end)
             EVENT_MANAGER:RegisterForEvent(dragEvent, EVENT_GLOBAL_MOUSE_UP, function(_, released)
                 if released == MOUSE_BUTTON_INDEX_LEFT then stopPanelDrag() end
@@ -337,21 +762,74 @@ local function showDistances(lines, settings, hasTarget)
     end
     local heading = "|c7be6edSkyShard Pathfinder|r"
     if heading ~= headingLabel:GetText() then headingLabel:SetText(heading) end
-    local label = table.concat(lines, "\n")
     if settings.includeCollectedInTrails and not hasTarget then
-        label = "|cf5d179Includes collected|r\n" .. label
+        table.insert(lines, 1, "|cf5d179Includes collected|r")
     end
+    local label = table.concat(lines, "\n")
     local enableAuto = hasTarget == true
     if enableAuto ~= autoButtonEnabled then
         autoButtonEnabled = enableAuto
         autoButton:SetEnabled(enableAuto)
     end
+    local layoutChanged = updatePanelLayout(settings)
+    updatePanelControls()
+    local minimized = settings.panelMinimized == true
     if label ~= previousText then
-        distanceLabel:SetText(label)
-        distanceWindow:SetHeight(distanceLabel:GetTextHeight() + 46)
+        distanceLines = lines
+        layoutChanged = true
         previousText = label
     end
+    local progress
+    local tooltip
+    progress, tooltip = addon.GetPlayerZoneProgress()
+    if tooltip ~= zoneProgressTooltip then
+        zoneProgressTooltip = tooltip
+        if tooltipOwner == zoneLabel then
+            if tooltip then showZoneChecklist() else clearPanelTooltip(zoneLabel) end
+        end
+    end
+    local nextZoneHeight = progress and (panelFontSize + 5) or 0
+    if nextZoneHeight ~= zoneHeight or zoneLabel:GetText() ~= (progress or "") then
+        zoneHeight = nextZoneHeight
+        zoneLabel:SetText(progress or "")
+        layoutChanged = true
+    end
+    zoneLabel:SetHeight(zoneHeight)
+    zoneLabel:SetHidden(minimized or not progress)
+    if minimized then clearPanelTooltip(zoneLabel) end
+    if layoutChanged or minimized ~= previousMinimized then
+        distanceScroll:SetHidden(minimized)
+        updatePanelHeight(position, minimized)
+        previousMinimized = minimized
+    end
+    grip:SetHidden(minimized or settings.panelLocked == true)
     distanceWindow:SetHidden(false)
+end
+
+-- World positions are in centimeters. Avoid drawing two trails on the same patch of ground.
+local overlapRadius = 115
+local function reserveArrow(grid, point, trail)
+    local column, row = math.floor(point.x / overlapRadius), math.floor(point.z / overlapRadius)
+    for x = column - 1, column + 1 do
+        local rows = grid[x]
+        if rows then
+            for z = row - 1, row + 1 do
+                for _, marker in ipairs(rows[z] or noGroundPoints) do
+                    local other = marker.point
+                    if marker.trail ~= trail and math.abs(point.y - other.y) < 100
+                        and (point.x - other.x)^2 + (point.z - other.z)^2 < overlapRadius^2 then
+                        return false
+                    end
+                end
+            end
+        end
+    end
+    local rows = grid[column] or {}
+    grid[column] = rows
+    local markers = rows[row] or {}
+    rows[row] = markers
+    markers[#markers + 1] = { point = point, trail = trail }
+    return true
 end
 
 function addon.RenderTrails(trails, settings, unavailableTarget, idleMessage)
@@ -364,11 +842,11 @@ function addon.RenderTrails(trails, settings, unavailableTarget, idleMessage)
             control:Set3DRenderSpaceUsesDepthBuffer(terrainDepth)
         end
     end
-    local used, lines = 0, {}
+    local used, lines, arrowGrid = 0, {}, {}
     for _, trail in ipairs(trails) do
         local color = addon.GetTrailColor(trail, settings.groundColors)
         if not settings.arrowsOnly then
-            local indicator = trail.collected and "Collected" or string.format("%.0f m", trail.distance)
+            local indicator = trail.collected and "Collected" or addon.FormatDistance(trail.distance, settings.distanceUnits)
             lines[#lines + 1] = string.format("|c%02x%02x%02x%s|r  %s%s",
                 zo_round(color[1] * 255), zo_round(color[2] * 255), zo_round(color[3] * 255),
                 indicator, trail.hint or (trail.collected and "SkyShard" or "Test point"),
@@ -382,21 +860,23 @@ function addon.RenderTrails(trails, settings, unavailableTarget, idleMessage)
             end
             if trail.routeNote then lines[#lines + 1] = "    |c9db9c4" .. trail.routeNote .. "|r" end
         end
-        for _, point in ipairs(inDungeon and noGroundPoints or trail.points) do
-            used = used + 1
-            local control = chevrons[used]
-            if not control then
-                control = createChevron()
-                chevrons[used] = control
+        for _, point in ipairs((inDungeon or settings.showWorldArrows == false) and noGroundPoints or trail.points) do
+            if point.alpha > 0 and reserveArrow(arrowGrid, point, trail) then
+                used = used + 1
+                local control = chevrons[used]
+                if not control then
+                    control = createChevron()
+                    chevrons[used] = control
+                end
+                local x, y, z = WorldPositionToGuiRender3DPosition(
+                    zo_round(point.x), point.y, zo_round(point.z))
+                control:Set3DRenderSpaceOrigin(x, y, z)
+                control:Set3DRenderSpaceOrientation(-math.pi / 2, point.yaw or trail.yaw, 0)
+                local size = trail.secondary and 1.25 or 1.65
+                control:Set3DLocalDimensions(size, size)
+                control:SetColor(color[1], color[2], color[3], point.alpha * (trail.secondary and .75 or 1))
+                control:SetHidden(false)
             end
-            local x, y, z = WorldPositionToGuiRender3DPosition(
-                zo_round(point.x), point.y, zo_round(point.z))
-            control:Set3DRenderSpaceOrigin(x, y, z)
-            control:Set3DRenderSpaceOrientation(-math.pi / 2, point.yaw or trail.yaw, 0)
-            local size = trail.secondary and 1.25 or 1.65
-            control:Set3DLocalDimensions(size, size)
-            control:SetColor(color[1], color[2], color[3], point.alpha * (trail.secondary and .75 or 1))
-            control:SetHidden(false)
         end
     end
 

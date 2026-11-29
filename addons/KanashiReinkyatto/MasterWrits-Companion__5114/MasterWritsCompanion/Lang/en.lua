@@ -1,3 +1,4 @@
+local MWC = MasterWritsCompanion
 -- MasterWrits Companion: English texts, and the default for every other client language.
 --
 -- Translating: copy this file to Lang/<language>.lua (de, fr, ru, es, jp, zh: the game's own language codes),
@@ -13,6 +14,8 @@ local L = {}
 -- The Mastercraft Mediators (Autodelivery hands in only there). Without the right names here, a hand-in done
 -- once by hand teaches the addon the NPC (kept per account).
 L.MEDIATORS = { "Rolis Hlaalu" }
+-- Imperial charity writs are handed in to this NPC, not at a writ crate (shown in the Next step).
+L.IMPERIAL_NPC = "Selvari Abello"
 
 -- Charity holiday writ quests: how their names start, and a word telling the holiday (the default is New Life).
 -- Fallback without them: any holiday quest is recognised by its data once its writ was seen in the bag.
@@ -148,12 +151,12 @@ L.MOVING_STOPPED = "Moving stopped. "
 L.ALREADY_MOVING = "Already moving items."
 L.OPEN_HOUSE_CHEST = "Open a house storage chest first."
 L.OPEN_BANK_FIRST = "Open your bank first (not a house chest)."
-L.NOTHING_WITHDRAW_MARKED = "Nothing to withdraw: no marked writs in the bank or no bag space (%d slots kept free)."
+L.NOTHING_WITHDRAW_MARKED = "Nothing to withdraw: no skipped writs in the bank or no bag space (%d slots kept free)."
 L.NOTHING_WITHDRAW_SEALED = "Nothing to withdraw: no sealed writs in the bank or no bag space (%d slots kept free)."
 L.NOTHING_WITHDRAW_SELECTED = "Nothing to withdraw: no selected writs in the bank or no bag space (%d slots kept free)."
 L.NOTHING_WITHDRAW_READY = "Nothing to withdraw: no ready writs in the bank or no bag space (%d slots kept free)."
 L.NO_MASTER_WRITS_IN_BAG = "No master writs in the bag."
-L.NO_MARKED_IN_BAG = "No marked writs in the bag."
+L.NO_MARKED_IN_BAG = "No skipped writs in the bag."
 L.NO_RECIPE_ITEMS_IN_BAG = "No writs or crafted items of these recipes in the bag."
 L.NO_LEFTOVERS = "No leftover crafted items in the bag."
 
@@ -206,12 +209,12 @@ L.BUTTON_CRAFT = "Craft"
 L.BUTTON_STOP = "Stop"
 L.BUTTON_DEPOSIT_ALL = "Deposit all"
 L.BUTTON_WITHDRAW_ALL = "Withdraw all"
-L.BUTTON_WITHDRAW_MARKED = "Withdraw marked"
+L.BUTTON_WITHDRAW_MARKED = "Withdraw skipped"
 L.BUTTON_OPEN_SEALED = "Open sealed"
 L.BUTTON_OPEN_COUNT = "Open %d"
 L.BUTTON_DEPOSIT_WRITS = "Deposit writs"
 L.BUTTON_WITHDRAW_SEALED = "Withdraw sealed"
-L.BUTTON_STORE_MARKED = "Store marked"
+L.BUTTON_STORE_MARKED = "Store skipped"
 L.DRAG_TO_RESIZE = "Drag to resize"
 L.COLUMN_RESIZE_TOOLTIP = "Drag to resize the column. Right-click: default widths."
 
@@ -341,6 +344,7 @@ L.STEP_CRAFT_FIRST = "Nothing is ready: craft the queued writs first."
 L.STEP_ALL_DONE = "Everything ready is turned in."
 L.STEP_EVENT_STARTING = "Starting the holiday quest of %s…"
 L.STEP_EVENT_DELIVER = "Holiday quest ready (%s): hand it in at a writ crate (where daily writs go)."
+L.STEP_EVENT_DELIVER_IMPERIAL = "Holiday quest ready (%s): hand it in to %s (New Life Festival tent, south of Windhelm)."
 L.STEP_EVENT_CRAFT = "Holiday quest active (%s): craft its item first."
 L.STEP_EVENT_READY_AUTO = "Holiday writ ready: %s, its quest starts next."
 L.STEP_EVENT_READY = "Holiday writ ready: %s. Use it, or turn on Autodelivery."

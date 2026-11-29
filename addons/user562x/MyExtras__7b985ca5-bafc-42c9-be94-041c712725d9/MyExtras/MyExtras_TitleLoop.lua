@@ -1100,7 +1100,7 @@ function TL:GetOptions()
             name          = "Title Loop",
             icon          = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_character.dds",
             tooltip       = function()
-                return "Changes your title to your favorite titles on a timer.\n\nWorks from the title list on your Character screen. Take Me There opens it for you.\n\n" .. TL:SavedTip()
+                return "Cycles through your favorite titles on a timer.\n\nWorks from the title list on your Character screen. Take Me There opens it for you.\n\n" .. TL:SavedTip()
             end,
             options       = {
                 {

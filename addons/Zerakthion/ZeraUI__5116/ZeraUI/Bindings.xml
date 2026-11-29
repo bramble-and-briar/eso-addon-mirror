@@ -2,7 +2,7 @@
     <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
         <Category name="Zera UI">
             <Action name="ZERA_UI_SETTINGS">
-                <Down>ZeraUI_OpenSettings()</Down>
+                <Down>if ZeraUI and ZeraUI.OpenSettings then ZeraUI.OpenSettings() end</Down>
             </Action>
         </Category>
     </Layer>

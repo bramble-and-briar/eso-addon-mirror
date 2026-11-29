@@ -6,12 +6,13 @@ function A:GoldPeriodBounds(t,period)
     if period==1 then return self:GoldState().started,t+1 end
     if period==2 then return midnight,t+1 end
     if period==3 then return midnight-86400,midnight end
-    if period==7 then
+    if period==7 or period==8 then
         if not GetGuildKioskCycleTimes then return end
         local _,ending=GetGuildKioskCycleTimes()
         if type(ending)~='number' or ending<=0 then return end
         local week=7*86400
         local start=ending+math.floor((t-ending)/week)*week
+        if period==8 then return start-week,start end
         return start,math.min(t+1,start+week)
     end
     return t-(({[4]=7,[5]=14,[6]=30})[period] or 30)*86400,t+1

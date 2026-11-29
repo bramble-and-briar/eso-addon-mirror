@@ -1,9 +1,15 @@
 ## Title: Scoreboard Fix Xbox
 ## Author: ruskiii
-## Version: 0.2.1
-## AddOnVersion: 201
+## Version: 0.4.27
+## AddOnVersion: 427
 ## APIVersion: 101051
-## Description: Xbox scoreboard visuals based on PC 1.0.22, using native scoreboard controls.
+## SavedVariables: ScoreboardFixXboxSaved
+## DependsOn: LibHarvensAddonSettings
+## Description: Gamepad scoreboard, PvP kill confirmation and configurable combat counters and player ranks for Update 51.
 Core.lua
 ScoreboardFixXbox.lua
 Controls.lua
+KillPulse.xml
+PvpHud.lua
+Settings.lua
+Bindings.xml

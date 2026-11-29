@@ -1,28 +1,27 @@
 -- Move only the existing player-to-player prompt and instance kick warning.
 -- Uses native ZO_Anchor and GetScreenRect while keeping an independent editor
 -- proxy and yielding cleanly if HUD_MANAGER already owns the native control.
-function ZeraUIAttachPlayerInteraction(A,UI)
-    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and ZeraUITranslate and ZeraUITranslate(text) or text end
-    local function read(c)
+local translate=ZeraUI.Translate
+function ZeraUI.AttachPlayerInteraction(A,UI)
+    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and translate(text) or text end
+    local function readRaw(c)
         if not c or not c.GetAnchor or not c.ClearAnchors or not c.SetAnchor then return end
         local valid,p,r,rp,x,y,constrains=c:GetAnchor(0)
         if not valid or c:GetAnchor(1) or type(x)~="number" or type(y)~="number" then return end
-        if ZO_Anchor then return ZO_Anchor:New(p,r,rp,x,y,constrains) end
-        return {p,r,rp,x,y,constrains}
+        return true,p,r,rp,x,y,constrains
+    end
+    local function makeAnchor(p,r,rp,x,y,constrains)
+        return ZO_Anchor and ZO_Anchor:New(p,r,rp,x,y,constrains) or {p,r,rp,x,y,constrains}
     end
     local function unpackAnchor(a)
         if not a then return end
-        if a.GetMyPoint and a.GetOffsets then
-            local ox,oy=a:GetOffsets()
-            return a:GetMyPoint(),a:GetTarget(),a:GetRelativePoint(),ox,oy,a.GetConstraints and a:GetConstraints() or nil
-        end
+        if a.Get then return a:Get() end
         return a[1],a[2],a[3],a[4],a[5],a[6]
     end
-    local function equal(a,b)
-        if not a or not b then return false end
+    local function matchesAnchor(a,p,r,rp,x,y,constrains)
+        if not a then return false end
         local p1,r1,rp1,x1,y1,c1=unpackAnchor(a)
-        local p2,r2,rp2,x2,y2,c2=unpackAnchor(b)
-        return p1==p2 and r1==r2 and rp1==rp2 and x1==x2 and y1==y2 and c1==c2
+        return p1==p and r1==r and rp1==rp and x1==x and y1==y and c1==constrains
     end
     local function write(c,a)
         if a.Set then a:Set(c); return end
@@ -87,8 +86,11 @@ function ZeraUIAttachPlayerInteraction(A,UI)
         function m.release(self,keepProxy)
             local t=st(self)
             local state=t.anchor
-            if state and state.applied and equal(read(state.control),state.applied) then
-                write(state.control,state.original)
+            if state and state.applied then
+                local ok,p,r,rp,x,y,c1=readRaw(state.control)
+                if ok and matchesAnchor(state.applied,p,r,rp,x,y,c1) then
+                    write(state.control,state.original)
+                end
             end
             t.anchor=nil
             if t.proxy and not keepProxy then t.proxy:SetHidden(true) end
@@ -129,13 +131,14 @@ function ZeraUIAttachPlayerInteraction(A,UI)
                 t.yielded=false; t.ready=false
                 m.release(self); return
             end
-            local current=read(c)
+            local ok,cp,cr,crp,cx,cy,cc=readRaw(c)
             local managed=c and registered(c)
-            if not current or managed then
+            if not ok or managed then
                 t.yielded=not not managed; t.ready=false
                 m.release(self,self.editing)
                 if self.editing then
-                    proxy(self,c,read(c),managed and spec.managed or spec.notReady)
+                    local ok2,p2,r2,rp2,x2,y2,c2=readRaw(c)
+                    proxy(self,c,ok2 and makeAnchor(p2,r2,rp2,x2,y2,c2) or nil,managed and spec.managed or spec.notReady)
                 end
                 return
             end
@@ -143,24 +146,29 @@ function ZeraUIAttachPlayerInteraction(A,UI)
             local state=t.anchor
             if state and state.control~=c then m.release(self); state=nil end
             local x,y=s[spec.prefix.."X"] or 0,s[spec.prefix.."Y"] or 0
-            if state and state.applied and not equal(current,state.applied) and not equal(current,state.original) then
+            if state and state.applied and not matchesAnchor(state.applied,cp,cr,crp,cx,cy,cc) and not matchesAnchor(state.original,cp,cr,crp,cx,cy,cc) then
                 t.conflict=c; state.applied=nil
             end
             if x==0 and y==0 then
                 if state then m.release(self) end
                 t.conflict=nil
             elseif t.conflict~=c then
-                if not state then state={control=c,original=current}; t.anchor=state end
+                if not state then state={control=c,original=makeAnchor(cp,cr,crp,cx,cy,cc)}; t.anchor=state end
                 local pt,relTo,relPt,ox,oy,constrains=unpackAnchor(state.original)
                 local relative=relTo or (c.GetParent and c:GetParent())
                 local scale=relativeScale(relative)
                 local nx,ny=ox+self:UIUnits(x)/scale,oy+self:UIUnits(y)/scale
-                local wanted=ZO_Anchor and ZO_Anchor:New(pt,relTo,relPt,nx,ny,constrains) or {pt,relTo,relPt,nx,ny,constrains}
-                if not equal(current,wanted) then write(c,wanted) end
-                state.applied=read(c)
+                if not (cp==pt and cr==relTo and crp==relPt and cx==nx and cy==ny and cc==constrains) then
+                    local wanted=makeAnchor(pt,relTo,relPt,nx,ny,constrains)
+                    write(c,wanted)
+                    local ok2,p2,r2,rp2,x2,y2,c2=readRaw(c)
+                    state.applied=ok2 and makeAnchor(p2,r2,rp2,x2,y2,c2) or nil
+                elseif not state.applied then
+                    state.applied=makeAnchor(cp,cr,crp,cx,cy,cc)
+                end
             end
             if self.editing then
-                local base=t.anchor and t.anchor.original or read(c)
+                local base=t.anchor and t.anchor.original or makeAnchor(cp,cr,crp,cx,cy,cc)
                 proxy(self,c,base,t.conflict==c and spec.conflict or nil)
             elseif t.proxy then t.proxy:SetHidden(true) end
         end
@@ -254,6 +262,7 @@ function ZeraUIAttachPlayerInteraction(A,UI)
             if interactState.applied then
                 if not managed then applyInteractAnchors(0,0) end
                 interactState.applied=false
+                interactState.lastDx,interactState.lastDy,interactState.lastW,interactState.lastH=nil,nil,nil,nil
             end
         else
             if not interactState.hooked and type(INTERACTION)=="table" and type(SecurePostHook)=="function" then
@@ -267,11 +276,20 @@ function ZeraUIAttachPlayerInteraction(A,UI)
                     end
                 end)
                 pcall(SecurePostHook,INTERACTION,"OnScreenResized",function()
-                    if interactState.applied then syncInteractWindow(A) end
+                    if interactState.applied then
+                        interactState.lastW,interactState.lastH=nil,nil
+                        syncInteractWindow(A)
+                    end
                 end)
             end
-            applyInteractAnchors(self:UIUnits(x),self:UIUnits(y))
-            interactState.applied=true
+            local dx,dy=self:UIUnits(x),self:UIUnits(y)
+            local uiW,uiH
+            if GuiRoot and GuiRoot.GetDimensions then uiW,uiH=GuiRoot:GetDimensions() end
+            if not interactState.applied or interactState.lastDx~=dx or interactState.lastDy~=dy or interactState.lastW~=uiW or interactState.lastH~=uiH then
+                applyInteractAnchors(dx,dy)
+                interactState.applied=true
+                interactState.lastDx,interactState.lastDy,interactState.lastW,interactState.lastH=dx,dy,uiW,uiH
+            end
         end
         if self.editing then
             if not interactState.proxy then

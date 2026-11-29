@@ -399,6 +399,73 @@ local function CreateMainMenu()
         disable = function() return not IsConfiguredForSettings() end,
     })
 
+    settings:AddSetting({ type = LHAS.ST_SECTION, label = "Campaign Scores" })
+    settings:AddSetting({
+        type = LHAS.ST_BUTTON,
+        label = "Campaign Scores",
+        buttonText = "Open Scores",
+        clickHandler = function() CallToArm.Score.Open() end,
+    })
+    settings:AddSetting({
+        type = LHAS.ST_CHECKBOX,
+        label = "Always Show Scores on HUD",
+        tooltip = "Pins the three ranked alliance scores to the gameplay HUD.",
+        default = false,
+        getFunction = function() return CallToArm.SV.ui.scorePinned == true end,
+        setFunction = function(state)
+            CallToArm.SV.ui.scorePinned = state == true
+            CallToArm.Score.ApplySettings()
+        end,
+    })
+    local function AddHudPositionSlider(label, tooltip, key, default)
+        settings:AddSetting({
+            type = LHAS.ST_SLIDER,
+            label = label,
+            tooltip = tooltip,
+            default = default,
+            min = 0,
+            max = 100,
+            step = 1,
+            format = "%d",
+            disable = function() return CallToArm.SV.ui.scorePinned ~= true end,
+            getFunction = function() return tonumber(CallToArm.SV.ui[key]) or default end,
+            setFunction = function(value)
+                CallToArm.SV.ui[key] = tonumber(value) or default
+                CallToArm.Score.PreviewHudPosition()
+            end,
+        })
+    end
+
+    AddHudPositionSlider("Score HUD Horizontal Position", "0 is left. 100 is right. The pinned scoreboard previews changes as you adjust.", "scoreHudX", CallToArm.Score.DEFAULT_HUD_X)
+    AddHudPositionSlider("Score HUD Vertical Position", "0 is top. 100 is bottom. The pinned scoreboard previews changes as you adjust.", "scoreHudY", CallToArm.Score.DEFAULT_HUD_Y)
+    settings:AddSetting({
+        type = LHAS.ST_DROPDOWN,
+        label = "Score Icon",
+        items = {
+            { name = "Faction", data = "Faction" },
+            { name = "Keep", data = "Keep" },
+            { name = "None", data = "None" },
+        },
+        getFunction = function() return CallToArm.SV.ui.scoreIcon or "Faction" end,
+        setFunction = function(_, _, item)
+            if item then
+                CallToArm.SV.ui.scoreIcon = item.data
+                CallToArm.Score.ApplySettings()
+            end
+        end,
+    })
+    settings:AddSetting({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show Next Scoring Points",
+        tooltip = "Shows the potential points ESO reports for the next scoring tick.",
+        default = true,
+        getFunction = function() return CallToArm.SV.ui.scoreShowNext ~= false end,
+        setFunction = function(state)
+            CallToArm.SV.ui.scoreShowNext = state == true
+            CallToArm.Score.ApplySettings()
+        end,
+    })
+
     settings:AddSetting({ type = LHAS.ST_SECTION, label = "CTA" })
     settings:AddSetting({
         type = LHAS.ST_BUTTON,

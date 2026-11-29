@@ -1,0 +1,28 @@
+ESO CHARACTER AUDIT | 8.1.0
+- First release candidate: character progress, collection, inventory and planning dashboard.
+- Version label on all dashboard tabs and consistent runtime version reporting.
+- Correct LibSets drop-source lookup, retained snapshot safety and bounded refresh queue.
+- Updated installation, dependencies, privacy and limitations documentation.
+
+ESO CHARACTER AUDIT | 8.0.24 (internal acceptance build)
+- Fix LibSets drop-location membership maps with names as keys.
+- Existing array-shaped results, read-only policy and SavedVariables schema retained.
+
+ESO CHARACTER AUDIT | 8.0.23 (internal acceptance build)
+- Approved six-item DLC wishlist in Overview and README.
+- Support text simplified; no changes to scan or recommendation logic.
+- Public support wording remains subject to publication clearance.
+
+ESO CHARACTER AUDIT | 8.0.22 (internal acceptance build)
+- Required dependency candidates: LibSets, LibCharacterKnowledge and LibGPS.
+- Optional DLC gift support notice added to Overview and README for internal review.
+- No scanning, recommendation, navigation or SavedVariables logic changes.
+- Publication clearance and actual installed-provider compatibility remain open.
+
+ESO CHARACTER AUDIT | 8.0.21 (acceptance build)
+- DLC access checks now reject private, protected, unavailable or indeterminate
+  native API classifications before calling the affected reader.
+- Explicit waypoint navigation rejects invalid map IDs and NaN/infinite coordinates.
+- Previous UI, data integrity and performance improvements retained.
+- SavedVariables schema, integration providers and scan policy unchanged.
+- Local tests completed; actual ESO client and dependency acceptance pending.

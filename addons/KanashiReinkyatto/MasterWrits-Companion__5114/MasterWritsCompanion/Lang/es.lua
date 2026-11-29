@@ -1,6 +1,8 @@
+local MWC = MasterWritsCompanion
 -- MasterWrits Companion: Spanish. Loaded after Lang/en.lua: anything not set here stays English.
 -- Machine-made first draft: corrections are welcome (ESOUI comments). Keep every %s, %d and %% in order.
 local L = MWC.L
+L.IMPERIAL_NPC = "Selvari Abello"
 
 -- Game texts the addon recognises ---------------------------------------------------------------------------
 -- "Fabrica una hacha de rubedita; Calidad: ..." -> "hacha de rubedita" (glyphs: "Fabrica un glifo ... ")
@@ -120,12 +122,12 @@ L.MOVING_STOPPED = "Movimiento detenido. "
 L.ALREADY_MOVING = "Ya se están moviendo objetos."
 L.OPEN_HOUSE_CHEST = "Abre primero un cofre de almacenamiento de la casa."
 L.OPEN_BANK_FIRST = "Abre primero tu banco (no un cofre de la casa)."
-L.NOTHING_WITHDRAW_MARKED = "Nada que retirar: no hay encargos marcados en el banco o no hay espacio en la bolsa (%d espacios quedan libres)."
+L.NOTHING_WITHDRAW_MARKED = "Nada que retirar: no hay encargos omitidos en el banco o no hay espacio en la bolsa (%d espacios quedan libres)."
 L.NOTHING_WITHDRAW_SEALED = "Nada que retirar: no hay encargos sellados en el banco o no hay espacio en la bolsa (%d espacios quedan libres)."
 L.NOTHING_WITHDRAW_SELECTED = "Nada que retirar: no hay encargos seleccionados en el banco o no hay espacio en la bolsa (%d espacios quedan libres)."
 L.NOTHING_WITHDRAW_READY = "Nada que retirar: no hay encargos listos en el banco o no hay espacio en la bolsa (%d espacios quedan libres)."
 L.NO_MASTER_WRITS_IN_BAG = "No hay encargos magistrales en la bolsa."
-L.NO_MARKED_IN_BAG = "No hay encargos marcados en la bolsa."
+L.NO_MARKED_IN_BAG = "No hay encargos omitidos en la bolsa."
 L.NO_RECIPE_ITEMS_IN_BAG = "No hay encargos ni objetos fabricados de estas recetas en la bolsa."
 L.NO_LEFTOVERS = "No sobran objetos fabricados en la bolsa."
 
@@ -177,12 +179,12 @@ L.BUTTON_CRAFT = "Fabricar"
 L.BUTTON_STOP = "Detener"
 L.BUTTON_DEPOSIT_ALL = "Depositar todo"
 L.BUTTON_WITHDRAW_ALL = "Retirar todo"
-L.BUTTON_WITHDRAW_MARKED = "Retirar marcados"
+L.BUTTON_WITHDRAW_MARKED = "Retirar omitidos"
 L.BUTTON_OPEN_SEALED = "Abrir"
 L.BUTTON_OPEN_COUNT = "Abrir %d"
 L.BUTTON_DEPOSIT_WRITS = "Depositar encargos"
 L.BUTTON_WITHDRAW_SEALED = "Retirar sellados"
-L.BUTTON_STORE_MARKED = "Guardar marcados"
+L.BUTTON_STORE_MARKED = "Guardar omitidos"
 L.DRAG_TO_RESIZE = "Arrastra para cambiar el tamaño"
 L.COLUMN_RESIZE_TOOLTIP = "Arrastra para cambiar el ancho de la columna. Clic derecho: anchos por defecto."
 
@@ -305,6 +307,7 @@ L.STEP_CRAFT_FIRST = "Nada está listo: fabrica primero los encargos en cola."
 L.STEP_ALL_DONE = "Todo lo listo está entregado."
 L.STEP_EVENT_STARTING = "Iniciando la misión festiva de %s…"
 L.STEP_EVENT_DELIVER = "Misión festiva lista (%s): entrégala en una caja de encargos (donde van los encargos diarios)."
+L.STEP_EVENT_DELIVER_IMPERIAL = "Misión festiva lista (%s): entrégala a %s (tienda de Vida Nueva, al sur de Ventalia)."
 L.STEP_EVENT_CRAFT = "Misión festiva activa (%s): fabrica primero su objeto."
 L.STEP_EVENT_READY_AUTO = "Encargo festivo listo: %s, su misión se inicia a continuación."
 L.STEP_EVENT_READY = "Encargo festivo listo: %s. Úsalo o activa la Entrega auto."

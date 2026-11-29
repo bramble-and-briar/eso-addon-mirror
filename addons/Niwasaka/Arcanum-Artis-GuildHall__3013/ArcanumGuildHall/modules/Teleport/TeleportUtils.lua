@@ -1,30 +1,35 @@
 local ArcanumGuildHall = _G["ArcanumGuildHall"]
 local res = ArcanumGuildHallMediaRes
 
-ArcanumGuildHallTeleportUI = ArcanumGuildHallTeleportUI or {}
-local UI = ArcanumGuildHallTeleportUI
+local Teleport = {}
+ArcanumGuildHall.Teleport = Teleport
 
-ArcanumGuildHall.Teleport = ArcanumGuildHall.Teleport or {}
-local Teleport = ArcanumGuildHall.Teleport
-
-UI.activeTab = UI.activeTab or "network"
-UI.initialized = UI.initialized or false
-UI.searchText = UI.searchText or ""
-UI.pendingSearchText = UI.pendingSearchText or ""
-UI.filters = UI.filters or {}
-UI.filters.category = UI.filters.category or "all"
-UI.filters.house = UI.filters.house or "all"
-UI.filters.favoriteOnly = UI.filters.favoriteOnly or false
-
-UI.cache = UI.cache or {}
-UI.cache.dirtyNodes = UI.cache.dirtyNodes ~= false
-UI.cache.dirtyPlayers = UI.cache.dirtyPlayers ~= false
+local UI = {
+    activeTab = "network",
+    initialized = false,
+    searchText = "",
+    pendingSearchText = "",
+    filters = {
+        category = "all",
+        house = "all",
+        favoriteOnly = false,
+    },
+    cache = {
+        dirtyNodes = true,
+        dirtyPlayers = true,
+        zoneCategoryLookup = {},
+    },
+    TeleportWindow = {},
+    TeleportDetails = {},
+    TeleportList = {},
+}
+Teleport.UI = UI
 
 Teleport.EVENT_NAMESPACE = "ArcanumGuildHallTeleportWindow"
-Teleport.pendingNodeRefreshAfterTravel = Teleport.pendingNodeRefreshAfterTravel or false
-Teleport.eventsRegistered = Teleport.eventsRegistered or false
+Teleport.pendingNodeRefreshAfterTravel = false
+Teleport.eventsRegistered = false
 
-Teleport.CATEGORY = Teleport.CATEGORY or {
+Teleport.CATEGORY = {
     ZONE = 1,
     DUNGEON = 2,
     TRIAL = 3,
@@ -32,7 +37,7 @@ Teleport.CATEGORY = Teleport.CATEGORY or {
     HOUSE = 5,
 }
 
-Teleport.CATEGORY_KEY_BY_ID = Teleport.CATEGORY_KEY_BY_ID or {
+Teleport.CATEGORY_KEY_BY_ID = {
     [Teleport.CATEGORY.ZONE] = "zone",
     [Teleport.CATEGORY.DUNGEON] = "dungeon",
     [Teleport.CATEGORY.TRIAL] = "trial",
@@ -40,7 +45,7 @@ Teleport.CATEGORY_KEY_BY_ID = Teleport.CATEGORY_KEY_BY_ID or {
     [Teleport.CATEGORY.HOUSE] = "house",
 }
 
-Teleport.CATEGORY_ID_BY_KEY = Teleport.CATEGORY_ID_BY_KEY or {
+Teleport.CATEGORY_ID_BY_KEY = {
     zone = Teleport.CATEGORY.ZONE,
     dungeon = Teleport.CATEGORY.DUNGEON,
     trial = Teleport.CATEGORY.TRIAL,
@@ -48,19 +53,7 @@ Teleport.CATEGORY_ID_BY_KEY = Teleport.CATEGORY_ID_BY_KEY or {
     house = Teleport.CATEGORY.HOUSE,
 }
 
-function Teleport.Trim(text)
-    if not text or text == "" then
-        return ""
-    end
-
-    return (text:gsub("^%s*(.-)%s*$", "%1"))
-end
-
 function Teleport.UppercaseFirst(text)
-    if not text or text == "" then
-        return ""
-    end
-
     return (text:gsub("^%l", string.upper))
 end
 
@@ -71,7 +64,7 @@ function Teleport.CleanText(text)
 
     text = zo_strformat("<<1>>", text)
     text = text:gsub("%^%a", "")
-    text = Teleport.Trim(text)
+    text = zo_strtrim(text)
     text = Teleport.UppercaseFirst(text)
     return text
 end
@@ -86,7 +79,7 @@ function Teleport.NormalizeZoneMatchKey(text)
     text = text:gsub("%s+", " ")
     text = text:gsub("^the%s+", "")
     text = text:gsub("%s+wayshrine$", "")
-    text = Teleport.Trim(text)
+    text = zo_strtrim(text)
     return text
 end
 
@@ -108,7 +101,7 @@ local function stripWayshrineArticle(text)
         local stripped, count = text:gsub(rule.pattern, rule.replacement, 1)
 
         if count > 0 then
-            stripped = Teleport.Trim(stripped)
+            stripped = zo_strtrim(stripped)
             if stripped ~= "" then
                 return stripped
             end
@@ -123,7 +116,7 @@ local function stripArticle(text)
         local stripped, count = text:gsub(ARTICLE_PATTERNS[i], "", 1)
 
         if count > 0 then
-            stripped = Teleport.Trim(stripped)
+            stripped = zo_strtrim(stripped)
             if stripped ~= "" then
                 return stripped
             end
@@ -155,11 +148,8 @@ function Teleport.PrintTravelMessage(targetName, goldCost)
         return
     end
 
-    local prefix = (res.IconAA or "") .. " "
-    local primary = res.Ccolor1 or ""
-    local accent = res.Ccolor8 or ""
-    local reset = "|r"
-
+    local primary = res.Ccolor1
+    local accent = res.Ccolor8
     local coloredTarget = accent .. targetName .. primary
     local message
 
@@ -177,38 +167,27 @@ function Teleport.PrintTravelMessage(targetName, goldCost)
         )
     end
 
-    CHAT_ROUTER:AddSystemMessage(prefix .. primary .. message .. reset)
+    CHAT_ROUTER:AddSystemMessage(res.IconAA .. " " .. primary .. message .. "|r")
+end
+
+local function printWarning(key)
+    CHAT_ROUTER:AddSystemMessage(res.IconAA .. " " .. res.Ccolor3 .. ArcanumGuildHall.GetDefaultLocaleString(key) .. "|r")
 end
 
 function Teleport.PrintInvalidTargetMessage()
-    CHAT_ROUTER:AddSystemMessage(
-            (res.IconAA or "") .. " "
-                    .. (res.Ccolor3 or "")
-                    .. ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_CHAT_INVALID_TARGET")
-                    .. "|r"
-    )
+    printWarning("TELEPORT_CHAT_INVALID_TARGET")
 end
 
 function Teleport.PrintWayshrineUnknownMessage()
-    CHAT_ROUTER:AddSystemMessage(
-            (res.IconAA or "") .. " "
-                    .. (res.Ccolor3 or "")
-                    .. ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_CHAT_WAYSHRINE_UNKNOWN")
-                    .. "|r"
-    )
+    printWarning("TELEPORT_CHAT_WAYSHRINE_UNKNOWN")
 end
 
 function Teleport.PrintCantRecallAvAMessage()
-    CHAT_ROUTER:AddSystemMessage(
-            (res.IconAA or "") .. " "
-                    .. (res.Ccolor3 or "")
-                    .. ArcanumGuildHall.GetDefaultLocaleString("TELEPORT_CHAT_CANT_RECALL_AVA")
-                    .. "|r"
-    )
+    printWarning("TELEPORT_CHAT_CANT_RECALL_AVA")
 end
 
 function Teleport.IsBlockedByAvA()
-    return IsInAvAZone and IsInAvAZone() or false
+    return IsInAvAZone()
 end
 
 function Teleport.CheckAvARestriction()
@@ -252,7 +231,7 @@ function Teleport.CleanTrialDisplayName(text)
 
     text = text:gsub("%s*%(%s*[Pp]rüfung%s*%)%s*$", "")
     text = text:gsub("%s*%(%s*[Tt]rial%s*%)%s*$", "")
-    text = Teleport.Trim(text)
+    text = zo_strtrim(text)
 
     if text == "" then
         return ""
@@ -272,7 +251,7 @@ function Teleport.CleanDisplayNameByCategory(text, categoryId)
     elseif categoryId == Teleport.CATEGORY.DUNGEON then
         text = text:gsub("%s*%(%s*[Vv]erlies%s*%)%s*$", "")
         text = text:gsub("%s*%(%s*[Dd]ungeon%s*%)%s*$", "")
-        text = Teleport.Trim(text)
+        text = zo_strtrim(text)
     end
 
     if categoryId == Teleport.CATEGORY.TRIAL
@@ -282,7 +261,7 @@ function Teleport.CleanDisplayNameByCategory(text, categoryId)
         text = stripArticle(text)
     end
 
-    text = Teleport.Trim(text)
+    text = zo_strtrim(text)
 
     if text == "" then
         return ""
@@ -298,7 +277,7 @@ function Teleport.CleanWayshrineDisplayName(text, categoryId)
     end
 
     text = stripWayshrineArticle(text)
-    text = Teleport.Trim(text)
+    text = zo_strtrim(text)
 
     if text == "" then
         return ""
@@ -314,39 +293,16 @@ function Teleport.CleanWayshrineDisplayName(text, categoryId)
 end
 
 function Teleport.GetTrialAbbreviation(text, zoneId, nodeIndex)
-    if zoneId and Teleport.GetZoneEntry then
-        local entry = Teleport.GetZoneEntry(zoneId)
-        if entry and entry.category == Teleport.CATEGORY.TRIAL and entry.abbreviation and entry.abbreviation ~= "" then
-            return entry.abbreviation
-        end
-    end
-
-    if nodeIndex and Teleport.GetTrialAbbreviationByNodeIndex then
-        local abbreviation = Teleport.GetTrialAbbreviationByNodeIndex(nodeIndex)
-        if abbreviation and abbreviation ~= "" then
-            return abbreviation
-        end
+    local entry = zoneId and Teleport.GetZoneEntry(zoneId)
+    if entry and entry.category == Teleport.CATEGORY.TRIAL and entry.abbreviation then
+        return entry.abbreviation
     end
 
     local cleanName = Teleport.CleanTrialDisplayName(text)
-    local nameKey = Teleport.NormalizeKey(cleanName)
-    local zoneKey = Teleport.NormalizeZoneMatchKey(cleanName)
 
-    if Teleport.GetTrialAbbreviationByNameKey then
-        local abbreviation = Teleport.GetTrialAbbreviationByNameKey(nameKey)
-        if abbreviation and abbreviation ~= "" then
-            return abbreviation
-        end
-    end
-
-    if Teleport.GetTrialAbbreviationByZoneKey then
-        local abbreviation = Teleport.GetTrialAbbreviationByZoneKey(zoneKey)
-        if abbreviation and abbreviation ~= "" then
-            return abbreviation
-        end
-    end
-
-    return nil
+    return nodeIndex and Teleport.GetTrialAbbreviationByNodeIndex(nodeIndex)
+            or Teleport.GetTrialAbbreviationByNameKey(Teleport.NormalizeKey(cleanName))
+            or Teleport.GetTrialAbbreviationByZoneKey(Teleport.NormalizeZoneMatchKey(cleanName))
 end
 
 function Teleport.FormatTargetDisplayName(text, categoryId, zoneId, nodeIndex)
@@ -360,39 +316,15 @@ function Teleport.FormatTargetDisplayName(text, categoryId, zoneId, nodeIndex)
 end
 
 function Teleport.ContainsSearch(haystack, needle)
-    if not needle or needle == "" then
-        return true
-    end
-
-    if not haystack or haystack == "" then
-        return false
-    end
-
     return string.find(haystack, needle, 1, true) ~= nil
 end
 
 function Teleport.SameDisplayName(a, b)
-    if not a or not b then
-        return false
-    end
-
     return zo_strlower(a) == zo_strlower(b)
 end
 
-function Teleport.GetPlayerDisplayName()
-    return GetUnitDisplayName("player") or GetDisplayName()
-end
-
-function Teleport.GetRecallCostSafe(nodeId)
-    if not nodeId then
-        return 0
-    end
-
-    return GetRecallCost(nodeId) or 0
-end
-
 function Teleport.GetCostText(nodeId)
-    return tostring(Teleport.GetRecallCostSafe(nodeId)) .. "g"
+    return GetRecallCost(nodeId) .. "g"
 end
 
 function Teleport.GetCategoryIdByKey(key)
@@ -420,9 +352,18 @@ function Teleport.CreateActionEntry(text, tooltipText, callback, details)
     }
 end
 
+function Teleport.GetSortKey(text)
+    return (Teleport.NormalizeKey(text):gsub("ä", "a"):gsub("ö", "o"):gsub("ü", "u"):gsub("ß", "ss"))
+end
+
+function Teleport.CompareEntries(a, b)
+    return a.details.sortKey < b.details.sortKey
+end
+
 function Teleport.FillSearchData(details)
     details = details or {}
     details.searchTarget = Teleport.NormalizeKey(details.target or "")
+    details.sortKey = Teleport.GetSortKey(details.target or "")
     details.searchDisplayName = Teleport.NormalizeKey(details.displayName or "")
     details.searchSource = Teleport.NormalizeKey(details.source or "")
     details.searchZone = Teleport.NormalizeKey(details.zone or "")
@@ -456,28 +397,15 @@ function Teleport.CanFavoriteEntry(entry)
 end
 
 function Teleport.GetFavoritesStore()
-    if not ArcanumGuildHall.db then
-        return nil
-    end
-
-    ArcanumGuildHall.db.teleportFavorites = ArcanumGuildHall.db.teleportFavorites or {}
     return ArcanumGuildHall.db.teleportFavorites
 end
 
 function Teleport.MigrateFavoriteKeys()
-    if not ArcanumGuildHall.db then
-        return
-    end
-
-    if (ArcanumGuildHall.db.teleportFavoritesVersion or 0) >= 2 then
+    if ArcanumGuildHall.db.teleportFavoritesVersion >= 2 then
         return
     end
 
     local store = Teleport.GetFavoritesStore()
-    if not store then
-        ArcanumGuildHall.db.teleportFavoritesVersion = 2
-        return
-    end
 
     local keysToRemove = {}
 
@@ -545,14 +473,9 @@ function Teleport.IsFavorite(entry)
         return false
     end
 
-    local store = Teleport.GetFavoritesStore()
     local key = Teleport.GetFavoriteKey(entry)
 
-    if not store or not key then
-        return false
-    end
-
-    return store[key] and true or false
+    return key ~= nil and Teleport.GetFavoritesStore()[key] == true
 end
 
 function Teleport.SetFavorite(entry, isFavorite)
@@ -560,18 +483,12 @@ function Teleport.SetFavorite(entry, isFavorite)
         return false
     end
 
-    local store = Teleport.GetFavoritesStore()
     local key = Teleport.GetFavoriteKey(entry)
-
-    if not store or not key then
+    if not key then
         return false
     end
 
-    if isFavorite then
-        store[key] = true
-    else
-        store[key] = nil
-    end
+    Teleport.GetFavoritesStore()[key] = isFavorite or nil
 
     return true
 end
@@ -584,14 +501,6 @@ function Teleport.ToggleFavorite(entry)
     local newState = not Teleport.IsFavorite(entry)
     Teleport.SetFavorite(entry, newState)
     return newState
-end
-
-function Teleport.GetPrimaryHouseId()
-    if GetHousingPrimaryHouse then
-        return GetHousingPrimaryHouse() or 0
-    end
-
-    return 0
 end
 
 function Teleport.TravelToKnownHouse(houseId, travelOutside, houseName)
@@ -615,8 +524,8 @@ function Teleport.TravelToPrimaryHouse(travelOutside, houseName)
         return false
     end
 
-    local primaryHouseId = Teleport.GetPrimaryHouseId()
-    if not primaryHouseId or primaryHouseId <= 0 then
+    local primaryHouseId = GetHousingPrimaryHouse()
+    if primaryHouseId == 0 then
         Teleport.PrintInvalidTargetMessage()
         return false
     end

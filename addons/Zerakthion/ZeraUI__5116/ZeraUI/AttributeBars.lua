@@ -1,8 +1,8 @@
 -- Default Attribute Bar adapter: arranges ESO's own resource controls and
 -- visualizer modules while shared geometry, formatting, scene routing, and
 -- HUD Editor guards live in AttributeCore.lua.
-function ZeraUIAttachAttributes(A,UI)
-    local core=ZeraUIAttributeCore
+function ZeraUI.AttachAttributes(A,UI)
+    local core=ZeraUI.AttributeCore
     local entries={
         {name="Health",control="ZO_PlayerAttributeHealth",power="COMBAT_MECHANIC_FLAGS_HEALTH",stat="STAT_HEALTH_MAX"},
         {name="Magicka",control="ZO_PlayerAttributeMagicka",power="COMBAT_MECHANIC_FLAGS_MAGICKA",stat="STAT_MAGICKA_MAX"},
@@ -24,8 +24,9 @@ function ZeraUIAttachAttributes(A,UI)
         end
     end
     local function pre(obj,name,fn)
-        if obj and type(obj[name])=="function" and type(ZO_PreHook)=="function" then
-            return pcall(ZO_PreHook,obj,name,fn)
+        if obj and type(obj[name])=="function" then
+            ZO_PreHook(obj,name,fn)
+            return true
         end
     end
     local function fixedWidth(c,w)
@@ -198,7 +199,7 @@ function ZeraUIAttachAttributes(A,UI)
                 -- after the module callback (e.g. on skin or scene changes).
                 -- Never hook general attribute, target or shield controls.
                 post(c,"SetHidden",function(_,hidden) if not hidden then hideGlowControl(c) end end)
-                if ZO_PostHookHandler then pcall(ZO_PostHookHandler,c,"OnEffectivelyShown",function() hideGlowControl(c) end) end
+                if c.GetHandler and c.SetHandler then ZO_PostHookHandler(c,"OnEffectivelyShown",function() hideGlowControl(c) end) end
             end
             if (kind=="armor" or kind=="possession") and not A.attrGlowParentHooks[c] then
                 A.attrGlowParentHooks[c]=post(c,"SetParent",function(_,parent)
@@ -528,7 +529,7 @@ function ZeraUIAttachAttributes(A,UI)
                 if e.old.label then e.old.label:SetAlpha(0) end
                 local obj=c.playerAttributeBarObject
                 if obj and obj.AddForcedVisibleReference and obj.RemoveForcedVisibleReference then
-                    local ok=pcall(obj.AddForcedVisibleReference,obj,"ZeraUI"); e.forced=ok
+                    obj:AddForcedVisibleReference(); e.forced=true
                 end
                 if obj and not e.hookedLabel then
                     e.hookedLabel=post(obj,"UpdateResourceNumbersLabel",function()

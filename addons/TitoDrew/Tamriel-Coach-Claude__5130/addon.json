@@ -22,7 +22,7 @@
     "CoachClaude"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5130/",
-  "fingerprint": "a2cc1867656eff82fb01cc9b7eb285a1e653041be156d4b9cd62563e62e7c6e0",
+  "fingerprint": "69a48c22bd17b04156039b4c2498f29871ef269675530e0fbd3187a52624fba9",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18875.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18876.jpg"
@@ -33,11 +33,11 @@
   "source_id": "5130",
   "source_url": "https://www.esoui.com/downloads/info5130-TamrielCoachClaude.html",
   "stats": {
-    "downloads": 0,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 29,
+    "favorites": 1,
+    "monthly_downloads": 16
   },
   "title": "Tamriel Coach Claude",
-  "updated_at": 1795842367000,
-  "version": "1.7.1"
+  "updated_at": 1795902392000,
+  "version": "1.7.2"
 }

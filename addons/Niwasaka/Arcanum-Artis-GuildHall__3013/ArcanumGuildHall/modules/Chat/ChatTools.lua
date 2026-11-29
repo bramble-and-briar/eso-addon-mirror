@@ -17,12 +17,15 @@ end
 
 local GroupNames = {}
 local GuildCache = {}
-local originalChatHandler = nil
+local tutorRankIndex = 0
+local cachedIconSize = 0
 
 local EVENT_GUILD_CACHE_ADDED = ArcanumGuildHall.name .. "_GuildCacheAdded"
 local EVENT_GUILD_CACHE_REMOVED = ArcanumGuildHall.name .. "_GuildCacheRemoved"
 local EVENT_GUILD_CACHE_UPDATED = ArcanumGuildHall.name .. "_GuildCacheUpdated"
 local EVENT_GUILD_CACHE_NOTE = ArcanumGuildHall.name .. "_GuildCacheNote"
+local EVENT_GUILD_CACHE_RANKS = ArcanumGuildHall.name .. "_GuildCacheRanks"
+local EVENT_GUILD_CACHE_RANK = ArcanumGuildHall.name .. "_GuildCacheRank"
 
 local function ClearTable(tbl)
     for key in pairs(tbl) do
@@ -54,11 +57,21 @@ local function GetMemberColor(rankName)
     return rankName:match("|c(%x%x%x%x%x%x)") or "FFFFFF"
 end
 
+local function FindTutorRank(guildId)
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        local rankName = GetGuildRankCustomName(guildId, rankIndex):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+        if PlainStringFind(rankName:lower(), "tutor") then
+            return rankIndex
+        end
+    end
+    return 0
+end
+
 local function GetMemberIcon(memberNote, rankIndex, iconIndex)
     memberNote = memberNote or ""
 
     local icon
-    if rankIndex == 5 then
+    if rankIndex == tutorRankIndex then
         icon = res.IconHlp
     else
         for pattern, patternIcon in pairs(NOTE_ICON_MAP) do
@@ -228,27 +241,6 @@ function ArcanumGuildHall:isGuildChannel(channelType)
             or channelType == _G["CHAT_CHANNEL_OFFICER_" .. index]
 end
 
-function ArcanumGuildHall:SetTextColor(channelType, fromDisplay)
-    if not self.db.showChatGuildIconColor or not self:isGuildChannel(channelType) then
-        return ""
-    end
-
-    if not fromDisplay or fromDisplay == "" then
-        return ""
-    end
-
-    if not GuildCache[fromDisplay:lower()] then
-        self:UpdateGuildCacheMember(fromDisplay)
-    end
-
-    local data = GuildCache[fromDisplay:lower()]
-    if not data then
-        return ""
-    end
-
-    return data.color
-end
-
 function ArcanumGuildHall:UpdateGuildCacheMember(displayName)
     if not displayName or displayName == "" then
         return
@@ -275,7 +267,7 @@ function ArcanumGuildHall:UpdateGuildCacheMember(displayName)
 
     if self.db.showChatGuildIcon == 0 then
         iconTag = ""
-    elseif self.db.showChatGuildIcon == 2 and rankIndex < 6 then
+    elseif self.db.showChatGuildIcon == 2 and rankIndex > tutorRankIndex then
         iconTag = ""
     elseif iconTag ~= "" and self.db.showChatGuildIconColor then
         iconTag = "|c" .. color .. iconTag .. "|r"
@@ -294,10 +286,13 @@ end
 
 function ArcanumGuildHall:BuildGuildCache()
     ClearTable(GuildCache)
+    cachedIconSize = GetChatIconSize()
 
     if not self.guildId or self.guildId == 0 then
         return
     end
+
+    tutorRankIndex = FindTutorRank(self.guildId)
 
     local memberCount = GetNumGuildMembers(self.guildId)
     if not memberCount or memberCount <= 0 then
@@ -325,15 +320,25 @@ function ArcanumGuildHall:RegisterGuildCacheEvents()
         end
     end
 
+    local function RebuildCache(_, guildId)
+        if guildId == self.guildId then
+            self:BuildGuildCache()
+        end
+    end
+
     EVENT_MANAGER:UnregisterForEvent(EVENT_GUILD_CACHE_ADDED, EVENT_GUILD_MEMBER_ADDED)
     EVENT_MANAGER:UnregisterForEvent(EVENT_GUILD_CACHE_REMOVED, EVENT_GUILD_MEMBER_REMOVED)
     EVENT_MANAGER:UnregisterForEvent(EVENT_GUILD_CACHE_UPDATED, EVENT_GUILD_MEMBER_RANK_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(EVENT_GUILD_CACHE_NOTE, EVENT_GUILD_MEMBER_NOTE_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_GUILD_CACHE_RANKS, EVENT_GUILD_RANKS_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_GUILD_CACHE_RANK, EVENT_GUILD_RANK_CHANGED)
 
     EVENT_MANAGER:RegisterForEvent(EVENT_GUILD_CACHE_ADDED, EVENT_GUILD_MEMBER_ADDED, UpdateCache)
     EVENT_MANAGER:RegisterForEvent(EVENT_GUILD_CACHE_REMOVED, EVENT_GUILD_MEMBER_REMOVED, UpdateCache)
     EVENT_MANAGER:RegisterForEvent(EVENT_GUILD_CACHE_UPDATED, EVENT_GUILD_MEMBER_RANK_CHANGED, UpdateCache)
     EVENT_MANAGER:RegisterForEvent(EVENT_GUILD_CACHE_NOTE, EVENT_GUILD_MEMBER_NOTE_CHANGED, UpdateCache)
+    EVENT_MANAGER:RegisterForEvent(EVENT_GUILD_CACHE_RANKS, EVENT_GUILD_RANKS_CHANGED, RebuildCache)
+    EVENT_MANAGER:RegisterForEvent(EVENT_GUILD_CACHE_RANK, EVENT_GUILD_RANK_CHANGED, RebuildCache)
 end
 
 function ArcanumGuildHall:GetIcon(channelType, fromDisplay)
@@ -343,6 +348,10 @@ function ArcanumGuildHall:GetIcon(channelType, fromDisplay)
 
     if not self:isGuildChannel(channelType) then
         return ""
+    end
+
+    if GetChatIconSize() ~= cachedIconSize then
+        self:BuildGuildCache()
     end
 
     if not GuildCache[fromDisplay:lower()] then
@@ -358,29 +367,38 @@ function ArcanumGuildHall:GetIcon(channelType, fromDisplay)
 end
 
 function ArcanumGuildHall:RegisterChatFormatter()
-    if self.chatHandlerRegistered then
-        return
-    end
-
     local handlers = ZO_ChatSystem_GetEventHandlers()
     local previousHandler = handlers and handlers[EVENT_CHAT_MESSAGE_CHANNEL]
-    if type(previousHandler) ~= "function" then
+    if not previousHandler then
         return
     end
 
     ZO_ChatSystem_AddEventHandler(EVENT_CHAT_MESSAGE_CHANNEL, function(channelType, fromName, messageText, isCustomerService, fromDisplay, ...)
-        local formattedMessage = previousHandler(channelType, fromName, messageText, isCustomerService, fromDisplay, ...)
-        if type(formattedMessage) ~= "string" then
-            return formattedMessage
+        local formattedMessage, targetChannel, fromDisplayName, rawMessageText = previousHandler(channelType, fromName, messageText, isCustomerService, fromDisplay, ...)
+        if not formattedMessage then
+            return formattedMessage, targetChannel, fromDisplayName, rawMessageText
         end
 
         local timestamp = ArcanumGuildHall:getTime()
         local icon = ArcanumGuildHall:GetIcon(channelType, fromDisplay)
 
-        return timestamp .. icon .. formattedMessage
+        return timestamp .. icon .. formattedMessage, targetChannel, fromDisplayName, rawMessageText
     end)
 
-    self.chatHandlerRegistered = true
+    CALLBACK_MANAGER:RegisterCallback("pChat_Initialized_EVENT_CHAT_MESSAGE_CHANNEL", function()
+        local pChatHandler = ZO_ChatSystem_GetEventHandlers()[EVENT_CHAT_MESSAGE_CHANNEL]
+
+        ZO_ChatSystem_AddEventHandler(EVENT_CHAT_MESSAGE_CHANNEL, function(channelType, fromName, messageText, isCustomerService, fromDisplay, ...)
+            local formattedMessage, targetChannel, fromDisplayName, rawMessageText = pChatHandler(channelType, fromName, messageText, isCustomerService, fromDisplay, ...)
+            if not formattedMessage then
+                return
+            end
+
+            local icon = ArcanumGuildHall:GetIcon(channelType, fromDisplay)
+
+            return icon .. formattedMessage, targetChannel, fromDisplayName, rawMessageText
+        end)
+    end)
 end
 
 function ArcanumGuildHall:InitializeChatSystem()

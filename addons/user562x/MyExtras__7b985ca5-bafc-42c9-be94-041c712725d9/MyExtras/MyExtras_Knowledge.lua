@@ -28,7 +28,7 @@ local DEFAULTS = {
 QoL:AddDefaults(DEFAULTS)
 
 CK.typeChoices = {
-    { name = "Scripts",          value = "ckScripts"  },
+    { name = "Scribing",         value = "ckScripts"  },
     { name = "Recipes",          value = "ckRecipes"  },
     { name = "Furnishing Plans", value = "ckPlans"    },
     { name = "Motifs",           value = "ckMotifs"   },
@@ -651,7 +651,7 @@ function CK:Options()
             default  = allTypes,
             disabled = IsCkOff,
             tooltip  = "Which items show your characters.\n\n"
-                    .. "Scripts: scribing grimoires and scripts.\n"
+                    .. "Scribing: grimoires and scripts.\n"
                     .. "Recipes: food and drink recipes.\n"
                     .. "Furnishing Plans: plans for every crafting type.\n"
                     .. "Motifs: crafting motifs and their chapters.\n"

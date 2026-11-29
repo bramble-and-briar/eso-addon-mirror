@@ -6,8 +6,8 @@
 ## Title: MANA Recycling
 ## Description: Automatically deconstructs gear and glyphs and refines raw materials at crafting stations, with safe filters.
 ## Author: Beardborn
-## Version: 1.0.1
-## AddOnVersion: 10001
+## Version: 1.0.3
+## AddOnVersion: 10003
 ## APIVersion: 101051 101052
 ## SavedVariables: MANARecycling_SV
 ## DependsOn: LibAddonMenu-2.0>=43

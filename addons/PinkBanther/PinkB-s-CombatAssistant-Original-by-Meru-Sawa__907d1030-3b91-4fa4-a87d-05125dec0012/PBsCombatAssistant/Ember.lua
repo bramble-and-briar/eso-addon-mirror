@@ -972,6 +972,10 @@ end
 
 function A:SetPreview(on)
 	on = on and A.sv.preview and A.sv.enabled and true or false
+	-- the skill tiles are previewed in both designs (Skills.lua)
+	if self.SkillsPreview then
+		self:SkillsPreview(on)
+	end
 	-- the preview of the chosen style: Ember here, the tiles in Tiles.lua
 	if self.TilesPreview then
 		self:TilesPreview(on and A.sv.style == 2)
@@ -999,6 +1003,10 @@ end
 
 -- Plays every alert once on the game screen.
 function A:StartTest()
+	-- the skill tiles play their made-up times alongside, in both designs
+	if self.SkillsTest then
+		self:SkillsTest()
+	end
 	if A.sv.style == 2 then
 		return self:TilesTest()
 	end

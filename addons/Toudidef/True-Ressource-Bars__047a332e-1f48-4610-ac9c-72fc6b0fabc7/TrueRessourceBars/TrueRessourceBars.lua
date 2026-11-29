@@ -1,3 +1,7 @@
+-- ============================================================================
+-- TrueRessourceBars
+-- ============================================================================
+
 -- Initialisation de l'addon
 local TrueRessourceBars = {
     name = "TrueRessourceBars",
@@ -22,10 +26,12 @@ local TrueRessourceBars = {
 
 -- Raccourcis locaux pour limiter les recherches globales dans la boucle
 local math_floor = math.floor
+local math_ceil = math.ceil
 local math_min = math.min
 local math_max = math.max
 local math_abs = math.abs
 local string_format = string.format
+local table_sort = table.sort
 
 -- Constantes des attributs de combat ESO
 local MECHANIC_HEALTH  = COMBAT_MECHANIC_FLAGS_HEALTH or 1
@@ -171,26 +177,26 @@ local defaults = {
     }
 }
 
--- Échantillons factices pour le mode aperçu
+-- Échantillons factices pour le mode aperçu (noms pré-alloués)
 local dummyBuffData = {
-    { icon = "/esoui/art/icons/ability_warrior_010.dds", time = 25 },
-    { icon = "/esoui/art/icons/ability_rogue_038.dds", time = 120 },
-    { icon = "/esoui/art/icons/icon_experience_scroll.dds", time = 3600 },
-    { icon = "/esoui/art/icons/ability_mage_065.dds", time = 8 },
-    { icon = "/esoui/art/icons/ability_healer_018.dds", time = 45 },
-    { icon = "/esoui/art/icons/ability_warden_001.dds", time = 90 },
-    { icon = "/esoui/art/icons/ability_sorcerer_thunderous_strike.dds", time = 15 },
-    { icon = "/esoui/art/icons/ability_restorationstaff_001.dds", time = 5 },
-    { icon = "/esoui/art/icons/ability_templar_sun_shield.dds", time = 60 },
-    { icon = "/esoui/art/icons/ability_dragonknight_004.dds", time = 180 }
+    { icon = "/esoui/art/icons/ability_warrior_010.dds", time = 25, name = "PreviewBuff1" },
+    { icon = "/esoui/art/icons/ability_rogue_038.dds", time = 120, name = "PreviewBuff2" },
+    { icon = "/esoui/art/icons/icon_experience_scroll.dds", time = 3600, name = "PreviewBuff3" },
+    { icon = "/esoui/art/icons/ability_mage_065.dds", time = 8, name = "PreviewBuff4" },
+    { icon = "/esoui/art/icons/ability_healer_018.dds", time = 45, name = "PreviewBuff5" },
+    { icon = "/esoui/art/icons/ability_warden_001.dds", time = 90, name = "PreviewBuff6" },
+    { icon = "/esoui/art/icons/ability_sorcerer_thunderous_strike.dds", time = 15, name = "PreviewBuff7" },
+    { icon = "/esoui/art/icons/ability_restorationstaff_001.dds", time = 5, name = "PreviewBuff8" },
+    { icon = "/esoui/art/icons/ability_templar_sun_shield.dds", time = 60, name = "PreviewBuff9" },
+    { icon = "/esoui/art/icons/ability_dragonknight_004.dds", time = 180, name = "PreviewBuff10" }
 }
 
 local dummyDebuffData = {
-    { icon = "/esoui/art/icons/ability_debuff_snare.dds", time = 6 },
-    { icon = "/esoui/art/icons/ability_debuff_disease.dds", time = 20 },
-    { icon = "/esoui/art/icons/ability_debuff_minor_vulnerability.dds", time = 12 },
-    { icon = "/esoui/art/icons/ability_debuff_minor_breach.dds", time = 30 },
-    { icon = "/esoui/art/icons/ability_debuff_major_breach.dds", time = 4 }
+    { icon = "/esoui/art/icons/ability_debuff_snare.dds", time = 6, name = "PreviewDebuff1" },
+    { icon = "/esoui/art/icons/ability_debuff_disease.dds", time = 20, name = "PreviewDebuff2" },
+    { icon = "/esoui/art/icons/ability_debuff_minor_vulnerability.dds", time = 12, name = "PreviewDebuff3" },
+    { icon = "/esoui/art/icons/ability_debuff_minor_breach.dds", time = 30, name = "PreviewDebuff4" },
+    { icon = "/esoui/art/icons/ability_debuff_major_breach.dds", time = 4, name = "PreviewDebuff5" }
 }
 
 local function SetHiddenIfChanged(ctrl, hidden)
@@ -554,6 +560,7 @@ local function GetOrCreateTargetAuraIcon(poolType, index)
     if not ctrl then
         local parentFrame = (poolType == "targetBuffs") and TrueRessourceBars.targetBuffFrame or TrueRessourceBars.targetDebuffFrame
         ctrl = WINDOW_MANAGER:CreateControl(TrueRessourceBars.name .. poolType .. index, parentFrame, CT_TEXTURE)
+        ctrl:SetHidden(true)
 
         local timerLabel = WINDOW_MANAGER:CreateControl(TrueRessourceBars.name .. poolType .. "Timer" .. index, ctrl, CT_LABEL)
         timerLabel:SetDrawLayer(DL_OVERLAY)
@@ -601,7 +608,6 @@ local function GetOrCreateTargetAuraIcon(poolType, index)
         ctrl.appliedStyleVersion = TrueRessourceBars.auraStyleVersion
     end
 
-    SetHiddenIfChanged(ctrl, false)
     return ctrl
 end
 
@@ -666,6 +672,9 @@ local function ApplyAuraAnchors(poolType, count, spacing, iconSize, direction, e
             ctrl.lastAnchorPoint, ctrl.lastAnchorRelPoint = point, relPoint
             ctrl.lastAnchorX, ctrl.lastAnchorY = xOffset, yOffset
         end
+
+        -- N'affiche l'icône qu'après son positionnement effectif
+        SetHiddenIfChanged(ctrl, false)
     end
 end
 
@@ -902,7 +911,7 @@ local function UpdateTargetAuras()
                 local entry = auraEntryPool[poolIdx]
                 if not entry then entry = {}; auraEntryPool[poolIdx] = entry end
                 entry.icon, entry.timeLeft, entry.isPermanent = item.icon, item.time, false
-                entry.stackCount, entry.name = (i % 2 == 0) and 3 or 0, "PreviewBuff" .. i
+                entry.stackCount, entry.name = (i % 2 == 0) and 3 or 0, item.name
                 buffCount = buffCount + 1
                 reusableBuffList[buffCount] = entry
             end
@@ -913,7 +922,7 @@ local function UpdateTargetAuras()
                 local entry = auraEntryPool[poolIdx]
                 if not entry then entry = {}; auraEntryPool[poolIdx] = entry end
                 entry.icon, entry.timeLeft, entry.isPermanent = item.icon, item.time, false
-                entry.stackCount, entry.name = 0, "PreviewDebuff" .. i
+                entry.stackCount, entry.name = 0, item.name
                 debuffCount = debuffCount + 1
                 reusableDebuffList[debuffCount] = entry
             end
@@ -957,8 +966,8 @@ local function UpdateTargetAuras()
     for i = buffCount + 1, #reusableBuffList do reusableBuffList[i] = nil end
     for i = debuffCount + 1, #reusableDebuffList do reusableDebuffList[i] = nil end
 
-    if buffCount > 1 then table.sort(reusableBuffList, CompareEffectsDescending) end
-    if debuffCount > 1 then table.sort(reusableDebuffList, CompareEffectsDescending) end
+    if buffCount > 1 then table_sort(reusableBuffList, CompareEffectsDescending) end
+    if debuffCount > 1 then table_sort(reusableDebuffList, CompareEffectsDescending) end
 
     if showBuffs then
         RenderAuraPool("targetBuffs", reusableBuffList, buffCount, settings, settings.buffDir, settings.buffEnableGrid, settings.buffMaxPerRow, settings.buffRowDirection)
@@ -1416,6 +1425,8 @@ local function OnAddOnLoaded(eventCode, addonName)
     local wm = WINDOW_MANAGER
     TrueRessourceBars.root = wm:CreateTopLevelWindow("TrueRessourceBarsRoot")
     TrueRessourceBars.root:SetAnchorFill()
+    TrueRessourceBars.root:SetMouseEnabled(false)
+    TrueRessourceBars.root:SetMovable(false)
 
     TrueRessourceBars.bars = {
         health  = CreateBarControl("health", TrueRessourceBars.savedVars.bars.health),
@@ -1426,7 +1437,14 @@ local function OnAddOnLoaded(eventCode, addonName)
 
     TrueRessourceBars.targetBuffFrame = wm:CreateTopLevelWindow(TrueRessourceBars.name .. "TargetBuffFrame")
     TrueRessourceBars.targetDebuffFrame = wm:CreateTopLevelWindow(TrueRessourceBars.name .. "TargetDebuffFrame")
+    TrueRessourceBars.targetBuffFrame:SetDimensions(1, 1)
+    TrueRessourceBars.targetBuffFrame:SetMouseEnabled(false)
+    TrueRessourceBars.targetBuffFrame:SetMovable(false)
     TrueRessourceBars.targetBuffFrame:SetDrawTier(DT_HIGH)
+
+    TrueRessourceBars.targetDebuffFrame:SetDimensions(1, 1)
+    TrueRessourceBars.targetDebuffFrame:SetMouseEnabled(false)
+    TrueRessourceBars.targetDebuffFrame:SetMovable(false)
     TrueRessourceBars.targetDebuffFrame:SetDrawTier(DT_HIGH)
 
     for key in pairs(TrueRessourceBars.bars) do

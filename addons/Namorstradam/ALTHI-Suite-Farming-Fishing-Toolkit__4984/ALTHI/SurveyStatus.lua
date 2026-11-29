@@ -28,9 +28,12 @@ function A:RefreshSurveyArea()
         total=total+count
         local _,selected=self:ProfessionSelection(spec[1]); if selected>0 then active=active+count end
     end
-    local title=area~='' and area..' · '..self:T(total==0 and 'SURVEY_AREA_CLEAR' or active==0 and 'SURVEY_AREA_PASSIVE_ONLY' or 'SURVEY_AREA_REMAINING') or self:T('SURVEY_AREA_UNKNOWN')
+    local title=area~='' and zo_strformat('<<C:1>>',area)..' · '..self:T(total==0 and 'SURVEY_AREA_CLEAR' or active==0 and 'SURVEY_AREA_PASSIVE_ONLY' or 'SURVEY_AREA_REMAINING') or self:T('SURVEY_AREA_UNKNOWN')
     local counts=string.format(self:T('SURVEY_AREA_EYE_COUNTS'),total,'|t18:18:ALTHI/art/visibility_on.dds|t',active,'|t18:18:ALTHI/art/visibility_off.dds|t',total-active)
     if w.areaTitle:GetText()~=title then w.areaTitle:SetText(title) end
+    if total==0 then w.areaTitle:SetColor(0.25,0.9,0.4,1)
+    elseif active==0 then w.areaTitle:SetColor(1,0.42,0.12,1)
+    else w.areaTitle:SetColor(1,1,1,1) end
     if w.areaCounts:GetText()~=counts then w.areaCounts:SetText(counts) end
 end
 local layout=A.LayoutSurveyWindow
@@ -39,6 +42,10 @@ function A:LayoutSurveyWindow()
     local w=self.surveyWindow; if w.key~='selected' then return end
     if not w.areaTitle then
         w.areaTitle=self:Label(w,'ZoFontGameBold'); w.areaCounts=self:Label(w,'ZoFontGameSmall')
+        w.areaTitle:SetMouseEnabled(true)
+        w.areaTitle:SetHandler('OnMouseUp',function(_,button)
+            if button==MOUSE_BUTTON_INDEX_LEFT then self:OpenSurveyMap(self:SurveyCurrentArea()) end
+        end)
         w:SetHandler('OnMoveStop',function() self:SaveSurveyPosition() end)
         local resize=w:GetHandler('OnResizeStop')
         w:SetHandler('OnResizeStop',function(c) if resize then resize(c) end; self:SaveSurveyPosition() end)

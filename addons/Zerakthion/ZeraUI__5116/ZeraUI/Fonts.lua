@@ -1,5 +1,5 @@
 -- Zera UI: font catalog, native font application, vertical nudge, and badge/counter fitting.
-function ZeraUIAttachFonts(A,UI)
+function ZeraUI.AttachFonts(A,UI)
     local ADDON=UI.addon
     local text=UI.text
 
@@ -101,7 +101,7 @@ function ZeraUIAttachFonts(A,UI)
         local generation=self.fontGeneration or 0
         if label.vabFontGeneration==generation and label.vabFontPath==resolved and label.vabFontSize==size and label.vabFontStyle==style and label.vabFontOutline==compactOutline then return true end
         label.vabFontGeneration=nil
-        local spec=function(path) return string.format("%s|%d|%s",path,math.floor(size+.5),style) end
+        local roundedSize=math.floor(size+.5)
         -- A verified font face need not be preceded by a fallback SetFont on
         -- every size change. Still check the native face, since unavailable
         -- custom fonts can fail silently. Keep this cache bounded and scoped
@@ -110,7 +110,7 @@ function ZeraUIAttachFonts(A,UI)
             self.verifiedFontGeneration=generation; self.verifiedFonts={}; self.verifiedFontCount=0
         end
         local verified=self.verifiedFonts
-        local face=resolved and (strong and string.format("%s|%d|thick-outline",resolved,math.floor(size+.5)) or spec(resolved))
+        local face=resolved and string.format("%s|%d|%s",resolved,roundedSize,strong and "thick-outline" or style)
         local known=type(prevalidated)=="string" and prevalidated or face and verified[face]
         if known and label.GetFont then
             local ok,result=pcall(label.SetFont,label,face)
@@ -127,14 +127,14 @@ function ZeraUIAttachFonts(A,UI)
         end
         -- Keep native labels, opacity, draw level and text intact. Never replace
         -- the label with texture glyphs. Native font failure returns to Univers.
-        local appliedFace=spec(fallback)
+        local appliedFace=string.format("%s|%d|%s",fallback,roundedSize,style)
         label:SetFont(appliedFace)
         local fallbackFace=label.GetFont and label:GetFont()
         -- Native label outline only: no additional contour or weight controls.
         if strong then resolved=resolved or fallback end
         if resolved and (resolved~=fallback or strong) then
-            local face=strong and string.format("%s|%d|thick-outline",resolved,math.floor(size+.5)) or spec(resolved)
-            local ok,result=pcall(label.SetFont,label,face)
+            local resolvedFace=face or string.format("%s|%d|thick-outline",fallback,roundedSize)
+            local ok,result=pcall(label.SetFont,label,resolvedFace)
             local custom=resolved:lower():sub(-5)==".slug" and not resolved:lower():find("^esoui/")
             -- SetFont may silently retain the previous face, or yield zero glyph
             -- metrics. Test the resolved face without changing the visible text.
@@ -147,11 +147,11 @@ function ZeraUIAttachFonts(A,UI)
                 end
             end
             if not ok or result==false or silentFailure then
-                if not strong then appliedFace=spec(fallback); label:SetFont(appliedFace); label.vabAppliedFont=appliedFace; setLabelNudge(label,0); return false end
-                appliedFace=string.format("%s|%d|thick-outline",fallback,math.floor(size+.5)); label:SetFont(appliedFace)
+                if not strong then label:SetFont(appliedFace); label.vabAppliedFont=appliedFace; setLabelNudge(label,0); return false end
+                appliedFace=string.format("%s|%d|thick-outline",fallback,roundedSize); label:SetFont(appliedFace)
                 resolved=nil
             else
-                appliedFace=face
+                appliedFace=resolvedFace
             end
         end
         label.vabAppliedFont=appliedFace
@@ -386,6 +386,38 @@ function ZeraUIAttachFonts(A,UI)
         return size,w,width<=room(w),metrics.sizes[size].font,metrics.sizes[size].native
     end
 
+    local function numericShape(s)
+        local n=#s
+        if n==0 then return "" end
+        if n==1 then
+            local a=string.byte(s,1)
+            if a>=48 and a<=57 then return "0" end
+        elseif n==2 then
+            local a,b=string.byte(s,1,2)
+            if b>=48 and b<=57 then
+                if a>=48 and a<=57 then return "00" end
+                if a==126 then return "~0" end
+            end
+        elseif n==3 then
+            local a,b,c=string.byte(s,1,3)
+            if c>=48 and c<=57 then
+                if a>=48 and a<=57 then
+                    if b>=48 and b<=57 then return "000" end
+                    if b==46 then return "0.0" end
+                elseif a==126 and b>=48 and b<=57 then
+                    return "~00"
+                end
+            end
+        elseif n==4 then
+            local a,b,c,d=string.byte(s,1,4)
+            if c==46 and b>=48 and b<=57 and d>=48 and d<=57 then
+                if a>=48 and a<=57 then return "00.0" end
+                if a==126 then return "~0.0" end
+            end
+        end
+        return s:gsub("%d","0")
+    end
+
     function A:FitCounterText(label,font,style,outline,value,size,w,maxW,metal,sample)
         local metrics=self.counterFontMetrics
         if not metrics or metrics.font~=font or metrics.style~=style then
@@ -400,7 +432,7 @@ function ZeraUIAttachFonts(A,UI)
         end
         local result
         if fit.text==input then result=fit.result else
-            local shape=input:gsub("%d","0")
+            local shape=numericShape(input)
             result=fit.shapes[shape]
             if not result then
                 local cap,width,ok,actual,native=self:CounterFontLimit(shape,size,w,maxW,metal)

@@ -21,6 +21,7 @@ ArcanumGuildHallMediaRes = {
     IconDiscord = "|t25:25:esoui/art/mainmenu/menubar_voip_up.dds|t",
     IconOpt = "|t25:25:esoui/art/skillsadvisor/advisor_tabicon_settings_up.dds|t",
     IconOptTexture = "esoui/art/skillsadvisor/advisor_tabicon_settings_up.dds",
+    IconGuide = "|t25:25:esoui/art/help/help_tabicon_tutorial_up.dds|t",
     IconRldUI = "|t25:25:esoui/art/ava/ava_keepstatus_icon_collectionrate.dds|t",
     IconTomes = "|t25:25:esoui/art/mainmenu/menubar_tamrieltomes_up.dds|t",
 
@@ -38,9 +39,6 @@ ArcanumGuildHallMediaRes = {
     IconOrnate = "|t25:25:/esoui/art/inventory/inventory_trait_ornate_icon.dds|t",
     IconDivider = "|t600:4:/esoui/art/miscellaneous/horizontaldivider.dds|t",
 
-    IconPortCloseButtonN = "/esoui/art/buttons/closebutton_up.dds",
-    IconPortCloseButtonO = "/esoui/art/buttons/closebutton_over.dds",
-    IconPortCloseButtonD = "/esoui/art/buttons/closebutton_down.dds",
     IconPortTabNetwork = "/esoui/art/icons/poi/poi_city_complete.dds",
     IconPortTabWayshrines = "/esoui/art/icons/poi/poi_areaofinterest_complete.dds",
     IconPortTabUnknown = "/esoui/art/icons/poi/poi_areaofinterest_incomplete.dds",

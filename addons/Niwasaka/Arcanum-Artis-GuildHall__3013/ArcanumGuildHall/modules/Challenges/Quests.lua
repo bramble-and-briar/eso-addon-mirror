@@ -3,6 +3,32 @@ local ArcanumGuildHall = _G["ArcanumGuildHall"]
 local pled = ArcanumGuildHallPledges
 local res = ArcanumGuildHallMediaRes
 
+local PLEDGE_ROTATION_START = 1615161600
+local DAY_IN_SECONDS = 86400
+
+local function getDailyResetOffset()
+    if GetWorldName() == "NA Megaserver" then
+        return 10 * 3600
+    end
+
+    return 3 * 3600
+end
+
+function ArcanumGuildHall:GetPledgeDayIndex()
+    return zo_floor((GetTimeStamp() - PLEDGE_ROTATION_START - getDailyResetOffset()) / DAY_IN_SECONDS)
+end
+
+function ArcanumGuildHall:GetNextDailyReset()
+    local now = GetTimeStamp()
+    local todayReset = now - (now % DAY_IN_SECONDS) + getDailyResetOffset()
+
+    if now < todayReset then
+        return todayReset
+    end
+
+    return todayReset + DAY_IN_SECONDS
+end
+
 function ArcanumGuildHall:ShareAllDailies()
     local quest_count = 0
 
@@ -83,7 +109,7 @@ function ArcanumGuildHall:ListPledges(sendToChat)
         )
     end
 
-    local elapsedDays = math.floor((os.time() - 1615168800) / 86400)
+    local elapsedDays = self:GetPledgeDayIndex()
     local npcCount = #pled.dailies
 
     for i = 1, npcCount do
@@ -116,6 +142,26 @@ function ArcanumGuildHall:SendPledgesToChat()
     if pledgeText and pledgeText ~= "" then
         StartChatInput(pledgeText)
     end
+end
+
+function ArcanumGuildHall:RequestRaidOfTheWeek(callback)
+    local attempts = 0
+
+    local function tryCallback()
+        local _, trialRaidId = GetRaidOfTheWeekLeaderboardInfo(RAID_CATEGORY_TRIAL)
+
+        if (trialRaidId and trialRaidId > 0) or attempts >= 5 then
+            callback()
+            return
+        end
+
+        attempts = attempts + 1
+        QueryRaidLeaderboardData(RAID_CATEGORY_TRIAL, 0)
+        QueryRaidLeaderboardData(RAID_CATEGORY_CHALLENGE, 0)
+        zo_callLater(tryCallback, 500)
+    end
+
+    tryCallback()
 end
 
 function ArcanumGuildHall:ListTrialAndChallengeWeeklies(sendToChat)
@@ -155,6 +201,10 @@ function ArcanumGuildHall:ListTrialAndChallengeWeeklies(sendToChat)
 
             text = text .. line
         end
+    end
+
+    if not sendToChat and trialName == "" and challengeName == "" then
+        CHAT_ROUTER:AddSystemMessage(res.Ccolor2 .. ArcanumGuildHall.GetDefaultLocaleString("WEEKLY_CHALLENGES_UNAVAILABLE"))
     end
 
     return text

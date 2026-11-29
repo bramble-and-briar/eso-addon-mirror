@@ -116,6 +116,7 @@ function A:InitSettings()
 			self:Set("boxReserve", value)
 		end,
 	})
+	toggle("nestedBoxes")
 	toggle("boxOnLogin")
 	button(S.openNowLabel, S.openNowButton, function()
 		self:OpenNow()

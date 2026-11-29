@@ -107,7 +107,9 @@ function ArcanumGuildHall:ShowMenuLeft()
         AddCustomMenuItem(
                 res.IconPld .. ArcanumGuildHall.GetDefaultLocaleString("WEEKLY_CHALLENGES_TITLE"),
                 function()
-                    self:ListTrialAndChallengeWeeklies()
+                    self:RequestRaidOfTheWeek(function()
+                        self:ListTrialAndChallengeWeeklies()
+                    end)
                 end
         )
     end
@@ -132,6 +134,13 @@ function ArcanumGuildHall:ShowMenuLeft()
             res.IconOpt .. GetString(SI_GAME_MENU_SETTINGS),
             function()
                 LAM2:OpenToPanel(self.panel)
+            end
+    )
+
+    AddCustomMenuItem(
+            res.IconGuide .. ArcanumGuildHall.GetDefaultLocaleString("MENU_GUIDE"),
+            function()
+                self:ToggleGuide(true)
             end
     )
 
@@ -178,70 +187,46 @@ function ArcanumGuildHall:ShowMenuRight()
 end
 
 function ArcanumGuildHall:AnchorChatIconToNormalChat()
-    if not self.chatIcon then
-        return
-    end
-
     self.chatIcon:SetParent(ZO_ChatWindow)
     self.chatIcon:ClearAnchors()
     self.chatIcon:SetAnchor(TOPLEFT, ZO_ChatWindowNotifications, TOPRIGHT, 20, 5)
 end
 
 function ArcanumGuildHall:AnchorChatIconToMinBar()
-    if not self.chatIcon then
-        return
-    end
-
     self.chatIcon:SetParent(ZO_ChatWindowMinBar)
     self.chatIcon:ClearAnchors()
     self.chatIcon:SetAnchor(LEFT, ZO_ChatWindowMinBar, LEFT, 2, -5)
 end
 
 function ArcanumGuildHall:UpdateChatIconForChatState()
-    if not self.chatIcon then
-        return
-    end
-
-    if self.db.showChatIcon == false then
+    if not self.db.showChatIcon then
         self.chatIcon:SetHidden(true)
         return
     end
 
-    local isMinimized = ZO_ChatWindowMinBar and not ZO_ChatWindowMinBar:IsHidden()
-
-    if isMinimized then
-        self:AnchorChatIconToMinBar()
-    else
+    if ZO_ChatWindowMinBar:IsHidden() then
         self:AnchorChatIconToNormalChat()
+    else
+        self:AnchorChatIconToMinBar()
     end
 
     self.chatIcon:SetHidden(false)
 end
 
 function ArcanumGuildHall:RegisterChatIconStateHooks()
-    if self.chatIconStateHooksRegistered then
-        return
-    end
+    ZO_PreHookHandler(ZO_ChatWindowMinBar, "OnEffectivelyShown", function()
+        self:AnchorChatIconToMinBar()
+    end)
 
-    if ZO_ChatWindowMinBar then
-        ZO_PreHookHandler(ZO_ChatWindowMinBar, "OnEffectivelyShown", function()
-            self:AnchorChatIconToMinBar()
-        end)
+    ZO_PreHookHandler(ZO_ChatWindowMinBar, "OnEffectivelyHidden", function()
+        self:AnchorChatIconToNormalChat()
+    end)
 
-        ZO_PreHookHandler(ZO_ChatWindowMinBar, "OnEffectivelyHidden", function()
+    ZO_PreHookHandler(ZO_ChatWindow, "OnEffectivelyShown", function()
+        if ZO_ChatWindowMinBar:IsHidden() then
             self:AnchorChatIconToNormalChat()
-        end)
-    end
-
-    if ZO_ChatWindow then
-        ZO_PreHookHandler(ZO_ChatWindow, "OnEffectivelyShown", function()
-            if not ZO_ChatWindowMinBar or ZO_ChatWindowMinBar:IsHidden() then
-                self:AnchorChatIconToNormalChat()
-            end
-        end)
-    end
-
-    self.chatIconStateHooksRegistered = true
+        end
+    end)
 end
 
 function ArcanumGuildHall:InitializeChatIcon()

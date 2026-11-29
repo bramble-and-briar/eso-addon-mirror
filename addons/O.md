@@ -17,7 +17,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ODT](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/black-dragon/ODT__2035) | black dragon | PC / Mac | 2.70.50 |
 | [OdyHybridHeal](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Odylon/OdyHybridHeal__2830) | Odylon | PC / Mac | 1.8.3 |
 | [OdySupportIcons - Group Role Icons & More](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Odylon/OdySupportIcons---Group-Role-Icons-More__2834) | Odylon | PC / Mac | 1.13.3 |
-| [OdySupportIcons-CrutchAlerts Bridge](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/OdySupportIcons-CrutchAlerts-Bridge__4333) | Kyzeragon | PC / Mac | 1.0.0 |
+| [OdySupportIcons-CrutchAlerts Bridge](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/OdySupportIcons-CrutchAlerts-Bridge__4333) | Kyzeragon | PC / Mac | 1.1.0 |
 | [Off Balance Tracker (PC & Console)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Off-Balance-Tracker-PC-Console__4443) | Duesentrieb | PC / Mac | 20260914-0005 |
 | [Off Balance Tracker - incl. Smart Tracking Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DuesentriebESO/Off-Balance-Tracker---incl.-Smart-Tracking-Mode__ee431f44-2522-4944-ad58-8916644ec121) | DuesentriebESO | Console | — |
 | [Offered Items](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Offered-Items__2321) | Marify | PC / Mac | 0.9.23 |

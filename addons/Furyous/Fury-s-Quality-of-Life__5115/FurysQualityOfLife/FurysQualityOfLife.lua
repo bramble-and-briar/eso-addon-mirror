@@ -7,13 +7,23 @@
 --   Fishing.lua    a bite alert, the right bait for each fishing hole, bag warning, rare fish
 --   Alerts.lua     the shared sound-and-flash alert, and the queue alert
 --   Locks.lua      lock or unlock everything the character is wearing
+--   Dungeons.lua   Dungeon Finder in A to Z order, DLC dungeons in gold
+--   CombatLog.lua  the game's combat log on in the places you pick, off when you leave
+--   GroupNames.lua @names in the group window and leaderboards
+--   Callouts.lua   chest and heavy sack callouts in the group chat box (you press Enter)
+--   WhoPulled.lua  who pulled, in your own chat window
+--   ActionBars.lua our own two-row action bar: both bars, both ultimates, timers
+--   Armory.lua     your look saved and put back with each armory build
+--   Bind.lua       bind set pieces for the Set Collection
+--   GameSettings.lua  game settings the menus don't show
+--   Credits.lua    the addons we took ideas from, with their authors
 
 FurysQualityOfLife = {}
 local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "0.6.0"
+QOL.version = "0.6.18"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -46,6 +56,68 @@ local defaults = {
 
     -- Lock what I'm wearing
     lockButtons = false,       -- show the two buttons on the inventory screen
+
+    -- Dungeon Finder
+    dungeonSort = false,       -- A to Z order
+    dungeonDlcGold = false,    -- DLC and chapter dungeons in gold
+
+    -- Combat log on autopilot: the places it turns the log on in
+    logDungeons = false,
+    logTrials = false,
+    logArenas = false,
+    logEndless = false,
+    logHouses = false,
+    logBGs = false,
+    logCyrodiil = false,
+    logIC = false,
+    logDungeonsMode = "both",  -- "both", "vet" (veteran only) or "normal" (normal only)
+    logTrialsMode = "both",
+    logArenasMode = "both",
+    logAsk = false,            -- ask with a pop-up each time instead of turning on by itself
+    logMarker = false,         -- LOG marker on screen while it records
+    logMarkerMove = false,
+    logMarkerX = 0,
+    logMarkerY = -420,
+    logStartedByUs = false,    -- the running log was started by this addon (so leaving turns it off)
+
+    -- @names
+    groupNames = false,        -- group window
+    boardNames = false,        -- leaderboards
+    emperorNames = false,      -- Alliance War Emperor list
+
+    -- Chest and heavy sack callouts
+    chestCallout = false,
+    chestOverland = false,     -- chests outside dungeons and trials too (in a group)
+    chestText = "Chest found (%s)",
+    sackCallout = false,
+    sackText = "Heavy sack here",
+
+    -- Who pulled
+    pullCallout = false,
+    pullFlash = false,
+    pullShare = false,         -- also put it in the group chat box
+
+    -- Both bars (our own two-row action bar)
+    barWidget = false,
+    barHideGame = false,       -- hide the game's own action bar
+    barQuickslot = false,      -- the quickslot on the left
+    barKeys = false,           -- key labels under the bottom row
+    barUltPoints = false,      -- ultimate points on both ultimates
+    barUltCost = false,        -- "points/cost" instead of points
+    barScale = 100,
+    barMove = false,
+    barX = 0,
+    barY = -110,
+
+    -- Armory style
+    armoryStyle = false,       -- save and put back your look with each armory build
+    armoryTitle = false,       -- the title too
+    armoryRole = false,        -- the group finder role too
+    armoryLoaded = false,      -- "Last loaded" at the top of the armory screen
+
+    -- Bind for the Set Collection
+    bindOnLoot = false,        -- bind new pieces as they are looted
+    bindQuality = ITEM_FUNCTIONAL_QUALITY_ARTIFACT,   -- nothing better than this is bound
 }
 
 local sv
@@ -114,19 +186,87 @@ local START_SECTIONS = {
           "Turn on \"Buttons on the inventory screen\" in the settings and both buttons also sit under your weapons on the left of the inventory screen.",
           "It locks what is worn at that moment. After you change gear, click it again.",
       } },
-    { title = "9. Commands and keys",
+    { title = "9. Dungeon Finder A to Z",
+      lines = {
+          "Puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top.",
+          "Its own switch shows dungeons that come with a DLC or chapter in gold.",
+      } },
+    { title = "10. Combat log on autopilot",
+      lines = {
+          "The game's own combat log writes every hit, heal and buff to Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, for combat log websites.",
+          "Pick the places in the settings: group dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial City. The log turns on when you arrive and off again when you leave. A log you started yourself is left alone.",
+          "Group dungeons, trials and arenas each have a normal or veteran choice: both, veteran only, or normal only. \"When you arrive\" turns it on automatically or asks each time with a small pop-up.",
+          "A LOG marker on screen (its own switch) shows while it records. /qol log and a key turn it on or off by hand.",
+          "The file grows fast, hundreds of MB over an evening of trials. Delete old logs now and then.",
+      } },
+    { title = "11. @names in the group window",
+      lines = {
+          "Shows @names instead of character names in the group window, the leaderboards and the Emperor list, one switch each. Hover a name to see the character name.",
+      } },
+    { title = "12. Chest and heavy sack callout",
+      lines = {
+          "Addons can't send chat by themselves, so these only fill the group chat box: press Enter to send, or Escape to drop it.",
+          "Chests: when you finish picking a chest in a group dungeon or trial, the box opens with \"Chest found (Advanced)\". Its own switch adds chests in delves and out in the world while you are in a group.",
+          "Heavy sacks: when your crosshair lands on a Heavy Sack while you are in a group, the box opens with \"Heavy sack here\". Needs the game in English.",
+          "You can change both texts in the settings.",
+      } },
+    { title = "13. Who pulled",
+      lines = {
+          "In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. Nobody else sees it.",
+          "It can also flash on screen, or go in the group chat box for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee.",
+      } },
+    { title = "14. Both bars",
+      lines = {
+          "Our own action bar, in two rows: your front bar on top, your back bar under it, and a green arrow pointing at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it.",
+          "Every slot shows how long its effect has left. Each ultimate can show your ultimate points: green when you have enough for it, yellow at 90%, red below. The bar you are not on is dimmed. Key labels and the quickslot each have their own switch. Move it and size it in the settings.",
+          "It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. \"Hide the game's action bar\" leaves only ours on screen.",
+      } },
+    { title = "15. Armory style",
+      lines = {
+          "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title and group finder role.",
+          "Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can.",
+          "Its own switch shows \"Last loaded\" with the build's icon and name at the top of the armory screen. The game doesn't say which build you have on, so it is the build you last loaded or saved on this character.",
+          "Builds you saved before turning it on have no look yet: save them once. \"Show saved styles\" in the settings lists what each build keeps.",
+      } },
+    { title = "16. Bind for the Set Collection",
+      lines = {
+          "Gear that binds when equipped only goes into your Set Collection once it is bound. One click binds every such piece in your bag that you haven't collected yet, after a pop-up that says how many.",
+          "Locked and stolen items are left alone, and so are items looted in a group that can still be traded. Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first).",
+          "Bound items can't be traded or sold to other players any more. \"Bind when looted\" does it as new pieces land in your bag, without asking.",
+      } },
+    { title = "17. Hidden game settings",
+      lines = {
+          "The settings page shows a few of the game's own settings that its menus don't: the frame rate limit, skipping the logos at start-up, detail texture maps and the game language.",
+          "They are saved by the game for every character and stay as you set them even without this addon. Changing the language asks first, then reloads the UI.",
+      } },
+    { title = "18. Commands and keys",
       lines = {
           "/qol opens this page. /qol settings opens the settings. /qol help lists the commands. /furyqol does the same if another addon uses /qol.",
-          "Under Controls > Keybindings > Fury's Quality of Life you can give Select all, Lock and Unlock their own keys.",
+          "/qol log turns the combat log on or off. /qol bind binds your uncollected set pieces (it asks first). /qol styles lists the look saved with each armory build.",
+          "Under Controls > Keybindings > Fury's Quality of Life you can give Select all, Lock, Unlock, the combat log and Bind for the Set Collection their own keys.",
           "The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.",
       } },
+    { title = "19. Credits",
+      lines = {},
+    },
 }
+
+-- The credits section is filled from Credits.lua.
+local function FillCredits()
+    local section = START_SECTIONS[#START_SECTIONS]
+    if #section.lines > 0 then return end
+    section.lines[1] = QOL.CREDITS_INTRO
+    for _, credit in ipairs(QOL.CREDITS) do
+        section.lines[#section.lines + 1] = credit.name .. " by " .. credit.by .. " (" .. credit.what .. ")"
+    end
+end
 
 local startReady = false
 
 function QOL.ShowStart()
     local win = FurysQualityOfLife_StartHere
     local T = QOL.Theme
+    FillCredits()
     T.StartPage(win, START_INTRO, START_SECTIONS)
     if not startReady then
         startReady = true
@@ -159,6 +299,9 @@ local function Help()
     Say("/qol select  Select all on the deconstruct screen you have open")
     Say("/qol lock  lock everything you are wearing")
     Say("/qol unlock  unlock everything you are wearing")
+    Say("/qol log  turn the combat log on or off")
+    Say("/qol bind  bind your uncollected set pieces (asks first)")
+    Say("/qol styles  the look saved with each armory build")
     Say("/qol help  this list")
 end
 
@@ -176,6 +319,12 @@ local function Slash(args)
         QOL.LockWorn()
     elseif cmd == "unlock" then
         QOL.UnlockWorn()
+    elseif cmd == "log" then
+        QOL.ToggleCombatLog()
+    elseif cmd == "bind" then
+        QOL.BindForCollection()
+    elseif cmd == "styles" then
+        QOL.ShowArmoryLooks()
     elseif cmd == "fishdebug" then
         QOL.FishDebug()
     else
@@ -204,11 +353,21 @@ local function OnAddOnLoaded(_, name)
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_GUIDE", "Open/close the Start here page")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LOCK", "Lock what I'm wearing")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK", "Unlock what I'm wearing")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG", "Combat log on/off")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND", "Bind set pieces for the Set Collection")
 
     QOL.InitSelectAll()
     QOL.InitFishing()
     QOL.RefreshQueueAlert()
     QOL.InitLocks()
+    QOL.InitDungeons()
+    QOL.InitCombatLog()
+    QOL.InitGroupNames()
+    QOL.InitCallouts()
+    QOL.InitWhoPulled()
+    QOL.InitActionBars()
+    QOL.InitArmory()
+    QOL.InitBind()
     QOL.InitSettings()
 
     SLASH_COMMANDS["/qol"] = Slash

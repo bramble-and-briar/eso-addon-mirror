@@ -1,5 +1,5 @@
 -- Zera UI: synergy prompt tracking, cooldown-confirmed dismissal, fade and flash transitions.
-function ZeraUIAttachSynergy(A,UI)
+function ZeraUI.AttachSynergy(A,UI)
     local EM=EVENT_MANAGER
     local ADDON=UI.addon
     local flash,clearFlash,setText,clamp=UI.flash,UI.clearFlash,UI.setText,UI.clamp
@@ -66,9 +66,9 @@ function ZeraUIAttachSynergy(A,UI)
             if not vis then return nil end
             local approved=SYNERGY.lastSynergyName
             if not approved or approved=="" then return nil end
-            if approved~=name and approved~=formatted then return nil,nil,nil,nil,true end
+            if approved~=name and approved~=formatted then return nil,nil,nil,true end
         end
-        return name,icon,resolveSynergyId(name,formatted),formatted
+        return name,icon,formatted
     end
 
     -- Only a personal synergy cooldown gain confirms use; a visibility query
@@ -108,6 +108,7 @@ function ZeraUIAttachSynergy(A,UI)
     -- Single reusable offer & watch-set buffers + pre-allocated combat callback
     -- (zero per-prompt table or closure allocation).
     local offerBuf={}
+    local transitionBuf={}
     local watchSet={}
     local function onSynergyCombat(_,result,isError,_,_,_,_,_,_,targetType,_,_,_,_,_,_,abilityId)
         if isError or targetType~=COMBAT_UNIT_TYPE_PLAYER or (result~=ACTION_RESULT_EFFECT_GAINED and result~=ACTION_RESULT_EFFECT_GAINED_DURATION) then return end
@@ -138,13 +139,16 @@ function ZeraUIAttachSynergy(A,UI)
             EM:RegisterForEvent(ns,EVENT_COMBAT_EVENT,onSynergyCombat)
             EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_ABILITY_ID,id)
             EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+            if REGISTER_FILTER_IS_ERROR~=nil then
+                EM:AddFilterForEvent(ns,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+            end
         end
     end
 
     function A:HideSynergyImmediate()
         local sy=self.synergy
         if self.animated[sy] then clearFlash(sy) end
-        sy.hold=nil; sy.transition=nil; self.lastSynergy=nil
+        sy.hold=nil; sy.transition=nil; self.lastSynergy=nil; sy.shown=false
         if not sy.container:IsHidden() then sy.container:SetHidden(true) end
         if sy.container:GetAlpha()~=0 then sy.container:SetAlpha(0) end
     end
@@ -152,7 +156,7 @@ function ZeraUIAttachSynergy(A,UI)
     function A:FlashSynergy()
         local sy=self.synergy
         if not self.settings.showSynergy or not self.settings.animations or not self.settings.synergyPressFlash then return end
-        sy.container:SetHidden(false); sy.container:SetAlpha(self.settings.synergyOpacity)
+        sy.container:SetHidden(false); sy.container:SetAlpha(self.settings.synergyOpacity); sy.shown=true
         sy.transition=nil; sy.visual:SetScale(1); sy.visualScale=1
         flash(sy)
         sy.hold=true
@@ -170,19 +174,20 @@ function ZeraUIAttachSynergy(A,UI)
         if self.preview or not self.synergy or not self.settings then return end
         local sy=self.synergy
         if not self.settings.showSynergy then
+            if sy.shown==false and not sy.offer and not sy.transition and not self.animated[sy] then return end
             clearFlash(sy); sy.offer=nil; self:WatchSynergy(nil); sy.hold=nil
             if not sy.container:IsHidden() then sy.container:SetHidden(true) end
             if sy.container:GetAlpha()~=0 then sy.container:SetAlpha(0) end
-            sy.transition=nil; self.lastSynergy=nil; return
+            sy.shown=false; sy.transition=nil; self.lastSynergy=nil; return
         end
-        local name,icon,abilityId,formatted,pendingApproval=currentSynergy()
+        local name,icon,formatted,pendingApproval=currentSynergy()
         if pendingApproval and self.lastSynergy then return end
         if self.settings.enabled and self.updating and (self.settings.synergyInstantHide or self.settings.animations and self.settings.synergyPressFlash) then
             if name then
                 if not sy.offer or sy.offer.name~=name or sy.offer.icon~=icon or sy.offer.gone then
                     offerBuf.name=name; offerBuf.icon=icon; offerBuf.gone=nil; offerBuf.used=nil
                     sy.offer=offerBuf
-                    self:WatchSynergy(cooldownIdsFor(abilityId,name,formatted))
+                    self:WatchSynergy(cooldownIdsFor(resolveSynergyId(name,formatted),name,formatted))
                 end
             elseif sy.offer then
                 local now=GetFrameTimeMilliseconds()
@@ -204,7 +209,7 @@ function ZeraUIAttachSynergy(A,UI)
             if self.animated[sy] then sy.hold=true; self.lastSynergy=nil; return end
             if self.lastSynergy or sy.hold then sy.hold=nil; self:FadeSynergy(false)
             elseif not sy.transition or sy.transition.finish>0 or (GetFrameTimeMilliseconds()-sy.transition.at)>=math.max(1,sy.transition.duration or 0) then
-                sy.transition=nil
+                sy.transition=nil; sy.shown=false
                 if not sy.container:IsHidden() then sy.container:SetHidden(true) end
                 if sy.container:GetAlpha()~=0 then sy.container:SetAlpha(0) end
             end
@@ -220,14 +225,17 @@ function ZeraUIAttachSynergy(A,UI)
         if visible and sy.container:IsHidden() then start=0 end
         if visible and changed and start>=target then start=target*.25 end
         if not self.settings.animations or not self.settings.synergyAnimations then
-            sy.container:SetAlpha(target); sy.visual:SetScale(1); sy.container:SetHidden(not visible); sy.transition=nil; return
+            sy.container:SetAlpha(target); sy.visual:SetScale(1); sy.container:SetHidden(not visible); sy.shown=visible and true or false; sy.transition=nil; return
         end
-        if visible then sy.container:SetHidden(false) end
+        if visible then sy.container:SetHidden(false); sy.shown=true end
         sy.container:SetAlpha(start)
         local initialScale=visible and (changed and .88 or sy.visualScale or 1) or (sy.visualScale or 1)
         sy.visualScale=initialScale; sy.visual:SetScale(initialScale)
-        sy.transition={start=start,finish=target,scaleStart=initialScale,scaleEnd=visible and 1 or .92,at=GetFrameTimeMilliseconds(),
-            duration=visible and self.settings.synergyFadeIn or self.settings.synergyFadeOut}
+        transitionBuf.start=start; transitionBuf.finish=target
+        transitionBuf.scaleStart=initialScale; transitionBuf.scaleEnd=visible and 1 or .92
+        transitionBuf.at=GetFrameTimeMilliseconds()
+        transitionBuf.duration=visible and self.settings.synergyFadeIn or self.settings.synergyFadeOut
+        sy.transition=transitionBuf
     end
 
     function A:RenderSynergy(now)
@@ -245,7 +253,7 @@ function ZeraUIAttachSynergy(A,UI)
         sy.visual:SetScale(sy.visualScale)
         if p>=1 then
             sy.transition=nil
-            if t.finish<=0 then sy.container:SetHidden(true) end
+            if t.finish<=0 then sy.container:SetHidden(true); sy.shown=false end
         end
     end
 end

@@ -1,9 +1,6 @@
 local ArcanumGuildHall = _G["ArcanumGuildHall"]
-local UI = ArcanumGuildHallTeleportUI
 local Teleport = ArcanumGuildHall.Teleport
-
-UI.TeleportWindow = UI.TeleportWindow or {}
-UI.TeleportDetails = UI.TeleportDetails or {}
+local UI = Teleport.UI
 
 local Window = UI.TeleportWindow
 local Details = UI.TeleportDetails

@@ -157,7 +157,7 @@ function AH.ListPriorityMobs()
 end
 
 local function TryMarkReticle()
-    if IsInstanceEndlessDungeon() then return end
+    if IsInstanceEndlessDungeon() or GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_NONE then return end
     UpdateLastHostile()
     if not AH.Vars then return end
     if not AH.Vars.PresetV6Loaded then AH.LoadDefaultTrialMobs(true) end

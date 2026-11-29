@@ -40,7 +40,7 @@ PBS_CRAFT_ASSIST = {
 	baseTitle = "PB’s Craft Assistant",
 	chatName = "PB’s Craft Assistant",
 	author = "PinkBanther",
-	version = "0.1.6",
+	version = "0.1.8",
 	slash = "/pbcraftassist",
 	shortSlash = "/pbwrit",
 	savedVar = "PBsCraftAssistant_Data",
@@ -84,6 +84,7 @@ PBS_CRAFT_ASSIST = {
 		boxes = true, -- open writ reward boxes
 		boxReserve = 1, -- do not open one while fewer backpack slots are free (1 = what Lazy Writ Crafter asks; 0.1.0-0.1.3: 4)
 		boxOnLogin = false, -- also open learned reward boxes already in the backpack at login
+		nestedBoxes = true, -- also open a box that comes out of a reward box (any depth)
 		messages = false, -- one line in the chat per finished step (off: PB asked for no chat output, 0.1.2)
 		panel = true, -- show the crafting panel while a station is open
 		panelPos = "topright", -- "topright" | "top" | "topleft"
@@ -280,15 +281,20 @@ function A:Route(group)
 	end
 	local def = self.GROUPS[group]
 	local state = { route = nil, why = nil, asked = "" }
-	self.routes[group] = state
 	local sv = self.sv
 	local name = def.names[1]
-	if type(_G[name]) ~= "function" and type(CallSecureProtected) ~= "function" then
-		state.why = string.format(S.whyMissing, name)
+	-- Never read the protected function itself (_G.UseItem): on a PS5 merely reading it from add-on code raises
+	-- "Attempt to access a private function 'UseItem' from insecure code" (0.1.5/0.1.6, at A:Route). The error also left
+	-- a half-made route cached (route nil, reason nil), so every later box in that session failed with "NIL". Only
+	-- CallSecureProtected and IsProtectedFunction are looked at, and the route is cached only once it is complete.
+	if type(CallSecureProtected) ~= "function" then
+		state.why = string.format(S.whyProtected, name)
+		self.routes[group] = state
 		return nil, state.why
 	end
 	if sv.probe[group] == "bad" then
 		state.why = S.whyEarlier
+		self.routes[group] = state
 		return nil, state.why
 	end
 	-- Only IsProtectedFunction decides, as in Lazy Writ Crafter (which opens writ boxes and takes items out of the bank
@@ -313,16 +319,10 @@ function A:Route(group)
 	else
 		state.asked = "not asked"
 	end
-	if protected then
-		if type(CallSecureProtected) == "function" then
-			state.route = "secure"
-		else
-			state.why = string.format(S.whyProtected, name)
-			return nil, state.why
-		end
-	else
-		state.route = "direct"
-	end
+	-- CallSecureProtected works for a function that is not protected too, so it is used either way: a plain call would
+	-- have to read the function from _G (see above).
+	state.route = protected and "secure" or "secure (not protected)"
+	self.routes[group] = state
 	return state.route
 end
 
@@ -335,30 +335,19 @@ function A:Call(group, name, ...)
 	local sv = self.sv
 	local before = sv.pending
 	sv.pending = group
-	if route == "secure" then
-		-- CallSecureProtected is called straight from this Lua function, never through pcall, and Call is only reached
-		-- from a "bare" timer (Later: box, move), so no pcall is anywhere on the stack -- exactly as Lazy Writ Crafter
-		-- calls it. 0.1.0-0.1.4 wrote pcall(CallSecureProtected, ...): on a PS5 that failed every time with an
-		-- empty (nil) error ("報酬の箱を開けられませんでした：NIL"), so no box was opened and nothing left the bank.
-		-- An error raised here goes to the game's error screen and leaves `pending` set: the strike guard below.
-		local success, result = CallSecureProtected(name, ...)
-		sv.pending = before
-		if success ~= true then
-			return false, S.whyDeclined
-		end
-		sv.probe[group] = "ok"
-		sv.strikes[group] = nil
-		return true, result
-	end
-	local ok, a = pcall(_G[name], ...)
+	-- CallSecureProtected is called straight from this Lua function, never through pcall, and Call is only reached from
+	-- a "bare" timer (Later: box, move), so no pcall is on the stack -- exactly as Lazy Writ Crafter calls it.
+	-- (The "NIL" of 0.1.4 was most likely the half-made route left by the _G.UseItem error in Route, see there; 0.1.5
+	-- blamed the pcall around this call. Either way both are gone.) An error raised here goes to the game's error
+	-- screen and leaves `pending` set: the strike guard.
+	local success, result = CallSecureProtected(name, ...)
 	sv.pending = before
-	if ok then
-		sv.probe[group] = "ok"
-		sv.strikes[group] = nil
-		return true, a
+	if success ~= true then
+		return false, S.whyDeclined
 	end
-	self:NoteError(a)
-	return false, self.lastError
+	sv.probe[group] = "ok"
+	sv.strikes[group] = nil
+	return true, result
 end
 
 -- A plain game call that has no marker, under pcall (an error is counted, never shown as an error screen).
@@ -386,29 +375,48 @@ end
 local em = EVENT_MANAGER
 A.timerFns = {}
 A.timerOn = {}
+A.timerMethod = {}
+-- timers whose step may call CallSecureProtected (box: UseItem, move: RequestMoveItem): no pcall around them
+A.BARE_TIMERS = { box = true, move = true }
 
-function A:Later(key, ms, method)
-	local fn = self.timerFns[key]
-	if not fn then
-		local name = self.name .. "_" .. key
-		local bare = A.BARE_TIMERS[key]
-		fn = function()
+-- One callback per timer key, all made here while the file loads (0.1.7). Before, each was made the first time it
+-- was needed, i.e. at run time inside an event or button handler; on a console a function made at run time by add-on
+-- code is untrusted, and the PS5 error of 0.1.6 named the frame of exactly that callback ("became untrusted 4 stack
+-- frame(s) from the top"). A function made at load is the same kind of function Lazy Writ Crafter registers.
+local function MakeTimer(key)
+	local name = A.name .. "_" .. key
+	if A.BARE_TIMERS[key] then
+		A.timerFns[key] = function()
 			em:UnregisterForUpdate(name)
 			A.timerOn[key] = nil
 			local m = A[A.timerMethod[key]]
 			if m then
-				if bare then
-					-- the steps that make a CallSecureProtected call run without pcall (see A:Call)
-					m(A)
-				else
-					local ok, err = pcall(m, A)
-					if not ok then
-						A:NoteError(err)
-					end
+				m(A) -- not a tail call, not under pcall (see A:Call)
+			end
+		end
+	else
+		A.timerFns[key] = function()
+			em:UnregisterForUpdate(name)
+			A.timerOn[key] = nil
+			local m = A[A.timerMethod[key]]
+			if m then
+				local ok, err = pcall(m, A)
+				if not ok then
+					A:NoteError(err)
 				end
 			end
 		end
-		self.timerFns[key] = fn
+	end
+end
+for _, key in ipairs({ "craft", "move", "box", "boxDelivery" }) do
+	MakeTimer(key)
+end
+
+function A:Later(key, ms, method)
+	local fn = self.timerFns[key]
+	if not fn then
+		self:NoteError("no timer " .. tostring(key))
+		return
 	end
 	self.timerMethod[key] = method
 	local name = self.name .. "_" .. key
@@ -418,9 +426,6 @@ function A:Later(key, ms, method)
 	self.timerOn[key] = true
 	em:RegisterForUpdate(name, ms, fn)
 end
-A.timerMethod = {}
--- timers whose step may call CallSecureProtected (box: UseItem, move: RequestMoveItem)
-A.BARE_TIMERS = { box = true, move = true }
 
 function A:Cancel(key)
 	if self.timerOn[key] then

@@ -1,16 +1,4 @@
 local strings = {
-    -- Potion Names (Legacy & Standard)
-    HP_POTION_NAME_3              = "英雄の一服",
-    HP_POTION_NAME_10             = "英雄のチンキ",
-    HP_POTION_NAME_20             = "英雄の小薬",
-    HP_POTION_NAME_30             = "英雄の薬",
-    HP_POTION_NAME_40             = "英雄の溶液",
-    HP_POTION_NAME_CP10           = "英雄の霊薬",
-    HP_POTION_NAME_CP50           = "英雄の万能薬",
-    HP_POTION_NAME_CP100          = "英雄の蒸留液",
-    HP_POTION_NAME_CP150          = "英雄のエキス",
-
-
     -- Settings Menu
     SI_AIF_PANEL_NAME             = "Ability Icons Framework",
     SI_AIF_PANEL_DESC             = "アビリティアイコンと戦闘UIをカスタマイズするためのフレームワーク。",
@@ -18,7 +6,6 @@ local strings = {
     SI_AIF_GLOBAL_SETTINGS        = "すべてのキャラクターで同じ設定を使用する",
     SI_AIF_SCRIBING_ICONS         = "カスタム書記アイコンを使用する",
     SI_AIF_BASE_GAME_ICONS        = "基本ゲームのアイコンを置き換える",
-    SI_AIF_HEROISM_POTIONS        = "英雄の薬のアイコンを有効化",
     SI_AIF_RESOLUTION             = "基本ゲームアイコンの解像度",
     SI_AIF_RESOLUTION_TIP         = "デフォルトゲームアイコンに使用するテクスチャ解像度",
     SI_AIF_RESOLUTION_WARN        = "変更を適用するには /reloadui が必要です",

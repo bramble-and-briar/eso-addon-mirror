@@ -1,9 +1,10 @@
 <GuiXml>
     <Controls>
 
-        <!-- Effect slot: thin coloured frame, cropped icon, radial duration sweep,
-             stack count (top right) and timer (bottom centre). Colours, fonts and
-             insets are applied from Lua so they follow the settings. -->
+        <!-- Effect slot: dim border track, cropped icon, a timer line that runs
+             around the square edge and shrinks as the effect runs down, stack
+             count (top right) and timer text (bottom centre). Colours, fonts and
+             sizes are applied from Lua so they follow the settings. -->
         <Control name="BetterEffectViewer_SlotTemplate" virtual="true" hidden="true">
             <Dimensions x="32" y="32" />
             <Controls>
@@ -18,10 +19,28 @@
                     <TextureCoords left="0.07" right="0.93" top="0.07" bottom="0.93" />
                 </Texture>
 
-                <Cooldown name="$(parent)Sweep" level="2" hidden="true">
-                    <Anchor point="TOPLEFT" offsetX="1" offsetY="1" />
-                    <Anchor point="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
-                </Cooldown>
+                <!-- Perimeter timer. The line starts at top centre and runs clockwise;
+                     segments are listed in path order and anchored at their path start. -->
+                <Control name="$(parent)Timeline" level="3" hidden="true">
+                    <AnchorFill />
+                    <Controls>
+                        <Texture name="$(parent)Seg1" level="3">
+                            <Anchor point="TOPLEFT" relativePoint="TOP" />
+                        </Texture>
+                        <Texture name="$(parent)Seg2" level="3">
+                            <Anchor point="TOPRIGHT" />
+                        </Texture>
+                        <Texture name="$(parent)Seg3" level="3">
+                            <Anchor point="BOTTOMRIGHT" />
+                        </Texture>
+                        <Texture name="$(parent)Seg4" level="3">
+                            <Anchor point="BOTTOMLEFT" />
+                        </Texture>
+                        <Texture name="$(parent)Seg5" level="3">
+                            <Anchor point="TOPLEFT" />
+                        </Texture>
+                    </Controls>
+                </Control>
 
                 <Label name="$(parent)Count" font="ZoFontGameSmall" layer="OVERLAY"
                        horizontalAlignment="RIGHT" verticalAlignment="TOP">
@@ -75,6 +94,13 @@
                                     <Anchor point="BOTTOMLEFT" offsetX="1" offsetY="-1" />
                                     <Anchor point="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
                                     <Dimensions y="2" />
+                                </Texture>
+
+                                <!-- Shown while the target is locked in combat -->
+                                <Texture name="$(parent)Lock" level="2" hidden="true"
+                                         textureFile="/esoui/art/miscellaneous/locked_up.dds">
+                                    <Anchor point="LEFT" offsetX="6" offsetY="-1" />
+                                    <Dimensions x="16" y="16" />
                                 </Texture>
 
                                 <Label name="$(parent)Name" font="ZoFontGameBold" level="2"

@@ -1,0 +1,43 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/Fury-s-Command-Center__5131",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5131",
+  "category_id": "109",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5131",
+  "deleted": false,
+  "directories": [
+    "FurysCommandCenter"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5131/",
+  "fingerprint": "a72943e09471b755e495b3ae8678681a4780d79b2113ccc2fa84801f3d0ee4fa",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18897.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18898.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5131",
+  "source_url": "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "Fury's Command Center",
+  "updated_at": 1795888226000,
+  "version": "1.0.3"
+}

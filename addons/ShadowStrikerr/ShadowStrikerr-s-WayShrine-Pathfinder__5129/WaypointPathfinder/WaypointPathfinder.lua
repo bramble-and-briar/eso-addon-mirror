@@ -310,11 +310,20 @@ local function showAutomaticWayshrines(player, seconds)
         autoCandidates, autoMap, autoZone, nextAutoScan = {}, player.map, player.zone, seconds + 1
         for index = 1, GetNumFastTravelNodes() do
             local known, name, u, v, _, _, kind, shown, locked = GetFastTravelNodeInfo(index)
-            if known and shown and not locked and kind == POI_TYPE_WAYSHRINE and inside(u, v) then
+            local enabled = (known and settings.autoWayshrines) or (not known and settings.autoUndiscoveredWayshrines)
+            if enabled and not known and not shown and not locked and kind == POI_TYPE_WAYSHRINE then
+                local zone, poi = GetFastTravelNodePOIIndicies(index)
+                if zone and zone > 0 and poi and poi > 0 then
+                    local poiX, poiY, _, _, onMap = GetPOIMapInfo(zone, poi)
+                    u, v, shown = poiX, poiY, onMap
+                end
+            end
+            if enabled and shown and not locked and kind == POI_TYPE_WAYSHRINE and inside(u, v) then
                 local shrine = resolve(player, u, v)
                 if shrine then
                     shrine.name = zo_strformat(SI_TOOLTIP_UNIT_NAME, name)
                     shrine.id = index
+                    shrine.undiscovered = not known
                     autoCandidates[#autoCandidates + 1] = shrine
                 end
             end
@@ -328,6 +337,7 @@ local function showAutomaticWayshrines(player, seconds)
         return a.distanceSquared < b.distanceSquared
     end)
     local trails, walkedCount = {}, 0
+    local limit = settings.autoWayshrineCount == "all" and #autoCandidates or settings.autoWayshrineCount
     for _, shrine in ipairs(autoCandidates) do
         if shrine.distanceSquared > 300 ^ 2 then
             local state = autoRoutes[shrine.id]
@@ -338,7 +348,7 @@ local function showAutomaticWayshrines(player, seconds)
             local trail = buildTrail(player, shrine, seconds, state, false)
             if trail.waypoints then walkedCount = walkedCount + 1 end
             trails[#trails + 1] = trail
-            if #trails == settings.autoWayshrineCount then break end
+            if #trails >= limit then break end
         end
     end
     if #trails == 0 then return display("No nearby wayshrines on this map", nil, nil, nil, nil, true) end
@@ -410,7 +420,7 @@ local function update()
     if not inside(u, v) then
         if placedWayshrine and placedWayshrine.map == player.map then rememberWayshrine(nil) end
         resetTarget()
-        if u == 0 and v == 0 and settings.autoWayshrines then
+        if u == 0 and v == 0 and (settings.autoWayshrines or settings.autoUndiscoveredWayshrines) then
             return showAutomaticWayshrines(player, seconds)
         end
         return display(u == 0 and v == 0 and "No waypoint on this map" or "Waypoint coordinates unavailable")
@@ -454,8 +464,20 @@ function addon.Refresh()
     update()
 end
 
+function addon.RefreshPanel()
+    update()
+end
+
+function addon.SetGroundArrows(enabled)
+    settings.groundTrail = enabled
+    if not enabled then addon.HideGround() end
+    update()
+end
+
 function addon.UseAutoWayshrines()
-    settings.autoWayshrines = true
+    if not settings.autoWayshrines and not settings.autoUndiscoveredWayshrines then
+        settings.autoWayshrines = true
+    end
     settings.paused, settings.collapsed = false, false
     addon.ClearWaypoint()
 end
@@ -495,14 +517,14 @@ local function slash(command)
     command = command:lower():match("^%s*(.-)%s*$")
     if command == "panel" then
         settings.showPanel = true
+        settings.panelMinimized = false
         addon.SetCollapsed(false)
     elseif command == "move" then
         addon.MovePanel()
     elseif command == "pause" or command == "resume" then
         addon.SetPaused(command == "pause")
     elseif command == "trail" then
-        settings.groundTrail = not settings.groundTrail
-        addon.Refresh()
+        addon.SetGroundArrows(not settings.groundTrail)
         d("[WayShrine Pathfinder] Ground arrows " .. (settings.groundTrail and "on" or "off"))
     elseif command == "settings" then
         addon.ToggleQuickSettings()
@@ -519,8 +541,11 @@ local function onLoaded(_, loaded)
     settings = ZO_SavedVars:NewAccountWide("ShadowStrikerrWaypointPathfinderSavedVariables", 1, nil, {
         icon = "Chevron", groundTrail = true, followWalkedPaths = true, visibleThroughTerrain = true,
         minimapTrail = false, showPanel = true, showCompact = true, collapsed = false, paused = false,
-        autoWayshrines = false, autoWayshrineCount = 3,
+        autoWayshrines = true, autoUndiscoveredWayshrines = false, autoWayshrineCount = 3,
         panel = {}, walkedPaths = {},
+        panelTextSize = 18, panelLocked = false, panelMinimized = false,
+        panelFrame = true, panelOpacity = 94, distanceUnits = "metric",
+        groundBrightness = 0, groundOpacity = 100,
         groundColors = trailColors,
     })
     if not settings.waypointPaletteInitialized then

@@ -225,6 +225,7 @@ A.SourceData = { items = {
     [135141] = { { kind = "jewelry", evidence = "HarvestMap-ID" } },
     [135143] = { { kind = "jewelry", evidence = "HarvestMap-ID" } },
     [135145] = { { kind = "jewelry", evidence = "HarvestMap-ID" } },
+    [135161] = { { kind = "jewelry", evidence = "Roman-Ingame-2026-11-28" } },
     [139019] = { { kind = "clam", evidence = "Alchemy-091" } },
     [139020] = { { kind = "clam", evidence = "Alchemy-091" } },
     [139411] = { { kind = "portal", evidence = "Summerset-U18" } },

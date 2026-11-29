@@ -1,10 +1,10 @@
 ## Title: SkyShard Pathfinder
 ## Description: Overland SkyShard trails, world-map pins, and an optional AUI minimap overlay.
 ## Author: ShadowStrikerr
-## Version: 0.4.24
+## Version: 0.4.37
 ## APIVersion: 101051
 ## SavedVariables: SkyshardPathfinderSavedVariables
-## OptionalDependsOn: LibAddonMenu-2.0 AUI
+## OptionalDependsOn: LibAddonMenu-2.0 AUI MapPins
 
 Navigation.lua
 WalkedPaths.lua

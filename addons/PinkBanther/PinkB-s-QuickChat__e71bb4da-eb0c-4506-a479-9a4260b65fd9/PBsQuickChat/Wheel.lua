@@ -33,7 +33,8 @@
 --   3. More than eight messages: the client builds the page with eight entries, and ZO_RadialMenu lays out as many
 --      as the menu's entry list holds when it is shown, after PopulateMenu (ZO_RadialMenuController:ShowMenu is
 --      Clear, PopulateMenu, Show), spreading them evenly round the circle. So the hook that rewrites the eight also
---      appends plain entry tables to that list (no client function is called, as with the rewrite itself). The
+--      appends plain entry tables to that list (no client function is called, as with the rewrite itself). With more
+--      than eight entries the names beside the icons are made smaller and moved outward (CrowdLabel). The
 --      count is read every time the wheel opens, so changing it needs no reload. The client's setup of an entry
 --      reads data.slotNum against the stand-in category (GetSlotItemCount, GetSlotCooldownInfo...), so slotNum of
 --      the added entries stays a place on the real page, 1 to 8; the message number is data.index.
@@ -57,10 +58,21 @@
 
 local A, S = PBS_QUICK_CHAT, PBS_QUICK_CHAT_STRINGS
 
-A.wheel = { installed = false, active = false, why = "not installed yet", errors = 0 }
+-- restyled: entry control -> the font it had, for the controls whose name this add-on made smaller (the client
+-- reuses the controls for its own pages)
+A.wheel = { installed = false, active = false, why = "not installed yet", errors = 0, restyled = {} }
 
 local DEFAULT_ICON = "EsoUI/Art/Icons/icon_missing.dds"
 local MAX_HOOK_ERRORS = 3
+
+-- The names beside the icons with more than eight entries. The client's own font (ZoFontGamepad54) with its
+-- left-of-icon / right-of-icon placement runs the names into the neighbouring entries, so they get a smaller font
+-- and are placed outward along the entry's own spoke. Checked as geometry (radius 250, entry scale 0.75, 24 entries
+-- of 13 full-width characters): no name overlaps another name or an icon. Not measured on a PS5.
+local CLIENT_FONT = "ZoFontGamepad54"
+local CROWDED_FONTS = { { 16, "ZoFontGamepad34" }, { 20, "ZoFontGamepad27" }, { math.huge, "ZoFontGamepad22" } }
+local LABEL_RADIUS = 44 -- from the icon's centre to the name, in the entry control's units
+local TOP_RADIUS = 62 -- the same for the entries straight above and below the centre, whose names are centred
 
 local function Raw(tbl, name)
 	return type(tbl) == "table" and type(rawget(tbl, name)) == "function"
@@ -248,6 +260,9 @@ function A:InstallWheel()
 		SecurePostHook(gamepad, "SetupEntryControl", function(self, entryControl, data)
 			if w.active and type(data) == "table" and data.pbqc then
 				Guarded(A.TouchWheelEntry, A, entryControl, data)
+			elseif w.restyled[entryControl] then
+				-- a control of ours now serves another page (the client's, or another add-on's)
+				Guarded(A.RestoreLabel, A, entryControl)
 			end
 		end)
 		SecurePostHook(shared, "PrepareForInteraction", function(self)
@@ -322,12 +337,13 @@ function A:FillWheelPage(wheel)
 	-- as plain tables, in the shape ZO_RadialMenu:AddEntry makes, before the menu is shown and laid out.
 	local total, limited = self:WheelEntryCount()
 	local crowded = total > self.PAGE_SIZE
+	local shown = math.max(total, #entries) -- how many entries the menu will lay out
 	local built = #entries
 	-- Everything that can fail (reading the saved messages) is done first into a plan of our own; only when it is
 	-- complete is the client's list written, with plain assignments. An error half way must not leave the client's
 	-- layout a half-made entry with no data to lay out.
 	local plan = {}
-	for index = 1, math.max(total, #entries) do
+	for index = 1, shown do
 		-- data.slotNum stays a place on the page the client built (1 .. PAGE_SIZE): its setup of the entry reads
 		-- slot information with it and nothing is known about a number outside the bar
 		local slotNum = (index - 1) % self.PAGE_SIZE + 1
@@ -339,13 +355,13 @@ function A:FillWheelPage(wheel)
 				callback = function()
 					A:Stage(index, "wheel")
 				end,
-				data = { slotNum = slotNum, index = index, name = name, pbqc = true, crowded = crowded },
+				data = { slotNum = slotNum, index = index, count = shown, name = name, pbqc = true, crowded = crowded },
 			}
 		else
 			plan[index] = {
 				name = emptyName,
 				icon = emptyIcon,
-				data = { slotNum = slotNum, index = index, name = "", pbqc = true, empty = true, crowded = crowded },
+				data = { slotNum = slotNum, index = index, count = shown, name = "", pbqc = true, empty = true, crowded = crowded },
 			}
 		end
 	end
@@ -381,16 +397,7 @@ end
 -- The client set the entry up for a slot of the stand-in category: take back what that would have drawn.
 function A:TouchWheelEntry(entryControl, data)
 	if entryControl.count then
-		-- With many entries the names beside the icons would run into each other (they are in a very large font,
-		-- and entries near the top and bottom of the circle are side by side): the number of the message goes in the
-		-- stack count's place instead, and the name of the entry under the stick is the client's own text in the
-		-- middle of the wheel.
-		if data.crowded and not data.empty and data.index then
-			entryControl.count:SetText(tostring(data.index))
-			entryControl.count:SetHidden(false)
-		else
-			entryControl.count:SetHidden(true)
-		end
+		entryControl.count:SetHidden(true)
 	end
 	if entryControl.icon then
 		entryControl.icon:SetDesaturation(0)
@@ -406,8 +413,58 @@ function A:TouchWheelEntry(entryControl, data)
 			local ok, value = pcall(ZO_AreTogglableWheelsEnabled)
 			keysShown = ok and value == true
 		end
+		if data.crowded then
+			self:CrowdLabel(entryControl, data)
+		else
+			self:RestoreLabel(entryControl)
+		end
 		label:SetText(data.name or "")
-		label:SetHidden(data.empty == true or keysShown or data.crowded == true)
+		label:SetHidden(data.empty == true or keysShown)
+	end
+end
+
+-- Make the name beside an icon small and put it outward along the entry's spoke. The client anchors the name to the
+-- left or right of the icon before it calls the entry's setup (zo_radialmenu.lua, PerformLayout), and does so again
+-- at every layout, so only the font has to be put back (RestoreLabel).
+function A:CrowdLabel(entryControl, data)
+	local label, icon = entryControl.label, entryControl.icon
+	if not (label and icon) or not data.count then
+		return
+	end
+	local restyled = self.wheel.restyled
+	if not restyled[entryControl] then
+		restyled[entryControl] = (label.GetFont and label:GetFont()) or CLIENT_FONT
+		if restyled[entryControl] == "" then
+			restyled[entryControl] = CLIENT_FONT
+		end
+	end
+	for _, step in ipairs(CROWDED_FONTS) do
+		if data.count <= step[1] then
+			label:SetFont(step[2])
+			break
+		end
+	end
+	-- the client's angle of entry i of n: i * 2pi / n, counted from straight down; x = sin, y = cos (y down)
+	local angle = data.index * 2 * math.pi / data.count
+	local x, y = math.sin(angle), math.cos(angle)
+	label:ClearAnchors()
+	if x > 0.01 then
+		label:SetAnchor(LEFT, icon, CENTER, x * LABEL_RADIUS, y * LABEL_RADIUS)
+	elseif x < -0.01 then
+		label:SetAnchor(RIGHT, icon, CENTER, x * LABEL_RADIUS, y * LABEL_RADIUS)
+	elseif y > 0 then
+		label:SetAnchor(TOP, icon, CENTER, 0, TOP_RADIUS)
+	else
+		label:SetAnchor(BOTTOM, icon, CENTER, 0, -TOP_RADIUS)
+	end
+end
+
+-- Give a control back the font it had.
+function A:RestoreLabel(entryControl)
+	local font = self.wheel.restyled[entryControl]
+	if font and entryControl.label then
+		entryControl.label:SetFont(font)
+		self.wheel.restyled[entryControl] = nil
 	end
 end
 

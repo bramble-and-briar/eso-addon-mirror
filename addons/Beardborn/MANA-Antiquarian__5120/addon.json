@@ -22,7 +22,7 @@
     "MANAAntiquarian"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5120/",
-  "fingerprint": "11691b0a68053a55567290fcc8ab412495ee0c2b0e6910dfb40a2dbf64e73e68",
+  "fingerprint": "0810cc2b8f85dd6accbdf8ea65ff2b749709060a8afd4f68ea9efaa689155972",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18824.png",
     "https://cdn-eso.mmoui.com/preview/pvw18825.png"
@@ -33,11 +33,11 @@
   "source_id": "5120",
   "source_url": "https://www.esoui.com/downloads/info5120-MANAAntiquarian.html",
   "stats": {
-    "downloads": 6,
-    "favorites": 1,
-    "monthly_downloads": 4
+    "downloads": 48,
+    "favorites": 3,
+    "monthly_downloads": 41
   },
   "title": "MANA Antiquarian",
-  "updated_at": 1795785789000,
-  "version": "1.0.1"
+  "updated_at": 1795946758000,
+  "version": "1.0.2"
 }

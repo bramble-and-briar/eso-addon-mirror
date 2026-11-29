@@ -209,6 +209,10 @@ local TRAIL_MARKERS = {
 	tyfg = "グループありがとう",
 }
 
+-- "back" opens a message only in front of one of these: "back sry for wait". "back up",
+-- "back off" and "back soon" are not "I am back".
+local AFTER_BACK = { sry = true, sorry = true, ty = true, thx = true, thanks = true, mb = true }
+
 local GREET_OR_PRAISE = {
 	gg = true, ggs = true, wp = true, gj = true, ty = true, thx = true, thanks = true,
 	tyvm = true, tysm = true, gl = true, hf = true, glhf = true, tyfg = true,
@@ -602,6 +606,55 @@ local function ParseItemSpan(items, a, b)
 	return name
 end
 
+-- "pc" is also the computer ("pc is better than ps5"), so what follows a price check has to
+-- read as an item and nothing else.
+local ITEM_POINTERS = { this = true, that = true, these = true, those = true, it = true }
+local ITEM_DETERMINERS = { a = true, an = true, the = true, my = true }
+local NOT_A_NAME = {
+	is = true, are = true, am = true, was = true, were = true, be = true, ["or"] = true, ["and"] = true, but = true,
+	["if"] = true, than = true, ["not"] = true, ["do"] = true, does = true, did = true, has = true, have = true,
+	had = true, will = true, can = true,
+}
+-- Without "on" or "for" ("pc kuta") the last word must also be something traded.
+local ITEM_HEADS = {
+	wax = true, alloy = true, rosin = true, kuta = true, hakeijo = true, plating = true, dust = true, roe = true,
+	motif = true, page = true, recipe = true, plan = true, blueprint = true, design = true, praxis = true,
+	pattern = true, set = true, ring = true, necklace = true, sword = true, dagger = true, bow = true, staff = true,
+	shield = true, axe = true, mace = true, armor = true, mount = true, pet = true, skin = true, outfit = true,
+	style = true, glyph = true, gem = true, rune = true, potion = true, poison = true, furnishing = true,
+	container = true, mats = true, ingot = true, item = true,
+}
+
+local function ReadsAsItem(items, a, b, needsProof)
+	local proof, last = false, nil
+	for k = a, b do
+		local it = items[k]
+		if it.kind == "raw" then
+			if it.v:sub(1, 2) ~= "|H" then return false end
+			proof = true
+		elseif it.kind == "word" then
+			local w, e = it.w, it.entry
+			if ITEM_POINTERS[w] then
+				proof = true
+			elseif not ITEM_DETERMINERS[w] then
+				if NOT_A_NAME[w] then return false end
+				if e then
+					if not (e.pos == "n" or e.pos == "a" or (e.alts and e.alts.n)) then return false end
+				elseif not (it.orig and it.orig:match("^[A-Z]") and it.orig:match("[a-z]")) then
+					-- a lower-case word nobody knows; a capitalised one is a name
+					return false
+				end
+			end
+			last = w
+		elseif it.kind ~= "num" then
+			return false
+		end
+	end
+	if proof or not needsProof then return true end
+	local head = last and last:match("[^ ]+$")
+	return head ~= nil and (ITEM_HEADS[head] or (head:sub(-1) == "s" and ITEM_HEADS[head:sub(1, -2)])) == true
+end
+
 local function ReadTrade(items)
 	local n = #items
 	while n > 1 and W(items[n]) == "please" do n = n - 1 end
@@ -610,7 +663,7 @@ local function ReadTrade(items)
 	-- "pc on this" / "pc this" / "price check on <item>"
 	if (w1 == "pc" or w1 == "price check" or w1 == "pricecheck") and n >= 2 then
 		local start = (W(items[2]) == "on" or W(items[2]) == "for") and 3 or 2
-		if start <= n then
+		if start <= n and ReadsAsItem(items, start, n, w1 == "pc" and start == 2) then
 			local target = ParseItemSpan(items, start, n)
 			if target then
 				return target .. "の相場を教えてください", false
@@ -1084,7 +1137,7 @@ local function StripDiscourse(items)
 		-- Guard: "sorry for ...", "thanks for ...", "ty for ...", "sorry i am late", "np" alone
 		if marker and not ((w == "sorry" or w == "sry" or w == "thanks" or w == "thx" or w == "ty"
 				or w == "tyvm" or w == "tysm") and wNext == "for")
-			and not (w == "back" and (wNext == "to" or wNext == "in" or wNext == "at" or wNext == "on" or wNext == "bar" or wNext == "door" or wNext == "gate"))
+			and not (w == "back" and not AFTER_BACK[wNext or ""])
 			and not (w == "pls" or w == "plz") then
 			-- Only strip if the remaining words are not just a single preposition or adjective
 			-- and avoid altering existing snapshot "sorry, my bad" (already comma-split) or "ty all"

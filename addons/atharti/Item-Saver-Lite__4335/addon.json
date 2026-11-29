@@ -18,7 +18,7 @@
     "ItemSaverLite"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4335/",
-  "fingerprint": "b93f107cd52b39287f8595c4718af27833077313a31b2d11f641be43c5d1f27c",
+  "fingerprint": "065e915de15a1c70f29e4c8305e50271c263277c9a24b54cc72ce551e7a75418",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17314.png",
     "https://cdn-eso.mmoui.com/preview/pvw18082.png"
@@ -29,11 +29,11 @@
   "source_id": "4335",
   "source_url": "https://www.esoui.com/downloads/info4335-ItemSaverLite.html",
   "stats": {
-    "downloads": 1748,
+    "downloads": 1793,
     "favorites": 3,
-    "monthly_downloads": 279
+    "monthly_downloads": 222
   },
   "title": "Item Saver Lite",
-  "updated_at": 1795694052000,
-  "version": "2.6"
+  "updated_at": 1795952782000,
+  "version": "2.7"
 }

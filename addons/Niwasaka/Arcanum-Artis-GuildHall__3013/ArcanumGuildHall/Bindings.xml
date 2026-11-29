@@ -16,6 +16,56 @@
             <Action name="AA_TOME_WINDOW">
                 <Down>ArcanumGuildHall:ToggleTomeWindow()</Down>
             </Action>
+            <Action name="AA_CALLOUT_1">
+                <Down>ArcanumGuildHall:SendCallout(1)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_2">
+                <Down>ArcanumGuildHall:SendCallout(2)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_3">
+                <Down>ArcanumGuildHall:SendCallout(3)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_4">
+                <Down>ArcanumGuildHall:SendCallout(4)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_5">
+                <Down>ArcanumGuildHall:SendCallout(5)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_6">
+                <Down>ArcanumGuildHall:SendCallout(6)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_7">
+                <Down>ArcanumGuildHall:SendCallout(7)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_8">
+                <Down>ArcanumGuildHall:SendCallout(8)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_9">
+                <Down>ArcanumGuildHall:SendCallout(9)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_WHEEL">
+                <Down>ArcanumGuildHall:ShowCalloutWheel()</Down>
+                <Up>ArcanumGuildHall:HideCalloutWheel()</Up>
+            </Action>
+            <Action name="AA_CALLOUT_ABORT">
+                <Down>ArcanumGuildHall:SendAbort()</Down>
+            </Action>
+            <Action name="AA_CALLOUT_PANEL">
+                <Down>ArcanumGuildHall:ToggleCalloutPanel()</Down>
+            </Action>
+            <Action name="AA_CALLOUT_OVERLAY">
+                <Down>ArcanumGuildHall:ToggleGroupOverlay()</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <Layer name="ArcanumCalloutWheel">
+        <Category name="|cea4e49Arca|cfeee5dnumA|c40c0f0rtis|r">
+            <Action name="AA_CALLOUT_WHEEL_PREVIOUS">
+                <Down>ArcanumGuildHall:CycleCalloutWheel(-1)</Down>
+            </Action>
+            <Action name="AA_CALLOUT_WHEEL_NEXT">
+                <Down>ArcanumGuildHall:CycleCalloutWheel(1)</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

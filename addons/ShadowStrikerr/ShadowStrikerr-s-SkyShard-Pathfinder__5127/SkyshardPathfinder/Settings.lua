@@ -84,7 +84,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         name = "SkyShard Pathfinder",
         displayName = "SkyShard Pathfinder",
         author = "ShadowStrikerr",
-        version = "0.4.24",
+        version = "0.4.37",
         website = "https://www.esoui.com/downloads/fileinfo.php?id=5127",
         registerForRefresh = true,
     })
@@ -155,6 +155,39 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             tooltip = "Open ESO's keybinding settings to assign Pathfinder shortcuts.",
             func = openKeybindings,
         },
+        { type = "header", name = "Distance panel" },
+        {
+            type = "slider", name = "Panel text size", min = 12, max = 30, step = 1, default = 18,
+            tooltip = "Set the size of the panel title, buttons, distances, and route notes.",
+            getFunc = function() return settings.panelTextSize end,
+            setFunc = function(value) settings.panelTextSize = value end,
+        },
+        {
+            type = "dropdown", name = "Distance units",
+            choices = { "Meters and kilometers", "Feet and miles" },
+            choicesValues = { "metric", "imperial" }, default = "metric",
+            getFunc = function() return settings.distanceUnits end,
+            setFunc = function(value) settings.distanceUnits = value end,
+        },
+        {
+            type = "dropdown", name = "Panel frame",
+            choices = { "Cyan outline", "Muted outline", "No border" },
+            choicesValues = { "cyan", "muted", "none" }, default = "cyan",
+            getFunc = function() return settings.panelFrame end,
+            setFunc = function(value) settings.panelFrame = value end,
+        },
+        {
+            type = "slider", name = "Background opacity", min = 0, max = 100, step = 1, default = 94,
+            tooltip = "Set the opacity of the panel background. Text and controls stay visible.",
+            getFunc = function() return settings.panelOpacity end,
+            setFunc = function(value) settings.panelOpacity = value end,
+        },
+        {
+            type = "checkbox", name = "Lock panel position and size", default = false,
+            tooltip = "Prevent dragging and resizing the panel and moving the compact button.",
+            getFunc = function() return settings.panelLocked end,
+            setFunc = function(value) settings.panelLocked = value end,
+        },
         {
             type = "checkbox",
             name = "Show distance panel (expanded)",
@@ -175,6 +208,23 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             end,
         },
         {
+            type = "checkbox", name = "Show only the crystal on the collapsed button", default = true,
+            getFunc = function() return settings.collapsedLogoOnly end,
+            setFunc = function(value)
+                settings.collapsedLogoOnly = value
+                addon.RefreshResumeIcon()
+            end,
+        },
+        {
+            type = "checkbox", name = "Hide collapsed button in combat", default = false,
+            getFunc = function() return settings.hideCollapsedInCombat end,
+            setFunc = function(value)
+                settings.hideCollapsedInCombat = value
+                addon.RefreshResumeIcon()
+            end,
+        },
+        { type = "header", name = "Shortcuts and chat" },
+        {
             type = "editbox",
             name = "Chat command (default /ssp)",
             reference = "SkyshardPathfinderSlashCommandEditBox",
@@ -194,6 +244,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             getFunc = function() return settings.announceTargets ~= false end,
             setFunc = function(value) settings.announceTargets = value end,
         },
+        { type = "header", name = "Ground navigation" },
         {
             type = "checkbox",
             name = "Show ground trail",
@@ -206,6 +257,12 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             end,
         },
         {
+            type = "checkbox", name = "Show world arrows", default = true,
+            tooltip = "Toggle the overland ground arrows independently of the distance panel and AUI minimap dots.",
+            getFunc = function() return settings.showWorldArrows end,
+            setFunc = function(value) addon.SetWorldArrowsEnabled(settings, value) end,
+        },
+        {
             type = "checkbox",
             name = "Keep arrows visible through terrain",
             tooltip = "Prevents rocks and slopes from hiding arrows. Turn off to let terrain cover arrows behind it.",
@@ -215,12 +272,18 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         {
             type = "checkbox",
             name = "Follow walked paths",
-            tooltip = "Remember walks on your current map and connect them where they meet on the same level.",
+            tooltip = "Use connected recorded walks where available on your current map.",
             getFunc = function() return settings.followWalkedPaths end,
             setFunc = function(value)
                 settings.followWalkedPaths = value
                 updateTrail()
             end,
+        },
+        {
+            type = "checkbox", name = "Learn paths while walking", default = true,
+            tooltip = "Record walks locally while guidance is active. Turning this off keeps previously learned paths.",
+            getFunc = function() return settings.learnWalkedPaths end,
+            setFunc = function(value) settings.learnWalkedPaths = value end,
         },
         {
             type = "checkbox",
@@ -269,6 +332,16 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             default = 0,
             getFunc = function() return settings.trailMaxDistance or 0 end,
             setFunc = function(value) settings.trailMaxDistance = value end,
+        },
+        {
+            type = "checkbox",
+            name = "Include uncollected SkyShards in trails",
+            tooltip = "Controls automatic trails. The map pin setting controls pin visibility separately.",
+            getFunc = function() return settings.includeUncollectedInTrails end,
+            setFunc = function(value)
+                settings.includeUncollectedInTrails = value
+                addon.InvalidateTrailCandidates()
+            end,
         },
         {
             type = "checkbox",
@@ -322,6 +395,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         {
             type = "checkbox",
             name = "Show collected SkyShards on the map",
+            tooltip = "Controls collected pins, including compatible Map Pins markers, without changing trail settings.",
             getFunc = function() return settings.showCollected end,
             setFunc = function(value)
                 if settings.showCollected == value then return end

@@ -2,6 +2,15 @@ local this = InventoryCompanion
 
 local groupRows = {}
 local patternRows = {}
+local markerRows = {}
+local draftMarkers = {}
+local draftGroupName
+local draftProfile
+local lastMarkerMetadataError
+local patternDrafts = {}
+local patternDraftGroup
+local patternDraftProfile
+local patternDraftRules
 local patternExclusionDivider
 local selectedGroupName = nil
 local searchQuery = ""
@@ -32,7 +41,8 @@ local function GetSortedGroupNames()
     local activeRules = this.GetActiveTrackedRules(true)
     local groupNames = {}
     for name in pairs(activeRules) do
-        if searchQuery == "" or activeRules[name].displayName:lower():find(searchQuery, 1, true) then
+        if not activeRules[name].isInactive
+            and (searchQuery == "" or activeRules[name].displayName:lower():find(searchQuery, 1, true)) then
             table.insert(groupNames, name)
         end
     end
@@ -76,15 +86,23 @@ local function PopulateGroupRow(row, groupName, index, scrollChild, activeRules)
     local ruleData = activeRules[groupName]
     local displayName = ruleData.displayName
 
+    if ruleData.isInactive then
+        displayName = displayName .. " (inactive: " .. tostring(ruleData.inactiveReason) .. ")"
+    end
     -- Apply hidden styling (Red text with "(hidden)" suffix)
-    if ruleData.display.isHidden == true then
+    if ruleData.display.isHidden == true and not ruleData.isInactive then
         displayName = string.format("|cFF5252%s (hidden)|r", displayName)
+    elseif ruleData.display.isHidden == true then
+        displayName = displayName .. " (hidden)"
     end
 
     nameLabel:SetText(displayName)
 
     -- Styling based on selection state
-    if isSelected then
+    if ruleData.isInactive then
+        nameLabel:SetFont(isSelected and "ZoFontGameBold" or "ZoFontGame")
+        nameLabel:SetColor(0.69, 0.69, 0.69, 1)
+    elseif isSelected then
         nameLabel:SetFont("ZoFontGameBold")
         nameLabel:SetColor(0.95, 0.95, 0.95, 1.0)
     else
@@ -98,14 +116,16 @@ local function PopulateGroupRow(row, groupName, index, scrollChild, activeRules)
     -- Mouse handlers for hover and click effects
     row:SetHandler("OnMouseEnter", function()
         if not isSelected then
-            nameLabel:SetColor(0.85, 0.85, 0.85, 1.0)
+            nameLabel:SetColor(ruleData.isInactive and 0.69 or 0.85,
+                ruleData.isInactive and 0.69 or 0.85, ruleData.isInactive and 0.69 or 0.85, 1.0)
             bgTex:SetAlpha(0.2)
         end
     end)
 
     row:SetHandler("OnMouseExit", function()
         if not isSelected then
-            nameLabel:SetColor(0.60, 0.60, 0.60, 1.0)
+            local color = ruleData.isInactive and 0.69 or 0.60
+            nameLabel:SetColor(color, color, color, 1.0)
             bgTex:SetAlpha(0.0)
         end
     end)
@@ -122,7 +142,7 @@ local function PopulateGroupListPane(groupNames, activeRules)
     local scrollChild = GetControl(InventoryCompanion_GroupsWindowLeftPane, "ScrollChild")
     assert(scrollChild, "Groups editor is missing its group-list ScrollChild")
 
-    if not selectedGroupName or not activeRules[selectedGroupName] then
+    if not selectedGroupName or not activeRules[selectedGroupName] or activeRules[selectedGroupName].isInactive then
         selectedGroupName = groupNames[1]
     end
 
@@ -239,6 +259,9 @@ local function HideAllPatternRows()
     for _, row in ipairs(patternRows) do
         row:SetHidden(true)
     end
+    for _, row in ipairs(markerRows) do
+        row:SetHidden(true)
+    end
     if patternExclusionDivider then patternExclusionDivider:SetHidden(true) end
 end
 
@@ -287,14 +310,35 @@ local function EncodePatternRows(rows)
     return patterns
 end
 
+local function ClearPatternDrafts()
+    patternDrafts = {}
+    patternDraftGroup = nil
+    patternDraftProfile = nil
+    patternDraftRules = nil
+end
+
+local function PatternDraftKey(row)
+    return (row.isExclusion and "-" or "+") .. row.lastSavedPattern
+end
+
 local function SaveRulePatterns(groupName, rows)
     this.UpdateRulePatterns(groupName, EncodePatternRows(rows))
     for _, row in ipairs(rows) do row.lastSavedPattern = row.pattern end
+    ClearPatternDrafts()
     this.RefreshEditorChrome(InventoryCompanion_GroupsWindow, "groups")
 end
 
-local function HandlePatternTextChanged(self, row)
+local function HandlePatternTextChanged(self, row, targetGroup)
     row.pattern = self:GetText()
+    if targetGroup == selectedGroupName then
+        local profile = this.GetSettingsProfile()
+        if patternDraftGroup ~= targetGroup or patternDraftProfile ~= profile
+            or patternDraftRules ~= profile.trackedRules then
+            ClearPatternDrafts()
+            patternDraftGroup, patternDraftProfile, patternDraftRules = targetGroup, profile, profile.trackedRules
+        end
+        patternDrafts[PatternDraftKey(row)] = row.pattern ~= row.lastSavedPattern and row.pattern or nil
+    end
 end
 
 local function HandlePatternFocusLost(self, row, rows, targetGroup)
@@ -304,6 +348,7 @@ local function HandlePatternFocusLost(self, row, rows, targetGroup)
         this.Utils.UserWarning("Pattern text cannot end with the reserved exclusion marker.")
         row.pattern = row.lastSavedPattern
         self:SetText(row.pattern)
+        patternDrafts[PatternDraftKey(row)] = nil
         return
     end
     row.pattern = pattern
@@ -339,20 +384,21 @@ local function SetPatternKindLabel(label, isExclusion)
 end
 
 local function ShowPatternKindTooltip(control, row, isAction)
+    local subject = row.isMarker and "marker" or "pattern"
     InitializeTooltip(InformationTooltip, control, TOP, 0, -5)
     if isAction then
         InformationTooltip:AddLine(row.isExclusion and "Make this an Include rule" or "Make this an Exclude rule",
             "ZoFontGame", 1, 1, 1, 1)
         InformationTooltip:AddLine(row.isExclusion
-            and "The pattern will move above the Exclusions section."
-            or "The pattern will move to the Exclusions section below.",
+            and ("The " .. subject .. " will move above the Exclusions section.")
+            or ("The " .. subject .. " will move to the Exclusions section below."),
             "ZoFontGame", 0.8, 0.8, 0.8, 1)
     else
         InformationTooltip:AddLine(row.isExclusion and "Exclude rule" or "Include rule",
             "ZoFontGame", 1, 1, 1, 1)
         InformationTooltip:AddLine(row.isExclusion
-            and "This pattern removes matching items from this group."
-            or "Matching this pattern adds an item to this group.",
+            and ("This " .. subject .. " removes matching items from this group.")
+            or ("Matching this " .. subject .. " adds an item to this group."),
             "ZoFontGame", 0.8, 0.8, 0.8, 1)
     end
 end
@@ -372,6 +418,198 @@ local function HandlePatternKindToggle(label, row, rows, targetGroup)
         this.RefreshGroupsEditor()
         this.RefreshItemTrackerPanel()
     end
+end
+
+local function ClearMarkerDrafts()
+    draftMarkers = {}
+    draftGroupName = nil
+    draftProfile = nil
+end
+
+local function AddMarkerDraft(groupName, profile)
+    draftGroupName, draftProfile = groupName, profile
+    local draft = { isExclusion = false }
+    draftMarkers[#draftMarkers + 1] = draft
+    return draft
+end
+
+local function ClearDepartedMarkerDrafts(groupName, profile)
+    if draftGroupName and (draftGroupName ~= groupName or draftProfile ~= profile) then
+        ClearMarkerDrafts()
+    end
+end
+
+local function RemoveMarkerDraft(draft)
+    for index, value in ipairs(draftMarkers) do
+        if value == draft then
+            table.remove(draftMarkers, index)
+            return
+        end
+    end
+    error("Unknown marker draft")
+end
+
+local function RemoveMarker(list, markerId)
+    for index = #list, 1, -1 do
+        if list[index] == markerId then table.remove(list, index) end
+    end
+end
+
+local function SaveMarkerChange(groupName, oldId, oldKind, newId, newKind)
+    local rule = this.GetActiveTrackedRules(true)[groupName]
+    assert(rule ~= nil, "Marker edit references an unavailable group: " .. groupName)
+    local conditions = { include = {}, exclude = {} }
+    if rule.markerConditions then
+        for _, kind in ipairs({ "include", "exclude" }) do
+            for _, markerId in ipairs(rule.markerConditions[kind]) do
+                conditions[kind][#conditions[kind] + 1] = markerId
+            end
+        end
+    end
+    if oldId then RemoveMarker(conditions[oldKind], oldId) end
+    if newId then
+        RemoveMarker(conditions.include, newId)
+        RemoveMarker(conditions.exclude, newId)
+        conditions[newKind][#conditions[newKind] + 1] = newId
+    end
+    if #conditions.include + #conditions.exclude == 0 then conditions = nil end
+    this.UpdateRuleMarkerConditions(groupName, conditions)
+    this.RefreshGroupsEditor()
+    this.RefreshItemTrackerPanel()
+    this.StartTrackerMarkerPolling()
+end
+
+-- Called only inside the acceptance runner's isolated profile/side-effect scope.
+function this.RunGroupMarkerAcceptanceTests()
+    local originalDrafts, originalGroup, originalProfile = draftMarkers, draftGroupName, draftProfile
+    local results = {}
+    local function Run(name, callback)
+        local ok, err = pcall(callback)
+        results[#results + 1] = (ok and "PASS " or "FAIL ") .. "Acceptance editor: " .. name
+            .. (ok and "" or ": " .. tostring(err))
+    end
+    ClearMarkerDrafts()
+    Run("add, replace, deduplicate, move and delete markers", function()
+        local key = "acceptance"
+        SaveMarkerChange(key, nil, nil, 1, "include")
+        SaveMarkerChange(key, nil, nil, 2, "include")
+        SaveMarkerChange(key, 1, "include", 2, "exclude")
+        local conditions = this.GetRuntimeRules()[key].markerConditions
+        assert(#conditions.include == 0 and #conditions.exclude == 1 and conditions.exclude[1] == 2)
+        SaveMarkerChange(key, 2, "exclude", 2, "include")
+        conditions = this.GetRuntimeRules()[key].markerConditions
+        assert(#conditions.include == 1 and conditions.include[1] == 2 and #conditions.exclude == 0)
+        SaveMarkerChange(key, 2, "include", nil, nil)
+        assert(this.GetRuntimeRules()[key].markerConditions == nil)
+    end)
+    Run("drafts stay unsaved and clear on group/profile departure and close", function()
+        local before = this.CopySavedValue(this.GetSettingsProfile())
+        local profile = this.GetSettingsProfile()
+        local draft = AddMarkerDraft("acceptance", profile)
+        assert(#draftMarkers == 1 and draft.isExclusion == false)
+        ClearDepartedMarkerDrafts("acceptance", profile)
+        assert(#draftMarkers == 1)
+        RemoveMarkerDraft(draft)
+        assert(#draftMarkers == 0)
+        AddMarkerDraft("acceptance", profile)
+        ClearDepartedMarkerDrafts("another", profile)
+        assert(#draftMarkers == 0)
+        AddMarkerDraft("acceptance", profile)
+        ClearDepartedMarkerDrafts("acceptance", {})
+        assert(#draftMarkers == 0)
+        AddMarkerDraft("acceptance", profile)
+        ClearMarkerDrafts()
+        assert(#draftMarkers == 0 and draftGroupName == nil and draftProfile == nil)
+        assert(this.SavedValuesEqual(before, profile), "Draft changed saved profile")
+    end)
+    draftMarkers, draftGroupName, draftProfile = originalDrafts, originalGroup, originalProfile
+    return results
+end
+
+local function GetOrCreateMarkerRow(scrollChild, index)
+    local row = markerRows[index]
+    if not row then
+        row = CreateControlFromVirtual("InventoryCompanion_MarkerEditRow_", scrollChild,
+            "InventoryCompanion_MarkerEditRow_Template", index)
+        markerRows[index] = row
+    end
+    return row
+end
+
+local function PopulateMarkerRow(row, marker, choices, groupName)
+    local kind = marker.isExclusion and "exclude" or "include"
+    local label = GetControl(row, "LblKind")
+    SetPatternKindLabel(label, marker.isExclusion)
+    label:SetHandler("OnMouseEnter", function(control) ShowPatternKindTooltip(control, marker, false) end)
+    label:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+
+    local combo = ZO_ComboBox_ObjectFromContainer(GetControl(row, "Marker"))
+    assert(combo, "Groups editor is missing a marker selector")
+    combo:SetSortsItems(false)
+    combo:ClearItems()
+    local selectedLabel
+    if not marker.markerId then
+        selectedLabel = "|t20:20:EsoUI/Art/Miscellaneous/help_icon.dds|t Select a marker"
+    end
+    for _, choice in ipairs(choices) do
+        if choice.id == marker.markerId then
+            selectedLabel = choice.label
+        else
+            local entry = combo:CreateItemEntry(choice.label, function(_, _, itemData, selectionChanged)
+                if not selectionChanged then return end
+                assert(itemData and itemData.markerId, "Marker selection is missing its ID")
+                if this.accountWide.fcoIntegrationState ~= "enabled" or not this.FCOItemSaver.IsReady()
+                    or not this.FCOItemSaver.IsMarkerIdAvailable(itemData.markerId) then
+                    this.Utils.UserError("The selected FCO marker is no longer available.", "FCO")
+                    this.RefreshGroupsEditor()
+                    return
+                end
+                if marker.draft then RemoveMarkerDraft(marker.draft) end
+                SaveMarkerChange(groupName, marker.markerId, kind, itemData.markerId, kind)
+            end)
+            entry.markerId = choice.id
+            combo:AddItem(entry)
+        end
+    end
+    if marker.markerId and not selectedLabel then
+        selectedLabel = "FCO marker " .. marker.markerId .. " (name unavailable)"
+    end
+    combo:SetSelectedItem(selectedLabel)
+
+    local button = GetControl(row, "BtnKind")
+    button:SetNormalTexture("EsoUI/Art/CharacterWindow/swap_button_up.dds")
+    button:SetPressedTexture("EsoUI/Art/CharacterWindow/swap_button_down.dds")
+    button:SetMouseOverTexture("EsoUI/Art/CharacterWindow/swap_button_over.dds")
+    button:SetDisabledTexture("EsoUI/Art/CharacterWindow/swap_button_disabled.dds")
+    button:SetHandler("OnClicked", function()
+        ClearTooltip(InformationTooltip)
+        if marker.draft then
+            marker.draft.isExclusion = not marker.draft.isExclusion
+            this.RefreshGroupsEditor()
+        else
+            SaveMarkerChange(groupName, marker.markerId, kind, marker.markerId,
+                marker.isExclusion and "include" or "exclude")
+        end
+    end)
+    button:SetHandler("OnMouseEnter", function(control) ShowPatternKindTooltip(control, marker, true) end)
+    button:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+
+    local delete = GetControl(row, "BtnDelete")
+    delete:SetHandler("OnClicked", function()
+        if marker.draft then
+            RemoveMarkerDraft(marker.draft)
+            this.RefreshGroupsEditor()
+        else
+            SaveMarkerChange(groupName, marker.markerId, kind, nil, nil)
+        end
+    end)
+    delete:SetHandler("OnMouseEnter", function(control)
+        InitializeTooltip(InformationTooltip, control, TOP, 0, -5)
+        InformationTooltip:AddLine("Remove marker", "ZoFontGame", 1, 1, 1, 1)
+        InformationTooltip:AddLine("Remove this " .. (marker.isExclusion and "Exclude" or "Include")
+            .. " rule from the group.", "ZoFontGame", 0.8, 0.8, 0.8, 1)
+    end)
+    delete:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
 end
 
 local function ConfigureCustomGroupActionBar(btnReset, btnHide, btnDelete, actionBar, groupId, activeRules, isHidden)
@@ -516,6 +754,7 @@ local function PopulateSingleGroupPane(activeRules)
     local descLabel = GetControl(rightPane, "DescriptionLabel")
     local patternScrollContainer = GetControl(rightPane, "PatternScrollContainer")
     local btnAddRule = GetControl(rightPane, "BtnAddRule")
+    local btnAddMarker = GetControl(rightPane, "BtnAddMarker")
 
     editBox:SetHidden(true)
     titleLabel:SetHidden(false)
@@ -529,6 +768,7 @@ local function PopulateSingleGroupPane(activeRules)
 
         patternScrollContainer:SetHidden(true)
         btnAddRule:SetHidden(true)
+        btnAddMarker:SetHidden(true)
         HideAllPatternRows()
 
         descLabel:SetText("This is a special catch-all group which collects items not matched by any other active group. It does not use custom pattern rules, but you can customize its display name above.")
@@ -538,22 +778,95 @@ local function PopulateSingleGroupPane(activeRules)
         patternScrollContainer:SetHidden(false)
         btnAddRule:SetHidden(false)
 
-        local rows, includeCount = DecodePatternRows(ruleData.patterns)
+        local rows = DecodePatternRows(ruleData.patterns)
+        local retainedDrafts = {}
+        for _, row in ipairs(rows) do
+            local key = PatternDraftKey(row)
+            local draft = patternDrafts[key]
+            if draft ~= nil then
+                row.pattern = draft
+                retainedDrafts[key] = draft
+            end
+        end
+        patternDrafts = retainedDrafts
+        local state = this.accountWide.fcoIntegrationState
+        local canSelect = state == "enabled" and this.FCOItemSaver.IsReady()
+        local choices = {}
+        if canSelect then
+            local reason
+            choices, reason = this.FCOItemSaver.GetAvailableMarkerChoices()
+            if not choices then
+                assert(type(reason) == "string" and reason ~= "", "Missing FCO marker metadata error")
+                if lastMarkerMetadataError ~= reason then
+                    this.Utils.UserError(reason, "FCO")
+                    lastMarkerMetadataError = reason
+                end
+                choices = {}
+                canSelect = false
+            else
+                lastMarkerMetadataError = nil
+            end
+        end
+        btnAddMarker:SetHidden(state == "off")
+        btnAddMarker:SetEnabled(canSelect)
+        btnAddMarker:SetHandler("OnClicked", function()
+            if this.accountWide.fcoIntegrationState ~= "enabled" or not this.FCOItemSaver.IsReady() then
+                this.Utils.UserError("FCO ItemSaver is no longer available.", "FCO")
+                this.RefreshGroupsEditor()
+                return
+            end
+            AddMarkerDraft(selectedGroupName, this.GetSettingsProfile())
+            this.RefreshGroupsEditor()
+        end)
 
-        titleLabel:SetText(string.format("Group Name: %s (%d patterns/rules)", displayName, #rows))
+        local markerNames, markers = {}, { include = {}, exclude = {} }
+        for _, choice in ipairs(choices) do markerNames[choice.id] = choice.name end
+        if ruleData.markerConditions then
+            for _, kind in ipairs({ "include", "exclude" }) do
+                for _, markerId in ipairs(ruleData.markerConditions[kind]) do
+                    markers[kind][#markers[kind] + 1] = {
+                        isMarker = true, markerId = markerId, isExclusion = kind == "exclude",
+                    }
+                end
+                table.sort(markers[kind], function(a, b)
+                    local aName = (markerNames[a.markerId] or ""):lower()
+                    local bName = (markerNames[b.markerId] or ""):lower()
+                    if aName == bName then return a.markerId < b.markerId end
+                    return aName < bName
+                end)
+            end
+        end
+        for _, draft in ipairs(draftMarkers) do
+            local kind = draft.isExclusion and "exclude" or "include"
+            markers[kind][#markers[kind] + 1] = {
+                isMarker = true, isExclusion = draft.isExclusion, draft = draft,
+            }
+        end
+
+        titleLabel:SetText(string.format("Group Name: %s (%d patterns/rules)", displayName,
+            #rows + #markers.include + #markers.exclude))
 
         HideAllPatternRows()
         local patternScrollChild = GetControl(patternScrollContainer, "ScrollChild")
         local rowHeight = 36
         local offsetY = 0
-        for i, patternRow in ipairs(rows) do
-            if includeCount > 0 and i == includeCount + 1 then
+        local markerIndex = 0
+        for _, section in ipairs({ "include", "exclude" }) do
+            if section == "exclude" and offsetY > 0 then
+                local hasExclusions = #markers.exclude > 0
+                for _, patternRow in ipairs(rows) do
+                    if patternRow.isExclusion then hasExclusions = true; break end
+                end
+                if hasExclusions then
                 local divider = GetOrCreatePatternExclusionDivider(patternScrollChild)
                 divider:ClearAnchors()
                 divider:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
                 divider:SetHidden(false)
                 offsetY = offsetY + 28
+                end
             end
+        for i, patternRow in ipairs(rows) do
+          if patternRow.isExclusion == (section == "exclude") then
             local row = GetOrCreatePatternRow(patternScrollChild, i)
             row:ClearAnchors()
             row:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
@@ -567,7 +880,9 @@ local function PopulateSingleGroupPane(activeRules)
             
             local targetGroup = selectedGroupName
 
-            rowEditBox:SetHandler("OnTextChanged", function(self) HandlePatternTextChanged(self, patternRow) end)
+            rowEditBox:SetHandler("OnTextChanged", function(self)
+                HandlePatternTextChanged(self, patternRow, targetGroup)
+            end)
             rowEditBox:SetHandler("OnFocusLost", function(self)
                 HandlePatternFocusLost(self, patternRow, rows, targetGroup)
             end)
@@ -604,6 +919,17 @@ local function PopulateSingleGroupPane(activeRules)
             btnDelete:SetHandler("OnMouseExit", function()
                 ClearTooltip(InformationTooltip)
             end)
+          end
+        end
+        for _, marker in ipairs(markers[section]) do
+            markerIndex = markerIndex + 1
+            local row = GetOrCreateMarkerRow(patternScrollChild, markerIndex)
+            row:ClearAnchors()
+            row:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
+            row:SetHidden(false)
+            offsetY = offsetY + rowHeight
+            PopulateMarkerRow(row, marker, choices, selectedGroupName)
+        end
         end
 
         btnAddRule:SetHandler("OnClicked", function() HandleAddRule(rows, selectedGroupName) end)
@@ -671,8 +997,17 @@ function this.RefreshGroupsEditor()
     local groupNames, activeRules = GetSortedGroupNames()
 
     PopulateGroupListPane(groupNames, activeRules)
-    PopulateSingleGroupPane(activeRules)
-	SetActionButtons(activeRules)
+    ClearDepartedMarkerDrafts(selectedGroupName, this.GetSettingsProfile())
+    if patternDraftGroup and (patternDraftGroup ~= selectedGroupName
+        or patternDraftProfile ~= this.GetSettingsProfile()
+        or patternDraftRules ~= patternDraftProfile.trackedRules) then
+        ClearPatternDrafts()
+    end
+    InventoryCompanion_GroupsWindowRightPane:SetHidden(selectedGroupName == nil)
+    if selectedGroupName then
+        PopulateSingleGroupPane(activeRules)
+        SetActionButtons(activeRules)
+    end
     this.UpdateEventRegistry()
     this.RefreshEditorChrome(InventoryCompanion_GroupsWindow, "groups")
 end
@@ -703,6 +1038,8 @@ InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyShown", function()
 end)
 
 InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyHidden", function()
+    ClearMarkerDrafts()
+    ClearPatternDrafts()
     this.EndEditorVisit(InventoryCompanion_GroupsWindow)
     SetGameCameraUIMode(false)
     this.UpdateEditorLayout()
@@ -766,7 +1103,7 @@ ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_RESET_GROUP_DIALOG",
         text = function(dialog)
             local data = dialog.data
             return string.format(
-                "Are you sure you want to reset the name and patterns for '%s' to their defaults?\n\n|cFF5252Its custom name and pattern edits will be cleared. Display settings will be kept.|r",
+                "Are you sure you want to reset the name, patterns and markers for '%s' to their defaults?\n\n|cFF5252Its custom name, pattern and marker edits will be cleared. Display settings will be kept.|r",
                 data.groupName
             )
         end

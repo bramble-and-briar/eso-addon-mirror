@@ -7,11 +7,11 @@
 ## Title: OdySupportIcons-CrutchAlerts Bridge
 ## Description: Redirects OdySupportIcons functions to use CrutchAlerts' drawing functions
 ## Author: Kyzeragon
-## Version: 1.0.0
-## AddOnVersion: 1
-## APIVersion: 101048
+## Version: 1.1.0
+## AddOnVersion: 11
+## APIVersion: 101051 101052
 
-## DependsOn: CrutchAlerts>=20800 LibAddonMenu-2.0>=41
+## DependsOn: CrutchAlerts>=22900 LibAddonMenu-2.0>=43
 ; Soft dependencies just so we load after them, not actually used
 ## OptionalDependsOn: OdySupportIcons
 

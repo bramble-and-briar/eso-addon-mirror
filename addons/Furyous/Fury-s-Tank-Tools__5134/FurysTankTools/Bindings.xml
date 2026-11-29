@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's Tank Tools">
+            <Action name="FURYSTANKTOOLS_PAGE">
+                <Down>FurysTankTools.TogglePage()</Down>
+            </Action>
+            <Action name="FURYSTANKTOOLS_GUIDE">
+                <Down>FurysTankTools.ToggleStart()</Down>
+            </Action>
+            <Action name="FURYSTANKTOOLS_MOVE">
+                <Down>FurysTankTools.ToggleMove()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

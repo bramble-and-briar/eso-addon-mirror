@@ -3,16 +3,18 @@ TacticalDisplay.Settings = TacticalDisplay.Settings or {}
 local _Settings = TacticalDisplay.Settings
 local _Base = TacticalDisplay.Base
 local _Data = TacticalDisplay.Data
+local _Inspector = TacticalDisplay.Inspector
 local _Panel = TacticalDisplay.Panel
 local _LibAddonMenu2 = LibAddonMenu2
 local _CountTable = TacticalDisplay.Utilities.CountTable
+local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 
 local _config
 local _defaults = {
     enabled = true,
     debugLog = false,
     minDamage = 400,
-    signatureFilterOff = false,
+    testMode = false,
     signatureTTL = 600,
     panelEnabled = true,
     panelActiveDuration = 2,
@@ -53,7 +55,7 @@ end
 
 local function UpdateParameters()
     _Base.UpdateParameters(_config.debugLog)
-    _Data.UpdateParameters(_config.debugLog, _config.minDamage, _config.signatureFilterOff, _config.signatureTTL)
+    _Data.UpdateParameters(_config.debugLog, _config.minDamage, _config.testMode, _config.signatureTTL)
     _Panel.UpdateParameters(_config.panelActiveDuration, _config.panelVisibleDuration)
 end
 
@@ -68,31 +70,6 @@ local function CreateSettingsUI()
     })
 
     _LibAddonMenu2:RegisterOptionControls("TacticalDisplayOptions", {
-        {
-            type = "description",
-            name = "Game database",
-            title = "Game database",
-            text = function()
-                local numHiddenAbilities = _CountTable(_Base.HIDDEN_ABILITIES)
-                local numTrackedDoTs = _CountTable(_Base.TRACKED_DOT_ABILITIES)
-                local numSignatureAbilities = _CountTable(_Base.SIGNATURE_ABILITIES)
-                local numMeasurablePlayerAbilities = _CountTable(_Base.MEASURABLE_PLAYER_ABILITIES)
-                if numHiddenAbilities == 0 then
-                    return "Empty database; Click \"Rebuild game database\" below"
-                else
-                    return ("Hidden abilities: %d\nTracked DoTs: %d\nSignature ablities: %d\nMeasurable abilities: %d")
-                        :format(numHiddenAbilities, numTrackedDoTs, numSignatureAbilities, numMeasurablePlayerAbilities)
-                end
-            end,
-            width = "full",
-        },
-        {
-            type = "button",
-            name = "Rebuild game database",
-            func = function()
-                RebuildDBAndApply()
-            end,
-        },
         {
             type = "checkbox",
             name = "Enable Combat Tracking",
@@ -227,13 +204,43 @@ local function CreateSettingsUI()
                 },
                 {
                     type = "checkbox",
-                    name = "Mark all incoming attacks as signature",
+                    name = "Enable Test Mode for development",
                     getFunc = function()
-                        return _config.signatureFilterOff
+                        return _config.testMode
                     end,
                     setFunc = function(enabled)
-                        _config.signatureFilterOff = enabled
+                        _config.testMode = enabled
                         UpdateParameters()
+                        ApplySettings()
+                    end,
+                },
+                {
+                    type = "button",
+                    name = "Inspect opponents",
+                    func = function()
+                        _Inspector.Show()
+                    end,
+                },
+                {
+                    type = "description",
+                    name = "Game database",
+                    title = "Game database",
+                    text = function()
+                        local numHiddenAbilities = _CountTable(_Base.HIDDEN_ABILITIES)
+                        local numTrackedDoTs = _CountTable(_Base.TRACKED_DOT_ABILITIES)
+                        local numSignatureAbilities = _CountTable(_Base.SIGNATURE_ABILITIES)
+                        local numMeasurablePlayerAbilities = _CountTable(_Base.MEASURABLE_PLAYER_ABILITIES)
+                        return ("Hidden abilities: %d\nTracked DoTs: %d\nSignature ablities: %d\nMeasurable abilities: %d")
+                            :format(numHiddenAbilities, numTrackedDoTs, numSignatureAbilities,
+                                numMeasurablePlayerAbilities)
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "button",
+                    name = "Rebuild game database",
+                    func = function()
+                        RebuildDBAndApply()
                     end,
                 },
             },
@@ -248,13 +255,9 @@ end
 function _Settings.Initialize(savedVars)
     savedVars.settings = savedVars.settings or _defaults
     _config = savedVars.settings
-    for key, defaultValue in pairs(_defaults) do
-        if _config[key] == nil then
-            _config[key] = defaultValue
-        end
-    end
+    _FillDefaults(_config, _defaults)
 
     CreateSettingsUI()
-    ApplySettings()
     UpdateParameters()
+    ApplySettings()
 end

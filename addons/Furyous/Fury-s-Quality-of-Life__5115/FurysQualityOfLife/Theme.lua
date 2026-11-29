@@ -3,7 +3,8 @@
 -- addon's place in the Fury sidebar. The same file ships in every Fury addon, so they all
 -- look and behave the same. Only the six lines below differ: it hangs off that addon's own table,
 -- so no Fury addon depends on another Fury addon being installed. The Fury sidebar itself comes
--- from the library Fury's Addons Menu (FurysAddonMenu), which every Fury addon requires.
+-- from Fury's Command Center or the older Fury's Addons Menu, both optional: without them there
+-- is no sidebar, no /fury and no title-bar icons, and the addon works as before.
 
 local A = FurysQualityOfLife
 local GLYPH = "EsoUI/Art/Crafting/enchantment_tabIcon_deconstruction_up.dds"
@@ -50,7 +51,7 @@ end
 -- Which version of this shared file an addon carries. Raise it with every change to the file,
 -- then copy the file into every addon.
 ------------------------------------------------------------------------------
-T.LIB = 16
+T.LIB = 19
 
 ------------------------------------------------------------------------------
 -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
@@ -89,7 +90,14 @@ function T.SavedVars(svName)
             end
         end
     end
+    T.saved = saved
     return saved, newInstall
+end
+
+-- For an addon that makes its saved settings another way: hands them to this file, which keeps
+-- the "Command Center isn't installed" panel's "Don't show again" in them (LIB 19).
+function T.UseSaved(saved)
+    T.saved = saved
 end
 
 ------------------------------------------------------------------------------
@@ -357,6 +365,9 @@ T.MORE_TITLE = "More from Fury"
 T.MORE_FOOT = "All free on ESOUI and in Minion: search for \"Fury's\"."
 
 local MORE = {
+    { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
+      about = "one small strip and one page for all your Fury addons: what needs you right now, in each of them.",
+      url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
     { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
       about = "an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.",
       url = "https://www.esoui.com/downloads/info5063.html" },
@@ -455,19 +466,27 @@ function T.StartPage(win, intro, sections)
 end
 
 ------------------------------------------------------------------------------
--- The Fury sidebar, the Fury addons list (/fury) and the other Fury addons' icons in each window's
--- title bar live in the library Fury's Addons Menu (FurysAddonMenu), which every Fury addon
--- requires. This addon only puts itself on its list.
+-- Fury's Command Center (FurysCommandCenter) and the older Fury's Addons Menu (FurysAddonMenu)
+-- both list the installed Fury addons. Both are optional (LIB 17/18): this addon puts itself on
+-- each one that is installed, and nothing here runs when neither is. The addon's own tiles for
+-- the Command Center are registered in its own file, not here.
 ------------------------------------------------------------------------------
-FurysAddonMenu:Register({ name = MENU_NAME, glyph = GLYPH, open = MenuOpen, settings = MenuSettings })
+local MENU_ENTRY = { name = MENU_NAME, glyph = GLYPH, open = MenuOpen, settings = MenuSettings }
+if FurysCommandCenter then FurysCommandCenter:Register(MENU_ENTRY) end
+if FurysAddonMenu then FurysAddonMenu:Register(MENU_ENTRY) end
+T.MENU_NAME = MENU_NAME
 
 -- The other installed Fury addons as a row of small icons in a window's title bar, between its
 -- name and its version. `rightOf` is the leftmost control on the right side of the title bar,
 -- `reserve` extra width to keep free left of it, `start` the Start here button when T.StartButton
--- did not make it. Call it after T.SetTitle.
+-- did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed,
+-- otherwise Fury's Addons Menu; without either the title stays as it is.
 function T.TitleIcons(win, rightOf, start, reserve)
+    T.CommandCenterPanel(win)
+    local menuLib = FurysCommandCenter or FurysAddonMenu
+    if not menuLib then return end
     local info = win.furyTitle
-    FurysAddonMenu:TitleIcons(win, {
+    menuLib:TitleIcons(win, {
         skip = MENU_NAME,
         label = info.label,
         version = info.versionLabel,
@@ -475,4 +494,120 @@ function T.TitleIcons(win, rightOf, start, reserve)
         reserve = reserve,
         start = start,
     })
+end
+
+------------------------------------------------------------------------------
+-- "Fury's Command Center isn't installed" (LIB 19): a small panel beside the window, on the
+-- side where the Fury sidebar used to be, with how to get it. It only shows while the window is
+-- open, never pops up by itself, and "Don't show again" hides it in every Fury addon.
+------------------------------------------------------------------------------
+local CC_NAME = "Fury's Command Center"
+local CC_URL = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html"
+local PANEL_W, PANEL_PAD, PANEL_GAP = 250, 12, 6
+
+-- True when "Don't show again" was pressed here or in another Fury addon.
+local function PanelDismissed()
+    if T.saved and T.saved.ccPanelOff then return true end
+    for _, entry in ipairs(MORE) do
+        local other = rawget(_G, entry.global)
+        local theme = type(other) == "table" and other ~= A and other.Theme
+        if type(theme) == "table" and type(theme.saved) == "table" and theme.saved.ccPanelOff then return true end
+    end
+    return false
+end
+
+-- Left of the window, or right of it when there is no room on the left.
+local function PlacePanel(win, panel)
+    panel:ClearAnchors()
+    if (win:GetLeft() or 0) < PANEL_W + PANEL_GAP then
+        panel:SetAnchor(TOPLEFT, win, TOPRIGHT, PANEL_GAP, 0)
+    else
+        panel:SetAnchor(TOPRIGHT, win, TOPLEFT, -PANEL_GAP, 0)
+    end
+end
+
+function T.CommandCenterPanel(win)
+    if win.furyCCPanel or FurysCommandCenter or PanelDismissed() then return end
+    local name = win:GetName() .. "FuryCC"
+    local width = PANEL_W - 2 * PANEL_PAD
+    local panel = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)
+    panel:SetWidth(PANEL_W)
+    panel:SetMouseEnabled(true)
+    win.furyCCPanel = panel
+    local edge = T.Rect(name .. "Edge", panel, T.EDGE, DL_BACKGROUND, 0)
+    edge:SetAnchorFill(panel)
+    local fill = T.Rect(name .. "Fill", panel, T.PANEL, DL_BACKGROUND, 1)
+    fill:SetAnchor(TOPLEFT, panel, TOPLEFT, 1, 1)
+    fill:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -1, -1)
+    local line = T.Rect(name .. "Line", panel, T.VIOLET, DL_BACKGROUND, 2)
+    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 1, 1)
+    line:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -1, 1)
+    line:SetHeight(2)
+
+    local height, previous = PANEL_PAD, nil
+    local function Place(control, h, gap)
+        if previous then
+            control:SetAnchor(TOPLEFT, previous, BOTTOMLEFT, 0, gap)
+            height = height + gap
+        else
+            control:SetAnchor(TOPLEFT, panel, TOPLEFT, PANEL_PAD, PANEL_PAD)
+        end
+        previous = control
+        height = height + h
+    end
+    local count = 0
+    local function Text(text, font, color, gap)
+        count = count + 1
+        local label = WINDOW_MANAGER:CreateControl(name .. "Text" .. count, panel, CT_LABEL)
+        label:SetFont(font)
+        label:SetWidth(width)
+        Paint(label, color)
+        label:SetText(text)
+        Place(label, label:GetTextHeight(), gap)
+        return label
+    end
+    local function Button(text, tip, onClick, gap)
+        count = count + 1
+        local button = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Button" .. count, panel, "ZO_DefaultButton")
+        button:SetDimensions(width, 28)
+        button:SetText(text)
+        button:SetHandler("OnClicked", onClick)
+        T.Tip(button, tip)
+        Place(button, 28, gap)
+        return button
+    end
+
+    Text(CC_NAME, T.FONT_HEADER, T.VIOLET, 0)
+    Text("One small strip and one page for all your Fury addons: what needs you right now, in each of them. It isn't installed.",
+        "ZoFontGameSmall", T.SUB, 6)
+    Text("To get it, in Minion, search for", "ZoFontGameSmall", T.TEXT, 10)
+    Text(CC_NAME, "ZoFontGameBold", T.GOLD, 2)
+    Button("Open its ESOUI page", "Opens the ESOUI page of " .. CC_NAME .. " in your web browser. The game asks first.",
+        function() RequestOpenUnsafeURL(CC_URL) end, 10)
+    Text("Or copy the link: click the box, then Ctrl+C.", "ZoFontGameSmall", T.MUTED, 10)
+    local boxBg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "LinkBg", panel, "ZO_EditBackdrop")
+    boxBg:SetDimensions(width, 28)
+    Place(boxBg, 28, 4)
+    local box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Link", boxBg, "ZO_DefaultEditForBackdrop")
+    box:SetText(CC_URL)
+    box:SetHandler("OnFocusGained", function(self) self:SelectAll() end)
+    box:SetHandler("OnMouseUp", function(self) self:SelectAll() end)
+    box:SetHandler("OnTextChanged", function(self)
+        if self:GetText() ~= CC_URL then self:SetText(CC_URL); self:SelectAll() end
+    end)
+    box:SetHandler("OnEnter", function(self) self:LoseFocus() end)
+    T.Tip(boxBg, "The link to " .. CC_NAME .. " on ESOUI. Click it to select it, then press Ctrl+C to copy it.")
+    Button("Don't show again", "Hides this panel for good, in every Fury addon. Installing " .. CC_NAME .. " later works the same either way.",
+        function()
+            if T.saved then T.saved.ccPanelOff = true end
+            panel:SetHidden(true)
+        end, 12)
+    panel:SetHeight(height + PANEL_PAD)
+
+    PlacePanel(win, panel)
+    -- Added after the window's own handlers, which keep working as before.
+    ZO_PostHookHandler(win, "OnEffectivelyShown", function()
+        if PanelDismissed() then panel:SetHidden(true) else PlacePanel(win, panel) end
+    end)
+    ZO_PostHookHandler(win, "OnMoveStop", function() PlacePanel(win, panel) end)
 end

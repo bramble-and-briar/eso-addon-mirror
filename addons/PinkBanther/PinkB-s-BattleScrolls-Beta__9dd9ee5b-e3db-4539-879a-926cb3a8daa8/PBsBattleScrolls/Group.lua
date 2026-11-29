@@ -18,6 +18,13 @@ local ADDON = PBsBattleScrolls
 --   * Send returns false when not grouped; delivery is best effort (a frame the game refuses is
 --     dropped), which is fine for a reading that is sent again two seconds later;
 --   * the sender gets its own messages back: they are dropped by display name.
+--   * versions before 2.0.1 (AddOnVersion 95, 2026-02) lose messages in a group like this one's:
+--     (a) a player whose status is "Offline" sends NOTHING unless LibGroupBroadcast's own setting
+--         "Allow sending while marked as offline" is on (the check was removed in 2.0.1);
+--     (b) a message cut over two frames (when other add-ons' messages share the frame) is mixed up
+--         with the same protocol's message from another member on the receiving side, and a newer
+--         message could replace the rest of one half sent; both lose readings.
+--     The add-on cannot fix the library; /pbbs status names the build and the player's status.
 --
 -- The message, 13 bytes with its header:
 --   version 2 | state 2 (1 in a fight, 2 the fight ended) | fight 8 (the sender's fight number, mod
@@ -46,6 +53,9 @@ local SEND_SEC = 2
 local STALE_SEC = 8 -- a member in a fight not heard from for this long is not shown
 local MAX_VALUE = 16777215
 local MAX_MEMBERS = 12
+-- LibGroupBroadcast 2.0.1: the first build without the losses above
+local FIXED_BUILD = 95
+group.FIXED_BUILD = FIXED_BUILD
 
 group.ID = ID
 group.FIELDS = {
@@ -162,6 +172,7 @@ function group:Send(state, serial, secs, dps, hps)
     })
     if accepted then
         self.sent = self.sent + 1
+        self.sentAt = Now()
         self.lastWhy = nil
     else
         self.refused = self.refused + 1
@@ -214,6 +225,7 @@ function group:Receive(unitTag, data)
         name = account
     end
     self.heard = self.heard + 1
+    self.heardAt = Now()
     if ADDON.names then
         ADDON.names:Note(unitTag)
     end
@@ -346,6 +358,36 @@ function group.FoldInto(fight, record)
     record.dmgShare = sumD > 0 and me.dps / sumD or nil
     record.healShare = sumH > 0 and me.hps / sumH or nil
     record.dpsRank, record.healRank = dpsRank, healRank
+end
+
+-- The library's AddOnVersion (its build number), nil when it is not there.
+function group.LibraryBuild()
+    if type(GetAddOnManager) ~= "function" then
+        return nil
+    end
+    local manager = GetAddOnManager()
+    for index = 1, manager:GetNumAddOns() do
+        local name, _, _, _, enabled = manager:GetAddOnInfo(index)
+        if name == "LibGroupBroadcast" then
+            return enabled and manager:GetAddOnVersion(index) or nil
+        end
+    end
+    return nil
+end
+
+-- What may keep readings from arriving, as short English lines for /pbbs status (empty: nothing known).
+function group:Warnings()
+    local out = {}
+    local build = group.LibraryBuild()
+    if build and build < FIXED_BUILD then
+        out[#out + 1] = string.format("LibGroupBroadcast build %d is older than 2.0.1 (build %d): readings get lost, update it",
+            build, FIXED_BUILD)
+        if type(GetPlayerStatus) == "function" and PLAYER_STATUS_OFFLINE and GetPlayerStatus() == PLAYER_STATUS_OFFLINE then
+            out[#out + 1] = "your status is Offline: this LibGroupBroadcast sends nothing unless its setting "
+                .. "'Allow sending while marked as offline' is on"
+        end
+    end
+    return out
 end
 
 function group:CurrentCount(now)

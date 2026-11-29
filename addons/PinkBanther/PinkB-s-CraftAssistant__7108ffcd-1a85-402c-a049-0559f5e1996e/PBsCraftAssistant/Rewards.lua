@@ -30,7 +30,10 @@ local REWARD_LINK_SUBTYPES = {
 }
 
 A.boxQ = { slots = {}, n = 0 }
-A.box = { awaitingAt = nil, slot = nil, before = 0, opened = 0, tries = {} }
+A.box = { awaitingAt = nil, slot = nil, before = 0, opened = 0, tries = {}, nested = {}, settledAt = nil }
+-- a container that arrives while we are opening a reward box, or this soon after the opening is settled, came out of
+-- it (a box in the box): it is opened too
+local NESTED_AFTER_MS = 1500
 A.lastBox = { at = nil, id = nil, slot = nil } -- the last container that arrived (see OnQuestComplete)
 
 -- What happened to boxes, step by step (numbers and short constant strings; /pbwrit prints it).
@@ -47,6 +50,7 @@ A.boxTrace = {
 	noWindow = 0, -- boxes gone without a window
 	notOpened = 0, -- calls after which the box was still there
 	flavors = 0, -- reference flavour texts the game gave
+	byNested = 0, -- boxes that came out of a reward box
 }
 local T = A.boxTrace
 
@@ -165,6 +169,14 @@ function A:OnSlotUpdate(bag, slot, isNew, stackChange)
 		self:LearnBox(id)
 	end
 	local kind = self:RewardKind(bag, slot)
+	local box = self.box
+	if not kind and self.sv.nestedBoxes
+		and (box.awaitingAt or (box.settledAt and now - box.settledAt <= NESTED_AFTER_MS)) then
+		-- a box that came out of the reward box we just opened (any depth: the inner one is opened by us as well).
+		-- Not learned: the same kind of box from elsewhere is not a writ reward.
+		kind = "nested"
+		box.nested[slot] = id
+	end
 	if not kind then
 		T.lastWhy = "not a writ box"
 	elseif not self.sv.boxes then
@@ -174,6 +186,8 @@ function A:OnSlotUpdate(bag, slot, isNew, stackChange)
 		if kind == "flavor" then
 			T.byFlavor = T.byFlavor + 1
 			self:LearnBox(id)
+		elseif kind == "nested" then
+			T.byNested = T.byNested + 1
 		else
 			T.byLearned = T.byLearned + 1
 		end
@@ -269,11 +283,16 @@ function A:BoxSettle(now)
 		return false
 	end
 	box.awaitingAt, box.slot, box.name = nil, nil, nil
+	box.settledAt = now
 	if consumed then
 		if not box.handled then
 			T.noWindow = T.noWindow + 1
 		end
 		box.tries[slot] = nil
+		-- the opened box's own mark goes; a box that came out of it may already sit in the slot it left, with its own mark
+		if not same and box.nested[slot] == box.id then
+			box.nested[slot] = nil
+		end
 		box.opened = box.opened + 1
 		self.stats.opened = self.stats.opened + 1
 		if same then
@@ -319,7 +338,7 @@ function A:BoxStep()
 	T.wait = nil
 	local slot = PopBox(q)
 	local count = slot and (GetSlotStackSize(BAG_BACKPACK, slot) or 0) or 0
-	if count > 0 and self:RewardKind(BAG_BACKPACK, slot) then
+	if count > 0 and (self:RewardKind(BAG_BACKPACK, slot) or box.nested[slot] == GetItemId(BAG_BACKPACK, slot)) then
 		-- UseItem can update the slot or dispatch a loot callback before returning.
 		box.id = GetItemId(BAG_BACKPACK, slot)
 		box.name = GetItemLinkName(GetItemLink(BAG_BACKPACK, slot, LINK_STYLE_DEFAULT))
@@ -388,6 +407,9 @@ end
 
 function A:BoxSummary()
 	local box = self.box
+	for k in pairs(box.nested) do
+		box.nested[k] = nil
+	end
 	if box.opened > 0 then
 		self:Print(S.boxesOpened, box.opened)
 		box.opened = 0
@@ -403,8 +425,8 @@ function A:BoxTraceLines(lines)
 	lines[#lines + 1] = string.format("box trace: flavour texts known %d; arrivals %d, last id %s new %s +%s %s after a completion -> %s",
 		T.flavors, T.arrivals, tostring(T.lastId), tostring(T.lastNew), tostring(T.lastChange),
 		T.lastSince and string.format("%.1f s", T.lastSince / 1000) or "not", tostring(T.lastWhy or "-"))
-	lines[#lines + 1] = string.format("box steps: queued now %d (flavour %d, learned %d); waits %d, last wait %s; UseItem calls %d%s; loot windows %d, gone without one %d, still there %d",
-		self.boxQ.n, T.byFlavor, T.byLearned, T.waits, tostring(T.wait or "-"), T.calls,
+	lines[#lines + 1] = string.format("box steps: queued now %d (flavour %d, learned %d, nested %d); waits %d, last wait %s; UseItem calls %d%s; loot windows %d, gone without one %d, still there %d",
+		self.boxQ.n, T.byFlavor, T.byLearned, T.byNested, T.waits, tostring(T.wait or "-"), T.calls,
 		T.callWhy and (" (refused: " .. T.callWhy .. ")") or "", T.windows, T.noWindow, T.notOpened)
 end
 

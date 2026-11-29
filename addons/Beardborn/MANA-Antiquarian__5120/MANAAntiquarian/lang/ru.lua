@@ -1,4 +1,5 @@
 -- MANA Antiquarian — Русский
+local MANAAntiquarian = MANAAntiquarian
 MANAAntiquarian.STRINGS = {
     ["Open MANA Antiquarian"] = "Открыть MANA Antiquarian",
     ["Any zone"] = "Любая зона",

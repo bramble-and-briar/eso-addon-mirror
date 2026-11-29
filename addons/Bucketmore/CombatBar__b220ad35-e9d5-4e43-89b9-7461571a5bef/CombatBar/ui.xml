@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GuiXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/DakJaniels/esoui_gui_xsd/main/esoui_gui_xml.xsd">
+  <Controls>
+    <!-- Main Control -->
+    <Control name="CB_ActionBar"
+             inheritAlpha="false"
+             movable="true">
+      <OnInitialized>
+        <![CDATA[
+          self:SetParent(ZO_ActionBar1)
+
+          for i = 3 + 20, 7 + 20 do
+            local button = ActionButton:New(i, ACTION_BUTTON_TYPE_VISIBLE, self, "ZO_ActionButton", HOTBAR_CATEGORY_BACKUP)
+            button:SetShowBindingText(false)
+            button.icon:SetHidden(true)
+            button:SetupBounceAnimation()
+            button:UpdateState()
+            button.button.actionId = CombatBar.GetSlotBoundAbilityId(i - 20, HOTBAR_CATEGORY_BACKUP)
+            CombatBar.buttons[i] = button
+          end
+        ]]>
+      </OnInitialized>
+      <Controls>
+        <Texture name="$(parent)Arrow"
+                 textureFile="esoui/art/buttons/large_rightarrow_up.dds"
+                 color="00FF00">
+          <Dimensions x="64"
+                      y="64" />
+          <Anchor point="RIGHT"
+                  relativePoint="LEFT"
+                  relativeTo="ActionButton3"
+                  offsetX="5" />
+        </Texture>
+        <Texture name="$(parent)FakeQS"
+                 textureFile="esoui/art/buttons/large_rightarrow_up.dds"
+                 hidden="true">
+          <Dimensions x="64"
+                      y="64" />
+          <Anchor point="LEFT"
+                  relativePoint="LEFT"
+                  relativeTo="ZO_ActionBar1"
+                  offsetX="0" />
+        </Texture>
+      </Controls>
+    </Control>
+    <!-- GCD Tracker -->
+    <TopLevelControl name="CB_GCD"
+                     tier="HIGH"
+                     inheritScale="false"
+                     resizeToFitConstrains="XY">
+      <Dimensions x="100"
+                  y="100" />
+      <OnMoveStop>
+        <![CDATA[CombatBar.SaveGCDPosition()]]>
+      </OnMoveStop>
+    </TopLevelControl>
+    <!-- Actionbar Mover -->
+    <TopLevelControl name="CB_Mover"
+                     hidden="true"
+                     alpha="1"
+                     resizeToFitConstrains="XY"
+                     movable="false"
+                     mouseEnabled="false"
+                     tier="HIGH">
+      <Dimensions x="1"
+                  y="1" />
+      <Anchor point="BOTTOM"
+              relativeTo="ZO_ActionBar1"
+              relativePoint="BOTTOM" />
+      <OnMoveStop>
+        <![CDATA[CombatBar.SaveMoverPosition()]]>
+      </OnMoveStop>
+      <Controls>
+        <Backdrop name="$(parent)BG"
+                  inherits="CB_BG" />
+      </Controls>
+    </TopLevelControl>
+    <TopLevelControl name="CB_EffectWidgetsRoot"
+                     hidden="false"
+                     mouseEnabled="false"
+                     tier="HIGH">
+      <Dimensions x="1"
+                  y="1" />
+      <Anchor point="TOPLEFT"
+              relativeTo="GuiRoot"
+              relativePoint="TOPLEFT"
+              offsetX="0"
+              offsetY="0" />
+    </TopLevelControl>
+  </Controls>
+</GuiXml>

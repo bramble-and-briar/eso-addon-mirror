@@ -1067,7 +1067,7 @@ function Gear:SettingOptions()
                     name    = "Auto Repair",
                     preset  = "YES_NO",
                     default = defaults.gearAutoRepair,
-                    tooltip = "Repairs your gear with a repair kit when a piece drops to Repair Below. "
+                    tooltip = "Repairs your gear with a repair kit when a piece drops to your Repair Below amount. "
                            .. "It uses regular kits first, and only uses a Crown Repair Kit when you don't have any regular ones. "
                            .. "It waits until you're out of combat.",
                     getFunc = function() return SV().gearAutoRepair end,
@@ -1094,7 +1094,7 @@ function Gear:SettingOptions()
                 },
                 {
                     type    = "toggle",
-                    name    = "Repair At Merchants",
+                    name    = "Repair at Merchants",
                     preset  = "YES_NO",
                     default = defaults.gearMerchantRepair,
                     tooltip = "Repairs all your gear at a merchant, as long as you have enough gold.",
@@ -1109,7 +1109,7 @@ function Gear:SettingOptions()
                     name    = "Auto Charge",
                     preset  = "YES_NO",
                     default = defaults.gearAutoCharge,
-                    tooltip = "Recharges your weapons with a filled soul gem when their charge drops to Charge Below. "
+                    tooltip = "Recharges your weapons with a filled soul gem when their charge drops to your Charge Below amount. "
                            .. "It uses regular soul gems before Crown soul gems.",
                     getFunc = function() return SV().gearAutoCharge end,
                     setFunc = function(val)
@@ -1147,7 +1147,7 @@ function Gear:SettingOptions()
                 },
                 {
                     type     = "checklist",
-                    name     = "Show In Chat",
+                    name     = "Show in Chat",
                     choices  = Gear.logChoices,
                     default  = { "repair", "charge", "bind" },
                     tooltip  = "Tells you in chat when something is repaired, charged or bound.",

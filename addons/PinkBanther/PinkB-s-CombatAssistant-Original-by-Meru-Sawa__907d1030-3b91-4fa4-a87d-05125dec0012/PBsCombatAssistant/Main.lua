@@ -96,6 +96,16 @@ function A:StatusLines()
 	for _ in pairs(self.watch.ccKey) do
 		watchCc = watchCc + 1
 	end
+	local sk = self.skills
+	local picked = {}
+	for _, slot in ipairs(self.SKILL_SLOTS) do
+		if sv[slot.key] then
+			picked[#picked + 1] = slot.key:sub(6)
+		end
+	end
+	add("skill tiles: %s; slots %s; yellow under %d s, size %d%%, x %d, y %d; shown %s, preview %s, test %s, %d frames, %d pops",
+		sv.skillMode == 2 and "effect" or "cooldown", #picked > 0 and table.concat(picked, " ") or "none", sv.skillWarn, sv.skillSize, sv.skillX, sv.skillY,
+		YesNo(sk and sk.shown), YesNo(sk and sk.preview), YesNo(sk and sk.demoStart ~= nil), sk and sk.frames or 0, sk and sk.pops or 0)
 	add("crowd control: on %s, sound %d, tile sound %s; results followed %d; seen %d (last %s), alerts %d, stunned now %s",
 		YesNo(sv.cc), sv.ccSound, YesNo(sv.tileSound), watchCc, self.watch.ccSeen, tostring(self.watch.ccLast), self.watch.fired.cc, YesNo(self.watch.stunned))
 	add("she: size %d%%, side %d, %d from the edge, %d from the bottom, stays %d s, bubble %s, sound %s, rotation %s",
@@ -243,6 +253,7 @@ function A:Init(how)
 	Step("checking the saved data", self.Sanitize, self)
 	Step("window", self.InitEmber, self)
 	Step("tiles", self.InitTiles, self)
+	Step("skill tiles", self.InitSkills, self)
 	Step("watching the game", self.InitWatch, self)
 	Step("settings panel", self.InitSettings, self)
 	Step("commands", function()

@@ -1,16 +1,4 @@
 local strings = {
-    -- Potion Names (Legacy & Standard)
-    HP_POTION_NAME_3              = "Trago de heroísmo",
-    HP_POTION_NAME_10             = "Tintura de heroísmo",
-    HP_POTION_NAME_20             = "Trago corto de heroísmo",
-    HP_POTION_NAME_30             = "Poción de heroísmo",
-    HP_POTION_NAME_40             = "Solución de heroísmo",
-    HP_POTION_NAME_CP10           = "Elixir de heroísmo",
-    HP_POTION_NAME_CP50           = "Panacea de heroísmo",
-    HP_POTION_NAME_CP100          = "Destilado de heroísmo",
-    HP_POTION_NAME_CP150          = "Esencia de heroísmo",
-
-
     -- Settings Menu
     SI_AIF_PANEL_NAME             = "Ability Icons Framework",
     SI_AIF_PANEL_DESC             = "Herramienta para personalizar los iconos de habilidades y la interfaz de combate.",
@@ -18,7 +6,6 @@ local strings = {
     SI_AIF_GLOBAL_SETTINGS        = "Usar la misma configuración para todos los personajes",
     SI_AIF_SCRIBING_ICONS         = "Usar iconos de escribanía personalizados",
     SI_AIF_BASE_GAME_ICONS        = "Reemplazar iconos del juego base",
-    SI_AIF_HEROISM_POTIONS        = "Habilitar iconos de pociones de heroísmo",
     SI_AIF_RESOLUTION             = "Resolución de iconos del juego base",
     SI_AIF_RESOLUTION_TIP         = "Resolución de textura para los iconos predeterminados",
     SI_AIF_RESOLUTION_WARN        = "Requiere /reloadui para aplicar los cambios",

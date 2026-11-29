@@ -209,7 +209,13 @@ function DNL:SubmenuOption()
                 choices = self.blockChoices,
                 default = defaultValues,
                 tooltip = "Stops you from learning these when you use them. "
-                       .. "To learn one anyway, highlight it in your inventory and pick " .. LEARN_ANYWAY .. ".",
+                       .. "To learn one anyway, highlight it in your inventory and pick " .. LEARN_ANYWAY .. ".\n\n"
+                       .. "Recipes: food and drink recipes.\n"
+                       .. "Furnishing Plans: plans for every crafting type.\n"
+                       .. "Motifs: crafting motifs and their chapters.\n"
+                       .. "Scribing: grimoires and scripts.\n"
+                       .. "Collectible Items: style pages and other items that unlock a collectible.\n"
+                       .. "Runeboxes: runeboxes and other containers that unlock a collectible.",
                 getFunc = function()
                     local sv = SV()
                     local values = {}

@@ -1,0 +1,4 @@
+MyUI 1.9.40
+- Removed BUI_TargetFrame and ZO_TargetUnitFramereticleover from the Move UI selection.
+- Targetframe position continues to be managed by MyUI_AltBossBar.lua.
+- Previous 1.9.39 basegame attribute changes remain unchanged.

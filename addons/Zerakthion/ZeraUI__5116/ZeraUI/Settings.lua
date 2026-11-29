@@ -11,12 +11,13 @@ local function turkishTitle(value)
     return (value:gsub("[a-z]",string.upper))
 end
 
-function ZeraUIRegisterSettings(A)
+local translate=ZeraUI.Translate
+function ZeraUI.RegisterSettings(A)
     local LAM=LibAddonMenu2
-    if not LAM or not LAM.RegisterAddonPanel or not LAM.RegisterOptionControls then return false,"LibAddonMenu-2.0 r40+ is required." end
+    if not LAM or not LAM.RegisterAddonPanel or not LAM.RegisterOptionControls then return false,"LibAddonMenu-2.0 r43+ is required." end
     if A.settingsRegistered then return true end
     local turkish=A.settings.menuLanguage=="tr"
-    local function tr(v) return turkish and ZeraUITranslate(v) or v end
+    local function tr(v) return turkish and translate(v) or v end
     local function translateChoices(option,values)
         if not turkish then option.choices=values; return end
         local labels,changed={},false
@@ -25,17 +26,17 @@ function ZeraUIRegisterSettings(A)
         option.choicesValues=changed and values or nil
     end
     local PRIMARY,BACKUP=HOTBAR_CATEGORY_PRIMARY,HOTBAR_CATEGORY_BACKUP
-    local T=ZeraUITracker
+    local T=ZeraUI.Tracker
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.1.6",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.1.8",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
     A.settingsPanel=panel
     local function refresh()
-        if CALLBACK_MANAGER then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel",panel) end
+        CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel",panel)
     end
 
     -- Coalesced per-frame apply: dragging a slider or resetting defaults runs once.
@@ -308,7 +309,7 @@ function ZeraUIRegisterSettings(A)
                 toggle("Show damage shield value","attrShieldValue","Shows the remaining shield in blue beside health, e.g. 19.7k (8.4k) 100%."),
                 only(toggle("Show trauma","attrTrauma","Custom bars: damage that must be healed before health rises again, as a purple mark on the health bar."),attrCustom),
                 only(toggle("Show no healing","attrNoHealing","Custom bars: a dark red tint on the health bar while you cannot be healed."),attrCustom),
-                only({type="dropdown",name="Update rate",vabKey="attrUpdateRate",choices=ZeraUIAttributeCore.RATES,
+                only({type="dropdown",name="Update rate",vabKey="attrUpdateRate",choices=ZeraUI.AttributeCore.RATES,
                     tooltip="Custom bars: how often a changing value is redrawn. Every change is the most precise; a limit saves work in big fights. The final value is always shown.",
                     getFunc=function() return A.settings.attrUpdateRate end,setFunc=function(v) A.settings.attrUpdateRate=v end},attrCustom),
                 toggle("Red text at 25% or lower","attrLowWarning","Health text turns red at 25% or lower. On the Curved arcs all three resources do."),
@@ -536,7 +537,7 @@ function ZeraUIRegisterSettings(A)
                     for key in pairs(A.settings.tracking) do A.tracker:ClearRule(key) end
                     for key in pairs(A.settings.procRules) do A.settings.procRules[key]=nil end
                     for key in pairs(A.settings.trackingPolicies) do A.settings.trackingPolicies[key]=nil end
-                    A:ApplySettings(); A:RefreshSlots(); if A.StudioVisible and A:StudioVisible() then A:StudioRefresh(true) end; refresh()
+                    A:ApplySettings(); if A.StudioVisible and A:StudioVisible() then A:StudioRefresh(true) end; refresh()
                 end},
             }),
         }},
@@ -577,7 +578,7 @@ function ZeraUIRegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.1.6  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.1.8  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 
@@ -793,36 +794,34 @@ Effect area sort order	Choose shortest remaining duration first or ESO's reporte
         if option.vabFooter then option.text="|cA8987A"..option.text.."|r" end
     end
 
-    pcall(loadVisual)
+    loadVisual()
     LAM:RegisterOptionControls(name,options)
     A.settingsRegistered=true
-    if CALLBACK_MANAGER then
-        if turkish then
-            CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated",function(created)
-                if created~=panel or not MODIFY_TEXT_TYPE_NONE then return end
-                for _,ref in ipairs(titleRefs) do
-                    local control=_G[ref]
-                    local label=control and (control.header or control.label)
-                    if label and label.SetModifyTextType then
-                        label:SetModifyTextType(MODIFY_TEXT_TYPE_NONE)
-                        if control.UpdateValue then control:UpdateValue() end
-                    end
+    if turkish then
+        CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated",function(created)
+            if created~=panel or not MODIFY_TEXT_TYPE_NONE then return end
+            for _,ref in ipairs(titleRefs) do
+                local control=_G[ref]
+                local label=control and (control.header or control.label)
+                if label and label.SetModifyTextType then
+                    label:SetModifyTextType(MODIFY_TEXT_TYPE_NONE)
+                    if control.UpdateValue then control:UpdateValue() end
                 end
-            end)
-        end
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened",function(opened)
-            if opened==panel then
-                A.setCooldowns:MenuOpened(true); A.effectHUD:MenuOpened(true)
-                loadVisual(); refreshSetChoices(); listUi.update(); updateAttributeLayoutChoices()
-            end
-        end)
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed",function(closed)
-            if closed==panel then
-                A.setCooldowns:MenuOpened(false); A.effectHUD:MenuOpened(false)
-                if A.editing then A.editPreview=false
-                elseif A.preview then A:Command("preview") end
             end
         end)
     end
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened",function(opened)
+        if opened==panel then
+            A.setCooldowns:MenuOpened(true); A.effectHUD:MenuOpened(true)
+            loadVisual(); refreshSetChoices(); listUi.update(); updateAttributeLayoutChoices()
+        end
+    end)
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed",function(closed)
+        if closed==panel then
+            A.setCooldowns:MenuOpened(false); A.effectHUD:MenuOpened(false)
+            if A.editing then A.editPreview=false
+            elseif A.preview then A:Command("preview") end
+        end
+    end)
     return true
 end

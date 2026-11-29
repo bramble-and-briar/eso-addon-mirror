@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.2
+- **Thanks:** the Start here page, this README and the ESOUI page now credit the addons this one's ideas came from: Synced Account Settings by Jodynn (kept alive by Masteroshi430) and Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin. Nothing else changed.
+
+## 0.7.1
+- **Fury's Command Center tiles** (optional): with the Command Center installed, this addon can show your accounts that haven't copied the main's latest snapshot (on from the start), and when the last snapshot and copy were (starts turned off).
+- **Fury's Command Center isn't installed?** A small panel beside this addon's window says what it is and how to get it: in Minion, search for Fury's Command Center, or open its ESOUI page or copy the link. It shows only while the window is open and never pops up by itself. "Don't show again" hides it in every Fury addon.
+- **More from Fury** now lists Fury's Command Center.
+
+## 0.7.0
+- **Fury's Addons Menu is now optional.** This addon no longer needs it to load. With it installed you still get the Fury sidebar, `/fury` and the title-bar icons; without it everything else works the same. Fury's Addons Menu is being replaced by Fury's Command Center soon.
+
 ## 0.6.9
 - **Saved settings now load the standard way** (ZO_SavedVars), as ESOUI's reviewers asked. Your settings are moved over by themselves the first time you log in, so nothing changes for you. The Windows tool (0.2.2) reads them in the new place.
 - **Game settings now stick after you log out.** The game holds many settings, Auto Loot among them, until its own Settings menu closes and only then saves them to its server. Settings this addon copied looked right but could be gone at the next login unless you had opened and closed the Settings menu. They are now saved right away. If an account copied before, press Apply there once more.

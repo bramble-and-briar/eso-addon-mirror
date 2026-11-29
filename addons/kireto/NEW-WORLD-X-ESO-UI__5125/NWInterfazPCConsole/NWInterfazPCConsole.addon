@@ -1,0 +1,30 @@
+## Title: |cC9A35ENEW WORLD|r x ESO UI P/C
+## Author: Kireto
+## Version: 1.3.7
+## AddOnVersion: 137
+## APIVersion: 101051 101052
+## SavedVariables: NWInterfazPCConsole_SV
+## OptionalDependsOn: LibHarvensAddonSettings LibAddonMenu-2.0 TamrielTradeCentre TamrielTradeCentreSimplePrice
+## Description: NEW WORLD x ESO UI para teclado, mando y consola: HUD, inventario, vista de equipo y bancos con el diseño inspirado en New World. Con teclado funciona como la versión de PC; con mando se maneja con el stick y la cruceta. No necesita otros addons; LibHarvensAddonSettings (mando y consola) y LibAddonMenu-2.0 (PC con teclado) son opcionales, solo para el menú de ajustes.
+## IsLibrary: false
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved
+;
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+Lang.lua
+Build.lua
+Util.lua
+Price.lua
+ItemSlot.lua
+HUD.lua
+Inventory.lua
+Equipment.lua
+Pad.lua
+ScenesKB.lua
+Scenes.lua
+Compat.lua
+Settings.lua
+Core.lua

@@ -1,7 +1,7 @@
 GuildTraderActivity = {
 	name = "GTA",
 	author = "@sinnereso",
-	version = "2026.11.27",
+	version = "2026.11.28",
 	svName = "GTAVars",
 	svVersion = 1,
 }
@@ -1009,8 +1009,8 @@ local ItemCell = Label(salesStyle)
 local ItemHeader = Label(combine(salesStyle, headerStyle))
 -- total 750
 local playerDetailColumns = {
-	Column('Item',		266,	0,		LeftAlignedCell, 'ITEM LINK |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',	LeftAlignedHeader,		SORTABLE),
-	Column('Buyer',		170,	14,		LeftAlignedCell, 'BUYER |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',		LeftAlignedHeader,		SORTABLE),
+	Column('Item',		276,	0,		LeftAlignedCell, 'ITEM LINK |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',	LeftAlignedHeader,		SORTABLE),
+	Column('Buyer',		160,	14,		LeftAlignedCell, 'BUYER |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',		LeftAlignedHeader,		SORTABLE),
 	Column('Quant',		56,		0,		ItemCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t Qty',				ItemHeader,				SORTABLE),
 	Column('Price',		110,	0,		ItemCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t PRICE',				ItemHeader,				SORTABLE),
 	Column('Time',		134,	0,		ItemCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t SALE TIME',			ItemHeader,				SORTABLE),

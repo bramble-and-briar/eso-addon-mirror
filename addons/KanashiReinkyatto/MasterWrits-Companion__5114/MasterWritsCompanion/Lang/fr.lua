@@ -1,6 +1,8 @@
+local MWC = MasterWritsCompanion
 -- MasterWrits Companion: French. Loaded after Lang/en.lua: anything not set here stays English.
 -- Machine-made first draft: corrections are welcome (ESOUI comments). Keep every %s, %d and %% in order.
 local L = MWC.L
+L.IMPERIAL_NPC = "Selvari Abello"
 
 -- Game texts the addon recognises ---------------------------------------------------------------------------
 -- "Fabriquez une hache en cuprite; Qualité : Épique; ..." -> "hache en cuprite"
@@ -120,12 +122,12 @@ L.MOVING_STOPPED = "Transfert arrêté. "
 L.ALREADY_MOVING = "Transfert déjà en cours."
 L.OPEN_HOUSE_CHEST = "Ouvrez d'abord un coffre de stockage de maison."
 L.OPEN_BANK_FIRST = "Ouvrez d'abord votre banque (pas un coffre de maison)."
-L.NOTHING_WITHDRAW_MARKED = "Rien à retirer : aucune commande marquée en banque ou pas de place dans le sac (%d places gardées libres)."
+L.NOTHING_WITHDRAW_MARKED = "Rien à retirer : aucune commande ignorée en banque ou pas de place dans le sac (%d places gardées libres)."
 L.NOTHING_WITHDRAW_SEALED = "Rien à retirer : aucune commande scellée en banque ou pas de place dans le sac (%d places gardées libres)."
 L.NOTHING_WITHDRAW_SELECTED = "Rien à retirer : aucune commande sélectionnée en banque ou pas de place dans le sac (%d places gardées libres)."
 L.NOTHING_WITHDRAW_READY = "Rien à retirer : aucune commande prête en banque ou pas de place dans le sac (%d places gardées libres)."
 L.NO_MASTER_WRITS_IN_BAG = "Aucune commande de maître dans le sac."
-L.NO_MARKED_IN_BAG = "Aucune commande marquée dans le sac."
+L.NO_MARKED_IN_BAG = "Aucune commande ignorée dans le sac."
 L.NO_RECIPE_ITEMS_IN_BAG = "Aucune commande ni objet fabriqué de ces recettes dans le sac."
 L.NO_LEFTOVERS = "Aucun objet fabriqué en trop dans le sac."
 
@@ -177,12 +179,12 @@ L.BUTTON_CRAFT = "Fabriquer"
 L.BUTTON_STOP = "Arrêter"
 L.BUTTON_DEPOSIT_ALL = "Tout déposer"
 L.BUTTON_WITHDRAW_ALL = "Tout retirer"
-L.BUTTON_WITHDRAW_MARKED = "Retirer marquées"
+L.BUTTON_WITHDRAW_MARKED = "Retirer ignorées"
 L.BUTTON_OPEN_SEALED = "Ouvrir"
 L.BUTTON_OPEN_COUNT = "Ouvrir %d"
 L.BUTTON_DEPOSIT_WRITS = "Déposer commandes"
 L.BUTTON_WITHDRAW_SEALED = "Retirer scellées"
-L.BUTTON_STORE_MARKED = "Ranger marquées"
+L.BUTTON_STORE_MARKED = "Ranger ignorées"
 L.DRAG_TO_RESIZE = "Faites glisser pour redimensionner"
 L.COLUMN_RESIZE_TOOLTIP = "Faites glisser pour changer la largeur de la colonne. Clic droit : largeurs par défaut."
 
@@ -305,6 +307,7 @@ L.STEP_CRAFT_FIRST = "Rien n'est prêt : fabriquez d'abord les commandes en file
 L.STEP_ALL_DONE = "Tout ce qui était prêt est rendu."
 L.STEP_EVENT_STARTING = "Lancement de la quête festive de %s…"
 L.STEP_EVENT_DELIVER = "Quête festive prête (%s) : rendez-la à une caisse de commandes (là où vont les commandes quotidiennes)."
+L.STEP_EVENT_DELIVER_IMPERIAL = "Quête festive prête (%s) : rendez-la à %s (tente de la Nouvelle vie, au sud de Vendeaume)."
 L.STEP_EVENT_CRAFT = "Quête festive active (%s) : fabriquez d'abord son objet."
 L.STEP_EVENT_READY_AUTO = "Commande festive prête : %s, sa quête se lance ensuite."
 L.STEP_EVENT_READY = "Commande festive prête : %s. Utilisez-la, ou activez la Livraison auto."

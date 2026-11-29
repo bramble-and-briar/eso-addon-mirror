@@ -1,8 +1,9 @@
 -- Zera UI: Interactive Edit Mode live Inspector panel and widget visual schemas.
 -- Created lazily on first Edit Mode entry; hidden on exit with zero combat cost.
-function ZeraUIAttachEditInspector(A,UI)
+local translate=ZeraUI.Translate
+function ZeraUI.AttachEditInspector(A,UI)
     local WM=WINDOW_MANAGER
-    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and ZeraUITranslate(text) or text end
+    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and translate(text) or text end
 
     local OUTLINES={"thick-outline","outline","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"}
     local INHERIT_OUTLINES={"HUD outline","thick-outline","outline","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"}
@@ -559,14 +560,8 @@ function ZeraUIAttachEditInspector(A,UI)
 
         -- Parent scroll container to `win` (not `DL_BACKGROUND` backdrop) so its
         -- controls & native scrollbar never inherit DL_BACKGROUND layering.
-        local scroll,scrollChild
-        if WM.CreateControlFromVirtual then
-            local ok,created=pcall(WM.CreateControlFromVirtual,WM,"ZeraUIEditInspectorScroll",win,"ZO_ScrollContainer")
-            if ok and created then
-                scroll=created
-                scrollChild=scroll:GetNamedChild("ScrollChild")
-            end
-        end
+        local scroll=WM:CreateControlFromVirtual("ZeraUIEditInspectorScroll",win,"ZO_ScrollContainer")
+        local scrollChild=scroll and scroll:GetNamedChild("ScrollChild")
         if not scroll or not scrollChild then
             scroll=WM:CreateControl(nil,win,CT_CONTROL)
             scrollChild=scroll
@@ -575,7 +570,7 @@ function ZeraUIAttachEditInspector(A,UI)
         scroll:SetAnchor(BOTTOMRIGHT,bodyCard,BOTTOMRIGHT,3,-8)
         if scrollChild~=scroll then
             scrollChild:SetWidth(CONTENT_W)
-            if ZO_Scroll_SetUseFadeGradient then pcall(ZO_Scroll_SetUseFadeGradient,scroll,false) end
+            ZO_Scroll_SetUseFadeGradient(scroll,false)
         end
 
         local resetAppBtn=makeButton(s,win,tr("Reset appearance"),10,MAX_H-40,164,28,function()
@@ -778,9 +773,11 @@ function ZeraUIAttachEditInspector(A,UI)
         end
         if insp.lastKey~=schemaKey then
             insp.lastKey=schemaKey
-            if ZO_Scroll_ResetToTop and insp.child~=insp.scroll then pcall(ZO_Scroll_ResetToTop,insp.scroll) end
+            if ZO_Scroll_ResetToTop and insp.child~=insp.scroll then ZO_Scroll_ResetToTop(insp.scroll) end
         end
-        if ZO_Scroll_UpdateScrollBar and insp.child~=insp.scroll then pcall(ZO_Scroll_UpdateScrollBar,insp.scroll) end
+        if ZO_Scroll_UpdateScrollBar and insp.child~=insp.scroll then
+            if insp.scroll.scroll then ZO_Scroll_UpdateScrollBar(insp.scroll) end
+        end
     end
 
     -- Targeted single-slider sync during live corner resize drag: avoids

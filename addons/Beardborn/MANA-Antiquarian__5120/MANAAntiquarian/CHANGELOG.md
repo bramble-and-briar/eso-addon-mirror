@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+- Code cleanup: removed defensive pcall wrappers and unnecessary existence checks for game globals.
+- Language files use a local reference to the add-on table.
+
 ## 1.0.1
 - Manifest: minimum versions for required libraries (LibAddonMenu-2.0>=43).
 - Settings are now saved per server (EU/NA); existing settings are copied to every server automatically.

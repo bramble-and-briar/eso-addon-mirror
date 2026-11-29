@@ -1,4 +1,5 @@
 -- MANA Recycling — Русский
+local MANARecycling = MANARecycling
 MANARecycling.STRINGS = {
     ["Normal (white)"] = "Обычные (белые)",
     ["Fine (green)"] = "Хорошие (зелёные)",
@@ -15,6 +16,7 @@ MANARecycling.STRINGS = {
     ["crafted by a player"] = "сделан игроком",
     ["trait not researched"] = "особенность не изучена",
     ["set item"] = "из набора",
+    ["ornate (for sale)"] = "изысканная (на продажу)",
     ["items deconstructed: "] = "разобрано предметов: ",
     ["raw materials refined: "] = "переработано сырья: ",
     ["Done — "] = "Готово — ",
@@ -43,6 +45,8 @@ MANARecycling.STRINGS = {
     ["Keep items with unresearched traits"] = "Не разбирать вещи с неизученной особенностью",
     ["You will need them for trait research."] = "Такие вещи пригодятся для исследования особенностей.",
     ["Keep set items"] = "Не разбирать вещи из наборов",
+    ["Keep ornate items"] = "Не разбирать изысканные вещи",
+    ["Gear with the Ornate trait (gold pouch icon) sells to merchants for more."] = "Вещи с особенностью «Изысканность» (значок мешочка золота) дороже продаются торговцу.",
     ["Raw materials"] = "Сырьё",
     ["Refine raw materials"] = "Перерабатывать сырьё",
     ["Ore, raw cloth and hides, rough wood and jewelry dust are refined at their station after gear is deconstructed. Only full tens are refined; junk-marked and locked raw materials are not touched."] = "Руда, необработанная ткань и кожа, древесина и ювелирная пыль перерабатываются в материалы у своего станка — после разбора вещей. Перерабатываются только полные десятки; хлам и заблокированное сырьё не трогаются.",

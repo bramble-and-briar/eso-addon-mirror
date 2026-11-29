@@ -1,9 +1,10 @@
 -- Mouse-only interactive HUD layout and appearance editor.
 -- All edit controls are created lazily on first BeginEdit() and hidden on exit
 -- so normal gameplay pays zero CPU or mouse-hit cost.
-function ZeraUIAttachEditor(A,UI)
+local translate=ZeraUI.Translate
+function ZeraUI.AttachEditor(A,UI)
     local WM=WINDOW_MANAGER
-    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and ZeraUITranslate(text) or text end
+    local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and translate(text) or text end
     local keys={"x","y","gridX","gridY","quickX","quickY","ultX","ultY","castX","castY","synergyX","synergyY","attrX","attrY","attrHealthX","attrHealthY","attrMagickaX","attrMagickaY","attrStaminaX","attrStaminaY","passiveX","passiveY"}
     for _,prefix in ipairs({"setCooldown","offBalance","effectSelf","effectTarget","effectSelfDebuff","effectTargetDebuff","playerInteraction","instanceKick","reticleInteract","tutorialTip","interactWindow","curved"}) do
         keys[#keys+1]=prefix.."X"; keys[#keys+1]=prefix.."Y"
@@ -220,28 +221,10 @@ function ZeraUIAttachEditor(A,UI)
         local function resetLine(line)
             line:ClearAnchors(); line:SetHidden(true)
         end
-        local vPool,hPool
-        if ZO_ObjectPool then
-            vPool=ZO_ObjectPool:New(makeLine,resetLine)
-            hPool=ZO_ObjectPool:New(makeLine,resetLine)
-            vPool:SetCustomAcquireBehavior(function(line) line:SetHidden(false) end)
-            hPool:SetCustomAcquireBehavior(function(line) line:SetHidden(false) end)
-        else
-            local function simplePool()
-                local active,free={},{}
-                return {
-                    AcquireObject=function(_,k)
-                        local obj=active[k] or free[k] or makeLine()
-                        free[k]=nil; active[k]=obj; obj:SetHidden(false); return obj
-                    end,
-                    ReleaseObject=function(_,k)
-                        local obj=active[k]; if obj then active[k]=nil; free[k]=obj; resetLine(obj) end
-                    end,
-                    GetActiveObjects=function() return active end,
-                }
-            end
-            vPool,hPool=simplePool(),simplePool()
-        end
+        local vPool=ZO_ObjectPool:New(makeLine,resetLine)
+        local hPool=ZO_ObjectPool:New(makeLine,resetLine)
+        vPool:SetCustomAcquireBehavior(function(line) line:SetHidden(false) end)
+        hPool:SetCustomAcquireBehavior(function(line) line:SetHidden(false) end)
         self.editGridOverlay={root=root,vPool=vPool,hPool=hPool}
         return self.editGridOverlay
     end
@@ -1003,7 +986,7 @@ function ZeraUIAttachEditor(A,UI)
         local totalH=math.max(20,#entries*(LIST_ROW_H+LIST_GAP_Y)+4)
         if self.editListChild~=self.editListScroll then
             self.editListChild:SetHeight(totalH)
-            if ZO_Scroll_UpdateScrollBar and self.editListScroll then pcall(ZO_Scroll_UpdateScrollBar,self.editListScroll) end
+            if self.editListScroll and self.editListScroll.scroll then ZO_Scroll_UpdateScrollBar(self.editListScroll) end
         end
         if self.editElementsToggle then
             self.editElementsToggle:SetLabel(string.format("%s (%d) %s",tr("Elements"),self.editElementCount,self.editListOpen and "^" or "v"))
@@ -1065,11 +1048,7 @@ function ZeraUIAttachEditor(A,UI)
         end
         local function smallEdit(x,y,w,maxChars,onCommit)
             local bg=makeFill(st,bar,x,y,w,28,FIELD,INK,2,3)
-            local box
-            if WM.CreateControlFromVirtual then
-                local ok,created=pcall(WM.CreateControlFromVirtual,WM,nil,bg,"ZO_DefaultEditForBackdrop")
-                if ok then box=created end
-            end
+            local box=WM:CreateControlFromVirtual(nil,bg,"ZO_DefaultEditForBackdrop")
             if not box then
                 box=WM:CreateControl(nil,bg,CT_EDITBOX)
                 box:SetAnchor(TOPLEFT,bg,TOPLEFT,6,4); box:SetAnchor(BOTTOMRIGHT,bg,BOTTOMRIGHT,-6,-4)
@@ -1150,14 +1129,8 @@ function ZeraUIAttachEditor(A,UI)
 
         -- Parent scroll container to `bar` (not `DL_BACKGROUND` backdrop) so its
         -- controls & native scrollbar keep crisp DL_CONTROLS layering.
-        local listScroll,listChild
-        if WM.CreateControlFromVirtual then
-            local ok,created=pcall(WM.CreateControlFromVirtual,WM,"ZeraUIEditElementListScroll",bar,"ZO_ScrollContainer")
-            if ok and created then
-                listScroll=created
-                listChild=listScroll:GetNamedChild("ScrollChild")
-            end
-        end
+        local listScroll=WM:CreateControlFromVirtual("ZeraUIEditElementListScroll",bar,"ZO_ScrollContainer")
+        local listChild=listScroll and listScroll:GetNamedChild("ScrollChild")
         if not listScroll or not listChild then
             listScroll=WM:CreateControl(nil,bar,CT_CONTROL)
             listChild=listScroll
@@ -1166,7 +1139,7 @@ function ZeraUIAttachEditor(A,UI)
         listScroll:SetAnchor(BOTTOMRIGHT,self.editListCard,BOTTOMRIGHT,-2,-6)
         if listChild~=listScroll then
             listChild:SetWidth(LIST_ROW_W)
-            if ZO_Scroll_SetUseFadeGradient then pcall(ZO_Scroll_SetUseFadeGradient,listScroll,false) end
+            ZO_Scroll_SetUseFadeGradient(listScroll,false)
         end
         self.editListScroll,self.editListChild,self.editListRows=listScroll,listChild,{}
 
@@ -1327,7 +1300,7 @@ function ZeraUIAttachEditor(A,UI)
         self.editToolbar:SetHidden(false)
         self:UpdateEditHandles()
         self:SetEditElementListOpen(self.editListOpen~=false)
-        if ZO_Scroll_ResetToTop and self.editListScroll and self.editListChild~=self.editListScroll then pcall(ZO_Scroll_ResetToTop,self.editListScroll) end
+        if ZO_Scroll_ResetToTop and self.editListScroll and self.editListChild~=self.editListScroll then ZO_Scroll_ResetToTop(self.editListScroll) end
         if self.ShowEditInspector then self:ShowEditInspector(true) end
         -- Exit the Settings scene into the game's cursor-mode HUD.
         self:EnterEditorInput()
@@ -1367,6 +1340,6 @@ function ZeraUIAttachEditor(A,UI)
         end
         if nativeTakeover then return end
         if self.ReleaseEditorInput then self:ReleaseEditorInput()
-        elseif SetGameCameraUIMode then pcall(SetGameCameraUIMode,false) end
+        elseif SetGameCameraUIMode then SetGameCameraUIMode(false) end
     end
 end

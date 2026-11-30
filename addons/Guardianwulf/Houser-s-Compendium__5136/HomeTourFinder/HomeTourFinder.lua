@@ -1,0 +1,2370 @@
+-- Houser's Compendium (addon folder: HomeTourFinder)
+-- * Name Search: keyword search over every Home Tours listing this addon has seen.
+-- * My Collections: unlimited, nested, user-named folders of homes you can visit any time.
+-- * Contest Winners: ribboned results of housing contests, plus Import Results for any contest post.
+-- Data lives in SavedVariables\HomeTourFinder.lua (catalog per megaserver; collections shared).
+-- Rules learned the hard way: never iterate _G (ZOS private functions throw).
+
+HomeTourFinder = {}
+local HTF = HomeTourFinder
+local NAME = "HomeTourFinder"
+local VERSION = "1.0.0"
+local GOLD = ZO_ColorDef:New("C8A050")
+local LISTING_TYPES = { 0, 1, 2 } -- 0 recommended, 1 browse, 2 favorite (confirmed in-game)
+local FAVORITE_TYPE = 2
+local BROWSE_TYPE = 1
+local MAX_INDEX = 2000
+local DAY = 86400
+local NEW_DAYS = 7          -- "NEW" = first seen within this many days
+local UPDATED_DAYS = 14     -- "UPDATED" = furniture count changed within this many days
+
+local root        -- whole saved-variables table
+local sv          -- this server's data: catalog, favoriteKeys
+local col         -- collections, shared across servers: folders, nextFolderId
+local CURRENT_WORLD = "default"
+local searchPanel, collPanel, awardPanel
+local searchList, collList
+local searchEdit, searchStatus
+local selectedSearch
+
+------------------------------------------------------------------------
+-- helpers
+------------------------------------------------------------------------
+local function msg(text)
+    d(GOLD:Colorize("[Houser's Compendium]") .. " " .. text)
+end
+
+local function alert(text)
+    if ZO_Alert then
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, text)
+    else
+        msg(text)
+    end
+end
+
+local function safe(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a = pcall(fn, ...)
+    if ok then return a end
+    return nil
+end
+
+local function keyFor(owner, collectibleId)
+    return tostring(owner) .. "|" .. tostring(collectibleId)
+end
+
+-- collections key includes the server, since the same @name can list on NA and EU
+local function homeKey(world, owner, collectibleId)
+    return tostring(world) .. "|" .. keyFor(owner, collectibleId)
+end
+
+local function shortWorld(w)
+    w = tostring(w or "")
+    if w:find("EU", 1, true) then return "EU" end
+    if w:find("NA", 1, true) then return "NA" end
+    if w:find("PTS", 1, true) then return "PTS" end
+    return w
+end
+
+local function isHere(home)
+    return (home.w or CURRENT_WORLD) == CURRENT_WORLD
+end
+
+local houseNameCache = {}
+local function houseNameFor(collectibleId)
+    if not collectibleId then return "" end
+    local n = houseNameCache[collectibleId]
+    if n then return n end
+    n = safe(GetCollectibleName, collectibleId) or ""
+    if n ~= "" and zo_strformat then n = zo_strformat("<<1>>", n) end
+    houseNameCache[collectibleId] = n
+    return n
+end
+
+local function countTable(t)
+    local n = 0
+    for _ in pairs(t) do n = n + 1 end
+    return n
+end
+
+------------------------------------------------------------------------
+-- catalog harvesting
+------------------------------------------------------------------------
+local function readListingType(listingType)
+    local now = GetTimeStamp()
+    local keys = {}
+    for i = 1, MAX_INDEX do
+        local owner = safe(GetHouseToursListingOwnerDisplayNameByIndex, listingType, i)
+        if owner == nil or owner == "" then break end
+        local c = safe(GetHouseToursListingCollectibleIdByIndex, listingType, i)
+        local key = keyFor(owner, c)
+        local entry = sv.catalog[key] or { fs = now }
+        entry.o = owner
+        entry.c = c
+        entry.n = safe(GetHouseToursListingNicknameByIndex, listingType, i) or entry.n or ""
+        local f = safe(GetHouseToursListingFurnitureCountByIndex, listingType, i)
+        if f and entry.f and f ~= entry.f then
+            entry.pf = entry.f      -- previous furniture count
+            entry.fu = now          -- when the change was noticed (a remodel)
+        end
+        entry.f = f or entry.f
+        entry.ls = now
+        sv.catalog[key] = entry
+        keys[#keys + 1] = key
+    end
+    return keys
+end
+
+local function normOwner(o)
+    o = string.lower(zo_strtrim(tostring(o or "")))
+    if o:sub(1, 1) ~= "@" then o = "@" .. o end
+    return o
+end
+
+-- The UserID the game's Browse search actually used, and that search's id.
+local function browseFilterInfo()
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    if not m then return nil, nil end
+    local name, sid
+    pcall(function()
+        local f = m:GetSearchFilters(BROWSE_TYPE)
+        if f and f.GetDisplayName then name = f:GetDisplayName() end
+    end)
+    pcall(function() sid = m:GetSearchId(BROWSE_TYPE) end)
+    return name, sid
+end
+
+------------------------------------------------------------------------
+-- contest awards (HomeTourFinderAwards.lua + your own, stored in root.myAwards)
+------------------------------------------------------------------------
+-- Ribbon colour by placing: 1 gold, 2 silver, 3 bronze, 4-5 blue, special mention purple.
+local AWARD_ICON = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds"
+local TIERS = {
+    [1] = { col = "FFD24A", label = "Gold" },
+    [2] = { col = "E2E6EE", label = "Silver" },
+    [3] = { col = "D98A45", label = "Bronze" },
+    [4] = { col = "5AA8FF", label = "Placed" },
+    [5] = { col = "B47CFF", label = "Special mention" },
+}
+local TIER_MENTION, TIER_PLACED = 5, 4
+local awardIndex = {}   -- [key] = { list = { {text, tier, contest} }, best = tier }
+
+local function ordinal(n)
+    local suf = "th"
+    if n == 1 then suf = "st" elseif n == 2 then suf = "nd" elseif n == 3 then suf = "rd" end
+    return n .. suf
+end
+
+-- house names compared loosely ("The Gorinir Estate" = "Gorinir Estate", "Wraithome" typos aside)
+local function looseHouse(h)
+    h = string.lower(zo_strtrim(h or ""))
+    h = h:gsub("^the%s+", "")
+    h = h:gsub("[^%w]", "")
+    return h
+end
+
+local function awardKey(w, o, houseName)
+    return tostring(w) .. "|" .. normOwner(o) .. "|" .. looseHouse(houseName)
+end
+
+local function tierForPlace(r)
+    if r == 1 or r == 2 or r == 3 then return r end
+    return TIER_PLACED
+end
+
+-- your own typed awards: guess the colour from the words
+local function tierFromText(t)
+    t = string.lower(t or "")
+    if t:find("1st") or t:find("first") or t:find("winner") or t:find("gold") then return 1 end
+    if t:find("2nd") or t:find("second") or t:find("silver") then return 2 end
+    if t:find("3rd") or t:find("third") or t:find("bronze") then return 3 end
+    if t:find("%dth") or t:find("fourth") or t:find("fifth") then return TIER_PLACED end
+    return TIER_MENTION
+end
+
+local function addToIndex(k, text, tier, contest)
+    local slot = awardIndex[k] or { list = {}, best = 99 }
+    table.insert(slot.list, { text = text, tier = tier, contest = contest or "" })
+    if tier < slot.best then slot.best = tier end
+    awardIndex[k] = slot
+end
+
+local function awardIdKey(w, o, houseId)
+    return tostring(w) .. "|" .. normOwner(o) .. "|#" .. tostring(houseId)
+end
+
+function HTF.BuildAwardIndex()
+    awardIndex = {}
+    for _, a in ipairs(HTF.awardsData or {}) do
+        local k = a.id and awardIdKey(a.w, a.o, a.id) or awardKey(a.w, a.o, a.h)
+        local tier, place
+        if a.r then
+            tier, place = tierForPlace(a.r), ordinal(a.r) .. " place"
+        elseif a.m then
+            tier, place = TIER_MENTION, a.m
+        else
+            tier, place = tierFromText(a.p), a.p or ""     -- older one-string entries
+        end
+        local parts = { a.a }
+        if a.cat and a.cat ~= "" then parts[#parts + 1] = a.cat end
+        if place ~= "" then parts[#parts + 1] = place end
+        local text = table.concat(parts, ", ")
+        if a.t and a.t ~= "" then text = text .. ' - "' .. a.t .. '"' end
+        addToIndex(k, text, tier, a.a)
+    end
+    for _, contest in pairs((root and root.importedAwards) or {}) do
+        for _, a in ipairs(contest.list or {}) do
+            local k = awardIdKey(a.w, a.o, a.id)
+            local place = a.r and (ordinal(a.r) .. " place") or (a.m or "")
+            local parts = { contest.name }
+            if a.cat and a.cat ~= "" then parts[#parts + 1] = a.cat end
+            if place ~= "" then parts[#parts + 1] = place end
+            local text = table.concat(parts, ", ")
+            if a.t and a.t ~= "" then text = text .. ' - "' .. a.t .. '"' end
+            addToIndex(k, text .. " (imported)", a.r and tierForPlace(a.r) or TIER_MENTION, contest.name)
+        end
+    end
+    for k, list in pairs((root and root.myAwards) or {}) do
+        for _, t in ipairs(list) do
+            addToIndex(k, t .. " (added by you)", tierFromText(t), t)
+        end
+    end
+    for _, slot in pairs(awardIndex) do
+        table.sort(slot.list, function(x, y) return x.tier < y.tier end)
+    end
+end
+
+local function awardSlot(w, o, c)
+    local byName = awardIndex[awardKey(w, o, houseNameFor(c))]
+    local houseId = safe(GetCollectibleReferenceId, c)
+    local byId = houseId and awardIndex[awardIdKey(w, o, houseId)]
+    if byId and byName then
+        -- a house can have awards keyed both ways (e.g. 2026 by id, your own by name)
+        local merged = { list = {}, best = math.min(byId.best, byName.best) }
+        for _, x in ipairs(byId.list) do merged.list[#merged.list + 1] = x end
+        for _, x in ipairs(byName.list) do merged.list[#merged.list + 1] = x end
+        table.sort(merged.list, function(x, y) return x.tier < y.tier end)
+        return merged
+    end
+    return byId or byName
+end
+
+-- award lines for an owner + house collectible on a server (nil if none)
+local function awardsFor(w, o, c)
+    local slot = awardSlot(w, o, c)
+    if not slot then return nil end
+    local out = {}
+    for i, a in ipairs(slot.list) do
+        out[i] = string.format("|c%s%s|r  %s", TIERS[a.tier].col, TIERS[a.tier].label, a.text)
+    end
+    return out
+end
+
+-- coloured ribbon for the best placing, or "" if none
+local function awardIcon(w, o, c)
+    local slot = awardSlot(w, o, c)
+    if not slot then return "" end
+    local t = TIERS[slot.best] or TIERS[TIER_MENTION]
+    return string.format("|c%s|t22:22:%s:inheritcolor|t|r ", t.col, AWARD_ICON)
+end
+
+local function bestTier(w, o, c)
+    local slot = awardSlot(w, o, c)
+    return slot and slot.best or nil
+end
+
+local function hasContest(w, o, c, word)
+    local slot = awardSlot(w, o, c)
+    if not slot then return false end
+    for _, a in ipairs(slot.list) do
+        if string.lower(a.text):find(word, 1, true) then return true end
+    end
+    return false
+end
+
+local function addMyAward(w, o, c, text)
+    text = zo_strtrim(text or "")
+    if text == "" then return end
+    root.myAwards = root.myAwards or {}
+    local k = awardKey(w, o, houseNameFor(c))
+    root.myAwards[k] = root.myAwards[k] or {}
+    table.insert(root.myAwards[k], text)
+    HTF.BuildAwardIndex()
+    msg("award added: " .. text)
+end
+
+local function clearMyAwards(w, o, c)
+    if root.myAwards then root.myAwards[awardKey(w, o, houseNameFor(c))] = nil end
+    HTF.BuildAwardIndex()
+end
+
+local function hasMyAwards(w, o, c)
+    return root.myAwards and root.myAwards[awardKey(w, o, houseNameFor(c))] ~= nil
+end
+
+------------------------------------------------------------------------
+-- visited tracking (every time you load into someone else's house)
+------------------------------------------------------------------------
+-- status dots: empty = never visited, red = visited and unchanged,
+-- green = visited but reworked since (furniture count changed)
+local DOT_EMPTY = "|c9A9A9A|t14:14:EsoUI/Art/Buttons/radioButtonUp.dds:inheritcolor|t|r "
+local DOT_RED   = "|cE04040|t14:14:EsoUI/Art/Buttons/radioButtonDown.dds:inheritcolor|t|r "
+local DOT_GREEN = "|c40D060|t14:14:EsoUI/Art/Buttons/radioButtonDown.dds:inheritcolor|t|r "
+
+local function visitKey(w, o, c)
+    return tostring(w) .. "|" .. normOwner(o) .. "|" .. tostring(c)
+end
+
+local function visitInfo(w, o, c)
+    return root and root.visits and root.visits[visitKey(w, o, c)]
+end
+
+local function recordVisit()
+    local houseId = safe(GetCurrentZoneHouseId) or 0
+    if houseId == 0 then return end
+    local owner = safe(GetCurrentHouseOwner) or ""
+    if owner == "" or normOwner(owner) == normOwner(GetDisplayName()) then return end
+    local c = safe(GetCollectibleIdForHouse, houseId)
+    if not c then return end
+    root.visits = root.visits or {}
+    local k = visitKey(CURRENT_WORLD, owner, c)
+    local now = GetTimeStamp()
+    local v = root.visits[k] or { n = 0 }
+    -- a /reloadui inside the same house isn't a new visit
+    if not (v.last and now - v.last < 600) then v.n = v.n + 1 end
+    v.first = v.first or now
+    v.last = now
+    local e = (CURRENT_WORLD and sv and sv.catalog) and sv.catalog[keyFor(owner, c)] or nil
+    v.f = e and e.f or v.f      -- furniture count when you were there
+    root.visits[k] = v
+end
+HTF.RecordVisit = recordVisit
+
+local function visitLine(v)
+    if not v then return nil end
+    local ds = safe(GetDateStringFromTimestamp, v.last) or ""
+    return string.format("Visited %d time%s%s", v.n, v.n == 1 and "" or "s", ds ~= "" and (", last " .. ds) or "")
+end
+
+-- "never", "same" or "changed" (+ change in items) for an owner/house on a server
+local function visitStatus(w, o, c)
+    local v = visitInfo(w, o, c)
+    if not v then return "never", 0 end
+    if w == CURRENT_WORLD and sv then
+        local e = sv.catalog[keyFor(o, c)]
+        if e and e.f and v.f and e.f ~= v.f then return "changed", e.f - v.f end
+        if e and e.fu and e.fu > v.last then return "changed", (e.f or 0) - (e.pf or 0) end
+    end
+    return "same", 0
+end
+
+local function statusDot(w, o, c)
+    local st = visitStatus(w, o, c)
+    if st == "never" then return DOT_EMPTY end
+    if st == "changed" then return DOT_GREEN end
+    return DOT_RED
+end
+
+local function visitTooltipLines(w, o, c)
+    local v = visitInfo(w, o, c)
+    if not v then return { "Not visited yet" } end
+    local lines = { visitLine(v) }
+    local st, diff = visitStatus(w, o, c)
+    if st == "changed" then
+        lines[#lines + 1] = string.format("Reworked since your last visit (%s%d items) - worth another look!", diff >= 0 and "+" or "", diff)
+    end
+    return lines
+end
+
+local function showAwardsTooltip(row, list, extraLines)
+    local lines = {}
+    if list then
+        for _, t in ipairs(list) do lines[#lines + 1] = t end
+    end
+    for _, l in ipairs(extraLines or {}) do lines[#lines + 1] = l end
+    if #lines > 0 then
+        InitializeTooltip(InformationTooltip, row, RIGHT, -10, 0, LEFT)
+        SetTooltipText(InformationTooltip, table.concat(lines, "\n\n"))
+    end
+end
+
+-- Update saved homes from what the server just sent:
+--  * any saved home seen in a listing -> listed again, name refreshed
+--  * a fresh Browse search for one UserID returns that owner's complete current listings
+--    -> their saved homes missing from it are unlisted (works even when they have none left)
+-- Returns relisted, unlisted counts.
+function HTF.ReconcileCollections(seen, ownerSearched, quiet)
+    if not col then return 0, 0 end
+    local target = ownerSearched and normOwner(ownerSearched) or nil
+    local now, relisted, unlisted = GetTimeStamp(), 0, 0
+    for _, f in pairs(col.folders) do
+        for _, h in pairs(f.homes) do
+            if (h.w or CURRENT_WORLD) == CURRENT_WORLD then
+                local ck = keyFor(h.o, h.c)
+                if seen[ck] then
+                    local e = sv.catalog[ck]
+                    if e and e.n and e.n ~= "" then h.n = e.n end
+                    h.ls = now
+                    if h.unlisted then relisted = relisted + 1 end
+                    h.unlisted, h.unlistedSince = nil, nil
+                elseif target and normOwner(h.o) == target and not h.unlisted then
+                    h.unlisted, h.unlistedSince = true, now
+                    unlisted = unlisted + 1
+                end
+            end
+        end
+    end
+    if not quiet then
+        if relisted > 0 then msg(string.format("%d saved home(s) are listed again.", relisted)) end
+        if unlisted > 0 then msg(string.format("%d of %s's saved homes are no longer listed - kept and marked.", unlisted, ownerSearched)) end
+    end
+    if relisted + unlisted > 0 then HTF.RefreshCollections() end
+    return relisted, unlisted
+end
+
+local lastBrowseSearchId
+local check   -- running "Check My Collections" job, or nil
+local grow    -- running "Grow Catalog" job, or nil
+local GROW_SEARCHES = 5     -- fresh Browse searches per press
+local GROW_MIN_NEW = 40     -- stop early when a search brings fewer new homes than this
+
+local function processSearchResults()
+    -- read all three lists every time; cheap, and doesn't depend on event argument meaning
+    local before = countTable(sv.catalog)
+    local seen, browseOwners, browseCount = {}, {}, 0
+    for _, lt in ipairs(LISTING_TYPES) do
+        local keys = readListingType(lt)
+        if lt == FAVORITE_TYPE and #keys > 0 then sv.favoriteKeys = keys end
+        for _, k in ipairs(keys) do
+            seen[k] = true
+            if lt == BROWSE_TYPE then
+                browseCount = browseCount + 1
+                browseOwners[sv.catalog[k].o] = true
+            end
+        end
+    end
+
+    -- Was this a fresh Browse search for one UserID?
+    local ownerSearched
+    local filterName, sid = browseFilterInfo()
+    local freshBrowse = false
+    if sid ~= nil then
+        local fresh = sid ~= lastBrowseSearchId
+        freshBrowse = fresh
+        lastBrowseSearchId = sid
+        if fresh and filterName and zo_strtrim(filterName) ~= "" then ownerSearched = filterName end
+    else
+        -- fallback if the search manager isn't readable: infer from a single-owner result
+        local n, only = 0, nil
+        for o in pairs(browseOwners) do n = n + 1; only = o end
+        if browseCount > 0 and n == 1 then ownerSearched = only end
+    end
+
+    local inCheck = check and ownerSearched and normOwner(ownerSearched) == normOwner(check.waitingFor)
+    local relisted, unlisted = HTF.ReconcileCollections(seen, ownerSearched, inCheck)
+    if inCheck then
+        check.relisted = check.relisted + relisted
+        check.unlisted = check.unlisted + unlisted
+        check.token = check.token + 1          -- cancels this owner's timeout
+        zo_callLater(function() HTF.CheckNext() end, 300)
+    end
+    local added = countTable(sv.catalog) - before
+    sv.lastHarvest = GetTimeStamp()
+    if grow and freshBrowse and not ownerSearched then
+        grow.total = grow.total + added
+        grow.last = added
+        grow.token = grow.token + 1            -- cancels this search's timeout
+        msg(string.format("grow %d/%d: +%d new homes (%d known).", grow.i, GROW_SEARCHES, added, countTable(sv.catalog)))
+        zo_callLater(function() HTF.GrowNext() end, 300)
+    elseif added > 0 then
+        msg(string.format("added %d new homes to the catalog (%d known).", added, countTable(sv.catalog)))
+    end
+    if searchPanel and not searchPanel:IsHidden() then HTF.RefreshSearch() end
+end
+
+local function onSearchComplete()
+    -- let the game's own search manager record the result first
+    zo_callLater(processSearchResults, 150)
+end
+
+------------------------------------------------------------------------
+-- Check My Collections: one UserID search per saved owner on this server
+------------------------------------------------------------------------
+local function copyList(t)
+    local out = {}
+    for i, v in ipairs(t or {}) do out[i] = v end
+    return out
+end
+
+local function setCheckStatus(text)
+    if HTF.checkStatus then HTF.checkStatus:SetText(text or "") end
+end
+
+function HTF.CheckCollections()
+    if check then msg("already checking - " .. check.i .. " of " .. #check.owners .. " done.") return end
+    if grow then msg("the catalog is growing right now - try again when it finishes.") return end
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    if not (m and m.GetSearchFilters and m.ExecuteSearch) then
+        alert("Houser's Compendium: the game's Home Tours search isn't available right now.")
+        return
+    end
+    local seenOwner, owners = {}, {}
+    for _, f in pairs(col.folders) do
+        for _, h in pairs(f.homes) do
+            if (h.w or CURRENT_WORLD) == CURRENT_WORLD and h.o and h.o ~= "" then
+                local k = normOwner(h.o)
+                if not seenOwner[k] and k ~= normOwner(GetDisplayName()) then
+                    seenOwner[k] = true
+                    owners[#owners + 1] = h.o
+                end
+            end
+        end
+    end
+    table.sort(owners, function(a, b) return a:lower() < b:lower() end)
+    if #owners == 0 then
+        msg("no saved homes from other owners on this server to check.")
+        return
+    end
+    local f = m:GetSearchFilters(BROWSE_TYPE)
+    check = {
+        owners = owners, i = 0, relisted = 0, unlisted = 0, skipped = 0, token = 0,
+        saved = { name = f:GetDisplayName() or "", tags = copyList(f:GetTags()),
+                  houseIds = copyList(f:GetHouseIds()), cats = copyList(f:GetHouseCategoryTypes()) },
+    }
+    msg(string.format("checking %d owner(s) on this server - this takes a little while because of the game's search cooldown.", #owners))
+    HTF.CheckNext()
+end
+
+function HTF.CheckNext()
+    if not check then return end
+    check.i = check.i + 1
+    if check.i > #check.owners then HTF.FinishCheck() return end
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    local owner = check.owners[check.i]
+    check.waitingFor = owner
+    check.token = check.token + 1
+    local tok = check.token
+    setCheckStatus(string.format("Checking %d of %d: %s", check.i, #check.owners, owner))
+    local ok = pcall(function()
+        local f = m:GetSearchFilters(BROWSE_TYPE)
+        f:SetTags({})
+        f:SetHouseIds({})
+        f:SetHouseCategoryTypes({})
+        f:SetDisplayName(owner)
+        m:ExecuteSearch(BROWSE_TYPE)   -- the game queues it if the cooldown is running
+    end)
+    if not check or check.token ~= tok then return end   -- already answered and moved on
+    if not ok then
+        check.skipped = check.skipped + 1
+        zo_callLater(function() HTF.CheckNext() end, 300)
+        return
+    end
+    zo_callLater(function()
+        if check and check.token == tok then
+            check.skipped = check.skipped + 1
+            HTF.CheckNext()
+        end
+    end, 60000)
+end
+
+function HTF.FinishCheck()
+    if not check then return end
+    local c = check
+    check = nil
+    pcall(function()
+        local m = HOUSE_TOURS_SEARCH_MANAGER
+        local f = m:GetSearchFilters(BROWSE_TYPE)
+        f:SetDisplayName(c.saved.name)
+        f:SetTags(c.saved.tags)
+        f:SetHouseIds(c.saved.houseIds)
+        f:SetHouseCategoryTypes(c.saved.cats)
+        m:ExecuteSearch(BROWSE_TYPE)   -- put your own Browse results back
+    end)
+    local parts = { string.format("check done: %d owner(s)", #c.owners) }
+    parts[#parts + 1] = c.unlisted > 0 and string.format("%d home(s) newly marked unlisted", c.unlisted) or "nothing newly unlisted"
+    if c.relisted > 0 then parts[#parts + 1] = string.format("%d listed again", c.relisted) end
+    if c.skipped > 0 then parts[#parts + 1] = string.format("%d skipped (no answer)", c.skipped) end
+    msg(table.concat(parts, ", ") .. ".")
+    setCheckStatus(c.unlisted > 0 and string.format("Last check: %d unlisted", c.unlisted) or "Last check: all listed")
+    HTF.RefreshCollections()
+end
+
+------------------------------------------------------------------------
+-- Grow Catalog: a few fresh, unfiltered Browse searches (each returns a new random batch)
+------------------------------------------------------------------------
+function HTF.GrowCatalog()
+    if grow then msg("already growing the catalog - " .. grow.i .. " of " .. GROW_SEARCHES .. " done.") return end
+    if check then msg("a Check Listings run is in progress - try again when it finishes.") return end
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    if not (m and m.GetSearchFilters and m.ExecuteSearch) then
+        alert("Houser's Compendium: the game's Home Tours search isn't available right now.")
+        return
+    end
+    local f = m:GetSearchFilters(BROWSE_TYPE)
+    grow = {
+        i = 0, total = 0, last = nil, token = 0, start = countTable(sv.catalog),
+        saved = { name = f:GetDisplayName() or "", tags = copyList(f:GetTags()),
+                  houseIds = copyList(f:GetHouseIds()), cats = copyList(f:GetHouseCategoryTypes()) },
+    }
+    msg(string.format("growing the catalog: up to %d fresh Browse searches...", GROW_SEARCHES))
+    HTF.GrowNext()
+end
+
+function HTF.GrowNext()
+    if not grow then return end
+    if grow.i >= GROW_SEARCHES or (grow.last ~= nil and grow.last < GROW_MIN_NEW) then
+        HTF.FinishGrow()
+        return
+    end
+    grow.i = grow.i + 1
+    grow.token = grow.token + 1
+    local tok = grow.token
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    local ok = pcall(function()
+        local f = m:GetSearchFilters(BROWSE_TYPE)
+        f:SetDisplayName("")
+        f:SetTags({})
+        f:SetHouseIds({})
+        f:SetHouseCategoryTypes({})
+        m:ExecuteSearch(BROWSE_TYPE)   -- queued by the game across the cooldown
+    end)
+    if not grow or grow.token ~= tok then return end   -- already answered and moved on
+    if not ok then HTF.FinishGrow() return end
+    zo_callLater(function()
+        if grow and grow.token == tok then HTF.FinishGrow() end   -- no answer: stop quietly
+    end, 60000)
+end
+
+function HTF.FinishGrow()
+    if not grow then return end
+    local g = grow
+    grow = nil
+    -- put your own Browse filters back (not re-run: the catalog already has this batch)
+    pcall(function()
+        local f = HOUSE_TOURS_SEARCH_MANAGER:GetSearchFilters(BROWSE_TYPE)
+        f:SetDisplayName(g.saved.name)
+        f:SetTags(g.saved.tags)
+        f:SetHouseIds(g.saved.houseIds)
+        f:SetHouseCategoryTypes(g.saved.cats)
+    end)
+    msg(string.format("catalog grown by %d homes in %d search(es) - %d known on this server.",
+        g.total, g.i, countTable(sv.catalog)))
+    if searchPanel and not searchPanel:IsHidden() then HTF.RefreshSearch() end
+end
+
+------------------------------------------------------------------------
+-- visiting
+------------------------------------------------------------------------
+function HTF.Visit(owner, collectibleId)
+    local houseId = safe(GetCollectibleReferenceId, collectibleId)
+    if not owner or not houseId or houseId == 0 then
+        alert("Houser's Compendium: missing house information for that entry.")
+        return
+    end
+    if type(CanJumpToHouseFromCurrentLocation) == "function" and not CanJumpToHouseFromCurrentLocation() then
+        alert("You can't travel to a home from here right now.")
+        return
+    end
+    if string.lower(owner) == string.lower(GetDisplayName()) then
+        RequestJumpToHouse(houseId)
+    else
+        JumpToSpecificHouse(owner, houseId)
+    end
+    msg("traveling to " .. owner .. "'s " .. houseNameFor(collectibleId) .. "...")
+end
+
+function HTF.VisitHome(home)
+    if not isHere(home) then
+        alert("That home is on the " .. shortWorld(home.w) .. " server - log in there to visit it.")
+        return
+    end
+    HTF.Visit(home.o, home.c)
+end
+
+------------------------------------------------------------------------
+-- dialogs
+------------------------------------------------------------------------
+local function registerDialogs()
+    ZO_Dialogs_RegisterCustomDialog("HTF_TEXT_INPUT", {
+        title = { text = "<<1>>" },
+        mainText = { text = "<<1>>" },
+        editBox = { maxInputCharacters = 120 },
+        buttons = {
+            {
+                text = SI_DIALOG_ACCEPT,
+                callback = function(dialog)
+                    local txt = ZO_Dialogs_GetEditBoxText(dialog)
+                    if dialog.data and dialog.data.onAccept then dialog.data.onAccept(txt or "") end
+                end,
+            },
+            { text = SI_DIALOG_CANCEL },
+        },
+    })
+    ZO_Dialogs_RegisterCustomDialog("HTF_CONFIRM", {
+        title = { text = "<<1>>" },
+        mainText = { text = "<<1>>" },
+        buttons = {
+            {
+                text = SI_DIALOG_ACCEPT,
+                callback = function(dialog)
+                    if dialog.data and dialog.data.onAccept then dialog.data.onAccept() end
+                end,
+            },
+            { text = SI_DIALOG_CANCEL },
+        },
+    })
+end
+
+local function askText(title, prompt, initial, onAccept)
+    ZO_Dialogs_ShowDialog("HTF_TEXT_INPUT", { onAccept = onAccept, initialEditText = initial },
+        { titleParams = { title }, mainTextParams = { prompt } })
+end
+
+local function confirm(title, prompt, onAccept)
+    ZO_Dialogs_ShowDialog("HTF_CONFIRM", { onAccept = onAccept },
+        { titleParams = { title }, mainTextParams = { prompt } })
+end
+
+------------------------------------------------------------------------
+-- collections (nested folders)
+------------------------------------------------------------------------
+local function newFolder(name, parentId)
+    name = zo_strtrim(name or "")
+    if name == "" then return nil end
+    local id = col.nextFolderId
+    col.nextFolderId = id + 1
+    col.folders[id] = { name = name, parent = parentId or 0, open = true, homes = {} }
+    if parentId and col.folders[parentId] then col.folders[parentId].open = true end
+    return id
+end
+
+local function childFolders(parentId)
+    local list = {}
+    for id, f in pairs(col.folders) do
+        if f.parent == parentId then list[#list + 1] = id end
+    end
+    table.sort(list, function(a, b) return col.folders[a].name:lower() < col.folders[b].name:lower() end)
+    return list
+end
+
+local function deleteFolder(id)
+    for _, child in ipairs(childFolders(id)) do deleteFolder(child) end
+    col.folders[id] = nil
+end
+
+local function isDescendant(id, ancestorId)
+    local f = col.folders[id]
+    while f do
+        if f.parent == ancestorId then return true end
+        f = col.folders[f.parent]
+    end
+    return false
+end
+
+local function folderHomeCount(id)
+    local n = countTable(col.folders[id].homes)
+    for _, child in ipairs(childFolders(id)) do n = n + folderHomeCount(child) end
+    return n
+end
+
+-- flattened, indented folder list for menus
+local function folderPaths()
+    local out = {}
+    local function walk(parentId, depth)
+        for _, id in ipairs(childFolders(parentId)) do
+            out[#out + 1] = { id = id, depth = depth, name = col.folders[id].name }
+            walk(id, depth + 1)
+        end
+    end
+    walk(0, 0)
+    return out
+end
+
+local function addHomeToFolder(folderId, home)
+    local f = col.folders[folderId]
+    if not f then return end
+    local w = home.w or CURRENT_WORLD
+    local key = homeKey(w, home.o, home.c)
+    if f.homes[key] then
+        msg("that home is already in " .. f.name .. ".")
+        return
+    end
+    f.homes[key] = { o = home.o, c = home.c, w = w, n = home.n or "", cn = home.cn, note = home.note or "",
+        unlisted = home.unlisted, unlistedSince = home.unlistedSince, added = GetTimeStamp() }
+    local shown = (home.cn and home.cn ~= "" and home.cn) or (home.n ~= "" and home.n) or home.o
+    msg("added " .. shown .. " to " .. f.name .. ".")
+    HTF.RefreshCollections()
+end
+
+-- shows a context menu of every folder; onPick(folderId)
+local function showFolderPicker(anchorControl, onPick, excludeId)
+    ClearMenu()
+    for _, p in ipairs(folderPaths()) do
+        if not excludeId or (p.id ~= excludeId and not isDescendant(p.id, excludeId)) then
+            AddMenuItem(string.rep("      ", p.depth) .. p.name, function() onPick(p.id) end)
+        end
+    end
+    AddMenuItem("+ New folder...", function()
+        askText("New Folder", "Name for the new folder:", "", function(txt)
+            local id = newFolder(txt, 0)
+            if id then onPick(id) end
+        end)
+    end)
+    ShowMenu(anchorControl)
+end
+
+local function currentHouse()
+    local houseId = safe(GetCurrentZoneHouseId) or 0
+    if houseId == 0 then return nil end
+    local owner = safe(GetCurrentHouseOwner) or ""
+    local c = safe(GetCollectibleIdForHouse, houseId)
+    if owner == "" or not c then return nil end
+    local known = sv.catalog[keyFor(owner, c)]
+    return { o = owner, c = c, w = CURRENT_WORLD, n = known and known.n or "" }
+end
+
+function HTF.AddCurrentHouse(anchorControl, folderId)
+    local home = currentHouse()
+    if not home then
+        alert("Go inside a home first, then add it.")
+        return
+    end
+    if folderId then
+        addHomeToFolder(folderId, home)
+    else
+        showFolderPicker(anchorControl or collPanel, function(id) addHomeToFolder(id, home) end)
+    end
+end
+
+function HTF.ImportFavorites()
+    local keys = sv.favoriteKeys or {}
+    if #keys == 0 then
+        alert("Open Home Tours > Favorite Homes once, then press Import Favorites again.")
+        return
+    end
+    local folderId
+    for id, f in pairs(col.folders) do
+        if f.parent == 0 and f.name == "Imported Favorites" then folderId = id end
+    end
+    folderId = folderId or newFolder("Imported Favorites", 0)
+    local n = 0
+    for _, key in ipairs(keys) do
+        local e = sv.catalog[key]
+        local hk = e and homeKey(CURRENT_WORLD, e.o, e.c)
+        if e and not col.folders[folderId].homes[hk] then
+            col.folders[folderId].homes[hk] = { o = e.o, c = e.c, w = CURRENT_WORLD, n = e.n or "", note = "", added = GetTimeStamp() }
+            n = n + 1
+        end
+    end
+    msg(string.format("imported %d favorites into \"Imported Favorites\".", n))
+    HTF.RefreshCollections()
+end
+
+------------------------------------------------------------------------
+-- UI building blocks
+------------------------------------------------------------------------
+local ROW_TYPE = 1
+
+-- Column widths scale with the panel width (set by HTF.ApplyLayout).
+local COLS = { name = 280, house = 200, owner = 150, count = 50, gap = 8 }
+local headerLabels = {}   -- [panel] = { name, house, owner, count }
+local wideLabels = {}     -- hint/empty labels that should wrap to panel width
+
+local function computeCols(width)
+    local usable = width - 30 - 3 * COLS.gap   -- room for scrollbar
+    COLS.count = 70
+    COLS.name = math.floor((usable - COLS.count) * 0.42)
+    COLS.house = math.floor((usable - COLS.count) * 0.31)
+    COLS.owner = (usable - COLS.count) - COLS.name - COLS.house
+end
+
+-- strip leading quotes/symbols so "Little Hideaway" sorts under L
+local function sortKey(n)
+    n = string.lower(n or "")
+    local stripped = n:gsub("^[%p%s]+", "")
+    if stripped == "" then return n end
+    return stripped
+end
+
+local function makeLabel(name, parent, text, font, x, y)
+    local l = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
+    l:SetFont(font or "ZoFontGame")
+    l:SetText(text or "")
+    l:SetAnchor(TOPLEFT, parent, TOPLEFT, x or 0, y or 0)
+    return l
+end
+
+local function makeButton(name, parent, text, width, onClick)
+    local b = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton")
+    b:SetText(text)
+    b:SetDimensions(width or 170, 28)
+    b:SetHandler("OnClicked", onClick)
+    return b
+end
+
+local function makePanel(name, title)
+    local p = WINDOW_MANAGER:CreateTopLevelWindow(name)
+    p:SetDimensions(720, 640)
+    p:SetHidden(true)
+    p:SetMouseEnabled(true)
+    -- backdrop only used in stand-alone (fallback) mode
+    local bg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "BG", p, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(p)
+    bg:SetHidden(true)
+    p.bg = bg
+    local t = makeLabel(name .. "Title", p, title, "ZoFontWinH2", 0, 0)
+    t:SetColor(GOLD:UnpackRGBA())
+    return p
+end
+
+local function makeHeaders(parent, y, lastTitle)
+    local labels = {}
+    for i, t in ipairs({ "NAME", "HOUSE", "OWNER", lastTitle or "ITEMS" }) do
+        local l = makeLabel(parent:GetName() .. "Hdr" .. i, parent, t, "ZoFontGameSmall", 0, y)
+        l:SetColor(GOLD:UnpackRGBA())
+        labels[i] = l
+    end
+    labels.y = y
+    headerLabels[parent] = labels
+end
+
+local function layoutHeaders(parent)
+    local h = headerLabels[parent]
+    if not h then return end
+    local x = 6
+    local widths = { COLS.name, COLS.house, COLS.owner, COLS.count }
+    for i, l in ipairs(h) do
+        l:ClearAnchors()
+        if i == 4 then
+            l:SetAnchor(TOPRIGHT, parent, TOPLEFT, x + widths[i], h.y)
+        else
+            l:SetAnchor(TOPLEFT, parent, TOPLEFT, x, h.y)
+        end
+        x = x + widths[i] + COLS.gap
+    end
+end
+
+local function makeList(name, parent, top, bottom, setupFn)
+    local list = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_ScrollList")
+    list:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, top)
+    list:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, -bottom)
+    ZO_ScrollList_AddDataType(list, ROW_TYPE, "HTF_Row", 28, setupFn)
+    ZO_ScrollList_EnableHighlight(list, "ZO_ThinListHighlight")
+    return list
+end
+
+local GREY = { 0.5, 0.5, 0.5, 1 }
+local WHITE = { 1, 1, 1, 1 }
+local LIGHT = { 0.8, 0.8, 0.8, 1 }
+local function fillRow(row, name, house, owner, count, depth, dim, strike, fullWidth)
+    local nameLabel = row:GetNamedChild("Name")
+    nameLabel:ClearAnchors()
+    local indent = (depth or 0) * 22
+    nameLabel:SetAnchor(LEFT, row, LEFT, 6 + indent, 0)
+    local nameW = COLS.name
+    if fullWidth then nameW = COLS.name + COLS.house + COLS.owner + COLS.count + 3 * COLS.gap end
+    nameLabel:SetWidth(nameW - indent)
+    nameLabel:SetText(name or "")
+    -- House/Owner/Count sit at fixed column positions regardless of indent
+    local houseL, ownerL, countL = row:GetNamedChild("House"), row:GetNamedChild("Owner"), row:GetNamedChild("Count")
+    houseL:ClearAnchors(); houseL:SetAnchor(LEFT, row, LEFT, 6 + COLS.name + COLS.gap, 0); houseL:SetWidth(COLS.house)
+    ownerL:ClearAnchors(); ownerL:SetAnchor(LEFT, houseL, RIGHT, COLS.gap, 0); ownerL:SetWidth(COLS.owner)
+    countL:ClearAnchors(); countL:SetAnchor(LEFT, ownerL, RIGHT, COLS.gap, 0); countL:SetWidth(COLS.count)
+    houseL:SetText(house or "")
+    ownerL:SetText(owner or "")
+    countL:SetText(count and tostring(count) or "")
+    local line = row:GetNamedChild("Strike")
+    if strike then
+        local w = nameLabel:GetTextWidth() or 100
+        local maxW = COLS.name - indent
+        if w > maxW then w = maxW end
+        line:SetDimensions(w, 2)
+        line:SetColor(0.75, 0.75, 0.75, 1)
+        line:SetHidden(false)
+        dim = true
+    else
+        line:SetHidden(true)
+    end
+    local c = dim and GREY or LIGHT
+    nameLabel:SetColor(unpack(dim and GREY or WHITE))
+    row:GetNamedChild("House"):SetColor(unpack(c))
+    row:GetNamedChild("Owner"):SetColor(unpack(c))
+    row:GetNamedChild("Count"):SetColor(unpack(c))
+end
+
+local function showHomeTooltip(row, home)
+    local lines = {}
+    for _, t in ipairs(awardsFor(home.w or CURRENT_WORLD, home.o, home.c) or {}) do
+        lines[#lines + 1] = t
+    end
+    for _, l in ipairs(visitTooltipLines(home.w or CURRENT_WORLD, home.o, home.c)) do lines[#lines + 1] = l end
+    if not isHere(home) then
+        lines[#lines + 1] = "On the " .. shortWorld(home.w) .. " server - log in there to visit."
+    end
+    if home.unlisted then
+        local ds = home.unlistedSince and safe(GetDateStringFromTimestamp, home.unlistedSince)
+        local since = ds and (" since " .. ds) or ""
+        lines[#lines + 1] = "The owner has unlisted this home" .. since .. ". It stays here in case they re-list it - Visit may still work if their house is open to visitors."
+    end
+    if home.note and home.note ~= "" then lines[#lines + 1] = home.note end
+    if #lines > 0 then
+        InitializeTooltip(InformationTooltip, row, RIGHT, -10, 0, LEFT)
+        SetTooltipText(InformationTooltip, table.concat(lines, "\n\n"))
+    end
+end
+
+------------------------------------------------------------------------
+-- Copy for stream: ESO can't write the Windows clipboard, so show the text
+-- pre-selected in a box and let the player press Ctrl+C.
+------------------------------------------------------------------------
+local copyWin, copyEdit, copyTravel
+
+local function serverLabel(w)
+    local sw = shortWorld(w or CURRENT_WORLD)
+    if sw == "NA" or sw == "EU" then return "PC " .. sw end
+    return sw
+end
+
+-- returns the title line and the travel command (separate: ESO chat takes one line)
+local function streamText(o, c, n, w)
+    local house = houseNameFor(c)
+    local title = (n and n ~= "") and ('"' .. n .. '" by ') or ""
+    local line1
+    if root and root.copyOneLine then
+        line1 = string.format("%s%s - %s (%s)", title, o or "", house, serverLabel(w))
+    else
+        -- stacked, one piece of info per line (judge's preference for stream overlays)
+        line1 = string.format("Builder: %s\nHouse: %s\nServer: %s", o or "", house, serverLabel(w))
+        if n and n ~= "" then line1 = line1 .. "\nTitle: " .. n end
+    end
+    local houseId = safe(GetCollectibleReferenceId, c)
+    local line2 = ""
+    if houseId and houseId ~= 0 then
+        line2 = string.format('/script JumpToSpecificHouse("%s", %d)', o or "", houseId)
+    end
+    return line1, line2
+end
+
+-- Deferred a moment: a button click (or the click that places the cursor)
+-- would otherwise undo the selection right after we make it.
+local function selectBox(box)
+    zo_callLater(function()
+        box:TakeFocus()
+        box:SelectAll()
+    end, 50)
+end
+
+local function makeCopyRow(name, label, y, height)
+    local l = makeLabel(name .. "Label", copyWin, label, "ZoFontGameSmall", 14, y)
+    l:SetColor(GOLD:UnpackRGBA())
+    local bg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "BG", copyWin, "ZO_EditBackdrop")
+    bg:SetAnchor(TOPLEFT, copyWin, TOPLEFT, 14, y + 20)
+    bg:SetDimensions(560, height or 28)
+    local box = WINDOW_MANAGER:CreateControlFromVirtual(name, bg, height and "ZO_DefaultEditMultiLineForBackdrop" or "ZO_DefaultEditForBackdrop")
+    box:SetMaxInputChars(500)
+    box:SetHandler("OnEscape", function() copyWin:SetHidden(true) end)
+    -- clicking into a line highlights all of it, ready for Ctrl+C
+    box:SetHandler("OnMouseUp", function(self) zo_callLater(function() self:SelectAll() end, 10) end)
+    box:SetHandler("OnFocusGained", function(self) zo_callLater(function() self:SelectAll() end, 10) end)
+    local b = makeButton(name .. "Select", copyWin, "Select", 100, function() selectBox(box) end)
+    b:SetAnchor(LEFT, bg, RIGHT, 12, 0)
+    return box
+end
+
+local function buildCopyWindow()
+    copyWin = WINDOW_MANAGER:CreateTopLevelWindow("HTF_CopyWindow")
+    copyWin:SetDimensions(710, 310)
+    copyWin:SetAnchor(CENTER, GuiRoot, CENTER, 0, -150)
+    copyWin:SetHidden(true)
+    copyWin:SetMouseEnabled(true)
+    copyWin:SetMovable(true)
+    copyWin:SetClampedToScreen(true)
+    copyWin:SetDrawLayer(DL_OVERLAY)
+    copyWin:SetDrawTier(DT_HIGH)
+    local bg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_CopyWindowBG", copyWin, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(copyWin)
+    local title = makeLabel("HTF_CopyWindowTitle", copyWin, "Click a line (it highlights), then Ctrl+C. Esc closes.", "ZoFontGameBold", 14, 10)
+    title:SetColor(GOLD:UnpackRGBA())
+    copyEdit = makeCopyRow("HTF_CopyEdit", "For stream overlay / Discord:", 40, 118)
+    copyTravel = makeCopyRow("HTF_CopyTravel", "Travel command (paste into ESO chat on its own):", 194)
+    local layout
+    layout = makeButton("HTF_CopyLayout", copyWin, "", 170, function()
+        root.copyOneLine = not root.copyOneLine
+        layout:SetText(root.copyOneLine and "Layout: One line" or "Layout: Stacked")
+        if copyWin.last then HTF.ShowCopy(unpack(copyWin.last)) end
+    end)
+    layout:SetText(root.copyOneLine and "Layout: One line" or "Layout: Stacked")
+    layout:SetAnchor(BOTTOMLEFT, copyWin, BOTTOMLEFT, 14, -10)
+    local close = makeButton("HTF_CopyClose", copyWin, "Close", 120, function() copyWin:SetHidden(true) end)
+    close:SetAnchor(BOTTOMRIGHT, copyWin, BOTTOMRIGHT, -14, -10)
+end
+
+function HTF.ShowCopy(o, c, n, w)
+    if not o or not c then alert("Pick a home first.") return end
+    if not copyWin then buildCopyWindow() end
+    copyWin.last = { o, c, n, w }
+    local line1, line2 = streamText(o, c, n, w)
+    copyEdit:SetText(line1)
+    copyTravel:SetText(line2)
+    copyWin:SetHidden(false)
+    selectBox(copyEdit)
+end
+
+------------------------------------------------------------------------
+-- Copy folder list: every home in a folder (and its sub-folders) in one block,
+-- for contest posts and Discord announcements.
+------------------------------------------------------------------------
+local listWin, listEdit, listTitle
+HTF.folderListBuilders = {}   -- filled in by the collections section (needs folder helpers)
+
+local function buildListWindow()
+    listWin = WINDOW_MANAGER:CreateTopLevelWindow("HTF_ListWindow")
+    listWin:SetDimensions(720, 520)
+    listWin:SetAnchor(CENTER, GuiRoot, CENTER, 0, -60)
+    listWin:SetHidden(true)
+    listWin:SetMouseEnabled(true)
+    listWin:SetMovable(true)
+    listWin:SetClampedToScreen(true)
+    listWin:SetDrawLayer(DL_OVERLAY)
+    listWin:SetDrawTier(DT_HIGH)
+    local bg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ListWindowBG", listWin, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(listWin)
+    listTitle = makeLabel("HTF_ListWindowTitle", listWin, "", "ZoFontGameBold", 14, 10)
+    listTitle:SetColor(GOLD:UnpackRGBA())
+    local hint = makeLabel("HTF_ListWindowHint", listWin,
+        "Click the text (it highlights), then Ctrl+C. Paste into a forum post, Discord or Notepad. Esc closes.",
+        "ZoFontGameSmall", 14, 36)
+    local editBg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ListEditBG", listWin, "ZO_EditBackdrop")
+    editBg:SetAnchor(TOPLEFT, listWin, TOPLEFT, 14, 62)
+    editBg:SetAnchor(BOTTOMRIGHT, listWin, BOTTOMRIGHT, -14, -50)
+    listEdit = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ListEdit", editBg, "ZO_DefaultEditMultiLineForBackdrop")
+    listEdit:SetMaxInputChars(30000)
+    listEdit:SetHandler("OnEscape", function() listWin:SetHidden(true) end)
+    listEdit:SetHandler("OnMouseUp", function(self) zo_callLater(function() self:SelectAll() end, 10) end)
+    listEdit:SetHandler("OnFocusGained", function(self) zo_callLater(function() self:SelectAll() end, 10) end)
+    local close = makeButton("HTF_ListClose", listWin, "Close", 120, function() listWin:SetHidden(true) end)
+    close:SetAnchor(BOTTOMRIGHT, listWin, BOTTOMRIGHT, -14, -10)
+    local layout
+    layout = makeButton("HTF_ListLayout", listWin, "", 170, function()
+        root.copyOneLine = not root.copyOneLine
+        layout:SetText(root.copyOneLine and "Layout: One line" or "Layout: Stacked")
+        if listWin.rebuild then listWin.rebuild() end
+    end)
+    layout:SetAnchor(BOTTOMLEFT, listWin, BOTTOMLEFT, 14, -10)
+    listWin.layoutBtn = layout
+end
+
+-- shows any block of text in the list window; build() returns name, text, count
+function HTF.ShowTextList(build)
+    local name, text, count = build()
+    if not name then return end
+    if not listWin then buildListWindow() end
+    listWin.rebuild = function() HTF.ShowTextList(build) end
+    listWin.layoutBtn:SetText(root.copyOneLine and "Layout: One line" or "Layout: Stacked")
+    listTitle:SetText(string.format("%s  (%d home%s)", name, count, count == 1 and "" or "s"))
+    listEdit:SetText(text)
+    listWin:SetHidden(false)
+    zo_callLater(function() listEdit:TakeFocus(); listEdit:SelectAll() end, 50)
+end
+
+function HTF.ShowFolderList(folderId)
+    local build = HTF.folderListBuilders.build
+    if not build then return end
+    HTF.ShowTextList(function() return build(folderId) end)
+end
+
+------------------------------------------------------------------------
+-- NEW / UPDATED badges
+------------------------------------------------------------------------
+-- NEW only means something once the addon has been collecting for a day;
+-- before that, everything would look new.
+local function isNew(e)
+    if not e.fs or not root.since then return false end
+    local now = GetTimeStamp()
+    return e.fs >= root.since + DAY and (now - e.fs) <= NEW_DAYS * DAY
+end
+
+local function isUpdated(e)
+    return e.fu ~= nil and (GetTimeStamp() - e.fu) <= UPDATED_DAYS * DAY
+end
+
+local function badges(e)
+    local b = ""
+    if isNew(e) then b = b .. "  |c7FD7FFNEW|r" end
+    if isUpdated(e) then
+        local diff = (e.f or 0) - (e.pf or 0)
+        b = b .. string.format("  |cFFB84DUPDATED (%s%d)|r", diff >= 0 and "+" or "", diff)
+    end
+    return b
+end
+
+local function newestKey(e)
+    return math.max(e.fs or 0, e.fu or 0)
+end
+
+------------------------------------------------------------------------
+-- Name Search panel
+------------------------------------------------------------------------
+local function searchRowSetup(row, data)
+    local e = data.entry
+    local shown = (e.n and e.n ~= "") and e.n or ("(" .. houseNameFor(e.c) .. ")")
+    shown = awardIcon(CURRENT_WORLD, e.o, e.c) .. shown
+    shown = statusDot(CURRENT_WORLD, e.o, e.c) .. shown
+    shown = shown .. badges(e)
+    fillRow(row, shown, houseNameFor(e.c), e.o, e.f, 0, false)
+    row.data = data
+    if not row.htfSearchInit then
+        row.htfSearchInit = true
+        row:SetHandler("OnMouseEnter", function(self)
+            ZO_ScrollList_MouseEnter(searchList, self)
+            local en = self.data.entry
+            showAwardsTooltip(self, awardsFor(CURRENT_WORLD, en.o, en.c), visitTooltipLines(CURRENT_WORLD, en.o, en.c))
+        end)
+        row:SetHandler("OnMouseExit", function(self)
+            ZO_ScrollList_MouseExit(searchList, self)
+            ClearTooltip(InformationTooltip)
+        end)
+        row:SetHandler("OnMouseDoubleClick", function(self)
+            HTF.Visit(self.data.entry.o, self.data.entry.c)
+        end)
+        row:SetHandler("OnMouseUp", function(self, button, upInside)
+            if not upInside then return end
+            selectedSearch = self.data.entry
+            ZO_ScrollList_SelectData(searchList, self.data)
+            if button == MOUSE_BUTTON_INDEX_RIGHT then
+                local entry = self.data.entry
+                ClearMenu()
+                AddMenuItem("Visit", function() HTF.Visit(entry.o, entry.c) end)
+                AddMenuItem("Copy info for stream", function() HTF.ShowCopy(entry.o, entry.c, entry.n, CURRENT_WORLD) end)
+                AddMenuItem("Add to collection...", function()
+                    zo_callLater(function()
+                        showFolderPicker(self, function(id) addHomeToFolder(id, entry) end)
+                    end, 50)
+                end)
+                AddMenuItem("Add award...", function()
+                    askText("Add Award", "Contest and placing, e.g. \"Houseborn 2025, Challenge, 1st\":", "", function(txt)
+                        addMyAward(CURRENT_WORLD, entry.o, entry.c, txt); HTF.RefreshSearch(); HTF.RefreshCollections()
+                    end)
+                end)
+                if hasMyAwards(CURRENT_WORLD, entry.o, entry.c) then
+                    AddMenuItem("Clear my awards", function()
+                        clearMyAwards(CURRENT_WORLD, entry.o, entry.c); HTF.RefreshSearch(); HTF.RefreshCollections()
+                    end)
+                end
+                ShowMenu(self)
+            end
+        end)
+    end
+end
+
+function HTF.RefreshSearch()
+    if not searchList or not searchStatus then return end
+    local query = string.lower(searchEdit and searchEdit:GetText() or "")
+    local words, onlyAwards, onlyNew, onlyUpdated, onlyVisited, onlyUnvisited, onlyRevisit = {}, false, false, false, false, false, false
+    local maxTier, contestWord
+    for w in query:gmatch("%S+") do
+        if w == "!award" or w == "!awards" or w == "!winner" or w == "!winners" then
+            onlyAwards = true
+        elseif w == "!gold" or w == "!1st" then
+            onlyAwards, maxTier = true, 1
+        elseif w == "!podium" or w == "!top3" then
+            onlyAwards, maxTier = true, 3
+        elseif w == "!houseborn" then
+            onlyAwards, contestWord = true, "houseborn"
+        elseif w == "!new" then
+            onlyNew = true
+        elseif w == "!updated" then
+            onlyUpdated = true
+        elseif w == "!visited" then
+            onlyVisited = true
+        elseif w == "!unvisited" or w == "!notvisited" then
+            onlyUnvisited = true
+        elseif w == "!revisit" or w == "!reworked" then
+            onlyRevisit = true
+        else
+            words[#words + 1] = w
+        end
+    end
+
+    -- Search the builder's listing name only; words starting with @ search the owner.
+    -- Listings the builder never named are left out (nothing to search on).
+    local results, named, unnamed = {}, 0, 0
+    for _, e in pairs(sv.catalog) do
+        local nick = zo_strtrim(e.n or "")
+        local awarded = awardsFor(CURRENT_WORLD, e.o, e.c) ~= nil
+        if nick == "" and not awarded then
+            unnamed = unnamed + 1
+        elseif (onlyAwards and not awarded)
+            or (maxTier and (bestTier(CURRENT_WORLD, e.o, e.c) or 99) > maxTier)
+            or (contestWord and not hasContest(CURRENT_WORLD, e.o, e.c, contestWord)) or (onlyNew and not isNew(e)) or (onlyUpdated and not isUpdated(e))
+            or (onlyVisited and not visitInfo(CURRENT_WORLD, e.o, e.c))
+            or (onlyUnvisited and visitInfo(CURRENT_WORLD, e.o, e.c))
+            or (onlyRevisit and visitStatus(CURRENT_WORLD, e.o, e.c) ~= "changed") then
+            if nick ~= "" then named = named + 1 end
+        else
+            named = named + 1
+            local nameL, ownerL = nick:lower(), (e.o or ""):lower()
+            local ok = true
+            for _, w in ipairs(words) do
+                local hay = (w:sub(1, 1) == "@") and ownerL or nameL
+                if not hay:find(w, 1, true) then ok = false break end
+            end
+            if ok then results[#results + 1] = e end
+        end
+    end
+    for _, e in ipairs(results) do e._sk = sortKey((e.n and e.n ~= "") and e.n or houseNameFor(e.c)) end
+    if HTF.sortNewest then
+        table.sort(results, function(a, b)
+            local ka, kb = newestKey(a), newestKey(b)
+            if ka == kb then return a._sk < b._sk end
+            return ka > kb
+        end)
+    else
+        table.sort(results, function(a, b)
+            if a._sk == b._sk then return (a.o or "") < (b.o or "") end
+            return a._sk < b._sk
+        end)
+    end
+    for _, e in ipairs(results) do e._sk = nil end
+
+    ZO_ScrollList_Clear(searchList)
+    local dataList = ZO_ScrollList_GetDataList(searchList)
+    for _, e in ipairs(results) do
+        dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { entry = e })
+    end
+    ZO_ScrollList_Commit(searchList)
+    if next(sv.catalog) == nil then
+        searchStatus:SetText("No builds yet - open Browse Homes, or press Grow Catalog")
+    else
+        searchStatus:SetText(string.format("%d match  /  %d builds", #results, named))
+    end
+end
+
+local function buildSearchPanel()
+    searchPanel = makePanel("HTF_SearchPanel", "Name Search")
+
+    local editBg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_SearchEditBG", searchPanel, "ZO_EditBackdrop")
+    editBg:SetAnchor(TOPLEFT, searchPanel, TOPLEFT, 0, 42)
+    editBg:SetDimensions(300, 28)
+    searchEdit = WINDOW_MANAGER:CreateControlFromVirtual("HTF_SearchEdit", editBg, "ZO_DefaultEditForBackdrop")
+    searchEdit:SetHandler("OnTextChanged", function() HTF.RefreshSearch() end)
+    if searchEdit.SetDefaultText then searchEdit:SetDefaultText("name, @owner, !award, !gold, !houseborn, !new") end
+
+    local sortBtn
+    sortBtn = makeButton("HTF_SearchSort", searchPanel, "Sort: A-Z", 140, function()
+        HTF.sortNewest = not HTF.sortNewest
+        root.sortNewest = HTF.sortNewest
+        sortBtn:SetText(HTF.sortNewest and "Sort: Newest" or "Sort: A-Z")
+        HTF.RefreshSearch()
+    end)
+    sortBtn:SetAnchor(LEFT, editBg, RIGHT, 10, 0)
+    HTF.sortBtn = sortBtn
+
+    searchStatus = makeLabel("HTF_SearchStatus", searchPanel, "", "ZoFontGameSmall", 0, 0)
+    searchStatus:ClearAnchors()
+    searchStatus:SetAnchor(LEFT, sortBtn, RIGHT, 10, 0)
+
+    makeHeaders(searchPanel, 80, "ITEMS")
+    searchList = makeList("HTF_SearchList", searchPanel, 102, 90, searchRowSetup)
+    ZO_ScrollList_EnableSelection(searchList, "ZO_ThinListHighlight", function(prev, sel)
+        selectedSearch = sel and sel.entry or nil
+    end)
+
+    local visit = makeButton("HTF_SearchVisit", searchPanel, "Visit", 100, function()
+        if selectedSearch then HTF.Visit(selectedSearch.o, selectedSearch.c) else alert("Pick a home in the list first.") end
+    end)
+    visit:SetAnchor(BOTTOMLEFT, searchPanel, BOTTOMLEFT, 0, -48)
+    local add = makeButton("HTF_SearchAdd", searchPanel, "Add to Collection", 175, function(self)
+        if selectedSearch then
+            local entry = selectedSearch
+            showFolderPicker(self, function(id) addHomeToFolder(id, entry) end)
+        else
+            alert("Pick a home in the list first.")
+        end
+    end)
+    add:SetAnchor(LEFT, visit, RIGHT, 10, 0)
+    local copyBtn = makeButton("HTF_SearchCopy", searchPanel, "Copy Info", 120, function()
+        if selectedSearch then
+            HTF.ShowCopy(selectedSearch.o, selectedSearch.c, selectedSearch.n, CURRENT_WORLD)
+        else
+            alert("Pick a home in the list first.")
+        end
+    end)
+    copyBtn:SetAnchor(LEFT, add, RIGHT, 10, 0)
+    local growBtn = makeButton("HTF_SearchGrow", searchPanel, "Grow Catalog", 150, function() HTF.GrowCatalog() end)
+    growBtn:SetAnchor(LEFT, copyBtn, RIGHT, 10, 0)
+
+    local hint = makeLabel("HTF_SearchHint", searchPanel,
+        "Dots: empty = not visited, red = visited, green = reworked since your visit. Search: @owner !award !gold !podium !houseborn !new !updated !visited !unvisited !revisit",
+        "ZoFontGameSmall", 0, 0)
+    hint:ClearAnchors()
+    hint:SetAnchor(BOTTOMLEFT, searchPanel, BOTTOMLEFT, 0, -2)
+    wideLabels[#wideLabels + 1] = hint
+
+    searchPanel:SetHandler("OnEffectivelyShown", function() HTF.RefreshSearch() end)
+end
+
+------------------------------------------------------------------------
+-- My Collections panel
+------------------------------------------------------------------------
+local folderRowMenu, homeRowMenu
+
+local function homeName(h)
+    if h.cn and h.cn ~= "" then return h.cn end
+    if h.n and h.n ~= "" then return h.n end
+    return "(" .. houseNameFor(h.c) .. ")"
+end
+
+-- text for a whole folder: sub-folders become headings
+HTF.folderListBuilders.build = function(folderId)
+    local top = col.folders[folderId]
+    if not top then return nil end
+    local out, count = {}, 0
+    local function walk(id, depth)
+        local f = col.folders[id]
+        if depth > 0 then
+            out[#out + 1] = ""
+            out[#out + 1] = string.rep("=", 2) .. " " .. f.name .. " " .. string.rep("=", 2)
+        end
+        local homes = {}
+        for _, h in pairs(f.homes) do homes[#homes + 1] = h end
+        table.sort(homes, function(a, b) return sortKey(homeName(a)) < sortKey(homeName(b)) end)
+        for _, h in ipairs(homes) do
+            local listingName = (h.n and h.n ~= "") and h.n or h.cn
+            local line1, line2 = streamText(h.o, h.c, listingName, h.w)
+            if h.unlisted then line1 = line1 .. (root.copyOneLine and "  (unlisted)" or "\n(currently unlisted)") end
+            out[#out + 1] = ""
+            out[#out + 1] = line1
+            if line2 ~= "" then out[#out + 1] = line2 end
+            count = count + 1
+        end
+        for _, child in ipairs(childFolders(id)) do walk(child, depth + 1) end
+    end
+    walk(folderId, 0)
+    table.remove(out, 1)   -- leading blank line
+    return top.name, table.concat(out, "\n"), count
+end
+
+local function collRowSetup(row, data)
+    row.data = data
+    if data.kind == "folder" then
+        local f = col.folders[data.id]
+        local arrow = f.open and "|t16:16:EsoUI/Art/Buttons/tree_open_up.dds|t " or "|t16:16:EsoUI/Art/Buttons/tree_closed_up.dds|t "
+        fillRow(row, arrow .. f.name .. "  |c999999(" .. folderHomeCount(data.id) .. ")|r", "", "", nil, data.depth, false, false, true)
+        row:GetNamedChild("Name"):SetColor(GOLD:UnpackRGBA())
+    else
+        local h = data.home
+        local nick = homeName(h)
+        nick = awardIcon(h.w or CURRENT_WORLD, h.o, h.c) .. nick
+        nick = statusDot(h.w or CURRENT_WORLD, h.o, h.c) .. nick
+        if isHere(h) then
+            local e = sv.catalog[keyFor(h.o, h.c)]
+            if e and isUpdated(e) then nick = nick .. badges({ f = e.f, pf = e.pf, fu = e.fu }) end
+        end
+        if h.note and h.note ~= "" then nick = nick .. "  |c999999(note)|r" end
+        fillRow(row, nick, houseNameFor(h.c), h.o, shortWorld(h.w or CURRENT_WORLD), data.depth, not isHere(h), h.unlisted)
+    end
+    if not row.htfCollInit then
+        row.htfCollInit = true
+        row:SetHandler("OnMouseEnter", function(self)
+            ZO_ScrollList_MouseEnter(collList, self)
+            if self.data.kind == "home" then showHomeTooltip(self, self.data.home) end
+        end)
+        row:SetHandler("OnMouseExit", function(self)
+            ZO_ScrollList_MouseExit(collList, self)
+            ClearTooltip(InformationTooltip)
+        end)
+        row:SetHandler("OnMouseDoubleClick", function(self)
+            if self.data.kind == "home" then HTF.VisitHome(self.data.home) end
+        end)
+        row:SetHandler("OnMouseUp", function(self, button, upInside)
+            if not upInside then return end
+            if button == MOUSE_BUTTON_INDEX_RIGHT then
+                if self.data.kind == "folder" then folderRowMenu(self) else homeRowMenu(self) end
+            elseif self.data.kind == "folder" then
+                local f = col.folders[self.data.id]
+                f.open = not f.open
+                HTF.RefreshCollections()
+            end
+        end)
+    end
+end
+
+function folderRowMenu(row)
+    local id = row.data.id
+    local f = col.folders[id]
+    ClearMenu()
+    AddMenuItem("Add the house I'm in here", function() HTF.AddCurrentHouse(row, id) end)
+    AddMenuItem("Copy folder list (for posts)", function() HTF.ShowFolderList(id) end)
+    AddMenuItem("New folder inside...", function()
+        askText("New Folder", "New folder inside \"" .. f.name .. "\":", "", function(txt)
+            if newFolder(txt, id) then HTF.RefreshCollections() end
+        end)
+    end)
+    AddMenuItem("Rename...", function()
+        askText("Rename Folder", "New name for \"" .. f.name .. "\":", f.name, function(txt)
+            txt = zo_strtrim(txt)
+            if txt ~= "" then f.name = txt; HTF.RefreshCollections() end
+        end)
+    end)
+    AddMenuItem("Move into another folder...", function()
+        zo_callLater(function()
+            ClearMenu()
+            AddMenuItem("(top level)", function() f.parent = 0; HTF.RefreshCollections() end)
+            for _, p in ipairs(folderPaths()) do
+                if p.id ~= id and not isDescendant(p.id, id) then
+                    AddMenuItem(string.rep("      ", p.depth) .. p.name, function()
+                        f.parent = p.id; col.folders[p.id].open = true; HTF.RefreshCollections()
+                    end)
+                end
+            end
+            ShowMenu(row)
+        end, 50)
+    end)
+    AddMenuItem("Delete folder", function()
+        confirm("Delete Folder", "Delete \"" .. f.name .. "\" and everything inside it (" ..
+            folderHomeCount(id) .. " homes)?", function()
+            deleteFolder(id); HTF.RefreshCollections()
+        end)
+    end)
+    ShowMenu(row)
+end
+
+function homeRowMenu(row)
+    local folderId, key, h = row.data.folderId, row.data.key, row.data.home
+    ClearMenu()
+    AddMenuItem(isHere(h) and "Visit" or ("Visit (log into " .. shortWorld(h.w) .. " first)"), function() HTF.VisitHome(h) end)
+    AddMenuItem("Copy info for stream", function()
+        local listingName = (h.n and h.n ~= "") and h.n or h.cn
+        HTF.ShowCopy(h.o, h.c, listingName, h.w)
+    end)
+    AddMenuItem("Rename entry...", function()
+        askText("Rename Entry", "Your name for this home (leave empty to use the listing name):", h.cn or "", function(txt)
+            h.cn = zo_strtrim(txt or ""); if h.cn == "" then h.cn = nil end
+            HTF.RefreshCollections()
+        end)
+    end)
+    AddMenuItem("Edit note...", function()
+        askText("Note", "Note for " .. homeName(h) .. ":", h.note or "", function(txt)
+            h.note = txt; HTF.RefreshCollections()
+        end)
+    end)
+    AddMenuItem("Add award...", function()
+        askText("Add Award", "Contest and placing, e.g. \"Houseborn 2025, Challenge, 1st\":", "", function(txt)
+            addMyAward(h.w or CURRENT_WORLD, h.o, h.c, txt); HTF.RefreshCollections(); HTF.RefreshSearch()
+        end)
+    end)
+    if hasMyAwards(h.w or CURRENT_WORLD, h.o, h.c) then
+        AddMenuItem("Clear my awards", function()
+            clearMyAwards(h.w or CURRENT_WORLD, h.o, h.c); HTF.RefreshCollections(); HTF.RefreshSearch()
+        end)
+    end
+    AddMenuItem("Also add to another folder...", function()
+        zo_callLater(function()
+            showFolderPicker(row, function(id) addHomeToFolder(id, h) end, nil)
+        end, 50)
+    end)
+    AddMenuItem("Move to another folder...", function()
+        zo_callLater(function()
+            showFolderPicker(row, function(id)
+                if id ~= folderId then
+                    addHomeToFolder(id, h)
+                    col.folders[folderId].homes[key] = nil
+                    HTF.RefreshCollections()
+                end
+            end, nil)
+        end, 50)
+    end)
+    AddMenuItem(h.unlisted and "Mark as listed again" or "Mark as unlisted", function()
+        if h.unlisted then h.unlisted, h.unlistedSince = nil, nil
+        else h.unlisted, h.unlistedSince = true, GetTimeStamp() end
+        HTF.RefreshCollections()
+    end)
+    AddMenuItem("Remove from this folder", function()
+        col.folders[folderId].homes[key] = nil
+        HTF.RefreshCollections()
+    end)
+    ShowMenu(row)
+end
+
+function HTF.RefreshCollections()
+    if not collList then return end
+    ZO_ScrollList_Clear(collList)
+    local dataList = ZO_ScrollList_GetDataList(collList)
+    local function walk(parentId, depth)
+        for _, id in ipairs(childFolders(parentId)) do
+            dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { kind = "folder", id = id, depth = depth })
+            local f = col.folders[id]
+            if f.open then
+                walk(id, depth + 1)
+                local homes = {}
+                for key, h in pairs(f.homes) do homes[#homes + 1] = { key = key, h = h } end
+                table.sort(homes, function(a, b) return sortKey(homeName(a.h)) < sortKey(homeName(b.h)) end)
+                for _, item in ipairs(homes) do
+                    dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE,
+                        { kind = "home", folderId = id, key = item.key, home = item.h, depth = depth + 1 })
+                end
+            end
+        end
+    end
+    walk(0, 0)
+    ZO_ScrollList_Commit(collList)
+    if HTF.collEmpty then HTF.collEmpty:SetHidden(next(col.folders) ~= nil) end
+end
+
+local function buildCollectionsPanel()
+    collPanel = makePanel("HTF_CollPanel", "My Collections")
+
+    local newBtn = makeButton("HTF_CollNew", collPanel, "New Folder", 125, function()
+        askText("New Folder", "Name for the new folder:", "", function(txt)
+            if newFolder(txt, 0) then HTF.RefreshCollections() end
+        end)
+    end)
+    newBtn:SetAnchor(TOPLEFT, collPanel, TOPLEFT, 0, 42)
+    local addHere = makeButton("HTF_CollAddHere", collPanel, "Add This House", 145, function(self)
+        HTF.AddCurrentHouse(self)
+    end)
+    addHere:SetAnchor(LEFT, newBtn, RIGHT, 10, 0)
+    local import = makeButton("HTF_CollImport", collPanel, "Import Favorites", 150, function() HTF.ImportFavorites() end)
+    import:SetAnchor(LEFT, addHere, RIGHT, 10, 0)
+    local checkBtn = makeButton("HTF_CollCheck", collPanel, "Check Listings", 145, function() HTF.CheckCollections() end)
+    checkBtn:SetAnchor(LEFT, import, RIGHT, 10, 0)
+
+    HTF.checkStatus = makeLabel("HTF_CollCheckStatus", collPanel, "", "ZoFontGameSmall", 0, 0)
+    HTF.checkStatus:ClearAnchors()
+    HTF.checkStatus:SetAnchor(TOPRIGHT, collPanel, TOPRIGHT, -10, 10)
+
+    makeHeaders(collPanel, 80, "SERVER")
+    collList = makeList("HTF_CollList", collPanel, 102, 44, collRowSetup)
+
+    HTF.collEmpty = makeLabel("HTF_CollEmpty", collPanel,
+        "No folders yet. Press New Folder to start - e.g. \"Holidays\", then right-click it to add \"Christmas\" inside.",
+        "ZoFontGame", 0, 110)
+    wideLabels[#wideLabels + 1] = HTF.collEmpty
+
+    local hint = makeLabel("HTF_CollHint", collPanel,
+        "Click a folder to open/close. Right-click for options. Double-click to visit. Check Listings searches each saved owner to spot homes that were unlisted.",
+        "ZoFontGameSmall", 0, 0)
+    hint:ClearAnchors()
+    hint:SetAnchor(BOTTOMLEFT, collPanel, BOTTOMLEFT, 0, -2)
+    wideLabels[#wideLabels + 1] = hint
+
+    collPanel:SetHandler("OnEffectivelyShown", function() HTF.RefreshCollections() end)
+end
+
+------------------------------------------------------------------------
+-- Contest Winners panel: built from HomeTourFinderAwards.lua + imported results
+------------------------------------------------------------------------
+-- "☠️🏆 CHALLENGE MODE WINNERS ❖" -> "Challenge". ESO's %w can count emoji bytes as
+-- letters, so non-ASCII bytes are removed explicitly first.
+local function cleanHeading(h)
+    h = tostring(h or ""):gsub("[\128-\255]", " ")
+    h = h:gsub("[^%a%d%s']", " ")
+    h = " " .. h:lower() .. " "
+    for _, w in ipairs({ "winners", "winner", "mode", "contest", "mentions", "mention", "special" }) do
+        h = h:gsub("%s" .. w .. "%s", " ")
+    end
+    h = zo_strtrim(h:gsub("%s+", " "))
+    h = h:gsub("(%a)([%w']*)", function(a, b) return a:upper() .. b end)
+    return h
+end
+HTF.CleanHeading = cleanHeading
+
+local awardList
+local houseIdByName   -- loose house name -> house id (built on first use)
+
+local function houseIdForName(name)
+    if not houseIdByName then
+        houseIdByName = {}
+        for id = 1, 400 do
+            local c = safe(GetCollectibleIdForHouse, id)
+            if c and c ~= 0 then
+                local n = safe(GetCollectibleName, c)
+                if n and n ~= "" then houseIdByName[looseHouse(zo_strformat and zo_strformat("<<1>>", n) or n)] = id end
+            end
+        end
+    end
+    return houseIdByName[looseHouse(name)]
+end
+
+-- one flat list of winners: { contest, cat, r, m, o, w, id, h, t, imported }
+local function allWinners()
+    local out = {}
+    for _, a in ipairs(HTF.awardsData or {}) do
+        out[#out + 1] = { contest = a.a, cat = a.cat, r = a.r, m = a.m, o = a.o, w = a.w,
+            id = a.id or houseIdForName(a.h), h = a.h, t = a.t }
+    end
+    for key, contest in pairs(root.importedAwards or {}) do
+        for _, a in ipairs(contest.list or {}) do
+            out[#out + 1] = { contest = contest.name, cat = a.cat, r = a.r, m = a.m, o = a.o, w = a.w,
+                id = a.id, h = a.h, t = a.t, imported = key }
+        end
+    end
+    return out
+end
+
+local function winnerC(e)
+    return e.id and safe(GetCollectibleIdForHouse, e.id) or nil
+end
+
+local function winnerHouse(e)
+    local c = winnerC(e)
+    local n = c and houseNameFor(c) or ""
+    if n == "" then n = e.h or "" end
+    return n
+end
+
+local function awardGroupOpen(key)
+    root.awardOpen = root.awardOpen or {}
+    return root.awardOpen[key] == true
+end
+
+-- groups: contest (newest first) -> category in posted order, mentions last
+local function awardTree()
+    local contests, order = {}, {}
+    for _, e in ipairs(allWinners()) do
+        local ct = contests[e.contest]
+        if not ct then
+            ct = { name = e.contest, groups = {}, gorder = {}, imported = e.imported, n = 0 }
+            contests[e.contest] = ct
+            order[#order + 1] = e.contest
+        end
+        local cat = e.cat
+        if e.imported and cat then cat = cleanHeading(cat) end
+        local g = e.m and "Special Mentions" or (cat and cat ~= "" and cat or "Winners")
+        if not ct.groups[g] then ct.groups[g] = {}; ct.gorder[#ct.gorder + 1] = g end
+        table.insert(ct.groups[g], e)
+        ct.n = ct.n + 1
+    end
+    table.sort(order, function(a, b) return a:lower() > b:lower() end)
+    for _, ct in pairs(contests) do
+        -- others keep their posted order, mentions go last
+        local reordered, hasMentions = {}, false
+        for _, g in ipairs(ct.gorder) do
+            if g == "Special Mentions" then hasMentions = true else reordered[#reordered + 1] = g end
+        end
+        if hasMentions then reordered[#reordered + 1] = "Special Mentions" end
+        ct.gorder = reordered
+        for _, list in pairs(ct.groups) do
+            table.sort(list, function(x, y)
+                if (x.r or 99) ~= (y.r or 99) then return (x.r or 99) < (y.r or 99) end
+                if (x.m or "") ~= (y.m or "") then return (x.m or "") < (y.m or "") end
+                return (x.o or ""):lower() < (y.o or ""):lower()
+            end)
+        end
+    end
+    return contests, order
+end
+
+local function winnerLines(e)
+    local c = winnerC(e)
+    local title = e.t
+    if c then return streamText(e.o, c, title, e.w) end
+    local l1 = root.copyOneLine and string.format('"%s" by %s - %s (%s)', title or "", e.o, e.h or "", serverLabel(e.w))
+        or string.format("Builder: %s\nHouse: %s\nServer: %s\nTitle: %s", e.o, e.h or "", serverLabel(e.w), title or "")
+    return l1, ""
+end
+
+local function contestListText(ct)
+    local out = {}
+    for _, g in ipairs(ct.gorder) do
+        out[#out + 1] = ""
+        out[#out + 1] = "== " .. g .. " =="
+        for _, e in ipairs(ct.groups[g]) do
+            local l1, l2 = winnerLines(e)
+            out[#out + 1] = ""
+            out[#out + 1] = (e.r and ordinal(e.r) or e.m or "")
+            out[#out + 1] = l1
+            if l2 ~= "" then out[#out + 1] = l2 end
+        end
+    end
+    table.remove(out, 1)
+    return ct.name, table.concat(out, "\n"), ct.n
+end
+
+function HTF.RefreshAwards()
+    if not awardList then return end
+    ZO_ScrollList_Clear(awardList)
+    local dataList = ZO_ScrollList_GetDataList(awardList)
+    local contests, order = awardTree()
+    for _, name in ipairs(order) do
+        local ct = contests[name]
+        local ckey = "c|" .. name
+        dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { kind = "contest", key = ckey, ct = ct, depth = 0 })
+        if awardGroupOpen(ckey) then
+            for _, g in ipairs(ct.gorder) do
+                local gkey = ckey .. "|" .. g
+                dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { kind = "group", key = gkey, name = g, n = #ct.groups[g], depth = 1 })
+                if awardGroupOpen(gkey) then
+                    for _, e in ipairs(ct.groups[g]) do
+                        dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { kind = "winner", e = e, depth = 2 })
+                    end
+                end
+            end
+        end
+    end
+    ZO_ScrollList_Commit(awardList)
+    if HTF.awardEmpty then HTF.awardEmpty:SetHidden(#order > 0) end
+end
+
+-- Contest Winners columns: title gets the room the server column ("NA") doesn't need,
+-- plus a third of the house column.
+local function awardCols()
+    local shift = math.floor(COLS.house * 0.35)
+    local serverW = 34
+    local extra = COLS.count - serverW
+    return {
+        nameW = COLS.name + shift + extra,
+        houseX = 6 + COLS.name + COLS.gap + shift + extra,
+        houseW = COLS.house - shift,
+        ownerW = COLS.owner,
+        serverW = serverW,
+    }
+end
+
+local function layoutAwardHeaders()
+    local h = headerLabels[awardPanel]
+    if not h then return end
+    local g = awardCols()
+    for _, l in ipairs(h) do l:ClearAnchors() end
+    h[1]:SetAnchor(TOPLEFT, awardPanel, TOPLEFT, 6, h.y)
+    h[2]:SetAnchor(TOPLEFT, awardPanel, TOPLEFT, g.houseX, h.y)
+    h[3]:SetAnchor(TOPLEFT, awardPanel, TOPLEFT, g.houseX + g.houseW + COLS.gap, h.y)
+    h[4]:SetAnchor(TOPRIGHT, awardPanel, TOPLEFT, g.houseX + g.houseW + COLS.gap + g.ownerW + COLS.gap + g.serverW, h.y)
+end
+HTF.LayoutAwardHeaders = layoutAwardHeaders
+
+local function arrow(open)
+    return open and "|t16:16:EsoUI/Art/Buttons/tree_open_up.dds|t " or "|t16:16:EsoUI/Art/Buttons/tree_closed_up.dds|t "
+end
+
+local function winnerAsHome(e)
+    return { o = e.o, c = winnerC(e), w = e.w, n = e.t or "" }
+end
+
+local function awardRowMenu(row)
+    local d = row.data
+    ClearMenu()
+    if d.kind == "winner" then
+        local e, c = d.e, winnerC(d.e)
+        if c then
+            local here = (e.w == CURRENT_WORLD)
+            AddMenuItem(here and "Visit" or ("Visit (log into " .. shortWorld(e.w) .. " first)"), function()
+                HTF.VisitHome(winnerAsHome(e))
+            end)
+            AddMenuItem("Copy info for stream", function() HTF.ShowCopy(e.o, c, e.t, e.w) end)
+            AddMenuItem("Add to collection...", function()
+                zo_callLater(function() showFolderPicker(row, function(id) addHomeToFolder(id, winnerAsHome(e)) end) end, 50)
+            end)
+        else
+            AddMenuItem("(no house number for this entry - can't visit)", function() end)
+        end
+    elseif d.kind == "contest" then
+        local ct = d.ct
+        AddMenuItem("Copy contest list (for posts)", function() HTF.ShowTextList(function() return contestListText(ct) end) end)
+        if ct.imported then
+            AddMenuItem("Rename...", function()
+                askText("Rename Contest", "New name for \"" .. ct.name .. "\":", ct.name, function(txt)
+                    txt = zo_strtrim(txt or "")
+                    if txt == "" or txt == ct.name then return end
+                    local old = root.importedAwards[ct.imported]
+                    if not old then return end
+                    local newKey = string.lower(txt)
+                    root.importedAwards[ct.imported] = nil
+                    local target = root.importedAwards[newKey]
+                    if target and target ~= old then
+                        -- a contest with that name exists: merge into it
+                        for _, a in ipairs(old.list) do target.list[#target.list + 1] = a end
+                    else
+                        old.name = txt
+                        root.importedAwards[newKey] = old
+                    end
+                    root.awardOpen = root.awardOpen or {}
+                    root.awardOpen["c|" .. txt] = true
+                    if HTF.lastImportName == ct.name then HTF.lastImportName = txt end
+                    HTF.BuildAwardIndex(); HTF.RefreshAwards(); HTF.RefreshSearch(); HTF.RefreshCollections()
+                end)
+            end)
+            AddMenuItem("Remove this imported contest", function()
+                confirm("Remove Contest", "Remove the imported \"" .. ct.name .. "\" results? (Re-import any time.)", function()
+                    root.importedAwards[ct.imported] = nil
+                    HTF.BuildAwardIndex(); HTF.RefreshAwards(); HTF.RefreshSearch(); HTF.RefreshCollections()
+                end)
+            end)
+        end
+    end
+    ShowMenu(row)
+end
+
+local function awardRowSetup(row, data)
+    row.data = data
+    if data.kind == "contest" then
+        local tag = data.ct.imported and "  |c999999(imported)|r" or ""
+        fillRow(row, arrow(awardGroupOpen(data.key)) .. data.ct.name .. "  |c999999(" .. data.ct.n .. ")|r" .. tag, "", "", nil, 0, false, false, true)
+        row:GetNamedChild("Name"):SetColor(GOLD:UnpackRGBA())
+    elseif data.kind == "group" then
+        fillRow(row, arrow(awardGroupOpen(data.key)) .. data.name .. "  |c999999(" .. data.n .. ")|r", "", "", nil, 1, false, false, true)
+        row:GetNamedChild("Name"):SetColor(GOLD:UnpackRGBA())
+    else
+        local e = data.e
+        local tier = e.r and tierForPlace(e.r) or TIER_MENTION
+        local t = TIERS[tier]
+        local icon = string.format("|c%s|t18:18:%s:inheritcolor|t|r", t.col, AWARD_ICON)
+        local place = e.r and ordinal(e.r) or e.m
+        local name = icon .. "|c" .. t.col .. place .. "|r " .. ((e.t and e.t ~= "") and e.t or "(untitled)")
+        local c = winnerC(e)
+        if c then name = statusDot(e.w, e.o, c):gsub(" $", "") .. name end
+        fillRow(row, name, winnerHouse(e), e.o, shortWorld(e.w), 1, e.w ~= CURRENT_WORLD, false)
+        local g = awardCols()
+        local nameL, houseL = row:GetNamedChild("Name"), row:GetNamedChild("House")
+        local ownerL, countL = row:GetNamedChild("Owner"), row:GetNamedChild("Count")
+        nameL:SetWidth(g.nameW - 22)
+        houseL:ClearAnchors(); houseL:SetAnchor(LEFT, row, LEFT, g.houseX, 0); houseL:SetWidth(g.houseW)
+        ownerL:SetWidth(g.ownerW)
+        countL:SetWidth(g.serverW)
+    end
+    if not row.htfAwardInit then
+        row.htfAwardInit = true
+        row:SetHandler("OnMouseEnter", function(self)
+            ZO_ScrollList_MouseEnter(awardList, self)
+            local d = self.data
+            if d.kind == "winner" then
+                local c = winnerC(d.e)
+                local e = d.e
+                local head = string.format('%s - "%s"\n%s, %s', e.r and (ordinal(e.r) .. " place") or e.m, e.t or "", e.o, winnerHouse(e))
+                local lines = { head }
+                if c then for _, l in ipairs(visitTooltipLines(e.w, e.o, c)) do lines[#lines + 1] = l end end
+                if d.e.w ~= CURRENT_WORLD then lines[#lines + 1] = "On the " .. shortWorld(d.e.w) .. " server - log in there to visit." end
+                if not c then lines[#lines + 1] = "No house number known for this entry." end
+                showAwardsTooltip(self, nil, lines)
+            end
+        end)
+        row:SetHandler("OnMouseExit", function(self)
+            ZO_ScrollList_MouseExit(awardList, self)
+            ClearTooltip(InformationTooltip)
+        end)
+        row:SetHandler("OnMouseDoubleClick", function(self)
+            if self.data.kind == "winner" and winnerC(self.data.e) then HTF.VisitHome(winnerAsHome(self.data.e)) end
+        end)
+        row:SetHandler("OnMouseUp", function(self, button, upInside)
+            if not upInside then return end
+            if button == MOUSE_BUTTON_INDEX_RIGHT then
+                awardRowMenu(self)
+            elseif self.data.kind ~= "winner" then
+                root.awardOpen = root.awardOpen or {}
+                root.awardOpen[self.data.key] = not awardGroupOpen(self.data.key)
+                HTF.RefreshAwards()
+            end
+        end)
+    end
+end
+
+------------------------------------------------------------------------
+-- Import results: paste a results post (Discord/forum). Reads each
+--   /script JumpToSpecificHouse("@name", 110)
+-- line as one winner, using the lines above it for placing, server, house, title,
+-- category ("... WINNERS" headings) and special mentions ("Mention: ...").
+------------------------------------------------------------------------
+
+function HTF.ParseResults(text)
+    local list = {}
+    local cat, mention, place, lastPlace, server, house, title
+    for raw in (text .. "\n"):gmatch("([^\n]*)\n") do
+        local line = zo_strtrim(raw)
+        local lower = line:lower()
+        local o, id = line:match('JumpToSpecificHouse%s*%(%s*"(@[^"]+)"%s*,%s*(%d+)%s*%)')
+        if o then
+            local r = nil
+            if not mention then r = place or ((lastPlace or 0) + 1) end
+            list[#list + 1] = { o = o, id = tonumber(id), w = server or CURRENT_WORLD, h = house, t = title,
+                cat = (not mention) and cat or nil, r = r, m = mention }
+            if r then lastPlace = r end
+            place, server, house, title = nil, nil, nil, nil
+        elseif lower:find("mention") and #line < 80 then
+            if line:find(":") then
+                -- "Mention: Rising Stars" -> "Rising Star"
+                mention = cleanHeading(line:match(":%s*(.+)$") or "")
+                mention = mention:gsub("s$", "")
+            else
+                -- "HONOURABLE MENTIONS" -> "Honourable Mention"
+                mention = cleanHeading(line)
+                mention = (mention ~= "") and (mention .. " Mention") or ""
+            end
+            if mention == "" then mention = "Special Mention" end
+        elseif lower:find("winners") then
+            local h = cleanHeading(line)
+            if h ~= "" then cat = h end
+            mention, lastPlace = nil, nil
+        elseif line:match('^["\226]') and not title and line:match('^["\226\128\156]+(.-)["\226\128\157]') then
+            -- "Sky Pirates" plus any emoji after the closing quote
+            title = line:match('^["\226\128\156]+(.-)["\226\128\157]')
+        elseif line:upper():match("%f[%a]PC%s*[/%-]?%s*[NE][AU]%f[%A]") or line:upper():match("^[NE][AU]%f[%A]") or line:upper():match("%s[NE][AU]$") then
+            -- "PC NA Merryvine Estate", "Highhallow Hold PC EU", "PC/EU ...", "... EU"
+            local up = line:upper()
+            local sv = up:match("PC%s*[/%-]?%s*([NE][AU])%f[%A]") or up:match("^([NE][AU])%f[%A]") or up:match("%s([NE][AU])$")
+            server = (sv == "EU") and "EU Megaserver" or "NA Megaserver"
+            local rest = line:gsub("[Pp][Cc]%s*[/%-]?%s*[NnEe][AaUu]%f[%A]", ""):gsub("^%s*[NnEe][AaUu]%f[%A]", ""):gsub("%s[NnEe][AaUu]$", "")
+            rest = zo_strtrim(rest:gsub("%s+", " "))
+            if rest ~= "" then house = rest end
+        elseif line:match("^%d+") and #line < 12 then
+            place = tonumber(line:match("^(%d+)"))
+        elseif line:find("\240\159\148\159", 1, true) then   -- keycap 10 emoji
+            place = 10
+        end
+    end
+    return list
+end
+
+local importWin, importEdit, importName
+local function buildImportWindow()
+    importWin = WINDOW_MANAGER:CreateTopLevelWindow("HTF_ImportWindow")
+    importWin:SetDimensions(720, 560)
+    importWin:SetAnchor(CENTER, GuiRoot, CENTER, 0, -40)
+    importWin:SetHidden(true)
+    importWin:SetMouseEnabled(true)
+    importWin:SetMovable(true)
+    importWin:SetClampedToScreen(true)
+    importWin:SetDrawLayer(DL_OVERLAY)
+    importWin:SetDrawTier(DT_HIGH)
+    local bg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportWindowBG", importWin, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(importWin)
+    local t = makeLabel("HTF_ImportTitle", importWin, "Import contest results", "ZoFontGameBold", 14, 10)
+    t:SetColor(GOLD:UnpackRGBA())
+    makeLabel("HTF_ImportNameLabel", importWin, "Contest name (e.g. \"DDA Monthly March 2027\"):", "ZoFontGameSmall", 14, 40)
+    local nbg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportNameBG", importWin, "ZO_EditBackdrop")
+    nbg:SetAnchor(TOPLEFT, importWin, TOPLEFT, 14, 60)
+    nbg:SetDimensions(400, 28)
+    importName = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportName", nbg, "ZO_DefaultEditForBackdrop")
+    importName:SetMaxInputChars(80)
+    makeLabel("HTF_ImportHint", importWin,
+        "Paste one results post below (Ctrl+V). Several threads? Import each with the same contest name - they add up.",
+        "ZoFontGameSmall", 14, 96)
+    local ebg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportEditBG", importWin, "ZO_EditBackdrop")
+    ebg:SetAnchor(TOPLEFT, importWin, TOPLEFT, 14, 120)
+    ebg:SetAnchor(BOTTOMRIGHT, importWin, BOTTOMRIGHT, -14, -50)
+    importEdit = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportEdit", ebg, "ZO_DefaultEditMultiLineForBackdrop")
+    importEdit:SetMaxInputChars(30000)
+    importEdit:SetHandler("OnEscape", function() importWin:SetHidden(true) end)
+    local close = makeButton("HTF_ImportClose", importWin, "Cancel", 120, function() importWin:SetHidden(true) end)
+    close:SetAnchor(BOTTOMRIGHT, importWin, BOTTOMRIGHT, -14, -10)
+    local go = makeButton("HTF_ImportGo", importWin, "Import", 140, function() HTF.DoImport() end)
+    go:SetAnchor(RIGHT, close, LEFT, -10, 0)
+end
+
+function HTF.ShowImport()
+    if not importWin then buildImportWindow() end
+    importName:SetText(HTF.lastImportName or "")
+    importEdit:SetText("")
+    importWin:SetHidden(false)
+    zo_callLater(function() importName:TakeFocus() end, 50)
+end
+
+function HTF.DoImport()
+    local name = zo_strtrim(importName:GetText() or "")
+    if name == "" then alert("Give the contest a name first.") return end
+    HTF.lastImportName = name
+    local list = HTF.ParseResults(importEdit:GetText() or "")
+    if #list == 0 then
+        alert("No winners found - the post needs /script JumpToSpecificHouse(\"@name\", number) lines.")
+        return
+    end
+    root.importedAwards = root.importedAwards or {}
+    local key = string.lower(name)
+    local contest = root.importedAwards[key]
+    local added, skipped = 0, 0
+    if contest then
+        -- add to the contest (one thread at a time), skipping repeats
+        -- same winner again: refresh their details (fixes e.g. a wrong server); new winners are added
+        local at = {}
+        for i, a in ipairs(contest.list) do at[normOwner(a.o) .. "|" .. tostring(a.id) .. "|" .. tostring(a.m or a.r)] = i end
+        for _, a in ipairs(list) do
+            local k = normOwner(a.o) .. "|" .. tostring(a.id) .. "|" .. tostring(a.m or a.r)
+            if at[k] then contest.list[at[k]] = a; skipped = skipped + 1
+            else contest.list[#contest.list + 1] = a; at[k] = #contest.list; added = added + 1 end
+        end
+    else
+        root.importedAwards[key] = { name = name, list = list, added = GetTimeStamp() }
+        added = #list
+    end
+    root.awardOpen = root.awardOpen or {}
+    root.awardOpen["c|" .. name] = true
+    importWin:SetHidden(true)
+    HTF.BuildAwardIndex()
+    HTF.RefreshAwards(); HTF.RefreshSearch(); HTF.RefreshCollections()
+    local total = #root.importedAwards[key].list
+    msg(string.format("imported %d winners for \"%s\"%s (%d in total).", added, name,
+        skipped > 0 and string.format(", %d updated", skipped) or "", total))
+end
+
+local function buildAwardPanel()
+    awardPanel = makePanel("HTF_AwardPanel", "Contest Winners")
+    local imp = makeButton("HTF_AwardImport", awardPanel, "Import Results", 160, function() HTF.ShowImport() end)
+    imp:SetAnchor(TOPLEFT, awardPanel, TOPLEFT, 0, 42)
+    makeHeaders(awardPanel, 80, "SERVER")
+    awardList = makeList("HTF_AwardList", awardPanel, 102, 44, awardRowSetup)
+    HTF.awardEmpty = makeLabel("HTF_AwardEmpty", awardPanel, "No contest results yet. Press Import Results to paste a results post.", "ZoFontGame", 0, 110)
+    wideLabels[#wideLabels + 1] = HTF.awardEmpty
+    local hint = makeLabel("HTF_AwardHint", awardPanel,
+        "Click a contest or category to open it. Double-click a winner to visit. Right-click for Copy info, Add to collection, or Copy contest list.",
+        "ZoFontGameSmall", 0, 0)
+    hint:ClearAnchors()
+    hint:SetAnchor(BOTTOMLEFT, awardPanel, BOTTOMLEFT, 0, -2)
+    wideLabels[#wideLabels + 1] = hint
+    awardPanel:SetHandler("OnEffectivelyShown", function() HTF.RefreshAwards() end)
+end
+
+------------------------------------------------------------------------
+-- Group & Activity Finder menu entries (under HOME TOURS)
+------------------------------------------------------------------------
+-- Place the panels where Home Tours shows its own results: right of the category list,
+-- top level with the UserID header, as wide as the screen allows (max 720).
+local function anchorPanelsToMenu()
+    local gm = GROUP_MENU_KEYBOARD
+    local cats = gm and gm.categoriesControl
+    local header = gm and gm.headerControl
+    for _, p in ipairs({ searchPanel, collPanel, awardPanel }) do
+        p:ClearAnchors()
+        if cats then
+            local left = (cats:GetRight() or 0) + 30
+            local top = header and header:GetTop() or cats:GetTop() or 100
+            local bottom = cats:GetBottom() or (GuiRoot:GetHeight() - 80)
+            local width = GuiRoot:GetWidth() - left - 30
+            if width > 720 then width = 720 end
+            if width < 480 then width = 480 end
+            p:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
+            p:SetDimensions(width, bottom - top)
+        else
+            p:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+        end
+    end
+    HTF.ApplyLayout(searchPanel:GetWidth() or 720)
+end
+
+function HTF.ApplyLayout(width)
+    computeCols(width)
+    layoutHeaders(searchPanel)
+    layoutHeaders(collPanel)
+    layoutHeaders(awardPanel)
+    layoutAwardHeaders()
+    for _, l in ipairs(wideLabels) do l:SetWidth(width - 10) end
+    if searchPanel and not searchPanel:IsHidden() then HTF.RefreshSearch() end
+    if collPanel and not collPanel:IsHidden() then HTF.RefreshCollections() end
+    if awardPanel and not awardPanel:IsHidden() then HTF.RefreshAwards() end
+end
+HTF.AnchorPanels = anchorPanelsToMenu
+
+local function insertMenuEntries()
+    if HTF.menuReady then return true end
+    local gm = GROUP_MENU_KEYBOARD
+    if not gm or type(gm.nodeList) ~= "table" or not gm.navigationTree then return false end
+
+    HTF.searchFragment = ZO_FadeSceneFragment:New(searchPanel)
+    HTF.collFragment = ZO_FadeSceneFragment:New(collPanel)
+    HTF.awardFragment = ZO_FadeSceneFragment:New(awardPanel)
+
+    local names, parent = {}, nil
+    for _, node in ipairs(gm.nodeList) do
+        local nm = tostring(node.name or "")
+        names[#names + 1] = nm
+        if not parent and node.children and nm:lower():find("tour", 1, true) then parent = node end
+    end
+    root.diag = root.diag or {}
+    root.diag.menu = { topLevel = names, foundHomeTours = parent ~= nil }
+
+    local searchEntry = { name = "Name Search", categoryFragment = HTF.searchFragment }
+    local collEntry = { name = "My Collections", categoryFragment = HTF.collFragment }
+    local awardEntry = { name = "Contest Winners", categoryFragment = HTF.awardFragment }
+
+    if parent then
+        local maxP = 0
+        for _, c in ipairs(parent.children) do
+            if type(c.priority) == "number" and c.priority > maxP then maxP = c.priority end
+        end
+        searchEntry.priority = maxP + 1
+        collEntry.priority = maxP + 2
+        awardEntry.priority = maxP + 3
+        table.insert(parent.children, searchEntry)
+        table.insert(parent.children, collEntry)
+        table.insert(parent.children, awardEntry)
+        HTF.menuReady = true   -- entries exist from here on, even if the rebuild below hiccups
+        -- Some addon categories (e.g. AutoInvite) have no priority, which crashes ZO's
+        -- rebuild when it compares priorities. Give them one, and clear the stale lookup.
+        local function fixPriorities(list, base)
+            for i, node in ipairs(list) do
+                if type(node.priority) ~= "number" then node.priority = base + i end
+                if node.children then fixPriorities(node.children, base) end
+            end
+        end
+        fixPriorities(gm.nodeList, 100000)
+        gm.categoryFragmentToNodeLookup = {}
+        gm.navigationTree:Reset()
+        gm:AddCategoryTreeNodes(gm.nodeList)
+        gm.navigationTree:Commit()
+    else
+        searchEntry.priority, collEntry.priority, awardEntry.priority = 1, 2, 3
+        gm:AddCategory({
+            name = "Houser's Compendium",
+            priority = 100000,
+            normalIcon = "EsoUI/Art/Collections/collections_tabIcon_housing_up.dds",
+            pressedIcon = "EsoUI/Art/Collections/collections_tabIcon_housing_down.dds",
+            mouseoverIcon = "EsoUI/Art/Collections/collections_tabIcon_housing_over.dds",
+            children = { searchEntry, collEntry, awardEntry },
+        })
+    end
+    HTF.menuReady = true
+    return true
+end
+
+-- stand-alone fallback if the menu could not be extended
+local function toggleStandalone(panel)
+    for _, p in ipairs({ searchPanel, collPanel, awardPanel }) do
+        if p ~= panel then p:SetHidden(true) end
+    end
+    panel.bg:SetHidden(false)
+    panel:ClearAnchors()
+    panel:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+    panel:SetMovable(true)
+    local show = panel:IsHidden()
+    panel:SetHidden(not show)
+    if show then SetGameCameraUIMode(true) end
+end
+
+local function open(which)
+    local panel, fragment = searchPanel, HTF.searchFragment
+    if which == "collections" then panel, fragment = collPanel, HTF.collFragment end
+    if which == "awards" then panel, fragment = awardPanel, HTF.awardFragment end
+    if HTF.menuReady and fragment and GROUP_MENU_KEYBOARD then
+        GROUP_MENU_KEYBOARD:ShowCategory(fragment)
+    else
+        toggleStandalone(panel)
+    end
+end
+
+------------------------------------------------------------------------
+-- startup
+------------------------------------------------------------------------
+local function onPlayerActivated()
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "Activated", EVENT_PLAYER_ACTIVATED)
+    zo_callLater(function()
+        local ok, err = pcall(insertMenuEntries)
+        if not ok then
+            root.diag = root.diag or {}
+            root.diag.menuError = tostring(err)
+            if not HTF.menuReady then
+                msg("couldn't add the Home Tours menu entries - use /htf instead, and tell Claude.")
+            end
+        end
+        pcall(anchorPanelsToMenu)
+        if KEYBOARD_GROUP_MENU_SCENE and not HTF.sceneHooked then
+            HTF.sceneHooked = true
+            KEYBOARD_GROUP_MENU_SCENE:RegisterCallback("StateChange", function(_, newState)
+                if newState == SCENE_SHOWING then pcall(anchorPanelsToMenu) end
+            end)
+        end
+    end, 1500)
+end
+
+local function onLoaded(_, addonName)
+    if addonName ~= NAME then return end
+    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
+
+    HomeTourFinder_SV = HomeTourFinder_SV or {}
+    root = HomeTourFinder_SV
+    CURRENT_WORLD = GetWorldName() or "default"
+    root.worlds = root.worlds or {}
+    root.collections = root.collections or {}
+    col = root.collections
+    col.folders = col.folders or {}
+    col.nextFolderId = col.nextFolderId or 1
+
+    -- migrate the v1.0 layout (one table per server, folders inside it)
+    local oldKeys = {}
+    for k, v in pairs(root) do
+        if type(v) == "table" and k ~= "worlds" and k ~= "collections" and k ~= "diag" and v.catalog then
+            oldKeys[#oldKeys + 1] = k
+        end
+    end
+    for _, w in ipairs(oldKeys) do
+        local old = root[w]
+        root.worlds[w] = root.worlds[w] or { catalog = old.catalog, favoriteKeys = old.favoriteKeys }
+        local idMap = {}
+        for oldId, f in pairs(old.folders or {}) do
+            idMap[oldId] = col.nextFolderId
+            col.nextFolderId = col.nextFolderId + 1
+        end
+        for oldId, f in pairs(old.folders or {}) do
+            local homes = {}
+            for _, h in pairs(f.homes or {}) do
+                h.w = h.w or w
+                homes[homeKey(h.w, h.o, h.c)] = h
+            end
+            col.folders[idMap[oldId]] = { name = f.name, open = f.open, homes = homes,
+                parent = (f.parent and f.parent ~= 0 and idMap[f.parent]) or 0 }
+        end
+        root[w] = nil
+    end
+
+    root.worlds[CURRENT_WORLD] = root.worlds[CURRENT_WORLD] or {}
+    sv = root.worlds[CURRENT_WORLD]
+    sv.catalog = sv.catalog or {}
+
+    HTF.awardsData = HomeTourFinder_Awards or {}
+    HTF.BuildAwardIndex()
+    root.version = VERSION
+    root.diag = nil
+    -- when this addon started collecting (earliest first-seen), for the NEW badge
+    if not root.since then
+        local earliest = GetTimeStamp()
+        for _, wd in pairs(root.worlds) do
+            for _, e in pairs(wd.catalog or {}) do
+                if e.fs and e.fs < earliest then earliest = e.fs end
+            end
+        end
+        root.since = earliest
+    end
+    HTF.sortNewest = root.sortNewest and true or false
+
+    registerDialogs()
+    buildSearchPanel()
+    if HTF.sortBtn then HTF.sortBtn:SetText(HTF.sortNewest and "Sort: Newest" or "Sort: A-Z") end
+    buildCollectionsPanel()
+    buildAwardPanel()
+    HTF.ApplyLayout(720)
+
+    if EVENT_HOUSE_TOURS_SEARCH_COMPLETE then
+        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_HOUSE_TOURS_SEARCH_COMPLETE, onSearchComplete)
+    end
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Activated", EVENT_PLAYER_ACTIVATED, onPlayerActivated)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Visit", EVENT_PLAYER_ACTIVATED, function() pcall(recordVisit) end)
+end
+
+local function slash(arg)
+    arg = string.lower(zo_strtrim(arg or ""))
+    if arg == "c" or arg == "col" or arg == "collections" then
+        open("collections")
+    elseif arg == "w" or arg == "winners" or arg == "awards" then
+        open("awards")
+    elseif arg == "import" then
+        HTF.ShowImport()
+    elseif arg == "add" then
+        HTF.AddCurrentHouse(collPanel)
+    elseif arg == "check" then
+        HTF.CheckCollections()
+    elseif arg == "grow" then
+        HTF.GrowCatalog()
+    elseif arg == "copy" then
+        local home = currentHouse()
+        if home then
+            HTF.ShowCopy(home.o, home.c, home.n, CURRENT_WORLD)
+        else
+            alert("Go inside a home first - /htf copy copies the house you're standing in.")
+        end
+    else
+        open("search")
+    end
+end
+
+SLASH_COMMANDS["/htf"] = slash
+SLASH_COMMANDS["/compendium"] = slash
+
+EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, onLoaded)

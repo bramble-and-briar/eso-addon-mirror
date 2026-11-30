@@ -170,7 +170,7 @@ local function RegisterDialog(screen)
         end, 0)
     end
 
-    KelaRegisterGamepadDialog(DIALOG_NAME,
+    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
     {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         title = { text = KELA_RECIPE_FILTER_TITLE },
@@ -249,11 +249,11 @@ local function RegisterDialog(screen)
         end,
         parametricList = {},
         blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(DIALOG_NAME),
+        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
     })
 end
 
-function KelaSetupRecipeFilters()
+function KelaPadUI.SetupRecipeFilters()
     if initialized then
         return
     end
@@ -264,7 +264,7 @@ function KelaSetupRecipeFilters()
         if not retryRegistered then
             retryRegistered = true
             EVENT_MANAGER:RegisterForEvent(RETRY_EVENT_NAME, EVENT_CRAFTING_STATION_INTERACT, function()
-                zo_callLater(KelaSetupRecipeFilters, 0)
+                zo_callLater(KelaPadUI.SetupRecipeFilters, 0)
             end)
         end
         return
@@ -275,7 +275,9 @@ function KelaSetupRecipeFilters()
         retryRegistered = false
     end
     RegisterDialog(screen)
-    SecurePostHook(PROVISIONER_MANAGER, "GetRecipeListData", function(manager, craftingType)
+    -- On the class rather than the PROVISIONER_MANAGER object, so other add-ons'
+    -- class hooks on GetRecipeListData still run.
+    SecurePostHook(ZO_ProvisionerManager, "GetRecipeListData", function(manager, craftingType)
         PrepareRecipeQueues(screen, manager, craftingType)
     end)
     -- This is a pure data predicate.  Returning true from the pre-hook rejects
@@ -294,7 +296,7 @@ function KelaSetupRecipeFilters()
     end)
     table.insert(screen.mainKeybindStripDescriptor,
     {
-        keybind = kpuiConst.GamepadFilterKeybind,
+        keybind = KelaPadUI.Const.GamepadFilterKeybind,
         name = function()
             local label = GetString(KELA_RECIPE_FILTER_TITLE)
             return HasFilters(GetState(screen.filterType), screen) and (label .. " *") or label

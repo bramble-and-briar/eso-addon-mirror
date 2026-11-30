@@ -1,0 +1,1 @@
+1.9.46: Bandits target health fill is a single centered status bar. Both outer edges move toward the center as health decreases; target height, other bars and Move UI unchanged.

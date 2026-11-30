@@ -1,11 +1,11 @@
 -- KelaPadUI gamepad sheet: a scrolling "character sheet" panel built in Lua,
 -- and a screen that pairs it with a list.
 --
---   * KelaSheet draws headings, label/value rows, icon rows, bars, and plain
+--   * KelaPadUI.Sheet draws headings, label/value rows, icon rows, bars, and plain
 --     text in one or more columns inside a core scroll container, so the right
 --     stick scrolls it. Controls are pooled and positioned from the content, so
 --     nothing here depends on a fixed layout.
---   * KelaGamepadSheetScreen is a core parametric-list screen: a list of
+--   * KelaPadUI.GamepadSheetScreen is a core parametric-list screen: a list of
 --     records on the left (quadrant 1) and the sheet for the selected record on
 --     the right (quadrants 2-4). L1/R1 switch the sheet's pages from the tab bar.
 --
@@ -21,8 +21,8 @@
 --
 -- Call screen:Refresh() when the records change.
 
-local STYLES = kpuiConst.TextStyles
-local COLORS = kpuiConst.Colors
+local STYLES = KelaPadUI.Const.TextStyles
+local COLORS = KelaPadUI.Const.Colors
 
 local ROW_HEIGHT = 36
 local SUB_ROW_HEIGHT = 28
@@ -57,16 +57,16 @@ local DIM_VALUE_STYLE = { font = "ZoFontGamepadBold25", color = COLORS.COLOR_GOL
 -- Sheet
 -- ---------------------------------------------------------------------------
 
-KelaSheet = ZO_Object:Subclass()
+KelaPadUI.Sheet = ZO_Object:Subclass()
 
-function KelaSheet:New(...)
+function KelaPadUI.Sheet:New(...)
 	local sheet = ZO_Object.New(self)
 	sheet:Initialize(...)
 	return sheet
 end
 
 -- `parent` is the control the sheet fills.
-function KelaSheet:Initialize(name, parent)
+function KelaPadUI.Sheet:Initialize(name, parent)
 	self.name = name
 	self.parent = parent
 	local scroll = CreateControlFromVirtual(name .. "Scroll", parent, "ZO_ScrollContainer_Gamepad")
@@ -113,7 +113,7 @@ function KelaSheet:Initialize(name, parent)
 end
 
 -- The width the content can use: the real one once the control is laid out.
-function KelaSheet:GetContentWidth()
+function KelaPadUI.Sheet:GetContentWidth()
 	local width = self.scroll:GetWidth()
 	if not width or width <= 0 then
 		width = ZO_GAMEPAD_QUADRANT_2_3_4_WIDTH - 2 * ZO_GAMEPAD_CONTENT_INSET_X
@@ -123,7 +123,7 @@ end
 
 -- Starts a new page. `weights` gives the columns' relative widths; one column
 -- when omitted.
-function KelaSheet:Clear(weights)
+function KelaPadUI.Sheet:Clear(weights)
 	weights = weights or { 1 }
 	self.labelPool:ReleaseAllObjects()
 	self.texturePool:ReleaseAllObjects()
@@ -145,13 +145,13 @@ function KelaSheet:Clear(weights)
 	self.scroll:ResetToTop()
 end
 
-function KelaSheet:SetColumn(index)
+function KelaPadUI.Sheet:SetColumn(index)
 	self.column = zo_clamp(index, 1, #self.columns)
 end
 
 -- How far down a column has been drawn, for putting the next block where there
 -- is the most room.
-function KelaSheet:GetColumnHeight(index)
+function KelaPadUI.Sheet:GetColumnHeight(index)
 	local column = self.columns[index]
 	return column and column.y or 0
 end
@@ -166,20 +166,20 @@ end
 
 -- ---- controls ----------------------------------------------------------------
 
-function KelaSheet:AcquireLabel(x, y, width, height, style, text, align)
+function KelaPadUI.Sheet:AcquireLabel(x, y, width, height, style, text, align)
 	local label = self.labelPool:AcquireObject()
 	label:ClearAnchors()
 	label:SetAnchor(TOPLEFT, self.holder, TOPLEFT, x, y)
 	label:SetDimensions(width, height)
-	KelaApplyTextStyle(label, BODY_STYLE)
-	KelaApplyTextStyle(label, style)
+	KelaPadUI.ApplyTextStyle(label, BODY_STYLE)
+	KelaPadUI.ApplyTextStyle(label, style)
 	label:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
 	label:SetText(text or "")
 	label:SetHidden(false)
 	return label
 end
 
-function KelaSheet:AcquireTexture(x, y, width, height, texture, color)
+function KelaPadUI.Sheet:AcquireTexture(x, y, width, height, texture, color)
 	local control = self.texturePool:AcquireObject()
 	control:ClearAnchors()
 	control:SetAnchor(TOPLEFT, self.holder, TOPLEFT, x, y)
@@ -198,7 +198,7 @@ end
 
 -- A full-width title with an optional icon and up to two dimmer lines below,
 -- across all columns; the columns continue below it.
-function KelaSheet:Title(text, subText, icon, subText2)
+function KelaPadUI.Sheet:Title(text, subText, icon, subText2)
 	local y = GetLowestY(self.columns)
 	local x = 0
 	if icon then
@@ -224,7 +224,7 @@ end
 -- A full-width strip of the current filter choices, as "Label: value" in equal
 -- parts, with a rule below. `items` is { { label, value }, ... }; the keybinds
 -- that change them are on the screen's keybind strip.
-function KelaSheet:FilterBar(items)
+function KelaPadUI.Sheet:FilterBar(items)
 	local y = GetLowestY(self.columns)
 	local gap = COLUMN_GAP
 	local width = zo_floor((self.fullWidth - gap * (#items - 1)) / #items)
@@ -241,13 +241,13 @@ function KelaSheet:FilterBar(items)
 	end
 end
 
-function KelaSheet:Space(pixels)
+function KelaPadUI.Sheet:Space(pixels)
 	local column = self.columns[self.column]
 	column.y = column.y + pixels
 end
 
 -- A section heading with a rule below it.
-function KelaSheet:Heading(text)
+function KelaPadUI.Sheet:Heading(text)
 	local column = self.columns[self.column]
 	if column.y > 0 then
 		column.y = column.y + SECTION_GAP
@@ -309,14 +309,14 @@ end
 
 -- A line of text that wraps when it is longer than the column. `style`
 -- defaults to the body style.
-function KelaSheet:Text(text, style)
+function KelaPadUI.Sheet:Text(text, style)
 	local column = self.columns[self.column]
 	local label = self:AcquireLabel(column.x, column.y, column.width, ROW_HEIGHT, style, text)
 	column.y = column.y + FitLabelHeight(label, PARAGRAPH_MAX_LINES)
 end
 
 -- Text that wraps over as many lines as it needs, for notes.
-function KelaSheet:Paragraph(text, style)
+function KelaPadUI.Sheet:Paragraph(text, style)
 	local column = self.columns[self.column]
 	local label = self:AcquireLabel(column.x, column.y, column.width, ROW_HEIGHT, style, text)
 	label:SetVerticalAlignment(TEXT_ALIGN_TOP)
@@ -324,7 +324,7 @@ function KelaSheet:Paragraph(text, style)
 end
 
 -- A label on the left and a value on the right. `valueStyle` colours the value.
-function KelaSheet:Row(label, value, valueStyle, labelStyle)
+function KelaPadUI.Sheet:Row(label, value, valueStyle, labelStyle)
 	local column = self.columns[self.column]
 	local valueLabel = self:AcquireLabel(column.x, column.y, column.width, ROW_HEIGHT, valueStyle or BODY_STYLE, value, TEXT_ALIGN_RIGHT)
 	local valueWidth = zo_min(valueLabel:GetTextWidth() + 4, zo_floor(column.width * VALUE_MAX_FRACTION))
@@ -339,7 +339,7 @@ end
 
 -- An icon, a name, and an optional dimmer line below it; `rightText` is
 -- right-aligned on the name's line.
-function KelaSheet:IconRow(icon, text, subText, rightText)
+function KelaPadUI.Sheet:IconRow(icon, text, subText, rightText)
 	local column = self.columns[self.column]
 	local x = column.x
 	if icon and icon ~= "" then
@@ -365,7 +365,7 @@ end
 
 -- A label and value with a bar below showing `fraction` (0 to 1), an optional
 -- icon before the label, and an optional dimmer line under the bar.
-function KelaSheet:Bar(label, value, fraction, color, subText, icon)
+function KelaPadUI.Sheet:Bar(label, value, fraction, color, subText, icon)
 	local column = self.columns[self.column]
 	local x = column.x
 	if icon and icon ~= "" then
@@ -395,7 +395,7 @@ end
 
 -- A table: a label column and one right-aligned column per header. `rows` is
 -- { { label, value1, value2, ..., styles = { style1, style2, ... } }, ... }.
-function KelaSheet:Grid(headers, rows)
+function KelaPadUI.Sheet:Grid(headers, rows)
 	local column = self.columns[self.column]
 	local count = #headers
 	local valueWidth = zo_min(zo_floor(column.width * 0.26), 170)
@@ -419,7 +419,7 @@ end
 -- step of time (they are averaged down when there are more steps than the
 -- column has room for), `marks` are positions along the time axis from 0 to 1
 -- drawn as thin red lines (deaths), `color` colours the columns.
-function KelaSheet:Graph(label, valueText, values, count, color, marks)
+function KelaPadUI.Sheet:Graph(label, valueText, values, count, color, marks)
 	self:Row(label, valueText)
 	local column = self.columns[self.column]
 	local top = column.y + 2
@@ -453,12 +453,12 @@ function KelaSheet:Graph(label, valueText, values, count, color, marks)
 end
 
 -- Sizes the scrollable area to what was drawn.
-function KelaSheet:Finish()
+function KelaPadUI.Sheet:Finish()
 	self.holder:SetDimensions(self.fullWidth + RIGHT_MARGIN, GetLowestY(self.columns) + BOTTOM_PADDING)
 	self.scroll:ResetToTop()
 end
 
-function KelaSheet:SetHidden(hidden)
+function KelaPadUI.Sheet:SetHidden(hidden)
 	self.scroll:SetHidden(hidden)
 end
 
@@ -466,7 +466,7 @@ end
 -- Screen
 -- ---------------------------------------------------------------------------
 
-KelaGamepadSheetScreen = ZO_Gamepad_ParametricList_Screen:Subclass()
+KelaPadUI.GamepadSheetScreen = ZO_Gamepad_ParametricList_Screen:Subclass()
 
 local function ResolveText(value, ...)
 	if type(value) == "function" then
@@ -478,7 +478,7 @@ local function ResolveText(value, ...)
 end
 
 -- `name` prefixes every control and names the screen's own scene, ready to push.
-function KelaGamepadSheetScreen:New(name, source)
+function KelaPadUI.GamepadSheetScreen:New(name, source)
 	local root = CreateTopLevelWindow(name .. "Root")
 	root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
 	root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
@@ -488,7 +488,7 @@ function KelaGamepadSheetScreen:New(name, source)
 	return screen
 end
 
-function KelaGamepadSheetScreen:Initialize(control, name, root, source)
+function KelaPadUI.GamepadSheetScreen:Initialize(control, name, root, source)
 	self.name = name
 	self.root = root
 	self.source = source
@@ -502,7 +502,7 @@ function KelaGamepadSheetScreen:Initialize(control, name, root, source)
 	detail:SetAnchor(BOTTOMLEFT, GuiRoot, BOTTOMLEFT, ZO_GAMEPAD_QUADRANT_2_LEFT_OFFSET + ZO_GAMEPAD_CONTENT_INSET_X, ZO_GAMEPAD_QUADRANT_BOTTOM_OFFSET)
 	detail:SetWidth(ZO_GAMEPAD_QUADRANT_2_3_4_WIDTH - 2 * ZO_GAMEPAD_CONTENT_INSET_X)
 	detail:SetHidden(true)
-	self.sheet = KelaSheet:New(name .. "Sheet", detail)
+	self.sheet = KelaPadUI.Sheet:New(name .. "Sheet", detail)
 
 	self.fragments = { ZO_FadeSceneFragment:New(control), ZO_FadeSceneFragment:New(detail) }
 	for _, group in ipairs({ FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW, FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT }) do
@@ -525,11 +525,11 @@ function KelaGamepadSheetScreen:Initialize(control, name, root, source)
 	self.scene = scene
 end
 
-function KelaGamepadSheetScreen:SetupList(list)
+function KelaPadUI.GamepadSheetScreen:SetupList(list)
 	list:AddDataTemplate("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction)
 end
 
-function KelaGamepadSheetScreen:InitializeKeybindStripDescriptors()
+function KelaPadUI.GamepadSheetScreen:InitializeKeybindStripDescriptors()
 	self.keybindStripDescriptor =
 	{
 		alignment = KEYBIND_STRIP_ALIGN_LEFT,
@@ -577,7 +577,7 @@ function KelaGamepadSheetScreen:InitializeKeybindStripDescriptors()
 end
 
 -- Asks what to delete, then asks again before doing it.
-function KelaGamepadSheetScreen:ShowDeleteOptions()
+function KelaPadUI.GamepadSheetScreen:ShowDeleteOptions()
 	local record = self:GetSelectedRecord()
 	if not record or not self.source.GetDeleteOptions then
 		return
@@ -588,15 +588,15 @@ function KelaGamepadSheetScreen:ShowDeleteOptions()
 		labels[index] = option.label
 	end
 	local title = ResolveText(self.source.GetDeleteLabel and self.source:GetDeleteLabel() or "", self.source)
-	KelaShowChoiceDialog(title, labels, nil, function(index)
+	KelaPadUI.ShowChoiceDialog(title, labels, nil, function(index)
 		local option = options[index]
 		-- The choice list is still open; the question is queued behind it.
-		KelaShowConfirmDialog(option.text, option.action)
+		KelaPadUI.ShowConfirmDialog(option.text, option.action)
 	end)
 end
 
 -- The n-th action of the current page for the selected record, or nil.
-function KelaGamepadSheetScreen:GetPageAction(index)
+function KelaPadUI.GamepadSheetScreen:GetPageAction(index)
 	local record = self:GetSelectedRecord()
 	local page = self:GetPages()[self.pageIndex]
 	if not (record and page and page.Actions) then
@@ -606,22 +606,22 @@ function KelaGamepadSheetScreen:GetPageAction(index)
 	return ok and type(actions) == "table" and actions[index] or nil
 end
 
-function KelaGamepadSheetScreen:PerformUpdate()
+function KelaPadUI.GamepadSheetScreen:PerformUpdate()
 	self.dirty = false
 end
 
 -- ---- pages and records -----------------------------------------------------------
 
-function KelaGamepadSheetScreen:GetPages()
+function KelaPadUI.GamepadSheetScreen:GetPages()
 	return self.source:GetPages() or {}
 end
 
-function KelaGamepadSheetScreen:GetSelectedRecord()
+function KelaPadUI.GamepadSheetScreen:GetSelectedRecord()
 	local data = self:GetMainList():GetTargetData()
 	return data and data.record
 end
 
-function KelaGamepadSheetScreen:RefreshTabs()
+function KelaPadUI.GamepadSheetScreen:RefreshTabs()
 	local entries = {}
 	for index, page in ipairs(self:GetPages()) do
 		entries[index] =
@@ -639,7 +639,7 @@ function KelaGamepadSheetScreen:RefreshTabs()
 	end
 end
 
-function KelaGamepadSheetScreen:SelectPage(index)
+function KelaPadUI.GamepadSheetScreen:SelectPage(index)
 	if index ~= self.pageIndex then
 		self.pageIndex = index
 		self:Rerender()
@@ -647,13 +647,13 @@ function KelaGamepadSheetScreen:SelectPage(index)
 end
 
 -- Redraws the sheet and the keybind labels, after a filter changed.
-function KelaGamepadSheetScreen:Rerender()
+function KelaPadUI.GamepadSheetScreen:Rerender()
 	self:RenderSheet()
 	self:RefreshKeybinds()
 end
 
 -- Draws the selected record on the current page.
-function KelaGamepadSheetScreen:RenderSheet()
+function KelaPadUI.GamepadSheetScreen:RenderSheet()
 	local sheet = self.sheet
 	local record = self:GetSelectedRecord()
 	sheet:Clear()
@@ -671,12 +671,12 @@ function KelaGamepadSheetScreen:RenderSheet()
 	sheet:Finish()
 end
 
-function KelaGamepadSheetScreen:OnTargetChanged()
+function KelaPadUI.GamepadSheetScreen:OnTargetChanged()
 	self:RenderSheet()
 	self:RefreshKeybinds()
 end
 
-function KelaGamepadSheetScreen:RefreshList()
+function KelaPadUI.GamepadSheetScreen:RefreshList()
 	local list = self:GetMainList()
 	list:Clear()
 	for _, record in ipairs(self.source:GetEntries() or {}) do
@@ -701,7 +701,7 @@ function KelaGamepadSheetScreen:RefreshList()
 end
 
 -- Called when the source's records changed.
-function KelaGamepadSheetScreen:Refresh()
+function KelaPadUI.GamepadSheetScreen:Refresh()
 	if self:IsShowing() then
 		self:RefreshList()
 	end
@@ -709,12 +709,12 @@ end
 
 -- ---- lifecycle -------------------------------------------------------------------
 
-function KelaGamepadSheetScreen:OnShowing()
+function KelaPadUI.GamepadSheetScreen:OnShowing()
 	self:RefreshTabs()
 	ZO_GamepadGenericHeader_Activate(self.header)
 	self:RefreshList()
 end
 
-function KelaGamepadSheetScreen:OnHiding()
+function KelaPadUI.GamepadSheetScreen:OnHiding()
 	ZO_GamepadGenericHeader_Deactivate(self.header)
 end

@@ -19,7 +19,7 @@ BetterCharacterOverview = {}
 local BCO = BetterCharacterOverview
 
 BCO.name = "BetterCharacterOverview"
-BCO.version = "1.16.0"
+BCO.version = "1.18.2"
 BCO.savedVarVersion = 2
 
 BCO.CATEGORY_DESCRIPTOR = "bcoCategoryList"
@@ -107,6 +107,8 @@ BCO.searchHookMethodName = nil
 BCO.thirdTabEntry = nil
 BCO.sceneWatcherInstalled = false
 BCO.sceneInstallGeneration = 0
+BCO.releaseCollectGeneration = 0
+BCO.releaseCollectionOwed = false
 BCO.sceneResumeGeneration = 0
 BCO.resumeBCOAfterSceneShow = false
 BCO.sceneResumeScheduled = false
@@ -1253,11 +1255,498 @@ local function GetActiveTradingHouseGuild()
     return guildId, guildName
 end
 
+-- A guild store listing lasts 30 days.
+local LISTING_SECONDS = 30 * 24 * 60 * 60
+
+-- The mail of a sale is kept 14 days; its id is remembered a day longer.
+local SALE_MAIL_SECONDS = 15 * 24 * 60 * 60
+
+-- The LibConsoleLogger logger while /bcolog is on and that library is
+-- installed, else nil.
+local function DebugLogger()
+    local settings = BCO.savedVars and BCO.savedVars.settings
+
+    if not settings or settings.listingLog ~= true then
+        return nil
+    end
+
+    local lib = rawget(_G, "LibConsoleLogger")
+
+    if type(lib) ~= "table" or type(lib.For) ~= "function" then
+        return nil
+    end
+
+    local okLogger, logger = pcall(lib.For, lib, BCO.name)
+
+    if okLogger
+        and type(logger) == "table"
+        and type(logger.Buffer) == "function"
+    then
+        return logger
+    end
+
+    return nil
+end
+
+-- Lines for a LibConsoleLogger export, written only while /bcolog is on
+-- and that library is installed.
+local function DebugLog(prefix, fmt, ...)
+    local logger = DebugLogger()
+
+    if not logger then
+        return
+    end
+
+    local okText, text = pcall(string.format, fmt, ...)
+
+    if okText then
+        pcall(logger.Buffer, logger, prefix .. text)
+    end
+end
+
+local function ListingLog(fmt, ...)
+    DebugLog("listings: ", fmt, ...)
+end
+
+local function MemoryLog(fmt, ...)
+    DebugLog("memory: ", fmt, ...)
+end
+
+-- The add-on memory pool every console add-on shares, in MB; nil where the
+-- game gives no figure (PC).
+local function PoolMB()
+    local getUsed = rawget(_G, "GetTotalUserAddOnMemoryPoolUsageMB")
+
+    if type(getUsed) ~= "function" then
+        return nil
+    end
+
+    local ok, used = pcall(getUsed)
+
+    return ok and type(used) == "number" and used or nil
+end
+
+-- The whole Lua heap in MB, the game's own UI included.
+local function HeapMB()
+    local ok, kilobytes = pcall(collectgarbage, "count")
+
+    return ok and type(kilobytes) == "number" and kilobytes / 1024 or nil
+end
+
+local function MemoryFigure(megabytes)
+    return megabytes and string.format("%.1f", megabytes) or "?"
+end
+
+local function GameMs()
+    return GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
+end
+
+-- ---------------------------------------------------------------------
+-- Memory while All Inventories is open
+-- ---------------------------------------------------------------------
+-- The console's collector does not keep up with what a screen leaves
+-- behind, so this add-on asks for collections itself.
+--
+-- Seen on console (1.18.0, 2026-11-30): a call that did its work took 58
+-- to 68 ms and freed 22.7, 5.1 and 4.6 MB of Lua heap; the first call of
+-- the UI load returned in 1 ms and freed 0.4 MB. So a call that frees
+-- under COLLECT_AGAIN_BELOW_MB is taken for one that only finished a
+-- collection already under way, and is made once more (the game's own
+-- debug code collects twice in a row).
+local COLLECT_AGAIN_BELOW_MB = 1
+
+---@param heapBefore number|nil the Lua heap in MB just before the call
+---@return boolean collected the game took the call
+---@return boolean again it was made twice
+---@return number|nil heapAfter
+local function CollectNow(heapBefore)
+    local collected = pcall(collectgarbage, "collect")
+    local heapAfter = HeapMB()
+    local again = collected
+        and heapBefore ~= nil
+        and heapAfter ~= nil
+        and heapBefore - heapAfter < COLLECT_AGAIN_BELOW_MB
+
+    if again then
+        pcall(collectgarbage, "collect")
+        heapAfter = HeapMB()
+    end
+
+    return collected, again, heapAfter
+end
+
+local function CollectedText(collected, again)
+    return collected and (again and "ran twice" or "ran")
+        or "refused by the game"
+end
+
+-- What ran since the last memory line, so that a line which shows memory
+-- growing also says what was busy. Counted always (one table write each).
+local VISIT_COUNT_NAMES = {
+    "index builds",
+    "source updates",
+    "character scans",
+    "category list refreshes",
+    "item list refreshes",
+    "search callbacks",
+    "search refreshes",
+    "selection changes",
+    "tooltips scheduled",
+    "item tooltips",
+    "category tooltips",
+    "header refreshes",
+}
+local visitCounts = {}
+
+local function Count(name)
+    visitCounts[name] = (visitCounts[name] or 0) + 1
+end
+
+-- The counts as text, largest first in the order above, and reset.
+local function TakeCounts()
+    local parts = {}
+
+    for index = 1, #VISIT_COUNT_NAMES do
+        local name = VISIT_COUNT_NAMES[index]
+        local value = visitCounts[name]
+
+        if value then
+            parts[#parts + 1] = name .. " " .. value
+        end
+    end
+
+    visitCounts = {}
+
+    return #parts > 0 and table.concat(parts, ", ") or "nothing"
+end
+
+-- Seen on console (1.18.0, 2026-11-30): with All Inventories open the
+-- add-on pool went from 71.9 to 85.9 of 100 MB in under a minute, 2 MB
+-- every 5 to 10 s, and the UI was reloaded by the game within the next
+-- 106 s (the pool's limit, by the rate). The collection after the close
+-- comes too late for that, so the heap is read once a second while All
+-- Inventories is open and a collection runs whenever it stands
+-- VISIT_GARBAGE_LIMIT_MB over its low-water mark. A heap that does not
+-- fall is held, not garbage: the mark moves up and the next collection
+-- waits for the next 4 MB.
+local VISIT_WATCH_NAME = "BetterCharacterOverview_VisitWatch"
+local VISIT_WATCH_MS = 1000
+local VISIT_GARBAGE_LIMIT_MB = 4
+-- /bcolog: a line whenever the pool stands this far over the last line.
+local VISIT_GROWTH_LINE_MB = 2
+local VISIT_MAX_LINES = 30
+
+---@type { startedMs: number, lowHeap: number|nil, linePool: number|nil, lineHeap: number|nil, lines: integer, collections: integer }|nil
+local visit = nil
+
+-- One memory line of the visit, with what ran since the line before.
+local function VisitLine(fmt, ...)
+    if not visit or not DebugLogger() then
+        return
+    end
+
+    if visit.lines >= VISIT_MAX_LINES then
+        return
+    end
+
+    visit.lines = visit.lines + 1
+
+    local okText, text = pcall(string.format, fmt, ...)
+
+    MemoryLog(
+        "%s; since the line before: %s",
+        okText and text or tostring(fmt),
+        TakeCounts()
+    )
+
+    visit.linePool, visit.lineHeap = PoolMB(), HeapMB()
+end
+
+function BCO:VisitWatchTick()
+    if not visit then
+        return
+    end
+
+    local heap = HeapMB()
+
+    if not heap then
+        return
+    end
+
+    if not visit.lowHeap or heap < visit.lowHeap then
+        visit.lowHeap = heap
+    end
+
+    local openSeconds = math.floor((GameMs() - visit.startedMs) / 1000)
+
+    if heap - visit.lowHeap >= VISIT_GARBAGE_LIMIT_MB then
+        local poolBefore = PoolMB()
+        local startedMs = GameMs()
+        local collected, again, heapAfter = CollectNow(heap)
+
+        visit.collections = visit.collections + 1
+        visit.lowHeap = heapAfter or heap
+
+        VisitLine(
+            "open %d s, collection #%d (%s, %d ms): add-on pool %s -> %s MB, Lua heap %s -> %s MB",
+            openSeconds,
+            visit.collections,
+            CollectedText(collected, again),
+            GameMs() - startedMs,
+            MemoryFigure(poolBefore),
+            MemoryFigure(PoolMB()),
+            MemoryFigure(heap),
+            MemoryFigure(heapAfter)
+        )
+        return
+    end
+
+    local pool = PoolMB()
+
+    if pool
+        and visit.linePool
+        and pool - visit.linePool >= VISIT_GROWTH_LINE_MB
+    then
+        VisitLine(
+            "open %d s, no collection due: add-on pool %s -> %s MB, Lua heap %s -> %s MB",
+            openSeconds,
+            MemoryFigure(visit.linePool),
+            MemoryFigure(pool),
+            MemoryFigure(visit.lineHeap),
+            MemoryFigure(heap)
+        )
+    end
+end
+
+-- All Inventories has become the current tab.
+function BCO:StartVisitWatch()
+    if visit then
+        return
+    end
+
+    local heap = HeapMB()
+
+    visit = {
+        startedMs = GameMs(),
+        lowHeap = heap,
+        linePool = PoolMB(),
+        lineHeap = heap,
+        lines = 0,
+        collections = 0,
+    }
+    visitCounts = {}
+
+    EVENT_MANAGER:RegisterForUpdate(
+        VISIT_WATCH_NAME,
+        VISIT_WATCH_MS,
+        function()
+            BCO:VisitWatchTick()
+        end
+    )
+end
+
+-- All Inventories is no longer the current tab (another tab, or Inventory
+-- closed).
+function BCO:StopVisitWatch()
+    if not visit then
+        return
+    end
+
+    EVENT_MANAGER:UnregisterForUpdate(VISIT_WATCH_NAME)
+
+    -- The line of the visit that is always written, whatever the cap.
+    visit.lines = 0
+
+    VisitLine(
+        "All Inventories left after %d s and %d collections while open: add-on pool %s MB, Lua heap %s MB",
+        math.floor((GameMs() - visit.startedMs) / 1000),
+        visit.collections,
+        MemoryFigure(PoolMB()),
+        MemoryFigure(HeapMB())
+    )
+
+    visit = nil
+end
+
+-- What the mail of a sale at this price holds: the price less the guild
+-- store's cut. The listing fee was paid when the item was listed.
+local function SaleMailGold(price)
+    if type(price) ~= "number"
+        or price <= 0
+        or type(GetTradingHousePostPriceInfo) ~= "function"
+    then
+        return nil
+    end
+
+    local ok, _, cut = pcall(GetTradingHousePostPriceInfo, price)
+
+    if ok and type(cut) == "number" then
+        return price - cut
+    end
+
+    return nil
+end
+
+-- The source key the aggregate and the tooltip index give a guild.
+local function ListingSourceKey(listingKey, listing)
+    return "guild:" .. tostring(
+        listing.guildId or tonumber(listingKey) or 0
+    )
+end
+
+-- A guild's snapshot holds one entry per listing (item link, stack, what
+-- its sale mail would hold, when it expires, when it was last known to be
+-- listed) and, summed from those, the items list every reader counts.
+local function SumListingEntries(listing)
+    local aggregate = {}
+    local items = {}
+    local entries = listing.entries or {}
+
+    for index = 1, #entries do
+        local entry = entries[index]
+        local snapshot = aggregate[entry.itemLink]
+
+        if not snapshot then
+            snapshot = ReadItemLinkSnapshot(entry.itemLink)
+
+            if snapshot then
+                aggregate[entry.itemLink] = snapshot
+                items[#items + 1] = snapshot
+            end
+        end
+
+        if snapshot then
+            snapshot.count =
+                snapshot.count + (tonumber(entry.count) or 1)
+        end
+    end
+
+    listing.items = items
+end
+
+-- False only when the game says the account is no longer in that guild.
+local function IsListingGuildJoined(listingKey, listing)
+    local guildId = listing.guildId or tonumber(listingKey)
+
+    if not guildId or type(IsPlayerInGuild) ~= "function" then
+        return true
+    end
+
+    local ok, inGuild = pcall(IsPlayerInGuild, guildId)
+
+    return not (ok and inGuild == false)
+end
+
+-- A listing that was in a guild's snapshot and is missing from the game's
+-- freshly fetched list, before its time ran out, was sold, and the fetch
+-- has already taken it off. Its sale mail, read later, must take nothing
+-- more: the record of what that mail holds waits for it here, with the
+-- span the sale fell in. Records outlive the mail by a day; at most 60.
+local function GoneListings(previous, entries, now, fetched)
+    local gone = {}
+
+    if type(previous) ~= "table" then
+        return nil
+    end
+
+    for index = 1, #(previous.gone or {}) do
+        local record = previous.gone[index]
+
+        if type(record) == "table"
+            and (tonumber(record.before) or 0)
+                > now - SALE_MAIL_SECONDS
+        then
+            gone[#gone + 1] = record
+        end
+    end
+
+    -- After a cancel the missing listing is the canceled one: no mail.
+    if fetched and type(previous.entries) == "table" then
+        local taken = {}
+
+        for index = 1, #previous.entries do
+            local old = previous.entries[index]
+
+            if type(old.net) == "number"
+                and (
+                    type(old.expires) ~= "number"
+                    or old.expires > now
+                )
+            then
+                local found = false
+
+                for candidate = 1, #entries do
+                    if not taken[candidate]
+                        and entries[candidate].net == old.net
+                        and entries[candidate].count == old.count
+                    then
+                        taken[candidate] = true
+                        found = true
+                        break
+                    end
+                end
+
+                if not found then
+                    gone[#gone + 1] = {
+                        net = old.net,
+                        after = tonumber(old.seen) or 0,
+                        before = now,
+                    }
+                end
+            end
+        end
+    end
+
+    while #gone > 60 do
+        table.remove(gone, 1)
+    end
+
+    if #gone == 0 then
+        return nil
+    end
+
+    return gone
+end
+
+-- Snapshots written before 1.17.0 hold the summed items only. Each item
+-- becomes one entry that expires 30 days after that snapshot at the
+-- latest, so an old snapshot empties by itself. Runs once per snapshot.
+function BCO:AdoptListingSnapshots()
+    for _, listing in pairs(
+        self.savedVars.shared.guildListings or {}
+    ) do
+        if type(listing) == "table"
+            and type(listing.entries) ~= "table"
+        then
+            local seen = tonumber(listing.updated) or 0
+            local entries = {}
+
+            for index = 1, #(listing.items or {}) do
+                local snapshot = listing.items[index]
+
+                entries[#entries + 1] = {
+                    itemLink = snapshot.itemLink,
+                    count = tonumber(snapshot.count) or 1,
+                    expires = seen + LISTING_SECONDS,
+                    seen = seen,
+                }
+            end
+
+            listing.entries = entries
+        end
+    end
+end
+
 -- Snapshots the player's own sell listings for the guild currently selected
--- at the trading house. A player can hold at most 30 listings per guild, so
--- this scan runs synchronously. An empty result still overwrites the stored
--- snapshot, which clears out sold or canceled listings on the next visit.
-function BCO:ScanTradingHouseListings()
+-- at the trading house, from the list the game holds once it has fetched
+-- it: after the Listings tab loads and after a listing is canceled. BCO
+-- sends no request of its own, since the trading house takes one request
+-- at a time and a request on arrival kept Search locked for seconds. A
+-- player can hold at most 30 listings per guild, so this scan runs
+-- synchronously. An empty result still overwrites the stored snapshot.
+-- fetched: the game has just fetched the list (not shortened it by a
+-- cancel), so a listing now missing from it was sold.
+function BCO:ScanTradingHouseListings(fetched)
     if not self.tradingHouseOpen
         or type(GetNumTradingHouseListings)
             ~= "function"
@@ -1274,8 +1763,8 @@ function BCO:ScanTradingHouseListings()
         return false
     end
 
-    local aggregate = {}
-    local items = {}
+    local entries = {}
+    local now = Now()
     local okCount, listingCount = pcall(
         GetNumTradingHouseListings
     )
@@ -1293,40 +1782,43 @@ function BCO:ScanTradingHouseListings()
 
         if okLink and itemLink and itemLink ~= "" then
             local stackCount = 1
+            local secondsLeft = LISTING_SECONDS
+            local price = nil
 
             if type(GetTradingHouseListingItemInfo)
                 == "function"
             then
-                local okInfo, _, _, _, listingStack =
+                local okInfo, _, _, _, listingStack, _,
+                    timeRemaining, salePrice =
                     pcall(
                         GetTradingHouseListingItemInfo,
                         index
                     )
 
-                if okInfo
-                    and listingStack
-                    and listingStack > 0
-                then
-                    stackCount = listingStack
+                if okInfo then
+                    if type(listingStack) == "number"
+                        and listingStack > 0
+                    then
+                        stackCount = listingStack
+                    end
+
+                    if type(timeRemaining) == "number"
+                        and timeRemaining > 0
+                    then
+                        secondsLeft = timeRemaining
+                    end
+
+                    price = salePrice
                 end
             end
 
-            local snapshot = aggregate[itemLink]
-
-            if not snapshot then
-                snapshot =
-                    ReadItemLinkSnapshot(itemLink)
-
-                if snapshot then
-                    aggregate[itemLink] = snapshot
-                    items[#items + 1] = snapshot
-                end
-            end
-
-            if snapshot then
-                snapshot.count =
-                    snapshot.count + stackCount
-            end
+            entries[#entries + 1] = {
+                itemLink = itemLink,
+                count = stackCount,
+                net = SaleMailGold(price),
+                expires = now + secondsLeft,
+                seen = now,
+            }
         end
     end
 
@@ -1336,20 +1828,29 @@ function BCO:ScanTradingHouseListings()
     local listings =
         self.savedVars.shared.guildListings
 
-    listings[tostring(guildId)] = {
+    local listing = {
         guildId = guildId,
         name = guildName,
-        items = items,
-        updated = Now(),
+        entries = entries,
+        gone = GoneListings(
+            listings[tostring(guildId)],
+            entries,
+            now,
+            fetched == true
+        ),
+        updated = now,
     }
+
+    SumListingEntries(listing)
+    listings[tostring(guildId)] = listing
 
     -- Drop snapshots for guilds the account has since left; their listings
     -- were returned by mail and no longer exist.
     if type(IsPlayerInGuild) == "function" then
-        for key, listing in pairs(listings) do
+        for key, other in pairs(listings) do
             local listedGuildId =
-                type(listing) == "table"
-                and listing.guildId
+                type(other) == "table"
+                and other.guildId
                 or tonumber(key)
 
             if listedGuildId then
@@ -1365,6 +1866,14 @@ function BCO:ScanTradingHouseListings()
         end
     end
 
+    ListingLog(
+        "read %s (%s): %s listings, %s sold awaiting their mail",
+        tostring(guildName),
+        tostring(guildId),
+        tostring(#entries),
+        tostring(#(listing.gone or {}))
+    )
+
     self:ScheduleIndexRebuild(
         50,
         "guild:" .. tostring(guildId)
@@ -1372,7 +1881,11 @@ function BCO:ScanTradingHouseListings()
     return true
 end
 
-function BCO:ScheduleListingScan(delayMs)
+function BCO:ScheduleListingScan(fetched)
+    if fetched then
+        self.listingScanFetched = true
+    end
+
     if self.listingScanScheduled then
         return
     end
@@ -1380,44 +1893,386 @@ function BCO:ScheduleListingScan(delayMs)
     self.listingScanScheduled = true
 
     zo_callLater(function()
+        local wasFetched = BCO.listingScanFetched == true
+
         BCO.listingScanScheduled = false
-        BCO:ScanTradingHouseListings()
-    end, delayMs or 250)
+        BCO.listingScanFetched = false
+        BCO:ScanTradingHouseListings(wasFetched)
+    end, 250)
 end
 
--- The trading house allows one pending request at a time and enforces a
--- cooldown, so the listings request politely waits its turn. The open flag
--- stops the retry chain once the player leaves the trader.
-function BCO:RequestListingsWhenReady()
-    if not self.tradingHouseOpen
-        or type(RequestTradingHouseListings)
-            ~= "function"
+-- The game's own call that lists an item is the one place that names the
+-- item, the stack and the price together, so it is read on its way
+-- through. The hook reads only and always lets the game's call run.
+function BCO:InstallListingPostHook()
+    if self.listingPostHookInstalled then
+        return true
+    end
+
+    if type(ZO_PreHook) ~= "function"
+        or type(IsPrivateFunction) ~= "function"
+        or IsPrivateFunction("RequestPostItemOnTradingHouse")
+        or type(IsProtectedFunction) == "function"
+            and IsProtectedFunction("RequestPostItemOnTradingHouse")
+        or type(RequestPostItemOnTradingHouse) ~= "function"
     then
+        return false
+    end
+
+    ZO_PreHook(
+        "RequestPostItemOnTradingHouse",
+        function(bagId, slotIndex, quantity, price)
+            pcall(function()
+                BCO.pendingPost = {
+                    itemLink = GetItemLink(
+                        bagId,
+                        slotIndex,
+                        LINK_STYLE_DEFAULT
+                    ),
+                    count = quantity,
+                    price = price,
+                }
+            end)
+        end
+    )
+
+    self.listingPostHookInstalled = true
+    return true
+end
+
+-- The trading house confirmed the listing read by the hook above: it joins
+-- the selected guild's snapshot without a request for the full list.
+function BCO:CountPostedListing(posted)
+    if type(posted) ~= "table"
+        or type(posted.itemLink) ~= "string"
+        or posted.itemLink == ""
+    then
+        return false
+    end
+
+    local guildId, guildName =
+        GetActiveTradingHouseGuild()
+
+    if not guildId then
+        return false
+    end
+
+    self.savedVars.shared.guildListings =
+        self.savedVars.shared.guildListings or {}
+
+    local listings =
+        self.savedVars.shared.guildListings
+    local listingKey = tostring(guildId)
+    local listing = listings[listingKey]
+    local now = Now()
+
+    if type(listing) ~= "table" then
+        listing = {
+            guildId = guildId,
+            name = guildName,
+            entries = {},
+            updated = now,
+        }
+        listings[listingKey] = listing
+    end
+
+    listing.entries = listing.entries or {}
+    listing.entries[#listing.entries + 1] = {
+        itemLink = posted.itemLink,
+        count = tonumber(posted.count) or 1,
+        net = SaleMailGold(posted.price),
+        expires = now + LISTING_SECONDS,
+        seen = now,
+    }
+
+    SumListingEntries(listing)
+
+    ListingLog(
+        "listed %s x%s at %s in %s",
+        posted.itemLink,
+        tostring(posted.count),
+        tostring(posted.price),
+        tostring(guildName)
+    )
+
+    self:ScheduleIndexRebuild(
+        50,
+        ListingSourceKey(listingKey, listing)
+    )
+    return true
+end
+
+-- Listings past their 30 days come off; the game mails the item back.
+function BCO:DropExpiredListings()
+    local now = Now()
+
+    if now <= 0 then
         return
     end
 
-    local cooldown = 0
+    for listingKey, listing in pairs(
+        self.savedVars.shared.guildListings or {}
+    ) do
+        if type(listing) == "table"
+            and type(listing.entries) == "table"
+        then
+            local kept = {}
 
-    if type(GetTradingHouseCooldownRemaining)
-        == "function"
-    then
-        local ok, remaining = pcall(
-            GetTradingHouseCooldownRemaining
-        )
+            for index = 1, #listing.entries do
+                local entry = listing.entries[index]
 
-        if ok then
-            cooldown = remaining or 0
+                if type(entry.expires) ~= "number"
+                    or entry.expires > now
+                then
+                    kept[#kept + 1] = entry
+                end
+            end
+
+            if #kept < #listing.entries then
+                ListingLog(
+                    "%s listings expired in %s",
+                    tostring(#listing.entries - #kept),
+                    tostring(listing.name)
+                )
+
+                listing.entries = kept
+                SumListingEntries(listing)
+                self:ScheduleIndexRebuild(
+                    50,
+                    ListingSourceKey(listingKey, listing)
+                )
+            end
+        end
+    end
+end
+
+-- The mail of a sale names neither the item nor the guild, only the gold.
+-- The listing it pays for is the one whose price less the store's cut is
+-- that gold, among the listings known before the mail was sent. Several
+-- listings at one price are told apart only at the next scan of their
+-- guild; until then the one nearest its expiry comes off, which keeps the
+-- total right.
+function BCO:FindSoldListing(gold, soldAt)
+    local foundKey, foundListing, foundIndex = nil, nil, nil
+    local foundOff, foundExpires = nil, nil
+
+    for listingKey, listing in pairs(
+        self.savedVars.shared.guildListings or {}
+    ) do
+        if type(listing) == "table"
+            and type(listing.entries) == "table"
+            and IsListingGuildJoined(listingKey, listing)
+        then
+            for index = 1, #listing.entries do
+                local entry = listing.entries[index]
+
+                if type(entry.net) == "number"
+                    and (entry.seen or 0) <= soldAt + 5
+                    and (entry.expires or soldAt + 1) > soldAt
+                then
+                    -- A gold piece of rounding either way is allowed
+                    -- for; an exact amount wins.
+                    local off = math.abs(entry.net - gold)
+                    local expires = entry.expires or 0
+
+                    if off <= 1
+                        and (
+                            not foundOff
+                            or off < foundOff
+                            or off == foundOff
+                                and expires < foundExpires
+                        )
+                    then
+                        foundKey, foundListing, foundIndex =
+                            listingKey, listing, index
+                        foundOff, foundExpires = off, expires
+                    end
+                end
+            end
         end
     end
 
-    if cooldown > 0 then
-        zo_callLater(function()
-            BCO:RequestListingsWhenReady()
-        end, cooldown + 100)
+    return foundKey, foundListing, foundIndex
+end
+
+-- A sale that a fetch of its guild's listings already took off (see
+-- GoneListings): the mail uses up that record and takes nothing more.
+function BCO:TakeGoneListing(gold, soldAt)
+    local foundListing, foundIndex, foundOff = nil, nil, nil
+
+    for _, listing in pairs(
+        self.savedVars.shared.guildListings or {}
+    ) do
+        if type(listing) == "table"
+            and type(listing.gone) == "table"
+        then
+            for index = 1, #listing.gone do
+                local record = listing.gone[index]
+
+                if type(record) == "table"
+                    and type(record.net) == "number"
+                    and soldAt >= (tonumber(record.after) or 0) - 5
+                    and soldAt <= (tonumber(record.before) or 0) + 5
+                then
+                    local off = math.abs(record.net - gold)
+
+                    if off <= 1
+                        and (not foundOff or off < foundOff)
+                    then
+                        foundListing, foundIndex, foundOff =
+                            listing, index, off
+                    end
+                end
+            end
+        end
+    end
+
+    if not foundListing then
+        return false
+    end
+
+    table.remove(foundListing.gone, foundIndex)
+
+    if #foundListing.gone == 0 then
+        foundListing.gone = nil
+    end
+
+    ListingLog(
+        "mail of %s gold: a sale in %s its Listings had already shown",
+        tostring(gold),
+        tostring(foundListing.name)
+    )
+    return true
+end
+
+function BCO:CountSale(gold, soldAt)
+    if self:TakeGoneListing(gold, soldAt) then
+        return true
+    end
+
+    local listingKey, listing, index =
+        self:FindSoldListing(gold, soldAt)
+
+    if not listing then
+        ListingLog(
+            "mail of %s gold sent at %s pays for no known listing",
+            tostring(gold),
+            tostring(soldAt)
+        )
+        return false
+    end
+
+    local entry = table.remove(listing.entries, index)
+
+    SumListingEntries(listing)
+
+    ListingLog(
+        "mail of %s gold: sold %s x%s from %s",
+        tostring(gold),
+        tostring(entry.itemLink),
+        tostring(entry.count),
+        tostring(listing.name)
+    )
+
+    self:ScheduleIndexRebuild(
+        50,
+        ListingSourceKey(listingKey, listing)
+    )
+    return true
+end
+
+-- Reads the inbox the game has just loaded for mail that pays for a sale:
+-- system mail holding gold and no item. Each mail is counted once: its id
+-- is kept in SavedVariables for as long as the mail is in the inbox, and
+-- until it is older than any sale mail gets.
+function BCO:ReadSaleMail()
+    if type(GetNextMailId) ~= "function"
+        or type(GetMailItemInfo) ~= "function"
+        or type(Id64ToString) ~= "function"
+    then
         return
     end
 
-    pcall(RequestTradingHouseListings)
+    self:DropExpiredListings()
+
+    local shared = self.savedVars.shared
+    local now = Now()
+
+    shared.saleMail = shared.saleMail or {}
+
+    local counted = shared.saleMail
+    local present = {}
+
+    -- Mail already looked at this session, a sale or not.
+    self.mailRead = self.mailRead or {}
+
+    local read = self.mailRead
+    local walked = 0
+    local okNext, mailId = pcall(GetNextMailId, nil)
+
+    while okNext and mailId and walked < 1000 do
+        walked = walked + 1
+
+        local okKey, key = pcall(Id64ToString, mailId)
+
+        if okKey and key then
+            present[key] = true
+        end
+
+        if okKey and key and not read[key] then
+            read[key] = true
+
+            if not counted[key] then
+                local okInfo, _, _, _, _, _, fromSystem,
+                    fromCustomerService, returned,
+                    numAttachments, attachedMoney, codAmount,
+                    _, secsSinceReceived =
+                    pcall(GetMailItemInfo, mailId)
+
+                if okInfo
+                    and fromSystem == true
+                    and fromCustomerService ~= true
+                    and returned ~= true
+                    and (numAttachments or 0) == 0
+                    and (attachedMoney or 0) > 0
+                    and (codAmount or 0) == 0
+                then
+                    local soldAt =
+                        now - (secsSinceReceived or 0)
+
+                    counted[key] = soldAt
+                    self:CountSale(attachedMoney, soldAt)
+                end
+            end
+        end
+
+        okNext, mailId = pcall(GetNextMailId, mailId)
+    end
+
+    -- Only a walk that reached the end of the inbox says a mail is gone.
+    if okNext and not mailId then
+        for key, soldAt in pairs(counted) do
+            if not present[key]
+                and now - (tonumber(soldAt) or 0)
+                    > SALE_MAIL_SECONDS
+            then
+                counted[key] = nil
+            end
+        end
+    end
+end
+
+function BCO:ScheduleSaleMailRead()
+    if self.saleMailReadScheduled then
+        return
+    end
+
+    self.saleMailReadScheduled = true
+
+    zo_callLater(function()
+        BCO.saleMailReadScheduled = false
+        BCO:ReadSaleMail()
+    end, 500)
 end
 
 function BCO:ScanSharedCurrencies()
@@ -1468,6 +2323,8 @@ function BCO:ScanCurrentCharacter(rebuildIndex)
     if not id then
         return false
     end
+
+    Count("character scans")
 
     local updated = Now()
 
@@ -2203,6 +3060,8 @@ function BCO:ApplySourceUpdate()
         return false
     end
 
+    Count("source updates")
+
     local sources = self:CollectSources()
     local sourcesByKey = {}
     local currentNames = {}
@@ -2258,6 +3117,7 @@ function BCO:ApplySourceUpdate()
 end
 
 function BCO:StartIndexBuild(onComplete)
+    Count("index builds")
     self.indexToken = self.indexToken + 1
     local token = self.indexToken
 
@@ -2274,6 +3134,13 @@ function BCO:StartIndexBuild(onComplete)
             sourceNames[source.key] = source.name
         end
     end
+
+    -- Only read while /bcolog is on: what the build cost.
+    local logging = DebugLogger() ~= nil
+    local startedMs = logging and GameMs() or 0
+    local poolAtStart = logging and PoolMB() or nil
+    local heapAtStart = logging and HeapMB() or nil
+    local itemCount, entryCount, frameCount = 0, 0, 0
 
     -- Release the previous aggregate up front rather than holding two full
     -- copies while the new one builds. Snapshot changes that arrive while
@@ -2293,6 +3160,7 @@ function BCO:StartIndexBuild(onComplete)
         end
 
         local processed = 0
+        frameCount = frameCount + 1
         -- Each entry costs a few table lookups; unique links additionally
         -- cost roughly eight item-link API calls. 200 per frame keeps a
         -- multi-thousand item catalog to a handful of frames without
@@ -2318,7 +3186,10 @@ function BCO:StartIndexBuild(onComplete)
                             itemLink
                         )
                         aggregate[key] = item
+                        itemCount = itemCount + 1
                     end
+
+                    entryCount = entryCount + 1
 
                     local count = snapshot.count or 1
                     item.totalCount = item.totalCount + count
@@ -2347,6 +3218,20 @@ function BCO:StartIndexBuild(onComplete)
         BCO.sourceNamesByKey = sourceNames
         BCO.indexReady = true
         BCO.indexBuilding = false
+
+        if logging then
+            MemoryLog(
+                "index built: %d items from %d entries over %d frames (%d ms); add-on pool %s -> %s MB, Lua heap %s -> %s MB",
+                itemCount,
+                entryCount,
+                frameCount,
+                GameMs() - startedMs,
+                MemoryFigure(poolAtStart),
+                MemoryFigure(PoolMB()),
+                MemoryFigure(heapAtStart),
+                MemoryFigure(HeapMB())
+            )
+        end
 
         if onComplete then
             onComplete()
@@ -3379,6 +4264,8 @@ function BCO:RefreshSearchResults(
         return
     end
 
+    Count("search refreshes")
+
     local current =
         GAMEPAD_INVENTORY:GetCurrentList()
 
@@ -3401,6 +4288,7 @@ end
 function BCO:ScheduleSearchRefresh(
     callbackText
 )
+    Count("search callbacks")
     self.searchRefreshGeneration =
         self.searchRefreshGeneration + 1
 
@@ -4813,6 +5701,7 @@ function BCO:ScheduleCurrencyTooltip(selectedData)
 end
 
 function BCO:UpdateCategoryTooltip(selectedData)
+    Count("category tooltips")
     self.currencyTooltipGeneration =
         self.currencyTooltipGeneration + 1
 
@@ -5717,6 +6606,8 @@ function BCO:HandleItemSelectionChanged(selectedData)
         return
     end
 
+    Count("selection changes")
+
     local targetData = self.itemList
         and self.itemList:GetTargetData()
         or selectedData
@@ -5942,6 +6833,8 @@ function BCO:UpdateItemTooltip(selectedData)
         return false
     end
 
+    Count("item tooltips")
+
     GAMEPAD_TOOLTIPS:ClearTooltip(
         GAMEPAD_LEFT_TOOLTIP
     )
@@ -6086,6 +6979,7 @@ BCO.tooltipSettleMS = 60
 BCO.tooltipConfirmMS = 200
 
 function BCO:ScheduleItemTooltip(selectedData)
+    Count("tooltips scheduled")
     self.tooltipRefreshGeneration =
         self.tooltipRefreshGeneration + 1
 
@@ -6136,6 +7030,8 @@ function BCO:RefreshCategoryList(
     selectDefault,
     preferredCategoryKey
 )
+    Count("category list refreshes")
+
     local list = self.categoryList
     list:Clear()
 
@@ -6178,7 +7074,7 @@ function BCO:RefreshCategoryList(
     then
         if list.SetNoItemText then
             list:SetNoItemText(
-                "Visit a guild trader or banker once to record your guild store listings."
+                "Open Listings at a guild trader once to record your guild store listings."
             )
         end
 
@@ -6282,6 +7178,7 @@ function BCO:RefreshItemList(
     selectDefault,
     preferredItemKey
 )
+    Count("item list refreshes")
     self:CollapseLocationView(false)
 
     local list = self.itemList
@@ -6429,7 +7326,7 @@ function BCO:RefreshItemList(
             and not self:HasListingSnapshots()
         then
             list:SetNoItemText(
-                "Visit a guild trader or banker once to record your guild store listings."
+                "Open Listings at a guild trader once to record your guild store listings."
             )
         elseif self:GetInventoryFilterKey() == "listings" then
             list:SetNoItemText(
@@ -6493,6 +7390,8 @@ function BCO:RefreshBCOHeader(blockCallback, onlyIfStale)
         return
     end
 
+    Count("header refreshes")
+
     local current = GAMEPAD_INVENTORY:GetCurrentList()
     local data
 
@@ -6543,6 +7442,7 @@ function BCO:ActivateCategoryList(selectDefault)
     end
 
     self.active = true
+    self:StartVisitWatch()
 
     if inventory:IsHeaderActive() then
         inventory:RequestLeaveHeader()
@@ -6628,6 +7528,7 @@ function BCO:LeaveBCOMode(clearTooltips)
     self:EndFurnishingPreview()
     self:CollapseLocationView(false)
     self.active = false
+    self:StopVisitWatch()
     self.searchRefreshGeneration =
         self.searchRefreshGeneration + 1
     self.tooltipRefreshGeneration =
@@ -6775,14 +7676,95 @@ function BCO:PrepareForInventorySceneHide(inventory)
     return true
 end
 
+-- How long after Inventory has hidden the collection runs: clear of the
+-- frames in which the scene behind it comes back.
+local RELEASE_COLLECT_DELAY_MS = 500
+
+-- Releasing the tables does not by itself give their memory back: the
+-- game's collector has to get to them. Seen on console (1.17.0,
+-- 2026-11-30, one UI load): three visits to All Inventories raised the
+-- add-on pool by 4.6, 11.6 and 4.1 MB (60 to 87 of 100 MB with what crept
+-- in between), and none of it had come back ten minutes after the last
+-- one, although everything is released on close. So one full collection
+-- runs shortly after the close (50 to 90 ms on console, measured by
+-- Furnishing Catalog's scan), only when All Inventories was in fact
+-- visited, and not while Inventory is open again: the collection stays
+-- owed and the next close runs it. /bcolog writes what it gave back; pool
+-- figures that do not fall mean something still holds the rows.
+--
+-- Seen on console with it (1.18.0, 2026-11-30, four visits in one UI
+-- load): the add-on pool after the collections stood at 76.0, 74.4 and
+-- 73.7 MB, no longer rising with each visit.
+function BCO:ScheduleReleaseCollection(itemCount, rowCount)
+    self.releaseCollectionOwed = true
+    self.releaseCollectGeneration =
+        self.releaseCollectGeneration + 1
+
+    local generation = self.releaseCollectGeneration
+    local closedMs = GameMs()
+
+    MemoryLog(
+        "Inventory closed: released the index (%d items) and %d list rows; add-on pool %s MB, Lua heap %s MB",
+        itemCount,
+        rowCount,
+        MemoryFigure(PoolMB()),
+        MemoryFigure(HeapMB())
+    )
+
+    zo_callLater(function()
+        if generation ~= BCO.releaseCollectGeneration then
+            MemoryLog(
+                "no collection: Inventory was opened again within %d ms of the close; the next close runs it",
+                GameMs() - closedMs
+            )
+            return
+        end
+
+        BCO.releaseCollectionOwed = false
+
+        local poolBefore, heapBefore = PoolMB(), HeapMB()
+        local startedMs = GameMs()
+        local collected, again, heapAfter = CollectNow(heapBefore)
+
+        MemoryLog(
+            "full collection %d ms after the close (%s, %d ms): add-on pool %s -> %s MB, Lua heap %s -> %s MB",
+            startedMs - closedMs,
+            CollectedText(collected, again),
+            GameMs() - startedMs,
+            MemoryFigure(poolBefore),
+            MemoryFigure(PoolMB()),
+            MemoryFigure(heapBefore),
+            MemoryFigure(heapAfter)
+        )
+    end, RELEASE_COLLECT_DELAY_MS)
+end
+
 -- Frees everything All Inventories keeps only for display: the aggregate
 -- and the ZO_GamepadEntryData rows held by the two BCO parametric lists
 -- (roughly 1.3 KB per row, and the item list can hold every unique item
 -- on the account). Run when the Inventory scene has fully hidden.
 function BCO:ReleaseSceneResources()
+    local lists = { self.categoryList, self.itemList }
+    local itemCount, rowCount = 0, 0
+
+    for _ in pairs(self.aggregatedItems) do
+        itemCount = itemCount + 1
+    end
+
+    for _, list in ipairs(lists) do
+        if list and type(list.dataList) == "table" then
+            rowCount = rowCount + #list.dataList
+        end
+    end
+
+    -- Nothing was built on a visit that stayed on the game's own tabs.
+    local visited = itemCount > 0
+        or rowCount > 0
+        or self.indexBuilding == true
+
     self:ReleaseIndex()
 
-    for _, list in ipairs({ self.categoryList, self.itemList }) do
+    for _, list in ipairs(lists) do
         if list and type(list.Clear) == "function" then
             pcall(list.Clear, list)
         end
@@ -6790,6 +7772,10 @@ function BCO:ReleaseSceneResources()
 
     self.firstItemEntryData = nil
     self.lastSelectedItemData = nil
+
+    if visited or self.releaseCollectionOwed then
+        self:ScheduleReleaseCollection(itemCount, rowCount)
+    end
 end
 
 function BCO:ScheduleBCOSceneResume()
@@ -8105,6 +9091,10 @@ function BCO:InstallSceneWatcher()
             if newState == SCENE_SHOWING
                 or newState == SCENE_SHOWN
             then
+                -- A collection still pending from the last close would
+                -- stall this open; it stays owed to the next close.
+                BCO.releaseCollectGeneration =
+                    BCO.releaseCollectGeneration + 1
                 BCO:ScheduleSceneInstall()
 
                 if BCO.installed then
@@ -8213,6 +9203,31 @@ local function RegisterCommands()
         end
     end
 
+
+    -- Listing events (scan, listed, sold, expired) and the memory lines
+    -- (index built, Inventory closed, collection) go to a LibConsoleLogger
+    -- export while this is on. Off by default.
+    -- "/bcolog on" and "/bcolog off" set it whatever it was, since chat
+    -- output cannot be relied on to show on console; alone it toggles.
+    SLASH_COMMANDS["/bcolog"] = function(argument)
+        local settings = BCO.savedVars.settings
+        local wanted = Lower(argument):match("^%s*(%a+)")
+
+        if wanted == "on" then
+            settings.listingLog = true
+        elseif wanted == "off" then
+            settings.listingLog = false
+        else
+            settings.listingLog = settings.listingLog ~= true
+        end
+
+        DebugLog("", "debug log on (v%s)", BCO.version)
+        Msg(
+            "Debug log (guild store listings, memory) "
+                .. (settings.listingLog and "on" or "off")
+                .. "."
+        )
+    end
 
     -- Reports the live scroll state of the left item tooltip. Run it while an
     -- item set piece with a long tooltip is highlighted in All Inventories to
@@ -8585,6 +9600,9 @@ local function OnPlayerActivated()
     -- and the character scans above have already run.
     BCO:ScheduleHouseScan(2500)
 
+    -- Listings whose 30 days ran out since the last load screen.
+    BCO:DropExpiredListings()
+
     -- The index behind the tooltip counts; built once per session.
     BCO:ScheduleHeldBuild()
 end
@@ -8593,18 +9611,17 @@ local function OnHouseFurnitureChanged()
     BCO:ScheduleHouseScan()
 end
 
+-- Opening a trader sends nothing: the listings are read when the game
+-- fetches them itself (the Listings tab), so Search is free on arrival.
 local function OnTradingHouseOpened()
     BCO.tradingHouseOpen = true
-
-    -- Delayed so the native trading house UI finishes its own opening
-    -- requests before this one queues up behind the shared cooldown.
-    zo_callLater(function()
-        BCO:RequestListingsWhenReady()
-    end, 1000)
+    BCO.pendingPost = nil
+    BCO:InstallListingPostHook()
 end
 
 local function OnTradingHouseClosed()
     BCO.tradingHouseOpen = false
+    BCO.pendingPost = nil
 end
 
 local function OnTradingHouseResponse(
@@ -8612,31 +9629,34 @@ local function OnTradingHouseResponse(
     responseType,
     result
 )
-    if result ~= TRADING_HOUSE_RESULT_SUCCESS then
-        return
-    end
+    local succeeded = result == TRADING_HOUSE_RESULT_SUCCESS
 
-    if responseType
-        == TRADING_HOUSE_RESULT_LISTINGS_PENDING
+    if responseType == TRADING_HOUSE_RESULT_POST_PENDING then
+        local posted = BCO.pendingPost
+
+        BCO.pendingPost = nil
+
+        if succeeded then
+            BCO:CountPostedListing(posted)
+        end
+    elseif succeeded
+        and (
+            responseType
+                == TRADING_HOUSE_RESULT_LISTINGS_PENDING
+            or responseType
+                == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING
+        )
     then
-        BCO:ScheduleListingScan()
-    elseif responseType
-            == TRADING_HOUSE_RESULT_POST_PENDING
-        or responseType
-            == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING
-    then
-        -- Posting or canceling a listing changes the set, so fetch the
-        -- updated listings for the fresh snapshot.
-        zo_callLater(function()
-            BCO:RequestListingsWhenReady()
-        end, 500)
+        -- The game's own list is current at both moments: just fetched,
+        -- or just shortened by the canceled listing.
+        BCO:ScheduleListingScan(
+            responseType == TRADING_HOUSE_RESULT_LISTINGS_PENDING
+        )
     end
 end
 
-local function OnTradingHouseGuildChanged()
-    zo_callLater(function()
-        BCO:RequestListingsWhenReady()
-    end, 500)
+local function OnMailInboxUpdate()
+    BCO:ScheduleSaleMailRead()
 end
 
 local function OnPlayerDeactivated()
@@ -8711,6 +9731,8 @@ local function OnAddOnLoaded(_, addonName)
             end
         end
     end
+
+    BCO:AdoptListingSnapshots()
 
     RegisterCommands()
 
@@ -8815,11 +9837,11 @@ local function OnAddOnLoaded(_, addonName)
         )
     end
 
-    if EVENT_TRADING_HOUSE_SELECTED_GUILD_CHANGED then
+    if EVENT_MAIL_INBOX_UPDATE then
         EVENT_MANAGER:RegisterForEvent(
             BCO.name,
-            EVENT_TRADING_HOUSE_SELECTED_GUILD_CHANGED,
-            OnTradingHouseGuildChanged
+            EVENT_MAIL_INBOX_UPDATE,
+            OnMailInboxUpdate
         )
     end
 end

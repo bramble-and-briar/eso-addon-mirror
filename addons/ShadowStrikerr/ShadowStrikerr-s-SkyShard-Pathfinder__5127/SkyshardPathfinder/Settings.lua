@@ -84,7 +84,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         name = "SkyShard Pathfinder",
         displayName = "SkyShard Pathfinder",
         author = "ShadowStrikerr",
-        version = "0.4.37",
+        version = "0.4.46",
         website = "https://www.esoui.com/downloads/fileinfo.php?id=5127",
         registerForRefresh = true,
     })
@@ -258,7 +258,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         },
         {
             type = "checkbox", name = "Show world arrows", default = true,
-            tooltip = "Toggle the overland ground arrows independently of the distance panel and AUI minimap dots.",
+            tooltip = "Toggle overland ground arrows and pause AUI minimap dots while arrows are off. The distance panel stays visible.",
             getFunc = function() return settings.showWorldArrows end,
             setFunc = function(value) addon.SetWorldArrowsEnabled(settings, value) end,
         },
@@ -371,6 +371,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             tooltip = "The left preview is uncollected. The right preview is collected.",
             choices = mapStyleNames,
             choicesValues = mapStyles,
+            default = "ESO",
             getFunc = function() return settings.mapIcon end,
             setFunc = function(style)
                 if settings.mapIcon == style then return end

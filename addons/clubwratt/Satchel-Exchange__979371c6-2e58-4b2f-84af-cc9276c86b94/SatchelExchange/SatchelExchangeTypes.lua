@@ -10,7 +10,21 @@
 ---@field unboxTimeoutMs integer Stop waiting for a bought satchel to arrive this long after the interaction ends
 ---@field autoOpenMode string "all" | "bound" | "off": which containers are opened the moment they arrive
 ---@field openGeodes boolean Transmute geodes count as openable (off keeps a hoard intact)
----@field openUnopened boolean The game's "Unopened" items (stacked treasure maps, survey reports, master writs) count as openable (off keeps the stacks)
+---@field openSurveyAlchemist boolean Unidentified Alchemist Survey Reports count as openable (off keeps the stack; the same for every switch down to openUnopenedOther)
+---@field openSurveyBlacksmith boolean Unidentified Blacksmith Survey Reports
+---@field openSurveyClothier boolean Unidentified Clothier Survey Reports
+---@field openSurveyEnchanter boolean Unidentified Enchanter Survey Reports
+---@field openSurveyJewelry boolean Unidentified Jewelry Crafter Survey Reports
+---@field openSurveyWoodworker boolean Unidentified Woodworker Survey Reports
+---@field openWritAlchemy boolean Unknown Alchemy Writs
+---@field openWritBlacksmithing boolean Unknown Blacksmithing Writs
+---@field openWritClothier boolean Unknown Clothier Writs
+---@field openWritEnchanting boolean Unknown Enchanting Writs
+---@field openWritJewelry boolean Unknown Jewelry Crafter Writs
+---@field openWritProvisioning boolean Unknown Provisioning Writs
+---@field openWritWoodworking boolean Unknown Woodworking Writs
+---@field openTreasureMaps boolean Unopened Treasure Maps
+---@field openUnopenedOther boolean Every other item of the game's Unopened type: tradeable antiquity leads, the Nowhere Key, a kind a later update adds
 ---@field stackAfterOpening boolean The game's Stack All is sent when a run ends, and mid-run when the backpack is full, if it holds split stacks
 
 ---@class SatchelExchangeRunState

@@ -54,7 +54,11 @@ end
 -- Caché de precios de la sesión: cada objeto se consulta UNA vez.
 -- Los datos de TTC solo cambian al recargar la interfaz, así que no se pierde nada.
 local cache = {}
-function P.ClearCache() cache = {} end
+function P.ClearCache()
+    cache = {}
+    -- los precios por adelantado se vuelven a buscar (cambió la fuente)
+    if NWUI.Inventory then NWUI.Inventory.pricesDone = false end
+end
 
 -- Con TTC Simple Price se llama a SU función sobre un control oculto ("sonda")
 -- y se copian su texto y su color: mismo resultado, sin repetir el trabajo.

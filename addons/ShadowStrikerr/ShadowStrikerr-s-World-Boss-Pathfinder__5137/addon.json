@@ -1,0 +1,45 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/ShadowStrikerr/ShadowStrikerr-s-World-Boss-Pathfinder__5137",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "ShadowStrikerr",
+  "canonical_id": "esoui:5137",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5137",
+  "deleted": false,
+  "directories": [
+    "WorldBossPathfinder"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5137/",
+  "fingerprint": "f33d1da2aafbb86a51f645817b96c853779712e30691315120bf6a92e811e13c",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18955.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18964.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18957.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18958.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18959.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18960.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18961.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18962.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5137",
+  "source_url": "https://www.esoui.com/downloads/info5137-ShadowStrikerrsWorldBossPathfinder.html",
+  "stats": {
+    "downloads": 3,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "ShadowStrikerr\u2019s World Boss Pathfinder",
+  "updated_at": 1796005080000,
+  "version": "0.1.25"
+}

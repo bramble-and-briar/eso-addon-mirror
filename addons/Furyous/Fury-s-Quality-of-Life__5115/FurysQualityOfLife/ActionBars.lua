@@ -235,7 +235,10 @@ local function RefreshSkills(r, bar, active)
         local used = IsSlotUsed(index, bar)
         ShowIcon(slot, used and GetSlotTexture(index, bar) or nil, active, used and Unusable(index, bar, active, false))
         ShowTimer(slot, used and GetActionSlotEffectTimeRemaining(index, bar) or 0)
-        slot.number:SetHidden(true)
+        -- the crux count on skills that use crux (Crux.lua), else nothing
+        local abilityId = 0
+        if used and GetSlotType(index, bar) == ACTION_TYPE_ABILITY then abilityId = GetSlotBoundId(index, bar) end
+        QOL.ShowCrux(slot.number, abilityId)
     end
 end
 
@@ -315,11 +318,9 @@ end
 
 local function HideGameBar(hide)
     -- the game fades its own bar in and out, so this is set again on every refresh
-    if ZO_ActionBar1 then
-        ZO_ActionBar1:SetAlpha(hide and 0 or 1)
-        -- invisible parts still answer the mouse (and show their tips through ours)
-        SetGameMouse(ZO_ActionBar1, hide)
-    end
+    ZO_ActionBar1:SetAlpha(hide and 0 or 1)
+    -- invisible parts still answer the mouse (and show their tips through ours)
+    SetGameMouse(ZO_ActionBar1, hide)
     for _, button in ipairs(GameButtons()) do
         if button.button then SetGameMouse(button.button, hide) end
     end

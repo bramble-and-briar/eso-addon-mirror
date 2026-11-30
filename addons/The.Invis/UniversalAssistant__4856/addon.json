@@ -18,7 +18,7 @@
     "UniversalAssistant"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4856/",
-  "fingerprint": "c3530a8b1319d47e57a84884a84f622d5abd1cfc6f5e719013056ceffc857453",
+  "fingerprint": "a02c056993ba04f72bf6a17b28b465f233eef290586836f8b971ff37513a125d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17453.png",
     "https://cdn-eso.mmoui.com/preview/pvw17454.png",
@@ -32,11 +32,11 @@
   "source_id": "4856",
   "source_url": "https://www.esoui.com/downloads/info4856-UniversalAssistant.html",
   "stats": {
-    "downloads": 101,
+    "downloads": 201,
     "favorites": 0,
-    "monthly_downloads": 57
+    "monthly_downloads": 92
   },
   "title": "UniversalAssistant",
-  "updated_at": 1793213960000,
-  "version": "1.0.3"
+  "updated_at": 1796047610000,
+  "version": "1.0.4"
 }

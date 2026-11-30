@@ -54,7 +54,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 		end
 		local remaining = GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS() or nil
 
-		local learned = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyResetOffset or nil
+		local learned = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyResetOffset or nil
 		local learnedText = type(learned) == "number"
 			and string.format("yes(%02d:%02d UTC)", math.floor(learned / 3600), math.floor((learned % 3600) / 60))
 			or "no"
@@ -99,20 +99,20 @@ SLASH_COMMANDS["/keladiag"] = function()
 
 	section("feature settings", function()
 		local features = {
-			{ "dashboard", KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD },
-			{ "shortcuts", KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS },
-			{ "dungeonFinder", KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER },
-			{ "companion", KELA_SETTING_PANEL_FEATURES_COMPANION },
-			{ "chatTools", KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS },
-			{ "mapRally", KELA_SETTING_PANEL_FEATURES_MAP_RALLY },
-			{ "gamepadFilters", KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS },
-			{ "antiquityLeads", KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS },
-			{ "paJunk", KELA_SETTING_PANEL_FEATURES_PA_JUNK },
+			{ "dashboard", KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD },
+			{ "shortcuts", KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS },
+			{ "dungeonFinder", KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER },
+			{ "companion", KelaPadUI.Setting.PANEL_FEATURES_COMPANION },
+			{ "chatTools", KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS },
+			{ "mapRally", KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY },
+			{ "gamepadFilters", KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS },
+			{ "antiquityLeads", KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS },
+			{ "paJunk", KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK },
 		}
 		local parts = {}
 		for _, feature in ipairs(features) do
 			local name, settingId = feature[1], feature[2]
-			local ok, enabled = pcall(KelaGetSetting_Bool, SETTING_TYPE_KELA, settingId)
+			local ok, enabled = pcall(KelaPadUI.GetSettingBool, KelaPadUI.Setting.SYSTEM, settingId)
 			parts[#parts + 1] = string.format("%s=%s", name, ok and tostring(enabled) or "ERROR")
 		end
 		table.sort(parts)
@@ -128,11 +128,11 @@ SLASH_COMMANDS["/keladiag"] = function()
 			tostring(MAIN_MENU_GAMEPAD ~= nil),
 			tostring(MAIN_MENU_GAMEPAD_SCENE and MAIN_MENU_GAMEPAD_SCENE:IsShowing()))
 		log("setupFunction=%s | pledgeReportFunction=%s",
-			tostring(type(KelaSetupMainMenuDashboard) == "function"),
-			tostring(type(KelaGetPledgeReport) == "function"))
+			tostring(type(KelaPadUI.SetupMainMenuDashboard) == "function"),
+			tostring(type(KelaPadUI.GetPledgeReport) == "function"))
 
-		if type(KelaGetPledgeReport) == "function" then
-			local ok, report = pcall(KelaGetPledgeReport)
+		if type(KelaPadUI.GetPledgeReport) == "function" then
+			local ok, report = pcall(KelaPadUI.GetPledgeReport)
 			if ok and type(report) == "table" then
 				for i = 1, 3 do
 					local pledge = report[i]
@@ -160,7 +160,8 @@ SLASH_COMMANDS["/keladiag"] = function()
 		log("promotionalEventManager=%s | tamrielTomesManager=%s | eventAnnouncementsApi=%s",
 			tostring(PROMOTIONAL_EVENT_MANAGER ~= nil),
 			tostring(TAMRIEL_TOMES_MANAGER ~= nil),
-			tostring(type(GetNumEventAnnouncements) == "function"))
+			-- A probe: only the game's internal UI defines it, so read it by name.
+			tostring(type(_G["GetNumEventAnnouncements"]) == "function"))
 	end)
 
 	section("dashboard rows", function()
@@ -292,7 +293,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end)
 
 	section("daily writ tracking", function()
-		local all = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyWrits or nil
+		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyWrits or nil
 		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -326,7 +327,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end)
 
 	section("daily archive tracking", function()
-		local all = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyArchive or nil
+		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyArchive or nil
 		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -357,7 +358,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end)
 
 	section("daily pledge tracking", function()
-		local all = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyPledges or nil
+		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyPledges or nil
 		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -373,7 +374,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 		log("savedTable=%s | character=%s | completeToday=%d | dungeons=%s",
 			tostring(all ~= nil), tostring(characterId), #done, table.concat(done, ","))
 
-		local report = KelaGetPledgeReport and KelaGetPledgeReport(true) or {}
+		local report = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
 		for _, entry in ipairs(report) do
 			local saved = state and type(state.ids) == "table" and state.ids[entry.dungeon]
 			log("pledge=%s | giver=%s | complete=%s", tostring(entry.dungeon), tostring(entry.giver), tostring(saved ~= nil))
@@ -425,7 +426,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 			"GetQuestType", "GetQuestZoneId", "HasCompletedQuest",
 			"GetCurrentCharacterId", "GetTimeStamp", "GetTimeUntilNextDailyLoginRewardClaimS",
 			"GetTimedActivityTypeResetTimeS",
-			"KelaGetPledgeReport", "GetLFGCooldownTimeRemainingSeconds",
+			"GetLFGCooldownTimeRemainingSeconds",
 			"GetNumEventAnnouncements", "GetEventAnnouncementNameByIndex",
 		}
 		local missing = {}
@@ -433,6 +434,9 @@ SLASH_COMMANDS["/keladiag"] = function()
 			if type(_G[name]) ~= "function" then
 				missing[#missing + 1] = name
 			end
+		end
+		if type(KelaPadUI.GetPledgeReport) ~= "function" then
+			missing[#missing + 1] = "KelaPadUI.GetPledgeReport"
 		end
 		log("missing=%s", #missing > 0 and table.concat(missing, ",") or "none")
 	end)

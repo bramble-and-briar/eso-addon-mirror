@@ -1,0 +1,6 @@
+MyUI 1.9.43 - Bandits target frame
+- Fixed height clamp: BUI_TargetFrame health bar now supports 16-40, matching Bandits player health height range.
+- TargetHeight slider step adjusted from 10 to 2, matching player height slider.
+- On initial load, saved target height is clamped to 16-40 instead of forcing minimum 30.
+- Width logic retained (TargetWidth 200-500); health/background/shield sizes follow the shared w/h dimensions.
+- Native ESO target frame 320 width, alternative bossbar and Move UI editor unchanged.

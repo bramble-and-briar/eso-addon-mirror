@@ -51,7 +51,7 @@ end
 -- Which version of this shared file an addon carries. Raise it with every change to the file,
 -- then copy the file into every addon.
 ------------------------------------------------------------------------------
-T.LIB = 19
+T.LIB = 20
 
 ------------------------------------------------------------------------------
 -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
@@ -383,6 +383,9 @@ local MORE = {
     { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
       about = "small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.",
       url = "https://www.esoui.com/downloads/info5115.html" },
+    { global = "FurysTankTools", name = "Fury's Tank Tools", short = "Tank Tools",
+      about = "for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter and a page with your mitigation against the caps.",
+      url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
 }
 
 -- The other addons: { name, short, about, url } each.

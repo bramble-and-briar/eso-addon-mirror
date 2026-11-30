@@ -15,11 +15,6 @@ local trailColors = {
     middle = { 1, 149 / 255, 78 / 255 },
     far = { 1, 112 / 255, 159 / 255 },
 }
-local previousTrailColors = {
-    near = { 0, 229 / 255, 224 / 255 },
-    middle = { 56 / 255, 141 / 255, 1 },
-    far = { 176 / 255, 96 / 255, 1 },
-}
 
 local function finite(value)
     return type(value) == "number" and math.abs(value) < math.huge
@@ -250,9 +245,8 @@ end
 
 -- Invert a local basis from ESO's raw world-to-map transform. Reject symbolic
 -- player pins, degenerate projections and targets that fail the round trip.
-local function resolve(player, u, v)
+local function resolveProjection(player, u, v, project)
     local zone, x, y, z = player.zone, player.x, player.y, player.z
-    local project = GetRawNormalizedWorldPosition
     local mapU, mapV, _, shown, symbolic = GetMapPlayerPosition("player")
     local a, c = project(zone, x, y, z)
     if not (shown and not symbolic and inside(mapU, mapV) and inside(a, c))
@@ -276,6 +270,15 @@ local function resolve(player, u, v)
     return { x = destX, z = destZ, mapX = u, mapY = v, map = player.map, zone = zone }
 end
 
+local function resolve(player, u, v)
+    local destination = resolveProjection(player, u, v, GetRawNormalizedWorldPosition)
+    -- A city submap may use the normalized world projection instead of the raw one.
+    if not destination and GetMapType() == MAPTYPE_SUBZONE and GetNormalizedWorldPosition then
+        destination = resolveProjection(player, u, v, GetNormalizedWorldPosition)
+    end
+    return destination
+end
+
 local function getWayshrineName(player, waypoint)
     local match, node
     for index = 1, GetNumFastTravelNodes() do
@@ -295,7 +298,7 @@ end
 local function display(message, distance, trails, player, seconds, autoMode)
     status = message
     addon.DrawGround(settings.groundTrail and trails or nil, settings)
-    if trails then
+    if trails and settings.groundTrail then
         addon.DrawMinimapTrail(trails, player, settings, seconds)
     else
         addon.HideMinimapTrail()
@@ -311,7 +314,8 @@ local function showAutomaticWayshrines(player, seconds)
         for index = 1, GetNumFastTravelNodes() do
             local known, name, u, v, _, _, kind, shown, locked = GetFastTravelNodeInfo(index)
             local enabled = (known and settings.autoWayshrines) or (not known and settings.autoUndiscoveredWayshrines)
-            if enabled and not known and not shown and not locked and kind == POI_TYPE_WAYSHRINE then
+            if enabled and not shown and not locked and kind == POI_TYPE_WAYSHRINE
+                and (not known or GetMapType() == MAPTYPE_SUBZONE) then
                 local zone, poi = GetFastTravelNodePOIIndicies(index)
                 if zone and zone > 0 and poi and poi > 0 then
                     local poiX, poiY, _, _, onMap = GetPOIMapInfo(zone, poi)
@@ -470,7 +474,16 @@ end
 
 function addon.SetGroundArrows(enabled)
     settings.groundTrail = enabled
-    if not enabled then addon.HideGround() end
+    if not enabled then
+        addon.HideGround()
+        addon.HideMinimapTrail()
+    end
+    update()
+end
+
+function addon.SetMinimapTrail(enabled)
+    settings.minimapTrail = enabled
+    if not enabled then addon.HideMinimapTrail() end
     update()
 end
 
@@ -525,11 +538,12 @@ local function slash(command)
         addon.SetPaused(command == "pause")
     elseif command == "trail" then
         addon.SetGroundArrows(not settings.groundTrail)
-        d("[WayShrine Pathfinder] Ground arrows " .. (settings.groundTrail and "on" or "off"))
+        d("[WayShrine Pathfinder] Trails " .. (settings.groundTrail and "on" or "off"))
     elseif command == "settings" then
         addon.ToggleQuickSettings()
     elseif command == "status" then
         d("[WayShrine Pathfinder] " .. status)
+        d("[WayShrine Pathfinder] " .. addon.GetMinimapTrailStatus())
     else
         d(addon.command .. " help | panel | move | trail | pause | resume | settings | status")
     end
@@ -539,26 +553,15 @@ local function onLoaded(_, loaded)
     if loaded ~= name then return end
     EVENT_MANAGER:UnregisterForEvent(name, EVENT_ADD_ON_LOADED)
     settings = ZO_SavedVars:NewAccountWide("ShadowStrikerrWaypointPathfinderSavedVariables", 1, nil, {
-        icon = "Chevron", groundTrail = true, followWalkedPaths = true, visibleThroughTerrain = true,
+        icon = "EsoDefault", groundTrail = true, followWalkedPaths = true, visibleThroughTerrain = true,
         minimapTrail = false, showPanel = true, showCompact = true, collapsed = false, paused = false,
-        autoWayshrines = true, autoUndiscoveredWayshrines = false, autoWayshrineCount = 3,
+        autoWayshrines = true, autoUndiscoveredWayshrines = false, autoWayshrineCount = 5,
         panel = {}, walkedPaths = {},
         panelTextSize = 18, panelLocked = false, panelMinimized = false,
-        panelFrame = true, panelOpacity = 94, distanceUnits = "metric",
+        panelFrame = true, panelOpacity = 94, distanceUnits = "imperial",
         groundBrightness = 0, groundOpacity = 100,
         groundColors = trailColors,
     })
-    if not settings.waypointPaletteInitialized then
-        for band, old in pairs(previousTrailColors) do
-            local color = settings.groundColors[band]
-            if math.abs(color[1] - old[1]) < 1e-6 and math.abs(color[2] - old[2]) < 1e-6
-                and math.abs(color[3] - old[3]) < 1e-6 then
-                local replacement = trailColors[band]
-                settings.groundColors[band] = { replacement[1], replacement[2], replacement[3] }
-            end
-        end
-        settings.waypointPaletteInitialized = true
-    end
     addon.settings = settings
     placedWayshrine = settings.lastWayshrineWaypoint
     for _, command in ipairs({ "/wpf", "/wayshrinepathfinder", "/shadowstrikerrwayshrinepathfinder",

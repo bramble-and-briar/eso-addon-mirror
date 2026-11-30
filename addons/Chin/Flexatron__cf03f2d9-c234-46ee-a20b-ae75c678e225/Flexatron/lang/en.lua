@@ -1,13 +1,9 @@
--- UI strings (English).
 Flexatron = Flexatron or {}
-
 Flexatron.L = {
     LOADED = "Flexatron loaded",
     TURN_ON = "Flexatron is off on this character. Turn it on in Settings, Add-ons, Flexatron.",
     NO_SETTINGS_LIB = "Flexatron: install LibHarvensAddonSettings to open its settings.",
     UNIT_SECONDS = " s",
-
-    -- live preview
     PREVIEW_INACTIVE = "Flexatron is off",
     PREVIEW_NOW = "Now: %s",
     PREVIEW_NO_TITLE = "no title",
@@ -25,12 +21,8 @@ Flexatron.L = {
     PREVIEW_MORE = "%s and %d more",
     PREVIEW_LIST_NONE = "In rotation: none",
     PANEL_LIST = "In rotation (%d)",
-
-    -- on or off
     ACTIVE_LABEL = "Flexatron",
     ACTIVE_TOOLTIP = "Off: nothing changes your title, plays an emote or posts in chat on its own. Your settings are kept.",
-
-    -- titles
     ROTATE_LABEL = "Rotate my titles",
     ROTATE_TOOLTIP = "Picking a title yourself pauses the rotation until your next zone change.",
     HOLD_LABEL = "Seconds per title",
@@ -46,8 +38,6 @@ Flexatron.L = {
     PICK_NONE = "Switch all off",
     PICK_REPLACES = "Replaces your selection.",
     PICK_DETECTED = "Replaces your selection. Detected from the achievement text.",
-
-    -- extras
     EMOTE_LABEL = "Auto emote",
     EMOTE_TOOLTIP = "Only while you stand idle with weapons away, and never over an emote or memento you start.",
     EMOTE_PICK_LABEL = "Emote",

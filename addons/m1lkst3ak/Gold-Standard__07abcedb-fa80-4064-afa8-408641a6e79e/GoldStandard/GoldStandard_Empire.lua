@@ -173,7 +173,7 @@ function GS:EmpirePageRows(page)
     else
         local w=r.wealth
         rows[2]=GOLD.."YOUR SELLABLE SURPLUS: "..fmt(w.knownTotal)..END
-        rows[3]="Craft Bag above "..self.saved.wealthMaterialKeep..": "..fmt(w.matGold).." ("..self:Money(w.matExcess).." excess)"
+        rows[3]="Craft Bag surplus: "..fmt(w.matGold).." ("..self:Money(w.matExcess).." excess)"
         rows[4]="Furnishings above "..self.saved.wealthFurnitureKeep..": "..fmt(w.furnitureGold).." ("..self:Money(w.furnitureExcess).." extra)"
         rows[5]="Unpriced surplus types: "..(w.unpriced or 0)
         rows[6]=GOLD.."MOST VALUABLE SURPLUS ITEMS"..END

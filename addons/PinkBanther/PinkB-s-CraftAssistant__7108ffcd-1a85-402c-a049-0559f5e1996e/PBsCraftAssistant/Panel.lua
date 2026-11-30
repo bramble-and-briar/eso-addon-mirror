@@ -19,7 +19,7 @@ local NAME = "PBsCraftAssistantPanel"
 local WIDTH = 680
 local PAD = 16
 local HEAD_H, STATE_H, ROW_H, DIAG_H = 38, 32, 30, 26
-local MAX_ROWS = 12
+local MAX_ROWS = 18
 local HEAD_FONT, STATE_FONT, ROW_FONT, DIAG_FONT = "ZoFontGamepad27", "ZoFontGamepad22", "ZoFontGamepad22", "ZoFontGamepad18"
 
 local WHITE = { 0.92, 0.92, 0.92 }
@@ -273,6 +273,19 @@ function A:PanelDraw(ui)
 		row = 1
 		Put(ui.rows[1], S.panelNone, GREY, y, ROW_H)
 		y = y + ROW_H
+	end
+	-- what is missing, added up over the lines that could not be made
+	if row < MAX_ROWS and self:HasShort() then
+		row = row + 1
+		Put(ui.rows[row], S.shortHead, YELLOW, y, ROW_H)
+		y = y + ROW_H
+		self:EachShort(function(_, r)
+			if row < MAX_ROWS then
+				row = row + 1
+				Put(ui.rows[row], "   " .. self:ShortText(r), RED, y, ROW_H)
+				y = y + ROW_H
+			end
+		end)
 	end
 	for i = row + 1, MAX_ROWS do
 		Hide(ui.rows[i])

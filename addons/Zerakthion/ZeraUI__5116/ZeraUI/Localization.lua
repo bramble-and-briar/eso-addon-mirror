@@ -1092,7 +1092,7 @@ Show sample timers, stacks, buffs, sets and meters while configuring Zera UI.	Ze
 Global default HUD font. Widgets set to 'HUD font' inherit this choice.	Genel varsayılan HUD yazı tipi. 'HUD yazı tipi' seçili bileşenler bunu kullanır.
 Global default text outline. Widgets set to 'HUD outline' inherit this choice.	Genel varsayılan yazı konturu. 'HUD konturu' seçili bileşenler bunu kullanır.
 Restore HUD colors, sizes, positioning and animations. Custom skill tracking rules remain intact.	HUD renklerini, boyutlarını, konumlarını ve animasyonlarını varsayılana döndürür. Özel yetenek takip kuralları korunur.
-Zera UI 1.1.8  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.1.8  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
+Zera UI 1.1.91  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.1.91  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
 Darken skills whose Magicka or Stamina cost exceeds your current resource.	Magicka veya Stamina maliyeti mevcut kaynağını aşan yetenekleri karartır.
 Darken Blastbones/corpse consumers when ESO reports a corpse is required and none is available.	ESO ceset gerektiğini bildirdiğinde ve uygun ceset olmadığında Blastbones ve ceset tüketen yetenekleri karartır.
 Darken enemy-targeted skills when you have no valid attackable target or are out of range.	Saldırılabilir geçerli bir hedefin olmadığında veya menzil dışındayken düşman hedefli yetenekleri karartır.
@@ -1103,6 +1103,12 @@ Tutorial / Info Tip	Öğretici / Bilgi İpucu
 Player Name   [F]	Oyuncu Adı   [F]
 Removing from area...   [Leave Now]	Bölgeden çıkarılıyorsun...   [Leave Now]
 Turn off HUD preview to test on your bar.	Çubuğunda test etmek için önce HUD önizlemesini kapat.
+Unavailable skill brightness	Kullanılamayan yetenek parlaklığı
+Unavailable skill opacity	Kullanılamayan yetenek saydamlığı
+Channel bar direction	Kanal çubuğu yönü
+Drain (Right to left)	Boşalan (Sağdan sola)
+Fill (Left to right)	Dolan (Soldan sağa)
+Choose whether channeled abilities (such as Fatecarver) drain down from right to left or fill up from left to right like cast-time skills.	Kanallı yeteneklerin (Fatecarver gibi) sağdan sola boşalmasını veya cast süreli yetenekler gibi soldan sağa dolmasını seç.
 ]=])
 local fragments={
     {"Combat HUD  /  Appearance  /  Tracking",TR["Combat HUD  /  Appearance  /  Tracking"]},

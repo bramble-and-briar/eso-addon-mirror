@@ -22,13 +22,15 @@
     "FurysTankTools"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5134/",
-  "fingerprint": "288589d95586af64b429182507577e124f8d3c4b2e0fc411c87a3833ad376c78",
+  "fingerprint": "2fe872a903d437f37431965f3c0fe08afbf5deb5b35d2bcafde2aa6552ae2697",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18910.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18909.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18908.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18911.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18912.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18919.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18921.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18920.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18918.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18917.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18922.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18923.png"
   ],
   "platform": "pc",
   "published": true,
@@ -36,11 +38,11 @@
   "source_id": "5134",
   "source_url": "https://www.esoui.com/downloads/info5134-FurysTankTools.html",
   "stats": {
-    "downloads": 2,
-    "favorites": 1,
-    "monthly_downloads": 0
+    "downloads": 9,
+    "favorites": 2,
+    "monthly_downloads": 6
   },
   "title": "Fury's Tank Tools",
-  "updated_at": 1795933736000,
-  "version": "0.4.10"
+  "updated_at": 1796016441000,
+  "version": "1.0.7"
 }

@@ -1,6 +1,7 @@
+local GridBags = GridBags
 -- Optional integrations, checked against the user's installed addon sources.
-GridBagsCompatibility = {}
-local C = GridBagsCompatibility
+GridBags.Compatibility = {}
+local C = GridBags.Compatibility
 
 function C:NativeVisibility(owner, visible)
     self.suppressed = self.suppressed or {}
@@ -16,8 +17,10 @@ function C:NativeVisibility(owner, visible)
     for control in pairs(self.suppressed) do control:SetHidden(true) end
     self.suppressed = {}
     if (wasSuppressed or owner.nativeFiltersMode) and owner.sceneName and not IsInGamepadPreferredMode() then
-        local context = GridBagsAdvancedFilters and GridBagsAdvancedFilters:GetContext(owner)
-        local deposit = not owner:IsBankScene() or context == INVENTORY_BACKPACK
+        local context = GridBags.AdvancedFilters and GridBags.AdvancedFilters:GetContext(owner)
+        local deposit
+        if owner:IsBankScene() then deposit = context == INVENTORY_BACKPACK
+        else deposit = not INVENTORY_FRAGMENT or INVENTORY_FRAGMENT:IsShowing() end
         if ZO_PlayerInventory then ZO_PlayerInventory:SetHidden(not deposit) end
         if ZO_PlayerBank then ZO_PlayerBank:SetHidden(deposit) end
         if ZO_PlayerBankMenu then ZO_PlayerBankMenu:SetHidden(not owner:IsBankScene()) end
@@ -180,15 +183,15 @@ function C:Initialize(owner)
             { type = "button", name = "Gather known recipe ingredients", tooltip="Preview the selected learned recipe's requirements, bank and saved-character sources; confirm finite deliveries before authorizing them.", func = function() owner:OpenInventoryTools("gather") end },
             { type = "button", name = "Open grid to mark items", func = function() owner:OpenInventoryTools("mark") end },
             { type = "button", name = "Gold transfer rules", func = function() owner:OpenInventoryTools("gold") end },
-            { type = "checkbox", name = "Lock inventory window", getFunc = function() return GridBagsLayout:Get("inventory").locked end,
-                setFunc = function(v) GridBagsLayout:SetLocked("inventory", v) end },
-            { type = "checkbox", name = "Lock banking window", getFunc = function() return GridBagsLayout:Get("bank").locked end,
-                setFunc = function(v) GridBagsLayout:SetLocked("bank", v) end },
-            { type = "button", name = "Reset inventory position", func = function() GridBagsLayout:Reset("inventory") end },
-            { type = "button", name = "Reset banking position", func = function() GridBagsLayout:Reset("bank") end },
+            { type = "checkbox", name = "Lock inventory window", getFunc = function() return GridBags.Layout:Get("inventory").locked end,
+                setFunc = function(v) GridBags.Layout:SetLocked("inventory", v) end },
+            { type = "checkbox", name = "Lock banking window", getFunc = function() return GridBags.Layout:Get("bank").locked end,
+                setFunc = function(v) GridBags.Layout:SetLocked("bank", v) end },
+            { type = "button", name = "Reset inventory position", func = function() GridBags.Layout:Reset("inventory") end },
+            { type = "button", name = "Reset banking position", func = function() GridBags.Layout:Reset("bank") end },
             { type = "checkbox", name = "Pause all planned item and gold transfers",
-                getFunc = function() return GridBagsActivity:IsPaused() end,
-                setFunc = function(v) GridBagsActivity:SetPaused(v) end },
+                getFunc = function() return GridBags.Activity:IsPaused() end,
+                setFunc = function(v) GridBags.Activity:SetPaused(v) end },
             { type = "button", name = "Open transfer log", tooltip = "View successful moves, full-bank/full-inventory skips, missing items, snapshot changes and timeout/review reasons.",
                 func = function() owner:OpenInventoryTools("history") end },
             { type = "button", name = "Preview next bank visit (no moves)", func = function() owner:OpenInventoryTools("preview") end },

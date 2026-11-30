@@ -30,7 +30,7 @@ function ZeraUI.RegisterSettings(A)
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.1.8",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.1.91",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
@@ -327,6 +327,11 @@ function ZeraUI.RegisterSettings(A)
                 toggle("Show global cooldown bar","showGCD","Master switch for the cast, channel and GCD widget."),
                 toggle("Show instant skill global cooldown","castShowGCD"),
                 toggle("Show channeled abilities","castShowChannels","Uses the current ability's channel time instead of the 1s global cooldown. Meditate shows elapsed time."),
+                {type="dropdown",name="Channel bar direction",vabKey="castChannelDirection",
+                    choices={"Drain (Right to left)","Fill (Left to right)"},choicesValues={"Drain","Fill"},
+                    tooltip="Choose whether channeled abilities (such as Fatecarver) drain down from right to left or fill up from left to right like cast-time skills.",
+                    getFunc=function() return A.settings.castChannelDirection or "Drain" end,
+                    setFunc=function(v) A.settings.castChannelDirection=v; applyHUD() end},
                 toggle("Show cast-time abilities","castShowHardcasts"),
                 header("Synergy"),
                 toggle("Show synergy alert","showSynergy"),
@@ -578,7 +583,7 @@ function ZeraUI.RegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.1.8  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.1.91  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 
@@ -624,7 +629,7 @@ function ZeraUI.RegisterSettings(A)
         pressFlash={"animations"},expiryGlow={"animations"},expiryLoop={"animations"},
         loopSeconds={"animations","expiryLoop"},stackLoop={"animations"},loopStacks={"animations","stackLoop"},
         togglePulse={"toggleGlow"},procPulse={"procHighlight"},
-        castShowGCD={"showGCD"},castShowChannels={"showGCD"},castShowHardcasts={"showGCD"},
+        castShowGCD={"showGCD"},castShowChannels={"showGCD"},castChannelDirection={"showGCD","castShowChannels"},castShowHardcasts={"showGCD"},
         nwWarning={"showNothingWasted"},nwWarnSeconds={"showNothingWasted","nwWarning"},
         offBalanceFlashSeconds={"offBalanceEnabled","offBalanceFlash"},
     }

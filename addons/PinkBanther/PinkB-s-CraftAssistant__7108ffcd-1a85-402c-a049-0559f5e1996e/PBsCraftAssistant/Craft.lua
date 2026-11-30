@@ -78,6 +78,19 @@ local function Job(n)
 	return job
 end
 
+-- The reason a line was not made, with the names of what is short of it (the amounts go to the visit's table).
+function A:WithShort(job, why)
+	local ok, names = pcall(self.NoteShort, self, job) -- counting must never stop the crafting
+	if not ok then
+		self:NoteError(names)
+		names = nil
+	end
+	if not names then
+		return why
+	end
+	return why and string.format(S.reasonShort, why, names) or names
+end
+
 function A:AddReason(text)
 	local c = self.craft
 	for i = 1, c.reasonCount do
@@ -103,10 +116,13 @@ function A:OnStationInteract(craftSkill, sameStation, craftMode)
 	Clear(c.tried)
 	Clear(c.lineState)
 	Clear(c.lineReason)
+	self:ClearShort()
+	c.shortTold = nil
 	if CRAFTING_INTERACTION_MODE_UNIVERSAL_DECONSTRUCTION and craftMode == CRAFTING_INTERACTION_MODE_UNIVERSAL_DECONSTRUCTION then
 		c.station = nil
 		return
 	end
+	self:LearnStation(craftSkill)
 	self:PanelShow()
 	-- "acquire" lines whose item sits in the craft bag: bring it to the backpack (any station will do)
 	self:PullFromCraftBag()
@@ -158,7 +174,7 @@ function A:OnCraftFailed(result)
 	local job = c.awaiting
 	c.awaiting = nil
 	self.stats.craftFailed = self.stats.craftFailed + 1
-	local why = ResultText(result)
+	local why = self:WithShort(job, ResultText(result))
 	c.lineState[job.key], c.lineReason[job.key] = "fail", why
 	self:AddReason(why)
 	self:PanelRefresh()
@@ -178,6 +194,7 @@ function A:CraftRound()
 	end
 	c.round = c.round + 1
 	c.madeRound, c.jobAt = 0, 0
+	self:ClearShort() -- every line that is still short is tried again in this round
 	local n, here, other, off = 0, 0, 0, 0
 	self:Scan()
 	for i = 1, self.lineCount do
@@ -239,6 +256,9 @@ function A:NextJob()
 			-- an "acquire" line for something no station makes (a rune, a reagent): nothing to craft, nothing to say
 			c.lineState[job.key], c.lineReason[job.key] = "skip", why
 		else
+			if why ~= S.reasonSetStation then
+				why = self:WithShort(job, why)
+			end
 			c.lineState[job.key], c.lineReason[job.key] = "fail", why
 			if why then
 				self:AddReason(why)
@@ -293,6 +313,11 @@ function A:CraftSummary()
 		self:Notice("craft" .. i, S.notCrafted, c.reasons[i])
 	end
 	c.reasonCount = 0
+	local short = self:ShortSummary()
+	if short and short ~= c.shortTold then
+		self:Notice("short", S.shortNote, short)
+	end
+	c.shortTold = short
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -394,12 +419,14 @@ function A:StartEnchanting(job)
 end
 
 -- reused scratch arrays for the reagent search
-local rb, rs, rc, rid = {}, {}, {}, {}
+local rb, rs, rc, rid, rmax = {}, {}, {}, {}, {}
 local MAX_REAGENTS = 40
 
--- The solvent slot for a line, and the reagent slots that carry the trait (fills rb/rs/rc/rid; returns the count).
+-- The solvent slot for a line, and the reagents that carry the trait (fills rb/rs/rc/rid with one entry per kind: the
+-- slot of its largest stack, and how many there are in all the bags). Returns the number of kinds, the solvent's slot
+-- with the largest stack, that stack, and all of the solvent there is.
 function A:AlchemyCandidates(itemId, materialItemId, trait, bags, bagCount)
-	local sb, ss, sc = nil, nil, 0
+	local sb, ss, sc, total = nil, nil, 0, 0
 	local n = 0
 	for i = 1, bagCount do
 		local bag = bags[i]
@@ -408,12 +435,28 @@ function A:AlchemyCandidates(itemId, materialItemId, trait, bags, bagCount)
 			while slot do
 				local _, itemType = GetItemCraftingInfo(bag, slot)
 				if itemType == ITEMTYPE_REAGENT then
-					if n < MAX_REAGENTS and DoesAlchemyItemHaveKnownTrait(bag, slot, trait) then
-						n = n + 1
-						rb[n], rs[n], rc[n], rid[n] = bag, slot, GetSlotStackSize(bag, slot) or 0, GetItemId(bag, slot)
+					if DoesAlchemyItemHaveKnownTrait(bag, slot, trait) then
+						local id, count = GetItemId(bag, slot), GetSlotStackSize(bag, slot) or 0
+						local at
+						for k = 1, n do
+							if rid[k] == id then
+								at = k
+								break
+							end
+						end
+						if at then
+							if count > rmax[at] then
+								rb[at], rs[at], rmax[at] = bag, slot, count
+							end
+							rc[at] = rc[at] + count
+						elseif n < MAX_REAGENTS then
+							n = n + 1
+							rb[n], rs[n], rc[n], rid[n], rmax[n] = bag, slot, count, id, count
+						end
 					end
 				elseif itemType and IsAlchemySolvent and IsAlchemySolvent(itemType) and IsAlchemySolventForItemAndMaterialId(bag, slot, itemId, materialItemId) then
 					local count = GetSlotStackSize(bag, slot) or 0
+					total = total + count
 					if count > sc then
 						sb, ss, sc = bag, slot, count
 					end
@@ -422,7 +465,7 @@ function A:AlchemyCandidates(itemId, materialItemId, trait, bags, bagCount)
 			end
 		end
 	end
-	return n, sb, ss, sc
+	return n, sb, ss, sc, total
 end
 A.reagentScratch = { rb = rb, rs = rs, rc = rc, rid = rid }
 
@@ -451,7 +494,7 @@ function A:StartAlchemy(job)
 		return false, S.reasonPotion, true
 	end
 	local bags = self:CraftBags()
-	local n, sb, ss = self:AlchemyCandidates(job.itemId, job.materialItemId, trait, bags, 2)
+	local n, sb, ss = self:AlchemyCandidates(job.itemId, job.materialItemId, trait, bags, 4)
 	if not sb then
 		return false, S.reasonSolvent
 	end

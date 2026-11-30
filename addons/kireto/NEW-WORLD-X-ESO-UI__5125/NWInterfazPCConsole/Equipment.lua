@@ -9,6 +9,7 @@ local WM = WINDOW_MANAGER
 local C, F = NWUI.C, NWUI.F
 local GAP = 5
 local TITLE_H = 26
+local STATS_X, STATS_Y = 26, -7   -- Estadísticas junto a la armadura; -7: títulos alineados
 local function SIZE() return NWUI.sv.inv.eqSize or 60 end
 local function S(name) return _G[name] end
 
@@ -121,11 +122,11 @@ end
 local function Title(parent, text)
     local l = NWUI.Label(parent, F.section, C.text, text)
     l:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, 0)
-    local line = NWUI.Tex(parent, {0.71, 0.58, 0.33, 0.55}, 2)
+    local line = NWUI.Tex(parent, NWUI.Accent("headerLine", 0.55), 2)
     line:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, TITLE_H - 3)
     line:SetAnchor(TOPRIGHT, parent, TOPRIGHT, 0, TITLE_H - 3)
     line:SetHeight(1)
-    return l
+    return l, line
 end
 
 local function MakeSlots(parent, defs, side)
@@ -263,13 +264,20 @@ local function LayoutStatic()
         c:SetAnchor(TOPLEFT, EQ.jewel, TOPLEFT, col * (size + GAP), TITLE_H + 2 + r * (size + GAP))
     end
     EQ.jewel:SetDimensions(math.max(2 * size + GAP, 120), TITLE_H + 2 + 2 * (size + GAP))
+    -- Mundus: el icono a la altura de la 2.ª fila de Joyería; "MUNDUS" y el
+    -- beneficio a su derecha (sin título encima)
     for i, m in ipairs(EQ.mundusSlots) do
         m:SetDimensions(size, size)
         m:ClearAnchors()
-        m:SetAnchor(TOPLEFT, EQ.mundus, TOPLEFT, 0, TITLE_H + 2 + (i - 1) * (size + GAP))
+        m:SetAnchor(TOPLEFT, EQ.mundus, TOPLEFT, 0, (i - 1) * (size + GAP))
     end
+    local m1 = EQ.mundusSlots[1]
+    EQ.mundusLabel:ClearAnchors()
+    EQ.mundusLabel:SetAnchor(BOTTOMLEFT, m1, RIGHT, 10, -1)
+    m1.name:ClearAnchors()
+    m1.name:SetAnchor(TOPLEFT, m1, RIGHT, 10, 1)
     local shown = (EQ.mundusSlots[2] and not EQ.mundusSlots[2]:IsHidden()) and 2 or 1
-    EQ.mundus:SetDimensions(math.max(2 * size + GAP, size + 170), TITLE_H + 2 + shown * (size + GAP))
+    EQ.mundus:SetDimensions(size + 190, shown * (size + GAP) - GAP)
 end
 
 function EQ.Refresh()
@@ -334,6 +342,8 @@ function EQ.Refresh()
             m:SetHidden(true)
         end
     end
+    EQ.RefreshIdent()
+    EQ.LayoutSide()
     if NWUI.Pad then NWUI.Pad.OnEquipmentRefreshed() end
 end
 
@@ -402,7 +412,7 @@ function EQ.RefreshVitals()
     local hs = NWUI.sv.hud or {}
     local edge = (hs.barBorder == "gold") and C.headerLine or {0.32, 0.32, 0.34, 1}
     for ptype, b in pairs(v.bars) do
-        local col = VFILL[b.key] or (hs.staminaColor == "eso" and VFILL.stamina_eso or VFILL.stamina_nw)
+        local col = NWUI.BarFill(b.key)
         NWUI.SetColor(b.fill, col)
         NWUI.SetColor(b.border, edge)
         local cur, max, eff = GetUnitPower("player", ptype)
@@ -469,10 +479,12 @@ local function BuildStats(tlw)
     e[3]:SetAnchor(TOPLEFT, stats, TOPLEFT, 0, 0);       e[3]:SetAnchor(BOTTOMLEFT, stats, BOTTOMLEFT, 0, 0);   e[3]:SetWidth(1)
     e[4]:SetAnchor(TOPRIGHT, stats, TOPRIGHT, 0, 0);     e[4]:SetAnchor(BOTTOMRIGHT, stats, BOTTOMRIGHT, 0, 0); e[4]:SetWidth(1)
 
+    -- franja de la cabecera (color de la paleta, azul en Aeternum)
+    EQ.statsBand = NWUI.Tex(stats, C.headerBg, 1)
     local title = NWUI.Label(stats, F.section, C.text, NWUI.T("stats"))
     title:SetAnchor(TOPLEFT, stats, TOPLEFT, PADX + 2, 7)
     title:SetMaxLineCount(1)
-    local hl = NWUI.Tex(stats, {0.71, 0.58, 0.33, 0.55}, 3)
+    local hl = NWUI.Tex(stats, NWUI.Accent("headerLine", 0.55), 3)
     hl:SetHeight(1)
     EQ.statsTitle, EQ.statsTitleLine = title, hl
 
@@ -495,6 +507,12 @@ local function BuildStats(tlw)
             EQ.statsParts[#EQ.statsParts + 1] = { row = row, entry = EQ.statRows[#EQ.statRows] }
         end
     end
+    EQ.statsTrack = NWUI.Tex(stats, {0.035, 0.035, 0.04, 1}, 3)
+    EQ.statsThumb = NWUI.Tex(stats, C.scrollThumb, 4)
+    -- rueda del ratón: desplaza la lista (no cambia el tamaño)
+    local function wheel(_, delta) EQ.StatsScroll(delta > 0 and -1 or 1) end
+    for _, r in ipairs(EQ.statRows) do r.row:SetHandler("OnMouseWheel", wheel) end
+    stats.data = { kind = "stats" }   -- con mando: se entra con → y se desplaza con ↑ ↓
     EQ.statsBox = stats
     EQ.LayoutStats()
     return stats
@@ -511,20 +529,41 @@ local function WithSize(font, size)
     return (font:gsub("|%d+|", "|" .. size .. "|", 1))
 end
 
+-- Medidas del bloque con un tamaño de texto dado
+local function StatsMetrics(size)
+    local HEAD = size + 18
+    local ROWH = size + 7
+    local SEP = math.floor(size * 0.8)
+    return HEAD, ROWH, SEP
+end
+
+-- Alto fijo del recuadro: el que tiene con el tamaño 17 (el de siempre). Si
+-- se agranda el texto el recuadro no crece: aparece una barra lateral.
+local FIXED_SIZE = 17
+local function FixedHeight()
+    local HEAD, ROWH, SEP = StatsMetrics(FIXED_SIZE)
+    local y = HEAD + 10
+    for _, def in ipairs(STATS) do y = y + ((def == "sep") and SEP or ROWH) end
+    return y + 10
+end
+
+EQ.statsScroll = 1   -- primera parte (fila o separador) que se ve
+
 function EQ.LayoutStats()
     local stats = EQ.statsBox
     if not stats then return end
     local size = zo_clamp(NWUI.sv.inv.statsTextSize or 17, STATS_MIN, STATS_MAX)
     local font = WithSize(F.small, size)
     local PADX = 10
-    local HEAD = size + 18
-    local ROWH = size + 7
-    local SEP = math.floor(size * 0.8)
+    local HEAD, ROWH, SEP = StatsMetrics(size)
 
     EQ.statsTitle:SetFont(WithSize(F.section, size + 4))
     EQ.statsTitleLine:ClearAnchors()
     EQ.statsTitleLine:SetAnchor(TOPLEFT, stats, TOPLEFT, PADX, HEAD - 3)
     EQ.statsTitleLine:SetAnchor(TOPRIGHT, stats, TOPRIGHT, -PADX, HEAD - 3)
+    EQ.statsBand:ClearAnchors()
+    EQ.statsBand:SetAnchor(TOPLEFT, stats, TOPLEFT, 1, 1)
+    EQ.statsBand:SetAnchor(BOTTOMRIGHT, stats, TOPRIGHT, -1, HEAD - 3)
 
     -- ancho: el nombre más largo + su número + separación, sin cortes
     local widest = EQ.statsTitle:GetTextWidth() + 8
@@ -536,21 +575,81 @@ function EQ.LayoutStats()
     end
     local W = math.max(276, math.ceil(widest) + (PADX - 4) * 2)
 
-    local y = HEAD + 10
-    for _, part in ipairs(EQ.statsParts) do
-        if part.line then
-            part.line:ClearAnchors()
-            part.line:SetAnchor(TOPLEFT, stats, TOPLEFT, PADX, y + math.floor(SEP / 2) - 1)
-            part.line:SetAnchor(TOPRIGHT, stats, TOPRIGHT, -PADX, y + math.floor(SEP / 2) - 1)
-            y = y + SEP
-        else
-            part.row:ClearAnchors()
-            part.row:SetAnchor(TOPLEFT, stats, TOPLEFT, PADX - 4, y)
-            part.row:SetDimensions(W - (PADX - 4) * 2, ROWH)
-            y = y + ROWH
+    -- alto total del contenido con este tamaño
+    local parts = EQ.statsParts
+    local top = HEAD + 10
+    local full = top
+    for _, part in ipairs(parts) do full = full + (part.line and SEP or ROWH) end
+    full = full + 10
+    local H = math.min(full, FixedHeight())
+    local bottom = H - 10
+
+    -- cuántas partes caben desde cada inicio: el desplazamiento va por filas
+    local function fits(from)
+        local y = top
+        for i = from, #parts do
+            y = y + (parts[i].line and SEP or ROWH)
+            if y > bottom then return false end
+        end
+        return true
+    end
+    local maxFirst = 1
+    while maxFirst < #parts and not fits(maxFirst) do maxFirst = maxFirst + 1 end
+    EQ.statsMaxScroll = maxFirst
+    EQ.statsScroll = zo_clamp(EQ.statsScroll or 1, 1, maxFirst)
+    local scroll = maxFirst > 1
+    local barW = scroll and 8 or 0
+
+    local y = top
+    local shown = 0
+    for i, part in ipairs(parts) do
+        local h = part.line and SEP or ROWH
+        local visible = i >= EQ.statsScroll and (y + h) <= bottom
+        local ctrl = part.line or part.row
+        ctrl:SetHidden(not visible)
+        -- todas las filas con su tamaño, también las ocultas (al desplazar)
+        if part.row then part.row:SetDimensions(W - (PADX - 4) * 2 - barW, ROWH) end
+        if visible then
+            shown = shown + 1
+            ctrl:ClearAnchors()
+            if part.line then
+                ctrl:SetAnchor(TOPLEFT, stats, TOPLEFT, PADX, y + math.floor(SEP / 2) - 1)
+                ctrl:SetAnchor(TOPRIGHT, stats, TOPRIGHT, -PADX - barW, y + math.floor(SEP / 2) - 1)
+            else
+                ctrl:SetAnchor(TOPLEFT, stats, TOPLEFT, PADX - 4, y)
+                ctrl:SetDimensions(W - (PADX - 4) * 2 - barW, ROWH)
+            end
+            y = y + h
         end
     end
-    stats:SetDimensions(W, y + 10)
+    stats:SetDimensions(W + barW, H)
+
+    -- barra lateral (como la del inventario): solo si no cabe todo
+    local tr, th = EQ.statsTrack, EQ.statsThumb
+    tr:SetHidden(not scroll)
+    th:SetHidden(not scroll)
+    if scroll then
+        local trackH = bottom - top
+        tr:ClearAnchors()
+        tr:SetAnchor(TOPRIGHT, stats, TOPRIGHT, -5, top)
+        tr:SetDimensions(4, trackH)
+        local thumbH = math.max(16, trackH * shown / #parts)
+        local pos = (EQ.statsScroll - 1) / math.max(1, maxFirst - 1)
+        th:ClearAnchors()
+        th:SetAnchor(TOPRIGHT, stats, TOPRIGHT, -5, top + (trackH - thumbH) * pos)
+        th:SetDimensions(4, thumbH)
+    end
+    if EQ.LayoutSide then EQ.LayoutSide() end
+end
+
+-- Desplaza las estadísticas una fila (dir 1 = abajo, -1 = arriba).
+-- Devuelve true si se movió (para el mando: si no, se cambia de bloque).
+function EQ.StatsScroll(dir)
+    local n = zo_clamp((EQ.statsScroll or 1) + dir, 1, EQ.statsMaxScroll or 1)
+    if n == EQ.statsScroll then return false end
+    EQ.statsScroll = n
+    EQ.LayoutStats()
+    return true
 end
 
 function EQ.StatsWheel(delta)
@@ -586,6 +685,106 @@ local function CreateMundusSlot(parent)
         HideInfo()
     end)
     return c
+end
+
+-- ---------------------------------------------------------------------
+-- Clase y raza (debajo de Joyería, sin fondo): insignia oficial de la
+-- facción del personaje, icono de la clase, nombre de la clase (color de
+-- acento de la paleta) y raza · alianza (en el color de la alianza).
+-- ---------------------------------------------------------------------
+local CLASS_ICON = {
+    [1] = "caballero_dragon", [2] = "brujo", [3] = "hoja_nocturna", [4] = "custodio",
+    [5] = "nigromante", [6] = "templario", [117] = "arcanista",
+}
+local IDENT_ICON = 48
+-- color de cada clase (de la imagen oficial de clases): relleno del icono y
+-- brillo tenue alrededor
+local CLASS_COLOR = {
+    caballero_dragon = { 0.898, 0.467, 0.169 }, brujo = { 0.565, 0.314, 0.784 },
+    hoja_nocturna = { 0.820, 0.173, 0.173 }, custodio = { 0.133, 0.639, 0.498 },
+    nigromante = { 0.357, 0.404, 0.788 }, templario = { 0.890, 0.722, 0.235 },
+    arcanista = { 0.553, 0.776, 0.247 },
+}
+EQ.CLASS_COLOR = CLASS_COLOR
+local GLOW_SCALE, GLOW_ALPHA = 1.6, 0.85
+
+local function BuildIdent(tlw)
+    local c = WM:CreateControl("NWUIC_EQ_Ident", tlw, CT_CONTROL)
+    c.title, c.line = Title(c, NWUI.T("class_race"))
+    c.badge = NWUI.Tex(c, nil, 2)
+    c.badge:SetDimensions(IDENT_ICON, IDENT_ICON)
+    c.badge:SetAnchor(TOPLEFT, c, TOPLEFT, 0, TITLE_H + 4)
+    c.classIcon = NWUI.Tex(c, nil, 3)
+    c.classIcon:SetDimensions(IDENT_ICON - 6, IDENT_ICON - 6)
+    c.classIcon:SetAnchor(LEFT, c.badge, RIGHT, 12, 0)
+    -- brillo detrás del icono (textura blanca difuminada y teñida). Mezcla
+    -- normal: se ve igual sobre fondos claros y oscuros
+    c.classGlow = NWUI.Tex(c, nil, 2)
+    local g = math.floor((IDENT_ICON - 6) * GLOW_SCALE + 0.5)
+    c.classGlow:SetDimensions(g, g)
+    c.classGlow:SetAnchor(CENTER, c.classIcon, CENTER, 0, 0)
+    c.className = NWUI.Label(c, NWUI.FB .. "|20|soft-shadow-thick", C.gold, "")
+    c.className:SetAnchor(BOTTOMLEFT, c.classIcon, RIGHT, 12, -1)
+    c.className:SetMaxLineCount(1)
+    c.sub = NWUI.Label(c, NWUI.FB .. "|17|soft-shadow-thick", C.text, "")
+    c.sub:SetAnchor(TOPLEFT, c.classIcon, RIGHT, 12, 1)
+    c.sub:SetMaxLineCount(1)
+    c:SetHeight(TITLE_H + 4 + IDENT_ICON)
+    return c
+end
+
+function EQ.RefreshIdent()
+    local c = EQ.ident
+    if not c then return end
+    local alliance = GetUnitAlliance("player")
+    local badge = GetLargeAllianceSymbolIcon(alliance)
+    c.badge:SetHidden(not badge or badge == "")
+    if badge and badge ~= "" then c.badge:SetTexture(badge) end
+    -- la insignia del juego es blanca: se tiñe con el color de su alianza
+    local col = GetAllianceColor(alliance)
+    if col and col.UnpackRGBA then c.badge:SetColor(col:UnpackRGBA()) end
+    local key = CLASS_ICON[GetUnitClassId("player")]
+    c.classIcon:SetHidden(key == nil)
+    c.classGlow:SetHidden(key == nil)
+    if key then
+        local tex = "NWInterfazPCConsole/textures/nw_clase_" .. key
+        local r, g, b = unpack(CLASS_COLOR[key])
+        c.classIcon:SetTexture(tex .. ".dds")
+        -- el icono es blanco con trazo negro: teñirlo solo cambia el relleno
+        c.classIcon:SetColor(r, g, b, 1)
+        c.classGlow:SetTexture(tex .. "_brillo.dds")
+        c.classGlow:SetColor(r, g, b, GLOW_ALPHA)
+    end
+    c.className:SetText(zo_strformat("<<C:1>>", GetUnitClass("player")))
+    local race = zo_strformat("<<C:1>>", GetUnitRace("player"))
+    local aname = zo_strformat("<<1>>", GetAllianceName(alliance))
+    local hex = (col and col.ToHex) and col:ToHex() or "E6DECC"
+    c.sub:SetText(race .. "  ·  |c" .. hex .. aname .. "|r")
+end
+
+-- Mundus y Clase y raza siguen a Joyería y Estadísticas (cambian de tamaño
+-- según la armadura equipada, el tamaño de las casillas y el del texto)
+function EQ.LayoutSide()
+    local jewel, mundus, ident, stats, armor = EQ.jewel, EQ.mundus, EQ.ident, EQ.stats, EQ.armor
+    if not (jewel and mundus and ident and stats and armor) then return end
+    if EQ.mvMundus then NWUI.ApplyPosition(EQ.mvMundus) end
+    -- Cuánto baja el Mundus por debajo de Joyería. Se calcula con sus anclas
+    -- y tamaños, no con la posición en pantalla: al abrir el inventario el
+    -- panel aún está oculto (IsHidden() dice "oculto" por la ventana padre y
+    -- GetBottom() trae la posición vieja), y Clase y raza saltaba después.
+    local extra = 0
+    if not mundus:IsControlHidden() then
+        local _, pt, rel, rp, _, oy = mundus:GetAnchor(0)
+        if rel == jewel and pt == TOPLEFT and rp == TOPLEFT then
+            extra = math.max(0, (oy or 0) + mundus:GetHeight() - jewel:GetHeight())
+        else
+            -- Mundus movido a mano a otro sitio
+            extra = math.max(0, (mundus:GetBottom() or 0) - (jewel:GetBottom() or 0))
+        end
+    end
+    ident:ClearAnchors()
+    ident:SetAnchor(TOPLEFT, jewel, BOTTOMLEFT, 0, 16 + extra)
+    ident:SetWidth(math.max(jewel:GetWidth(), armor:GetWidth() + STATS_X + stats:GetWidth()))
 end
 
 function EQ.Init()
@@ -638,8 +837,10 @@ function EQ.Init()
     -- Mundus (bloque propio con título)
     local mundus = WM:CreateControl("NWUIC_EQ_Mundus", tlw, CT_CONTROL)
     EQ.mundus = mundus
-    Title(mundus, NWUI.T("mundus"))
+    EQ.mundusLabel = NWUI.Label(mundus, F.groupHdr, C.text, NWUI.T("mundus"))
     EQ.mundusSlots = { CreateMundusSlot(mundus), CreateMundusSlot(mundus) }
+    -- Clase y raza (debajo de Joyería, sin fondo)
+    EQ.ident = BuildIdent(tlw)
 
     -- Estadísticas
     local stats = BuildStats(tlw)
@@ -670,12 +871,27 @@ function EQ.Init()
     NWUI.RegisterMovable(jewel, "eq_jewelry", function(c)
         c:SetAnchor(TOPLEFT, armor, BOTTOMLEFT, 0, 16)
     end, NWUI.T("jewelry"), false, Wheel)
-    NWUI.RegisterMovable(mundus, "eq_mundus", function(c)
-        c:SetAnchor(TOPLEFT, jewel, BOTTOMLEFT, 0, 14)
+    -- Mundus: a la derecha de Joyería, a la altura de su 2.ª fila y debajo de
+    -- Estadísticas (si Estadísticas llega más abajo, baja lo justo)
+    EQ.mvMundus = NWUI.RegisterMovable(mundus, "eq_mundus", function(c)
+        local size = SIZE()
+        local dx = armor:GetWidth() + STATS_X
+        local dy = TITLE_H + 2 + size + GAP
+        local jewelTop = armor:GetHeight() + 16          -- respecto a la armadura
+        local statsBottom = STATS_Y + stats:GetHeight()
+        local over = (statsBottom + 8) - (jewelTop + dy)
+        if over > 0 then dy = dy + over end
+        c:SetAnchor(TOPLEFT, jewel, TOPLEFT, dx, dy)
     end, NWUI.T("mundus"), false, Wheel)
+    -- Estadísticas: su título a la altura de ARMADURA
     EQ.statsMovable = NWUI.RegisterMovable(stats, "eq_stats", function(c)
-        c:SetAnchor(TOPLEFT, armor, TOPRIGHT, 26, 0)
+        c:SetAnchor(TOPLEFT, armor, TOPRIGHT, STATS_X, STATS_Y)
     end, NWUI.T("stats"), false, function(delta) EQ.StatsWheel(delta) end)
+    -- rueda: en modo edición cambia el tamaño del texto; si no, desplaza
+    stats:SetMouseEnabled(true)
+    stats:SetHandler("OnMouseWheel", function(_, delta)
+        if NWUI.unlocked then EQ.StatsWheel(delta) else EQ.StatsScroll(delta > 0 and -1 or 1) end
+    end)
     local function VitalsKB(c)
         local inv = NWUI.Inventory and NWUI.Inventory.backpack
         if inv then

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.4
+- **More from Fury** now lists Fury's Tank Tools.
+
 ## 1.8.3
 - **Fury's Command Center tiles** (optional): with the Command Center installed, this addon can show bag or bank space running low (on from the start), materials running low from a watch list you type in this addon's settings, gold on all your characters, and guild store listings with less than a day left (read when you look at your listings at a guild trader). The last three start turned off; turn them on in the Command Center's settings. The free-slot limit and the watch list are in this addon's settings, under Fury's Command Center.
 - **Fury's Command Center isn't installed?** A small panel beside this addon's window says what it is and how to get it: in Minion, search for Fury's Command Center, or open its ESOUI page or copy the link. It shows only while the window is open and never pops up by itself. "Don't show again" hides it in every Fury addon.

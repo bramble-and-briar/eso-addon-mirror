@@ -15,7 +15,6 @@ local IsPOIWayshrine = _G.IsPOIWayshrine
 local GetPOIInfo = _G.GetPOIInfo
 local zo_plainstrfind = _G.zo_plainstrfind
 local GetPOIMapInfo = _G.GetPOIMapInfo
-local GetMapPlayerPosition = _G.GetMapPlayerPosition
 local MAP_PIN_TYPE_POI_COMPLETE = _G.MAP_PIN_TYPE_POI_COMPLETE
 local GetLoreBookInfo = _G.GetLoreBookInfo
 local GetAchievementInfo = _G.GetAchievementInfo
@@ -62,40 +61,6 @@ local function COLOR_ITEM(s)		return "|caaeeff"..tostring(s).."|r" end
 local function COLOR_QUEST(s)		return "|ceebbff"..tostring(s).."|r" end
 local function COLOR_NPC(s)			return "|caaffaa"..tostring(s).."|r" end
 local function COLOR_TIP(s)			return "|ceeeecc"..tostring(s).."|r" end
-
--- Brace helpers for nested {cond??a::b} / {expr} in goal text.
-local function MatchBrace(s, open)
-	local depth = 0
-	for i = open, #s do
-		local ch = s:byte(i)
-		if ch == 123 then -- {
-			depth = depth + 1
-		elseif ch == 125 then -- }
-			depth = depth - 1
-			if depth == 0 then return i end
-		end
-	end
-end
-
-local function FindTopLevel(s, token, start)
-	local depth = 0
-	local tlen = #token
-	local i = start or 1
-	while i <= #s do
-		local ch = s:byte(i)
-		if ch == 123 then
-			depth = depth + 1
-			i = i + 1
-		elseif ch == 125 then
-			depth = depth - 1
-			i = i + 1
-		elseif depth == 0 and s:sub(i, i + tlen - 1) == token then
-			return i
-		else
-			i = i + 1
-		end
-	end
-end
 
 -----------------------------------------
 -- GOALHANDLERS
@@ -269,7 +234,7 @@ GOALTYPES['_item'] = {
 				-- Name##Id are split, parse each individually and then put it in the targets table.
 				local tar,tarid = parse(info)
 				tinsert(targets,{tar,tarid})
-				objid = objid or tarid	-- Multi-target goals only keep the first target id in objid.
+				objid = objid or tarid	-- TODO only the first targetid is returned. This isn't an issue 3/1/14 but if we strip out english names then will have to use multiple ids to create the obj.
 				if tar then
 					obj = obj .. tar .. (i<#mult and ", " or "")	-- Append the target name to the obj, if not the last one then include a ,
 				end
@@ -340,6 +305,7 @@ GOALTYPES['goto'] = {
 	end,
 	iscomplete = function(self) -- Called repeatedly
 
+		-- if the player isn't in the zone map then adjust the distance -- GetGameTimeMilliseconds
 		self.dist = CGV.Utils.DistanceOffsetForIsComplete()
 
 		local dist = CGV.Pointer:GetDistToCoords(self.map,self.x,self.y)
@@ -372,123 +338,49 @@ GOALTYPES['wayshrine'] = 	{ parse = function(self,params,_,_)
 								else
 									self.wayshrine = params
 								end
-								-- Guide lines are "wayshrine Rampart Camp" — strip a trailing
-								-- " Wayshrine" so we don't search/display "… Wayshrine Wayshrine".
-								if self.wayshrine then
-									self.wayshrine = tostring(self.wayshrine)
-										:gsub("%s+[Ww]ayshrine%s*$", "")
-										:match("^%s*(.-)%s*$")
-								end
 							end,
 
 							iscomplete = function(self)
 
-							-- Retry lookup if we never found a POI (0) or timed out.
-							local needSearch = not self.wayshrine_POIIndex
-								or self.wayshrine_POIIndex == 0
-							local now = _G.GetFrameTimeSeconds and _G.GetFrameTimeSeconds()
-							if needSearch and self._wayshrine_next_try and now
-								and now < self._wayshrine_next_try then
-								needSearch = false
-							end
+							if not self.wayshrine_POIIndex then
 
-							if needSearch then
-								self.wayshrine_POIIndex = nil
+								local zoneid = self.wayshrine_zoneid
 
-								local function NormalizePOIName(s)
-									s = tostring(s or "")
-										:gsub("|c%x%x%x%x%x%x", "")
-										:gsub("|r", "")
-										:gsub("%s+[Ww]ayshrine%s*$", "")
-										:match("^%s*(.-)%s*$") or ""
-									return s:lower()
-								end
-
-								local want = NormalizePOIName(self.wayshrine)
-								local function NameMatches(poiText)
-									local got = NormalizePOIName(poiText)
-									if got == "" or want == "" then return false end
-									-- Exact, or either side is a prefix (Rampart Camp ↔ Rampart Camp Wayshrine).
-									if got == want then return true end
-									if got:sub(1, #want) == want then return true end
-									if want:sub(1, #got) == got then return true end
-									local fb, fi = zo_plainstrfind(poiText, self.wayshrine)
-									return fb and fi == 1
-								end
-
-								local function TryZone(zid)
-									if not zid or zid <= 0 then return end
-									local num = GetNumPOIs(zid)
-									if not num or num < 1 then return end
-									for i = 1, num do
-										-- Some zones (e.g. Solstice) omit IsPOIWayshrine — accept exact
-										-- name match, or flag/name containing "wayshrine".
-										local text = GetPOIInfo(zid, i)
-										if text and text ~= "" and NameMatches(text) then
-											local flagged = IsPOIWayshrine(zid, i)
-												or tostring(text):lower():find("wayshrine", 1, true)
-											local exact = NormalizePOIName(text) == want
-											if flagged or exact then
+								-- screw it, search them all if there's none given.
+								for zid = (zoneid or 1),(zoneid or 999) do  -- oh whatever, less code is good.
+									for i = 1,GetNumPOIs(zid) do
+										if IsPOIWayshrine(zid,i) or (zid == 488 and i == 9) then   -- West Gash Wayshrine is not a wayshrine. Go figure.
+											local text,_,_,_ = GetPOIInfo(zid,i)
+											local fb,fi = zo_plainstrfind(text,self.wayshrine)
+											if fb and fi == 1 then
 												self.wayshrine_zoneid = zid
 												self.wayshrine_POIIndex = i
 												if CGV.db.profile.debug_wayshrines then
-													CGV:Debug("Found wayshrine '%s' zone %d POI %d (%s).",
-														self.wayshrine, zid, i, text)
+													CGV:Debug("Found wayshrine '%s' on map id %d. POI %d.", self.wayshrine, self.wayshrine_zoneid, self.wayshrine_POIIndex)
 												end
-												return true
+												break -- out of 2 loops
 											end
 										end
 									end
+									if self.wayshrine_POIIndex then break end
 								end
 
-								-- Prefer the player's current zone index first (correct for Solstice).
-								local curZ = _G.GetCurrentMapZoneIndex and _G.GetCurrentMapZoneIndex()
-								if TryZone(curZ) then
-									-- found
-								elseif self.wayshrine_zoneid and TryZone(self.wayshrine_zoneid) then
-									-- found via explicit id
-								else
-									-- Fallback: scan a reasonable zone-index range (not 1..999 every tick).
-									for zid = 1, 2000 do
-										if zid ~= curZ and zid ~= self.wayshrine_zoneid then
-											if TryZone(zid) then break end
-										end
-									end
-								end
-
+								-- Index wasn't found... okay well we don't want to spam looking through POI's because it isn't efficient. Assign the index to 0 which returns an empty POI (no match) then reset it every 10s to try to match again.
 								if not self.wayshrine_POIIndex then
-									CGV:Debug("Wayshrine '%s' not found (will retry).", tostring(self.wayshrine))
+									--CGV:Debug("Wayshrine '%s' not found, will retry in 10s.", self.wayshrine)
+									CGV:Debug("Wayshrine '%s' not found.", self.wayshrine)
 									self.wayshrine_POIIndex = 0
-									-- Retry in a few seconds instead of locking forever.
-									if _G.GetFrameTimeSeconds then
-										self._wayshrine_next_try = _G.GetFrameTimeSeconds() + 5
-									end
+									-- CGV:ScheduleTimer(function() self.wayshrine_POIIndex = nil end, 10)
 								end
 							end
 
-							if not self.wayshrine_zoneid or not self.wayshrine_POIIndex or self.wayshrine_POIIndex == 0 then
-								return false, false
-							end
-
-							local poiX,poiY,typ,_ = GetPOIMapInfo( self.wayshrine_zoneid, self.wayshrine_POIIndex, true ) --true=truthful call! don't be fooled by our own Pointer.lua and its foglight!
+							local _,_,typ,_ = GetPOIMapInfo( self.wayshrine_zoneid, self.wayshrine_POIIndex, true ) --true=truthful call! don't be fooled by our own Pointer.lua and its foglight!
 
 							if typ == MAP_PIN_TYPE_POI_COMPLETE then
 								return true,true
+							else
+								return false,self.wayshrine_POIIndex > 0
 							end
-
-							-- Nearby assist: standing on the matching shrine completes even if pin lag.
-							local nearOn = not (CGV.db and CGV.db.profile and CGV.db.profile.wayshrine_nearby == false)
-							if nearOn and poiX and poiY and GetMapPlayerPosition then
-								local px, py = GetMapPlayerPosition("player")
-								if px and py then
-									local dx, dy = px - poiX, py - poiY
-									if (dx * dx + dy * dy) <= (0.018 * 0.018) then
-										return true, true
-									end
-								end
-							end
-
-							return false,self.wayshrine_POIIndex > 0
 						end,
 						}
 
@@ -554,24 +446,13 @@ GOALTYPES['confirm'] = {
 		return complete,true
 	end,
 	onclick = function(self)
-		-- Confirm hyperlink: mark clicked, then switch guides live (no ReloadUI).
+		-- damn, special functionality HERE of all places...
 		self.clicked = true
 		if self.nextreload then
-			local raw = self.nextreload
-			local title = CGV:SanitizeGuideTitle(raw)
-			-- Remember Full vs MQO when the player picks from a fork (e.g. end of Wailing Prison).
-			if CGV.SetGuideStylePreference then
-				if title:find("Main Quests Only", 1, true) then
-					CGV:SetGuideStylePreference("mqo")
-				elseif tostring(raw):find("Leveling Guides", 1, true)
-					or (title:match("^LEVELING/")
-						and not title:find("Cyrodiil", 1, true)
-						and not title:find("Wailing Prison", 1, true)) then
-					CGV:SetGuideStylePreference("full")
-				end
-			end
-			CGV:SetGuide(title, 1)
-			return true -- halt auto next-step; SetGuide already loaded the guide
+			CGV.sv.char.guidename = self.nextreload
+			CGV.sv.char.step = 1
+			_G.ReloadUI()
+			return true -- oh wait...
 		end
 	end,
 }
@@ -616,29 +497,11 @@ GOALTYPES['achieve'] = {
 		end
 	end,
 	iscomplete = function(self,override_achieve_id,override_achieve_crit)
-		local aid = override_achieve_id or self.achieve_id
-		local crit = override_achieve_crit or self.achieve_crit
-		-- Skyshards: achievement criteria are account-wide. Prefer character discovery API
-		-- (GetSkyshardDiscoveryStatus) when we can resolve a skyshard id (U52+ helper or skip).
-		local GetAchievementCriterionSkyshardId = _G.GetAchievementCriterionSkyshardId
-		local GetSkyshardDiscoveryStatus = _G.GetSkyshardDiscoveryStatus
-		if crit and GetSkyshardDiscoveryStatus and GetAchievementCriterionSkyshardId then
-			local ok, sid = pcall(GetAchievementCriterionSkyshardId, aid, crit)
-			if ok and sid and sid > 0 then
-				local ok2, status = pcall(GetSkyshardDiscoveryStatus, sid)
-				local und = _G.SKYSHARD_DISCOVERY_STATUS_UNDISCOVERED
-				if ok2 and status and status ~= 0 and (not und or status ~= und) then
-					return true, true
-				end
-				-- This character has not collected it — ignore account-wide criterion.
-				return false, true
-			end
-		end
-		local _,_,_,_,isCompleted,_,_ = GetAchievementInfo(aid)
-		if isCompleted or not crit then
+		local _,_,_,_,isCompleted,_,_ = GetAchievementInfo(override_achieve_id or self.achieve_id)
+		if isCompleted or not (override_achieve_crit or self.achieve_crit) then
 			return isCompleted , true
 		else
-			local _,numcom,numreq = GetAchievementCriterion(aid, crit)
+			local _,numcom,numreq = GetAchievementCriterion(override_achieve_id or self.achieve_id,override_achieve_crit or self.achieve_crit)
 			return numcom == numreq, true, (numcom/zo_max(1,(numreq or 1)))
 		end
 	end,
@@ -737,96 +600,63 @@ function Goal:GetText()
 
 	_done = complete and "_done" or ""
 
-	if self.text then
-		-- Scriptable goal text: {expr} and nested {cond??true::false}.
-		-- Brace matching (not [^}]- gsub) so inner ternaries work.
-		if not self.textsubs then
-			self.textsubs = {}
-		end
-		local textsubs = self.textsubs
-		local guide = self.parentStep and self.parentStep.parentGuide
-		local step = self.parentStep
-
-		local function cache_get(key, builder)
-			local f = textsubs[key]
-			if f == nil then
-				f = builder()
-				textsubs[key] = f
+	if self.text then		--TODO expand on this if straight self.text doesn't cut it. And what is it doing?
+		--~~ This handles {scriptable text entries} in goal texts.
+		local nsub = 1
+		-- Generates a parser proc with said behaviour, to evade calling loadstring too much
+		local function make_parser(parser) -- function to generate code
+			return function(s)
+				if not self.textsubs then
+					self.textsubs = {}
+				end
+				local f = self.textsubs[nsub]
+				if not f then
+					f = parser(s)
+					self.textsubs[nsub] = f
+				end
+				nsub = nsub + 1
+				if type(f)=="function" then
+					CGV.Parser.ConditionEnv._SetLocal(self.parentStep.parentGuide,self.parentStep,self)
+					return tostring(f())
+				else
+					return tostring(f)
+				end
 			end
-			return f
 		end
 
-		local function run_cached(f)
-			if type(f) == "function" then
-				CGV.Parser.ConditionEnv._SetLocal(guide, step, self)
-				return tostring(f())
+		local function parser_simple(s)
+			local fun,err = zo_loadstring(s:find("return") and s or "return "..s)
+			if fun then
+				setfenv(fun,CGV.Parser.ConditionEnv)
+				return fun
+			else
+				return "("..err..")"
 			end
-			return tostring(f)
 		end
 
-		local expand
-
-		local function eval_brace(content)
-			local qpos = FindTopLevel(content, "??", 1)
-			local cpos = qpos and FindTopLevel(content, "::", qpos + 2)
-			if qpos and cpos then
-				local condcode = content:sub(1, qpos - 1)
-				local a = content:sub(qpos + 2, cpos - 1)
-				local b = content:sub(cpos + 2)
-				local f = cache_get("T:" .. content, function()
-					local condfun, err = zo_loadstring(condcode:find("return") and condcode or "return " .. condcode)
-					if not condfun then
-						return "(" .. tostring(err) .. ")"
+		local function parser_ternary(s)
+			local condcode,a,b = s:match("(.*)%?%?(.*)::(.*)")
+			if condcode and a and b then
+				local condfun,err = zo_loadstring(condcode:find("return") and condcode or "return "..condcode)
+				if condfun then
+					local fun = function() -- Generating a real worker function
+						return condfun() and a or b
 					end
-					setfenv(condfun, CGV.Parser.ConditionEnv)
-					return function()
-						CGV.Parser.ConditionEnv._SetLocal(guide, step, self)
-						if condfun() then
-							return expand(a)
-						else
-							return expand(b)
-						end
-					end
-				end)
-				return run_cached(f)
-			end
-
-			local f = cache_get("S:" .. content, function()
-				local fun, err = zo_loadstring(content:find("return") and content or "return " .. content)
-				if fun then
-					setfenv(fun, CGV.Parser.ConditionEnv)
+					setfenv(fun,CGV.Parser.ConditionEnv)
 					return fun
+				else
+					return "("..err..")"
 				end
-				return "(" .. tostring(err) .. ")"
-			end)
-			return run_cached(f)
-		end
-
-		expand = function(s)
-			local out = {}
-			local i = 1
-			local len = #s
-			while i <= len do
-				local open = s:find("{", i, true)
-				if not open then
-					out[#out + 1] = s:sub(i)
-					break
-				end
-				if open > i then
-					out[#out + 1] = s:sub(i, open - 1)
-				end
-				local close = MatchBrace(s, open)
-				if not close then
-					out[#out + 1] = s:sub(open)
-					break
-				end
-				out[#out + 1] = eval_brace(s:sub(open + 1, close - 1))
-				i = close + 1
+			else
+				return "(Wrong conditional syntax)"
 			end
-			return table.concat(out)
 		end
 
-		text = expand(self.text):gsub("#(%d+)#", COLOR_COUNT(remaining))
+		-- TODO support nesting of conditionals
+		text = self.text
+		:gsub("{([^}]-%?%?[^}]-::[^}]-)}",make_parser(parser_ternary))
+		:gsub("{(.-)}",make_parser(parser_simple))
+		:gsub("#(%d+)#",COLOR_COUNT(remaining))
 
 	elseif self.action == "tip" then
 		text = self.tooltip
@@ -978,7 +808,7 @@ function Goal:IsComplete()
 
 	if self.map then
 		self:CheckVisited()
-	end
+	end -- TODO: this is a bad place to call other checks.
 
 	return iscomplete,ispossible,v1,v2,v3
 end
@@ -1124,15 +954,6 @@ function Goal:IsCompleteCheck()
 		giscomplete,gispossible = GOALTYPE.iscomplete(self)
 	end
 
-	-- Door/portal nearby assist (optional): standing at matching POI.
-	-- Use self.text only — never GetText() here (GetText calls IsComplete → stack overflow).
-	if not (giscomplete or iscomplete) and CGV.Features and CGV.Features.IsNearMatchingDoorPOI then
-		local label = self.text or self.wayshrine or ""
-		if label ~= "" and CGV.Features:IsNearMatchingDoorPOI(label) then
-			return true, true
-		end
-	end
-
 	return giscomplete or iscomplete,gispossible or ispossible
 end
 
@@ -1143,8 +964,7 @@ function Goal:IsCompletable(by_type)
 	if self.condition_complete then return true end -- we have a script, so obey
 
 	if not by_type and self.action ~= "goto" then
-		-- lorebook goals store lorebook_book (not lorebook) — match that so Examine|lorebook steps complete
-		if self.quest or self.lorebook_book or self.achieve_id then
+		if self.quest or self.lorebook or self.achieve_id then
 			return true
 		end	-- there is a quest/lore/achieve associated with this goal so can be completed. Unless it's a goto. These are only completed by |c.
 	end
@@ -1162,12 +982,6 @@ end
 function Goal:UpdateStatus()
 	self.status = self:GetStatus()
 	return self.status
-end
-
--- True fluff only (used by aux-step skip). Never treat goto / beacon "reach next
--- marker" travel as auxiliary — those are required waypoint steps.
-function Goal:IsAuxiliary()
-	return self.action == "text" or self.action == "tip"
 end
 
 function Goal:GetQuest()

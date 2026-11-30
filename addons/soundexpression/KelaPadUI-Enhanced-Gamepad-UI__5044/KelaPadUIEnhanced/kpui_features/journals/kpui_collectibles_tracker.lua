@@ -26,11 +26,11 @@ local STATUS_YES, STATUS_NO, STATUS_PARTIAL = "yes", "no", "partial"
 -- The first source is an empty "All" placeholder in the add-on's own filter.
 local FIRST_REAL_SOURCE = 2
 
-function KelaIsCollectiblesTrackerAvailable()
+function KelaPadUI.IsCollectiblesTrackerAvailable()
 	return type(CollectiblesTracker) == "table"
 		and type(CollectiblesTracker.data) == "table"
 		and type(CollectiblesTracker.vars) == "table"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER)
 end
 
 -- ---------------------------------------------------------------------------
@@ -237,16 +237,16 @@ local function CreateSource(key, GetName)
 	function source:GetCellTexts(record)
 		local statusText
 		if record.owned then
-			statusText = kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES))
+			statusText = KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES))
 		elseif record.fragments and #record.fragments > 0 then
 			local text = string.format("%d / %d", record.ownedFragments, #record.fragments)
-			statusText = (record.ownedFragments > 0 and kpuiConst.Colors.COLOR_LIGHT_ORANGE or kpuiConst.Colors.COLOR_LIGHT_RED):Colorize(text)
+			statusText = (record.ownedFragments > 0 and KelaPadUI.Const.Colors.COLOR_LIGHT_ORANGE or KelaPadUI.Const.Colors.COLOR_LIGHT_RED):Colorize(text)
 		else
-			statusText = kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO))
+			statusText = KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO))
 		end
 		local nameText = record.name
 		if record.hidden then
-			nameText = kpuiConst.Colors.COLOR_GREY:Colorize(nameText)
+			nameText = KelaPadUI.Const.Colors.COLOR_GREY:Colorize(nameText)
 		end
 		return { nameText, statusText, record.categoryName, record.sourceName }, record.icon
 	end
@@ -274,7 +274,7 @@ local function CreateSource(key, GetName)
 				label = GetString(isHidden and KELA_COLLECTIBLES_UNHIDE or KELA_COLLECTIBLES_HIDE),
 				action = function()
 					hideTable[record.id] = (not isHidden) and true or nil
-					KelaGamepadBrowser.Changed(self)
+					KelaPadUI.GamepadBrowser.Changed(self)
 				end,
 			}
 		end
@@ -282,7 +282,7 @@ local function CreateSource(key, GetName)
 	end
 
 	function source:GetFilters()
-		local Filter = KelaGamepadBrowser
+		local Filter = KelaPadUI.GamepadBrowser
 		return
 		{
 			Filter.SearchFilter(self, "search"),
@@ -356,12 +356,12 @@ local sources =
 
 local browser
 
-function KelaShowCollectiblesTracker()
-	if not KelaIsCollectiblesTrackerAvailable() then
+function KelaPadUI.ShowCollectiblesTracker()
+	if not KelaPadUI.IsCollectiblesTrackerAvailable() then
 		return
 	end
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources(sources, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)
@@ -370,14 +370,14 @@ end
 local setupDone = false
 
 -- Refreshes the table when a collectible is unlocked.
-function KelaSetupCollectiblesTracker()
+function KelaPadUI.SetupCollectiblesTracker()
 	if setupDone then
 		return
 	end
 	setupDone = true
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_COLLECTIBLES_UNLOCK_STATE_CHANGED, function()
 		for _, source in ipairs(sources) do
-			KelaGamepadBrowser.Changed(source)
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end
 	end)
 end

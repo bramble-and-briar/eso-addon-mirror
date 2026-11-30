@@ -130,6 +130,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hotep® Dinner Bell](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomtomhotep/Hotep-Dinner-Bell__1361) | tomtomhotep | PC / Mac | 3.34d |
 | [Hotep® Guild Bank Viewer  (deprecated)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomtomhotep/Hotep-Guild-Bank-Viewer-deprecated__1885) | tomtomhotep | PC / Mac | 0.1 |
 | [Hotep® MailR Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomtomhotep/Hotep-MailR-Patch__1668) | tomtomhotep | PC / Mac | 1.09d |
+| [Hothead's Weave Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hothead420/Hothead-s-Weave-Helper__5135) | hothead420 | PC / Mac | 1.1 |
 | [House and Wayshrine](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZaiZah/House-and-Wayshrine__4068) | ZaiZah | PC / Mac | 1.0.3 |
 | [House Census](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deandra/House-Census__1809) | Deandra | PC / Mac | 1.1.6 |
 | [House Click](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iiJonno/House-Click__2962) | iiJonno | PC / Mac | 1.2 |
@@ -138,6 +139,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [House Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/House-Hotkey__4185) | thisbeaurielle | PC / Mac | 1.8.3 |
 | [House ID](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Trunxrdm/House-ID__1a4c7280-2bf3-4373-b9b5-6f872886f724) | Trunxrdm | Console | — |
 | [House Preview Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/House-Preview-Hotkey__4391) | TwinLamps | PC / Mac | 1.0 |
+| [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.0.0 |
 | [HouseTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/HouseTravel__2960) | ShadowMau | PC / Mac | 1.0.1 |
 | [HouseValue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumChee/HouseValue__3162) | DeDumChee | PC / Mac | 1.0.1 |
 | [Housing Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Architectura/Housing-Hub__2923) | Architectura | PC / Mac | 1776 |

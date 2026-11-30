@@ -1,6 +1,7 @@
+local GridBags = GridBags
 -- Provider observations create proposals; they never grant transfer permission.
-GridBagsSmartRouting = {}
-local M = GridBagsSmartRouting
+GridBags.SmartRouting = {}
+local M = GridBags.SmartRouting
 local MAX_AGE = 7 * 24 * 60 * 60
 local BONUS_NAMES = {
     "NON_COMBAT_BONUS_BLACKSMITHING_LEVEL", "NON_COMBAT_BONUS_CLOTHIER_LEVEL",
@@ -36,13 +37,13 @@ function M:CaptureProfessions()
 end
 
 function M:Fresh(id)
-    if id == GridBagsRouting.character then return true end
-    local record = GridBagsSnapshots.records[id]
+    if id == GridBags.Routing.character then return true end
+    local record = GridBags.Snapshots.records[id]
     return record and GetTimeStamp() - record.updatedAt <= MAX_AGE
 end
 
 function M:Profile(id)
-    return GridBagsRouting.data.profiles[id] or {}
+    return GridBags.Routing.data.profiles[id] or {}
 end
 
 function M:ResearchKey(link)
@@ -60,14 +61,14 @@ function M:Duplicate(id, link, research, except)
         return other == link
     end
     local items
-    if id == GridBagsRouting.character then
-        items = GridBagsRouting:Scan(id)
+    if id == GridBags.Routing.character then
+        items = GridBags.Routing:Scan(id)
     else
-        local record = GridBagsSnapshots.records[id]
+        local record = GridBags.Snapshots.records[id]
         items = record and record.items or {}
     end
     for _, item in ipairs(items) do if item.link and Matches(item.link) then return true end end
-    for _, p in ipairs(GridBagsRouting.data.plans) do
+    for _, p in ipairs(GridBags.Routing.data.plans) do
         if p.id ~= except and p.dest == id and (p.state == "source" or p.state == "bank" or p.state == "review") and Matches(p.link) then return true end
     end
     return false
@@ -95,16 +96,16 @@ function M:Knowledge(link, id, research)
 end
 
 function M:Learners(link, source, research)
-    if research and GridBagsGearRouting then
-        local entries,_,noData=GridBagsGearRouting:ResearchCandidates(link,source)
+    if research and GridBags.GearRouting then
+        local entries,_,noData=GridBags.GearRouting:ResearchCandidates(link,source)
         return entries,noData
     end
     local entries, noData = {}, false
-    for id, profile in pairs(GridBagsRouting.data.profiles) do
+    for id, profile in pairs(GridBags.Routing.data.profiles) do
         local craft
         if research then local key; key, craft = self:ResearchKey(link)
         elseif GetItemLinkRecipeCraftingSkillType then craft = GetItemLinkRecipeCraftingSkillType(link) end
-        local role = craft and GridBagsCrafting and GridBagsCrafting:Role(id, craft) or profile
+        local role = craft and GridBags.Crafting and GridBags.Crafting:Role(id, craft) or profile
         if id ~= source and role[research and "researcher" or "learner"] then
             local state = self:Knowledge(link, id, research)
             if state == "unknown" and not self:Duplicate(id, link, research) then
@@ -142,11 +143,11 @@ function M:Crafter(link, source)
     local craft, required = self:CraftRequirement(link)
     if not craft then return nil, "This material has no supported tier eligibility check; choose its recipient manually." end
     local best, bestData, bestPriority, tied, missing
-    for id, profile in pairs(GridBagsRouting.data.profiles) do
-        if GridBagsCrafting then profile = GridBagsCrafting:Role(id, craft) end
-        local record = GridBagsSnapshots.records[id]
+    for id, profile in pairs(GridBags.Routing.data.profiles) do
+        if GridBags.Crafting then profile = GridBags.Crafting:Role(id, craft) end
+        local record = GridBags.Snapshots.records[id]
         local data = record and record.professions and record.professions[craft]
-        if id == GridBagsRouting.character then data = self:CaptureProfessions()[craft] end
+        if id == GridBags.Routing.character then data = self:CaptureProfessions()[craft] end
         if profile.crafter and (not data or not self:Fresh(id)) then missing = true end
         if profile.crafter and data and self:Fresh(id) then
             local priority = profile.priority or 100
@@ -157,45 +158,45 @@ function M:Crafter(link, source)
             elseif data.rank == bestData.rank and data.passivePoints == bestData.passivePoints and priority == bestPriority then tied = true end
         end
     end
-    GridBagsRouting.data.tierHolds = GridBagsRouting.data.tierHolds or {}
+    GridBags.Routing.data.tierHolds = GridBags.Routing.data.tierHolds or {}
     if not best or tied or missing then
-        GridBagsRouting.data.tierHolds[link] = "Crafter evidence missing, stale or tied"
+        GridBags.Routing.data.tierHolds[link] = "Crafter evidence missing, stale or tied"
         return nil, "Missing/stale designated-crafter data, or a tied lead. Refresh profiles, set priorities or choose manually."
     end
     if bestData.tier < required then
-        GridBagsRouting.data.tierHolds[link] = "Lead crafter cannot use this tier yet"
-        return nil, "Lead " .. GridBagsRouting:Name(best) .. " cannot use tier " .. required .. ". Keep this material in the bank."
+        GridBags.Routing.data.tierHolds[link] = "Lead crafter cannot use this tier yet"
+        return nil, "Lead " .. GridBags.Routing:Name(best) .. " cannot use tier " .. required .. ". Keep this material in the bank."
     end
-    GridBagsRouting.data.tierHolds[link] = nil
+    GridBags.Routing.data.tierHolds[link] = nil
     if best == source then return nil, "The source is already the lead crafter. Keep its usable materials here, or choose another recipient manually." end
     return best, nil, { kind = "craft", craft = craft, tier = required },
         string.format("Profession rank %d, passive investment %d, usable tier %d", bestData.rank, bestData.passivePoints, bestData.tier)
 end
 
 function M:Eligible(plan,observed)
-    local rule = plan.rule and GridBagsRouting:Rule(plan.rule)
-    if rule and rule.material and rule.craft>=1 and rule.craft<=7 and rule.scope~="known"and not GridBagsCrafting:SharedCategory(plan.link)and not GridBagsCrafting:Related(plan.link,rule.craft)then
+    local rule = plan.rule and GridBags.Routing:Rule(plan.rule)
+    if rule and rule.material and rule.craft>=1 and rule.craft<=7 and rule.scope~="known"and not GridBags.Crafting:SharedCategory(plan.link)and not GridBags.Crafting:Related(plan.link,rule.craft)then
         return false,"This ordinary profession rule cannot send another profession's material; review the delivery and use an explicit known-recipe route if needed","CROSS_PROFESSION_MATERIAL"
     end
-    if plan.state == "source" and rule and rule.material and rule.craft <= 7 and GridBagsCrafting:SharedCategory(plan.link) then
+    if plan.state == "source" and rule and rule.material and rule.craft <= 7 and GridBags.Crafting:SharedCategory(plan.link) then
         return false, "Shared style/trait material now uses a separate category; cancel this unstarted delivery and use a Style or Trait materials rule", "SHARED_CATEGORY_CHANGED"
     end
     if not plan.smart then return true end
-    if plan.smart.kind=="gatherRecipe"then return GridBagsRecipeGather:Eligible(plan)end
-    if plan.smart.kind=="deconstruct"then return GridBagsGearRouting:EligibleDeconstruction(plan,observed)end
+    if plan.smart.kind=="gatherRecipe"then return GridBags.RecipeGather:Eligible(plan)end
+    if plan.smart.kind=="deconstruct"then return GridBags.GearRouting:EligibleDeconstruction(plan,observed)end
     if plan.smart.kind=="research"and plan.smart.profileResearch then
-        local ok,reason,code=GridBagsGearRouting:EligibleResearch(plan)
+        local ok,reason,code=GridBags.GearRouting:EligibleResearch(plan)
         if not ok then return false,reason,code end
     end
     if plan.smart.kind == "materials" then
-        local ok, reason, code = GridBagsCrafting:Qualifies(plan.link, plan.dest, plan.smart.craft, plan.smart.scope)
+        local ok, reason, code = GridBags.Crafting:Qualifies(plan.link, plan.dest, plan.smart.craft, plan.smart.scope)
         return ok == true, reason, code
     end
     if plan.smart.kind == "craft" then
         local data
-        if plan.dest == GridBagsRouting.character then data = self:CaptureProfessions()[plan.smart.craft]
+        if plan.dest == GridBags.Routing.character then data = self:CaptureProfessions()[plan.smart.craft]
         else
-            local record = GridBagsSnapshots.records[plan.dest]
+            local record = GridBags.Snapshots.records[plan.dest]
             data = self:Fresh(plan.dest) and record and record.professions and record.professions[plan.smart.craft]
         end
         if not data then return false, "Destination crafting data is missing or stale", "CRAFT_DATA_MISSING" end
@@ -213,7 +214,7 @@ function M:Eligible(plan,observed)
 end
 
 function M:GenerateLearning(rule, items)
-    local R = GridBagsRouting
+    local R = GridBags.Routing
     local learners, noData = self:Learners(rule.link, rule.source, rule.strategy == "research")
     rule.reason = noData and "Some learner records are missing/stale; those characters are held for review" or
         (#learners == 0 and "No eligible missing knowledge; existing copies/plans or known items retained" or nil)
@@ -226,7 +227,7 @@ function M:GenerateLearning(rule, items)
     local craft
     if rule.strategy == "research" then local key; key, craft = self:ResearchKey(rule.link)
     elseif GetItemLinkRecipeCraftingSkillType then craft = GetItemLinkRecipeCraftingSkillType(rule.link) end
-    if craft and GridBagsCrafting then sourceProfile = GridBagsCrafting:Role(rule.source, craft) end
+    if craft and GridBags.Crafting then sourceProfile = GridBags.Crafting:Role(rule.source, craft) end
     if rule.source ~= R.BANK and sourceProfile[rule.strategy == "research" and "researcher" or "learner"] then
         local state = self:Knowledge(rule.link, rule.source, rule.strategy == "research")
         if state == "no-data" then R.data.learningHolds[rule.link] = true; return end

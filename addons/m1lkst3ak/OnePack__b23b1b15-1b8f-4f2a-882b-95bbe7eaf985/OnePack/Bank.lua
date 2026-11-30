@@ -92,6 +92,8 @@ local function detail(e)
  N.showDetails(I,e,lines)
 end
 local currencies={{name='Gold',id=CURT_MONEY}}
+if CURT_ALLIANCE_POINTS~=nil then currencies[#currencies+1]={name='Alliance Points (AP)',id=CURT_ALLIANCE_POINTS} end
+if CURT_TELVAR_STONES~=nil then currencies[#currencies+1]={name='Tel Var Stones',id=CURT_TELVAR_STONES} end
 local function balance(c,loc) if c.id and loc then return s(GetCurrencyAmount,c.id,loc) or 0 end end
 local function moneyfmt(n) if type(n)~='number' then return '—' end;local v=tostring(math.floor(n));return (v:reverse():gsub('(%d%d%d)','%1,'):reverse():gsub('^,','')) end
 local function render()
@@ -169,6 +171,7 @@ local function handoff() native() end
 local function secureAction(name,...)
  -- Never read a protected native function from _G: even type() can taint it.
  -- For known protected actions use only the supported string-based dispatcher.
+ if s(IsPrivateFunction,name)==true then return false,'Private action; use native UI' end
  if name=='RequestMoveItem' or name=='UseItem' or s(IsProtectedFunction,name)==true then
   if type(CallSecureProtected)=='function' then return pcall(CallSecureProtected,name,...) end
   return false,'Secure API unavailable; use native UI'
@@ -196,7 +199,7 @@ local function primary(e,kind)
   if I.pending or not bankOpen() or s(IsUnitInCombat,'player')~=false or not N.same(e) or s(GetSlotStackSize,e.bag,e.slot)~=(e.physical or e.qty) then notice('Bank or item changed; cancelled.');return end
   local name,args,dest,slot
   if kind=='Destroy' then
-   if s(IsItemPlayerLocked,e.bag,e.slot)~=false then notice('Locked item protected.');return end
+   if s(IsItemPlayerLocked,e.bag,e.slot)~=false or s(IsItemInArmory,e.bag,e.slot)~=false or N.canDestroy(e)~=true or s(IsUnitDead,'player')==true then notice('Protected item; use native bank.');return end
    name='DestroyItem';args={e.bag,e.slot}
   else
    if kind=='Deposit' and e.bag~=BAG_BACKPACK or kind=='Withdraw' and e.bag~=BAG_BANK and e.bag~=BAG_SUBSCRIBER_BANK then return end
@@ -288,7 +291,7 @@ local function selectAction()
  if not bankOpen() or not N.same(e) then notice('Bank or item changed.');return end
  if v.kind=='DetailPage' then N.nextDetails(I);return end
  if v.kind=='Split' then openSplit(e);return end
- if v.kind=='Destroy' then N.destroy(e,notice);return end
+ if v.kind=='Destroy' then if s(IsPrivateFunction,'DestroyItem')==true or s(IsItemInArmory,e.bag,e.slot)~=false then notice('Use native bank to destroy this item.');native() else primary(e,'Destroy') end;return end
  if v.kind=='TransferAmount' then openSplit(e,true);return end
  if v.kind=='Lock' then local old=s(IsItemPlayerLocked,e.bag,e.slot);if type(old)=='boolean' and s(CanItemBePlayerLocked,e.bag,e.slot)==true and bankOpen() and s(IsUnitInCombat,'player')==false then s(SetItemIsPlayerLocked,e.bag,e.slot,not old);I.dirty=true end;return end
  if N.extraAction(I,e,v.kind,notice) then return end
@@ -306,7 +309,7 @@ local function paintCurrency()
  local m=I.currency;if not m then return end
  local c=currencies[m.index];local limit=currencyMax(m);m.amount=math.min(limit,math.max(0,m.amount))
  I.currencyTitle:SetText('CURRENCY MANAGEMENT')
- I.currencyText:SetText('Gold transfer\n'..(m.stage==2 and '> ' or '  ')..'Direction: '..(m.deposit and 'Deposit' or 'Withdraw')..'\n'..(m.stage==3 and '> ' or '  ')..'Amount: '..moneyfmt(m.amount)..' / '..moneyfmt(limit)..'\n\nCarried: '..moneyfmt(N.gold())..'    Bank: '..moneyfmt(N.bankGold())..'\n\nLeft / Right: change direction or amount\nUp / Down: select field     L1 / R1: amount step\nStep: '..moneyfmt(m.step)..'    Square: maximum\nX: confirm transfer    Circle: cancel')
+ I.currencyText:SetText((m.stage==1 and '> ' or '  ')..'Currency: '..c.name..'\n'..(m.stage==2 and '> ' or '  ')..'Direction: '..(m.deposit and 'Deposit' or 'Withdraw')..'\n'..(m.stage==3 and '> ' or '  ')..'Amount: '..moneyfmt(m.amount)..' / '..moneyfmt(limit)..'\n\nCarried: '..moneyfmt(balance(c,CURRENCY_LOCATION_CHARACTER))..'    Bank: '..moneyfmt(balance(c,CURRENCY_LOCATION_BANK))..'\n\nLeft / Right: change selected field\nUp / Down: select field     L1 / R1: amount step\nStep: '..moneyfmt(m.step)..'    Square: maximum\nX: confirm transfer    Circle: cancel')
 end
 local function openCurrency()
  if I.pending or not bankOpen() then return end
@@ -315,7 +318,7 @@ local function openCurrency()
   I.currencyTitle=label(p,20,15,580,45,25);I.currencyTitle:SetDrawLayer(DL_OVERLAY);I.currencyTitle:SetDrawLevel(31)
   I.currencyText=label(p,20,65,580,420,21);I.currencyText:SetDrawLayer(DL_OVERLAY);I.currencyText:SetDrawLevel(31)
  end
- I.currency={index=1,stage=2,deposit=I.deposit==true,amount=0,step=1};I.currencyPanel:SetHidden(false);paintCurrency()
+ I.currency={index=1,stage=1,deposit=I.deposit==true,amount=0,step=1};I.currencyPanel:SetHidden(false);paintCurrency()
 end
 local function transferFunds()
  local m=I.currency;local c=currencies[m.index];local amount=m.amount;local from=m.deposit and CURRENCY_LOCATION_CHARACTER or CURRENCY_LOCATION_BANK;local to=m.deposit and CURRENCY_LOCATION_BANK or CURRENCY_LOCATION_CHARACTER
@@ -345,7 +348,7 @@ function OnePackNativeBankInput(action)
  if I.currency then
   local m=I.currency
   if action=='back' then closeCurrency();return elseif action=='primary' then transferFunds();return
-  elseif action=='up' or action=='down' then m.stage=m.stage==2 and 3 or 2
+  elseif action=='up' or action=='down' then m.stage=(m.stage-1+(action=='up' and -1 or 1))%3+1
   elseif action=='left' or action=='right' then local d=action=='left' and -1 or 1;if m.stage==1 then m.index=(m.index-1+d)%#currencies+1;m.amount=0 elseif m.stage==2 then m.deposit=not m.deposit;m.amount=0 else m.amount=m.amount+d*m.step end
   elseif action=='prev' then m.step=math.max(1,m.step/10) elseif action=='next' then m.step=math.min(100000000,m.step*10) elseif action=='sort' then m.amount=currencyMax(m) end
   paintCurrency();return
@@ -381,7 +384,7 @@ local function setup()
  key('UI_SHORTCUT_LEFT_SHOULDER','Category','prev');key('UI_SHORTCUT_RIGHT_SHOULDER','Category','next')
  key('UI_SHORTCUT_PRIMARY','Item actions','primary');key('UI_SHORTCUT_SECONDARY','Sort','sort')
  key('UI_SHORTCUT_TERTIARY','Deposit / Withdraw','mode')
- key('UI_SHORTCUT_LEFT_TRIGGER','Gold transfer','currency')
+ key('UI_SHORTCUT_LEFT_TRIGGER','Currency transfer','currency')
  key('UI_SHORTCUT_LEFT_STICK','Search','search');key('UI_SHORTCUT_RIGHT_TRIGGER','Native bank','native')
  key('UI_SHORTCUT_NEGATIVE','Back','back')
  I.scene:RegisterCallback('StateChange',function(_,state)

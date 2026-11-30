@@ -1,0 +1,6 @@
+MyUI 1.9.44
+- Bandits Targetframe: symmetric target health fill from both outer edges toward center when health decreases.
+- The bar uses two anchored half-bars, each width = max(0,min(1,hp percent)) * actual target background width / 2.
+- The right half also receives target reaction color updates.
+- Bandits target height selectable 16-40, step 2; 40 matches Bandits player frame maximum (retained from 1.9.43).
+- Native target frame, Alternative Bossbar, basegame attribute bars, Move UI and all other features unchanged.

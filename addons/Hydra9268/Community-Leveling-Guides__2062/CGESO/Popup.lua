@@ -38,8 +38,6 @@ local Queue = {}
 local TOP, TOPLEFT, TOPRIGHT, BOTTOM, BOTTOMRIGHT = _G.TOP, _G.TOPLEFT, _G.TOPRIGHT, _G.BOTTOM, _G.BOTTOMRIGHT
 local TEXT_ALIGN_CENTER = _G.TEXT_ALIGN_CENTER
 local GuiRoot = _G.GuiRoot
-local KEY_ESCAPE = _G.KEY_ESCAPE
-local ZO_PreHookHandler = _G.ZO_PreHookHandler
 
 local DEFAULT_ANCHOR = { TOP, 0, 75 }
 
@@ -67,72 +65,35 @@ CGV.Popup = Popup
 CGV.PopupHandler.Popup = Popup
 PopupHandler.Queue = Queue
 PopupHandler.IsPopupVisible = false
-PopupHandler.registry = {} -- all created popups (for live opacity/font sync)
-
--- Restore mouselook. Safe while a non-modal suggestion stays visible.
-local function ReleasePopupMouse(popup)
-  if popup and popup.SetKeyboardEnabled and (popup._nonModal or (popup.IsHidden and popup:IsHidden())) then
-    popup:SetKeyboardEnabled(false)
-  end
-  if _G.SetGameCameraUIMode then
-    pcall(function() _G.SetGameCameraUIMode(false) end)
-  end
-end
-
--- Parent for overlay suggestions: viewer master (TOPLEVEL) + CT_CONTROL child,
--- same pattern as the Guide Viewer body — does not force free-cursor UI mode.
-local function GetNonModalParent()
-  local viewer = CGV.Frame or (CGV.Viewer and CGV.Viewer.Frame)
-  if viewer then
-    local parent = viewer.GetParent and viewer:GetParent()
-    if parent then return parent end
-    return viewer
-  end
-  return GuiRoot
-end
 
 -----------------------------------------
 -- POPUP CLASS FUNCTIONS
 -----------------------------------------
 
--- nonModal=true → CT_CONTROL under Guide Viewer master (suggestion / zone / style).
--- Modal (default) → TOPLEVEL on GuiRoot (profile dialogs, etc.).
-function Popup:New(name,ptype,nonModal)
+function Popup:New(name,ptype)
   assert(name, "All popups must have a name")
   --assert(popupTypes[ptype], "All popups must have a type. Use default if it doesn't matter.")
 
-  local parent = GuiRoot
-  local asControl = nil
-  if nonModal then
-    parent = GetNonModalParent()
-    asControl = true
-  end
-
-  local popup = CHAIN(ui:Create("Frame",parent,name,asControl))
+  local popup = CHAIN(ui:Create("Frame",GuiRoot,name))
   :SetResizeToFitDescendents(true)
   :SetResizeToFitPadding(RESIZE_X_PADDING,RESIZE_Y_PADDING)
   :SetDimensionConstraints(MIN_WIDTH,MIN_HEIGHT,MAX_WIDTH,MAX_HEIGHT)
   --:SetCanDrag(1)
-  -- Frame stays fully opaque so text/buttons stay readable; backdrop uses opacitymain.
-  :SetAlpha(1)
+  :SetAlpha(CGV.db.profile.opacitymain) --This only gets set once per popup. --TODO it should be able to change dynamically.
   :SetPoint(unpack(DEFAULT_ANCHOR))
-  :SetKeyboardEnabled(not nonModal)
-  :SetHandler("OnKeyUp", function(me, key)
-      if key == KEY_ESCAPE then
-        me.private:Escape(me)
-      end
-    end)
+  --[[
+		-- TODO close on escape. Can't do this because once popup get's focus, it doesn't lose it
+		:SetKeyboardEnabled(true)
+		:SetHandler("OnChar",function(me,...)
+			print(...)
+			--me:SetKeyboardEnabled(false)
+			--me:SetKeyboardEnabled(true)
+		end)
+		--]]
   :Hide() -- Done before script is set. After self.private is not intialized yet.
   :SetHandler("OnShow", function(me)
       me.handler.IsPopupVisible = true
       me.handler.CurrentPopup = me
-      if me._nonModal then
-        me:SetKeyboardEnabled(false)
-        ReleasePopupMouse(me)
-      else
-        me:SetKeyboardEnabled(true)
-      end
-      me:ApplyLiveSettings()
     end)
   :SetHandler("OnHide", function(self)
       for i=1,#CGV.PopupHandler.Queue do
@@ -147,7 +108,7 @@ function Popup:New(name,ptype,nonModal)
   :SetPoint(TOP,0,LOGO_Y_OFFSET)
   .__END
 
-  popup.text = CHAIN(ui:Create("Label",popup,name.."_MainText",CGV.db.profile.fontsize))
+  popup.text = CHAIN(ui:Create("Label",popup,name.."_MainText",CGV.db.profile.fontsize))	-- TODO make font size dynamically
   :SetPoint(TOP,popup.logo,BOTTOM,0,TEXT_Y_OFFSET)
   :SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   :SetWidth(TEXT_MAX_WIDTH)
@@ -156,7 +117,7 @@ function Popup:New(name,ptype,nonModal)
   .__END
 
   -- This text hides unless needed
-  popup.text2 = CHAIN(ui:Create("Label",popup,name.."_SecText",CGV.db.profile.fontsize,"bold"))
+  popup.text2 = CHAIN(ui:Create("Label",popup,name.."_SecText",CGV.db.profile.fontsize,"bold"))	-- TODO make font size dynamically
   :SetPoint(TOP,popup.text,BOTTOM,0,0)
   :SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   :SetWidth(TEXT_MAX_WIDTH)
@@ -166,7 +127,7 @@ function Popup:New(name,ptype,nonModal)
   .__END
 
   -- This text hides unless needed, too
-  popup.text3 = CHAIN(ui:Create("Label",popup,name.."_SecText2",CGV.db.profile.fontsize))
+  popup.text3 = CHAIN(ui:Create("Label",popup,name.."_SecText2",CGV.db.profile.fontsize))	-- TODO make font size dynamically
   :SetPoint(TOP,popup.text2,BOTTOM,0,0)
   :SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   :SetWidth(TEXT_MAX_WIDTH)
@@ -177,9 +138,8 @@ function Popup:New(name,ptype,nonModal)
 
   popup.declinebutton = CHAIN(ui:Create("Button",popup,name.."_Decline"))
   :SetPoint(TOPLEFT,popup.text3,BOTTOM,5,BUT_Y_OFFSET)
-  :SetPerfectSizing(true)
-  :SetFontSize(CGV.db.profile.fontsize,true)
   :SetText(L['static_decline'])
+  :SetFontSize(CGV.db.profile.fontsize,true)		-- TODO change size dynamically?
   :SetHandler("OnClicked",function(me)
       local pop = me:GetParent()
       pop.private:Decline(pop)
@@ -188,23 +148,13 @@ function Popup:New(name,ptype,nonModal)
 
   popup.acceptbutton = CHAIN(ui:Create("Button",popup,name.."_Accept"))
   :SetPoint(TOPRIGHT,popup.text3,BOTTOM,-5,BUT_Y_OFFSET)
-  :SetPerfectSizing(true)
-  :SetFontSize(CGV.db.profile.fontsize,true)
   :SetText(L['static_accept'])
+  :SetFontSize(CGV.db.profile.fontsize,true)	-- TODO change size dynamically?
   :SetHandler("OnClicked",function(me)
       local pop = me:GetParent()
       pop.private:Accept(pop)
     end)
   .__END
-
-  -- Keep Accept/Decline out of ResizeToFit extents so live font/perfect-size
-  -- updates don't trip "Too many resize to fit updates processed."
-  if popup.declinebutton.SetExcludeFromResizeToFitExtents then
-    popup.declinebutton:SetExcludeFromResizeToFitExtents(true)
-  end
-  if popup.acceptbutton.SetExcludeFromResizeToFitExtents then
-    popup.acceptbutton:SetExcludeFromResizeToFitExtents(true)
-  end
 
   popup.close = CHAIN(ui:Create("GuideButton",popup,name.."_Close","Close"))
   :SetPoint(TOPRIGHT, popup, -5, 5)
@@ -237,119 +187,7 @@ function Popup:New(name,ptype,nonModal)
 
   --popup.type = ptype
 
-  tinsert(PopupHandler.registry, popup)
-
-  if nonModal then
-    popup._nonModal = true
-  end
-
-  -- Match Guide Viewer backdrop opacity immediately (text stays opaque).
-  if popup.SetBackdropOpacity then
-    popup:SetBackdropOpacity()
-  end
-
   return popup
-end
-
--- True if this control is still a TOPLEVEL (old suggestion builds). Those force free cursor.
-function Popup:IsModalTopLevel()
-  local ct = _G.CT_TOPLEVELCONTROL
-  return ct and self.GetType and self:GetType() == ct
-end
-
--- Pin recommend / zone / style popups to the Guide Viewer (LEFT of viewer).
--- Preference: never float disconnected at screen-top when the viewer is up.
-function Popup:AnchorToGuideViewer()
-  local viewer = CGV.Frame or (CGV.Viewer and CGV.Viewer.Frame)
-  if not viewer then return false end
-  self:ClearAnchors()
-  self:SetPoint(_G.LEFT, viewer, _G.RIGHT, 8, 0)
-  if self.SetDrawTier and _G.DT_HIGH then
-    self:SetDrawTier(_G.DT_HIGH)
-  end
-  if self.SetDrawLayer and _G.DL_OVERLAY then
-    self:SetDrawLayer(_G.DL_OVERLAY)
-  end
-  if self.SetDrawLevel then
-    self:SetDrawLevel(200)
-  end
-  return true
-end
-
--- Call once after New() for suggestion / zone / style popups.
--- Also marks non-modal: keep mouselook while the popup stays visible (Alt to click).
-function Popup:EnableGuideViewerAnchor()
-  if self._guideViewerAnchorEnabled then return self end
-  self._guideViewerAnchorEnabled = true
-  self._nonModal = true
-  self:SetKeyboardEnabled(false)
-  local prevOnShow = self:GetHandler("OnShow")
-  self:SetHandler("OnShow", function(me, ...)
-    if prevOnShow then prevOnShow(me, ...) end
-    me:AnchorToGuideViewer()
-    ReleasePopupMouse(me)
-    _G.zo_callLater(function()
-      if me:IsHidden() then return end
-      ReleasePopupMouse(me)
-    end, 0)
-  end)
-  return self
-end
-
--- Same as the Guide Viewer: fade the backdrop only so the world shows through;
--- logo, text, and buttons stay fully opaque/readable.
-function Popup:SetBackdropOpacity(a)
-  if a == nil and CGV.db and CGV.db.profile then
-    a = CGV.db.profile.opacitymain
-  end
-  if a == nil then a = 0.20 end
-  if a < 0 then a = 0 elseif a > 1 then a = 1 end
-
-  -- Never fade the whole frame (that washed out text at low opacity).
-  if self.SetAlpha then
-    self:SetAlpha(1)
-  end
-
-  if self.SetBackdropAlpha then
-    self:SetBackdropAlpha(a)
-  elseif self.bd and self.bd.SetCenterColor then
-    local r, g, b = 0, 0, 0
-    if self.GetBackdropColor then
-      r, g, b = self:GetBackdropColor()
-    end
-    self.bd:SetCenterColor(r or 0, g or 0, b or 0, a)
-  end
-end
-
--- Apply current opacity + font settings to this popup (even while open).
-function Popup:ApplyLiveSettings()
-  local profile = CGV.db and CGV.db.profile
-  if not profile then return end
-
-  self:SetBackdropOpacity(profile.opacitymain)
-
-  local size = profile.fontsize or 13
-  if self.text and self.text.SetFontSize then
-    self.text:SetFontSize(size)
-  end
-  if self.text2 and self.text2.SetFontSize then
-    self.text2:SetFontSize(size, true)
-  end
-  if self.text3 and self.text3.SetFontSize then
-    self.text3:SetFontSize(size)
-  end
-  if self.acceptbutton and self.acceptbutton.SetFontSize then
-    self.acceptbutton:SetFontSize(size, true)
-    if self.acceptbutton.ResizeToPerfect then
-      self.acceptbutton:ResizeToPerfect()
-    end
-  end
-  if self.declinebutton and self.declinebutton.SetFontSize then
-    self.declinebutton:SetFontSize(size, true)
-    if self.declinebutton.ResizeToPerfect then
-      self.declinebutton:ResizeToPerfect()
-    end
-  end
 end
 
 function Popup:Show() --Overwrite show... !!!! Real show is saved in SavedShow
@@ -474,11 +312,6 @@ function Popup.private:Hide(popup)
   popup:Debug("Hiding")
   --Popup:OnHide is still hooked so that we don't have to prehook it like we do Show
   popup:Hide() --simple just hide it. Functioned incase we want to do anything else later.
-  ReleasePopupMouse(popup)
-  -- Hide can re-assert UI mode for one frame on TOPLEVEL.
-  _G.zo_callLater(function()
-    ReleasePopupMouse(popup)
-  end, 0)
 end
 
 --[[
@@ -529,7 +362,6 @@ function Popup.private:Close(popup)
   -- popup.shownFromNC = nil
   CGV.PopupHandler.IsPopupVisible = false --Update this here because  Popup:Hide gets covered by
   CGV.PopupHandler.CurrentPopup = nil
-  ReleasePopupMouse(popup)
   -- CGV:ScheduleTimer(function() CGV.PopupHandler:QueuePop() end,2) --pop the next popup in the queue.
 end
 
@@ -554,30 +386,7 @@ function PopupHandler:ShowPopup(popup)
   --self:TestForPositionAdjustment(popup)
 
   popup:savedShow()														--Show was overwrote and saved here.
-  popup:ApplyLiveSettings()
-  if popup._guideViewerAnchorEnabled and popup.AnchorToGuideViewer then
-    popup:AnchorToGuideViewer()
-  end
-  -- Non-modal overlay: return mouselook immediately; popup stays up (Alt to click).
-  if popup._nonModal then
-    ReleasePopupMouse(popup)
-    _G.zo_callLater(function()
-      if not popup:IsHidden() then ReleasePopupMouse(popup) end
-    end, 0)
-    _G.zo_callLater(function()
-      if not popup:IsHidden() then ReleasePopupMouse(popup) end
-    end, 50)
-  end
-end
-
--- Update every registered popup when opacity/font settings change (open or not,
--- so the next show already matches the viewer slider).
-function PopupHandler:SyncLiveSettings()
-  for _, popup in ipairs(self.registry) do
-    if popup and popup.ApplyLiveSettings then
-      popup:ApplyLiveSettings()
-    end
-  end
+  popup:SetAlpha(CGV.db.profile.opacitymain)	-- alpha may have been changed.
 end
 
 function PopupHandler:QueuePop() --popups are shown here.
@@ -623,16 +432,3 @@ end
 -----------------------------------------
 -- STARTUP
 -----------------------------------------
-
--- Global Escape fallback when the popup itself does not receive the key.
-if ZO_PreHookHandler and GuiRoot then
-  ZO_PreHookHandler(GuiRoot, "OnKeyDown", function(_, key)
-    if key ~= KEY_ESCAPE then return false end
-    local cur = PopupHandler.CurrentPopup
-    if cur and cur:IsShown() then
-      cur.private:Escape(cur)
-      return true
-    end
-    return false
-  end)
-end

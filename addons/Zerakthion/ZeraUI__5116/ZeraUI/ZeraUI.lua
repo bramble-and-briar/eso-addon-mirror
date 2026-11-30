@@ -1392,7 +1392,7 @@ function A:UpdateSlotAppearance(s,slot,category,now,sample)
     s.unavailable=disabled
     local tint=disabled and self.settings.unavailableTint or 1
     if s.iconTint~=tint then s.icon:SetColor(tint,tint,tint,1); s.iconTint=tint end
-    self:StyleIcon(s,disabled and 1 or (active and 0 or self.settings.inactiveDesaturation),
+    self:StyleIcon(s,active and 0 or (disabled and 1 or self.settings.inactiveDesaturation),
         disabled and self.settings.unavailableAlpha or (active and 1 or self.settings.inactiveAlpha),changed or self.swapPending~=nil)
     if disabled and changed then
         -- A real cast may consume the last corpse or Bound Armaments stacks.
@@ -3902,7 +3902,7 @@ function A:Build()
     self:AnchorHudRoot()
     self.root:SetMouseEnabled(false)
     self.root:SetMovable(false)
-    self.root:SetDrawTier(DT_HIGH)
+    self.root:SetDrawTier(DT_LOW)
     for r=1,2 do
         self.slots[r]={}
         local row=r
@@ -3937,12 +3937,12 @@ function A:Build()
     furyMeter.furyRing.arc:SetHidden(true)
     furyMeter.rampageInnerRing.arc:SetHidden(true)
     furyMeter.furyValue=text(furyMeter.container,17,82,22,0,15,31)
-    furyMeter.furyValue:SetDrawTier(DT_HIGH); color(furyMeter.furyValue,1,.72,.32); furyMeter.furyValue:SetHidden(true)
+    furyMeter.furyValue:SetDrawTier(DT_LOW); color(furyMeter.furyValue,1,.72,.32); furyMeter.furyValue:SetHidden(true)
     -- Keep contrast localized to the number, without dimming the whole icon.
     local value=self.ultimate.value
-    value:SetDrawTier(DT_HIGH); value:SetDrawLevel(30)
+    value:SetDrawTier(DT_LOW); value:SetDrawLevel(30)
     self.ultimate.valueBacking=texture(self.ultimate.container,PATH.."ulttextback.dds",40,24,0,0,28)
-    self.ultimate.valueBacking:SetDrawTier(DT_HIGH)
+    self.ultimate.valueBacking:SetDrawTier(DT_LOW)
     self.ultimate.valueBacking:ClearAnchors()
     self.ultimate.valueBacking:SetAnchor(CENTER,self.ultimate.container,CENTER,0,0)
     self.secondary=makeMeter(self.ultGroup,54,54,42,"",true)
@@ -3956,7 +3956,7 @@ function A:Build()
     -- with the large meter's icon, frame and value controls.
     local function lift(c)
         if not c then return end
-        if c.SetDrawTier then c:SetDrawTier(DT_HIGH) end
+        if c.SetDrawTier then c:SetDrawTier(DT_LOW) end
         if c.SetDrawLevel then c:SetDrawLevel((c.GetDrawLevel and c:GetDrawLevel() or 0)+40) end
     end
     for _,c in ipairs({self.secondary.base,self.secondary.aura,self.secondary.arc,self.secondary.activeRing,self.secondary.lightGlow,self.secondary.lightEdge,self.secondary.lightCore,
@@ -3976,10 +3976,12 @@ function A:Build()
     self.castIcon=texture(self.cast,nil,27,27,2,2,3)
     self.castFill=texture(self.cast,PATH .. "goldfill.dds",1,CAST_HEIGHT-4,CAST_LEFT,2,2)
     self.castFillHidden=false
-    self.castName=text(self.cast,15,226,CAST_HEIGHT,37,1,15)
+    self.castName=text(self.cast,15,226,CAST_HEIGHT-4,37,0,15)
     self.castName:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-    self.castTime=text(self.cast,15,49,CAST_HEIGHT,270,1,15)
+    self.castName:ClearAnchors(); self.castName:SetAnchor(LEFT,self.cast,LEFT,37,0)
+    self.castTime=text(self.cast,15,49,CAST_HEIGHT-4,270,0,15)
     self.castTime:SetHorizontalAlignment(TEXT_ALIGN_RIGHT or TEXT_ALIGN_CENTER)
+    self.castTime:ClearAnchors(); self.castTime:SetAnchor(RIGHT,self.cast,RIGHT,-9,0)
     self.cast:SetHidden(true); self.castShown=false
     local sy={}
     sy.container=panel(self.root,200,88,175,178)
@@ -4260,6 +4262,9 @@ function A:ApplyLayout()
     local compactOutline=s.fontStyle=="thick-outline"
     self:ApplyNativeFont(self.castName,resolved,s.castFontSize,castStyle,compactOutline)
     self:ApplyNativeFont(self.castTime,resolved,s.castTimeSize,castStyle,compactOutline)
+    local castY=s.castTextOffsetY or 0
+    self.castName:ClearAnchors(); self.castName:SetAnchor(LEFT,self.cast,LEFT,37,castY-math.floor((self.castName.vabNudge or 0)*.5))
+    self.castTime:ClearAnchors(); self.castTime:SetAnchor(RIGHT,self.cast,RIGHT,-9,castY-math.floor((self.castTime.vabNudge or 0)*.5))
     color(self.castName,1,1,1,1); color(self.castTime,1,1,1,1)
     paint(self.castFill,s.castColor); self.castTint=nil
     self.synergy.container:SetScale(s.synergyScale)
@@ -4408,8 +4413,14 @@ function A:ApplyScopedVisual(scope)
         for _,label in ipairs(self.hotkeys) do labelHidden(label,not self.settings.showHotkeys) end
         self.quick.container:SetHidden(not self.settings.showQuickslot)
         if self.preview then self:UpdatePreview()
-        elseif not self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes()
-        elseif self.updating and not self.gamepadSuspended then self:Tick() end
+        else
+            for r=1,2 do
+                local cat=self.categories and self.categories[r]
+                if cat and self.slots[r] then for i=1,5 do self:UpdateSlotAppearance(self.slots[r][i],i+2,cat) end end
+            end
+            if not self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes()
+            elseif self.updating and not self.gamepadSuspended then self:Tick() end
+        end
         self:SyncWidgetScales()
         if self.editing and self.UpdateEditHandles then self:UpdateEditHandles() end
         if self.editing and self.RefreshEditReadout then self:RefreshEditReadout(true) end

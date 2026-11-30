@@ -3,6 +3,11 @@ local namespace = "ShadowStrikerrWaypointPathfinder"
 local arrows, scene, texture, depth = {}
 local manager = WINDOW_MANAGER
 
+function addon.GetGroundTexture(style)
+    if style == "EsoDefault" then return "EsoUI/Art/Icons/poi/poi_wayshrine_complete.dds" end
+    return "WaypointPathfinder/" .. style .. ".dds"
+end
+
 function addon.GetTrailColor(trail, palette)
     if trail.distance > 500 then return palette.far end
     if trail.distance > 100 then return palette.middle end
@@ -50,7 +55,7 @@ function addon.DrawGround(trails, settings)
         scene:SetDrawTier(DT_LOW)
         scene:SetDrawLayer(DL_BACKGROUND)
     end
-    local currentTexture = "WaypointPathfinder/" .. settings.icon .. ".dds"
+    local currentTexture = addon.GetGroundTexture(settings.icon)
     local currentDepth = not settings.visibleThroughTerrain
     local used = 0
     local occupied = {}

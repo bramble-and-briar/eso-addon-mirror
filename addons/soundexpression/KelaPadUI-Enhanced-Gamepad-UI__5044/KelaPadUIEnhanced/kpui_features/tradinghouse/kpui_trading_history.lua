@@ -1,59 +1,64 @@
 -- KelaPadUI trading history.
 -- Centralizes the former standalone KelaPadUIBuyingData and KelaPadUIListingData add-ons.
--- Data is stored in the existing kpuiSavedVariables file so no additional SavedVariables are needed.
+-- Data is stored in the existing KelaPadUIEnhanced_SV file so no additional SavedVariables are needed.
 
-KELA_BUYING_DATA_RETENTION_PERIOD = 30
-KELA_LISTING_DATA_RETENTION_PERIOD = 30
-KELA_ITEMDATA_WITH_COUNTCHANGE = {}
+-- The saved buying and listing tables are kept on the shared trading-house table
+-- (KelaPadUI.TradingHouse.buyingData and .listingData). This file loads before the
+-- shared module, so it creates the table the same way shared does.
+KelaPadUI.TradingHouse = KelaPadUI.TradingHouse or {}
 
--- Listing results are stored as codes and drawn through KPUI_LISTING_RESULT_ICONS,
+local KELA_BUYING_DATA_RETENTION_PERIOD = 30
+local KELA_LISTING_DATA_RETENTION_PERIOD = 30
+local KELA_ITEMDATA_WITH_COUNTCHANGE = {}
+
+-- Listing results are stored as codes and drawn through KelaPadUI.ListingResultIcons,
 -- so a texture path change never invalidates saved history.
-KPUI_LISTING_TRADED = "traded"
-KPUI_LISTING_SOLD = "sold"
-KPUI_LISTING_RECALLED = "recalled"
-KPUI_LISTING_RESULT_ICONS =
+local KPUI_LISTING_TRADED = "traded"
+local KPUI_LISTING_SOLD = "sold"
+local KPUI_LISTING_RECALLED = "recalled"
+KelaPadUI.ListingResultIcons =
 {
 	[KPUI_LISTING_TRADED] = "|t14:14:KelaPadUIEnhanced/kpui_textures/traded.dds|t",
 	[KPUI_LISTING_SOLD] = "|t14:14:KelaPadUIEnhanced/kpui_textures/sold.dds|t",
 	[KPUI_LISTING_RECALLED] = "|t14:14:KelaPadUIEnhanced/kpui_textures/recalled.dds|t",
 }
 
-KELA_ATT_GUILD_STAT = {}
+KelaPadUI.ATTGuildStat = {}
 
 -- Trade categories used by the guild statistics tooltip.
-KELA_TRADE_CATEGORY_MISCELLANEOUS = 1
-KELA_TRADE_CATEGORY_WEAPONS = 2
-KELA_TRADE_CATEGORY_ARMOR = 3
-KELA_TRADE_CATEGORY_JEWELRY = 4
-KELA_TRADE_CATEGORY_ALCHEMY_REAGENTS = 5
-KELA_TRADE_CATEGORY_ALCHEMY_BASE = 6
-KELA_TRADE_CATEGORY_ALCHEMY_POTION = 7
-KELA_TRADE_CATEGORY_ALCHEMY_POISON = 8
-KELA_TRADE_CATEGORY_PROVISIONING_MATERIAL = 9
-KELA_TRADE_CATEGORY_PROVISIONING_DRINK = 10
-KELA_TRADE_CATEGORY_PROVISIONING_FOOD = 11
-KELA_TRADE_CATEGORY_CRAFTING_RAW = 12
-KELA_TRADE_CATEGORY_CRAFTING_MATERIAL = 13
-KELA_TRADE_CATEGORY_CRAFTING_BOOSTER = 14
-KELA_TRADE_CATEGORY_CRAFTING_TRAIT = 15
-KELA_TRADE_CATEGORY_CRAFTING_STYLE_MATERIAL = 16
-KELA_TRADE_CATEGORY_STYLE_MOTIF = 17
-KELA_TRADE_CATEGORY_MASTER_WRIT = 18
-KELA_TRADE_CATEGORY_RECIPES = 19
-KELA_TRADE_CATEGORY_FURNISHING_MATERIAL = 20
-KELA_TRADE_CATEGORY_FURNISHING = 21
-KELA_TRADE_CATEGORY_SIEGES = 22
-KELA_TRADE_CATEGORY_ENCHANTING_RUNE = 23
-KELA_TRADE_CATEGORY_ENCHANTING_GLYPH = 24
-KELA_TRADE_CATEGORY_TOOL = 25
-KELA_TRADE_CATEGORY_LOCKPICK = 26
-KELA_TRADE_CATEGORY_LURE = 27
-KELA_TRADE_CATEGORY_SOUL_GEM = 28
-KELA_TRADE_CATEGORY_FISH = 29
-KELA_TRADE_CATEGORY_TROPHY = 30
-KELA_TRADE_CATEGORY_COLLECTIBLE = 31
-KELA_TRADE_CATEGORY_TREASURE = 32
-KELA_TRADE_CATEGORY_TRASH = 33
+local KELA_TRADE_CATEGORY_MISCELLANEOUS = 1
+local KELA_TRADE_CATEGORY_WEAPONS = 2
+local KELA_TRADE_CATEGORY_ARMOR = 3
+local KELA_TRADE_CATEGORY_JEWELRY = 4
+local KELA_TRADE_CATEGORY_ALCHEMY_REAGENTS = 5
+local KELA_TRADE_CATEGORY_ALCHEMY_BASE = 6
+local KELA_TRADE_CATEGORY_ALCHEMY_POTION = 7
+local KELA_TRADE_CATEGORY_ALCHEMY_POISON = 8
+local KELA_TRADE_CATEGORY_PROVISIONING_MATERIAL = 9
+local KELA_TRADE_CATEGORY_PROVISIONING_DRINK = 10
+local KELA_TRADE_CATEGORY_PROVISIONING_FOOD = 11
+local KELA_TRADE_CATEGORY_CRAFTING_RAW = 12
+local KELA_TRADE_CATEGORY_CRAFTING_MATERIAL = 13
+local KELA_TRADE_CATEGORY_CRAFTING_BOOSTER = 14
+local KELA_TRADE_CATEGORY_CRAFTING_TRAIT = 15
+local KELA_TRADE_CATEGORY_CRAFTING_STYLE_MATERIAL = 16
+local KELA_TRADE_CATEGORY_STYLE_MOTIF = 17
+local KELA_TRADE_CATEGORY_MASTER_WRIT = 18
+local KELA_TRADE_CATEGORY_RECIPES = 19
+local KELA_TRADE_CATEGORY_FURNISHING_MATERIAL = 20
+local KELA_TRADE_CATEGORY_FURNISHING = 21
+local KELA_TRADE_CATEGORY_SIEGES = 22
+local KELA_TRADE_CATEGORY_ENCHANTING_RUNE = 23
+local KELA_TRADE_CATEGORY_ENCHANTING_GLYPH = 24
+local KELA_TRADE_CATEGORY_TOOL = 25
+local KELA_TRADE_CATEGORY_LOCKPICK = 26
+local KELA_TRADE_CATEGORY_LURE = 27
+local KELA_TRADE_CATEGORY_SOUL_GEM = 28
+local KELA_TRADE_CATEGORY_FISH = 29
+local KELA_TRADE_CATEGORY_TROPHY = 30
+local KELA_TRADE_CATEGORY_COLLECTIBLE = 31
+local KELA_TRADE_CATEGORY_TREASURE = 32
+local KELA_TRADE_CATEGORY_TRASH = 33
 
 local ITEM_TYPE_TO_CATEGORY_MAP = {
 	[ITEMTYPE_WEAPON] = KELA_TRADE_CATEGORY_WEAPONS,
@@ -124,7 +129,7 @@ local ARMOR_EQUIP_TYPE_TO_CATEGORY_MAP = {
 	[EQUIP_TYPE_RING] = KELA_TRADE_CATEGORY_JEWELRY,
 }
 
-function KelaGetItemTradeCategory(itemLink)
+function KelaPadUI.GetItemTradeCategory(itemLink)
 	if not itemLink then
 		return KELA_TRADE_CATEGORY_MISCELLANEOUS
 	end
@@ -138,14 +143,14 @@ function KelaGetItemTradeCategory(itemLink)
 end
 
 local function GetBuyingTable()
-	return kpuiSVBuyingData and kpuiSVBuyingData["buyingTable"]
+	return KelaPadUI.TradingHouse.buyingData and KelaPadUI.TradingHouse.buyingData["buyingTable"]
 end
 
 local function GetListingTable()
-	return kpuiSVListingData and kpuiSVListingData["listingTable"]
+	return KelaPadUI.TradingHouse.listingData and KelaPadUI.TradingHouse.listingData["listingTable"]
 end
 
-function KelaAddToBuyingUniqueTable(uniqueId, itemName, buyPrice, buyPricePerUnit, listingIndex, displayQuality)
+function KelaPadUI.AddToBuyingUniqueTable(uniqueId, itemName, buyPrice, buyPricePerUnit, listingIndex, displayQuality)
 	local buyingTable = GetBuyingTable()
 	if not buyingTable or not uniqueId then
 		return
@@ -226,7 +231,7 @@ local function KelaOnTradingHistoryInventoryChanged(eventCode, bagId, slotIndex,
 	end
 end
 
-function KelaAddToListingTable(bagId, listingIndex, stackCount, desiredPrice)
+function KelaPadUI.AddToListingTable(bagId, listingIndex, stackCount, desiredPrice)
 	local listingTable = GetListingTable()
 	if not listingTable or not listingIndex then
 		return
@@ -255,7 +260,7 @@ function KelaAddToListingTable(bagId, listingIndex, stackCount, desiredPrice)
 	}
 end
 
-function KelaRemoveFromListingTable(listingIndex, stackCount, desiredPrice, timeRemaining, itemSoldLink, seller, timeSinceEvent, guild)
+function KelaPadUI.RemoveFromListingTable(listingIndex, stackCount, desiredPrice, timeRemaining, itemSoldLink, seller, timeSinceEvent, guild)
 	local listingTable = GetListingTable()
 	if not listingTable then
 		return
@@ -320,7 +325,7 @@ function KelaRemoveFromListingTable(listingIndex, stackCount, desiredPrice, time
 		local listingStackCount = tonumber(listingItem["stackCount"]) or listingItem["stackCount"]
 		local listingDesiredPrice = tonumber(listingItem["desiredPrice"]) or listingItem["desiredPrice"]
 		if sellerMatches
-			and KelaCompareLink(itemLink, listingItem["itemLink"])
+			and KelaPadUI.CompareLink(itemLink, listingItem["itemLink"])
 			and listingStackCount == stackCountValue
 			and listingDesiredPrice == desiredPriceValue
 			and listingItem["guildName"] == guildName then
@@ -343,7 +348,7 @@ function KelaRemoveFromListingTable(listingIndex, stackCount, desiredPrice, time
 	end
 
 	if not removed and match then
-		KelaSetValueIfNil(match, "period", removingTime - matchStartTime)
+		KelaPadUI.SetValueIfNil(match, "period", removingTime - matchStartTime)
 		match["result"] = result
 		match["saleTime"] = saleTime
 		removed = true
@@ -367,7 +372,7 @@ function KelaRemoveFromListingTable(listingIndex, stackCount, desiredPrice, time
 	end
 end
 
-function KelaGetItemLinkListingTable(itemLink)
+function KelaPadUI.GetItemLinkListingTable(itemLink)
 	local listingItemsTable = {}
 	local listingTable = GetListingTable()
 	if not listingTable or not itemLink then
@@ -375,7 +380,7 @@ function KelaGetItemLinkListingTable(itemLink)
 	end
 
 	for listingTime, listingItem in pairs(listingTable) do
-		if type(listingItem) == "table" and KelaCompareLink(itemLink, listingItem["itemLink"]) then
+		if type(listingItem) == "table" and KelaPadUI.CompareLink(itemLink, listingItem["itemLink"]) then
 			listingItemsTable[listingTime] = listingItem
 		end
 	end
@@ -391,8 +396,8 @@ local function KelaMigrateListingResults()
 	end
 	for _, listingItem in pairs(listingTable) do
 		local result = type(listingItem) == "table" and listingItem["result"]
-		if type(result) == "string" and not KPUI_LISTING_RESULT_ICONS[result] then
-			for code in pairs(KPUI_LISTING_RESULT_ICONS) do
+		if type(result) == "string" and not KelaPadUI.ListingResultIcons[result] then
+			for code in pairs(KelaPadUI.ListingResultIcons) do
 				if zo_plainstrfind(result, "/" .. code .. ".dds") then
 					listingItem["result"] = code
 					break
@@ -417,18 +422,18 @@ local function KelaCleanupListingHistory()
 end
 
 local function KelaUpdateGuildList()
-	if not kpuiSVListingData then
+	if not KelaPadUI.TradingHouse.listingData then
 		return
 	end
 
-	KelaSetValueIfNil(kpuiSVListingData, "guildsTable", {})
-	local guildsTable = kpuiSVListingData["guildsTable"]
+	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "guildsTable", {})
+	local guildsTable = KelaPadUI.TradingHouse.listingData["guildsTable"]
 
 	for i = 1, GetNumGuilds() do
 		local guildId = GetGuildId(i)
 		local guildName = GetGuildName(guildId)
 		if guildName ~= "" then
-			KelaSetValueIfNil(guildsTable, guildName, {})
+			KelaPadUI.SetValueIfNil(guildsTable, guildName, {})
 			if type(guildsTable[guildName]) ~= "table" then
 				guildsTable[guildName] = {}
 			end
@@ -471,25 +476,25 @@ local function AddSaleToGuildStat(sale, statCutoff)
 	local guildName = sale["guildName"]
 	local itemLink = sale["itemLink"]
 	if eventTimeStamp and eventTimeStamp > statCutoff and guildName and guildName ~= "" and itemLink then
-		local category = KelaGetItemTradeCategory(itemLink)
-		KelaSetValueIfNil(KELA_ATT_GUILD_STAT, category, {})
-		KelaSetValueIfNil(KELA_ATT_GUILD_STAT[category], guildName, { ["price"] = 0, ["quantity"] = 0 })
-		local guildStat = KELA_ATT_GUILD_STAT[category][guildName]
+		local category = KelaPadUI.GetItemTradeCategory(itemLink)
+		KelaPadUI.SetValueIfNil(KelaPadUI.ATTGuildStat, category, {})
+		KelaPadUI.SetValueIfNil(KelaPadUI.ATTGuildStat[category], guildName, { ["price"] = 0, ["quantity"] = 0 })
+		local guildStat = KelaPadUI.ATTGuildStat[category][guildName]
 		guildStat["price"] = (tonumber(guildStat["price"]) or 0) + (tonumber(sale["price"]) or 0)
 		guildStat["quantity"] = (tonumber(guildStat["quantity"]) or 0) + (tonumber(sale["quantity"]) or 0)
 	end
 end
 
 local function GetGuildStatCutoff()
-	return GetTimeStamp() - KelaGetATTAnalysisPeriod() * ZO_ONE_DAY_IN_SECONDS
+	return GetTimeStamp() - KelaPadUI.GetATTAnalysisPeriod() * ZO_ONE_DAY_IN_SECONDS
 end
 
-function KelaUpdateGuildATTStat()
+local function KelaUpdateGuildATTStat()
 	if not GetATTSalesTables() then
 		return false
 	end
 
-	KELA_ATT_GUILD_STAT = {}
+	KelaPadUI.ATTGuildStat = {}
 	local statCutoff = GetGuildStatCutoff()
 	ForEachATTSale(function(sale)
 		AddSaleToGuildStat(sale, statCutoff)
@@ -501,8 +506,8 @@ end
 -- recompute walks all ATT sales, so recompute once the value settles. Nothing
 -- to do until trading history has been set up.
 local GUILD_STAT_UPDATE_NAME = "KelaPadUIEnhanced_ATTGuildStat"
-function KelaRequestGuildATTStatUpdate()
-	if not kpuiSVListingData then
+function KelaPadUI.RequestGuildATTStatUpdate()
+	if not KelaPadUI.TradingHouse.listingData then
 		return
 	end
 	EVENT_MANAGER:UnregisterForUpdate(GUILD_STAT_UPDATE_NAME)
@@ -514,7 +519,7 @@ end
 
 -- One pass over the ATT sales at load: closes sold listings in the trading
 -- history and builds the guild statistics.
-function KelaSetupATTFunctions()
+local function KelaSetupATTFunctions()
 	if not GetATTSalesTables() then
 		return false
 	end
@@ -523,14 +528,14 @@ function KelaSetupATTFunctions()
 	local now = GetTimeStamp()
 	local listingCutoff = now - KELA_LISTING_DATA_RETENTION_PERIOD * ZO_ONE_DAY_IN_SECONDS
 	local statCutoff = GetGuildStatCutoff()
-	KELA_ATT_GUILD_STAT = {}
+	KelaPadUI.ATTGuildStat = {}
 	ForEachATTSale(function(sale)
 		AddSaleToGuildStat(sale, statCutoff)
 		local sellerName = sale["sellerName"]
 		if sellerName == playerName then
 			local eventTimeStamp = tonumber(sale["timeStamp"])
 			if eventTimeStamp and eventTimeStamp > listingCutoff then
-				KelaRemoveFromListingTable(
+				KelaPadUI.RemoveFromListingTable(
 					nil,
 					sale["quantity"],
 					sale["price"],
@@ -557,28 +562,28 @@ local function TryATTSetup()
 	end
 end
 
-function KelaInitializeTradingHistory()
-	if kpuiSVBuyingData and kpuiSVListingData then
+function KelaPadUI.InitializeTradingHistory()
+	if KelaPadUI.TradingHouse.buyingData and KelaPadUI.TradingHouse.listingData then
 		return true
 	end
 
-	if type(kpuiSavedVariables) ~= "table" then
-		kpuiSavedVariables = {}
+	if type(KelaPadUIEnhanced_SV) ~= "table" then
+		KelaPadUIEnhanced_SV = {}
 	end
 
-	if type(kpuiSavedVariables.buyingData) ~= "table" then
-		kpuiSavedVariables.buyingData = type(kpuiSavedVariablesBuyingData) == "table" and kpuiSavedVariablesBuyingData or {}
+	if type(KelaPadUIEnhanced_SV.buyingData) ~= "table" then
+		KelaPadUIEnhanced_SV.buyingData = type(kpuiSavedVariablesBuyingData) == "table" and kpuiSavedVariablesBuyingData or {}
 	end
-	if type(kpuiSavedVariables.listingData) ~= "table" then
-		kpuiSavedVariables.listingData = type(kpuiSavedVariablesListingData) == "table" and kpuiSavedVariablesListingData or {}
+	if type(KelaPadUIEnhanced_SV.listingData) ~= "table" then
+		KelaPadUIEnhanced_SV.listingData = type(kpuiSavedVariablesListingData) == "table" and kpuiSavedVariablesListingData or {}
 	end
 
-	kpuiSVBuyingData = kpuiSavedVariables.buyingData
-	kpuiSVListingData = kpuiSavedVariables.listingData
+	KelaPadUI.TradingHouse.buyingData = KelaPadUIEnhanced_SV.buyingData
+	KelaPadUI.TradingHouse.listingData = KelaPadUIEnhanced_SV.listingData
 
-	KelaSetValueIfNil(kpuiSVBuyingData, "buyingTable", {})
-	KelaSetValueIfNil(kpuiSVListingData, "listingTable", {})
-	KelaSetValueIfNil(kpuiSVListingData, "guildsTable", {})
+	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.buyingData, "buyingTable", {})
+	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "listingTable", {})
+	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "guildsTable", {})
 
 	KelaMigrateListingResults()
 	KelaCleanupBuyingHistory()
@@ -586,8 +591,16 @@ function KelaInitializeTradingHistory()
 	KelaUpdateGuildList()
 
 	if not KelaPadUI.KelaTradingHistoryEventsRegistered then
-		EVENT_MANAGER:RegisterForEvent("KelaPadUI_TradingHistoryInventory", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, KelaOnTradingHistoryInventoryChanged)
-		EVENT_MANAGER:AddFilterForEvent("KelaPadUI_TradingHistoryInventory", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+		-- Guild store purchases arrive in the backpack, or in the craft bag for
+		-- materials with ESO Plus. One registration per bag; each keeps its
+		-- filters in one call, as a second call replaces the first.
+		for _, bagId in ipairs({ BAG_BACKPACK, BAG_VIRTUAL }) do
+			local namespace = "KelaPadUI_TradingHistoryInventory" .. bagId
+			EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, KelaOnTradingHistoryInventoryChanged)
+			EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+				REGISTER_FILTER_BAG_ID, bagId,
+				REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+		end
 		KelaPadUI.KelaTradingHistoryEventsRegistered = true
 	end
 

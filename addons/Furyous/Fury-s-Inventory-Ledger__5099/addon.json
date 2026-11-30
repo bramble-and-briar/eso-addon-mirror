@@ -22,10 +22,10 @@
     "FurysInventoryLedger"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5099/",
-  "fingerprint": "c560b0753eda17caf79a9070331728ba83144ec36944b98c851857bf7076d1a1",
+  "fingerprint": "bb1f3ea9da6cef2fffd0c96137d8b9de10955aaa858afea147c5e2dce4491342",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18716.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18717.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18929.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18928.png"
   ],
   "platform": "pc",
   "published": true,
@@ -33,11 +33,11 @@
   "source_id": "5099",
   "source_url": "https://www.esoui.com/downloads/info5099-FurysInventoryLedger.html",
   "stats": {
-    "downloads": 101,
+    "downloads": 116,
     "favorites": 2,
-    "monthly_downloads": 90
+    "monthly_downloads": 107
   },
   "title": "Fury's Inventory Ledger",
-  "updated_at": 1795907553000,
-  "version": "1.8.3"
+  "updated_at": 1796008989000,
+  "version": "1.8.4"
 }

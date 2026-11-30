@@ -1,3 +1,17 @@
+3.0.2 - 11/30/2026
+- Plays nicer with other add-ons: everything now lives in one global table, nothing leaks into the game's shared space, and settings and history save under a name of their own. Your settings, trading history and fights move over by themselves the first time you log in.
+- Follows ESOUI's add-on rules: it asks for LibSets 0.9.4 or newer, inventory listeners only wake up for the bags they need, the guild store listing and provisioning hooks no longer get in the way of other add-ons' hooks, and the description credits every add-on and source we learned from.
+- Fight Stats: your gear in brief (armor weights, weapons on each bar, and sets) moved to the Summary page, next to your mundus and food; Loadout keeps the full piece-by-piece list.
+- Companions: a new Rapport changes in chat option (on by default) turns off the rapport lines in your chat window. Only you ever see them.
+- Trait research: the Characters heading sits above the first character, like the game's own menus, so it no longer flashes as selected when you scroll down from the summary.
+3.0.1 - 11/29/2026
+- Fight Stats has its own settings category. Record PvE fights now covers group dungeons, trials, arenas, the Infinite Archive, and houses, and the open world, delves, and public dungeons have their own Record overland fights switch (off by default), so short fights while questing no longer push your dungeon and trial fights out of the list.
+- Fight Stats: a death recap shows the hits and heals in the seconds before each death, with the health left, on the Stats page for your deaths and on the Group page for everyone.
+- Fight Stats: the Stats page shows the healing you received, by healer and by skill, and the synergies you used.
+- Fight Stats: damage taken by the other members of your group is now recorded on the Group page, not only yours.
+- Fight Stats: a new Record full fight log option (off by default) saves every combat event of your three newest fights, so you can help us check the numbers.
+- Sets browser: item tooltips show full durability, the list jumps straight to your selection instead of scrolling to it, and the empty character dropdown at the top is gone.
+- Guild store: Master Merchant prices now sit centred in their row, level with the other prices.
 3.0.0 - 11/26/2026
 - New Fight Stats screen in the KelaPadUI² menu, powered by LibCombat (installed with Combat Metrics): your recent fights on the left and a full character sheet on the right. L1/R1 flips between Summary, Stats, Group, and Loadout.
 - Fight Stats is in beta and your feedback is wanted. Fight totals and the group's damage come straight from LibCombat, but the rest is our own math on LibCombat's events, done the way Combat Metrics does it, plus some things that are new: damage type shares, the gear sets a group member is probably wearing, and a whole battleground match as one entry. If a number looks off next to Combat Metrics, please tell us on ESOUI or GitHub.

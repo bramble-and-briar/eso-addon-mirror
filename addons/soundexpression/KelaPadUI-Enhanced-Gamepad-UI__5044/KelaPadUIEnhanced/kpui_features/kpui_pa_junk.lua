@@ -12,13 +12,13 @@
 -- Everything in this file is optional: without PersonalAssistant installed,
 -- or with PA's custom junk or banking rules disabled, no action is added.
 
-local KELA_PA_JUNK_SETTING = KELA_SETTING_PANEL_FEATURES_PA_JUNK
+local KELA_PA_JUNK_SETTING = KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK
 
 local installed = false
 local actionDialogHookInstalled = false
 
 local function IsPAJunkSettingEnabled()
-    return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_PA_JUNK_SETTING)
+    return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KELA_PA_JUNK_SETTING)
 end
 
 -- Returns PA's junk table and its exported permanent-junk API, or nil when
@@ -468,7 +468,7 @@ local function RegisterBankingDialog()
             local itemLink = dialog.data.itemLink
             ZO_Dialogs_ReleaseDialogOnButtonPress(BANKING_DIALOG)
             -- Queued by the core until this dialog has closed.
-            KelaShowConfirmDialog(zo_strformat(GetString(KELA_PA_BANKING_DELETE_TEXT), GetItemTitle(itemLink)), function()
+            KelaPadUI.ShowConfirmDialog(zo_strformat(GetString(KELA_PA_BANKING_DELETE_TEXT), GetItemTitle(itemLink)), function()
                 DeleteBankingRule(itemLink)
             end)
         end,
@@ -476,7 +476,7 @@ local function RegisterBankingDialog()
             return dialog.data and dialog.data.existing == true
         end)
 
-    KelaRegisterGamepadDialog(BANKING_DIALOG,
+    KelaPadUI.RegisterGamepadDialog(BANKING_DIALOG,
     {
         -- The inventory actions list is still closing when the action runs.
         canQueue = true,
@@ -492,7 +492,7 @@ local function RegisterBankingDialog()
         end,
         parametricList = { bagEntry, comparisonEntry, amountEntry, saveEntry, deleteEntry },
         blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(BANKING_DIALOG),
+        buttons = KelaPadUI.ParametricSelectBackButtons(BANKING_DIALOG),
     })
 end
 
@@ -570,7 +570,7 @@ local function InstallPAJunkHook()
     end)
 end
 
-function KelaSetupPAJunk()
+function KelaPadUI.SetupPAJunk()
     if not IsPAJunkSettingEnabled() then
         return
     end

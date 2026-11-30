@@ -2,8 +2,20 @@ FastReset = FastReset or {}
 FastReset.Shared = FastReset.Shared or {}
 FastReset.Shared.needUltiPreperation = false
 
+local function leaderIdentity(tag)
+    tag=tag or GetGroupLeaderUnitTag()
+    if not tag then return nil end
+    local name=GetUnitDisplayName(tag)
+    return name and name~='' and name or tag
+end
+local knownLeader
+local previousInstanceZone
+local wasGrouped
+
 
 function FastReset.Shared.DisableAllListeners()
+    FastReset.Member.exitRequested=false
+    FastReset.Shared.generation=(FastReset.Shared.generation or 0)+1
     EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "UltiHouseTravel")
     FastReset.ExitRoute.Cancel()
     FastReset.platform.CancelPending()
@@ -17,6 +29,7 @@ function FastReset.Shared.DisableAllListeners()
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "RefillUltimate", EVENT_PLAYER_ACTIVATED)
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "setLastZone", EVENT_ZONE_CHANGED)
     EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "LeaderInTrial")
+    EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "LeaderLocation")
     EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "UltiRecharge")
     EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "ReadyForPortBack")
 end
@@ -62,7 +75,15 @@ function FastReset.setLastZone(_, _, _, zoneID, _)
 end
 
 -- port to ulti house
-function FastReset.Shared.PortToUltiHouse()
+function FastReset.Shared.PortToUltiHouse(automatic)
+    if automatic==true then
+        local current,needed=FastReset.util.getUltimateTarget()
+        if needed and current>=needed then
+            FastReset.debug('Hausreise uebersprungen: Ulti '..tostring(current)..' / '..tostring(needed)..'.')
+            return false
+        end
+        FastReset.debug('Hausreise angefordert bei Ulti '..tostring(current)..' / '..tostring(needed or 'unbekannt')..'.')
+    end
     local playerName = FastReset.savedVariables.ultiHouse.playerName
     local id = FastReset.savedVariables.ultiHouse.id
 
@@ -98,12 +119,10 @@ local function startUltiCheck()
             FastReset.Shared.needUltiPreperation=false
             return
         end
-        local current, maximum = GetUnitPower("player", POWERTYPE_ULTIMATE)
-
-        local _,needed=FastReset.util.getUltimateCost()
-        if FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate then needed=maximum end
-        if current >= needed then
-            FastReset.debug(GetString(FASTRESET_ULTIMATE_FULL))
+        local current,needed=FastReset.util.getUltimateTarget()
+        if needed and current >= needed then
+            local mode=FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate and 'Maximum erreicht' or 'Faehigkeit bereit'
+            FastReset.debug('Ulti '..tostring(current)..' / '..tostring(needed)..' - '..mode..'. Rueckreise bereit.')
             EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "UltiRecharge")
             FastReset.Shared.needUltiPreperation = false
         end
@@ -112,19 +131,22 @@ end
 
 local function prepareForUlti()
     if not FastReset.savedVariables.autoPortToUltiHouseEnabled then return false end
-    local current,needed,maximum=FastReset.util.getUltimateCost()
-    if FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate then needed=maximum end
-    if current>=needed then return false end
+    local current,needed=FastReset.util.getUltimateTarget()
+    -- The direct option controls the route only, never an unnecessary house trip.
+    if needed and current>=needed then return false end
     local house=FastReset.savedVariables.ultiHouse or {}
     if not house.playerName or house.playerName=='' or not house.id or house.id<=0 then
         d('[FastReset] Kein Ulti-Haus gespeichert. Haus betreten und in den Einstellungen speichern.')
-        return false
+        startUltiCheck()
+        return true
     end
     -- A jump request may be refused while dead, in combat, or still loading.
-    -- Observe arrival and retry instead of waiting forever for a zone event.
+    -- Observe arrival, but issue only one house request for this preparation.
     local travelName=FastReset.name..'UltiHouseTravel'
     local deadline=GetGameTimeMilliseconds()+30000
-    local retryAt=GetGameTimeMilliseconds()+1000
+    local requestAt=GetGameTimeMilliseconds()+1000
+    local attempted=false
+    FastReset.debug('Ulti-Haus-Reise vorbereitet. Bei Tod/Kampf wird auf Reisefaehigkeit gewartet.')
     local function stopTravel()
         EVENT_MANAGER:UnregisterForUpdate(travelName)
         EVENT_MANAGER:UnregisterForEvent(FastReset.name..'RefillUltimate',EVENT_PLAYER_ACTIVATED)
@@ -140,18 +162,25 @@ local function prepareForUlti()
             startUltiCheck()
             return
         end
+        local current,needed=FastReset.util.getUltimateTarget()
+        if needed and current>=needed then
+            stopTravel()
+            FastReset.Shared.needUltiPreperation=false
+            FastReset.debug('Hausreise uebersprungen: Ulti inzwischen '..tostring(current)..' / '..tostring(needed)..'.')
+            return
+        end
         local now=GetGameTimeMilliseconds()
         if now>=deadline then
             stopTravel()
-            FastReset.Shared.needUltiPreperation=false
-            d('[FastReset] Ulti-Haus nach 30 Sekunden nicht erreicht. Ulti-Auffuellen uebersprungen; Rueckreise wird fortgesetzt.')
+            startUltiCheck()
+            d('[FastReset] Ulti-Haus nicht erreicht. Bitte selbst zum Haus reisen; Rueckreise wartet weiter auf deine Ulti.')
             return
         end
         local dead=(IsUnitDeadOrReincarnating and IsUnitDeadOrReincarnating('player'))
             or (IsUnitDead and IsUnitDead('player'))
-        if now>=retryAt and not dead and not IsUnitInCombat('player') then
-            retryAt=now+5000
-            FastReset.Shared.PortToUltiHouse()
+        if not attempted and now>=requestAt and not dead and not IsUnitInCombat('player') then
+            attempted=true
+            FastReset.Shared.PortToUltiHouse(true)
         end
     end
     EVENT_MANAGER:RegisterForEvent(FastReset.name..'RefillUltimate',EVENT_PLAYER_ACTIVATED,checkTravel)
@@ -170,11 +199,14 @@ local function portInNextTrial()
     type.PortBack()
 end
 
-function FastReset.Shared.PrepareForNextTrial(alreadyInHouse)
+function FastReset.Shared.PrepareForNextTrial(alreadyInHouse,houseAlreadyAttempted)
     FastReset.Shared.needUltiPreperation=false
-    if alreadyInHouse then
+    if alreadyInHouse or (houseAlreadyAttempted and FastReset.savedVariables.autoPortToUltiHouseEnabled) then
         FastReset.Shared.needUltiPreperation=true
         startUltiCheck()
+        if not alreadyInHouse then
+            FastReset.debug('Hausreise bereits einmal angefordert. Keine automatische Wiederholung; bei Bedarf manuell zum Haus reisen.')
+        end
     else
         FastReset.Shared.needUltiPreperation=prepareForUlti()
     end
@@ -199,6 +231,10 @@ end
 
 -- reset everything and start the death detection
 local function onTrialStart(_, trialName, _)
+    -- A group-wide notification must not reset a member still outside/refilling.
+    if not IsPlayerInRaid() and not IsUnitInDungeon('player') then return end
+    local leaderReturned=IsUnitGroupLeader('player') and FastReset.ResetQueue.ready
+        and (FastReset.Share.INNEWTRIAL.VALUE==1 or FastReset.Leader.returnZone==GetZoneId(GetUnitZoneIndex('player')))
     FastReset.Shared.DisableAllListeners()
 
     FastReset.TrialName = trialName
@@ -222,7 +258,7 @@ local function onTrialStart(_, trialName, _)
     FastReset.ZoneID = GetZoneId(zoneIndex)
 
     FastReset.Share.EXITINSTANCE.VALUE = 0
-    FastReset.Share.INNEWTRIAL.VALUE = 0
+    FastReset.Share.INNEWTRIAL.VALUE = leaderReturned and 1 or 0
     FastReset.Share.DEATHCOUNT.VALUE = 0
 
     if IsUnitGroupLeader("player") then
@@ -236,8 +272,15 @@ end
 
 
 local function leaderUpdate(_, leaderTag)
+    if not IsUnitGrouped('player') then return end
+    local identity=leaderIdentity(leaderTag)
+    if identity and identity==knownLeader then return end
+    knownLeader=identity
     FastReset.ResetQueue.CancelPending()
-    FastReset.platform.CancelPending()
+    FastReset.Shared.DisableAllListeners()
+    FastReset.Leader.returnZone=nil
+    FastReset.Share.INNEWTRIAL.VALUE=0
+    if FastReset.savedVariables.saveLastPosition then FastReset.trackLastZone(true) end
     FastReset.debug("leader changed")
 
     if not IsUnitGroupLeader('player') then
@@ -255,29 +298,89 @@ end
 
 local function groupMemberLeftUpdate()
     if not IsUnitGrouped("player") then
-        FastReset.disable()
+        if not wasGrouped then return end
+        wasGrouped=false
+        FastReset.ResetQueue.CancelForGroupChange()
+        FastReset.Shared.DisableAllListeners()
+        FastReset.Leader.StopSharingData()
+        FastReset.Leader.returnZone=nil
+        FastReset.ZoneID=-1
+        FastReset.Share.INNEWTRIAL.VALUE=0
+        FastReset.Share.DEATHCOUNT.VALUE=0
+        FastReset.Leader.deadPlayers={}
+        knownLeader=nil
+        previousInstanceZone=nil
+        FastReset.debug('Gruppe verlassen. FastReset bleibt AN und wartet auf die naechste Gruppe.')
+    elseif not wasGrouped then
+        FastReset.enable()
     end
 end
 
 -- enable fastreset listener
+local function activateInCurrentInstance()
+    if not FastReset.savedVariables.enabled or not IsUnitGrouped('player') then return end
+    local inside=IsPlayerInRaid() or IsUnitInDungeon('player')
+    local origin=previousInstanceZone
+    previousInstanceZone=inside and GetZoneId(GetUnitZoneIndex('player')) or nil
+    if not IsUnitGroupLeader('player') then
+        local requested=FastReset.Member.exitRequested
+        if not inside then FastReset.Member.exitRequested=false end
+        if origin and not inside and not requested and not FastReset.ExitRoute.IsBusy() then
+            FastReset.Member.PrepareManualReturn(origin)
+        end
+        return
+    end
+    FastReset.Leader.ObserveReturn()
+    if FastReset.ExitRoute.IsBusy() or FastReset.ResetQueue.IsBusy() then return end
+    if IsPlayerInRaid() or IsUnitInDungeon('player') then
+        FastReset.ZoneID=GetZoneId(GetUnitZoneIndex('player'))
+        FastReset.Share.DEATHCOUNT.VALUE=0
+        FastReset.Leader.StartDeathdetection()
+        FastReset.Leader.StartSharingData()
+    else
+        FastReset.Leader.StopDeathdetection()
+    end
+end
+
 function FastReset.enable()
+    wasGrouped=IsUnitGrouped('player')
+    previousInstanceZone=nil
+    knownLeader=leaderIdentity()
+    FastReset.Leader.returnZone=nil
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "RaidStarted", EVENT_RAID_TRIAL_STARTED)
     FastReset.Shared.DisableAllListeners()
 
     EVENT_MANAGER:RegisterForEvent(FastReset.name .. "RaidStarted", EVENT_RAID_TRIAL_STARTED, onTrialStart)
     EVENT_MANAGER:RegisterForEvent(FastReset.name .. "LeaderUpdate", EVENT_LEADER_UPDATE, leaderUpdate)
     EVENT_MANAGER:RegisterForEvent(FastReset.name .. "GroupUpdate", EVENT_GROUP_MEMBER_LEFT, groupMemberLeftUpdate)
+    if EVENT_GROUP_MEMBER_JOINED then
+        EVENT_MANAGER:RegisterForEvent(FastReset.name..'GroupJoined',EVENT_GROUP_MEMBER_JOINED,groupMemberLeftUpdate)
+    end
+    if EVENT_GROUP_UPDATE then
+        EVENT_MANAGER:RegisterForEvent(FastReset.name..'GroupState',EVENT_GROUP_UPDATE,groupMemberLeftUpdate)
+    end
 
     FastReset.savedVariables.enabled = true
+    if EVENT_GROUP_VETERAN_DIFFICULTY_CHANGED then
+        EVENT_MANAGER:RegisterForEvent(FastReset.name..'DifficultyChanged',EVENT_GROUP_VETERAN_DIFFICULTY_CHANGED,FastReset.ResetQueue.OnDifficultyChanged)
+    end
+    if FastReset.savedVariables.saveLastPosition then FastReset.trackLastZone(true) end
+    EVENT_MANAGER:RegisterForEvent(FastReset.name..'InstanceActivated',EVENT_PLAYER_ACTIVATED,activateInCurrentInstance)
+    activateInCurrentInstance()
 
     FastReset.debug(GetString(FASTRESET_ENABLED))
 end
 -- disable fastreset listener
 function FastReset.disable()
+    FastReset.Leader.returnZone=nil
     FastReset.ResetQueue.CancelPending()
+    if EVENT_GROUP_VETERAN_DIFFICULTY_CHANGED then EVENT_MANAGER:UnregisterForEvent(FastReset.name..'DifficultyChanged',EVENT_GROUP_VETERAN_DIFFICULTY_CHANGED) end
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "RaidStarted", EVENT_RAID_TRIAL_STARTED)
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "LeaderUpdate", EVENT_LEADER_UPDATE)
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "GroupUpdate", EVENT_GROUP_MEMBER_LEFT)
+    if EVENT_GROUP_MEMBER_JOINED then EVENT_MANAGER:UnregisterForEvent(FastReset.name..'GroupJoined',EVENT_GROUP_MEMBER_JOINED) end
+    if EVENT_GROUP_UPDATE then EVENT_MANAGER:UnregisterForEvent(FastReset.name..'GroupState',EVENT_GROUP_UPDATE) end
+    EVENT_MANAGER:UnregisterForEvent(FastReset.name .. 'InstanceActivated', EVENT_PLAYER_ACTIVATED)
     FastReset.Shared.DisableAllListeners()
     FastReset.Leader.StopSharingData()
 

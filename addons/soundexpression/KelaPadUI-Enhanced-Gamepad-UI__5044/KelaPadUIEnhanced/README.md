@@ -1,5 +1,51 @@
 # KelaPadUI Enhanced
 
+> **AI disclosure:** The code in this add-on is written and refactored with the
+> help of AI (Claude, by Anthropic), under strict project guidance and with human
+> edits. I test it in game.
+
+**Requires:** `LibSets`. Everything else is optional (see
+[Requirements](#requirements)).
+
+## At a glance
+
+New in 3.0.2: follows ESOUI's add-on rules (one global table, its own saved
+variables, filtered events, full credits), your gear on the Fight Stats
+Summary page, and an option to turn off companion rapport lines in chat.
+
+New in 3.0.1: Fight Stats death recaps, healing received and synergies used,
+damage taken by every group member, its own settings category with a separate
+switch for overland fights, and an optional full fight log.
+
+New in 3.0.0:
+
+- **Fight Stats (beta):** your recent fights on a gamepad character sheet, with a
+  one-screen Summary, your Stats per target, the Group page (members' DPS and HPS
+  through LibGroupCombatStats), and your Loadout. Boss fights are kept over trash
+  pulls, and battleground matches are saved as one entry.
+- **PersonalAssistant banking rules** from the gamepad inventory, next to the
+  permanent junk action.
+- **Account-wide settings:** share the game's Camera, Interface, Nameplates,
+  Social, and Combat options across your characters.
+- **Ability bar upgrades:** stack counts on both bars, an expiry warning, a
+  taller back row, and sliders for the attribute and health bars.
+- **Loot Log, Collectibles Tracker, and Raidificator** screens with filters, and
+  Master Merchant as a price source.
+
+Also included:
+
+- Item and guild store tooltips with TTC, ATT, and Master Merchant prices, deal
+  ratings, and your trading history.
+- A sets browser, item set and recipe search, achievement filters, a trait
+  research matrix, and a Character Knowledge browser.
+- The KELAPAD dashboard: daily resets, writs, pledges, events, research, and
+  inventory space at a glance.
+- Main-menu shortcuts, a dungeon finder with pledges, chat and map tools, and
+  companion information.
+- Fixes for the gamepad group menu and the battleground scoreboard.
+
+## About
+
 KelaPadUI Enhanced is a maintained successor to the original KelaPadUI add-on.
 It enhances the Elder Scrolls Online gamepad interface with extra item
 information, trading data, daily-progress tracking, and quick access to the
@@ -59,8 +105,9 @@ Minion and ESOUI installations use the same folder layout.
 
 ### Upgrading from the original KelaPadUI
 
-Settings and trading history are preserved: the saved-variables file is still
-`kpuiSavedVariables`. The add-on deliberately does not declare the removed
+Settings and trading history are preserved: the original's `kpuiSavedVariables`
+move to this add-on's own `KelaPadUIEnhanced_SV` on the first load. The add-on
+deliberately does not declare the removed
 `kpuiSavedVariablesBuyingData` and `kpuiSavedVariablesListingData` files, so
 buying and listing history recorded by the old companion add-ons is not
 imported. Export anything you need from them before deleting those folders.
@@ -134,6 +181,8 @@ imported. Export anything you need from them before deleting those folders.
   inspected.
 - Slotted skills and the ultimate are recorded with the build but are not
   displayed for now.
+- Rapport changes can show as a line in your chat window that only you see;
+  turn it off with Rapport changes in chat.
 - Companion builds are recorded while the companion is summoned and shared by
   all characters; rapport is recorded per character. Missing data is never
   invented, and cached rows are labeled as recorded while summoned.
@@ -278,26 +327,30 @@ for any character on the server you are playing.
     damage type, and magicka or stamina that ran low; then the group's damage,
     your share and the top DPS (in a group) or your top targets (solo), how
     many essential buffs and debuffs were up with the ones missing most named,
-    and your mundus stone, food and potions (red when missing).
+    your mundus stone, food and potions (red when missing), and your gear in
+    brief: armor weights, the weapons on each bar, and your sets.
   - Stats: your own fight, for every target or one (X). Your share of the
     group's damage on it, front and back bar time, damage, casts and weave;
     offense, rotation, resources, healing and mitigation, ordered by your role;
     the essential buffs and debuffs with their uptimes (red when missing); how
-    your damage splits by type, direct or over time, single target or area; and
-    damage, healing (with who received it) and damage taken by skill.
+    your damage splits by type, direct or over time, single target or area;
+    damage, healing (with who received it) and damage taken by skill; the
+    healing you received, by healer and by skill; the synergies you used; and a
+    death recap for each of your deaths.
   - Group, when LibGroupCombatStats is installed: Y picks the whole group or one
     member, and X a target for the whole group. The whole group shows the
     group's damage and your share, each member's DPS, boss DPS or damage, and
     HPS as their own add-ons share them, how well the group kept each essential
-    buff up, deaths and revives, the fight over time, and what hurt the group.
-    A target shows the group's damage to it, your part, and its debuffs. A
-    member shows what they share, their damage taken and deaths, the buffs that
-    were on them, their class skill lines and the gear sets their buffs point
-    to (marked as inferred).
+    buff up, deaths and revives with a death recap of the hits and heals before
+    each death, the fight over time, what hurt the group, and each member's
+    damage taken. A target shows the group's damage to it, your part, and its
+    debuffs. A member shows what they share, their damage taken, deaths and
+    death recaps, the buffs that were on them, their class skill lines and the
+    gear sets their buffs point to (marked as inferred).
   - Loadout: your character sheet, with race, class, role, attributes, skill
-    lines, skill bars with scribed scripts, mundus, food and potions, armor
-    weights, weapons and sets, every piece with its trait and enchant, and the
-    champion stars you had slotted. Y picks a group member instead, for the
+    lines, skill bars with scribed scripts, mundus, food and potions, every
+    piece of gear with its trait and enchant, and the champion stars you had
+    slotted. Y picks a group member instead, for the
     skill lines they share and the sets their buffs point to.
   Fights are remembered between reloads and logins. The right stick deletes
   the selected fight or all of them, after asking.
@@ -306,9 +359,14 @@ for any character on the server you are playing.
   Major Sorcery, Major Savagery and Major Prophecy. Debuffs your group puts on
   an enemy count toward your penetration and critical damage like your own.
 - Buffs and debuffs are recognised in every game language.
-- PvE fights are recorded one by one. A battleground is recorded as one entry
-  when the match ends. Cyrodiil, Imperial City, Vengeance, and Jerall Pass are
-  never recorded, so the game stays smooth there.
+- PvE fights are recorded one by one: group dungeons, trials, arenas, the
+  Infinite Archive, and houses with Record PvE fights, and the open world,
+  delves, and public dungeons with Record overland fights (off by default). A
+  battleground is recorded as one entry when the match ends. Cyrodiil, Imperial
+  City, Vengeance, and Jerall Pass are never recorded, so the game stays smooth
+  there.
+- Record full fight log (off by default) saves every combat event of your three
+  newest fights with them, for anyone helping to check Fight Stats' numbers.
 - Fights kept sets how many Fight Stats remembers; Combat Metrics keeps its own
   history with its own setting. Its help text estimates the memory used. When
   the list is full, trash pulls make room before boss fights and battleground
@@ -393,7 +451,7 @@ for any character on the server you are playing.
 ## Settings
 
 All settings live in the KelaPadUI section of the gamepad settings menu. They are
-stored account-wide in `kpuiSavedVariables`.
+stored account-wide in `KelaPadUIEnhanced_SV`.
 
 - Feature toggles for companion info, dungeon finder, chat tools, map rally,
   additional gamepad filters, antiquity lead details, main-menu quick access, the
@@ -405,8 +463,9 @@ stored account-wide in `kpuiSavedVariables`.
 - Ability bar enhancements (stack counts, expiry warning, back row height and
   timer style) and the attribute bar shift.
 - Journals and Browsers toggles for the sets browser, the trait research
-  matrix, Character Knowledge, Loot Log, Collectibles Tracker, Raidificator, and
-  Fight Stats (with PvE and battleground recording and the number of fights kept).
+  matrix, Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
+- Fight Stats: the screen itself, PvE, overland and battleground recording, the
+  number of fights kept, and the full fight log.
 - Settings that work with other add-ons list them in their help text, each
   marked found or not found (or, for add-ons that turn a feature off, loaded or
   not loaded).
@@ -449,15 +508,19 @@ tracker:
 - [Open a bug report or feature request](https://github.com/delli007/KelaPadUIEnhanced/issues/new/choose)
 - [Browse open and closed issues](https://github.com/delli007/KelaPadUIEnhanced/issues)
 
+<!-- bbcode-skip -->
 If you do not have a GitHub account, you can also comment on the add-on page:
 [KelaPadUI Enhanced on ESOUI](https://www.esoui.com/downloads/info5044-KelaPadUIEnhanced.html).
 Tag the comment with `#bug`, `#enhancement`, `#request`, or `#issue` so it is
 mirrored into this tracker automatically.
+<!-- /bbcode-skip -->
+<!-- bbcode: If you do not have a GitHub account, you can also comment on this add-on. Start the comment with `#bug`, `#enhancement`, `#request`, or `#issue` and it is mirrored into the GitHub tracker automatically. -->
 
 Include the add-on version from the listing or `changelog.txt`, your platform
 (PC, PS5, or Xbox), whether ESO Plus is active, the steps that reproduce it, and the expected and actual result.
 `LibDebugLogger` (https://www.esoui.com/downloads/info2275-LibDebugLogger.html) output helps when the game logs an error.
 
+<!-- bbcode-skip -->
 ## Documentation
 
 - `docs/SETTINGS.md` - settings model, IDs, and how to add or retire a setting.
@@ -467,12 +530,26 @@ Include the add-on version from the listing or `changelog.txt`, your platform
 - `docs/RELEASING.md` - packaging, GitHub Actions, and ESOUI upload.
 - `TODO.md` - deferred work and rated candidate enhancements.
 - `changelog.txt` - release history.
+- `.claude/factory/README.md` - the agent factory used to develop and check this add-on.
+<!-- /bbcode-skip -->
 
 ## Credits
 
-- Original add-on: @rkirgizov.
+- Original add-on: KelaPadUI by @rkirgizov, which this add-on continues.
 - Current maintenance: Only me for now.
-- `LibSets` and the optional libraries listed above are maintained by their
-  respective authors.
+- `LibSets` (Baertram) and the optional libraries and add-ons listed above are
+  maintained by their respective authors.
+- Fight Stats reads its fight data from LibCombat and calculates figures the way
+  Combat Metrics does (both by Solinur). Buff and debuff ability ids were taken
+  from Combat Metrics and HodorReflexes (@andy.s, @m00nyONE).
+- Synergy cooldown ids come from BSC's Advanced Synergy (BloodStainChild666).
+- The group dungeon test (`GetCurrentZoneDungeonDifficulty`) follows Code's
+  Combat Alerts (@code65536) and CrutchAlerts (Kyzeragon); the arena zone ids
+  match CrutchAlerts and Raidificator.
+- Antiquity lead locations are derived from the UESP Wiki
+  ([Antiquities by Zone](https://en.uesp.net/wiki/Online:Antiquities_by_Zone)),
+  used under [CC BY-SA 2.5](https://en.uesp.net/wiki/UESPWiki:Copyright).
+- Where AI-assisted research drew on another add-on's code or data, that source
+  is credited here and in a comment next to the code that uses it.
 - The Elder Scrolls Online is a trademark of ZeniMax Media Inc. This add-on is
   not created by, affiliated with, or sponsored by ZeniMax Media Inc.

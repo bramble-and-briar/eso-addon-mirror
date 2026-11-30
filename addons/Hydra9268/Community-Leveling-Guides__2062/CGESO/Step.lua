@@ -3,7 +3,11 @@
 -----------------------------------------
 
 local CGV = _G.CGV
-local tinsert,type = table.insert,type
+local tinsert,tremove,sort,min,max,floor,type,pairs,ipairs = table.insert,table.remove,table.sort,math.min,math.max,math.floor,type,pairs,ipairs
+local print = CGV.print
+local CHAIN = CGV.Utils.ChainCall
+local ui = CGV.UI
+local L = CGV.L
 
 local StepProto = {}
 local Step = CGV.Class:New("Step")
@@ -23,6 +27,7 @@ CGV.StepProto = StepProto
 -----------------------------------------
 -- LOAD TIME SETUP
 -----------------------------------------
+
 
 -----------------------------------------
 -- LOCAL FUNCTIONS
@@ -45,12 +50,12 @@ end
 -----------------------------------------
 
 function Step:AddGoal(goal)
-	local goals = self.goals
-	local goalNumber = #goals + 1
+	-- TODO type(goal)~=Goal
+	goal.num = #self.goals + 1
+	-- TODO boundary check num?
 
-	goal.num = goalNumber
 	goal.parentStep = self
-	goals[goalNumber] = goal
+	tinsert(self.goals,goal)
 end
 
 function Step:SetAsCurrent()
@@ -60,13 +65,11 @@ function Step:SetAsCurrent()
 	CGV.CurrentStep = CGV.CurrentGuide.steps[self.num]
 	CGV.CurrentGuide.CurrentStepNum = self.num
 
-	local goals = self.goals	
-	for i = 1, #goals do
-		local goal = goals[i]
-		goal.sticky_complete = nil
-		goal.was_complete = nil
-		goal.was_visited = nil
-		goal.clicked = nil
+	for gi,go in ipairs(self.goals) do
+		go.sticky_complete = nil
+		go.was_complete = nil
+		go.was_visited = nil
+		go.clicked = nil
 	end
 	self.current_waypoint_goal = nil
 end
@@ -75,85 +78,84 @@ function Step:IsComplete(cache)
 	if not self:AreRequirementsMet() then
 		return false
 	end
-
 	if cache and self.cachedcomplete then
-		return self.cachedcomplete[1], self.cachedcomplete[2]
+		return unpack(self.cachedcomplete)
 	end
 
-	local goals = self.goals
 	local orneeded = 0
 	local orcount = 0
+
 	local completable = false
-	local allhidden = true
-
-	for i = 1, #goals do
-		local goal = goals[i]
-		local status = goal:UpdateStatus()
-
-		if goal.action == "confirm" and status == "complete" then
-			self.cachedcomplete = { true, true }
-			return true, true
-		end
-
-		if status ~= "hidden" then
-			if goal.override and status == "complete" then
-				self.cachedcomplete = { true, true }
-				return true, true
-			end
-
-			if goal.orlogic then
-				orneeded = goal.orlogic
-
-				if status == "complete" then
-					orcount = orcount + 1
-				end
-			end
-		end
-
-		if status ~= "hidden" and goal.action and not goal.temporary then
-			allhidden = false
-		end
-	end
-
-	if allhidden then
-		self.cachedcomplete = { true, true }
-		return true, true
-	end
-
-	local orcomplete = orneeded > 0 and orcount >= orneeded
 	local complete = true
 	local steppossible = false
 	local alloptional = true
+	local orcomplete = false
 
-	for i = 1, #goals do
-		local goal = goals[i]
-		local status = goal.status
+	-- prepare statuseses and see if any simple confirm completes are in there.
+	for i,goal in ipairs(self.goals) do
+		local status = goal:UpdateStatus()
 
-		if status == "complete" or status == "incomplete" then
+		-- one click to complete them all
+		if goal.action == "confirm" and status == "complete" then
 			completable = true
+		end
+	end
 
-			if goal.orlogic and orcomplete then
-				status = "complete"
+	if complete and completable then
+		self.cachedcomplete = { complete,completable }
+		return complete,completable
+	end
+
+	-- check for ORs!
+	local status
+	for i,goal in ipairs(self.goals) do
+		status = goal.status
+		if status~="hidden" then
+			if goal.override and status == "complete" then
+				return true,true
 			end
-
-			if not goal.optional then
-				alloptional = false
-
-				if status ~= "complete" then
-					complete = false
+			if goal.orlogic then
+				orneeded = goal.orlogic
+				if status == "complete" then
+					orcount = orcount + 1		-- count all completed or's
 				end
 			end
+		end
+	end
+	orcomplete = (orneeded>0 and orcount>=orneeded)
 
-			if status == "incomplete" then
+	local allhidden
+	-- all hidden? die.
+	for i,goal in ipairs(self.goals) do
+		if (goal.status ~= "hidden" and goal.action) and not goal.temporary then
+			allhidden = false
+		end
+	end
+	if allhidden then
+		return true,true
+	end
+
+	for i,goal in ipairs(self.goals) do
+		status = goal.status
+		if status=="complete" or status=="incomplete" then
+			completable = true
+			if goal.orlogic and orcomplete then
+				status="complete" -- don't bother to check, force
+			end
+			if status~="complete" and not goal.optional then
+				complete = false
+			end
+			if not goal.optional then
+				alloptional = false
+			end
+			if status=="incomplete" then
 				steppossible = true
 			end
 		end
 	end
 
-	complete = completable and complete and not alloptional
-
-	self.cachedcomplete = { complete, steppossible }
-	return complete, steppossible
+	self.cachedcomplete = { completable and complete and not alloptional, steppossible }
+	return completable and complete and not alloptional, steppossible
 end
 
 function Step:AreRequirementsMet()
@@ -175,128 +177,76 @@ function Step:AreRequirementsMet()
 end
 
 function Step:GetJumpDestination(jump)
-	jump = jump or self:GetNext()
-	assert(jump, "no jump!")
-
-	if type(jump) == "number" then
-		return jump
+	if not jump then
+		jump = self:GetNext()
 	end
-
-	local sign = jump:sub(1, 1)
-	local numericJump = tonumber(jump)
-
-	-- Absolute step number: "123"
-	if numericJump and sign ~= "+" and sign ~= "-" then
-		return numericJump
-	end
-
-	-- Relative step number: "+7" or "-7"
-	if sign == "+" or sign == "-" then
-		jump = jump:sub(2)
-
-		local delta = tonumber(jump)
-		if delta then
-			return self.num + delta * (sign == "-" and -1 or 1)
-		end
-	end
-
-	if jump:find("/", 1, true) or jump:find("\\", 1, true) then
-		-- "folder/guide::5"
-		local guide,tag = jump:match("^(.-)::(.+)$")
-		if not tag then
-			guide = jump
-		end
-
-		guide = CGV:SanitizeGuideTitle(guide)
-		tag = tonumber(tag) or tag or 1
-
-		return tag,guide
+	assert(jump,"no jump!")
+	if type(jump)=="number" or jump:match("^%d+$") then
+		return tonumber(jump) -- 123
 	else
-		local labs = self.parentGuide.steplabels and self.parentGuide.steplabels[jump]
+		local sign=jump:sub(1,1)
+		if sign == "+" or sign == "-" then
+			jump = jump:sub(2)
+		end  -- we'll get back to the sign
+		if jump:match("^%d+$") then
+			-- NOW it's numeric! step number delta
+			jump = tonumber(jump) or 0
+			return self.num + jump * (sign=="-" and -1 or 1) -- "-7","+7"
+		elseif jump:find("/") or jump:find("\\") then
+			-- "folder/guide::5"
+			local guide,tag = jump:match("(.*)::(.*)")
+			if not tag then
+				guide = jump
+			end
 
-		if not labs then return end
+			guide = CGV:SanitizeGuideTitle(guide)
+			tag = tonumber(tag) or tag or 1
 
-		local closest_back,closest_fore
-		for i = 1, #labs do
-			local num = labs[i]
+			return tag,guide
+		else
 
-			if num < self.num then
-				closest_back = num
-			elseif num > self.num then
-				closest_fore = num
-				break
+			local labs = self.parentGuide.steplabels and self.parentGuide.steplabels[jump]
+
+			if not labs then return end
+
+			local closest_back,closest_fore
+			for i,num in ipairs(labs) do
+				if num<self.num then
+					closest_back = num
+				end
+				if num>self.num then
+					closest_fore = num
+					break
+				end
+			end
+			if sign == "+" then
+				CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", fore = %d",self.num,jump,tostring(closest_fore))
+				return closest_fore  -- may be nil, so what.
+			elseif sign == "-" then
+				CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", back = %d",self.num,jump,tostring(closest_back))
+				return closest_back  -- likewise.
+			elseif not closest_fore or (closest_back and closest_fore and self.num-closest_back < closest_fore-self.num) then
+				CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", closest (back) = %d",self.num,jump,tostring(closest_back))
+				return closest_back
+			else
+				CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", closest (fore) = %d",self.num,jump,tostring(closest_fore))
+				return closest_fore
 			end
 		end
-
-		if sign == "+" then
-			CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", fore = %d",self.num,jump,tostring(closest_fore))
-			return closest_fore
-		elseif sign == "-" then
-			CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", back = %d",self.num,jump,tostring(closest_back))
-			return closest_back
-		elseif not closest_fore or (closest_back and closest_fore and self.num-closest_back < closest_fore-self.num) then
-			CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", closest (back) = %d",self.num,jump,tostring(closest_back))
-			return closest_back
-		else
-			CGV:Debug("Step:GetJumpD: step %d jumping to \"%s\", closest (fore) = %d",self.num,jump,tostring(closest_fore))
-			return closest_fore
-		end
 	end
-end
-
--- True when |next points at another guide (path), not a step label / +1.
-local function IsGuideJumpNext(n)
-	if type(n) ~= "string" or n == "" or n == "+1" or n == "-1" then
-		return false
-	end
-	if tonumber(n) then
-		return false
-	end
-	-- Guide paths use \ or / (e.g. LEVELING\Auridon, Extras\...\Zone)
-	return n:find("/", 1, true) ~= nil or n:find("\\", 1, true) ~= nil
 end
 
 function Step:GetNext()
-	if self:AreRequirementsMet() then
-		local goals = self.goals
-		local guideNext, labelNext
-
-		for i = 1, #goals do
-			local goal = goals[i]
-			if goal.next and goal:IsVisible() then
-				local n = goal.next
-				-- Guide jumps must win when leaving the step — even if that goal is still
-				-- |future / incomplete. Old logic required the |next goal itself complete,
-				-- so end-of-zone turnins fell through to zone "suggestion" instead of |next.
-				if IsGuideJumpNext(n) then
-					guideNext = guideNext or n
-					StepProto:Debug(
-						"Step:GetNext: step %d goal %d guide-jump \"%s\"",
-						self.num,
-						i,
-						tostring(n)
-					)
-				elseif not goal:IsCompletable() or goal:IsComplete() then
-					labelNext = labelNext or n
-				end
+	if self:AreRequirementsMet() then  -- do NOT use jumps in steps that are wrong for some reason.
+		for i,goal in ipairs(self.goals) do
+			if goal.next and goal:IsVisible()
+			and (not goal:IsCompletable() or goal:IsComplete()) then
+				StepProto:Debug("Step:GetNext: step %d goal %d \"%s\" says \"%s\"",self.num,i,goal:GetText(),tostring(goal.next))
+				return goal.next
 			end
 		end
-
-		if guideNext then
-			return guideNext
-		end
-		if labelNext then
-			return labelNext
-		end
 	end
-
-	StepProto:Debug(
-		"Step:GetNext: step %d says %s so going with %s",
-		self.num,
-		tostring(self.next),
-		self.next or "+1"
-	)
-
+	StepProto:Debug("Step:GetNext: step %d says %s so going with %s",self.num,tostring(self.next),self.next or "+1")
 	return self.next or "+1"
 end
 
@@ -316,16 +266,19 @@ function Step:GetNextStep(nextlabel)
 		end
 		return stepobj
 	else
-		-- Always hand guide jumps to SkipStep → AdvanceToNextGuide (SetGuide).
-		-- Do not return self on a missing title — that stuck the player and let suggestion win.
-		return nil, step, guide
+		local gu = CGV:GetGuideByTitle(guide)
+		if not gu then
+			CGV:Print("|cff4400ERROR!|r Cannot jump from step |cffff88"..self.num.."|r to guide '|cffff88"..tostring(guide).."|r'. This is guide |cffff88"..self.parentGuide.title_short.."|r. Please report this.") --, providing a generated Bug Report.")
+			CGV:Print("Meanwhile, try to open another guide by clicking the dropdown arrow on the addon.")
+			return self
+		end
+
+		return nil,step,guide
 	end
 end
 
 function Step:IsTravel()
-	local goals = self.goals
-	for i = 1, #goals do
-		local goal = goals[i]
+	for gi,goal in ipairs(self.goals) do
 		if goal.action and goal.action~="goto" and goal.action~="text" then
 			return false
 		end
@@ -333,133 +286,54 @@ function Step:IsTravel()
 	return true
 end
 
--- Auxiliary = tip/text fluff only. Steps with any goto (blue beacon / marker) are NOT aux.
-function Step:IsAuxiliary()
-	local goals = self.goals
-	if not goals or #goals == 0 then return false end
-	for i = 1, #goals do
-		local goal = goals[i]
-		if goal.action == "goto" then
-			return false -- marker/beacon travel must never be treated as aux
-		end
-		if goal.action and not goal:IsAuxiliary() then
-			return false
-		end
-	end
-	return true
-end
-
--- Skip only tip/text fluff when a later real objective is already done/impossible.
--- Never skips goto beacon ("reach next marker") steps.
-function Step:IsAuxiliarySkippable()
-	-- Current step must be true aux (no gotos). Beacon travel is never skippable here.
-	if not self:IsAuxiliary() then
-		return false
-	end
-
-	local guide = self.parentGuide
-	if not guide or not guide.steps then return false end
-
-	local travelfor = self.travelfor
-	local count = 0
-	local i = self.num
-	local step = self
-
-	while step do
-		if step:IsAuxiliary() or not step:AreRequirementsMet() then
-			-- keep looking past fellow tip/text fluff / unmet-requirement steps
-		else
-			if step == self then
-				return false
-			end
-			local complete, possible = step:IsComplete()
-			local profile = CGV.db and CGV.db.profile
-			local wouldskip = complete
-				or (profile and profile.skipimpossible and not possible)
-			if wouldskip and travelfor then
-				-- still within travelfor window — keep looking
-			else
-				return wouldskip
-			end
-		end
-
-		i = i + 1
-		step = guide.steps[i]
-		count = count + 1
-
-		if travelfor and count > travelfor then
-			-- Only auto-expire travelfor windows for tip/text chains (current step is aux).
-			return true
-		end
-	end
-
-	-- Ran out of steps within travelfor — safe to skip tip/text fluff only.
-	return travelfor and count <= travelfor
-end
-
 function Step:IsIncomplete()
-	local goals = self.goals
-
-	for i = 1, #goals do
-		if goals[i].status == "incomplete" then
+	for gi,goal in ipairs(self.goals) do
+		if goal.status and goal.status=="incomplete" then
 			return true
 		end
 	end
-
 	return false
 end
 
 function Step:GetNextValidStep()
 	local step = self
+	local numskips = 1
 	local stepnum,guide
-	local numskips = 0
 
 	StepProto:Debug("Getting Next Valid Step")
-
 	repeat
-		numskips = numskips + 1
-		assert(numskips <= 2000, "2000 skips and no valid next step found!")
-
 		step,stepnum,guide = step:GetNextStep()
+		numskips = numskips + 1
+		assert( numskips < 2000, "2000 skips and no valid next step found!" )
 	until not step or step:AreRequirementsMet()
-
 	return step,stepnum,guide -- or nil if none.
 end
 
 local visited_steps = {}
 local visited_path = {}
-
 function Step:GetNextCompletableStep()
 	local step = self
+	local numskips = 1
 	local stepcomplete,steppossible
 	local stepnum,guide
-	local numskips = 0
 
 	StepProto:Debug("Getting Next Completable Step")
+	-- TODO wipe pls
+	--wipe(visited_steps)
+	--wipe(visited_path)
 	CGV.Utils.table_wipe_keys(visited_steps)
 	CGV.Utils.table_wipe_keys(visited_path)
-	visited_steps[step] = 1
-
+	visited_steps[step]=1
 	repeat
-		numskips = numskips + 1
-		assert(numskips <= 2000, "2000 skips and no completable step found!")
-
 		step,stepnum,guide = step:GetNextStep()
-
 		if step then
-			assert(
-				not visited_steps[step],
-				"LOOPING! started in step "..self.num..
-				", detected in "..step.num..
-				" , see CGV.debug_VPATH"
-			)
-
+			assert(not visited_steps[step],"LOOPING! started in step ".. self.num..", detected in ".. step.num .." , see CGV.debug_VPATH")
 			stepcomplete,steppossible = step:IsComplete()
+
 			visited_steps[step] = 1
 			tinsert(visited_path,step.num)
 		end
 	until not step or (step:AreRequirementsMet() and not stepcomplete and steppossible)
-
 	return step,stepnum,guide
 end
 
@@ -471,6 +345,7 @@ end
 -- DEBUG
 -----------------------------------------
 
-function StepProto:Debug(formatString,...)
-	CGV:Debug("&step "..formatString,...)
+function StepProto:Debug(...)
+	local str = ...
+	CGV:Debug("&step "..str, select(2,...) )
 end

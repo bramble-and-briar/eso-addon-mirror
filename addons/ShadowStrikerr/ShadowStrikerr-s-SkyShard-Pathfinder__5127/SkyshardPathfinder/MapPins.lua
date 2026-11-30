@@ -45,6 +45,8 @@ function addon.RefreshMapPins(settings, colorKey)
 end
 
 local hiddenMapPinsGroup
+local lastMapId
+local lastMapContent
 
 local function updateCollectedMapPins(settings)
     local id = _G.pinType_Skyshards_done
@@ -68,12 +70,23 @@ end
 function addon.UpdateMapPinVisibility(settings)
     if not manager then return end
     updateCollectedMapPins(settings)
+    local mapId, mapContent = GetCurrentMapId(), GetMapContentType()
+    local mapChanged = mapId ~= lastMapId or mapContent ~= lastMapContent
+    lastMapId, lastMapContent = mapId, mapContent
     for _, group in ipairs(groups) do
         local visible = not settings.arrowsOnly and settings[group.visibility]
-        if group.visible ~= visible then
+        local changed = group.visible ~= visible
+        if changed then
             group.visible = visible
             manager:SetCustomPinEnabled(group.id, visible)
             refreshGroup(group, settings)
+        end
+        if changed or mapChanged then
+            local compatibleName = group.collected and "pinType_Skyshards_done" or "pinType_Skyshards"
+            local compatibleId = _G[compatibleName]
+            if compatibleId and manager:IsCustomPinEnabled(compatibleId) then
+                manager:RefreshCustomPins(compatibleId)
+            end
         end
     end
     local shouldListen = not settings.arrowsOnly and (settings.showUncollected == true or settings.showCollected == true)
@@ -98,7 +111,11 @@ local function layoutPins(pinManager, group)
     local zoneIndex = GetCurrentMapZoneIndex()
     if not zoneIndex or zoneIndex <= 0 then return end
     local entrances = addon.GetShardEntrances(zoneIndex)
-    addon.VisitZoneShards(GetZoneId(zoneIndex), function(id, collected, ordinal, zone)
+    local delveShard, delveZone = addon.GetCurrentDelveShard()
+    local visited = {}
+    local compatiblePins = addon.GetCompatibleDelvePins()
+    local function addPin(id, collected, ordinal, zone)
+        visited[id] = true
         if collected ~= (group.collected == true) then return end
         local entrance = entrances[id]
         local x, y
@@ -107,13 +124,31 @@ local function layoutPins(pinManager, group)
             local offset = entrance.x < .98 and .008 or -.008
             x, y = entrance.x + offset, entrance.y
         else
-            x, y = addon.GetShardMapPosition(id)
+            x, y = addon.GetShardMapPosition(id, delveShard)
         end
         if x then
             pinManager:CreatePin(group.id, { id = id, ordinal = ordinal, zone = zone,
                 entrance = entrance, collected = collected }, x, y)
         end
-    end)
+    end
+    local mapZone = GetZoneId(zoneIndex)
+    addon.VisitZoneShards(mapZone, addPin)
+    for id in pairs(entrances) do
+        if not visited[id] then
+            local collected = addon.GetShardCollectionStatus(id)
+            if collected ~= nil then addPin(id, collected, nil, mapZone) end
+        end
+    end
+    if delveShard and not visited[delveShard] then
+        local collected = addon.GetShardCollectionStatus(delveShard)
+        if collected ~= nil then addPin(delveShard, collected, nil, delveZone) end
+    end
+    for id in pairs(compatiblePins or {}) do
+        if not visited[id] then
+            local collected = addon.GetShardCollectionStatus(id)
+            if collected ~= nil then addPin(id, collected, nil, mapZone) end
+        end
+    end
 end
 
 local function getShardLocationType(zoneIndex, id)
@@ -128,15 +163,17 @@ local function getShardLocationType(zoneIndex, id)
     end
 end
 
+local function getCompatibleShardId(tag)
+    if type(tag) ~= "table" or (tag[1] ~= 3 and tag[1] ~= 4) then return end
+    local id = tag[4]
+    if type(id) == "number" and id > 0 then return id end
+end
+
 local function getTargetTag(pin)
     local _, tag = pin:GetPinTypeAndTag()
     if type(tag) ~= "table" then return end
     if tag.id then return tag.id, tag end
-    -- Map Pins stores the ESO SkyShard ID in slot four.
-    if tag[1] == 3 or tag[1] == 4 then
-        local id = tag[4]
-        if type(id) == "number" and id > 0 then return id end
-    end
+    return getCompatibleShardId(tag)
 end
 
 local followAction = {
@@ -153,11 +190,42 @@ local followAction = {
             return
         end
         local zoneIndex = GetCurrentMapZoneIndex()
+        if not tag and pin.GetNormalizedPosition then
+            addon.RememberDelvePin(id, pin:GetNormalizedPosition())
+        end
         local entrance = tag and tag.entrance
         if not tag and zoneIndex and zoneIndex > 0 then entrance = addon.GetShardEntrances(zoneIndex)[id] end
         addon.FollowShard(id, addon.GetShardCollectionStatus(id) == true, entrance, zoneIndex)
     end,
 }
+
+local function registerWorldMapClick()
+    if not ZO_WorldMap_MouseUp or not manager.GetCurrentMouseOverPins then return end
+    ZO_PreHook(_G, "ZO_WorldMap_MouseUp", function(_, button, upInside)
+        if button ~= MOUSE_BUTTON_INDEX_LEFT or not upInside or IsInGamepadPreferredMode()
+            or IsControlKeyDown() or IsShiftKeyDown() or IsAltKeyDown() then return end
+        local mouseX, mouseY = GetUIMousePosition()
+        local mapX, mapY = NormalizeMousePositionToControl(ZO_WorldMapContainer)
+        local width, height = ZO_WorldMapContainer:GetDimensions()
+        local closest, closestDistance
+        for pin, hovered in pairs(manager:GetCurrentMouseOverPins()) do
+            local pinType = pin:GetPinTypeAndTag()
+            if hovered and (pinType == groups[1].id or pinType == groups[2].id
+                or pinType == _G.pinType_Skyshards or pinType == _G.pinType_Skyshards_done)
+                and followAction.show(pin) and pin:MouseIsOver(mouseX, mouseY) then
+                local x, y = pin:GetNormalizedPosition()
+                local distance = ((x - mapX) * width)^2 + ((y - mapY) * height)^2
+                if not closestDistance or distance < closestDistance then
+                    closest, closestDistance = pin, distance
+                end
+            end
+        end
+        if closest then
+            followAction.callback(closest)
+            return true
+        end
+    end)
+end
 
 local function registerGroup(group, settings)
     group.layout = {
@@ -183,7 +251,7 @@ local function registerGroup(group, settings)
             tooltip:AddLine(title, "ZoFontGameOutline", 1, 1, 1)
             local hint = GetSkyshardHint(tag.id)
             if hint and hint ~= "" then
-                tooltip:AddLine(string.format("(%d) %s", tag.ordinal, hint), "ZoFontGame", 1, 0.95, 0.8)
+                tooltip:AddLine(tag.ordinal and string.format("(%d) %s", tag.ordinal, hint) or hint, "ZoFontGame", 1, 0.95, 0.8)
             end
             local status = addon.GetShardCollectionStatus(tag.id) and "Collected" or "Uncollected"
             local kind = getShardLocationType(zoneIndex, tag.id)
@@ -226,10 +294,41 @@ function addon.RegisterCompatiblePinClicks()
     end
 end
 
+local function watchCompatibleShardPins(settings)
+    local refreshPending
+    ZO_PreHook(manager, "CreatePin", function(_, pinType, tag, x, y)
+        if pinType ~= _G.pinType_Skyshards and pinType ~= _G.pinType_Skyshards_done then return end
+        local id = getCompatibleShardId(tag)
+        local zoneIndex = GetCurrentMapZoneIndex()
+        if not id or not x or not y or x <= 0 or x >= 1 or y <= 0 or y >= 1
+            or (zoneIndex or 0) <= 0 then return end
+        local interior = GetMapContentType() == MAP_CONTENT_DUNGEON
+        if not interior and not addon.GetShardEntrances(zoneIndex)[id] then return end
+        if interior and addon.RememberDelvePin(id, x, y) then
+            addon.InvalidateTrailCandidates()
+            if not refreshPending then
+                refreshPending = true
+                zo_callLater(function()
+                    refreshPending = false
+                    addon.RefreshMapPins(settings)
+                    addon.InvalidateMapTooltip()
+                end, 0)
+            end
+        end
+        local collected = addon.GetShardCollectionStatus(id)
+        if collected ~= nil and not settings.arrowsOnly then
+            local group = collected and groups[2] or groups[1]
+            return settings[group.visibility] == true and manager:IsCustomPinEnabled(group.id)
+        end
+    end)
+end
+
 function addon.RegisterMapPins(settings)
-    if not styles[settings.mapIcon] then settings.mapIcon = "Shard" end
+    if not styles[settings.mapIcon] then settings.mapIcon = "ESO" end
     manager = ZO_WorldMap_GetPinManager()
     if not manager then return end
     for _, group in ipairs(groups) do registerGroup(group, settings) end
+    registerWorldMapClick()
+    watchCompatibleShardPins(settings)
     addon.UpdateMapPinVisibility(settings)
 end

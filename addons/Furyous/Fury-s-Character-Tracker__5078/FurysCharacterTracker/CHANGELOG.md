@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.5
+- **Research tab:** the bottom row under Slots no longer says "0/20" when every character has finished all research. It now counts only the characters that still have traits to learn, and shows a dash when none do.
+- **Wallet & CP tab:** the Total row no longer shows "0/20" under the Champion Point trees. Champion Points are shared by the account, so those cells are left blank.
+- **Roles & gear tab:** the bottom row no longer says "Maxed on" with nothing after it. The Wearing column is wider (the Note column is narrower; hover a note to read all of it), and "Perfected" is shortened to "Perf." so two sets fit. Hover a cell for the full names.
+- **More from Fury** now lists Fury's Tank Tools.
+
 ## 1.9.3
 - **Fury's Command Center isn't installed?** A small panel beside this addon's window says what it is and how to get it: in Minion, search for Fury's Command Center, or open its ESOUI page or copy the link. It shows only while the window is open and never pops up by itself. "Don't show again" hides it in every Fury addon.
 - **More from Fury** now lists Fury's Command Center.

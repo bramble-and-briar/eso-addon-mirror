@@ -5,16 +5,16 @@
 -- its icon, and gives the tally the filters it records with.
 
 local ROLE_DD, ROLE_TANK, ROLE_HEAL = LFG_ROLE_DPS, LFG_ROLE_TANK, LFG_ROLE_HEAL
-local CONTENT_BATTLEGROUND = KPUI_FIGHT_STATS.CONTENT_BATTLEGROUND
-local DEBUFFS = KPUI_FIGHT_EFFECTS.debuffs
-local BUFFS = KPUI_FIGHT_EFFECTS.buffs
+local CONTENT_BATTLEGROUND = KelaPadUI.FightStats.CONTENT_BATTLEGROUND
+local DEBUFFS = KelaPadUI.FightEffects.debuffs
+local BUFFS = KelaPadUI.FightEffects.buffs
 
 local function GetAbilityText(id)
 	return zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
 end
 
 local Effects = {}
-KPUI_FIGHT_STATS.Effects = Effects
+KelaPadUI.FightStats.Effects = Effects
 do
 	local indexes = {}
 	-- What the client calls an alias and its icon, learned from its ids or from
@@ -129,13 +129,13 @@ end
 
 -- The tally records buffs on group members only when they are an essential
 -- buff (or the proc of a gear set).
-function KPUI_FIGHT_STATS.InstallEffectFilter()
-	KPUI_FIGHT_TALLY.SetEffectFilter(function(abilityId)
+function KelaPadUI.FightStats.InstallEffectFilter()
+	KelaPadUI.FightTally.SetEffectFilter(function(abilityId)
 		return Effects.Find(BUFFS, abilityId) ~= nil
 	end)
 	-- Hits are weighed by what the target's debuffs take off it at that moment.
 	-- The key is shared by every source of one effect, so it counts once.
-	KPUI_FIGHT_TALLY.SetDebuffProvider(function(abilityId)
+	KelaPadUI.FightTally.SetDebuffProvider(function(abilityId)
 		local entry = Effects.Find(DEBUFFS, abilityId)
 		if entry and ((entry.pen or 0) > 0 or (entry.crit or 0) > 0) then
 			return entry.key, entry.pen, entry.crit, entry.status == true

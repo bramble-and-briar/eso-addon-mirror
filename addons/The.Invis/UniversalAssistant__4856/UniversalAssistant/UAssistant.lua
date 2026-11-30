@@ -1,6 +1,6 @@
 UAssistant = {
     addonName = "UniversalAssistant",
-    version = "1.0.3",
+    version = "1.0.4",
     Localization = {
         defaultLanguage = "en",
         languages = {},
@@ -50,15 +50,19 @@ end
 
 function ua.GetLanguageCode()
     local languageSettings = ua.profileStorage or ua.savedVariables
-    local savedLanguage = languageSettings and languageSettings.language
 
-    if localization.languages[savedLanguage] then
-        return savedLanguage
-    end
+    if not languageSettings or languageSettings.autoLanguage ~= false then
+        local clientLanguage = GetCVar("language.2")
 
-    local clientLanguage = GetCVar("language.2")
-    if localization.languages[clientLanguage] then
-        return clientLanguage
+        if localization.languages[clientLanguage] then
+            return clientLanguage
+        end
+    else
+        local savedLanguage = languageSettings.language
+
+        if localization.languages[savedLanguage] then
+            return savedLanguage
+        end
     end
 
     return localization.defaultLanguage

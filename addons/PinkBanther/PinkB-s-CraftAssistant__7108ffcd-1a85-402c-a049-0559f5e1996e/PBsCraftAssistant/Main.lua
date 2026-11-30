@@ -123,6 +123,7 @@ function A:StatusLines()
 		st.completed, sv.totals.writs)
 	lines[#lines + 1] = string.format("craft: items %d in %d calls, failed %d (all time %d)", st.crafted, st.craftCalls,
 		st.craftFailed, sv.totals.crafted)
+	lines[#lines + 1] = "missing at the last station: " .. (self:ShortSummary() or "nothing")
 	lines[#lines + 1] = string.format("bank: moved %d, refused %d; move route %s", st.moved, st.moveFailed, RouteText("move"))
 	local ids = 0
 	for _ in pairs(sv.boxIds) do
@@ -131,6 +132,7 @@ function A:StatusLines()
 	lines[#lines + 1] = string.format("boxes: opened %d, not opened %d, looted %d, learned box ids %d; open route %s", st.opened,
 		st.openFailed, st.looted, ids, RouteText("open"))
 	self:BoxTraceLines(lines)
+	self:StationLines(lines)
 	if self.startup and self.startup.stale then
 		lines[#lines + 1] = "at login a call was still marked pending: " .. tostring(self.startup.stale)
 	end
@@ -228,8 +230,23 @@ end)
 On(EVENT_CLOSE_BANK, function()
 	Guard(pcall(A.OnCloseBank, A))
 end)
-On(EVENT_QUEST_CONDITION_COUNTER_CHANGED, function()
+On(EVENT_QUEST_CONDITION_COUNTER_CHANGED, function(_, journalIndex)
 	Guard(pcall(A.PanelRefresh, A))
+	Guard(pcall(A.MarkWrits, A, journalIndex))
+end)
+On(EVENT_QUEST_ADDED, function(_, journalIndex)
+	Guard(pcall(A.MarkWrits, A, journalIndex))
+end)
+On(EVENT_QUEST_ADVANCED, function(_, journalIndex)
+	Guard(pcall(A.MarkWrits, A, journalIndex))
+end)
+On(EVENT_QUEST_REMOVED, function()
+	if A.station.polling then
+		Guard(pcall(A.MarkWrits, A))
+	end
+end)
+On(EVENT_QUEST_LIST_UPDATED, function()
+	Guard(pcall(A.MarkWrits, A))
 end)
 On(EVENT_LOOT_CLOSED, function()
 	Guard(pcall(A.OnLootClosed, A))
@@ -332,6 +349,7 @@ local function OnPlayerActivated()
 		end
 	end
 	-- a loading screen ends any station, bank or conversation
+	Guard(pcall(A.MarkWrits, A))
 	A.craft.station, A.craft.awaiting = nil, nil
 	A.talk.offerAt, A.talk.deliverAt, A.talk.tookHere = nil, nil, 0
 end

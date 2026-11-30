@@ -20,7 +20,7 @@
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
-**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.11.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.11.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
+**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.17.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.17.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
 **Contents:** [Getting started](#getting-started) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
 
@@ -65,6 +65,7 @@
 - `/gtsettings` (or `/gt settings`): open the settings.
 - `/gt tour`: start or stop the recruiting zone tour.
 - `/gt raffle add @name 3 (reason)` and `/gt raffle remove @name 3`: change someone's raffle tickets by hand.
+- `/gt raffle rehearse`: plays the raffle draw show with pretend winners (nothing is drawn or saved).
 - `/gt congrats`: put the next member anniversary congratulation in chat.
 - `/fury` (with the optional [Fury's Command Center](https://www.esoui.com/downloads/info5131.html)): opens the Command Center window, with a card for each Fury addon. `/fury strip` shows or hides its strip of counts, `/fury settings` opens its settings.
 - `/crier`: the Guild Crier menu. `/crier next` posts the next message, `/crier reset` restarts the rotation.
@@ -326,7 +327,7 @@ Sell raffle tickets for gold and draw the winners. Works without a guild too, fo
 ### Draw the winners
 
 - When sales end, click **Draw winners** (or **End and draw now** while sales run). Each draw picks a random ticket.
-- **Draw show** (in the raffle settings, starts turned off): the winners are drawn as usual, then a window counts down, spins through the buyers' names and reveals each winner with a fanfare, one at a time. **Next winner** starts the next one. The report window steps aside during the show so it doesn't give the winners away on stream. **Replay draw show** on the Raffle tab plays it again.
+- **Draw show** (in the raffle settings, starts turned off): the winners are drawn as usual, then a window counts down, spins through the buyers' names and reveals each winner with a fanfare, one at a time. **Next winner** starts the next one. The report window steps aside during the show so it doesn't give the winners away on stream. **Replay draw show** on the Raffle tab plays it again. **Rehearse draw show** (Raffle tab, raffle settings, or `/gt raffle rehearse`) plays the show with pretend winners before the real draw, so you can try it before going live: nothing is drawn, saved, posted or mailed.
 - **Winners to guild chat** and **Winners for Discord** post the results. Right-click a winner to mail them their prize, or to draw a replacement if they can't take it.
 - **New / other raffles > New raffle** puts the finished raffle away and opens the settings for the next one.
 

@@ -22,7 +22,7 @@
     "CyroQueueStatus"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5104/",
-  "fingerprint": "5c690abaf796499f6ad286edb3c840dbf79f3550424a546472bddd303d7878b8",
+  "fingerprint": "b7a876810206dc45462903f6c99974e6bf80936d4adaf64e10f5d0f9c39a88e5",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5104",
   "source_url": "https://www.esoui.com/downloads/info5104-CyroQueueStatus.html",
   "stats": {
-    "downloads": 5,
+    "downloads": 46,
     "favorites": 0,
-    "monthly_downloads": 1
+    "monthly_downloads": 41
   },
   "title": "CyroQueueStatus",
-  "updated_at": 1795472830000,
-  "version": "1.4.2"
+  "updated_at": 1796020001000,
+  "version": "1.4.6"
 }

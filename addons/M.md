@@ -72,10 +72,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Master Merchant 3.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Master-Merchant-3.0__2753) | Sharlikran | PC / Mac | 3.8.34 |
 | [Master Merchant RU Patch (for v1.9.2)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/Master-Merchant-RU-Patch-for-v1.9.2__1450) | ForgottenLight | PC / Mac | 1.9.2.1 |
 | [Master Writ Inventory Marker (WritWorthy Extension)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Master-Writ-Inventory-Marker-WritWorthy-Extension__2887) | code65536 | PC / Mac | 4.0.4 |
+| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.4.8b |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Adalan/MasterThief__1014) | Adalan | PC / Mac | 1.9 |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f3c99a31-b8b1-46d8-9717-1c3877f00995) | thewizadt | Console | — |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f7a31693-2690-4ce0-973f-0af5e5ce92f8) | thewizadt | Console | — |
-| [MasterWrits Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/MasterWrits-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.4.8b |
 | [MatCalc](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Claymourn/MatCalc__2733) | Claymourn | PC / Mac | 1.1.3 |
 | [Match Monitor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Match-Monitor__0d43993b-0f07-4f0b-9411-53ad5c85a2f4) | Bucketmore | Console | — |
 | [Materialist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumCHee/Materialist__2574) | DeDumCHee | PC / Mac | 1.2 |

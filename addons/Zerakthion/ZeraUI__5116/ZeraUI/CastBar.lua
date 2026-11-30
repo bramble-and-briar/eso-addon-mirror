@@ -458,6 +458,7 @@ function ZeraUI.AttachCastBar(A,UI)
             self.castAllowShow=allow
             self.castIsIndefinite=indefinite and true or false
             self.castIsChannel=mode=="channel"
+            self.castChannelDrain=cfg.castChannelDirection~="Fill"
             if allow then
                 local tint=(mode=="channel" or indefinite) and cfg.channelColor or cfg.castColor
                 if self.castTint~=tint then paint(self.castFill,tint); self.castTint=tint end
@@ -476,7 +477,7 @@ function ZeraUI.AttachCastBar(A,UI)
         else
             local f=(castEnd-now)/self.castDuration
             if f>1 then f=1 end
-            fraction=self.castIsChannel and f or (1-f)
+            fraction=(self.castIsChannel and self.castChannelDrain) and f or (1-f)
         end
         local hidden=fraction<=0
         if self.castFillHidden~=hidden then self.castFillHidden=hidden; self.castFill:SetHidden(hidden) end

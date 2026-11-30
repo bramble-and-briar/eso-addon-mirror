@@ -647,6 +647,17 @@ function autoBanking.ProcessHouseBank(bankBagId)
     ProcessNextCandidate()
 end
 
+local function ScheduleGuildBankProcess(delay)
+    autoBanking.guildReadyToken = autoBanking.guildReadyToken + 1
+    local readyToken = autoBanking.guildReadyToken
+
+    ScheduleForSession(function()
+        if readyToken == autoBanking.guildReadyToken then
+            autoBanking.ProcessGuildBank()
+        end
+    end, delay)
+end
+
 local function RegisterEvents()
     EVENT_MANAGER:RegisterForEvent(
         EVENT_NAMESPACE .. "Open",
@@ -680,7 +691,7 @@ local function RegisterEvents()
         function(_, guildBankId)
             StartSession()
             autoBanking.guildBankId = guildBankId
-            autoBanking.guildReadyToken = autoBanking.guildReadyToken + 1
+            ScheduleGuildBankProcess(1000)
         end
     )
 
@@ -688,14 +699,7 @@ local function RegisterEvents()
         EVENT_NAMESPACE .. "GuildReady",
         EVENT_GUILD_BANK_ITEMS_READY,
         function()
-            autoBanking.guildReadyToken = autoBanking.guildReadyToken + 1
-            local readyToken = autoBanking.guildReadyToken
-
-            ScheduleForSession(function()
-                if readyToken == autoBanking.guildReadyToken then
-                    autoBanking.ProcessGuildBank()
-                end
-            end, 1000)
+            ScheduleGuildBankProcess(1000)
         end
     )
 

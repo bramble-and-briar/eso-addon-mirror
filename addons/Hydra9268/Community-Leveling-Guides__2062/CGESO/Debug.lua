@@ -94,7 +94,7 @@ function CGV:UnBlockDebugOutput()
 		print(msg)
 	end
 
-	blockedmsgs = {}
+	blockedmsgs = {}		-- TODO could wipe it instead. Meh
 end
 
 -----------------------------------------
@@ -103,6 +103,7 @@ end
 
 function CGV:Print(str,...)
 	str = string.format(tostring(str),...)
+	-- TODO
 	if (CGV.Creator) then
 		print(L['name'].." |ceeeecc[Creator]|r: "..str)
 	elseif (CGV.DEV) then

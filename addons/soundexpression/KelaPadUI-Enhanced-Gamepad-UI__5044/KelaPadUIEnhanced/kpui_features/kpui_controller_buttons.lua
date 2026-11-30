@@ -1,4 +1,4 @@
-kpuiPS5ButtonMap = kpuiPS5ButtonMap or {}
+local kpuiPS5ButtonMap = {}
 
 -- Xbox to PS5 redirect mappings
 local xboxToPs5Redirects = {
@@ -305,15 +305,15 @@ end
 
 local KELA_PS5_BUTTON_MAP_CHANGED = "KELA_PS5_BUTTON_MAP_CHANGED"
 
-function KelaSetupPS5ButtonMap()
+function KelaPadUI.SetupPS5ButtonMap()
     if KelaPadUI.KelaPS5ButtonMapInitialized then
         return
     end
     KelaPadUI.KelaPS5ButtonMapInitialized = true
 
     CALLBACK_MANAGER:RegisterCallback(KELA_PS5_BUTTON_MAP_CHANGED, function()
-        kpuiPS5ButtonMap:SetEnabled(KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS))
+        kpuiPS5ButtonMap:SetEnabled(KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS))
     end)
 
-    kpuiPS5ButtonMap:SetEnabled(KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS))
+    kpuiPS5ButtonMap:SetEnabled(KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS))
 end

@@ -30,12 +30,12 @@ local function GetCategories()
 	return { LCK.ITEM_CATEGORY_RECIPE, LCK.ITEM_CATEGORY_PLAN, LCK.ITEM_CATEGORY_MOTIF, LCK.ITEM_CATEGORY_SCRIBING }
 end
 
-function KelaIsCharacterKnowledgeAvailable()
+function KelaPadUI.IsCharacterKnowledgeAvailable()
 	local LCK = LibCharacterKnowledge
 	return LCK ~= nil
 		and type(LCK.GetItemIdsForCategory) == "function"
 		and type(LCK.GetItemKnowledgeForCharacter) == "function"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE)
 end
 
 -- ---------------------------------------------------------------------------
@@ -219,11 +219,11 @@ end
 local function GetKnowledgeText(knowledge)
 	local LCK = LibCharacterKnowledge
 	if knowledge == LCK.KNOWLEDGE_KNOWN then
-		return kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES)), GetString(SI_YES)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES)), GetString(SI_YES)
 	elseif knowledge == LCK.KNOWLEDGE_UNKNOWN then
-		return kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO)), GetString(SI_NO)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO)), GetString(SI_NO)
 	end
-	return kpuiConst.Colors.COLOR_GREY:Colorize(GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)), GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)
+	return KelaPadUI.Const.Colors.COLOR_GREY:Colorize(GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)), GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)
 end
 
 function source:Activate()
@@ -463,12 +463,12 @@ end
 -- Screen
 -- ---------------------------------------------------------------------------
 
-function KelaShowCharacterKnowledge()
-	if not KelaIsCharacterKnowledgeAvailable() then
+function KelaPadUI.ShowCharacterKnowledge()
+	if not KelaPadUI.IsCharacterKnowledgeAvailable() then
 		return
 	end
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources({ source }, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)
@@ -478,7 +478,7 @@ local setupDone = false
 
 -- Refreshes the table when the library rescans a character (its data is
 -- ready after the first load screen).
-function KelaSetupCharacterKnowledge()
+function KelaPadUI.SetupCharacterKnowledge()
 	local LCK = LibCharacterKnowledge
 	if setupDone or not (LCK and type(LCK.RegisterForCallback) == "function") then
 		return

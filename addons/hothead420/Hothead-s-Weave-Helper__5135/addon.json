@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/hothead420/Hothead-s-Weave-Helper__5135",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "hothead420",
+  "canonical_id": "esoui:5135",
+  "category_id": "25",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5135",
+  "deleted": false,
+  "directories": [
+    "HotheadsWeaveHelper"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5135/",
+  "fingerprint": "7d97b0e41e46118ec6a82071cd9a4f82283cf0cc27822b6e58c4ecf0d01dc35a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18915.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18916.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5135",
+  "source_url": "https://www.esoui.com/downloads/info5135-HotheadsWeaveHelper.html",
+  "stats": {
+    "downloads": 10,
+    "favorites": 1,
+    "monthly_downloads": 6
+  },
+  "title": "Hothead's Weave Helper",
+  "updated_at": 1795988795000,
+  "version": "1.1"
+}

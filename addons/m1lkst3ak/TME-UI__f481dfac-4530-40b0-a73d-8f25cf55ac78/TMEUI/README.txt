@@ -1,4 +1,8 @@
-TME UI 1.0.1 | Trash Man Enterprises | PS5
+TME UI 1.0.9 — overhead Combat Effects
+Automatic approximate world-space placement for player and reticle target only when the public API returns a usable position. Does not anchor to or modify engine-owned overhead health bars or top-screen target frame. Ungrouped enemy positions are normally not exposed, so enemy icons may be hidden. Optional fixed near-reticle fallback is OFF by default, and is not overhead tracking. No calibration or preview needed; actual console runtime not tested. Existing resource/action HUDs unchanged.
+
+Previous release notes:
+TME UI 1.0.8 | Trash Man Enterprises | PS5
 A standalone combat interface extracted from ESO Arsenal 0.5.8.
 
 RETAINED
@@ -92,3 +96,42 @@ textures tinted by native SetColor, avoiding reliance on red/blue DDS channel
 interpretation. Stamina art is unchanged. New cache keys, same DDS header,
 alpha and geometry. Local Lua syntax and mocked asset routing validated;
 actual PS5 rendering remains to be tested.
+
+
+1.0.8: Combat Effects
+- New independent read-only effects HUDs for player and hostile reticle target.
+- Actual effect textures from GetUnitBuffInfo, timed effects only; red debuff
+  and green buff borders, remaining seconds (tenths under 3s), stack counts,
+  and optional native radial cooldown. Debuffs prioritized, soonest expiry first.
+- Player/target buffs and debuffs separately configurable; debuffs on by default.
+  Optional own-applied enemy debuffs only, hostile players only, combat only,
+  labels, 3-12 icons per row, scale and independent X/Y placement.
+- Default placement: fixed self row near the character and target row above
+  the reticle. Optional native target HUD anchoring (when exposed). No access
+  to hostile world positions or native overhead nameplates is assumed.
+- Experimental local-player projection (off by default) uses public local-player
+  world position and camera basis; adjustable height and vertical FOV. It is an
+  approximate head point, not a native nameplate anchor. Unavailable/invalid
+  projection falls back to fixed HUD placement. No camera settings are changed.
+- Preview for 20 seconds in Combat Effects settings; sample icons/times only.
+- Current-target snapshots, no stale effects kept on previous targets. No
+  changes to existing resource skins, action bars, alerts, camera or native buffs.
+- Errors in this module disable only this module. Optional radial rendering
+  can fall back to text-only. Saved variable schema and existing settings retained.
+- All Lua files syntax-checked; mock tests cover effect selection, expiry,
+  cleanse, stacks, target switch/loss, friendly filter, preview, menu hiding,
+  disabled shading and projection fallback. PS5 rendering and exposed effect
+  coverage require live testing.
+
+1.0.10: Settings access and player effect positioning
+- Automatic player row offset raised by 30 UI units; untouched prior zero defaults migrate once. Existing nonzero custom offsets stay unchanged.
+- Native settings registration supports LibAddonMenu2 (with a compatible console adapter) or LibHarvensAddonSettings. Both optional, no mandatory settings library.
+- /tmeui opens independent gamepad settings, initially on My effects Y. L1/R1 select; L2/R2 change section; X increase/toggle; Square decrease; Triangle reset selected setting; Circle close. /tmeui help lists direct controls if menu cannot open. /tmeui up 20, /tmeui down 20, /tmeui y -50 set player row height; negative Y moves it higher. /tmeui targety -30 controls enemy offset separately. /tmeui resetpos restores effect positions.
+- Player world projection and effect data unchanged; hostile target projection still depends on ESO exposing valid coordinates. No top-screen enemy anchor. Existing resource bar rendering unchanged.
+- Local syntax checks and mocked settings registration, migration, commands, navigation and release passed; live console menu rendering not verified.
+
+1.0.11: Cooldown Callouts: curated English ability names; distinct native warning sounds; optional game screen narration (only if already enabled and supported); text in combat alert HUD. Default on in combat. Reticle hostile player and incoming PvP events only; not global enemy tracking. Incoming non-target events may include NPCs in PvP areas; effect detection depends on game events. Settings: Cooldown Callouts. /tmeui callouts off; /tmeui voice off; /tmeui calloutpreview. No custom audio.
+
+1.0.12: Combat-only narration (default on). Filters native Lua screen narration queue and dispatch using scoped prehooks; releases pooled narration objects; filters manager-routed chat if available. Clears existing speech when enabled and stale alert speech before a new callout. Does not change accessibility settings or replace engine functions. Disable with /tmeui narrationonly off or the Cooldown Callouts setting; normal narration then resumes. /tmeui narrationstatus reports availability. ESO Screen Narration must be enabled for speech. If required hooks cannot install, spoken callouts are suppressed in combat-only mode; warning sounds and visuals continue. Direct engine/platform narration or other add-ons that bypass the Lua manager are not guaranteed to be muted. PS5 runtime not verified.
+
+1.0.13: Expanded PvP callout whitelist: 40 additional ability families (107 additional English name aliases). Existing categories, timing, filtering, native warning sounds, combat-only narration hooks and settings unchanged. Names are matched against combat-event or ability API names; actual PS5 event visibility varies. No change to loading screen narration.

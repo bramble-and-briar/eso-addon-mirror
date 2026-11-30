@@ -1309,4 +1309,6 @@ function AR:OnReset()
     RefreshPanelPages()
 end
 
+AR.charTables = { "antiquityCharSettings", "antiquityEyeUseCharacter" }
+
 ME:RegisterFeature(AR)

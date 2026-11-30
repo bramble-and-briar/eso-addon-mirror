@@ -22,8 +22,7 @@ ui:RegisterWidget("ColorPicker",ColorPicker)
 -----------------------------------------
 
 function ColorPicker:New(parent,name)
-  -- Nested CT_CONTROL (4th arg true) — TopLevel cannot be parented under option frames.
-  local colorpicker = CHAIN(ui:Create("Frame",parent,name,true))
+  local colorpicker = CHAIN(ui:Create("Frame",parent,name))
   :SetSize(unpack(SIZE))
   :SetMouseEnabled(true)
   .__END

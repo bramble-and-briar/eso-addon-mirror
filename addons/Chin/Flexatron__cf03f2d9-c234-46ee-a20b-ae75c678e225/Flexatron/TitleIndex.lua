@@ -1,20 +1,13 @@
--- Every achievement that rewards a title, found by walking the achievement categories once per
--- session. Auto zone mode, title envy and next titles all read it.
 local FT = Flexatron
 local TitleIndex = {}
 FT.TitleIndex = TitleIndex
-
-local MAX_LINE = 60 -- safety cap when following one achievement line
-
-local entries -- { { id = achievementId, title = titleName }, ... }
-local byKey   -- [comparable title text] = { achievementId, ... }
-
--- Title text in a form both sides can compare: grammar marks gone, trimmed, lower case.
+local MAX_LINE = 60
+local entries
+local byKey
 local function Key(text)
     text = text:gsub("%^%a*", ""):gsub("^%s+", ""):gsub("%s+$", "")
     return string.lower(text)
 end
-
 local function AddKey(key, id)
     if key == "" then
         return
@@ -31,7 +24,6 @@ local function AddKey(key, id)
     end
     ids[#ids + 1] = id
 end
-
 local function Consider(id, seen)
     if seen[id] then
         return
@@ -40,15 +32,12 @@ local function Consider(id, seen)
     local hasTitle, titleName = GetAchievementRewardTitle(id)
     if hasTitle and titleName and titleName ~= "" then
         entries[#entries + 1] = { id = id, title = titleName }
-        -- the title as it reads for each gender, and for this character
         AddKey(Key(titleName), id)
         AddKey(Key(zo_strformat(titleName, "A^Mx")), id)
         AddKey(Key(zo_strformat(titleName, "A^Fx")), id)
         AddKey(Key(zo_strformat(titleName, GetRawUnitName("player"))), id)
     end
 end
-
--- Achievement lists only show one rank of each line, so follow the whole line.
 local function ConsiderLine(id, seen)
     if not id or id == 0 then
         return
@@ -67,7 +56,6 @@ local function ConsiderLine(id, seen)
     end
     Consider(id, seen)
 end
-
 function TitleIndex.Build()
     entries, byKey = {}, {}
     local seen = {}
@@ -84,28 +72,20 @@ function TitleIndex.Build()
         end
     end
 end
-
 local function Ensure()
     if not entries then
         TitleIndex.Build()
     end
 end
-
--- Build it during the first loading screen rather than the first time someone is aimed at; while
--- Flexatron is off, not until something needs it.
 function TitleIndex.Warm()
     if FT.sv.active and (FT.sv.autoMode or FT.sv.titleEnvy) then
         Ensure()
     end
 end
-
--- Every title achievement: { { id, title }, ... }.
 function TitleIndex.Entries()
     Ensure()
     return entries
 end
-
--- Achievement ids that grant a title shown as this text (e.g. another player's title), or nil.
 function TitleIndex.Lookup(displayTitle)
     if not displayTitle or displayTitle == "" then
         return nil
@@ -113,12 +93,6 @@ function TitleIndex.Lookup(displayTitle)
     Ensure()
     return byKey[Key(displayTitle)]
 end
-
--- ---- Kinds of title, for the quick picks in settings. Read from the achievement's English text:
--- a hard mode says "hard mode" (newer dungeons: "Challenge Banner"; older dungeons name it
--- "... Challenger"), and a trifecta is a hard mode done without a death and within a time limit in
--- one run (or says "trifecta").
-
 local function Mentions(text, words)
     for _, word in ipairs(words) do
         if string.find(text, word, 1, true) then
@@ -127,12 +101,10 @@ local function Mentions(text, words)
     end
     return false
 end
-
 local HARD = { "hard mode", "hardmode", "challenge banner" }
 local NO_DEATH = { "without suffering a group member death", "without dying", "without any group member dying",
     "without a group member dying", "without a death", "without anyone dying" }
 local TIME_LIMIT = { "minute", "time limit" }
-
 local function KindOfAchievement(id)
     local name, description = GetAchievementInfo(id)
     name, description = string.lower(name or ""), string.lower(description or "")
@@ -146,10 +118,7 @@ local function KindOfAchievement(id)
     end
     return hard and "hard" or nil
 end
-
-local kinds = {} -- [title name] = "trifecta", "hard" or false
-
--- "trifecta", "hard" or nil for a title, from the achievements that grant it (the best one wins).
+local kinds = {}
 function TitleIndex.KindOf(titleName)
     if kinds[titleName] == nil then
         local kind = false
@@ -163,8 +132,6 @@ function TitleIndex.KindOf(titleName)
     end
     return kinds[titleName] or nil
 end
-
--- True if the player completed any achievement that grants this title.
 function TitleIndex.Owns(ids)
     for _, id in ipairs(ids) do
         if IsAchievementComplete(id) then

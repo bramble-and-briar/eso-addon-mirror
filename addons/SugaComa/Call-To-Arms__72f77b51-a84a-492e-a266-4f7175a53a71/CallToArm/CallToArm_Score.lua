@@ -29,16 +29,46 @@ local function Rank(a, b)
     return a.score > b.score
 end
 
-function Score.CatchupLimit(remaining, nextTick, boardPerTick)
+function Score.RemainingTicks(remaining, nextTick)
     if not Valid(remaining) or remaining <= 0 or not Valid(nextTick)
         or nextTick <= 0 or nextTick > TICK_SECONDS then
         return nil
     end
-    -- A tick scheduled exactly at campaign end is included.
-    local ticks = math.max(0, 1 + math.floor((remaining - nextTick) / TICK_SECONDS))
-    if ticks == 0 then return 0, 0 end
-    if not Valid(boardPerTick) or boardPerTick <= 0 then return ticks, nil end
-    return ticks, ticks * boardPerTick
+    -- Count a tick scheduled exactly at campaign end.
+    return math.max(0, 1 + math.floor((remaining - nextTick) / TICK_SECONDS))
+end
+
+local function Project(row, ticks)
+    if ticks == 0 then return row.score end
+    if Valid(row.potential) then return row.score + row.potential * ticks end
+end
+
+function Score.ProjectFinish(standings, ticks)
+    if ticks == nil then return nil end
+    local first = Project(standings[1], ticks)
+    local second = Project(standings[2], ticks)
+    local third = Project(standings[3], ticks)
+    if first == nil or second == nil or third == nil then return nil end
+    return first, second, third
+end
+
+-- Observed Gray Host full-map rate before campaign scoring bonuses.
+local HOME_CAMPAIGN_SWEEP_RATE = 280
+
+function Score.HomeCampaignSweepLimit(campaignId, homeCampaignId, ticks, runnerUpRate, thirdRate)
+    if not homeCampaignId or homeCampaignId == 0 or campaignId ~= homeCampaignId or not ticks or ticks <= 0
+        or not Valid(runnerUpRate) or not Valid(thirdRate)
+        or math.max(runnerUpRate, thirdRate) > HOME_CAMPAIGN_SWEEP_RATE then
+        return nil
+    end
+    return ticks * HOME_CAMPAIGN_SWEEP_RATE
+end
+
+local function RivalScoringBonusActive(campaignId, runnerUp, thirdPlace)
+    local underdogLeader = GetCampaignUnderdogLeaderAlliance(campaignId)
+    return IsUnderpopBonusEnabled(campaignId, runnerUp.alliance)
+        or IsUnderpopBonusEnabled(campaignId, thirdPlace.alliance)
+        or (underdogLeader ~= 0 and underdogLeader ~= nil)
 end
 
 local function IsCyrodiilScoring(campaignId)
@@ -48,13 +78,57 @@ local function IsCyrodiilScoring(campaignId)
         and GetCampaignRulesetType(GetCampaignRulesetId(campaignId)) == CAMPAIGN_RULESET_TYPE_CYRODIIL
 end
 
-local function GetBoardPointsPerTick()
-    local total = 0
-    for _, row in ipairs(rows) do
-        if not Valid(row.potential) then return nil end
-        total = total + row.potential
+function Score.WriteBriefingProjection(campaignId, standings, write)
+    if #standings ~= NUM_ALLIANCES or not IsCyrodiilScoring(campaignId) then
+        write("Scoring projection unavailable for this campaign.")
+        return
     end
-    return total
+    for _, row in ipairs(standings) do
+        if not Valid(row.score) then
+            write("Scoring projection unavailable: current scores are incomplete.")
+            return
+        end
+    end
+    local ticks = Score.RemainingTicks(GetSecondsUntilCampaignEnd(campaignId),
+        GetSecondsUntilCampaignScoreReevaluation(campaignId))
+    if ticks == 0 then
+        write("Scoring projection: no scoring ticks left.")
+        return
+    end
+    table.sort(standings, Rank)
+    local first, second, third = Score.ProjectFinish(standings, ticks)
+    if not first then
+        write("Scoring projection unavailable: scoring rates or timing are incomplete.")
+        return
+    end
+    write(string.format("Current-rate finish (%d ticks left):", ticks))
+    local finishes = { first, second, third }
+    for i, row in ipairs(standings) do
+        write(string.format("%s: %d + (%d x %d) = %d",
+            CTA.GetPlainAllianceNameShort(row.alliance), row.score, row.potential, ticks, finishes[i]))
+    end
+
+    local leader, runnerUp, thirdPlace = standings[1], standings[2], standings[3]
+    local sweep = Score.HomeCampaignSweepLimit(campaignId, GetAssignedCampaignId(), ticks,
+        runnerUp.potential, thirdPlace.potential)
+    if not sweep then
+        write("Full-map comparison unavailable for these standings.")
+        return
+    end
+    write(string.format("Separate full-map scenarios before bonuses: %d x %d = %d points per challenger.",
+        HOME_CAMPAIGN_SWEEP_RATE, ticks, sweep))
+    write(string.format("For first (%s stays at %d): %s %d + %d = %d, or %s %d + %d = %d.",
+        CTA.GetPlainAllianceNameShort(leader.alliance), leader.score,
+        CTA.GetPlainAllianceNameShort(runnerUp.alliance), runnerUp.score, sweep, runnerUp.score + sweep,
+        CTA.GetPlainAllianceNameShort(thirdPlace.alliance), thirdPlace.score, sweep, thirdPlace.score + sweep))
+    if RivalScoringBonusActive(campaignId, runnerUp, thirdPlace) then
+        write("Rival scoring bonus active. The sweep figures exclude bonuses, so the outlook uses current rates.")
+    elseif leader.score - runnerUp.score > sweep then
+        write(string.format("For second (%s stays at %d): %s can reach %d. Second %s.",
+            CTA.GetPlainAllianceNameShort(runnerUp.alliance), runnerUp.score,
+            CTA.GetPlainAllianceNameShort(thirdPlace.alliance), thirdPlace.score + sweep,
+            runnerUp.score - thirdPlace.score > sweep and "holds" or "remains contested"))
+    end
 end
 
 function Score.GetHudOffsets(width, height, horizontal, vertical)
@@ -219,40 +293,85 @@ local function Refresh()
         local ends = CallToArm.Status.FormatCampaignRemaining(remaining) or "unavailable"
         local tick = CallToArm.Status.FormatCampaignRemaining(nextTick) or "unavailable"
         panel.time:SetText("Ends in " .. ends .. "   |   Scores in " .. tick)
-
     end
 
-    local outlook, detail = "It’s not over yet, Soldier", "Campaign scores unavailable. Select an assigned or current campaign for details."
-    local compactOutlook = outlook
+    local outlook, compactOutlook = "No dispatch from the front yet, Soldier", "Awaiting dispatch"
+    local detail = "Campaign scores unavailable. Select an assigned or current campaign."
     local r, g, b = 1, 0.83, 0.53
     if valid then
-        local gap = rows[1].score - rows[2].score
-        local thirdGap = rows[1].score - rows[3].score
-        local ticks, ceiling, boardPerTick
+        local playerAlliance = GetUnitAlliance("player")
+        local leader, runnerUp, thirdPlace = rows[1], rows[2], rows[3]
+        local gap = leader.score - runnerUp.score
+        local ticks
         if hasDetails and IsCyrodiilScoring(campaignId) then
-            boardPerTick = GetBoardPointsPerTick()
-            ticks, ceiling = Score.CatchupLimit(remaining, nextTick, boardPerTick)
+            ticks = Score.RemainingTicks(remaining, nextTick)
         end
-        local spread = string.format("Lead over second / third: %d / %d pts", gap, thirdGap)
-        if gap == 0 then
-            outlook = "First place tied"
-            compactOutlook = outlook
-        elseif ceiling and gap > ceiling then
-            outlook = "Lead is safe at the current scoring rate"
-            compactOutlook = "Lead safe at current rate"
-            r, g, b = 0.52, 0.89, 0.59
-        end
-        detail = spread
-        if ceiling then
-            detail = detail .. string.format("\n%d ticks left | %d maximum rival points at current rate", ticks, ceiling)
-            if ticks > 0 then
-                detail = detail .. string.format("\n%d pts/tick on the board | Rival needs %.2f/tick to tie",
-                    boardPerTick, gap / ticks)
+        local first, second, third = Score.ProjectFinish(rows, ticks)
+        detail = ""
+        if ticks == 0 then
+            if gap == 0 then
+                outlook, compactOutlook = "The last tally ends in a deadlock, Soldier", "Final tally tied"
+            elseif playerAlliance == leader.alliance then
+                outlook, compactOutlook = "The last tally is ours, Soldier", "Final tally: we lead"
+                r, g, b = 0.52, 0.89, 0.59
+            else
+                outlook, compactOutlook = "The final tally is in, Soldier", "Final tally in"
             end
-        elseif ticks then
-            detail = detail .. string.format("\n%d possible ticks | Maximum rival points unavailable", ticks)
+            detail = "No scoring ticks left"
+        elseif first then
+            local sweepLimit = Score.HomeCampaignSweepLimit(campaignId, GetAssignedCampaignId(), ticks, runnerUp.potential, thirdPlace.potential)
+            local bonusActive = sweepLimit and RivalScoringBonusActive(campaignId, runnerUp, thirdPlace)
+            local rivalIsThird = third > second
+            local rival = rivalIsThird and thirdPlace or runnerUp
+            local rivalFinish = math.max(second, third)
+            local rivalName = CTA.GetPlainAllianceNameShort(rival.alliance)
+            if first == rivalFinish or (rivalFinish > first and second == third) then
+                outlook, compactOutlook = "A deadlock at the finish, if this pace holds", "Deadlock at this pace"
+            elseif first > rivalFinish then
+                if playerAlliance == leader.alliance then
+                    outlook, compactOutlook = "Hold the line, Soldier. We win at this pace", "We win at this pace"
+                    r, g, b = 0.52, 0.89, 0.59
+                else
+                    local leaderName = CTA.GetPlainAllianceNameShort(leader.alliance)
+                    outlook, compactOutlook = leaderName .. " holds the lead at this pace, Soldier", leaderName .. " holds its lead"
+                end
+            elseif playerAlliance == rival.alliance then
+                outlook, compactOutlook = "Keep pressing, Soldier. We take the lead at this pace", "We overtake at this pace"
+                r, g, b = 0.52, 0.89, 0.59
+            elseif playerAlliance == leader.alliance then
+                outlook, compactOutlook = "Rally, Soldier. " .. rivalName .. " overtakes us at this pace", rivalName .. " overtakes us"
+            else
+                outlook, compactOutlook = rivalName .. " takes the lead at this pace, Soldier", rivalName .. " overtakes"
+            end
+            if sweepLimit and gap > sweepLimit and not bonusActive then
+                local leaderName = CTA.GetPlainAllianceNameShort(leader.alliance)
+                local runnerName = CTA.GetPlainAllianceNameShort(runnerUp.alliance)
+                local thirdName = CTA.GetPlainAllianceNameShort(thirdPlace.alliance)
+                outlook = "Hold Aloft the Banners of Victory"
+                detail = leaderName .. " holds first against a full-map sweep before bonuses."
+                if runnerUp.score - thirdPlace.score > sweepLimit then
+                    compactOutlook = "First holds | Second holds"
+                    detail = detail .. "\n" .. runnerName .. " also holds second against a sweep."
+                else
+                    compactOutlook = "First holds | Second contested"
+                    detail = detail .. "\nSecond remains contested between " .. runnerName .. " and " .. thirdName .. "."
+                end
+                if playerAlliance == leader.alliance then
+                    r, g, b = 0.52, 0.89, 0.59
+                end
+            else
+                detail = bonusActive and "A rival scoring bonus is active. Outlook follows current rates."
+                    or "Outlook based on current scoring rates."
+                if gap == 0 and first ~= rivalFinish and not (rivalFinish > first and second == third) then
+                    detail = "First place is currently tied. Outlook follows current rates."
+                end
+            end
         else
-            detail = detail .. "\nCatch-up estimate unavailable for this campaign"
+            outlook, compactOutlook = "No reliable forecast yet, Soldier", "Forecast unavailable"
+            if gap == 0 then
+                outlook, compactOutlook = "The front is deadlocked, Soldier", "Tied for first"
+            end
+            detail = "Scoring rate projection unavailable."
         end
     end
     if hudActive then
@@ -275,8 +394,21 @@ local function UpdateMonitoring()
 end
 
 local hudFragment, previewScene
+
+function Score.GetHudMode()
+    local settings = CallToArm.SV.ui
+    return settings.scoreHudMode or (settings.scorePinned and "Always On" or "Off")
+end
+
+function Score.ShouldShowHud(mode, inAvA, current, home)
+    return mode == "Always On" or (mode == "Home Campaign Only" and inAvA
+        and home ~= nil and home ~= 0 and current == home)
+end
+
 function Score.ApplySettings()
-    if CallToArm.SV.ui.scorePinned and not hudFragment then
+    local mode = Score.GetHudMode()
+    local showHud = Score.ShouldShowHud(mode, IsPlayerInAvAWorld(), GetCurrentCampaignId(), GetAssignedCampaignId())
+    if mode ~= "Off" and not hudFragment then
         hud = MakeView("CallToArmScoreHUD", true)
         hud.control:SetDrawTier(DT_HIGH)
         hudFragment = ZO_SimpleSceneFragment:New(hud.control)
@@ -288,13 +420,13 @@ function Score.ApplySettings()
         end)
     end
     if hudFragment then
-        if not CallToArm.SV.ui.scorePinned and previewScene then
+        if mode == "Off" and previewScene then
             previewScene:RemoveTemporaryFragment(hudFragment)
             previewScene = nil
         end
         PositionHud()
         for _, hudScene in ipairs({ HUD_SCENE, HUD_UI_SCENE }) do
-            if CallToArm.SV.ui.scorePinned then
+            if showHud then
                 if not hudScene:HasFragment(hudFragment) then hudScene:AddFragment(hudFragment) end
             elseif hudScene:HasFragment(hudFragment) then
                 hudScene:RemoveFragment(hudFragment)
@@ -305,7 +437,7 @@ function Score.ApplySettings()
 end
 
 function Score.PreviewHudPosition()
-    if not CallToArm.SV.ui.scorePinned or not hudFragment then return end
+    if Score.GetHudMode() == "Off" or not hudFragment then return end
     PositionHud()
     local currentScene = SCENE_MANAGER:GetCurrentScene()
     if currentScene and not currentScene:HasFragment(hudFragment) then
@@ -339,6 +471,8 @@ function Score.Open()
 end
 
 function Score.Init()
+    EVENT_MANAGER:RegisterForEvent(SCENE_NAME, EVENT_PLAYER_ACTIVATED, Score.ApplySettings)
+    EVENT_MANAGER:RegisterForEvent(SCENE_NAME, EVENT_ASSIGNED_CAMPAIGN_CHANGED, Score.ApplySettings)
     EVENT_MANAGER:RegisterForEvent(SCENE_NAME, EVENT_SCREEN_RESIZED, PositionHud)
     EVENT_MANAGER:RegisterForEvent(SCENE_NAME, EVENT_CAMPAIGN_SCORE_DATA_CHANGED, Refresh)
     EVENT_MANAGER:RegisterForEvent(SCENE_NAME, EVENT_KEEP_ALLIANCE_OWNER_CHANGED, Refresh)

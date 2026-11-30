@@ -524,7 +524,8 @@ function ZeraUI.AttachAttributes(A,UI)
                     e.number=UI.text(c,16,100,24,0,0,30)
                     e.number:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
                     e.number:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-                    e.number:SetDrawTier(DT_HIGH)
+                    e.number:SetDrawTier(DT_LOW)
+                    if DL_OVERLAY then e.number:SetDrawLayer(DL_OVERLAY) end
                 end
                 if e.old.label then e.old.label:SetAlpha(0) end
                 local obj=c.playerAttributeBarObject

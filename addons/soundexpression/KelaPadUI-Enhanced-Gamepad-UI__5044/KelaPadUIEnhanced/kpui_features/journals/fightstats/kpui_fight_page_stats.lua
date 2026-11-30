@@ -2,9 +2,9 @@
 -- (the filter on X): your totals and share of the group's damage, your bars,
 -- what matters for your role (offense, rotation, resources, healing,
 -- mitigation), the essential buffs and debuffs, how your damage splits, and
--- damage, healing and damage taken by skill.
+-- damage, healing, healing received, synergies and damage taken by skill.
 
-local UI = KPUI_FIGHT_STATS.UI
+local UI = KelaPadUI.FightStats.UI
 local STYLES, DIM_STYLE = UI.STYLES, UI.DIM_STYLE
 local FormatNumber, FormatPercent = UI.FormatNumber, UI.FormatPercent
 local GetSkillRows, GetDamageProfile, AddSkillBars = UI.GetSkillRows, UI.GetDamageProfile, UI.AddSkillBars
@@ -30,19 +30,43 @@ local function AddYourSummary(sheet, record, target, seconds)
 	end
 end
 
--- Your healing by who received it.
-local function AddYourHealing(sheet, detail)
-	local healed = {}
-	for name, entry in pairs(detail.yourHealing or {}) do
-		healed[name] = entry.heal
+-- Healing by person ([name] = { heal, over }) as bars, with how much was overhealing.
+local function AddHealingBars(sheet, heading, byName)
+	local amounts = {}
+	for name, entry in pairs(byName or {}) do
+		amounts[name] = entry.heal
 	end
-	Sections.AmountBars(sheet, GetString(KELA_FIGHT_STATS_YOUR_HEALING_BY_TARGET), healed, function(name)
-		local entry = detail.yourHealing[name]
+	Sections.AmountBars(sheet, heading, amounts, function(name)
+		local entry = byName[name]
 		if entry and entry.over > 0 then
 			return FormatPercent(entry.over / (entry.heal + entry.over)) .. " " .. GetString(KELA_FIGHT_STATS_OVERHEALED)
 		end
 		return nil
 	end)
+end
+
+-- The synergies you used and how often, most used first.
+local function AddSynergies(sheet, detail)
+	local list = {}
+	for _, entry in pairs(detail.synergies or {}) do
+		local name = UI.GetAbilityText(entry.id)
+		if name ~= "" and entry.count > 0 then
+			list[#list + 1] = { name = name, count = entry.count }
+		end
+	end
+	if #list == 0 then
+		return
+	end
+	table.sort(list, function(a, b)
+		if a.count ~= b.count then
+			return a.count > b.count
+		end
+		return a.name < b.name
+	end)
+	sheet:Heading(GetString(KELA_FIGHT_STATS_SYNERGIES_USED))
+	for _, item in ipairs(list) do
+		sheet:Row(item.name, FormatNumber(item.count))
+	end
 end
 
 local function BuildStatsPage(_, sheet, record)
@@ -97,6 +121,9 @@ local function BuildStatsPage(_, sheet, record)
 		DEBUFFS, debuffList, debuffSeconds, record.roleId, record.content)
 	AddEffectSection(sheet, GetString(KELA_FIGHT_STATS_ESSENTIAL_BUFFS), GetString(KELA_FIGHT_STATS_BUFFS_SELF),
 		BUFFS, detail.effects and detail.effects.selfBuffs, detail.seconds, record.roleId, record.content)
+	if not target then
+		Sections.DeathRecap(sheet, record, detail, record.character)
+	end
 
 	-- Column 3: where your damage came from, by kind and by skill, then
 	-- healing and damage taken.
@@ -115,7 +142,10 @@ local function BuildStatsPage(_, sheet, record)
 	end
 	if not target then
 		AddSkillBars(sheet, GetString(KELA_FIGHT_STATS_HEALING_BY_SKILL), GetSkillRows(detail.healSkills))
-		AddYourHealing(sheet, detail)
+		AddHealingBars(sheet, GetString(KELA_FIGHT_STATS_YOUR_HEALING_BY_TARGET), detail.yourHealing)
+		AddHealingBars(sheet, GetString(KELA_FIGHT_STATS_HEALING_RECEIVED_BY_HEALER), detail.healingIn)
+		AddSkillBars(sheet, GetString(KELA_FIGHT_STATS_HEALING_RECEIVED_BY_SKILL), GetSkillRows(detail.healInSkills))
+		AddSynergies(sheet, detail)
 		AddSkillBars(sheet, GetString(KELA_FIGHT_STATS_DAMAGE_TAKEN_BY_SKILL), GetSkillRows(detail.takenSkills))
 	end
 end
@@ -127,5 +157,5 @@ local function GetStatsActions(_, record)
 	return { UI.TargetAction(record) }
 end
 
-KPUI_FIGHT_STATS.Pages = KPUI_FIGHT_STATS.Pages or {}
-KPUI_FIGHT_STATS.Pages.Stats = { name = KELA_FIGHT_STATS_STATS, Build = BuildStatsPage, Actions = GetStatsActions }
+KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}
+KelaPadUI.FightStats.Pages.Stats = { name = KELA_FIGHT_STATS_STATS, Build = BuildStatsPage, Actions = GetStatsActions }

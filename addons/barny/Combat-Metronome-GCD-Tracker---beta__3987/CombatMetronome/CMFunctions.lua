@@ -750,42 +750,37 @@ function CombatMetronome:AutomaticSVCleanup()
 		CombatMetronome.debug:Print("No SV cleanup has taken place yet. Starting automatic cleanup.")
 		self:CleanupSVEntries()
 	elseif year > CombatMetronome.SV.automaticSVCleanup.lastCleanup.year and month >= CombatMetronome.SV.lastSVCleanup.lastCleanup.month then
-		CombatMetronome.SV.lastSVCleanup = {["year"] = year, ["month"] = month, ["day"] = day}
 		CombatMetronome.debug:Print("Last SV cleanup was about a year ago. Starting automatic cleanup.")
 		self:CleanupSVEntries()
 	end
 end
 
 function CombatMetronome:CleanupSVEntries()
-	for _, vars in pairs(CombatMetronomeSavedVars.Default[GetDisplayName()]) do
-		for section, subsection in pairs(vars) do
-			local sectionNeedsClearing = true
-			for entry, _ in pairs(CombatMetronome.DEFAULT_SAVED_VARS) do
-				if entry == section then
-					sectionNeedsClearing = false
-					break
-				end
-			end
-			if sectionNeedsClearing then
-				vars[section] = nil
-				CombatMetronome.debug:Print("saved vars cleanup - cleaning section: |c2a52be"..section.."|r")
-			elseif type(subsection) == "table" then
-				for name, _ in pairs(subsection) do
-					local needsToBeCleaned = true
-					for entry, _ in pairs(CombatMetronome.DEFAULT_SAVED_VARS[section]) do
-						if name == entry then
-							needsToBeCleaned = false
-							break
+	local characterNames = {}
+	for i=1, GetNumCharacters() do
+		local name, _, _, _, _, _, id = GetCharacterInfo(i)
+		characterNames[id] = zo_strformat(SI_UNIT_NAME, name)
+	end
+	
+	for id, SV in pairs(CombatMetronomeSavedVars.Default[GetDisplayName()]) do
+		local name = characterNames[id] or id
+		for section, var in pairs(SV) do
+			if CombatMetronome.DEFAULT_SAVED_VARS[section] ~= nil then
+				if type(var) == "table" then
+					for entryName, entry in pairs(var) do
+						if CombatMetronome.DEFAULT_SAVED_VARS[section][entryName] == nil then
+							CombatMetronome.debug:Print("saved vars cleanup - cleaning option/table: "..name.." - |c2a52be"..section.."|r - |ce11212"..entryName.."|r")
+							CombatMetronomeSavedVars.Default[GetDisplayName()][id][section][entryName] = nil
 						end
 					end
-					if needsToBeCleaned then
-						subsection[name] = nil
-						CombatMetronome.debug:Print("saved vars cleanup - cleaning option/table: |c2a52be"..section.."|r - |ce11212"..name.."|r")
-					end
 				end
+			else
+				CombatMetronome.debug:Print("saved vars cleanup - cleaning section: "..name.." - |c2a52be"..section.."|r")
+				CombatMetronomeSavedVars.Default[GetDisplayName()][id][section] = nil
 			end
 		end
 	end
+	CombatMetronome.SV.lastSVCleanup = {["year"] = year, ["month"] = month, ["day"] = day}
 end
 
 function CombatMetronome:PrintDebug(debugType, message)

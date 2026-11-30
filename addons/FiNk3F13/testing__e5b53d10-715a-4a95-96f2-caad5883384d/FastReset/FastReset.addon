@@ -2,8 +2,8 @@
 ## Title: FastReset
 ## Description: Reset instances faster
 ## Author: FiNk3--F13--
-## Version: 1.0.4
-## AddOnVersion: 2026112903
+## Version: 1.0.18
+## AddOnVersion: 2026113001
 ## SavedVariables: FastResetVars
 ## DependsOn: LibHarvensAddonSettings>=20103 LibGroupBroadcast>=95 LibRadialMenu
 

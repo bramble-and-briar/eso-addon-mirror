@@ -7,11 +7,19 @@ ME.GroupShare = GS
 --------------------------------------------------
 local EVENT_NAME     = ME.name .. "_GroupShare"
 local MESSAGE_STATUS = 1
+local MESSAGE_LAYOUT = 2
+local MESSAGE_LAYOUT_MORE = 3
+local LAYOUT_SLOTS_FIRST = 6
+local LAYOUT_SLOTS_MORE = 7
+local HASH_SIZE = 16777216
+local TOKEN_SIZE = 64
 local TICK_MS        = 1000
 local SEND_COMBAT_MS = 2000
 local SEND_IDLE_MS   = 5000
 local HEARTBEAT_MS   = 15000
 local EXPIRE_MS      = 45000
+local NAME_CACHE_MAX = 64
+local PRUNE_TICKS    = 30
 local CHAT_TAG       = "Group"
 local ULT_SLOT       = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 local OTHER_LIBRARY  = "LibGroupBroadcast"
@@ -26,11 +34,18 @@ GS.defaults = {
 }
 
 local members  = {}
+local layout   = nil
+local pendingMore = {}
+local layoutToken = 0
 local lastSent = nil
 local lastTime = 0
 local ticking  = false
 local warned   = false
 local channel  = false
+local own      = {}
+local nameCache = {}
+local nameCount = 0
+local pruneCount = 0
 
 --------------------------------------------------
 -- Helpers
@@ -82,13 +97,33 @@ local function Rainbow(text)
     return table.concat(out)
 end
 
-function GS.ColorName(name, mode, r, g, b)
-    if type(name) ~= "string" then return "" end
+local function MakeName(name, mode, r, g, b)
     if mode == "rainbow" then return Rainbow(name) end
     if mode == "custom" and r then
         return "|c" .. ZO_ColorDef:New(r, g, b):ToHex() .. name .. "|r"
     end
     return name
+end
+
+function GS.ColorName(name, mode, r, g, b)
+    if type(name) ~= "string" then return "" end
+    if mode ~= "rainbow" and mode ~= "custom" then return name end
+    local entry = nameCache[name]
+    if entry and entry.mode == mode and entry.r == r and entry.g == g and entry.b == b then
+        return entry.text
+    end
+    if not entry then
+        if nameCount >= NAME_CACHE_MAX then
+            nameCache = {}
+            nameCount = 0
+        end
+        entry = {}
+        nameCache[name] = entry
+        nameCount = nameCount + 1
+    end
+    entry.mode, entry.r, entry.g, entry.b = mode, r, g, b
+    entry.text = MakeName(name, mode, r, g, b)
+    return entry.text
 end
 
 function GS.CampLocked()
@@ -106,25 +141,24 @@ function GS:OwnStatus()
     local dps, hps, raw = 0, 0, 0
     if ME.Meter and ME.Meter.Stats then dps, hps, raw = ME.Meter:Stats() end
     local color = sv.meterNameCustom
-    if type(color) ~= "table" then color = { r = 1, g = 1, b = 1 } end
-    return {
-        ult      = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE) or 0,
-        ult1     = UltId(HOTBAR_CATEGORY_PRIMARY),
-        ult2     = UltId(HOTBAR_CATEGORY_BACKUP),
-        cost1    = UltCost(HOTBAR_CATEGORY_PRIMARY),
-        cost2    = UltCost(HOTBAR_CATEGORY_BACKUP),
-        mag      = Percent(mag, magMax),
-        stam     = Percent(stam, stamMax),
-        camp     = GS.CampLocked(),
-        dps      = zo_floor(dps or 0),
-        hps      = zo_floor(hps or 0),
-        raw      = zo_floor(raw or 0),
-        nameMode = sv.meterNameColor or "default",
-        r        = color.r or 1,
-        g        = color.g or 1,
-        b        = color.b or 1,
-        shared   = true,
-    }
+    local s = own
+    s.ult      = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE) or 0
+    s.ult1     = UltId(HOTBAR_CATEGORY_PRIMARY)
+    s.ult2     = UltId(HOTBAR_CATEGORY_BACKUP)
+    s.cost1    = UltCost(HOTBAR_CATEGORY_PRIMARY)
+    s.cost2    = UltCost(HOTBAR_CATEGORY_BACKUP)
+    s.mag      = Percent(mag, magMax)
+    s.stam     = Percent(stam, stamMax)
+    s.camp     = GS.CampLocked()
+    s.dps      = zo_floor(dps or 0)
+    s.hps      = zo_floor(hps or 0)
+    s.raw      = zo_floor(raw or 0)
+    s.nameMode = sv.meterNameColor or "default"
+    s.r        = type(color) == "table" and color.r or 1
+    s.g        = type(color) == "table" and color.g or 1
+    s.b        = type(color) == "table" and color.b or 1
+    s.shared   = true
+    return s
 end
 
 local function Pack(s)
@@ -140,7 +174,7 @@ local function Pack(s)
     return { v1, s.ult1, s.ult2, v4, s.dps, s.raw, rgb + effective * 16777216 }
 end
 
-local function Unpack(v1, v2, v3, v4, v5, v6, v7)
+local function Unpack(out, v1, v2, v3, v4, v5, v6, v7)
     v1, v4, v7 = v1 or 0, v4 or 0, v7 or 0
     local ult, rest = Split(v1, 1024)
     local mag; mag, rest = Split(rest, 128)
@@ -151,24 +185,23 @@ local function Unpack(v1, v2, v3, v4, v5, v6, v7)
     local rgb = v7 % 16777216
     local effective = zo_min(zo_floor(v7 / 16777216), 100)
     local raw = v6 or 0
-    return {
-        ult      = ult,
-        ult1     = v2 or 0,
-        ult2     = v3 or 0,
-        cost1    = cost1,
-        cost2    = cost2 % 4096,
-        mag      = zo_min(mag, 100),
-        stam     = zo_min(stam, 100),
-        camp     = camp == 1,
-        dps      = v5 or 0,
-        hps      = zo_floor(raw * effective / 100),
-        raw      = raw,
-        nameMode = NAME_MODE_KEYS[mode] or "default",
-        r        = zo_floor(rgb / 65536) / 255,
-        g        = (zo_floor(rgb / 256) % 256) / 255,
-        b        = (rgb % 256) / 255,
-        shared   = true,
-    }
+    out.ult      = ult
+    out.ult1     = v2 or 0
+    out.ult2     = v3 or 0
+    out.cost1    = cost1
+    out.cost2    = cost2 % 4096
+    out.mag      = zo_min(mag, 100)
+    out.stam     = zo_min(stam, 100)
+    out.camp     = camp == 1
+    out.dps      = v5 or 0
+    out.hps      = zo_floor(raw * effective / 100)
+    out.raw      = raw
+    out.nameMode = NAME_MODE_KEYS[mode] or "default"
+    out.r        = zo_floor(rgb / 65536) / 255
+    out.g        = (zo_floor(rgb / 256) % 256) / 255
+    out.b        = (rgb % 256) / 255
+    out.shared   = true
+    return out
 end
 
 local function Same(a, b)
@@ -209,7 +242,21 @@ local function OnStatus(unitTag, ...)
     if not unitTag or AreUnitsEqual(unitTag, "player") then return end
     local name = GetUnitDisplayName(unitTag)
     if not name or name == "" then return end
-    members[name] = { time = Now(), data = Unpack(...) }
+    local entry = members[name]
+    if not entry then
+        entry = { data = {} }
+        members[name] = entry
+    end
+    entry.time = Now()
+    Unpack(entry.data, ...)
+    if ME.GroupFrames and ME.GroupFrames.MarkDirty then ME.GroupFrames:MarkDirty(unitTag) end
+end
+
+local function PruneMembers()
+    local now = Now()
+    for name, entry in pairs(members) do
+        if now - entry.time > EXPIRE_MS then members[name] = nil end
+    end
 end
 
 function GS:WarnHolder(holder)
@@ -222,6 +269,129 @@ function GS:WarnHolder(holder)
     ME:Chat(ME:ChatPrefix(CHAT_TAG) .. text)
 end
 
+--------------------------------------------------
+-- Raid Layout
+--------------------------------------------------
+function GS.NameHash(name)
+    local hash = 5381
+    name = tostring(name or ""):lower()
+    for i = 1, #name do
+        hash = (hash * 33 + string.byte(name, i)) % HASH_SIZE
+    end
+    if hash == 0 then hash = 1 end
+    return hash
+end
+
+local function PackEntry(token, entry)
+    return token * 33554432 + (entry.column == 2 and 1 or 0) * HASH_SIZE + entry.hash
+end
+
+local function UnpackEntry(value)
+    if not value or value <= 0 then return nil end
+    local token = zo_floor(value / 33554432)
+    local rest = value % 33554432
+    return token, (zo_floor(rest / HASH_SIZE) == 1) and 2 or 1, rest % HASH_SIZE
+end
+
+local function AddEntries(target, token, ...)
+    for i = 1, select("#", ...) do
+        local entryToken, column, hash = UnpackEntry((select(i, ...)))
+        if entryToken == token and hash then target[hash] = column end
+    end
+end
+
+local function NotifyLayout()
+    if ME.GroupFrames and ME.GroupFrames.OnLayoutChanged then ME.GroupFrames:OnLayoutChanged() end
+end
+
+local function IsLeader(unitTag)
+    return unitTag and IsUnitGroupLeader(unitTag)
+end
+
+local function OnLayout(unitTag, header, ...)
+    if not IsLeader(unitTag) or AreUnitsEqual(unitTag, "player") then return end
+    header = header or 0
+    local token = header % TOKEN_SIZE
+    local count = zo_floor(header / TOKEN_SIZE)
+    if count == 0 then
+        layout = nil
+        pendingMore = {}
+        NotifyLayout()
+        return
+    end
+    local columns = {}
+    AddEntries(columns, token, ...)
+    if pendingMore[token] then
+        for hash, column in pairs(pendingMore[token]) do columns[hash] = column end
+    end
+    for key in pairs(pendingMore) do
+        if key ~= token then pendingMore[key] = nil end
+    end
+    layout = { token = token, columns = columns }
+    NotifyLayout()
+end
+
+local function OnLayoutMore(unitTag, ...)
+    if not IsLeader(unitTag) or AreUnitsEqual(unitTag, "player") then return end
+    local first = select(1, ...)
+    local token = UnpackEntry(first)
+    if not token then return end
+    pendingMore[token] = pendingMore[token] or {}
+    AddEntries(pendingMore[token], token, ...)
+    if layout and layout.token == token then
+        AddEntries(layout.columns, token, ...)
+        NotifyLayout()
+    end
+end
+
+function GS:LayoutColumn(displayName)
+    if not layout or not displayName then return nil end
+    return layout.columns[GS.NameHash(displayName)]
+end
+
+function GS:HasLayout()
+    return layout ~= nil
+end
+
+function GS:SendLayout(entries)
+    local lib = Lib()
+    if not lib or not self:IsActive() then return false end
+    layoutToken = layoutToken % (TOKEN_SIZE - 1) + 1
+    local token = layoutToken
+    if not entries or #entries == 0 then
+        layout = nil
+        lib:SendGroupMessage(MESSAGE_LAYOUT, 0)
+        NotifyLayout()
+        return true
+    end
+    local first, more = {}, {}
+    local columns = {}
+    for i = 1, #entries do
+        local entry = entries[i]
+        entry.hash = GS.NameHash(entry.name)
+        columns[entry.hash] = entry.column
+        local packed = PackEntry(token, entry)
+        if #first < LAYOUT_SLOTS_FIRST then
+            first[#first + 1] = packed
+        elseif #more < LAYOUT_SLOTS_MORE then
+            more[#more + 1] = packed
+        end
+    end
+    local header = token + #entries * TOKEN_SIZE
+    lib:SendGroupMessage(MESSAGE_LAYOUT, header, unpack(first))
+    if #more > 0 then lib:SendGroupMessage(MESSAGE_LAYOUT_MORE, unpack(more)) end
+    layout = { token = token, columns = columns }
+    NotifyLayout()
+    return true
+end
+
+function GS:ClearLayout()
+    if self:IsActive() then return self:SendLayout({}) end
+    layout = nil
+    NotifyLayout()
+    return false
+end
+
 function GS:StartChannel()
     if channel then return true end
     local lib = Lib()
@@ -230,6 +400,8 @@ function GS:StartChannel()
     if ok then
         channel = true
         lib:RegisterGroupMessage(MESSAGE_STATUS, OnStatus)
+        lib:RegisterGroupMessage(MESSAGE_LAYOUT, OnLayout)
+        lib:RegisterGroupMessage(MESSAGE_LAYOUT_MORE, OnLayoutMore)
     else
         self:WarnHolder(holder)
     end
@@ -241,9 +413,10 @@ end
 --------------------------------------------------
 function GS:Send(force)
     if not self:IsActive() or not IsUnitGrouped("player") then return end
-    local values = Pack(self:OwnStatus())
     local now = Now()
     local wait = IsUnitInCombat("player") and SEND_COMBAT_MS or SEND_IDLE_MS
+    if not force and now - lastTime < wait then return end
+    local values = Pack(self:OwnStatus())
     local changed = not Same(values, lastSent)
     if not force then
         if changed and now - lastTime < wait then return end
@@ -261,7 +434,14 @@ function GS:UpdateTicking()
     if tick == ticking then return end
     ticking = tick
     if tick then
-        EVENT_MANAGER:RegisterForUpdate(EVENT_NAME .. "Tick", TICK_MS, function() GS:Send() end)
+        EVENT_MANAGER:RegisterForUpdate(EVENT_NAME .. "Tick", TICK_MS, function()
+            pruneCount = pruneCount + 1
+            if pruneCount >= PRUNE_TICKS then
+                pruneCount = 0
+                PruneMembers()
+            end
+            GS:Send()
+        end)
         self:Send(true)
     else
         EVENT_MANAGER:UnregisterForUpdate(EVENT_NAME .. "Tick")
@@ -275,7 +455,13 @@ end
 
 local function OnGroupChanged()
     GS:UpdateTicking()
-    if not IsUnitGrouped("player") then members = {} end
+    if not IsUnitGrouped("player") then
+        members = {}
+        if layout then
+            layout = nil
+            NotifyLayout()
+        end
+    end
 end
 
 --------------------------------------------------

@@ -1,9 +1,10 @@
 ## Title: |cD65AD6MyExtras|r
 ## Author: user|c4F81BD5|r|cC2AA496|r|cDE5B4E2|r
-## Version: 13
+## Version: 15.2
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: MyExtras_SavedVars MyExtras_CharVars
-## DependsOn: LibUser562>=16
+## DependsOn: LibUser562>=21
+## OptionalDependsOn: LibRadialMenu
 
 MyExtras.xml
 MyExtras.lua

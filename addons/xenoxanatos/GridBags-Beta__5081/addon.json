@@ -18,7 +18,7 @@
     "GridBags"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5081/",
-  "fingerprint": "a9f62965f6bfbf93eb561141a403894558008680a5ef6105a381d8e4e112daf6",
+  "fingerprint": "26d576be6c1f6e78ab98d6967a5e3b45fa80961964960df5fab3e3f06b3f3c22",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18669.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18670.jpg",
@@ -32,11 +32,11 @@
   "source_id": "5081",
   "source_url": "https://www.esoui.com/downloads/info5081-GridBagsBeta.html",
   "stats": {
-    "downloads": 0,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 121,
+    "favorites": 1,
+    "monthly_downloads": 105
   },
   "title": "GridBags (Beta)",
-  "updated_at": 1795239596000,
-  "version": "0.15.3-beta.1"
+  "updated_at": 1796003098000,
+  "version": "0.18.2-beta.3"
 }

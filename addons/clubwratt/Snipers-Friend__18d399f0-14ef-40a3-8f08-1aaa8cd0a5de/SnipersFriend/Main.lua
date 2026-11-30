@@ -29,6 +29,9 @@ local function Initialize()
         end
         sv.camera.heightLimitsMigrated = true
     end
+    -- 0.9.0: the ground-target indicator and the aim guide are gone; drop their saved settings.
+    sv.groundTarget = nil
+    sv.aimLine = nil
     SnipersFriend.state.savedVars = sv
 
     SLASH_COMMANDS["/sf"] = SnipersFriend.SlashActions.HandleCommand
@@ -44,19 +47,7 @@ local function Initialize()
 
     EVENT_MANAGER:RegisterForEvent(SnipersFriend.name, EVENT_PLAYER_ACTIVATED, function()
         SnipersFriend.ReticleActions.Initialize()
-        SnipersFriend.GroundTargetActions.Initialize()
-        SnipersFriend.AimLineActions.Initialize()
         SnipersFriend.CameraActions.OnPlayerActivated()
-    end)
-    -- Ground-target indicator: know which abilities are ground-targeted and which was cast last.
-    EVENT_MANAGER:RegisterForEvent(SnipersFriend.name, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function()
-        SnipersFriend.GroundTargetActions.RefreshAbilities()
-    end)
-    EVENT_MANAGER:RegisterForEvent(SnipersFriend.name, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, function()
-        SnipersFriend.GroundTargetActions.RefreshAbilities()
-    end)
-    EVENT_MANAGER:RegisterForEvent(SnipersFriend.name, EVENT_ACTION_SLOT_ABILITY_USED, function(_eventId, slot)
-        SnipersFriend.GroundTargetActions.OnAbilityUsed(slot)
     end)
     EVENT_MANAGER:RegisterForEvent(SnipersFriend.name, EVENT_PLAYER_DEACTIVATED, function()
         SnipersFriend.CameraActions.OnPlayerDeactivated()

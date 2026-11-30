@@ -1,0 +1,933 @@
+local L = LibUser562
+if not L then return end
+
+--------------------------------------------------
+-- Config
+--------------------------------------------------
+L.RAINBOW_COLORS = { "FF2222", "FF9900", "FFEE00", "33DD33", "00CCCC", "3399FF", "BB44EE" }
+
+L.FONT_CHOICES = {
+    { name = "Gamepad Medium",  value = "EsoUI/Common/Fonts/FTN57.otf" },
+    { name = "Gamepad Bold",    value = "EsoUI/Common/Fonts/FTN87.otf" },
+    { name = "Gamepad Light",   value = "EsoUI/Common/Fonts/FTN47.otf" },
+    { name = "Univers Regular", value = "EsoUI/Common/Fonts/Univers57.otf" },
+    { name = "Univers Light",   value = "EsoUI/Common/Fonts/univers55.otf" },
+    { name = "Univers Bold",    value = "EsoUI/Common/Fonts/univers67.otf" },
+    { name = "Prose Antique",   value = "EsoUI/Common/Fonts/ProseAntiquePSMT.otf" },
+    { name = "Trajan Pro",      value = "EsoUI/Common/Fonts/TrajanPro-Regular.otf" },
+    { name = "Handwritten",     value = "EsoUI/Common/Fonts/Handwritten_Bold.otf" },
+    { name = "Arial Narrow",    value = "EsoUI/Common/Fonts/arialn.ttf" },
+    { name = "Consolas",        value = "EsoUI/Common/Fonts/consola.ttf" },
+}
+
+L.WARNING_COLOR = "FF3333"
+
+L.SAVED_ACCOUNT_TIP      = "Account-wide: the same on all your characters."
+L.SAVED_CHARACTER_TIP    = "Per character: set separately on each of your characters."
+L.CHARACTER_SETTINGS_TIP = "On: this character has its own settings. Off: it uses your account settings."
+
+L.CONTACT = {
+    xbox    = "user562",
+    discord = "user562.",
+}
+
+L.MY_ADDONS = {
+    {
+        name        = "MyExtras",
+        title       = "|cD65AD6MyExtras|r",
+        description = "Extra features in one place, like your action bar, trackers, gear tools, trial timer and more.",
+    },
+    {
+        name        = "PvPUA",
+        title       = "|c4F81BDP|r|cC2AA49v|r|cDE5B4EP|r |cFF8800UA!|r",
+        description = "Tells you when something is under attack in Cyrodiil, Imperial City and more.",
+    },
+    {
+        name        = "WhereIsIt",
+        title       = "Where Is It?",
+        description = "Shows where your items and currencies are across your characters, bank, guild banks and houses.",
+    },
+    {
+        name        = "AutoConsume",
+        title       = "AutoConsume",
+        description = "Uses your food and drinks, plus your XP and AP boosts, for you.",
+    },
+    {
+        name        = "VerticalBuffsDebuffs",
+        title       = "VerticalBuffsDebuffs",
+        description = "Shows your buffs and debuffs in vertical lists with timers.",
+    },
+    {
+        name        = "LibUser562",
+        title       = "LibUser562",
+        description = "The settings library these addons use.",
+    },
+}
+
+local BOX_FILL   = "LibUser562/Textures/boxfill.dds"
+local BOX_EDGE   = "LibUser562/Textures/boxedge.dds"
+local BOX_SILVER = 0.55
+local BOX_COORDS = {
+    { 0,    0.25, 0,    0.25 }, { 0.25, 0.75, 0,    0.25 }, { 0.75, 1,    0,    0.25 },
+    { 0,    0.25, 0.25, 0.75 }, { 0.25, 0.75, 0.25, 0.75 }, { 0.75, 1,    0.25, 0.75 },
+    { 0,    0.25, 0.75, 1    }, { 0.25, 0.75, 0.75, 1    }, { 0.75, 1,    0.75, 1    },
+}
+
+local ADDONS_ENTRY_ID = "LibUser562_Addons"
+local WHATS_NEW_ICON  = "EsoUI/Art/AnnounceWindow/gamepad/gp_announcement_Icon.dds"
+local MANAGE_SCENE    = "gamepad_addons"
+
+local STATUS_INSTALLED = "|c33DD33Installed|r"
+local STATUS_OFF       = "|cFFAA33Turned Off|r"
+local STATUS_MISSING   = "|c8C8C8CNot Installed|r"
+
+--------------------------------------------------
+-- Copies
+--------------------------------------------------
+function L.CopyValue(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for k, v in pairs(value) do copy[k] = v end
+    return copy
+end
+
+function L.DeepCopy(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for k, v in pairs(value) do copy[k] = L.DeepCopy(v) end
+    return copy
+end
+
+local CopyValue = L.CopyValue
+local DeepCopy = L.DeepCopy
+
+--------------------------------------------------
+-- Text
+--------------------------------------------------
+function L.RainbowText(text)
+    text = tostring(text or "")
+    local out = {}
+    local idx = 1
+    for ch in string.gmatch(text, "[%z\1-\127\194-\244][\128-\191]*") do
+        if ch == " " then
+            out[#out + 1] = ch
+        else
+            out[#out + 1] = "|c" .. L.RAINBOW_COLORS[((idx - 1) % #L.RAINBOW_COLORS) + 1] .. ch .. "|r"
+            idx = idx + 1
+        end
+    end
+    return table.concat(out)
+end
+
+function L.Colored(hex, text)
+    return "|c" .. tostring(hex) .. tostring(text or "") .. "|r"
+end
+
+function L.Warning(text)
+    return L.Colored(L.WARNING_COLOR, text)
+end
+
+function L:Icon(texture)
+    if type(texture) ~= "string" or texture == "" then return "" end
+    return zo_iconFormat(texture, "100%", "100%") .. " "
+end
+
+--------------------------------------------------
+-- Chat
+--------------------------------------------------
+local function ShowOnScreenChat(text)
+    local chat = GAMEPAD_CHAT_SYSTEM
+    local container = chat and chat.primaryContainer
+    if not (container and container.currentBuffer and container.AddMessageToWindow) then return end
+    local window = container.currentBuffer:GetParent()
+    if not window then return end
+    local category = CHAT_CATEGORY_SYSTEM or 0
+    if IsChatContainerTabCategoryEnabled and window.tab and window.tab.index
+        and IsChatContainerTabCategoryEnabled(container.id, window.tab.index, category) then
+        return
+    end
+    container:AddMessageToWindow(window, text, 1, 1, 1, category)
+    if container.windowContainer and container.windowContainer.SetHidden then
+        container.windowContainer:SetHidden(false)
+    end
+    if chat.StartVisibilityTimer then chat:StartVisibilityTimer() end
+end
+
+function L:Chat(text)
+    if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
+        CHAT_ROUTER:AddSystemMessage(text)
+    elseif CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then
+        CHAT_SYSTEM:AddMessage(text)
+    else
+        d(text)
+        return
+    end
+    pcall(ShowOnScreenChat, text)
+end
+
+--------------------------------------------------
+-- Game Calls
+--------------------------------------------------
+function L:CallGame(name, ...)
+    if IsPrivateFunction and IsPrivateFunction(name) then return false end
+    if IsProtectedFunction and IsProtectedFunction(name) then
+        if type(CallSecureProtected) ~= "function" then return false end
+        local ok, done = pcall(CallSecureProtected, name, ...)
+        return ok and done ~= false
+    end
+    local fn = rawget(_G, name)
+    if type(fn) ~= "function" then return false end
+    return (pcall(fn, ...))
+end
+
+--------------------------------------------------
+-- Round Box
+--------------------------------------------------
+local RoundBox = {}
+RoundBox.__index = RoundBox
+
+local function BoxPieces(name, parent, file, level)
+    local pieces = {}
+    for i = 1, #BOX_COORDS do
+        local piece = WINDOW_MANAGER:CreateControl(name .. i, parent, CT_TEXTURE)
+        local c = BOX_COORDS[i]
+        piece:SetTexture(file)
+        piece:SetTextureCoords(c[1], c[2], c[3], c[4])
+        piece:SetDrawLevel(level)
+        pieces[i] = piece
+    end
+    return pieces
+end
+
+local function PlacePieces(pieces, box, r)
+    for i = 1, #pieces do pieces[i]:ClearAnchors() end
+    pieces[1]:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
+    pieces[1]:SetDimensions(r, r)
+    pieces[3]:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
+    pieces[3]:SetDimensions(r, r)
+    pieces[7]:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
+    pieces[7]:SetDimensions(r, r)
+    pieces[9]:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
+    pieces[9]:SetDimensions(r, r)
+    pieces[2]:SetAnchor(TOPLEFT, box, TOPLEFT, r, 0)
+    pieces[2]:SetAnchor(BOTTOMRIGHT, box, TOPRIGHT, -r, r)
+    pieces[8]:SetAnchor(TOPLEFT, box, BOTTOMLEFT, r, -r)
+    pieces[8]:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -r, 0)
+    pieces[4]:SetAnchor(TOPLEFT, box, TOPLEFT, 0, r)
+    pieces[4]:SetAnchor(BOTTOMRIGHT, box, BOTTOMLEFT, r, -r)
+    pieces[6]:SetAnchor(TOPLEFT, box, TOPRIGHT, -r, r)
+    pieces[6]:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -r)
+    pieces[5]:SetAnchor(TOPLEFT, box, TOPLEFT, r, r)
+    pieces[5]:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -r, -r)
+end
+
+local function TintPieces(pieces, r, g, b, a)
+    for i = 1, #pieces do pieces[i]:SetColor(r, g, b, a) end
+end
+
+function L:CreateRoundBox(name, parent, level)
+    level = level or 0
+    local control = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
+    local box = setmetatable({ control = control, corner = 0 }, RoundBox)
+    box.fill = BoxPieces(name .. "Fill", control, BOX_FILL, level)
+    box.edge = BoxPieces(name .. "Edge", control, BOX_EDGE, level + 1)
+    TintPieces(box.edge, BOX_SILVER, BOX_SILVER, BOX_SILVER, 1)
+    box:SetCorner(12)
+    return box
+end
+
+function RoundBox:SetCorner(r)
+    r = math.max(2, zo_floor(r))
+    if r == self.corner then return end
+    self.corner = r
+    PlacePieces(self.fill, self.control, r)
+    PlacePieces(self.edge, self.control, r)
+end
+
+function RoundBox:SetFillColor(r, g, b, a)
+    TintPieces(self.fill, r, g, b, a)
+end
+
+function RoundBox:SetEdgeColor(r, g, b, a)
+    TintPieces(self.edge, r, g, b, a)
+end
+
+function RoundBox:SetHidden(hidden)
+    self.control:SetHidden(hidden)
+end
+
+--------------------------------------------------
+-- HUD
+--------------------------------------------------
+local hudState = { hud = false, hudui = false }
+local hudWatchers = {}
+local hudHooked = {}
+
+local function HookHud()
+    if not SCENE_MANAGER then return end
+    local names = { "hud", "hudui" }
+    for i = 1, #names do
+        local sceneName = names[i]
+        local scene = not hudHooked[sceneName] and SCENE_MANAGER:GetScene(sceneName)
+        if scene then
+            hudHooked[sceneName] = true
+            hudState[sceneName] = scene:IsShowing()
+            scene:RegisterCallback("StateChange", function(_, newState)
+                hudState[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
+                for j = 1, #hudWatchers do pcall(hudWatchers[j]) end
+            end)
+        end
+    end
+end
+
+function L:IsHudShowing()
+    HookHud()
+    return hudState.hud or hudState.hudui
+end
+
+function L:WatchHud(callback)
+    HookHud()
+    if type(callback) == "function" then hudWatchers[#hudWatchers + 1] = callback end
+end
+
+--------------------------------------------------
+-- Accounts
+--------------------------------------------------
+local function PlainAccount(name)
+    local plain = tostring(name or "")
+    plain = plain:gsub("^@", "")
+    plain = plain:gsub("%s", "")
+    return plain:lower()
+end
+
+function L:IsAllowedAccount(list)
+    if type(list) ~= "table" then return true end
+    if type(GetDisplayName) ~= "function" then return false end
+    local mine = PlainAccount(GetDisplayName())
+    if mine == "" then return false end
+    for i = 1, #list do
+        if PlainAccount(list[i]) == mine then return true end
+    end
+    return false
+end
+
+--------------------------------------------------
+-- Main Menu
+--------------------------------------------------
+local function EntryText(entry)
+    local text = entry.text
+    if (text == nil or text == "") and entry.data then text = entry.data.name end
+    if type(text) == "function" then text = text() end
+    return text
+end
+
+local function AddonsEntryIndex()
+    for i = 1, #ZO_MENU_ENTRIES do
+        if ZO_MENU_ENTRIES[i].id == ADDONS_ENTRY_ID then return i end
+    end
+    local title = GetString(SI_GAME_MENU_ADDONS)
+    for i = 1, #ZO_MENU_ENTRIES do
+        local entry = ZO_MENU_ENTRIES[i]
+        if type(entry.subMenu) == "table" and EntryText(entry) == title then return i end
+    end
+    return nil
+end
+
+function L:KeepBeforeAddons(entryId)
+    if type(ZO_MENU_ENTRIES) ~= "table" then return end
+    local own
+    for i = 1, #ZO_MENU_ENTRIES do
+        if ZO_MENU_ENTRIES[i].id == entryId then own = i break end
+    end
+    if not own then return end
+    local addons = AddonsEntryIndex()
+    if not addons or own == addons - 1 then return end
+    local entry = table.remove(ZO_MENU_ENTRIES, own)
+    if own < addons then addons = addons - 1 end
+    table.insert(ZO_MENU_ENTRIES, addons, entry)
+    if MAIN_MENU_GAMEPAD and MAIN_MENU_GAMEPAD.UpdateEntryEnabledStates then
+        MAIN_MENU_GAMEPAD:UpdateEntryEnabledStates()
+    end
+end
+
+function L:KeepBeforeAddonsSoon(entryId)
+    zo_callLater(function() zo_callLater(function() L:KeepBeforeAddons(entryId) end, 0) end, 0)
+end
+
+local watchedEntries = {}
+
+function L:WatchMainMenu(entryId)
+    if watchedEntries[entryId] or not MAIN_MENU_GAMEPAD_SCENE then return end
+    watchedEntries[entryId] = true
+    MAIN_MENU_GAMEPAD_SCENE:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_SHOWING then L:KeepBeforeAddonsSoon(entryId) end
+    end)
+end
+
+--------------------------------------------------
+-- Scopes
+--------------------------------------------------
+local Scope = {}
+Scope.__index = Scope
+
+function L:NewScope(owner, charKey, legacyKey)
+    local scope = setmetatable({
+        owner     = owner,
+        charKey   = charKey,
+        legacyKey = legacyKey,
+        defaults  = {},
+        groups    = {},
+    }, Scope)
+    scope.proxy = setmetatable({}, {
+        __index    = function(_, key) return scope:Store(key)[key] end,
+        __newindex = function(_, key, value) scope:Store(key)[key] = value end,
+    })
+    return scope
+end
+
+function Scope:AddDefaults(list, group)
+    local owner = self.owner
+    for key, value in pairs(list) do
+        if owner.pendingKeys then owner.pendingKeys[#owner.pendingKeys + 1] = { key = key, scope = self } end
+        self.defaults[key] = value
+        owner.defaults[key] = value
+        local keyGroup = group
+        if type(group) == "function" then keyGroup = group(key) end
+        self.groups[key] = keyGroup
+    end
+end
+
+function Scope:Flags()
+    local cv = self.owner.charVariables
+    if not cv then return nil end
+    local name = self.charKey .. "Scopes"
+    if type(cv[name]) ~= "table" then
+        cv[name] = {}
+        if self.legacyKey and cv[self.legacyKey] == true then cv[name].all = true end
+    end
+    return cv[name]
+end
+
+function Scope:UsesCharacter(group)
+    if not group then return false end
+    local flags = self:Flags()
+    if not flags then return false end
+    if flags[group] ~= nil then return flags[group] == true end
+    return flags.all == true
+end
+
+function Scope:CharTable()
+    local cv = self.owner.charVariables
+    if type(cv[self.charKey]) ~= "table" then cv[self.charKey] = {} end
+    local settings = cv[self.charKey]
+    if type(settings.seededGroups) ~= "table" then settings.seededGroups = {} end
+    return settings
+end
+
+function Scope:Seed(group)
+    local settings = self:CharTable()
+    local account = self.owner.savedVariables or {}
+    for key, keyGroup in pairs(self.groups) do
+        if keyGroup == group then
+            local value = account[key]
+            if value == nil then value = self.defaults[key] end
+            settings[key] = CopyValue(value)
+        end
+    end
+    settings.seededGroups[group] = true
+end
+
+function Scope:Store(key)
+    local owner = self.owner
+    local group = self.groups[key]
+    if group and owner.charVariables and self:UsesCharacter(group) then
+        local settings = self:CharTable()
+        if not (settings.seeded or settings.seededGroups[group]) then self:Seed(group) end
+        if settings[key] == nil and self.defaults[key] ~= nil then
+            local value = owner.savedVariables and owner.savedVariables[key]
+            if value == nil then value = self.defaults[key] end
+            settings[key] = CopyValue(value)
+        end
+        return settings
+    end
+    return owner.savedVariables
+end
+
+function Scope:SetUsesCharacter(group, value)
+    local flags = self:Flags()
+    if not flags or not group then return end
+    value = value == true
+    flags[group] = value
+    if value then
+        local settings = self:CharTable()
+        if not (settings.seeded or settings.seededGroups[group]) then self:Seed(group) end
+    end
+end
+
+function Scope:Settings()
+    return self.proxy
+end
+
+function Scope:ResetSkipKeys()
+    local keys = {}
+    for key, group in pairs(self.groups) do
+        if group and self:UsesCharacter(group) then keys[#keys + 1] = key end
+    end
+    return keys
+end
+
+function Scope:ResetCharacter()
+    if not self.owner.charVariables then return end
+    local settings = self:CharTable()
+    for key, group in pairs(self.groups) do
+        if group and self:UsesCharacter(group) then
+            settings[key] = CopyValue(self.defaults[key])
+        end
+    end
+end
+
+--------------------------------------------------
+-- Addon Kit
+--------------------------------------------------
+local Kit = {}
+
+function Kit:AccentHex()
+    local sv = self.savedVariables
+    if sv and sv.settingsHighlight == "Custom" and type(sv.settingsHighlightColor) == "table" then
+        local c = sv.settingsHighlightColor
+        return ZO_ColorDef:New(c.r or 1, c.g or 1, c.b or 1):ToHex()
+    end
+    local color = GetAllianceColor(GetUnitAlliance("player"))
+    if color then return color:ToHex() end
+    return "FFFFFF"
+end
+
+function Kit:Accent(text)
+    return L.Colored(self:AccentHex(), text)
+end
+
+function Kit:Title()
+    return self:Accent(self.displayName or self.name)
+end
+
+function Kit:Icon(texture)
+    return L:Icon(texture)
+end
+
+function Kit:Chat(text)
+    L:Chat(text)
+end
+
+function Kit:ChatPrefix(feature, icon)
+    local prefix = self:Accent(self.displayName or self.name)
+    if feature and feature ~= "" then prefix = prefix .. " [" .. L:Icon(icon) .. feature .. "]" end
+    return prefix .. ": "
+end
+
+function Kit:CallGame(name, ...)
+    return L:CallGame(name, ...)
+end
+
+function Kit:CreateRoundBox(name, parent, level)
+    return L:CreateRoundBox(name, parent, level)
+end
+
+function Kit:ApplyStretch(control, percent, originX, originY)
+    L:ApplyStretch(control, percent, originX, originY)
+end
+
+function Kit:RegisterFeature(feature)
+    self.features[#self.features + 1] = feature
+    local owned, seen = {}, {}
+    for i = 1, #self.pendingKeys do
+        local entry = self.pendingKeys[i]
+        if not seen[entry.key] then
+            seen[entry.key] = true
+            owned[#owned + 1] = entry
+        end
+    end
+    if type(feature.defaults) == "table" then
+        for key, value in pairs(feature.defaults) do
+            self.defaults[key] = value
+            if not seen[key] then
+                seen[key] = true
+                owned[#owned + 1] = { key = key }
+            end
+        end
+    end
+    feature.savedKeys = owned
+    self.pendingKeys = {}
+    if type(feature.charDefaults) == "table" then
+        for key, value in pairs(feature.charDefaults) do
+            self.charDefaults[key] = value
+        end
+    end
+end
+
+function Kit:CallFeatures(method, ...)
+    for _, feature in ipairs(self.features) do
+        if type(feature[method]) == "function" then
+            pcall(feature[method], feature, ...)
+        end
+    end
+end
+
+function Kit:NewScope(charKey, legacyKey)
+    return L:NewScope(self, charKey, legacyKey)
+end
+
+function Kit:CharacterOption(scope, group, onChange)
+    local addon = self
+    return {
+        type    = "toggle",
+        name    = "Character Settings",
+        tooltip = L.CHARACTER_SETTINGS_TIP,
+        getFunc = function() return scope:UsesCharacter(group) end,
+        setFunc = function(val)
+            scope:SetUsesCharacter(group, val)
+            if onChange then onChange() end
+            local panel = addon.settingsPanel
+            if panel and panel.Refresh then panel:Refresh() end
+        end,
+    }
+end
+
+function Kit:SavedTip(scope, group)
+    if scope:UsesCharacter(group) then return L.SAVED_CHARACTER_TIP end
+    return L.SAVED_ACCOUNT_TIP
+end
+
+function Kit:PanelCall(method)
+    local panel = self.settingsPanel
+    if panel and panel[method] then panel[method](panel) end
+end
+
+function Kit:ResetSettings()
+    if not self.savedVariables then return end
+    local skip = {}
+    for _, feature in ipairs(self.features) do
+        if type(feature.ResetSkipKeys) == "function" then
+            local ok, keys = pcall(feature.ResetSkipKeys, feature)
+            if ok and type(keys) == "table" then
+                for i = 1, #keys do skip[keys[i]] = true end
+            end
+        end
+    end
+    for key, value in pairs(self.defaults) do
+        if not skip[key] then self.savedVariables[key] = CopyValue(value) end
+    end
+    self.savedVariables.settingsLastPage = nil
+    self:CallFeatures("OnReset")
+    self:PanelCall("ApplyTextSize")
+    self:PanelCall("ApplyFont")
+    self:PanelCall("ApplyOpacity")
+    self:PanelCall("ApplyAccent")
+end
+
+--------------------------------------------------
+-- Saved Versions
+--------------------------------------------------
+local function FeatureIds(addon)
+    local ids = {}
+    for name, value in pairs(addon) do
+        if type(value) == "table" and type(name) == "string" then
+            local current = ids[value]
+            if not current or name < current then ids[value] = name end
+        end
+    end
+    return ids
+end
+
+local function ResetAccountKeys(addon, keys)
+    local sv = addon.savedVariables
+    for i = 1, #keys do
+        local key = keys[i].key
+        local default = addon.defaults[key]
+        if default ~= nil then sv[key] = DeepCopy(default) end
+    end
+end
+
+local function ResetCharacterKeys(cv, feature)
+    local keys = feature.savedKeys or {}
+    for i = 1, #keys do
+        local entry = keys[i]
+        local scope = entry.scope
+        if scope then
+            local settings = cv[scope.charKey]
+            if type(settings) == "table" and settings[entry.key] ~= nil then
+                settings[entry.key] = DeepCopy(scope.defaults[entry.key])
+            end
+        end
+    end
+    if type(feature.charDefaults) == "table" then
+        for key, value in pairs(feature.charDefaults) do cv[key] = DeepCopy(value) end
+    end
+    if type(feature.charTables) == "table" then
+        for i = 1, #feature.charTables do cv[feature.charTables[i]] = nil end
+    end
+end
+
+function Kit:CheckSavedVersions()
+    local sv, cv = self.savedVariables, self.charVariables
+    if not sv then return end
+    if type(sv.savedVersions) ~= "table" then sv.savedVersions = {} end
+    if cv and type(cv.savedVersions) ~= "table" then cv.savedVersions = {} end
+    local accountSeen, charSeen = sv.savedVersions, cv and cv.savedVersions
+
+    local coreVersion = self.settingsVersion or 1
+    if accountSeen.Settings ~= coreVersion then
+        local coreKeys = {}
+        for i = 1, #(self.coreKeys or {}) do coreKeys[i] = { key = self.coreKeys[i] } end
+        ResetAccountKeys(self, coreKeys)
+        accountSeen.Settings = coreVersion
+    end
+
+    local ids = FeatureIds(self)
+    for _, feature in ipairs(self.features) do
+        local id = ids[feature]
+        if id then
+            local version = feature.savedVersion or 1
+            if accountSeen[id] ~= version then
+                ResetAccountKeys(self, feature.savedKeys or {})
+                accountSeen[id] = version
+            end
+            if charSeen and charSeen[id] ~= version then
+                ResetCharacterKeys(cv, feature)
+                charSeen[id] = version
+            end
+        end
+    end
+end
+
+--------------------------------------------------
+-- What's New
+--------------------------------------------------
+local function WhatsNewText(addon)
+    local message = addon.whatsNew and addon.whatsNew.message
+    if type(message) == "function" then message = message() end
+    return tostring(message or "")
+end
+
+function Kit:MarkWhatsNewSeen()
+    local sv = self.savedVariables
+    if sv and self.whatsNew then sv.whatsNewSeen = self.whatsNew.version end
+end
+
+function Kit:ShowWhatsNew()
+    local info = self.whatsNew
+    if type(info) ~= "table" then return end
+    local addon = self
+    local panel = self.settingsPanel
+    if panel and panel.ShowNotice then
+        local shown = panel:ShowNotice({
+            heading = info.heading or "What's New",
+            text    = function() return WhatsNewText(addon) end,
+            delay       = info.delay,
+            onlyConfirm = info.onlyConfirm ~= false,
+            onClose     = function() addon:MarkWhatsNewSeen() end,
+        })
+        if shown then return end
+    end
+    if not ZO_Dialogs_RegisterCustomDialog then return end
+    local dialogName = string.upper(tostring(self.name)) .. "_WHATS_NEW"
+    if not self.whatsNewDialog then
+        self.whatsNewDialog = true
+        ZO_Dialogs_RegisterCustomDialog(dialogName, {
+            canQueue    = true,
+            gamepadInfo = { dialogType = GAMEPAD_DIALOGS and GAMEPAD_DIALOGS.BASIC },
+            title       = { text = function() return addon:Title() end },
+            mainText    = { text = function() return WhatsNewText(addon) end },
+            buttons     = {
+                { keybind = "DIALOG_PRIMARY", text = SI_OK, callback = function() addon:MarkWhatsNewSeen() end },
+            },
+        })
+    end
+    if ZO_Dialogs_ShowGamepadDialog then
+        ZO_Dialogs_ShowGamepadDialog(dialogName)
+    elseif ZO_Dialogs_ShowPlatformDialog then
+        ZO_Dialogs_ShowPlatformDialog(dialogName)
+    elseif ZO_Dialogs_ShowDialog then
+        ZO_Dialogs_ShowDialog(dialogName)
+    end
+end
+
+function Kit:OpenWhatsNew()
+    local info = self.whatsNew
+    local panel = self.settingsPanel
+    if type(info) ~= "table" or not (panel and panel.ShowNotice) then return end
+    local addon = self
+    self.keepPage = true
+    panel:ShowNotice({
+        heading     = info.heading or "What's New",
+        text        = function() return WhatsNewText(addon) end,
+        onlyConfirm = info.onlyConfirm ~= false,
+        now         = true,
+        onClose     = function() addon:MarkWhatsNewSeen() end,
+    })
+end
+
+function Kit:WhatsNewMenu(icon)
+    local addon = self
+    return {
+        type    = "submenu",
+        name    = "What's New",
+        icon    = icon or WHATS_NEW_ICON,
+        tooltip = "What changed in this version. Open it any time to read it again.",
+        options = {
+            {
+                type       = "button",
+                name       = "Read What's New",
+                buttonText = "Open",
+                tooltip    = "Opens the What's New message for this version.",
+                func       = function() addon:OpenWhatsNew() end,
+            },
+        },
+    }
+end
+
+function Kit:WhatsNewCheck()
+    local info = self.whatsNew
+    local sv = self.savedVariables
+    if not sv or type(info) ~= "table" or type(info.version) ~= "string" or info.version == "" then return end
+    if self.freshInstall then
+        self:MarkWhatsNewSeen()
+        return
+    end
+    if sv.whatsNewSeen == info.version then return end
+    self:ShowWhatsNew()
+end
+
+function Kit:StartWhatsNew()
+    local addon = self
+    local eventName = tostring(self.name) .. "_LibUser562WhatsNew"
+    EVENT_MANAGER:RegisterForEvent(eventName, EVENT_PLAYER_ACTIVATED, function()
+        EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_PLAYER_ACTIVATED)
+        addon:WhatsNewCheck()
+    end)
+end
+
+--------------------------------------------------
+-- Info Page
+--------------------------------------------------
+local function PlainName(text)
+    local plain = tostring(text or "")
+    plain = plain:gsub("|c%x%x%x%x%x%x", "")
+    plain = plain:gsub("|r", "")
+    plain = plain:gsub("[^%w]", "")
+    return plain:lower()
+end
+
+local function FindAddOn(entry)
+    if type(GetAddOnManager) ~= "function" then return nil end
+    local manager = GetAddOnManager()
+    if not manager then return nil end
+    local wantName, wantTitle = PlainName(entry.name), PlainName(entry.title)
+    for i = 1, manager:GetNumAddOns() do
+        local name, title, _, _, enabled = manager:GetAddOnInfo(i)
+        if PlainName(name) == wantName or PlainName(title) == wantTitle then
+            return title, enabled == true
+        end
+    end
+    return nil
+end
+
+local function ManageAvailable()
+    if type(DoesPlatformSupportModBrowser) ~= "function" or not DoesPlatformSupportModBrowser() then return false end
+    if type(AreUserAddOnsSupported) == "function" and not AreUserAddOnsSupported() then return false end
+    return SCENE_MANAGER:GetScene(MANAGE_SCENE) ~= nil
+end
+
+local function OpenManage()
+    if not ManageAvailable() then return end
+    SCENE_MANAGER:Push(MANAGE_SCENE)
+end
+
+local function AddOnRow(addon, entry)
+    local function State()
+        if entry.name == addon.name then return "installed", addon:Title() end
+        local title, enabled = FindAddOn(entry)
+        if not title then return "missing", entry.title end
+        if title == "" then title = entry.title end
+        return enabled and "installed" or "off", title
+    end
+
+    local function Action()
+        local state = State()
+        if state == "off" and ManageAvailable() then
+            return OpenManage, "Manage My Add-Ons"
+        end
+        return nil
+    end
+
+    local row = {
+        type       = "button",
+        name       = function()
+            local state, title = State()
+            if state == "missing" then return title .. "   " .. STATUS_MISSING end
+            if state == "off" then return title .. "   " .. STATUS_OFF end
+            return title .. "   " .. STATUS_INSTALLED
+        end,
+        buttonText = function()
+            local _, text = Action()
+            return text
+        end,
+        tooltip    = function()
+            local state = State()
+            if state == "off" and ManageAvailable() then
+                return entry.description .. "\n\nManage My Add-Ons opens so you can turn it back on."
+            end
+            return entry.description
+        end,
+    }
+    return setmetatable(row, {
+        __index = function(_, key)
+            if key == "func" then return (Action()) end
+        end,
+    })
+end
+
+function Kit:InfoMenu(icon)
+    local options = {
+        { type = "header", name = "Contact" },
+        {
+            type = "button",
+            name = "Xbox: " .. L.CONTACT.xbox,
+        },
+        {
+            type    = "button",
+            name    = "Discord: " .. L.CONTACT.discord,
+            tooltip = "The period at the end is part of the name.",
+        },
+        { type = "header", name = "My Addons" },
+    }
+    for i = 1, #L.MY_ADDONS do
+        options[#options + 1] = AddOnRow(self, L.MY_ADDONS[i])
+    end
+    return {
+        type    = "submenu",
+        name    = "Info",
+        icon    = icon or self.infoIcon,
+        tooltip = "How to contact me, plus my other addons.",
+        options = options,
+    }
+end
+
+--------------------------------------------------
+-- API
+--------------------------------------------------
+function L:MakeAddon(addon)
+    if type(addon) ~= "table" then return addon end
+    addon.defaults      = addon.defaults or {}
+    addon.charDefaults  = addon.charDefaults or {}
+    addon.features      = addon.features or {}
+    addon.pendingKeys   = addon.pendingKeys or {}
+    for name, fn in pairs(Kit) do
+        if addon[name] == nil then addon[name] = fn end
+    end
+    if addon.SAVED_ACCOUNT_TIP == nil then addon.SAVED_ACCOUNT_TIP = L.SAVED_ACCOUNT_TIP end
+    if addon.SAVED_CHARACTER_TIP == nil then addon.SAVED_CHARACTER_TIP = L.SAVED_CHARACTER_TIP end
+    if addon.CHARACTER_SETTINGS_TIP == nil then addon.CHARACTER_SETTINGS_TIP = L.CHARACTER_SETTINGS_TIP end
+    if addon.FONT_CHOICES == nil then addon.FONT_CHOICES = L.FONT_CHOICES end
+    if addon.RainbowText == nil then addon.RainbowText = L.RainbowText end
+    return addon
+end

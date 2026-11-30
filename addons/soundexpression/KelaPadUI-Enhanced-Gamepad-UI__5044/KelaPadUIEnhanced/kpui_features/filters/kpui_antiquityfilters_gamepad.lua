@@ -10,7 +10,7 @@ local function AnySelected(values)
     return next(values) ~= nil
 end
 
-function KelaAntiquityFiltersActive()
+local function KelaAntiquityFiltersActive()
     return filters.text ~= "" or AnySelected(filters.difficulty) or AnySelected(filters.rarity)
         or AnySelected(filters.type) or AnySelected(filters.lead) or AnySelected(filters.recovered)
         or AnySelected(filters.codex)
@@ -58,7 +58,7 @@ local function FragmentMatches(item, needle)
     return LeadStatusMatches(item)
 end
 
-function KelaAntiquityMatchesFilters(antiquityData, setData)
+local function KelaAntiquityMatchesFilters(antiquityData, setData)
     if not KelaAntiquityFiltersActive() or not IsInGamepadPreferredMode() then return true end
     local target = setData or antiquityData
     if not target then return true end
@@ -87,7 +87,7 @@ function KelaAntiquityMatchesFilters(antiquityData, setData)
     return AnyChild(setData, function(item) return FragmentMatches(item, fragmentNeedle) end)
 end
 
-function KelaFilterAntiquityScrollData(listObject)
+local function KelaFilterAntiquityScrollData(listObject)
     if not KelaAntiquityFiltersActive() or not IsInGamepadPreferredMode() then return end
     local listControl = listObject:GetListControl()
     if not listControl then return end
@@ -174,7 +174,7 @@ end
 
 local function RegisterDialog()
     local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
-    KelaRegisterGamepadDialog(DIALOG_NAME,
+    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
     {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         title = { text = KELA_ANTIQUITY_FILTER_TITLE },
@@ -268,7 +268,7 @@ local function RegisterDialog()
             dialog:setupFunc()
         end,
         parametricList = {}, blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(DIALOG_NAME),
+        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
     })
 end
 
@@ -276,7 +276,7 @@ local function AddKeybind(descriptor)
     if not descriptor or descriptor.kelaAntiquityFilterKeybindAdded then return end
     table.insert(descriptor,
     {
-        order = 40, keybind = kpuiConst.GamepadFilterKeybind,
+        order = 40, keybind = KelaPadUI.Const.GamepadFilterKeybind,
         name = function()
             local label = GetString(KELA_ANTIQUITY_FILTER_TITLE)
             return KelaAntiquityFiltersActive() and (label .. " *") or label
@@ -301,7 +301,7 @@ local function AddCategoryKeybinds(screen)
     AddKeybind(screen.subcategoryList and screen.subcategoryList.keybindStripDescriptor)
 end
 
-function KelaSetupAntiquityFilters()
+function KelaPadUI.SetupAntiquityFilters()
     if initialized or not ANTIQUITY_DATA_MANAGER or not ZO_AntiquityJournalGamepad or not ZO_AntiquityJournalListGamepad then return end
     initialized = true
     ZO_PreHook(ZO_AntiquityJournalListGamepad, "CommitScrollList", KelaFilterAntiquityScrollData)

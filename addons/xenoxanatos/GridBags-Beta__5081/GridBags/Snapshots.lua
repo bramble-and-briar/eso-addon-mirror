@@ -1,5 +1,6 @@
-GridBagsSnapshots = {}
-local S = GridBagsSnapshots
+local GridBags = GridBags
+GridBags.Snapshots = {}
+local S = GridBags.Snapshots
 local UPDATE = "GridBagsSnapshotUpdate"
 local BANK_KEY = "@account-bank"
 
@@ -25,13 +26,13 @@ local function CaptureBags(bags)
                     equipSlot = bag == BAG_WORN and slot or nil,
                     uid = Id64ToString(GetItemUniqueId(bag, slot)), maxStack = maxStack,
                     bound = IsItemBound(bag, slot),
-                    deconstruction = bag ~= BAG_WORN and GridBagsGearRouting:Observe(bag,slot,GetItemLink(bag,slot)) or nil }
+                    deconstruction = bag ~= BAG_WORN and GridBags.GearRouting:Observe(bag,slot,GetItemLink(bag,slot)) or nil }
                 sources[#sources + 1] = { bag = bag, slot = slot }
             end
         end
     end
     local record = { items = items, capacity = capacity, used = used, updatedAt = GetTimeStamp() }
-    GridBagsSnapshotFilters:Enrich(record, sources)
+    GridBags.SnapshotFilters:Enrich(record, sources)
     return record
 end
 
@@ -56,40 +57,38 @@ function S:Initialize(owner)
     for _, name in ipairs({ "EVENT_RECIPE_LEARNED", "EVENT_SKILL_POINTS_CHANGED", "EVENT_SKILL_RESPEC_RESULT", "EVENT_SKILL_RANK_UPDATE" }) do
       if _G[name] then
         EVENT_MANAGER:RegisterForEvent("GridBagsCraftingScan", _G[name], function()
-            GridBagsCrafting.recipeCache = nil; GridBagsCrafting.skillFrame = nil; self:QueueCapture()
+            GridBags.Crafting.recipeCache = nil; GridBags.Crafting.skillFrame = nil; self:QueueCapture()
         end)
       end
     end
-    if EVENT_MONEY_UPDATE then
-        EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_MONEY_UPDATE, function()
-            self:QueueCapture(); owner:QueueRefresh()
-        end)
-    end
-    if EVENT_BANKED_MONEY_UPDATE then
-        EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_BANKED_MONEY_UPDATE, function()
-            self:CaptureBank(); owner:QueueRefresh()
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_MONEY_UPDATE, function()
+        self:QueueCapture(); owner:QueueRefresh()
+    end)
+    EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_BANKED_MONEY_UPDATE, function()
+        self:CaptureBank(); owner:QueueRefresh()
+    end)
     EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_PLAYER_ACTIVATED, function()
-        GridBagsCrafting.recipeCache = nil
-        GridBagsCrafting.skillFrame = nil
+        GridBags.Crafting.recipeCache = nil
+        GridBags.Crafting.skillFrame = nil
         self.ready = true
         self.pending = false
-        GridBagsSnapshotFilters.cache = {}
+        GridBags.SnapshotFilters.cache = {}
         self:Capture()
         owner:QueueRefresh()
     end)
     EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_PLAYER_DEACTIVATED, function()
-        GridBagsSnapshotFilters.cache = {}
+        GridBags.SnapshotFilters.cache = {}
         self:Capture()
         self.ready = false
         self.pending = false
         EVENT_MANAGER:UnregisterForUpdate(UPDATE)
     end)
-    EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag)
-        if bag == BAG_BACKPACK or bag == BAG_WORN then self:QueueCapture() end
-        if bag == BAG_BANK or bag == BAG_SUBSCRIBER_BANK then self:CaptureBank() end
-    end)
+    GridBags.RegisterBagEvent("GridBagsSnapshots", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+        self:QueueCapture()
+    end, BAG_BACKPACK, BAG_WORN)
+    GridBags.RegisterBagEvent("GridBagsSnapshots", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+        self:CaptureBank()
+    end, BAG_BANK, BAG_SUBSCRIBER_BANK)
     EVENT_MANAGER:RegisterForEvent("GridBagsSnapshots", EVENT_INVENTORY_FULL_UPDATE, function()
         self:QueueCapture(); self:CaptureBank()
     end)
@@ -128,13 +127,14 @@ function S:Capture()
     record.equipment = CaptureBags({ BAG_WORN })
     record.equipment.name = record.name .. " equipped"
     record.equipment.gold = record.gold
-    record.professions = GridBagsSmartRouting:CaptureProfessions()
-    record.craftingRecipes = GridBagsCrafting:CaptureRecipes()
+    record.professions = GridBags.SmartRouting:CaptureProfessions()
+    record.craftingRecipes = GridBags.Crafting:CaptureRecipes()
     self.records[self.characterId] = record
 end
 
 function S:GetSelected(owner)
     -- The current character is ALWAYS read live, even if its record exists.
+    if owner:IsQuickslotScene() then return nil end
     if not owner.selectedCharacter or owner.selectedCharacter == self.characterId then return nil end
     if owner.selectedCharacter == BANK_KEY then return owner.saved.bankSnapshots[self.world] end
     local record = self.records[owner.selectedCharacter]

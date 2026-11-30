@@ -18,7 +18,7 @@
     "CombatMetronome"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3987/",
-  "fingerprint": "954014f9f3df94bf7db19c7ef28262a344c0e6461b3e14aa6bf7941d109c7474",
+  "fingerprint": "b995da9f5c6b4094cc0f4dcdfa3d661bd6d309dce5a4dfda8d9bd2adedd9427a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw13515.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "3987",
   "source_url": "https://www.esoui.com/downloads/info3987-CombatMetronomeGCDTracker-beta.html",
   "stats": {
-    "downloads": 6465,
+    "downloads": 6626,
     "favorites": 4,
-    "monthly_downloads": 191
+    "monthly_downloads": 251
   },
   "title": "Combat Metronome (GCD Tracker) - beta",
-  "updated_at": 1794511336000,
+  "updated_at": 1795978221000,
   "version": "1.7.8 - beta"
 }

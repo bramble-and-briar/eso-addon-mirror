@@ -36,7 +36,7 @@ local MISSING_CLEAR = "C"
 local VITALITY_ICON = "/esoui/art/trials/vitalitydepletion.dds"
 local ARC_ICON = "/esoui/art/endlessdungeon/thick_outline_icon_progression_arc.dds"
 
-function KelaIsRaidificatorAvailable()
+function KelaPadUI.IsRaidificatorAvailable()
 	return type(Raidificator) == "table"
 		and type(Raidificator.history) == "table"
 		and type(Raidificator.history.clears) == "table"
@@ -44,7 +44,7 @@ function KelaIsRaidificatorAvailable()
 		and type(Raidificator.GetCharacterData) == "function"
 		and type(Raidificator.GetAchievementData) == "function"
 		and type(Raidificator.ACHIEVEMENT_FLAGS) == "table"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR)
 end
 
 local function GetLabel(options, value)
@@ -59,11 +59,11 @@ end
 -- A ratio of 0 to 1 as a colour: done, in progress, not started.
 local function ColorizeByRatio(text, ratio)
 	if ratio >= 1 then
-		return kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(text)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(text)
 	elseif ratio > 0 then
-		return kpuiConst.Colors.COLOR_LIGHT_ORANGE:Colorize(text)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_ORANGE:Colorize(text)
 	end
-	return kpuiConst.Colors.COLOR_GREY:Colorize(text)
+	return KelaPadUI.Const.Colors.COLOR_GREY:Colorize(text)
 end
 
 -- ---------------------------------------------------------------------------
@@ -185,8 +185,8 @@ local function GetTimeCutoff(range)
 		return nil
 	elseif range == TIME_TODAY then
 		-- The daily reset that just passed.
-		if KelaGetDailyResetBoundary then
-			return KelaGetDailyResetBoundary(GetTimeStamp()) - SECONDS_PER_DAY
+		if KelaPadUI.GetDailyResetBoundary then
+			return KelaPadUI.GetDailyResetBoundary(GetTimeStamp()) - SECONDS_PER_DAY
 		end
 		return GetTimeStamp() - SECONDS_PER_DAY
 	end
@@ -243,7 +243,7 @@ function history:GetCellTexts(record)
 	end
 	local date = os.date("%Y-%m-%d %H:%M", record.timestamp)
 	if record.note ~= "" then
-		date = date .. " " .. kpuiConst.Colors.COLOR_GOLD:Colorize("*")
+		date = date .. " " .. KelaPadUI.Const.Colors.COLOR_GOLD:Colorize("*")
 	end
 	return { date, record.contentName, character, tostring(record.score), FormatDuration(record.duration), details }
 end
@@ -323,7 +323,7 @@ local function GetRangeOptions()
 end
 
 function history:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	local filters =
 	{
 		Filter.SearchFilter(self, "search"),
@@ -552,7 +552,7 @@ function achievements:GetTooltip(record)
 	local lines = {}
 	for _, achievement in ipairs(record.achs) do
 		local name = GetAchievementName(achievement.id)
-		lines[#lines + 1] = IsAchievementComplete(achievement.id) and kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(name) or name
+		lines[#lines + 1] = IsAchievementComplete(achievement.id) and KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(name) or name
 	end
 	return "text", table.concat(lines, "\n")
 end
@@ -656,7 +656,7 @@ local function GetMissingOptions()
 end
 
 function achievements:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	return
 	{
 		Filter.SearchFilter(self, "search"),
@@ -692,17 +692,17 @@ local function HookNewClear()
 	end
 	hooked = true
 	ZO_PostHook(Raidificator, "NewClearAdded", function()
-		KelaGamepadBrowser.Changed(history)
+		KelaPadUI.GamepadBrowser.Changed(history)
 	end)
 end
 
-function KelaShowRaidificator()
-	if not KelaIsRaidificatorAvailable() then
+function KelaPadUI.ShowRaidificator()
+	if not KelaPadUI.IsRaidificatorAvailable() then
 		return
 	end
 	HookNewClear()
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources(sources, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)
@@ -711,13 +711,13 @@ end
 local setupDone = false
 
 -- Refreshes the achievements page when one is earned.
-function KelaSetupRaidificator()
+function KelaPadUI.SetupRaidificator()
 	if setupDone then
 		return
 	end
 	setupDone = true
 	local function OnAchievementChanged()
-		KelaGamepadBrowser.Changed(achievements)
+		KelaPadUI.GamepadBrowser.Changed(achievements)
 	end
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "Awarded", EVENT_ACHIEVEMENT_AWARDED, OnAchievementChanged)
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "Updated", EVENT_ACHIEVEMENT_UPDATED, OnAchievementChanged)

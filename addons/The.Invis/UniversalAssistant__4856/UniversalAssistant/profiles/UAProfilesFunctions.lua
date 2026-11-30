@@ -11,6 +11,7 @@ local DELETE_DIALOG = "UA_CONFIRM_DELETE_PROFILE"
 
 local GLOBAL_KEYS = {
     language = true,
+    autoLanguage = true,
     showWelcome = true,
     accountWide = true,
     profileSystemVersion = true,

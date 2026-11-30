@@ -99,9 +99,17 @@ In group dungeons, trials and arenas, one line in your own chat window says whic
 
 Our own action bar in two rows: your front bar on top, your back bar under it, and a green arrow at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it. Every slot shows how long its effect has left. Each ultimate can show your ultimate points: green when you have enough for it, yellow at 90%, red below. The bar you are not on is dimmed, ultimate included. Key labels, the quickslot and points with cost each have their own switch; move it and size it in the settings. It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. "Hide the game's action bar" leaves only ours on screen. Starts turned off.
 
+## Crux on skills
+
+For Arcanists: the number of crux you have (1 to 3), bottom right on every slotted skill that uses crux, such as Fatecarver and Remedy Cascade, on the game's action bar and on our Both bars. Green at 3. Starts turned off.
+
+## Stack tracker
+
+A small row for each class stack you turn on: Arcanist crux, Sorcerer Bound Armaments, Dragonknight Molten Whip (Seething Fury), Nightblade Grim Focus and its morphs, Necromancer Flame Skull and its morphs, and Warden Fetcher Infection. Each row has a box per stack that lights up with the skill's icon, filling in from the bottom as the stack comes in, framed gold when they are all full. A row shows while its skill is slotted on either bar, or while you have stacks. Its own switches add the time left as a number, a timer bar, a warning when the stacks are about to run out (red, pulsing, and a sound if you like), a pulse or a sound when they are full, and only in combat. Move it and size it in the settings. Starts turned off.
+
 ## Armory style
 
-The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title and group finder role. Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can. The title is saved by its name, so unlocking a new title can't change it. Nothing is added to the armory screen: a chat line says what was saved or put back, and `/qol styles` lists what each build keeps. Its own switch shows "Last loaded:" with the build's icon and name at the top of the armory screen (keyboard mode): the build you last loaded or saved on this character, since the game doesn't say which one you have on. Starts turned off.
+The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title and group finder role. Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can. The title is saved by its name, so unlocking a new title can't change it. A chat line says what was saved or put back, and `/qol styles` lists what each build keeps. "Show the saved look on the armory screen" puts small icons of what the open build keeps at the right of its header (hover one for its name and the saved title). "Lock button for armory builds" adds a lock next to the build's arrow: a locked build can't be saved over by accident, but still loads. "Sort the armory builds" adds "Sort:" at the top right of the armory screen to list builds in the game's order, by name, first saved, last saved, last loaded or group role (the game keeps no dates for builds, so times count from the first save or load with it on). "Suggest build names" adds "Suggest a name" to the armory's build settings window: a short name from the build's role (Tank, Heal, DPS), the classes its skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example "Tank Arc/DK/NB Null/Spat/Slime", cut down to fit the game's name limit. All four keyboard mode only, each with its own switch. Its own switch shows "Current build:" with the build's icon and name at the top of the armory screen (keyboard mode): the build whose skills on both bars and gear match what you have on now, or UNK when none does. Starts turned off.
 
 ## Bind for the Set Collection
 
@@ -138,6 +146,7 @@ The Select all buttons are part of the keyboard and mouse interface. In gamepad 
 - [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
+- [Fury's Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter and a page with your mitigation against the caps.
 
 All free on ESOUI and in Minion.
 
@@ -152,8 +161,9 @@ All free on ESOUI and in Minion.
   - [Group User ID](https://www.esoui.com/downloads/info2589-GroupUserID.html) by @Jarva and @Masteroshi430 (@names in groups)
   - [Lockpick Notifier](https://www.esoui.com/downloads/info3085-LockpickNotifier.html) by Rednas (chest callout)
   - Who Pulled by @Duesentrieb (who pulled)
-  - [Fancy Action Bar+](https://www.esoui.com/downloads/info3938-FancyActionBar.html) by Incanus, dack_janiels, nogetrandom and andy.s (both bars)
-  - [Armory Style Manager](https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html) by @CyberOnEso, @Dekakaruk and loosej (armory style)
+  - [Fancy Action Bar+](https://www.esoui.com/downloads/info3938-FancyActionBar.html) by Incanus, dack_janiels, nogetrandom and andy.s (both bars and crux on skills)
+  - [Combat Metronome](https://www.esoui.com/downloads/info3987-CombatMetronomeGCDTrackerbeta.html) by Darianopolis and barny (stack tracker)
+  - [Armory Style Manager](https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html) by @CyberOnEso, @Dekakaruk and loosej (armory style, saved-look icons and build lock)
   - [AutoBind](https://www.esoui.com/downloads/info3217-AutoBind.html) by ShinyBones (bind for the Set Collection)
   - [Advanced Game Settings](https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html) by @code65536 (hidden game settings)
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.

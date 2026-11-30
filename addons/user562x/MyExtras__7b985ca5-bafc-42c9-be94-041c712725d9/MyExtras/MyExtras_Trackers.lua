@@ -31,7 +31,7 @@ local SIZE_MIN    = 18
 local SIZE_MAX    = 60
 
 Trackers.charDefaults = {
-    trackersUseCharacter = false,
+    trackersUseCharacter = true,
 }
 
 Trackers.defaults = {
@@ -68,6 +68,7 @@ local numberFonts = {}
 local cruxFonts   = {}
 local timerTexts  = {}
 local previewStart = 0
+local ticking      = false
 
 local function Sampling()
     return Trackers.preview == true or Trackers.moving == true or ME.placing == true
@@ -339,6 +340,7 @@ function Trackers:RefreshDisplay()
 
     if self.sceneHidden then
         self.panel:SetHidden(true)
+        self:SetTicking(false)
         return
     end
 
@@ -358,27 +360,32 @@ function Trackers:RefreshDisplay()
         if entry then
             frameSize = SizeBox(box, iconSize)
 
-            box:ClearAnchors()
-            if horizontal then
-                box:SetAnchor(TOPLEFT, self.panel, TOPLEFT, offset, 0)
-            else
-                box:SetAnchor(TOPLEFT, self.panel, TOPLEFT, 0, offset)
+            if box.placedAt ~= offset or box.placedHorizontal ~= horizontal then
+                box.placedAt, box.placedHorizontal = offset, horizontal
+                box:ClearAnchors()
+                if horizontal then
+                    box:SetAnchor(TOPLEFT, self.panel, TOPLEFT, offset, 0)
+                else
+                    box:SetAnchor(TOPLEFT, self.panel, TOPLEFT, 0, offset)
+                end
             end
 
             local icon = icons[entry.key]
-            if ValidIcon(icon) then
-                box.icon:SetTexture(icon)
-                box.icon:SetHidden(false)
-            else
-                box.icon:SetHidden(true)
+            if box.iconPath ~= icon then
+                box.iconPath = icon
+                if ValidIcon(icon) then
+                    box.icon:SetTexture(icon)
+                    box.icon:SetHidden(false)
+                else
+                    box.icon:SetHidden(true)
+                end
             end
-
-            box.radial:SetFillColor(RING_R, RING_G, RING_B, 1)
 
             if box.cdKey ~= entry.key or box.cdStamp ~= entry.stamp or now >= box.cdExpire then
                 box.cdKey    = entry.key
                 box.cdStamp  = entry.stamp
                 box.cdExpire = now + math.max(entry.remaining, 0)
+                box.radial:SetFillColor(RING_R, RING_G, RING_B, 1)
                 box.radial:StartCooldown(
                     math.max(entry.remaining, 0) * 1000,
                     entry.total * 1000,
@@ -428,6 +435,17 @@ function Trackers:RefreshDisplay()
         self.panel:SetHidden(false)
     else
         self.panel:SetHidden(true)
+    end
+    self:SetTicking(visible > 0)
+end
+
+function Trackers:SetTicking(want)
+    if want == ticking then return end
+    ticking = want
+    if want then
+        EVENT_MANAGER:RegisterForUpdate(ME.name .. "_Trackers", UPDATE_MS, function() Trackers:RefreshDisplay() end)
+    else
+        EVENT_MANAGER:UnregisterForUpdate(ME.name .. "_Trackers")
     end
 end
 
@@ -506,6 +524,7 @@ local function OnCruxChanged(eventCode, changeType, effectSlot, effectName,
     if changeType == EFFECT_RESULT_FADED then
         s.active = false
         s.stacks = 0
+        Trackers:RefreshDisplay()
         return
     end
 
@@ -515,6 +534,7 @@ local function OnCruxChanged(eventCode, changeType, effectSlot, effectName,
     s.endTime   = (endTime and endTime > 0) and endTime or (GetGameTimeSeconds() + CRUX_DURATION)
 
     if ValidIcon(iconName) then icons.crux = iconName end
+    Trackers:RefreshDisplay()
 end
 
 local function OnWarmaskChanged(eventCode, changeType, effectSlot, effectName,
@@ -524,12 +544,14 @@ local function OnWarmaskChanged(eventCode, changeType, effectSlot, effectName,
 
     if changeType == EFFECT_RESULT_FADED then
         s.active = false
+        Trackers:RefreshDisplay()
         return
     end
 
     s.active    = true
     s.beginTime = beginTime
     s.endTime   = (endTime and endTime > 0) and endTime or (GetGameTimeSeconds() + WARMASK_DURATION)
+    Trackers:RefreshDisplay()
 end
 
 function Trackers:ScanExistingEffects()
@@ -615,6 +637,7 @@ function Trackers:GetOptions()
                 {
                     type    = "toggle",
                     name    = "Character Settings",
+                    default = Trackers.charDefaults.trackersUseCharacter,
                     tooltip = MyExtras.CHARACTER_SETTINGS_TIP,
                     getFunc = function() return Trackers:UsesCharacterSettings() end,
                     setFunc = function(val) Trackers:SetUseCharacterSettings(val) end,
@@ -708,9 +731,7 @@ function Trackers:Init()
     self:CreatePanel()
     self:InitializeSceneHiding()
     self:RegisterEffects()
-
-    EVENT_MANAGER:RegisterForUpdate(ME.name .. "_Trackers", UPDATE_MS,
-        function() Trackers:RefreshDisplay() end)
+    self:RefreshDisplay()
 end
 
 function Trackers:OnSettingsState(newState)
@@ -746,5 +767,7 @@ function Trackers:OnReset()
     self:ApplyPosition()
     self:RefreshDisplay()
 end
+
+Trackers.charTables = { "trackerCharLayout" }
 
 ME:RegisterFeature(Trackers)

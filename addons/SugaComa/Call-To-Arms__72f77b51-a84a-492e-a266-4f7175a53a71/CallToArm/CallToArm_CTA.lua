@@ -1366,13 +1366,14 @@ end
 local function ShowCampaignScoring(campaignId)
     local index = GetFreshCampaignSelectionIndex(campaignId)
     local hasDetails = HasKeepData(campaignId)
-    local scores, bonuses = {}, {}
+    local scores, bonuses, standings = {}, {}, {}
     for alliance = 1, NUM_ALLIANCES do
         local name = GetAllianceNameShort(alliance)
         local score = index and GetSelectionCampaignAllianceScore(index, alliance)
         if hasDetails then
-            score = score or GetCampaignAllianceScore(campaignId, alliance)
+            score = GetCampaignAllianceScore(campaignId, alliance)
             local potential = GetCampaignAlliancePotentialScore(campaignId, alliance)
+            standings[#standings + 1] = { alliance = alliance, score = score, potential = potential }
             if type(score) == "number" and type(potential) == "number" and potential >= 0 then
                 score = string.format("%d (+%d potential)", score, potential)
             end
@@ -1388,6 +1389,7 @@ local function ShowCampaignScoring(campaignId)
     else
         BriefingLine("Potential points and Low Population Bonus unavailable for this campaign.")
     end
+    CALLTOARM.Score.WriteBriefingProjection(campaignId, standings, BriefingLine)
 end
 
 function CTA.ShowQueueStatus()

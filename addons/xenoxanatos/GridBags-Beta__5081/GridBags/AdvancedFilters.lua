@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- Temporarily dock the installed addon's real widgets; never copy its callbacks
 -- or change item action handlers. Original parents/anchors are restored on exit.
-GridBagsAdvancedFilters = { mounted = {} }
-local A = GridBagsAdvancedFilters
+GridBags.AdvancedFilters = { mounted = {} }
+local A = GridBags.AdvancedFilters
 
 function A:IsAvailable()
     return AdvancedFilters and AdvancedFilters.subfilterGroups and PLAYER_INVENTORY
@@ -9,8 +10,8 @@ function A:IsAvailable()
 end
 
 function A:ShouldShow(owner)
-    local snapshot = GridBagsSnapshots:GetSelected(owner)
-    local supported = not snapshot and self:IsAvailable()
+    local snapshot = GridBags.Snapshots:GetSelected(owner)
+    local supported = not snapshot and not owner:IsQuickslotScene() and self:IsAvailable()
     return supported and owner.saved.externalFilters and owner.saved.embeddedFilters
         and owner:IsActive() and not owner.nativeFiltersMode
 end

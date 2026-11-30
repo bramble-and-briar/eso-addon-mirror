@@ -21,6 +21,9 @@ local RETRY_MS       = 1000
 local ATTR_WAIT_S    = 10
 local GIVE_UP_MS     = 30000
 local CLEAN_NAME     = "Clean"
+local RADIAL_ID      = "myextrasbuilds"
+local RADIAL_NAME    = "MyExtras Builds"
+local RADIAL_ICON    = "EsoUI/Art/Armory/buildItem_icon.dds"
 local NAME_COLOR     = "FFFFFF"
 local EMPTY_COLOR    = "8C8C8C"
 
@@ -111,9 +114,67 @@ local function MundusName(stone)
     return ZO_CachedStrFormat("<<C:1>>", GetString("SI_MUNDUSSTONE", stone))
 end
 
+local function RadialLib()
+    local lib = rawget(_G, "LibRadialMenu")
+    if type(lib) == "table" and type(lib.RegisterAddon) == "function" and type(lib.RegisterEntry) == "function" then
+        return lib
+    end
+    return nil
+end
+
+local function BuildKey(build)
+    if type(build.key) ~= "string" or build.key == "" then
+        build.key = string.format("%x%04x", GetTimeStamp(), math.random(0, 65535))
+    end
+    return build.key
+end
+
+local function FindByKey(key)
+    local builds = List()
+    for i = 1, #builds do
+        if builds[i].key == key then return builds[i] end
+    end
+    return nil
+end
+
+local radialAdded = false
+
+function Builds:SyncRadial()
+    local lib = RadialLib()
+    if not lib then return end
+    if not radialAdded then
+        lib:RegisterAddon(RADIAL_ID, RADIAL_NAME)
+        radialAdded = true
+    end
+    local entries = type(lib.registeredEntries) == "table" and lib.registeredEntries[RADIAL_ID]
+    if type(entries) == "table" then
+        for key in pairs(entries) do entries[key] = nil end
+    end
+    if not IsOn() then return end
+    lib:RegisterEntry(RADIAL_ID, CLEAN_NAME, "clean", RADIAL_ICON,
+        function() Builds:Load(Builds.clean) end,
+        "Loads your " .. CLEAN_NAME .. " build.")
+    local builds = List()
+    for i = 1, #builds do
+        local build = builds[i]
+        local key = BuildKey(build)
+        lib:RegisterEntry(RADIAL_ID, build.name, key, RADIAL_ICON,
+            function()
+                local current = FindByKey(key)
+                if current then
+                    Builds:Load(current)
+                else
+                    Say("That build isn't on this character.")
+                end
+            end,
+            "Loads your " .. build.name .. " build.")
+    end
+end
+
 local function RefreshPanel()
     local panel = ME.settingsPanel
     if panel and panel.RefreshPages then panel:RefreshPages() end
+    Builds:SyncRadial()
 end
 
 --------------------------------------------------
@@ -1461,8 +1522,10 @@ function Builds:Overwrite(build)
     local index = IndexOf(build)
     if not index then return end
     local fresh = Snapshot(build.name)
+    local radialKey = build.key
     for key in pairs(build) do build[key] = nil end
     for key, value in pairs(fresh) do build[key] = value end
+    build.key = radialKey
     Say("Saved |c" .. NAME_COLOR .. build.name .. "|r.")
     RefreshPanel()
 end
@@ -3091,6 +3154,11 @@ end
 --------------------------------------------------
 function Builds:Init()
     self.clean = CleanBuild()
+    self:SyncRadial()
+end
+
+function Builds:OnPlayerActivated()
+    self:SyncRadial()
 end
 
 function Builds:OnReset()

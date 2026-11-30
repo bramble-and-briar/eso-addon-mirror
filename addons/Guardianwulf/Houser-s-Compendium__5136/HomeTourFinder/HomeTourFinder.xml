@@ -1,0 +1,29 @@
+<GuiXml>
+    <Controls>
+        <Control name="HTF_Row" virtual="true" mouseEnabled="true">
+            <Dimensions x="700" y="28" />
+            <Controls>
+                <Label name="$(parent)Name" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                    <Dimensions x="280" y="28" />
+                    <Anchor point="LEFT" offsetX="6" />
+                </Label>
+                <Texture name="$(parent)Strike" hidden="true" layer="OVERLAY">
+                    <Dimensions x="100" y="2" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="LEFT" />
+                </Texture>
+                <Label name="$(parent)House" font="ZoFontGameSmall" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                    <Dimensions x="200" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Owner" font="ZoFontGameSmall" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                    <Dimensions x="150" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)House" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Count" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Dimensions x="40" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Owner" relativePoint="RIGHT" offsetX="4" />
+                </Label>
+            </Controls>
+        </Control>
+    </Controls>
+</GuiXml>

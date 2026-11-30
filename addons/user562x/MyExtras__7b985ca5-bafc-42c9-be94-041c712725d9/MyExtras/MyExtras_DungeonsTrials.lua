@@ -336,14 +336,22 @@ function DT:GetOptions()
     if readyCheck then options[#options + 1] = readyCheck end
     options[#options + 1] = Page("Hide Players", "hidePlayers", "Hides your group's characters in dungeons and trials.", hidePlayers)
     if ME.TrialTimer then options[#options + 1] = AddCharacterOption(ME.TrialTimer:SubmenuOption(), "trialTimer") end
+    local groupPages = { ME.Meter, ME.GroupFrames, ME.GroupShare }
+    for i = 1, #groupPages do
+        local feature = groupPages[i]
+        if feature and type(feature.GetOptions) == "function" then
+            local pages = feature:GetOptions()
+            for p = 1, #pages do options[#options + 1] = pages[p] end
+        end
+    end
 
     return {
         {
             type    = "submenu",
-            name    = "Dungeons & Trials",
+            name    = "Group",
             icon    = SUBMENU_ICON,
             tooltip = "Checks the Group Finder for you, sorts the Dungeon Finder, accepts queues and ready checks, "
-                   .. "hides other players and times your trials.",
+                   .. "hides other players and times your trials. Also has your DPS / HPS meter, group frames and Group Sharing.",
             options = options,
         },
     }

@@ -17,6 +17,9 @@ local ROW_GAP     = 0.3
 local ICON_SCALE  = 0.7
 local BOX_PAD     = 0.4
 local CHAT_TAG    = "Meter"
+local END_CHECK_MS = 150
+local END_RETRY_MS = 500
+local DEAD_HOLD_MS = 4000
 
 local DAMAGE_RESULTS = {
     [ACTION_RESULT_DAMAGE]            = true,
@@ -44,7 +47,7 @@ local OWN_UNITS = {
 
 local RAINBOW = { "FF2222", "FF9900", "FFEE00", "33DD33", "00CCCC", "3399FF", "BB44EE" }
 
-local PREVIEW = { seconds = 83, dps = 45200, hps = 12100, raw = 18400 }
+local PREVIEW = { seconds = 83, dps = 45200, hps = 12100, raw = 18400, damage = 3751600, healing = 1004300 }
 
 local PREVIEW_GROUP = {
     { name = "Group Member 1", dps = 61800, hps = 2100,  raw = 3000,  classId = 1,   role = LFG_ROLE_DPS  },
@@ -55,13 +58,11 @@ local PREVIEW_GROUP = {
 
 local SECTIONS = { "dps", "hps" }
 local SECTION_UNITS = { dps = "DPS", hps = "HPS" }
-local SECTION_KEYS = { dps = "meterDps", hps = "meterHps" }
 local SECTION_COLORS = { dps = "meterDpsColor", hps = "meterHpsColor" }
 
 local SCOPED = {
     meterShow              = false,
-    meterDps               = true,
-    meterHps               = true,
+    meterSolo              = "auto",
     meterTimer             = true,
     meterHideAfter         = 10,
     meterSummary           = false,
@@ -90,16 +91,11 @@ local DEFAULTS = MT.defaults
 local scope = ME:NewScope("meterCharSettings")
 scope:AddDefaults(SCOPED, "meter")
 
-MT.partChoices = {
-    { name = "DPS",   value = "dps"   },
-    { name = "HPS",   value = "hps"   },
-    { name = "Timer", value = "timer" },
-}
-
-local PART_KEYS = {
-    dps   = "meterDps",
-    hps   = "meterHps",
-    timer = "meterTimer",
+MT.soloChoices = {
+    { name = "Auto", value = "auto" },
+    { name = "DPS",  value = "dps"  },
+    { name = "HPS",  value = "hps"  },
+    { name = "Both", value = "both" },
 }
 
 MT.nameChoices = {
@@ -111,13 +107,14 @@ MT.nameChoices = {
 MT.preview = false
 MT.moving  = false
 
-local hudShowing = { hud = false, hudui = false }
 local ticking    = false
 local listening  = false
 local lingering  = false
 
-local fight = { active = false, start = nil, last = nil, damage = 0, healing = 0, raw = 0 }
-local lastResult = { dps = 0, hps = 0, raw = 0 }
+local fight = { active = false, hit = false, start = nil, last = nil, damage = 0, healing = 0, raw = 0 }
+local snapshot = nil
+local lingerUntil = 0
+local endToken = 0
 
 --------------------------------------------------
 -- Helpers
@@ -177,15 +174,22 @@ local function Rainbow(text)
     return table.concat(out)
 end
 
+local ownName = { }
+
 function MT:NameText(name)
     local sv = AccountSV()
     local mode = sv.meterNameColor
-    if mode == "rainbow" then return Rainbow(name) end
-    if mode == "custom" then
-        local r, g, b = ColorOf(sv.meterNameCustom, ACCOUNT.meterNameCustom)
-        return "|c" .. Hex(r, g, b) .. name .. "|r"
+    if mode ~= "rainbow" and mode ~= "custom" then return name end
+    local r, g, b = ColorOf(sv.meterNameCustom, ACCOUNT.meterNameCustom)
+    local c = ownName
+    if c.name == name and c.mode == mode and c.r == r and c.g == g and c.b == b then return c.text end
+    c.name, c.mode, c.r, c.g, c.b = name, mode, r, g, b
+    if mode == "rainbow" then
+        c.text = Rainbow(name)
+    else
+        c.text = "|c" .. Hex(r, g, b) .. name .. "|r"
     end
-    return name
+    return c.text
 end
 
 local function PlayerName()
@@ -205,17 +209,39 @@ local function FightSeconds()
     return zo_max(1, (finish - fight.start) / 1000)
 end
 
-local function CurrentInfo()
-    if not fight.start then return { seconds = 0, dps = 0, hps = 0, raw = 0 } end
+local live = {}
+local EMPTY_INFO = { seconds = 0, dps = 0, hps = 0, raw = 0, damage = 0, healing = 0 }
+
+local function LiveInfo(final)
     local seconds = FightSeconds()
     local clock = seconds
-    if fight.active then clock = (Now() - fight.start) / 1000 end
-    return {
-        seconds = clock,
-        dps     = fight.damage / seconds,
-        hps     = fight.healing / seconds,
-        raw     = fight.raw / seconds,
-    }
+    if not final then clock = (Now() - fight.start) / 1000 end
+    local info = final and {} or live
+    info.seconds = clock
+    info.dps     = fight.damage / seconds
+    info.hps     = fight.healing / seconds
+    info.raw     = fight.raw / seconds
+    info.damage  = fight.damage
+    info.healing = fight.healing
+    return info
+end
+
+local function CurrentInfo()
+    if fight.active and fight.hit then return LiveInfo(false) end
+    if snapshot then return snapshot end
+    return EMPTY_INFO
+end
+
+local function RoleIcon(role, classId)
+    if role and role ~= LFG_ROLE_INVALID then
+        local icon = ZO_GetGamepadRoleIcon(role)
+        if icon and icon ~= "" then return icon end
+    end
+    return ClassIcon(classId)
+end
+
+local function IsHealing(entry)
+    return (entry.raw or 0) > (entry.dps or 0)
 end
 
 local function OwnRole()
@@ -281,6 +307,13 @@ function MT:CreatePanel()
     header:SetDrawLevel(5)
     self.header = header
 
+    local total = WINDOW_MANAGER:CreateControl("MyExtras_MeterTotal", panel, CT_LABEL)
+    total:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+    total:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    total:SetColor(1, 1, 1, 1)
+    total:SetDrawLevel(5)
+    self.total = total
+
     local divider = WINDOW_MANAGER:CreateControl("MyExtras_MeterDivider", panel, CT_BACKDROP)
     divider:SetEdgeTexture("", 1, 1, 1, 0)
     divider:SetEdgeColor(0, 0, 0, 0)
@@ -335,11 +368,16 @@ function MT:Layout(counts)
     local gap = zo_max(2, zo_floor(size * ROW_GAP))
 
     local y = 0
+    local inset = zo_floor(height * 0.35)
     self.header:SetFont(TextFont(zo_floor(size * 0.9)))
     self.header:ClearAnchors()
     self.header:SetHidden(not sv.meterTimer)
+    self.total:SetFont(TextFont(zo_floor(size * 0.9)))
+    self.total:ClearAnchors()
+    self.total:SetHidden(not sv.meterTimer)
     if sv.meterTimer then
-        self.header:SetAnchor(TOPLEFT, self.panel, TOPLEFT, zo_floor(height * 0.35), 0)
+        self.header:SetAnchor(TOPRIGHT, self.panel, TOPRIGHT, -inset, 0)
+        self.total:SetAnchor(TOPLEFT, self.panel, TOPLEFT, inset, 0)
         y = zo_floor(size * 1.3)
     end
 
@@ -347,8 +385,7 @@ function MT:Layout(counts)
     self.divider:SetHidden(true)
     for s = 1, #SECTIONS do
         local key = SECTIONS[s]
-        local on = sv[SECTION_KEYS[key]] == true
-        local count = on and zo_max(counts[key] or 0, 0) or 0
+        local count = zo_max(counts[key] or 0, 0)
         local list = self.rows[key]
         if count > 0 and shown > 0 then
             local line = zo_max(2, zo_floor(size * 0.12))
@@ -379,7 +416,7 @@ end
 function MT:ApplyBox()
     if not self.box then return end
     local sv = SV()
-    local show = sv.meterBackground == true and (sv.meterDps or sv.meterHps or sv.meterTimer)
+    local show = sv.meterBackground == true
     self.box:SetHidden(not show)
     if not show then return end
     local size = sv.meterSize or DEFAULTS.meterSize
@@ -424,62 +461,92 @@ local function ValueText(key, entry)
 end
 
 function MT:Stats()
-    if fight.active then
-        local info = CurrentInfo()
-        return info.dps, info.hps, info.raw
-    end
-    return lastResult.dps, lastResult.hps, lastResult.raw
+    local info = CurrentInfo()
+    return info.dps, info.hps, info.raw
 end
 
 function MT:ShowsGroup()
     return SV().meterGroup == true and ME.GroupShare ~= nil
 end
 
+local ownEntry = { own = true }
+local entryPool = {}
+local result = { dps = {}, hps = {} }
+local members = {}
+
+local function ByDps(a, b) return (a.dps or 0) > (b.dps or 0) end
+local function ByRaw(a, b) return (a.raw or 0) > (b.raw or 0) end
+local SORTERS = { dps = ByDps, hps = ByRaw }
+
+local function PoolEntry(i)
+    local entry = entryPool[i]
+    if not entry then
+        entry = {}
+        entryPool[i] = entry
+    end
+    return entry
+end
+
+local function ClearList(list)
+    for i = #list, 1, -1 do list[i] = nil end
+end
+
 function MT:Entries(info)
-    local own = { name = self:NameText(PlayerName()), icon = ClassIcon(), dps = info.dps, hps = info.hps, raw = info.raw, role = OwnRole() }
-    local list = { own }
-    local byRole = false
+    local own = ownEntry
+    own.name = self:NameText(PlayerName())
+    own.icon = RoleIcon(OwnRole(), GetUnitClassId("player"))
+    own.dps, own.hps, own.raw = info.dps, info.hps, info.raw
+    ClearList(members)
+    members[1] = own
+    local group = false
     if self:ShowsGroup() then
         if self.preview or self.moving then
-            byRole = true
+            group = true
             for i = 1, #PREVIEW_GROUP do
                 local p = PREVIEW_GROUP[i]
-                list[#list + 1] = { name = p.name, icon = ClassIcon(p.classId), dps = p.dps, hps = p.hps, raw = p.raw, role = p.role }
+                local entry = PoolEntry(i)
+                entry.name, entry.icon = p.name, RoleIcon(p.role, p.classId)
+                entry.dps, entry.hps, entry.raw = p.dps, p.hps, p.raw
+                members[#members + 1] = entry
             end
         elseif IsUnitGrouped("player") then
-            byRole = true
+            group = true
+            local used = 0
             for i = 1, GetGroupSize() do
                 local tag = GetGroupUnitTagByIndex(i)
                 if tag and not AreUnitsEqual(tag, "player") then
                     local data = ME.GroupShare:Get(tag)
-                    if data then
+                    if data and ((data.dps or 0) > 0 or (data.raw or 0) > 0) then
                         local name = ZO_GetPrimaryPlayerNameFromUnitTag(tag) or GetUnitName(tag)
-                        list[#list + 1] = {
-                            name = ME.GroupShare.ColorName(name, data.nameMode, data.r, data.g, data.b),
-                            icon = ClassIcon(GetUnitClassId(tag)),
-                            dps  = data.dps,
-                            hps  = data.hps,
-                            raw  = data.raw,
-                            role = GetGroupMemberSelectedRole(tag),
-                        }
+                        used = used + 1
+                        local entry = PoolEntry(used)
+                        entry.name = ME.GroupShare.ColorName(name, data.nameMode, data.r, data.g, data.b)
+                        entry.icon = RoleIcon(GetGroupMemberSelectedRole(tag), GetUnitClassId(tag))
+                        entry.dps, entry.hps, entry.raw = data.dps, data.hps, data.raw
+                        members[#members + 1] = entry
                     end
                 end
             end
         end
     end
-    local result = {}
+
+    ClearList(result.dps)
+    ClearList(result.hps)
+    if group then
+        for i = 1, #members do
+            local entry = members[i]
+            local key = IsHealing(entry) and "hps" or "dps"
+            result[key][#result[key] + 1] = entry
+        end
+    else
+        local mode = SV().meterSolo or SCOPED.meterSolo
+        if mode == "auto" then mode = IsHealing(own) and "hps" or "dps" end
+        if mode == "dps" or mode == "both" then result.dps[1] = own end
+        if mode == "hps" or mode == "both" then result.hps[1] = own end
+    end
     for s = 1, #SECTIONS do
         local key = SECTIONS[s]
-        local sortKey = SORT_KEYS[key]
-        local section = {}
-        for i = 1, #list do
-            local entry = list[i]
-            local healer = entry.role == LFG_ROLE_HEAL
-            local fits = not byRole or (key == "hps") == healer
-            if fits then section[#section + 1] = entry end
-        end
-        table.sort(section, function(a, b) return (a[sortKey] or 0) > (b[sortKey] or 0) end)
-        result[key] = section
+        table.sort(result[key], SORTERS[key])
     end
     return result
 end
@@ -494,25 +561,31 @@ function MT:Render()
         info = CurrentInfo()
     end
 
-    self.header:SetText("[" .. Clock(info.seconds) .. "]")
+    self.header:SetText(Clock(info.seconds))
 
     local entries = self:Entries(info)
+    if #entries.dps == 0 and #entries.hps > 0 then
+        self.total:SetText(Short(info.healing or 0) .. " healing")
+    else
+        self.total:SetText(Short(info.damage or 0) .. " damage")
+    end
     local size = sv.meterSize or DEFAULTS.meterSize
     if #entries.dps ~= self.counts.dps or #entries.hps ~= self.counts.hps or size ~= self.layoutSize then
-        self.counts = { dps = #entries.dps, hps = #entries.hps }
+        self.counts.dps, self.counts.hps = #entries.dps, #entries.hps
         self:Layout(self.counts)
     end
 
     for s = 1, #SECTIONS do
         local key = SECTIONS[s]
-        if sv[SECTION_KEYS[key]] then
+        do
             local section = entries[key]
             local sortKey = SORT_KEYS[key]
             local top = section[1] and section[1][sortKey] or 0
             for i = 1, #section do
                 local entry = section[i]
                 local row = self:GetRow(key, i)
-                row.icon:SetTexture(entry.icon)
+                row.icon:SetTexture(entry.icon or "")
+                row.icon:SetHidden((entry.icon or "") == "")
                 row.name:SetText(entry.name)
                 FillRow(row, entry[sortKey] or 0, top, ValueText(key, entry), sv[SECTION_COLORS[key]])
             end
@@ -527,9 +600,8 @@ function MT:ShouldShow()
     if self.preview or self.moving then return true end
     local sv = SV()
     if not sv.meterShow then return false end
-    if not (sv.meterDps or sv.meterHps or sv.meterTimer) then return false end
-    if not (hudShowing.hud or hudShowing.hudui or ME.placing == true) then return false end
-    return fight.active or lingering
+    if not (LibUser562:IsHudShowing() or ME.placing == true) then return false end
+    return (fight.active and fight.hit) or lingering
 end
 
 function MT:UpdateVisibility()
@@ -541,7 +613,7 @@ function MT:UpdateVisibility()
 end
 
 function MT:UpdateTicking()
-    local tick = not self.panel:IsHidden() and fight.active and not (self.preview or self.moving)
+    local tick = not self.panel:IsHidden() and fight.active and fight.hit and not (self.preview or self.moving)
     if tick == ticking then return end
     ticking = tick
     if tick then
@@ -556,23 +628,29 @@ function MT:StopLinger()
     EVENT_MANAGER:UnregisterForUpdate(EVENT_NAME .. "Linger")
 end
 
-function MT:StartLinger()
+function MT:LingerFor(ms)
     self:StopLinger()
-    local seconds = tonumber(SV().meterHideAfter) or DEFAULTS.meterHideAfter
-    if seconds <= 0 then return end
+    if ms <= 0 then return end
     lingering = true
-    EVENT_MANAGER:RegisterForUpdate(EVENT_NAME .. "Linger", seconds * 1000, function()
+    lingerUntil = Now() + ms
+    EVENT_MANAGER:RegisterForUpdate(EVENT_NAME .. "Linger", ms, function()
         MT:StopLinger()
         MT:UpdateVisibility()
     end)
+end
+
+function MT:StartLinger()
+    local seconds = tonumber(SV().meterHideAfter) or DEFAULTS.meterHideAfter
+    self:LingerFor(seconds * 1000)
 end
 
 --------------------------------------------------
 -- Fights
 --------------------------------------------------
 function MT:StartFight()
-    self:StopLinger()
+    endToken = endToken + 1
     fight.active  = true
+    fight.hit     = false
     fight.start   = Now()
     fight.last    = nil
     fight.damage  = 0
@@ -581,31 +659,78 @@ function MT:StartFight()
     self:UpdateVisibility()
 end
 
-function MT:Summary()
-    local seconds = FightSeconds()
+function MT:Summary(info)
     local parts = {}
     if fight.damage > 0 then
-        parts[#parts + 1] = Short(fight.damage / seconds) .. " DPS (" .. Short(fight.damage) .. " damage)"
+        parts[#parts + 1] = Short(info.dps) .. " DPS (" .. Short(fight.damage) .. " damage)"
     end
     if fight.raw > 0 then
-        parts[#parts + 1] = Short(fight.healing / seconds) .. " HPS (" .. Short(fight.raw / seconds) .. " raw)"
+        parts[#parts + 1] = Short(info.hps) .. " HPS (" .. Short(info.raw) .. " raw)"
     end
     if #parts == 0 then return end
-    ME:Chat(ME:ChatPrefix(CHAT_TAG) .. Clock(seconds) .. " fight. " .. table.concat(parts, ", ") .. ".")
+    ME:Chat(ME:ChatPrefix(CHAT_TAG) .. Clock(info.seconds) .. " fight. " .. table.concat(parts, ", ") .. ".")
 end
 
 function MT:EndFight()
     if not fight.active then return end
+    endToken = endToken + 1
     fight.active = false
-    local hadData = fight.damage > 0 or fight.raw > 0
-    if hadData then
-        local seconds = FightSeconds()
-        lastResult = { dps = fight.damage / seconds, hps = fight.healing / seconds, raw = fight.raw / seconds }
+    if fight.hit then
+        snapshot = LiveInfo(true)
+        if SV().meterSummary then self:Summary(snapshot) end
+        self:StartLinger()
+    elseif lingering then
+        self:LingerFor(lingerUntil - Now())
     end
-    if hadData and SV().meterSummary then self:Summary() end
-    if hadData then self:StartLinger() end
     self:Render()
     self:UpdateVisibility()
+end
+
+local function BossInProgress()
+    local total, max = 0, 0
+    for i = BOSS_RANK_ITERATION_BEGIN, BOSS_RANK_ITERATION_END do
+        local tag = "boss" .. i
+        if DoesUnitExist(tag) and not IsUnitDead(tag) then
+            local current, maximum = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
+            total = total + (current or 0)
+            max = max + (maximum or 0)
+        end
+    end
+    return total > 0 and total < max
+end
+
+local function GroupStillFighting()
+    if not IsUnitGrouped("player") then return false end
+    if IsPlayerInAvAWorld() or IsActiveWorldBattleground() then return false end
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and not AreUnitsEqual(tag, "player") and IsUnitOnline(tag) and IsUnitInCombat(tag) then
+            return true
+        end
+    end
+    return false
+end
+
+local function ShouldEnd()
+    if IsUnitInCombat("player") then return false end
+    if GroupStillFighting() then return false end
+    if IsUnitDeadOrReincarnating("player") and fight.last and Now() - fight.last < DEAD_HOLD_MS then return false end
+    if BossInProgress() then return false end
+    return true
+end
+
+function MT:WaitAndMaybeEnd()
+    endToken = endToken + 1
+    local token = endToken
+    local function Check()
+        if token ~= endToken or not fight.active then return end
+        if ShouldEnd() then
+            MT:EndFight()
+        elseif not IsUnitInCombat("player") then
+            zo_callLater(Check, END_RETRY_MS)
+        end
+    end
+    zo_callLater(Check, END_CHECK_MS)
 end
 
 local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targetType, hitValue, _, _, _, _, _, _, overflow)
@@ -628,13 +753,23 @@ local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targ
         fight.healing = fight.healing + hitValue
         fight.raw = fight.raw + hitValue + overflow
     end
+    if not fight.hit then
+        fight.hit = true
+        MT:StopLinger()
+        MT:Render()
+        MT:UpdateVisibility()
+    end
 end
 
 local function OnCombatState(_, inCombat)
     if inCombat then
-        if not fight.active then MT:StartFight() end
+        if fight.active then
+            endToken = endToken + 1
+        else
+            MT:StartFight()
+        end
     else
-        MT:EndFight()
+        MT:WaitAndMaybeEnd()
     end
 end
 
@@ -677,18 +812,7 @@ function MT:SetPreview(value)
 end
 
 function MT:RegisterScenes()
-    local names = { "hud", "hudui" }
-    for i = 1, #names do
-        local sceneName = names[i]
-        local scene = SCENE_MANAGER:GetScene(sceneName)
-        if scene then
-            hudShowing[sceneName] = scene:IsShowing()
-            scene:RegisterCallback("StateChange", function(oldState, newState)
-                hudShowing[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
-                MT:UpdateVisibility()
-            end)
-        end
-    end
+    LibUser562:WatchHud(function() MT:UpdateVisibility() end)
 end
 
 function MT:Refresh()
@@ -823,36 +947,36 @@ function MT:GetOptions()
                     func       = function() MT:StartMove() end,
                 },
                 {
-                    type     = "checklist",
-                    name     = "Show",
-                    choices  = self.partChoices,
-                    default  = { "dps", "hps", "timer" },
-                    tooltip  = "What it shows.\n\n"
-                            .. "DPS: your damage per second.\n"
-                            .. "HPS: your healing per second, shown as effective / raw. Effective leaves out overhealing, raw includes it.\n"
-                            .. "Timer: how long the fight has lasted.",
+                    type     = "dropdown",
+                    name     = "Solo Shows",
+                    tooltip  = "What the meter shows for you when you're solo or Show Group is off. Default is Auto.",
+                    details  = "Auto: your DPS, or your HPS when your raw healing is higher than your damage.\n"
+                            .. "DPS: always your DPS.\n"
+                            .. "HPS: always your HPS.\n"
+                            .. "Both: your DPS and HPS.\n\n"
+                            .. "HPS shows as effective / raw. Effective leaves out overhealing, raw includes it.",
+                    choices  = self.soloChoices,
+                    default  = SCOPED.meterSolo,
                     disabled = IsOff,
-                    getFunc  = function()
-                        local sv = SV()
-                        local values = {}
-                        for i = 1, #MT.partChoices do
-                            local value = MT.partChoices[i].value
-                            if sv[PART_KEYS[value]] then values[#values + 1] = value end
-                        end
-                        return values
+                    getFunc  = function() return SV().meterSolo end,
+                    setFunc  = function(val)
+                        SV().meterSolo = val
+                        MT:Render()
                     end,
-                    setFunc  = function(values)
-                        local sv = SV()
-                        local set = {}
-                        if type(values) == "table" then
-                            for i = 1, #values do set[values[i]] = true end
-                        end
-                        for value, key in pairs(PART_KEYS) do
-                            sv[key] = set[value] == true
-                        end
+                },
+                {
+                    type     = "toggle",
+                    name     = "Show Fight Info",
+                    preset   = "YES_NO",
+                    default  = SCOPED.meterTimer,
+                    tooltip  = "Shows your total damage and how long the fight has lasted above the meter.",
+                    details  = "When only your HPS shows, it shows your total healing instead. Healing totals leave out overhealing.",
+                    disabled = IsOff,
+                    getFunc  = function() return SV().meterTimer end,
+                    setFunc  = function(val)
+                        SV().meterTimer = val
                         MT:Layout()
                         MT:Render()
-                        MT:UpdateVisibility()
                     end,
                 },
                 {
@@ -872,7 +996,8 @@ function MT:GetOptions()
                     preset   = "YES_NO",
                     default  = SCOPED.meterGroup,
                     tooltip  = "Also shows group members who use MyExtras, ranked by DPS and HPS. Needs Group Sharing on for you and them.",
-                    details  = "Healers show under HPS. Everyone else, including tanks and anyone with no role picked, shows under DPS.",
+                    details  = "Each fight, anyone whose raw healing is higher than their damage shows under HPS. Everyone else shows under DPS. "
+                            .. "The icon shows the role they picked.",
                     disabled = IsOff,
                     getFunc  = function() return SV().meterGroup end,
                     setFunc  = function(val)

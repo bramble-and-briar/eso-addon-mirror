@@ -1,6 +1,7 @@
-GridBagsCraftingUI = {}
-local U = GridBagsCraftingUI
-local F, R, P = GridBagsCrafting, GridBagsRouting, GridBagsRoutingUI
+local GridBags = GridBags
+GridBags.CraftingUI = {}
+local U = GridBags.CraftingUI
+local F, R, P = GridBags.Crafting, GridBags.Routing, GridBags.RoutingUI
 local SCOPES = { all="All related (storage)", usable="Usable at destination", known="Known, skill-qualified recipes" }
 
 function U:Close()
@@ -8,14 +9,14 @@ function U:Close()
     for _, edit in ipairs({self.quantity,self.units,self.moves}) do if edit then edit:LoseFocus() end end
     if self.editing then
         P.editingSession = false; self.editing = nil; R:Notify()
-        if GridBagsGoldUI and GridBagsGoldUI.window then GridBagsGoldUI:Update() end
+        if GridBags.GoldUI and GridBags.GoldUI.window then GridBags.GoldUI:Update() end
     end
 end
 
 function U:Show()
-    if GridBagsRecipeGatherUI then GridBagsRecipeGatherUI:Close()end
-    if GridBagsProtectionUI then GridBagsProtectionUI:Close() end
-    if GridBagsDeliveryUI then GridBagsDeliveryUI:Close() end
+    if GridBags.RecipeGatherUI then GridBags.RecipeGatherUI:Close()end
+    if GridBags.ProtectionUI then GridBags.ProtectionUI:Close() end
+    if GridBags.DeliveryUI then GridBags.DeliveryUI:Close() end
     GridBags:ReleaseSearchFocus(); P:Close(); self:Close()
     self.character = self.character or R.character
     self.window:SetHidden(false); self:Update()
@@ -25,7 +26,7 @@ function U:Update()
     local id = self.character
     self.characterButton:SetText(R:Name(id))
     local skills, recipes = F:Skills(id), F:Recipes(id)
-    local rec = GridBagsSnapshots.records[id]
+    local rec = GridBags.Snapshots.records[id]
     local age = id == R.character and "Live skills" or (rec and "Snapshot age: " .. math.floor(math.max(0, GetTimeStamp()-rec.updatedAt)/3600) .. " hours" or "No scan")
     self.status:SetText(age .. "; recipe scan: " .. (recipes and recipes.complete and "available" or "missing/stale; log into this character to refresh"))
     for craft, row in ipairs(self.rows) do
@@ -63,7 +64,7 @@ function U:RoleMenu(button, craft)
 end
 
 function U:Edit(rule)
-    if R.pending or (GridBagsGold and GridBagsGold.pending) then P:Message("Wait for the transfer to settle before editing."); return end
+    if R.pending or (GridBags.Gold and GridBags.Gold.pending) then P:Message("Wait for the transfer to settle before editing."); return end
     GridBags:ReleaseSearchFocus(); P:Close(); self:Close()
     self.editing = { id=rule and rule.id, source=rule and rule.source or self.character or R.character,
         dest=rule and rule.dest or R.BANK, craft=rule and rule.craft or 5, scope=rule and rule.scope or "all",
@@ -71,7 +72,7 @@ function U:Edit(rule)
         sourceUnassigned=rule and rule.sourceUnassigned == true or false }
     P.editingSession = true
     P.confirmWindow:SetHidden(true)
-    if GridBagsGoldUI and GridBagsGoldUI.window then GridBagsGoldUI:Update() end
+    if GridBags.GoldUI and GridBags.GoldUI.window then GridBags.GoldUI:Update() end
     self.quantity:SetText(tostring(rule and rule.maxPerStack or 200))
     self.units:SetText(rule and rule.unitsLeft ~= nil and tostring(rule.unitsLeft) or "")
     self.moves:SetText(rule and rule.movesLeft ~= nil and tostring(rule.movesLeft) or "")
@@ -112,7 +113,7 @@ function U:Initialize()
         P:Characters(c,function(id)self.character=id;self:Update()end,false)
     end)
     Button(self.window,"Refresh current character",550,55,270,function()
-        F.recipeCache=nil; F.skillFrame=nil; GridBagsSnapshots:Capture(); self:Update()
+        F.recipeCache=nil; F.skillFrame=nil; GridBags.Snapshots:Capture(); self:Update()
     end)
     self.status=Label(self.window,"",20,96,920)
     self.rows={}
@@ -129,7 +130,7 @@ function U:Initialize()
         self.message:SetText("Choose the farming character as From. Its non-crafter professions are determined by your profession roles, not low skill rank. Bank deposits free space now; another character collects deliveries on its own bank visit.")
         self:UpdateEditor()
     end)
-    Button(self.window,"Gather ingredients...",20,640,920,function()GridBagsRecipeGatherUI:Show()end)
+    Button(self.window,"Gather ingredients...",20,640,920,function()GridBags.RecipeGatherUI:Show()end)
     Label(self.window,"Roles inherit general profiles until customized. Lower priority numbers win rank/passive ties. Ready recipes meet skill requirements; ingredient stock is not required.",20,680,920)
 
     self.editor=Frame("GridBagsMaterialRule",800,620)
@@ -164,11 +165,11 @@ function U:Initialize()
     self.message:SetDimensions(750,90)
     Button(self.editor,"Save material rule",20,565,320,function()self:Save()end)
     Button(self.editor,"Cancel",480,565,290,function()self:Close()end)
-    GridBagsHelp:Bind(self.source,"Choose a character, account bank, or Any source. Any evaluates the logged-in character and unreserved bank stock; it leaves the destination's own backpack alone. Offline characters export only when they visit the bank.")
-    GridBagsHelp:Bind(self.dest,"Choose bank storage or a named recipient. Character deliveries use reserved bank stock and wait for that recipient to visit the bank.")
-    GridBagsHelp:Bind(self.scope,"All related and Usable match only this profession's own material types. Known requires a learned, skill-qualified recipe and can include cross-profession ingredients; those deliveries always need explicit approval, even under a Standing rule. This is not an active crafting shopping list.")
-    GridBagsHelp:Bind(self.dynamic,"Resolve the lead for each new batch using earned profession rank, then passive investment, then configured priority. Missing/stale candidates or exact ties hold selection. Existing deliveries never retarget.")
-    GridBagsHelp:Bind(self.mode,GridBagsHelp.text.Approval)
-    GridBagsHelp:Bind(self.sourceFilter,"When enabled, keep materials for professions where the concrete source character has an assigned Crafter role. Low skill alone does not mean non-crafter. Style and trait materials use separate categories.")
-    GridBagsHelp:Bind(self.enabled,"Enable or pause future execution under this rule. Pausing does not reverse deposits or remove reserved deliveries.")
+    GridBags.Help:Bind(self.source,"Choose a character, account bank, or Any source. Any evaluates the logged-in character and unreserved bank stock; it leaves the destination's own backpack alone. Offline characters export only when they visit the bank.")
+    GridBags.Help:Bind(self.dest,"Choose bank storage or a named recipient. Character deliveries use reserved bank stock and wait for that recipient to visit the bank.")
+    GridBags.Help:Bind(self.scope,"All related and Usable match only this profession's own material types. Known requires a learned, skill-qualified recipe and can include cross-profession ingredients; those deliveries always need explicit approval, even under a Standing rule. This is not an active crafting shopping list.")
+    GridBags.Help:Bind(self.dynamic,"Resolve the lead for each new batch using earned profession rank, then passive investment, then configured priority. Missing/stale candidates or exact ties hold selection. Existing deliveries never retarget.")
+    GridBags.Help:Bind(self.mode,GridBags.Help.text.Approval)
+    GridBags.Help:Bind(self.sourceFilter,"When enabled, keep materials for professions where the concrete source character has an assigned Crafter role. Low skill alone does not mean non-crafter. Style and trait materials use separate categories.")
+    GridBags.Help:Bind(self.enabled,"Enable or pause future execution under this rule. Pausing does not reverse deposits or remove reserved deliveries.")
 end

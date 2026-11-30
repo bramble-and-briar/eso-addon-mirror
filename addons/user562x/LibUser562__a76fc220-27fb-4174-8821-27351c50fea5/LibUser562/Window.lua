@@ -2944,6 +2944,9 @@ local function SetupNotice()
     local NOTICE_SCENE   = SCENE_PREFIX .. "Notice"
     local NOTICE_UPDATE  = SCENE_PREFIX .. "NoticeWait"
     local NOTICE_WAIT_MS = 1500
+    local NOTICE_BACK_MS = 100
+    local NOTICE_LOCK    = SCENE_PREFIX .. "NoticeLock"
+    local NOTICE_LOCK_MS = 250
     local NOTICE_GAP     = 36
     local NOTICE_MARGIN  = 40
     local NOTICE_SIZES   = { 48, 45, 42, 40, 38, 36, 34, 32, 30, 28, 26 }
@@ -2954,6 +2957,7 @@ local function SetupNotice()
     local scene
     local keybinds
     local keybindsAdded = false
+    local unlockAt = 0
     local frameColor = { 1, 1, 1 }
 
     local function NoticeColors(menu)
@@ -3050,16 +3054,59 @@ local function SetupNotice()
         LayoutNotice()
     end
 
+    local function LockLeft()
+        local left = unlockAt - GetFrameTimeMilliseconds()
+        if left <= 0 then return 0 end
+        return math.ceil(left / 1000)
+    end
+
+    local function StopLock()
+        EVENT_MANAGER:UnregisterForUpdate(NOTICE_LOCK)
+    end
+
+    local function TickLock()
+        if keybindsAdded then KEYBIND_STRIP:UpdateKeybindButtonGroup(keybinds) end
+        if LockLeft() <= 0 then StopLock() end
+    end
+
+    local function StartLock(info)
+        StopLock()
+        local seconds = tonumber(info and info.delay) or 0
+        if seconds <= 0 then
+            unlockAt = 0
+            return
+        end
+        unlockAt = GetFrameTimeMilliseconds() + seconds * 1000
+        EVENT_MANAGER:RegisterForUpdate(NOTICE_LOCK, NOTICE_LOCK_MS, TickLock)
+    end
+
     local function CloseNotice()
+        if LockLeft() > 0 then return end
         if scene and scene:IsShowing() then
             SCENE_MANAGER:Hide(NOTICE_SCENE)
         end
     end
 
+    local function OkText()
+        local left = LockLeft()
+        if left > 0 then return GetString(SI_OK) .. " (" .. left .. ")" end
+        return GetString(SI_OK)
+    end
+
+    local function Unlocked()
+        return LockLeft() <= 0
+    end
+
     local function CanShowNotice()
         if not SCENE_MANAGER then return false end
         if IsUnitInCombat("player") or IsUnitDead("player") then return false end
-        return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+        if SCENE_MANAGER:GetNextScene() then return false end
+        if SCENE_MANAGER:IsSceneOnStack(NOTICE_SCENE) then return false end
+        local active = SCENE_MANAGER:GetCurrentScene()
+        if not active then return false end
+        local name = active:GetName()
+        if name ~= "hud" and name ~= "hudui" then return false end
+        return active:GetState() == SCENE_SHOWN
     end
 
     local function StopWaiting()
@@ -3077,9 +3124,9 @@ local function SetupNotice()
         SCENE_MANAGER:Push(NOTICE_SCENE)
     end
 
-    local function StartWaiting()
+    local function StartWaiting(ms)
         EVENT_MANAGER:UnregisterForUpdate(NOTICE_UPDATE)
-        EVENT_MANAGER:RegisterForUpdate(NOTICE_UPDATE, NOTICE_WAIT_MS, TryShowNotice)
+        EVENT_MANAGER:RegisterForUpdate(NOTICE_UPDATE, ms or NOTICE_WAIT_MS, TryShowNotice)
     end
 
     local function EnsureNoticeScene()
@@ -3088,15 +3135,19 @@ local function SetupNotice()
         keybinds = {
             alignment = KEYBIND_STRIP_ALIGN_CENTER,
             {
-                name     = GetString(SI_OK),
+                name     = OkText,
                 keybind  = "UI_SHORTCUT_PRIMARY",
+                enabled  = Unlocked,
                 callback = CloseNotice,
             },
             {
                 name     = GetString(SI_GAMEPAD_BACK_OPTION),
                 keybind  = "UI_SHORTCUT_NEGATIVE",
                 ethereal = true,
-                callback = CloseNotice,
+                callback = function()
+                    if current and current.onlyConfirm then return end
+                    CloseNotice()
+                end,
             },
         }
         scene = SCENE_MANAGER:GetScene(NOTICE_SCENE) or ZO_Scene:New(NOTICE_SCENE, SCENE_MANAGER)
@@ -3107,11 +3158,18 @@ local function SetupNotice()
         scene:AddFragment(ZO_FadeSceneFragment:New(LibUser562_Notice))
         scene:RegisterCallback("StateChange", function(_, newState)
             if newState == SCENE_SHOWING then
+                if not current and #queue > 0 then
+                    current = table.remove(queue, 1)
+                    if #queue == 0 then StopWaiting() end
+                end
                 if current then pcall(FillNotice, current) end
+                StartLock(current)
                 if not keybindsAdded then
                     KEYBIND_STRIP:AddKeybindButtonGroup(keybinds)
                     keybindsAdded = true
                 end
+            elseif newState == SCENE_SHOWN then
+                if not current then SCENE_MANAGER:Hide(NOTICE_SCENE) end
             elseif newState == SCENE_HIDING then
                 if keybindsAdded then
                     KEYBIND_STRIP:RemoveKeybindButtonGroup(keybinds)
@@ -3119,8 +3177,17 @@ local function SetupNotice()
                 end
             elseif newState == SCENE_HIDDEN then
                 local done = current
+                local early = LockLeft() > 0
                 current = nil
-                if done and type(done.onClose) == "function" then pcall(done.onClose) end
+                StopLock()
+                unlockAt = 0
+                if early and done then
+                    table.insert(queue, 1, done)
+                    StartWaiting(NOTICE_BACK_MS)
+                    return
+                elseif done and type(done.onClose) == "function" then
+                    pcall(done.onClose)
+                end
                 if #queue > 0 then StartWaiting() end
             end
         end)
@@ -3130,6 +3197,11 @@ local function SetupNotice()
     function L:ShowNotice(info)
         if type(info) ~= "table" then return false end
         if not EnsureNoticeScene() then return false end
+        if info.now and not current and SCENE_MANAGER and not SCENE_MANAGER:IsSceneOnStack(NOTICE_SCENE) then
+            current = info
+            SCENE_MANAGER:Push(NOTICE_SCENE)
+            return true
+        end
         queue[#queue + 1] = info
         StartWaiting()
         return true

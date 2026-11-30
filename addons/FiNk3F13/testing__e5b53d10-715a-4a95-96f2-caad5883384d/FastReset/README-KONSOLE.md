@@ -1,8 +1,14 @@
-# FastReset 1.0.1 – Direkte Ulti-Haus-Reise
+# FastReset 1.0.18 – Automatische Ulti-Hausreise nur einmal anfordern
+
+Die automatische Hausreise wird pro Ausreise nur einmal angefordert. Bei Abbruch oder Ablehnung gibt es keine Wiederholungen, auch nicht nach dem Ersatzweg ueber normales Verlassen. Bei Bedarf selbst ueber den Hausreise-Button reisen. Die Rueckreise wartet bei aktivierter Ulti-Automatik weiterhin auf den eigenen Ulti-Zielwert.
+
+Ein zusaetzlicher Normal/Veteran-Wechsel ueber das ESO-Menue waehrend eines FastReset-Ablaufs pausiert das automatische Umschalten. Nach Rueckkehr zur urspruenglichen Schwierigkeit und zwei Sekunden ohne weiteren Wechsel wird die Rueckreise wieder freigegeben, sofern alle die Instanz verlassen haben. Bleibt der Zustand nach 30 Sekunden ungeklaert, wird die automatische Rueckreise gestoppt und ein Hinweis ausgegeben. Der normale ESO-Schalter bleibt bedienbar.
+
+FastReset bleibt beim Verlassen oder Aufloesen einer Gruppe eingeschaltet. Laufende Reisen und Resets werden beendet; nach dem Beitritt zu einer neuen Gruppe wird die Automatik wieder aufgenommen. Nur bewusstes Ausschalten ueber Menue, Radialmenue oder /fr off setzt die gespeicherte Aktivierung auf AUS.
 
 Unter Einstellungen > Add-ons > FastReset: 'Automatisch zum Ulti-Haus' und 'Direkt vom Raid ins Ulti-Haus' einschalten. Ein Haus muss ueber 'Aktuelles Haus als Ulti-Haus speichern' festgelegt sein. Die Direktreise-Option ist standardmaessig AN; die bestehende Haus-Automatik wird nicht ungefragt eingeschaltet.
 
-Nach der Bestaetigung zum Verlassen wird die direkte Reise ins gespeicherte Haus angefordert, ohne zusaetzliche Haus-Bestaetigung. Auch mit voller Ulti wird bei aktivierter Direktreise das Haus besucht. Nach bestaetigter Ankunft wartet FastReset auf die ausgewaehlte Ulti-Schwelle (ausgeruestete Ultimates oder Maximum), bevor die bisherige Rueckreise startet. Der Leader wartet weiterhin auf die Gruppenausreise und den Reset. Die Bestaetigung fuer eine spaetere Rueckreise wird dadurch nicht geaendert.
+Ist die ausgewaehlte Ulti-Schwelle (ausgeruestete Ultimates oder Maximum) erreicht, wird das Haus immer uebersprungen. Fehlt Ulti, wird bei aktivierter Direktreise nach der Bestaetigung zum Verlassen die Reise ins gespeicherte Haus angefordert, ohne zusaetzliche Haus-Bestaetigung. Direktreise bestimmt nur den Reiseweg. Nach bestaetigter Ankunft wartet FastReset auf das eigene Ulti-Ziel, bevor die Rueckreise startet. Der Leader wartet weiterhin auf die Gruppenausreise und den Reset.
 
 Bei Tod/Kampf, fehlendem Haus oder nicht abgeschlossener Direktreise kann normales Verlassen als Ersatz noetig sein. Nach normalem Verlassen fragt auch die automatische Hausreise nicht mehr nochmals nach. ESO-Reisesperren, Hausberechtigungen und Ladebildschirme koennen nicht umgangen werden. Eine gestellte Reiseanforderung gilt erst nach dem passenden Gebietswechsel als abgeschlossen. Bei unbestaetigter Ausreise wird der Ablauf abgebrochen und gemeldet.
 

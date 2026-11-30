@@ -1,6 +1,7 @@
-GridBagsRoutingInsights = {}
-local I = GridBagsRoutingInsights
-local R,F,T = GridBagsRouting,GridBagsCrafting,GridBagsTransferTools
+local GridBags = GridBags
+GridBags.RoutingInsights = {}
+local I = GridBags.RoutingInsights
+local R,F,T = GridBags.Routing,GridBags.Crafting,GridBags.TransferTools
 I.stages = {[0]="Learning copies",[1]="Specific items",[2]="Known-recipe ingredients",[3]="Usable materials",[4]="Profession storage",[5]="Gatherer clearing",[6]="Bank overflow"}
 I.states = {source="Awaiting deposit",bank="Stored for pickup",review="Needs review",done="Completed",cancelled="Cancelled"}
 
@@ -17,7 +18,7 @@ function I:Reason(plan)
     end
     if plan.reason then return plan.reason end
     if plan.state=="review" then return "Outcome or reserved stock needs inspection; automatic retry is held." end
-    if GridBagsActivity:IsPaused() then return "All planned transfers are paused." end
+    if GridBags.Activity:IsPaused() then return "All planned transfers are paused." end
     local rule=plan.rule and R:Rule(plan.rule)
     if rule and not rule.enabled then return "The parent rule is paused." end
     local visit=R.data.visit
@@ -86,7 +87,7 @@ function I:SourceItems(rule)
     end
     if rule.source==R.character then return R:Scan(R.character),"Live source inventory" end
     if rule.source==R.BANK and R:IsBanking()then return R:Scan(R.BANK),"Live personal bank"end
-    local rec=rule.source==R.BANK and GridBags.saved.bankSnapshots[GetWorldName()] or GridBagsSnapshots.records[rule.source]
+    local rec=rule.source==R.BANK and GridBags.saved.bankSnapshots[GetWorldName()] or GridBags.Snapshots.records[rule.source]
     return rec and rec.items or {},rec and "Saved source snapshot; live availability and capacity are unverified"or "Source has no saved observation"
 end
 

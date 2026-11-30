@@ -79,10 +79,14 @@ CT.Track({
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
     end,
     columns = {
-        { key = "wearing", title = "Wearing", width = 270, align = "left",
+        { key = "wearing", title = "Wearing", width = 370, align = "left",
           head = "Wearing: the sets this character had on when it was last read, with how many pieces of each.\nHover a cell for every slot.",
           value = function(e) return SetsText(e.c, "  ·  ") end,
-          display = function(v, e) return v ~= "" and v or (e.c.gear and #e.c.gear > 0 and "no sets" or "-") end,
+          -- "Perfected" is shortened on the board so two sets fit; the hover text has the full names.
+          display = function(v, e)
+              if v ~= "" then return (v:gsub("Perfected ", "Perf. ")) end
+              return e.c.gear and #e.c.gear > 0 and "no sets" or "-"
+          end,
           dim = function(v) return v == "" end,
           tip = function(e)
               if not e.c.gear then return "Not read yet: log in on this character once." end

@@ -15,10 +15,90 @@ function SatchelExchangeBagUtils.FindItemInBackpack(itemId)
     return nil
 end
 
+---@class SatchelExchangeUnopenedEntry One kind of the game's Unopened items
+---@field itemId integer|nil The item's id; nil for the entry that stands for every id not listed
+---@field setting string The saved switch that lets it be opened
+---@field label string The switch's label on the settings page
+---@field itemName string|nil The item's English name in the game, for the tooltip
+
+---@class SatchelExchangeUnopenedGroup A section of the settings page
+---@field label string
+---@field entries SatchelExchangeUnopenedEntry[]
+
+---The switch for every Unopened item whose id is not listed below. UESP lists
+---107 of them (esoitem.uesp.net/itemSearch.php?itemtype=Unopened, read
+---2026-11-29): 106 tradeable antiquity leads ("Antiquity Lead: ...", ids
+---226994 and 227049-227348; using one grants the lead, which ends its trade
+---value) and the Nowhere Key (223701). A kind a later game update adds lands
+---here too. They stay shut until the player asks for them.
+local UNOPENED_OTHER_SETTING = "openUnopenedOther"
+
+---The game's Unopened items (ITEMTYPE_CONTAINER_STACKABLE) that have a saved
+---switch of their own: survey reports, master writs and the treasure map,
+---grouped the way the settings page shows them. The game gives every
+---Unopened item one item type and one specialized type, so the item id is
+---what tells an alchemist survey from a jewelry writ; an id is the same in
+---every language. Ids and names are those of UESP's item database
+---(esoitem.uesp.net/itemLink.php?itemid=<id>, read 2026-11-29); AutoLoot+
+---8.3.4 and Lazy Writ Crafter key on the same ids.
+---@type SatchelExchangeUnopenedGroup[]
+SatchelExchangeBagUtils.UNOPENED_GROUPS = {
+    {
+        label = "Unopened survey reports",
+        entries = {
+            { itemId = 219853, setting = "openSurveyAlchemist", label = "Open Alchemist surveys", itemName = "Unidentified Alchemist Survey Report" },
+            { itemId = 219849, setting = "openSurveyBlacksmith", label = "Open Blacksmith surveys", itemName = "Unidentified Blacksmith Survey Report" },
+            { itemId = 219850, setting = "openSurveyClothier", label = "Open Clothier surveys", itemName = "Unidentified Clothier Survey Report" },
+            { itemId = 219852, setting = "openSurveyEnchanter", label = "Open Enchanter surveys", itemName = "Unidentified Enchanter Survey Report" },
+            { itemId = 219854, setting = "openSurveyJewelry", label = "Open Jewelry Crafter surveys", itemName = "Unidentified Jewelry Crafter Survey Report" },
+            { itemId = 219851, setting = "openSurveyWoodworker", label = "Open Woodworker surveys", itemName = "Unidentified Woodworker Survey Report" },
+        },
+    },
+    {
+        label = "Unopened master writs",
+        entries = {
+            { itemId = 217922, setting = "openWritAlchemy", label = "Open Alchemy writs", itemName = "Unknown Alchemy Writ" },
+            { itemId = 217917, setting = "openWritBlacksmithing", label = "Open Blacksmithing writs", itemName = "Unknown Blacksmithing Writ" },
+            { itemId = 217918, setting = "openWritClothier", label = "Open Clothier writs", itemName = "Unknown Clothier Writ" },
+            { itemId = 217920, setting = "openWritEnchanting", label = "Open Enchanting writs", itemName = "Unknown Enchanting Writ" },
+            { itemId = 217923, setting = "openWritJewelry", label = "Open Jewelry Crafter writs", itemName = "Unknown Jewelry Crafter Writ" },
+            { itemId = 217921, setting = "openWritProvisioning", label = "Open Provisioning writs", itemName = "Unknown Provisioning Writ" },
+            { itemId = 217919, setting = "openWritWoodworking", label = "Open Woodworking writs", itemName = "Unknown Woodworking Writ" },
+        },
+    },
+    {
+        label = "Unopened maps, leads and other",
+        entries = {
+            { itemId = 224681, setting = "openTreasureMaps", label = "Open treasure maps", itemName = "Unopened Treasure Map" },
+            { itemId = nil, setting = UNOPENED_OTHER_SETTING, label = "Open leads and other unopened items", itemName = nil },
+        },
+    },
+}
+
+---@type table<integer, string> itemId -> setting
+local unopenedSettingByItemId = {}
+for _, group in ipairs(SatchelExchangeBagUtils.UNOPENED_GROUPS) do
+    for _, entry in ipairs(group.entries) do
+        if entry.itemId then
+            unopenedSettingByItemId[entry.itemId] = entry.setting
+        end
+    end
+end
+
+---The saved switch that lets the Unopened item in a backpack slot be opened:
+---its own when the item id is a listed kind, the "other" switch for the rest.
+---@param slotIndex integer
+---@return string setting
+function SatchelExchangeBagUtils.GetUnopenedSetting(slotIndex)
+    return unopenedSettingByItemId[GetItemId(BAG_BACKPACK, slotIndex)] or UNOPENED_OTHER_SETTING
+end
+
 ---What kind of openable container a backpack slot holds, or nil. Style pages
 ---are containers to the game but using one learns the style, so they are
 ---never openable here. "unopened" is the game's own name for its stackable
----container type: stacked treasure maps, survey reports and master writs.
+---container type: survey reports, master writs, treasure maps, tradeable
+---antiquity leads and the Nowhere Key (which of them a slot holds is
+---GetUnopenedSetting's answer).
 ---@param slotIndex integer
 ---@return string|nil kind "container" | "unopened" | "geode"
 function SatchelExchangeBagUtils.GetContainerKind(slotIndex)

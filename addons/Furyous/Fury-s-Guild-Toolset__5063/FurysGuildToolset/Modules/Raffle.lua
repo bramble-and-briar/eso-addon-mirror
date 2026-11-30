@@ -1264,8 +1264,10 @@ local function ShowSound(self, sound)
 end
 
 -- results: the results to reveal, in order. opts.print: print each winner in chat when shown;
--- opts.after: called once the show ends (or is closed).
+-- opts.after: called once the show ends (or is closed). opts.rehearsal: a practice run
+-- (1.34.16): the title says so and opts.total is the ticket count shown.
 function Raffle:StartShow(r, results, opts)
+    opts = opts or {}
     local names = {}
     for _, b in ipairs(self:GetTally(r).list) do
         if b.tickets > 0 then names[#names + 1] = b.who end
@@ -1274,11 +1276,53 @@ function Raffle:StartShow(r, results, opts)
         for _, res in ipairs(results) do names[#names + 1] = res.who end
     end
     if self.showState then self:ShowClosed() end
-    self.showState = { r = r, list = results, i = 0, names = names, print = opts and opts.print, after = opts and opts.after }
+    self.showState = { r = r, list = results, i = 0, names = names, print = opts.print, after = opts.after,
+        total = opts.total or (r.draw and r.draw.total) or 0 }
     local win, title = self:ShowControls()
-    title:SetText(self:Name(r))
+    title:SetText(opts.rehearsal and ("Rehearsal: " .. self:Name(r)) or self:Name(r))
+    -- 1.34.16: the window was never registered with the scene manager, so ShowTopLevel did
+    -- nothing: the show ran unseen (sounds only) and stopped after the first winner, waiting
+    -- for a Next click on a hidden button. Registered once, here, before its first show.
+    if not self.showRegistered then
+        SCENE_MANAGER:RegisterTopLevel(win, false)
+        self.showRegistered = true
+    end
     U.ShowOnTop(win)
+    if win:IsHidden() then
+        -- Never leave a draw hidden: if the window still can't open, every winner goes to chat.
+        U.Print("The draw show window couldn't open, so the results are in your chat instead.")
+        self:ShowClosed()
+        return
+    end
     self:ShowNext()
+end
+
+-- 1.34.16: a practice run of the draw show, to try it before going live. Pretend winners are
+-- picked from the tickets sold so far (sample names when there are none yet). Nothing is
+-- drawn, saved, printed as a result, posted or mailed, and the real draw is not affected.
+function Raffle:RehearseShow(r)
+    local tally = self:GetTally(r)
+    local wanted = math.max(r.winners or 1, 1)
+    local results, total = {}, tally.total
+    if total > 0 then
+        for _ = 1, wanted do
+            if not self:DrawOne(r, tally, results) then break end
+        end
+    end
+    if #results == 0 then
+        total = 100
+        local sample = { "@Sample.Winner", "@Practice.Run", "@Test.Buyer", "@Rehearsal.Name" }
+        for i = 1, wanted do
+            local ticket = math.random(total)
+            results[i] = { n = i, slot = i, ticket = ticket, who = sample[(i - 1) % #sample + 1], from = ticket, to = ticket, tickets = 1 }
+        end
+    end
+    U.Print("Draw show rehearsal: pretend winners only. Nothing is drawn, saved, posted or mailed.")
+    GT.Report:Hide()
+    self:StartShow(r, results, { rehearsal = true, total = total, after = function()
+        U.Print("Draw show rehearsal over. Nothing was drawn or saved; the real draw is still to come.")
+        self:Show(r)
+    end })
 end
 
 function Raffle:ReplayShow(r)
@@ -1306,7 +1350,7 @@ function Raffle:ShowNext()
     prizeLabel:SetText(prize and prize ~= "" and (count .. ": " .. prize) or count)
     big:SetColor(T.GOLD:UnpackRGBA())
     big:SetText("")
-    sub:SetText(string.format("%d tickets in the draw", st.r.draw and st.r.draw.total or 0))
+    sub:SetText(string.format("%d tickets in the draw", st.total))
     st.res = res
     st.phase = "count"
     st.start = GetGameTimeMilliseconds()
@@ -1342,7 +1386,7 @@ function Raffle:ShowTick()
             return
         end
         if now >= st.nextFlip then
-            local total = st.r.draw and st.r.draw.total or 1
+            local total = st.total
             big:SetText(st.names[math.random(#st.names)])
             sub:SetText(string.format("Ticket #%d", math.random(math.max(total, 1))))
             ShowSound(self, SOUNDS.DEFAULT_CLICK)
@@ -1361,7 +1405,7 @@ function Raffle:Reveal()
     local _, _, _, big, sub, nextButton, doneButton = self:ShowControls()
     big:SetColor(T.GOLD:UnpackRGBA())
     big:SetText(res.who)
-    sub:SetText(string.format("Ticket #%d of %d  |cB4B0D8(held tickets %s)|r", res.ticket, st.r.draw and st.r.draw.total or 0, HeldText(res)))
+    sub:SetText(string.format("Ticket #%d of %d  |cB4B0D8(held tickets %s)|r", res.ticket, st.total, HeldText(res)))
     ShowSound(self, SOUNDS.LEVEL_UP)
     if st.print then self:PrintResult(st.r, res) end
     nextButton:SetHidden(st.i >= #st.list)
@@ -1965,6 +2009,11 @@ function Raffle:TabFooter()
                 fn = function() self:ReplayShow(r) end }
         end
     end
+    -- 1.34.17: on every raffle, drawn or not (Albert looked for it after a draw).
+    do
+        footer[#footer + 1] = { label = "Rehearse draw show", tip = "Plays the draw show with pretend winners, so you can try it before going live. Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
+            fn = function() self:RehearseShow(r) end }
+    end
     footer[#footer + 1] = menu
     return footer
 end
@@ -2015,6 +2064,8 @@ function Raffle:Slash(args)
         GT.Actions.Confirm("Unknown account", string.format("%s isn't a raffle buyer, a member of any of your guilds or on your friends list. Check the spelling.%s\n\nAdd the tickets to %s anyway?", typed, hint, typed), function()
             self:AddTickets(r, typed, n, why)
         end)
+    elseif verb == "rehearse" or verb == "test" then
+        self:RehearseShow(self:Cur())
     else
         GT.Report:Show("raffle")
     end
@@ -2096,6 +2147,8 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.showSpin end, setFunc = function(v) sv.showSpin = v end, default = 4, disabled = function() return not sv.show end },
         { type = "checkbox", name = "Draw show: sounds", tooltip = "A tick for each second of the countdown, clicks while the names spin and a fanfare for the winner.",
           getFunc = function() return sv.showSound end, setFunc = function(v) sv.showSound = v end, default = true, disabled = function() return not sv.show end },
+        { type = "button", name = "Rehearse draw show", tooltip = "Plays the draw show with pretend winners, so you can try it before going live (also /gt raffle rehearse). Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
+          func = function() self:RehearseShow(self:Cur()) end },
         { type = "description", title = "Setting up", text = function()
             local r = R()
             return string.format("%s (%s)%s", self:Name(r), self:StatusShort(r), self:Multi() and string.format(", raffle %d of %d. Switch with New / other raffles on the Raffle tab.", self:IndexOf(r), #sv.raffles) or "")

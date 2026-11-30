@@ -1,8 +1,8 @@
-## Title: |cFF69B4PB's Craft Assistant|r 0.1.8
+## Title: |cFF69B4PB's Craft Assistant|r 0.2.1
 ## Author: |cFF69B4PinkBanther|r
 ## Description: Daily crafting writs without the busywork: takes the writs at the board, crafts what they ask for the moment you open the right station (style stones chosen for you), takes what you need out of the bank, hands the goods in at the crate and opens the reward boxes. A light, event-driven console take on the idea of Dolgubon's Lazy Writ Crafter, with no libraries required.
-## Version: 0.1.8
-## AddOnVersion: 9
+## Version: 0.2.1
+## AddOnVersion: 11
 ## APIVersion: 101050 101051
 ## OptionalDependsOn: LibHarvensAddonSettings>=20106
 ## SavedVariables: PBsCraftAssistant_Data
@@ -16,7 +16,9 @@ Dialog.lua
 Craft.lua
 Bank.lua
 Rewards.lua
+Materials.lua
 Panel.lua
+Stations.lua
 Settings.lua
 Main.lua
 

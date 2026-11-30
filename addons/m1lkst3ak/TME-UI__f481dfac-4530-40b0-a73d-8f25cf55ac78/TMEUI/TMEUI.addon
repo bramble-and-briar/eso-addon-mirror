@@ -1,13 +1,17 @@
 ## Title: TME UI
 ## Author: Trash Man Enterprises
-## Version: 1.0.7
-## AddOnVersion: 10007
+## Version: 1.0.13
+## AddOnVersion: 10013
 ## APIVersion: 101051 101052 2.5.3.0
-## DependsOn: LibHarvensAddonSettings
+## OptionalDependsOn: LibHarvensAddonSettings LibAddonMenu-2.0 LibGamepad
 ## SavedVariables: TMEUISaved
 Core.lua
 AbilityEngine.lua
 Interface.lua
 CombatAlerts.lua
+CombatEffects.lua
+CombatNarration.lua
+CooldownCallouts.lua
 Camera.lua
 Settings.lua
+SettingsAccess.lua

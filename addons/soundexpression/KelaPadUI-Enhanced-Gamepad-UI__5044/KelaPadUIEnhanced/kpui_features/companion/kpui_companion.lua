@@ -8,6 +8,10 @@ local function Set_Companion_Notifications()
 	local stopNotifyRapportLevel = 4000 -- Stop notifying once both rapport values reach the Companion tier.
 	
 	EVENT_MANAGER:RegisterForEvent(COMPANION_RAPPORT_EVENT_NAMESPACE, EVENT_COMPANION_RAPPORT_UPDATE, function(_, companionId, previousRapport, currentRapport)
+		-- A local system message in your own chat window; never sent to anyone.
+		if not KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT) then
+			return
+		end
 		if currentRapport < stopNotifyRapportLevel or previousRapport < stopNotifyRapportLevel then
 			CHAT_ROUTER:AddSystemMessage(zo_strformat(
 				"<<1>> <<2>>: <<3>> <<4>>",
@@ -63,8 +67,8 @@ local function Add_Enhanced_Companion_Information()
 
 		-- Add Companion Specific Sources of Rapport
 		rapportBodySection2:AddLine(zo_strformat(KELA_COMPANION_OVERVIEW_RAPPORT_SOURCES, activeCompanionName, activeCompanionID), self:GetStyle("statValuePairStat"))
-		if KELA_COMPANION_DATA[activeCompanionID] then
-			for idx, val in ipairs(KELA_COMPANION_DATA[activeCompanionID]) do
+		if KelaPadUI.CompanionData[activeCompanionID] then
+			for idx, val in ipairs(KelaPadUI.CompanionData[activeCompanionID]) do
 				if string.sub(val, 1, 1) == "-" then
 					rapportBodySection2:AddLine(zo_strformat("|cFF6666"..val.."|r"), self:GetStyle("statValuePairValue"))
 				else
@@ -83,6 +87,6 @@ local function Add_Enhanced_Companion_Information()
 end
 
 
-function KelaSetupCompanionInfo()
+function KelaPadUI.SetupCompanionInfo()
     Add_Enhanced_Companion_Information()
 end

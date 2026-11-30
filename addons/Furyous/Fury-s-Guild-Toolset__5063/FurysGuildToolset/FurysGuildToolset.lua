@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.14"
+GT.version = "1.34.17"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -312,7 +312,7 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/gt bank, /gt hoppers, /gt watchlist, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
             GT.Util.Print("/gt tour  start or stop the recruiting zone tour")
             GT.Util.Print("/gt congrats  put the next member anniversary congratulation in chat")
-            GT.Util.Print("/gt raffle  open the Raffle tab;  /gt raffle add @name 3 (reason), /gt raffle remove @name 3 (reason)  change someone's tickets by hand")
+            GT.Util.Print("/gt raffle  open the Raffle tab;  /gt raffle add @name 3 (reason), /gt raffle remove @name 3 (reason)  change someone's tickets by hand;  /gt raffle rehearse  try the draw show with pretend winners")
             GT.Util.Print("/gt crier (or /crier)  open the Guild Crier message menu")
             GT.Util.Print("/gt guilds  show which guilds send alerts")
             GT.Util.Print("/gt reset  rebuild bank alerts and hoppers from the History log with your current settings")

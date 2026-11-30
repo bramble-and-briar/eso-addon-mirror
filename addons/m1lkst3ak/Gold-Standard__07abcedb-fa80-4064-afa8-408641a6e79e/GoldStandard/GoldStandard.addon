@@ -1,12 +1,13 @@
 ## Title: |cE8BC63Gold Standard|r - Know What It's Worth.
-## Description: Tracker, Advisor, Flip Finder, Empire for visited guild traders; TSC price integration.
+## Description: Loot valuation, currency conversions, surplus withdrawals and trader tools; TSC price integration.
 ## Author: Trash Man Enterprises
-## Version: 1.0.28
+## Version: 1.0.32
 ## APIVersion: 101050
 ## SavedVariables: GoldStandard_Saved
 ## OptionalDependsOn: LibAddonMenu-2.0 TSCPriceDataAPI TSCPriceDataLite
 
 GoldStandard.lua
+GoldStandard_Surplus.lua
 GoldStandard_Empire.lua
 GoldStandard_UI.lua
 GoldStandard_Settings.lua

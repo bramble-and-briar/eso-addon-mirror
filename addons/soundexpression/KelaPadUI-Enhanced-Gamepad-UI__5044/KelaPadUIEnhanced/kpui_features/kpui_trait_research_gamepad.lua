@@ -30,7 +30,7 @@ local ADDON_EVENTS = "KelaPadUI_TraitResearch"
 local ADDON_TIMER = "KelaPadUI_TraitResearchTimer"
 local SCENE_NAME = "kelaTraitResearch"
 
-local STYLES = kpuiConst.TextStyles
+local STYLES = KelaPadUI.Const.TextStyles
 
 -- Colours come from the shared style set, so the page cannot drift from the rest
 -- of the add-on.
@@ -363,13 +363,13 @@ end
 -- ---------------------------------------------------------------------------
 
 local function GetCompletionStorage()
-	if type(kpuiSavedVariables) ~= "table" then
+	if type(KelaPadUIEnhanced_SV) ~= "table" then
 		return nil
 	end
-	if type(kpuiSavedVariables.traitResearchCompletions) ~= "table" then
-		kpuiSavedVariables.traitResearchCompletions = {}
+	if type(KelaPadUIEnhanced_SV.traitResearchCompletions) ~= "table" then
+		KelaPadUIEnhanced_SV.traitResearchCompletions = {}
 	end
-	return kpuiSavedVariables.traitResearchCompletions
+	return KelaPadUIEnhanced_SV.traitResearchCompletions
 end
 
 local function GetCompletionKey(craftingSkillType, researchLineIndex, traitIndex)
@@ -814,10 +814,10 @@ end
 -- ---------------------------------------------------------------------------
 
 -- Labels are created from a shared style, so every piece of text on the page
--- takes its font and colour from kpuiConst.TextStyles.
+-- takes its font and colour from KelaPadUI.Const.TextStyles.
 local function CreateLabel(parent, name, style)
 	local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-	KelaApplyTextStyle(label, style)
+	KelaPadUI.ApplyTextStyle(label, style)
 	label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -1145,7 +1145,7 @@ local SUMMARY_QUEUE_CRAFT_WIDTH = 200
 local SUMMARY_STRIPE_COLOR = ZO_ColorDef:New(1, 1, 1, 0.05)
 local SUMMARY_DIVIDER_COLOR = ZO_ColorDef:New(1, 1, 1, 0.25)
 local SUMMARY_BAR_BACK_COLOR = ZO_ColorDef:New(1, 1, 1, 0.12)
-local SUMMARY_BAR_FILL_COLOR = kpuiConst.Colors.COLOR_LIGHT_BLUE
+local SUMMARY_BAR_FILL_COLOR = KelaPadUI.Const.Colors.COLOR_LIGHT_BLUE
 local DIM = STYLES.Dim.color
 
 -- Solid rectangle (stripe, divider, progress bar).
@@ -1512,29 +1512,11 @@ end
 -- Left pane rows
 -- ---------------------------------------------------------------------------
 
--- Headers in this list look like the game's own list headers: bold, uppercase,
--- the interface normal text colour, and left-aligned to the same indent as the
--- character names below them.  The colour comes from the entry data (applied by
--- ZO_SharedGamepadEntry_OnSetup and re-applied on every refresh); the alignment
--- and indent are set here.
-local function HeaderRowSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-	data.fontScaleOnSelection = false
-	ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-	control.label:SetFont(STYLES.ListHeader.font)
-	control.label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-	control.label:ClearAnchors()
-	control.label:SetAnchor(TOPLEFT, control, TOPLEFT, ZO_GAMEPAD_DEFAULT_LIST_ENTRY_INDENT, 0)
-	control.label:SetAnchor(TOPRIGHT, control, TOPRIGHT, 0, 0)
-end
-
-local function AddHeaderRow(list, text)
-	local entry = ZO_GamepadEntryData:New(text, nil)
-	entry.canSelect = false
-	KelaApplyEntryTextStyle(entry, STYLES.ListHeader)
-	list:AddEntry("ZO_GamepadFullWidthLabelEntryTemplate", entry)
-end
-
-local function AddCharacterRow(list, character)
+-- `header` is set on the first character only: the game draws it above that
+-- row as part of the row (ZO_GamepadMenuEntryTemplateWithHeader), as its own
+-- menus do, so the selector never stops on it. A header added as a row of its
+-- own was skipped but still flashed as selected while scrolling past it.
+local function AddCharacterRow(list, character, header)
 	local entry = ZO_GamepadEntryData:New(character.name, nil)
 	entry.characterData = character
 
@@ -1547,7 +1529,12 @@ local function AddCharacterRow(list, character)
 		return GetInProgressText(character, GetTimeStamp())
 	end)
 
-	list:AddEntry("ZO_GamepadMenuEntryTemplate", entry)
+	if header then
+		entry:SetHeader(header)
+		list:AddEntryWithHeader("ZO_GamepadMenuEntryTemplate", entry)
+	else
+		list:AddEntry("ZO_GamepadMenuEntryTemplate", entry)
+	end
 end
 
 local function BuildList()
@@ -1567,11 +1554,9 @@ local function BuildList()
 	list:AddEntry("ZO_GamepadMenuEntryTemplate", summaryEntry)
 	research.summaryRowIndex = list:GetNumEntries()
 
-	AddHeaderRow(list, GetString(KELA_TRAIT_RESEARCH_HEADER_CHARACTERS))
-
 	research.rowIndexByCharacter = {}
 	for index, character in ipairs(research.characters) do
-		AddCharacterRow(list, character)
+		AddCharacterRow(list, character, index == 1 and GetString(KELA_TRAIT_RESEARCH_HEADER_CHARACTERS) or nil)
 		research.rowIndexByCharacter[index] = list:GetNumEntries()
 	end
 
@@ -1836,7 +1821,13 @@ local function RegisterEvents()
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED, OnSmithingResearchCompleted)
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_SMITHING_TRAIT_RESEARCH_TIMES_UPDATED, OnSmithingResearchChanged)
 
-	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotChanged)
+	-- Only the bags OnInventorySlotChanged reads, filtered in the engine: one
+	-- registration per bag, as a filter takes one value.
+	for _, bagId in ipairs({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }) do
+		local namespace = ADDON_EVENTS .. "Bag" .. bagId
+		EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotChanged)
+		EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bagId)
+	end
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_FULL_UPDATE, OnInventoryFullUpdate)
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SLOT_LOCKED, OnInventorySlotChanged)
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SLOT_UNLOCKED, OnInventorySlotChanged)
@@ -1907,8 +1898,8 @@ local function CreateScene()
 
 	local list = ZO_GamepadVerticalItemParametricScrollList:New(listControl)
 	list:SetAlignToScreenCenter(false)
-	list:AddDataTemplate("ZO_GamepadFullWidthLabelEntryTemplate", HeaderRowSetup, ZO_GamepadMenuEntryTemplateParametricListFunction)
 	list:AddDataTemplate("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction)
+	list:AddDataTemplateWithHeader("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
 	list:SetOnTargetDataChangedCallback(OnListSelectionChanged)
 	list:SetOnSelectedDataChangedCallback(OnListSelectionChanged)
 	research.list = list
@@ -1946,7 +1937,7 @@ end
 
 local initialized = false
 
-function KelaSetupTraitResearch()
+function KelaPadUI.SetupTraitResearch()
 	if initialized then
 		return
 	end

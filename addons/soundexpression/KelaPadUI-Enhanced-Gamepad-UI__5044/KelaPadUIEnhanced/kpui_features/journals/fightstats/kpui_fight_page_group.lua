@@ -7,7 +7,7 @@
 --
 -- Y picks the whole group or one member; X picks a target for the whole group.
 
-local UI = KPUI_FIGHT_STATS.UI
+local UI = KelaPadUI.FightStats.UI
 local STYLES, COLORS, DIM_STYLE = UI.STYLES, UI.COLORS, UI.DIM_STYLE
 local STYLE_BAD = UI.STYLE_BAD
 local FormatNumber, FormatPercent, Join = UI.FormatNumber, UI.FormatPercent, UI.Join
@@ -94,6 +94,7 @@ local function BuildWholeGroup(sheet, record, detail)
 	sheet:SetColumn(2)
 	Sections.BuffCoverage(sheet, record, detail)
 	Sections.DeathLog(sheet, record, detail)
+	Sections.DeathRecap(sheet, record, detail)
 
 	sheet:SetColumn(3)
 	Sections.Timeline(sheet, detail)
@@ -170,10 +171,11 @@ local function BuildMember(sheet, record, detail, name)
 	sheet:SetColumn(2)
 	AddEffectSection(sheet, GetString(KELA_FIGHT_STATS_ESSENTIAL_BUFFS), GetString(KELA_FIGHT_STATS_BUFFS_MEMBER),
 		BUFFS, detail.memberBuffs and detail.memberBuffs[name], detail.seconds, info.roleId, record.content)
+	Sections.DeathRecap(sheet, record, detail, name)
 
 	sheet:SetColumn(3)
 	if info.skillLines then
-		KPUI_FIGHT_STATS.Loadout.SkillLines(sheet, info.skillLines)
+		KelaPadUI.FightStats.Loadout.SkillLines(sheet, info.skillLines)
 	end
 	UI.AddSetsSeen(sheet, detail, name)
 end
@@ -216,5 +218,5 @@ local function GetGroupActions(_, record)
 	}
 end
 
-KPUI_FIGHT_STATS.Pages = KPUI_FIGHT_STATS.Pages or {}
-KPUI_FIGHT_STATS.Pages.Group = { name = KELA_FIGHT_STATS_GROUP, Build = BuildGroupPage, Actions = GetGroupActions }
+KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}
+KelaPadUI.FightStats.Pages.Group = { name = KELA_FIGHT_STATS_GROUP, Build = BuildGroupPage, Actions = GetGroupActions }

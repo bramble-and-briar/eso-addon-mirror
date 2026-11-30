@@ -34,7 +34,7 @@ local function check(name, tbl, key, onSet, reload, tooltip)
             NWUI.sv[tbl][key] = v
             if onSet then onSet() end
         end,
-        requiresReload = reload,
+        needsReload = reload,
     }
 end
 
@@ -55,7 +55,7 @@ local function Convert(LHAS, o)
         return { type = LHAS.ST_SECTION, label = o.name }
     end
     local tip = o.tooltip
-    if o.requiresReload then
+    if o.needsReload then
         tip = (tip and (tip .. "\n") or "") .. NWUI.T("o_reload")
     end
     if o.type == "checkbox" then
@@ -98,7 +98,7 @@ function ST.Init()
             choicesValues = { "auto", "es", "en", "pt" },
             getFunc = function() return NWUI.sv.lang or "auto" end,
             setFunc = function(v) NWUI.sv.lang = v end,
-            requiresReload = true,
+            needsReload = true,
         },
         { type = "header", name = NWUI.T("h_bars") },
         check(NWUI.T("o_hud"), "hud", "enabled", nil, true),
@@ -107,10 +107,16 @@ function ST.Init()
         slider(NWUI.T("o_hph"), "hud", "healthHeight", 12, 48, 1, Relayout),
         slider(NWUI.T("o_resh"), "hud", "resourceHeight", 6, 30, 1, Relayout),
         {
-            type = "dropdown", name = NWUI.T("o_stacol"),
-            choices = { NWUI.T("o_stacol_nw"), NWUI.T("o_stacol_eso") }, choicesValues = { "nw", "eso" },
-            getFunc = function() return NWUI.sv.hud.staminaColor end,
-            setFunc = function(v) NWUI.sv.hud.staminaColor = v; Relayout() end,
+            type = "dropdown", name = NWUI.T("o_barpal"), tooltip = NWUI.T("o_barpal_tip"),
+            choices = { NWUI.T("bpal1"), NWUI.T("bpal2"), NWUI.T("bpal3"), NWUI.T("bpal4"), NWUI.T("bpal5"), NWUI.T("bpal6") },
+            choicesValues = { 1, 2, 3, 4, 5, 6 },
+            getFunc = function() return NWUI.sv.hud.barPalette or 1 end,
+            setFunc = function(v)
+                NWUI.sv.hud.barPalette = v
+                Relayout()
+                if NWUI.Equipment and NWUI.Equipment.RefreshVitals then NWUI.Equipment.RefreshVitals() end
+            end,
+            default = 1,
         },
         check(NWUI.T("o_bartext"), "hud", "showBarText", Relayout),
         {
@@ -154,6 +160,17 @@ function ST.Init()
 
         { type = "header", name = NWUI.T("h_inv") },
         check(NWUI.T("o_inv"), "inv", "enabled", nil, true),
+        {
+            type = "dropdown", name = NWUI.T("o_invpal"), tooltip = NWUI.T("o_invpal_tip"),
+            choices = { NWUI.T("ipal1"), NWUI.T("ipal2"), NWUI.T("ipal3"), NWUI.T("ipal4"), NWUI.T("ipal5"), NWUI.T("ipal6") },
+            choicesValues = { 1, 2, 3, 4, 5, 6 },
+            getFunc = function() return NWUI.sv.inv.palette or 1 end,
+            setFunc = function(v) NWUI.sv.inv.palette = v end,
+            needsReload = true,
+            default = 1,
+        },
+        { type = "button", name = NWUI.T("o_invpal_apply"), tooltip = NWUI.T("o_invpal_apply_tip"), func = function() ReloadUI("ingame") end },
+        check(NWUI.T("o_prewarm"), "inv", "prewarm", nil, false, NWUI.T("o_prewarm_tip")),
         slider(NWUI.T("o_icons"), "inv", "iconSize", 40, 72, 1, ResizeInventory),
         slider(NWUI.T("o_perrow"), "inv", "iconsPerRow", 3, 6, 1, ResizeInventory),
         slider(NWUI.T("o_gap"), "inv", "iconGap", 2, 20, 1, ResizeInventory),
@@ -207,6 +224,12 @@ function ST.Init()
     -- PC con teclado: lista de Configuración > Add-ons de LibAddonMenu
     local LAM = LibAddonMenu2
     if LAM then
+        -- "requiere recargar" se avisa con el icono de aviso de LibAddonMenu y
+        -- el botón propio: el botón de recarga de la librería falla cuando
+        -- otro addon trae dentro una copia antigua de LibAddonMenu
+        for _, o in ipairs(list) do
+            if o.needsReload and not o.warning then o.warning = NWUI.T("o_reload") end
+        end
         NWUI.settingsPanel = LAM:RegisterAddonPanel("NWInterfazPCConsolePanel", {
             type = "panel",
             name = NWUI.title,

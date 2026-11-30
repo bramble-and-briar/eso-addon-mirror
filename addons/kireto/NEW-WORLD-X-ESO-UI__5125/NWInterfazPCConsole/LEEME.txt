@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.3.7  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.4  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -34,6 +34,10 @@ CONTROLES
             (en el banco del gremio: cambiar de gremio)
   R3   Buscar          L3   Cambiar el orden (calidad, nombre, valor)
 
+  Estadísticas (panel de equipo): → desde Armadura o Joyería entra al bloque;
+  ↑ ↓ desplazan la lista si el texto está agrandado; al final, ↓ pasa al
+  Mundus. ← vuelve a la casilla desde la que se entró.
+
   Objetos rápidos (LT / RT hasta la pestaña): A sobre una casilla de la rueda la
   elige como destino y A sobre un objeto asignable lo coloca allí. Y > Quitar.
 
@@ -51,6 +55,9 @@ AJUSTES
     de addons).
   Las dos son opcionales: sin ellas el addon funciona con los valores por defecto.
   Comandos de chat: /nwuic reset (posiciones) y /nwuic diag (diagnóstico).
+  Paletas: 6 para las barras de atributos (se aplican al momento) y 6 para el
+  inventario, bancos, equipo y textos (botón "Aplicar paleta": recarga la
+  interfaz). Lista cerrada, sin rueda de color.
 
 DEPENDENCIAS
 ------------
@@ -64,6 +71,57 @@ CRÉDITOS
   Tipografía de los números de las barras: DejaVu Sans Condensed Bold
   (licencia libre, fonts/LICENSE_DejaVu.txt).
   Creado con ayuda de IA (Claude, de Anthropic).
+
+NOVEDADES 1.4.4
+---------------
+  · Arreglado: Clase y raza ya no baja de golpe unos instantes después de
+    abrir el inventario.
+
+NOVEDADES 1.4.3
+---------------
+  · Icono de clase en el color de su clase (ya no en blanco).
+  · El brillo del icono de clase se ve también sobre fondos claros.
+
+NOVEDADES 1.4.2
+---------------
+  · Recuadro del arma más grande (107 × 56): ocupa el hueco libre junto a las
+    barras y el icono se acerca a la muesca. Las habilidades no se mueven.
+  · Cambio de barra sin cortes: los recuadros del arma quedan fijos y solo el
+    icono nuevo aparece con un fundido corto.
+  · Iconos de clase como los originales (trazo negro), con un brillo tenue
+    del color de la clase.
+  · Arreglado: error de LibAddonMenu al cambiar la paleta del inventario
+    cuando otro addon trae dentro una copia antigua de la librería.
+
+NOVEDADES 1.4.1
+---------------
+  · Sin bajón de FPS al entrar al juego: la preparación del banco y del arcón
+    de artesanía ahora es suave (empieza 10 s después de entrar, muy poco a
+    poco, se pausa en combate y los precios se buscan una vez por sesión).
+  · Nueva opción en Ajustes: "Precarga al entrar" (activada por defecto).
+  · Iconos de armas y de clase: texturas rehechas en el mismo formato que las
+    demás del addon. Hay que cerrar y abrir el juego (no basta /reloadui) para
+    que el juego vea archivos nuevos.
+  · Clase y raza: insignia de la facción en su color y textos en negrita, más
+    grandes y legibles.
+  · Estadísticas: vuelve la franja de color detrás del título.
+
+NOVEDADES 1.4.0
+---------------
+  · HUD: barras de atributos de 360 px, siempre en el centro. Objetos rápidos
+    y definitiva del mismo tamaño que las habilidades (46 px) y 32 px de
+    separación a cada lado de las barras. Nivel y experiencia sin cambios.
+  · Recuadro del arma rectangular, como en New World (degradado, línea y
+    muesca), con iconos nuevos de armas estilo ESO. Con dos armas distintas de
+    una mano manda la de la mano derecha; con escudo, espada y escudo; una sola
+    arma de una mano usa el icono doble de su tipo. Las armas del panel de
+    equipo del inventario no cambian.
+  · Panel de equipo: Estadísticas empieza a la altura de ARMADURA y tiene alto
+    fijo; si se agranda el texto aparece una barra lateral (rueda del ratón o
+    ↑ ↓ con mando). Mundus junto a la 2.ª fila de Joyería.
+  · Nuevo: Clase y raza debajo de Joyería, con la insignia oficial de la
+    facción, icono propio de la clase y la alianza en su color.
+  · Paletas de colores para las barras y para inventario y textos.
 
 NOVEDADES 1.3.7
 ---------------

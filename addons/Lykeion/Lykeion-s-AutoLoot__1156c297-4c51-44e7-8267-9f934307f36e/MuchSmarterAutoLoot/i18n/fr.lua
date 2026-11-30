@@ -99,7 +99,6 @@ ZO_CreateStringId("MSAL_REGISTER_ABOVE_ITEM_FOR_DECON","Enregistrer les art. ci-
 ZO_CreateStringId("MSAL_REGISTER_ABOVE_ITEM_FOR_DECON_TOOLTIP","Lorsqu'activé, les articles dans votre sac récupérés via l'option ci-dessus seront automatiquement placés dans la fente de déconstruction lors de votre prochaine visite à un poste d'artisanat ou à l'assistant de déconstruction")
 ZO_CreateStringId("MSAL_INTRICATE_DECON_TOOLTIP","Avec |ccc922f<<1>>|r, les articles dans votre sac seront auto-sélectionnés pour déconstruction lors de votre prochaine visite\n\nS'active uniquement si la |ccc922fligne de compétence artisanale n'a PAS atteint le niveau 50|r. Les articles avec compétences maxées ne seront plus enregistrés")
 ZO_CreateStringId("MSAL_WRIT_REWARD_HANDOFF","Remis à <<1>>")
-ZO_CreateStringId("MSAL_CRAFTED_GEARS","Équipement fabriqué")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER","Éliminateur d'équipement")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER_TOOLTIP","Applique des actions automatiques aux équipements non désirés. |ccc922f<<1>>|r les sélectionnera depuis votre sac à la station")
 ZO_CreateStringId("MSAL_REGISTER_FOR_DECON","Enregistrer pour déconstruction")

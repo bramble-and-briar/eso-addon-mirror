@@ -9,13 +9,15 @@
 --   Bank.lua     takes out of the bank what the writs still need: finished items that fulfil a line, and the
 --                materials, runes, reagents and ingredients for the lines still to be crafted
 --   Rewards.lua  opens the reward boxes that arrive when a writ is completed, and empties their loot window
+--   Stations.lua colours a station's name on the HUD: red while its writ is open, green until it is handed in
 --
 -- ---------------------------------------------------------------------------------------
 -- FAST AND LIGHT
 -- ---------------------------------------------------------------------------------------
 --
 -- * Nothing runs per frame. Everything starts from a game event (a conversation, a station, the bank, an item that
---   arrives) and the only timer is a one-shot that exists while a job is waiting for its next step.
+--   arrives); timers are one-shots that exist while a job is waiting for its next step, and one small check of the
+--   interaction prompt (Stations.lua) that exists only while a daily writ is in the journal.
 -- * What a writ asks for is read from the game itself (GetQuestConditionItemInfo + the helpers the game's own
 --   "craft advisor" uses: GetSmithingPatternInfoForItemId, GetRunesForItemIdIfKnown, GetTraitIdFromBasePotion,
 --   GetRecipeInfoFromItemId). No quest text is parsed, so it works in every client language and needs no tables of
@@ -40,7 +42,7 @@ PBS_CRAFT_ASSIST = {
 	baseTitle = "PB’s Craft Assistant",
 	chatName = "PB’s Craft Assistant",
 	author = "PinkBanther",
-	version = "0.1.8",
+	version = "0.2.1",
 	slash = "/pbcraftassist",
 	shortSlash = "/pbwrit",
 	savedVar = "PBsCraftAssistant_Data",
@@ -88,6 +90,7 @@ PBS_CRAFT_ASSIST = {
 		messages = false, -- one line in the chat per finished step (off: PB asked for no chat output, 0.1.2)
 		panel = true, -- show the crafting panel while a station is open
 		panelPos = "topright", -- "topright" | "top" | "topleft"
+		stationColor = true, -- colour the station's name on the HUD by its writ
 	},
 }
 local A = PBS_CRAFT_ASSIST
@@ -194,6 +197,23 @@ function A:Sanitize()
 	if type(sv.boxIds) ~= "table" then
 		sv.boxIds = {}
 	end
+	-- learned station names (text -> option key) and the craft of a quest id (id -> option key)
+	if type(sv.stationNames) ~= "table" then
+		sv.stationNames = {}
+	end
+	if type(sv.questCrafts) ~= "table" then
+		sv.questCrafts = {}
+	end
+	for name, key in pairs(sv.stationNames) do
+		if type(name) ~= "string" or self.defaults[key] == nil then
+			sv.stationNames[name] = nil
+		end
+	end
+	for id, key in pairs(sv.questCrafts) do
+		if type(id) ~= "number" or self.defaults[key] == nil then
+			sv.questCrafts[id] = nil
+		end
+	end
 	if type(sv.totals) ~= "table" then
 		sv.totals = {}
 	end
@@ -255,6 +275,12 @@ function A:Set(key, value)
 		self:PlacePanel()
 	elseif key == "panel" and value == false and self.PanelHide then
 		self:PanelHide()
+	elseif key == "stationColor" and self.MarkWrits then
+		if value then
+			self:MarkWrits()
+		else
+			self:StationColorOff()
+		end
 	end
 end
 
@@ -453,20 +479,29 @@ function A.NextSlot(bag, slot)
 	return nil
 end
 
--- The bags crafting reads from: the backpack, and the craft bag when the player has it.
-A.CRAFT_BAGS = {}
-function A:CraftBags()
-	local bags = self.CRAFT_BAGS
-	bags[1] = BAG_BACKPACK
-	bags[2] = (HasCraftBagAccess and HasCraftBagAccess() and BAG_VIRTUAL) or nil
+-- What the player carries: the backpack and the craft bag. The craft bag is read whether or not ESO Plus is running:
+-- its content stays usable after a subscription ends (HasCraftBagAccess only says whether things may be put in), the
+-- game's own crafting screens never ask either, and without one the iterator just finds nothing.
+A.CARRIED_BAGS = {}
+function A:CarriedBags()
+	local bags = self.CARRIED_BAGS
+	bags[1], bags[2] = BAG_BACKPACK, BAG_VIRTUAL
 	return bags
 end
 
--- How many of an item the backpack and the craft bag hold together.
-function A:CountOwned(itemId)
+-- The bags a station reads from, as the game's alchemy and enchanting screens do: backpack, bank (and the subscriber
+-- part of it), craft bag. (Up to 0.2.0 the bank was left out and the craft bag hung on HasCraftBagAccess, so at those
+-- two stations a rune or reagent lying there was "missing"; smithing and provisioning are counted by the game.)
+A.CRAFT_BAGS = {}
+function A:CraftBags()
+	local bags = self.CRAFT_BAGS
+	bags[1], bags[2], bags[3], bags[4] = BAG_BACKPACK, BAG_VIRTUAL, BAG_BANK, BAG_SUBSCRIBER_BANK
+	return bags
+end
+
+local function CountIn(bags, n, itemId)
 	local total = 0
-	local bags = self:CraftBags()
-	for i = 1, 2 do
+	for i = 1, n do
 		local bag = bags[i]
 		if bag then
 			local slot = A.NextSlot(bag, nil)
@@ -481,11 +516,19 @@ function A:CountOwned(itemId)
 	return total
 end
 
--- The slot holding the most of an item in the backpack or the craft bag: bag, slot, count (nil when there is none).
+-- How many of an item the player carries (backpack and craft bag) / a station can use (with the bank).
+function A:CountOwned(itemId)
+	return CountIn(self:CarriedBags(), 2, itemId)
+end
+function A:CountCraft(itemId)
+	return CountIn(self:CraftBags(), 4, itemId)
+end
+
+-- The slot holding the most of an item in the bags a station reads: bag, slot, count (nil when there is none).
 function A:FindItem(itemId)
 	local bestBag, bestSlot, bestCount = nil, nil, 0
 	local bags = self:CraftBags()
-	for i = 1, 2 do
+	for i = 1, 4 do
 		local bag = bags[i]
 		if bag then
 			local slot = A.NextSlot(bag, nil)

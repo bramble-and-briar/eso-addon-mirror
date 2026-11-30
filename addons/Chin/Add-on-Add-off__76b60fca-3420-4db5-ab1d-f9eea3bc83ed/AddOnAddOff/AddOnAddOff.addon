@@ -1,0 +1,26 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+## Title: Add-on, Add-off
+## Author: -Chin
+## Description: Switches add-ons for World, PvE and PvP.
+## Version: 0.1.29
+## AddOnVersion: 29
+## APIVersion: 101050
+## DependsOn: LibHarvensAddonSettings
+## SavedVariables: AddOnAddOffSavedVariables
+Namespace.lua
+Lines.lua
+Discovery.lua
+Resolver.lua
+Profiles.lua
+Persistence.lua
+Content.lua
+Application.lua
+Coordinator.lua
+Diagnostics.lua
+MatrixModel.lua
+Metrics.lua
+Controller.lua
+GamepadUI.lua
+Bootstrap.lua

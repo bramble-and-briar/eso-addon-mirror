@@ -1030,7 +1030,7 @@ function C:EnsureWindow()
     if self.window then return end
     self.window=WINDOW_MANAGER:CreateTopLevelWindow(PREFIX.."HUD")
     self.window:SetMouseEnabled(false)
-    self.window:SetDrawTier(DT_HIGH)
+    self.window:SetDrawTier(DT_LOW)
     self.window:SetHidden(not self.visible)
     if self.owner.BindWidgetDrag then self.owner:BindWidgetDrag(self.window,"setCooldown",function() self:Position() end) end
 end

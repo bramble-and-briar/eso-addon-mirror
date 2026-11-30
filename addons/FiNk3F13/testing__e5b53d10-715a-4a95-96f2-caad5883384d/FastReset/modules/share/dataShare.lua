@@ -39,13 +39,28 @@ function FastReset.Share:TransmitData(now)
     data.exitInstance = FastReset.Share.EXITINSTANCE.VALUE == 1
     data.inNewTrial = FastReset.Share.INNEWTRIAL.VALUE == 1
 
-    _LGBProtocols[MESSAGE_ID_FASTRESET]:Send(data)
+    local protocol=_LGBProtocols[MESSAGE_ID_FASTRESET]
+    if not protocol then return false end
+    if protocol.IsEnabled and not protocol:IsEnabled() then
+        if data.exitInstance then d('[FastReset] Verlassen-Signal blockiert: FastReset-Datenfreigabe in LibGroupBroadcast pruefen.') end
+        return false
+    end
+    -- Status updates must not delete an exit command waiting for broadcast.
+    return protocol:Send(data,{replaceQueuedMessages=false}) ~= false
 end
 
 
 local function messageHandler(unitTag, data)
-    if not FastReset.savedVariables.enabled then return end
-    if not IsUnitGroupLeader(unitTag) then return end
+    local exit=data.exitInstance == true or data.exitInstance == 1
+    if exit then FastReset.debug('Verlassen-Signal empfangen von '..tostring(unitTag)) end
+    if not FastReset.savedVariables.enabled then
+        if exit then FastReset.debug('Signal ignoriert: FastReset ist AUS.') end
+        return
+    end
+    if not IsUnitGroupLeader(unitTag) then
+        if exit then FastReset.debug('Signal ignoriert: Absender ist nicht Gruppenleiter.') end
+        return
+    end
 
     FastReset.Share.MAXDEATHCOUNT.VALUE = data.maxDeathCount
     FastReset.Share.DEATHCOUNT.VALUE = data.deathCount
@@ -55,6 +70,9 @@ local function messageHandler(unitTag, data)
         and GetUnitZoneIndex(unitTag)==GetUnitZoneIndex("player") then
         FastReset.Member.KickRecieved()
         --d("recieved exit command")
+    end
+    if exit and not IsUnitGroupLeader('player') and GetUnitZoneIndex(unitTag)~=GetUnitZoneIndex('player') then
+        FastReset.debug('Signal ignoriert: Gruppenleiter und Spieler sind nicht in derselben Zone.')
     end
     if data.inNewTrial == true or data.inNewTrial == 1 then
         --d("recieved that the leader is in the new trial and we can port to him")
@@ -66,7 +84,8 @@ local function declareLGBProtocols()
     local CreateFlagField = LGB.CreateFlagField
 
     local protocolOptions = {
-        isRelevantInCombat = true
+        isRelevantInCombat = true,
+        replaceQueuedMessages = false
     }
 
     local handler = LGB:RegisterHandler("FastReset")

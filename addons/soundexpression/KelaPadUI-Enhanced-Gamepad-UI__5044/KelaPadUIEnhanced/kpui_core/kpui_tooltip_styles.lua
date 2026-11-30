@@ -18,36 +18,36 @@ local function KelaOverrideTooltipStyle(styleName, overrides, removedKeys)
 end
 
 -- redefine styles
-function kelaTotalRedefineStyles ()
+function KelaPadUI.RedefineTooltipStyles ()
     --General 
 
     KelaOverrideTooltipStyle("title", {
-        fontSize = KELA_TOOLTIPS_FONT_BIG,
+        fontSize = KelaPadUI.TooltipSize.FONT_BIG,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
         fontFace = "$(GAMEPAD_MEDIUM_FONT)",
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("statValuePairStat", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("statValuePairValue", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("championRequirements", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("fullWidth", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("statValueSlider", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("statValueSliderStat", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
     })
     KelaOverrideTooltipStyle("statValueSliderValue", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("succeeded", {
@@ -58,75 +58,75 @@ function kelaTotalRedefineStyles ()
     })
     KelaOverrideTooltipStyle("bodySection", {
         customSpacing = 15,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     ZO_TOOLTIP_STYLES.bodySection1 = { 
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT, 
-		width = KELA_TOOLTIPS_CONTENT_WIDTH, 
-        fontColorField = kpuiConst.Colors.GENERAL_COLOR_OFF_WHITE, 
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT, 
+		width = KelaPadUI.TooltipSize.CONTENT_WIDTH, 
+        fontColorField = KelaPadUI.Const.Colors.GENERAL_COLOR_OFF_WHITE, 
 		fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,	
         fontFace = "$(GAMEPAD_LIGHT_FONT)", 
     }
     KelaOverrideTooltipStyle("bodyHeader", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("itemTagsSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("itemTradeBoPSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("itemTradeBoPHeader", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("bodyDescription", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("enchantIrreplaceable", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
     })
     --Character Attribute Tooltip 
     KelaOverrideTooltipStyle("attributeBody", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("equipmentBonusValue", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("equipmentBonusLowestPieceHeader", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
     })
     --Item Tooltip 
     KelaOverrideTooltipStyle("baseStatsSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("valueStatsSection", {
         paddingTop = 15,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("conditionOrChargeBarSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("conditionOrChargeBar", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("itemImprovementConditionOrChargeBar", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("ridingTrainingChargeBar", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("enchantDiff", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("enchantDiffAdd", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
@@ -147,32 +147,32 @@ function kelaTotalRedefineStyles ()
         height = 32 
     } 
     KelaOverrideTooltipStyle("topSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontFace = "$(GAMEPAD_MEDIUM_FONT)",
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("topSubsection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
     }, { "height" })
     KelaOverrideTooltipStyle("collectionsTopSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     }, { "dimensionConstraints" })
     KelaOverrideTooltipStyle("topSubsectionItemDetails", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         customSpacing = -4,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         height = 32,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("flavorText", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("prioritySellText", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("inactiveBonus", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
@@ -208,33 +208,33 @@ function kelaTotalRedefineStyles ()
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("bagCountSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("itemTagTitle", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("itemTagDescription", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
 
     --Gamepad Stable Tooltip 
     KelaOverrideTooltipStyle("stableGamepadTooltip", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("stableGamepadFlavor", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("stableGamepadTitle", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("poisonCount", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("equippedPoisonSection", {
@@ -244,26 +244,26 @@ function kelaTotalRedefineStyles ()
     --Ability Tooltip 
     KelaOverrideTooltipStyle("abilityStatsSection", {
         childSpacing = 3,
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("abilityUpgrade", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("newEffectTitle", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("newEffectBody", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("abilityProgressBar", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
 	-- Traits, Ingredient
     KelaOverrideTooltipStyle("hasIngredient", {
@@ -281,25 +281,25 @@ function kelaTotalRedefineStyles ()
 
 
     KelaOverrideTooltipStyle("keepBaseTooltipContent", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH - 120,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH - 120,
     })
     KelaOverrideTooltipStyle("keepUpgradeTooltipContent", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("gamepadElderScrollTooltipContent", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
 	
 	
     -- Achievement Tooltip 
     KelaOverrideTooltipStyle("achievementRewardsSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         paddingTop = 10,
         childSpacing = 10,
     })
@@ -312,25 +312,25 @@ function kelaTotalRedefineStyles ()
         childSpacing = 7,
     })
     KelaOverrideTooltipStyle("achievementCriteriaBar", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH - 20,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH - 20,
     }, { "statusBarTemplateOverrideName" })
     KelaOverrideTooltipStyle("achievementDescriptionComplete", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH - 40,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH - 40,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("achievementDescriptionIncomplete", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH - 40,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH - 40,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("achievementName", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH - 60,
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH - 60,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     }, { "fontColorField" })
     KelaOverrideTooltipStyle("achievementComplete", {
@@ -347,35 +347,35 @@ function kelaTotalRedefineStyles ()
     })
     -- Gamepad Social Tooltip 
     KelaOverrideTooltipStyle("socialTitle", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("socialStatsSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("socialStatsValue", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("socialOffline", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     -- Gamepad Collections  
     KelaOverrideTooltipStyle("collectionsInfoSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
 
     KelaOverrideTooltipStyle("collectionsStatsSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
 
     KelaOverrideTooltipStyle("collectionsRestrictionsSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
 
     KelaOverrideTooltipStyle("collectionsStatsValue", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
 
@@ -386,10 +386,10 @@ function kelaTotalRedefineStyles ()
     -- Extra companion details in the Collections tooltip. Match the body text
     -- used by the base Collections info section (27px light font, off-white).
     ZO_TOOLTIP_STYLES.companionCollectionsSection = {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         childSpacing = 10,
         customSpacing = 25,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontFace = "$(GAMEPAD_LIGHT_FONT)",
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
         fontColorField = GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_3,
@@ -400,68 +400,68 @@ function kelaTotalRedefineStyles ()
     })
     -- Gamepad Crown Store Market 
     KelaOverrideTooltipStyle("instantUnlockIneligibilitySection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("instantUnlockIneligibilityLine", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     -- Gamepad Keep Information 
     KelaOverrideTooltipStyle("keepInfoSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     --Gamepad Voice Chat 
     KelaOverrideTooltipStyle("voiceChatBodyHeader", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("voiceChatPairLabel", {
-        fontSize = KELA_TOOLTIPS_FONT_SMALL,
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("voiceChatPairText", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("voiceChatGamepadReputation", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("voiceChatGamepadSpeaker", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("voiceChatGamepadSpeakerTitle", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("voiceChatGamepadSpeakerText", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("voiceChatGamepadStatValuePair", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
 
     KelaOverrideTooltipStyle("groupTitleSection", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("groupDescription", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("groupDescriptionError", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("groupRolesTitleSection", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("groupRolesStatValuePairValue", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
 	-- Gamepad Champion Screen 
@@ -471,8 +471,8 @@ function kelaTotalRedefineStyles ()
     })
     KelaOverrideTooltipStyle("championTitle", {
         width = 390,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
-        fontColorField = kpuiConst.Colors.GENERAL_COLOR_WHITE,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
+        fontColorField = KelaPadUI.Const.Colors.GENERAL_COLOR_WHITE,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
         fontFace = "$(GAMEPAD_MEDIUM_FONT)",
     })
@@ -481,63 +481,63 @@ function kelaTotalRedefineStyles ()
     })
 	-- Comparison
     KelaOverrideTooltipStyle("itemComparisonStatSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("itemComparisonStatValuePair", {
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT,
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("itemComparisonStatValuePairValue", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("itemComparisonStatValuePairDefaultColor", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     -- Dyes 
     KelaOverrideTooltipStyle("dyesSection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("dyeSwatchStyle", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("dyeSwatchEntrySection", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("dyeStampError", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     -- Housing Tooltips 
     KelaOverrideTooltipStyle("defaultAccessTopSection", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     KelaOverrideTooltipStyle("defaultAccessTitle", {
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("defaultAccessBody", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
     })
     --Gamepad Currency Tooltip 
     KelaOverrideTooltipStyle("currencyStatValuePair", {
-        width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     })
     KelaOverrideTooltipStyle("currencyStatValuePairStat", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("currencyStatValuePairValue", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("requirementPass", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
     KelaOverrideTooltipStyle("requirementFail", {
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM,
         fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     })
 
@@ -547,9 +547,9 @@ function kelaTotalRedefineStyles ()
 		paddingBottom = 3,
 		customSpacing = 5, 
 		childSpacing = 5, 
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT, 
-		width = KELA_TOOLTIPS_CONTENT_WIDTH,
-		fontSize = KELA_TOOLTIPS_FONT_SMALL, 
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT, 
+		width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
+		fontSize = KelaPadUI.TooltipSize.FONT_SMALL, 
 		fontFace = "$(GAMEPAD_LIGHT_FONT)", 
 		fontColorType = INTERFACE_COLOR_TYPE_TEXT_COLORS, 
 		fontColorField = INTERFACE_TEXT_COLOR_NORMAL, 
@@ -558,10 +558,10 @@ function kelaTotalRedefineStyles ()
 	}
 	-- kela Quad1 (left collection) styles
  	ZO_TOOLTIP_STYLES.QUAD1title = { 
-		fontSize = KELA_TOOLTIPS_FONT_MEDIUM, 
+		fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM, 
         customSpacing = 5,		
         uppercase = true, 
-        fontColorField = kpuiConst.Colors.GENERAL_COLOR_WHITE, 
+        fontColorField = KelaPadUI.Const.Colors.GENERAL_COLOR_WHITE, 
         widthPercent = 100, 
 	}
 	ZO_TOOLTIP_STYLES.QUAD1collectionsInfoSection = { 
@@ -593,9 +593,9 @@ function kelaTotalRedefineStyles ()
 	
 	ZO_TOOLTIP_STYLES.InfoTooltipDesc = {
 		statValuePairSpacing = 20, 
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT, 
-		width = KELA_TOOLTIPS_CONTENT_WIDTH,
-		fontSize = KELA_TOOLTIPS_FONT_MEDIUM, 
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT, 
+		width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
+		fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM, 
 		fontFace = "$(GAMEPAD_LIGHT_FONT)", 
 		fontColorType = INTERFACE_COLOR_TYPE_TEXT_COLORS, 
 		fontColorField = INTERFACE_TEXT_COLOR_NORMAL, 
@@ -604,21 +604,21 @@ function kelaTotalRedefineStyles ()
 	}
     ZO_TOOLTIP_STYLES.InfoTooltipStatValuePair = { 
         height = 30, 
-        widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT, 
-		width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT, 
+		width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
     } 
     ZO_TOOLTIP_STYLES.InfoTooltipStatValuePairValueLeftAlign = { 
-        fontSize = KELA_TOOLTIPS_FONT_MEDIUM, 
-		widthPercent = KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT, 
-		width = KELA_TOOLTIPS_CONTENT_WIDTH,
+        fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM, 
+		widthPercent = KelaPadUI.TooltipSize.CONTENT_WIDTH_PERCENT, 
+		width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         fontFace = "$(GAMEPAD_LIGHT_FONT)", 
         horizontalAlignment = TEXT_ALIGN_LEFT, 
     }
     ZO_TOOLTIP_STYLES.InfoTooltipStatValuePairStat = { 
-        fontSize = KELA_TOOLTIPS_FONT_SMALL, 
+        fontSize = KelaPadUI.TooltipSize.FONT_SMALL, 
 		fontFace = "$(GAMEPAD_LIGHT_FONT)",
         uppercase = false, 
-        fontColorField = kpuiConst.Colors.GENERAL_COLOR_OFF_WHITE, 
+        fontColorField = KelaPadUI.Const.Colors.GENERAL_COLOR_OFF_WHITE, 
 		fontColorType = INTERFACE_COLOR_TYPE_GAMEPAD_TOOLTIP,
     }
 

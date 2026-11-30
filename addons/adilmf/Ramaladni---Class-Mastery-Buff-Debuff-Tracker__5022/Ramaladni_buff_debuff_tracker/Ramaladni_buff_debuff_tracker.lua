@@ -1,4 +1,4 @@
--- Ramaladni Buff & Debuff Tracker v1.0.1-Stable
+-- Ramaladni Buff & Debuff Tracker v1.0.2-Stable
 -- No external libraries. Player buffs do not depend on reticle target.
 -- Debuffs are tracked from effect events even if reticle moves away.
 -- Effect duration comes from observed ESO start/end. User cooldown is editable only for manual IDs.
@@ -67,16 +67,17 @@ local ZO_CreateStringId = ZO_CreateStringId
 local MASTERY=RamaladniMastery
 local GROUPS=MASTERY.EffectGroups
 local SEARCH=MASTERY.EffectSearch
+local WEREWOLF=MASTERY.Werewolf
 local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
-local R = {sv=nil, entries={}, autoMastery={}, masteryDirty=true, ui={}, widgets={}, states={}, selected={},
+local R = {sv=nil, entries={}, autoMastery={}, autoWerewolf={}, masteryDirty=true, ui={}, widgets={}, states={}, selected={},
            widgetsFree={}, widgetsMade=0, index={byId={},byName={},hasNames=false},
            combat=false, cleanupPending=false, debug=false, hudVisible=true, hudSceneVisible=false,
            debugWindow=0, debugPrinted=0, debugSuppressed=0}
 local MAX_TARGETS_PER_EFFECT=64
 local DEBUG_MESSAGES_PER_SECOND=6
 local MAX = 12
-local DEFAULTS = {nextId=1,entries={},masteryPositions={},window={x=240,y=120},learned={buff={},debuff={}}}
+local DEFAULTS = {nextId=1,entries={},masteryPositions={},werewolfPositions={},window={x=240,y=120},learned={buff={},debuff={}}}
 local PRESETS = {
     buff = {
         { name='Малая свирепость / Minor Savagery', id=61898 },
@@ -89,7 +90,7 @@ local PRESETS = {
     },
     debuff = {
         { name='Насмешка головореза / Cutthroat\'s Mockery', id=268259 },
-        -- Historical ability IDs documented by Untaunted and Bandits UI;
+        -- Historical ability IDs documented in prior research;
         -- valid per source, but some sources/skill ranks have other IDs.
         { name='Крушитель / Crusher', id=17906 },
         { name='Великий прорыв / Major Breach', id=62787 },
@@ -343,6 +344,8 @@ local function SavePos(entry,control)
     entry.x,entry.y=math.floor(x+.5),math.floor(y+.5)
     if entry.kind=='mastery' then
       R.sv.masteryPositions[entry.masteryKey]={x=entry.x,y=entry.y}
+    elseif entry.kind=='werewolf' then
+      R.sv.werewolfPositions[entry.werewolfKey]={x=entry.x,y=entry.y}
     end
   end
 end
@@ -478,9 +481,10 @@ local function MakeWidget(entry)
     end)
   end
   w.entry=entry   -- all mouse handlers use current entry, NOT removed entries
-  w.amount:SetHidden(entry.kind~='mastery')
+  w.amount:SetHidden(entry.kind~='mastery' and not entry.showStacks)
   w.amount:SetText('')
   w.lastAmount=nil
+  w.werewolfIconId=nil
   w.mode=nil;w.font=nil;w.lastText=nil
   w.win:ClearAnchors()
   w.win:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,entry.x,entry.y)
@@ -488,7 +492,7 @@ local function MakeWidget(entry)
   w.win:SetHidden(not (R.hudVisible and R.hudSceneVisible))
   w.tex:SetTexture(entry.kind=='mastery' and
     (entry.iconId and TextureFor(entry.iconId,entry.kind) or entry.iconPath or TextureFor(entry.abilityId,entry.kind))
-    or TextureFor(entry.autoIconId or entry.abilityId,entry.kind))
+    or TextureFor(entry.autoIconId or entry.abilityId,entry.kind=='werewolf' and 'buff' or entry.kind))
   R.widgets[entry.uid]=w
   R.states[entry.uid]={untilTime=0,cooldownUntil=0,lastBegin=nil,stacks=0,activeFlag=false,observedId=nil,
                        testUntil=0,testCD=0,targets={},targetCount=0}
@@ -570,9 +574,14 @@ local function RebuildTrackingIndex()
     local entry=R.autoMastery[meta.key]
     if entry then entries[#entries+1]=entry end
   end
+  for _,meta in ipairs(WEREWOLF.effects) do
+    local entry=R.autoWerewolf[meta.key]
+    if entry then entries[#entries+1]=entry end
+  end
   R.entries=entries
   local byId,byName={},{}
   for _,entry in ipairs(R.entries) do
+    if entry.kind~="werewolf" then
     local id=entry.abilityId
     SyncEffectIds(entry)
     local assigned=entry.groupKey
@@ -613,6 +622,7 @@ local function RebuildTrackingIndex()
         if normalized~='' then AddIndexedName(byName,normalized,entry) end
       end
     end
+    end -- ordinary/mastery index; werewolf has native player+ID filters
   end
   R.index={byId=byId,byName=byName,hasNames=(next(byName)~=nil),
            nameMemo={},nameMemoRing={},memoNext=1}
@@ -954,8 +964,11 @@ local function UpdateWidgets()
         RefreshDebuffState(s,now)
       end
       if entry.kind=='buff' and Grouped(entry) then RefreshGroupBuff(s,now) end
-      if entry.kind=='mastery' then
-        local amount=MasteryAmount(entry,s,now) or ''
+      if entry.kind=='mastery' or entry.showStacks then
+        local amount
+        if entry.showStacks then
+          amount=(s.untilTime>now and s.stacks>0) and ('x'..tostring(s.stacks)) or ''
+        else amount=MasteryAmount(entry,s,now) or '' end
         if w.lastAmount~=amount then w.amount:SetText(amount);w.lastAmount=amount end
       end
       local untilTime=(s.testUntil>now) and s.testUntil or s.untilTime
@@ -1001,7 +1014,7 @@ local function ScanUnit(kind)
   for i=1,count do
     local name,start,finish,_,stacks,icon,_,_,_,_,id=GetUnitBuffInfo(unitTag,i)
     if ValidId(id) then
-
+      if kind=='buff' then WEREWOLF.ObserveScan(id,start,finish,stacks) end
       for _,entry in ipairs(MatchingEntries(id,name)) do
         if entry.kind=='mastery' then
           local meta=MASTERY.byKey[entry.masteryKey]
@@ -1041,6 +1054,7 @@ local function ScanUnit(kind)
   end
 end
 local SyncAutoMastery
+local SyncAutoWerewolf
 local function Tick()
   if not R.sv then return end
   -- Recheck as a safety net after load screens and scene transitions where
@@ -1051,6 +1065,7 @@ local function Tick()
   end
   -- All player buffs are sampled regardless of what the camera points at.
   ScanUnit('buff')
+  if WEREWOLF.ConsumeChanges(Now()) then SyncAutoWerewolf() end
   -- Reticle is an optional extra source for debuffs. EVENT_EFFECT_CHANGED
   -- tracks debuffs even after the reticle leaves the affected enemy.
   ScanUnit('debuff')
@@ -1490,6 +1505,9 @@ local function DefaultMasteryPosition(slot,total)
     for _,entry in pairs(R.autoMastery) do
       if math.abs(px-entry.x)<HUD_SIZE and math.abs(py-entry.y)<HUD_SIZE then return false end
     end
+    for _,entry in pairs(R.autoWerewolf) do
+      if math.abs(px-entry.x)<HUD_SIZE and math.abs(py-entry.y)<HUD_SIZE then return false end
+    end
     return true
   end
   for row=0,4 do
@@ -1542,6 +1560,46 @@ SyncAutoMastery=function()
   if changed then RebuildTrackingIndex() end
   MASTERY.SyncActiveEvents()
   RefreshMasteryLabel()
+end
+-- Independent auto HUD: no saved manual entries, no mastery eligibility requirement.
+SyncAutoWerewolf=function()
+  local changed=false
+  local now=Now()
+  for slot,meta in ipairs(WEREWOLF.effects) do
+    local record=WEREWOLF.GetActive(meta,now)
+    local wanted=WEREWOLF.IsTransformed() or (meta.external and record~=nil)
+    local entry=R.autoWerewolf[meta.key]
+    if wanted then
+      if not entry then
+        local pos=R.sv.werewolfPositions[meta.key]
+        local x,y
+        if type(pos)=='table' and type(pos.x)=='number' and type(pos.y)=='number' then
+          x,y=pos.x,pos.y
+        else x,y=DefaultMasteryPosition(slot,#WEREWOLF.effects) end
+        entry={uid='werewolf:'..meta.key,kind='werewolf',werewolfKey=meta.key,
+          abilityId=meta.ids[1],name=meta.name,showStacks=meta.stacks,cooldown=0,x=x,y=y}
+        R.autoWerewolf[meta.key]=entry
+        MakeWidget(entry)
+        changed=true
+      end
+      local state=R.states[entry.uid]
+      state.untilTime=record and record.finish or 0
+      state.stacks=record and record.stacks or 0
+      state.activeFlag=record~=nil
+      local iconId=record and record.id or entry.abilityId
+      local widget=R.widgets[entry.uid]
+      if widget.werewolfIconId~=iconId then
+        local texture=AutoTexture(iconId,'buff',meta.ids)
+        widget.tex:SetTexture(texture)
+        widget.werewolfIconId=iconId
+      end
+    elseif entry then
+      RemoveWidget(entry)
+      R.autoWerewolf[meta.key]=nil
+      changed=true
+    end
+  end
+  if changed then RebuildTrackingIndex() end
 end
 local function BuildMasteryLine(win)
   Label(win,'МАСТЕРСТВО КЛАССА / CLASS MASTERY — AUTO',20,362,720,25,'ZoFontGameBold')
@@ -1596,7 +1654,7 @@ local function Config()
   local copyright=Label(win,'Copyright © 2026 Northknightwest (Ramaladni).',110,14,555,26,'$(MEDIUM_FONT)|16|soft-shadow-thin')
   copyright:SetColor(.83,.77,.59,1)
   copyright:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-  local heading=Label(win,'RAMALADNI BUFF & DEBUFF TRACKER v1.0.1',80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
+  local heading=Label(win,'RAMALADNI BUFF & DEBUFF TRACKER v1.0.2',80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
   heading:SetColor(1,1,1,1)
   heading:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   Button('RamaladniCloseV3',win,'X',723,15,30,30,function()
@@ -1799,6 +1857,7 @@ local function OnLoaded(_,name)
   R.sv=MASTERY.SelectCharacterProfile(MASTERY.LoadWorldAccount(DEFAULTS),DEFAULTS)
   if type(R.sv.entries)~='table' then R.sv.entries={} end
   if type(R.sv.window)~='table' then R.sv.window={x=240,y=120} end
+  if type(R.sv.werewolfPositions)~='table' then R.sv.werewolfPositions={} end
   RetireManualMasteries()
   NormalizeEntries()
   RebuildTrackingIndex()
@@ -1820,6 +1879,7 @@ local function OnLoaded(_,name)
     for _,e in ipairs(R.sv.entries) do MakeWidget(e) end
     RegisterAutoMasteryEvents()
     SyncAutoMastery()
+    WEREWOLF.Start()
     Config()
     R.effectEventsReady=true
     SyncEffectEvents()

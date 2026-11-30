@@ -11,12 +11,17 @@ local scrollRange, thumbTravel, offset = 0, 0, 0
 local layoutKey, layoutRows
 local headerHeight, panelHeight, minWidth, minHeight = 36, 180, 410, 86
 local listTop = 57
-local progressZone, progressText, nextProgressScan
+local progressZone, progressText, progressTooltip, nextProgressScan
+local checklist, checklistText
 local dragEvent = namespace .. "Drag"
 
 local function clearTip(control)
     if tooltipOwner and (not control or tooltipOwner == control) then
-        ZO_Tooltips_HideTextTooltip()
+        if tooltipOwner == progress and checklist then
+            checklist:SetHidden(true)
+        else
+            ZO_Tooltips_HideTextTooltip()
+        end
         tooltipOwner = nil
     end
 end
@@ -24,7 +29,10 @@ end
 local function hover(control, text)
     control:SetMouseEnabled(true)
     control:SetHandler("OnMouseEnter", function()
-        ZO_Tooltips_ShowTextTooltip(control, BOTTOM, type(text) == "function" and text() or text)
+        local message = text
+        if type(text) == "function" then message = text() end
+        if not message or message == "" then return end
+        ZO_Tooltips_ShowTextTooltip(control, BOTTOM, message)
         tooltipOwner = control
     end)
     control:SetHandler("OnMouseExit", clearTip)
@@ -212,6 +220,37 @@ layoutRows = function(settings)
     scrollTo(offset)
 end
 
+local function showZoneChecklist()
+    if not progressTooltip then return end
+    clearTip()
+    if not checklist then
+        local fill
+        checklist, fill = window("ZoneChecklist", {}, 0, 0, 480, 0)
+        checklist:SetDrawTier(DT_HIGH)
+        checklist:SetMouseEnabled(false)
+        fill:SetCenterColor(.025, .055, .075, .98)
+        fill:SetEdgeColor(.34, .67, .71, 1)
+        checklistText = label(checklist, "")
+        checklistText:SetAnchor(TOPLEFT, checklist, TOPLEFT, 12, 10)
+        checklistText:SetVerticalAlignment(TEXT_ALIGN_TOP)
+        checklistText:SetMouseEnabled(false)
+    end
+    local width = math.min(480, GuiRoot:GetWidth() - 16)
+    checklistText:SetDimensions(width - 24, 0)
+    checklistText:SetText(progressTooltip)
+    local height = checklistText:GetTextHeight() + 20
+    checklist:SetDimensions(width, height)
+    checklist:ClearAnchors()
+    if progress:GetBottom() + height + 4 > GuiRoot:GetBottom()
+        and progress:GetTop() - height - 4 >= GuiRoot:GetTop() then
+        checklist:SetAnchor(BOTTOMLEFT, progress, TOPLEFT, 0, -4)
+    else
+        checklist:SetAnchor(TOPLEFT, progress, BOTTOMLEFT, 0, 4)
+    end
+    checklist:SetHidden(false)
+    tooltipOwner = progress
+end
+
 local function createPanel(settings)
     local x = math.max(10, GuiRoot:GetWidth() * .5 + 35)
     panel, frame = window("Panel", settings.panel, x, 135, 460, panelHeight)
@@ -299,8 +338,8 @@ local function createPanel(settings)
     iconBar(lockShackle, CENTER, 2, 7, -4, 1)
     shackleEnd = iconBar(lockShackle, CENTER, 2, 5, 4, 0)
     arrowButton = headerButton("", function()
-        return settings.groundTrail and "Ground arrows on. Click to turn them off."
-            or "Ground arrows off. Click to turn them on."
+        return settings.groundTrail and "Hide ground arrows and minimap trail dots."
+            or "Show ground arrows and minimap trail dots if enabled in settings."
     end, -66, 30, function() addon.SetGroundArrows(not settings.groundTrail) end)
     local function chevron(parent)
         local art = manager:CreateControl(nil, parent, CT_TEXTURE)
@@ -392,6 +431,9 @@ local function createPanel(settings)
     progress:SetAnchor(TOPLEFT, panel, TOPLEFT, 10, 34)
     progress:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -10, 34)
     progress:SetColor(.48, .90, .93, 1)
+    progress:SetMouseEnabled(true)
+    progress:SetHandler("OnMouseEnter", showZoneChecklist)
+    progress:SetHandler("OnMouseExit", clearTip)
     undiscoveredIcon = discoveryButton("autoUndiscoveredWayshrines", "undiscovered",
         "EsoUI/Art/Icons/poi/poi_wayshrine_incomplete.dds", -130)
     includesDiscovered = label(panel, "|cf5d179Includes discovered|r")
@@ -401,22 +443,41 @@ end
 
 local function zoneProgress()
     local zone = GetCurrentMapZoneIndex()
-    if not zone or zone <= 0 or not DoesCurrentMapMatchMapForPlayerLocation() then return "" end
+    if not zone or zone <= 0 or not DoesCurrentMapMatchMapForPlayerLocation() then
+        progressZone, progressTooltip = nil, nil
+        return ""
+    end
     local now = GetFrameTimeMilliseconds()
     if progressZone == zone and nextProgressScan and now < nextProgressScan then return progressText end
-    progressZone, nextProgressScan, progressText = zone, now + 1000, ""
+    progressZone, nextProgressScan, progressText, progressTooltip = zone, now + 1000, "", nil
     local discovered, total = 0, 0
+    local entries = {}
     for node = 1, GetNumFastTravelNodes() do
         if GetFastTravelNodePOIIndicies(node) == zone then
-            local known, _, _, _, _, _, kind = GetFastTravelNodeInfo(node)
+            local known, name, _, _, _, _, kind = GetFastTravelNodeInfo(node)
             if kind == POI_TYPE_WAYSHRINE then
                 total = total + 1
                 if known then discovered = discovered + 1 end
+                if name and name ~= "" then
+                    entries[#entries + 1] = { name = zo_strformat(SI_TOOLTIP_UNIT_NAME, name), known = known }
+                end
             end
         end
     end
     local zoneName = GetZoneNameByIndex(zone)
-    if total > 0 then progressText = string.format("%s  %d/%d Wayshrines discovered", zoneName, discovered, total) end
+    if total > 0 then
+        progressText = string.format("%s  %d/%d Wayshrines discovered", zoneName, discovered, total)
+        table.sort(entries, function(a, b) return a.name < b.name end)
+        local found = "|t13:13:WaypointPathfinder/ProgressCollected.dds|t"
+        local needed = "|t13:13:WaypointPathfinder/ProgressNeeded.dds|t"
+        local lines = { string.format("%s Wayshrines (%d/%d)", zoneName, discovered, total) }
+        for _, entry in ipairs(entries) do
+            lines[#lines + 1] = entry.known and (found .. " " .. entry.name)
+                or (needed .. " |caebfc7" .. entry.name .. "|r")
+        end
+        lines[#lines + 1] = "\n" .. found .. " Discovered    " .. needed .. " Still needed"
+        progressTooltip = table.concat(lines, "\n")
+    end
     return progressText
 end
 

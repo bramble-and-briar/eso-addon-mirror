@@ -161,6 +161,12 @@ function Board.Totals(view, columns, entries)
         end
         totals[i] = text
     end
+    -- A tab with nothing to count (Roles & gear) gets no label either, rather than "Maxed on" alone.
+    local any = false
+    for i = 2, #totals do
+        if totals[i] ~= "" then any = true end
+    end
+    if not any then totals[1] = "" end
     return totals
 end
 

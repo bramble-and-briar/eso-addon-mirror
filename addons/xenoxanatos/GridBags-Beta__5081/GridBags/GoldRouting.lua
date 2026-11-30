@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- Personal-bank currency policy. One combined gold operation per bank visit;
 -- an item receipt can never acknowledge a currency operation.
-GridBagsGold = {}
-local G = GridBagsGold
+GridBags.Gold = {}
+local G = GridBags.Gold
 local TIMER = "GridBagsGoldTick"
 local function Whole(value)
     local n = tonumber(value)
@@ -10,7 +11,7 @@ local function Whole(value)
 end
 
 function G:IsBanking()
-    return GridBagsRouting:IsBanking()
+    return GridBags.Routing:IsBanking()
 end
 
 function G:Profile(id)
@@ -105,7 +106,7 @@ function G:Balances()
 end
 
 function G:ItemWork()
-    local R = GridBagsRouting
+    local R = GridBags.Routing
     if R.pending or R.current then return true end
     for _, op in ipairs(R.data.visit and R.data.visit.queue or {}) do if op.status == "queued" then return true end end
     return false
@@ -145,7 +146,7 @@ function G:Hold(op, reason, code)
     self.data.holds[op.character] = { operation = op, reason = reason, code = code or "GOLD_RESULT_UNCERTAIN" }
     self.data.visit.state = "review"; self.data.visit.reason = reason
     self.data.visit.inFlight = nil; self.pending = nil; self.current = nil
-    GridBagsActivity:Gold(op, "review", reason, code or "GOLD_RESULT_UNCERTAIN")
+    GridBags.Activity:Gold(op, "review", reason, code or "GOLD_RESULT_UNCERTAIN")
     self:Notify()
 end
 
@@ -174,10 +175,10 @@ function G:Open()
 end
 
 function G:Start(op)
-    if GridBagsActivity:IsPaused() then return end
+    if GridBags.Activity:IsPaused() then return end
     local ok, from, to = self:Validate(op)
     if not ok then
-        GridBagsActivity:Gold(op, "skipped", from, to or "GOLD_VALIDATION")
+        GridBags.Activity:Gold(op, "skipped", from, to or "GOLD_VALIDATION")
         self.data.visit.state = "skipped"; self.data.visit.reason = from; self.current = nil; self:Notify(); return
     end
     local visit = self.data.visit
@@ -185,7 +186,7 @@ function G:Start(op)
     if visit.state ~= "waiting" and visit.state ~= "awaiting" then return end
     visit.state, visit.inFlight = "sent", op
     op.sentAt = GetFrameTimeSeconds(); self.pending = op; self.current = nil
-    GridBagsActivity:Gold(op, "requested", op.reason .. "; awaiting both currency balances", "GOLD_REQUESTED")
+    GridBags.Activity:Gold(op, "requested", op.reason .. "; awaiting both currency balances", "GOLD_REQUESTED")
     local called, accepted, detail = pcall(TransferCurrency, CURT_MONEY, op.amount, from, to)
     if not called or accepted == false then
         self:Hold(op, (called and "Game declined gold transfer" or "Client gold call raised an error") ..
@@ -212,8 +213,8 @@ function G:Observe()
         if #self.data.history > 100 then table.remove(self.data.history, 1) end
         self.pending = nil; self.data.visit.inFlight = nil; self.data.visit.state = "done"
         self.data.visit.reason = "Verified " .. op.direction .. " of " .. op.amount .. " gold."
-        GridBagsActivity:Gold(op, "success", self.data.visit.reason, "GOLD_VERIFIED")
-        GridBagsSnapshots:QueueCapture(); GridBagsSnapshots:CaptureBank(); self.owner:QueueRefresh(); self:Notify()
+        GridBags.Activity:Gold(op, "success", self.data.visit.reason, "GOLD_VERIFIED")
+        GridBags.Snapshots:QueueCapture(); GridBags.Snapshots:CaptureBank(); self.owner:QueueRefresh(); self:Notify()
     elseif GetFrameTimeSeconds() - op.sentAt > 4 then
         self:Hold(op, "Gold transfer timed out without matching both balances. Outcome uncertain; no automatic retry.", "GOLD_TIMEOUT_UNCERTAIN")
     end
@@ -222,14 +223,14 @@ end
 function G:Tick()
     if not self:IsBanking() then return end
     if self.pending then self:Observe(); return end
-    if GridBagsActivity:IsPaused() then return end
+    if GridBags.Activity:IsPaused() then return end
     local visit = self.data.visit
     if not visit or not visit.open then return end
-    if GridBagsRoutingUI.editingSession or (GridBagsGoldUI and GridBagsGoldUI:IsEditing()) then return end
+    if GridBags.RoutingUI.editingSession or (GridBags.GoldUI and GridBags.GoldUI:IsEditing()) then return end
     if self:ItemWork() then return end
     if BMR then
         visit.state = "skipped"; visit.reason = "Disable BankManager before using gold rules."
-        if self:Profile(self.character).enabled then GridBagsActivity:GoldVisit(visit,visit.reason,"AUTO_MOVER_CONFLICT")end
+        if self:Profile(self.character).enabled then GridBags.Activity:GoldVisit(visit,visit.reason,"AUTO_MOVER_CONFLICT")end
         self:Notify(); return
     end
     if self.data.holds[self.character] then visit.state = "review"; self:Notify(); return end
@@ -243,7 +244,7 @@ function G:Tick()
     local op, reason, code = self:Compute(self.character, self:Profile(self.character), carried, bank)
     if not op then
         visit.state = "idle"; visit.reason = reason
-        if self:Profile(self.character).enabled then GridBagsActivity:GoldVisit(visit, reason, code or "GOLD_LIMITS") end
+        if self:Profile(self.character).enabled then GridBags.Activity:GoldVisit(visit, reason, code or "GOLD_LIMITS") end
         self:Notify(); return
     end
     visit.proposal = op
@@ -252,23 +253,23 @@ function G:Tick()
 end
 
 function G:Confirm()
-    if GridBagsActivity:IsPaused() then return end
-    if self.pending or not self.current or GridBagsRoutingUI.editingSession or GridBagsGoldUI:IsEditing() then return end
+    if GridBags.Activity:IsPaused() then return end
+    if self.pending or not self.current or GridBags.RoutingUI.editingSession or GridBags.GoldUI:IsEditing() then return end
     self:Start(self.current)
 end
 
 function G:Skip(reason, code)
     if self.pending then return end
     reason, code = reason or "Gold skipped this bank visit.", code or "USER_SKIP"
-    if self.current then GridBagsActivity:Gold(self.current, "skipped", reason, code)
-    elseif self.data.visit then GridBagsActivity:GoldVisit(self.data.visit, reason, code) end
+    if self.current then GridBags.Activity:Gold(self.current, "skipped", reason, code)
+    elseif self.data.visit then GridBags.Activity:GoldVisit(self.data.visit, reason, code) end
     if self.data.visit then self.data.visit.state = "skipped"; self.data.visit.reason = reason end
     self.current = nil; self:Notify()
 end
 
 function G:Manual(direction)
     if not self:IsBanking() then d("GridBags: currency transfers require an open personal bank."); return end
-    if self.pending or GridBagsRouting.pending then d("GridBags: wait for the current transfer to settle."); return end
+    if self.pending or GridBags.Routing.pending then d("GridBags: wait for the current transfer to settle."); return end
     if not self.data.visit or not self.data.visit.open or self.data.visit.character ~= self.character then
         self.data.nextVisit = (self.data.nextVisit or 0) + 1
         self.data.visit = { open = true, id = self.data.nextVisit, character = self.character, state = "manual" }
@@ -284,7 +285,8 @@ function G:Close()
 end
 
 function G:Notify()
-    if GridBagsGoldUI then GridBagsGoldUI:Update() end
+    if self.owner and self.owner.UpdateTransferControls then self.owner:UpdateTransferControls() end
+    if GridBags.GoldUI then GridBags.GoldUI:Update() end
 end
 
 function G:Initialize(owner)

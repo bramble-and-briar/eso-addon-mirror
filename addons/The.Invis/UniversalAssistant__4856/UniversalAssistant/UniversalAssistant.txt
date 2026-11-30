@@ -1,7 +1,7 @@
 ## APIVersion: 101051
 ## Title: Universal Assistant
 ## Author: @The.Invis
-## Version: 1.0.3
+## Version: 1.0.4
 ## AddOnVersion: 2
 ## Description: Banking, merchant, deconstruction, repair, recharge, and research assistance after player-initiated interactions.
 ## SavedVariables: UAssistantSavedVariables
@@ -10,12 +10,18 @@
 
 UAssistant.lua
 lang/en.lua
+lang/fr.lua
+lang/de.lua
+lang/es.lua
 lang/ua.lua
 UAssistantFunctions.lua
 profiles/UAProfilesFunctions.lua
 UAssistantMenu.lua
 
 banking/lang/en.lua
+banking/lang/fr.lua
+banking/lang/de.lua
+banking/lang/es.lua
 banking/lang/ua.lua
 banking/UABankingFunctions.lua
 banking/UABankingCurrenciesFunctions.lua
@@ -29,6 +35,9 @@ banking/autoBanking/UABankingPvPFunctions.lua
 banking/UABankingMenu.lua
 
 deconstruct/lang/en.lua
+deconstruct/lang/fr.lua
+deconstruct/lang/de.lua
+deconstruct/lang/es.lua
 deconstruct/lang/ua.lua
 deconstruct/UADeconstructFunctions.lua
 deconstruct/UADeconstructWeaponFunctions.lua
@@ -38,6 +47,9 @@ deconstruct/UADeconstructEnchantingFunctions.lua
 deconstruct/UADeconstructMenu.lua
 
 merchant/lang/en.lua
+merchant/lang/fr.lua
+merchant/lang/de.lua
+merchant/lang/es.lua
 merchant/lang/ua.lua
 merchant/UAMerchantFunctions.lua
 merchant/UAMerchantAutoPurchaseFunctions.lua
@@ -53,12 +65,18 @@ merchant/UAMerchantJunkFunctions.lua
 merchant/UAMerchantMenu.lua
 
 repairAndRecharge/lang/en.lua
+repairAndRecharge/lang/fr.lua
+repairAndRecharge/lang/de.lua
+repairAndRecharge/lang/es.lua
 repairAndRecharge/lang/ua.lua
 repairAndRecharge/UARepairFunctions.lua
 repairAndRecharge/UAResearchFunctions.lua
 repairAndRecharge/UARepairMenu.lua
 
 undauntedPledges/lang/en.lua
+undauntedPledges/lang/fr.lua
+undauntedPledges/lang/de.lua
+undauntedPledges/lang/es.lua
 undauntedPledges/lang/ua.lua
 undauntedPledges/UAUndauntedPledgesFunctions.lua
 

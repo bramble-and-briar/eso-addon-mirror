@@ -26,7 +26,7 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_SETS),
             icon = "esoui/art/treeicons/gamepad/gp_collectionicon_weapona+armor.dds",
             isVisibleCallback = function()
-                return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_SETS_ENABLED)
+                return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_SETS_ENABLED)
             end,
         },
         [KELAPADUI_ENTRIES.TRAIT_RESEARCH] =
@@ -35,7 +35,7 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_TRAIT_RESEARCH),
             icon = "EsoUI/Art/Crafting/Gamepad/gp_crafting_menuIcon_create.dds",
             isVisibleCallback = function()
-                return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED)
+                return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED)
             end,
         },
         -- kpui_character_knowledge.lua loads later; looked up when used.
@@ -44,10 +44,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_CHARACTER_KNOWLEDGE),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_character.dds",
             isVisibleCallback = function()
-                return KelaIsCharacterKnowledgeAvailable ~= nil and KelaIsCharacterKnowledgeAvailable()
+                return KelaPadUI.IsCharacterKnowledgeAvailable ~= nil and KelaPadUI.IsCharacterKnowledgeAvailable()
             end,
             activatedCallback = function()
-                if KelaShowCharacterKnowledge then KelaShowCharacterKnowledge() end
+                if KelaPadUI.ShowCharacterKnowledge then KelaPadUI.ShowCharacterKnowledge() end
             end,
         },
         -- The add-on screens (kpui_features/journals/, loaded later, so the
@@ -58,10 +58,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_LOOT_LOG),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_inventory.dds",
             isVisibleCallback = function()
-                return KelaIsLootLogAvailable ~= nil and KelaIsLootLogAvailable()
+                return KelaPadUI.IsLootLogAvailable ~= nil and KelaPadUI.IsLootLogAvailable()
             end,
             activatedCallback = function()
-                if KelaShowLootLog then KelaShowLootLog() end
+                if KelaPadUI.ShowLootLog then KelaPadUI.ShowLootLog() end
             end,
         },
         [KELAPADUI_ENTRIES.COLLECTIBLES_TRACKER] =
@@ -69,10 +69,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_COLLECTIBLES_TRACKER),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds",
             isVisibleCallback = function()
-                return KelaIsCollectiblesTrackerAvailable ~= nil and KelaIsCollectiblesTrackerAvailable()
+                return KelaPadUI.IsCollectiblesTrackerAvailable ~= nil and KelaPadUI.IsCollectiblesTrackerAvailable()
             end,
             activatedCallback = function()
-                if KelaShowCollectiblesTracker then KelaShowCollectiblesTracker() end
+                if KelaPadUI.ShowCollectiblesTracker then KelaPadUI.ShowCollectiblesTracker() end
             end,
         },
         [KELAPADUI_ENTRIES.RAIDIFICATOR] =
@@ -80,10 +80,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_RAIDIFICATOR),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_journal.dds",
             isVisibleCallback = function()
-                return KelaIsRaidificatorAvailable ~= nil and KelaIsRaidificatorAvailable()
+                return KelaPadUI.IsRaidificatorAvailable ~= nil and KelaPadUI.IsRaidificatorAvailable()
             end,
             activatedCallback = function()
-                if KelaShowRaidificator then KelaShowRaidificator() end
+                if KelaPadUI.ShowRaidificator then KelaPadUI.ShowRaidificator() end
             end,
         },
         [KELAPADUI_ENTRIES.FIGHT_STATS] =
@@ -91,10 +91,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_FIGHT_STATS),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_skills.dds",
             isVisibleCallback = function()
-                return KelaIsFightStatsAvailable ~= nil and KelaIsFightStatsAvailable()
+                return KelaPadUI.IsFightStatsAvailable ~= nil and KelaPadUI.IsFightStatsAvailable()
             end,
             activatedCallback = function()
-                if KelaShowFightStats then KelaShowFightStats() end
+                if KelaPadUI.ShowFightStats then KelaPadUI.ShowFightStats() end
             end,
         },
         [KELAPADUI_ENTRIES.SETTINGS] =
@@ -108,7 +108,7 @@ local KELAPADUI_MENU_ENTRY_DATA =
 }
 
 -- Shared with kpui_main_menu_shortcuts.lua for the Quick Access submenu entries.
-function KelaCreateMainMenuEntry(data)
+function KelaPadUI.CreateMainMenuEntry(data)
     local name = data.name
     if type(name) == "function" then
         name = "" --will be updated whenever the list is generated
@@ -133,13 +133,13 @@ function KelaCreateMainMenuEntry(data)
 end
 
 -- Create the Kela Menu
-local kelaEntry = KelaCreateMainMenuEntry(KELAPADUI_MENU_ENTRY_DATA)
+local kelaEntry = KelaPadUI.CreateMainMenuEntry(KELAPADUI_MENU_ENTRY_DATA)
 
 -- Add the Sub Menu
 if KELAPADUI_MENU_ENTRY_DATA.subMenu then
     kelaEntry.subMenu = {}
     for submenuEntryId, subMenuData in ipairs(KELAPADUI_MENU_ENTRY_DATA.subMenu) do
-        local newSubMenuEntry = KelaCreateMainMenuEntry(subMenuData)
+        local newSubMenuEntry = KelaPadUI.CreateMainMenuEntry(subMenuData)
         newSubMenuEntry.id = submenuEntryId
         table.insert(kelaEntry.subMenu, newSubMenuEntry)
     end
@@ -182,7 +182,7 @@ local function ApplySubMenuHeader()
 	end
 end
 
-function KelaSetupMainMenuHeader()
+function KelaPadUI.SetupMainMenuHeader()
 	ApplySubMenuHeader()
 
 	if not MAIN_MENU_GAMEPAD_SCENE or MAIN_MENU_GAMEPAD_SCENE.kelaMenuHeaderRegistered then

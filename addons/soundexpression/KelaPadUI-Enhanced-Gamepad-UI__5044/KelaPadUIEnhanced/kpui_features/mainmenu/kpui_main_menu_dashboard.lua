@@ -3,13 +3,13 @@
 -- Text uses the same off-white/white palette as the additional companion
 -- information tooltip so the dashboard matches the existing KelaPadUI style.
 
-local colors = kpuiConst.Colors
+local colors = KelaPadUI.Const.Colors
 local DASHBOARD_COLOR_TITLE = colors.COLOR_WHITE
 local DASHBOARD_COLOR_SECTION = colors.COLOR_GOLD -- colors.COLOR_OFF_WHITE
 local DASHBOARD_COLOR_LABEL = colors.GENERAL_COLOR_NORMAL
 local DASHBOARD_COLOR_VALUE = colors.COLOR_WHITE
 
-local DASHBOARD_SETTING = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD
+local DASHBOARD_SETTING = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD
 local DASHBOARD_UPDATE_NAME = "KelaPadUI_MainMenuDashboard"
 -- A light poll watches the panel's visibility: the dashboard is filled every
 -- time the gamepad main menu is pulled up, so nothing is fetched while it is
@@ -156,10 +156,10 @@ local dashboardPollCount = 0
 
 -- Dungeon name from an Undaunted pledge quest name. The "Pledge: " prefix is
 -- English only (tracked in the open-work list); shared with the dungeon finder.
-function KelaGetPledgeDungeon(questName)
+function KelaPadUI.GetPledgeDungeon(questName)
     return string.match(questName or "", "^Pledge: (.+)$")
 end
-local GetPledgeDungeon = KelaGetPledgeDungeon
+local GetPledgeDungeon = KelaPadUI.GetPledgeDungeon
 
 -- The daily reset boundary.  GetTimedActivityTypeResetTimeS returns 0 on some
 -- realms, so the daily-login-reward timer is the primary source: a remaining
@@ -173,10 +173,10 @@ local function SnapResetBoundary(seconds)
 end
 
 local function GetLearnedResetOffset()
-    if type(kpuiSavedVariables) ~= "table" then
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
         return nil
     end
-    local offset = kpuiSavedVariables[DAILY_RESET_OFFSET_SAVED_KEY]
+    local offset = KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY]
     if type(offset) == "number" and offset >= 0 and offset < 86400 then
         return offset
     end
@@ -186,15 +186,15 @@ end
 -- Learn the reset time-of-day from the first valid positive reading so the
 -- boundary stays correct on realms where the fallback hour is wrong.
 local function RememberResetOffset(boundary)
-    if type(kpuiSavedVariables) ~= "table" then
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
         return
     end
     local offset = SnapResetBoundary(boundary % 86400)
     if offset == 86400 then
         offset = 0
     end
-    if offset ~= kpuiSavedVariables[DAILY_RESET_OFFSET_SAVED_KEY] then
-        kpuiSavedVariables[DAILY_RESET_OFFSET_SAVED_KEY] = offset
+    if offset ~= KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] then
+        KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] = offset
     end
 end
 
@@ -244,7 +244,7 @@ end
 
 -- Next daily reset (absolute seconds). Shared with the dungeon finder's pledge
 -- rotation so both agree on which day it is.
-function KelaGetDailyResetBoundary(now)
+function KelaPadUI.GetDailyResetBoundary(now)
     return (ComputeResetBoundary(now))
 end
 
@@ -288,7 +288,7 @@ local function GetCharacterKey()
 end
 
 local function GetDailyState(savedKey, now, freshBoundary)
-    if type(kpuiSavedVariables) ~= "table" then
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
         return nil
     end
 
@@ -307,10 +307,10 @@ local function GetDailyState(savedKey, now, freshBoundary)
         freshBoundary = ComputeResetBoundary(now)
     end
 
-    local allCharacters = kpuiSavedVariables[savedKey]
+    local allCharacters = KelaPadUIEnhanced_SV[savedKey]
     if type(allCharacters) ~= "table" then
         allCharacters = {}
-        kpuiSavedVariables[savedKey] = allCharacters
+        KelaPadUIEnhanced_SV[savedKey] = allCharacters
     end
 
     local state = allCharacters[characterId]
@@ -415,7 +415,7 @@ local function ScanJournalDailyQuests()
 end
 
 local function GetTodayPledges(journal)
-    local pledges = KelaGetPledgeReport and KelaGetPledgeReport(true) or {}
+    local pledges = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
     for _, pledge in ipairs(pledges) do
         pledge.state = journal.pledges[pledge.dungeon]
     end
@@ -1530,12 +1530,12 @@ local function OnPlayerActivatedPopulate()
     end
 end
 
-function KelaSetupMainMenuDashboard()
+function KelaPadUI.SetupMainMenuDashboard()
     if built then
         return
     end
 
-    if not KelaGetSetting_Bool(SETTING_TYPE_KELA, DASHBOARD_SETTING) then
+    if not KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, DASHBOARD_SETTING) then
         return
     end
 

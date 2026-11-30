@@ -7,6 +7,8 @@ local strings = {
     WELCOME_MESSAGE = "|cFFFFFF[|r|c3A92FFU|r|cFFFFFFniversal|r|cFFFF00A|r|cFFFFFFssistant]|r до ваших послуг!",
 
     LANGUAGE = "Мова",
+    AUTO_LANGUAGE = "Автоматичний вибір мови аддону",
+    AUTO_LANGUAGE_TOOLTIP = "Використовує мову клієнта ESO, якщо вона доступна. Інакше використовується англійська.",
 
     ACCOUNT_WIDE = "Налаштування на весь аккаунт",
     ACCOUNT_WIDE_TOOLTIP = "Використовує один набір налаштувань для всіх персонажів. Новий персональний профіль створюється зі стандартними вимкненими налаштуваннями.",

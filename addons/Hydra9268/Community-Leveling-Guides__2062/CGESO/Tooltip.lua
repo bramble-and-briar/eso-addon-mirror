@@ -3,8 +3,11 @@
 -----------------------------------------
 
 local CGV = _G.CGV
-local tinsert = table.insert
+local tinsert,tremove,sort,min,max,floor,type,pairs,ipairs = table.insert,table.remove,table.sort,math.min,math.max,math.floor,type,pairs,ipairs
+local print = CGV.print
+local CHAIN = CGV.Utils.ChainCall
 local ui = CGV.UI
+local L = CGV.L
 local GuiRoot = _G.GuiRoot
 local Tooltip = {}
 local name = "Community_Tooltip"
@@ -22,21 +25,16 @@ CGV.Tooltip = Tooltip
 function Tooltip:Create()
 	local tooltip = ui:Create("Tooltip",GuiRoot,name)
 
-	self.Frame = tooltip
+	Tooltip.Frame = tooltip
 
-	setmetatable(self, {
-		__index = function(me, methodName)
-			local method = me.Frame[methodName]
-			assert(type(method) == "function", methodName .. " missing in Tooltip")
+	-- Set metatable for CGV.Tooltip to actual Tooltip.
+	setmetatable(self,{__index = function(me,func)
+				assert(me.Frame[func],func.." missing in Tooltip")
 
-			local wrapper = function(_, ...)
-				return method(me.Frame, ...)
-			end
-
-			rawset(me, methodName, wrapper)
-			return wrapper
-		end,
-	})
+				return function(me,...)
+					me.Frame[func](me.Frame,...)
+				end
+			end})
 end
 
 -----------------------------------------
@@ -48,10 +46,12 @@ function Tooltip:Debug(...)
 	CGV:Debug("&tooltip "..str, select(2,...) )
 end
 
+
 -----------------------------------------
 -- STARTUP
 -----------------------------------------
 
-tinsert(CGV.startups,function()
+tinsert(CGV.startups,function(self)
 		Tooltip:Create()
 	end)
+

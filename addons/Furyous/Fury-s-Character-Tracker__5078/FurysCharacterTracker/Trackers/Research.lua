@@ -243,6 +243,19 @@ columns[#columns + 1] = {
     value = function(e) return (Research.Summary(e.c)) end,
     display = function(v, e) local _, slots = Research.Summary(e.c); return slots > 0 and U.Of(v, slots) or "-" end,
     dim = function(_, e) local _, slots = Research.Summary(e.c); return slots == 0 end,
+    -- Bottom row: characters with every slot working, out of those that still have traits to learn.
+    -- A dash when nobody has research left, instead of "0/20".
+    foot = function(entries)
+        local full, left = 0, 0
+        for _, e in ipairs(entries) do
+            local busy, slots = Research.Summary(e.c)
+            if slots > 0 then
+                left = left + 1
+                if busy >= slots then full = full + 1 end
+            end
+        end
+        return left > 0 and U.Of(full, left) or "-"
+    end,
     tip = "Research slots busy right now, across the crafts that still have traits to learn.\nViolet = every slot working. Counts down live, even for characters you are not on." }
 columns[#columns + 1] = {
     key = "researchFree", title = "Free slots", width = 84, bar = false,

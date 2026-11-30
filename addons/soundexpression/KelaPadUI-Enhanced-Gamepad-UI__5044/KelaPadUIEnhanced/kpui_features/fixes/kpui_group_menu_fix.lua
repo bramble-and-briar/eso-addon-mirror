@@ -176,7 +176,7 @@ local function KelaGroupMenuFixOnPlayerActivated()
 	end
 end
 
-function KelaSetupGroupMenuFix()
+function KelaPadUI.SetupGroupMenuFix()
 	if KelaGroupMenuFixBind() then
 		return
 	end

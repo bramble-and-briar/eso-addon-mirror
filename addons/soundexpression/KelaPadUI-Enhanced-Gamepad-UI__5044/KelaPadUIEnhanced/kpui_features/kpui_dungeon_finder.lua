@@ -10,7 +10,7 @@ local function KelaGetGoalPledges()
 		if name and questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
 			-- The "Pledge: " prefix is English only; other clients skip the
 			-- status rather than indexing the table with nil.
-			local trimmedName = KelaGetPledgeDungeon and KelaGetPledgeDungeon(name) or string.match(name, "^Pledge: (.+)$")
+			local trimmedName = KelaPadUI.GetPledgeDungeon and KelaPadUI.GetPledgeDungeon(name) or string.match(name, "^Pledge: (.+)$")
 			if trimmedName then
 				pledgeQuests[trimmedName] = " [|c4DB8FF ACTIVE |r]"
 				if activeStepTrackerOverrideText ~= "" then
@@ -26,7 +26,7 @@ end
 -- Today's pledge rotation for the dashboard: an ordered list of
 -- { giver, dungeon, status } where status is the player's current pledge state
 -- string (nil when the pledge is not in the journal).
-function KelaGetPledgeReport(skipJournalScan)
+function KelaPadUI.GetPledgeReport(skipJournalScan)
 	local DailyPledges={
 		[1]={	--Maj
 			name = "Maj",
@@ -105,7 +105,7 @@ function KelaGetPledgeReport(skipJournalScan)
 	local pledgecyclestartday = 1509962399 -- 2017-11-06
 	-- The dashboard's reset boundary handles a login timer that reads 0, which
 	-- would otherwise put the start of today a day early.
-	local nextReset = KelaGetDailyResetBoundary and KelaGetDailyResetBoundary() or (GetTimeStamp() + GetTimeUntilNextDailyLoginRewardClaimS())
+	local nextReset = KelaPadUI.GetDailyResetBoundary and KelaPadUI.GetDailyResetBoundary() or (GetTimeStamp() + GetTimeUntilNextDailyLoginRewardClaimS())
 	local currentdaystart = nextReset - 86400
 	local day = math.floor(GetDiffBetweenTimeStamps(currentdaystart, pledgecyclestartday) / 86400)
 	local pledgeQuests = skipJournalScan and {} or KelaGetGoalPledges() -- Get active pledges
@@ -122,7 +122,7 @@ end
 
 -- /pledges chat output, unchanged.
 local function show_pledges()
-	local report, pledgeQuests = KelaGetPledgeReport()
+	local report, pledgeQuests = KelaPadUI.GetPledgeReport()
 	local todaysPledges = {}
 
 	CHAT_SYSTEM:AddMessage("|cFFD700Today's Daily Pledges|r")
@@ -226,11 +226,11 @@ local function Add_Enhanced_DungeonFinder_Info()
 end
 
 
-function KelaShowPledges()
+local function KelaShowPledges()
     show_pledges()
 end
 
-function KelaSetupDungeonFinder()
+function KelaPadUI.SetupDungeonFinder()
     Add_Enhanced_DungeonFinder_Info()
 end
 

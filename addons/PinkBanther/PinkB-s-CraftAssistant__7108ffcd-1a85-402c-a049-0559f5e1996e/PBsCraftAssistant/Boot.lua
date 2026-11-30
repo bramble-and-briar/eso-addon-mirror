@@ -7,7 +7,7 @@
 -- answer says which later files ran and whether start-up happened. If /pbwrit does not answer, the game is not running
 -- these files and no code in them can be at fault.
 local NAME = "PBsCraftAssistant"
-local EXPECTED = { "Boot", "strings", "Core", "Writs", "Dialog", "Craft", "Bank", "Rewards", "Panel", "Settings", "Main" }
+local EXPECTED = { "Boot", "strings", "Core", "Writs", "Dialog", "Craft", "Bank", "Rewards", "Materials", "Panel", "Stations", "Settings", "Main" }
 
 PBS_CA_BOOT = {
 	name = NAME,

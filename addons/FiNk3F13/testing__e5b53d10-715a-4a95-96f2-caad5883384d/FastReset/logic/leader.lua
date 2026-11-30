@@ -1,5 +1,13 @@
-FastReset = FastReset or {}
+faFastReset = FastReset or {}
 FastReset.Leader = FastReset.Leader or {}
+
+function FastReset.Leader.ObserveReturn()
+    if not FastReset.savedVariables.enabled or not IsUnitGroupLeader('player') or not FastReset.ResetQueue.ready then return end
+    if not FastReset.Leader.returnZone or FastReset.Leader.returnZone~=GetZoneId(GetUnitZoneIndex('player')) then return end
+    FastReset.Leader.returnZone=nil
+    FastReset.Share.INNEWTRIAL.VALUE=1
+    FastReset.Leader.StartSharingData()
+end
 
 function FastReset.Leader.resetSharedValues()
     FastReset.Share.DEATHCOUNT.VALUE = 0
@@ -8,6 +16,7 @@ function FastReset.Leader.resetSharedValues()
 end
 
 local function inNewTrial()
+    if not FastReset.savedVariables.enabled or not IsUnitGroupLeader('player') then return end
     FastReset.Share.INNEWTRIAL.VALUE = 1
     zo_callLater(function()
         FastReset.Share:TransmitData(true)
@@ -45,6 +54,12 @@ function FastReset.Leader.PortBack()
 end
 
 local function KickPlayersAndLeave()
+    local function resumeDetection()
+        if FastReset.savedVariables.enabled and IsUnitGroupLeader('player')
+            and (IsPlayerInRaid() or IsUnitInDungeon('player')) then
+            FastReset.Leader.StartDeathdetection()
+        end
+    end
     FastReset.platform.Confirm(
         GetString(FASTRESET_DIALOG_EXIT_INSTANCE_TITLE),
         GetString(FASTRESET_DIALOG_EXIT_INSTANCE_TEXT),
@@ -54,15 +69,29 @@ local function KickPlayersAndLeave()
             FastReset.Share.DEATHCOUNT.VALUE = 0
             FastReset.Share.INNEWTRIAL.VALUE = 0
             FastReset.Share.EXITINSTANCE.VALUE = 1
-            FastReset.Share:TransmitData(true)
+            local queued=FastReset.Share:TransmitData(true)
 
             FastReset.Share.EXITINSTANCE.VALUE = 0
+            if not queued then
+                FastReset.ResetQueue.CancelPending()
+                resumeDetection()
+                d('[FastReset] Gemeinsamer Reset abgebrochen: Verlassen-Signal konnte nicht vorgemerkt werden.')
+                return
+            end
 
-            -- Keep the leader's delay so the broadcast can leave before travel.
+            -- Allow the broadcast cooldown and initial send delay before zoning.
+            local cooldown=GetGroupAddOnDataBroadcastCooldownRemainingMS and GetGroupAddOnDataBroadcastCooldownRemainingMS() or 0
+            local sendDelay=math.max(2500,(tonumber(cooldown) or 0)+1500)
+            FastReset.ResetQueue.ExpectDeparture(sendDelay)
+            FastReset.debug('Verlassen-Signal vorgemerkt. Eigene Abreise in '..tostring(sendDelay/1000)..' Sekunden.')
+            local generation=FastReset.Shared.generation
+            local origin=GetZoneId(GetUnitZoneIndex('player'))
             zo_callLater(function()
+                if FastReset.Shared.generation~=generation then return end
+                if GetZoneId(GetUnitZoneIndex('player'))~=origin then FastReset.ResetQueue.CancelPending(); return end
                 if FastReset.savedVariables.enabled and IsUnitGroupLeader('player') then FastReset.ExitRoute.Begin() end
-            end, 1000)
-        end)
+            end, sendDelay)
+        end,resumeDetection)
 end
 
 -- reset the instance
@@ -86,13 +115,17 @@ end
 -- automatically reset the instance
 function FastReset.Leader.AutoResetInstance()
     FastReset.ResetQueue.Prepare()
+    local generation=FastReset.Shared.generation
+    local origin=GetZoneId(GetUnitZoneIndex('player'))
+    FastReset.Leader.returnZone=origin
     -- register an the EVENT_PLAYER_ACTIVATED event to trigger when the player ported out of the instance
     EVENT_MANAGER:RegisterForEvent(FastReset.name .. "AutoResetInstance", EVENT_PLAYER_ACTIVATED, function()
+        if GetZoneId(GetUnitZoneIndex('player'))==origin then return end
         -- unregister when the event has fired
         EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "AutoResetInstance", EVENT_PLAYER_ACTIVATED)
         -- reset the instance with the a delay
         zo_callLater(function()
-            if FastReset.savedVariables.enabled and FastReset.ResetQueue.IsBusy() then FastReset.Leader.ResetInstance() end
+            if FastReset.Shared.generation==generation and FastReset.savedVariables.enabled and FastReset.ResetQueue.IsBusy() then FastReset.Leader.ResetInstance() end
         end, FastReset.savedVariables.autoResetDelay)
     end)
 end
@@ -102,16 +135,20 @@ local function detectDeath(_, unitTag, isDead)
     -- filter out non death events
     if type(unitTag)~='string' or (unitTag~='player' and not unitTag:match('^group%d+$')) then return end
     if not IsUnitPlayer(unitTag) or not FastReset.savedVariables.enabled or not IsUnitGroupLeader('player') then return end
-    if not isDead then FastReset.Leader.deadPlayers[unitTag]=nil; return end
-    if FastReset.Leader.deadPlayers[unitTag] then return end
-    FastReset.Leader.deadPlayers[unitTag]=true
+    local displayName=GetUnitDisplayName(unitTag)
+    local identity=displayName and displayName~='' and displayName or unitTag
+    FastReset.Leader.deadPlayers=FastReset.Leader.deadPlayers or {}
+    if not isDead then FastReset.Leader.deadPlayers[identity]=nil; return end
+    if FastReset.Leader.deadPlayers[identity] then return end
     -- filter out deaths in other zones and also ignore pets. only focus on players
     if (GetUnitZoneIndex("player") ~= GetUnitZoneIndex(unitTag)) or (not IsUnitPlayer(unitTag)) then return end
+    FastReset.Leader.deadPlayers[identity]=true
 
     -- increase death counter
     FastReset.Share.DEATHCOUNT.VALUE = FastReset.Share.DEATHCOUNT.VALUE + 1
 
-    FastReset.debug(GetUnitDisplayName(unitTag) .. " " .. GetString(FASTRESET_DEATHDETECTED))
+    FastReset.debug(tostring(displayName) .. " " .. GetString(FASTRESET_DEATHDETECTED)
+        ..' | Tode '..tostring(FastReset.Share.DEATHCOUNT.VALUE)..'/'..tostring(FastReset.Share.MAXDEATHCOUNT.VALUE))
 
     -- set the TrialZone again - just to be safe
     -- FastReset.ZoneID = GetZoneId(GetUnitZoneIndex("player"))
@@ -137,7 +174,13 @@ end
 
 -- start death detection
 function FastReset.Leader.StartDeathdetection()
-    FastReset.Leader.deadPlayers={}
+    local zone=GetZoneId(GetUnitZoneIndex('player'))
+    if FastReset.Leader.deathZone~=zone then
+        FastReset.Leader.deadPlayers={}
+        FastReset.Leader.deathZone=zone
+    else
+        FastReset.Leader.deadPlayers=FastReset.Leader.deadPlayers or {}
+    end
     EVENT_MANAGER:RegisterForEvent(FastReset.name .. "DeathDetection", EVENT_UNIT_DEATH_STATE_CHANGED, detectDeath)
     FastReset.debug(GetString(FASTRESET_DEATHDETECTION_STARTED))
 end

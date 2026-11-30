@@ -76,9 +76,6 @@ end
 function ReticleActions.RefreshColor()
     local dot = State().dotControl
     if not dot then return end
-    if State().gtOverriding then
-        return -- ground-target indicator owns the colour right now
-    end
     local timeline = State().hitTimeline
     if timeline and timeline:IsPlaying() then
         return -- the flash animation ends on the right colour (see OnImpactfulHit)
@@ -124,9 +121,6 @@ function ReticleActions.OnImpactfulHit()
     local timeline = state.hitTimeline
     if not (anim and timeline) then return end
     local r, g, b, a = CurrentColor()
-    if state.gtOverriding and state.dotControl.GetColor then
-        r, g, b, a = state.dotControl:GetColor()
-    end
     anim:SetColorValues(1, 0, 0, a, r, g, b, a)
     timeline:PlayFromStart()
 end
@@ -135,10 +129,6 @@ end
 function ReticleActions.OnReticleUpdate()
     local state = State()
     if not Settings().enabled or not state.dotControl then return end
-    local GT = SnipersFriend.GroundTargetActions
-    if GT then GT.OnUpdate() end
-    local AL = SnipersFriend.AimLineActions
-    if AL then AL.OnUpdate() end
     if not Settings().hostileTint then
         if state.isHostile then
             state.isHostile = false

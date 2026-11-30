@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- Persistent, account/world-scoped routing. Only the currently logged-in
 -- character and an open personal bank can participate in a physical operation.
-GridBagsRouting = { BANK = "@bank", ANY = "@any" }
-local R = GridBagsRouting
+GridBags.Routing = { BANK = "@bank", ANY = "@any" }
+local R = GridBags.Routing
 local BANK = R.BANK
 local TIMER = "GridBagsRoutingTick"
 
@@ -26,7 +27,7 @@ function R:Name(id)
     if id == "@learners" then return "eligible learning profiles" end
     if id == "@best-crafter" then return "best profession crafter (each new batch)" end
     if id == self.character then return zo_strformat(SI_UNIT_NAME, GetUnitName("player")) end
-    local record = GridBagsSnapshots.records[id]
+    local record = GridBags.Snapshots.records[id]
     return record and record.name or tostring(id)
 end
 
@@ -84,7 +85,7 @@ end
 
 function R:KeepFloor(source,link)
     local manual=self:Protection(source,link).keep or 0
-    local recipe=GridBagsRecipeGather and GridBagsRecipeGather:Keep(source,link)or 0
+    local recipe=GridBags.RecipeGather and GridBags.RecipeGather:Keep(source,link)or 0
     return math.max(manual,recipe)
 end
 
@@ -221,7 +222,7 @@ function R:RecordRuleChange(action,before,after)
     self.data.ruleAudit[#self.data.ruleAudit+1]=entry
     if #self.data.ruleAudit>100 then table.remove(self.data.ruleAudit,1)end
     local rule=after or before
-    GridBagsActivity:Append({kind="control",outcome="control",code="RULE_"..action,rule=rule.id,item=rule.name,
+    GridBags.Activity:Append({kind="control",outcome="control",code="RULE_"..action,rule=rule.id,item=rule.name,
         source=rule.source,destination=rule.dest,reason="Rule "..action:lower().."; see Backups / import > Rule change history for before/after details"})
 end
 
@@ -261,14 +262,14 @@ function R:RetireRuleBatch(id)
                 p.rule = nil; p.mode = "ask"; p.approved = nil;p.recipeConsent=nil
                 p.reason = "Original rule changed/deleted; existing delivery retained for review"
             end
-            GridBagsActivity:Plan(p, "waiting", p.reason or "Unstarted batch cancelled after rule change", "RULE_CHANGED")
+            GridBags.Activity:Plan(p, "waiting", p.reason or "Unstarted batch cancelled after rule change", "RULE_CHANGED")
         end
     end
     for _, op in ipairs(self.data.visit and self.data.visit.queue or {}) do
         for _, a in ipairs(op.allocations) do
             if affected[a.plan] and op.status == "queued" then
                 op.status = "skipped"; op.reason = "Rule changed; review at next bank opening"
-                GridBagsActivity:Item(op, "skipped", op.reason, "RULE_CHANGED")
+                GridBags.Activity:Item(op, "skipped", op.reason, "RULE_CHANGED")
                 if self.current == op then self.current = nil end
             end
         end
@@ -318,7 +319,7 @@ function R:Cancel(id)
         if p.id == id then
             -- Cancelling a reservation releases stock; it never reverses a deposit.
             p.state = "cancelled"; p.reserve = nil; p.approved = nil
-            GridBagsActivity:Plan(p, "skipped", "Plan cancelled by player; no automatic reversal requested", "USER_CANCEL")
+            GridBags.Activity:Plan(p, "skipped", "Plan cancelled by player; no automatic reversal requested", "USER_CANCEL")
             return true
         end
     end
@@ -365,9 +366,9 @@ function R:GenerateRules(backpack, bank)
           rule.reason = nil
           rule.reasonCode = nil
           if rule.material then
-            GridBagsCrafting:Generate(rule, rule.source == BANK and bank or backpack)
+            GridBags.Crafting:Generate(rule, rule.source == BANK and bank or backpack)
           elseif rule.strategy then
-            GridBagsSmartRouting:GenerateLearning(rule, rule.source == BANK and bank or backpack)
+            GridBags.SmartRouting:GenerateLearning(rule, rule.source == BANK and bank or backpack)
           else
             do
                 local items = rule.source == BANK and bank or backpack
@@ -402,10 +403,10 @@ function R:GenerateRules(backpack, bank)
                 elseif rule.overflowStacks then rule.reason = "No unreserved stock above the bank overflow threshold"
                 else rule.reason = "No eligible unallocated stack remains after locks, keep limits and existing plans" end
             end
-            GridBagsActivity:Rule(rule,rule.reason,rule.reasonCode or (rule.strategy and "LEARNING_RULE_WAITING" or "RULE_NO_ELIGIBLE_BATCH"))
+            GridBags.Activity:Rule(rule,rule.reason,rule.reasonCode or (rule.strategy and "LEARNING_RULE_WAITING" or "RULE_NO_ELIGIBLE_BATCH"))
           end
         elseif not rule.enabled and (rule.source == self.character or rule.source == BANK) then
-          GridBagsActivity:Rule(rule,"Rule is paused/disabled","RULE_PAUSED")
+          GridBags.Activity:Rule(rule,"Rule is paused/disabled","RULE_PAUSED")
         end
         end
         if definition.source == self.ANY then
@@ -419,7 +420,7 @@ end
 
 function R:ExplainWaiting(p, items, phase, remaining, available)
     local source=phase=="bank"and BANK or self.character
-    if available<remaining and GridBagsRecipeGather and GridBagsRecipeGather:Keep(source,p.link)>0 then return "Ingredients held for a confirmed recipe request; release its hold in Gather ingredients > Requests when finished","RECIPE_GATHER_RESERVED"end
+    if available<remaining and GridBags.RecipeGather and GridBags.RecipeGather:Keep(source,p.link)>0 then return "Ingredients held for a confirmed recipe request; release its hold in Gather ingredients > Requests when finished","RECIPE_GATHER_RESERVED"end
     local match, original
     for _, item in ipairs(items) do
         if item.uid == p.uid then original = item end
@@ -474,7 +475,7 @@ function R:ReconcileArrivals()
     end
     for _,arrival in pairs(arrivals)do
         arrival.reason=arrival.reason.." Matched delivery records: "..#arrival.relatedPlans.."."
-        GridBagsActivity:Append(arrival)
+        GridBags.Activity:Append(arrival)
     end
     return completed
 end
@@ -500,7 +501,7 @@ function R:BuildQueue(backpack, bank)
             if missing then
                 p.state = "review"; p.reserve = true; p.reason = "Reserved bank stock or unique gear is missing; inspect and replan"
                 p.reasonCode = "RESERVATION_MISSING"
-                GridBagsActivity:Plan(p, "review", p.reason, "RESERVATION_MISSING")
+                GridBags.Activity:Plan(p, "review", p.reason, "RESERVATION_MISSING")
             end
         end
     end
@@ -508,7 +509,9 @@ function R:BuildQueue(backpack, bank)
         local rule = p.rule and self:Rule(p.rule)
         local phase = p.state
         local eligible = (phase == "source" and p.source == self.character) or (phase == "bank" and p.dest == self.character)
-        if eligible and (not rule or rule.enabled) then
+        if eligible and visit.skippedPlans and visit.skippedPlans[tostring(p.id)] then
+            -- A manual refresh does not undo Skip or Skip All.
+        elseif eligible and (not rule or rule.enabled) then
             local source = phase == "source" and self.character or BANK
             local guard = self:Protection(source, p.link)
             local items = phase == "source" and backpack or bank
@@ -518,7 +521,7 @@ function R:BuildQueue(backpack, bank)
                 available = math.max(0, self:Total(items, p.link) - self:KeepFloor(source,p.link))
                 sourceLeft[source][p.link] = available
             end
-            local targetEligible, targetReason, targetCode = GridBagsSmartRouting:Eligible(p,items)
+            local targetEligible, targetReason, targetCode = GridBags.SmartRouting:Eligible(p,items)
             if guard.blocked then p.reason = "Source protected: never export"; p.reasonCode = "SOURCE_PROTECTED"
             elseif not targetEligible then p.reason, p.reasonCode = targetReason, targetCode
             elseif phase == "bank" and (reserved[p.link] or 0) > (totals[p.link] or 0) then
@@ -531,7 +534,8 @@ function R:BuildQueue(backpack, bank)
                     if phase == "bank" then identityMatches = (p.maxStack or 1) > 1 or item.uid == (p.bankUid or p.uid) end
                     local key = tostring(item.bag) .. ":" .. item.slot
                     left[key] = left[key] or item.qty
-                    if remaining > 0 and item.link == p.link and identityMatches and not item.blocked then
+                    if remaining > 0 and item.link == p.link and identityMatches and not item.blocked and
+                        not self:Touched(item.bag, item.slot, item.uid) then
                         local qty = math.min(left[key], remaining, sourceLeft[source][p.link])
                         -- One-time source plans require the approved quantity as observed.
                         if qty < remaining then qty = 0 end
@@ -554,12 +558,12 @@ function R:BuildQueue(backpack, bank)
                 end
                 if remaining > 0 then p.reason, p.reasonCode = self:ExplainWaiting(p, items, phase, remaining, sourceLeft[source][p.link]) end
             end
-            if p.reason then GridBagsActivity:Plan(p, p.state == "review" and "review" or "waiting", p.reason, p.reasonCode or "NEEDS_REVIEW") end
+            if p.reason then GridBags.Activity:Plan(p, p.state == "review" and "review" or "waiting", p.reason, p.reasonCode or "NEEDS_REVIEW") end
         elseif Active(p) then
             p.reason = rule and not rule.enabled and "Generating rule is paused" or
                 (p.state == "source" and "Waiting for source character's bank visit" or "Waiting for destination character's bank visit")
             p.reasonCode = rule and not rule.enabled and "RULE_PAUSED" or "WAITING_CHARACTER"
-            GridBagsActivity:Plan(p, "waiting", p.reason, p.reasonCode)
+            GridBags.Activity:Plan(p, "waiting", p.reason, p.reasonCode)
         end
     end
 end
@@ -570,7 +574,7 @@ function R:Open()
     if BMR then
         self.notice = "BankManager is still loaded. Reload/restart with it disabled before routing."
         if not self.conflictLoggedAt or GetTimeStamp()-self.conflictLoggedAt>1 then
-            GridBagsActivity:Append({kind="control",outcome="skipped",reason=self.notice,code="AUTO_MOVER_CONFLICT"})
+            GridBags.Activity:Append({kind="control",outcome="skipped",reason=self.notice,code="AUTO_MOVER_CONFLICT"})
             self.conflictLoggedAt=GetTimeStamp()
         end
         self:Notify(); return
@@ -583,10 +587,9 @@ function R:Open()
             self:Hold(visit.inFlight, "UI reloaded during transfer; check both inventories before releasing reservations", "RELOAD_UNCERTAIN")
             visit.inFlight = nil
         end
-        visit.index = 1 -- Revisit queued approvals, retaining the same frozen queue/journal.
     else
         self.data.nextVisit = (self.data.nextVisit or 0) + 1
-        visit = { id = self.data.nextVisit, open = true, character = self.character, at = GetTimeStamp(), touched = {}, queue = {}, index = 1 }
+        visit = { id = self.data.nextVisit, open = true, character = self.character, at = GetTimeStamp(), touched = {}, queue = {} }
         self.data.visit = visit
         local backpack, bank = self:Scan(self.character), self:Scan(BANK)
         self:ReconcileArrivals()
@@ -594,6 +597,7 @@ function R:Open()
         self:BuildQueue(backpack, bank)
     end
     self.confirmAll = false
+    self.needsScheduling = true
     EVENT_MANAGER:RegisterForUpdate(TIMER, 250, function() self:Tick() end)
     self:Tick()
 end
@@ -609,20 +613,22 @@ end
 
 function R:Hold(op, reason, code)
     op.status = "review"; op.reason = reason
+    if self.data.visit then self.data.visit.uncertain = true end
+    self:SetSessionStatus("Stopped: transfer needs review", "ITEM_SESSION_REVIEW")
     for _, a in ipairs(op.allocations) do
         local p = self:Plan(a.plan)
         if p then p.reserve = true; p.state = "review"; p.reason = reason; p.reasonCode = code or "RESULT_UNCERTAIN" end
     end
-    GridBagsActivity:Item(op, "review", reason, code or "RESULT_UNCERTAIN")
+    GridBags.Activity:Item(op, "review", reason, code or "RESULT_UNCERTAIN")
 end
 
 function R:IsCrossRecipe(plan)
     local smart=plan.smart
-    return smart and smart.kind=="materials"and smart.scope=="known"and type(smart.craft)=="number"and smart.craft>=1 and smart.craft<=7 and not GridBagsCrafting:Related(plan.link,smart.craft)
+    return smart and smart.kind=="materials"and smart.scope=="known"and type(smart.craft)=="number"and smart.craft>=1 and smart.craft<=7 and not GridBags.Crafting:Related(plan.link,smart.craft)
 end
 
 function R:RequiresMaterialConsent(plan)
-    return self:IsCrossRecipe(plan)or not GridBagsCrafting:AutomaticFurnitureRoute(plan.link,plan.source,plan.dest)
+    return self:IsCrossRecipe(plan)or not GridBags.Crafting:AutomaticFurnitureRoute(plan.link,plan.source,plan.dest)
 end
 
 function R:NeedsRecipeConsent(op)
@@ -654,33 +660,59 @@ function R:Allowed(op)
     return true
 end
 
-function R:Destination(op)
+function R:PendingSourceSlots()
+    local sources = {}
+    for _, op in ipairs(self.data.visit.queue or {}) do
+        if op.status == "queued" or op.status == "capacity" then
+            sources[op.bag .. ":" .. op.slot] = op.uid
+        end
+    end
+    return sources
+end
+
+function R:Destination(op, source, slots, sizes, pendingSources)
     local bags = { BAG_BACKPACK }
     if op.phase == "source" then
         bags = { BAG_BANK }
         if IsESOPlusSubscriber and IsESOPlusSubscriber() then bags[#bags + 1] = BAG_SUBSCRIBER_BANK end
     end
-    local empty, free, touched = nil, 0, false
-    local source = self:Read(op.bag, op.slot)
+    local empty, reservedStack, free, touched = nil, nil, 0, false
+    pendingSources = pendingSources or self:PendingSourceSlots()
+    source = source or self:Read(op.bag, op.slot)
     for _, bag in ipairs(bags) do
-        for slot = 0, GetBagUseableSize(bag) - 1 do
-            local item = self:Read(bag, slot)
+        local size = sizes and sizes[bag] or GetBagUseableSize(bag)
+        for slot = 0, size - 1 do
+            local item
+            if slots then item = slots[bag][slot] else item = self:Read(bag, slot) end
             if not item then
-                if not self:Touched(bag, slot) then empty = empty or { bag = bag, slot = slot, qty = 0 } else touched = true end
+                if not self:Touched(bag, slot) or self:IsReleasedSlot(bag, slot) then
+                    empty = empty or { bag = bag, slot = slot, qty = 0 }
+                else
+                    touched = true
+                end
             elseif item.link == op.link and not item.blocked and item.bound == source.bound then
                 local room = item.maxStack - item.qty
                 if not self:Touched(item.bag, item.slot, item.uid) then
                     free = free + math.max(0, room)
-                    if room >= op.qty then return item end
+                    if room >= op.qty then
+                        if pendingSources[item.bag .. ":" .. item.slot] ~= item.uid then return item end
+                        reservedStack = reservedStack or item
+                    end
                 elseif room >= op.qty then touched = true end
             end
         end
     end
     if empty then return empty end
+    if reservedStack then return reservedStack end
     local place = op.phase == "source" and "Bank" or "Inventory"
     if touched then return nil, "Destination space was already used this bank opening", "DESTINATION_ALREADY_USED" end
     if free >= op.qty then return nil, place .. " space is fragmented: no single stack can hold the approved quantity", place:upper() .. "_FRAGMENTED" end
     return nil, place .. " is full: No room for the approved quantity in a usable slot or compatible stack", place:upper() .. "_FULL"
+end
+
+function R:IsReleasedSlot(bag, slot)
+    local released = self.data.visit.released
+    return released and released[bag .. ":" .. slot]
 end
 
 function R:Touched(bag, slot, uid)
@@ -693,10 +725,11 @@ function R:Touch(bag, slot, uid)
     if uid then self.data.visit.touched["uid:" .. uid] = true end
 end
 
-function R:Validate(op)
+function R:Validate(op, inventories, slots, sizes, pendingSources)
     if not self:IsBanking() then return nil, "Personal bank is not open in keyboard mode", "BANK_UNAVAILABLE" end
     if BMR then return nil, "BankManager is still loaded; planned transfers are blocked", "AUTO_MOVER_CONFLICT" end
-    local item = self:Read(op.bag, op.slot)
+    local item
+    if slots then item = slots[op.bag][op.slot] else item = self:Read(op.bag, op.slot) end
     if not item then return nil, "Planned item is missing from its source slot; refresh the snapshot", "ITEM_MISSING" end
     if item.uid ~= op.uid or item.link ~= op.link then return nil, "Source identity changed since planning; refresh the snapshot", "SOURCE_CHANGED" end
     if item.qty < op.qty then return nil, "Source quantity is smaller than the planned move", "QUANTITY_CHANGED" end
@@ -704,11 +737,13 @@ function R:Validate(op)
     if self:Touched(op.bag, op.slot, op.uid) then return nil, "Stack already used this bank opening", "SOURCE_ALREADY_USED" end
     local protection = self:Protection(op.source, op.link)
     if protection.blocked then return nil, "Source protected: never export", "SOURCE_PROTECTED" end
-    if self:Total(self:Scan(op.source), op.link) - op.qty < self:KeepFloor(op.source,op.link) then
-        if GridBagsRecipeGather and GridBagsRecipeGather:Keep(op.source,op.link)>0 then return nil,"Ingredients held for a confirmed recipe request; release its hold after crafting","RECIPE_GATHER_RESERVED"end
+    local sourceItems = inventories and inventories[op.source] or self:Scan(op.source)
+    local sourceTotal = self:Total(sourceItems, op.link)
+    if sourceTotal - op.qty < self:KeepFloor(op.source,op.link) then
+        if GridBags.RecipeGather and GridBags.RecipeGather:Keep(op.source,op.link)>0 then return nil,"Ingredients held for a confirmed recipe request; release its hold after crafting","RECIPE_GATHER_RESERVED"end
         return nil,"Source keep limit would be violated","KEEP_LIMIT"
     end
-    if op.phase == "bank" and self:Total(self:Scan(BANK), op.link) < self:Reserved(op.link) then
+    if op.phase == "bank" and sourceTotal < self:Reserved(op.link) then
         for _, p in ipairs(self.data.plans) do
             if p.link == op.link and p.state == "bank" then
                 p.state = "review"; p.reserve = true; p.reason = "Bank reservation shortage; inspect and replan explicitly"
@@ -723,25 +758,39 @@ function R:Validate(op)
             local moved = (self.data.sourceMoved and self.data.sourceMoved[p.uid] or 0) - (p.sourceMovedAtPlan or 0)
             if item.qty < p.sourceCount - moved then return nil, "Source stack shrank since its planning observation; refresh/replan", "STALE_SNAPSHOT" end
         end
-        local targetEligible, targetReason, targetCode = GridBagsSmartRouting:Eligible(p,item)
+        local targetEligible, targetReason, targetCode = GridBags.SmartRouting:Eligible(p,item)
         if not targetEligible then return nil, targetReason, targetCode end
         local rule = p.rule and self:Rule(p.rule)
         if rule and not rule.enabled then return nil, "Rule paused/revoked", "RULE_PAUSED" end
     end
-    local dest, reason, code = self:Destination(op)
+    local dest, reason, code = self:Destination(op, item, slots, sizes, pendingSources)
     if not dest then return nil, reason, code end
-    if self:Touched(dest.bag, dest.slot, dest.uid) then return nil, "Destination stack already used this opening", "DESTINATION_ALREADY_USED" end
     return dest
 end
 
+local CAPACITY_ERRORS = {
+    BANK_FULL = true, INVENTORY_FULL = true, BANK_FRAGMENTED = true,
+    INVENTORY_FRAGMENTED = true, DESTINATION_ALREADY_USED = true,
+}
+
+function R:Defer(op, reason, code)
+    local capacity = CAPACITY_ERRORS[code]
+    op.status = capacity and "capacity" or "skipped"
+    op.reason, op.reasonCode = reason, code
+    for _, part in ipairs(op.allocations) do
+        local plan = self:Plan(part.plan)
+        if plan and plan.state == op.phase then plan.reason, plan.reasonCode = reason, code end
+    end
+    GridBags.Activity:Item(op, capacity and "waiting" or "skipped", reason, code)
+end
+
 function R:Start(op,manual)
-    if GridBagsActivity:IsPaused() then return end
+    if GridBags.Activity:IsPaused() then return end
     if self:NeedsRecipeConsent(op)and not manual then self.current=op;self:Notify();return end
     local dest, reason, code = self:Validate(op)
     if not dest then
-        op.status = "skipped"; op.reason = reason
-        for _, a in ipairs(op.allocations) do local p = self:Plan(a.plan); if p then p.reason = reason end end
-        GridBagsActivity:Item(op, "skipped", reason, code)
+        self:Defer(op, reason, code)
+        self.needsScheduling = true
         self.current = nil; self:Notify(); return
     end
     local item = self:Read(op.bag, op.slot)
@@ -751,8 +800,10 @@ function R:Start(op,manual)
     op.before = item.qty; op.destBag = dest.bag; op.destSlot = dest.slot; op.destBefore = dest.qty
     op.sentAt = GetFrameTimeSeconds(); op.status = "sent"
     self:Touch(op.bag, op.slot, op.uid); self:Touch(dest.bag, dest.slot, dest.uid)
+    local released = self.data.visit.released
+    if released then released[dest.bag .. ":" .. dest.slot] = nil end
     self.data.visit.inFlight = op; self.pending = op; self.current = nil
-    GridBagsActivity:Item(op, "requested", "Transfer requested; awaiting inventory changes", "REQUESTED")
+    GridBags.Activity:Item(op, "requested", "Transfer requested; awaiting inventory changes", "REQUESTED")
     -- The journal precedes the request; success is established by Observe, never by this return value.
     local ok, accepted, detail = pcall(CallSecureProtected, "RequestMoveItem", op.bag, op.slot, dest.bag, dest.slot, op.qty)
     if not ok or accepted == false then
@@ -773,6 +824,11 @@ function R:Observe()
     local sourceOK = not source or (source.link == op.link and source.uid == op.uid)
     if sourceOK and dest and dest.link == op.link and sourceCount == op.before - op.qty and dest.qty == op.destBefore + op.qty then
         self:Touch(dest.bag, dest.slot, dest.uid)
+        if not source then
+            local visit = self.data.visit
+            visit.released = visit.released or {}
+            visit.released[op.bag .. ":" .. op.slot] = true
+        end
         if op.phase == "source" then
             self.data.sourceMoved = self.data.sourceMoved or {}
             self.data.sourceMoved[op.uid] = (self.data.sourceMoved[op.uid] or 0) + op.qty
@@ -792,11 +848,13 @@ function R:Observe()
                     if rule.unitsLeft then rule.unitsLeft = math.max(0, rule.unitsLeft - a.qty) end
                     if rule.movesLeft then rule.movesLeft = math.max(0, rule.movesLeft - 1) end
                 end
-                p.funded = true; p.approved = true; p.reason = nil; p.reserve = nil
+                p.funded = true; p.approved = true; p.reason = nil; p.reasonCode = nil; p.reserve = nil
             end
         end
         op.status = "done"; self.pending = nil; self.data.visit.inFlight = nil
-        GridBagsActivity:Item(op, "success", "Source and destination quantities verified", "VERIFIED_MOVE")
+        self.data.visit.completed = (self.data.visit.completed or 0) + 1
+        self.needsScheduling = true
+        GridBags.Activity:Item(op, "success", "Source and destination quantities verified", "VERIFIED_MOVE")
         self.owner:QueueRefresh(); self:Notify()
     elseif GetFrameTimeSeconds() - op.sentAt > 4 then
         self:Hold(op, "Transfer timed out without matching source/destination changes; outcome uncertain, inspect both inventories", "TIMEOUT_UNCERTAIN")
@@ -807,33 +865,105 @@ end
 function R:Tick()
     if not self:IsBanking() then return end
     if self.pending then self:Observe(); return end
-    if GridBagsActivity:IsPaused() then return end
-    if GridBagsGold and GridBagsGold.data and GridBagsGold:IsBusy() then return end
-    if GridBagsRoutingUI and GridBagsRoutingUI.editingSession then return end
+    if GridBags.Activity:IsPaused() then return end
+    if GridBags.Gold and GridBags.Gold.data and GridBags.Gold:IsBusy() then return end
+    if GridBags.RoutingUI and GridBags.RoutingUI.editingSession then return end
     local visit = self.data.visit
-    if not visit or not visit.open then return end
-    if self.current then return end
-    while visit.index <= #visit.queue do
-        local op = visit.queue[visit.index]
-        visit.index = visit.index + 1
-        if op.status == "queued" then
-            local dest, reason, code = self:Validate(op)
-            if not dest then
-                op.status = "skipped"; op.reason = reason
-                for _, a in ipairs(op.allocations) do local p = self:Plan(a.plan); if p then p.reason = reason end end
-                GridBagsActivity:Item(op, "skipped", reason, code)
-            elseif self.confirmAll or self:Allowed(op) then
-                self:Start(op,self.confirmAll==true); return
-            else self.current = op; self:Notify(); return end
+    if not visit or not visit.open or visit.uncertain or self.current or not self.needsScheduling then return end
+
+    self.needsScheduling = false
+    local inventories = { [self.character] = self:Scan(self.character), [BANK] = self:Scan(BANK) }
+    local slots, sizes = {}, {}
+    for _, bag in ipairs({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }) do
+        slots[bag] = {}
+        sizes[bag] = GetBagUseableSize(bag)
+    end
+    for _, items in pairs(inventories) do
+        for _, item in ipairs(items) do slots[item.bag][item.slot] = item end
+    end
+    local ready, blocked = {}, {}
+    local firstBlock
+    local pendingSources = self:PendingSourceSlots()
+    for _, op in ipairs(visit.queue) do
+        if op.status == "queued" or op.status == "capacity" then
+            local dest, reason, code = self:Validate(op, inventories, slots, sizes, pendingSources)
+            if dest then
+                op.status = "queued"
+                local source = slots[op.bag][op.slot]
+                ready[#ready + 1] = { op = op, emptiesSource = source.qty == op.qty, merges = dest.qty > 0,
+                    consumesSource = pendingSources[dest.bag .. ":" .. dest.slot] == dest.uid and dest.qty > 0 }
+            else
+                self:Defer(op, reason, code)
+                if op.status == "capacity" then
+                    blocked[op.phase] = true
+                    firstBlock = firstBlock or op
+                end
+            end
         end
+    end
+
+    local best, bestScore
+    for _, candidate in ipairs(ready) do
+        local opposite = candidate.op.phase == "source" and "bank" or "source"
+        -- Prefer a net gain in slots, then a move that frees space on the blocked side.
+        local score = (candidate.emptiesSource and 2 or 0) + (candidate.merges and 2 or 0)
+        if candidate.emptiesSource and blocked[opposite] then score = score + 1 end
+        if candidate.consumesSource then score = score - 6 end
+        if not best or score > bestScore then best, bestScore = candidate.op, score end
+    end
+    if best then
+        self:SetSessionStatus(nil)
+        if self.confirmAll or self:Allowed(best) then
+            self:Start(best, self.confirmAll == true)
+        else
+            self.current = best
+            self:Notify()
+        end
+        return
+    end
+
+    if firstBlock then
+        local shortage = blocked.source and blocked.bank and "both sides need usable space" or
+            (blocked.source and "bank needs usable space" or "backpack needs usable space")
+        self:SetSessionStatus("Stopped: " .. shortage, "ITEM_SESSION_CAPACITY", firstBlock.reason)
+    else
+        self:SetSessionStatus("No eligible moves left this visit", (visit.completed or 0) > 0 and "ITEM_SESSION_IDLE" or nil)
     end
     self:Notify()
 end
 
+function R:SetSessionStatus(status, code, detail)
+    local visit = self.data.visit
+    if not visit or visit.status == status then return end
+    visit.status = status
+    if code then
+        GridBags.Activity:Append({ kind = "control", outcome = "control", code = code,
+            reason = string.format("%s (%d verified this visit)%s", status, visit.completed or 0,
+                detail and (". " .. detail) or "") })
+    end
+end
+
+function R:CanContinue()
+    local visit = self.data and self.data.visit
+    return self:IsBanking() and not BMR and visit and visit.open and visit.character == self.character and
+        not visit.uncertain and not self.pending and not self.current and not GridBags.Activity:IsPaused() and
+        not (GridBags.Gold and GridBags.Gold.data and GridBags.Gold:IsBusy()) and
+        not (GridBags.RoutingUI and GridBags.RoutingUI.editingSession)
+end
+
+function R:Continue()
+    if not self:CanContinue() then return end
+    self.confirmAll = false
+    self:ReconcileArrivals()
+    self:BuildQueue(self:Scan(self.character), self:Scan(BANK))
+    self.needsScheduling = true
+    self:Tick()
+end
+
 function R:Confirm(all)
-    if GridBagsActivity:IsPaused() then return end
-    if GridBagsGold and GridBagsGold.data and GridBagsGold:IsBusy() then return end
-    if GridBagsRoutingUI and GridBagsRoutingUI.editingSession then return end
+    if GridBags.Activity:IsPaused() then return end
+    if GridBags.Gold and GridBags.Gold.data and GridBags.Gold:IsBusy() then return end
+    if GridBags.RoutingUI and GridBags.RoutingUI.editingSession then return end
     if not self.current then return end
     self.confirmAll = all == true
     self:Start(self.current,true)
@@ -841,23 +971,28 @@ end
 
 function R:Skip(all)
     local visit = self.data.visit
-    if self.current then
-        self.current.status = "skipped"; self.current.reason = "Skipped by player"
-        GridBagsActivity:Item(self.current, "skipped", self.current.reason, "USER_SKIP")
+    local function skip(op, code)
+        visit.skippedPlans = visit.skippedPlans or {}
+        for _, part in ipairs(op.allocations) do visit.skippedPlans[tostring(part.plan)] = true end
+        self:Defer(op, "Skipped by player", code)
+    end
+    if self.current and visit then
+        skip(self.current, "USER_SKIP")
         self.current = nil
     end
     if all and visit then
-        for _, op in ipairs(visit.queue) do if op.status == "queued" then
-            op.status = "skipped"; op.reason = "Skipped by player"
-            GridBagsActivity:Item(op, "skipped", op.reason, "USER_SKIP_ALL")
-        end end
+        for _, op in ipairs(visit.queue) do
+            if op.status == "queued" or op.status == "capacity" then skip(op, "USER_SKIP_ALL") end
+        end
     end
+    self.needsScheduling = true
     self:Notify()
 end
 
 function R:Notify()
-    if GridBagsRoutingUI then GridBagsRoutingUI:Update(self) end
-    if GridBagsDeliveryUI and GridBagsDeliveryUI.window then pcall(GridBagsDeliveryUI.Update,GridBagsDeliveryUI) end
+    if self.owner and self.owner.UpdateTransferControls then self.owner:UpdateTransferControls() end
+    if GridBags.RoutingUI then GridBags.RoutingUI:Update(self) end
+    if GridBags.DeliveryUI and GridBags.DeliveryUI.window then pcall(GridBags.DeliveryUI.Update,GridBags.DeliveryUI) end
 end
 
 function R:Initialize(owner)
@@ -866,6 +1001,10 @@ function R:Initialize(owner)
     local world = GetWorldName()
     owner.saved.routing[world] = owner.saved.routing[world] or { plans = {}, rules = {}, protections = {}, profiles = {} }
     self.data = owner.saved.routing[world]
+    GridBags.RegisterBagEvent("GridBagsRouting", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+        self.needsScheduling = true
+    end, BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK)
+    EVENT_MANAGER:RegisterForEvent("GridBagsRouting", EVENT_INVENTORY_FULL_UPDATE, function() self.needsScheduling = true end)
     for _, key in ipairs({ "plans", "rules", "protections", "profiles" }) do self.data[key] = self.data[key] or {} end
     EVENT_MANAGER:RegisterForEvent("GridBagsRouting", EVENT_OPEN_BANK, function()
         EVENT_MANAGER:RegisterForUpdate("GridBagsRoutingOpen", 400, function()

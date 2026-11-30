@@ -1,6 +1,7 @@
+local GridBags = GridBags
 -- Saved equipment is read-only planning context. No equip or transfer APIs here.
-GridBagsEquipment = {}
-local E = GridBagsEquipment
+GridBags.Equipment = {}
+local E = GridBags.Equipment
 
 function E:SlotName(slot)
     return GetString(SI_EQUIPSLOT, slot)
@@ -39,7 +40,7 @@ end
 
 function E:Show(owner, cell)
     self:Clear()
-    local record = owner.compareCharacter and GridBagsSnapshots.records[owner.compareCharacter]
+    local record = owner.compareCharacter and GridBags.Snapshots.records[owner.compareCharacter]
     if not record or not record.equipment or not cell or cell:IsHidden() then return end
     local link = cell.snapshotItem and cell.snapshotItem.link
     if not link and cell.itemIdentity and cell.bagId and cell.slotIndex then
@@ -84,8 +85,8 @@ function E:Menu(owner, button)
         ClearMenu(); owner:Refresh()
     end)
     local entries = {}
-    for id, record in pairs(GridBagsSnapshots.records) do
-        if id ~= GridBagsSnapshots.characterId and record.equipment then
+    for id, record in pairs(GridBags.Snapshots.records) do
+        if id ~= GridBags.Snapshots.characterId and record.equipment then
             entries[#entries + 1] = { id = id, name = record.name }
         end
     end

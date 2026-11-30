@@ -9,11 +9,11 @@
 -- Loading that build puts them back one at a time: each waits until the game confirms it, and
 -- nothing is changed while you are in combat. A pet or mount you can't use where you are (a
 -- house, Cyrodiil) goes back when you next arrive where you can.
--- It doesn't add anything to the armory screen; a chat line says what was saved or put back.
+-- A chat line says what was saved or put back. With their own switches, the armory screen
+-- (keyboard) shows icons of what the open build keeps, and a lock so it can't be saved over.
 -- The title is saved by its name, so unlocking a new title can't shift it.
--- Its own switch shows "Last loaded: <build>" at the top of the armory screen (keyboard). The
--- game doesn't tell addons which build is loaded, so this remembers the last build you loaded
--- or saved on this character. It is one label laid over the screen's empty strip under the
+-- Its own switch shows "Current build: <build>" at the top of the armory screen (keyboard):
+-- the build whose skills and gear match what you have on now, or UNK when none does. It is one label laid over the screen's empty strip under the
 -- title, made by us and anchored to the game's window: nothing of the game's is replaced.
 
 local QOL = FurysQualityOfLife
@@ -42,6 +42,7 @@ local queue = {}       -- { type, id } still to put back
 local pending = {}     -- type -> id that couldn't be used here (put back on the next zone)
 local current = nil    -- the step waiting for its confirmation
 local putBack = 0
+local wantRandom = nil -- random mount setting to put back once the queue is done
 
 local function Store()
     local sv = QOL.SV()
@@ -91,14 +92,54 @@ local function BuildName(buildIndex)
 end
 
 ------------------------------------------------------------------------------
--- Last loaded build (armory screen, keyboard)
+-- Current build (armory screen, keyboard)
 ------------------------------------------------------------------------------
 local loadedLabel
+local RefreshEntries   -- the armory screen parts (defined further down)
 
 local function Remember(buildIndex)
     local sv = QOL.SV()
     sv.armoryLastLoaded = sv.armoryLastLoaded or {}
     sv.armoryLastLoaded[GetCurrentCharacterId()] = buildIndex
+end
+
+-- True when what you have on now is exactly this build: every skill on both bars and every
+-- piece of gear (the very same items, in the same slots). Champion points aren't compared.
+local MATCH_SLOTS = {
+    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
+    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
+    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
+}
+local function IsWearing(buildIndex)
+    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+        for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
+            if (GetArmoryBuildSlotBoundId(buildIndex, slot, bar) or 0) ~= (GetSlotBoundId(slot, bar) or 0) then return false end
+        end
+    end
+    for _, equipSlot in ipairs(MATCH_SLOTS) do
+        local state, bagId, slotIndex = GetArmoryBuildEquipSlotInfo(buildIndex, equipSlot)
+        if state == ARMORY_BUILD_EQUIP_SLOT_STATE_VALID then
+            if bagId ~= BAG_WORN or slotIndex ~= equipSlot then return false end
+        elseif state == ARMORY_BUILD_EQUIP_SLOT_STATE_EMPTY then
+            if HasItemInSlot(BAG_WORN, equipSlot) then return false end
+        else
+            return false   -- the build's item is missing or out of reach
+        end
+    end
+    return true
+end
+
+-- The build you have on now, or nil when none matches (shown as UNK). When two builds
+-- hold the very same things, the one you last loaded or saved wins.
+local function CurrentBuild()
+    local sv = QOL.SV()
+    local last = sv.armoryLastLoaded and sv.armoryLastLoaded[GetCurrentCharacterId()]
+    local numBuilds = GetNumUnlockedArmoryBuilds()
+    if last and last <= numBuilds and IsWearing(last) then return last end
+    for buildIndex = 1, numBuilds do
+        if IsWearing(buildIndex) then return buildIndex end
+    end
+    return nil
 end
 
 local function RefreshLoaded()
@@ -108,13 +149,13 @@ local function RefreshLoaded()
         loadedLabel:SetHidden(true)
         return
     end
-    local buildIndex = sv.armoryLastLoaded and sv.armoryLastLoaded[GetCurrentCharacterId()]
+    local buildIndex = CurrentBuild()
     local text
-    if buildIndex and buildIndex <= GetNumUnlockedArmoryBuilds() then
+    if buildIndex then
         local icon = ZO_ARMORY_MANAGER:GetBuildIcon(GetArmoryBuildIconIndex(buildIndex))
-        text = "Last loaded:  " .. zo_iconFormat(icon, 24, 24) .. " " .. BuildName(buildIndex)
+        text = "Current build:  " .. zo_iconFormat(icon, 24, 24) .. " " .. BuildName(buildIndex)
     else
-        text = "Last loaded: none yet on this character"
+        text = "Current build: UNK"
     end
     loadedLabel:SetText(text)
     loadedLabel:SetHidden(false)
@@ -135,7 +176,7 @@ local function MakeLoaded()
         loadedLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 0, 38)
     end
     loadedLabel:SetMouseEnabled(true)
-    QOL.Theme.Tip(loadedLabel, "Fury's Quality of Life: the armory build you last loaded or saved on this character. The game doesn't say which build you have on, so gear or skills you changed by hand since then are not counted.")
+    QOL.Theme.Tip(loadedLabel, "Fury's Quality of Life: the armory build you have on now, found by comparing your skills on both bars and your gear (the very same items) with each build. Champion points are not compared. UNK means none of your builds matches what you have on, for example after you changed a skill or a piece of gear by hand.")
 end
 
 local function OnArmoryShown(_, newState)
@@ -144,13 +185,36 @@ local function OnArmoryShown(_, newState)
     RefreshLoaded()
 end
 
+-- When each build was first saved, last saved and last loaded on this character, and the
+-- group role it was saved with (for sorting). The game keeps no dates for builds, so these
+-- start the first time a build is saved or loaded with Sort on.
+local function Stamp(buildIndex, saved)
+    local sv = QOL.SV()
+    if not sv.armorySort and not sv.armoryNames then return end
+    local char = GetCurrentCharacterId()
+    sv.armoryTimes = sv.armoryTimes or {}
+    sv.armoryTimes[char] = sv.armoryTimes[char] or {}
+    local t = sv.armoryTimes[char][buildIndex] or {}
+    sv.armoryTimes[char][buildIndex] = t
+    local now = GetTimeStamp()
+    if saved then
+        t.first = t.first or now
+        t.saved = now
+        t.role = GetSelectedLFGRole()
+    else
+        t.loaded = now
+    end
+end
+
 local function OnSaved(_, result, buildIndex)
     if result ~= ARMORY_BUILD_SAVE_RESULT_SUCCESS then return end
+    Stamp(buildIndex, true)
     Remember(buildIndex)
     RefreshLoaded()
     if not QOL.SV().armoryStyle then return end
     local look = Snapshot()
     Store()[buildIndex] = look
+    RefreshEntries()
     local n = 0
     for _, id in pairs(look.collectibles) do
         if id ~= 0 then n = n + 1 end
@@ -158,6 +222,597 @@ local function OnSaved(_, result, buildIndex)
     QOL.Msg(string.format("Saved your look with %s: %d collectibles%s%s.", BuildName(buildIndex), n,
         look.title and (look.title ~= "" and (", title " .. look.title) or ", no title") or "",
         look.role and ", group role" or ""))
+end
+
+
+------------------------------------------------------------------------------
+-- On the armory screen (keyboard): what each build saved, and a lock
+-- Idea from Armory Style Manager (icons for the saved look, lock against overwriting).
+-- Our own controls are laid over the empty right side of the open build's header; the
+-- game's controls are not moved, hidden or replaced.
+------------------------------------------------------------------------------
+local ICON_SIZE = 30
+local ICON_MIN = 22
+local ICON_GAP = 4
+local LOCK_SIZE = 28
+local LOCK_ON = "EsoUI/Art/Miscellaneous/Gamepad/gp_icon_locked32.dds"
+local LOCK_OFF = "EsoUI/Art/Miscellaneous/Gamepad/gp_icon_unlocked32.dds"
+local RANDOM_MOUNT_ICONS = {
+    [RANDOM_MOUNT_TYPE_FAVORITE] = "EsoUI/Art/Collections/Random_FavoriteMount.dds",
+    [RANDOM_MOUNT_TYPE_ANY] = "EsoUI/Art/Collections/Random_AnyMount.dds",
+}
+
+local parts = {}       -- expanded build entry control -> our controls on it
+local partCount = 0
+
+local function Locks()
+    local sv = QOL.SV()
+    local char = GetCurrentCharacterId()
+    sv.armoryLocks = sv.armoryLocks or {}
+    sv.armoryLocks[char] = sv.armoryLocks[char] or {}
+    return sv.armoryLocks[char]
+end
+
+local function IsLocked(buildIndex)
+    if not QOL.SV().armoryLock or buildIndex == nil then return false end
+    return Locks()[buildIndex] == true
+end
+
+local function LockedText(buildIndex)
+    return BuildName(buildIndex) .. " is locked, so it can't be saved over. Click the lock at the top right of the build to unlock it."
+end
+
+-- What one build keeps, as { icon, tip } in the order of KINDS, plus the title text.
+local function LookIcons(look)
+    local icons = {}
+    for _, kind in ipairs(KINDS) do
+        local id = look.collectibles[kind.type]
+        local random = kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT and look.randomMount and RANDOM_MOUNT_ICONS[look.randomMount]
+        if id and id ~= 0 and not random then
+            local name = ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id))
+            icons[#icons + 1] = { icon = GetCollectibleIcon(id), tip = zo_strformat("<<C:1>>: <<2>>", kind.words, name) }
+        elseif random then
+            icons[#icons + 1] = { icon = RANDOM_MOUNT_ICONS[look.randomMount],
+                tip = "Mount: " .. GetString("SI_RANDOMMOUNTTYPE", look.randomMount) }
+        end
+    end
+    if look.role and ZO_GetKeyboardRoleIcon(look.role) then
+        icons[#icons + 1] = { icon = ZO_GetKeyboardRoleIcon(look.role), tip = "Group finder role: " .. GetString("SI_LFGROLE", look.role) }
+    end
+    return icons
+end
+
+-- room kept free at the right of the header: the arrow, our lock, and Armory Style Manager's
+-- lock and role buttons when that addon is on
+local function RightReserve()
+    local right = 10 + 16 + 12
+    if QOL.SV().armoryLock then right = right + LOCK_SIZE + 12 end
+    if ArmoryStyleManager ~= nil then right = right + 100 end
+    return right
+end
+
+local function MakeIcon(p)
+    partCount = partCount + 1
+    local icon = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryIcon" .. partCount, p.header, CT_TEXTURE)
+    icon:SetMouseEnabled(true)
+    icon:SetDrawLayer(DL_OVERLAY)
+    icon:SetHandler("OnMouseEnter", function(self) QOL.Theme.ShowTip(self, self.fqolTip) end)
+    icon:SetHandler("OnMouseExit", QOL.Theme.HideTip)
+    p.icons[#p.icons + 1] = icon
+    return icon
+end
+
+local RefreshEntry
+
+local function MakeParts(control)
+    local header = control:GetNamedChild("ContainerHeader")
+    local name = header and header:GetNamedChild("Name")
+    local collapse = header and header:GetNamedChild("Collapse")
+    if not name or not collapse then return nil end
+    partCount = partCount + 1
+    local p = { header = header, name = name, icons = {} }
+
+    p.lock = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryLock" .. partCount, header, CT_BUTTON)
+    p.lock:SetDimensions(LOCK_SIZE, LOCK_SIZE)
+    p.lock:SetAnchor(RIGHT, collapse, LEFT, -12, 0)
+    p.lock:SetDrawLayer(DL_OVERLAY)
+    p.lock:SetHandler("OnClicked", function()
+        local buildIndex = p.buildIndex
+        if not buildIndex then return end
+        local locks = Locks()
+        if locks[buildIndex] then locks[buildIndex] = nil else locks[buildIndex] = true end
+        PlaySound(SOUNDS.DEFAULT_CLICK)
+        RefreshEntry(control)
+        KEYBIND_STRIP:UpdateKeybindButtonGroup(ARMORY_KEYBOARD.keybindStripDescriptor)
+        QOL.Theme.ShowTip(p.lock, p.lockTip())
+    end)
+    p.lockTip = function()
+        if IsLocked(p.buildIndex) then
+            return "Fury's Quality of Life: this build is locked. Save is turned off for it, so you can't overwrite it by accident. Loading it still works. Click to unlock."
+        end
+        return "Fury's Quality of Life: lock this build so Save can't overwrite it by accident. Loading it still works. Click again to unlock."
+    end
+    QOL.Theme.Tip(p.lock, p.lockTip)
+
+    p.more = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryMore" .. partCount, header, CT_LABEL)
+    p.more:SetFont("ZoFontHeader")
+    p.more:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
+    p.more:SetMouseEnabled(true)
+    p.more:SetHandler("OnMouseEnter", function(self) QOL.Theme.ShowTip(self, self.fqolTip) end)
+    p.more:SetHandler("OnMouseExit", QOL.Theme.HideTip)
+
+    p.none = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNone" .. partCount, header, CT_LABEL)
+    p.none:SetFont("ZoFontGameSmall")
+    p.none:SetColor(ZO_DISABLED_TEXT:UnpackRGBA())
+    p.none:SetMouseEnabled(true)
+    p.none:SetText("No look saved yet")
+    p.none:SetAnchor(RIGHT, header, RIGHT, -RightReserve(), 0)
+    QOL.Theme.Tip(p.none, "Fury's Quality of Life: this build has no saved look yet. With \"Save my look with armory builds\" on, save the build once and its look shows here.")
+
+    parts[control] = p
+    return p
+end
+
+RefreshEntry = function(control)
+    local sv = QOL.SV()
+    local p = parts[control]
+    if not p and (sv.armoryShowLook or sv.armoryLock) then p = MakeParts(control) end
+    if not p then return end
+    local data = control.dataEntry and control.dataEntry.data
+    p.buildIndex = data and data:GetBuildIndex()
+
+    -- the lock
+    p.lock:SetHidden(not sv.armoryLock or p.buildIndex == nil)
+    if sv.armoryLock then
+        local locked = IsLocked(p.buildIndex)
+        p.lock:SetNormalTexture(locked and LOCK_ON or LOCK_OFF)
+        p.lock:SetAlpha(locked and 1 or 0.45)
+    end
+
+    -- the saved look
+    -- every icon lets go of its old place first: they are laid out against each other, so
+    -- an old anchor left in place would make a loop
+    for _, icon in ipairs(p.icons) do
+        icon:SetHidden(true)
+        icon:ClearAnchors()
+    end
+    p.more:ClearAnchors()
+    p.more:SetHidden(true)
+    p.none:SetHidden(true)
+    if not sv.armoryShowLook or p.buildIndex == nil then return end
+    local look = Store()[p.buildIndex]
+    p.none:ClearAnchors()
+    p.none:SetAnchor(RIGHT, p.header, RIGHT, -RightReserve(), 0)
+    if not look then
+        p.none:SetText("No look saved yet")
+        p.none:SetHidden(false)
+        return
+    end
+    -- the title isn't drawn (it would crowd the header); it is named in every icon's tip
+    local head = "Saved with this build:"
+    if look.title and look.title ~= "" then head = "Saved with this build (title " .. look.title .. "):" end
+    local list = LookIcons(look)
+    if #list == 0 then
+        p.none:SetText("Look saved: nothing out")
+        p.none:SetHidden(false)
+        return
+    end
+
+    -- Laid out from the right, ending left of the lock (or the arrow), so they never run into
+    -- the build's name. Armory Style Manager centers the name and adds its own buttons on the
+    -- right, so with it on, more room is kept free.
+    local headerWidth = p.header:GetWidth()
+    if headerWidth == 0 then headerWidth = 600 end
+    local asm = ArmoryStyleManager ~= nil
+    local textWidth = p.name:GetTextWidth()
+    local nameRight
+    if asm then nameRight = (headerWidth + textWidth) / 2 else nameRight = 10 + 48 + 15 + textWidth end
+    local right = RightReserve()
+    local room = headerWidth - nameRight - 20 - right
+    local size = ICON_SIZE
+    local fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
+    if fit < #list then
+        size = ICON_MIN
+        fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
+    end
+    local shown = #list
+    local moreWidth = 0
+    if fit < #list then
+        shown = math.max(fit - 1, 0)
+        moreWidth = size + ICON_GAP
+    end
+
+    local nextTo   -- the control the next icon (going left) sits against
+    if shown < #list then
+        local rest = {}
+        for k = shown + 1, #list do rest[#rest + 1] = list[k].tip end
+        p.more:ClearAnchors()
+        p.more:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
+        p.more:SetText("+" .. (#list - shown))
+        p.more.fqolTip = "Also saved with this build:\n" .. table.concat(rest, "\n")
+        p.more:SetHidden(false)
+        nextTo = p.more
+    end
+    -- make any icons still missing first, so icon k is always p.icons[k]
+    while #p.icons < shown do MakeIcon(p) end
+    for k = shown, 1, -1 do
+        local icon = p.icons[k]
+        if nextTo then
+            icon:SetAnchor(RIGHT, nextTo, LEFT, -ICON_GAP, 0)
+        else
+            icon:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
+        end
+        icon:SetDimensions(size, size)
+        icon:SetTexture(list[k].icon)
+        icon.fqolTip = head .. "\n" .. list[k].tip
+        icon:SetHidden(false)
+        nextTo = icon
+    end
+end
+
+RefreshEntries = function()
+    for _, control in ipairs(ARMORY_KEYBOARD.list.activeControls or {}) do
+        if control.championBar then RefreshEntry(control) end   -- only the open (expanded) build
+    end
+end
+
+------------------------------------------------------------------------------
+-- Sorting the build list (armory screen, keyboard)
+-- Only the order the builds are listed in changes: build numbers, names and what each
+-- build holds stay as the game has them.
+------------------------------------------------------------------------------
+local SORTS = {
+    { key = "game",   words = "Game order",          tip = "The game's own order (build 1, 2, 3...)." },
+    { key = "name",   words = "Name A to Z",         tip = "By the build's name, A to Z." },
+    { key = "made",   words = "First saved",         tip = "Oldest first, by the first time the build was saved. The game keeps no dates, so this counts from the first save with Sort on." },
+    { key = "saved",  words = "Last saved",          tip = "Newest first, by the last time the build was saved." },
+    { key = "loaded", words = "Last loaded",         tip = "Newest first, by the last time the build was loaded." },
+    { key = "role",   words = "Group role",          tip = "Tank, then healer, then damage (the role you had when you last saved the build), then by name." },
+}
+local ROLE_ORDER = { [LFG_ROLE_TANK] = 1, [LFG_ROLE_HEAL] = 2, [LFG_ROLE_DPS] = 3 }
+local sortLabel
+
+local function SortInfo()
+    local key = QOL.SV().armorySortBy or "game"
+    for _, sort in ipairs(SORTS) do
+        if sort.key == key then return sort end
+    end
+    return SORTS[1]
+end
+
+local function Times(buildIndex)
+    local sv = QOL.SV()
+    local all = sv.armoryTimes and sv.armoryTimes[GetCurrentCharacterId()]
+    return (all and all[buildIndex]) or {}
+end
+
+-- true when build a goes before build b
+local function Before(key, a, b)
+    local ia, ib = a:GetBuildIndex(), b:GetBuildIndex()
+    if key == "name" or key == "role" then
+        if key == "role" then
+            local ra = ROLE_ORDER[Times(ia).role or 0] or 9
+            local rb = ROLE_ORDER[Times(ib).role or 0] or 9
+            if ra ~= rb then return ra < rb end
+        end
+        local na, nb = zo_strlower(a:GetName() or ""), zo_strlower(b:GetName() or "")
+        if na ~= nb then return na < nb end
+        return ia < ib
+    end
+    local field = key == "made" and "first" or key
+    local ta, tb = Times(ia)[field], Times(ib)[field]
+    if ta and tb and ta ~= tb then
+        if key == "made" then return ta < tb end
+        return ta > tb
+    end
+    if ta and not tb then return true end
+    if tb and not ta then return false end
+    return ia < ib
+end
+
+local function SortList(scrollToSelected)
+    local sv = QOL.SV()
+    if not sv.armorySort then return end
+    local key = SortInfo().key
+    if key == "game" then return end
+    local list = ARMORY_KEYBOARD.list
+    local dataList = ZO_ScrollList_GetDataList(list)
+    local builds, others = {}, {}
+    for _, entry in ipairs(dataList) do
+        local data = entry.data
+        if data and data.GetBuildIndex then builds[#builds + 1] = entry else others[#others + 1] = entry end
+    end
+    table.sort(builds, function(x, y) return Before(key, x.data, y.data) end)
+    ZO_ClearNumericallyIndexedTable(dataList)
+    local selectedAt
+    for _, entry in ipairs(builds) do
+        dataList[#dataList + 1] = entry
+        if entry.data:GetBuildIndex() == ARMORY_KEYBOARD.selectedBuildIndex then selectedAt = #dataList end
+    end
+    for _, entry in ipairs(others) do dataList[#dataList + 1] = entry end
+    ZO_ScrollList_Commit(list)
+    if scrollToSelected and selectedAt then
+        ZO_ScrollList_ScrollDataToCenter(list, selectedAt, nil, true)
+    end
+end
+
+local function RefreshSortLabel()
+    if not sortLabel then return end
+    sortLabel:SetHidden(not QOL.SV().armorySort)
+    sortLabel:SetText("Sort: " .. SortInfo().words .. "  " .. zo_iconFormat("EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", 16, 16))
+end
+
+local function MakeSortLabel()
+    local window = ZO_Armory_Keyboard_TopLevel
+    if sortLabel or not window then return end
+    local divider = window:GetNamedChild("Divider")
+    sortLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmorySort", window, CT_LABEL)
+    sortLabel:SetFont("ZoFontHeader")
+    sortLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
+    if divider then
+        sortLabel:SetAnchor(TOPRIGHT, divider, BOTTOMRIGHT, 0, 4)
+    else
+        sortLabel:SetAnchor(TOPRIGHT, window, TOPRIGHT, -40, 40)
+    end
+    sortLabel:SetMouseEnabled(true)
+    sortLabel:SetHandler("OnMouseUp", function(self, button, upInside)
+        if not upInside then return end
+        QOL.Theme.HideTip()
+        ClearMenu()
+        for _, sort in ipairs(SORTS) do
+            AddMenuItem(sort.words, function()
+                QOL.SV().armorySortBy = sort.key
+                RefreshSortLabel()
+                ARMORY_KEYBOARD:RefreshBuilds(true)
+            end)
+        end
+        ShowMenu(self)
+    end)
+    QOL.Theme.Tip(sortLabel, function()
+        return "Fury's Quality of Life: click to choose the order your builds are listed in. Now: " .. SortInfo().words .. ". " .. SortInfo().tip ..
+            "\nOnly the list order changes; build numbers and what each build holds stay the same."
+    end)
+end
+
+local function OnBuildsRefreshed(_, scrollToSelected)
+    SortList(scrollToSelected)
+    RefreshLoaded()
+    RefreshEntries()
+end
+
+------------------------------------------------------------------------------
+-- Name suggestions (the keyboard armory build settings dialog)
+-- Made from what the build holds, in the short forms players use: its role (Tank, Heal, DPS),
+-- the classes its slotted skills come from (Arc/DK/NB) and its main gear sets by their
+-- nicknames (Null/Spat/Slime), cut down to fit the game's name limit.
+------------------------------------------------------------------------------
+local ROLE_WORD = { [LFG_ROLE_TANK] = "Tank", [LFG_ROLE_HEAL] = "Heal", [LFG_ROLE_DPS] = "DPS" }
+local CLASS_SHORT = { [1] = "DK", [2] = "Sorc", [3] = "NB", [4] = "Den", [5] = "Necro", [6] = "Plar", [117] = "Arc" }
+-- common nicknames by English set name (lower case, without "Perfected"); others use the fallback
+local SET_NICK = {
+    ["yolnahkriin"] = "Yol", ["claw of yolnahkriin"] = "Yol", ["pearlescent ward"] = "Pearl", ["lucent echoes"] = "Lucent",
+    ["pillager's profit"] = "Pillager", ["powerful assault"] = "PA", ["spell power cure"] = "SPC", ["saxhleel champion"] = "Sax",
+    ["roaring opportunist"] = "RO", ["pearls of ehlnofey"] = "Pearls", ["turning tide"] = "Tide", ["ozezan the inferno"] = "Oze",
+    ["kjalnar's nightmare"] = "Kjal", ["nazaray"] = "Naz", ["encratis's behemoth"] = "Encratis", ["symphony of blades"] = "Symph",
+    ["crimson oath's rive"] = "Crimson", ["drake's rush"] = "Drake", ["torug's pact"] = "Torug", ["ebon armory"] = "Ebon",
+    ["fortified brass"] = "Brass", ["lord warden"] = "LW", ["tremorscale"] = "Tremor", ["stonekeeper"] = "SK",
+    ["jorvuld's guidance"] = "Jorv", ["master architect"] = "MA", ["war machine"] = "WM", ["elemental catalyst"] = "Catalyst",
+    ["zen's redress"] = "Zen", ["roar of alkosh"] = "Alkosh", ["way of martial knowledge"] = "MK", ["sunderflame"] = "Sunder",
+    ["crushing wall"] = "Wall", ["pillar of nirn"] = "Pillar", ["arms of relequen"] = "Rele", ["kinras's wrath"] = "Kinras",
+    ["ansuul's torment"] = "Ansuul", ["tzogvin's warband"] = "Tzog", ["coral riptide"] = "Coral", ["deadly strike"] = "Deadly",
+    ["slimecraw"] = "Slime", ["velothi ur-mage's amulet"] = "Velothi", ["oakensoul ring"] = "Oak", ["order's wrath"] = "Order",
+    ["bahsei's mania"] = "Bahsei", ["mother's sorrow"] = "MS", ["siroria's boon"] = "Siro", ["whorl of the depths"] = "Whorl",
+    ["aegis caller"] = "Aegis", ["archdruid devyric"] = "Devyric", ["bog raider"] = "Bog", ["nunatak"] = "Nuna",
+    ["spaulder of ruin"] = "Spaulder", ["harpooner's wading kilt"] = "Kilt", ["maligalig's maelstrom"] = "Mali",
+    ["tarnished nightmare"] = "Tarnished", ["hrothgar's chill"] = "Hroth", ["baron thirsk"] = "Thirsk", ["mora scribe's thesis"] = "Thesis",
+    ["crest of cyrodiil"] = "Crest", ["thunderous volley"] = "Volley", ["hexos' ward"] = "Hexos", ["mechanical acuity"] = "Acuity",
+    ["sul-xan's torment"] = "Sul-Xan", ["perfect arms of relequen"] = "Rele", ["the morag tong"] = "Morag", ["vicious death"] = "Vicious",
+    ["leviathan"] = "Levi", ["medusa"] = "Medusa", ["false god's devotion"] = "FGD", ["alessian order"] = "Alessian",
+    ["hollowfang thirst"] = "Hollow", ["grand rejuvenation"] = "Rejuv", ["worm's raiment"] = "Worm", ["vestment of olorime"] = "Olorime",
+    ["olorime"] = "Olorime", ["sentinel of rkugamz"] = "Rkug", ["troll king"] = "Troll", ["bloodspawn"] = "Bloodspawn",
+    ["engine guardian"] = "Engine", ["earthgore"] = "Earthgore", ["the troll king"] = "Troll", ["spectre's eye"] = "Spectre",
+}
+local SMALL_WORDS = { ["of"] = true, ["the"] = true, ["a"] = true, ["an"] = true, ["and"] = true, ["to"] = true }
+local GEAR_SLOTS = {
+    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
+    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
+    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
+}
+local nameLink
+
+-- a set's nickname: from the table, else its first real word ("Spattering ..." -> "Spat")
+local function SetNick(name)
+    name = zo_strformat("<<1>>", name or "")
+    local key = zo_strlower(name)
+    if string.sub(key, 1, 10) == "perfected " then
+        key = string.sub(key, 11)
+        name = string.sub(name, 11)
+    end
+    if SET_NICK[key] then return SET_NICK[key] end
+    for found in string.gmatch(name, "[^%s]+") do
+        if not SMALL_WORDS[zo_strlower(found)] then
+            local word = string.gsub(found, "'s$", "")
+            word = string.gsub(word, "'$", "")
+            if string.len(word) > 6 then word = string.sub(word, 1, 4) end
+            return word
+        end
+    end
+    return ""
+end
+
+local function ClassShort(classId)
+    if CLASS_SHORT[classId] then return CLASS_SHORT[classId] end
+    -- a class added after this was written: the first letters of its name
+    local name = zo_strformat("<<1>>", GetClassName(GENDER_MALE, classId) or "")
+    if name == "" then return nil end
+    return string.sub(name, 1, 4)
+end
+
+local function BuildRole(buildIndex)
+    local role = Times(buildIndex).role
+    local look = Store()[buildIndex]
+    if not role and look then role = look.role end
+    if role and ROLE_WORD[role] then return ROLE_WORD[role] end
+    -- nothing saved: most points in health reads as a tank
+    local health = GetArmoryBuildAttributeSpentPoints(buildIndex, ATTRIBUTE_HEALTH)
+    local magicka = GetArmoryBuildAttributeSpentPoints(buildIndex, ATTRIBUTE_MAGICKA)
+    local stamina = GetArmoryBuildAttributeSpentPoints(buildIndex, ATTRIBUTE_STAMINA)
+    if health > 0 and health >= magicka and health >= stamina then return "Tank" end
+    if magicka + stamina > 0 then return "DPS" end
+    return nil
+end
+
+-- the classes of the build's slotted class skills, most used first
+local function BuildClasses(buildIndex)
+    local counts, order = {}, {}
+    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+        for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
+            local abilityId = GetArmoryBuildSlotBoundId(buildIndex, slot, bar)
+            if abilityId and abilityId ~= 0 then
+                local skillType, lineIndex = GetSpecificSkillAbilityKeysByAbilityId(abilityId)
+                if skillType == SKILL_TYPE_CLASS and lineIndex then
+                    local short = ClassShort(GetSkillLineClassId(skillType, lineIndex))
+                    if short then
+                        if not counts[short] then order[#order + 1] = short end
+                        counts[short] = (counts[short] or 0) + 1
+                    end
+                end
+            end
+        end
+    end
+    table.sort(order, function(a, b) return counts[a] > counts[b] end)
+    return order
+end
+
+-- the build's gear sets, most pieces first (two pieces or more, or a mythic)
+local function BuildSets(buildIndex)
+    local counts, order, mythic = {}, {}, {}
+    for _, slot in ipairs(GEAR_SLOTS) do
+        local state, bagId, slotIndex = GetArmoryBuildEquipSlotInfo(buildIndex, slot)
+        if state == ARMORY_BUILD_EQUIP_SLOT_STATE_VALID then
+            local link = GetItemLink(bagId, slotIndex)
+            local hasSet, setName = GetItemLinkSetInfo(link)
+            if hasSet and setName and setName ~= "" then
+                if not counts[setName] then order[#order + 1] = setName end
+                counts[setName] = (counts[setName] or 0) + 1
+                if GetItemLinkDisplayQuality(link) == ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE then mythic[setName] = true end
+            end
+        end
+    end
+    local sets = {}
+    for _, name in ipairs(order) do
+        if counts[name] >= 2 or mythic[name] then sets[#sets + 1] = name end
+    end
+    table.sort(sets, function(a, b) return counts[a] > counts[b] end)
+    return sets
+end
+
+local function Join(role, classes, sets)
+    local parts = {}
+    if role then parts[#parts + 1] = role end
+    if #classes > 0 then parts[#parts + 1] = table.concat(classes, "/") end
+    if #sets > 0 then parts[#parts + 1] = table.concat(sets, "/") end
+    return table.concat(parts, " ")
+end
+
+function QOL.SuggestBuildName(buildIndex)
+    local limit = MAX_ARMORY_BUILD_NAME_LENGTH or 20
+    local role = BuildRole(buildIndex)
+    local classes, sets = {}, {}
+    for i, short in ipairs(BuildClasses(buildIndex)) do
+        if i <= 3 then classes[#classes + 1] = short end
+    end
+    for _, name in ipairs(BuildSets(buildIndex)) do
+        local nick = SetNick(name)
+        if nick ~= "" and #sets < 3 then sets[#sets + 1] = nick end
+    end
+    -- drop the least important parts until it fits: last set first, then the last class
+    local text = Join(role, classes, sets)
+    while ZoUTF8StringLength(text) > limit and #sets > 0 do
+        table.remove(sets)
+        text = Join(role, classes, sets)
+    end
+    while ZoUTF8StringLength(text) > limit and #classes > 1 do
+        table.remove(classes)
+        text = Join(role, classes, sets)
+    end
+    if ZoUTF8StringLength(text) > limit then text = string.sub(text, 1, limit) end
+    return text
+end
+
+local function MakeNameLink()
+    local dialog = ZO_ArmoryBuildSettingsDialog
+    if nameLink or not dialog then return end
+    local edit = dialog:GetNamedChild("ContentContainerEdit")
+    local box = dialog:GetNamedChild("ContentContainerEditBox")
+    if not edit or not box then return end
+    nameLink = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNameSuggest", dialog, CT_LABEL)
+    nameLink:SetFont("ZoFontGameSmall")
+    nameLink:SetColor(QOL.Theme.GOOD:UnpackRGBA())
+    nameLink:SetText("Suggest a name")
+    nameLink:SetAnchor(BOTTOMRIGHT, edit, TOPRIGHT, 0, -3)
+    nameLink:SetMouseEnabled(true)
+    nameLink:SetHandler("OnMouseUp", function(_, _, upInside)
+        if not upInside then return end
+        local buildData = dialog.object and dialog.object.selectedBuildData
+        if not buildData then return end
+        local text = QOL.SuggestBuildName(buildData:GetBuildIndex())
+        if text == "" then
+            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, "Nothing to name this build by yet: save it first.")
+            return
+        end
+        PlaySound(SOUNDS.DEFAULT_CLICK)
+        box:SetText(text)
+        box:TakeFocus()
+    end)
+    QOL.Theme.Tip(nameLink, "Fury's Quality of Life: fills in a short name made from what this build holds (as last saved): " ..
+        "role (Tank, Heal or DPS), the classes its slotted skills come from, most used first (Arc, DK, NB, Sorc, Plar, Den, Necro), " ..
+        "then up to three gear sets by their common nicknames. " ..
+        "Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped from the end to fit the game's name limit. You can still edit it before closing.")
+end
+
+local screenHooked = false
+
+-- Hooks the armory screen once, the first time either switch is on.
+local function HookScreen()
+    if screenHooked then return end
+    screenHooked = true
+    SecurePostHook(ARMORY_KEYBOARD, "RefreshBuilds", OnBuildsRefreshed)
+
+    -- Locked builds: the game's Save asks nothing and changes nothing (keyboard and gamepad).
+    ZO_PreHook(ZO_ARMORY_MANAGER, "ShowBuildOperationConfirmationDialog", function(_, operationType, buildIndex)
+        if operationType == ARMORY_BUILD_OPERATION_TYPE_SAVE and IsLocked(buildIndex) then
+            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, LockedText(buildIndex))
+            return true
+        end
+    end)
+    -- and the keyboard Save button shows as greyed out on a locked build
+    for _, desc in ipairs(ARMORY_KEYBOARD.keybindStripDescriptor or {}) do
+        if desc.keybind == "UI_SHORTCUT_SECONDARY" and type(desc.enabled) == "function" then
+            local gameEnabled = desc.enabled
+            desc.enabled = function(...)
+                local buildIndex = ARMORY_KEYBOARD.selectedBuildIndex
+                if IsLocked(buildIndex) then
+                    return false, function() return LockedText(buildIndex) end
+                end
+                return gameEnabled(...)
+            end
+        end
+    end
+end
+
+local function RefreshScreen()
+    local sv = QOL.SV()
+    if sv.armoryShowLook or sv.armoryLock or sv.armorySort or sv.armoryLoaded then HookScreen() end
+    if sv.armorySort then MakeSortLabel() end
+    if sv.armoryNames then MakeNameLink() end
+    if nameLink then nameLink:SetHidden(not sv.armoryNames) end
+    RefreshSortLabel()
+    if ARMORY_KEYBOARD_FRAGMENT:IsShowing() then
+        ARMORY_KEYBOARD:RefreshBuilds()   -- the game's refresh; our hook sorts and adds our parts
+    else
+        RefreshEntries()
+    end
 end
 
 ------------------------------------------------------------------------------
@@ -175,6 +830,11 @@ end
 
 local function Finish()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_COLLECTIBLE_UPDATED)
+    -- using a single mount can switch random mounts off, so the random setting goes back last
+    if wantRandom ~= nil and GetRandomMountType(PLAYER) ~= wantRandom then
+        SetRandomMountType(wantRandom, PLAYER)
+    end
+    wantRandom = nil
     if putBack > 0 then
         QOL.Msg(string.format("Put back %d collectible%s for this build.", putBack, putBack == 1 and "" or "s"))
     end
@@ -242,6 +902,7 @@ end
 
 local function OnRestored(_, result, buildIndex)
     if result ~= ARMORY_BUILD_RESTORE_RESULT_SUCCESS then return end
+    Stamp(buildIndex, false)
     Remember(buildIndex)
     RefreshLoaded()
     local sv = QOL.SV()
@@ -252,10 +913,16 @@ local function OnRestored(_, result, buildIndex)
         return
     end
     queue, pending = {}, {}
+    -- a build saved with a random mount (favorites or any) gets that setting back, not the one
+    -- mount that happened to be out when it was saved
+    local random = look.randomMount ~= nil and look.randomMount ~= RANDOM_MOUNT_TYPE_NONE
     for _, kind in ipairs(KINDS) do
         local id = look.collectibles[kind.type]
-        if id ~= nil then queue[#queue + 1] = { type = kind.type, id = id } end
+        if id ~= nil and not (random and kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
+            queue[#queue + 1] = { type = kind.type, id = id }
+        end
     end
+    wantRandom = look.randomMount
     if look.randomMount ~= nil and GetRandomMountType(PLAYER) ~= look.randomMount then
         SetRandomMountType(look.randomMount, PLAYER)
     end
@@ -300,6 +967,7 @@ function QOL.ShowArmoryLooks()
                 end
             end
             if look.title and look.title ~= "" then parts[#parts + 1] = "title " .. look.title end
+            if look.role then parts[#parts + 1] = "role " .. GetString("SI_LFGROLE", look.role) end
             QOL.Msg(BuildName(buildIndex) .. ": " .. (#parts > 0 and table.concat(parts, ", ") or "nothing out"))
         end
     end
@@ -313,18 +981,19 @@ function QOL.RefreshArmory()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_ARMORY_BUILD_SAVE_RESPONSE)
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED)
-    if sv.armoryStyle or sv.armoryLoaded then
+    if sv.armoryStyle or sv.armoryLoaded or sv.armoryShowLook or sv.armorySort or sv.armoryNames then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_ARMORY_BUILD_SAVE_RESPONSE, OnSaved)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_ARMORY_BUILD_RESTORE_RESPONSE, OnRestored)
     end
     if sv.armoryStyle then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     end
-    if sv.armoryLoaded and not fragmentHooked and ARMORY_KEYBOARD_FRAGMENT then
+    if sv.armoryLoaded and not fragmentHooked then
         fragmentHooked = true
         ARMORY_KEYBOARD_FRAGMENT:RegisterCallback("StateChange", OnArmoryShown)
     end
     RefreshLoaded()
+    RefreshScreen()
 end
 
 function QOL.InitArmory()

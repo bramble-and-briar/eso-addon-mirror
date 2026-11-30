@@ -15,6 +15,11 @@ local ward1 = false
 local ward2 = false
 local boundArmamentsID = 203447
 local hasStacks = false
+local crystalWeaponID = 46331
+local hasCrystalStacks = false
+
+--Crystal Weaver 143744
+--Crystal Weapon 46331
 
 wardTracker = {}
 
@@ -121,6 +126,26 @@ local function OnAnyWardChange(eventCode, unitTag, unitAttributeVisual, statType
 	end
 end
 
+--whenever crystal weapon buff is gained
+local function crystalNotify(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, 
+    effectType, abilityType, statusEffectType, unitName, unitID, abilityID)
+
+	if unitTag ~= "player" then return end
+    if abilityID ~= crystalWeaponID then return end
+
+    if changeType == 2 then
+		--clear message
+		if isInCombat then
+			wardTrackAddonTextCrystal:SetHidden(false)
+		end
+		hasStacks = false
+    elseif changeType == 1 then
+		--display message
+		wardTrackAddonTextCrystal:SetHidden(true)
+		hasStacks = true
+    end
+end
+
 --whenever a stack of bound armaments is gained
 local function boundNotify(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, 
     effectType, abilityType, statusEffectType, unitName, unitID, abilityID)
@@ -153,6 +178,7 @@ local function OnPlayerCombatState(event, inCombat)
             wardTrackAddonTextIcon:SetText("")
             wardTrackAddonText:SetHidden(true)
 			wardTrackAddonTextBound:SetHidden(true)
+			wardTrackAddonTextCrystal:SetHidden(true)
         end
 	end
 end
@@ -166,6 +192,8 @@ local function registerAlerts()
 	EVENT_MANAGER:RegisterForEvent("hwtEvent", EVENT_EFFECT_CHANGED, WardCheck)
 	EVENT_MANAGER:RegisterForEvent("baEvent", EVENT_EFFECT_CHANGED, boundNotify)
     EVENT_MANAGER:AddFilterForEvent("baEvent", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, boundArmamentsID)
+	EVENT_MANAGER:RegisterForEvent("cwEvent", EVENT_EFFECT_CHANGED, crystalNotify)
+    EVENT_MANAGER:AddFilterForEvent("cwEvent", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, crystalWeaponID)
 end
 
 --unregister for notifications about shields
@@ -193,6 +221,10 @@ local function onMenuClosed()
 	if hasStacks and isInCombat then
 		wardTrackAddonTextBound:SetHidden(false)
 	end
+	if hasCrystalStacks and isInCombat then
+		wardTrackAddonTextCrystal:SetHidden(false)
+	end
+
 end
 
 --UI has been opened or closed
@@ -233,9 +265,15 @@ local function onAddOnLoadedWard(event, name)
 
 	wardTrackAddonTextBound:SetMovable(true)
     wardTrackAddonTextBoundIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_61)|soft-shadow-thick")
-    wardTrackAddonTextBoundIcon:SetText("Fire Armaments!!")
-    wardTrackAddonTextBoundIcon:SetColor(255, 0, 0, 255)
+    wardTrackAddonTextBoundIcon:SetText("Bound Armaments")
+    --wardTrackAddonTextBoundIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonTextBound:SetHidden(true)
+
+	wardTrackAddonTextCrystal:SetMovable(true)
+    wardTrackAddonTextCrystalIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_61)|soft-shadow-thick")
+    wardTrackAddonTextCrystalIcon:SetText("Crystal Weapon")
+    --wardTrackAddonTextCrystalIcon:SetColor(255, 0, 0, 255)
+    wardTrackAddonTextCrystal:SetHidden(true)
 
     --register for combat alerts
     registerAlerts()

@@ -215,7 +215,7 @@ end
 function H:Window(group)
     if group.window then return group.window end
     local w=WINDOW_MANAGER:CreateTopLevelWindow(PREFIX..group.prefix)
-    w:SetMouseEnabled(false); w:SetMovable(false); w:SetDrawTier(DT_HIGH); w:SetHidden(true)
+    w:SetMouseEnabled(false); w:SetMovable(false); w:SetDrawTier(DT_LOW); w:SetHidden(true)
     w:SetScale(self.owner:HUDCanvasScale())
     group.window=w; group.windowHidden=true
     if self.owner.BindWidgetDrag then self.owner:BindWidgetDrag(w,group.prefix,function() self:Position(group) end) end

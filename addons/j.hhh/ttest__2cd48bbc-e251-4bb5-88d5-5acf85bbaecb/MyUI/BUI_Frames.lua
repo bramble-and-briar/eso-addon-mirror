@@ -310,7 +310,7 @@ local function Frame_Target_UI()	--UI init
 	local ch1,cm1,cs1,cw1,ct1=BUI.Vars.FrameHealthColor1,BUI.Vars.FrameMagickaColor1,BUI.Vars.FrameStaminaColor1,BUI.Vars.FrameShieldColor1,BUI.Vars.FrameTraumaColor1
 	local b,b1,b2=BUI.border[Border][2],BUI.border[Border][3],BUI.border[Border][4]
 	local color=BUI.border[Border][5] and {1,1,1,1} or theme_color
-	local w,h=BUI.Vars.TargetWidth,math.max(18, math.min(BUI.Vars.TargetHeight or 18, 20))
+	local w,h=BUI.Vars.TargetWidth,math.max(16, math.min(tonumber(BUI.Vars.TargetHeight) or 30, 40))
 	local fs=math.min(BUI.Vars.FrameFontSize,h*.8)
 	local textpos={
 		health = BUI.Vars.TargetFrameCenter and CENTER or LEFT,
@@ -334,20 +334,25 @@ local function Frame_Target_UI()	--UI init
 	health:SetDrawLayer(2) health:SetEdgeTexture(BUI.border[Border][1],b*8,b,b)
 	health.bg		=BUI.UI.Backdrop("BUI_TargetFrame_HealthBg",health,{w,h},{CENTER,CENTER,0,0},{0,0,0,1},{0,0,0,0},nil,false)
 	health.bg:SetDrawLayer(0)
-	health.bar		=BUI.UI.Statusbar("BUI_TargetFrame_HealthBar",health.bg,{w,h},{CENTER,CENTER,0,0},ch,BUI.Textures[BUI.Vars.FramesTexture],false)
---	health.bar:SetGradientColors(ch[1],ch[2],ch[3],ch[4],ch1[1],ch1[2],ch1[3],ch1[4])
-	local targetValueFontSize=math.max(20, math.min(h+2,22))
-	health.current	=BUI.UI.Label("BUI_TargetFrame_HealthCurrent",health.bg,{w-8,h+10},{CENTER,CENTER,0,0},BUI.UI.Font(BUI.Vars.FrameFont1,targetValueFontSize,true,true),{1,1,1,1},{1,1},'Health',false)
-	health.pct		=BUI.UI.Label("BUI_TargetFrame_HealthPct",health.bg,{w*1/3,h+4},{textpos.percent,textpos.percent,-textpos.spacing,0},BUI.UI.Font(BUI.Vars.FrameFont2,targetValueFontSize-1,true,true),nil,{2,1},'Pct%',true)
+	-- Independent target HP fill direction. One bar, anchored to the correct edge:
+	-- 1 = centered (both outer edges shrink inward), 2 = LEFT anchored
+	-- (right edge moves left as HP drops), 3 = RIGHT anchored
+	-- (left edge moves right as HP drops).
+	local targetFillAnchor=(BUI.Vars.TargetHealthFillMode==2) and LEFT or ((BUI.Vars.TargetHealthFillMode==3) and RIGHT or CENTER)
+	health.bar		=BUI.UI.Statusbar("BUI_TargetFrame_HealthBar",health.bg,{w,h},{targetFillAnchor,targetFillAnchor,0,0},ch,BUI.Textures[BUI.Vars.FramesTexture],false)
+	health.bar:SetDrawLayer(1)
+	-- The older right-half status bar may exist until a reload; do not display it.
+	local oldRightBar=_G["BUI_TargetFrame_HealthBarRight"]
+	if oldRightBar then oldRightBar:SetHidden(true) end
+	local targetValueFontSize=math.max(8, math.min(24, tonumber(BUI.Vars.TargetFontSize) or 20))
+	health.current	=BUI.UI.Label("BUI_TargetFrame_HealthCurrent",health.bg,{w*2/3,math.max(h+4,targetValueFontSize+4)},{LEFT,LEFT,12+b1,0},BUI.UI.Font(BUI.Vars.FrameFont1,targetValueFontSize,true,true),{1,1,1,1},{0,1},'Health',false)
+	health.pct		=BUI.UI.Label("BUI_TargetFrame_HealthPct",health.bg,{w*1/3,math.max(h+4,targetValueFontSize+4)},{RIGHT,RIGHT,-12-b1,0},BUI.UI.Font(BUI.Vars.FrameFont2,targetValueFontSize,true,true),nil,{2,1},'Pct%',not BUI.Vars.TargetFramePercents)
 	-- Keep target values above health, shield and trauma bars on the Xbox-PC client.
 	for _,label in ipairs({health.current,health.pct}) do
 		if label.SetDrawTier then label:SetDrawTier(2) end
 		if label.SetDrawLayer then label:SetDrawLayer(3) end
 		if label.SetDrawLevel then label:SetDrawLevel(100) end
-		if label.SetFont then label:SetFont(BUI.UI.Font(BUI.Vars.FrameFont1,targetValueFontSize,true,true)) end
 	end
-	-- Keep only the target's numeric health value readable on the gamepad UI.
-	health.current:SetFont(BUI.UI.Font(BUI.Vars.FrameFont1,26,true,true))
 	health.hot		=BUI.UI.Texture("BUI_TargetFrame_HealthHoT",health.bg,{w/6,w/12},{LEFT,CENTER,6,0},'/MyUI/textures/regen_sm.dds',true)
 	health.dot		=BUI.UI.Texture("BUI_TargetFrame_HealthDoT",health.bg,{w/6,w/12},{RIGHT,CENTER,0,0},'/MyUI/textures/regen_sm.dds',true) health.dot:SetTextureRotation(math.pi)
 	target.health=health
@@ -359,12 +364,14 @@ local function Frame_Target_UI()	--UI init
 	target.trauma   =BUI.UI.Statusbar("BUI_TargetFrame_TraumaBar",health,{w,h},{LEFT,LEFT,2,0},{ct[1],ct[2],ct[3],.5},BUI.Textures[BUI.Vars.FramesTexture],true)
 	--Reposition
 	if not BUI.Vars.FrameHorisontal then
-		health.bar:ClearAnchors() health.bar:SetAnchor(LEFT,health.bg,LEFT,0,0)
+		health.bar:ClearAnchors()
+		local targetFillAnchor=(BUI.Vars.TargetHealthFillMode==2) and LEFT or ((BUI.Vars.TargetHealthFillMode==3) and RIGHT or CENTER)
+		health.bar:SetAnchor(targetFillAnchor,health.bg,targetFillAnchor,0,0)
 		target.shield:ClearAnchors() target.shield:SetAnchor(LEFT,health,LEFT,0,0)
 		target.trauma:ClearAnchors() target.trauma:SetAnchor(LEFT,health,LEFT,0,0)
 	end
-	health.current:ClearAnchors() health.current:SetAnchor(CENTER,health.bg,CENTER,0,0) health.current:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-	health.pct:SetHidden(true)
+	health.current:ClearAnchors() health.current:SetAnchor(LEFT,health,LEFT,12+b1,0) health.current:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+	health.pct:SetHidden(not BUI.Vars.TargetFramePercents)
 	--Default target bar
 	local parent=_G["ZO_TargetUnitFramereticleover"] BUI.UI.Label("BUI_Targethealth",parent,{parent:GetWidth(),20},{CENTER,CENTER,0,-1},BUI.UI.Font(BUI.Vars.FrameFont2,fs,true),nil,{1,1},nil,false)
 end
@@ -1477,7 +1484,14 @@ function BUI.Frames.Attribute(unitTag, attribute, powerValue, powerMax, pct, shi
 			if control.bar2 then control.bar2:SetWidth(0) end
 			EVENT_MANAGER:UnregisterForUpdate("BUI_AttributeDecay")
 		end
-		control.bar:SetWidth(pct*w)
+		if unitTag=='reticleover' and attribute=='health' then
+			-- Width represents remaining HP. Frame_Target_UI anchors the bar
+			-- to CENTER (two-sided), LEFT (right-to-left), or RIGHT (left-to-right).
+			local fillWidth = math.max(0, math.min(1, tonumber(pct) or 0)) * w
+			control.bar:SetWidth(fillWidth)
+		else
+			control.bar:SetWidth(pct*w)
+		end
 		if unitTag=='reticleover' and attribute=='health' then
 			-- Only the custom Bandits target frame shows DEAD for a dead target.
 			-- ESO's native target bar and the player/group frames are unaffected.
@@ -1486,10 +1500,11 @@ function BUI.Frames.Attribute(unitTag, attribute, powerValue, powerMax, pct, shi
 			else
 				local hpText = BUI.DisplayNumber(math.max(powerValue,0))
 				if powerValue > 999999 then hpText = BUI.DisplayNumber(powerValue/1000,1).."k" end
-				control.current:SetText(hpText.." ("..pctLabel..")")
+				control.current:SetText(hpText)
 			end
-			control.pct:SetText("")
-			control.pct:SetHidden(true)
+			-- Separate percentage at the right edge, as on the Bandits player frame.
+			control.pct:SetText(pctLabel)
+			control.pct:SetHidden(not BUI.Vars.TargetFramePercents)
 		else
 			control.current:SetText(label..((short and not group) and "k" or ""))
 			control.pct:SetText(pctLabel)

@@ -13,6 +13,7 @@ local STATUS_REFRESH_MS = 1000
 local AUTO_ACCEPT_DELAY_MS = 150
 local ALERT_DURATION_MS = 8500
 local REQUEUE_CONFIRM_TIMEOUT_SECONDS = 20
+local IDLE_HIDE_SECONDS = 10
 local PANEL_WIDTH = 328
 local PANEL_INNER_WIDTH = PANEL_WIDTH - 16
 
@@ -29,11 +30,16 @@ local defaults = {
     requeueIsGroup = false,
     requeueCharacterId = "",
     requeuePending = false,
+    -- Maximum attempts includes the initial request; retry interval in seconds.
+    autoRequeueAttempts = 1,
+    autoRequeueInterval = 5,
     -- Monitor an automatic requeue until ESO confirms a waiting/ready queue.
     -- Persist the watch so /reloadui does not silently lose the failure warning.
     requeueWatchCampaignId = 0,
     requeueWatchIsGroup = false,
     requeueWatchStartedAt = 0,
+    requeueWatchAttempts = 0,
+    requeueWatchNextAttemptAt = 0,
 
     -- Preserve the elapsed movement timer across /reloadui on this character.
     trackedCampaignId = 0,
@@ -43,6 +49,7 @@ local defaults = {
 
     -- Display settings (stored per character with the existing saved variables).
     showPanel = true,
+    hideWhenNotQueued = false,
     showPosition = true,
     showTimer = true,
     autoAccept = true,
@@ -70,6 +77,9 @@ local displayState = "NOT_IN_QUEUE"
 local readyKey
 local autoAcceptKey
 local alertGeneration = 0
+local activeDragButton = nil
+local inactiveSince = nil
+local alertVisible = false
 
 local colors = {
     IN_QUEUE = {0.40, 1.00, 0.55},
@@ -213,13 +223,14 @@ local function ClearPositionTracking()
 end
 
 -- Only a smaller numeric position counts as progress: 187 -> 180 resets timer.
+-- A duplicate queue-joined event for the same tracked queue must not reset it.
 -- The first known position is a baseline; the clock starts at queue join.
-local function TrackQueuePosition(campaignId, isGroup, eventPosition, isFreshJoin)
+local function TrackQueuePosition(campaignId, isGroup, eventPosition)
     if not campaignId then
         return false
     end
     isGroup = isGroup == true
-    if isFreshJoin or not IsSameQueue(campaignId, isGroup,
+    if (saved.lastMoveTimestamp or 0) <= 0 or not IsSameQueue(campaignId, isGroup,
         saved.trackedCampaignId, saved.trackedIsGroup) then
         saved.trackedCampaignId = campaignId
         saved.trackedIsGroup = isGroup
@@ -312,13 +323,27 @@ local function UpdateDetails()
 end
 
 local function UpdateWindowVisibility()
-    if window then
-        local insideCyrodiil = IsInCyrodiil()
-        window:SetHidden(not saved.showPanel or insideCyrodiil)
+    if not window then
+        return
     end
+
+    local idleTooLong = saved.hideWhenNotQueued
+        and displayState == "NOT_IN_QUEUE"
+        and inactiveSince ~= nil
+        and GetTimeStamp() - inactiveSince >= IDLE_HIDE_SECONDS
+
+    -- An active notification can temporarily reveal an idle-hidden panel.
+    -- The broken state is never considered idle.
+    window:SetHidden(not saved.showPanel or IsInCyrodiil()
+        or (idleTooLong and not alertVisible))
 end
 
 local function SetDisplay(state)
+    if state == "NOT_IN_QUEUE" then
+        inactiveSince = inactiveSince or GetTimeStamp()
+    else
+        inactiveSince = nil
+    end
     displayState = state
     if not statusLabel then
         return
@@ -389,20 +414,26 @@ local function Announce(title, message, isBroken)
         alertBackdrop:SetEdgeColor(0.34, 0.88, 0.52, 0.98)
     end
     alertWindow:SetHeight(112)
+    alertVisible = true
     alertWindow:SetHidden(false)
+    UpdateWindowVisibility()
 
     zo_callLater(function()
         if alertGeneration == thisAlert and alertWindow then
+            alertVisible = false
             alertWindow:SetHidden(true)
+            UpdateWindowVisibility()
         end
     end, ALERT_DURATION_MS)
 end
 
 local function HideAlert()
     alertGeneration = alertGeneration + 1
+    alertVisible = false
     if alertWindow then
         alertWindow:SetHidden(true)
     end
+    UpdateWindowVisibility()
 end
 
 -- A queue request being sent is not proof that ESO accepted the player.
@@ -412,6 +443,16 @@ local function ClearRequeueWatch()
     saved.requeueWatchCampaignId = 0
     saved.requeueWatchIsGroup = false
     saved.requeueWatchStartedAt = 0
+    saved.requeueWatchAttempts = 0
+    saved.requeueWatchNextAttemptAt = 0
+end
+
+local function GetRequeueAttemptLimit()
+    return math.max(1, math.min(30, math.floor(tonumber(saved.autoRequeueAttempts) or 1)))
+end
+
+local function GetRequeueIntervalSeconds()
+    return math.max(2, math.min(5, math.floor(tonumber(saved.autoRequeueInterval) or 5)))
 end
 
 local function HasRequeueWatch()
@@ -499,6 +540,27 @@ local function SaveWindowPosition()
     end
 end
 
+-- Mouse-enabled controls receive button-specific mouse events. Track the
+-- initiating button so either mouse button can move the panel with a single
+-- press-and-drag.
+local function InstallDragHandlers(control)
+    control:SetMouseEnabled(true)
+    control:SetHandler("OnMouseDown", function(_, button)
+        if not activeDragButton and
+            (button == MOUSE_BUTTON_INDEX_LEFT or button == MOUSE_BUTTON_INDEX_RIGHT) then
+            activeDragButton = button
+            window:StartMoving()
+        end
+    end)
+    control:SetHandler("OnMouseUp", function(_, button)
+        if button == activeDragButton then
+            activeDragButton = nil
+            window:StopMovingOrResizing()
+            SaveWindowPosition()
+        end
+    end)
+end
+
 local function CreateWindow()
     window = WINDOW_MANAGER:CreateTopLevelWindow("CyroQueueStatusWindow")
     window:SetDimensions(PANEL_WIDTH, 65)
@@ -542,23 +604,15 @@ local function CreateWindow()
     logoutButton:SetHandler("OnClicked", StartLogout)
     logoutButton:SetHidden(true)
 
-    -- Dragging either the status panel or an attached notification moves the
-    -- same saved window position. Buttons retain their own click handlers.
-    local function MakeDragHandle(control)
-        control:SetHandler("OnMouseDown", function(_, button)
-            if button == MOUSE_BUTTON_INDEX_LEFT then
-                window:StartMoving()
-            end
-        end)
-        control:SetHandler("OnMouseUp", function(_, button)
-            if button == MOUSE_BUTTON_INDEX_LEFT then
-                window:StopMovingOrResizing()
-                SaveWindowPosition()
-            end
-        end)
-    end
-    MakeDragHandle(window)
-    window:SetHandler("OnMoveStop", SaveWindowPosition)
+    -- All non-button panel surfaces use the same one-click drag behavior.
+    -- The Log Out button keeps its normal click handler.
+    InstallDragHandlers(window)
+    InstallDragHandlers(statusLabel)
+    InstallDragHandlers(detailsLabel)
+    window:SetHandler("OnMoveStop", function()
+        activeDragButton = nil
+        SaveWindowPosition()
+    end)
 end
 
 local function CreateAlertWindow()
@@ -570,18 +624,8 @@ local function CreateAlertWindow()
     alertWindow:SetMouseEnabled(true)
     alertWindow:SetHidden(true)
 
-    -- The notification background is also a drag handle for the main panel.
-    alertWindow:SetHandler("OnMouseDown", function(_, button)
-        if button == MOUSE_BUTTON_INDEX_LEFT then
-            window:StartMoving()
-        end
-    end)
-    alertWindow:SetHandler("OnMouseUp", function(_, button)
-        if button == MOUSE_BUTTON_INDEX_LEFT then
-            window:StopMovingOrResizing()
-            SaveWindowPosition()
-        end
-    end)
+    -- An attached notification moves its parent panel on the first drag.
+    InstallDragHandlers(alertWindow)
 
     alertBackdrop = WINDOW_MANAGER:CreateControl(
         "CyroQueueStatusAlertBackdrop", alertWindow, CT_BACKDROP)
@@ -607,6 +651,8 @@ local function CreateAlertWindow()
     alertMessage:SetColor(0.92, 0.93, 0.96, 1)
     alertMessage:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     alertMessage:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    InstallDragHandlers(alertTitle)
+    InstallDragHandlers(alertMessage)
 end
 
 local function HandleQueueReady(campaignId, isGroup)
@@ -661,7 +707,7 @@ local function OnQueueJoined(_, campaignId, isGroup)
     readyKey = nil
     autoAcceptKey = nil
     HideAlert()
-    TrackQueuePosition(campaignId, isGroup, nil, true)
+    TrackQueuePosition(campaignId, isGroup)
     SetDisplay("IN_QUEUE")
     zo_callLater(RefreshStatus, 300)
 end
@@ -721,7 +767,11 @@ local function OnQueueResponse(_, response)
         if response == QUEUE_FOR_CAMPAIGN_RESULT_SUCCESS then
             return -- Accepted for processing; wait for a real queue entry.
         end
-        NotifyAutoRequeueFailure("ESO response " .. tostring(response))
+        -- A rejection can be temporary while the campaign is full. Only
+        -- notify the player after the configured final attempt has failed.
+        if (saved.requeueWatchAttempts or 0) >= GetRequeueAttemptLimit() then
+            NotifyAutoRequeueFailure("ESO response " .. tostring(response))
+        end
         return
     end
     if response ~= QUEUE_FOR_CAMPAIGN_RESULT_DESTINATION_WORLD_FULL or saved.broken then
@@ -757,16 +807,64 @@ local function OnQueueResponse(_, response)
         "Destination is full. Log out and back in, then requeue.", true)
 end
 
--- One request per detected relog. ESO determines whether the request can
--- actually be accepted (campaign eligibility, queue conditions, and group rules).
--- Never attempt to cancel an existing queue or bypass a broken-state latch.
+-- Retry only after a real relog, for the same character and campaign.
+-- ESO's queue events (not the return value of QueueForCampaign) confirm success.
+local function AttemptWatchedRequeue()
+    if not HasRequeueWatch() then
+        return
+    end
+    if not saved.autoRequeue or saved.broken then
+        ClearRequeueWatch()
+        return
+    end
+    if IsWatchedQueueConfirmed() then
+        ConfirmAutoRequeue()
+        return
+    end
+    if IsInCyrodiil() then
+        ClearRequeueWatch()
+        return
+    end
+    local otherCampaignId = FindCyrodiilQueue()
+    if otherCampaignId and otherCampaignId ~= saved.requeueWatchCampaignId then
+        NotifyAutoRequeueFailure("another campaign queue is active")
+        return
+    end
+    if saved.requeueWatchIsGroup and
+        (not IsUnitGrouped("player") or not IsUnitGroupLeader("player")) then
+        NotifyAutoRequeueFailure("group queue requires the group leader")
+        return
+    end
+
+    local maxAttempts = GetRequeueAttemptLimit()
+    local attempts = saved.requeueWatchAttempts or 0
+    local now = GetTimeStamp()
+    if attempts >= maxAttempts or now < (saved.requeueWatchNextAttemptAt or 0) then
+        return
+    end
+
+    attempts = attempts + 1
+    -- Update the watch before calling ESO: queue responses can arrive promptly.
+    saved.requeueWatchAttempts = attempts
+    saved.requeueWatchStartedAt = now
+    saved.requeueWatchNextAttemptAt = now + GetRequeueIntervalSeconds()
+    local result = QueueForCampaign(saved.requeueWatchCampaignId,
+        saved.requeueWatchIsGroup == true)
+    if result == false then
+        if HasRequeueWatch() and attempts >= maxAttempts then
+            NotifyAutoRequeueFailure("queue request rejected")
+        end
+    elseif HasRequeueWatch() then
+        d(string.format("[CyroQueueStatus] Automatic requeue attempt %d/%d sent.",
+            attempts, maxAttempts))
+    end
+end
+
 local function TryRequeueAfterRelog()
     if not saved.requeuePending then
         return
     end
 
-    -- Consume before doing any work, so zone changes and UI reloads cannot
-    -- send duplicate requests. A separate watch monitors the resulting reply.
     saved.requeuePending = false
     local campaignId = saved.requeueCampaignId
     local isGroup = saved.requeueIsGroup == true
@@ -795,19 +893,11 @@ local function TryRequeueAfterRelog()
         return
     end
 
-    -- Register the watch before requesting, since responses can be immediate.
     ClearRequeueWatch()
     saved.requeueWatchCampaignId = campaignId
     saved.requeueWatchIsGroup = isGroup
     saved.requeueWatchStartedAt = GetTimeStamp()
-    local result = QueueForCampaign(campaignId, isGroup)
-    if result == false then
-        if HasRequeueWatch() then
-            NotifyAutoRequeueFailure("queue request rejected")
-        end
-    elseif HasRequeueWatch() then
-        d("[CyroQueueStatus] Requested the previous Cyrodiil queue. Waiting for ESO confirmation.")
-    end
+    AttemptWatchedRequeue()
 end
 
 local function OnPlayerActivated(_, firstLoad)
@@ -851,9 +941,14 @@ local function OnStatusTick()
     if HasRequeueWatch() then
         if IsWatchedQueueConfirmed() then
             ConfirmAutoRequeue()
+        elseif (saved.requeueWatchAttempts or 0) < GetRequeueAttemptLimit() then
+            -- A failed or unanswered attempt may be retried on the chosen interval.
+            -- Do not wait 20 seconds between attempts; only the final attempt
+            -- receives the full confirmation timeout.
+            AttemptWatchedRequeue()
         elseif GetTimeStamp() - saved.requeueWatchStartedAt
             >= REQUEUE_CONFIRM_TIMEOUT_SECONDS then
-            NotifyAutoRequeueFailure("no queue confirmation within 20 seconds")
+            NotifyAutoRequeueFailure("no queue confirmation after final attempt")
         end
     end
     if not saved.broken then
@@ -873,7 +968,7 @@ local function RegisterSettings()
         name = "Cyrodiil Queue Status",
         displayName = "Cyrodiil Queue Status",
         author = "HUMILIATION115",
-        version = "1.4.2",
+        version = "1.4.6",
         registerForDefaults = true,
     })
 
@@ -893,66 +988,88 @@ local function RegisterSettings()
     end
 
     LAM:RegisterOptionControls(panelId, {
-        { type = "header", name = "Status Panel", width = "full" },
-        Checkbox("Show Status Panel",
-            "Display the draggable queue status panel and its attached notifications.",
+        {
+            type = "description",
+            text = "|cFF0000LEFT-CLICK OR RIGHT-CLICK AND DRAG TO MOVE THE WINDOW AND ITS NOTIFICATIONS.|r",
+            width = "full",
+        },
+
+        { type = "header", name = "Status Window", width = "full" },
+        Checkbox("Show Status Window",
+            "Display the queue status window and its attached notifications.",
             "showPanel", ApplyDisplaySettings),
+        Checkbox("Hide When Not Queued (10 Seconds)",
+            "Hide the window after 10 seconds without an active queue. A broken queue warning stays visible, and notifications temporarily reveal the window.",
+            "hideWhenNotQueued", ApplyDisplaySettings),
         Checkbox("Show Queue Position",
-            "Show your current queue position, or the last known position if the queue fails.",
+            "Show your current queue position or the last known position when the queue is broken.",
             "showPosition", ApplyDisplaySettings),
         Checkbox("Show Time Since Progress",
-            "Show the time elapsed since your position last improved.",
+            "Display how long it has been since the queue position last improved.",
             "showTimer", ApplyDisplaySettings),
 
-        { type = "header", name = "Queue Ready", width = "full" },
-        Checkbox("Automatically Accept Cyrodiil Queue",
-            "Automatically accept a campaign invitation when ESO reports the queue is ready.",
+        { type = "header", name = "Queue Acceptance", width = "full" },
+        Checkbox("Automatically Accept Ready Queue",
+            "Accept the campaign invitation automatically when ESO reports that the queue is ready.",
             "autoAccept"),
+
+        { type = "header", name = "Automatic Requeue", width = "full" },
         Checkbox("Automatically Requeue After Relog",
-            "Request the previous campaign queue after relogging. If ESO rejects the request, the addon will notify you to queue manually. Group requeue requires you to be the group leader.",
+            "Rejoin your previous campaign after relogging from a broken queue. Group queues require you to be the group leader.",
             "autoRequeue", function()
                 if not saved.autoRequeue then
                     saved.requeuePending = false
                     ClearRequeueWatch()
                 end
             end),
-
-        { type = "header", name = "Queue Tracking", width = "full" },
         {
-            type = "button",
-            name = "Reset Queue Tracking",
-            tooltip = "Clear saved queue status, movement timing and pending requeue requests. This does not change ESO's actual campaign queue.",
-            func = ResetQueueTracking,
+            type = "slider",
+            name = "Maximum Requeue Attempts",
+            tooltip = "Total requests, including the initial attempt (1-30). Retrying stops when ESO confirms the queue.",
+            min = 1,
+            max = 30,
+            step = 1,
+            getFunc = function() return GetRequeueAttemptLimit() end,
+            setFunc = function(value) saved.autoRequeueAttempts = value end,
+            default = defaults.autoRequeueAttempts,
+            disabled = function() return not saved.autoRequeue end,
+            width = "full",
+        },
+        {
+            type = "slider",
+            name = "Delay Between Retries (Seconds)",
+            tooltip = "Wait 2-5 seconds between attempts after the first request. A 5-second interval is recommended to avoid ESO's message rate limit.",
+            min = 2,
+            max = 5,
+            step = 1,
+            getFunc = function() return GetRequeueIntervalSeconds() end,
+            setFunc = function(value) saved.autoRequeueInterval = value end,
+            default = defaults.autoRequeueInterval,
+            disabled = function() return not saved.autoRequeue end,
+            width = "full",
+        },
+        {
+            type = "description",
+            text = "Warning: Retry intervals shorter than 4-5 seconds may trigger ESO's message rate limit and temporarily block further queue requests. Five seconds is recommended.",
             width = "full",
         },
 
-        { type = "header", name = "Alerts", width = "full" },
-        Checkbox("Show On-Screen Alerts",
-            "Display queue-ready and queue-failure notifications below the status panel.",
+        { type = "header", name = "Notifications", width = "full" },
+        Checkbox("Show On-Screen Notifications",
+            "Show queue-ready and queue-failure messages below the status window.",
             "visualAlerts", function() if not saved.visualAlerts then HideAlert() end end),
-        Checkbox("Enable Audio Alerts",
-            "Play a sound when the campaign queue is ready or fails.",
+        Checkbox("Enable Notification Sounds",
+            "Play sounds for ready queues and queue failures.",
             "audioAlerts"),
         {
             type = "dropdown",
             name = "Queue Ready Sound",
-            tooltip = "Choose the queue-ready sound. Select None to mute this alert.",
+            tooltip = "Select the queue-ready sound, or None to mute this alert.",
             choices = soundNames,
             choicesValues = soundValues,
             getFunc = function() return saved.readySound end,
             setFunc = function(value) saved.readySound = value end,
             default = defaults.readySound,
-            width = "full",
-        },
-        {
-            type = "dropdown",
-            name = "Queue Broken Sound",
-            tooltip = "Choose the queue-failure sound. Select None to mute this alert.",
-            choices = soundNames,
-            choicesValues = soundValues,
-            getFunc = function() return saved.brokenSound end,
-            setFunc = function(value) saved.brokenSound = value end,
-            default = defaults.brokenSound,
             width = "full",
         },
         {
@@ -962,14 +1079,34 @@ local function RegisterSettings()
             width = "half",
         },
         {
+            type = "dropdown",
+            name = "Queue Broken Sound",
+            tooltip = "Select the queue-failure sound, or None to mute this alert.",
+            choices = soundNames,
+            choicesValues = soundValues,
+            getFunc = function() return saved.brokenSound end,
+            setFunc = function(value) saved.brokenSound = value end,
+            default = defaults.brokenSound,
+            width = "full",
+        },
+        {
             type = "button",
             name = "Preview Broken Sound",
             func = function() PlaySelectedSound(saved.brokenSound) end,
             width = "half",
         },
+
+        { type = "header", name = "Recovery", width = "full" },
+        {
+            type = "button",
+            name = "Reset Queue Tracking",
+            tooltip = "Clear saved queue status, timers, and pending requeue requests without changing ESO's actual campaign queue.",
+            func = ResetQueueTracking,
+            width = "full",
+        },
         {
             type = "description",
-            text = "The Log Out button opens ESO's logout confirmation. The status panel and its notifications are hidden while inside Cyrodiil.",
+            text = "When a queue breaks, the status window offers a Log Out button that opens ESO's normal logout confirmation. The window automatically hides inside Cyrodiil.",
             width = "full",
         },
     })

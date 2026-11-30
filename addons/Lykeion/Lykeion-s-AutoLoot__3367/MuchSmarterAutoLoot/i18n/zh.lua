@@ -99,7 +99,6 @@ ZO_CreateStringId("MSAL_REGISTER_ABOVE_ITEM_FOR_DECON","登记以上物品为待
 ZO_CreateStringId("MSAL_REGISTER_ABOVE_ITEM_FOR_DECON_TOOLTIP","启用时，背包中通过上述选项搜刮的物品会在下一次访问制造台或拆解助手时被自动选中")
 ZO_CreateStringId("MSAL_INTRICATE_DECON_TOOLTIP","设为|ccc922f<<1>>|r时，背包中搜刮的物品会在下一次访问制造台或拆解助手时被自动选中\n\n该功能仅当物品对应的|ccc922f制造技能线未达到50级|r时才会生效。技能线已满级后，这些物品将不再登记拆解")
 ZO_CreateStringId("MSAL_WRIT_REWARD_HANDOFF","交由<<1>>拆箱")
-ZO_CreateStringId("MSAL_CRAFTED_GEARS","玩家制造装备")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER","装备清理器")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER_TOOLTIP","对弃置装备执行自动操作。|ccc922f<<1>>|r将在拆解台自动将背包中的这些物品选中拆解")
 ZO_CreateStringId("MSAL_REGISTER_FOR_DECON","登记为待拆解")

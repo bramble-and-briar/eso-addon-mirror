@@ -674,26 +674,54 @@ function HUD.UpdateDeadIcons()
 end
 
 -- =====================================================================
--- Icono del tipo de arma (texturas del propio juego, no se añade ninguna)
+-- Icono del tipo de arma: diseño propio (estilo New World con armas de ESO)
+-- dentro del recuadro rectangular con degradado, línea y muesca.
+-- Con dos armas distintas de una mano manda la de la mano derecha (ranura
+-- principal). Con escudo, siempre "espada y escudo". Una sola arma de una
+-- mano usa el icono doble de su tipo.
 -- =====================================================================
-local TH = "EsoUI/Art/TradingHouse/Tradinghouse_Weapons_"
-local INVT = "EsoUI/Art/Inventory/inventory_tabIcon_"
-local WEAPON_ICON = {
-    [WEAPONTYPE_AXE]               = TH .. "1h_Axe_Down.dds",
-    [WEAPONTYPE_HAMMER]            = TH .. "1h_Mace_Down.dds",
-    [WEAPONTYPE_SWORD]             = TH .. "1h_Sword_Down.dds",
-    [WEAPONTYPE_DAGGER]            = TH .. "1h_Dagger_Down.dds",
-    [WEAPONTYPE_TWO_HANDED_AXE]    = TH .. "2h_Axe_Down.dds",
-    [WEAPONTYPE_TWO_HANDED_HAMMER] = TH .. "2h_Mace_Down.dds",
-    [WEAPONTYPE_TWO_HANDED_SWORD]  = TH .. "2h_Sword_Down.dds",
-    [WEAPONTYPE_BOW]               = INVT .. "bow_down.dds",
-    [WEAPONTYPE_FIRE_STAFF]        = INVT .. "damageStaff_down.dds",
-    [WEAPONTYPE_FROST_STAFF]       = INVT .. "damageStaff_down.dds",
-    [WEAPONTYPE_LIGHTNING_STAFF]   = INVT .. "damageStaff_down.dds",
-    [WEAPONTYPE_HEALING_STAFF]     = INVT .. "damageStaff_down.dds",
-    [WEAPONTYPE_SHIELD]            = INVT .. "shield_down.dds",
+local TEX = "NWInterfazPCConsole/textures/"
+local WB_BG = TEX .. "nw_arma_fondo.dds"
+local WB_U, WB_V = 0.6875, 0.71875           -- zona usada de la textura del recuadro
+local WB_RATIO = 88 / 46                      -- ancho / alto del recuadro
+local WB_GROW = 56 / 46                       -- recuadro activo: 56 px de alto por cada 46 del marco
+local WB_GAP = 6                              -- separación hasta la habilidad 1
+local WB_RESERVE = 8                          -- hueco que reservaba 1.4.1 (las habilidades no se mueven)
+-- zona del icono en unidades del recuadro de 88 × 46: ancho, alto y borde derecho
+local ZONE_ACTIVE = { 72, 40, 77 }
+local ZONE_BACK = { 64, 34, 70 }
+local ICON_FADE_MS = 120                      -- fundido del icono al cambiar de barra
+local SIDE_GAP = 32                           -- separación de los bloques a las barras
+-- archivo, coordenadas usadas (u, v) y proporción ancho/alto del dibujo
+local WEAPON_TEX = {
+    doble_espada    = { 1.0, 0.5703125, 1.7534 },
+    doble_hacha     = { 1.0, 0.734375,  1.3617 },
+    doble_mazo      = { 1.0, 0.60546875, 1.6516 },
+    doble_daga      = { 1.0, 0.83203125, 1.2019 },
+    escudo_y_espada = { 1.0, 0.59375,   1.6842 },
+    mandoble        = { 1.0, 0.58984375, 1.6954 },
+    hacha_2_manos   = { 1.0, 0.64453125, 1.5515 },
+    mazo_2_manos    = { 1.0, 0.5546875, 1.8028 },
+    arco            = { 1.0, 0.625,     1.6 },
+    baston          = { 1.0, 0.609375,  1.6410 },
 }
-HUD.WEAPON_ICON = WEAPON_ICON
+local ONE_HAND = {
+    [WEAPONTYPE_SWORD]  = "doble_espada",
+    [WEAPONTYPE_AXE]    = "doble_hacha",
+    [WEAPONTYPE_HAMMER] = "doble_mazo",
+    [WEAPONTYPE_DAGGER] = "doble_daga",
+}
+local OTHER = {
+    [WEAPONTYPE_TWO_HANDED_SWORD]  = "mandoble",
+    [WEAPONTYPE_TWO_HANDED_AXE]    = "hacha_2_manos",
+    [WEAPONTYPE_TWO_HANDED_HAMMER] = "mazo_2_manos",
+    [WEAPONTYPE_BOW]               = "arco",
+    [WEAPONTYPE_FIRE_STAFF]        = "baston",
+    [WEAPONTYPE_FROST_STAFF]       = "baston",
+    [WEAPONTYPE_LIGHTNING_STAFF]   = "baston",
+    [WEAPONTYPE_HEALING_STAFF]     = "baston",
+}
+HUD.WEAPON_TEX = WEAPON_TEX
 
 local function PairSlots(pair)
     if pair == ACTIVE_WEAPON_PAIR_BACKUP then
@@ -707,14 +735,13 @@ local function WeaponTypeAt(slot)
     if t ~= WEAPONTYPE_NONE then return t end
 end
 
--- Devuelve icono principal y (si hay dos armas de una mano) el icono que se
--- dibuja en espejo encima para formar la X.
-local function ComputeIcons(mt, ot)
-    if ot == WEAPONTYPE_SHIELD then return WEAPON_ICON[ot] end
-    if mt and ot and WEAPON_ICON[mt] and WEAPON_ICON[ot] then return WEAPON_ICON[mt], WEAPON_ICON[ot] end
-    local t = mt or ot
-    return t and WEAPON_ICON[t] or nil
+-- mt: tipo en la mano derecha (principal); ot: en la mano izquierda
+local function ComputeIcon(mt, ot)
+    if ot == WEAPONTYPE_SHIELD then return "escudo_y_espada" end
+    if mt then return ONE_HAND[mt] or OTHER[mt] end
+    if ot then return ONE_HAND[ot] or OTHER[ot] end
 end
+HUD.ComputeIcon = ComputeIcon
 
 local function HasWorn(slot)
     return HasItemInSlot(BAG_WORN, slot)
@@ -727,18 +754,16 @@ local iconCache = {}
 HUD.iconCache = iconCache
 function HUD.WeaponIcons(pair)
     local mainSlot, offSlot = PairSlots(pair)
-    local a, b = ComputeIcons(WeaponTypeAt(mainSlot), WeaponTypeAt(offSlot))
-    if a then
-        iconCache[pair] = { a, b }
-        return a, b
+    local key = ComputeIcon(WeaponTypeAt(mainSlot), WeaponTypeAt(offSlot))
+    if key then
+        iconCache[pair] = key
+        return key
     end
     if not HasWorn(mainSlot) and not HasWorn(offSlot) then
         iconCache[pair] = nil
         return nil
     end
-    local c = iconCache[pair]
-    if c then return c[1], c[2] end
-    return nil
+    return iconCache[pair]
 end
 
 local function ActivePair()
@@ -759,43 +784,51 @@ local function InactiveCategory()
     return ActivePair() == ACTIVE_WEAPON_PAIR_BACKUP and back or prim
 end
 
-local function WeaponBox(parent, name)
+local function WeaponBox(parent, name, zone)
     local c = WM:CreateControl(name, parent, CT_CONTROL)
-    c.bg = NWUI.Tex(c, {0.03, 0.03, 0.03, 0.82}, 0)
+    c.zone = zone
+    c.bg = NWUI.Tex(c, nil, 0)
+    c.bg:SetTexture(WB_BG)
+    c.bg:SetTextureCoords(0, WB_U, 0, WB_V)
     c.bg:SetAnchorFill(c)
-    c.edges = select(2, NWUI.EdgeBox(c, {0, 0, 0, 0}, ICON_BORDER, NWUI.LinePx(1)))
-    c.icon = NWUI.Tex(c, {0.92, 0.90, 0.86, 1}, 3)
-    c.icon2 = NWUI.Tex(c, {0.92, 0.90, 0.86, 1}, 4)
-    c.icon2:SetTextureCoords(1, 0, 0, 1) -- espejo horizontal
+    c.icon = NWUI.Tex(c, nil, 3)
     return c
+end
+
+-- Coloca el icono en su zona (medidas en un recuadro de 88 × 46, a escala),
+-- alineado a la derecha junto a la muesca.
+local function PlaceWeaponIcon(c, key)
+    local t = WEAPON_TEX[key]
+    if not t then return end
+    local H = c:GetHeight()
+    local s = H / 46
+    local z = c.zone or ZONE_BACK
+    local zw, zh = z[1] * s, z[2] * s
+    local h = zh
+    local w = h * t[3]
+    if w > zw then w = zw; h = w / t[3] end
+    c.icon:SetTexture(TEX .. "nw_arma_" .. key .. ".dds")
+    c.icon:SetTextureCoords(0, t[1], 0, t[2])
+    c.icon:SetDimensions(w, h)
+    c.icon:ClearAnchors()
+    c.icon:SetAnchor(RIGHT, c, LEFT, z[3] * s, 0)
 end
 
 local function SetWeaponBox(c, pair)
     if not c then return end
-    local a, b = HUD.WeaponIcons(pair)
-    local w = c:GetWidth()
-    local pad = math.floor(w * 0.10 + 0.5)
-    for _, t in ipairs({ c.icon, c.icon2 }) do
-        t:ClearAnchors()
-        t:SetAnchor(TOPLEFT, c, TOPLEFT, pad, pad)
-        t:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -pad, -pad)
-    end
-    if not a then
+    local key = HUD.WeaponIcons(pair)
+    if not key then
         -- sin dato ahora mismo: se conserva lo que ya se mostraba, salvo que
         -- de verdad no haya armas equipadas en ese par
         local m, o = PairSlots(pair)
-        if c.lastIcon and (HasWorn(m) or HasWorn(o)) then
-            a, b = c.lastIcon, c.lastIcon2
-        end
+        if c.lastIcon and (HasWorn(m) or HasWorn(o)) then key = c.lastIcon end
     end
-    c.lastIcon, c.lastIcon2 = a, b
+    c.lastIcon = key
     -- estado propio: IsHidden() del juego también dice "oculto" cuando la
     -- ventana padre lo está (al abrir el inventario), y no sirve para decidir
-    c.hasIcon = a ~= nil
-    c.icon:SetHidden(not a)
-    if a then c.icon:SetTexture(a) end
-    c.icon2:SetHidden(not b)
-    if b then c.icon2:SetTexture(b) end
+    c.hasIcon = key ~= nil
+    c.icon:SetHidden(not key)
+    if key then PlaceWeaponIcon(c, key) end
 end
 
 -- Solo el icono del arma activa (rápido y aislado: si otra parte falla, este
@@ -859,7 +892,9 @@ UpdateBackBarRaw = function()
     SetWeaponBox(r.weapon, OtherPair(ActivePair()))
     if not any and r.weapon.hasIcon then any = true end
     local ours = s.moveActionBar
-    r:SetHidden(not (ours and s.backBar ~= false and any))
+    local hide = not (ours and s.backBar ~= false and any)
+    r:SetHidden(hide)
+    r.weapon:SetHidden(hide)
     if not (HUD.swap and HUD.swap.t0) then r:SetScale(1); r:SetAlpha(1) end
     HUD.RefreshWeaponBox()
 end
@@ -872,21 +907,28 @@ function HUD.LayoutBackBar()
     local bsz = math.floor(sz * BACK_SCALE + 0.5)
     local busz = math.floor(usz * BACK_SCALE + 0.5)
     local bgap = math.max(2, math.floor(gap * BACK_SCALE + 0.5))
-    local W = bsz * 6 + bgap * 6 + bgap + busz
+    local bww = math.floor(bsz * WB_RATIO + 0.5)
+    local W = bww + bsz * 5 + bgap * 6 + bgap + busz
     r:SetDimensions(W, math.max(bsz, busz))
     r.baseX = HUD.rowCenterX or 0
     r:ClearAnchors()
     r:SetAnchor(BOTTOM, h, TOP, r.baseX, -BACK_GAP)
-    -- caja del arma inactiva, luego 5 habilidades y la definitiva
-    r.weapon:SetDimensions(bsz, bsz)
+    -- caja del arma inactiva, luego 5 habilidades y la definitiva. La caja va
+    -- fuera de la fila (fija en su sitio): no se mueve ni se encoge con la
+    -- animación del cambio de barra
+    r.weapon:SetDimensions(bww, bsz)
     r.weapon:ClearAnchors()
-    r.weapon:SetAnchor(BOTTOMLEFT, r, BOTTOMLEFT, 0, 0)
-    local prev = r.weapon
+    r.weapon:SetAnchor(BOTTOMLEFT, h, TOP, r.baseX - W / 2, -BACK_GAP)
+    local prev
     for i, c in ipairs(r.slots) do
         local d = (i == 6) and busz or bsz
         c:SetDimensions(d, d)
         c:ClearAnchors()
-        c:SetAnchor(BOTTOMLEFT, prev, BOTTOMRIGHT, (i == 6) and bgap * 2 or bgap, 0)
+        if prev then
+            c:SetAnchor(BOTTOMLEFT, prev, BOTTOMRIGHT, (i == 6) and bgap * 2 or bgap, 0)
+        else
+            c:SetAnchor(BOTTOMLEFT, r, BOTTOMLEFT, bww + bgap, 0)
+        end
         c.icon:ClearAnchors()
         c.icon:SetAnchor(TOPLEFT, c, TOPLEFT, 1, 1)
         c.icon:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -1, -1)
@@ -897,22 +939,21 @@ function HUD.LayoutBackBar()
     if wb then
         local t = s.iconBorder or 2
         local inPx = (first and IconInset(first, SlotObj(3)) or 0) * sz
-        local isz = math.floor(sz - 2 * inPx + 0.5)
-        wb:SetDimensions(isz, isz)
+        -- 56 px de alto por cada 46 del marco de las habilidades; forma de
+        -- New World (88:46). Crece hacia el hueco junto a las barras: la fila
+        -- de habilidades se queda donde estaba en 1.4.1
+        local fh = math.floor(sz - 2 * inPx + 2 * t + 0.5)
+        local wh = math.floor(fh * WB_GROW + 0.5)
+        local ww = math.floor(wh * WB_RATIO + 0.5)
+        wb:SetDimensions(ww, wh)
+        HUD.firstIn, HUD.wbW = inPx, ww
+        HUD.wbReserve = math.floor(fh * WB_RATIO + 0.5) + WB_RESERVE
         -- anclado a NUESTRO contenedor (no al botón del juego, que el juego
-        -- recoloca al abrir y cerrar ventanas)
-        HUD.wbX, HUD.wbY = inPx - (gap + 2 * t), -KEY_ROOM - inPx
+        -- recoloca al abrir y cerrar ventanas): 6 px antes del marco de la
+        -- habilidad 1 y alineado arriba con los marcos
+        HUD.wbX, HUD.wbY = inPx - t - WB_GAP, -KEY_ROOM - inPx + t + (wh - fh)
         HUD.AnchorWeaponBox()
-        -- mismo marco que las habilidades (por fuera, mismo grosor), hijo del
-        -- propio cuadro para que nunca quede un marco suelto
-        local e = wb.edges or {}
-        if #e == 4 then
-            for _, edge in ipairs(e) do edge:ClearAnchors(); edge:SetHidden(t <= 0) end
-            e[1]:SetAnchor(BOTTOMLEFT, wb, TOPLEFT, -t, 0);     e[1]:SetAnchor(BOTTOMRIGHT, wb, TOPRIGHT, t, 0);   e[1]:SetHeight(t)
-            e[2]:SetAnchor(TOPLEFT, wb, BOTTOMLEFT, -t, 0);     e[2]:SetAnchor(TOPRIGHT, wb, BOTTOMRIGHT, t, 0);   e[2]:SetHeight(t)
-            e[3]:SetAnchor(TOPRIGHT, wb, TOPLEFT, 0, 0);        e[3]:SetAnchor(BOTTOMRIGHT, wb, BOTTOMLEFT, 0, 0); e[3]:SetWidth(t)
-            e[4]:SetAnchor(TOPLEFT, wb, TOPRIGHT, 0, 0);        e[4]:SetAnchor(BOTTOMLEFT, wb, BOTTOMRIGHT, 0, 0); e[4]:SetWidth(t)
-        end
+        if wb.lastIcon then PlaceWeaponIcon(wb, wb.lastIcon) end
     end
     HUD.UpdateBackBar()
 end
@@ -931,8 +972,7 @@ function HUD.DiagWeapon()
     local function add(k, v) out[#out + 1] = k .. "=" .. tostring(v) end
     if not wb then return { "sin icono de arma" } end
     add("par", ActivePair())
-    local a, b = HUD.WeaponIcons(ActivePair())
-    add("icono", a and a:match("([^/]+)%.dds$")); add("cruzado", b ~= nil)
+    add("icono", HUD.WeaponIcons(ActivePair()))
     local function own(c) if c.IsControlHidden then return c:IsControlHidden() end return c:IsHidden() end
     add("oculto", own(wb)); add("conIcono", wb.hasIcon)
     add("alfa", wb:GetAlpha()); add("escala", wb.GetScale and wb:GetScale())
@@ -1007,18 +1047,18 @@ local function SwapStep()
     swap.dy = -swap.rise * (1 - e)
     ApplyActiveOffset()
     SetActiveAlpha(0.35 + 0.65 * e)
-    -- icono del arma
-    local wb = HUD.weaponBox
-    if wb then
-        wb:SetScale(1 + 0.30 * (1 - e))
-        wb:SetAlpha(0.2 + 0.8 * e)
-    end
+    -- recuadros del arma: fijos; solo el icono nuevo aparece con un fundido
+    local wb, bw = HUD.weaponBox, r.weapon
+    local fe = math.min(1, math.max(0, (now - swap.t0) / ICON_FADE_MS))
+    if wb then wb.icon:SetAlpha(0.25 + 0.75 * fe) end
+    if bw then bw.icon:SetAlpha(0.25 + 0.75 * fe) end
     if p >= 1 then
         swap.t0, swap.dy = nil, 0
         r:SetScale(1); r:SetAlpha(1)
         ApplyActiveOffset()
         SetActiveAlpha(1)
-        if wb then wb:SetScale(1); wb:SetAlpha(1) end
+        if wb then wb.icon:SetAlpha(1) end
+        if bw then bw.icon:SetAlpha(1) end
         EVENT_MANAGER:UnregisterForUpdate("NWUIC_HUD_Swap")
     end
 end
@@ -1134,6 +1174,8 @@ function HUD.LayoutAbilities()
     if x > 0 then
         h:SetWidth(x)
         local vl, vr = (firstIn or 0) - t, x - lastIn + t
+        -- el bloque visible empieza en el recuadro del arma (si se muestra)
+        if s.weaponIcon ~= false and HUD.wbW then vl = vl - WB_GAP - HUD.wbW end
         HUD.rowCenterX = (vl + vr) / 2 - x / 2
     end
     HideSwapArrow()
@@ -1287,7 +1329,7 @@ function HUD.LayoutConsumables()
     local h = HUD.consumables
     if not h then return end
     local n = s.consumablesEnabled and s.consumableCount or 0
-    local sz, gap, cur = s.consumableSize, 6, s.quickslotSize
+    local sz, gap, cur = s.consumableSize, 4, s.quickslotSize
     local rowW = math.max(1, n * (sz + gap) - gap)
     local W = math.max(rowW, cur)
     h:SetDimensions(W, cur + 6 + sz + 4 + KEY_ROOM)
@@ -1392,9 +1434,10 @@ function HUD.LayoutBars()
     g.back:SetAnchor(TOPLEFT, g, TOPLEFT, -2, -2)
     g.back:SetAnchor(BOTTOMRIGHT, g, BOTTOMRIGHT, 2, 2)
 
-    NWUI.SetColor(hp.fill, FILL.health)
-    NWUI.SetColor(mag.fill, FILL.magicka)
-    NWUI.SetColor(sta.fill, s.staminaColor == "eso" and FILL.stamina_eso or FILL.stamina_nw)
+    -- paleta elegida en Ajustes (el texto de las barras no cambia)
+    NWUI.SetColor(hp.fill, NWUI.BarFill("health"))
+    NWUI.SetColor(mag.fill, NWUI.BarFill("magicka"))
+    NWUI.SetColor(sta.fill, NWUI.BarFill("stamina"))
     for _, b in pairs(bars) do RenderBar(b) end
     HUD.LayoutXP()
 end
@@ -1477,7 +1520,7 @@ function HUD.Init()
     HUD.abilities = WM:CreateControl("NWUIC_HUD_Abilities", tlw, CT_CONTROL)
     -- barra inactiva (arriba) e icono del arma activa (a la izquierda)
     local back = WM:CreateControl("NWUIC_HUD_BackBar", tlw, CT_CONTROL)
-    back.weapon = WeaponBox(back, "NWUIC_HUD_BackWeapon")
+    back.weapon = WeaponBox(tlw, "NWUIC_HUD_BackWeapon", ZONE_BACK)
     back.slots = {}
     for i = 1, 6 do
         local c = CreateBackSlot(back, i)
@@ -1486,7 +1529,7 @@ function HUD.Init()
         back.slots[i] = c
     end
     HUD.backRow = back
-    HUD.weaponBox = WeaponBox(tlw, "NWUIC_HUD_Weapon")
+    HUD.weaponBox = WeaponBox(tlw, "NWUIC_HUD_Weapon", ZONE_ACTIVE)
     HUD.activeSweeps = {}
 
     -- Consumibles
@@ -1522,14 +1565,17 @@ function HUD.Init()
         HUD.LayoutAll()
     end)
     local m2 = NWUI.RegisterMovable(HUD.abilities, "hud_abilities", function(c)
-        c:SetAnchor(BOTTOMLEFT, HUD.barsGroup, BOTTOMRIGHT, 62, KEY_ROOM)
+        -- misma posición que en 1.4.1 (32 px + recuadro de 88 + 8); el
+        -- recuadro, ahora más grande, ocupa parte de ese hueco
+        local t = NWUI.sv.hud.iconBorder or 2
+        c:SetAnchor(BOTTOMLEFT, HUD.barsGroup, BOTTOMRIGHT, SIDE_GAP + (HUD.wbReserve or 96) + t - (HUD.firstIn or 0), KEY_ROOM)
     end, NWUI.T("h_abil"), false, function(delta)
         Resize("abilitySize", delta, 30, 96, 2)
-        NWUI.sv.hud.ultSize = NWUI.sv.hud.abilitySize + 6
+        NWUI.sv.hud.ultSize = NWUI.sv.hud.abilitySize
         HUD.LayoutAll()
     end)
     local m3 = NWUI.RegisterMovable(cons, "hud_consumables", function(c)
-        c:SetAnchor(BOTTOMRIGHT, HUD.barsGroup, BOTTOMLEFT, -30, KEY_ROOM)
+        c:SetAnchor(BOTTOMRIGHT, HUD.barsGroup, BOTTOMLEFT, -SIDE_GAP, KEY_ROOM)
     end, NWUI.T("h_cons"), false, function(delta, shift)
         if shift then Resize("quickslotSize", delta, 30, 90, 2) else Resize("consumableSize", delta, 26, 80, 2) end
         HUD.LayoutAll()

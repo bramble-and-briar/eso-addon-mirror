@@ -67,7 +67,7 @@ local strings = {
     RESEARCH_JEWELRY = "Jewelry",
     RESEARCH_SELECT_ALL = "Select all",
     RESEARCH_PRIORITY = "Research priority",
-    RESEARCH_PRIORITY_TOOLTIP = "In order checks the options from top to bottom: the ring on the left, then the necklace on the right. Shortest research time prioritizes the available item whose trait will finish sooner.",
+    RESEARCH_PRIORITY_TOOLTIP = "In order checks the options from top to bottom: the item on the left, then the item on the right. Shortest research time prioritizes the available item whose trait will finish sooner.",
     RESEARCH_PRIORITY_SEQUENCE = "In order",
     RESEARCH_PRIORITY_SHORTEST = "Shortest research time",
 }

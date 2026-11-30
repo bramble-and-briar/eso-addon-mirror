@@ -15,23 +15,23 @@
             </OnInitialized>
             <Controls>
                 <Label name="$(parent)Name" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepadCondensed25" maxLineCount="1">
-                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_NAME_WIDTH" />
+                    <Dimensions x="270" />
                     <Anchor point="LEFT" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                 </Label>
                 <Label name="$(parent)ObtainableItems" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepadCondensed22" verticalAlignment="CENTER" maxLineCount="1">
-                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_OBTAINABLEITEMS_WIDTH" />
+                    <Dimensions x="280" />
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$(parent)Name" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                 </Label>
                 <Label name="$(parent)SetType" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepadCondensed25" verticalAlignment="CENTER" maxLineCount="1">
-                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_SETTYPE_WIDTH" />
+                    <Dimensions x="130" />
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$(parent)ObtainableItems" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                 </Label>
                 <Label name="$(parent)Source" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepadCondensed22" verticalAlignment="CENTER" maxLineCount="1">
-                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_SOURCE_WIDTH" />
+                    <Dimensions x="330" />
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$(parent)SetType" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                 </Label>
                 <Label name="$(parent)DLC" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepadCondensed25" verticalAlignment="CENTER" maxLineCount="1">
-                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_DLC_WIDTH" />
+                    <Dimensions x="180" />
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$(parent)Source" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                 </Label>
             </Controls>			
@@ -48,7 +48,7 @@
                             <Controls>
 							
                                 <Control name="$(parent)Name" inherits="ZO_GamepadInteractiveFilterHeader" font="ZoFontGamepadCondensed27" >
-                                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_NAME_WIDTH" />
+                                    <Dimensions x="270" />
                                     <Anchor point="TOPLEFT" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                                     <OnInitialized>
                                         local headerName = GetString(KELA_SETSLIST_HEADER_NAME)
@@ -58,7 +58,7 @@
                                 </Control>
 								
                                 <Control name="$(parent)ObtainableItems" inherits="ZO_GamepadInteractiveFilterHeader" font="ZoFontGamepadCondensed27" >
-                                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_OBTAINABLEITEMS_WIDTH" />
+                                    <Dimensions x="280" />
                                     <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" relativeTo="$(parent)Name" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                                     <OnInitialized>
                                         local headerName = GetString(KELA_SETSLIST_HEADER_OBTAINABLEITEMS)
@@ -68,7 +68,7 @@
                                 </Control>
 																
                                 <Control name="$(parent)SetType" inherits="ZO_GamepadInteractiveFilterHeader" font="ZoFontGamepadCondensed27" >
-                                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_SETTYPE_WIDTH" />
+                                    <Dimensions x="130" />
                                     <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" relativeTo="$(parent)ObtainableItems" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                                     <OnInitialized>
                                         local headerName = GetString(KELA_SETSLIST_HEADER_SETTYPE)
@@ -78,7 +78,7 @@
                                 </Control>
 
                                 <Control name="$(parent)Source" inherits="ZO_GamepadInteractiveFilterHeader" font="ZoFontGamepadCondensed27" >
-                                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_SOURCE_WIDTH" />
+                                    <Dimensions x="330" />
                                     <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" relativeTo="$(parent)SetType" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                                     <OnInitialized>
                                         local headerName = GetString(KELA_SETSLIST_HEADER_DROPZONE)
@@ -88,7 +88,7 @@
                                 </Control>
 
                                 <Control name="$(parent)DLC" inherits="ZO_GamepadInteractiveFilterHeader" font="ZoFontGamepadCondensed27" >
-                                    <Dimensions x="KELA_GAMEPAD_SETS_LIST_DLC_WIDTH" />
+                                    <Dimensions x="180" />
                                     <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" relativeTo="$(parent)Source" offsetX="ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING" />
                                     <OnInitialized>
                                         local headerName = GetString(KELA_SETSLIST_HEADER_DLC)

@@ -1,13 +1,14 @@
-GridBagsRecipeGatherUI = {}
-local U=GridBagsRecipeGatherUI
-local Q,R,P=GridBagsRecipeGather,GridBagsRouting,GridBagsRoutingUI
+local GridBags = GridBags
+GridBags.RecipeGatherUI = {}
+local U=GridBags.RecipeGatherUI
+local Q,R,P=GridBags.RecipeGather,GridBags.Routing,GridBags.RoutingUI
 
 function U:Close()
     if self.window then self.window:SetHidden(true);self.batches:LoseFocus();self.search:LoseFocus()end
     if self.ownsPause then self.ownsPause=false;P.editingSession=false;R:Notify()end
 end
 function U:Show(list,index,batches)
-    GridBags:ReleaseSearchFocus();P:Close();GridBagsCraftingUI:Close();GridBagsToolsUI:Close();GridBagsDeliveryUI:Close();GridBagsProtectionUI:Close();GridBagsGoldUI:Close();self:Close()
+    GridBags:ReleaseSearchFocus();P:Close();GridBags.CraftingUI:Close();GridBags.ToolsUI:Close();GridBags.DeliveryUI:Close();GridBags.ProtectionUI:Close();GridBags.GoldUI:Close();self:Close()
     self.allowCrafting=not GridBags:IsActive();self.ownsPause=true;P.editingSession=true
     self.list,self.index=list,index;self.page=0;self.mode="needs";self.draft=nil
     self.batches:SetText(tostring(batches and math.max(1,batches)or 1));self.search:SetText("")
@@ -121,7 +122,7 @@ function U:AttachNative()
             if not control.gridBagsGatherButton then
                 control.gridBagsGatherButton=P.MakeButton(control,"G",0,0,28,function(c)self:Show(c.recipeList,c.recipeIndex,1)end)
                 control.gridBagsGatherButton:ClearAnchors();control.gridBagsGatherButton:SetAnchor(RIGHT,control,RIGHT,-2,0)
-                GridBagsHelp:Bind(control.gridBagsGatherButton,"Gather ingredients for this specific learned CraftStore recipe. Shows requirements and source proposals first; does not craft or authorize transfers until confirmed.")
+                GridBags.Help:Bind(control.gridBagsGatherButton,"Gather ingredients for this specific learned CraftStore recipe. Shows requirements and source proposals first; does not craft or authorize transfers until confirmed.")
             end
             local button=control.gridBagsGatherButton;button.recipeList,button.recipeIndex=list,index
             local known=GetRecipeInfo(list,index);button:SetHidden(not known)
@@ -153,10 +154,13 @@ function U:Initialize()
     end)
     self.confirm=P.MakeButton(self.window,"Confirm selected transfers",660,600,360,function()self:Confirm()end)
     self.status=P.MakeLabel(self.window,"",20,650,1000,"ZoFontGameSmall");self.status:SetDimensions(1000,90)
-    GridBagsHelp:Bind(self.confirm,"Explicitly approve only included source stacks and named quantities. Rechecks the recipe and availability before saving. Sources offline wait for their bank visits; no crafting or item use is triggered.")
-    GridBagsHelp:Bind(self.batches,"Number of recipe crafting batches, not the number of output items after crafting passives. Ingredient needs are multiplied by this value. Refresh after changing it.")
+    GridBags.Help:Bind(self.confirm,"Explicitly approve only included source stacks and named quantities. Rechecks the recipe and availability before saving. Sources offline wait for their bank visits; no crafting or item use is triggered.")
+    GridBags.Help:Bind(self.batches,"Number of recipe crafting batches, not the number of output items after crafting passives. Ingredient needs are multiplied by this value. Refresh after changing it.")
     self:AttachNative()
-    if EVENT_CRAFTING_STATION_INTERACT then EVENT_MANAGER:RegisterForEvent("GridBagsGather",EVENT_CRAFTING_STATION_INTERACT,function()self:AttachNative();Q:RefreshProofs()end)end
-    if EVENT_END_CRAFTING_STATION_INTERACT then EVENT_MANAGER:RegisterForEvent("GridBagsGather",EVENT_END_CRAFTING_STATION_INTERACT,function()self:Close()end)end
+    EVENT_MANAGER:RegisterForEvent("GridBagsGather", EVENT_CRAFTING_STATION_INTERACT, function()
+        self:AttachNative()
+        Q:RefreshProofs()
+    end)
+    EVENT_MANAGER:RegisterForEvent("GridBagsGather", EVENT_END_CRAFTING_STATION_INTERACT, function() self:Close() end)
     EVENT_MANAGER:RegisterForEvent("GridBagsGather",EVENT_PLAYER_ACTIVATED,function()Q:RefreshProofs();self:AttachNative()end)
 end

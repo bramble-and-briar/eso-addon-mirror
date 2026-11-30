@@ -1,5 +1,5 @@
-KPUI_GamepadTooltip = {}
-local colors = kpuiConst.Colors
+local KPUI_GamepadTooltip = {}
+local colors = KelaPadUI.Const.Colors
 
 
 local function LayoutFunction(self, tooltipType, ...)
@@ -45,14 +45,19 @@ KPUI_GamepadTooltip.metaTable =
     end,
 }
 
-KPUI_GAMEPAD_RIGHT_TOOLTIP = "KPUI_GAMEPAD_RIGHT_TOOLTIP"
-KPUI_GAMEPAD_TRADING_TOOLTIP = "KPUI_GAMEPAD_TRADING_TOOLTIP"
-KPUI_GAMEPAD_COMPARE_TOOLTIP = "KPUI_GAMEPAD_COMPARE_TOOLTIP"
-KPUI_GAMEPAD_COMPARE_TOOLTIP2 = "KPUI_GAMEPAD_COMPARE_TOOLTIP2"
-KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP = "KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP"
+-- Tooltip types: the keys of KelaPadUI.GamepadTooltips.tooltips.
+KelaPadUI.TooltipType = {
+    RIGHT = "KPUI_GAMEPAD_RIGHT_TOOLTIP",
+    TRADING = "KPUI_GAMEPAD_TRADING_TOOLTIP",
+    COMPARE = "KPUI_GAMEPAD_COMPARE_TOOLTIP",
+    COMPARE2 = "KPUI_GAMEPAD_COMPARE_TOOLTIP2",
+    LEFT_DIALOG = "KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP",
+}
 
-KPUI_GAMEPAD_TOOLTIP_NORMAL_BG = 1
-KPUI_GAMEPAD_TOOLTIP_DARK_BG = 2
+KelaPadUI.TooltipBackground = {
+    NORMAL = 1,
+    DARK = 2,
+}
 
 function KPUI_GamepadTooltip:New(...)
     local gamepadTooltip = {}
@@ -67,11 +72,11 @@ function KPUI_GamepadTooltip:Initialize(control, dialogControl)
     self.tooltips = {}
 
     local AUTO_SHOW_BG = true
-    self:InitializeTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, self.control, "Right", AUTO_SHOW_BG, LEFT)
-    self:InitializeTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP, self.control, "Trading", AUTO_SHOW_BG, RIGHT)
-    self:InitializeTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP, self.control, "Compare", AUTO_SHOW_BG, LEFT)
-    self:InitializeTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2, self.control, "Compare2", AUTO_SHOW_BG, LEFT)
-    self:InitializeTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP, self.dialogControl, "Left", AUTO_SHOW_BG, RIGHT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.RIGHT, self.control, "Right", AUTO_SHOW_BG, LEFT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.TRADING, self.control, "Trading", AUTO_SHOW_BG, RIGHT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.COMPARE, self.control, "Compare", AUTO_SHOW_BG, LEFT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.COMPARE2, self.control, "Compare2", AUTO_SHOW_BG, LEFT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.LEFT_DIALOG, self.dialogControl, "Left", AUTO_SHOW_BG, RIGHT)
 end
 
 function KPUI_GamepadTooltip:InitializeTooltip(tooltipType, baseControl, prefix, autoShowBg, scrollIndicatorSide)
@@ -90,10 +95,10 @@ function KPUI_GamepadTooltip:InitializeTooltip(tooltipType, baseControl, prefix,
     local darkBgFragment = ZO_FadeSceneFragment:New(darkBgControl, true)
     darkBgControl:SetAnchorFill(control)
 
-    local needBG = KPUI_GAMEPAD_TOOLTIP_NORMAL_BG
-    if tooltipType == KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP then needBG = KPUI_GAMEPAD_TOOLTIP_DARK_BG end
-    if tooltipType == KPUI_GAMEPAD_COMPARE_TOOLTIP then needBG = KPUI_GAMEPAD_TOOLTIP_DARK_BG end
-    if tooltipType == KPUI_GAMEPAD_COMPARE_TOOLTIP2 then needBG = KPUI_GAMEPAD_TOOLTIP_DARK_BG end
+    local needBG = KelaPadUI.TooltipBackground.NORMAL
+    if tooltipType == KelaPadUI.TooltipType.LEFT_DIALOG then needBG = KelaPadUI.TooltipBackground.DARK end
+    if tooltipType == KelaPadUI.TooltipType.COMPARE then needBG = KelaPadUI.TooltipBackground.DARK end
+    if tooltipType == KelaPadUI.TooltipType.COMPARE2 then needBG = KelaPadUI.TooltipBackground.DARK end
 
     self.tooltips[tooltipType] =
     {
@@ -172,9 +177,9 @@ end
 
 function KPUI_GamepadTooltip:GetTooltipBgFragment(tooltipType)
     local info = self:GetTooltipInfo(tooltipType)
-    if info.bgType == KPUI_GAMEPAD_TOOLTIP_NORMAL_BG then
+    if info.bgType == KelaPadUI.TooltipBackground.NORMAL then
         return info.bgFragment
-    elseif info.bgType == KPUI_GAMEPAD_TOOLTIP_DARK_BG then
+    elseif info.bgType == KelaPadUI.TooltipBackground.DARK then
         return info.darkBgFragment
     end
 end
@@ -189,34 +194,9 @@ function KPUI_GamepadTooltip:GetTooltipInfo(tooltipType)
 end
 
 function KPUI_GamepadTooltip_OnInitialized(control, dialogControl)
-    KPUI_GAMEPAD_TOOLTIPS = KPUI_GamepadTooltip:New(control, dialogControl)
+    KelaPadUI.GamepadTooltips = KPUI_GamepadTooltip:New(control, dialogControl)
 end
 
-
-local KELA_FIRST_CALL_RECOLOR_BONUSES = true
-
-local KELA_RECOLOR_BONUS = ""
-local KELA_RECOLOR_BONUS_PERCENT = ""
-local KELA_RECOLOR_BONUS_INACTIVE = ""
-local KELA_RECOLOR_BONUS_INACTIVE_PERCENT = ""
-
--- highlight numbers in bonus descriptions
-function kelaReColorDescription(activateBonus)
-	if KELA_FIRST_CALL_RECOLOR_BONUSES then
-		KELA_RECOLOR_BONUS = GetString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS)
-		KELA_RECOLOR_BONUS_PERCENT = GetString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_PERCENT)
-		KELA_RECOLOR_BONUS_INACTIVE = GetString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE)
-		KELA_RECOLOR_BONUS_INACTIVE_PERCENT = GetString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE_PERCENT)
-		KELA_FIRST_CALL_RECOLOR_BONUSES = false
-	end
-	if activateBonus then 
-		SafeAddString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE, KELA_RECOLOR_BONUS, 2)
-		SafeAddString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE_PERCENT, KELA_RECOLOR_BONUS_PERCENT, 1) 
-	else
-		SafeAddString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE, KELA_RECOLOR_BONUS_INACTIVE, 2)
-		SafeAddString(SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE_PERCENT, KELA_RECOLOR_BONUS_INACTIVE_PERCENT, 1) 
-	end
-end
 
 function ZO_Tooltip:LayoutDescriptionTooltip(title, desc)
     self:AddLine(title, self:GetStyle("title"))
@@ -228,7 +208,7 @@ end
 function ZO_Tooltip:LayoutItemStatComparisonItemLink(itemLink, comparisonSlot)
  	
 	local name = colors.COLOR_WHITE:Colorize(string.upper(GetString("SI_EQUIPSLOT", comparisonSlot)))
-	self:AddLine(name, self:GetStyle("title"), {fontSize = KELA_TOOLTIPS_FONT_BIG, customSpacing = 0, childSpacing = 30})
+	self:AddLine(name, self:GetStyle("title"), {fontSize = KelaPadUI.TooltipSize.FONT_BIG, customSpacing = 0, childSpacing = 30})
 	
 	local statDeltaLookup = ZO_GetStatDeltaLookupFromItemComparisonReturns(CompareItemLinkToCurrentlyEquipped(itemLink, comparisonSlot))
     for _, statGroup in ipairs(ZO_INVENTORY_STAT_GROUPS) do
@@ -270,9 +250,9 @@ end
 function ZO_Tooltip:LayoutSetTooltip(data)
 	
 	
-	if KELA_SETS_LIST.comparedSetData ~= false then 
+	if KelaPadUI.SetsList.comparedSetData ~= false then 
 
-		local comparedData = KELA_SETS_LIST.comparedSetData
+		local comparedData = KelaPadUI.SetsList.comparedSetData
 		local bodySection2 = self:AcquireSection(self:GetStyle("bodySection"))	
 		local name2 = colors.COLOR_WHITE:Colorize(string.upper(comparedData.setName))
 		if name2 then bodySection2:AddLine(name2, self:GetStyle("title")) end

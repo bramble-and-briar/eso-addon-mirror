@@ -1,74 +1,39 @@
 local ME = MyExtras
+local Lib = LibUser562
 
 --------------------------------------------------
 -- Whats New
 --------------------------------------------------
-local DIALOG_NAME = "MYEXTRAS_WHATS_NEW"
-local EVENT_NAME  = ME.name .. "_WhatsNew"
+local DELAY_SECONDS = 15
+
+local function Message()
+    local name = ME:Accent("MyExtras")
+    local every = Lib.Warning("EVERY")
+    local broadcast = Lib.Warning("LibGroupBroadcast")
+    return "All your " .. name .. " settings were " .. Lib.Warning("reset to default") .. " in this update, including positions and sizes. "
+        .. "Turn your features back on and move them where you want them."
+        .. "\n\n" .. name .. " has " .. Lib.Warning("A LOT") .. " of features. To learn them:"
+        .. "\n1. Open the main menu and choose " .. name .. ". It's right above Add-Ons."
+        .. "\n2. Highlight " .. every .. " category and read its details."
+        .. "\n3. Open " .. every .. " category and submenu, highlight " .. every .. " setting and read its details."
+        .. "\n\nThe details explain everything."
+        .. "\n\n" .. name .. " only needs " .. Lib.Warning("LibUser562") .. ". If you have other add-ons that do the same things, like group frames or a DPS meter, "
+        .. "please turn them off or uninstall them so they don't clash."
+        .. "\n\nGroup Sharing only works with group members who also have " .. name .. " with Group Sharing on. "
+        .. "It can't work while " .. broadcast .. " is on. Your group won't see your ultimate, magicka, stamina or DPS, and you won't see theirs. "
+        .. "Everything else still works."
+        .. "\n\nYou shouldn't need " .. broadcast .. " anymore. Turning it off also turns off the add-ons that need it. "
+        .. "If you still need it for an add-on, message me and tell me which one."
+        .. "\n\nSome features haven't been fully tested yet, so if you run into any issues or have suggestions, please let me know."
+        .. "\n\nXbox: " .. Lib.CONTACT.xbox .. "\nDiscord: " .. Lib.CONTACT.discord .. " (the period is part of the name)"
+end
 
 ME.whatsNew = {
-    version = "7.6",
-    title   = "MyExtras " .. MyExtras.version,
+    version = "15.2",
     heading = "What's New",
-    message = "A lot of new features have been added! Please go through all of the settings so you don't miss anything."
-           .. "\n\nSome of these haven't been fully tested yet, so if you run into any issues or have any suggestions, please let me know."
-           .. "\n\nXbox: user562\nDiscord: user562. (the period is part of the name)",
+    message = Message,
+    delay   = DELAY_SECONDS,
+    onlyConfirm = true,
 }
 
-local registered = false
-
-local function MarkSeen()
-    local sv = ME.savedVariables
-    if sv then sv.whatsNewSeen = ME.whatsNew.version end
-end
-
-local function RegisterDialog()
-    if registered or not ZO_Dialogs_RegisterCustomDialog then return end
-    ZO_Dialogs_RegisterCustomDialog(DIALOG_NAME, {
-        canQueue   = true,
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS and GAMEPAD_DIALOGS.BASIC },
-        title      = { text = function() return ME.whatsNew.title end },
-        mainText   = { text = function() return ME.whatsNew.message end },
-        buttons    = {
-            { keybind = "DIALOG_PRIMARY", text = SI_OK, callback = MarkSeen },
-        },
-    })
-    registered = true
-end
-
-function ME:ShowWhatsNew()
-    local panel = self.settingsPanel
-    if panel and panel.ShowNotice then
-        local shown = panel:ShowNotice({
-            heading = self.whatsNew.heading,
-            text    = self.whatsNew.message,
-            onClose = MarkSeen,
-        })
-        if shown then return end
-    end
-    RegisterDialog()
-    if ZO_Dialogs_ShowGamepadDialog then
-        ZO_Dialogs_ShowGamepadDialog(DIALOG_NAME)
-    elseif ZO_Dialogs_ShowPlatformDialog then
-        ZO_Dialogs_ShowPlatformDialog(DIALOG_NAME)
-    elseif ZO_Dialogs_ShowDialog then
-        ZO_Dialogs_ShowDialog(DIALOG_NAME)
-    end
-end
-
-function ME:WhatsNewCheck()
-    local info = self.whatsNew
-    local sv = self.savedVariables
-    if not sv or type(info.version) ~= "string" or info.version == "" then return end
-    if self.freshInstall then
-        MarkSeen()
-        return
-    end
-    if sv.whatsNewSeen == info.version then return end
-    self:ShowWhatsNew()
-end
-
-EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, function()
-    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED)
-    ME:WhatsNewCheck()
-end)
+ME:StartWhatsNew()

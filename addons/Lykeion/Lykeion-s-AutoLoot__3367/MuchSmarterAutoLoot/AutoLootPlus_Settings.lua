@@ -171,7 +171,6 @@ local defaults = {
         jewelryIntricate = "always loot",
         intricateAutoDecon = false,
         companionGears = "always loot",
-        craftedGears = "always loot",
         weapons = "never loot",
         armors = "never loot",
         jewelry = "never loot",
@@ -1535,19 +1534,6 @@ function Settings.Initialize(args)
                     type = "header",
                     name = "|c999999 / " .. GetString(MSAL_GENERAL_GEARS) .. "|r",
                     width = "full"
-                },
-                                {
-                    type = "dropdown",
-                    name = GetString(MSAL_CRAFTED_GEARS),
-                    choices = booleanChoices,
-                    choicesValues = booleanChoicesValues,
-                    getFunc = function()
-                        return db.filters.craftedGears
-                    end,
-                    setFunc = function(value)
-                        db.filters.craftedGears = value
-                    end,
-                    default = defaults.filters.craftedGears
                 },
                 {
                     type = "dropdown",

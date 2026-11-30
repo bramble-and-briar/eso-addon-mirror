@@ -1,18 +1,17 @@
 MuchSmarterAutoLoot = MuchSmarterAutoLoot or {}
 local MSAL = MuchSmarterAutoLoot
-MSAL.version = "8.3.12"
-MSAL.addonVersion = 80312
+MSAL.version = "8.3.13"
+MSAL.addonVersion = 80313
 MSAL.author = "Lykeion"
 
 local MSAL_NEVER_3RD_PARTY_WARNING = "msal_never_3rd_party_warning"
 local MSAL_AUTOLOOT_CONFLICT = "msal_autoloot_conflict"
 local MSAL_AUTOLOOT_DISABLE = "msal_autoloot_disable"
 local MSAL_AUTOLOOT_DISMISS = "msal_autoloot_dismiss"
-local chatboxPrefix = ZO_IsConsoleOrGameCoreUI() and
+local CHATBOX_PREFIX = ZO_IsConsoleOrGameCoreUI() and
     "|c345e88[|r|c44637fA|r|c81785bL|r|cbf8c37+|r|cce912e] " or
     "|c345e88[|r|c44637fA|r|c536876u|r|c626d6dt|r|c727264o|r|c81785bL|r|c917d52o|r|ca08249o|r|caf8740t|r|cbf8c37+|r|cce912e] "
 local chatboxLogColor = "|cce912e"
-local CHAT_MESSAGE_MAX = 500
 local WM = GetWindowManager()
 local LAM2 = LibAddonMenu2
 local LCK = LibCharacterKnowledge
@@ -240,96 +239,32 @@ local function DedupeItems(items)
     for _, item in ipairs(items) do
         local count = quantity[item]
         if count then
-            result[#result + 1] = count > 1 and (item .. " * " .. count) or item
+            local stackable = GetItemLinkItemId(item) ~= 0 and IsItemLinkStackable(item)
+            result[#result + 1] = count > 1 and not stackable and (item .. " * " .. count) or item
             quantity[item] = nil
         end
     end
     return result
 end
 
-local function GetLogItemLinks(text)
-    local links, pos = {}, 1
-    while pos <= #text do
-        local nextPos = #text + 1
-        local markup = string.sub(text, pos, pos + 1)
-        if markup == "|H" then
-            local linkEnd = string.find(text, "|h|h", pos, true)
-            if linkEnd then
-                nextPos = linkEnd + 4
-            end
-        elseif markup == "|t" then
-            local iconEnd = string.find(text, "|t", pos + 2, true)
-            if iconEnd then
-                nextPos = iconEnd + 2
-            end
-        else
-            local space = string.find(text, " ", pos, true)
-            local nextMarkup = string.find(text, "|", pos + 1, true)
-            if space and (not nextMarkup or space < nextMarkup) then
-                nextPos = space + 1
-            elseif nextMarkup then
-                nextPos = nextMarkup
-            end
+local function RenderQuantityParts(parts)
+    local order, totals = {}, {}
+    for _, part in ipairs(parts) do
+        if not totals[part.text] then
+            totals[part.text] = 0
+            order[#order + 1] = part.text
         end
-        if nextPos <= pos then
-            nextPos = pos + 1
-        end
-        table.insert(links, string.sub(text, pos, nextPos - 1))
-        pos = nextPos
+        totals[part.text] = totals[part.text] + part.quantity
     end
-    return links
+    local result = {}
+    for i, text in ipairs(order) do
+        local total = totals[text]
+        result[i] = total > 1 and (text .. " * " .. total) or text
+    end
+    return result
 end
 
-local function WrapLinks(text, maxLength)
-    local lines, current = {}, ""
-    for _, link in ipairs(GetLogItemLinks(text)) do
-        if current ~= "" and #current + #link > maxLength then
-            table.insert(lines, (string.gsub(current, " +$", "")))
-            current = ""
-        end
-        current = current .. link
-    end
-    if current ~= "" then
-        table.insert(lines, (string.gsub(current, " +$", "")))
-    end
-    return lines
-end
-
-local function PackItems(head, items, maxLength)
-    if #items == 0 then
-        return { head }
-    end
-    -- rather than splitting the first item, just drop the head if it doesn't fit
-    if #head + #items[1] > maxLength then
-        local firstLink = GetLogItemLinks(items[1])[1] or ""
-        if #head + #firstLink > maxLength then
-            head = ""
-        end
-    end
-    local separator = GetString(SI_LIST_COMMA_SEPARATOR)
-    local lines, current = {}, nil
-    for _, item in ipairs(items) do
-        if current and #current + #separator + #item <= maxLength then
-            current = current .. separator .. item
-        else
-            if current then
-                table.insert(lines, current)
-            end
-            current = head .. item
-            if #current > maxLength then
-                local wrapped = WrapLinks(item, maxLength - #head)
-                for i = 1, #wrapped - 1 do
-                    table.insert(lines, head .. wrapped[i])
-                end
-                current = head .. wrapped[#wrapped]
-            end
-        end
-    end
-    table.insert(lines, current)
-    return lines
-end
-
-local function RenderLogEntry(entry, maxLength)
+local function RenderLogEntry(entry)
     local head = ""
     if entry.action then
         head = ApplyIcons(entry.action) .. GetString(MSAL_SPACE)
@@ -342,7 +277,7 @@ local function RenderLogEntry(entry, maxLength)
     for i, item in ipairs(entry.items) do
         items[i] = ApplyIcons(item)
     end
-    return PackItems(head, items, maxLength)
+    return head .. table.concat(items, GetString(SI_LIST_COMMA_SEPARATOR))
 end
 
 local function SendChatboxMessage(highlight, ...)
@@ -366,28 +301,12 @@ local function FlushChatlogBuffer()
     if #chatlogBuffer == 0 then
         return
     end
-    local maxLength = CHAT_MESSAGE_MAX - #chatboxPrefix
-    local periodSeparator = GetString(SI_LIST_PERIOD_SEPARATOR)
-    local lines, current = {}, ""
-    for _, entry in ipairs(chatlogBuffer) do
-        for _, line in ipairs(RenderLogEntry(entry, maxLength)) do
-            if current == "" then
-                current = line
-            elseif #current + #periodSeparator + #line <= maxLength then
-                current = current .. periodSeparator .. line
-            else
-                table.insert(lines, current)
-                current = line
-            end
-        end
+    local lines = {}
+    for index, entry in ipairs(chatlogBuffer) do
+        lines[index] = RenderLogEntry(entry)
     end
     chatlogBuffer = {}
-    if current ~= "" then
-        table.insert(lines, current)
-    end
-    for _, line in ipairs(lines) do
-        ChatboxPrint(chatboxPrefix .. line)
-    end
+    ChatboxPrint(CHATBOX_PREFIX .. table.concat(lines, GetString(SI_LIST_PERIOD_SEPARATOR)))
 end
 
 local function QueueLogEntry(entry)
@@ -467,7 +386,7 @@ local function FlushNonLootBuffer()
         QueueLogEntry({
             action = GetString(SI_ITEM_ACTION_LOOT_TAKE),
             source = nonLootReceivedBuffer.source,
-            items = DedupeItems(nonLootReceivedBuffer.items)
+            items = RenderQuantityParts(nonLootReceivedBuffer.items)
         })
         nonLootReceivedBuffer = { items = {} }
         FlushChatlogBuffer()
@@ -494,14 +413,17 @@ local function BufferItemDisposeLog(action, link)
     scheduleNonLootFlush()
 end
 
-local function BufferItemReceivedLog(entry)
+local function BufferItemReceivedLog(entry, quantity)
     if #nonLootReceivedBuffer.items > 0 and nonLootReceivedBuffer.source ~= unboxingSourceLink then
         FlushNonLootBuffer()
     end
     if #nonLootReceivedBuffer.items == 0 then
         nonLootReceivedBuffer.source = unboxingSourceLink
     end
-    table.insert(nonLootReceivedBuffer.items, entry)
+    table.insert(nonLootReceivedBuffer.items, {
+        text = entry,
+        quantity = quantity and quantity > 0 and quantity or 1
+    })
     scheduleNonLootFlush()
 end
 
@@ -902,7 +824,7 @@ local function OnOpenLaunder()
     end
 end
 
-local function OnInventoryUpdate(_, bagId, slotId, _, _, _, _)
+local function OnInventoryUpdate(_, bagId, slotId, _, _, _, stackCountChange)
     chatlogSuffix = nil
     local link = GetItemLink(bagId, slotId)
     local quality = GetItemLinkDisplayQuality(link)
@@ -1021,7 +943,7 @@ local function OnInventoryUpdate(_, bagId, slotId, _, _, _, _)
         end
         if db.stolenTreasureThreshold > ITEM_DISPLAY_QUALITY_TRASH and
             quality >= db.printLootThreshold and IsLootActive() then
-            BufferItemReceivedLog(link)
+            BufferItemReceivedLog(link, stackCountChange)
         end
     end
 
@@ -1100,7 +1022,7 @@ local function OnInventoryUpdate(_, bagId, slotId, _, _, _, _)
                     entry = entry .. GetString(MSAL_SPACE) .. chatlogSuffix
                     chatlogSuffix = nil
                 end
-                BufferItemReceivedLog(entry)
+                BufferItemReceivedLog(entry, stackCountChange)
             end
         else
             DebugLog("Non-loot item did not match any filter")
@@ -1142,7 +1064,7 @@ local function OnInventoryUpdate(_, bagId, slotId, _, _, _, _)
                         end
                         BufferItemReceivedLog(link .. GetString(MSAL_SPACE) ..
                             zo_strformat(GetString(SI_QUEST_TYPE_FORMAT),
-                                zo_strformat(GetString(MSAL_CANNOT_BE_ACTION), action)))
+                                zo_strformat(GetString(MSAL_CANNOT_BE_ACTION), action)), stackCountChange)
                     end
                 end
             end
@@ -2130,9 +2052,7 @@ function MSAL.FilterItem(link, isQuest, lootType)
             end
         end
         if isCrafted then
-            if ShouldLootNormal(db.filters.craftedGears, itemType) then
-                return "craftedGears", "player crafted gear"
-            end
+            return "craftedGears", "player crafted gear"
         end
         if not isJewelry and db.filters.styleMaterials3rd == "per third" and 
         db.filters.styleMaterials3rdGearLooting == true then
@@ -2614,11 +2534,13 @@ local function OnLootUpdated()
                 elseif filterKey == "leads" then
                     local antiquityId = GetLootAntiquityLeadId(lootId)
                     if GetNumAntiquitiesRecovered(antiquityId) == 0 then
-                        table.insert(stackableLootedParts,
-                            GetString(SI_ITEM_ACTION_LOOT_TAKE) .. GetString(MSAL_SPACE) .. name ..
+                        table.insert(stackableLootedParts, {
+                            text = GetString(SI_ITEM_ACTION_LOOT_TAKE) .. GetString(MSAL_SPACE) .. name ..
                                 GetString(MSAL_SPACE) ..
                                 zo_strformat(GetString(SI_QUEST_TYPE_FORMAT),
-                                    GetString(SI_GAMEPAD_GUILD_LIST_NEW_HEADER)))
+                                    GetString(SI_GAMEPAD_GUILD_LIST_NEW_HEADER)),
+                            quantity = quantity or 1,
+                        })
                     end
                 elseif filterKey == "styleMaterials3rd" then
                     chatlogPostfix = chatlogPostfix .. GetString(SI_ITEMTYPE44)
@@ -2664,7 +2586,7 @@ local function OnLootUpdated()
                                    zo_strformat(GetString(SI_QUEST_TYPE_FORMAT),
                             GetString(MSAL_LOOT_EXISTING_STACKABLE_ITEM))
                     end
-                    table.insert(stackableJunkParts, part)
+                    table.insert(stackableJunkParts, { text = part, quantity = quantity or 1 })
                 else
                     local part = link
                     if lootedAs == "stackable item" then
@@ -2677,7 +2599,7 @@ local function OnLootUpdated()
                     if chatlogSuffix then
                         part = part .. GetString(MSAL_SPACE) .. chatlogSuffix
                     end
-                    table.insert(stackableLootedParts, part)
+                    table.insert(stackableLootedParts, { text = part, quantity = quantity or 1 })
                 end
             end
         else
@@ -2696,12 +2618,12 @@ local function OnLootUpdated()
     end
 
     if #stackableLootedParts > 0 then
-        ChatboxItemLog(GetString(SI_ITEM_ACTION_LOOT_TAKE), DedupeItems(stackableLootedParts))
+        ChatboxItemLog(GetString(SI_ITEM_ACTION_LOOT_TAKE), RenderQuantityParts(stackableLootedParts))
         FlushChatlogBuffer()
     end
 
     if #stackableJunkParts > 0 then
-        ChatboxItemLog(GetString(SI_ITEM_ACTION_MARK_AS_JUNK), DedupeItems(stackableJunkParts))
+        ChatboxItemLog(GetString(SI_ITEM_ACTION_MARK_AS_JUNK), RenderQuantityParts(stackableJunkParts))
         FlushChatlogBuffer()
     end
 
@@ -3500,13 +3422,13 @@ local function OnPlayerActivated()
                     local dismissLink = ZO_LinkHandler_CreateLinkWithoutBrackets(GetString(MSAL_AUTOLOOT_DISMISS_TEXT),
                         nil, MSAL_AUTOLOOT_DISMISS)
                     zo_callLater(function()
-                        ChatboxPrint(chatboxPrefix .. zo_strformat(GetString(MSAL_AUTOLOOT_CONFLICT_WARNING), closeLink, dismissLink))
+                        ChatboxPrint(CHATBOX_PREFIX .. zo_strformat(GetString(MSAL_AUTOLOOT_CONFLICT_WARNING), closeLink, dismissLink))
                     end, GetLatency() + 100)
                 end
                 EVENT_MANAGER:RegisterForEvent("MSAL_LOOT_UPDATED", EVENT_LOOT_UPDATED, MSAL.OnLootUpdatedThrottled)
             else
                 zo_callLater(function()
-                    ChatboxPrint(chatboxPrefix .. zo_strformat(GetString(MSAL_CONSOLE_ENABLED_REMINDER), GetString(SI_GAMEPAD_OPTIONS_MENU),
+                    ChatboxPrint(CHATBOX_PREFIX .. zo_strformat(GetString(MSAL_CONSOLE_ENABLED_REMINDER), GetString(SI_GAMEPAD_OPTIONS_MENU),
                         GetString(SI_SETTINGSYSTEMPANEL4), GetString(SI_GAMEPLAY_OPTIONS_ITEMS)))
                 end, GetLatency() + 100)
             end
@@ -3515,7 +3437,7 @@ local function OnPlayerActivated()
                 dbAccount.latestMajorUpdateVersion = "8.3.0"
                 if ZO_IsConsoleOrGameCoreUI() then
                     zo_callLater(function()
-                        ChatboxPrint(chatboxPrefix .. GetString(MSAL_UPDATE_IMFORM_CONSOLE))
+                        ChatboxPrint(CHATBOX_PREFIX .. GetString(MSAL_UPDATE_IMFORM_CONSOLE))
                     end, GetLatency() + 100)
                 end
                 -- if not ZO_IsConsoleOrGameCoreUI() then
@@ -3549,14 +3471,14 @@ local function OnPlayerActivated()
                 if MSAL.loginReminderDue then
                     MSAL.loginReminderDue = nil
                     zo_callLater(function()
-                        ChatboxPrint(chatboxPrefix .. GetString(MSAL_PANEL_DISPLAYNAME) .. " |ccc922f" .. MSAL.version ..
+                        ChatboxPrint(CHATBOX_PREFIX .. GetString(MSAL_PANEL_DISPLAYNAME) .. " |ccc922f" .. MSAL.version ..
                                     GetString(MSAL_SPACE) ..
                                     GetString(SI_GAMEPAD_MARKET_FREE_TRIAL_TILE_ACTIVE_TEXT))
                     end, GetLatency() + 100)
 
                     if db.closeLootWindow then
                         zo_callLater(function()
-                            ChatboxPrint(chatboxPrefix .. GetString(MSAL_CLOSE_LOOT_WINDOW_WARNING))
+                            ChatboxPrint(CHATBOX_PREFIX .. GetString(MSAL_CLOSE_LOOT_WINDOW_WARNING))
                         end, GetLatency() + 200)
                     end
                     -- if db.autoUnboxUnopened then
@@ -3566,12 +3488,12 @@ local function OnPlayerActivated()
                     -- end
                     if db.stolenRule == "never loot strict" then
                         zo_callLater(function()
-                            ChatboxPrint(chatboxPrefix .. GetString(MSAL_STRICT_STEAL_WARNING))
+                            ChatboxPrint(CHATBOX_PREFIX .. GetString(MSAL_STRICT_STEAL_WARNING))
                         end, GetLatency() + 200)
                     end
                     if db.stolenTreasureThreshold > ITEM_DISPLAY_QUALITY_TRASH then
                         zo_callLater(function()
-                            ChatboxPrint(chatboxPrefix ..
+                            ChatboxPrint(CHATBOX_PREFIX ..
                                 zo_strformat(GetString(MSAL_STOLEN_TREASURE_FILTER_LOGIN_REMINDER),
                                     GetStolenTreasureQualityLabel(db.stolenTreasureThreshold, chatboxLogColor)))
                         end, GetLatency() + 200)
@@ -4949,7 +4871,7 @@ function MSAL.test()
                                             GetString(MSAL_SPACE) ..
                                             GetString(SI_GAMEPAD_MARKET_FREE_TRIAL_TILE_ACTIVE_TEXT) .. "|r")
         if db.closeLootWindow then
-            DebugPrint(chatboxPrefix ..
+            DebugPrint(CHATBOX_PREFIX ..
                     GetString(MSAL_CLOSE_LOOT_WINDOW_WARNING))
         end
         -- if db.autoUnboxUnopened then
@@ -4958,7 +4880,7 @@ function MSAL.test()
         --             zo_strformat(GetString(MSAL_AUTO_UNBOX), GetString(SI_ITEMTYPE75))))
         -- end
         if db.stolenRule == "never loot strict" then
-            DebugPrint(chatboxPrefix ..
+            DebugPrint(CHATBOX_PREFIX ..
                 GetString(MSAL_STRICT_STEAL_WARNING))
         end
     end

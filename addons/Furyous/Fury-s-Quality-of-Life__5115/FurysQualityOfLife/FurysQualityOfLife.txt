@@ -1,8 +1,8 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v0.6.18|r
-## Description: Small comforts for everyday play: Select all when you deconstruct, fishing helpers, queue alert, gear lock, Dungeon Finder A to Z, combat log on autopilot, @names in groups, chest callouts, who pulled, both bars with timers, armory looks, set binding. Everything starts turned off.
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v1.0.1|r
+## Description: Small comforts for everyday play: Select all when you deconstruct, fishing, queue alert, gear lock, Dungeon Finder A to Z, combat log on autopilot, @names in groups, chest callouts, who pulled, both bars with timers, stacks, armory looks, set binding. Everything starts turned off.
 ## Author: Furyous
-## Version: 0.6.18
-## AddOnVersion: 78
+## Version: 1.0.1
+## AddOnVersion: 101
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
 ## DependsOn: LibAddonMenu-2.0>=43
@@ -21,6 +21,8 @@ GroupNames.lua
 Callouts.lua
 WhoPulled.lua
 ActionBars.lua
+Crux.lua
+Stacks.lua
 Armory.lua
 Bind.lua
 GameSettings.lua

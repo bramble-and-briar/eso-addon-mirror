@@ -20,7 +20,7 @@
 
 local DD, TANK, HEAL = LFG_ROLE_DPS, LFG_ROLE_TANK, LFG_ROLE_HEAL
 
-KPUI_FIGHT_EFFECTS =
+KelaPadUI.FightEffects =
 {
 	debuffs =
 	{
@@ -109,5 +109,29 @@ KPUI_FIGHT_EFFECTS =
 		{ key = "minorProtection", aliases = { { name = "Minor Protection", icon = "ability_buff_minor_protection" } }, essential = true, roles = { TANK } },
 		{ key = "majorMending", aliases = { { name = "Major Mending", icon = "ability_buff_major_mending" } }, essential = true, roles = { HEAL } },
 		{ key = "minorMending", aliases = { { name = "Minor Mending", icon = "ability_buff_minor_mending" } }, essential = true, roles = { HEAL } },
+	},
+
+	-- Synergies: the game has no event for using one, but each puts a cooldown
+	-- effect on you, so a cooldown gained is a synergy used. Ids from BSC's
+	-- Advanced Synergy (BSCASData.lua, the ones its tracker registers), keyed by
+	-- cooldown id; the value is a group key, for synergies with more than one
+	-- cooldown (the orbs and shards).
+	synergyCooldowns =
+	{
+		[39521] = "bloodAltar", [41966] = "bloodAltar",
+		[39451] = "spiders", [41997] = "spiders", [42019] = "spiders",
+		[39424] = "boneShield", [42196] = "boneShield",
+		[48052] = "orbs", [85434] = "orbs", [95924] = "orbs", [63512] = "orbs",
+		[41840] = "innerFire",
+		[22270] = "purify",
+		[43769] = "conduit",
+		[48085] = "atronach",
+		[67717] = "shackle", [48040] = "shackle",
+		[85576] = "harvest",
+		[115567] = "graveRobber",
+		[118610] = "pureAgony",
+		[58813] = "feedingFrenzy",
+		[191080] = "rune",
+		[190646] = "portal",
 	},
 }

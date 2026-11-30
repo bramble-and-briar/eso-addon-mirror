@@ -21,7 +21,7 @@ local function arrived()
     local inHouse=state.direct and GetCurrentZoneHouseId()==state.houseId
         and GetCurrentHouseOwner()==state.owner
     -- Do not start a second house trip when the direct trip already succeeded.
-    FastReset.Shared.PrepareForNextTrial(inHouse)
+    FastReset.Shared.PrepareForNextTrial(inHouse,state.houseAttempted)
 end
 local function exitNormally(state)
     state.direct=false
@@ -37,7 +37,9 @@ function R.Begin()
         and type(house.id)=='number' and house.id>0
     local dead=(IsUnitDeadOrReincarnating and IsUnitDeadOrReincarnating('player'))
         or (IsUnitDead and IsUnitDead('player'))
-    local direct=sv.directUltiHouse~=false and sv.autoPortToUltiHouseEnabled and configured
+    local current,needed=FastReset.util.getUltimateTarget()
+    local needsUlti=not needed or current<needed
+    local direct=needsUlti and sv.directUltiHouse~=false and sv.autoPortToUltiHouseEnabled and configured
         and not dead and not IsUnitInCombat('player')
     local state={zone=GetZoneId(GetUnitZoneIndex('player')),direct=direct,
         houseId=house.id,owner=house.playerName,expires=now()+15000}
@@ -48,7 +50,7 @@ function R.Begin()
         if not sv.enabled or not IsUnitGrouped('player') then clear(); return end
         if now()<state.expires then return end
         if state.direct and inOriginal(state) then
-            d('[FastReset] Direkte Hausreise nicht abgeschlossen. Normales Verlassen; Hausreise danach ohne weitere Nachfrage.')
+            d('[FastReset] Direkte Hausreise nicht abgeschlossen. Normales Verlassen; keine zweite automatische Hausreise.')
             exitNormally(state)
         else
             clear()
@@ -57,8 +59,10 @@ function R.Begin()
         end
     end)
     if direct then
-        local ok=pcall(FastReset.Shared.PortToUltiHouse)
-        if not ok then exitNormally(state) end
+        state.houseAttempted=true
+        local ok,requested=pcall(FastReset.Shared.PortToUltiHouse,true)
+        if ok and requested==false then state.houseAttempted=false end
+        if not ok or requested==false then exitNormally(state) end
     else
         exitNormally(state)
     end

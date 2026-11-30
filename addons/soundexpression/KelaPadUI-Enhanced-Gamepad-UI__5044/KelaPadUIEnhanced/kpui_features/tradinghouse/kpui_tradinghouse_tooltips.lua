@@ -1,21 +1,22 @@
 -- KelaPadUI trading-house tooltip layouts.
 
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
-local colors = KPUI_TRADINGHOUSE.colors
-local GetItemLinks = KPUI_TRADINGHOUSE.GetItemLinks
-local GetBuyInfo = KPUI_TRADINGHOUSE.GetBuyInfo
-local HideTradingTooltipControls = KPUI_TRADINGHOUSE.HideTradingTooltipControls
-local HideImprovementTooltipControls = KPUI_TRADINGHOUSE.HideImprovementTooltipControls
-local HideCreationTooltipControls = KPUI_TRADINGHOUSE.HideCreationTooltipControls
-local AddClearLine = KPUI_TRADINGHOUSE.AddClearLine
-local SetSmithTradingInfo = KPUI_TRADINGHOUSE.SetSmithTradingInfo
-local SetSmithGraph = KPUI_TRADINGHOUSE.SetSmithGraph
-local SetSmithNotes = KPUI_TRADINGHOUSE.SetSmithNotes
-local SetSmithListings = KPUI_TRADINGHOUSE.SetSmithListings
-local SetSmithQualityPrices = KPUI_TRADINGHOUSE.SetSmithQualityPrices
-local SetProductionPrices = KPUI_TRADINGHOUSE.SetProductionPrices
-local SetCraftingComponents = KPUI_TRADINGHOUSE.SetCraftingComponents
-local IsKPUITradingHouseSettingEnabled = KPUI_TRADINGHOUSE.IsKPUITradingHouseSettingEnabled
+local TradingHouse = KelaPadUI.TradingHouse
+local TRADING_CONTROLS = TradingHouse.TRADING_CONTROLS
+local colors = TradingHouse.colors
+local GetItemLinks = TradingHouse.GetItemLinks
+local GetBuyInfo = TradingHouse.GetBuyInfo
+local HideTradingTooltipControls = TradingHouse.HideTradingTooltipControls
+local HideImprovementTooltipControls = TradingHouse.HideImprovementTooltipControls
+local HideCreationTooltipControls = TradingHouse.HideCreationTooltipControls
+local AddClearLine = TradingHouse.AddClearLine
+local SetSmithTradingInfo = TradingHouse.SetSmithTradingInfo
+local SetSmithGraph = TradingHouse.SetSmithGraph
+local SetSmithNotes = TradingHouse.SetSmithNotes
+local SetSmithListings = TradingHouse.SetSmithListings
+local SetSmithQualityPrices = TradingHouse.SetSmithQualityPrices
+local SetProductionPrices = TradingHouse.SetProductionPrices
+local SetCraftingComponents = TradingHouse.SetCraftingComponents
+local IsKPUITradingHouseSettingEnabled = TradingHouse.IsKPUITradingHouseSettingEnabled
 
 -- The buy confirmation shows the hovered item's deal rating by overriding the
 -- core dialog strings. Keep the core text so an item without price data does
@@ -45,7 +46,7 @@ local STATION_CONTROL_NAMES =
 -- table, ATT graph, purchase note (when itemUniqueId is known) and previous
 -- listings. `station` names the control set in STATION_CONTROLS.
 local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, stackCount, selectedData, itemUniqueId)
-	local controls = KPUI_TRADINGHOUSE.STATION_CONTROLS[station]
+	local controls = TradingHouse.STATION_CONTROLS[station]
 	local names = STATION_CONTROL_NAMES[station]
 	tooltip.scrollTooltip:ResetToTop()
 	tooltip.tip:ClearLines()
@@ -70,15 +71,15 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 	tooltip:AddSection(bodySection)
 	local lastControl = bodySection
 
-	local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-	local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
+	local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+	local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
 
 	-- basic information
 	if hasPrice then
 		controls.info = controls.info or CreateControlFromVirtual(names.info, tooltip, "KPUI_MainInfo")
 		lastControl = SetSmithTradingInfo(controls.info, lastControl, priceInfoTTC, priceInfoATT, nil, selectedData, stackCount)
 		lastControl = AddClearLine(tooltip, lastControl, 0, 0)
-		if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO) then
+		if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
 			controls.graph = controls.graph or CreateControlFromVirtual(names.graph, tooltip, "KPUI_Graph")
 			lastControl = SetSmithGraph(controls.graph, lastControl, itemLink, priceInfoTTC, priceInfoATT, stackCount)
 		elseif controls.graph then
@@ -98,7 +99,7 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 
 	-- Purchased item information
 	if itemUniqueId then
-		local tblBuyingItems = kpuiSVBuyingData["buyingTable"]
+		local tblBuyingItems = TradingHouse.buyingData["buyingTable"]
 		local itemUID = Id64ToString(itemUniqueId)
 		if tblBuyingItems[itemUID] ~= nil then
 			lastControl = SetSmithNotes(tooltip, lastControl, GetBuyInfo(tblBuyingItems, itemUID, itemLink))
@@ -106,7 +107,7 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 	end
 
 	-- Previous sales
-	if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS) then
+	if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS) then
 		controls.listings = controls.listings or CreateControlFromVirtual(names.listings, tooltip, "KPUI_PreviousListings")
 		lastControl = SetSmithListings(controls.listings, lastControl, listingItemsTable)
 		AddClearLine(tooltip, lastControl, 0, -15)
@@ -115,15 +116,15 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 	end
 end
 
-function KelaLayoutEnchantingTradingTooltip(tooltip, itemLink, maxIterations, itemUniqueId)
+function KelaPadUI.LayoutEnchantingTradingTooltip(tooltip, itemLink, maxIterations, itemUniqueId)
 	LayoutStationTradingTooltip("enchanting", tooltip, itemLink, GetItemLinkIcon(itemLink), maxIterations, nil, itemUniqueId)
 end
 
-function KelaLayoutAlchemyTradingTooltip(tooltip, itemLink, maxIterations)
+function KelaPadUI.LayoutAlchemyTradingTooltip(tooltip, itemLink, maxIterations)
 	LayoutStationTradingTooltip("alchemy", tooltip, itemLink, GetItemLinkIcon(itemLink), maxIterations)
 end
 
-function KelaLayoutProvisionerTradingTooltip(tooltip, recipeListIndex, recipeIndex, selectedData)
+function KelaPadUI.LayoutProvisionerTradingTooltip(tooltip, recipeListIndex, recipeIndex, selectedData)
 	local _, icon = GetRecipeResultItemInfo(recipeListIndex, recipeIndex)
 	local itemLink = GetRecipeResultItemLink(recipeListIndex, recipeIndex)
 	LayoutStationTradingTooltip("provisioner", tooltip, itemLink, icon, selectedData and selectedData.stackCount, selectedData)
@@ -146,9 +147,9 @@ function ZO_Tooltip:LayoutSmithingCreationTooltip(tooltip, itemLink)
             tooltip.icon:SetHidden(false)
         end
 
-		local _, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY))
-		local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-		local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
+		local _, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY))
+		local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+		local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
 
 		local bodySection = tooltip:AcquireSection(tooltip:GetStyle("bodySection1"))
 		bodySection:AddLine(GetString(KELA_TRADING_TRADING_INFO))
@@ -158,14 +159,14 @@ function ZO_Tooltip:LayoutSmithingCreationTooltip(tooltip, itemLink)
 		
 		-- basic information
 		if hasPrice then
-			if not ctlCreationInfo then ctlCreationInfo = CreateControlFromVirtual("$(parent)Info", tooltip, "KPUI_MainInfo") end	
-			lastControl = SetSmithTradingInfo(ctlCreationInfo, lastControl, priceInfoTTC, priceInfoATT)
+			if not TRADING_CONTROLS.ctlCreationInfo then TRADING_CONTROLS.ctlCreationInfo = CreateControlFromVirtual("$(parent)Info", tooltip, "KPUI_MainInfo") end	
+			lastControl = SetSmithTradingInfo(TRADING_CONTROLS.ctlCreationInfo, lastControl, priceInfoTTC, priceInfoATT)
 			lastControl = AddClearLine(tooltip, lastControl, 0, 0)
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO) then
-				if not ctlCreationGraph then ctlCreationGraph = CreateControlFromVirtual("$(parent)Graph", tooltip, "KPUI_Graph") end							
-				lastControl = SetSmithGraph (ctlCreationGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, 1)
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
+				if not TRADING_CONTROLS.ctlCreationGraph then TRADING_CONTROLS.ctlCreationGraph = CreateControlFromVirtual("$(parent)Graph", tooltip, "KPUI_Graph") end							
+				lastControl = SetSmithGraph (TRADING_CONTROLS.ctlCreationGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, 1)
 			else
-				if ctlCreationGraph then ctlCreationGraph:SetHidden(true) end	
+				if TRADING_CONTROLS.ctlCreationGraph then TRADING_CONTROLS.ctlCreationGraph:SetHidden(true) end	
 			end
 		else
 			local bodySection = tooltip:AcquireSection(tooltip:GetStyle("bodySection1"))
@@ -176,29 +177,29 @@ function ZO_Tooltip:LayoutSmithingCreationTooltip(tooltip, itemLink)
 			bodySection:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, 0, 0)					
 			lastControl = bodySection
 			lastControl = AddClearLine(tooltip, lastControl, 0, 0)
-			if ctlCreationInfo then ctlCreationInfo:SetHidden(true) end	
-			if ctlCreationGraph then ctlCreationGraph:SetHidden(true) end
+			if TRADING_CONTROLS.ctlCreationInfo then TRADING_CONTROLS.ctlCreationInfo:SetHidden(true) end	
+			if TRADING_CONTROLS.ctlCreationGraph then TRADING_CONTROLS.ctlCreationGraph:SetHidden(true) end
 		end		
 		-- Previous sales
-		if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS) then
-			if not ctlCreationListings then ctlCreationListings = CreateControlFromVirtual("$(parent)Listings", tooltip, "KPUI_PreviousListings") end	
-			lastControl = SetSmithListings(ctlCreationListings, lastControl, listingItemsTable)
+		if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS) then
+			if not TRADING_CONTROLS.ctlCreationListings then TRADING_CONTROLS.ctlCreationListings = CreateControlFromVirtual("$(parent)Listings", tooltip, "KPUI_PreviousListings") end	
+			lastControl = SetSmithListings(TRADING_CONTROLS.ctlCreationListings, lastControl, listingItemsTable)
 			lastControl = AddClearLine(tooltip, lastControl, 0, -15)	
 		else
-			if ctlCreationListings then ctlCreationListings:SetHidden(true) end	
+			if TRADING_CONTROLS.ctlCreationListings then TRADING_CONTROLS.ctlCreationListings:SetHidden(true) end	
 		end	
 		-- Other item quality
-		if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY) and (normalItemLink or fineItemLink or superiorItemLink or epicItemLink or legendaryItemLink) then
+		if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY) and (normalItemLink or fineItemLink or superiorItemLink or epicItemLink or legendaryItemLink) then
 			local notSuccess
-			if not ctlCreationOther then ctlCreationOther = CreateControlFromVirtual("$(parent)Other", tooltip, "KPUI_OtherQualityInfo") end	
-			lastControl, notSuccess = SetSmithQualityPrices(tooltip, ctlCreationOther, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink)
+			if not TRADING_CONTROLS.ctlCreationOther then TRADING_CONTROLS.ctlCreationOther = CreateControlFromVirtual("$(parent)Other", tooltip, "KPUI_OtherQualityInfo") end	
+			lastControl, notSuccess = SetSmithQualityPrices(tooltip, TRADING_CONTROLS.ctlCreationOther, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink)
 			if notSuccess then 
-				if ctlCreationOther then ctlCreationOther:SetHidden(true) end	
+				if TRADING_CONTROLS.ctlCreationOther then TRADING_CONTROLS.ctlCreationOther:SetHidden(true) end	
 			else
 				lastControl = AddClearLine(tooltip, lastControl, 0, -15)	
 			end
 		else
-			if ctlCreationOther then ctlCreationOther:SetHidden(true) end	
+			if TRADING_CONTROLS.ctlCreationOther then TRADING_CONTROLS.ctlCreationOther:SetHidden(true) end	
 		end		
 	else
 		HideCreationTooltipControls()
@@ -233,23 +234,23 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
             tooltip.icon:SetHidden(false)
         end
 
-		if not IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
-			KELA_SMITHING_IMPROVED_TOOLTIP_TYPE = 0
+		if not IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
+			KelaPadUI.SmithingImprovedTooltipType = 0
 		end
 	
 		
-		if KELA_SMITHING_IMPROVED_TOOLTIP_TYPE == 0 then
+		if KelaPadUI.SmithingImprovedTooltipType == 0 then
 			HideImprovementTooltipControls()
 			if craftingSkillType then 
 				tooltip:LayoutImproveResultSmithingItem(itemBagId, itemSlotIndex, craftingSkillType)
 			else
 				tooltip:LayoutImproveSourceSmithingItem(itemBagId, itemSlotIndex)
 			end			
-		elseif KELA_SMITHING_IMPROVED_TOOLTIP_TYPE == 1 then
+		elseif KelaPadUI.SmithingImprovedTooltipType == 1 then
 		
-			local _, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY))
-			local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
+			local _, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY))
+			local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
 
 			-- add the item name
 			local name = GetItemLinkName(itemLink)
@@ -258,7 +259,7 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
 			local tblBuyingItems = {}
 			local itemUID
 			if itemUniqueId then
-				tblBuyingItems = kpuiSVBuyingData["buyingTable"]			
+				tblBuyingItems = TradingHouse.buyingData["buyingTable"]			
 				itemUID = Id64ToString(itemUniqueId)
 				if tblBuyingItems[itemUID] ~= nil then
 					name = name.." *"
@@ -275,24 +276,24 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
 			-- basic information
 			if hasPrice then
 				if craftingSkillType then -- result tooltip
-					if not ctlResultInfo then ctlResultInfo = CreateControlFromVirtual("$(parent)RInfo", tooltip, "KPUI_MainInfo") end	
-					lastControl = SetSmithTradingInfo(ctlResultInfo, lastControl, priceInfoTTC, priceInfoATT, nil, selectedData)
+					if not TRADING_CONTROLS.ctlResultInfo then TRADING_CONTROLS.ctlResultInfo = CreateControlFromVirtual("$(parent)RInfo", tooltip, "KPUI_MainInfo") end	
+					lastControl = SetSmithTradingInfo(TRADING_CONTROLS.ctlResultInfo, lastControl, priceInfoTTC, priceInfoATT, nil, selectedData)
 					lastControl = AddClearLine(tooltip, lastControl, 0, 0)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO) then
-						if not ctlResultGraph then ctlResultGraph = CreateControlFromVirtual("$(parent)RGraph", tooltip, "KPUI_Graph") end							
-						lastControl = SetSmithGraph (ctlResultGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, 1)
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
+						if not TRADING_CONTROLS.ctlResultGraph then TRADING_CONTROLS.ctlResultGraph = CreateControlFromVirtual("$(parent)RGraph", tooltip, "KPUI_Graph") end							
+						lastControl = SetSmithGraph (TRADING_CONTROLS.ctlResultGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, 1)
 					else
-						if ctlResultGraph then ctlResultGraph:SetHidden(true) end	
+						if TRADING_CONTROLS.ctlResultGraph then TRADING_CONTROLS.ctlResultGraph:SetHidden(true) end	
 					end
 				else
-					if not ctlSourceInfo then ctlSourceInfo = CreateControlFromVirtual("$(parent)SInfo", tooltip, "KPUI_MainInfo") end	
-					lastControl = SetSmithTradingInfo(ctlSourceInfo, lastControl, priceInfoTTC, priceInfoATT, nil, selectedData)
+					if not TRADING_CONTROLS.ctlSourceInfo then TRADING_CONTROLS.ctlSourceInfo = CreateControlFromVirtual("$(parent)SInfo", tooltip, "KPUI_MainInfo") end	
+					lastControl = SetSmithTradingInfo(TRADING_CONTROLS.ctlSourceInfo, lastControl, priceInfoTTC, priceInfoATT, nil, selectedData)
 					lastControl = AddClearLine(tooltip, lastControl, 0, 0)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO) then
-						if not ctlSourceGraph then ctlSourceGraph = CreateControlFromVirtual("$(parent)SGraph", tooltip, "KPUI_Graph") end							
-						lastControl = SetSmithGraph (ctlSourceGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, 1)
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
+						if not TRADING_CONTROLS.ctlSourceGraph then TRADING_CONTROLS.ctlSourceGraph = CreateControlFromVirtual("$(parent)SGraph", tooltip, "KPUI_Graph") end							
+						lastControl = SetSmithGraph (TRADING_CONTROLS.ctlSourceGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, 1)
 					else
-						if ctlSourceGraph then ctlSourceGraph:SetHidden(true) end	
+						if TRADING_CONTROLS.ctlSourceGraph then TRADING_CONTROLS.ctlSourceGraph:SetHidden(true) end	
 					end
 				end
 			else
@@ -305,11 +306,11 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
 				lastControl = bodySection
 				lastControl = AddClearLine(tooltip, lastControl, 0, 0)
 				if hide == "source" then
-					if ctlSourceInfo then ctlSourceInfo:SetHidden(true) end	
-					if ctlSourceGraph then ctlSourceGraph:SetHidden(true) end					
+					if TRADING_CONTROLS.ctlSourceInfo then TRADING_CONTROLS.ctlSourceInfo:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlSourceGraph then TRADING_CONTROLS.ctlSourceGraph:SetHidden(true) end					
 				elseif hide == "result" then
-					if ctlResultInfo then ctlResultInfo:SetHidden(true) end						
-					if ctlResultGraph then ctlResultGraph:SetHidden(true) end
+					if TRADING_CONTROLS.ctlResultInfo then TRADING_CONTROLS.ctlResultInfo:SetHidden(true) end						
+					if TRADING_CONTROLS.ctlResultGraph then TRADING_CONTROLS.ctlResultGraph:SetHidden(true) end
 				end				
 			end
 			-- Purchased item information
@@ -318,46 +319,46 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
 				lastControl = SetSmithNotes(tooltip, lastControl, strBuyInfo)			
 			end					
 			-- Previous sales
-			if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS) then
+			if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS) then
 				if craftingSkillType then -- result tooltip
-					if not ctlResultListings then ctlResultListings = CreateControlFromVirtual("$(parent)RListings", tooltip, "KPUI_PreviousListings") end	
-					lastControl = SetSmithListings(ctlResultListings, lastControl, listingItemsTable)
+					if not TRADING_CONTROLS.ctlResultListings then TRADING_CONTROLS.ctlResultListings = CreateControlFromVirtual("$(parent)RListings", tooltip, "KPUI_PreviousListings") end	
+					lastControl = SetSmithListings(TRADING_CONTROLS.ctlResultListings, lastControl, listingItemsTable)
 				else
-					if not ctlSourceListings then ctlSourceListings = CreateControlFromVirtual("$(parent)SListings", tooltip, "KPUI_PreviousListings") end	
-					lastControl = SetSmithListings(ctlSourceListings, lastControl, listingItemsTable)
+					if not TRADING_CONTROLS.ctlSourceListings then TRADING_CONTROLS.ctlSourceListings = CreateControlFromVirtual("$(parent)SListings", tooltip, "KPUI_PreviousListings") end	
+					lastControl = SetSmithListings(TRADING_CONTROLS.ctlSourceListings, lastControl, listingItemsTable)
 				end
 				lastControl = AddClearLine(tooltip, lastControl, 0, -15)	
 			else
 				if hide == "source" then
-					if ctlSourceListings then ctlSourceListings:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlSourceListings then TRADING_CONTROLS.ctlSourceListings:SetHidden(true) end	
 				elseif hide == "result" then
-					if ctlResultListings then ctlResultListings:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlResultListings then TRADING_CONTROLS.ctlResultListings:SetHidden(true) end	
 				end	
 			end	
 			-- Other item quality
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY) and (normalItemLink or fineItemLink or superiorItemLink or epicItemLink or legendaryItemLink) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY) and (normalItemLink or fineItemLink or superiorItemLink or epicItemLink or legendaryItemLink) then
 				local notSuccess
 				if craftingSkillType then -- result tooltip
-					if not ctlResultOther then ctlResultOther = CreateControlFromVirtual("$(parent)ROther", tooltip, "KPUI_OtherQualityInfo") end	
-					lastControl, notSuccess = SetSmithQualityPrices(tooltip, ctlResultOther, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink) --, traitInformation, tooltip)
+					if not TRADING_CONTROLS.ctlResultOther then TRADING_CONTROLS.ctlResultOther = CreateControlFromVirtual("$(parent)ROther", tooltip, "KPUI_OtherQualityInfo") end	
+					lastControl, notSuccess = SetSmithQualityPrices(tooltip, TRADING_CONTROLS.ctlResultOther, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink) --, traitInformation, tooltip)
 				else
-					if not ctlSourceOther then ctlSourceOther = CreateControlFromVirtual("$(parent)SOther", tooltip, "KPUI_OtherQualityInfo") end	
-					lastControl, notSuccess = SetSmithQualityPrices(tooltip, ctlSourceOther, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink) --, traitInformation, tooltip)
+					if not TRADING_CONTROLS.ctlSourceOther then TRADING_CONTROLS.ctlSourceOther = CreateControlFromVirtual("$(parent)SOther", tooltip, "KPUI_OtherQualityInfo") end	
+					lastControl, notSuccess = SetSmithQualityPrices(tooltip, TRADING_CONTROLS.ctlSourceOther, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink) --, traitInformation, tooltip)
 				end
 				if notSuccess then 
 					if hide == "source" then
-						if ctlSourceOther then ctlSourceOther:SetHidden(true) end	
+						if TRADING_CONTROLS.ctlSourceOther then TRADING_CONTROLS.ctlSourceOther:SetHidden(true) end	
 					elseif hide == "result" then
-						if ctlResultOther then ctlResultOther:SetHidden(true) end		
+						if TRADING_CONTROLS.ctlResultOther then TRADING_CONTROLS.ctlResultOther:SetHidden(true) end		
 					end	
 				else
 					lastControl = AddClearLine(tooltip, lastControl, 0, -15)	
 				end
 			else
 				if hide == "source" then
-					if ctlSourceOther then ctlSourceOther:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlSourceOther then TRADING_CONTROLS.ctlSourceOther:SetHidden(true) end	
 				elseif hide == "result" then
-					if ctlResultOther then ctlResultOther:SetHidden(true) end		
+					if TRADING_CONTROLS.ctlResultOther then TRADING_CONTROLS.ctlResultOther:SetHidden(true) end		
 				end	
 			end		
 		else
@@ -381,14 +382,14 @@ end
 function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, tooltipType, parentControl, leftAnchor, offsetX, offsetY, itemUniqueId)
 
 
-	KELA_TRADINGHOUSE_CURRENT_SELECTEDDATA = selectedData
+	KelaPadUI.TradingHouseSelectedData = selectedData
 	
 	local isCrafting
 
 	if currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" and leftAnchor then
-		KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KPUI_GAMEPAD_TOOLTIP_DARK_BG	
+		KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KelaPadUI.TooltipBackground.DARK	
 	else
-		KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KPUI_GAMEPAD_TOOLTIP_NORMAL_BG
+		KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KelaPadUI.TooltipBackground.NORMAL
 	end
 	
 	local currentSceneName = SCENE_MANAGER:GetCurrentScene():GetName()
@@ -398,7 +399,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 		if offsetY == nil then offsetY = 0 end
 
 
-		local tooltypeTradingControl = KPUI_GAMEPAD_TOOLTIPS:GetTooltipInfo(tooltipType).control
+		local tooltypeTradingControl = KelaPadUI.GamepadTooltips:GetTooltipInfo(tooltipType).control
 		tooltypeTradingControl:ClearAnchors()
 		if leftAnchor then 
 			tooltypeTradingControl:SetAnchor(TOPRIGHT, parentControl, TOPLEFT, -offsetX, offsetY) 
@@ -418,7 +419,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 		end
 		
 		-- Add Guild Name, Available Funds, and Inventory Capacity
-		if KelaIsSceneTradingHouse(currentScene) then
+		if KelaPadUI.IsSceneTradingHouse(currentScene) then
 			-- Shown in the Guild Trader
 			local bodySection = self:AcquireSection(self:GetStyle("bodySection1"))
 			local currentGuildId = GetSelectedTradingHouseGuildId()
@@ -447,8 +448,8 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 		if not stackCount then stackCount = 1 end
 		local lastControl
 		if itemLink then
-			local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-			local resultItemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY))
+			local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+			local resultItemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY))
 			-- the name of the thing
 			local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(itemLink))
 			local nameColor = GetItemQualityColor(GetItemLinkDisplayQuality(itemLink))
@@ -458,15 +459,15 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			local tblBuyingItems = {}
 			local itemUID
 			if itemUniqueId then
-				tblBuyingItems = kpuiSVBuyingData["buyingTable"]			
+				tblBuyingItems = TradingHouse.buyingData["buyingTable"]			
 				itemUID = Id64ToString(itemUniqueId)
 				if tblBuyingItems[itemUID] ~= nil then
 					colorizedItemName = colorizedItemName.." *"
 					isByingItem = true
 				end
 			end			
-			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
-			local dealRatingText = hasPrice and KelaGetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
+			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
+			local dealRatingText = hasPrice and KelaPadUI.GetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
 			local function AddTitle(lastControl)
 				-- Deal evaluation sits above the item name, styled like the
 				-- "Good type:" line. Trading house only.
@@ -494,36 +495,36 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			end
 
 			-- information about the level of benefits in guilds by type of product	
-			if ArkadiusTradeTools and KelaIsSceneTradingHouse(currentScene) and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT) then
-				local itemTradeCategory = KelaGetItemTradeCategory(itemLink)
-				if KELA_ATT_GUILD_STAT[itemTradeCategory] then 
+			if ArkadiusTradeTools and KelaPadUI.IsSceneTradingHouse(currentScene) and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT) then
+				local itemTradeCategory = KelaPadUI.GetItemTradeCategory(itemLink)
+				if KelaPadUI.ATTGuildStat[itemTradeCategory] then 
 					local bodySection = self:AcquireSection(self:GetStyle("bodySection1"))
 					bodySection:AddLine(colors.GENERAL_COLOR_NORMAL:Colorize(GetString(KELA_TRADING_TRADING_ITEMTYPE))..GetString("KELA_TRADING_ITEMTYPE_SALES_BYGUILDS", itemTradeCategory), self:GetStyle("bodyHeader"))
 					self:AddSection(bodySection)			
 					lastControl = bodySection
 					lastControl = AddTitle(lastControl)
-					if not ctlItemTypeGuildStat then ctlItemTypeGuildStat = CreateControlFromVirtual("$(parent)ctlItemTypeGuildStat", self, "KPUI_ItemTypeGuildStat") end	
-					lastControl = ctlItemTypeGuildStat.SetItemTypeGuildStat(itemLink, itemTradeCategory, lastControl)
+					if not TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat = CreateControlFromVirtual("$(parent)ctlItemTypeGuildStat", self, "KPUI_ItemTypeGuildStat") end	
+					lastControl = TRADING_CONTROLS.ctlItemTypeGuildStat.SetItemTypeGuildStat(itemLink, itemTradeCategory, lastControl)
 				else
-					if ctlItemTypeGuildStat then ctlItemTypeGuildStat:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat:SetHidden(true) end	
 					lastControl = AddTitle()
 				end
 			else
-				if ctlItemTypeGuildStat then ctlItemTypeGuildStat:SetHidden(true) end	
+				if TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat:SetHidden(true) end	
 				lastControl = AddTitle()
 			end
 			
 			-- basic information
 			local effectOfDeal
 			if hasPrice then
-				if not ctlTradingInfo then ctlTradingInfo = CreateControlFromVirtual("$(parent)Info", self, "KPUI_MainInfo") end
-				lastControl, effectOfDeal = SetSmithTradingInfo(ctlTradingInfo, lastControl, priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
+				if not TRADING_CONTROLS.ctlTradingInfo then TRADING_CONTROLS.ctlTradingInfo = CreateControlFromVirtual("$(parent)Info", self, "KPUI_MainInfo") end
+				lastControl, effectOfDeal = SetSmithTradingInfo(TRADING_CONTROLS.ctlTradingInfo, lastControl, priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
 				lastControl = AddClearLine(self, lastControl, 0, 0)
-				if ArkadiusTradeTools and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO) then
-					if not KPUI_ATTGraph then KPUI_ATTGraph = CreateControlFromVirtual("$(parent)ProvGraph", self, "KPUI_Graph") end							
-					lastControl = SetSmithGraph (KPUI_ATTGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, stackCount)
+				if ArkadiusTradeTools and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
+					if not TRADING_CONTROLS.KPUI_ATTGraph then TRADING_CONTROLS.KPUI_ATTGraph = CreateControlFromVirtual("$(parent)ProvGraph", self, "KPUI_Graph") end							
+					lastControl = SetSmithGraph (TRADING_CONTROLS.KPUI_ATTGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, stackCount)
 				else
-					if KPUI_ATTGraph then KPUI_ATTGraph:SetHidden(true) end	
+					if TRADING_CONTROLS.KPUI_ATTGraph then TRADING_CONTROLS.KPUI_ATTGraph:SetHidden(true) end	
 				end
 			else
 				local bodySection = self:AcquireSection(self:GetStyle("bodySection1"))
@@ -534,8 +535,8 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 				bodySection:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, 0, 0)					
 				lastControl = bodySection
 				lastControl = AddClearLine(self, lastControl, 0, 0)
-				if ctlTradingInfo then ctlTradingInfo:SetHidden(true) end
-				if KPUI_ATTGraph then KPUI_ATTGraph:SetHidden(true) end
+				if TRADING_CONTROLS.ctlTradingInfo then TRADING_CONTROLS.ctlTradingInfo:SetHidden(true) end
+				if TRADING_CONTROLS.KPUI_ATTGraph then TRADING_CONTROLS.KPUI_ATTGraph:SetHidden(true) end
 			end
 			SetBuyDialogDealText(effectOfDeal)
 
@@ -546,59 +547,59 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			end
 
 			-- Previous sales
-			if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS) then
-				if not ctlPreviousListings then ctlPreviousListings = CreateControlFromVirtual("$(parent)Listings", self, "KPUI_PreviousListings") end	
-				lastControl = SetSmithListings(ctlPreviousListings, lastControl, listingItemsTable)
+			if next(listingItemsTable) ~= nil and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS) then
+				if not TRADING_CONTROLS.ctlPreviousListings then TRADING_CONTROLS.ctlPreviousListings = CreateControlFromVirtual("$(parent)Listings", self, "KPUI_PreviousListings") end	
+				lastControl = SetSmithListings(TRADING_CONTROLS.ctlPreviousListings, lastControl, listingItemsTable)
 				lastControl = AddClearLine(self, lastControl, 0, -15)	
 			else
-				if ctlPreviousListings then ctlPreviousListings:SetHidden(true) end	
+				if TRADING_CONTROLS.ctlPreviousListings then TRADING_CONTROLS.ctlPreviousListings:SetHidden(true) end	
 			end
 
 			-- Another level of things
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY) and (normalItemLink or fineItemLink or superiorItemLink or epicItemLink or legendaryItemLink) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY) and (normalItemLink or fineItemLink or superiorItemLink or epicItemLink or legendaryItemLink) then
 				local notSuccess
-				if not ctlOtherQualityInfo then ctlOtherQualityInfo = CreateControlFromVirtual("$(parent)Other", self, "KPUI_OtherQualityInfo") end	
-				lastControl, notSuccess = SetSmithQualityPrices(self, ctlOtherQualityInfo, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink)
+				if not TRADING_CONTROLS.ctlOtherQualityInfo then TRADING_CONTROLS.ctlOtherQualityInfo = CreateControlFromVirtual("$(parent)Other", self, "KPUI_OtherQualityInfo") end	
+				lastControl, notSuccess = SetSmithQualityPrices(self, TRADING_CONTROLS.ctlOtherQualityInfo, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink)
 				if notSuccess then 
-					if ctlOtherQualityInfo then ctlOtherQualityInfo:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlOtherQualityInfo then TRADING_CONTROLS.ctlOtherQualityInfo:SetHidden(true) end	
 				else
 					lastControl = AddClearLine(self, lastControl, 0, -15)	
 				end
 			else
-				if ctlOtherQualityInfo then ctlOtherQualityInfo:SetHidden(true) end	
+				if TRADING_CONTROLS.ctlOtherQualityInfo then TRADING_CONTROLS.ctlOtherQualityInfo:SetHidden(true) end	
 			end
 
 			-- Production
-			if resultItemLink and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION) then
-				local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(resultItemLink)
+			if resultItemLink and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION) then
+				local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(resultItemLink)
 				if hasPrice then
-					if not ctlProductMaterialInfoRow then ctlProductMaterialInfoRow = CreateControlFromVirtual("$(parent)ctlProductMaterialInfoRow", self, "KPUI_ProductMaterialInfo") end	
-					lastControl = SetProductionPrices(ctlProductMaterialInfoRow, lastControl, resultItemLink, priceInfoTTC, priceInfoATT)
+					if not TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow = CreateControlFromVirtual("$(parent)ctlProductMaterialInfoRow", self, "KPUI_ProductMaterialInfo") end	
+					lastControl = SetProductionPrices(TRADING_CONTROLS.ctlProductMaterialInfoRow, lastControl, resultItemLink, priceInfoTTC, priceInfoATT)
 				else
-					if ctlProductMaterialInfoRow then ctlProductMaterialInfoRow:SetHidden(true) end	
+					if TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow:SetHidden(true) end	
 				end
 			else
-				if ctlProductMaterialInfoRow then ctlProductMaterialInfoRow:SetHidden(true) end	
+				if TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow:SetHidden(true) end	
 			end
 
 			-- crafting components table
 			-- Check the setting first: the component lookup queries ATT for every part.
 			local isATTCraftingInfo, craftingComponentPrices
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS) then
-				isATTCraftingInfo, craftingComponentPrices = KelaGetCurrentATTCraftingInfo(itemLink)
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS) then
+				isATTCraftingInfo, craftingComponentPrices = KelaPadUI.GetCurrentATTCraftingInfo(itemLink)
 			end
 			if isATTCraftingInfo then
-				if not ctlCraftingComponentsInfo then ctlCraftingComponentsInfo = CreateControlFromVirtual("$(parent)ctlCraftingInfo", self, "KPUI_CraftingInfo") end
-				lastControl = SetCraftingComponents(ctlCraftingComponentsInfo, lastControl, craftingComponentPrices) or lastControl
+				if not TRADING_CONTROLS.ctlCraftingComponentsInfo then TRADING_CONTROLS.ctlCraftingComponentsInfo = CreateControlFromVirtual("$(parent)ctlCraftingInfo", self, "KPUI_CraftingInfo") end
+				lastControl = SetCraftingComponents(TRADING_CONTROLS.ctlCraftingComponentsInfo, lastControl, craftingComponentPrices) or lastControl
 			else
-				if ctlCraftingComponentsInfo then ctlCraftingComponentsInfo:SetHidden(true) end					
+				if TRADING_CONTROLS.ctlCraftingComponentsInfo then TRADING_CONTROLS.ctlCraftingComponentsInfo:SetHidden(true) end					
 			end
 			lastControl = AddClearLine(self, lastControl, 0, -15)	
 		else
 			HideTradingTooltipControls()
-			KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)	
+			KelaPadUI.GamepadTooltips:HideTooltip(KelaPadUI.TooltipType.TRADING)	
 		end
 	else
-		KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)
+		KelaPadUI.GamepadTooltips:HideTooltip(KelaPadUI.TooltipType.TRADING)
 	end
 end

@@ -8,6 +8,10 @@
   "category_id": "20",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,7 +22,7 @@
     "MuchSmarterAutoLoot"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3367/",
-  "fingerprint": "df2d93118acd61814524e657438401f154236feaefd4073e8cec88158cc42a3a",
+  "fingerprint": "6a983f42687d8c2bea32b7208c9d8bf0df76fa8d9d513efa215dffdb77ffaf78",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16269.png",
     "https://cdn-eso.mmoui.com/preview/pvw16266.png",
@@ -34,11 +38,11 @@
   "source_id": "3367",
   "source_url": "https://www.esoui.com/downloads/info3367-LykeionsAutoLoot.html",
   "stats": {
-    "downloads": 190932,
-    "favorites": 99,
-    "monthly_downloads": 2966
+    "downloads": 191865,
+    "favorites": 100,
+    "monthly_downloads": 1168
   },
   "title": "Lykeion's AutoLoot+",
-  "updated_at": 1793713353000,
-  "version": "8.3.12"
+  "updated_at": 1796007381000,
+  "version": "8.3.13"
 }

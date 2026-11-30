@@ -61,9 +61,7 @@ end
 -- runs first; only the name's color changes, and only for dungeons that aren't locked.
 local function WrapRows()
     if wrapped then return end
-    local tree = DUNGEON_FINDER_KEYBOARD and DUNGEON_FINDER_KEYBOARD.navigationTree
-    local info = tree and tree.templateInfo and tree.templateInfo["ZO_ActivityFinderTemplateNavigationEntry_Keyboard"]
-    if not info then return end
+    local info = DUNGEON_FINDER_KEYBOARD.navigationTree.templateInfo["ZO_ActivityFinderTemplateNavigationEntry_Keyboard"]
     wrapped = true
     local gameSetup = info.setupFunction
     info.setupFunction = function(node, control, data, open)
@@ -75,7 +73,7 @@ local function WrapRows()
 end
 
 local function RefreshView()
-    if DUNGEON_FINDER_KEYBOARD and DUNGEON_FINDER_KEYBOARD.fragment and DUNGEON_FINDER_KEYBOARD.fragment:IsShowing() then
+    if DUNGEON_FINDER_KEYBOARD.fragment:IsShowing() then
         DUNGEON_FINDER_KEYBOARD:RefreshView()
     end
 end

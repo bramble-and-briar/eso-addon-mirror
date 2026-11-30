@@ -1,36 +1,24 @@
--- Settings panel (LibHarvensAddonSettings). A live preview at the top, then everything on one page,
--- except the titles to rotate: the last entry opens a list of the character's titles, each with
--- its own on/off switch. On console a dropdown is a left/right selector that picks on every move,
--- so a list of titles to add or remove can't be a dropdown.
 local FT = Flexatron
 local L = FT.L
 local Settings = {}
 FT.Settings = Settings
-
-local LIST_SETTLE_MS = 2000 -- after switching titles on or off, before the title changes
-local EMOTE_EVERY = { 0, 30, 60, 120, 300, -1 } -- the "how often" choices, in seconds
-local PREVIEW_MS = 1000     -- how often the preview updates while it's on screen
-local PREVIEW_LIST_CHARS = 40 -- titles named at the top, so its text keeps a readable size
+local LIST_SETTLE_MS = 2000
+local EMOTE_EVERY = { 0, 30, 60, 120, 300, -1 }
+local PREVIEW_MS = 1000
+local PREVIEW_LIST_CHARS = 40
 local CURRENT_COLOR = "FFD700"
 local SETTINGS_SCENE = "LibHarvensAddonSettingsScene"
-local CHECK_ICON = "EsoUI/Art/Miscellaneous/check_icon_32.dds" -- the game's check mark
-
+local CHECK_ICON = "EsoUI/Art/Miscellaneous/check_icon_32.dds"
 local LHAS
-local listed = {}   -- [title name] = true for titles that have a switch in the list
-local preview = {}  -- the preview's rows
-local pickRows = {} -- the quick picks' rows
-local panelText     -- the rotation as last put in the info panel, while the preview is selected
-
--- Shows changed values in the panel. On console the library builds its screen the first time the
--- main menu opens, and refreshing before then is an error, so wait until it exists.
+local listed = {}
+local preview = {}
+local pickRows = {}
+local panelText
 function Settings.Refresh()
     if Settings.panel and LHAS and LHAS.scrollList then
         Settings.panel:UpdateControls()
     end
 end
-
--- Redraws these rows if they're on screen. The library drops a row's control when it scrolls away
--- or the page changes, so this costs nothing the rest of the time.
 local function UpdateRows(settingRows)
     for _, row in ipairs(settingRows) do
         if row.UpdateControl then
@@ -38,13 +26,7 @@ local function UpdateRows(settingRows)
         end
     end
 end
-
--- Every row is centred except the preview at the top, which is drawn on the left. Label and button
--- rows share their controls with each other and with other add-ons' pages, so Flexatron's set their
--- alignment each time they're drawn, and a control left on the left is centred again when another
--- page opens.
-local leftAligned = {} -- [label control] = true while set to the left
-
+local leftAligned = {}
 local function Aligned(alignment, text)
     return function(setting)
         local control = setting and setting.control
@@ -59,15 +41,12 @@ local function Aligned(alignment, text)
         return text
     end
 end
-
 local function Left(text)
     return Aligned(TEXT_ALIGN_LEFT, text)
 end
-
 local function Centred(text)
     return Aligned(TEXT_ALIGN_CENTER, text)
 end
-
 local function OnPageOpened(_, panel)
     if panel ~= Settings.panel then
         for label in pairs(leftAligned) do
@@ -76,7 +55,6 @@ local function OnPageOpened(_, panel)
         leftAligned = {}
     end
 end
-
 local function Toggle(label, tooltip, key, onChange)
     return {
         type = LHAS.ST_CHECKBOX,
@@ -92,10 +70,6 @@ local function Toggle(label, tooltip, key, onChange)
         end,
     }
 end
-
--- A value picker: items are { name, data }; getName returns the name to show, and onPick gets the
--- picked item's data. The library passes the whole picked item, not its data; if it ever passes
--- something without our data, the item is found again by name.
 local function Dropdown(label, tooltip, items, getName, onPick, disable)
     return {
         type = LHAS.ST_DROPDOWN,
@@ -116,8 +90,6 @@ local function Dropdown(label, tooltip, items, getName, onPick, disable)
         disable = disable,
     }
 end
-
--- A "how often" choice as the player reads it.
 local function EveryName(seconds)
     if seconds == 0 then
         return L.EMOTE_EVERY_CHANGE
@@ -130,7 +102,6 @@ local function EveryName(seconds)
     end
     return string.format(L.EMOTE_EVERY_SECONDS, seconds)
 end
-
 local function InRotation(name)
     for _, listedName in ipairs(FT.sv.titles) do
         if listedName == name then
@@ -139,7 +110,6 @@ local function InRotation(name)
     end
     return false
 end
-
 local function SetInRotation(name, on)
     local titles = FT.sv.titles
     for i = #titles, 1, -1 do
@@ -151,11 +121,8 @@ local function SetInRotation(name, on)
         titles[#titles + 1] = name
     end
     FT.Rotation.Resume(LIST_SETTLE_MS)
-    UpdateRows(pickRows) -- the quick pick in use may have changed
+    UpdateRows(pickRows)
 end
-
--- ---- Quick picks: set the rotation to a kind of title in one press. The one in use is checked.
-
 local QUICK_PICKS = {
     { id = "trifectas", label = L.PICK_TRIFECTAS, tooltip = L.PICK_DETECTED,
       wants = function(name) return FT.TitleIndex.KindOf(name) == "trifecta" end },
@@ -164,8 +131,6 @@ local QUICK_PICKS = {
     { id = "all", label = L.PICK_ALL, tooltip = L.PICK_REPLACES, wants = function() return true end },
     { id = "none", label = L.PICK_NONE, wants = function() return false end, uncounted = true },
 }
-
--- This character's titles a quick pick would switch on.
 local function Picked(wants)
     local names = {}
     for _, title in ipairs(FT.Titles.GetOwned()) do
@@ -175,9 +140,6 @@ local function Picked(wants)
     end
     return names
 end
-
--- This character's titles that are switched on, as [name] = true, and how many. A saved name
--- matches as it is, or as the player reads it (Titles.IndexOf).
 local function SwitchedOn()
     local on, count = {}, 0
     for _, name in ipairs(FT.sv.titles) do
@@ -190,9 +152,6 @@ local function SwitchedOn()
     end
     return on, count
 end
-
--- Whether a pick would switch on exactly the titles that are on. With nothing on, only
--- "Switch all off" does: a pick with no titles of its kind isn't in use.
 local function Matches(pick, on, count)
     if count == 0 then
         return pick.id == "none"
@@ -208,8 +167,6 @@ local function Matches(pick, on, count)
     end
     return true
 end
-
--- The quick pick in use, or nil. When two picks switch on the same titles, the one pressed last.
 local function PickInUse()
     local on, count = SwitchedOn()
     local found
@@ -223,7 +180,6 @@ local function PickInUse()
     end
     return found
 end
-
 local function PickLabel(pick)
     local text = pick.uncounted and pick.label or string.format(pick.label, #Picked(pick.wants))
     if PickInUse() == pick then
@@ -231,10 +187,6 @@ local function PickLabel(pick)
     end
     return text
 end
-
--- Switches on exactly the picked titles, in alphabetical order. Titles in the list this character
--- doesn't have stay as they are: ones carried over from the list every character shared up to
--- 0.8.4, or ones that haven't loaded yet.
 local function ApplyPick(pick)
     local titles = {}
     for _, name in ipairs(FT.sv.titles) do
@@ -252,7 +204,6 @@ local function ApplyPick(pick)
     FT.Rotation.Resume(LIST_SETTLE_MS)
     Settings.Refresh()
 end
-
 local function AddQuickPicks(panel)
     for _, pick in ipairs(QUICK_PICKS) do
         pickRows[#pickRows + 1] = panel:AddSetting({
@@ -264,13 +215,10 @@ local function AddQuickPicks(panel)
         })
     end
 end
-
--- How many of this character's titles are switched on.
 local function CountOn()
     local _, count = SwitchedOn()
     return count
 end
-
 local function TitleSwitch(name)
     listed[name] = true
     return {
@@ -281,17 +229,12 @@ local function TitleSwitch(name)
         setFunction = function(value) SetInRotation(name, value) end,
     }
 end
-
--- ---- The live preview: what's worn now, what comes next, and the rotation in order.
-
 local function TitleName(index)
     return index and FT.Titles.Format(GetTitle(index)) or L.PREVIEW_NO_TITLE
 end
-
 local function NowText()
     return string.format(L.PREVIEW_NOW, TitleName(GetCurrentTitleIndex()))
 end
-
 local function StatusText()
     local status = FT.Rotation.Status()
     local kind = status.kind
@@ -319,8 +262,6 @@ local function StatusText()
     end
     return string.format(L.PREVIEW_NEXT_SOON, TitleName(status.nextIndex))
 end
-
--- This character's titles in the rotation, in order, as the player reads them; the one worn in gold.
 local function RotationNames()
     local current, names = GetCurrentTitleIndex(), {}
     for _, name in ipairs(FT.sv.titles) do
@@ -333,9 +274,6 @@ local function RotationNames()
     end
     return names
 end
-
--- The rotation at the top: as many titles as fit, then how many more. The library shrinks a row's
--- text to fit more lines, so a long list there would come out tiny; the info panel has them all.
 local function RotationText()
     local names = RotationNames()
     if #names == 0 then
@@ -355,8 +293,6 @@ local function RotationText()
     end
     return text
 end
-
--- The whole rotation, one title per line, for the info panel beside the list.
 local function RotationPanelText()
     local names = RotationNames()
     if #names == 0 then
@@ -368,10 +304,6 @@ local function RotationPanelText()
     end
     return table.concat(lines, "\n")
 end
-
--- The library shows the selected row's tooltip in the info panel, laid out when the row is
--- selected. While the preview is selected, lay the rotation out again whenever it changes (a title
--- comes up, the list changes), keeping where the player has scrolled to.
 local function UpdatePanel()
     local list = LHAS.list
     local selected = list and list.GetSelectedData and list:GetSelectedData()
@@ -387,8 +319,6 @@ local function UpdatePanel()
         GAMEPAD_TOOLTIPS:SetTooltipResetScrollOnClear(GAMEPAD_LEFT_TOOLTIP, true)
     end
 end
-
--- Every second, only while the settings are open.
 local function UpdatePreview()
     if not SCENE_MANAGER:IsShowing(SETTINGS_SCENE) then
         panelText = nil
@@ -397,10 +327,6 @@ local function UpdatePreview()
     UpdateRows(preview)
     UpdatePanel()
 end
-
--- One row, three lines. The list keeps the selected row at a fixed height and draws the rows
--- above it upwards, under the header's fade, so the preview is selectable: the page opens on it,
--- with the whole rotation in the info panel.
 local function AddPreview(panel)
     preview[#preview + 1] = panel:AddSetting({
         type = LHAS.ST_LABEL,
@@ -409,14 +335,9 @@ local function AddPreview(panel)
         canSelect = true,
     })
 end
-
 local function ByDisplayName(a, b)
     return FT.Titles.Format(a.name) < FT.Titles.Format(b.name)
 end
-
--- Titles not in the list yet go at the end of it, sorted among themselves: ones earned this session
--- until the next login sorts them in, or all of them if the titles hadn't loaded when the panel was
--- built.
 local function AddNewTitles()
     if not Settings.panel then
         return
@@ -432,7 +353,6 @@ local function AddNewTitles()
         Settings.panel:AddSetting(TitleSwitch(title.name))
     end
 end
-
 local function AddOptions(panel)
     panel:AddSetting(Toggle(L.ACTIVE_LABEL, L.ACTIVE_TOOLTIP, "active", function()
         if FT.sv.active then
@@ -456,12 +376,9 @@ local function AddOptions(panel)
     })
     panel:AddSetting(Toggle(L.AUTO_LABEL, nil, "autoMode", function() FT.Rotation.Resume() end))
     panel:AddSetting(Toggle(L.CELEBRATE_LABEL, L.CELEBRATE_TOOLTIP, "celebrate"))
-    -- The emote and how often grey out while the auto emote is off. Switching it on before an
-    -- emote was ever picked keeps the one shown (the first flex owned).
     local function EmoteOff()
         return not FT.sv.emoteOn
     end
-    -- Its info panel also says what the last check found, and when the last auto emote played.
     local function EmoteInfo()
         local status = FT.Emote.Status()
         return status and L.EMOTE_TOOLTIP .. "\n\n" .. status or L.EMOTE_TOOLTIP
@@ -498,7 +415,6 @@ local function AddOptions(panel)
         FT.sv.emoteEvery = seconds
     end, EmoteOff))
     panel:AddSetting(Toggle(L.ENVY_LABEL, L.ENVY_TOOLTIP, "titleEnvy", function() FT.TitleIndex.Warm() end))
-    -- Selected, it lists the closest titles in the info panel beside the list, which scrolls.
     panel:AddSetting({
         type = LHAS.ST_LABEL,
         label = Centred(L.NEXT_LABEL),
@@ -506,8 +422,6 @@ local function AddOptions(panel)
         canSelect = true,
     })
 end
-
--- The last entry: opens the list of titles. Everything after it belongs to that list.
 local function AddTitleList(panel)
     panel:AddSetting({
         type = LHAS.ST_SECTION,
@@ -516,8 +430,6 @@ local function AddTitleList(panel)
     AddQuickPicks(panel)
     AddNewTitles()
 end
-
--- Built on the first loading screen, once the character's titles are known.
 function Settings.Init()
     LHAS = LibHarvensAddonSettings
     if not LHAS then

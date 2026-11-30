@@ -218,6 +218,7 @@ end
 function addon.SetWorldArrowsEnabled(settings, enabled)
     settings.showWorldArrows = enabled
     if not enabled then
+        addon.HideMinimapTrail()
         for _, control in ipairs(chevrons) do
             control:SetHidden(true)
         end
@@ -637,8 +638,8 @@ local function showDistances(lines, settings, hasTarget)
         local shackleEnd = createIconBar(shackle, CENTER, 2, 5, 4, 0)
         local navButton = createPanelButton("SkyshardPathfinderNav", "Nav", 37, 0,
             function()
-                return settings.showWorldArrows == false and "SkyShard ground arrows off. Click to turn on."
-                    or "SkyShard ground arrows on. Click to turn off."
+                return settings.showWorldArrows == false and "SkyShard ground arrows and minimap dots off. Click to turn on."
+                    or "SkyShard ground arrows on. Click to hide arrows and minimap dots."
             end,
             function()
                 addon.SetWorldArrowsEnabled(settings, settings.showWorldArrows == false)
@@ -860,7 +861,8 @@ function addon.RenderTrails(trails, settings, unavailableTarget, idleMessage)
             end
             if trail.routeNote then lines[#lines + 1] = "    |c9db9c4" .. trail.routeNote .. "|r" end
         end
-        for _, point in ipairs((inDungeon or settings.showWorldArrows == false) and noGroundPoints or trail.points) do
+        local blocked = inDungeon and not (trail.target and trail.target.insideDelve)
+        for _, point in ipairs((blocked or settings.showWorldArrows == false) and noGroundPoints or trail.points) do
             if point.alpha > 0 and reserveArrow(arrowGrid, point, trail) then
                 used = used + 1
                 local control = chevrons[used]

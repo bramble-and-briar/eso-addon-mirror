@@ -13,6 +13,7 @@ local function Initialize()
         nil,
         SatchelExchange.state.savedVars
     )
+    State.MigrateSavedVars(SatchelExchange.state.savedVars)
 
     SatchelExchange.KeybindActions.Initialize()
     SatchelExchange.StoreActions.InitializeSessionHandlers()

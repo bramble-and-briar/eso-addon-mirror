@@ -8,12 +8,21 @@
 --   manual  UnboxAll: every container in the backpack (the LibRadialMenu
 --           entry and the settings button)
 --
--- Geodes and the game's "Unopened" items (stacked treasure maps, survey
--- reports, master writs) are opened by auto and manual only while their own
--- setting is on; both are off by default.
 --   vendor  the satchel a settled Satchel Exchange run bought; StoreActions
 --           leaves its link in unbox.pendingItemLink and the next
 --           interaction-end event starts waiting for it
+--
+-- Geodes and the game's "Unopened" items (survey reports, master writs,
+-- treasure maps, tradeable antiquity leads, the Nowhere Key) are opened by
+-- auto and manual only while their own setting is on, all off by default.
+-- Each survey, writ and map has a switch of its own, picked by item id
+-- (BagUtils.UNOPENED_GROUPS), so opening the alchemist surveys leaves the
+-- jewelry writs stacked; every other id (the leads, the key, a kind the game
+-- adds later) answers to the "other" switch.
+--
+-- The vendor trigger's exemption from those filters belongs to the bought
+-- satchel, not to its slot: once the slot holds something else (the
+-- satchel's contents can land there), it is judged as an arrival.
 --
 -- Hard-won timing rules shape the loop:
 --
@@ -204,7 +213,7 @@ local function IsEligible(slotIndex, source)
     if kind == "geode" and not settings.openGeodes then
         return false
     end
-    if kind == "unopened" and not settings.openUnopened then
+    if kind == "unopened" and not settings[BagUtils.GetUnopenedSetting(slotIndex)] then
         return false
     end
     if source == SOURCE_MANUAL then
@@ -460,6 +469,12 @@ local function SettleInFlight(now)
         unbox.inFlight = nil
         unbox.openedCount = unbox.openedCount + 1
         unbox.lastOpenedAtMs = now
+        -- The bought satchel is gone from its slot: what holds the slot now
+        -- (its contents can land there) is an arrival, filters and all.
+        if unbox.queuedSource[slotIndex] == SOURCE_VENDOR
+            and GetItemId(BAG_BACKPACK, slotIndex) ~= inFlight.itemId then
+            unbox.queuedSource[slotIndex] = SOURCE_AUTO
+        end
         Log(string.format("Unbox +%dms: opened slot %d (%dms after the send)",
             Elapsed(now), slotIndex, now - inFlight.sentAtMs))
         ResetBackoff()

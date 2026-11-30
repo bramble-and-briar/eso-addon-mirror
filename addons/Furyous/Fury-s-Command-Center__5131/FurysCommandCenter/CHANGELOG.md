@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- **More from Fury** now lists Fury's Tank Tools.
+
 ## 1.0.3
 - First release.
 - The strip: a small bar you can drag anywhere, as a row or a column, with a button per Fury addon and tiles that count what needs you. Left-click opens, right-click gives a menu. Hides in combat.

@@ -140,7 +140,7 @@ local function RegisterDialog(screen)
             end
         end, 0)
     end
-    KelaRegisterGamepadDialog(DIALOG_NAME,
+    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
     {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         title = { text = KELA_ACHIEVEMENT_FILTER_TITLE },
@@ -220,11 +220,11 @@ local function RegisterDialog(screen)
         end,
         parametricList = {},
         blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(DIALOG_NAME),
+        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
     })
 end
 
-function KelaSetupAchievementFilters()
+function KelaPadUI.SetupAchievementFilters()
     if initialized then return end
     local screen = ACHIEVEMENTS_GAMEPAD
     local scene = ACHIEVEMENTS_GAMEPAD_SCENE
@@ -232,7 +232,7 @@ function KelaSetupAchievementFilters()
         if not retryRegistered then
             retryRegistered = true
             EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, function()
-                zo_callLater(KelaSetupAchievementFilters, 0)
+                zo_callLater(KelaPadUI.SetupAchievementFilters, 0)
             end)
         end
         return
@@ -281,7 +281,7 @@ function KelaSetupAchievementFilters()
     end)
     table.insert(screen.keybindStripDescriptor,
     {
-        keybind = kpuiConst.GamepadFilterKeybind,
+        keybind = KelaPadUI.Const.GamepadFilterKeybind,
         name = function()
             local label = GetString(KELA_ACHIEVEMENT_FILTER_TITLE)
             return HasFilters() and (label .. " *") or label

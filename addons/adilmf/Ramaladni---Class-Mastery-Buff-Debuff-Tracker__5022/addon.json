@@ -18,7 +18,7 @@
     "Ramaladni_buff_debuff_tracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5022/",
-  "fingerprint": "3cc11bcd44c18bffd6eb947eb0c26053782d683e871c05a639d6f5c2e0755600",
+  "fingerprint": "56691e5a3377197c57e8a1190f20c93b1b52119c936ef406b4946eada30e1b41",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18307.png",
     "https://cdn-eso.mmoui.com/preview/pvw18840.png",
@@ -30,11 +30,11 @@
   "source_id": "5022",
   "source_url": "https://www.esoui.com/downloads/info5022-Ramaladni-ClassMasteryBuffDebuffTracker.html",
   "stats": {
-    "downloads": 98,
+    "downloads": 126,
     "favorites": 1,
-    "monthly_downloads": 91
+    "monthly_downloads": 118
   },
   "title": "Ramaladni - Class Mastery & Buff/Debuff Tracker",
-  "updated_at": 1795745393000,
-  "version": "v1.0.1-Stable"
+  "updated_at": 1795966226000,
+  "version": "v1.0.2-Stable"
 }

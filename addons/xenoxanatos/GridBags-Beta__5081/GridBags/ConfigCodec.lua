@@ -1,6 +1,7 @@
+local GridBags = GridBags
 -- Length-prefixed data, hex transport and a checksum. Import never executes Lua.
-GridBagsConfig = {}
-local C = GridBagsConfig
+GridBags.Config = {}
+local C = GridBags.Config
 local function Whole(n)
     n = tonumber(n)
     if n and n >= 0 and n <= 9007199254740991 and n == math.floor(n) then return n end
@@ -94,14 +95,14 @@ function C:Mappings(payload)
     if type(payload.characters)~="table"then return map end
     if payload.world==GetWorldName()then
         for id in pairs(payload.characters)do
-            if id==GetCurrentCharacterId()or GridBagsSnapshots.records[id]then map[id]=id end
+            if id==GetCurrentCharacterId()or GridBags.Snapshots.records[id]then map[id]=id end
         end
     end
     return map
 end
 
 function C:Prepare(payload,mappings)
-    local R,Gold=GridBagsRouting,GridBagsGold
+    local R,Gold=GridBags.Routing,GridBags.Gold
     local ok,result=pcall(function()
         if type(payload)~="table"or payload.schema~=1 or not Text(payload.world,100)then error("Unsupported configuration")end
         for _,key in ipairs({"characters","rules","roles","protections","gold","view"})do if type(payload[key])~="table"then error("Missing configuration section: "..key)end end
@@ -110,7 +111,7 @@ function C:Prepare(payload,mappings)
             if not Text(id,100)or not Text(name,200)then error("Invalid character definition")end
             local target=mappings[id]
             if target~="@skip"then
-                if not target or (target~=R.character and not GridBagsSnapshots.records[target])then error("Map or skip every imported character first")end
+                if not target or (target~=R.character and not GridBags.Snapshots.records[target])then error("Map or skip every imported character first")end
                 if used[target]then error("Map each imported character to a different character, or skip it")end
                 used[target]=true
             end
@@ -130,7 +131,7 @@ function C:Prepare(payload,mappings)
         if ruleCount>500 or ruleCount~=#payload.rules then error("Rule list exceeds limits or has gaps")end
         for _,original in ipairs(payload.rules)do
             if type(original)~="table"or not Text(original.link,4096)or not Text(original.name,1024)or not Whole(original.maxStack)or original.maxStack<1 then error("Invalid item rule")end
-            local spec=GridBagsTransferTools:Clone(original)
+            local spec=GridBags.TransferTools:Clone(original)
             spec.source=Map(original.source,true,false);spec.dest=Map(original.dest,true,true)
             if not spec.source or not spec.dest then p.skipped=p.skipped+1
             else
@@ -212,11 +213,11 @@ function C:Prepare(payload,mappings)
 end
 
 function C:Apply(payload,mappings)
-    local R,Gold,A=GridBagsRouting,GridBagsGold,GridBagsActivity
+    local R,Gold,A=GridBags.Routing,GridBags.Gold,GridBags.Activity
     if R.pending or Gold.pending then return nil,"Wait for the current transfer to settle before restoring configuration."end
     local prepared,err=self:Prepare(payload,mappings)
     if not prepared then return nil,err end
-    GridBagsTransferTools:Backup("Before configuration restore/import")
+    GridBags.TransferTools:Backup("Before configuration restore/import")
     A:SetPaused(true)
     local ids={};for _,rule in ipairs(R.data.rules)do ids[#ids+1]=rule.id end
     for _,id in ipairs(ids)do R:DeleteRule(id)end

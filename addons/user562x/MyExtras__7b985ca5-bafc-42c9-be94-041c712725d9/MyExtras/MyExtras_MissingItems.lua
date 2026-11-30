@@ -142,10 +142,37 @@ local function WrapMultiIcon(control)
     control.myExtrasTinted = true
 end
 
+local function TintIcons(multiIcon)
+    if type(multiIcon) ~= "table" or type(multiIcon.iconData) ~= "table" or not IsOn() then return end
+    local tinted = false
+    for i = 1, #multiIcon.iconData do
+        local data = multiIcon.iconData[i]
+        local tint = TintFor(data.iconTexture)
+        if tint then
+            data.iconTint = tint
+            tinted = true
+        end
+    end
+    if tinted and #multiIcon.iconData == 1 and type(multiIcon.SetColor) == "function" then
+        multiIcon:SetColor(RedTint():UnpackRGBA())
+    end
+end
+
 local function HookLists()
     if listsHooked or type(ZO_MultiIcon_Initialize) ~= "function" then return end
     listsHooked = true
     SecurePostHook(_G, "ZO_MultiIcon_Initialize", WrapMultiIcon)
+    if type(ZO_MultiIcon_OnShow) == "function" then
+        ZO_PreHook(_G, "ZO_MultiIcon_OnShow", function(self)
+            pcall(TintIcons, self)
+            return false
+        end)
+    end
+    if type(ZO_SharedGamepadEntry_OnSetup) == "function" then
+        SecurePostHook(_G, "ZO_SharedGamepadEntry_OnSetup", function(control)
+            if control then pcall(TintIcons, control.statusIndicator) end
+        end)
+    end
 end
 
 --------------------------------------------------

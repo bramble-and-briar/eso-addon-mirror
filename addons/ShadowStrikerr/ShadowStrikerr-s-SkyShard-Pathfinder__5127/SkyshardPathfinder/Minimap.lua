@@ -4,10 +4,16 @@ local dots = {}
 local shown = 0
 local nextUpdate = 0
 local dotSpacing = 9
+local status = "No active SkyShard minimap trail (0/0 routes)."
+
+function addon.GetMinimapTrailStatus()
+    return status
+end
 
 function addon.HideMinimapTrail()
     if overlay then overlay:SetHidden(true) end
     nextUpdate = 0
+    status = "No active SkyShard minimap trail (0/0 routes)."
 end
 
 local function getMinimap()
@@ -27,6 +33,13 @@ local function coordinateMapper(minimap, map)
         return function(u, v)
             local x, y = u * size - playerX, v * size - playerY
             return x * cos - y * sin, x * sin + y * cos
+        end
+    end
+    -- AUI clamps its map origin near the edges of interior maps.
+    if GetMapContentType() ~= MAP_CONTENT_DUNGEON and minimap.GetPlayerPosition then
+        local playerX, playerY = minimap.GetPlayerPosition()
+        if playerX and playerY then
+            return function(u, v) return u * size - playerX, v * size - playerY end
         end
     end
     local centerX, centerY = viewport:GetCenter()
@@ -63,8 +76,14 @@ local function placeDot(index, x, y, color, alpha)
 end
 
 function addon.DrawMinimapTrail(trails, player, settings, seconds)
+    if settings.showWorldArrows == false then
+        addon.HideMinimapTrail()
+        status = string.format("AUI minimap dots are paused while ground arrows are off (0/%d routes).", #trails)
+        return
+    end
     if not settings.minimapTrail or settings.arrowsOnly then
         addon.HideMinimapTrail()
+        status = "AUI minimap dots are disabled (0/0 routes)."
         return
     end
     if seconds < nextUpdate then return end
@@ -74,6 +93,8 @@ function addon.DrawMinimapTrail(trails, player, settings, seconds)
     local parent = map and map:GetParent()
     if not parent or #trails == 0 then
         if overlay then overlay:SetHidden(true) end
+        status = not parent and string.format("AUI minimap is unavailable (0/%d routes).", #trails)
+            or "No eligible AUI minimap routes (0/0 routes)."
         return
     end
     if viewport ~= parent then
@@ -83,6 +104,7 @@ function addon.DrawMinimapTrail(trails, player, settings, seconds)
         else
             overlay = WINDOW_MANAGER:CreateControl(nil, parent, CT_CONTROL)
             overlay:SetMouseEnabled(false)
+            overlay:SetDrawTier(DT_MEDIUM)
             overlay:SetDrawLayer(DL_OVERLAY)
             overlay:SetDrawLevel(55)
         end
@@ -91,9 +113,12 @@ function addon.DrawMinimapTrail(trails, player, settings, seconds)
         viewport = parent
     end
     local toPixel = coordinateMapper(minimap, map)
-    local u, v = GetMapPlayerPosition("player")
+    local u, v
+    if minimap.GetPlayerNormalizedPosition then u, v = minimap.GetPlayerNormalizedPosition() end
+    if not u or not v or u <= 0 or v <= 0 then u, v = GetMapPlayerPosition("player") end
     if not toPixel or not u or not v then
         overlay:SetHidden(true)
+        status = string.format("AUI minimap coordinates are unavailable (0/%d routes).", #trails)
         return
     end
     local width, height = viewport:GetWidth() * .5 - 4, viewport:GetHeight() * .5 - 4
@@ -103,7 +128,7 @@ function addon.DrawMinimapTrail(trails, player, settings, seconds)
         local playerU, playerV = GetRawNormalizedWorldPosition(player.zone, player.x, player.y, player.z)
         projectionFits = playerU and playerV and math.abs(playerU - u) < .005 and math.abs(playerV - v) < .005
     end
-    local count = 0
+    local count, visibleRoutes = 0, 0
     for _, trail in ipairs(trails) do
         local previousX, previousY = startX, startY
         local nextDot = dotSpacing
@@ -111,38 +136,48 @@ function addon.DrawMinimapTrail(trails, player, settings, seconds)
         local points = projectionFits and trail.waypoints
         local target = trail.target
         local walkedCount = points and #points or 0
-        local pointCount = walkedCount
-        if not points or not points.complete then pointCount = pointCount + 1 end
-        for index = 1, pointCount do
-            local x, y
-            local unverified = index > walkedCount and (trail.noWalkedPath or trail.waypoints ~= nil)
-            if index <= walkedCount then
-                local point = points[index]
-                x, y = GetRawNormalizedWorldPosition(player.zone,
-                    zo_round(point.x), zo_round(point.y), zo_round(point.z))
-            elseif target then
-                x, y = target.mapX, target.mapY
-            end
-            if not x or not y then break end
+        local routeStart = count
+        local function drawSegment(x, y, unverified, allowShortDot)
             x, y = toPixel(x, y)
             local dx, dy = x - previousX, y - previousY
             local length = math.sqrt(dx * dx + dy * dy)
+            if allowShortDot and count == routeStart and length > 0 then
+                nextDot = math.min(nextDot, length)
+            end
             while length > 0 and nextDot <= length and count < 96 do
                 local dotX = previousX + dx * nextDot / length
                 local dotY = previousY + dy * nextDot / length
                 if math.abs(dotX) <= width and math.abs(dotY) <= height then
                     count = count + 1
                     placeDot(count, dotX, dotY, color, unverified and .72 or 1)
-                elseif index > walkedCount then
+                elseif unverified then
                     nextDot = length + dotSpacing
                     break
                 end
                 nextDot = nextDot + dotSpacing
             end
-            if count >= 96 then break end
             nextDot = nextDot - length
             previousX, previousY = x, y
         end
+        for index = 1, walkedCount do
+            local point = points[index]
+            local x, y = GetRawNormalizedWorldPosition(player.zone,
+                zo_round(point.x), zo_round(point.y), zo_round(point.z))
+            if not x or not y then break end
+            drawSegment(x, y, false, false)
+            if count >= 96 then break end
+        end
+        if target and target.mapX and target.mapY then
+            if count == routeStart then
+                -- Draw a direct bearing from the player when no recorded dots made it onscreen.
+                previousX, previousY, nextDot = startX, startY, dotSpacing
+                drawSegment(target.mapX, target.mapY,
+                    trail.noWalkedPath or trail.waypoints ~= nil, true)
+            elseif not points.complete or trail.directContinuation then
+                drawSegment(target.mapX, target.mapY, true, false)
+            end
+        end
+        if count > routeStart then visibleRoutes = visibleRoutes + 1 end
         if count >= 96 then break end
     end
     for index = count + 1, shown do
@@ -152,4 +187,5 @@ function addon.DrawMinimapTrail(trails, player, settings, seconds)
     end
     shown = count
     overlay:SetHidden(count == 0)
+    status = string.format("%d SkyShard dots visible for %d/%d routes on the AUI minimap.", count, visibleRoutes, #trails)
 end

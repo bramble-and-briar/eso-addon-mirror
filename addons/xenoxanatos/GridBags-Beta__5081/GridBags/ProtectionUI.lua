@@ -1,6 +1,7 @@
-GridBagsProtectionUI = {}
-local U=GridBagsProtectionUI
-local R,P=GridBagsRouting,GridBagsRoutingUI
+local GridBags = GridBags
+GridBags.ProtectionUI = {}
+local U=GridBags.ProtectionUI
+local R,P=GridBags.Routing,GridBags.RoutingUI
 
 function U:ItemName(link)
     if GetItemLinkName then
@@ -31,22 +32,22 @@ function U:Close()
     if self.window then self.window:SetHidden(true);self.editor:SetHidden(true);self.search:LoseFocus();self.keep:LoseFocus()end
 end
 function U:Show()
-    if GridBagsRecipeGatherUI then GridBagsRecipeGatherUI:Close()end
-    GridBags:ReleaseSearchFocus();P:Close();GridBagsCraftingUI:Close();GridBagsDeliveryUI:Close();GridBagsToolsUI:Close();GridBagsGoldUI:Close()
+    if GridBags.RecipeGatherUI then GridBags.RecipeGatherUI:Close()end
+    GridBags:ReleaseSearchFocus();P:Close();GridBags.CraftingUI:Close();GridBags.DeliveryUI:Close();GridBags.ToolsUI:Close();GridBags.GoldUI:Close()
     self.editor:SetHidden(true);self.window:SetHidden(false);self:Update()
 end
 function U:Update()
     if not self.window or self.window:IsHidden()then return end
     local entries=self:Entries(self.source,self.search:GetText())
     self.page=math.max(0,math.min(self.page or 0,math.max(0,math.ceil(#entries/6)-1)))
-    self.summary:SetText((GridBagsActivity:IsPaused()and "TRANSFERS PAUSED | "or "")..#entries.." protections | page "..(self.page+1).."\nNever export blocks an item; Keep retains a minimum. These override rule approvals.")
+    self.summary:SetText((GridBags.Activity:IsPaused()and "TRANSFERS PAUSED | "or "")..#entries.." protections | page "..(self.page+1).."\nNever export blocks an item; Keep retains a minimum. These override rule approvals.")
     self.sourceButton:SetText(self.source and R:Name(self.source)or "All protection sources")
     for index,row in ipairs(self.rows)do
         local entry=entries[self.page*6+index];row.button:SetHidden(not entry);row.label:SetHidden(not entry)
         if entry then
             row.label:SetText(entry.name.." | "..R:Name(entry.source).."\n"..(entry.blocked and "Never export: ON"or "Never export: off").." | Keep "..entry.keep.." units")
             row.button:SetHandler("OnClicked",function()self:Edit(entry)end)
-            GridBagsHelp:Bind(row.button,"Edit or remove this source's exact-item transfer protection. This affects all matching rules; other characters' protections and ESO item locks are separate.")
+            GridBags.Help:Bind(row.button,"Edit or remove this source's exact-item transfer protection. This affects all matching rules; other characters' protections and ESO item locks are separate.")
         end
     end
 end
@@ -64,7 +65,7 @@ function U:Save(remove)
     if remove then ok,err=R:RemoveProtection(entry.source,entry.link)
     else ok,err=R:SetProtection(entry.source,entry.link,self.blocked,self.keep:GetText())end
     if not ok then self.error:SetText(err);return end
-    GridBagsActivity:Append({kind="control",outcome="control",code=remove and "PROTECTION_REMOVED"or "PROTECTION_UPDATED",
+    GridBags.Activity:Append({kind="control",outcome="control",code=remove and "PROTECTION_REMOVED"or "PROTECTION_UPDATED",
         reason=remove and "Transfer protection removed; existing item locks and other sources remain protected"or "Transfer protection updated",source=entry.source,item=entry.name})
     self.keep:LoseFocus();self.editor:SetHidden(true);self.window:SetHidden(false);self:Update();R:Notify()
 end
@@ -89,8 +90,8 @@ function U:Initialize()
     end
     P.MakeButton(self.window,"Previous",20,615,130,function()self.page=math.max(0,(self.page or 0)-1);self:Update()end)
     P.MakeButton(self.window,"Next",165,615,130,function()self.page=(self.page or 0)+1;self:Update()end)
-    P.MakeButton(self.window,"Pause / resume transfers",315,615,290,function()GridBagsActivity:SetPaused(not GridBagsActivity:IsPaused());self:Update()end)
-    P.MakeButton(self.window,"Recipe holds...",625,615,275,function(c)GridBagsRecipeGatherUI:Show();GridBagsRecipeGatherUI:Requests(GridBagsRecipeGatherUI.recipeButton)end)
+    P.MakeButton(self.window,"Pause / resume transfers",315,615,290,function()GridBags.Activity:SetPaused(not GridBags.Activity:IsPaused());self:Update()end)
+    P.MakeButton(self.window,"Recipe holds...",625,615,275,function(c)GridBags.RecipeGatherUI:Show();GridBags.RecipeGatherUI:Requests(GridBags.RecipeGatherUI.recipeButton)end)
     P.MakeLabel(self.window,"Removing protection can allow approved queued moves after their next live check. Pause first if reviewing rules. This list does not unlock ESO-locked items or clear uncertain transfer holds.",20,665,880,"ZoFontGameSmall")
     self.editor=P.MakeFrame("GridBagsProtectionEditor",680,390)
     self.title=P.MakeLabel(self.editor,"",20,12,640,"ZoFontWinH3")
@@ -100,7 +101,7 @@ function U:Initialize()
     P.MakeButton(self.editor,"Remove protection",345,200,315,function()self:Save(true)end)
     P.MakeButton(self.editor,"Back",20,250,640,function()self.keep:LoseFocus();self.editor:SetHidden(true);self.window:SetHidden(false);self:Update()end)
     self.error=P.MakeLabel(self.editor,"",20,300,640)
-    GridBagsHelp:Bind(self.search,"Find effective Never export blocks or Keep reserves by item name or exact-link text, including items absent from your current bag.")
-    GridBagsHelp:Bind(self.sourceButton,"Filter by the character or account bank whose exports are protected. Any-source rules obey each of these concrete sources' protections.")
-    GridBagsHelp:Bind(self.toggle,"Never export prevents every matching planned move from this source. Turning it off still preserves the Keep amount; Remove protection clears both for this source only.")
+    GridBags.Help:Bind(self.search,"Find effective Never export blocks or Keep reserves by item name or exact-link text, including items absent from your current bag.")
+    GridBags.Help:Bind(self.sourceButton,"Filter by the character or account bank whose exports are protected. Any-source rules obey each of these concrete sources' protections.")
+    GridBags.Help:Bind(self.toggle,"Never export prevents every matching planned move from this source. Turning it off still preserves the Keep amount; Remove protection clears both for this source only.")
 end

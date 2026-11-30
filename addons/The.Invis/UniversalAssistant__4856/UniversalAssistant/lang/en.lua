@@ -7,6 +7,8 @@ local strings = {
     WELCOME_MESSAGE = "|cFFFFFF[|r|c3A92FFU|r|cFFFFFFniversal|r|cFFFF00A|r|cFFFFFFssistant]|r at your service!",
 
     LANGUAGE = "Language",
+    AUTO_LANGUAGE = "Automatically select add-on language",
+    AUTO_LANGUAGE_TOOLTIP = "Uses the ESO client language when it is available. Otherwise, English is used.",
 
     ACCOUNT_WIDE = "Use account-wide settings",
     ACCOUNT_WIDE_TOOLTIP = "Uses one settings profile for every character. A new character profile starts with the default disabled settings.",

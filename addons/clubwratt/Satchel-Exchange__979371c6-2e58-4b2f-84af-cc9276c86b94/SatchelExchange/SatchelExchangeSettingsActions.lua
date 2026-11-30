@@ -9,6 +9,8 @@ local function GetSettings()
     return SatchelExchange.state.savedVars
 end
 
+local BagUtils = SatchelExchange.BagUtils
+
 local AUTO_OPEN_ITEMS = {
     { name = "Off", data = "off" },
     { name = "Bound containers only", data = "bound" },
@@ -24,6 +26,40 @@ local function GetAutoOpenName(mode)
         end
     end
     return AUTO_OPEN_ITEMS[1].name
+end
+
+---@param entry SatchelExchangeUnopenedEntry
+---@return string
+local function GetUnopenedTooltip(entry)
+    if entry.itemName then
+        return string.format("Open the item named %s: on arrival (while Open containers on arrival is on) and for Open Containers. Leave off to keep the stack. Each survey, each writ and the treasure map has a switch of its own.", entry.itemName)
+    end
+    return "Open every other item of the game's Unopened type: tradeable antiquity leads (opening one grants you the lead, so it can no longer be traded or sold), Nowhere Keys, and any kind a later game update adds. On arrival (while Open containers on arrival is on) and for Open Containers. Leave off to keep them."
+end
+
+---One checkbox per kind of Unopened item, under a section per group.
+---@param panel table
+---@param LAS table
+local function AddUnopenedSettings(panel, LAS)
+    for _, group in ipairs(BagUtils.UNOPENED_GROUPS) do
+        panel:AddSetting({
+            type = LAS.ST_SECTION,
+            label = group.label,
+        })
+        for _, entry in ipairs(group.entries) do
+            panel:AddSetting({
+                type = LAS.ST_CHECKBOX,
+                label = entry.label,
+                tooltip = GetUnopenedTooltip(entry),
+                getFunction = function()
+                    return GetSettings()[entry.setting]
+                end,
+                setFunction = function(value)
+                    GetSettings()[entry.setting] = value
+                end,
+            })
+        end
+    end
 end
 
 function SatchelExchangeSettingsActions.Initialize()
@@ -101,7 +137,7 @@ function SatchelExchangeSettingsActions.Initialize()
     panel:AddSetting({
         type = LAS.ST_DROPDOWN,
         label = "Open containers on arrival",
-        tooltip = "Open a container the moment it reaches your backpack (loot, mail, rewards, purchases) and take all its contents. Bound only leaves tradeable containers unopened. Locked items and style pages are never opened. Set AutoLoot+'s own auto unbox to None, and turn off Lazy Writ Crafter's container opening to have writ boxes opened here.",
+        tooltip = "Open a container the moment it reaches your backpack (loot, mail, rewards, purchases) and take all its contents. Bound only leaves tradeable containers unopened. Locked items and style pages are never opened; geodes and Unopened surveys, writs, maps and leads only with their own switch on. Set AutoLoot+'s own auto unbox to None, and turn off Lazy Writ Crafter's container opening to have writ boxes opened here.",
         items = AUTO_OPEN_ITEMS,
         getFunction = function()
             return GetAutoOpenName(GetSettings().autoOpenMode)
@@ -125,18 +161,6 @@ function SatchelExchangeSettingsActions.Initialize()
 
     panel:AddSetting({
         type = LAS.ST_CHECKBOX,
-        label = "Open unopened maps, surveys and writs",
-        tooltip = "Count the game's Unopened items (stacked treasure maps, survey reports and master writs) as containers, on arrival and for Open Containers. Leave off to keep them stacked.",
-        getFunction = function()
-            return GetSettings().openUnopened
-        end,
-        setFunction = function(value)
-            GetSettings().openUnopened = value
-        end,
-    })
-
-    panel:AddSetting({
-        type = LAS.ST_CHECKBOX,
         label = "Stack items after opening",
         tooltip = "When the containers are open, stack all items in your backpack (the game's Stack All), so contents that landed in a slot of their own join the stack you already hold. It also stacks when the backpack runs out of room, to free space and keep opening. Only runs when there is something to stack.",
         getFunction = function()
@@ -150,12 +174,14 @@ function SatchelExchangeSettingsActions.Initialize()
     panel:AddSetting({
         type = LAS.ST_BUTTON,
         label = "Open all containers now",
-        tooltip = "Close this menu and open every container in your backpack, one after another. The same action is the Open Containers entry on the LibRadialMenu wheel.",
+        tooltip = "Close this menu and open every container in your backpack, one after another. Unopened surveys, writs, maps and leads are opened only where their own switch, in the Unopened menus, is on. The same action is the Open Containers entry on the LibRadialMenu wheel.",
         buttonText = "Open",
         clickHandler = function()
             SatchelExchange.UnboxActions.UnboxAll()
         end,
     })
+
+    AddUnopenedSettings(panel, LAS)
 
     panel:AddSetting({
         type = LAS.ST_SECTION,

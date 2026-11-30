@@ -41,6 +41,10 @@ function QOL.InitSettings()
     for index, choice in ipairs(QOL.ALERT_SOUNDS) do
         soundKeys[index], soundNames[index] = choice[1], choice[2]
     end
+    local stackSoundNames, stackSoundKeys = {}, {}
+    for index, choice in ipairs(QOL.STACK_SOUNDS) do
+        stackSoundKeys[index], stackSoundNames[index] = choice[1], choice[2]
+    end
     local options = {
         { type = "description",
           text = "Small comforts for everyday play. Everything starts turned off: turn on what you want below. " ..
@@ -60,8 +64,7 @@ function QOL.InitSettings()
         Switch("keepFilled", "Keep the slot filled",
             "After you click Select all, each deconstruct is followed by the next batch, so you only press the Deconstruct key until the list is empty. It stops when you click Select none or leave the station. The same items are left out as with Select all. Starts turned off."),
 
-        { type = "header", name = "What Select all may pick up" },
-        { type = "description",
+        { type = "description", title = "What Select all may pick up",
           text = "Plain gear and glyphs are always picked up. Each switch below adds one more kind of item. " ..
                  "Leave a switch off to keep those items out; you can still add any of them by hand." },
         Switch("takeSets", "Set items",
@@ -233,19 +236,71 @@ function QOL.InitSettings()
           default = 100 },
         Switch("barMove", "Move the action bar", "Lets you drag our action bar with the mouse (open the cursor first). Turn this off again when it is where you want it. Starts turned off.", QOL.RefreshActionBars),
 
+        { type = "header", name = "Crux on skills" },
+        Switch("cruxCounter", "Crux on skills",
+            "For Arcanists. Puts the number of crux you have (1 to 3) bottom right on every slotted skill that uses crux, such as Fatecarver and Remedy Cascade, on the game's action bar and on our Both bars. Green at 3. Starts turned off.",
+            function() QOL.RefreshCrux(); QOL.RefreshActionBars() end),
+
+        { type = "header", name = "Stack tracker" },
+        { type = "description",
+          text = "A small row for each class stack you turn on below: a box per stack that lights up with the skill's icon, filling in from the bottom as it comes in, framed gold when they are all full. " ..
+                 "A row shows while its skill is slotted on either bar, or while you have stacks." },
+        Switch("stackCrux", "Crux (Arcanist)", "A row of 3 boxes for your crux. It shows while a skill that builds or spends crux is slotted. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackBA", "Bound Armaments (Sorcerer)", "A row of 4 boxes for your Bound Armaments stacks. It shows while Bound Armaments is slotted. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackMW", "Molten Whip (Dragonknight)", "A row of 3 boxes for your Seething Fury stacks, which power Molten Whip. It shows while Molten Whip is slotted. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackGF", "Grim Focus (Nightblade)", "A row of boxes for your Grim Focus stacks: 5 for Grim Focus and Merciless Resolve, 4 for Relentless Focus. It shows while one of them is slotted. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackFS", "Flame Skull (Necromancer)", "A row of 2 boxes for Flame Skull and its morphs: when both are full, your next cast is the strong third one. It shows while one of them is slotted. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackFI", "Fetcher Infection (Warden)", "One box that is full when your next Fetcher Infection cast is the strong one. It shows while Fetcher Infection is slotted. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackTimer", "Time left", "Only matters with a row turned on. Shows how long your stacks have left, to the right of the boxes. Starts turned off."),
+        Switch("stackBar", "Timer bar", "Only matters with a row turned on. A thin bar under the boxes that shrinks as your stacks run out. Starts turned off.", QOL.RefreshStacks),
+        Switch("stackWarn", "Warn before they run out", "Only matters with a row turned on. The time left turns red and the boxes pulse when your stacks are about to run out. Starts turned off."),
+        { type = "slider", name = "Warn this many seconds before", tooltip = "How early the warning starts, in seconds.",
+          min = 1, max = 10, step = 1,
+          getFunc = function() return QOL.SV().stackWarnSec end,
+          setFunc = function(value) QOL.SV().stackWarnSec = value end,
+          default = 3 },
+        Switch("stackWarnSound", "Sound before they run out", "Only matters when Warn before they run out is on. Also plays the stack sound once when the warning starts. Starts turned off."),
+        Switch("stackFullPulse", "Pulse when full", "Only matters with a row turned on. The boxes pulse while all of them are full, so you know to spend them. Starts turned off."),
+        Switch("stackFullSound", "Sound when full", "Only matters with a row turned on. Plays the stack sound once when the last box fills. Starts turned off."),
+        { type = "dropdown", name = "Stack sound",
+          tooltip = "The sound for Sound when full and Sound before they run out.",
+          choices = stackSoundNames, choicesValues = stackSoundKeys,
+          getFunc = function() return QOL.SV().stackSound end,
+          setFunc = function(value) QOL.SV().stackSound = value end,
+          default = "ABILITY_ULTIMATE_READY" },
+        { type = "button", name = "Try the sound",
+          tooltip = "Plays the stack sound once.",
+          func = function() QOL.TryStackSound() end },
+        Switch("stackCombat", "Only in combat", "Only matters with a row turned on. Shows the stack tracker only while you are in combat. Starts turned off.", QOL.RefreshStacks),
+        { type = "slider", name = "Stack tracker size", tooltip = "How big the stack tracker is, in percent.",
+          min = 50, max = 200, step = 5,
+          getFunc = function() return QOL.SV().stackScale end,
+          setFunc = function(value) QOL.SV().stackScale = value; QOL.RefreshStacks() end,
+          default = 100 },
+        Switch("stackMove", "Move the stack tracker",
+            "Only matters with a row turned on. Shows every row you turned on and lets you drag them with the mouse (open the cursor first). Turn this off again when it is where you want it. Starts turned off.", QOL.RefreshStacks),
+
         { type = "header", name = "Armory style" },
         { type = "description",
           text = "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving a build also saves what you have out " ..
                  "(costume, hat, hair, skin, polymorph, markings, adornments, personality, mount, pet), and loading the build puts it back, one piece at a time and never in combat. " ..
-                 "Nothing is added to the armory screen: a chat line says what was saved or put back. Builds saved before you turn this on need saving once more." },
+                 "A chat line says what was saved or put back, and two switches below can show the saved look and a lock on the armory screen. Builds saved before you turn this on need saving once more." },
         Switch("armoryStyle", "Save my look with armory builds",
             "Saving an armory build also saves, for this character, what you have out. Loading the build puts it back. Starts turned off.", QOL.RefreshArmory),
         Switch("armoryTitle", "The title too",
             "Only matters when Save my look is on. Also saves and puts back your title. It is saved by its name, so unlocking a new title can't change it. Starts turned off."),
         Switch("armoryRole", "The group finder role too",
             "Only matters when Save my look is on. Also saves and puts back your group finder role (tank, healer or damage). Starts turned off."),
-        Switch("armoryLoaded", "Last loaded build on the armory screen",
-            "Shows \"Last loaded:\" with the icon and name of the build you last loaded or saved on this character, at the top of the armory screen. The game doesn't say which build you have on, so changes you made by hand since then are not counted. Keyboard mode only. Works without Save my look. Starts turned off.", QOL.RefreshArmory),
+        Switch("armoryLoaded", "Current build on the armory screen",
+            "Shows \"Current build:\" with the icon and name of the build you have on now, at the top of the armory screen. It compares your skills on both bars and your gear (the very same items) with each build; champion points are not compared. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK. Keyboard mode only. Works without Save my look. Starts turned off.", QOL.RefreshArmory),
+        Switch("armoryShowLook", "Show the saved look on the armory screen",
+            "Small icons at the right of the open build's header show what it keeps: costume, hat, mount, pet, personality and the rest, plus the group finder role. Hover an icon for its name and the saved title. Keyboard mode only. Needs Save my look to have something to show. Starts turned off.", QOL.RefreshArmory),
+        Switch("armoryLock", "Lock button for armory builds",
+            "Adds a lock next to the open build's arrow on the armory screen. Click it to lock that build: Save is greyed out for it so you can't overwrite it by accident; loading still works. Locks are per character. Turning this switch off lifts every lock (they come back if you turn it on again). Works without Save my look. Starts turned off.", QOL.RefreshArmory),
+        Switch("armorySort", "Sort the armory builds",
+            "Adds \"Sort:\" at the top right of the armory screen. Click it to list your builds in the game's order, by name, by first saved, last saved, last loaded or group role. Only the order of the list changes: build numbers and what each build holds stay the same. The game keeps no dates for builds, so the times start counting from the first save or load with this on. Keyboard mode only. Works without Save my look. Starts turned off.", QOL.RefreshArmory),
+        Switch("armoryNames", "Suggest build names",
+            "Adds \"Suggest a name\" to the armory's build settings window (where you rename a build and pick its icon). Click it to fill in a short name made from what the build holds: role (Tank, Heal or DPS), the classes its slotted skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro), then up to three gear sets by their common nicknames. Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped to fit the game's name limit, and you can edit the name before closing. Keyboard mode only. Starts turned off.", QOL.RefreshArmory),
         { type = "button", name = "Show saved styles",
           tooltip = "Lists in your chat window what each armory build of this character keeps (also /qol styles).",
           func = function() QOL.ShowArmoryLooks() end },

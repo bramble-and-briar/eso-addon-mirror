@@ -196,8 +196,8 @@ function A:PlanMaterials(rec)
 			return
 		end
 		-- look for a pair across the backpack, the craft bag and the bank together
-		local craftBags = self:CraftBags()
-		allBags[1], allBags[2] = craftBags[1], craftBags[2]
+		local carried = self:CarriedBags()
+		allBags[1], allBags[2] = carried[1], carried[2]
 		local nb = 2
 		for i = 1, #sources do
 			nb = nb + 1
@@ -295,7 +295,7 @@ end
 -- "Acquire" lines whose item is in the craft bag: move it to the backpack. At the bank this only adds to the plan
 -- (planOnly: what the bank already covers is not taken twice, rec.left says what is still missing).
 function A:PullFromCraftBag(planOnly)
-	if not (HasCraftBagAccess and HasCraftBagAccess() and BAG_VIRTUAL) then
+	if not BAG_VIRTUAL then
 		return
 	end
 	if not planOnly then

@@ -18,7 +18,7 @@
 --      data arrived while the root screen was already open, because the gamepad
 --      root never subscribes to the manager's "OnUpdateLocationData".
 --
--- Remove this file and the KELA_SETTING_PANEL_FIXES_BG_U51 setting once the
+-- Remove this file and the KelaPadUI.Setting.PANEL_FIXES_BG_U51 setting once the
 -- official fixes ship.
 
 local KELA_ROW_HEIGHT_GAMEPAD = 40
@@ -282,7 +282,7 @@ local function KelaRefreshActivityFinderCategories()
 	root:RefreshList()
 end
 
-function KelaSetupBaseGameFixes()
+function KelaPadUI.SetupBaseGameFixes()
 	kelaBaseGameFixesEnabled = true
 
 	KelaRegisterScoreboardKeybinds(BATTLEGROUND_SCOREBOARD_END_OF_GAME_SCENE, true)

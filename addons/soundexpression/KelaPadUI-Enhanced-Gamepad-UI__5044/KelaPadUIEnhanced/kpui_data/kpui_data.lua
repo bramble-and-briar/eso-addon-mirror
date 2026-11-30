@@ -2,7 +2,7 @@
 -- Pulled from Pithka's Achievement Tracker; moved from KelaPadUI.lua.
 
 -- Trials and Arenas pulled from Pithka's Achievement Tracker
-KELA_TRIALS_DATA = {
+KelaPadUI.TrialsData = {
     -- Trials
     ["VHRC"] = {NAME="Hel Ra Citadel",         ABBV="VHRC", VET=1474, PHM1=nil,  PHM1NAME="",         PHM2=nil,  PHM2NAME="",        HM=1136,  HMNAME="Celest. Warrior", TRI=nil,  TRINAME="",                    EXT=nil,  EXTNAME="",                      DLC=false,   LBINDEX=1,   portID= 230,  TYPE="trial"},
     ["VAA"] =  {NAME="Aetherian Archive",      ABBV="VAA",  VET=1503, PHM1=nil,  PHM1NAME="",         PHM2=nil,  PHM2NAME="",        HM=1137,  HMNAME="Celest. Mage",    TRI=nil,  TRINAME="",                    EXT=nil,  EXTNAME="",                      DLC=false,   LBINDEX=2,   portID= 231,  TYPE="trial"},
@@ -25,7 +25,7 @@ KELA_TRIALS_DATA = {
     ["VBRP"] = {NAME="Blackrose Prison",       ABBV="VBRP",  VET=2363, TRI=2368,  TRINAME="Unchained",          EXT=2372, EXTNAME="A Thrilling Trifecta",  DLC=false,   LBINDEX=11,  portID= 378,  TYPE="arena"},
 }
 
-KELA_COMPANION_DATA = {
+KelaPadUI.CompanionData = {
     -- Bastion Hallix
     [1] = {
         "+125:  Complete a Mages Guild daily offered by Alvur Baren",
@@ -230,7 +230,7 @@ KELA_COMPANION_DATA = {
 -- The arenas, by zone id (the ids other add-ons such as CrutchAlerts and
 -- Raidificator use). The game counts them as raids, like trials, so Fight Stats
 -- tells them apart by zone.
-KELA_ARENA_ZONE_IDS =
+KelaPadUI.ArenaZoneIds =
 {
     [635] = true,  -- Dragonstar Arena
     [677] = true,  -- Maelstrom Arena

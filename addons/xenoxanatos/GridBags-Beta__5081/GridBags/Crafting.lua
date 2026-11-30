@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- Crafting observations select concrete proposals. They never authorize a move.
-GridBagsCrafting = { names = { "Blacksmithing", "Clothing", "Enchanting", "Alchemy", "Provisioning", "Woodworking", "Jewelry" } }
-local F = GridBagsCrafting
-local M, R = GridBagsSmartRouting, GridBagsRouting
+GridBags.Crafting = { names = { "Blacksmithing", "Clothing", "Enchanting", "Alchemy", "Provisioning", "Woodworking", "Jewelry" } }
+local F = GridBags.Crafting
+local M, R = GridBags.SmartRouting, GridBags.Routing
 local MAX_AGE = 7 * 86400
 F.names[0] = "All profession materials"
 F.names[8], F.names[9] = "Style materials", "Trait materials"
@@ -48,7 +49,7 @@ function F:Skills(id)
         self.liveSkills = M:CaptureProfessions(); self.skillFrame = frame
         return self.liveSkills
     end
-    local rec = GridBagsSnapshots.records[id]
+    local rec = GridBags.Snapshots.records[id]
     return M:Fresh(id) and rec and rec.professions or nil
 end
 
@@ -111,7 +112,7 @@ end
 
 function F:Recipes(id)
     if id == R.character then return self:CaptureRecipes() end
-    local rec = GridBagsSnapshots.records[id]
+    local rec = GridBags.Snapshots.records[id]
     local data = rec and rec.craftingRecipes
     if not data or not data.complete then return nil end
     if GetTimeStamp() - (data.at or 0) > MAX_AGE or not M:Fresh(id) then return nil end

@@ -1,5 +1,11 @@
 Ramaladni — Changelog
 
+v1.0.2-Stable — 2026-11-29
+- Automatically track werewolf form and five exact effect IDs in four HUD indicators; Rampage morphs share one indicator. Blood Hunger displays actual stackCount. Feeding Frenzy can also appear on non-transformed recipients while active.
+- Save automatic werewolf indicator positions independently per character/world; no regular or mastery slots are consumed. Use native ability-ID and player unit-tag filters, register form-only subscriptions dynamically, keep one exact Feeding Frenzy subscription outside form. Recover observed effects through the existing player scan; expiry and fades clear state.
+- Remove the unfiltered Sorcerer SphereProbe diagnostic listener flagged by ESOUI; preserve normal shield correlation, aura subscriptions, and remaining debug commands. No new dependencies or Group Stats.
+- Validation: local syntax and simulated runtime tests; author reports werewolf tracking works in-game. Individual Rampage variants, full in-client regression and ESOUI checker re-review are not independently confirmed.
+
 v1.0.1-Stable — 2026-11-27
 
 Class Mastery & HUD

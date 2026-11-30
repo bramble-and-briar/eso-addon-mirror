@@ -43,8 +43,8 @@ local immune = {
 }
 
 local abilityOnCooldown = {
-    displayName = "Error",
-    icon = "/esoui/art/icons/icon_missing.dds",
+    displayName = "Slot on cd",
+    icon = "/esoui/art/addons/gamepad/gp_mod_listing_category_castbarsandcooldowns.dds",
     clearSynergy = false,
 }
 
@@ -576,7 +576,7 @@ function Ability.Tracker:HandleOutgoingCombatEvent(_,     res,  err,   aName, _,
     end
             
     if CombatMetronome.currentEvent and CombatMetronome.currentEvent.ability.id == aId and err and CombatMetronome.currentEvent.recorded + 100 > time and res == ACTION_RESULT_ABILITY_ON_COOLDOWN then
-        self:CancelCurrentEvent("Error")
+        self:CancelCurrentEvent("Slot on cd")
         return
     elseif res == ACTION_RESULT_EFFECT_FADED and self.currentEvent and self.currentEvent.ability.id == aId then
         self:CancelCurrentEvent("Effect faded, player is source")
@@ -655,7 +655,7 @@ end
 
 local reasonToGCDMapping = {
     ["Blocked"] = block,
-    ["Error"] = abilityOnCooldown,
+    ["Slot on cd"] = abilityOnCooldown,
     ["Effect faded, player is source"] = effectFaded,
     ["Effect faded, player is target"] = effectFaded,
     ["Jesus beam finished"] = effectFaded,

@@ -1,6 +1,6 @@
 # ShadowStrikerr's SkyShard Pathfinder
 
-Version 0.4.37
+Version 0.4.46
 
 AI disclosure. OpenAI Codex generated and revised portions of the Lua code.
 
@@ -35,6 +35,9 @@ the SkyShard pins you prefer.
 Pins use ESO's native shard status and current-map coordinates. Shards without
 usable native positions on the displayed map are omitted.
 
+New installations and resetting the World-map pin style use ESO Default.
+Existing installations keep their saved style.
+
 The ESO Default pin style references the game's built-in textures and preserves
 their original colors. Pathfinder's six custom styles support separate
 collection colors. Pathfinder map pins offer size, layer, and hover hints from
@@ -58,7 +61,7 @@ trail and minimap controls and shortcuts to full settings and keybindings.
 
 Click the square crystal beside the title to open Settings. Click the chevron at the right to minimize to the title bar or restore the list. Right-click that chevron to collapse to the standalone crystal and pause guidance. Click the standalone crystal to reopen the panel and resume guidance. Use the padlock to lock position and size. The ground-arrow button toggles SkyShard world arrows. To close the panel entirely, turn off **Show distance panel (expanded)** in Settings. Drag the collapsed crystal to move both the icon and the panel. Turn off **Show collapsed SkyShard icon** to hide it and use `/ssp panel` to resume.
 
-The line under the title shows the active character's SkyShard progress in the player zone. Hover over the count for the achievement name and its completed and missing clues. Filled cyan dots mark collected shards, and hollow circles mark shards still needed. Showing uncollected shards turns on their automatic trails and map pins. Hiding them with the panel button stops automatic trails and leaves the pins visible. The collected shard button controls its automatic trails and map pins together, including compatible Map Pins markers on the world map and AUI minimap. The individual trail and pin settings are also available in the AddOns menu. The chevron controls all world arrows. A manually followed shard can still be guided independently of the automatic filters. They use the selected world-map pin style. To guide someone to a shard you already have, show collected pins and select the shard on the world map.
+The line under the title shows the active character's SkyShard progress in the player zone. Hover over the count for the achievement name and its completed and missing clues. Filled cyan dots mark collected shards, and hollow circles mark shards still needed. Showing uncollected shards turns on their automatic trails and map pins. Hiding them with the panel button stops automatic trails and leaves the pins visible. The collected shard button controls its automatic trails and map pins together, including compatible Map Pins markers on the world map and AUI minimap. The individual trail and pin settings are also available in the AddOns menu. The chevron controls world arrows and pauses AUI minimap dots while the arrows are off. A manually followed shard can still be guided independently of the automatic filters. They use the selected world-map pin style. To guide someone to a shard you already have, show collected pins and select the shard on the world map.
 
 Drag the triangular bottom-right grip left or right to change width and up or down to change height. Long clues wrap within the panel. Route notes appear below each destination. When the distance list extends below the panel, use the mouse wheel or drag the slim cyan scrollbar.
 
@@ -113,8 +116,9 @@ distance. Use Ground trail destinations to show all eligible shards or the
 nearest 1, 3, or 5. Browsing a different map
 pauses automatic guidance. Return the world map to the player location to
 resume. Use the Show ground trail setting to turn guidance off.
-Use `/ssp trail` to report the active target, direct distance, and the number of
-arrows sent to the renderer, or the reason guidance is paused.
+Use `/ssp trail` to report the number of destinations and distinct ground trails,
+or the reason guidance is paused. With AUI, it also shows how many eligible
+routes produced visible minimap dots.
 Type `/ssp move` while the distance panel is visible to activate the cursor,
 then left-drag the panel's header. Its location is saved account-wide.
 

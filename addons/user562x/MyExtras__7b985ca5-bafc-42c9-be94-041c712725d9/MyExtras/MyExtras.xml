@@ -35,5 +35,28 @@
             </Controls>
         </Control>
 
+
+        <Control name="MyExtras_LeaderArrow" virtual="true" space="WORLD">
+            <Dimensions x="100" y="100"/>
+            <Controls>
+                <Control name="$(parent)Div">
+                    <Controls>
+                        <Texture name="$(parent)Chevron" textureFile="EsoUI/Art/MapPins/UI-WorldMapPlayerPip.dds">
+                            <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                            <Dimensions x="100" y="100"/>
+                        </Texture>
+                        <Control name="$(parent)Div">
+                            <Controls>
+                                <Label name="$(parent)Text" font="$(GAMEPAD_BOLD_FONT)|$(GP_20)|thick-outline" horizontalAlignment="CENTER" verticalAlignment="CENTER" scale="1.25">
+                                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetY="15"/>
+                                    <Dimensions x="200" y="100"/>
+                                </Label>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </Control>
+
     </Controls>
 </GuiXml>

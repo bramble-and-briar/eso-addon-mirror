@@ -1,7 +1,8 @@
-GridBagsGoldUI = {}
-local U = GridBagsGoldUI
-local G = GridBagsGold
-local UI = GridBagsRoutingUI
+local GridBags = GridBags
+GridBags.GoldUI = {}
+local U = GridBags.GoldUI
+local G = GridBags.Gold
+local UI = GridBags.RoutingUI
 
 local function Amount(value)
     if value == nil then return "not observed" end
@@ -22,7 +23,7 @@ function U:Load(id)
     local p = G:Profile(id)
     self.enabled, self.mode, self.frequency = p.enabled, p.mode, p.frequency
     self.refill = p.refill ~= false
-    self.characterButton:SetText("Character: " .. GridBagsRouting:Name(id))
+    self.characterButton:SetText("Character: " .. GridBags.Routing:Name(id))
     for key, edit in pairs(self.edits) do
         local value = key == "bankReserve" and (G.data.bankReserve or 0) or p[key]
         edit:SetText(value ~= nil and tostring(value) or "")
@@ -53,9 +54,9 @@ function U:Preview()
     if not p then self:Message(err); return end
     if not reserve or reserve < 0 or reserve ~= math.floor(reserve) then self:Message("Bank reserve must be a whole nonnegative amount."); return end
     local carried, bank, context
-    if self.character == G.character then carried = GridBagsSnapshots:ReadGold(false) end
-    if G:IsBanking() then bank = GridBagsSnapshots:ReadGold(true) end
-    local record = GridBagsSnapshots.records[self.character]
+    if self.character == G.character then carried = GridBags.Snapshots:ReadGold(false) end
+    if G:IsBanking() then bank = GridBags.Snapshots:ReadGold(true) end
+    local record = GridBags.Snapshots.records[self.character]
     if carried == nil then carried = record and record.gold end
     if bank == nil then
         local saved = G.owner.saved.bankSnapshots[GetWorldName()]
@@ -80,7 +81,7 @@ function U:Update()
     local visit = G.data.visit
     self.review:SetText(hold and hold.reason or (visit and visit.character == self.character and visit.reason) or "")
     local op = G.current
-    self.confirm:SetHidden(not op or not G:IsBanking() or not G.owner:IsSupportedScene() or self:IsEditing() or GridBagsRoutingUI.editingSession == true or GridBagsActivity:IsPaused())
+    self.confirm:SetHidden(not op or not G:IsBanking() or not G.owner:IsSupportedScene() or self:IsEditing() or GridBags.RoutingUI.editingSession == true or GridBags.Activity:IsPaused())
     if op then
         local change = op.direction == "deposit" and -op.amount or op.amount
         self.confirmText:SetText(string.format("%s %s gold\n%s\nCarried: %s > %s\nBank: %s > %s\nOne gold operation for this bank opening.",
@@ -96,9 +97,9 @@ function U:Close()
 end
 
 function U:Show()
-    if GridBagsRecipeGatherUI then GridBagsRecipeGatherUI:Close()end
-    if GridBagsProtectionUI then GridBagsProtectionUI:Close() end
-    if GridBagsDeliveryUI then GridBagsDeliveryUI:Close() end
+    if GridBags.RecipeGatherUI then GridBags.RecipeGatherUI:Close()end
+    if GridBags.ProtectionUI then GridBags.ProtectionUI:Close() end
+    if GridBags.DeliveryUI then GridBags.DeliveryUI:Close() end
     if G.pending then d("GridBags: wait for the current gold transfer to settle."); return end
     G.owner:ReleaseSearchFocus(); UI:Close()
     self:Load(G.character)
@@ -160,7 +161,7 @@ function U:Initialize(owner)
         local ok, err = G:ReleaseHold(self.character)
         if ok then self:Load(self.character) else self:Message(err) end
     end)
-    UI.MakeButton(self.window, "History / tools", 540, 755, 200, function() GridBagsToolsUI:Show("history") end)
+    UI.MakeButton(self.window, "History / tools", 540, 755, 200, function() GridBags.ToolsUI:Show("history") end)
     self.confirm = UI.MakeFrame("GridBagsGoldConfirmation", 720, 360)
     UI.MakeLabel(self.confirm, "CONFIRM GOLD TRANSFER", 20, 12, 680, "ZoFontWinH2")
     self.confirmText = UI.MakeLabel(self.confirm, "", 20, 60, 680); self.confirmText:SetDimensions(680, 205)

@@ -1,4 +1,4 @@
-﻿-- CallToArm_UI.lua (LHAS main menu)
+-- CallToArm_UI.lua (LHAS main menu)
 local CallToArm = _G.CallToArm or {}
 _G.CallToArm = CallToArm
 CallToArm.UI = CallToArm.UI or {}
@@ -407,14 +407,21 @@ local function CreateMainMenu()
         clickHandler = function() CallToArm.Score.Open() end,
     })
     settings:AddSetting({
-        type = LHAS.ST_CHECKBOX,
-        label = "Always Show Scores on HUD",
-        tooltip = "Pins the three ranked alliance scores to the gameplay HUD.",
-        default = false,
-        getFunction = function() return CallToArm.SV.ui.scorePinned == true end,
-        setFunction = function(state)
-            CallToArm.SV.ui.scorePinned = state == true
-            CallToArm.Score.ApplySettings()
+        type = LHAS.ST_DROPDOWN,
+        label = "Score HUD Visibility",
+        tooltip = "Show in gameplay everywhere, only while in your assigned home campaign, or never.",
+        items = {
+            { name = "Always On", data = "Always On" },
+            { name = "Home Campaign Only", data = "Home Campaign Only" },
+            { name = "Off", data = "Off" },
+        },
+        default = "Off",
+        getFunction = CallToArm.Score.GetHudMode,
+        setFunction = function(_, _, item)
+            if item then
+                CallToArm.SV.ui.scoreHudMode = item.data
+                CallToArm.Score.ApplySettings()
+            end
         end,
     })
     local function AddHudPositionSlider(label, tooltip, key, default)
@@ -427,7 +434,7 @@ local function CreateMainMenu()
             max = 100,
             step = 1,
             format = "%d",
-            disable = function() return CallToArm.SV.ui.scorePinned ~= true end,
+            disable = function() return CallToArm.Score.GetHudMode() == "Off" end,
             getFunction = function() return tonumber(CallToArm.SV.ui[key]) or default end,
             setFunction = function(value)
                 CallToArm.SV.ui[key] = tonumber(value) or default

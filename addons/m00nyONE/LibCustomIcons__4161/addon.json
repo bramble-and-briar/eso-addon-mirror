@@ -22,7 +22,7 @@
     "LibCustomIcons"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4161/",
-  "fingerprint": "70dab23ba4aa7c5e289309c3bcccf7a74b2025dac6bfe6a57b4ceccc1b370881",
+  "fingerprint": "d0c2a3e94f6904904d152ba15bececbcfd33473f1d118b7efa16e2353f03092b",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "4161",
   "source_url": "https://www.esoui.com/downloads/info4161-LibCustomIcons.html",
   "stats": {
-    "downloads": 468402,
+    "downloads": 473243,
     "favorites": 44,
-    "monthly_downloads": 22255
+    "monthly_downloads": 21473
   },
   "title": "LibCustomIcons",
-  "updated_at": 1795401850000,
-  "version": "2026-11-23"
+  "updated_at": 1796009144000,
+  "version": "2026-11-30"
 }

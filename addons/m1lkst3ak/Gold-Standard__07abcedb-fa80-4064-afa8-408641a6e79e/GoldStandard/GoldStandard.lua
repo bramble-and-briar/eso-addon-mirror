@@ -2,11 +2,12 @@
 -- ESO gamepad / keyboard: tracker, inventory advisor, visited-trader flip finder.
 GoldStandard = GoldStandard or {}
 local GS = GoldStandard
-GS.name, GS.version = "GoldStandard", "1.0.28"
+GS.name, GS.version = "GoldStandard", "1.0.32"
 GS.defaults = {
     tracking=true, showHUD=true, showLootToast=true, minToast=500,
     hudShowGold=true, hudShowAP=true, hudShowTelVar=true, showWealthHUD=true,
-    wealthMaterialKeep=100, wealthFurnitureKeep=1,
+    surplusSlots=6, surplusPriority=1, surplusIncludeVault=false,
+    wealthMaterialKeep=100, wealthUpgradeKeep=10, wealthOtherKeep=100, wealthFurnitureKeep=1,
     minProfit=1000, minROI=25, resaleFee=7, marketMultiplier=100,
     toastSeconds=3, maxHistory=250, topResults=100,
     showUnpriced=true, hudX=230, hudY=140, panelX=0, panelY=0,
@@ -43,7 +44,7 @@ end
 function GS:Money(n) return money(n) end
 -- Check the *actual inventory slot* first; a link alone may not preserve
 -- the binding state of the specific copy in that slot.
--- Returns true for non-tradable items, false for verified eligible items,
+-- Returns false for non-tradable items, true for verified eligible items,
 -- and nil if the client provides no authoritative check.
 function GS:IsSlotMarketable(bag,slot,link)
     local slotBound=call(IsItemBound,bag,slot)
@@ -245,21 +246,25 @@ function GS:ScanWealth(force)
         local totals={}
         local accessible=self:ForEachValuableBagSlot(bag,function(slot,link,qty)
             local eligible=self:IsSlotMarketable(bag,slot,link)
-            if eligible==true then
+            if eligible==true and call(IsItemPlayerLocked,bag,slot)~=true then
                 local r=totals[link]
-                if not r then r={link=link,qty=0};totals[link]=r end
+                if not r then r={link=link,qty=0,slots={}};totals[link]=r end
                 r.qty=r.qty+qty
+                r.slots[#r.slots+1]=slot
             end
         end)
         result[isFurniture and "furnitureAccessible" or "matAccessible"]=accessible
         if not accessible then return end
         for _,r in pairs(totals) do
-            local excess=math.max(0,r.qty-keep)
+            local reserve,category
+            if isFurniture then reserve,category=keep,"Furnishings" else reserve,category=self:MaterialReserve(r.link) end
+            if reserve==nil then result.unclassified=(result.unclassified or 0)+1 end
+            local excess=reserve and math.max(0,r.qty-reserve) or 0
             if excess>0 then
                 -- Untradeable/bound furnishings have no resellable market value.
                 do
                     local val,unit=self:Estimate(r.link,excess)
-                    local entry={link=r.link,qty=r.qty,excess=excess,value=val,unit=unit}
+                    local entry={link=r.link,qty=r.qty,excess=excess,value=val,unit=unit,bag=bag,slots=r.slots,reserve=reserve,category=category}
                     target[#target+1]=entry
                     if isFurniture then
                         result.furnitureExcess=result.furnitureExcess+excess
@@ -448,6 +453,7 @@ function GS:OnInventory(_,bag,slot,isNew,_,updateReason,stackCountChange)
     local link=call(GetItemLink,bag,slot,LINK_STYLE_DEFAULT)
     local delta=tonumber(stackCountChange) or 0
     if not link or link=="" then link=self.slotLinks[key]; self.slotLinks[key]=nil else self.slotLinks[key]=link end
+    if self:ConsumeSurplusTransferEvent(bag,slot,link,delta) then return end
     if not link or delta==0 then return end
     local id=link
     local e=self.pendingInventory[id] or {link=link,delta=0}
@@ -580,65 +586,153 @@ function GS:ListInventory()
     table.sort(result,function(a,b) return a.value>b.value end)
     return result,total,unknown
 end
+-- Listing snapshots are captured only after a successful native listings response.
 function GS:OwnListings()
-    if not GetNumTradingHouseListings then return nil,"Listing API unavailable" end
+    local guild=call(GetSelectedTradingHouseGuildId)
+    if not self.openTrader or type(guild)~="number" or guild<=0 then return nil,"Open your guild listings first" end
+    if not self:OwnTradingGuild(guild) then return nil,"Not a selling guild" end
     local n=call(GetNumTradingHouseListings)
-    if type(n)~="number" then return nil,"Open the trading-house listings tab first" end
+    if type(n)~="number" or n<0 then return nil,"Listings unavailable" end
+    local count,max=call(GetTradingHouseListingCounts)
+    if type(count)=="number" and count~=n then return nil,"Listings still loading" end
     local list={}
     for i=1,n do
         local icon,name,quality,qty,seller,remaining,asking=call(GetTradingHouseListingItemInfo,i)
         local link=call(GetTradingHouseListingItemLink,i,LINK_STYLE_DEFAULT)
-        if link and type(asking)=="number" then
-            local market=self:Estimate(link,qty or 1)
-            list[#list+1]={link=link,name=name,qty=qty or 1,asking=asking,market=market,remaining=remaining}
-        end
+        if type(link)~="string" or link=="" or type(asking)~="number" or type(qty)~="number" or qty<1 then return nil,"Listings still loading" end
+        list[#list+1]={link=link,name=name,qty=qty,asking=asking,market=self:Estimate(link,qty),remaining=remaining,guildId=guild}
     end
-    self.saved.listings=list
-    self.saved.listingUpdated=timestamp()
-    self:Refresh()
+    self.saved.listingsByGuild=self.saved.listingsByGuild or {}
+    self.saved.listingsByGuild[tostring(guild)]={rows=list,at=timestamp(),capacity=max}
+    self.saved.listings={}
+    for _,snapshot in pairs(self.saved.listingsByGuild) do for _,row in ipairs(snapshot.rows) do self.saved.listings[#self.saved.listings+1]=row end end
+    self.saved.listingUpdated=timestamp();self.empireCache=nil;self:Refresh()
     return #list
 end
-function GS:ScanPersonalSales()
-    -- Reads already cached Guild History pages; does not request server history.
-    -- This does not imply complete coverage of past sales.
-    if type(GetGuildHistoryEventIndicesForTimeRange)~="function" or
-       type(GetGuildHistoryTraderEventInfo)~="function" or
-       not GUILD_HISTORY_EVENT_CATEGORY_TRADER then
-        return nil,"Guild sales history API unavailable"
+function GS:OwnTradingGuild(guild)
+    for i=1,call(GetNumGuilds) or 0 do if call(GetGuildId,i)==guild then
+        if GUILD_PERMISSION_STORE_SELL and type(DoesPlayerHaveGuildPermission)=="function" then return call(DoesPlayerHaveGuildPermission,guild,GUILD_PERMISSION_STORE_SELL)==true end
+        return true
+    end end
+    return false
+end
+function GS:ScheduleListingRefresh()
+    if not self.openTrader or not zo_callLater or not RequestTradingHouseListings then return end
+    local guild=call(GetSelectedTradingHouseGuildId)
+    if not self:OwnTradingGuild(guild) then return end
+    self.listingRefreshToken=(self.listingRefreshToken or 0)+1;local token=self.listingRefreshToken
+    local function run(tries)
+        if token~=self.listingRefreshToken or not self.openTrader or call(GetSelectedTradingHouseGuildId)~=guild then return end
+        if self.scan and (self.scan.active or self.scan.pending) then if tries<40 then zo_callLater(function()run(tries+1)end,1000) end;return end
+        -- Never select another guild or change search filters.
+        pcall(RequestTradingHouseListings)
     end
+    zo_callLater(function()run(1)end,600)
+end
+function GS:ScanPersonalSales()
+    if self.salesJob then self.salesRescan=true;return 0,"Sales scan already running." end
+    if type(GetGuildHistoryEventIndicesForTimeRange)~="function" or type(GetGuildHistoryTraderEventInfo)~="function" or not GUILD_HISTORY_EVENT_CATEGORY_TRADER or not GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD then return nil,"Guild sales history API unavailable" end
     local display=call(GetUnitDisplayName,"player")
-    if not display then return nil,"Player display name unavailable" end
-    local scanned,added=0,0
-    local guildCount=call(GetNumGuilds) or 0
-    self.saved.sales=self.saved.sales or {}
-    self.saved.salesSeen=self.saved.salesSeen or {}
-    for guildIndex=1,guildCount do
-        local guildId=call(GetGuildId,guildIndex)
-        if guildId then
-            local newest,oldest=call(GetGuildHistoryEventIndicesForTimeRange,guildId,
-                GUILD_HISTORY_EVENT_CATEGORY_TRADER,timestamp(),timestamp()-30*86400)
-            if type(newest)=="number" and type(oldest)=="number" then
-                local lo,hi=math.min(newest,oldest),math.max(newest,oldest)
-                for index=hi,math.max(lo,hi-399),-1 do
-                    local id,ts,redacted,typ,seller,buyer,link,qty,price,tax=
-                        call(GetGuildHistoryTraderEventInfo,guildId,index)
-                    scanned=scanned+1
-                    if id and not redacted and typ==GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD
-                        and seller==display and type(price)=="number" and not self.saved.salesSeen[tostring(id)] then
-                        self.saved.salesSeen[tostring(id)]=true
-                        table.insert(self.saved.sales,1,{id=id,ts=ts,guildId=guildId,link=link,
-                            qty=qty or 1,price=price,tax=tax or 0})
-                        added=added+1
-                    end
+    if type(display)~="string" or display=="" then return nil,"Player display name unavailable" end
+    local ranges={};local now=timestamp()
+    self.saved.sales=self.saved.sales or {};self.saved.salesSeen=self.saved.salesSeen or {}
+    for _,row in ipairs(self.saved.sales) do if row.guildId and row.id then self.saved.salesSeen[tostring(row.guildId)..":"..tostring(row.id)]=true end end
+    for i=1,call(GetNumGuilds) or 0 do
+        local guild=call(GetGuildId,i)
+        if guild then
+            local newest,oldest=call(GetGuildHistoryEventIndicesForTimeRange,guild,GUILD_HISTORY_EVENT_CATEGORY_TRADER,now,now-30*86400)
+            if type(newest)=="number" and type(oldest)=="number" and newest>0 and oldest>0 then ranges[#ranges+1]={guild=guild,index=math.max(newest,oldest),lo=math.min(newest,oldest)} end
+        end
+    end
+    local job={range=1,scanned=0,added=0};self.salesJob=job
+    local function step()
+        if self.salesJob~=job then return end
+        for j=1,250 do
+            local r=ranges[job.range]
+            if not r then break end
+            local index=r.index;r.index=index-1
+            if r.index<r.lo then job.range=job.range+1 end
+            -- Generic call() truncates at eight values. Read all ten here.
+            local ok,id,ts,redacted,typ,seller,buyer,link,qty,price,tax=pcall(GetGuildHistoryTraderEventInfo,r.guild,index)
+            if ok and type(redacted)=="number" then -- older nine-result API
+                tax=price;price=qty;qty=link;link=buyer;buyer=seller;seller=typ;typ=redacted;redacted=false
+            end
+            job.scanned=job.scanned+1
+            if ok and id~=nil and redacted==false and typ==GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD and type(seller)=="string" and seller:lower()==display:lower() and type(price)=="number" and price>=0 and type(qty)=="number" and qty>0 then
+                local key=tostring(r.guild)..":"..tostring(id)
+                if not self.saved.salesSeen[key] then
+                    self.saved.salesSeen[key]=true
+                    self.saved.sales[#self.saved.sales+1]={id=id,ts=ts,guildId=r.guild,link=link,qty=qty,price=price,tax=tonumber(tax) or 0}
+                    job.added=job.added+1
                 end
             end
         end
+        if job.range<=#ranges and zo_callLater then zo_callLater(step,50);return end
+        self.salesJob=nil;self.saved.salesScanTime=timestamp();self.saved.salesScanCount=job.scanned
+        table.sort(self.saved.sales,function(a,b)return (a.ts or 0)>(b.ts or 0)end)
+        -- Preserve the existing retention convention; cached sales are not new wallet income.
+        while #self.saved.sales>500 do table.remove(self.saved.sales) end
+        self.empireCache=nil;self:Refresh()
+        if self.salesRescan then self.salesRescan=false;self:ScheduleSalesScan() end
     end
-    table.sort(self.saved.sales,function(a,b)return (a.ts or 0)>(b.ts or 0) end)
-    while #self.saved.sales>500 do table.remove(self.saved.sales) end
-    self.saved.salesScanTime=timestamp()
-    self:Refresh()
-    return added,"Read "..scanned.." cached guild-history events; "..added.." new personal sales."
+    step();return job.added,"Scanning available guild sales history. Older unloaded history may be missing."
+end
+function GS:ScheduleSalesScan()
+    if self.salesScanScheduled then return end
+    self.salesScanScheduled=true
+    local function run() self.salesScanScheduled=false;self:ScanPersonalSales() end
+    local delay=math.max(1500,30000-1000*(timestamp()-(self.saved.salesScanTime or 0)))
+    if zo_callLater then zo_callLater(run,delay) else run() end
+end
+-- Explicit recent-history refresh: request only the last 48 hours, one guild at a time.
+-- Do not compete with another active history request or queue unbounded requests.
+function GS:RefreshRecentSales()
+    self:ScheduleSalesScan()
+    if self.salesRequest then self:Print("Recent sales refresh already in progress.");return end
+    if not (zo_callLater and CreateGuildHistoryRequest and RequestMoreGuildHistoryEvents and IsGuildHistoryRequestComplete and DestroyGuildHistoryRequest and DoesGuildHistoryHaveOutstandingRequest and GUILD_HISTORY_EVENT_CATEGORY_TRADER) then self:Print("Reading cached sales only; server history request unavailable.");return end
+    local job={guildIndex=1,attempts=0,id=nil,started=clockms()};self.salesRequest=job
+    local function release()
+        if job.id then pcall(DestroyGuildHistoryRequest,job.id);job.id=nil end
+    end
+    local function finish()
+        release();self.salesRequest=nil;self:ScheduleSalesScan();self:Refresh()
+    end
+    local function step()
+        if self.salesRequest~=job then return end
+        if clockms()-job.started>180000 or job.attempts>=60 then finish();return end
+        if job.id and call(IsGuildHistoryRequestComplete,job.id)==true then release();job.guildIndex=job.guildIndex+1 end
+        if job.guildIndex>(call(GetNumGuilds) or 0) then finish();return end
+        if call(DoesGuildHistoryHaveOutstandingRequest)~=false then zo_callLater(step,4000);return end
+        if not job.id then
+            local guild=call(GetGuildId,job.guildIndex);local now=timestamp()
+            local id=guild and call(CreateGuildHistoryRequest,guild,GUILD_HISTORY_EVENT_CATEGORY_TRADER,now,now-2*86400)
+            if type(id)~="number" or id<=0 then job.guildIndex=job.guildIndex+1;zo_callLater(step,1000);return end
+            job.id=id
+            if call(IsGuildHistoryRequestComplete,id)==true then release();job.guildIndex=job.guildIndex+1;zo_callLater(step,1000);return end
+        end
+        job.attempts=job.attempts+1
+        local ready=call(RequestMoreGuildHistoryEvents,job.id,false)
+        if ready==nil or (GUILD_HISTORY_DATA_READY_STATE_INVALID_REQUEST~=nil and ready==GUILD_HISTORY_DATA_READY_STATE_INVALID_REQUEST) then release();job.guildIndex=job.guildIndex+1 end
+        zo_callLater(step,math.max(2500,tonumber(call(GetGuildHistoryRequestMinCooldownMs)) or 0))
+    end
+    self:Print("Refreshing recent guild sales (last 48 hours); available history will be imported.")
+    step()
+end
+function GS:RegisterTradeLedger()
+    local function event(suffix,id,fn) if id then EVENT_MANAGER:RegisterForEvent(self.name..suffix,id,fn) end end
+    event("_sales_cache",EVENT_GUILD_HISTORY_CATEGORY_UPDATED,function(_,guild,category) if category==GUILD_HISTORY_EVENT_CATEGORY_TRADER then self:ScheduleSalesScan() end end)
+    event("_sales_activated",EVENT_PLAYER_ACTIVATED,function()self:ScheduleSalesScan()end)
+    event("_listing_status",EVENT_TRADING_HOUSE_STATUS_RECEIVED,function()self:ScheduleListingRefresh()end)
+    event("_listing_guild",EVENT_TRADING_HOUSE_SELECTED_GUILD_CHANGED,function()self:ScheduleListingRefresh()end)
+    event("_listing_response",EVENT_TRADING_HOUSE_RESPONSE_RECEIVED,function(_,response,result)
+        if not self.openTrader or TRADING_HOUSE_RESULT_SUCCESS==nil or result~=TRADING_HOUSE_RESULT_SUCCESS then return end
+        if TRADING_HOUSE_RESULT_LISTINGS_PENDING~=nil and response==TRADING_HOUSE_RESULT_LISTINGS_PENDING then self:OwnListings()
+        elseif (TRADING_HOUSE_RESULT_POST_PENDING~=nil and response==TRADING_HOUSE_RESULT_POST_PENDING) or (TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING~=nil and response==TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING) then
+            if response==TRADING_HOUSE_RESULT_POST_PENDING then self.saved.successfulPostEvents=(self.saved.successfulPostEvents or 0)+1 end
+            self:ScheduleListingRefresh();self:ScheduleSalesScan()
+        end
+    end)
+    self:ScheduleSalesScan()
 end
 function GS:SalesSummary()
     local count,gross,net=0,0,0
@@ -865,6 +959,11 @@ function GS:Initialize()
     if self.initialized then return end
     self.initialized=true
     self.saved=ZO_SavedVars:NewAccountWide("GoldStandard_Saved",1,nil,self.defaults)
+    if not self.saved.surplusReserveMigrated then
+        self.saved.wealthOtherKeep=self.saved.wealthMaterialKeep or 100
+        self.saved.surplusReserveMigrated=true
+    end
+    self:InitializeMaterialReserves()
     self.saved.history=self.saved.history or {}
     self.saved.sales=self.saved.sales or {}
     self.saved.salesSeen=self.saved.salesSeen or {}
@@ -880,6 +979,7 @@ function GS:Initialize()
     self:InitializeUI()
     self:RegisterStartMenuVisibility()
     self:InitializeSettings()
+    self:RegisterTradeLedger()
     EVENT_MANAGER:RegisterForEvent(self.name.."_items",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function(...) self:OnInventory(...); self:InvalidateWealth(select(2,...)) end)
     if EVENT_MONEY_UPDATE then EVENT_MANAGER:RegisterForEvent(self.name.."_cash",EVENT_MONEY_UPDATE,function() self:ScheduleMoneyUpdate() end) end
     if EVENT_CURRENCY_UPDATE then
@@ -918,7 +1018,7 @@ function GS:Initialize()
             function(...) self:OnTraderSearchResults() end)
     end
     if EVENT_OPEN_TRADING_HOUSE then
-        EVENT_MANAGER:RegisterForEvent(self.name.."_open",EVENT_OPEN_TRADING_HOUSE,function() self:BeginTraderScan() end)
+        EVENT_MANAGER:RegisterForEvent(self.name.."_open",EVENT_OPEN_TRADING_HOUSE,function() self:BeginTraderScan(); self:ScheduleListingRefresh() end)
     end
     if EVENT_CLOSE_TRADING_HOUSE then
         EVENT_MANAGER:RegisterForEvent(self.name.."_close",EVENT_CLOSE_TRADING_HOUSE,function()
@@ -935,10 +1035,19 @@ function GS:Initialize()
         arg=(arg or ""):lower()
         if arg=="reset" then self:ResetSession()
         elseif arg=="tracker" then self:ShowPanel("tracker")
-        elseif arg=="advisor" then self:ShowPanel("advisor")
+        elseif arg=="advisor" or arg=="surplus" then self:ShowPanel("advisor")
+        elseif arg=="withdraw" then self:ToggleSurplusWithdrawal()
+        elseif arg:match("^withdraw%s+%d+") then
+            local n,mode=arg:match("^withdraw%s+(%d+)%s*(%a*)$")
+            if n and not self.surplusRun then self.saved.surplusSlots=math.max(1,math.min(150,tonumber(n)));if mode=="excess" then self.saved.surplusPriority=2 elseif mode=="profit" then self.saved.surplusPriority=1 end;self:ToggleSurplusWithdrawal() else self:Print("Use /gs withdraw 6 profit or /gs withdraw 60 excess") end
+        elseif arg:match("^slots%s+%d+$") then if not self.surplusRun then self.saved.surplusSlots=math.max(1,math.min(150,tonumber(arg:match("%d+"))));self:SurplusRender() end
+        elseif arg=="listings" then self:ScheduleListingRefresh();self:ShowPanel("sales")
+        elseif arg=="return" or arg=="stow" then self:ToggleReturnMaterials()
+        elseif arg=="stop" then self:StopSurplusWithdrawal()
         elseif arg=="flip" or arg=="trader" then self:ShowPanel("flip")
         elseif arg=="settings" then self:ShowPanel("settings")
-        elseif arg=="sales" then self:ShowPanel("sales")
+        elseif arg=="sales" then self:ScheduleSalesScan();self:ShowPanel("sales")
+        elseif arg=="salesrefresh" then self:RefreshRecentSales()
         elseif arg=="empire" then self:ShowPanel("empire")
         elseif arg=="scan" then self:CaptureTraderResults()
         elseif arg=="move" or arg=="layout" then self:StartLayoutPreview()

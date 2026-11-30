@@ -53,7 +53,6 @@ Streamer.durationChoices = {
 Streamer.preview  = false
 Streamer.active   = false
 
-local hudShowing = { hud = false, hudui = false }
 local expireAt   = nil
 local checking   = false
 
@@ -223,7 +222,7 @@ end
 --------------------------------------------------
 function Streamer:UpdateVisibility()
     if not self.panel then return end
-    local onHud = hudShowing.hud or hudShowing.hudui
+    local onHud = LibUser562:IsHudShowing()
     local show = self.preview or self.moving or (self.active and (onHud or ME.placing))
     self.panel:SetHidden(not show)
     if self.active and onHud then self:StartTimer() end
@@ -250,18 +249,7 @@ function Streamer:SetPreview(value)
 end
 
 function Streamer:RegisterScenes()
-    local names = { "hud", "hudui" }
-    for i = 1, #names do
-        local sceneName = names[i]
-        local scene = SCENE_MANAGER:GetScene(sceneName)
-        if scene then
-            hudShowing[sceneName] = scene:IsShowing()
-            scene:RegisterCallback("StateChange", function(oldState, newState)
-                hudShowing[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
-                Streamer:UpdateVisibility()
-            end)
-        end
-    end
+    LibUser562:WatchHud(function() Streamer:UpdateVisibility() end)
 end
 
 --------------------------------------------------
@@ -533,5 +521,7 @@ function Streamer:OnReset()
     self:SetActive(false)
     self:ApplyPosition()
 end
+
+Streamer.charTables = { "streamerCharSettings" }
 
 ME:RegisterFeature(Streamer)

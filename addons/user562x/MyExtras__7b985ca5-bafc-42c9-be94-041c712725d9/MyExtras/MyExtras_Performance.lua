@@ -27,12 +27,16 @@ local GOOD = "33DD33"
 local OKAY = "FFEE00"
 local BAD  = "FF3333"
 
-local PREVIEW = { fps = 60, ping = 85 }
+local MEMORY_OKAY = 0.7
+local MEMORY_BAD  = 0.9
+
+local PREVIEW = { fps = 60, ping = 85, memory = 48.5, memoryMax = 100 }
 
 PF.defaults = {
     perfShow              = false,
     perfFps               = true,
     perfPing              = true,
+    perfMemory            = false,
     perfColorByValue      = true,
     perfFont              = "EsoUI/Common/Fonts/FTN57.otf",
     perfSize              = 24,
@@ -50,17 +54,18 @@ scope:AddDefaults(DEFAULTS, "perf")
 PF.partChoices = {
     { name = "FPS",  value = "fps"  },
     { name = "Ping", value = "ping" },
+    { name = "Lua Memory", value = "memory" },
 }
 
 local PART_KEYS = {
     fps  = "perfFps",
     ping = "perfPing",
+    memory = "perfMemory",
 }
 
 PF.preview = false
 PF.moving  = false
 
-local hudShowing = { hud = false, hudui = false }
 local ticking    = false
 local lastText   = nil
 
@@ -98,6 +103,14 @@ local function PingColor(ping)
     return BAD
 end
 
+local function MemoryColor(used, max)
+    if not max or max <= 0 then return GOOD end
+    local share = used / max
+    if share < MEMORY_OKAY then return GOOD end
+    if share < MEMORY_BAD then return OKAY end
+    return BAD
+end
+
 local function PingIcon(ping)
     for i = 1, #PING_ICONS do
         if ping < PING_ICONS[i].limit then return PING_ICONS[i].icon end
@@ -122,11 +135,30 @@ local function BuildText(info, size)
         local iconSize = zo_floor(size * ICON_SCALE)
         parts[#parts + 1] = zo_iconFormat(PingIcon(ping), iconSize, iconSize) .. " " .. Paint(ping .. " ms", PingColor(ping))
     end
+    if sv.perfMemory and info.memory then
+        local used = string.format("%.1f", info.memory)
+        local text = "Lua " .. used .. " MB"
+        if info.memoryMax and info.memoryMax > 0 then
+            text = "Lua " .. used .. "/" .. zo_floor(info.memoryMax + 0.5) .. " MB"
+        end
+        parts[#parts + 1] = Paint(text, MemoryColor(info.memory, info.memoryMax))
+    end
     return table.concat(parts, string.rep(" ", PART_GAP))
 end
 
+local live = {}
+
 local function CurrentInfo()
-    return { fps = GetFramerate() or 0, ping = GetLatency() or 0 }
+    live.fps = GetFramerate() or 0
+    live.ping = GetLatency() or 0
+    if GetTotalUserAddOnMemoryPoolUsageMB then
+        live.memory = GetTotalUserAddOnMemoryPoolUsageMB()
+        live.memoryMax = GetTotalUserAddOnMemoryPoolCapacityMB and GetTotalUserAddOnMemoryPoolCapacityMB() or nil
+    else
+        live.memory = collectgarbage("count") / 1024
+        live.memoryMax = nil
+    end
+    return live
 end
 
 local function SampleText()
@@ -206,7 +238,7 @@ end
 function PF:ShouldShow()
     if self.preview or self.moving then return true end
     if not SV().perfShow then return false end
-    return hudShowing.hud or hudShowing.hudui or ME.placing == true
+    return LibUser562:IsHudShowing() or ME.placing == true
 end
 
 function PF:UpdateVisibility()
@@ -239,18 +271,7 @@ function PF:SetPreview(value)
 end
 
 function PF:RegisterScenes()
-    local names = { "hud", "hudui" }
-    for i = 1, #names do
-        local sceneName = names[i]
-        local scene = SCENE_MANAGER:GetScene(sceneName)
-        if scene then
-            hudShowing[sceneName] = scene:IsShowing()
-            scene:RegisterCallback("StateChange", function(oldState, newState)
-                hudShowing[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
-                PF:UpdateVisibility()
-            end)
-        end
-    end
+    LibUser562:WatchHud(function() PF:UpdateVisibility() end)
 end
 
 function PF:Refresh()
@@ -332,9 +353,9 @@ function PF:GetOptions()
     return {
         {
             type    = "submenu",
-            name    = "FPS / Ping",
+            name    = "Performance",
             tooltip = function()
-                return "Shows your frame rate and ping on screen.\n\n" .. ME:SavedTip(scope, "perf")
+                return "Shows your FPS, ping and Lua memory on screen.\n\n" .. ME:SavedTip(scope, "perf")
             end,
             options = {
                 {
@@ -342,7 +363,7 @@ function PF:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = DEFAULTS.perfShow,
-                    tooltip = "Shows your frame rate and ping on screen. They update once a second.",
+                    tooltip = "Shows your FPS, ping and Lua memory on screen. They update once a second.",
                     getFunc = function() return SV().perfShow end,
                     setFunc = function(val)
                         SV().perfShow = val
@@ -353,7 +374,7 @@ function PF:GetOptions()
                 {
                     type    = "toggle",
                     name    = "Preview",
-                    tooltip = "Shows your frame rate and ping here so you can see your changes. "
+                    tooltip = "Shows your FPS, ping and Lua memory here so you can see your changes. "
                            .. "Stays on until you turn it off or leave the settings.",
                     getFunc = function() return PF.preview end,
                     setFunc = function(val) PF:SetPreview(val) end,
@@ -372,7 +393,9 @@ function PF:GetOptions()
                     default  = { "fps", "ping" },
                     tooltip  = "What it shows.\n\n"
                             .. "FPS: your frame rate, how many frames a second the game is drawing.\n"
-                            .. "Ping: how long it takes the server to answer you, in milliseconds.",
+                            .. "Ping: how long it takes the server to answer you, in milliseconds.\n"
+                            .. "Lua Memory: how much memory all your add-ons are using together, out of the most the console allows. "
+                            .. "If it keeps climbing over a long session, an add-on is building up memory.",
                     disabled = IsOff,
                     getFunc  = function()
                         local sv = SV()
@@ -398,7 +421,7 @@ function PF:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Appearance",
-                    tooltip = "Font, colors and background for your frame rate and ping.",
+                    tooltip = "Font, colors and background for your FPS, ping and Lua memory.",
                     options = {
                         {
                             type    = "dropdown",
@@ -421,11 +444,11 @@ function PF:GetOptions()
                             tooltip = "Colors each number by how good it is.",
                             details = function()
                                 if SV().perfColorByValue then
-                                    return "|c" .. GOOD .. "Green|r: FPS 60 and up, ping under 150.\n"
-                                        .. "|c" .. OKAY .. "Yellow|r: FPS 30 to 59, ping 150 to 299.\n"
-                                        .. "|c" .. BAD .. "Red|r: FPS under 30, ping 300 and up."
+                                    return "|c" .. GOOD .. "Green|r: FPS 60 and up, ping under 150, Lua memory under 70% of the max.\n"
+                                        .. "|c" .. OKAY .. "Yellow|r: FPS 30 to 59, ping 150 to 299, Lua memory 70% to 89%.\n"
+                                        .. "|c" .. BAD .. "Red|r: FPS under 30, ping 300 and up, Lua memory 90% and up."
                                 end
-                                return "Both numbers use your Text Color."
+                                return "All the numbers use your Text Color."
                             end,
                             getFunc = function() return SV().perfColorByValue end,
                             setFunc = function(val)
@@ -437,7 +460,7 @@ function PF:GetOptions()
                             type     = "colorpicker",
                             name     = ME.RainbowText("Text Color"),
                             default  = DEFAULTS.perfColor,
-                            tooltip  = "The color of your frame rate and ping. Turn off Color by Value to use it.",
+                            tooltip  = "The color of your FPS, ping and Lua memory. Turn off Color by Value to use it.",
                             disabled = function() return SV().perfColorByValue end,
                             sample   = Sample,
                             getFunc  = function()
@@ -454,7 +477,7 @@ function PF:GetOptions()
                             name    = "Background",
                             preset  = "YES_NO",
                             default = DEFAULTS.perfBackground,
-                            tooltip = "Puts a black box behind your frame rate and ping so they're easier to read.",
+                            tooltip = "Puts a black box behind your FPS, ping and Lua memory so they're easier to read.",
                             getFunc = function() return SV().perfBackground end,
                             setFunc = function(val)
                                 SV().perfBackground = val

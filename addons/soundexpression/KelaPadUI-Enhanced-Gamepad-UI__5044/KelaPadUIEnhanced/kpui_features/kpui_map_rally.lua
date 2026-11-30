@@ -7,12 +7,12 @@ local KELA_MAP_RALLY_KEYBINDS = nil
 local KELA_MAP_RALLY_KEYBINDS_SHOWN = false
 local KELA_MAP_RALLY_TOLERANCE = 0.005
 
-function KelaMapRally_GetCursorNormalizedPosition()
+local function KelaMapRally_GetCursorNormalizedPosition()
     local x, y = ZO_WorldMapScroll:GetCenter()
     return NormalizePointToControl(x, y, ZO_WorldMapContainer)
 end
 
-function KelaMapRally_IsAtRallyPoint(x, y)
+local function KelaMapRally_IsAtRallyPoint(x, y)
     local rallyX, rallyY = GetMapRallyPoint()
     if not rallyX or not rallyY then
         return false
@@ -23,11 +23,11 @@ function KelaMapRally_IsAtRallyPoint(x, y)
     return math.abs(rallyX - x) <= KELA_MAP_RALLY_TOLERANCE and math.abs(rallyY - y) <= KELA_MAP_RALLY_TOLERANCE
 end
 
-function KelaMapRally_IsVisible()
+local function KelaMapRally_IsVisible()
     return IsUnitGrouped("player") and IsUnitGroupLeader("player") and GetMapType() ~= MAPTYPE_COSMIC
 end
 
-function KelaMapRally_GetLabel()
+local function KelaMapRally_GetLabel()
     local x, y = KelaMapRally_GetCursorNormalizedPosition()
     if x and y and KelaMapRally_IsAtRallyPoint(x, y) then
         return GetString(SI_WORLD_MAP_ACTION_REMOVE_RALLY_POINT)
@@ -35,7 +35,7 @@ function KelaMapRally_GetLabel()
     return GetString(SI_TOOLTIP_UNIT_MAP_RALLY_POINT)
 end
 
-function KelaMapRally_Toggle()
+local function KelaMapRally_Toggle()
     if not KelaMapRally_IsVisible() then
         return
     end
@@ -56,7 +56,7 @@ function KelaMapRally_Toggle()
     end
 end
 
-function KelaMapRally_ShowKeybind()
+local function KelaMapRally_ShowKeybind()
     if not KELA_MAP_RALLY_KEYBINDS then
         KELA_MAP_RALLY_KEYBINDS =
         {
@@ -79,20 +79,20 @@ function KelaMapRally_ShowKeybind()
     end
 end
 
-function KelaMapRally_HideKeybind()
+local function KelaMapRally_HideKeybind()
     if KELA_MAP_RALLY_KEYBINDS and KELA_MAP_RALLY_KEYBINDS_SHOWN then
         KEYBIND_STRIP:RemoveKeybindButtonGroup(KELA_MAP_RALLY_KEYBINDS)
         KELA_MAP_RALLY_KEYBINDS_SHOWN = false
     end
 end
 
-function KelaSetupMapRally()
+function KelaPadUI.SetupMapRally()
     if KelaPadUI.KelaMapRallyInitialized then
         return
     end
 
     if not GAMEPAD_WORLD_MAP_SCENE then
-        zo_callLater(KelaSetupMapRally, 1000)
+        zo_callLater(KelaPadUI.SetupMapRally, 1000)
         return
     end
 

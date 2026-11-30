@@ -1,9 +1,9 @@
-KELA_CLOCK_FORMAT = (GetCVar("Language.2") == "en") and TIME_FORMAT_PRECISION_TWELVE_HOUR or TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR
+local KELA_CLOCK_FORMAT = (GetCVar("Language.2") == "en") and TIME_FORMAT_PRECISION_TWELVE_HOUR or TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR
 
--- Text styling helpers.  kpuiConst.TextStyles is the single source of truth for
+-- Text styling helpers.  KelaPadUI.Const.TextStyles is the single source of truth for
 -- how KelaPadUI text looks, so modules pick a style rather than hardcoding a
 -- font or a colour.
-function KelaApplyTextStyle(label, style)
+function KelaPadUI.ApplyTextStyle(label, style)
 	if not label or not style then
 		return
 	end
@@ -18,7 +18,7 @@ end
 -- Gamepad list rows take their label colour from the row's entry data, and the
 -- core setup re-applies it on every refresh, so a colour set straight on the
 -- label would be overwritten.
-function KelaApplyEntryTextStyle(entryData, style)
+function KelaPadUI.ApplyEntryTextStyle(entryData, style)
 	if not entryData or not style or not style.color then
 		return
 	end
@@ -43,18 +43,18 @@ function getStyleHeaderLine(styleIndex)
 
 	return color, style
 end
-function KelaGetTableCopy(t)
+function KelaPadUI.GetTableCopy(t)
 	local t2 = {}
 	for k,v in pairs(t) do
 		if type(v) == "table" then
-			t2[k] = KelaGetTableCopy(v)
+			t2[k] = KelaPadUI.GetTableCopy(v)
 		else
 			t2[k] = v
 		end
 	end
 	return t2
 end
-function KelaSetValueIfNil(tab, name, defaultValue)
+function KelaPadUI.SetValueIfNil(tab, name, defaultValue)
 	if tab[name] == nil then
 		tab[name] = defaultValue
 		return true
@@ -63,7 +63,7 @@ function KelaSetValueIfNil(tab, name, defaultValue)
 end
 
 
-function KelaRemoveValueByKey(tbl, key, byIndex)
+function KelaPadUI.RemoveValueByKey(tbl, key, byIndex)
     if tbl[key] ~= nil then 		
 		if byIndex then 
 			table.remove(tbl, key)			
@@ -72,7 +72,7 @@ function KelaRemoveValueByKey(tbl, key, byIndex)
 		end
 	end
 end
-function KelaDeepCompare(t1,t2,ignore_mt)
+function KelaPadUI.DeepCompare(t1,t2,ignore_mt)
 	local ty1 = type(t1)
 	local ty2 = type(t2)
 	if ty1 ~= ty2 then return false end
@@ -83,20 +83,20 @@ function KelaDeepCompare(t1,t2,ignore_mt)
 	if not ignore_mt and mt and mt.__eq then return t1 == t2 end
 	for k1,v1 in pairs(t1) do
 		local v2 = t2[k1]
-		if v2 == nil or not KelaDeepCompare(v1,v2) then 
+		if v2 == nil or not KelaPadUI.DeepCompare(v1,v2) then 
 			return false 
 		end
 	end
 	for k2,v2 in pairs(t2) do
 		local v1 = t1[k2]
-		if v1 == nil or not KelaDeepCompare(v1,v2) then 
+		if v1 == nil or not KelaPadUI.DeepCompare(v1,v2) then 
 			return false 
 		end
 	end
 	return true
 end
 -- sorting helper for pairs
-function spairs(t, order)
+function KelaPadUI.SortedPairs(t, order)
     -- collect the keys
     local keys = {}
     for k in pairs(t) do keys[#keys+1] = k end
@@ -145,7 +145,7 @@ local function KelaGetLinkKey(link)
 	return key
 end
 
-function KelaCompareLink(l1, l2)
+function KelaPadUI.CompareLink(l1, l2)
 	if not l1 or not l2 then
 		return false
 	end
@@ -162,7 +162,7 @@ local function KelaGetLocalTimeShift()
 
   return timeShift
 end
-function KelaTimeStampToDateTimeString(timeStamp)
+function KelaPadUI.TimeStampToDateTimeString(timeStamp)
 	if timeStamp then
 		local timeShift = KelaGetLocalTimeShift()
 		-- It looks like GetDateStringFromTimestamp already uses local time zones, so we substract it here --
@@ -175,7 +175,7 @@ function KelaTimeStampToDateTimeString(timeStamp)
 end
 
 
-function KelaRoundNumber(number, decimal)
+function KelaPadUI.RoundNumber(number, decimal)
 	-- expects numbers and returns a number
 	local mult = 10 ^ (decimal or 0)
 	if mult == 1 then
@@ -184,7 +184,7 @@ function KelaRoundNumber(number, decimal)
 	return math.floor(number * mult + 0.5) / mult
 end
 
-function KelaLocalizedFormatNumber(number, decimal)
+function KelaPadUI.LocalizedFormatNumber(number, decimal)
 	if number == math.huge then
 		return "∞"
 	end
@@ -216,6 +216,6 @@ local KELA_ZONE_ALLIANCE =
 	[58] = ALLIANCE_ALDMERI_DOMINION, [108] = ALLIANCE_ALDMERI_DOMINION, [381] = ALLIANCE_ALDMERI_DOMINION, [382] = ALLIANCE_ALDMERI_DOMINION, [383] = ALLIANCE_ALDMERI_DOMINION,
 }
 
-function kelaGetAlliance(zoneId)
+function KelaPadUI.GetAlliance(zoneId)
 	return KELA_ZONE_ALLIANCE[zoneId] or ALLIANCE_NONE
 end

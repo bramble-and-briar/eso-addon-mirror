@@ -70,124 +70,6 @@ local function AddReticleSection(panel, LAS)
         function(v) Reticle().hitFlash = v end))
 end
 
-local function AddGroundTargetSection(panel, LAS)
-    local function GT() return SnipersFriend.state.savedVars.groundTarget end
-    local function Actions() return SnipersFriend.GroundTargetActions end
-    panel:AddSetting({ type = LAS.ST_SECTION, label = "Ground-target range / line of sight" })
-    panel:AddSetting({
-        type = LAS.ST_LABEL,
-        label = "While placing a ground-target ability (Elemental Explosion, etc.) the dot shows the game's own verdict for the spot you are aiming at: green = castable, red = out of range, orange = no line of sight. Range buffs from passives, keeps and siege shields are included automatically.",
-    })
-    panel:AddSetting(SU.CheckboxParams("Enable indicator", nil,
-        function() return GT().enabled end,
-        function(v) GT().enabled = v; Actions().Refresh() end))
-    panel:AddSetting(SU.ColorParams("Castable color", nil,
-        function() return ReticleUtils.UnpackColor(GT().okColor) end,
-        function(r, g, b, a) GT().okColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.ColorParams("Out of range color", nil,
-        function() return ReticleUtils.UnpackColor(GT().rangeColor) end,
-        function(r, g, b, a) GT().rangeColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.ColorParams("No line of sight color", nil,
-        function() return ReticleUtils.UnpackColor(GT().losColor) end,
-        function(r, g, b, a) GT().losColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.ColorParams("Invalid target color", nil,
-        function() return ReticleUtils.UnpackColor(GT().invalidColor) end,
-        function(r, g, b, a) GT().invalidColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Fade into out-of-range color",
-        "Blend from castable to out-of-range over the fade time, so clipping the edge looks different from aiming far past it.",
-        function() return GT().dwellFade end,
-        function(v) GT().dwellFade = v end))
-    panel:AddSetting(SU.SliderParams("Fade time (ms)", nil, { min = 100, max = 2000, step = 50 }, "%d",
-        function() return GT().dwellMs end,
-        function(v) GT().dwellMs = v end))
-    panel:AddSetting(SU.CheckboxParams("Show range and reason under the dot", nil,
-        function() return GT().showLabel end,
-        function(v) GT().showLabel = v; Actions().Refresh() end))
-    panel:AddSetting(SU.SliderParams("Text offset below dot", nil, { min = 0, max = 120, step = 2 }, "%d",
-        function() return GT().labelOffsetY end,
-        function(v) GT().labelOffsetY = v; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Log verdict changes (for tuning)", "View with /sf gt log",
-        function() return GT().debugLog end,
-        function(v) GT().debugLog = v end))
-end
-
-local function AddAimLineSection(panel, LAS)
-    local function AL() return SnipersFriend.state.savedVars.aimLine end
-    local function Actions() return SnipersFriend.AimLineActions end
-    panel:AddSetting({ type = LAS.ST_SECTION, label = "Aim guide (distance icons / max range)" })
-    panel:AddSetting({
-        type = LAS.ST_LABEL,
-        label = "Icons along your aim at fixed horizontal distances from you (e.g. every 3.5 m) up to your ground ability's range (passives, keep and siege-shield buffs included), with a marker at max range. Icons always face you and never stretch. Walls hide the icons behind them, so the last visible icon tells you how far your aim reaches.",
-    })
-    panel:AddSetting(SU.CheckboxParams("Show aim guide", nil,
-        function() return AL().enabled end,
-        function(v) AL().enabled = v; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Walls hide icons (depth test)",
-        "Off = everything is drawn through walls (pure range reference).",
-        function() return AL().depthTest end,
-        function(v) AL().depthTest = v; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Distance icons",
-        "Camera-facing icons at fixed horizontal distances from you.",
-        function() return AL().showTicks end,
-        function(v) AL().showTicks = v end))
-    panel:AddSetting(SU.SliderParams("Icon every (m)", nil, { min = 0.5, max = 10, step = 0.5 }, "%.1f",
-        function() return AL().tickIntervalM end,
-        function(v) AL().tickIntervalM = v end))
-    panel:AddSetting(SU.SliderParams("Larger icon every N icons (0 = off)", nil, { min = 0, max = 5, step = 1 }, "%d",
-        function() return AL().majorTickEvery end,
-        function(v) AL().majorTickEvery = v end))
-    panel:AddSetting(SU.SliderParams("Icon size (m)", "World size of each icon. With 'same size on screen' this is the size at 10 m.",
-        { min = 0.1, max = 3, step = 0.1 }, "%.1f",
-        function() return AL().iconSizeM end,
-        function(v) AL().iconSizeM = v end))
-    panel:AddSetting(SU.CheckboxParams("Icons same size on screen",
-        "Scale icons with distance so far ones don't shrink.",
-        function() return AL().iconConstantScreenSize end,
-        function(v) AL().iconConstantScreenSize = v end))
-    panel:AddSetting(SU.CheckboxParams("Icons on the camera ray (occlusion range finder)",
-        "Off = icons run from your character to the aim point, spread across the screen. On = icons sit exactly on your line of sight: they stack at the crosshair (nearer = bigger) and every icon behind a wall vanishes, so the smallest ring you can see is how far your aim reaches.",
-        function() return AL().iconPath == "ray" end,
-        function(v) AL().iconPath = v and "ray" or "line" end))
-    panel:AddSetting(SU.ColorParams("Icon color", nil,
-        function() return ReticleUtils.UnpackColor(AL().tickColor) end,
-        function(r, g, b, a) AL().tickColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Line strip character -> aim point",
-        "Flat strip along the aim. Its texture visibly stretches as you look up or down; off by default.",
-        function() return AL().showLine end,
-        function(v) AL().showLine = v end))
-    panel:AddSetting(SU.SliderParams("Line width (m)", nil, { min = 0.02, max = 0.5, step = 0.02 }, "%.2f",
-        function() return AL().lineWidthM end,
-        function(v) AL().lineWidthM = v end))
-    panel:AddSetting(SU.ColorParams("Line color", nil,
-        function() return ReticleUtils.UnpackColor(AL().lineColor) end,
-        function(r, g, b, a) AL().lineColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Ground marker (flat ground only)",
-        "Ring on the floor where your view line meets your own floor level: green inside range, red beyond. Assumes flat ground - wrong on slopes and platforms.",
-        function() return AL().showGround end,
-        function(v) AL().showGround = v end))
-    panel:AddSetting(SU.SliderParams("Ground marker size (m)", nil, { min = 0.3, max = 4, step = 0.1 }, "%.1f",
-        function() return AL().groundSizeM end,
-        function(v) AL().groundSizeM = v; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Show end marker at max range", nil,
-        function() return AL().showCap end,
-        function(v) AL().showCap = v end))
-    panel:AddSetting(SU.SliderParams("End marker size (m)", nil, { min = 0.2, max = 3, step = 0.1 }, "%.1f",
-        function() return AL().capSizeM end,
-        function(v) AL().capSizeM = v; Actions().Refresh() end))
-    panel:AddSetting(SU.ColorParams("End marker color", nil,
-        function() return ReticleUtils.UnpackColor(AL().capColor) end,
-        function(r, g, b, a) AL().capColor = { r = r, g = g, b = b, a = a }; Actions().Refresh() end))
-    panel:AddSetting(SU.CheckboxParams("Show even without a ground ability slotted", nil,
-        function() return AL().showWithoutGroundAbility end,
-        function(v) AL().showWithoutGroundAbility = v end))
-    panel:AddSetting(SU.SliderParams("Range when no ground ability (m)", nil, { min = 5, max = 60, step = 1 }, "%d",
-        function() return AL().fallbackRangeM end,
-        function(v) AL().fallbackRangeM = v end))
-    panel:AddSetting(SU.SliderParams("Range override (m, 0 = use ability)", nil, { min = 0, max = 60, step = 1 }, "%d",
-        function() return AL().rangeOverrideM end,
-        function(v) AL().rangeOverrideM = v end))
-end
-
 local function AddLimitSlider(panel, label, tooltip, key, range, fmt)
     panel:AddSetting(SU.SliderParams(label, tooltip, range, fmt,
         function() return Limits()[key] end,
@@ -299,8 +181,6 @@ function SettingsActions.Initialize()
     SnipersFriend.state.settingsPanel = panel
 
     AddReticleSection(panel, LAS)
-    AddGroundTargetSection(panel, LAS)
-    AddAimLineSection(panel, LAS)
     AddLimitsSection(panel, LAS)
     AddDirectSection(panel, LAS)
     AddGeneralSection(panel, LAS)

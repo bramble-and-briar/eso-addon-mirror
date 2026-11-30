@@ -1,5 +1,5 @@
 -- KelaPadUI chat context-menu and slash-command additions.
--- Extracted from KelaPadUI.lua; uses KELA_TRIALS_DATA from kpui_data/kpui_data.lua.
+-- Extracted from KelaPadUI.lua; uses KelaPadUI.TrialsData from kpui_data/kpui_data.lua.
 
 -- Own namespace: other modules also wait for EVENT_PLAYER_ACTIVATED, and a
 -- shared name would let one module's unregister remove another's handler.
@@ -45,7 +45,7 @@ local function AddChatCommands()
 	end
 	SLASH_COMMANDS['/linkachievement'] = function(s)
 		local aid = nil
-		local trial = KELA_TRIALS_DATA[string.upper(s)]
+		local trial = KelaPadUI.TrialsData[string.upper(s)]
 
 		if trial then
 			-- Get the highest achievement to flex to the group
@@ -63,7 +63,7 @@ local function AddChatCommands()
 			ZO_LinkHandler_InsertLink(ZO_LinkHandler_CreateChatLink(GetAchievementLink, aid))
 		else
 			CHAT_SYSTEM:AddMessage('Use the trial abbreviation, such as vse or vDSR. Highest achievement will be linked.')
-			for t, d in pairs(KELA_TRIALS_DATA) do
+			for t, d in pairs(KelaPadUI.TrialsData) do
 				CHAT_SYSTEM:AddMessage('   ' .. t .. ' - ' .. d.NAME)
 			end
 		end
@@ -72,7 +72,7 @@ local function AddChatCommands()
 	SLASH_COMMANDS['/link'] = SLASH_COMMANDS['/linkachievement']
 end
 
-function KelaSetupChatTools()
+function KelaPadUI.SetupChatTools()
 	if KelaPadUI.KelaChatToolsInitialized then
 		return
 	end

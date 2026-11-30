@@ -31,19 +31,19 @@ function ZeraUI.AttachCustomBars(A,UI)
 
     local function tex(parent,file,w,h,x,y,level)
         local c=UI.texture(parent,file,w,h,x,y,level)
-        c:SetDrawTier(DT_HIGH)
+        c:SetDrawTier(DT_LOW)
         return c
     end
     local function build()
         if C.window then return end
         local win=WM:CreateTopLevelWindow(NS)
-        win:SetMouseEnabled(false); win:SetHidden(true); win:SetDrawTier(DT_HIGH)
+        win:SetMouseEnabled(false); win:SetHidden(true); win:SetDrawTier(DT_LOW)
         C.window=win
         for _,d in ipairs(BARS) do
             local e={name=d.name,power=d.power,native=d.native}
             e.anchor=UI.panel(win,1,1,0,0)
             e.bar=UI.panel(e.anchor,1,1,0,0)
-            e.bar:SetDrawTier(DT_HIGH)
+            e.bar:SetDrawTier(DT_LOW)
             local rgb=COLORS[d.name]
             e.base=tex(e.bar,UI.path.."attribute_classic_base.dds",1,1,0,0,5)
             e.track=tex(e.bar,UI.path.."casttrack.dds",1,1,2,2,6)
@@ -67,7 +67,7 @@ function ZeraUI.AttachCustomBars(A,UI)
             e.number=UI.text(e.bar,16,100,24,0,0,30)
             e.number:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
             e.number:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-            e.number:SetDrawTier(DT_HIGH)
+            e.number:SetDrawTier(DT_LOW)
             C.bars[#C.bars+1]=e
             C.byName[d.name]=e
         end

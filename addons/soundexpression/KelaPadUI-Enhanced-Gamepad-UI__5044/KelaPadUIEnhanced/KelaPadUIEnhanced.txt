@@ -8,12 +8,12 @@
 
 ## APIVersion: 101051
 ## Title: KelaPadUI Enhanced - Gamepad UI
-## Version: 3.0.0
-## AddOnVersion: 30000
+## Version: 3.0.2
+## AddOnVersion: 30002
 ## Author: @slice_o'life
-## Description: This addon improves the gamepad's UI by adding additional information and features. Maintained successor to KelaPadUI by @rkirgizov; delete the original KelaPadUI folder before installing.
-## SavedVariables: kpuiSavedVariables
-## DependsOn: LibSets
+## Description: Requires LibSets. This addon improves the gamepad's UI by adding additional information and features. Maintained successor to KelaPadUI by @rkirgizov; delete the original KelaPadUI folder before installing.
+## SavedVariables: KelaPadUIEnhanced_SV kpuiSavedVariables
+## DependsOn: LibSets>=9040
 ## OptionalDependsOn: TamrielTradeCentre ArkadiusTradeTools MasterMerchant LibCustomMenu LibItemLink USPF LibDebugLogger LibCharacterKnowledge PersonalAssistant LootLog CollectiblesTracker Raidificator LibCombat LibGroupCombatStats LibFoodDrinkBuff
 
 kpui_lang/en.lua
@@ -63,6 +63,7 @@ kpui_features/kpui_character_knowledge.lua
 kpui_features/journals/kpui_loot_log.lua
 kpui_features/journals/kpui_collectibles_tracker.lua
 kpui_features/journals/kpui_raidificator.lua
+kpui_features/journals/fightstats/kpui_fight_log.lua
 kpui_features/journals/fightstats/kpui_fight_tally.lua
 kpui_features/journals/fightstats/kpui_fight_records.lua
 kpui_features/journals/fightstats/kpui_fight_effect_match.lua

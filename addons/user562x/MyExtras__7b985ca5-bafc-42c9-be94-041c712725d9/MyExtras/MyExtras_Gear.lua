@@ -106,7 +106,6 @@ Gear.moving  = false
 
 local rows       = {}
 local lines      = {}
-local hudShowing = { hud = false, hudui = false }
 local pending    = false
 local careWatch  = false
 local careQueued = false
@@ -495,7 +494,7 @@ end
 --------------------------------------------------
 function Gear:UpdateVisibility()
     if not self.panel then return end
-    local onHud = hudShowing.hud or hudShowing.hudui
+    local onHud = LibUser562:IsHudShowing()
     local hasLines = #lines > 0 or SV().gearTitle == true
     local show = self.preview or self.moving or (SV().gearShow and (onHud or ME.placing) and hasLines)
     self.panel:SetHidden(not show)
@@ -512,18 +511,7 @@ function Gear:SetPreview(value)
 end
 
 function Gear:RegisterScenes()
-    local names = { "hud", "hudui" }
-    for i = 1, #names do
-        local sceneName = names[i]
-        local scene = SCENE_MANAGER:GetScene(sceneName)
-        if scene then
-            hudShowing[sceneName] = scene:IsShowing()
-            scene:RegisterCallback("StateChange", function(oldState, newState)
-                hudShowing[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
-                Gear:UpdateVisibility()
-            end)
-        end
-    end
+    LibUser562:WatchHud(function() Gear:UpdateVisibility() end)
 end
 
 --------------------------------------------------
@@ -1305,5 +1293,7 @@ function Gear:OnReset()
     self:UpdateVisibility()
     self:RefreshCare()
 end
+
+Gear.charTables = { "gearCharSettings" }
 
 ME:RegisterFeature(Gear)

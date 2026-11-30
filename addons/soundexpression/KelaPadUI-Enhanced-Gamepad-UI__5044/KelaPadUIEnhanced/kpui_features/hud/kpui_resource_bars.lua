@@ -20,12 +20,12 @@ local function GetSettingNumber(settingId)
 	if not IsInGamepadPreferredMode() then
 		return 0
 	end
-	return KelaGetSetting_Number(SETTING_TYPE_KELA, settingId) or 0
+	return KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, settingId) or 0
 end
 
 local function SideShift(direction)
 	return function()
-		return direction * GetSettingNumber(KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT), 0
+		return direction * GetSettingNumber(KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT), 0
 	end
 end
 
@@ -34,7 +34,7 @@ local BARS =
 	{ controlName = "ZO_PlayerAttributeMagicka", offset = SideShift(1) },
 	{ controlName = "ZO_PlayerAttributeStamina", offset = SideShift(-1) },
 	{ controlName = "ZO_PlayerAttributeHealth", offset = function()
-		return 0, -GetSettingNumber(KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE)
+		return 0, -GetSettingNumber(KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE)
 	end },
 }
 
@@ -80,7 +80,7 @@ local function Apply()
 	end
 end
 
-function KelaSetupResourceBars()
+function KelaPadUI.SetupResourceBars()
 	if KelaPadUI.KelaResourceBarsInitialized then
 		return
 	end

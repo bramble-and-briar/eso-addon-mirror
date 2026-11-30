@@ -1,6 +1,7 @@
 local addon = SkyshardPathfinder
 
 local achievementsByZone
+local sharedAchievementZones = { [1414] = 1413 } -- Telvanni Peninsula shares Necrom Skyshard Hunter with Apocrypha.
 local progressZone, progressText, progressTooltip, progressExpires
 local collectedMarker = zo_iconFormat("SkyshardPathfinder/ProgressCollected.dds", 13, 13)
 local neededMarker = zo_iconFormat("SkyshardPathfinder/ProgressNeeded.dds", 13, 13)
@@ -86,35 +87,66 @@ function addon.GetShardCollectionStatus(id)
     end
 end
 
+local function formatProgressClue(shardId, clue)
+    local finished = addon.GetShardCollectionStatus(shardId)
+    local marker = finished and collectedMarker or neededMarker
+    local color = finished and "|cf3faff" or "|cb2c5cc"
+    return marker .. " " .. color .. clue:gsub("[\r\n]+", " ") .. "|r", finished
+end
+
 function addon.GetPlayerZoneProgress()
-    local zone = GetZoneId(GetUnitZoneIndex("player"))
-    if not zone or zone <= 0 then return end
+    local playerZone = GetZoneId(GetUnitZoneIndex("player"))
+    if not playerZone or playerZone <= 0 then return end
+    local zone = playerZone
     if not achievementsByZone then indexAchievements() end
-    if not achievementsByZone[zone] then zone = parentZone(zone) end
+    if not achievementsByZone[zone] then
+        local sharedZone = sharedAchievementZones[zone]
+        local parent = parentZone(zone)
+        if sharedZone and (achievementsByZone[sharedZone] or GetNumSkyshardsInZone(zone) == 0) then
+            zone = sharedZone
+        elseif achievementsByZone[parent] or GetNumSkyshardsInZone(zone) == 0 then
+            zone = parent
+        end
+    end
+    local displayZone = sharedAchievementZones[playerZone] == zone and playerZone or zone
     local now = GetFrameTimeMilliseconds()
-    if zone == progressZone and now < progressExpires then return progressText, progressTooltip end
-    progressZone, progressExpires = zone, now + 750
+    if displayZone == progressZone and now < progressExpires then return progressText, progressTooltip end
+    progressZone, progressExpires = displayZone, now + 750
     progressText, progressTooltip = nil, nil
     local achievements = achievementsByZone[zone]
-    if not achievements then return end
     local collected, total, details = 0, 0, {}
-    for _, achievement in ipairs(achievements) do
+    for _, achievement in ipairs(achievements or {}) do
         local complete, count = 0, #achievement.criteria
         local clues = {}
         for _, criterion in ipairs(achievement.criteria) do
             local clue = GetAchievementCriterion(achievement.id, criterion.index)
-            local finished = addon.GetShardCollectionStatus(criterion.shardId)
+            local line, finished = formatProgressClue(criterion.shardId, clue)
             if finished then complete = complete + 1 end
-            local marker = finished and collectedMarker or neededMarker
-            local color = finished and "|cf3faff" or "|cb2c5cc"
-            clues[#clues + 1] = marker .. " " .. color .. clue:gsub("[\r\n]+", " ") .. "|r"
+            clues[#clues + 1] = line
         end
         collected, total = collected + complete, total + count
         details[#details + 1] = string.format("%s (%d/%d)\n%s",
             GetAchievementName(achievement.id), complete, count, table.concat(clues, "\n"))
     end
+    if not achievements and GetNumSkyshardsInZone(zone) == 0 then return end
+    local zoneName = zo_strformat("<<1>>", GetZoneNameByIndex(GetZoneIndex(displayZone)))
+    if not achievements then
+        local clues, seen = {}, {}
+        for index = 1, GetNumSkyshardsInZone(zone) do
+            local id = GetZoneSkyshardId(zone, index)
+            if id and id > 0 and not seen[id] then
+                seen[id] = true
+                local hint = GetSkyshardHint(id)
+                local line, finished = formatProgressClue(id, hint and hint ~= "" and hint or ("SkyShard " .. index))
+                if finished then collected = collected + 1 end
+                total = total + 1
+                clues[#clues + 1] = line
+            end
+        end
+        details[1] = string.format("%s SkyShards (%d/%d)\n%s",
+            zoneName, collected, total, table.concat(clues, "\n"))
+    end
     if total == 0 then return end
-    local zoneName = zo_strformat("<<1>>", GetZoneNameByIndex(GetZoneIndex(zone)))
     progressText = string.format("%s  |c7be6ed%d/%d SkyShards collected|r", zoneName, collected, total)
     progressTooltip = table.concat(details, "\n\n") .. "\n\n" .. progressLegend
     return progressText, progressTooltip
@@ -132,11 +164,84 @@ function addon.VisitZoneShards(zone, visit)
     end
 end
 
-function addon.GetShardMapPosition(id)
-    local x, y, onMap = GetNormalizedPositionForSkyshardId(id)
-    if onMap and x and y and x > 0 and x < 1 and y > 0 and y < 1 then
-        return x, y
+function addon.GetPlayerMapZone()
+    local index = GetUnitZoneIndex("player")
+    local zone = GetZoneId(index)
+    if DoesCurrentMapMatchMapForPlayerLocation() then return zone end
+    if DoesCurrentMapShowPlayerWorld and GetMapIdByZoneId and DoesCurrentMapShowPlayerWorld()
+        and GetCurrentMapZoneIndex() == index and GetCurrentMapId() == GetMapIdByZoneId(zone) then
+        return zone
     end
+end
+
+function addon.GetCurrentDelveShard()
+    if GetMapContentType() ~= MAP_CONTENT_DUNGEON or not addon.GetPlayerMapZone() then return end
+    local zoneIndex, poiIndex = GetCurrentSubZonePOIIndices()
+    if not zoneIndex or zoneIndex <= 0 or not poiIndex or poiIndex <= 0 then return end
+    local kind = GetPOIZoneCompletionType(zoneIndex, poiIndex)
+    if kind ~= ZONE_COMPLETION_TYPE_DELVES and kind ~= ZONE_COMPLETION_TYPE_GROUP_DELVES
+        and kind ~= ZONE_COMPLETION_TYPE_PUBLIC_DUNGEONS then return end
+    local id = GetPOISkyshardId(zoneIndex, poiIndex)
+    if id and id > 0 then return id, GetZoneId(zoneIndex) end
+end
+
+local function validMapPoint(x, y)
+    return x and y and x > 0 and x < 1 and y > 0 and y < 1
+end
+
+-- Map Pins can supply coordinates before ESO discovers a shard on this interior map.
+local delvePins, delveLinks = {}, {}
+function addon.RememberDelvePin(id, x, y)
+    if GetMapContentType() ~= MAP_CONTENT_DUNGEON or not validMapPoint(x, y) then return end
+    local mapId = GetCurrentMapId()
+    local pins = delvePins[mapId] or {}
+    delvePins[mapId] = pins
+    local previous = pins[id]
+    if previous and previous.x == x and previous.y == y then return end
+    pins[id] = { x = x, y = y }
+    return true
+end
+
+function addon.GetCompatibleDelvePins()
+    if GetMapContentType() == MAP_CONTENT_DUNGEON then return delvePins[GetCurrentMapId()] end
+end
+
+function addon.GetShardMapPosition(id, delveShard)
+    local pins = addon.GetCompatibleDelvePins()
+    if pins and pins[id] then return pins[id].x, pins[id].y end
+    local x, y, onMap = GetNormalizedPositionForSkyshardId(id)
+    if onMap and validMapPoint(x, y) then return x, y end
+    if id ~= delveShard then return end
+    local worldZone, worldX, worldY, worldZ = GetUnitWorldPosition("player")
+    local shardZone, shardX, shardY, shardZ = GetWorldPositionForSkyshardId(id)
+    if not worldZone or worldZone <= 0 or worldZone ~= shardZone
+        or not shardX or not shardY or not shardZ or (shardX == 0 and shardZ == 0) then return end
+    local rawZone, rawX, rawY, rawZ = GetUnitRawWorldPosition("player")
+    if not rawZone or rawZone <= 0 then return end
+    local playerX, playerY = GetRawNormalizedWorldPosition(rawZone, rawX, rawY, rawZ)
+    local mapX, mapY = GetMapPlayerPosition("player")
+    if not validMapPoint(playerX, playerY) or not validMapPoint(mapX, mapY)
+        or math.abs(playerX - mapX) > .005 or math.abs(playerY - mapY) > .005 then return end
+    x, y = GetRawNormalizedWorldPosition(rawZone,
+        rawX + shardX - worldX, rawY + shardY - worldY, rawZ + shardZ - worldZ)
+    if validMapPoint(x, y) then return x, y end
+end
+
+local function isLinkedDelveShard(id, zone)
+    if delveLinks[id] then return true end
+    local zoneIndex = GetZoneIndex(parentZone(zone))
+    if not zoneIndex or zoneIndex <= 0 then return false end
+    for poi = 1, GetNumPOIs(zoneIndex) do
+        if GetPOISkyshardId(zoneIndex, poi) == id then
+            local kind = GetPOIZoneCompletionType(zoneIndex, poi)
+            if kind == ZONE_COMPLETION_TYPE_DELVES or kind == ZONE_COMPLETION_TYPE_GROUP_DELVES
+                or kind == ZONE_COMPLETION_TYPE_PUBLIC_DUNGEONS then
+                delveLinks[id] = true
+                return true
+            end
+        end
+    end
+    return false
 end
 
 -- ESO links interior SkyShards to their entrance POIs on the parent map.
@@ -151,6 +256,7 @@ function addon.GetShardEntrances(zoneIndex)
             local x, y, _, _, shown = GetPOIMapInfo(zoneIndex, poi)
             if shown and x and y and x > 0 and x < 1 and y > 0 and y < 1 then
                 entrances[id] = { x = x, y = y, name = GetPOIInfo and GetPOIInfo(zoneIndex, poi) }
+                isLinkedDelveShard(id, GetZoneId(zoneIndex))
             end
         end
     end
@@ -185,7 +291,11 @@ function addon.GetNavigationShards(zone, player, includeCollected, selectedId, i
     local project = getMapProjection(player)
     local entrances = addon.GetShardEntrances(GetCurrentMapZoneIndex())
     local mapName = GetMapName and GetMapName()
-    addon.VisitZoneShards(zone, function(id, collected)
+    local delveShard = addon.GetCurrentDelveShard()
+    local compatiblePins = addon.GetCompatibleDelvePins()
+    local visited = {}
+    local function addShard(id, collected)
+        visited[id] = true
         if id ~= selectedId and ((collected and not includeCollected)
             or (not collected and includeUncollected == false)) then return end
         local entrance = entrances[id]
@@ -193,16 +303,18 @@ function addon.GetNavigationShards(zone, player, includeCollected, selectedId, i
         if entrance then
             mapX, mapY = entrance.x, entrance.y
         else
-            mapX, mapY = addon.GetShardMapPosition(id)
+            mapX, mapY = addon.GetShardMapPosition(id, delveShard)
         end
-        if not mapX then return end
         local x, z
         local shardZone, shardX, shardY, shardZ = GetWorldPositionForSkyshardId(id)
         local hasWorldPosition = shardZone == worldZone and worldZone and worldZone > 0
             and shardX and shardZ and (shardX ~= 0 or shardZ ~= 0)
-        if project then
+        local insideDelve = id == delveShard or (compatiblePins and compatiblePins[id] and isLinkedDelveShard(id, zone))
+        if insideDelve and hasWorldPosition and worldX and worldZ then
+            x, z = player.x + shardX - worldX, player.z + shardZ - worldZ
+        elseif project and mapX then
             x, z = project(mapX, mapY)
-        elseif not entrance and hasWorldPosition and worldX and worldZ then
+        elseif not entrance and (mapX or id == delveShard) and hasWorldPosition and worldX and worldZ then
             x = player.x + shardX - worldX
             z = player.z + shardZ - worldZ
         end
@@ -213,9 +325,26 @@ function addon.GetNavigationShards(zone, player, includeCollected, selectedId, i
             shards[#shards + 1] = { id = id, x = x, y = y, z = z, mapX = mapX, mapY = mapY, alreadyCollected = collected,
                 hint = entrance and ("Entrance to " .. (entrance.name or "delve or public dungeon"))
                     or hint,
-                detail = entrance and hint or mapName }
+                detail = entrance and hint or mapName, insideDelve = insideDelve }
 
         end
-    end)
+    end
+    addon.VisitZoneShards(zone, addShard)
+    for id in pairs(entrances) do
+        if not visited[id] then
+            local collected = addon.GetShardCollectionStatus(id)
+            if collected ~= nil then addShard(id, collected) end
+        end
+    end
+    if delveShard and not visited[delveShard] then
+        local collected = addon.GetShardCollectionStatus(delveShard)
+        if collected ~= nil then addShard(delveShard, collected) end
+    end
+    for id in pairs(compatiblePins or {}) do
+        if not visited[id] then
+            local collected = addon.GetShardCollectionStatus(id)
+            if collected ~= nil then addShard(id, collected) end
+        end
+    end
     return shards
 end

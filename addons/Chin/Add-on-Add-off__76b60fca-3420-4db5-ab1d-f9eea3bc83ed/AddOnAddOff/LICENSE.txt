@@ -1,0 +1,7 @@
+Copyright (c) 2026 -Chin. All rights reserved.
+
+This add-on is intended for free use through supported Elder Scrolls Online add-on mechanisms. No redistribution, sale, modification or reuse of the source is granted without the author's permission.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+No third-party library source is included. LibHarvensAddonSettings is installed separately under its own license.

@@ -16,11 +16,11 @@ CT.Track({
         -- The role as plain text, for the tabs where it is not the point.
         { key = "role", title = "Role", width = 88, value = function(e) return e.m.role or "" end,
           head = "Role: your own pick. Change it on the Roles & gear tab.", tip = function(e) return e.m.role end },
-        Pick("rolePick", 124, "role", "The role(s) you play this character in."),
+        Pick("rolePick", 108, "role", "The role(s) you play this character in."),
         Pick("dpsGear", 108, "dpsGear", "The DPS gear you have farmed for this character."),
         Pick("roleGear", 124, "roleGear", "The tank or healer gear you have farmed for this character.\nFor a DPS/Healer: DPS gear = DPS role, this = healer role."),
         Pick("plannedRace", 100, "plannedRace", "A race change you plan (blank = none)."),
-        { key = "note", title = "Note", width = 180, align = "left", note = true, value = function(e) return e.m.note or "" end,
+        { key = "note", title = "Note", width = 96, align = "left", note = true, value = function(e) return e.m.note or "" end,
           head = "Note: anything you want to remember about this character. Click a cell to write one.",
           tip = function(e) return (e.m.note or "No note yet.") .. "\n\nClick to edit." end },
     },

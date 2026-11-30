@@ -1,19 +1,20 @@
 -- KelaPadUI Fight Stats: Loadout page. Your character sheet for the fight:
 -- race, class, role, attributes, class skill lines and mastery, the skill bars
--- with scribed scripts, mundus, food and potions, the gear (weights, weapons,
--- sets, then every piece with its trait and enchant) and the champion stars.
+-- with scribed scripts, mundus, food and potions, every piece of gear with its
+-- trait and enchant, and the champion stars. The gear in brief (weights,
+-- weapons, sets) is on the Summary page.
 -- Y picks a group member instead: the game does not share their gear or
 -- skills, so it shows what is known, the class skill lines they share through
 -- LibGroupCombatStats and the gear sets their buffs point to.
 
-local UI = KPUI_FIGHT_STATS.UI
-local COLORS, DIM_STYLE, STYLE_BAD = UI.COLORS, UI.DIM_STYLE, UI.STYLE_BAD
+local UI = KelaPadUI.FightStats.UI
+local COLORS, DIM_STYLE = UI.COLORS, UI.DIM_STYLE
 local EnumText, Join, GetNameWithAccount = UI.EnumText, UI.Join, UI.GetNameWithAccount
 local GetRaceText, GetClassText, GetRoleText = UI.GetRaceText, UI.GetClassText, UI.GetRoleText
 local MODE_LOADOUT = UI.MODE_LOADOUT
 
 local Loadout = {}
-KPUI_FIGHT_STATS.Loadout = Loadout
+KelaPadUI.FightStats.Loadout = Loadout
 do
 	local ARMOR_SLOTS =
 	{
@@ -168,19 +169,10 @@ do
 		AddSkillLines(sheet, loadout.skillLines, loadout.mastery)
 	end
 
-	-- The names of the buffs behind some ability ids, joined.
-	local function GetBuffNames(entries, idOf)
-		local names = {}
-		for _, entry in ipairs(entries or {}) do
-			local id = idOf(entry)
-			if id then
-				names[#names + 1] = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
-			end
-		end
-		return table.concat(names, ", ")
-	end
-
-	local function AddGearSection(sheet, loadout, prep)
+	-- Armor weights, each bar's weapons and the set piece counts, in a few rows.
+	-- Shown on the Summary page (Loadout.Gear); the Loadout page lists every
+	-- piece instead.
+	local function AddGearSection(sheet, loadout)
 		sheet:Heading(GetString(KELA_FIGHT_STATS_GEAR))
 		local armor = GetArmorWeightText(loadout.equip)
 		if armor ~= "" then
@@ -194,21 +186,8 @@ do
 		if back ~= "" then
 			sheet:Row(zo_strformat(GetString(KELA_FIGHT_STATS_BAR), 2), back)
 		end
-		for _, set in ipairs(loadout.sets) do
+		for _, set in ipairs(loadout.sets or {}) do
 			sheet:Row(set.name, "x" .. set.count)
-		end
-		-- Preparation shows red when missing: a fight without them is worth knowing.
-		if prep then
-			local mundus = GetBuffNames(prep.mundus, function(id)
-				return id
-			end)
-			sheet:Row(GetString(KELA_FIGHT_STATS_MUNDUS), mundus ~= "" and mundus or GetString(KELA_FIGHT_STATS_NONE), mundus == "" and STYLE_BAD or nil)
-			if prep.foodKnown then
-				local food = GetBuffNames(prep.food, function(entry)
-					return entry.id
-				end)
-				sheet:Row(GetString(KELA_FIGHT_STATS_FOOD_DRINK), food ~= "" and food or GetString(KELA_FIGHT_STATS_NONE), food == "" and STYLE_BAD or nil)
-			end
 		end
 	end
 
@@ -350,7 +329,6 @@ do
 		AddSkillsSection(sheet, loadout)
 		AddPrepSection(sheet, record.detail and record.detail.prep)
 		sheet:SetColumn(2)
-		AddGearSection(sheet, loadout, nil)
 		AddEquipmentSection(sheet, loadout)
 		sheet:SetColumn(3)
 		AddChampionSection(sheet, loadout)
@@ -365,7 +343,8 @@ do
 	end
 
 	Loadout.SkillLines = AddSkillLines
-	KPUI_FIGHT_STATS.Pages = KPUI_FIGHT_STATS.Pages or {}
-	KPUI_FIGHT_STATS.Pages.Loadout = { name = KELA_FIGHT_STATS_LOADOUT, Build = BuildLoadoutPage, Actions = GetLoadoutActions }
+	Loadout.Gear = AddGearSection
+	KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}
+	KelaPadUI.FightStats.Pages.Loadout = { name = KELA_FIGHT_STATS_LOADOUT, Build = BuildLoadoutPage, Actions = GetLoadoutActions }
 end
 

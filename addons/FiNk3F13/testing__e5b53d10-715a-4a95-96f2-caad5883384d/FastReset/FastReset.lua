@@ -1,6 +1,6 @@
 local FR = {
     name = "FastReset",
-    version = "1.0.4"
+    version = "1.0.18"
 }
 
 FastReset.version = FR.version

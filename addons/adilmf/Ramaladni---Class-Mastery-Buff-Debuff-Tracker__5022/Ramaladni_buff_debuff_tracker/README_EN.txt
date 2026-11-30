@@ -3,7 +3,7 @@ Development of Ramaladni was partially AI-assisted, including portions of Lua co
 
 RAMALADNI — CLASS MASTERY & BUFF/DEBUFF TRACKER
 More than a Buff & Debuff Tracker — Master Your Class.
-Version: 1.0.1-Stable
+Version: 1.0.2-Stable
 Author: Northknightwest (Ramaladni)
 Dependencies: None
 Platform: ESO PC
@@ -13,6 +13,9 @@ Ramaladni automatically detects purchased Class Mastery passives available to yo
 
 Supported classes: Dragonknight, Sorcerer, Nightblade, Templar, Warden, Necromancer and Arcanist (five mastery passives per class).
 Dedicated trackers show relevant timers, stacks, calculated values and proc indicators where ESO exposes the necessary data. Some mechanics are inferred from combat events rather than directly exposed by the API.
+
+AUTOMATIC WEREWOLF TRACKING
+Four movable indicators in werewolf form: Blood Hunger (267744, observed stacks), Feeding Frenzy (131353), Hircine's Rage (137206) and Rampage / Enduring Rampage (267416 / 267425, shared indicator). Feeding Frenzy also appears outside werewolf form while received. Timers use ESO expiry, positions are retained per character and world; no regular slots are used. Native ability ID + player unit filters; no source restriction for group buffs. The former unfiltered SphereProbe was removed; existing Sorcerer gameplay and other diagnostics remain. The author reports that werewolf tracking works in-game. Individual Rampage variants, full regression and ESOUI checker re-review are not independently confirmed.
 
 BUFF, DEBUFF & STATUS EFFECT TRACKING
 - Separate BUFF and DEBUFF search catalogs: 41 buffs and 33 debuffs/status/special effects (74 named entries in total).

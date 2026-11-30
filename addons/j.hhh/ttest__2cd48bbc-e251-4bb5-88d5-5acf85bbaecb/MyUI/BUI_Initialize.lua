@@ -247,7 +247,7 @@ local function VersionCheck()
 	BUI.Vars.FrameFontSize = math.max(tonumber(BUI.Vars.FrameFontSize) or 0, 20)
 	BUI.Vars.RaidFontSize = math.max(tonumber(BUI.Vars.RaidFontSize) or 0, 21)
 	BUI.Vars.FrameHeight = math.max(tonumber(BUI.Vars.FrameHeight) or 0, 28)
-	BUI.Vars.TargetHeight = math.max(tonumber(BUI.Vars.TargetHeight) or 0, 30)
+	BUI.Vars.TargetHeight = math.max(16, math.min(tonumber(BUI.Vars.TargetHeight) or 30, 40))
 	BUI.Vars.NotificationsSize = math.max(tonumber(BUI.Vars.NotificationsSize) or 0, 36)
 
 	local accessibilityModeEnabled = GetSetting_Bool(SETTING_TYPE_ACCESSIBILITY, ACCESSIBILITY_SETTING_ACCESSIBILITY_MODE)

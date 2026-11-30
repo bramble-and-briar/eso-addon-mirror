@@ -203,7 +203,6 @@ AB.preview = false
 
 local front      = {}
 local back       = {}
-local hudShowing = { hud = false, hudui = false }
 local inCombat   = false
 local isDead     = false
 local ticking    = false
@@ -1150,7 +1149,9 @@ function AB:UpdateUltimate(nowMs)
     SetUltimateFill(ring, pct)
 
     if SV().actionBarUltNumber == "Percent" then
-        SetLabel(ring.value, PercentText(zo_floor(pct * 100)))
+        local over = pct
+        if cost and cost > 0 then over = current / cost end
+        SetLabel(ring.value, PercentText(zo_floor(over * 100)))
     else
         SetLabel(ring.value, NumberText(current))
     end
@@ -1400,7 +1401,7 @@ end
 function AB:ShouldShow()
     if not IsEnabled() then return false end
     if self.preview or self.moving or ME.placing then return true end
-    if not (hudShowing.hud or hudShowing.hudui) then return false end
+    if not (LibUser562:IsHudShowing()) then return false end
     if isDead then return false end
     if SV().actionBarShow == "Combat" and not inCombat then return false end
     return true
@@ -1822,18 +1823,7 @@ function AB:RegisterEvents()
 end
 
 function AB:RegisterScenes()
-    local names = { "hud", "hudui" }
-    for i = 1, #names do
-        local sceneName = names[i]
-        local scene = SCENE_MANAGER:GetScene(sceneName)
-        if scene then
-            hudShowing[sceneName] = scene:IsShowing()
-            scene:RegisterCallback("StateChange", function(oldState, newState)
-                hudShowing[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
-                AB:UpdateVisibility()
-            end)
-        end
-    end
+    LibUser562:WatchHud(function() AB:UpdateVisibility() end)
 end
 
 --------------------------------------------------
@@ -1998,7 +1988,7 @@ function AB:GetOptions()
                             default  = defaults.actionBarUltNumber,
                             details  = function()
                                 if SV().actionBarUltNumber == "Percent" then
-                                    return "Shows your ultimate as a percentage."
+                                    return "Shows your ultimate as a percentage of its cost. Goes past 100% when you have more than enough, like 150%."
                                 end
                                 return "Shows your ultimate points."
                             end,
@@ -2372,5 +2362,7 @@ function AB:OnReset()
     end
     self:Refresh()
 end
+
+AB.charTables = { "actionBarCharSettings" }
 
 ME:RegisterFeature(AB)

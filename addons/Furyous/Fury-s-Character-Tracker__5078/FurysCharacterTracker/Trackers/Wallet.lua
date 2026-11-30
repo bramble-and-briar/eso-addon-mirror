@@ -87,6 +87,8 @@ local function ChampionTree(index)
                  return "CP " .. index
              end,
              head = "Champion Points spent in this tree, out of the points this character has for it.",
+             -- Champion Points are shared by the account, so there is nothing to add up on the Total row.
+             foot = function() return "" end,
              max = function(e) local t = Tree(e, index); return t and (t.spent + t.unspent) > 0 and (t.spent + t.unspent) or nil end,
              value = function(e) local t = Tree(e, index); return t and t.spent or 0 end,
              display = function(v, e) local t = Tree(e, index); return t and U.Of(v, t.spent + t.unspent) or "-" end,

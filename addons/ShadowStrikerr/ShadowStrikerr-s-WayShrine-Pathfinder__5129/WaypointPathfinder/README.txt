@@ -1,4 +1,4 @@
-ShadowStrikerr's WayShrine Pathfinder 0.1.3
+ShadowStrikerr's WayShrine Pathfinder 0.1.6
 In-game name: WayShrine Pathfinder
 
 Extract the WaypointPathfinder folder into Documents/Elder Scrolls Online/live/AddOns.
@@ -14,22 +14,26 @@ The waypoint stays in place until you clear it. A waypoint is followed only when
 ESO exposes valid coordinates on the supported overland map matching your location.
 
 Click the square wayshrine icon to open settings. Use the arrow chevron to
-toggle world arrows independently of AUI dots. The padlock prevents moving and
+toggle ground arrows and AUI minimap trail dots together. The padlock prevents moving and
 resizing. The minimize chevron hides the list while guidance continues.
 Right-click the minimize chevron to collapse and pause. Click the compact
 icon to reopen and resume, or drag it to reposition the panel when unlocked.
 Drag the title to move the expanded panel or the cyan corner to resize it.
 Use the wheel or drag the scrollbar thumb when the destination list overflows.
 Panel appearance settings include text size, distance units, frame and background opacity.
-Distance units offers Meters and kilometers or Feet and miles.
+Distance units defaults to Feet and miles. Meters and kilometers is also available.
 Disable Show distance panel (expanded) to hide it. Use /wpf panel to reopen it.
 To clear a personal waypoint through ESO, hover over its map diamond and use Set Destination.
 Click Auto to clear the selection and resume automatic wayshrine guidance.
 The Undiscovered and Discovered icons independently toggle automatic trails.
 Undiscovered wayshrines appear when ESO provides their position on the map.
-Maximum wayshrine trails defaults to three and offers one to five or All.
+Maximum wayshrine trails defaults to five and offers one to five or All.
+New defaults apply only when a preference has no saved value.
 The gold Includes discovered line appears in Auto mode when that filter is on.
 The zone counter reports discovered wayshrines out of all wayshrines in that zone.
+Hover over the counter to see the zone checklist. Filled dots mark discovered
+wayshrines and hollow dots mark those still needed. Fully restart ESO after an
+update to load the checklist textures.
 The panel lists each displayed wayshrine and its straight-line distance, nearest first.
 When Follow recorded walked paths is enabled, each automatic trail uses a connected
 recording when available. It uses an unverified bearing when no route can continue.
@@ -46,8 +50,13 @@ Target hovered wayshrine starts unbound. Assign a key, hover over a wayshrine
 on the keyboard world map, and press it to place a personal waypoint.
 
 No dependencies are required. LibAddonMenu-2.0 adds the AddOn settings page with
-seven ground styles, including Wayshrine Arrow, plus distance colors and visibility options. AUI - Advanced UI is
-optional. The optional trail dots appear only on AUI's minimap and default to off.
+eight ground styles, including ESO Default Wayshrine and Wayshrine Arrow, plus
+distance colors and visibility options. New installs use ESO Default Wayshrine.
+Existing players keep their saved style. AUI - Advanced UI is
+optional. Trail dots appear only on AUI's minimap and default to off.
+Short routes can show a destination dot. Partial recorded routes show a dim
+direct bearing beyond the recorded stretch. /wpf status reports how many
+routes produced visible AUI dots.
 Ground trail appearance controls color brightness and opacity independently.
 Reset trail appearance restores brightness to 0 and opacity to 100% and keeps
 the three custom distance colors.

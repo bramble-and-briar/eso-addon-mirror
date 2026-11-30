@@ -1,5 +1,3 @@
--- ESO Fantasy v0.1.0 — manual scoring proof of concept.
--- Does not yet read Battleground stats automatically.
 -- Healing milestone bonus: +1 ESOFP for every full 250,000 healing.
 -- Applied to newly scored matches only; existing recorded scores remain intact.
 local function healingMilestoneBonus(healing)
@@ -14,171 +12,9 @@ local function score(kills, assists, deaths, damage, healing, objectives, won, b
 end
 
 local function message(s)
-    if d then d("ESO Fantasy: " .. s) end
+    if d then d("BG Rating: " .. s) end
 end
 
-local function parseFlag(s)
-    return s == "1" or s == "yes" or s == "true"
-end
-
-
--- Safe, read-only discovery. Names are candidates, not a claim of API support.
-local candidateFunctions = {
-    "IsActiveWorldBattleground", "IsInBattleground", "GetCurrentBattlegroundId",
-    "GetBattlegroundState", "GetBattlegroundGameType", "GetBattlegroundScore",
-    "GetBattlegroundPlayerCount", "GetBattlegroundLeaderboardData",
-    "GetBattlegroundScoreboardData", "GetBattlegroundScoreboardPlayerData",
-    "GetBattlegroundPlayerScore", "GetBattlegroundPlayerStats",
-    "GetPlayerBattlegroundScore", "GetPlayerBattlegroundStats",
-    "GetCurrentBattlegroundState", "GetBattlegroundMatchInfo",
-}
-local candidateEvents = {
-    "EVENT_BATTLEGROUND_STATE_CHANGED", "EVENT_BATTLEGROUND_SCORE_UPDATED",
-    "EVENT_BATTLEGROUND_MATCH_INFO_UPDATED", "EVENT_BATTLEGROUND_KILL",
-    "EVENT_BATTLEGROUND_MEDAL_AWARDED", "EVENT_BATTLEGROUND_SCOREBOARD_UPDATED",
-    "EVENT_BATTLEGROUND_GAME_STARTED", "EVENT_BATTLEGROUND_GAME_ENDED",
-}
-local function diagnosticReport()
-    message("v0.2 PS5 API diagnostic (read-only). Checking candidate globals...")
-    local fCount, eCount = 0, 0
-    for _, name in ipairs(candidateFunctions) do
-        if type(_G[name]) == "function" then
-            message("FUNCTION available: " .. name)
-            fCount = fCount + 1
-        end
-    end
-    for _, name in ipairs(candidateEvents) do
-        if type(_G[name]) == "number" then
-            message("EVENT available: " .. name)
-            eCount = eCount + 1
-        end
-    end
-    message(string.format("Diagnostic: %d/%d candidate functions, %d/%d candidate events found.",
-        fCount, #candidateFunctions, eCount, #candidateEvents))
-    message("No match data accessed; absent candidates do NOT prove the API is unavailable.")
-end
-
--- v0.3: In-memory, read-only live event probe. No player stats are assumed.
-local live = { active = false, counters = {}, last = {}, errors = {} }
-local tracked = {
-    {"state", "EVENT_BATTLEGROUND_STATE_CHANGED"},
-    {"kill", "EVENT_BATTLEGROUND_KILL"},
-    {"scoreboard", "EVENT_BATTLEGROUND_SCOREBOARD_UPDATED"},
-}
-local function safeText(v)
-    local t = type(v)
-    if t == "number" or t == "boolean" then return tostring(v) end
-    if t == "string" then
-        -- Don't echo names or chat/user content in diagnostics.
-        return "string(len=" .. tostring(#v) .. ")"
-    end
-    return t
-end
-local function snapshot(...)
-    local result = {}
-    local args = {...}
-    for i = 1, math.min(select("#", ...), 8) do
-        result[#result + 1] = safeText(args[i])
-    end
-    return table.concat(result, ", ")
-end
-local function eventHandler(kind)
-    return function(...)
-        live.counters[kind] = (live.counters[kind] or 0) + 1
-        live.last[kind] = snapshot(...)
-        -- No chat output during combat; check /esof report after the match.
-    end
-end
-local function stopProbe()
-    for _, item in ipairs(tracked) do
-        if type(_G[item[2]]) == "number" then
-            EVENT_MANAGER:UnregisterForEvent("ESOFantasyProbe_" .. item[1], _G[item[2]])
-        end
-    end
-    live.active = false
-end
-local function startProbe()
-    if live.active then message("Live probe already running.") return end
-    live.counters, live.last, live.errors = {}, {}, {}
-    local registered = 0
-    for _, item in ipairs(tracked) do
-        local id = _G[item[2]]
-        if type(id) == "number" then
-            local ok, err = pcall(function()
-                EVENT_MANAGER:RegisterForEvent("ESOFantasyProbe_" .. item[1], id, eventHandler(item[1]))
-            end)
-            if ok then registered = registered + 1
-            else live.errors[#live.errors + 1] = item[1] .. ": " .. safeText(err) end
-        else live.errors[#live.errors + 1] = item[1] .. ": missing event" end
-    end
-    live.active = registered > 0
-    message("v0.4 probe started; " .. registered .. "/3 listeners registered. Play a Battleground, then /esof report.")
-end
-local function reportProbe()
-    message("v0.4 probe " .. (live.active and "ACTIVE" or "STOPPED") .. "; counts since /esof start:")
-    for _, item in ipairs(tracked) do
-        local kind = item[1]
-        message(kind .. ": " .. tostring(live.counters[kind] or 0) .. " events; last args: " .. (live.last[kind] or "none"))
-    end
-    local checks = {"IsActiveWorldBattleground", "GetCurrentBattlegroundId", "GetCurrentBattlegroundState"}
-    for _, name in ipairs(checks) do
-        if type(_G[name]) == "function" then
-            local ok, result = pcall(_G[name])
-            message(name .. ": " .. (ok and safeText(result) or "call failed (signature unknown)"))
-        end
-    end
-    for _, err in ipairs(live.errors) do message("Listener issue: " .. err) end
-    message("No scoreboard player stats are read in v0.4. Counts reset on logout/reload.")
-end
-
-
--- v0.4: read-only scoreboard API discovery and console-friendly status panel.
--- Discovery lists function names only; it never calls unknown-signature functions.
-local discovery = { names = {}, total = 0 }
--- Only check explicitly named APIs. NEVER iterate pairs(_G) on console:
--- doing so can touch private functions and taint the UI execution context.
-local scoreboardCandidates = {
-    "GetBattlegroundScoreboardData", "GetBattlegroundScoreboardPlayerData",
-    "GetBattlegroundPlayerScore", "GetBattlegroundPlayerStats",
-    "GetPlayerBattlegroundScore", "GetPlayerBattlegroundStats",
-    "GetBattlegroundLeaderboardData", "GetBattlegroundScore",
-    "GetBattlegroundPlayerCount", "GetBattlegroundMatchInfo",
-    "GetBattlegroundScoreboardEntryData", "GetBattlegroundScoreboardEntryCount",
-    "GetBattlegroundScoreboardPlayerCount", "GetBattlegroundScoreboardPlayerInfo",
-    "GetBattlegroundScoreboardPlayerStats", "GetBattlegroundScoreboardPlayerScore",
-    "GetBattlegroundScoreboardPlayerName", "GetBattlegroundScoreboardPlayerDataByIndex",
-    "GetBattlegroundScoreboardTeamData", "GetBattlegroundScoreboardTeamScore",
-    "GetCurrentBattlegroundId", "GetCurrentBattlegroundState",
-    "GetBattlegroundGameType", "IsActiveWorldBattleground",
-}
-local function discoverScoreboard()
-    local matches = {}
-    local blocked = 0
-    for _, name in ipairs(scoreboardCandidates) do
-        -- pcall protects a single named lookup if a particular global is restricted.
-        local ok, kind = pcall(function() return type(_G[name]) end)
-        if ok and kind == "function" then
-            matches[#matches + 1] = name
-        elseif not ok then
-            blocked = blocked + 1
-        end
-    end
-    discovery.names, discovery.total = matches, #matches
-    message("v0.4.1 safe discovery: " .. #matches .. " / " .. #scoreboardCandidates .. " candidate functions found.")
-    for i, name in ipairs(matches) do message("API " .. i .. ": " .. name) end
-    if blocked > 0 then message(blocked .. " candidate lookups were restricted; skipped safely.") end
-    message("Names only; no player statistics accessed. Send screenshot of results.")
-end
-
-
--- v0.5: Targeted scoreboard reader based on ESO's own Battleground UI.
--- This does not enumerate globals or access protected functions by name.
-local scoreboardAPI = {
-    "GetNumScoreboardEntries", "GetScoreboardPlayerEntryIndex",
-    "GetScoreboardEntryInfo", "GetScoreboardEntryScoreByType",
-    "GetNextScoreboardEntryMedalId", "GetScoreboardEntryNumEarnedMedalsById",
-    "GetScoreboardEntryClassId", "GetBattlegroundCumulativeScoreForScoreboardEntryByType",
-}
 local function guardedCall(name, ...)
     local ok, fn = pcall(function() return _G[name] end)
     if not ok or type(fn) ~= "function" then return false, "not exposed" end
@@ -186,68 +22,10 @@ local function guardedCall(name, ...)
     if not success then return false, "call failed (see UI notifications if any)" end
     return true, a, b, c, d
 end
-local function probeScoreboard()
-    message("v0.5 targeted scoreboard probe; use during BG or on final scoreboard.")
-    local found = 0
-    for _, name in ipairs(scoreboardAPI) do
-        local ok, kind = pcall(function() return type(_G[name]) end)
-        if ok and kind == "function" then
-            found = found + 1
-            message("AVAILABLE: " .. name)
-        else
-            message("NOT EXPOSED: " .. name)
-        end
-    end
-    message("Scoreboard APIs: " .. found .. "/" .. #scoreboardAPI)
-    local okCount, count = guardedCall("GetNumScoreboardEntries")
-    if not okCount or type(count) ~= "number" then
-        message("Scoreboard entry count unavailable. Run on the final match scoreboard.")
-        return
-    end
-    message("Scoreboard entries: " .. tostring(count))
-    if count < 1 then message("No entries yet; run after a match before leaving.") return end
-    local okIndex, index = guardedCall("GetScoreboardPlayerEntryIndex")
-    if not okIndex or type(index) ~= "number" or index < 1 or index > count then
-        message("Local player index unavailable; checking isLocalPlayer flags.")
-        index = nil
-        for i = 1, math.min(count, 24) do
-            local okInfo, _, _, _, isLocal = guardedCall("GetScoreboardEntryInfo", i)
-            if okInfo and isLocal == true then index = i break end
-        end
-    end
-    if not index then message("Could not identify local player; no other player's data shown.") return end
-    message("Local scoreboard entry: " .. tostring(index))
-    local okInfo, characterName, _, _, isLocal = guardedCall("GetScoreboardEntryInfo", index)
-    if okInfo then
-        message("Player entry returned; local flag: " .. tostring(isLocal))
-        -- No names displayed in diagnostics; usable by any player.
-    end
-    local statTypes = {
-        {"damage", "SCORE_TRACKER_TYPE_DAMAGE_DONE"},
-        {"healing", "SCORE_TRACKER_TYPE_HEALING_DONE"},
-        {"kills", "SCORE_TRACKER_TYPE_KILL"},
-        {"deaths", "SCORE_TRACKER_TYPE_DEATH"},
-        {"assists", "SCORE_TRACKER_TYPE_ASSIST"},
-    }
-    for _, entry in ipairs(statTypes) do
-        local name, constant = entry[1], entry[2]
-        local okType, typeId = pcall(function() return _G[constant] end)
-        if okType and type(typeId) == "number" then
-            local okValue, value = guardedCall("GetScoreboardEntryScoreByType", index, typeId)
-            message(name .. ": " .. (okValue and tostring(value) or "unavailable"))
-        else
-            message(name .. ": score-type constant not exposed")
-        end
-    end
-    message("This is a diagnostic; no automatic fantasy score is claimed yet.")
-end
-
-
-local refreshPanel
-local saved, lastManualScore = nil, nil
+local refreshPanel, panelIsVisible
+local saved = nil
 local match = {active=false, finalized=false, snapshots=0}
 local teamRows = {}
-local matchIdentity = 0
 local archivedMatch = false
 local lastMatchSnapshot = nil
 local seenActiveBG = false
@@ -259,6 +37,13 @@ local historySort = "AVERAGE"
 local lastSnapshotAt = 0
 local function fmt(n) return tostring(math.floor(n or 0)) end
 -- HUD-only abbreviated formatting. Never round stored scoring data.
+local lastLabelText=setmetatable({}, {__mode="k"})
+local function setTextIfChanged(label,value)
+    if lastLabelText[label]~=value then
+        label:SetText(value)
+        lastLabelText[label]=value
+    end
+end
 local function compact(n)
     if type(n)~="number" then return "--" end
     local magnitude=math.abs(n)
@@ -756,10 +541,11 @@ local function updateLiveStats()
         updateTeamRows()
         if match.active then match.snapshots = match.snapshots + 1 end
     end
-    if refreshPanel then refreshPanel() end
+    if refreshPanel and panelIsVisible and panelIsVisible() then refreshPanel() end
 end
 
 local panel, panelText
+panelIsVisible=function() return panel and not panel:IsHidden() end
 -- v1.9 presentation only. Do not alter saved-variable schema or scoring math.
 local function displayName(raw,limit)
     local name=cleanPlayerName(raw):gsub("\n"," "):gsub("\r"," ")
@@ -1168,14 +954,14 @@ local function panelLines()
     return table.concat(lines,"\n")
 end
 
-local panelArtwork
+local lastPanelText
 refreshPanel = function()
-    if panelArtwork then
-        local scout=(viewMode=="HISTORY" or viewMode=="PLAYER" or viewMode=="GAME" or viewMode=="CAREER" or viewMode=="SEASONS")
-        panelArtwork.dashboard:SetHidden(scout)
-        panelArtwork.scouting:SetHidden(not scout)
+    if not panelText then return end
+    local content=panelLines()
+    if content~=lastPanelText then
+        panelText:SetText(content)
+        lastPanelText=content
     end
-    if panelText then panelText:SetText(panelLines()) end
 end
 local function makePanel()
     if panel then return true end
@@ -1192,32 +978,18 @@ local function makePanel()
         w:SetHidden(true)
         local bg = WINDOW_MANAGER:CreateControl("ESOFantasyStatusBackground", w, CT_BACKDROP)
         bg:SetAnchorFill(w)
-        bg:SetCenterColor(0, 0, 0, 0)
-        bg:SetEdgeColor(0, 0, 0, 0)
-        -- v2.9: original blank art templates; live data is still drawn as native labels.
-        local art=WINDOW_MANAGER:CreateControl("ESOFantasyDashboardArt",w,CT_TEXTURE)
-        art:SetAnchorFill(w)
-        art:SetTexture("ESOFantasy/textures/dashboard.dds")
-        art:SetAlpha(1)
-        art:SetDrawLayer(DL_BACKGROUND)
-        art:SetDrawLevel(1)
-        local scoutingArt=WINDOW_MANAGER:CreateControl("ESOFantasyScoutingArt",w,CT_TEXTURE)
-        scoutingArt:SetAnchorFill(w)
-        scoutingArt:SetTexture("ESOFantasy/textures/scouting.dds")
-        scoutingArt:SetAlpha(1)
-        scoutingArt:SetDrawLayer(DL_BACKGROUND)
-        scoutingArt:SetDrawLevel(2)
-        -- Mode-dependent graphic backgrounds share the same real leaderboard text.
-        panelArtwork={dashboard=art,scouting=scoutingArt}
-        -- Decorative native rules retained for contrast on consoles.
-
-        local function stripe(id, anchor, offsetX, offsetY, width, height, r, g, b)
-            local t=WINDOW_MANAGER:CreateControl(id,w,CT_TEXTURE)
-            t:SetAnchor(anchor,w,anchor,offsetX,offsetY)
+        bg:SetCenterColor(0.015,0.028,0.048,0.95)
+        bg:SetEdgeColor(0.20,0.65,0.90,0.95)
+        local function border(name,anchor,width,height)
+            local t=WINDOW_MANAGER:CreateControl(name,w,CT_TEXTURE)
+            t:SetAnchor(anchor,w,anchor,0,0)
             t:SetDimensions(width,height)
-            t:SetColor(r,g,b,1)
-            return t
+            t:SetColor(0.20,0.65,0.90,0.95)
         end
+        border("ESOFantasyLiteTop",TOPLEFT,1060,3)
+        border("ESOFantasyLiteBottom",BOTTOMLEFT,1060,3)
+        border("ESOFantasyLiteLeft",TOPLEFT,3,760)
+        border("ESOFantasyLiteRight",TOPRIGHT,3,760)
         local function heading(id,text,x,y,width,height,font,r,g,b)
             local t=WINDOW_MANAGER:CreateControl(id,w,CT_LABEL)
             t:SetAnchor(TOPLEFT,w,TOPLEFT,x,y)
@@ -1227,22 +999,20 @@ local function makePanel()
             t:SetText(text)
             return t
         end
-        heading("ESOFantasyTitle","FANTASY ESO",68,27,570,45,"$(BOLD_FONT)|33|soft-shadow-thick",0.98,0.80,0.36)
-        heading("ESOFantasySubtitle","TME Network  /  EVERY BATTLEGROUND IS GAME DAY",68,68,800,26,"$(BOLD_FONT)|16|soft-shadow-thick",0.69,0.79,0.87)
-        heading("ESOFantasyShield","[ TME ]",870,22,150,45,"$(BOLD_FONT)|27|soft-shadow-thick",0.98,0.80,0.36)
+        heading("ESOFantasyTitle","BG RATING",68,27,800,45,"$(BOLD_FONT)|33|soft-shadow-thick",0.42,0.81,0.98)
         -- No SetEdgeTexture: nil with 3px dimensions throws on PS5.
         local label = WINDOW_MANAGER:CreateControl("ESOFantasyStatusText", w, CT_LABEL)
-        label:SetAnchor(TOPLEFT, w, TOPLEFT, 66, 128)
-        label:SetDimensions(930, 575)
+        label:SetAnchor(TOPLEFT, w, TOPLEFT, 66, 90)
+        label:SetDimensions(930, 640)
         label:SetFont("$(BOLD_FONT)|21|soft-shadow-thick")
-        label:SetColor(0.97, 0.86, 0.62, 1)
+        label:SetColor(0.92, 0.95, 0.98, 1)
         label:SetVerticalAlignment(TEXT_ALIGN_TOP)
         label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
         panel, panelText = w, label
         refreshPanel()
     end)
     if not ok then
-        panel, panelText = nil, nil
+        panel, panelText, lastPanelText = nil, nil, nil
         message("Dashboard initialization failed: " .. tostring(err))
         return false
     end
@@ -1410,11 +1180,10 @@ end
 -- Registration is idempotent and never blocks addon startup when the library is absent.
 local radialRegistered = false
 local sendStudAlertDraft, previewStudAlert, prepareOppsReport, previewOppsReport
-local preparePartyDraft, nextBroadcastLine
+local preparePartyDraft
 local openPartyChatDraft
 local launchRadialDraft
 local pendingPartyDraft
-local showBroadcastPrompt, checkPregameBroadcasts
 local function registerRadialMenu()
     if radialRegistered then return true end
     local lib = _G.LibRadialMenu
@@ -1465,16 +1234,6 @@ local function registerRadialMenu()
                 end
             end,
             "Prepare the OPPS REPORT in editable Party chat. You press Send.")
-        lib:RegisterEntry("ESOFantasy", "NEXT REPORT DRAFT", "chat_next",
-            "/esoui/art/icons/achievement_battlegrounds_001.dds",
-            function()
-                pendingPartyDraft=nil
-                if nextBroadcastLine then nextBroadcastLine() end
-                if pendingPartyDraft and launchRadialDraft then
-                    launchRadialDraft(pendingPartyDraft.text,pendingPartyDraft.channel)
-                end
-            end,
-            "Prepare the next report line in Party chat. Never sends.")
     end)
     if ok then
         radialRegistered = true
@@ -1549,16 +1308,6 @@ local function makeHud()
         bg:SetAnchorFill(w)
         bg:SetCenterColor(0.015,0.028,0.048,0.88)
         bg:SetEdgeColor(0.20,0.65,0.90,0.95)
-        local gold=WINDOW_MANAGER:CreateControl("ESOFantasyHUDGoldAccent",w,CT_TEXTURE)
-        gold:SetAnchor(TOPLEFT,w,TOPLEFT,0,0)
-        gold:SetDimensions(530,6)
-        gold:SetColor(0.88,0.65,0.22,1)
-        local tag=WINDOW_MANAGER:CreateControl("ESOFantasyHUDNetworkTag",w,CT_LABEL)
-        tag:SetAnchor(TOPRIGHT,w,TOPRIGHT,-12,13)
-        tag:SetDimensions(130,28)
-        tag:SetFont("$(BOLD_FONT)|15|soft-shadow-thick")
-        tag:SetColor(0.45,0.80,0.94,1)
-        tag:SetText("SEASON LIVE")
         local t=WINDOW_MANAGER:CreateControl("ESOFantasyLiveHUDText",w,CT_LABEL)
         t:SetAnchor(TOPLEFT,w,TOPLEFT,20,16)
         t:SetDimensions(495,330)
@@ -1566,14 +1315,6 @@ local function makeHud()
         t:SetColor(0.98,0.86,0.55,1)
         t:SetVerticalAlignment(TEXT_ALIGN_TOP)
         t:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-        local side=WINDOW_MANAGER:CreateControl("ESOFantasyHUDSideAccent",w,CT_TEXTURE)
-        side:SetAnchor(TOPLEFT,w,TOPLEFT,0,6)
-        side:SetDimensions(4,349)
-        side:SetColor(0.88,0.65,0.22,0.95)
-        local divider=WINDOW_MANAGER:CreateControl("ESOFantasyHUDDivider",w,CT_TEXTURE)
-        divider:SetAnchor(TOPLEFT,w,TOPLEFT,18,77)
-        divider:SetDimensions(494,2)
-        divider:SetColor(0.35,0.47,0.60,0.65)
         hud,hudText,hudBackground=w,t,bg
         positionHud()
     end)
@@ -1588,7 +1329,7 @@ local function updateHud()
     end
     if hudPreviewPlacement then
         if makeHud() then
-            hudText:SetText("|cF1C86A BG RATING  /  HUD PREVIEW|r\n|cFFFFFF LIVE MATCH STATS|r\n|cAFC6DB K 12   A 8   D 3|r\n|c62D5EA ESOFP  24.5|r")
+            setTextIfChanged(hudText,"|cF1C86A BG RATING  /  HUD PREVIEW|r\n|cFFFFFF LIVE MATCH STATS|r\n|cAFC6DB K 12   A 8   D 3|r\n|c62D5EA ESOFP  24.5|r")
             hud:SetHidden(false)
         end
         return
@@ -1598,7 +1339,7 @@ local function updateHud()
         return
     end
     if not makeHud() then return end
-    hudText:SetText(hudLines())
+    setTextIfChanged(hudText,hudLines())
     hud:SetHidden(false)
 end
 local function applyHudSetting(key,value)
@@ -1677,7 +1418,7 @@ end
 local function updateTeamHud()
     if hudPreviewPlacement then
         if makeTeamHud() then
-            teamHudText:SetText("|cF1C86A BG RATING|r\n|c62D5EA TEAM SNAPSHOT  /  PREVIEW|r\n|cFFFFFF TEAM FP  82.5   4 PLAYERS|r\n|cD8E4F0 K 30     A 24     D 16|r\n|c8FA7BF ______________________________|r\n|cFFFFFF 1. YOU|r\n|cAFC6DB    24.5 FP|r\n|cFFFFFF 2. TEAMMATE|r\n|cAFC6DB    22.0 FP|r")
+            setTextIfChanged(teamHudText,"|cF1C86A BG RATING|r\n|c62D5EA TEAM SNAPSHOT  /  PREVIEW|r\n|cFFFFFF TEAM FP  82.5   4 PLAYERS|r\n|cD8E4F0 K 30     A 24     D 16|r\n|c8FA7BF ______________________________|r\n|cFFFFFF 1. YOU|r\n|cAFC6DB    24.5 FP|r\n|cFFFFFF 2. TEAMMATE|r\n|cAFC6DB    22.0 FP|r")
             teamHud:SetHidden(false)
         end
         return
@@ -1687,7 +1428,7 @@ local function updateTeamHud()
         return
     end
     if not makeTeamHud() then return end
-    teamHudText:SetText(teamHudLines()); teamHud:SetHidden(false)
+    setTextIfChanged(teamHudText,teamHudLines()); teamHud:SetHidden(false)
 end
 local function applyTeamHudSetting(key,value)
     teamHudSettings[key]=value
@@ -1767,15 +1508,9 @@ local function makeProfileHud()
         local w=WINDOW_MANAGER:CreateTopLevelWindow("ESOFantasyCharacterProfileHUD")
         w:SetDimensions(1260,158);w:SetClampedToScreen(true);w:SetMouseEnabled(false);w:SetHidden(true)
         local bg=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileBG",w,CT_BACKDROP)
-        bg:SetAnchorFill(w);bg:SetCenterColor(0,0,0,0);bg:SetEdgeColor(0,0,0,0)
-        local art=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileArtwork",w,CT_TEXTURE)
-        art:SetAnchorFill(w)
-        art:SetTexture("ESOFantasy/textures/career.dds")
-        art:SetAlpha(1)
-        art:SetDrawLayer(DL_BACKGROUND)
-        art:SetDrawLevel(1)
+        bg:SetAnchorFill(w);bg:SetCenterColor(0.015,0.028,0.048,0.90);bg:SetEdgeColor(0.20,0.65,0.90,0.95)
         local accent=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileAccent",w,CT_TEXTURE)
-        accent:SetAnchor(TOPLEFT,w,TOPLEFT,0,0);accent:SetDimensions(1260,5);accent:SetColor(0.88,0.65,0.22,0)
+        accent:SetAnchor(TOPLEFT,w,TOPLEFT,0,0);accent:SetDimensions(1260,3);accent:SetColor(0.20,0.65,0.90,0.95)
         local widths={345,225,325,310};local x=24
         for i=1,4 do
             local t=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileColumn"..i,w,CT_LABEL)
@@ -1787,7 +1522,7 @@ local function makeProfileHud()
             if i<4 then
                 local separator=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileDivider"..i,w,CT_TEXTURE)
                 separator:SetAnchor(TOPLEFT,w,TOPLEFT,x-9,16)
-                separator:SetDimensions(2,120);separator:SetColor(0.28,0.37,0.47,0)
+                separator:SetDimensions(2,120);separator:SetColor(0.28,0.37,0.47,0.7)
             end
         end
         profileHud=w;positionProfileHud()
@@ -1799,7 +1534,7 @@ local function updateProfileHud()
     if hudPreviewPlacement then
         if makeProfileHud() then
             local columns=profileContent()
-            for i=1,4 do profileCells[i]:SetText(columns[i]) end
+            for i=1,4 do setTextIfChanged(profileCells[i],columns[i]) end
             profileHud:SetHidden(false)
         end
         return
@@ -1810,7 +1545,7 @@ local function updateProfileHud()
     end
     if not makeProfileHud() then return end
     local columns=profileContent()
-    for i=1,4 do profileCells[i]:SetText(columns[i]) end
+    for i=1,4 do setTextIfChanged(profileCells[i],columns[i]) end
     profileHud:SetHidden(false)
 end
 local function applyProfileSetting(key,value)
@@ -2002,9 +1737,6 @@ sendStudAlertDraft=function()
     -- StartChatInput opens an editable draft, NOT an automatic broadcast.
     local chatChannel=constant("CHAT_CHANNEL_PARTY")
     local draft=lines[1]
-    if false and showBroadcastPrompt and showBroadcastPrompt("STUD ALERT",lines) then
-        studAlertUsedForMatch=true;return
-    end
     local ok,why=preparePartyDraft(draft,chatChannel)
     if ok then
         studAlertUsedForMatch=true
@@ -2184,7 +1916,7 @@ local function updateScoutingHud()
         if makeScoutingHud() then
             scoutingHud:SetDimensions(530,180)
             scoutingHudText:SetDimensions(498,150)
-            scoutingHudText:SetText("|cF1C86A BG RATING  /  SCOUT PREVIEW|r\n|c62D5EA STUD + OPPS INTELLIGENCE|r\n|cFFFFFF STUD  Sample Teammate|r\n|cAFC6DB  21.4 FP/G  /  18 GAMES|r\n|cFFFFFF OPPS  Sample Opponent|r\n|cAFC6DB  19.8 FP/G  /  12 GAMES|r")
+            setTextIfChanged(scoutingHudText,"|cF1C86A BG RATING  /  SCOUT PREVIEW|r\n|c62D5EA STUD + OPPS INTELLIGENCE|r\n|cFFFFFF STUD  Sample Teammate|r\n|cAFC6DB  21.4 FP/G  /  18 GAMES|r\n|cFFFFFF OPPS  Sample Opponent|r\n|cAFC6DB  19.8 FP/G  /  12 GAMES|r")
             positionScoutingHud()
             scoutingHud:SetHidden(false)
         end
@@ -2202,7 +1934,7 @@ local function updateScoutingHud()
     scoutingHud:SetDimensions(530,height)
     scoutingHudText:SetDimensions(498,height-30)
     positionScoutingHud()
-    scoutingHudText:SetText(content)
+    setTextIfChanged(scoutingHudText,content)
     scoutingHud:SetHidden(false)
 end
 -- Placement preview works in town, before queueing, and on PS5.
@@ -2237,88 +1969,6 @@ local function oppsReportLines()
     end
     return lines,nil
 end
--- Native gamepad-aware confirmation dialog. Accept broadcasts; cancel does nothing.
-local broadcastDialogRegistered=false
-local pendingBroadcast=nil
-local queuedPregameKind=nil
-local broadcastInProgress=false
-local pendingChatLines=nil
-local function transmitBroadcast(lines)
-    if not lines or #lines==0 then return false end
-    local channel=constant("CHAT_CHANNEL_PARTY")
-    if channel==nil then message("Party chat is unavailable.");return false end
-    -- SendChatMessage is a private ESO function: insecure addons MUST NOT call it.
-    -- Offer one editable line at a time; player sends each through native chat.
-    local ok,err=preparePartyDraft(lines[1],channel)
-    if not ok then message("Unable to open chat input: "..tostring(err));return false end
-    pendingChatLines={}
-    for i=2,#lines do pendingChatLines[#pendingChatLines+1]=lines[i] end
-    -- HUD transition opens the draft; Send remains manual.
-    return true
-end
-nextBroadcastLine=function()
-    if not pendingChatLines or #pendingChatLines==0 then message("No remaining report lines.");return end
-    local channel=constant("CHAT_CHANNEL_PARTY")
-    local ok,err=preparePartyDraft(pendingChatLines[1],channel)
-    if ok then table.remove(pendingChatLines,1)
-    else message("Chat draft unavailable: "..tostring(err)) end
-end
-local function showQueuedPregame()
-    if not queuedPregameKind then return end
-    local kind=queuedPregameKind
-    queuedPregameKind=nil
-    if kind=="OPPS REPORT" then
-        local lines=oppsReportLines()
-        if lines and #lines>0 then showBroadcastPrompt(kind,lines) end
-    end
-end
-local function ensureBroadcastDialog()
-    if broadcastDialogRegistered then return true end
-    if type(ZO_Dialogs_RegisterCustomDialog)~="function" or type(ZO_Dialogs_ShowDialog)~="function" then return false end
-    local ok=pcall(function()
-        ZO_Dialogs_RegisterCustomDialog("ESOFANTASY_BROADCAST_CONFIRM",{
-            title={text="Fantasy ESO"},
-            mainText={font="ZoFontGamepad27",text=function()
-                if not pendingBroadcast then return "Broadcast report?" end
-                return pendingBroadcast.preview
-            end},
-            buttons={
-                {text="Broadcast to Party Chat",keybind="DIALOG_PRIMARY",callback=function()
-                    local report=pendingBroadcast
-                    pendingBroadcast=nil
-                    if report then transmitBroadcast(report.lines) end
-                    if type(zo_callLater)=="function" then zo_callLater(showQueuedPregame,300) end
-                end},
-                {text="Close",keybind="DIALOG_NEGATIVE",callback=function()
-                    pendingBroadcast=nil
-                    if type(zo_callLater)=="function" then zo_callLater(showQueuedPregame,300) end
-                end},
-            },
-        })
-    end)
-    broadcastDialogRegistered=ok
-    return ok
-end
-showBroadcastPrompt=function(kind,lines)
-    if not lines or #lines==0 then return false end
-    if not ensureBroadcastDialog() then
-        message(kind.." popup unavailable; use menu to preview.")
-        return false
-    end
-    local preview={"BG Rating - "..kind, tostring(#lines).." eligible players"}
-    for i=1,math.min(#lines,3) do
-        local name=lines[i]:match("^BG Rating %- [^:]+:%s*([^|]+)") or ("Player "..i)
-        local fp=lines[i]:match("([%d%.]+) ESOFP/G") or "?"
-        preview[#preview+1]=name.."  -  "..fp.." FP/G"
-    end
-    if #lines>3 then preview[#preview+1]="+"..(#lines-3).." additional players" end
-    preview[#preview+1]="X: Open party-chat draft    O: Close"
-    pendingBroadcast={kind=kind,lines=lines,preview=table.concat(preview,"\n")}
-    local ok=pcall(ZO_Dialogs_ShowDialog,"ESOFANTASY_BROADCAST_CONFIRM")
-    if not ok then pendingBroadcast=nil;return false end
-    return true
-end
-
 previewOppsReport=function()
     local lines,err=oppsReportLines()
     if not lines then message(err);return end
@@ -2337,9 +1987,6 @@ prepareOppsReport=function()
     -- One short, editable message; never send automatically or flood chat.
     local draft=lines[1]
     if #draft>300 then draft=draft:sub(1,297).."..." end
-    if false and showBroadcastPrompt and showBroadcastPrompt("OPPS REPORT",lines) then
-        oppsReportPreparedForMatch=true;return
-    end
     local ok,why=preparePartyDraft(draft,channel)
     if ok then
         oppsReportPreparedForMatch=true
@@ -2425,7 +2072,6 @@ local function handleCommand(input)
 
     if cmd == "opps" then previewOppsReport() return end
 
-    if cmd == "reportnext" then nextBroadcastLine() return end
     for _,mode in ipairs(scoutingModes) do
         if cmd==mode:lower() then openDashboard(mode);scoutingPage=1;refreshPanel();return end
     end
@@ -2455,8 +2101,7 @@ local function handleCommand(input)
         message(string.format("Career: %d recorded games | %s FP/game | best %.1f FP", saved and saved.games or 0, average() and string.format("%.1f", average()) or "--", saved and saved.best or 0))
         return
     end
-    if cmd == "discover" then discoverScoreboard() refreshPanel() return end
-    if cmd == "scoreboard" then probeScoreboard() updateLiveStats() return end
+    if cmd == "scoreboard" then updateLiveStats();openDashboard("MATCH");return end
     if cmd == "live" then
         updateLiveStats()
         if currentStats then
@@ -2464,33 +2109,11 @@ local function handleCommand(input)
         else message("No local scoreboard snapshot available yet. Try during a Battleground.") end
         return
     end
-    if cmd == "start" then startProbe() return end
-    if cmd == "report" then reportProbe() return end
-    if cmd == "stop" then stopProbe() message("Live probe stopped.") return end
-    if input and input:match("^%s*diag%s*$") then
-        diagnosticReport()
-        return
-    end
     if not input or input:match("^%s*$") then
-        message("Use /esof start before BG, /esof report after BG, /esof stop to end probe")
-        message("Use /esof diag for API checks, /esof discover for scoreboard function names")
-        message("Use /esof menu for dashboard, /esof history for average; no manual recording")
-        message("Use /esof scoreboard for diagnostics, /esof live for a partial score snapshot")
-        message("Use /esof audit after a completed Battleground to inspect API support")
-        message("Order: kills assists deaths damage healing objective-medals win 90s-carry 60s-carry")
-        message("Flags: 1=yes, 0=no. Objective-medal coefficient currently applies to Chaosball only.")
+        message("/esof menu | scoreboard | players | career | seasons | studs | opps | hud | close")
         return
     end
-    if cmd == "audit" then
-        local function available(name) return type(_G[name]) == "function" or type(_G[name]) == "number" end
-        for _, name in ipairs({"SCORE_TRACKER_TYPE_ASSISTS", "SCORE_TRACKER_TYPE_CAPTURE_DEFENSE_POINTS", "SCORE_TRACKER_TYPE_FLAG_CAPTURED", "SCORE_TRACKER_TYPE_FLAG_CARRIED_TIME", "BATTLEGROUND_STATE_FINISHED", "GetBattlegroundCumulativeScoreForScoreboardEntryByType", "GetCurrentBattlegroundState", "GetCurrentBattlegroundId", "DoesBattlegroundHaveRounds", "GetBattlegroundWinner", "GetWinningBattlegroundTeam", "GetBattlegroundWinningTeam"}) do
-            message(name .. ": " .. (available(name) and "YES" or "NO"))
-        end
-        message("State: " .. tostring(select(2, guardedCall("GetCurrentBattlegroundState"))))
-        message("Live stats: " .. (currentStats and string.format("K%d A%s D%d", currentStats.kills, tostring(currentStats.assists), currentStats.deaths) or "none"))
-        return
-    end
-    message("Unknown command. Try /esof menu, /esof live, /esof audit or /esof history")
+    message("Unknown command. Try /esof menu or /esof history.")
 end
 
 -- Optional settings-menu integration. LibAddonMenu provides the panel;
@@ -2507,13 +2130,12 @@ local function registerSettingsMenu()
     local ok, err = pcall(function()
         lam:RegisterAddonPanel("ESOFantasySettings", {
             type = "panel", name = "Battle Ground Rating", displayName = "Battle Ground Rating",
-            author = "Trash Man Enterprises", version = "4.0.2",
+            author = "Trash Man Enterprises", version = "4.0.9 Lite",
             registerForRefresh = true,
         })
         lam:RegisterOptionControls("ESOFantasySettings", {
-            {type="description",text="EVERY BATTLEGROUND IS GAME DAY"},
-            {type="header",name="YOUR FANTASY ESO"},
-            {type="button",name="CLOSE FANTASY ESO DASHBOARD",tooltip="Immediately hides the fantasy dashboard overlay.",
+            {type="header",name="BG RATING"},
+            {type="button",name="CLOSE DASHBOARD",tooltip="Immediately hides the fantasy dashboard overlay.",
                 func=function()
                     if panel then panel:SetHidden(true) end
                     updateShoulderBindings(false)
@@ -2522,7 +2144,6 @@ local function registerSettingsMenu()
             {type="description",text="To Use Stud Alert / Opps Report, first prepare the report, then press the Playstation button + Start, and then hit send - You can also bind the 'prepare report' to RadialMenu if you'd like!"},
             {type="button",name="PREPARE STUD ALERT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() sendStudAlertDraft() end,width="full"},
             {type="button",name="PREPARE OPPS REPORT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() prepareOppsReport() end,width="full"},
-            {type="button",name="NEXT REPORT LINE",tooltip="Prepare the next player report. Use the NEXT REPORT DRAFT radial action to open chat.",func=function() nextBroadcastLine() end,width="full"},
             {type="button",name="CAREER HOME",tooltip="Your character's career, scouting identity, trends and BG record.",
                 func=function() openDashboard("CAREER") end,width="full"},
             {type="button",name="SEASONS",tooltip="18-game seasons, available match logs and season stories.",
@@ -2566,7 +2187,6 @@ local function registerSettingsMenu()
                 {type="button",name="Advanced scouting intelligence",func=function()openDashboard("SCOUT")end,width="full"},
             }},
             {type="submenu",name="LIVE HUD SETTINGS",controls={
-                {type="button",name="Toggle placement preview",func=function()setHudPreviewPlacement(not hudPreviewPlacement)end,width="full"},
                 {type="checkbox",name="Show Live HUD",getFunc=function()return hudSettings.enabled end,setFunc=function(v)applyHudSetting("enabled",v)end},
                 {type="checkbox",name="Auto-hide Live HUD in combat",getFunc=function()return hudSettings.hideInCombat end,setFunc=function(v)applyHudSetting("hideInCombat",v)end},
                 {type="slider",name="Live HUD horizontal",min=0,max=1000,step=10,getFunc=function()return hudSettings.x end,setFunc=function(v)applyHudSetting("x",v)end},
@@ -2612,7 +2232,6 @@ local function finalizeMatch(reason)
     if refreshPanel then refreshPanel() end
 end
 
-local broadcastPregamePrompted=false
 local function beginMatch()
     if match.active then return end
     match={active=true,finalized=false,snapshots=0}
@@ -2623,8 +2242,6 @@ local function beginMatch()
     teamRows={}
     studAlertUsedForMatch=false
     oppsReportPreparedForMatch=false
-    broadcastPregamePrompted=false
-    queuedPregameKind=nil
 end
 
 local function onBattlegroundStateChanged(_, previousState, newState)
@@ -2644,35 +2261,6 @@ local function onBattlegroundStateChanged(_, previousState, newState)
     if refreshPanel then refreshPanel() end
 end
 
-checkPregameBroadcasts=function()
-    if broadcastPregamePrompted or not match.active then return end
-    -- State constants are not consistent across console BG transitions.
-    -- Wait until live scoreboard contains a local player and opponents.
-    if not isBattlegroundActive() then return end
-    updateLiveStats()
-    local myTeam=nil
-    local enemySeen=false
-    for _,r in ipairs(teamRows) do
-        if r.localPlayer then myTeam=r.team end
-    end
-    if myTeam==nil then return end
-    for _,r in ipairs(teamRows) do
-        if r.team~=nil and r.team~=myTeam then enemySeen=true;break end
-    end
-    if not enemySeen then return end
-    local studs=studAlertDraft()
-    local opps=oppsReportLines()
-    if studs and #studs>0 then
-        if showBroadcastPrompt("STUD ALERT",studs) then
-            broadcastPregamePrompted=true;studAlertUsedForMatch=true
-            if opps and #opps>0 then queuedPregameKind="OPPS REPORT" end
-        end
-    elseif opps and #opps>0 then
-        if showBroadcastPrompt("OPPS REPORT",opps) then
-            broadcastPregamePrompted=true;oppsReportPreparedForMatch=true
-        end
-    end
-end
 local function pollBattleground()
     local ok,active=guardedCall("IsActiveWorldBattleground")
     if not ok then return end
@@ -2700,7 +2288,7 @@ local function installScoreboardSceneHooks()
             scene:RegisterCallback("StateChange", function(_, newState)
                 if newState == SCENE_SHOWING or newState == SCENE_SHOWN then
                     updateLiveStats()
-                    if makePanel() then panel:SetHidden(false) end
+                    if makePanel() then refreshPanel();panel:SetHidden(false) end
                 elseif newState == SCENE_HIDING or newState == SCENE_HIDDEN then
                     if panel then panel:SetHidden(true) end
                 end
@@ -2836,7 +2424,7 @@ local function onLoaded(eventCode, addonName)
     if addonName ~= "ESOFantasy" then return end
     EVENT_MANAGER:UnregisterForEvent("ESOFantasy", EVENT_ADD_ON_LOADED)
     SLASH_COMMANDS["/esof"] = handleCommand
-    message("Fantasy ESO v2.6 scouting HUD loaded. Use /esof menu.")
+    message("4.0.9 Lite loaded. Use /esof menu.")
     local function safeInit(label, fn)
         local ok, err = pcall(fn)
         if not ok then message(label .. " unavailable: " .. tostring(err)) end

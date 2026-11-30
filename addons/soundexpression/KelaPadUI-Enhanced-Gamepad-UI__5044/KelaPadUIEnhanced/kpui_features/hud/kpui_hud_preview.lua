@@ -8,7 +8,7 @@
 
 local OPTIONS_SCENE_NAME = "kela_options_root"
 
-function KelaSetupHudPreview()
+function KelaPadUI.SetupHudPreview()
 	if KelaPadUI.KelaHudPreviewInitialized then
 		return
 	end

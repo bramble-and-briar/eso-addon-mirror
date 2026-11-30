@@ -29,7 +29,7 @@ function GS:InitializeSettings()
             return
         end
         self.saved[key]=value
-        if key=="wealthMaterialKeep" or key=="wealthFurnitureKeep" then self.wealthSnapshot=nil end
+        if key:match("^wealth.*Keep$") then self.wealthSnapshot=nil;self.empireCache=nil end
         if key=="minProfit" or key=="minROI" or key=="resaleFee" or key=="marketMultiplier" then
             self:AnalyzeAllFlips()
         end
@@ -50,42 +50,57 @@ function GS:InitializeSettings()
     local function submenu(name,items)
         return {type="submenu",name=name,controls=items}
     end
-    local function window(name,id)
-        return submenu(name,{
-            slider("Horizontal Position",id.."PosX",0,100,1),
-            slider("Vertical Position",id.."PosY",0,100,1),
-            slider("Size",id.."Scale",65,150,5),
-            action("Preview / Hide",function()self:ShowLayoutSliderPreview(id)end),
-            action("Reset Layout",function()self:ResetSliderLayout(id)end),
-        })
+    local reserves={
+        {type="description",text="Reserve is per individual material, not the category total. Surplus above the reserve may be withdrawn. Zero keeps none."},
+    }
+    for _,c in ipairs(self.materialCategories) do
+        reserves[#reserves+1]=slider(c.name,c.key,0,50000,c.basic and 100 or 1,"Quantity of each individual material to keep in the Craft Bag.")
     end
-
+    reserves[#reserves+1]=slider("Upgrade Materials (all crafts)","wealthUpgradeKeep",0,5000,1,"Tempers, wax, rosin, plating and upgrade grains. Overrides the craft category reserve.")
+    reserves[#reserves+1]=slider("Furnishings (Vault)","wealthFurnitureKeep",0,1000,1,"Separate from furnishing crafting materials.")
+    local layout={}
+    local function addWindow(name,id)
+        layout[#layout+1]={type="header",name=name}
+        layout[#layout+1]=slider(name.." X",id.."PosX",0,100,1)
+        layout[#layout+1]=slider(name.." Y",id.."PosY",0,100,1)
+        layout[#layout+1]=slider(name.." Size",id.."Scale",65,150,5)
+        layout[#layout+1]=action("Preview / Hide "..name,function()self:ShowLayoutSliderPreview(id)end)
+        layout[#layout+1]=action("Reset "..name,function()self:ResetSliderLayout(id)end)
+    end
+    addWindow("Tracker HUD","hud")
+    addWindow("Surplus HUD","wealth")
+    addWindow("Loot Popup","toast")
+    addWindow("Dashboard","panel")
+    addWindow("Flip Finder Popup","popup")
+    layout[#layout+1]=action("Hide All Previews",function()self:CloseSliderPreview()end)
     local controls={
-        {type="header",name="QUICK ACCESS"},
-        action("OPEN EMPIRE",function()self:OpenPanelFromSettings("empire")end),
-        action("OPEN TRACKER",function()self:OpenPanelFromSettings("tracker")end),
-        action("FLIP FINDER RESULTS",function()self:OpenPanelFromSettings("flip")end),
-        action("CLOSE DASHBOARD",function()self:HidePanel()end),
-        submenu("TRACKER & CURRENCIES",{
+        action("Surplus Advisor / Withdraw / Return",function()self:OpenPanelFromSettings("advisor")end),
+        action("Trader Sales & Postings",function()self:OpenPanelFromSettings("sales")end),
+        action("Open Tracker",function()self:OpenPanelFromSettings("tracker")end),
+        action("Open Empire",function()self:OpenPanelFromSettings("empire")end),
+        action("Flip Finder Results",function()self:OpenPanelFromSettings("flip")end),
+        action("Close Dashboard",function()self:HidePanel()end),
+        submenu("Earnings & Currencies",{
             toggle("Enable Tracking","tracking"),
             toggle("Show Tracker HUD","showHUD"),
             toggle("Show Gold Balances","hudShowGold"),
             toggle("Show AP Conversion","hudShowAP"),
             toggle("Show Tel Var Conversion","hudShowTelVar"),
-            slider("HUD Detail","hudMode",1,3,1),
             action("Reset Session",function()self:ResetSession()end),
         }),
-        submenu("Wealth Management",{
-            toggle("Show Wealth HUD","showWealthHUD"),
-            slider("Materials to Keep","wealthMaterialKeep",0,1000,10),
-            slider("Furnishings to Keep","wealthFurnitureKeep",0,20,1),
-            action("Refresh Wealth",function()self:ScanWealth(true);self:Refresh()end),
-        }),
-        submenu("Loot Notifications",{
+        submenu("Loot Popups",{
             toggle("Show Loot Popups","showLootToast"),
             toggle("Show Missing Prices","showUnpriced"),
             slider("Minimum Loot Value (g)","minToast",0,100000,100),
             slider("Display Time (sec)","toastSeconds",1,10,1),
+        }),
+        submenu("Material Reserves",reserves),
+        submenu("Surplus & Wealth",{
+            toggle("Show Surplus HUD","showWealthHUD"),
+            slider("Open Trader Slots","surplusSlots",1,150,1,"Maximum number of separate backpack stacks to prepare."),
+            {type="dropdown",name="Withdrawal Priority",choices={"Highest stack value","Most excess"},getFunc=function()return self:SurplusPriorityName()end,setFunc=function(v)set("surplusPriority",v=="Most excess" and 2 or 1)end,default="Highest stack value"},
+            toggle("Include Furnishing Vault","surplusIncludeVault"),
+            action("Refresh Surplus",function()self:ScanWealth(true);self:Refresh()end),
         }),
         submenu("FLIP FINDER",{
             toggle("Auto-Scan Visited Traders","autoFlipScan"),
@@ -96,20 +111,7 @@ function GS:InitializeSettings()
             slider("Selling Costs (%)","resaleFee",0,30,1),
             slider("Market Price Adjustment (%)","marketMultiplier",25,150,5),
         }),
-        {type="header",name="WINDOW POSITION & SIZE"},
-        window("Tracker HUD","hud"),
-        window("Wealth HUD","wealth"),
-        window("Dashboard","panel"),
-        window("Flip Finder Popup","popup"),
-        window("Loot Notification","toast"),
-        action("HIDE ALL PREVIEWS",function()self:CloseSliderPreview()end),
-        submenu("DASHBOARD NAVIGATION",{
-            action("Previous Tab",function()self:SettingsDashboardNavigate(-1)end),
-            action("Next Tab",function()self:SettingsDashboardNavigate(1)end),
-            action("Previous Page",function()self:SettingsDashboardPage(-1)end),
-            action("Next Page",function()self:SettingsDashboardPage(1)end),
-            action("Close Dashboard",function()self:HidePanel()end),
-        }),
+        submenu("HUD Position & Size",layout),
     }
     lam:RegisterOptionControls(panelId,controls)
 end

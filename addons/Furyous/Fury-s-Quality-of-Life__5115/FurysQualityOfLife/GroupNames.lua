@@ -31,7 +31,7 @@ local function Swap(label, displayName, characterName, format)
 end
 
 local function HookGroup()
-    if hooked.group or not GROUP_LIST then return end
+    if hooked.group then return end
     hooked.group = true
     SecurePostHook(GROUP_LIST, "SetupGroupEntry", function(_, control, data)
         if not QOL.SV().groupNames then
@@ -44,7 +44,7 @@ local function HookGroup()
 end
 
 local function HookBoards()
-    if hooked.boards or not LEADERBOARDS then return end
+    if hooked.boards then return end
     hooked.boards = true
     SecurePostHook(LEADERBOARDS, "SetupLeaderboardPlayerEntry", function(_, control, data)
         if not QOL.SV().boardNames then
@@ -56,7 +56,7 @@ local function HookBoards()
 end
 
 local function HookEmperor()
-    if hooked.emperor or not CAMPAIGN_EMPEROR then return end
+    if hooked.emperor then return end
     hooked.emperor = true
     SecurePostHook(CAMPAIGN_EMPEROR, "SetupLeaderboardEntry", function(_, control, data)
         if not QOL.SV().emperorNames then
@@ -69,7 +69,7 @@ end
 
 -- Hovering a swapped name shows the character name (the game would show the @name again).
 local function HookHover()
-    if hooked.hover or not ZO_SocialListKeyboard then return end
+    if hooked.hover then return end
     hooked.hover = true
     SecurePostHook(ZO_SocialListKeyboard, "CharacterName_OnMouseEnter", function(_, control)
         local character = control.furysQolCharacter

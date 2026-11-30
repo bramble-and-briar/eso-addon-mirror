@@ -21,13 +21,13 @@ local function button(parent,name,x,y,w,text,callback)
     return c
 end
 
--- TME shared blue frame; anchored strips follow resizing and scaling.
-local function TMEBlueFrame(parent)
+-- Gold Standard frame; anchored strips follow resizing and scaling.
+local function GoldFrame(parent)
     local function edge(a,b,c,d,vertical)
         local t=WINDOW_MANAGER:CreateControl(nil,parent,CT_TEXTURE)
         t:SetAnchor(a,parent,b,0,0); t:SetAnchor(c,parent,d,0,0)
         if vertical then t:SetWidth(2) else t:SetHeight(2) end
-        t:SetColor(0.20,0.65,0.90,0.95); t:SetMouseEnabled(false)
+        t:SetColor(0.78,0.62,0.29,0.95); t:SetMouseEnabled(false)
         t:SetDrawLayer(DL_BACKGROUND); t:SetDrawLevel(3)
     end
     edge(TOPLEFT,TOPLEFT,TOPRIGHT,TOPRIGHT,false)
@@ -39,9 +39,9 @@ end
 local function background(parent,name,r,g,b,a)
     local bg=WINDOW_MANAGER:CreateControl(name,parent,CT_BACKDROP)
     bg:SetAnchorFill(parent)
-    bg:SetCenterColor(0.015,0.028,0.048,a)
-    bg:SetEdgeColor(0.20,0.65,0.90,0.95)
-    TMEBlueFrame(parent)
+    bg:SetCenterColor(0.025,0.025,0.026,a)
+    bg:SetEdgeColor(0.78,0.62,0.29,0.95)
+    GoldFrame(parent)
     return bg
 end
 -- Slider-driven, resolution-independent positions (0..100% of the available
@@ -116,7 +116,7 @@ function GS:ShowLayoutSliderPreview(id)
     ctrl:SetHidden(false)
     if id=="wealth" then
         self.wealthTitle:SetText(GOLD.."WEALTH MANAGEMENT • PREVIEW"..END)
-        self.wealthDetail:SetText("Craft Bag excess above 100  |  Furnishings above 1")
+        self.wealthDetail:SetText("Craft Bag and furnishing surplus after reserves")
     elseif id=="panel" then
         self.panelTitle:SetText(GOLD.."GOLD STANDARD • DASHBOARD POSITION PREVIEW"..END)
         self:RenderPanel()
@@ -140,7 +140,7 @@ function GS:CloseSliderPreview()
 end
 function GS:InitializeUI()
     local hud=WINDOW_MANAGER:CreateTopLevelWindow("GoldStandard_HUD")
-    hud:SetDimensions(585,310)
+    hud:SetDimensions(585,246)
     hud:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,self.saved.hudX or 230,self.saved.hudY or 140)
     hud:SetClampedToScreen(true)
     hud:SetMouseEnabled(true)
@@ -151,13 +151,15 @@ function GS:InitializeUI()
     end)
     background(hud,"GoldStandard_HUD_Background",.045,.07,.10,.91)
     self.hud=hud
-    self.hudTitle=label(hud,"GoldStandard_HUD_Title",12,4,335,25,"ZoFontGamepad27")
+    self.hudTitle=label(hud,"GoldStandard_HUD_Title",12,4,560,30,"ZoFontGamepad27")
     self.hudLine=label(hud,"GoldStandard_HUD_Line",12,38,560,38)
     self.hudGold=label(hud,"GoldStandard_HUD_Gold",12,79,560,34,"ZoFontGamepad22")
     self.hudAP=label(hud,"GoldStandard_HUD_AP",12,118,560,34,"ZoFontGamepad22")
     self.hudAPValue=label(hud,"GoldStandard_HUD_AP_Value",12,154,560,42,"ZoFontGamepad22")
     self.hudTel=label(hud,"GoldStandard_HUD_TelVar",12,202,560,42,"ZoFontGamepad22")
-    self.hudLast=label(hud,"GoldStandard_HUD_Last",12,256,560,42,"ZoFontGamepad22")
+    self.hudTelValue=label(hud,"GoldStandard_HUD_TelVar_Value",12,202,560,30,"ZoFontGamepad22")
+    self.hudLast=label(hud,"GoldStandard_HUD_Last",12,256,560,30,"ZoFontGamepad22")
+    self.hudLast:SetHidden(true)
     hud:SetHidden(not self.saved.showHUD)
 
     local win=WINDOW_MANAGER:CreateTopLevelWindow("GoldStandard_Dashboard")
@@ -206,9 +208,11 @@ function GS:InitializeUI()
         {name="NEXT TAB",keybind="UI_SHORTCUT_RIGHT_TRIGGER",ethereal=true,callback=function()self:SwitchTab(1)end},
         {name="PAGE UP",keybind="UI_SHORTCUT_LEFT_SHOULDER",ethereal=true,callback=function()self:PageScroll(-1)end},
         {name="PAGE DOWN",keybind="UI_SHORTCUT_RIGHT_SHOULDER",ethereal=true,callback=function()self:PageScroll(1)end},
-        {name=function()return "ACTION" end,keybind="UI_SHORTCUT_PRIMARY",callback=function()self:PanelAction()end},
-        {name=function()return "SCROLL UP" end,keybind="UI_SHORTCUT_SECONDARY",callback=function()self:NavigateSecondary()end},
-        {name=function()return "SCROLL DOWN" end,keybind="UI_SHORTCUT_TERTIARY",callback=function()self:NavigateTertiary()end},
+        {name=function()if self.currentTab=="advisor" or (self.currentTab=="empire" and self.empirePage==6) then return self.surplusRun and "STOP TRANSFER" or "WITHDRAW SURPLUS" end return "ACTION" end,keybind="UI_SHORTCUT_PRIMARY",callback=function()self:PanelAction()end},
+        {name=function()if self.currentTab=="advisor" or (self.currentTab=="empire" and self.empirePage==6) then return self.surplusRun and "STOP TRANSFER" or "RETURN MATERIALS" end return "SCROLL UP" end,keybind="UI_SHORTCUT_SECONDARY",callback=function()self:NavigateSecondary()end},
+        {name=function()return self.currentTab=="advisor" and "PRIORITY" or self.currentTab=="sales" and "SALES / LISTINGS" or "SCROLL DOWN" end,keybind="UI_SHORTCUT_TERTIARY",callback=function()self:NavigateTertiary()end},
+        {name="SLOTS -1",keybind="UI_SHORTCUT_LEFT_STICK",visible=function()return self.currentTab=="advisor" end,callback=function()if self.currentTab=="advisor" then self:AdjustSurplusSlots(-1) end end},
+        {name="SLOTS +1",keybind="UI_SHORTCUT_RIGHT_STICK",visible=function()return self.currentTab=="advisor" end,callback=function()if self.currentTab=="advisor" then self:AdjustSurplusSlots(1) end end},
         {name="BACK / CLOSE",keybind="UI_SHORTCUT_NEGATIVE",callback=function()self:HidePanel()end},
     }
     local toast=WINDOW_MANAGER:CreateTopLevelWindow("GoldStandard_Toast")
@@ -411,40 +415,42 @@ function GS:RefreshUI()
     if self.layoutMode then return end
     if not self.hud or not self.saved then return end
     self:UpdateTrackerHUDVisibility()
-    self.hudTitle:SetText(GOLD.."GOLD STANDARD"..END.."   "..MUTED.."Know What It's Worth."..END)
-    local s=self.session
-    if self.saved.hudMode==1 then
-        self.hudLine:SetText("Recent: "..(self.lastValue and (GOLD..self:Money(self.lastValue).."g"..END) or "unpriced"))
-    elseif self.saved.hudMode==3 then
-        self.hudLine:SetText("Value "..GOLD..self:Money(self:NetEstimated()).."g"..END.."   Gross "..self:Money(s.found).."g")
-    else
-        self.hudLine:SetText("GS Net "..GOLD..self:Money(self:NetEstimated()).."g"..END.."   "..GREEN..self:Money(self:NetPerHour()).."g/h"..END)
-    end
+    self.hudTitle:SetText(GOLD.."GOLD STANDARD"..END)
+    self.hudLine:SetText("Net "..GOLD..self:Money(self:NetEstimated()).."g"..END.."    |    "..GREEN..self:Money(self:NetPerHour()).."g/h"..END)
     local cur=self:ReadCurrencies()
-    local function bal(v) return type(v)=="number" and self:Money(v).."g" or "unavailable" end
-    if self.saved.hudShowGold~=false then
-        self.hudGold:SetText("Gold on hand: "..GOLD..bal(cur.carried)..END.."    Bank: "..GOLD..bal(cur.banked)..END)
-    else self.hudGold:SetText("") end
-    if self.saved.hudShowAP~=false then
-        if type(cur.ap)=="number" then
-            local converted=self:APConversion(cur.ap)
-            self.hudAP:SetText("Total AP: "..GOLD..self:Money(cur.ap)..END)
-            self.hudAPValue:SetText("Converted Gold (AP): "..(converted.gross and (GREEN.."~"..self:Money(converted.gross).."g"..END) or MUTED.."Unavailable"..END))
-        else
-            self.hudAP:SetText("Total AP: --")
-            self.hudAPValue:SetText("Converted Gold (AP): --")
+    local function bal(v) return type(v)=="number" and self:Money(v).."g" or "--" end
+    local function amount(v) return type(v)=="number" and self:Money(v) or "--" end
+    local function value(v) return v and (GREEN.."~"..self:Money(v).."g"..END) or MUTED.."Unavailable"..END end
+    local showGold=self.saved.hudShowGold~=false
+    local showAP=self.saved.hudShowAP~=false
+    local showTel=self.saved.hudShowTelVar~=false
+    if showGold then self.hudGold:SetText("Gold: "..GOLD..bal(cur.carried)..END.."   |   Bank: "..GOLD..bal(cur.banked)..END) end
+    if showAP then
+        local ap=type(cur.ap)=="number" and self:APConversion(cur.ap) or nil
+        self.hudAP:SetText("Alliance Points: "..GOLD..amount(cur.ap)..END)
+        self.hudAPValue:SetText("Estimated AP value: "..value(ap and ap.gross))
+    end
+    if showTel then
+        local tv=type(cur.telVar)=="number" and self:TelVarConversion(cur.telVar) or nil
+        self.hudTel:SetText("Tel Var: "..GOLD..amount(cur.telVar)..END)
+        self.hudTelValue:SetText("Estimated Tel Var value: "..value(tv and tv.gross))
+    end
+    local signature=tostring(showGold)..tostring(showAP)..tostring(showTel)
+    if self.hudLayoutSignature~=signature then
+        self.hudLayoutSignature=signature
+        local y=8
+        for _,row in ipairs({{self.hudTitle,true,32},{self.hudLine,true,36},{self.hudGold,showGold,30},{self.hudAP,showAP,28},{self.hudAPValue,showAP,28},{self.hudTel,showTel,28},{self.hudTelValue,showTel,28}}) do
+            local c,visible,h=row[1],row[2],row[3]
+            c:SetHidden(not visible)
+            if visible then
+                c:ClearAnchors();c:SetAnchor(TOPLEFT,self.hud,TOPLEFT,12,y);c:SetDimensions(560,h)
+                y=y+h
+            end
         end
-    else self.hudAP:SetText("");self.hudAPValue:SetText("") end
-    if self.saved.hudShowTelVar~=false then
-        if type(cur.telVar)=="number" then
-            local converted=self:TelVarConversion(cur.telVar)
-            self.hudTel:SetText("Tel Var: "..GOLD..self:Money(cur.telVar)..END.."\nConverted Gold (Tel Var): "..(converted.gross and (GREEN.."~"..self:Money(converted.gross).."g"..END) or MUTED.."Unavailable"..END))
-        else
-            self.hudTel:SetText("Tel Var: --\nConverted Gold (Tel Var): --")
-        end
-    else self.hudTel:SetText("") end
+        self.hud:SetHeight(y+9);self:ApplyLayout("hud")
+    end
+    self.hudLast:SetText("");self.hudLast:SetHidden(true)
     self:RefreshWealthHUD()
-    self.hudLast:SetText("Last: "..(self.lastLoot or "none"):gsub("%^%a+",""))
     if self.panel and not self.panel:IsHidden() then self:RenderPanel() end
 end
 function GS:RefreshWealthHUD()
@@ -455,7 +461,7 @@ function GS:RefreshWealthHUD()
     local s=self:ScanWealth(false)
     self.wealthTitle:SetText(GOLD.."GOLD STANDARD  /  WEALTH"..END)
     self.wealthDetail:SetText(MUTED.."SURPLUS VALUATION  •  TSC RESALE ESTIMATES"..END)
-    self.wealthMaterialLine:SetText("Craft Bag >"..self.saved.wealthMaterialKeep..": "..GREEN..self:Money(s.matGold).."g"..END.."   ("..s.matExcess.." excess)")
+    self.wealthMaterialLine:SetText("Craft Bag surplus: "..GREEN..self:Money(s.matGold).."g"..END.."   ("..s.matExcess.." excess)")
     self.wealthFurnitureLine:SetText("Furnishings >"..self.saved.wealthFurnitureKeep..": "..GREEN..self:Money(s.furnitureGold).."g"..END.."   ("..s.furnitureExcess.." excess)")
     self.wealthTotalLine:SetText("KNOWN SURPLUS VALUE: "..GOLD..self:Money(s.knownTotal).."g"..END)
     local items={}
@@ -496,6 +502,8 @@ function GS:ShowPanel(tab)
     if tab=="wealth" then tab="empire";self.empirePage=6 end
     if tab=="settings" then tab="empire" end
     self.currentTab=tab or self.currentTab or "empire"
+    if self.currentTab=="advisor" then self.advisorPage=1 end
+    if self.currentTab=="sales" then self.salesPage=1;self:ScheduleSalesScan() end
     self:CloseSliderPreview()
     self:HideFlipPopup()
     -- Deliberately do NOT call SCENE_MANAGER:Push, Show, Hide or ShowBaseScene.
@@ -522,7 +530,12 @@ function GS:SwitchTab(direction)
     end
 end
 function GS:PageScroll(direction)
-    if self.currentTab=="history" then
+    if self.currentTab=="advisor" then
+        self.advisorPage=math.max(1,math.min(self.advisorPages or 1,(self.advisorPage or 1)+direction))
+    elseif self.currentTab=="sales" then
+        local total=self.salesShowListings and #(self.saved.listings or {}) or #(self.saved.sales or {})
+        self.salesPage=math.max(1,math.min(math.max(1,math.ceil(total/8)),(self.salesPage or 1)+direction))
+    elseif self.currentTab=="history" then
         self.historyOffset=math.max(0,math.min(math.max(0,#self.saved.history-11),self.historyOffset+direction*10))
     elseif self.currentTab=="flip" then
         self.flipOffset=math.max(0,math.min(math.max(0,#self:BestFlips()-8),self.flipOffset+direction*8))
@@ -536,9 +549,12 @@ function GS:PageScroll(direction)
     self:RenderPanel()
 end
 function GS:NavigateSecondary()
+    if self.currentTab=="advisor" or (self.currentTab=="empire" and self.empirePage==6) then self:ToggleReturnMaterials();return end
     self:Scroll(-1)
 end
 function GS:NavigateTertiary()
+    if self.currentTab=="advisor" then self:CycleSurplusPriority();return end
+    if self.currentTab=="sales" then self.salesShowListings=not self.salesShowListings;self.salesPage=1;self:RenderPanel();return end
     self:Scroll(1)
 end
 function GS:Scroll(direction)
@@ -552,21 +568,20 @@ function GS:PanelAction()
     if self.currentTab=="flip" then
         self:CaptureTraderResults()
         self:Print(self.market.message)
-    elseif self.currentTab=="advisor" then
-        local n,reason=self:OwnListings()
-        self:Print(n and ("Saved "..n.." accessible listings.") or reason)
+    elseif self.currentTab=="advisor" or (self.currentTab=="empire" and self.empirePage==6) then
+        self:ToggleSurplusWithdrawal()
     elseif self.currentTab=="empire" then self:SaveEmpireSnapshot();self:RenderPanel()
     elseif self.currentTab=="tracker" then self:Refresh()
     elseif self.currentTab=="history" then self.historyOffset=0;self:Refresh()
     elseif self.currentTab=="sales" then
-        local added,msg=self:ScanPersonalSales();self:Print(msg or "Sales unavailable");self:Refresh() end
+        if self.salesShowListings then self:ScheduleListingRefresh();self:Print("Listings refresh requires your guild store to be open.") else self:RefreshRecentSales() end;self:Refresh() end
 end
 function GS:PanelSecondary()
     if self.currentTab=="tracker" then self:ResetSession()
     elseif self.currentTab=="flip" then self:ResetTrader("Scan cleared. Search at trader to capture new pages.")
-    elseif self.currentTab=="advisor" then self:OwnListings()
+    elseif self.currentTab=="advisor" or (self.currentTab=="empire" and self.empirePage==6) then self:ToggleReturnMaterials()
     elseif self.currentTab=="empire" then self.empirePage=1;self:RenderPanel()
-    elseif self.currentTab=="sales" then self:ScanPersonalSales()
+    elseif self.currentTab=="sales" then self:ScheduleSalesScan();self:Refresh()
     elseif self.currentTab=="history" then self.historyOffset=math.max(0,#self.saved.history-11);self:RenderPanel() end
 end
 function GS:RenderPanel()
@@ -600,30 +615,26 @@ function GS:RenderPanel()
         self.secondary:SetText("RESET SESSION")
     elseif tab=="advisor" then
         local w=self:ScanWealth(false)
-        local listings=self.saved.listings or {}
-        local low,high,unpriced,ask,market=0,0,0,0,0
-        for _,r in ipairs(listings) do
-            local asking=tonumber(r.asking) or 0
-            ask=ask+asking
-            if type(r.market)=="number" and r.market>0 then
-                market=market+r.market
-                if asking<r.market*.85 then low=low+1 end
-                if asking>r.market*1.20 then high=high+1 end
-            else unpriced=unpriced+1 end
+        rows[1]=GOLD.."SURPLUS READY TO SELL"..END
+        rows[2]=GREEN..self:Money(w.knownTotal).."g estimated"..END.."  |  "..self:Money(w.matExcess+w.furnitureExcess).." units"
+        rows[3]="Per-item reserves are set in Material Reserves."
+        rows[4]="Trader slots: "..self:SurplusLimit().."  |  Priority: "..self:SurplusPriorityName().."  |  Up to 200 per stack"
+        local items={}
+        for _,r in ipairs(w.materials) do items[#items+1]=r end
+        if self.saved.surplusIncludeVault then for _,r in ipairs(w.furnishings) do items[#items+1]=r end end
+        self:RankSurplus(items,self.saved.surplusPriority)
+        self.advisorPages=math.max(1,math.ceil(#items/6))
+        self.advisorPage=math.max(1,math.min(self.advisorPages,self.advisorPage or 1))
+        rows[3]=#items.." surplus types  |  Page "..self.advisorPage.." / "..self.advisorPages.."  |  L1/R1: browse"
+        for i=1,6 do
+            local r=items[(self.advisorPage-1)*6+i]
+            if r then rows[i+4]=(self:CleanName(GetItemLinkName(r.link)) or "Item").."  |  Keep "..self:Money(r.reserve).."  |  Sell "..self:Money(r.excess).."  |  "..(r.value and self:Money(r.value).."g" or "unpriced") end
         end
-        rows[1]=GOLD.."YOUR NEXT BEST FINANCIAL MOVES"..END
-        rows[2]=GREEN.."SURPLUS TO SELL: "..self:Money(w.knownTotal).."g"..END
-        rows[3]="Materials above "..self.saved.wealthMaterialKeep..": "..self:Money(w.matExcess).." units  |  "..self:Money(w.matGold).."g"
-        rows[4]="Furnishings above "..self.saved.wealthFurnitureKeep..": "..self:Money(w.furnitureExcess).." units  |  "..self:Money(w.furnitureGold).."g"
-        rows[5]=GOLD.."REPRICE YOUR TRADER LISTINGS"..END
-        rows[6]="At least 15% below TSC: "..low.." listings  |  20% above: "..high
-        rows[7]="Asking total: "..self:Money(ask).."g  |  Known TSC value: "..self:Money(market).."g"
-        rows[8]="Without TSC reference: "..unpriced.." listings"
-        rows[9]=GOLD.."NEXT ACTIONS"..END
-        rows[10]=low>0 and ("Review "..low.." underpriced listing(s) before relisting") or "No clearly underpriced observed listings"
-        rows[11]=high>0 and ("Review "..high.." potentially overpriced listing(s)") or "No clearly overpriced observed listings"
-        rows[12]=w.knownTotal>0 and "Review your surplus holdings in EMPIRE > SURPLUS" or "No priced surplus above your keep thresholds"
-        self.primary:SetText("SCAN MY LISTINGS");self.secondary:SetText("SCAN MY LISTINGS")
+        rows[11]=self.surplusStatus or "Only saleable surplus moves. Existing backpack items stay untouched."
+        rows[12]="X: withdraw  |  Square: return  |  Triangle: priority  |  L3/R3: slots -/+"
+        footer="Set exact count in Surplus settings or /gs slots 60  |  Unclassified skipped: "..(w.unclassified or 0)
+        self.primary:SetText(self.surplusRun and "STOP TRANSFER" or ("WITHDRAW "..self:SurplusLimit().." STACKS (X)"))
+        self.secondary:SetText(self.surplusRun and "STOP TRANSFER" or "RETURN MATERIALS (SQUARE)")
     elseif tab=="flip" then
         local best=self:BestFlips();local m=self.market
         rows[1]=GOLD.."TRADER: "..m.trader..END
@@ -640,20 +651,28 @@ function GS:RenderPanel()
         self.primary:SetText("SCAN CURRENT PAGE");self.secondary:SetText("CLEAR SCAN")
     elseif tab=="empire" then
         rows,footer=self:EmpirePageRows(self.empirePage or 1)
-        self.primary:SetText("REFRESH & SAVE SNAPSHOT");self.secondary:SetText("EMPIRE OVERVIEW")
+        if self.empirePage==6 then self.primary:SetText(self.surplusRun and "STOP TRANSFER" or ("WITHDRAW "..self:SurplusLimit().." STACKS (X)"));self.secondary:SetText(self.surplusRun and "STOP TRANSFER" or "RETURN MATERIALS (SQUARE)");footer="X: withdraw  |  Square: return materials  |  L1/R1: empire chapters" else self.primary:SetText("REFRESH & SAVE SNAPSHOT");self.secondary:SetText("EMPIRE OVERVIEW") end
     elseif tab=="sales" then
         local n,gross,net=self:SalesSummary()
         rows[1]=GOLD.."PERSONAL GUILD TRADER SALES"..END
         rows[2]="Cached sales: "..n.." | Gross: "..self:Money(gross).."g | After recorded tax: "..self:Money(net).."g"
-        rows[3]="Last cache scan: "..tostring(self.saved.salesScanTime or "never")
-        for i=1,9 do
-            local sale=self.saved.sales[i]
-            if sale then
-                rows[i+3]=i..". "..(sale.link or "Item").." x"..(sale.qty or 1).."  SOLD "..self:Money(sale.price).."g"
+        local count,asking=0,0
+        for _,listing in ipairs(self.saved.listings or {}) do count=count+1;asking=asking+(listing.asking or 0) end
+        rows[3]="Cached active listings: "..count.." | Asking: "..self:Money(asking).."g | Post events: "..(self.saved.successfulPostEvents or 0)
+        local records=self.salesShowListings and (self.saved.listings or {}) or (self.saved.sales or {})
+        local pages=math.max(1,math.ceil(#records/8));self.salesPage=math.max(1,math.min(pages,self.salesPage or 1))
+        rows[4]=(self.salesShowListings and "ACTIVE LISTINGS (last confirmed)" or "COMPLETED SALES (cached)").."  |  Page "..self.salesPage.." / "..pages
+        if self.salesRequest or self.salesJob then rows[4]=rows[4].."  |  Syncing..." end
+        for i=1,8 do
+            local record=records[(self.salesPage-1)*8+i]
+            if record then
+                local name=self:CleanName(GetItemLinkName and GetItemLinkName(record.link)) or record.name or record.link or "Item"
+                local guild=record.guildId and GetGuildName and GetGuildName(record.guildId) or ""
+                rows[i+4]=name.." x"..(record.qty or 1).."  "..(self.salesShowListings and "ASK " or "SOLD ")..self:Money(record.asking or record.price or 0).."g  |  "..guild
             end
         end
-        footer="Personal sales recorded from loaded guild history"
-        self.primary:SetText("SCAN SALES CACHE");self.secondary:SetText("SCAN SALES CACHE")
+        footer="Triangle: sales/listings  |  L1/R1: pages  |  Guild history and listing snapshots may be incomplete."
+        self.primary:SetText(self.salesShowListings and "REFRESH LISTINGS" or "SYNC LAST 48H SALES");self.secondary:SetText("SCAN SALES CACHE")
     elseif tab=="history" then
         rows[1]=GOLD.."RECENT TRANSACTIONS ("..#self.saved.history..")"..END
         for i=1,11 do

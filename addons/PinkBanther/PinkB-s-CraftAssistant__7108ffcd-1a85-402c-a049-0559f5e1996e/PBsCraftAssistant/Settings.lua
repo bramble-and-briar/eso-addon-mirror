@@ -95,6 +95,8 @@ function A:InitSettings()
 		end,
 	})
 
+	toggle("stationColor")
+
 	head(S.headBank)
 	toggle("bank")
 	toggle("bankMaterials")

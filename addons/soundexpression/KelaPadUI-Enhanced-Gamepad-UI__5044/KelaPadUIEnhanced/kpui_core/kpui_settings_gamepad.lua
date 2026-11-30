@@ -1,19 +1,19 @@
 -- kela saved variables
-kpuiSVSettingsDefault = {}
-kpuiSVSettingsSaved = {}
-kpuiSVSettingsCurrent = {}
-KELA_SAVE_CURRENT 	= 1
-KELA_RESTORE_SAVED 	= 2
-KELA_LOAD_DEFAULT 	= 3
-KELA_SETTINGS_DIRTY = 1
-KELA_SETTINGS_DIRTY_DEFAULT = 2
+local kpuiSVSettingsDefault = {}
+local kpuiSVSettingsSaved = {}
+local kpuiSVSettingsCurrent = {}
+local KELA_SAVE_CURRENT 	= 1
+local KELA_RESTORE_SAVED 	= 2
+local KELA_LOAD_DEFAULT 	= 3
+local KELA_SETTINGS_DIRTY = 1
+local KELA_SETTINGS_DIRTY_DEFAULT = 2
 
 
 -- Setting codes.
--- Every KelaPadUI setting ID is private to SETTING_TYPE_KELA and stored in
--- kpuiSavedVariables.settingsAccountWide; the ZOS GetSetting/SetSetting API is
+-- Every KelaPadUI setting ID is private to KelaPadUI.Setting.SYSTEM and stored in
+-- KelaPadUIEnhanced_SV.settingsAccountWide; the ZOS GetSetting/SetSetting API is
 -- never called with these numbers. Block allocation (see docs/SETTINGS.md):
---   7000       SETTING_TYPE_KELA (system id, not a setting)
+--   7000       KelaPadUI.Setting.SYSTEM (system id, not a setting)
 --   7001-7299  reserved buffer; do not allocate
 --   7300-7399  core panels
 --   7400-7499  feature toggles
@@ -22,78 +22,85 @@ KELA_SETTINGS_DIRTY_DEFAULT = 2
 --   7700-7799  account-wide game settings
 --   7800-7899  action bar
 --   7900-7999  reserve
-SETTING_TYPE_KELA = 7000
+KelaPadUI.Setting = {}
+KelaPadUI.Setting.SYSTEM = 7000
 
 -- JOURNALS AND BROWSERS
 -- One panel for the menu screens. The sets and trait research toggles keep the
 -- IDs they shipped with; their old one-row panels (7300, 7302) are retired.
-KELA_SETTING_PANEL_JOURNALS 					= 7304
-KELA_SETTING_PANEL_SETS_ENABLED 				= 7301
-KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED 		= 7303
+KelaPadUI.Setting.PANEL_JOURNALS 					= 7304
+KelaPadUI.Setting.PANEL_SETS_ENABLED 				= 7301
+KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED 		= 7303
+-- FIGHT STATS
+-- Its own panel; its settings keep the IDs they shipped with in the feature block.
+KelaPadUI.Setting.PANEL_FIGHT_STATS 					= 7305
 -- FEATURES
-KELA_SETTING_PANEL_FEATURES 					= 7400
-KELA_SETTING_PANEL_FEATURES_COMPANION 			= 7401
-KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER 		= 7402
-KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS 			= 7403
-KELA_SETTING_PANEL_FEATURES_MAP_RALLY 			= 7404
-KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS 	= 7406
+KelaPadUI.Setting.PANEL_FEATURES 					= 7400
+KelaPadUI.Setting.PANEL_FEATURES_COMPANION 			= 7401
+KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER 		= 7402
+KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS 			= 7403
+KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY 			= 7404
+KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS 	= 7406
 -- 7407 (Extended Journal) is retired; Loot Log, Collectibles Tracker, and
 -- Raidificator each have their own toggle.
-KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS = 7408
-KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD = 7409
-KELA_SETTING_PANEL_FEATURES_PA_JUNK = 7410
-KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS = 7411
-KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS = 7412
-KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE = 7414
-KELA_SETTING_PANEL_FEATURES_LOOT_LOG = 7415
-KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER = 7416
-KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR = 7417
-KELA_SETTING_PANEL_FEATURES_FIGHT_STATS = 7418
-KELA_SETTING_PANEL_FIGHT_STATS_PVE = 7419
-KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS = 7420
-KELA_SETTING_PANEL_FIGHT_STATS_KEPT = 7421
+KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS = 7408
+KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD = 7409
+KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK = 7410
+KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS = 7411
+KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS = 7412
+KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE = 7414
+KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG = 7415
+KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER = 7416
+KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR = 7417
+KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS = 7418
+KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE = 7419
+KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS = 7420
+KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT = 7421
+KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG = 7422
+KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND = 7423
+KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT = 7424
 -- FIXES AND PATCHES
-KELA_SETTING_PANEL_FIXES 						= 7600
-KELA_SETTING_PANEL_FIXES_GROUP_MENU 			= 7601
+KelaPadUI.Setting.PANEL_FIXES 						= 7600
+KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU 			= 7601
 -- 7413 keeps the number it shipped with so saved values survive the move from
 -- the Features panel into Fixes and Patches.
-KELA_SETTING_PANEL_FIXES_BG_U51 				= 7413
+KelaPadUI.Setting.PANEL_FIXES_BG_U51 				= 7413
 -- ACCOUNT-WIDE GAME SETTINGS
-KELA_SETTING_PANEL_ACCOUNT 						= 7700
-KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT 				= 7701
-KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA 				= 7702
-KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE 			= 7703
-KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES 			= 7704
-KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL 				= 7705
+KelaPadUI.Setting.PANEL_ACCOUNT 						= 7700
+KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT 				= 7701
+KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA 				= 7702
+KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE 			= 7703
+KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES 			= 7704
+KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL 				= 7705
 -- ACTION BAR
-KELA_SETTING_PANEL_ACTIONBAR 						= 7800
-KELA_SETTING_PANEL_ACTIONBAR_ENABLED 				= 7801
-KELA_SETTING_PANEL_ACTIONBAR_STACKS 				= 7802
-KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING 		= 7803
-KELA_SETTING_PANEL_ACTIONBAR_RAISE 					= 7804
-KELA_SETTING_PANEL_ACTIONBAR_SECONDS 				= 7805
-KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT 		= 7806
-KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW 			= 7807
-KELA_SETTING_PANEL_ACTIONBAR_BAR 					= 7808
-KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE 			= 7809
+KelaPadUI.Setting.PANEL_ACTIONBAR 						= 7800
+KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED 				= 7801
+KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS 				= 7802
+KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING 		= 7803
+KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE 					= 7804
+KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS 				= 7805
+KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT 		= 7806
+KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW 			= 7807
+KelaPadUI.Setting.PANEL_ACTIONBAR_BAR 					= 7808
+KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE 			= 7809
 -- TRADING
-KELA_SETTING_PANEL_TRADE 						= 7500 
-KELA_SETTING_PANEL_TRADE_ENABLED 				= 7501
-KELA_SETTING_PANEL_TRADE_ATT_PERIOD 			= 7502
-KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE	= 7504
-KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK			= 7505
-KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE			= 7506
-KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING		= 7507
-KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT		= 7508
-KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO		= 7509
-KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS		= 7510
-KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY		= 7511
-KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION		= 7512
-KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS		= 7513
+KelaPadUI.Setting.PANEL_TRADE 						= 7500 
+KelaPadUI.Setting.PANEL_TRADE_ENABLED 				= 7501
+KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD 			= 7502
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE	= 7504
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK			= 7505
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE			= 7506
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING		= 7507
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT		= 7508
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO		= 7509
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS		= 7510
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY		= 7511
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION		= 7512
+KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS		= 7513
 
 -- IDs that appeared in a public release must never be reused. The audit
 -- rejects any live setting ID listed here.
-KELA_RETIRED_SETTING_IDS =
+local KELA_RETIRED_SETTING_IDS =
 {
 	7300, -- Item sets panel, merged into Journals and Browsers
 	7302, -- Trait research panel, merged into Journals and Browsers
@@ -120,9 +127,14 @@ local KELA_ADDONS =
 	ADR = { name = "Action Duration Reminder", isLoaded = function() return ActionDurationReminder ~= nil end },
 }
 
+-- Rapport changes in chat follow the Companion information toggle.
+local function KelaCompanionSettingsEnabled()
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COMPANION)
+end
+
 -- The Fight Stats options follow its master toggle.
 local function KelaFightStatsSettingsEnabled()
-	return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_FIGHT_STATS)
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS)
 end
 
 -- A row's `enabled` is either a value or a function that returns one; only an
@@ -143,192 +155,203 @@ local function KelaHasTradeProvider()
 end
 
 local function KelaTradeShown()
-	return KelaHasTradeProvider() and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ENABLED)
+	return KelaHasTradeProvider() and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)
 end
 
 -- Action bar sub-options show while the master switch is on.
 local function KelaActionBarShown()
-	return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_ENABLED)
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED)
 end
 
 local function KelaAnyTradeTooltipShown()
-	return KelaTradeShown() and (KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE)
-		or KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK)
-		or KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING)
-		or KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE))
+	return KelaTradeShown() and (KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE)
+		or KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK)
+		or KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING)
+		or KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE))
 end
 
 -- settings table for the auto-list
-KELA_SETTINGS_DATA =
+local KELA_SETTINGS_DATA =
 {
 	-- FEATURES
-    [KELA_SETTING_PANEL_FEATURES] =
+    [KelaPadUI.Setting.PANEL_FEATURES] =
     {
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_COMPANION,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_MAP_RALLY,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_PA_JUNK,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD,
         },
         {
-            panel = KELA_SETTING_PANEL_FEATURES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS,
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK,
+        },
+        {
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS,
         },
     },
 	-- FIXES AND PATCHES
-    [KELA_SETTING_PANEL_FIXES] =
+    [KelaPadUI.Setting.PANEL_FIXES] =
     {
         {
-            panel = KELA_SETTING_PANEL_FIXES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FIXES_GROUP_MENU,
+            panel = KelaPadUI.Setting.PANEL_FIXES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU,
         },
         {
-            panel = KELA_SETTING_PANEL_FIXES,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_FIXES_BG_U51,
+            panel = KelaPadUI.Setting.PANEL_FIXES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FIXES_BG_U51,
         },
     },
 	-- ACCOUNT-WIDE GAME SETTINGS
-    [KELA_SETTING_PANEL_ACCOUNT] =
+    [KelaPadUI.Setting.PANEL_ACCOUNT] =
     {
-        { panel = KELA_SETTING_PANEL_ACCOUNT, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA },
-        { panel = KELA_SETTING_PANEL_ACCOUNT, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE },
-        { panel = KELA_SETTING_PANEL_ACCOUNT, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES },
-        { panel = KELA_SETTING_PANEL_ACCOUNT, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL },
-        { panel = KELA_SETTING_PANEL_ACCOUNT, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT },
+        { panel = KelaPadUI.Setting.PANEL_ACCOUNT, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA },
+        { panel = KelaPadUI.Setting.PANEL_ACCOUNT, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE },
+        { panel = KelaPadUI.Setting.PANEL_ACCOUNT, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES },
+        { panel = KelaPadUI.Setting.PANEL_ACCOUNT, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL },
+        { panel = KelaPadUI.Setting.PANEL_ACCOUNT, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT },
     },
 	-- ACTION BAR
-    [KELA_SETTING_PANEL_ACTIONBAR] =
+    [KelaPadUI.Setting.PANEL_ACTIONBAR] =
     {
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_ENABLED },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_STACKS },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_RAISE },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_BAR },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_SECONDS },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT },
-        { panel = KELA_SETTING_PANEL_ACTIONBAR, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_BAR },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE },
     },
 	-- JOURNALS AND BROWSERS
-    [KELA_SETTING_PANEL_JOURNALS] =
+    [KelaPadUI.Setting.PANEL_JOURNALS] =
     {
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_SETS_ENABLED },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FEATURES_LOOT_LOG },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FEATURES_FIGHT_STATS },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_PVE },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS },
-        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_KEPT },
+        { panel = KelaPadUI.Setting.PANEL_JOURNALS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_SETS_ENABLED },
+        { panel = KelaPadUI.Setting.PANEL_JOURNALS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED },
+        { panel = KelaPadUI.Setting.PANEL_JOURNALS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE },
+        { panel = KelaPadUI.Setting.PANEL_JOURNALS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG },
+        { panel = KelaPadUI.Setting.PANEL_JOURNALS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER },
+        { panel = KelaPadUI.Setting.PANEL_JOURNALS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR },
+    },
+	-- FIGHT STATS
+    [KelaPadUI.Setting.PANEL_FIGHT_STATS] =
+    {
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS },
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE },
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND },
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS },
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT },
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG },
     },
 	-- TRADING
-    [KELA_SETTING_PANEL_TRADE] =
+    [KelaPadUI.Setting.PANEL_TRADE] =
     {
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_ENABLED,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_ENABLED,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_ATT_PERIOD,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE,
             header = KELA_SETTING_TRADE_TOOLTIP_HEADER,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE,
         },		
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT,
             header = KELA_SETTING_TRADE_TOOLTIP_GUILDSTAT_HEADER,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION,
         },
         {
-            panel = KELA_SETTING_PANEL_TRADE,
-            system = SETTING_TYPE_KELA,
-            settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS,
+            panel = KelaPadUI.Setting.PANEL_TRADE,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS,
         },
 		
     },
@@ -346,8 +369,8 @@ local function KelaAccountSyncRow(settingId, gamePanel)
 	return
 	{
 		controlType = OPTIONS_CHECKBOX,
-		system = SETTING_TYPE_KELA,
-		panel = KELA_SETTING_PANEL_ACCOUNT,
+		system = KelaPadUI.Setting.SYSTEM,
+		panel = KelaPadUI.Setting.PANEL_ACCOUNT,
 		settingId = settingId,
 		text = function()
 			return zo_strformat(GetString(KELA_SETTINGS_ACCOUNT_SYNC_CATEGORY), PanelName())
@@ -364,116 +387,133 @@ local function KelaAccountSyncRow(settingId, gamePanel)
 end
 
 -- control data table for the auto-list
-kela_SettingsData = 
+local kela_SettingsData = 
 {
-    [KELA_SETTING_PANEL_JOURNALS] =
+    [KelaPadUI.Setting.PANEL_JOURNALS] =
     {
-		[SETTING_TYPE_KELA] =
+		[KelaPadUI.Setting.SYSTEM] =
 		{
-			[KELA_SETTING_PANEL_SETS_ENABLED] =
+			[KelaPadUI.Setting.PANEL_SETS_ENABLED] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_SETS_ENABLED,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_JOURNALS,
+				settingId = KelaPadUI.Setting.PANEL_SETS_ENABLED,
 				text = KELA_SETTINGS_SETS_ENABLED,
 				tooltipText = KELA_SETTINGS_SETS_ENABLED_TOOLTIP,
 			},
-			[KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED] =
+			[KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_JOURNALS,
+				settingId = KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED,
 				text = KELA_SETTINGS_TRAIT_RESEARCH_ENABLED,
 				tooltipText = KELA_SETTINGS_TRAIT_RESEARCH_ENABLED_TOOLTIP,
 				requiresReload = true,
 				addons = { optional = { KELA_ADDONS.LCK } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE] =
+			[KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_JOURNALS,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE,
 				text = KELA_SETTINGS_FEATURES_CHARACTER_KNOWLEDGE,
 				tooltipText = KELA_SETTINGS_FEATURES_CHARACTER_KNOWLEDGE_TOOLTIP,
 				addons = { required = { KELA_ADDONS.LCK } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_LOOT_LOG] =
+			[KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FEATURES_LOOT_LOG,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_JOURNALS,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG,
 				text = KELA_SETTINGS_FEATURES_LOOT_LOG,
 				tooltipText = KELA_SETTINGS_FEATURES_LOOT_LOG_TOOLTIP,
 				addons = { required = { KELA_ADDONS.LL } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER] =
+			[KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_JOURNALS,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER,
 				text = KELA_SETTINGS_FEATURES_COLLECTIBLES_TRACKER,
 				tooltipText = KELA_SETTINGS_FEATURES_COLLECTIBLES_TRACKER_TOOLTIP,
 				addons = { required = { KELA_ADDONS.CT } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR] =
+			[KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_JOURNALS,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR,
 				text = KELA_SETTINGS_FEATURES_RAIDIFICATOR,
 				tooltipText = KELA_SETTINGS_FEATURES_RAIDIFICATOR_TOOLTIP,
 				addons = { required = { KELA_ADDONS.RCR } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_FIGHT_STATS] =
+		},
+	},
+    [KelaPadUI.Setting.PANEL_FIGHT_STATS] =
+    {
+		[KelaPadUI.Setting.SYSTEM] =
+		{
+			[KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FEATURES_FIGHT_STATS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS,
 				text = KELA_SETTINGS_FEATURES_FIGHT_STATS,
 				tooltipText = KELA_SETTINGS_FEATURES_FIGHT_STATS_TOOLTIP,
 				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
 				addons = { required = { KELA_ADDONS.LC } },
 			},
-			[KELA_SETTING_PANEL_FIGHT_STATS_PVE] =
+			[KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FIGHT_STATS_PVE,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE,
 				text = KELA_SETTINGS_FIGHT_STATS_PVE,
 				tooltipText = KELA_SETTINGS_FIGHT_STATS_PVE_TOOLTIP,
 				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
 				enabled = KelaFightStatsSettingsEnabled,
 			},
-			[KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS] =
+			[KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND,
+				text = KELA_SETTINGS_FIGHT_STATS_OVERLAND,
+				tooltipText = KELA_SETTINGS_FIGHT_STATS_OVERLAND_TOOLTIP,
+				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
+				enabled = KelaFightStatsSettingsEnabled,
+			},
+			[KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS,
 				text = KELA_SETTINGS_FIGHT_STATS_BATTLEGROUNDS,
 				tooltipText = KELA_SETTINGS_FIGHT_STATS_BATTLEGROUNDS_TOOLTIP,
 				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
 				enabled = KelaFightStatsSettingsEnabled,
 			},
-			[KELA_SETTING_PANEL_FIGHT_STATS_KEPT] =
+			[KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT] =
 			{
 				controlType = OPTIONS_SLIDER,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_JOURNALS,
-				settingId = KELA_SETTING_PANEL_FIGHT_STATS_KEPT,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT,
 				text = KELA_SETTINGS_FIGHT_STATS_KEPT,
 				changedEvent = "KELA_FIGHT_STATS_SETTINGS_CHANGED",
 				-- Defined with the screen, which loads later; read when the help shows.
 				tooltipText = function()
-					return KelaGetFightStatsKeptTooltip and KelaGetFightStatsKeptTooltip() or ""
+					return KelaPadUI.GetFightStatsKeptTooltip and KelaPadUI.GetFightStatsKeptTooltip() or ""
 				end,
 				valueFormat = "%d",
 				minValue = 1,
@@ -482,113 +522,138 @@ kela_SettingsData =
 				showValue = true,
 				enabled = KelaFightStatsSettingsEnabled,
 			},
-		},
-	},
-    [KELA_SETTING_PANEL_FEATURES] =
-    {
-		[SETTING_TYPE_KELA] =
-		{
-			[KELA_SETTING_PANEL_FEATURES_COMPANION] =
+			[KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_COMPANION,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG,
+				text = KELA_SETTINGS_FIGHT_STATS_LOG,
+				-- Defined with the screen, which loads later; read when the help shows.
+				tooltipText = function()
+					return KelaPadUI.GetFightStatsLogTooltip and KelaPadUI.GetFightStatsLogTooltip() or ""
+				end,
+				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
+				enabled = KelaFightStatsSettingsEnabled,
+			},
+		},
+	},
+    [KelaPadUI.Setting.PANEL_FEATURES] =
+    {
+		[KelaPadUI.Setting.SYSTEM] =
+		{
+			[KelaPadUI.Setting.PANEL_FEATURES_COMPANION] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION,
 				text = KELA_SETTINGS_FEATURES_COMPANION,
 				tooltipText = KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER] =
+			[KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT,
+				text = KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT,
+				tooltipText = KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP,
+				-- Read each time rapport changes, so it applies at once.
+				enabled = KelaCompanionSettingsEnabled,
+			},
+			[KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER,
 				text = KELA_SETTINGS_FEATURES_DUNGEON_FINDER,
 				tooltipText = KELA_SETTINGS_FEATURES_DUNGEON_FINDER_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS] =
+			[KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS,
 				text = KELA_SETTINGS_FEATURES_CHAT_TOOLS,
 				tooltipText = KELA_SETTINGS_FEATURES_CHAT_TOOLS_TOOLTIP,
 				requiresReload = true,
 				-- The player context-menu actions need it; the slash commands do not.
 				addons = { optional = { KELA_ADDONS.LCM } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_MAP_RALLY] =
+			[KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_MAP_RALLY,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY,
 				text = KELA_SETTINGS_FEATURES_MAP_RALLY,
 				tooltipText = KELA_SETTINGS_FEATURES_MAP_RALLY_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS] =
+			[KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS,
 				text = KELA_SETTINGS_FEATURES_ANTIQUITY_LEADS,
 				tooltipText = KELA_SETTINGS_FEATURES_ANTIQUITY_LEADS_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS] =
+			[KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS,
 				text = KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS,
 				tooltipText = KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS] =
+			[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS,
 				text = KELA_SETTINGS_FEATURES_MAIN_MENU_SHORTCUTS,
 				tooltipText = KELA_SETTINGS_FEATURES_MAIN_MENU_SHORTCUTS_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD] =
+			[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD,
 				text = KELA_SETTINGS_FEATURES_MAIN_MENU_DASHBOARD,
 				tooltipText = KELA_SETTINGS_FEATURES_MAIN_MENU_DASHBOARD_TOOLTIP,
 				requiresReload = true,
 				-- Supplies the skill point totals.
 				addons = { optional = { KELA_ADDONS.USPF } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_PA_JUNK] =
+			[KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_PA_JUNK,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK,
 				text = KELA_SETTINGS_FEATURES_PA_JUNK,
 				tooltipText = KELA_SETTINGS_FEATURES_PA_JUNK_TOOLTIP,
 				requiresReload = true,
 				addons = { required = { KELA_ADDONS.PA } },
 			},
-			[KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS] =
+			[KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FEATURES,
-				settingId = KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS,
 				text = KELA_SETTINGS_FEATURES_PS5_BUTTONS,
 				tooltipText = KELA_SETTINGS_FEATURES_PS5_BUTTONS_TOOLTIP,
 				events =
@@ -599,54 +664,54 @@ kela_SettingsData =
 			},
 		},
 	},
-    [KELA_SETTING_PANEL_FIXES] =
+    [KelaPadUI.Setting.PANEL_FIXES] =
     {
-		[SETTING_TYPE_KELA] =
+		[KelaPadUI.Setting.SYSTEM] =
 		{
-			[KELA_SETTING_PANEL_FIXES_GROUP_MENU] =
+			[KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FIXES,
-				settingId = KELA_SETTING_PANEL_FIXES_GROUP_MENU,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIXES,
+				settingId = KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU,
 				text = KELA_SETTINGS_FIXES_GROUP_MENU,
 				tooltipText = KELA_SETTINGS_FIXES_GROUP_MENU_TOOLTIP,
 				requiresReload = true,
 			},
-			[KELA_SETTING_PANEL_FIXES_BG_U51] =
+			[KelaPadUI.Setting.PANEL_FIXES_BG_U51] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_FIXES,
-				settingId = KELA_SETTING_PANEL_FIXES_BG_U51,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIXES,
+				settingId = KelaPadUI.Setting.PANEL_FIXES_BG_U51,
 				text = KELA_SETTINGS_FEATURES_BASE_GAME_FIXES,
 				tooltipText = KELA_SETTINGS_FEATURES_BASE_GAME_FIXES_TOOLTIP,
 				requiresReload = true,
 			},
 		},
 	},
-    [KELA_SETTING_PANEL_ACCOUNT] =
+    [KelaPadUI.Setting.PANEL_ACCOUNT] =
     {
-		[SETTING_TYPE_KELA] =
+		[KelaPadUI.Setting.SYSTEM] =
 		{
-			[KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA] = KelaAccountSyncRow(KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA, SETTING_PANEL_CAMERA),
-			[KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE] = KelaAccountSyncRow(KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE, SETTING_PANEL_INTERFACE),
-			[KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES] = KelaAccountSyncRow(KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES, SETTING_PANEL_NAMEPLATES),
-			[KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL] = KelaAccountSyncRow(KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL, SETTING_PANEL_SOCIAL),
-			[KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT] = KelaAccountSyncRow(KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT, SETTING_PANEL_COMBAT),
+			[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA] = KelaAccountSyncRow(KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA, SETTING_PANEL_CAMERA),
+			[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE] = KelaAccountSyncRow(KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE, SETTING_PANEL_INTERFACE),
+			[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES] = KelaAccountSyncRow(KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES, SETTING_PANEL_NAMEPLATES),
+			[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL] = KelaAccountSyncRow(KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL, SETTING_PANEL_SOCIAL),
+			[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT] = KelaAccountSyncRow(KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT, SETTING_PANEL_COMBAT),
 		},
 	},
-    [KELA_SETTING_PANEL_ACTIONBAR] =
+    [KelaPadUI.Setting.PANEL_ACTIONBAR] =
     {
-		[SETTING_TYPE_KELA] =
+		[KelaPadUI.Setting.SYSTEM] =
 		{
 			-- Installs the action bar hooks at load; the options below apply live.
-			[KELA_SETTING_PANEL_ACTIONBAR_ENABLED] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_ENABLED,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED,
 				text = KELA_SETTINGS_ACTIONBAR_ENABLED,
 				tooltipText = function()
 					return zo_strformat(GetString(KELA_SETTINGS_ACTIONBAR_ENABLED_TOOLTIP), GetString(SI_INTERFACE_OPTIONS_ACTION_BAR_TIMERS), GetString(SI_INTERFACE_OPTIONS_ACTION_BAR_BACK_ROW), GetString("SI_SETTINGSYSTEMPANEL", SETTING_PANEL_COMBAT), KELA_ADDONS.FAB.name, KELA_ADDONS.ADR.name)
@@ -656,12 +721,12 @@ kela_SettingsData =
 				-- Both replace the back row; kpui_action_bar.lua stays off while either is loaded.
 				addons = { conflicts = { KELA_ADDONS.FAB, KELA_ADDONS.ADR } },
 			},
-			[KELA_SETTING_PANEL_ACTIONBAR_STACKS] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_STACKS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS,
 				text = KELA_SETTINGS_ACTIONBAR_STACKS,
 				events = { [true] = "KELA_ACTIONBAR_SETTINGS_CHANGED", [false] = "KELA_ACTIONBAR_SETTINGS_CHANGED" },
 				tooltipText = function()
@@ -670,12 +735,12 @@ kela_SettingsData =
 				end,
 				visible = KelaActionBarShown,
 			},
-			[KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW,
 				text = KELA_SETTINGS_ACTIONBAR_ALWAYS_SHOW,
 				events = { [true] = "KELA_ACTIONBAR_SETTINGS_CHANGED", [false] = "KELA_ACTIONBAR_SETTINGS_CHANGED" },
 				tooltipText = function()
@@ -683,12 +748,12 @@ kela_SettingsData =
 				end,
 				visible = KelaActionBarShown,
 			},
-			[KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING] =
 			{
 				controlType = OPTIONS_SLIDER,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING,
 				text = KELA_SETTINGS_ACTIONBAR_EXPIRY_WARNING,
 				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
 				tooltipText = KELA_SETTINGS_ACTIONBAR_EXPIRY_WARNING_TOOLTIP,
@@ -699,12 +764,12 @@ kela_SettingsData =
 				showValue = true,
 				visible = KelaActionBarShown,
 			},
-			[KELA_SETTING_PANEL_ACTIONBAR_RAISE] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE] =
 			{
 				controlType = OPTIONS_SLIDER,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_RAISE,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE,
 				text = KELA_SETTINGS_ACTIONBAR_RAISE,
 				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
 				tooltipText = KELA_SETTINGS_ACTIONBAR_RAISE_TOOLTIP,
@@ -715,35 +780,35 @@ kela_SettingsData =
 				showValue = true,
 				visible = KelaActionBarShown,
 			},
-			[KELA_SETTING_PANEL_ACTIONBAR_BAR] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_BAR] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_BAR,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_BAR,
 				text = KELA_SETTINGS_ACTIONBAR_BAR,
 				events = { [true] = "KELA_ACTIONBAR_SETTINGS_CHANGED", [false] = "KELA_ACTIONBAR_SETTINGS_CHANGED" },
 				tooltipText = KELA_SETTINGS_ACTIONBAR_BAR_TOOLTIP,
 				visible = KelaActionBarShown,
 			},
-			[KELA_SETTING_PANEL_ACTIONBAR_SECONDS] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_SECONDS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS,
 				text = KELA_SETTINGS_ACTIONBAR_SECONDS,
 				events = { [true] = "KELA_ACTIONBAR_SETTINGS_CHANGED", [false] = "KELA_ACTIONBAR_SETTINGS_CHANGED" },
 				tooltipText = KELA_SETTINGS_ACTIONBAR_SECONDS_TOOLTIP,
 				visible = KelaActionBarShown,
 			},
 			-- Independent of the master switch; applies live.
-			[KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT] =
 			{
 				controlType = OPTIONS_SLIDER,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT,
 				text = KELA_SETTINGS_ACTIONBAR_RESOURCE_SHIFT,
 				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
 				tooltipText = function()
@@ -756,12 +821,12 @@ kela_SettingsData =
 				showValue = true,
 			},
 			-- Independent of the master switch; applies live.
-			[KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE] =
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE] =
 			{
 				controlType = OPTIONS_SLIDER,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_ACTIONBAR,
-				settingId = KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE,
 				text = KELA_SETTINGS_ACTIONBAR_HEALTH_RAISE,
 				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
 				tooltipText = function()
@@ -775,29 +840,29 @@ kela_SettingsData =
 			},
 		},
 	},
-    [KELA_SETTING_PANEL_TRADE] =
+    [KelaPadUI.Setting.PANEL_TRADE] =
     {
-		[SETTING_TYPE_KELA] =
+		[KelaPadUI.Setting.SYSTEM] =
 		{
-			[KELA_SETTING_PANEL_TRADE_ENABLED] =
+			[KelaPadUI.Setting.PANEL_TRADE_ENABLED] =
 			{
 				controlType = OPTIONS_CHECKBOX,
 				enabled = KelaHasTradeProvider,
 				requiresReload = true,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_ENABLED,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_ENABLED,
 				text = KELA_SETTINGS_TRADE_ENABLED,
 				tooltipText = KELA_SETTINGS_TRADE_ENABLED_TOOLTIP,
 				gamepadHasEnabledDependencies = true,
 				addons = { oneOf = { KELA_ADDONS.TTC, KELA_ADDONS.ATT, KELA_ADDONS.MM } },
 			},
-			[KELA_SETTING_PANEL_TRADE_ATT_PERIOD] =
+			[KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD] =
 			{
 				controlType = OPTIONS_SLIDER,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_ATT_PERIOD,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD,
 				text = KELA_SETTINGS_TRADE_ATTGRAPH_PERIOD,
 				tooltipText = KELA_SETTINGS_TRADE_ATTGRAPH_PERIOD_TOOLTIP,
 				addons = { required = { KELA_ADDONS.ATT } },
@@ -810,12 +875,12 @@ kela_SettingsData =
                     return KelaTradeShown() and ArkadiusTradeTools ~= nil
                 end,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE,
 				text = KELA_SETTING_TRADE_TOOLTIP_TRADINGHOUSE,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_TRADINGHOUSE_TOOLTIP,
 				visible  = function()
@@ -823,12 +888,12 @@ kela_SettingsData =
                 end,
 				gamepadHasEnabledDependencies = true,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK,
 				text = KELA_SETTING_TRADE_TOOLTIP_BANK,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_BANK_TOOLTIP,
 				visible  = function()
@@ -836,12 +901,12 @@ kela_SettingsData =
                 end,
 				gamepadHasEnabledDependencies = true,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE,
 				text = KELA_SETTING_TRADE_TOOLTIP_STORE,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_STORE_TOOLTIP,
 				visible  = function()
@@ -849,12 +914,12 @@ kela_SettingsData =
                 end,
 				gamepadHasEnabledDependencies = true,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING,
 				text = KELA_SETTING_TRADE_TOOLTIP_CRAFTING,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_CRAFTING_TOOLTIP,
 				visible  = function()
@@ -862,12 +927,12 @@ kela_SettingsData =
                 end,
 				gamepadHasEnabledDependencies = true,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT,
 				text = KELA_SETTING_TRADE_TOOLTIP_GUILDSTAT,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_GUILDSTAT_TOOLTIP,
 				addons = { required = { KELA_ADDONS.ATT } },
@@ -875,12 +940,12 @@ kela_SettingsData =
                     return ArkadiusTradeTools ~= nil and KelaAnyTradeTooltipShown()
                 end,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO,
 				text = KELA_SETTING_TRADE_TOOLTIP_ATTINFO,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_ATTINFO_TOOLTIP,
 				addons = { required = { KELA_ADDONS.ATT } },
@@ -888,24 +953,24 @@ kela_SettingsData =
                     return ArkadiusTradeTools ~= nil and KelaAnyTradeTooltipShown()
                 end,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS,
 				text = KELA_SETTING_TRADE_TOOLTIP_LISTINGS,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_LISTINGS_TOOLTIP,
 				visible  = function()
                     return KelaAnyTradeTooltipShown()
                 end,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY,
 				text = KELA_SETTING_TRADE_TOOLTIP_QUALITY,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_QUALITY_TOOLTIP,
 				addons = { required = { KELA_ADDONS.LIL } },
@@ -913,24 +978,24 @@ kela_SettingsData =
                     return KelaAnyTradeTooltipShown()
                 end,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION,
 				text = KELA_SETTING_TRADE_TOOLTIP_PRODUCTION,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_PRODUCTION_TOOLTIP,
 				visible  = function()
                     return KelaAnyTradeTooltipShown()
                 end,
 			},
-			[KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS] =
+			[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
-				system = SETTING_TYPE_KELA,
-				panel = KELA_SETTING_PANEL_TRADE,
-				settingId = KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_TRADE,
+				settingId = KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS,
 				text = KELA_SETTING_TRADE_TOOLTIP_COMPONENTS,
 				tooltipText = KELA_SETTING_TRADE_TOOLTIP_COMPONENTS_TOOLTIP,
 				visible  = function()
@@ -943,66 +1008,69 @@ kela_SettingsData =
 
 }
 
-KELA_SETTINGS_DEFAULTS =
+local KELA_SETTINGS_DEFAULTS =
 {
-	[SETTING_TYPE_KELA] =
+	[KelaPadUI.Setting.SYSTEM] =
 	{
 		-- SETS
-		[KELA_SETTING_PANEL_SETS_ENABLED] 				= "true",
+		[KelaPadUI.Setting.PANEL_SETS_ENABLED] 				= "true",
 		-- TRAIT RESEARCH
-		[KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED] 	= "true",
+		[KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED] 	= "true",
 		-- FEATURES
-		[KELA_SETTING_PANEL_FEATURES_COMPANION] 		= "true",
-		[KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER] 	= "true",
-		[KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS] 		= "true",
-		[KELA_SETTING_PANEL_FEATURES_MAP_RALLY] 		= "true",
-		[KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS] = "true",
-		[KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS] 	= "true",
-		[KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS] = "true",
-		[KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD] = "true",
-		[KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE] = "true",
-		[KELA_SETTING_PANEL_FEATURES_LOOT_LOG] 			= "true",
-		[KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER] = "true",
-		[KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR] 		= "true",
-		[KELA_SETTING_PANEL_FEATURES_FIGHT_STATS] 		= "true",
-		[KELA_SETTING_PANEL_FIGHT_STATS_PVE] 			= "true",
-		[KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS] 	= "true",
-		[KELA_SETTING_PANEL_FIGHT_STATS_KEPT] 			= "10",
-		[KELA_SETTING_PANEL_FEATURES_PA_JUNK] 			= "true",
-		[KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS] 		= "false",
+		[KelaPadUI.Setting.PANEL_FEATURES_COMPANION] 		= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER] 	= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS] 		= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY] 		= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS] 	= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG] 			= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR] 		= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS] 		= "true",
+		[KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE] 			= "true",
+		[KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS] 	= "true",
+		[KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT] 			= "10",
+		[KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG] 			= "false",
+		[KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND] 		= "false",
+		[KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK] 			= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS] 		= "false",
 		-- FIXES AND PATCHES
-		[KELA_SETTING_PANEL_FIXES_GROUP_MENU] 			= "true",
-		[KELA_SETTING_PANEL_FIXES_BG_U51] 				= "true",
+		[KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU] 			= "true",
+		[KelaPadUI.Setting.PANEL_FIXES_BG_U51] 				= "true",
 		-- ACCOUNT-WIDE GAME SETTINGS
-		[KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT] 				= "false",
-		[KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA] 				= "false",
-		[KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE] 			= "false",
-		[KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES] 			= "false",
-		[KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL] 				= "false",
+		[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT] 				= "false",
+		[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA] 				= "false",
+		[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE] 			= "false",
+		[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES] 			= "false",
+		[KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL] 				= "false",
 		-- ACTION BAR
-		[KELA_SETTING_PANEL_ACTIONBAR_ENABLED] 				= "false",
-		[KELA_SETTING_PANEL_ACTIONBAR_STACKS] 				= "true",
-		[KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW] 			= "false",
-		[KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING] 		= "3",
-		[KELA_SETTING_PANEL_ACTIONBAR_RAISE] 				= "10",
-		[KELA_SETTING_PANEL_ACTIONBAR_BAR] 					= "true",
-		[KELA_SETTING_PANEL_ACTIONBAR_SECONDS] 				= "false",
-		[KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT] 		= "0",
-		[KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE] 		= "0",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED] 				= "false",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS] 				= "true",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW] 			= "false",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING] 		= "3",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE] 				= "10",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_BAR] 					= "true",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS] 				= "false",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT] 		= "0",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE] 		= "0",
 		-- TRADING
-		[KELA_SETTING_PANEL_TRADE_ENABLED] 				= "true",
-		[KELA_SETTING_PANEL_TRADE_ATT_PERIOD] 			= "15",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE]	= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK] 		= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE] 		= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING] 	= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_ENABLED] 				= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD] 			= "15",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE]	= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK] 		= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE] 		= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING] 	= "true",
 		-- trading modules
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT] 	= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO] 		= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS] 	= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY]		= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION] 	= "true",
-		[KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS] 	= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT] 	= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO] 		= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS] 	= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY]		= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION] 	= "true",
+		[KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS] 	= "true",
 	}
 }
 
@@ -1035,7 +1103,7 @@ local function PurgeLegacySettingIds(settings)
 	if type(settings) ~= "table" then
 		return
 	end
-	local systemSettings = settings[SETTING_TYPE_KELA]
+	local systemSettings = settings[KelaPadUI.Setting.SYSTEM]
 	if type(systemSettings) ~= "table" then
 		return
 	end
@@ -1045,22 +1113,22 @@ local function PurgeLegacySettingIds(settings)
 end
 
 -- initialize setting variables
-function KelaInitializeSettings()
-	local sv = ZO_SavedVars:NewAccountWide('kpuiSavedVariables', 0.52, nil, KELA_SETTINGS_DEFAULTS)
-	if not kpuiSavedVariables["settingsAccountWide"] or next(kpuiSavedVariables["settingsAccountWide"]) == nil or kpuiSavedVariables["settingsAccountWide"]["version"] ~= kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]["version"] then
-        kpuiSavedVariables["settingsAccountWide"] = nil
-        kpuiSavedVariables["settingsAccountWide"] = kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]
+function KelaPadUI.InitializeSettings()
+	local sv = ZO_SavedVars:NewAccountWide('KelaPadUIEnhanced_SV', 0.52, nil, KELA_SETTINGS_DEFAULTS)
+	if not KelaPadUIEnhanced_SV["settingsAccountWide"] or next(KelaPadUIEnhanced_SV["settingsAccountWide"]) == nil or KelaPadUIEnhanced_SV["settingsAccountWide"]["version"] ~= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]["version"] then
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = nil
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
     end
 	
-	kpuiSVSettingsDefault 	= kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]
-	kpuiSVSettingsSaved 	= kpuiSavedVariables["settingsAccountWide"]
-	kpuiSVSettingsCurrent 	= KelaGetTableCopy(kpuiSavedVariables["settingsAccountWide"])
+	kpuiSVSettingsDefault 	= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
+	kpuiSVSettingsSaved 	= KelaPadUIEnhanced_SV["settingsAccountWide"]
+	kpuiSVSettingsCurrent 	= KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
 
-	if not kpuiSavedVariables.settingsLegacyPurge then
+	if not KelaPadUIEnhanced_SV.settingsLegacyPurge then
 		PurgeLegacySettingIds(kpuiSVSettingsDefault)
 		PurgeLegacySettingIds(kpuiSVSettingsSaved)
 		PurgeLegacySettingIds(kpuiSVSettingsCurrent)
-		kpuiSavedVariables.settingsLegacyPurge = 1
+		KelaPadUIEnhanced_SV.settingsLegacyPurge = 1
 	end
 
 	-- Add newly introduced settings for existing characters without resetting user choices.
@@ -1072,9 +1140,9 @@ end
 -- settings helper functions
 local function IsSettingsDirty (need)
 	if need == KELA_SETTINGS_DIRTY_DEFAULT then
-		return not KelaDeepCompare(kpuiSVSettingsDefault, kpuiSVSettingsSaved, true)
+		return not KelaPadUI.DeepCompare(kpuiSVSettingsDefault, kpuiSVSettingsSaved, true)
 	elseif need == KELA_SETTINGS_DIRTY then 
-		return not KelaDeepCompare(kpuiSVSettingsCurrent, kpuiSVSettingsSaved, true)			
+		return not KelaPadUI.DeepCompare(kpuiSVSettingsCurrent, kpuiSVSettingsSaved, true)			
 	end
 end
 local function SaveSettings (whatDo)
@@ -1083,19 +1151,19 @@ local function SaveSettings (whatDo)
 	-- prompt. The stored ZO_SavedVars defaults can predate a changed default.
 	if whatDo == KELA_LOAD_DEFAULT then
 		for system, defaults in pairs(KELA_SETTINGS_DEFAULTS) do
-			kpuiSVSettingsCurrent[system] = KelaGetTableCopy(defaults)
+			kpuiSVSettingsCurrent[system] = KelaPadUI.GetTableCopy(defaults)
 		end
 		return
 	end
 	if IsSettingsDirty(KELA_SETTINGS_DIRTY) or IsSettingsDirty(KELA_SETTINGS_DIRTY_DEFAULT) then 
 		if whatDo == KELA_SAVE_CURRENT then
-			kpuiSavedVariables["settingsAccountWide"] = kpuiSVSettingsCurrent
+			KelaPadUIEnhanced_SV["settingsAccountWide"] = kpuiSVSettingsCurrent
 		end
 		if whatDo == KELA_RESTORE_SAVED then
-			kpuiSavedVariables["settingsAccountWide"] = kpuiSVSettingsSaved
+			KelaPadUIEnhanced_SV["settingsAccountWide"] = kpuiSVSettingsSaved
 		end
-		kpuiSVSettingsSaved = kpuiSavedVariables["settingsAccountWide"]
-		kpuiSVSettingsCurrent = KelaGetTableCopy(kpuiSavedVariables["settingsAccountWide"])
+		kpuiSVSettingsSaved = KelaPadUIEnhanced_SV["settingsAccountWide"]
+		kpuiSVSettingsCurrent = KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
 	end
 end
 
@@ -1105,7 +1173,7 @@ end
 local function KelaSettingsNeedReload()
 	-- kela_SettingsData is [panel][system][settingId], so every level has to be
 	-- walked with pairs. The previous ipairs over the system table (keyed by
-	-- SETTING_TYPE_KELA) ran zero iterations, so the prompt never appeared.
+	-- KelaPadUI.Setting.SYSTEM) ran zero iterations, so the prompt never appeared.
 	for _, panelData in pairs(kela_SettingsData) do
 		for _, systemData in pairs(panelData) do
 			for _, data in pairs(systemData) do
@@ -1114,7 +1182,7 @@ local function KelaSettingsNeedReload()
 					local savedSystem = kpuiSVSettingsSaved[data.system]
 					local currentValue = currentSystem and currentSystem[data.settingId]
 					local savedValue = savedSystem and savedSystem[data.settingId]
-					-- KelaSetSetting stores strings while the defaults table holds
+					-- KelaPadUI.SetSetting stores strings while the defaults table holds
 					-- booleans and numbers; compare string forms so reverting a
 					-- toggle to its saved value does not prompt.
 					if tostring(currentValue) ~= tostring(savedValue) then
@@ -1127,11 +1195,11 @@ local function KelaSettingsNeedReload()
 	return false
 end
 
-function KelaGetSetting(system, settingId)
+local function KelaGetSetting(system, settingId)
 	local systemSettings = kpuiSVSettingsCurrent[system]
 	return systemSettings and systemSettings[settingId]
 end
-function KelaGetSetting_Bool(system, settingId)
+function KelaPadUI.GetSettingBool(system, settingId)
 	local value = KelaGetSetting(system, settingId)
     local isChecked = false
 	if type(value) == "boolean" then
@@ -1143,7 +1211,7 @@ function KelaGetSetting_Bool(system, settingId)
     end
 	return isChecked
 end
-function KelaGetSetting_Number(system, settingId)
+function KelaPadUI.GetSettingNumber(system, settingId)
 	local value = KelaGetSetting(system, settingId)
     local checkStateType = type(value) 
 	local isValue
@@ -1156,15 +1224,15 @@ function KelaGetSetting_Number(system, settingId)
 	return isValue
 end
 
-function KelaGetATTAnalysisPeriod()
-    local days = KelaGetSetting_Number(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ATT_PERIOD) or 15
+function KelaPadUI.GetATTAnalysisPeriod()
+    local days = KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD) or 15
     return math.max(1, math.min(30, days))
 end
 
 local function GetControlType(control)
     return control.optionsManager:GetControlTypeFromControl(control)
 end
-function KelaSetSetting(system, settingId, strValue, andSave)
+function KelaPadUI.SetSetting(system, settingId, strValue, andSave)
 	if type(strValue) ~= "string" then strValue = tostring(strValue) end
 	local systemSettings = kpuiSVSettingsCurrent[system]
 	if not systemSettings then
@@ -1173,8 +1241,8 @@ function KelaSetSetting(system, settingId, strValue, andSave)
 	end
 	systemSettings[settingId] = strValue
 	if andSave then SaveSettings (KELA_SAVE_CURRENT) end
-	if settingId == KELA_SETTING_PANEL_TRADE_ATT_PERIOD then
-		KelaRequestGuildATTStatUpdate()
+	if settingId == KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD then
+		KelaPadUI.RequestGuildATTStatUpdate()
 	end
 end
 local function KelaGetSettingFromControl(control)
@@ -1183,10 +1251,10 @@ local function KelaGetSettingFromControl(control)
         return data.GetSettingOverride(control)
     end
     if GetControlType(control) == OPTIONS_CHECKBOX then
-        return KelaGetSetting_Bool(data.system, data.settingId)
+        return KelaPadUI.GetSettingBool(data.system, data.settingId)
     end
     if GetControlType(control) == OPTIONS_SLIDER then
-        return KelaGetSetting_Number(data.system, data.settingId)
+        return KelaPadUI.GetSettingNumber(data.system, data.settingId)
     end
     return KelaGetSetting(data.system, data.settingId)
 end
@@ -1195,7 +1263,7 @@ local function KelaSetSettingFromControl(control, value)
     if data.SetSettingOverride then
         data.SetSettingOverride(control, value)
     end
-    KelaSetSetting(data.system, data.settingId, tostring(value))
+    KelaPadUI.SetSetting(data.system, data.settingId, tostring(value))
 end
 
 
@@ -1235,7 +1303,7 @@ local function OptionsSlider_SelectChoice(control, value, eventReason)
 	end
 
 end
-function Kela_Options_SliderOnValueChanged(sliderControl, value, eventReason)
+local function Kela_Options_SliderOnValueChanged(sliderControl, value, eventReason)
     OptionsSlider_SelectChoice(sliderControl:GetParent(), value, eventReason)
 end
 
@@ -1306,7 +1374,7 @@ local updateControlFromSettings =
 
 
 --MODULE INITIALIZATION
-Kela_GamepadOptions = ZO_Object.MultiSubclass(ZO_SharedOptions, ZO_Gamepad_ParametricList_Screen)
+local Kela_GamepadOptions = ZO_Object.MultiSubclass(ZO_SharedOptions, ZO_Gamepad_ParametricList_Screen)
 
 function Kela_GamepadOptions:New(...)
     local options = ZO_Object.New(self)
@@ -1317,16 +1385,16 @@ function Kela_GamepadOptions:Initialize(control)
 	ZO_SharedOptions.Initialize(self)
     local ACTIVATE_ON_SHOW = true
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, ACTIVATE_ON_SHOW)
-    KELA_OPTIONS_FRAGMENT = ZO_SimpleSceneFragment:New(control)
+    KelaPadUI.OptionsFragment = ZO_SimpleSceneFragment:New(control)
     self.isGamepadOptions = true
 	self:InitializeScenes()
 	self:InitializeSaveReloadDialog()	
 end
 
 function Kela_GamepadOptions:InitializeScenes()
-    KELA_OPTIONS_ROOT_SCENE = ZO_Scene:New("kela_options_root", SCENE_MANAGER)
-    self:SetScene(KELA_OPTIONS_ROOT_SCENE)
-    KELA_OPTIONS_ROOT_SCENE:RegisterCallback("StateChange", function(oldState, newState)
+    KelaPadUI.OptionsRootScene = ZO_Scene:New("kela_options_root", SCENE_MANAGER)
+    self:SetScene(KelaPadUI.OptionsRootScene)
+    KelaPadUI.OptionsRootScene:RegisterCallback("StateChange", function(oldState, newState)
         if newState == SCENE_SHOWING then
             self:RefreshOptionsList()
             self:RefreshHeader()
@@ -1518,9 +1586,9 @@ do
     -- setting work: installed, or (for a conflict) not loaded.
     local ADDON_GROUPS =
     {
-        { key = "required", header = KELA_SETTING_ADDON_REQUIRES, missingColor = kpuiConst.Colors.COLOR_LIGHT_RED },
+        { key = "required", header = KELA_SETTING_ADDON_REQUIRES, missingColor = KelaPadUI.Const.Colors.COLOR_LIGHT_RED },
         { key = "oneOf", header = KELA_SETTING_ADDON_REQUIRES_ONE },
-        { key = "optional", header = KELA_SETTING_ADDON_OPTIONAL, missingColor = kpuiConst.Colors.COLOR_OFF_WHITE },
+        { key = "optional", header = KELA_SETTING_ADDON_OPTIONAL, missingColor = KelaPadUI.Const.Colors.COLOR_OFF_WHITE },
         { key = "conflicts", header = KELA_SETTING_ADDON_CONFLICTS, isConflict = true },
     }
 
@@ -1536,7 +1604,7 @@ do
                     for _, addon in ipairs(list) do
                         anyLoaded = anyLoaded or addon.isLoaded()
                     end
-                    missingColor = anyLoaded and kpuiConst.Colors.COLOR_OFF_WHITE or kpuiConst.Colors.COLOR_LIGHT_RED
+                    missingColor = anyLoaded and KelaPadUI.Const.Colors.COLOR_OFF_WHITE or KelaPadUI.Const.Colors.COLOR_LIGHT_RED
                 end
                 lines[#lines + 1] = GetString(group.header) .. ":"
                 for _, addon in ipairs(list) do
@@ -1544,10 +1612,10 @@ do
                     local statusText
                     if group.isConflict then
                         statusText = isLoaded
-                            and kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_SETTING_ADDON_LOADED))
-                            or kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_NOT_LOADED))
+                            and KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_SETTING_ADDON_LOADED))
+                            or KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_NOT_LOADED))
                     elseif isLoaded then
-                        statusText = kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_FOUND))
+                        statusText = KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_FOUND))
                     else
                         statusText = missingColor:Colorize(GetString(KELA_SETTING_ADDON_NOT_FOUND))
                     end
@@ -1682,7 +1750,7 @@ local function GetTextEntry(text)
     end
 end
 
-function Kela_Options_UpdateOption(control)
+local function Kela_Options_UpdateOption(control)
     local data = control.data
     local controlType = GetControlType(control)
     local updateFn = updateControlFromSettings[controlType]
@@ -1704,7 +1772,7 @@ end
 
 function Kela_GamepadOptions:KelaOnOptionWithDependenciesChanged()
     if SCENE_MANAGER:IsShowing("kela_options_root") then
-        KELA_OPTIONS:RefreshOptionsList()
+        KelaPadUI.Options:RefreshOptionsList()
     end
 end
 
@@ -1715,7 +1783,7 @@ function Kela_GamepadOptions:Select()
         ZO_CheckButton_OnClicked(control:GetNamedChild("Checkbox"))
         --When a checkbox is toggled that controls subsettings refreshVisible to show the dependent controls in their disabled state
         if control.data.gamepadHasEnabledDependencies then
-			KELA_OPTIONS:KelaOnOptionWithDependenciesChanged()
+			KelaPadUI.Options:KelaOnOptionWithDependenciesChanged()
         end
     end
 end
@@ -1730,12 +1798,12 @@ local function CheckBoxToggleFunction(checkBoxControl, boxIsChecked)
     KelaOptionsCheckBox_SelectChoice(control, boxIsChecked)
 end
 
-function Kela_Options_SetupCheckBox(control)
+local function Kela_Options_SetupCheckBox(control)
     local data = control.data
     local checkBoxControl = GetControl(control, "Checkbox")
     ZO_CheckButton_SetToggleFunction(checkBoxControl, CheckBoxToggleFunction)
 end
-function Kela_Options_SetupSlider(control, selected)
+local function Kela_Options_SetupSlider(control, selected)
     local data = control.data
 
     -- Sliders need a min/max value so verify that they are set here
@@ -1792,8 +1860,8 @@ function Kela_GamepadOptions:InitializeControl(control, selected)
 end
 
 function Kela_GamepadOptions_OnInitialize(control)
-    KELA_OPTIONS = Kela_GamepadOptions:New(control)
-    SYSTEMS:RegisterGamepadObject("kelaOptions", KELA_OPTIONS)
+    KelaPadUI.Options = Kela_GamepadOptions:New(control)
+    SYSTEMS:RegisterGamepadObject("kelaOptions", KelaPadUI.Options)
 end
 
 local TEMPLATE_NAMES = 
@@ -1804,12 +1872,13 @@ local TEMPLATE_NAMES =
 
 local KELA_SETTINGS_CATEGORY_ORDER =
 {
-    KELA_SETTING_PANEL_FEATURES,
-    KELA_SETTING_PANEL_FIXES,
-    KELA_SETTING_PANEL_ACCOUNT,
-    KELA_SETTING_PANEL_ACTIONBAR,
-    KELA_SETTING_PANEL_JOURNALS,
-    KELA_SETTING_PANEL_TRADE,
+    KelaPadUI.Setting.PANEL_FEATURES,
+    KelaPadUI.Setting.PANEL_FIXES,
+    KelaPadUI.Setting.PANEL_ACCOUNT,
+    KelaPadUI.Setting.PANEL_ACTIONBAR,
+    KelaPadUI.Setting.PANEL_JOURNALS,
+    KelaPadUI.Setting.PANEL_FIGHT_STATS,
+    KelaPadUI.Setting.PANEL_TRADE,
 }
 
 function Kela_GamepadOptions:RefreshOptionsList()
@@ -1872,7 +1941,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
 	-- close lists when leaving the dialog unexpectedly
     local noChoiceCallback = function(dialog)
 	end	
-    KelaRegisterGamepadDialog("KELA_OPTIONS_RESET_TO_SAVED",
+    KelaPadUI.RegisterGamepadDialog("KELA_OPTIONS_RESET_TO_SAVED",
     {
         gamepadInfo =
         {
@@ -1895,7 +1964,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
 				text = SI_DIALOG_DISMISS,
 				callback =  function(dialog)
 								SaveSettings(KELA_RESTORE_SAVED)
-								KELA_OPTIONS:KelaOnOptionWithDependenciesChanged()
+								KelaPadUI.Options:KelaOnOptionWithDependenciesChanged()
 							end
 			},
 			[2] =
@@ -1906,7 +1975,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
         noChoiceCallback = noChoiceCallback,
     })
 
-    KelaRegisterGamepadDialog("KELA_OPTIONS_RESET_TO_DEFAULTS",
+    KelaPadUI.RegisterGamepadDialog("KELA_OPTIONS_RESET_TO_DEFAULTS",
     {
 		mustChoose = true,
 		gamepadInfo =
@@ -1928,7 +1997,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
 				text = SI_OPTIONS_RESET,
 				callback =  function(dialog)
 								SaveSettings(KELA_LOAD_DEFAULT)
-								KELA_OPTIONS:KelaOnOptionWithDependenciesChanged()
+								KelaPadUI.Options:KelaOnOptionWithDependenciesChanged()
 							end
 			},
 			[2] =
@@ -1938,7 +2007,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
 		},
     })
 
-    KelaRegisterGamepadDialog("KELA_OPTIONS_RELOAD_REQUIRED",
+    KelaPadUI.RegisterGamepadDialog("KELA_OPTIONS_RELOAD_REQUIRED",
     {
         gamepadInfo =
         {

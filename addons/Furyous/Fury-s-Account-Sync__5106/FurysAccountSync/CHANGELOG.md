@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+- **Version 1.0.0.** The version number now starts at 1. Nothing about how the addon works changed.
+- **More from Fury** now lists Fury's Tank Tools.
+
 ## 0.7.2
 - **Thanks:** the Start here page, this README and the ESOUI page now credit the addons this one's ideas came from: Synced Account Settings by Jodynn (kept alive by Masteroshi430) and Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin. Nothing else changed.
 

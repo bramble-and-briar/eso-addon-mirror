@@ -1,23 +1,27 @@
 -- KelaPadUI trading-house shared helpers. Load before the hooks,
 -- tooltip, provider, and custom-control modules. This file keeps the
 -- original helper implementations as locals and exposes them through
--- KPUI_TRADINGHOUSE for the split modules.
+-- KelaPadUI.TradingHouse for the split modules.
 
-KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE or {}
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
+KelaPadUI.TradingHouse = KelaPadUI.TradingHouse or {}
+local TradingHouse = KelaPadUI.TradingHouse
+
+-- Tooltip controls created on first use by the hooks and tooltip modules. They
+-- are shared through KelaPadUI.TradingHouse.TRADING_CONTROLS; the keys keep their names.
+local TRADING_CONTROLS = {}
 
 -- Trading-house gamepad integration. Hooks core trading-house search/filtering
 -- and adds KelaPadUI tooltip sections. The custom KPUI_* controls are retained;
 -- see the repository backlog file for the future hook/XML replacement work.
 
-local colors = kpuiConst.Colors	
+local colors = KelaPadUI.Const.Colors	
 
-KELA_KNOWN_ITEM_FILTER = "ALL"
-KELA_CURRENT_EFFECTDEAL_SELECTION_INDEX = 1
+KelaPadUI.KnownItemFilter = "ALL"
+KelaPadUI.CurrentEffectDealSelectionIndex = 1
 
-KELA_TRADINGHOUSE_CURRENT_SELECTEDDATA = {}
+KelaPadUI.TradingHouseSelectedData = {}
 
-KELA_SMITHING_IMPROVED_TOOLTIP_TYPE = 0
+KelaPadUI.SmithingImprovedTooltipType = 0
 
 local function KelaCreateColorizedResumePrice(index)
 	local label = GetString("KELA_TRADING_RESUMEPRICE", index)
@@ -37,7 +41,7 @@ local function KelaCreateColorizedResumePrice(index)
 end	
 
 
-function KelaIsSceneTradingHouse(currentScene)
+function KelaPadUI.IsSceneTradingHouse(currentScene)
 	return (currentScene == "TRADING_HOUSE_CREATE_LISTING_GAMEPAD" or currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" or currentScene == "GAMEPAD_TRADING_HOUSE_LISTINGS" or currentScene == "GAMEPAD_TRADING_HOUSE_SELL")
 end
 
@@ -94,13 +98,13 @@ end
 local function GetBuyInfo(tblBuyingItems, itemUID, itemLink)
 	local strBuyInfo = ""
 	local guildName = tblBuyingItems[itemUID]["guildName"]
-	local buyingTime = colors.COLOR_WHITE:Colorize(KelaTimeStampToDateTimeString(tblBuyingItems[itemUID]["buyingTimeStamp"]))
+	local buyingTime = colors.COLOR_WHITE:Colorize(KelaPadUI.TimeStampToDateTimeString(tblBuyingItems[itemUID]["buyingTimeStamp"]))
 	local buyPrice = tblBuyingItems[itemUID]["buyPrice"]
 	local buyPricePerUnit = tblBuyingItems[itemUID]["buyPricePerUnit"]
-	local buyStackCount = KelaLocalizedFormatNumber(buyPrice/buyPricePerUnit)
+	local buyStackCount = KelaPadUI.LocalizedFormatNumber(buyPrice/buyPricePerUnit)
 	local iconCoin = zo_iconFormat(GetCurrencyGamepadIcon(CURT_MONEY), 20, 20)
-	strBuyInfo = "* "..GetString(KELA_TRADING_BOUGHT)..buyingTime..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaLocalizedFormatNumber(buyPrice)..iconCoin)
-		strBuyInfo = strBuyInfo.." ("..buyStackCount.."*"..KelaLocalizedFormatNumber(buyPricePerUnit)..")"
+	strBuyInfo = "* "..GetString(KELA_TRADING_BOUGHT)..buyingTime..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaPadUI.LocalizedFormatNumber(buyPrice)..iconCoin)
+		strBuyInfo = strBuyInfo.." ("..buyStackCount.."*"..KelaPadUI.LocalizedFormatNumber(buyPricePerUnit)..")"
 	if guildName ~= "" then
 		local guildColor = colors.COLOR_WHITE
 		if ArkadiusTradeTools ~= nil then
@@ -120,28 +124,28 @@ local function GetBuyInfo(tblBuyingItems, itemUID, itemLink)
 	return strBuyInfo
 end
 local function HideTradingTooltipControls()
-	if ctlItemTypeGuildStat then ctlItemTypeGuildStat:SetHidden(true) end	
-	if ctlTradingInfo then ctlTradingInfo:SetHidden(true) end						
-	if KPUI_ATTGraph then KPUI_ATTGraph:SetHidden(true) end	
-	if ctlPreviousListings then ctlPreviousListings:SetHidden(true) end		
-	if ctlOtherQualityInfo then ctlOtherQualityInfo:SetHidden(true) end				
-	if ctlProductMaterialInfoRow then ctlProductMaterialInfoRow:SetHidden(true) end	
-	if ctlCraftingComponentsInfo then ctlCraftingComponentsInfo:SetHidden(true) end			
+	if TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlTradingInfo then TRADING_CONTROLS.ctlTradingInfo:SetHidden(true) end						
+	if TRADING_CONTROLS.KPUI_ATTGraph then TRADING_CONTROLS.KPUI_ATTGraph:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlPreviousListings then TRADING_CONTROLS.ctlPreviousListings:SetHidden(true) end		
+	if TRADING_CONTROLS.ctlOtherQualityInfo then TRADING_CONTROLS.ctlOtherQualityInfo:SetHidden(true) end				
+	if TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlCraftingComponentsInfo then TRADING_CONTROLS.ctlCraftingComponentsInfo:SetHidden(true) end			
 end
 local function HideImprovementTooltipControls(hide)
 	local function hideSource()
-		if ctlSourceInfo then ctlSourceInfo:SetHidden(true) end	
-		if ctlSourceGraph then ctlSourceGraph:SetHidden(true) end					
-		if ctlSourceNotes then ctlSourceNotes:SetHidden(true) end
-		if ctlSourceListings then ctlSourceListings:SetHidden(true) end	
-		if ctlSourceOther then ctlSourceOther:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlSourceInfo then TRADING_CONTROLS.ctlSourceInfo:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlSourceGraph then TRADING_CONTROLS.ctlSourceGraph:SetHidden(true) end					
+		if TRADING_CONTROLS.ctlSourceNotes then TRADING_CONTROLS.ctlSourceNotes:SetHidden(true) end
+		if TRADING_CONTROLS.ctlSourceListings then TRADING_CONTROLS.ctlSourceListings:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlSourceOther then TRADING_CONTROLS.ctlSourceOther:SetHidden(true) end	
 	end
 	local function hideResult()
-		if ctlResultInfo then ctlResultInfo:SetHidden(true) end						
-		if ctlResultGraph then ctlResultGraph:SetHidden(true) end	
-		if ctlResultNotes then ctlResultNotes:SetHidden(true) end
-		if ctlResultListings then ctlResultListings:SetHidden(true) end	
-		if ctlResultOther then ctlResultOther:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlResultInfo then TRADING_CONTROLS.ctlResultInfo:SetHidden(true) end						
+		if TRADING_CONTROLS.ctlResultGraph then TRADING_CONTROLS.ctlResultGraph:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlResultNotes then TRADING_CONTROLS.ctlResultNotes:SetHidden(true) end
+		if TRADING_CONTROLS.ctlResultListings then TRADING_CONTROLS.ctlResultListings:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlResultOther then TRADING_CONTROLS.ctlResultOther:SetHidden(true) end	
 	end
 	if hide == "source" then
 		hideSource()
@@ -165,10 +169,10 @@ local function HideProvisionerTooltipControls()
 	HideStationControls("provisioner")
 end
 local function HideCreationTooltipControls()
-	if ctlCreationInfo then ctlCreationInfo:SetHidden(true) end	
-	if ctlCreationGraph then ctlCreationGraph:SetHidden(true) end						
-	if ctlCreationListings then ctlCreationListings:SetHidden(true) end					
-	if ctlCreationOther then ctlCreationOther:SetHidden(true) end				
+	if TRADING_CONTROLS.ctlCreationInfo then TRADING_CONTROLS.ctlCreationInfo:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlCreationGraph then TRADING_CONTROLS.ctlCreationGraph:SetHidden(true) end						
+	if TRADING_CONTROLS.ctlCreationListings then TRADING_CONTROLS.ctlCreationListings:SetHidden(true) end					
+	if TRADING_CONTROLS.ctlCreationOther then TRADING_CONTROLS.ctlCreationOther:SetHidden(true) end				
 end
 local function HideAlchemyTooltipControls()
 	HideStationControls("alchemy")
@@ -177,16 +181,16 @@ local function HideEnchantingTooltipControls()
 	HideStationControls("enchanting")
 end
 local function ResetProvisionerTradingTooltip()
-	if ctlProvisionerTooltip then
-		ctlProvisionerTooltip.tip:ClearLines()
-		ctlProvisionerTooltip:SetHidden(true)
+	if TRADING_CONTROLS.ctlProvisionerTooltip then
+		TRADING_CONTROLS.ctlProvisionerTooltip.tip:ClearLines()
+		TRADING_CONTROLS.ctlProvisionerTooltip:SetHidden(true)
 	end
 	HideProvisionerTooltipControls()
 end
 local function ResetCreationTradingTooltip()
-	if ctlCreationTooltip then
-		ctlCreationTooltip.tip:ClearLines()
-		ctlCreationTooltip:SetHidden(true)
+	if TRADING_CONTROLS.ctlCreationTooltip then
+		TRADING_CONTROLS.ctlCreationTooltip.tip:ClearLines()
+		TRADING_CONTROLS.ctlCreationTooltip:SetHidden(true)
 	end
 	HideCreationTooltipControls()
 end
@@ -225,7 +229,7 @@ local function SetSmithGraph (ctlSmithGraph, lastControl, itemLink, priceInfoTTC
 	ctlSmithGraph:ClearAnchors()
 	ctlSmithGraph:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, 10, KPUI_GRAPH_GAP)
 	ctlSmithGraph:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, -10, KPUI_GRAPH_GAP)
-	KelaUpdateATTGraph(itemLink, ctlSmithGraph, priceInfoATT.SuggestedPrice, priceInfoTTC.SuggestedPrice)
+	KelaPadUI.UpdateATTGraph(itemLink, ctlSmithGraph, priceInfoATT.SuggestedPrice, priceInfoTTC.SuggestedPrice)
 	ctlSmithGraph:SetHidden(false)
 	local stackCountGuild
 	if priceInfoATT.Vouchers ~= 0 then
@@ -277,31 +281,32 @@ end
 --check the setting and the trading module
 local function IsKPUITradingHouseSettingEnabled(setting)
 	if setting then 
-		return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ENABLED)	and KelaGetSetting_Bool(SETTING_TYPE_KELA, setting)		
+		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)	and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, setting)		
 	else
-		return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ENABLED)
+		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)
 	end
 end
 
-KPUI_TRADINGHOUSE.colors = colors
-KPUI_TRADINGHOUSE.STATION_CONTROLS = STATION_CONTROLS
-KPUI_TRADINGHOUSE.KelaCreateColorizedResumePrice = KelaCreateColorizedResumePrice
-KPUI_TRADINGHOUSE.GetItemLinks = GetItemLinks
-KPUI_TRADINGHOUSE.GetBuyInfo = GetBuyInfo
-KPUI_TRADINGHOUSE.HideTradingTooltipControls = HideTradingTooltipControls
-KPUI_TRADINGHOUSE.HideImprovementTooltipControls = HideImprovementTooltipControls
-KPUI_TRADINGHOUSE.HideProvisionerTooltipControls = HideProvisionerTooltipControls
-KPUI_TRADINGHOUSE.HideCreationTooltipControls = HideCreationTooltipControls
-KPUI_TRADINGHOUSE.HideAlchemyTooltipControls = HideAlchemyTooltipControls
-KPUI_TRADINGHOUSE.HideEnchantingTooltipControls = HideEnchantingTooltipControls
-KPUI_TRADINGHOUSE.ResetProvisionerTradingTooltip = ResetProvisionerTradingTooltip
-KPUI_TRADINGHOUSE.ResetCreationTradingTooltip = ResetCreationTradingTooltip
-KPUI_TRADINGHOUSE.AddClearLine = AddClearLine
-KPUI_TRADINGHOUSE.SetSmithTradingInfo = SetSmithTradingInfo
-KPUI_TRADINGHOUSE.SetSmithGraph = SetSmithGraph
-KPUI_TRADINGHOUSE.SetSmithNotes = SetSmithNotes
-KPUI_TRADINGHOUSE.SetSmithListings = SetSmithListings
-KPUI_TRADINGHOUSE.SetSmithQualityPrices = SetSmithQualityPrices
-KPUI_TRADINGHOUSE.SetProductionPrices = SetProductionPrices
-KPUI_TRADINGHOUSE.SetCraftingComponents = SetCraftingComponents
-KPUI_TRADINGHOUSE.IsKPUITradingHouseSettingEnabled = IsKPUITradingHouseSettingEnabled
+TradingHouse.colors = colors
+TradingHouse.STATION_CONTROLS = STATION_CONTROLS
+TradingHouse.TRADING_CONTROLS = TRADING_CONTROLS
+TradingHouse.KelaCreateColorizedResumePrice = KelaCreateColorizedResumePrice
+TradingHouse.GetItemLinks = GetItemLinks
+TradingHouse.GetBuyInfo = GetBuyInfo
+TradingHouse.HideTradingTooltipControls = HideTradingTooltipControls
+TradingHouse.HideImprovementTooltipControls = HideImprovementTooltipControls
+TradingHouse.HideProvisionerTooltipControls = HideProvisionerTooltipControls
+TradingHouse.HideCreationTooltipControls = HideCreationTooltipControls
+TradingHouse.HideAlchemyTooltipControls = HideAlchemyTooltipControls
+TradingHouse.HideEnchantingTooltipControls = HideEnchantingTooltipControls
+TradingHouse.ResetProvisionerTradingTooltip = ResetProvisionerTradingTooltip
+TradingHouse.ResetCreationTradingTooltip = ResetCreationTradingTooltip
+TradingHouse.AddClearLine = AddClearLine
+TradingHouse.SetSmithTradingInfo = SetSmithTradingInfo
+TradingHouse.SetSmithGraph = SetSmithGraph
+TradingHouse.SetSmithNotes = SetSmithNotes
+TradingHouse.SetSmithListings = SetSmithListings
+TradingHouse.SetSmithQualityPrices = SetSmithQualityPrices
+TradingHouse.SetProductionPrices = SetProductionPrices
+TradingHouse.SetCraftingComponents = SetCraftingComponents
+TradingHouse.IsKPUITradingHouseSettingEnabled = IsKPUITradingHouseSettingEnabled

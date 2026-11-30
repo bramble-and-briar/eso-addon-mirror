@@ -1,11 +1,14 @@
-local colors = kpuiConst.Colors
+local colors = KelaPadUI.Const.Colors
 
-KELA_LAST_SELECTED_DATA = {}
-KELA_SETS_FIRST_SHOW = true
+local KELA_LAST_SELECTED_DATA = {}
+local KELA_SETS_FIRST_SHOW = true
 
 -- Override the core set-name format through the supported string API.
 -- SI_ITEM_FORMAT_STR_SET_NAME is a numeric string ID and must not be reassigned.
 SafeAddString(SI_ITEM_FORMAT_STR_SET_NAME, "<<1>> (<<2>>/<<3>>)", 6)
+
+-- The sets screen and its scene, set by Kela_Sets_OnInitialize and Kela_Sets:Initialize.
+local KELA_SETS, KELA_SETS_SCENE
 
 -- KELA_SETS
 local Kela_Sets = ZO_Gamepad_ParametricList_Screen:Subclass()
@@ -19,22 +22,23 @@ local KELA_SETS_ROW_DROPDLC = 6
 -- data.row, not by list position.
 local KELA_SETS_ROW_SEARCH = 7
 
-KELA_SETS_DIALOG_ITEM_WEAPON = 1
-KELA_SETS_DIALOG_ITEM_LIGHTARMOR = 2
-KELA_SETS_DIALOG_ITEM_MEDIUMARMOR = 3
-KELA_SETS_DIALOG_ITEM_HEAVYARMOR = 4
-KELA_SETS_DIALOG_ITEM_JEWELRY = 5
-KELA_SETS_DIALOG_ITEM_UNIQUE = 6
+-- The base UI keeps these as file-local constants, so they are not globals.
+-- Same values as the base game (scroll list and tooltip layout).
+local ANIMATE_INSTANTLY = true
+local FORCE_FULL_DURABILITY = true
 
---KELA_SETS_LIST
---maximum width - 1150
--- Name has room to spare; Composition and Search Area need the most.
-KELA_GAMEPAD_SETS_LIST_NAME_WIDTH = 270
-KELA_GAMEPAD_SETS_LIST_OBTAINABLEITEMS_WIDTH = 280
-KELA_GAMEPAD_SETS_LIST_SETTYPE_WIDTH = 130
-KELA_GAMEPAD_SETS_LIST_SOURCE_WIDTH = 330
-KELA_GAMEPAD_SETS_LIST_DLC_WIDTH = 180
-KELA_LIST_DATA = 1
+local KELA_SETS_DIALOG_ITEM_WEAPON = 1
+local KELA_SETS_DIALOG_ITEM_LIGHTARMOR = 2
+local KELA_SETS_DIALOG_ITEM_MEDIUMARMOR = 3
+local KELA_SETS_DIALOG_ITEM_HEAVYARMOR = 4
+local KELA_SETS_DIALOG_ITEM_JEWELRY = 5
+local KELA_SETS_DIALOG_ITEM_UNIQUE = 6
+
+--KelaPadUI.SetsList
+-- Column widths live in kpui_sets_list_gamepad.xml (XML reads only plain
+-- globals): name 270, composition 280, set type 130, search area 330, DLC 180;
+-- maximum total 1150. Name has room to spare; Composition and Search Area need the most.
+local KELA_LIST_DATA = 1
 local KELA_LIST_TEMPLATE = "Kela_Sets_List_Row_Gamepad"
 local KELA_LIST_ENTRY_SORT_KEYS =
 {
@@ -53,7 +57,7 @@ local KELA_LIST_ENTRY_SORT_KEYS =
 }
 
 local noChoiceOrToMap = false
-KelaSetsMasterListInitialized = false
+local KelaSetsMasterListInitialized = false
 
 local KelaSetsSourceToType = {
 	["ALLSOURCES"] = {
@@ -172,7 +176,7 @@ local DerivedStatsForBonusGroup = {
 	["SI_DERIVEDSTATS47"] = { KelaSetBonusGroup.RESIST },                                -- Poison Resistance
 }
 
--- KELA_SETS_LIST
+-- KelaPadUI.SetsList
 local Kela_Sets_List = ZO_GamepadInteractiveSortFilterList:Subclass()
 
 function Kela_Sets_List:New(...)
@@ -188,12 +192,12 @@ function Kela_Sets_List:Initialize(control)
     self:SetupSort(KELA_LIST_ENTRY_SORT_KEYS, "setName", ZO_SORT_ORDER_UP)
 	self:InitializeSetDialog()
 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:ClearAnchors()
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(TOPLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, TOPRIGHT, 0, 0) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(BOTTOMLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:ClearAnchors()
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(TOPLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, TOPRIGHT, 0, 0) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(BOTTOMLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:ClearAnchors()
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(TOPLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, TOPRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(BOTTOMLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:ClearAnchors()
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(TOPLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, TOPRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(BOTTOMLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
 
 
 	
@@ -224,7 +228,7 @@ function Kela_Sets_List:InitializeKeybinds()
                 end,
             callback = function()
 					KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybindStripDescriptor)
-					KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+					KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
 		            ZO_Dialogs_ShowPlatformDialog("KELA_SETS_LIST_DIALOG")
                 end,
         },
@@ -239,8 +243,8 @@ function Kela_Sets_List:InitializeKeybinds()
                 end,
             callback = function()
 					local data = ZO_ScrollList_GetSelectedData(self.list)
-					KELA_SETS_LIST.comparedSetData = data
-					KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data)	
+					KelaPadUI.SetsList.comparedSetData = data
+					KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data)	
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
                 end,
         },
@@ -249,12 +253,12 @@ function Kela_Sets_List:InitializeKeybinds()
             name = GetString(KELA_SETSKEY_CLEARCOMPARE),
 			keybind = "UI_SHORTCUT_QUATERNARY",
 			visible = function()
-					return KELA_SETS_LIST.comparedSetData ~= false
+					return KelaPadUI.SetsList.comparedSetData ~= false
                 end,
             callback = function()
 					local data = ZO_ScrollList_GetSelectedData(self.list)
-					KELA_SETS_LIST.comparedSetData = false
-					KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data)	
+					KelaPadUI.SetsList.comparedSetData = false
+					KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data)	
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)		
                 end,
         },
@@ -299,7 +303,7 @@ function Kela_Sets_List:InitializeKeybinds()
 						if not data then data = KELA_LAST_SELECTED_DATA end
 						self:OnSelectionChanged(nil, data)
 					else
-						KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+						KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
 					end
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)		
 				end,
@@ -330,8 +334,7 @@ end
 function Kela_Sets_List:GetBackKeybindCallback()
     return function()
 		self:Deactivate()
-		kelaReColorDescription(false)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
         KELA_SETS:ActivateCategories()
     end
 end
@@ -404,7 +407,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 				local zoneID = LibSets.GetWayshrinesZoneId(wayshrineNodeId)
 				local mapIndex = GetMapIndexByZoneId(zoneID)
 				if mapIndex and currentID ~= wayshrineNodeId then 
-					local alliance = kelaGetAlliance(zoneID)
+					local alliance = KelaPadUI.GetAlliance(zoneID)
 					local icon = GetAllianceSymbolIcon(alliance)
 					local zName = LibSets.GetZoneName(zoneID)
 					if icon then zName = zo_iconFormat(icon, 44, 44).." "..zName end
@@ -459,7 +462,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 			if data.setZoneIds then
 				for i, zoneID in pairs(data.setZoneIds) do
 					local parentZoneID = GetParentZoneId(zoneID)
-					local zAlliance = kelaGetAlliance(zoneID)
+					local zAlliance = KelaPadUI.GetAlliance(zoneID)
 					local zName = LibSets.GetZoneName(zoneID)
 					local parentName = LibSets.GetZoneName(parentZoneID)
 					local hasParent = (zName ~= parentName)				
@@ -468,7 +471,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 					if hasParent then zoneID = parentZoneID end
 					local mapIndex = GetMapIndexByZoneId(zoneID)
 					if mapIndex and currentID ~= zoneID then 
-						local alliance = kelaGetAlliance(zoneID)
+						local alliance = KelaPadUI.GetAlliance(zoneID)
 						local icon = GetAllianceSymbolIcon(alliance)
 
 						if zName == parentName then 
@@ -769,9 +772,9 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 					local chatSystem = SYSTEMS:GetObject("ChatSystem")
 					chatSystem:Maximize()
 					noChoiceOrToMap = false			
-					KEYBIND_STRIP:AddKeybindButtonGroup(KELA_SETS_LIST.keybindStripDescriptor)
+					KEYBIND_STRIP:AddKeybindButtonGroup(KelaPadUI.SetsList.keybindStripDescriptor)
 					local data = ZO_ScrollList_GetSelectedData(self.list)
-					if data then KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data) end
+					if data then KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data) end
 				end
             end,
 		},
@@ -783,30 +786,30 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 
 
 	local function refreshDialogSetInfoTooltip (itemData)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2)	
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)	
 		local itemLink = LibSets.buildItemLink(itemData.setItemId, self.currentQualityDropdownIndex + 366)
 		local equipSlot = itemData.equipSlot
-		KPUI_GAMEPAD_TOOLTIPS:LayoutItem(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
+		KelaPadUI.GamepadTooltips:LayoutItem(KelaPadUI.TooltipType.LEFT_DIALOG, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
 		if self.compareView then 
-			KPUI_GAMEPAD_TOOLTIPS:LayoutItemStatComparisonItemLink(KPUI_GAMEPAD_COMPARE_TOOLTIP, itemLink, equipSlot)
+			KelaPadUI.GamepadTooltips:LayoutItemStatComparisonItemLink(KelaPadUI.TooltipType.COMPARE, itemLink, equipSlot)
 			local itemLinkCompared =  GetItemLink(BAG_WORN, equipSlot)
 			if itemLinkCompared and itemLinkCompared ~= "" then 
-				KPUI_GAMEPAD_TOOLTIPS:LayoutBagItem(KPUI_GAMEPAD_COMPARE_TOOLTIP2, BAG_WORN, equipSlot)
+				KelaPadUI.GamepadTooltips:LayoutBagItem(KelaPadUI.TooltipType.COMPARE2, BAG_WORN, equipSlot)
 			else
-				KPUI_GAMEPAD_TOOLTIPS:LayoutDescriptionTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
+				KelaPadUI.GamepadTooltips:LayoutDescriptionTooltip(KelaPadUI.TooltipType.COMPARE2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
 			end
 		else
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP)
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2)
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
 		end
 	end
 	
 	local function hideAllTooltip ()
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
 	end
 
     return
@@ -848,11 +851,11 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
                 dropdown:RegisterCallback("OnHideDropdown", function(dialog)
 					if not self.dialogSetItemsDoOne then
 						local dropdownData = dropdown.dropdownData
-						KelaRemoveValueByKey(self.itemsIDToChat, dropdown.basicType)
+						KelaPadUI.RemoveValueByKey(self.itemsIDToChat, dropdown.basicType)
 						for i, k in pairs(dropdownData.selectedItems) do
 							if (k["equipType"] and k["setItemId"]) then
-								KelaSetValueIfNil(self.itemsIDToChat, dropdown.basicType, {})
-								KelaSetValueIfNil(self.itemsIDToChat[dropdown.basicType], k["equipType"], {})
+								KelaPadUI.SetValueIfNil(self.itemsIDToChat, dropdown.basicType, {})
+								KelaPadUI.SetValueIfNil(self.itemsIDToChat[dropdown.basicType], k["equipType"], {})
 								self.itemsIDToChat[dropdown.basicType][k["equipType"]] = k["setItemId"]
 							end
 						end
@@ -863,7 +866,7 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 						end
 						self.dialogSetItemsDoOne = true
 					end
-					KelaRefreshGamepadDialogKeybinds("KELA_SETS_LIST_DIALOG")
+					KelaPadUI.RefreshGamepadDialogKeybinds("KELA_SETS_LIST_DIALOG")
 					hideAllTooltip ()
 				end)		
                 dropdown:LoadData(dropdownData)
@@ -985,7 +988,7 @@ function Kela_Sets_List:InitializeSetDialog()
         end,
     }
 
-    KelaRegisterGamepadDialog("KELA_SETS_LIST_DIALOG",
+    KelaPadUI.RegisterGamepadDialog("KELA_SETS_LIST_DIALOG",
     {
         gamepadInfo =
         {
@@ -994,14 +997,14 @@ function Kela_Sets_List:InitializeSetDialog()
 		title =
 		{
 			text = function(dialog)
-						local data = ZO_ScrollList_GetSelectedData(KELA_SETS_LIST.list)
+						local data = ZO_ScrollList_GetSelectedData(KelaPadUI.SetsList.list)
 						return colors.COLOR_WHITE:Colorize(data.setName)
 					end,
 		},
 		mainText = 
 		{
 			text = 	function(dialog)
-						local data = ZO_ScrollList_GetSelectedData(KELA_SETS_LIST.list)
+						local data = ZO_ScrollList_GetSelectedData(KelaPadUI.SetsList.list)
 						local color
 						if data.setBindType == 1 then
 							color = colors.COLOR_NOTSOON
@@ -1035,9 +1038,9 @@ function Kela_Sets_List:InitializeSetDialog()
                 callback =  function(dialog)
 					dialog.info.blockDialogReleaseOnPress = false
 					noChoiceOrToMap = false			
-					KEYBIND_STRIP:AddKeybindButtonGroup(KELA_SETS_LIST.keybindStripDescriptor)
+					KEYBIND_STRIP:AddKeybindButtonGroup(KelaPadUI.SetsList.keybindStripDescriptor)
 					local data = ZO_ScrollList_GetSelectedData(self.list)
-					if data then KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data) end
+					if data then KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data) end
                 end,
             },
             resetFilterButton,
@@ -1054,26 +1057,16 @@ end
 
 function Kela_Sets_List:InitializeDropdownFilter()
 	ZO_GamepadInteractiveSortFilterList.InitializeDropdownFilter(self)
-	local dropdown = self.filterDropdown
-	dropdown:ClearItems()
-	
-	local defaultIndex = 1
-	local currentIndex = 0
-	
-	local changedCallback = nil
-
-	local entry = ZO_ComboBox:CreateItemEntry("---", changedCallback)
-	dropdown:AddItem(entry, ZO_COMBOBOX_SUPRESS_UPDATE)
-	currentIndex = currentIndex + 1
-
-	entry = ZO_ComboBox:CreateItemEntry(zo_strformat("<<1>>", GetUnitName("player")), changedCallback)
-	dropdown:AddItem(entry, ZO_COMBOBOX_SUPRESS_UPDATE)
-	currentIndex = currentIndex + 1
-
-	local IGNORE_CALLBACK = true
-	dropdown:SelectItemByIndex(defaultIndex, IGNORE_CALLBACK)
-	dropdown:GetContainer():SetHidden(currentIndex == 1)		
-	
+	-- The sets list has no dropdown filter; its filters are the Kela settings.
+	-- Hide the base dropdown header and move the title's left edge to the header's left edge.
+	self.filterControl:SetHidden(true)
+	local TITLE_SEARCH_GAP = 10
+	local titleControl = self.contentHeader:GetNamedChild("TitleContainerTitle")
+	local titleContainer = self.contentHeader:GetNamedChild("TitleContainer")
+	local searchControl = self.contentHeader:GetNamedChild("SearchFilter")
+	titleControl:ClearAnchors()
+	titleControl:SetAnchor(BOTTOMLEFT, titleContainer, BOTTOMLEFT, 0, 0)
+	titleControl:SetAnchor(BOTTOMRIGHT, searchControl, BOTTOMLEFT, -TITLE_SEARCH_GAP, 0)
 end
 
 function Kela_Sets_List:FilterScrollList()
@@ -1294,7 +1287,7 @@ end
 
 function Kela_Sets_List:ClearFilterScrollList(onlySearch)
 	if onlySearch then
-		KELA_SETS_LIST.searchEdit:SetText("")
+		KelaPadUI.SetsList.searchEdit:SetText("")
 	else	-- full reset
 		KELA_SETS.CurrentSetsSource = 1
 		KELA_SETS.CurrentSetsObtainable = 1
@@ -1311,10 +1304,10 @@ function Kela_Sets_List:ClearFilterScrollList(onlySearch)
 		KELA_SETS.currentDropdownZone:SelectItemByIndex(1, true)	
 		KELA_SETS.currentDropdownDLC:SelectItemByIndex(1, true)	
 
-		KELA_SETS_LIST.searchEdit:SetText("")
-		KELA_SETS_LIST.list.currentSortKey = "setName"
-		KELA_SETS_LIST.list.currentSortOrder = ZO_SORT_ORDER_UP	
-		KELA_SETS_LIST.sortHeaderGroup:SelectHeaderByKey(KELA_SETS_LIST.list.currentSortKey, false, true)	
+		KelaPadUI.SetsList.searchEdit:SetText("")
+		KelaPadUI.SetsList.list.currentSortKey = "setName"
+		KelaPadUI.SetsList.list.currentSortOrder = ZO_SORT_ORDER_UP	
+		KelaPadUI.SetsList.sortHeaderGroup:SelectHeaderByKey(KelaPadUI.SetsList.list.currentSortKey, false, true)	
 	end
 	self:MainFilterScrollList()		
 	
@@ -1351,7 +1344,7 @@ function Kela_Sets_List:SetupKelaListEntry(control, data)
 end
 -- sort-column selection
 function Kela_Sets_List:SetNextSortKey(right)
-	local curSortKey = KELA_SETS_LIST.currentSortKey
+	local curSortKey = KelaPadUI.SetsList.currentSortKey
 	local nextIndex
 	for i, k in pairs(KELA_LIST_ENTRY_SORT_KEYS["keysByIndex"]) do
 		if k == curSortKey then 
@@ -1364,9 +1357,9 @@ function Kela_Sets_List:SetNextSortKey(right)
 		end
 	end
 	if nextIndex then 
-		KELA_SETS_LIST.list.currentSortKey = KELA_LIST_ENTRY_SORT_KEYS["keysByIndex"][nextIndex]
-		KELA_SETS_LIST.list.currentSortOrder = ZO_SORT_ORDER_UP	
-		KELA_SETS_LIST.sortHeaderGroup:SelectHeaderByKey(KELA_SETS_LIST.list.currentSortKey, false, true)	
+		KelaPadUI.SetsList.list.currentSortKey = KELA_LIST_ENTRY_SORT_KEYS["keysByIndex"][nextIndex]
+		KelaPadUI.SetsList.list.currentSortOrder = ZO_SORT_ORDER_UP	
+		KelaPadUI.SetsList.sortHeaderGroup:SelectHeaderByKey(KelaPadUI.SetsList.list.currentSortKey, false, true)	
 	end
 end
 
@@ -1606,14 +1599,14 @@ function Kela_Sets_List:SetMasterSetsList()
 					for i, z in pairs(setZoneIds) do
 						local parentZoneID = GetParentZoneId(z)
 						if setSource ~= LIBSETS_SETTYPE_SPECIAL then
-							local zAlliance = kelaGetAlliance(z)
+							local zAlliance = KelaPadUI.GetAlliance(z)
 							local zIcon = GetAllianceSymbolIcon(zAlliance)
 							local zName = LibSets.GetZoneName(z)
 							local parentName = LibSets.GetZoneName(parentZoneID)
 							local hasParent = false
 							if zName ~= parentName then 
 								hasParent = true
-								local pAlliance = kelaGetAlliance(parentZoneID)
+								local pAlliance = KelaPadUI.GetAlliance(parentZoneID)
 								local pIcon = GetAllianceSymbolIcon(pAlliance)
 								if pIcon then parentName = parentName..zo_iconFormat(pIcon, 24, 24) end
 								-- Multi-part zones end in a roman numeral ("... I", "... II").
@@ -1709,12 +1702,11 @@ function Kela_Sets_List:OnSelectionChanged(oldData, newData)
 	if self.showInfoTooltip then
 		if newData then
 			KELA_LAST_SELECTED_DATA = ZO_ScrollList_GetSelectedData(self.list)
-			kelaReColorDescription(true)
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
-			KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, newData)		
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
+			KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, newData)		
 			KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
 		else
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
 		end
 	end
 end
@@ -1733,13 +1725,6 @@ function Kela_Sets:Initialize(control)
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, nil, KELA_SETS_SCENE)
     local kelaSetsFragment = ZO_FadeSceneFragment:New(control)
     KELA_SETS_SCENE:AddFragment(kelaSetsFragment)
-    -- The set list recolors the game-wide inactive-bonus strings; restore them
-    -- however the scene is left, not only through the list's back keybind.
-    KELA_SETS_SCENE:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_HIDDEN then
-            kelaReColorDescription(false)
-        end
-    end)
     self.headerData = {
         titleText = GetString(KELA_MAINMENU_SETS),
     }
@@ -1781,11 +1766,11 @@ function Kela_Sets:InitializeKeybindStripDescriptors()
             name = GetString(KELA_SETSKEY_CLEARFILTER),
 			keybind = "UI_SHORTCUT_TERTIARY",
 			visible = function()
-					local filterDirty = (self.CurrentSetsSource ~= 1 or self.CurrentSetsObtainable ~= 1 or self.CurrentSetsBonus ~= 1 or self.CurrentSetsBound ~= 1 or self.CurrentSetsZone ~= 1 or self.CurrentSetsDLC ~= 1 or KELA_SETS_LIST:GetCurrentSearch() ~= "")
+					local filterDirty = (self.CurrentSetsSource ~= 1 or self.CurrentSetsObtainable ~= 1 or self.CurrentSetsBonus ~= 1 or self.CurrentSetsBound ~= 1 or self.CurrentSetsZone ~= 1 or self.CurrentSetsDLC ~= 1 or KelaPadUI.SetsList:GetCurrentSearch() ~= "")
 					return filterDirty
                 end,
             callback = function()
-					KELA_SETS_LIST:ClearFilterScrollList()
+					KelaPadUI.SetsList:ClearFilterScrollList()
 				    KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
                 end,
         },
@@ -1839,11 +1824,11 @@ end
 ---------------------------------------------------
 
 function Kela_Sets:ActivateSetsList()
-	KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)	
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)	
     KELA_SETS:DeactivateCurrentList()
 	KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybindStripDescriptor)
-	Kela_TrySelectLastData(KELA_SETS_LIST.list)
-    KELA_SETS_LIST:Activate()	
+	Kela_TrySelectLastData(KelaPadUI.SetsList.list)
+    KelaPadUI.SetsList:Activate()	
 end
 function Kela_Sets:ActivateCategories()
 	KEYBIND_STRIP:AddKeybindButtonGroup(self.keybindStripDescriptor)
@@ -1853,38 +1838,38 @@ end
 local function SelectSetsSource(comboBox, name, entry, selectionChange)
 	if selectionChange then
 		KELA_SETS.CurrentSetsSource = KELA_SETS.currentDropdownSource:GetHighlightedIndex()
-		KELA_SETS_LIST:MainFilterScrollList()
+		KelaPadUI.SetsList:MainFilterScrollList()
 	end
 end
 local function SelectSetsObtainable(comboBox, name, entry, selectionChange)	
 	if selectionChange then
 		KELA_SETS.CurrentSetsObtainable = KELA_SETS.currentDropdownObtainable:GetHighlightedIndex()
-		KELA_SETS_LIST:MainFilterScrollList()
+		KelaPadUI.SetsList:MainFilterScrollList()
 	end
 end
 local function SelectSetsBonus(comboBox, name, entry, selectionChange)	
 	if selectionChange then
 		KELA_SETS.CurrentSetsBonus = KELA_SETS.currentDropdownBonus:GetHighlightedIndex()
-		KELA_SETS_LIST:MainFilterScrollList()
+		KelaPadUI.SetsList:MainFilterScrollList()
 	end
 end
 local function SelectSetsBound(comboBox, name, entry, selectionChange)
 	if selectionChange then
 		KELA_SETS.CurrentSetsBound = KELA_SETS.currentDropdownBound:GetHighlightedIndex()
-		KELA_SETS_LIST:MainFilterScrollList()
+		KelaPadUI.SetsList:MainFilterScrollList()
 	end
 end
 local function SelectSetsZone(comboBox, name, entry, selectionChange)
 	if selectionChange then
 		KELA_SETS.CurrentSetsZoneID = entry.index
 		KELA_SETS.CurrentSetsZone = KELA_SETS.currentDropdownZone:GetHighlightedIndex()
-		KELA_SETS_LIST:MainFilterScrollList()
+		KelaPadUI.SetsList:MainFilterScrollList()
 	end
 end
 local function SelectSetsDLC(comboBox, name, entry, selectionChange)
 	if selectionChange then
 		KELA_SETS.CurrentSetsDLC = KELA_SETS.currentDropdownDLC:GetHighlightedIndex()
-		KELA_SETS_LIST:MainFilterScrollList()
+		KelaPadUI.SetsList:MainFilterScrollList()
 	end
 end
 function Kela_Sets:ActivateMainList()
@@ -2046,42 +2031,42 @@ function Kela_Sets:SetCurrentDropdown(dropdown, row)
 	dropdown:UpdateItems()
 	self:UpdateDropdownSelection(dropdown, row)
 end
-function KelaSourceDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
+local function KelaSourceDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
     ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
     control.dropdown:SetSortsItems(false)
     KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPSOURCE)
     control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
     control.dropdown:SetSelectedItemTextColor(selected)
 end
-function KelaObtainableDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
+local function KelaObtainableDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
     ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
     control.dropdown:SetSortsItems(false)
     KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPOBTAINABLE)
     control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
     control.dropdown:SetSelectedItemTextColor(selected)
 end
-function KelaBonusDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
+local function KelaBonusDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
     ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
     control.dropdown:SetSortsItems(false)
     KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPBONUS)
     control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
     control.dropdown:SetSelectedItemTextColor(selected)
 end
-function KelaBoundDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
+local function KelaBoundDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
     ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
     control.dropdown:SetSortsItems(false)
     KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPBOUND)
     control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
     control.dropdown:SetSelectedItemTextColor(selected)
 end
-function KelaZoneDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
+local function KelaZoneDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
     ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
     control.dropdown:SetSortsItems(false)
     KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPZONE)
     control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
     control.dropdown:SetSelectedItemTextColor(selected)
 end
-function KelaDLCDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
+local function KelaDLCDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
     ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
     control.dropdown:SetSortsItems(false)
     KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPDLC)
@@ -2099,13 +2084,13 @@ local function KelaSetsSearchField_Setup(control, data, selected, reselectingDur
 	editBox:SetDefaultText(GetString(KELA_SETS_SEARCHFIELD_DEFAULTTEXT))
 	editBox.focusLostCallback = function(edit)
 		local text = edit:GetText()
-		if text ~= KELA_SETS_LIST:GetCurrentSearch() then
-			KELA_SETS_LIST.searchEdit:SetText(text)
-			KELA_SETS_LIST:MainFilterScrollList()
+		if text ~= KelaPadUI.SetsList:GetCurrentSearch() then
+			KelaPadUI.SetsList.searchEdit:SetText(text)
+			KelaPadUI.SetsList:MainFilterScrollList()
 		end
 		KEYBIND_STRIP:UpdateKeybindButtonGroup(KELA_SETS.keybindStripDescriptor)
 	end
-	local current = KELA_SETS_LIST:GetCurrentSearch()
+	local current = KelaPadUI.SetsList:GetCurrentSearch()
 	if editBox:GetText() ~= current then
 		editBox:SetText(current)
 	end
@@ -2187,17 +2172,17 @@ end
 
 function Kela_Sets:OnShowing()
     ZO_Gamepad_ParametricList_Screen.OnShowing(self)
-	if KelaSetsMasterListInitialized == false then KELA_SETS_LIST:SetMasterSetsList() end
+	if KelaSetsMasterListInitialized == false then KelaPadUI.SetsList:SetMasterSetsList() end
 
 	if KELA_SETS_FIRST_SHOW then 
-		KELA_SETS_LIST:Deactivate()
+		KelaPadUI.SetsList:Deactivate()
 		if not KELA_SETS.CurrentSetsSource then KELA_SETS.CurrentSetsSource = 1 end
 		if not KELA_SETS.CurrentSetsObtainable then KELA_SETS.CurrentSetsObtainable = 1 end
 		if not KELA_SETS.CurrentSetsBonus then KELA_SETS.CurrentSetsBonus = 1 end
 		if not KELA_SETS.CurrentSetsBound then KELA_SETS.CurrentSetsBound = 1 end
 		if not KELA_SETS.CurrentSetsZone then KELA_SETS.CurrentSetsZone = 1 end
 		if not KELA_SETS.CurrentSetsDLC then KELA_SETS.CurrentSetsDLC = 1 end
-		KELA_SETS_LIST:MainFilterScrollList()	
+		KelaPadUI.SetsList:MainFilterScrollList()	
 		KELA_SETS_FIRST_SHOW = false
 	end
 
@@ -2212,7 +2197,7 @@ end
 
 function Kela_Sets:OnHiding()
 
-	KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)	
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)	
 
 	-- close drop-down lists
     if self.currentDropdownSource and self.currentDropdownSource:IsActive() then
@@ -2241,8 +2226,8 @@ function Kela_Sets:OnHiding()
     end
 	KELA_SETS:Deactivate()
     KEYBIND_STRIP:RemoveKeybindButtonGroup(KELA_SETS.keybindStripDescriptor)
-	KELA_SETS_LIST:Deactivate()
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(KELA_SETS_LIST.keybindStripDescriptor)
+	KelaPadUI.SetsList:Deactivate()
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(KelaPadUI.SetsList.keybindStripDescriptor)
 end
 function Kela_Sets:PerformUpdate()
     self:PopulateList()
@@ -2258,5 +2243,5 @@ function Kela_Sets_OnInitialize(control)
 end
 
 function Kela_Sets_List_OnInitialize(control)
-    KELA_SETS_LIST = Kela_Sets_List:New(control)
+    KelaPadUI.SetsList = Kela_Sets_List:New(control)
 end

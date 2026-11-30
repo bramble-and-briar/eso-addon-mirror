@@ -1,7 +1,7 @@
 -- KelaPadUI custom trading-house tooltip controls (KPUI_* templates).
 
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
-local colors = KPUI_TRADINGHOUSE.colors
+local TradingHouse = KelaPadUI.TradingHouse
+local colors = TradingHouse.colors
 
 function KPUI_ItemTypeGuildStat_OnInitialize(control)
 	local rows = {}
@@ -20,7 +20,7 @@ function KPUI_ItemTypeGuildStat_OnInitialize(control)
 		-- One entry per guild, sorted by the profit ratio. (Keying by the ratio
 		-- itself merged guilds that happened to share a ratio.)
 		local tblItemCategorySales = {}
-		for guildName, value in pairs (KELA_ATT_GUILD_STAT[itemTradeCategory]) do
+		for guildName, value in pairs (KelaPadUI.ATTGuildStat[itemTradeCategory]) do
 			tblItemCategorySales[#tblItemCategorySales + 1] =
 			{
 				ratio = 1 - (100/(value["price"]/value["quantity"])),
@@ -43,7 +43,7 @@ function KPUI_ItemTypeGuildStat_OnInitialize(control)
 
 		local count = 0
 		for _, value in ipairs(tblItemCategorySales) do
-			local K = KelaLocalizedFormatNumber(value.ratio, 3)
+			local K = KelaPadUI.LocalizedFormatNumber(value.ratio, 3)
 			count = count + 1
 			local color = ArkadiusTradeTools:GetGuildColor(value["guildName"])
 			local row = GetControl(control:GetName().."row"..count)
@@ -100,7 +100,7 @@ local function GetMMColumn(container, follower, followerOffsetX)
 		label = CreateControl(container:GetName() .. "MM", container, CT_LABEL)
 		label:SetFont(att:GetFont())
 		label:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-		label:SetVerticalAlignment(TEXT_VERTICAL_ALIGN_CENTER)
+		label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 		label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
 		label:SetWidth(MM_COLUMN_WIDTH)
 		label:SetAnchor(TOPRIGHT, att, TOPLEFT, 0, 0)
@@ -116,7 +116,7 @@ end
 
 function KPUI_MainInfo_OnInitialize(control)
 	control.SetItemInfo = function(priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
-		local colors = kpuiConst.Colors
+		local colors = KelaPadUI.Const.Colors
 		
 		if not stackCount then
 			stackCount = 1
@@ -125,7 +125,7 @@ function KPUI_MainInfo_OnInitialize(control)
 
 		local function formatProvider(priceInfo, value)
 			if priceInfo and priceInfo.Available then
-				return KelaLocalizedFormatNumber(value)
+				return KelaPadUI.LocalizedFormatNumber(value)
 			end
 			return "N/A"
 		end
@@ -137,7 +137,7 @@ function KPUI_MainInfo_OnInitialize(control)
 			if not showMM or not priceInfoMM.Has or not value or value == 0 then
 				return "N/A"
 			end
-			return KelaLocalizedFormatNumber(value)
+			return KelaPadUI.LocalizedFormatNumber(value)
 		end
 		local function setMM(row, text)
 			if showMM then
@@ -243,10 +243,10 @@ function KPUI_MainInfo_OnInitialize(control)
 		local valueEffectDeal, effectOfDeal, colorEffectDeal, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit
 		
 		if selectedData and (currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" or currentScene == "GAMEPAD_TRADING_HOUSE_LISTINGS") then
-			valueEffectDeal, effectOfDeal, colorEffectDeal, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaGetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
+			valueEffectDeal, effectOfDeal, colorEffectDeal, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaPadUI.GetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
 			if not effectOfDeal then effectOfDeal = "" end
 		else
-			_, _, _, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaGetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, nil, stackCount)
+			_, _, _, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaPadUI.GetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, nil, stackCount)
 		end
 		
 		local footer = control:GetNamedChild("Footer")
@@ -261,9 +261,9 @@ function KPUI_MainInfo_OnInitialize(control)
 		local hasAverage = priced(suggestedATT, suggestedTTC, suggestedMM)
 		local hasAverageStack = priced(suggestedATTStack, suggestedTTCStack, suggestedMMStack)
 		local hasAverageWrit = priced(suggestedATTWrit, suggestedTTCWrit, suggestedMMWrit)
-		local suggestedAVGText = hasAverage and (KelaLocalizedFormatNumber(suggestedAVG).." ~") or "N/A"
-		local suggestedAVGStackText = hasAverageStack and (KelaLocalizedFormatNumber(suggestedAVGStack).." ~") or "N/A"
-		local suggestedAVGWritText = hasAverageWrit and (KelaLocalizedFormatNumber(suggestedAVGWrit).." ~") or "N/A"
+		local suggestedAVGText = hasAverage and (KelaPadUI.LocalizedFormatNumber(suggestedAVG).." ~") or "N/A"
+		local suggestedAVGStackText = hasAverageStack and (KelaPadUI.LocalizedFormatNumber(suggestedAVGStack).." ~") or "N/A"
+		local suggestedAVGWritText = hasAverageWrit and (KelaPadUI.LocalizedFormatNumber(suggestedAVGWrit).." ~") or "N/A"
 		control:GetNamedChild("Footer"):GetNamedChild("Recomend"):SetText(GetString(KELA_TRADING_RECOMENDEDPRICE_SYSTEM))
 		control:GetNamedChild("Footer"):GetNamedChild("ATT"):SetText(colors.COLOR_ATT:Colorize(formatProvider(priceInfoATT, suggestedATT)))
 		control:GetNamedChild("Footer"):GetNamedChild("TTC"):SetText(colors.COLOR_TTC:Colorize(formatProvider(priceInfoTTC, suggestedTTC)))
@@ -278,7 +278,7 @@ function KPUI_MainInfo_OnInitialize(control)
 				mmFooterStack = CreateControl(footer:GetName() .. "MMStack", footer, CT_LABEL)
 				mmFooterStack:SetFont(mmFooter:GetFont())
 				mmFooterStack:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-				mmFooterStack:SetVerticalAlignment(TEXT_VERTICAL_ALIGN_CENTER)
+				mmFooterStack:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 				mmFooterStack:SetWidth(MM_COLUMN_WIDTH)
 				mmFooterStack:SetAnchor(TOPLEFT, mmFooter, BOTTOMLEFT, 0, 0)
 			end
@@ -405,7 +405,7 @@ function KPUI_Graph_OnInitialize(control)
 			-- Rows are named by position; naming them after a shortened guild name
 			-- made two guilds with the same prefix share one row.
 			local guildRow = 0
-			for guildName, countSales in spairs(GuildsInfo, function(t, a, b) return t[a] > t[b]  end) do
+			for guildName, countSales in KelaPadUI.SortedPairs(GuildsInfo, function(t, a, b) return t[a] > t[b]  end) do
 				local color = ArkadiusTradeTools:GetGuildColor(guildName)
 				guildRow = guildRow + 1
 				local row = GetControl(control:GetName().."row"..guildRow)
@@ -421,12 +421,12 @@ function KPUI_Graph_OnInitialize(control)
 				
 				if stackCount > 1 then
 					row:GetNamedChild("AVGStack"):SetHidden(false)
-					row:GetNamedChild("AVGStack"):SetText(KelaLocalizedFormatNumber(guildPrice*stackCount))
+					row:GetNamedChild("AVGStack"):SetText(KelaPadUI.LocalizedFormatNumber(guildPrice*stackCount))
 				else
 					row:GetNamedChild("AVGStack"):SetHidden(true)
 					row:GetNamedChild("AVGStack"):SetText("-")
 				end
-				row:GetNamedChild("AVG"):SetText(KelaLocalizedFormatNumber(guildPrice))
+				row:GetNamedChild("AVG"):SetText(KelaPadUI.LocalizedFormatNumber(guildPrice))
 				row:GetNamedChild("Value"):SetText(countSales)
 				lastControl = row
 			end
@@ -484,7 +484,7 @@ function KPUI_PreviousListings_OnInitialize(control)
 
 		local count = 0
 		local isStack
-		for listingTime, listingItem in spairs(listingItemsTable, function (t, a, b) return (a > b) end) do
+		for listingTime, listingItem in KelaPadUI.SortedPairs(listingItemsTable, function (t, a, b) return (a > b) end) do
 			
 			count = count + 1
 			
@@ -498,22 +498,22 @@ function KPUI_PreviousListings_OnInitialize(control)
 				else
 					timeString = zo_strformat(SI_TRADING_HOUSE_BROWSE_ITEM_REMAINING_TIME, ZO_FormatTime(listingItem["period"], TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT, TIME_FORMAT_PRECISION_SECONDS, TIME_FORMAT_DIRECTION_DESCENDING))
 				end
-				periodValue = KelaTimeStampToDateTimeString(listingTime).." ("..timeString..")"
+				periodValue = KelaPadUI.TimeStampToDateTimeString(listingTime).." ("..timeString..")"
 			else
 				local timeString = zo_strformat(SI_TRADING_HOUSE_BROWSE_ITEM_REMAINING_TIME, ZO_FormatTime(GetTimeStamp() - listingTime, TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT, TIME_FORMAT_PRECISION_SECONDS, TIME_FORMAT_DIRECTION_DESCENDING))							
-				periodValue = KelaTimeStampToDateTimeString(listingTime).." ("..timeString..")"
+				periodValue = KelaPadUI.TimeStampToDateTimeString(listingTime).." ("..timeString..")"
 			end
 
 			local row = GetControl(control:GetName().."row"..count)
 			if not row then row = CreateControlFromVirtual("$(parent)row", control, "KPUI_PreviousListingsRow", count) end	
 			
 			row:GetNamedChild("Guild"):SetText(color:Colorize(listingItem["guildName"]))
-			row:GetNamedChild("Result"):SetText(KPUI_LISTING_RESULT_ICONS[listingItem["result"]] or "")
+			row:GetNamedChild("Result"):SetText(KelaPadUI.ListingResultIcons[listingItem["result"]] or "")
 			row:GetNamedChild("Period"):SetText(periodValue)
-			row:GetNamedChild("PriceForOne"):SetText(KelaLocalizedFormatNumber(listingItem["desiredPrice"]/listingItem["stackCount"]))
+			row:GetNamedChild("PriceForOne"):SetText(KelaPadUI.LocalizedFormatNumber(listingItem["desiredPrice"]/listingItem["stackCount"]))
 			
 			if listingItem["stackCount"] > 1 then
-				row:GetNamedChild("PriceForLot"):SetText(KelaLocalizedFormatNumber(listingItem["desiredPrice"]).." ("..listingItem["stackCount"]..")")
+				row:GetNamedChild("PriceForLot"):SetText(KelaPadUI.LocalizedFormatNumber(listingItem["desiredPrice"]).." ("..listingItem["stackCount"]..")")
 				isStack = true
 			else
 				row:GetNamedChild("PriceForLot"):SetText("")
@@ -552,14 +552,14 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 		if transmutted then
 			local traitType = GetItemLinkTraitInfo(normalItemLink)
 			local traitName = GetString("SI_ITEMTRAITTYPE", traitType)
-			titleSubTitle = kpuiConst.Colors.COLOR_POISON:Colorize(GetString(KELA_TRADING_BEFORETRANSMUTE)..traitName)
+			titleSubTitle = KelaPadUI.Const.Colors.COLOR_POISON:Colorize(GetString(KELA_TRADING_BEFORETRANSMUTE)..traitName)
 		elseif notCurrentName then
 			local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(normalItemLink))
-			titleSubTitle = kpuiConst.Colors.COLOR_POISON:Colorize(name)
+			titleSubTitle = KelaPadUI.Const.Colors.COLOR_POISON:Colorize(name)
 		end		
 		
 		control:GetNamedChild("Header"):GetNamedChild("Title"):SetText(GetString(KELA_TRADING_INANOTHERQUALITY))
-		control:GetNamedChild("Header"):GetNamedChild("TitleValue"):SetText(kpuiConst.Colors.COLOR_POISON:Colorize(titleSubTitle))
+		control:GetNamedChild("Header"):GetNamedChild("TitleValue"):SetText(KelaPadUI.Const.Colors.COLOR_POISON:Colorize(titleSubTitle))
 		control:GetNamedChild("Header"):ClearAnchors()
 		control:GetNamedChild("Header"):SetHidden(false)
 		control:GetNamedChild("Header"):SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)
@@ -596,16 +596,16 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 			if priceInfoATT.Avg ~= 0 then 
 				rowATT:SetHidden(false)
 				if isFirst then 
-					rowATT:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
+					rowATT:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
 				else
 					rowATT:GetNamedChild("TradeSystem"):SetText(" ")
 				end
-				rowATT:GetNamedChild("PriceRec"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoATT.SuggestedPrice)))
-				rowATT:GetNamedChild("PriceAvg"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoATT.Avg)))
-				rowATT:GetNamedChild("AmountCount"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoATT.AmountCount)))
+				rowATT:GetNamedChild("PriceRec"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoATT.SuggestedPrice)))
+				rowATT:GetNamedChild("PriceAvg"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoATT.Avg)))
+				rowATT:GetNamedChild("AmountCount"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoATT.AmountCount)))
 				if not isStack and priceInfoATT.AmountCount ~= priceInfoATT.EntryCount then isStack = true end
 				if isStack then
-					rowATT:GetNamedChild("EntryCount"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoATT.EntryCount)))
+					rowATT:GetNamedChild("EntryCount"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoATT.EntryCount)))
 				else
 					rowATT:GetNamedChild("EntryCount"):SetText("")
 				end
@@ -634,16 +634,16 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 			if priceInfoTTC.Avg ~= 0 then
 				rowTTC:SetHidden(false)
 				if isFirst then 
-					rowTTC:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
+					rowTTC:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
 				else
 					rowTTC:GetNamedChild("TradeSystem"):SetText(" ")
 				end
-				rowTTC:GetNamedChild("PriceRec"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoTTC.SuggestedPrice)))
-				rowTTC:GetNamedChild("PriceAvg"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoTTC.Avg)))
-				rowTTC:GetNamedChild("AmountCount"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoTTC.AmountCount)))
+				rowTTC:GetNamedChild("PriceRec"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.SuggestedPrice)))
+				rowTTC:GetNamedChild("PriceAvg"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.Avg)))
+				rowTTC:GetNamedChild("AmountCount"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.AmountCount)))
 				if not isStack and priceInfoTTC.AmountCount ~= priceInfoTTC.EntryCount then isStack = true end
 				if isStack then
-					rowTTC:GetNamedChild("EntryCount"):SetText(qualityColor:Colorize(KelaLocalizedFormatNumber(priceInfoTTC.EntryCount)))
+					rowTTC:GetNamedChild("EntryCount"):SetText(qualityColor:Colorize(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.EntryCount)))
 				else
 					rowTTC:GetNamedChild("EntryCount"):SetText("")
 				end
@@ -659,11 +659,11 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 		local trueTTCEpic, trueATTEpic, priceInfoTTCEpic, priceInfoATTEpic
 		local trueTTCLegendary, trueATTLegendary, priceInfoTTCLegendary, priceInfoATTLegendary
 
-		if normalItemLink then trueTTCNormal, trueATTNormal, priceInfoTTCNormal, priceInfoATTNormal = KelaGetPriceInfoTTCATT(normalItemLink) end
-		if fineItemLink then trueTTCFine, trueATTFine, priceInfoTTCFine, priceInfoATTFine = KelaGetPriceInfoTTCATT(fineItemLink) end
-		if superiorItemLink then trueTTCSuperior, trueATTSuperior, priceInfoTTCSuperior, priceInfoATTSuperior = KelaGetPriceInfoTTCATT(superiorItemLink) end
-		if epicItemLink then trueTTCEpic, trueATTEpic, priceInfoTTCEpic, priceInfoATTEpic = KelaGetPriceInfoTTCATT(epicItemLink) end
-		if legendaryItemLink then trueTTCLegendary, trueATTLegendary, priceInfoTTCLegendary, priceInfoATTLegendary = KelaGetPriceInfoTTCATT(legendaryItemLink) end
+		if normalItemLink then trueTTCNormal, trueATTNormal, priceInfoTTCNormal, priceInfoATTNormal = KelaPadUI.GetPriceInfoTTCATT(normalItemLink) end
+		if fineItemLink then trueTTCFine, trueATTFine, priceInfoTTCFine, priceInfoATTFine = KelaPadUI.GetPriceInfoTTCATT(fineItemLink) end
+		if superiorItemLink then trueTTCSuperior, trueATTSuperior, priceInfoTTCSuperior, priceInfoATTSuperior = KelaPadUI.GetPriceInfoTTCATT(superiorItemLink) end
+		if epicItemLink then trueTTCEpic, trueATTEpic, priceInfoTTCEpic, priceInfoATTEpic = KelaPadUI.GetPriceInfoTTCATT(epicItemLink) end
+		if legendaryItemLink then trueTTCLegendary, trueATTLegendary, priceInfoTTCLegendary, priceInfoATTLegendary = KelaPadUI.GetPriceInfoTTCATT(legendaryItemLink) end
 
 
 		if trueATTNormal then
@@ -773,11 +773,11 @@ function KPUI_ProductMaterialInfo_OnInitialize(control)
 		rowATT:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)
 		if priceInfoATT.Avg ~= 0 then 
 			rowATT:SetHidden(false)
-			rowATT:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
-			rowATT:GetNamedChild("PriceRec"):SetText(KelaLocalizedFormatNumber(priceInfoATT.SuggestedPrice))
-			rowATT:GetNamedChild("PriceAvg"):SetText(KelaLocalizedFormatNumber(priceInfoATT.Avg))
-			rowATT:GetNamedChild("AmountCount"):SetText(KelaLocalizedFormatNumber(priceInfoATT.AmountCount))
-			rowATT:GetNamedChild("EntryCount"):SetText(KelaLocalizedFormatNumber(priceInfoATT.EntryCount))
+			rowATT:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
+			rowATT:GetNamedChild("PriceRec"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoATT.SuggestedPrice))
+			rowATT:GetNamedChild("PriceAvg"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoATT.Avg))
+			rowATT:GetNamedChild("AmountCount"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoATT.AmountCount))
+			rowATT:GetNamedChild("EntryCount"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoATT.EntryCount))
 			lastControl = rowATT
 		else
 			if rowATT then rowATT:SetHidden(true) end
@@ -789,11 +789,11 @@ function KPUI_ProductMaterialInfo_OnInitialize(control)
 		rowTTC:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)				
 		if priceInfoTTC.Avg ~= 0 then
 			rowTTC:SetHidden(false)
-			rowTTC:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
-			rowTTC:GetNamedChild("PriceRec"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.SuggestedPrice))
-			rowTTC:GetNamedChild("PriceAvg"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.Avg))
-			rowTTC:GetNamedChild("AmountCount"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.AmountCount))
-			rowTTC:GetNamedChild("EntryCount"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.EntryCount))
+			rowTTC:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
+			rowTTC:GetNamedChild("PriceRec"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.SuggestedPrice))
+			rowTTC:GetNamedChild("PriceAvg"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.Avg))
+			rowTTC:GetNamedChild("AmountCount"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.AmountCount))
+			rowTTC:GetNamedChild("EntryCount"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.EntryCount))
 			lastControl = rowTTC
 		else
 			if rowTTC then rowTTC:SetHidden(true) end
@@ -861,7 +861,7 @@ function KPUI_CraftingInfo_OnInitialize(control)
 					end
 
 					if priceInfoTTC then
-						row:GetNamedChild("CurrencyTTC"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.Avg * craftingComponentPrices[i].quantity))
+						row:GetNamedChild("CurrencyTTC"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoTTC.Avg * craftingComponentPrices[i].quantity))
 						totalPriceTTC = totalPriceTTC + (priceInfoTTC.Avg * craftingComponentPrices[i].quantity)
 					else
 						row:GetNamedChild("CurrencyTTC"):SetText("N/A")
@@ -873,7 +873,7 @@ function KPUI_CraftingInfo_OnInitialize(control)
 					end
 					
 					if priceInfoATT then 
-						row:GetNamedChild("CurrencyATT"):SetText(KelaLocalizedFormatNumber(priceInfoATT)) 
+						row:GetNamedChild("CurrencyATT"):SetText(KelaPadUI.LocalizedFormatNumber(priceInfoATT)) 
 						totalPriceATT = totalPriceATT + priceInfoATT
 					end
 
@@ -884,8 +884,8 @@ function KPUI_CraftingInfo_OnInitialize(control)
 			control:GetNamedChild("Footer"):SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)
 			control:GetNamedChild("Footer"):SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT)
 			control:GetNamedChild("Footer"):GetNamedChild("SummaryLabel"):SetText(GetString(KELA_TRADING_SUMMARY)..":")
-			control:GetNamedChild("Footer"):GetNamedChild("SummaryValueTTC"):SetText("|cf23d8e"..KelaLocalizedFormatNumber(totalPriceTTC).."|r") 
-			control:GetNamedChild("Footer"):GetNamedChild("SummaryValueATT"):SetText("|cf58585"..KelaLocalizedFormatNumber(totalPriceATT).."|r") 
+			control:GetNamedChild("Footer"):GetNamedChild("SummaryValueTTC"):SetText("|cf23d8e"..KelaPadUI.LocalizedFormatNumber(totalPriceTTC).."|r") 
+			control:GetNamedChild("Footer"):GetNamedChild("SummaryValueATT"):SetText("|cf58585"..KelaPadUI.LocalizedFormatNumber(totalPriceATT).."|r") 
 			return control:GetNamedChild("Footer")
 		end
 	end

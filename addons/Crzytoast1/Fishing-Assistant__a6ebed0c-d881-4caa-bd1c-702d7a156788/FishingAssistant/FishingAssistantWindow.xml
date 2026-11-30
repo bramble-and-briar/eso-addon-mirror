@@ -1,0 +1,45 @@
+<GuiXml>
+    <Controls>
+        <!-- Main UI window for Fishing Assistant addon -->
+        <TopLevelControl name="FishingAssistantWindow" movable="true" mouseEnabled="true" hidden="false">
+            <!-- Define window size -->
+            <Dimensions x="320" y="118"/>
+            <!-- Position window relative to the game root element -->
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="16" offsetY="260"/>
+            <!-- Callback when window movement stops -->
+            <OnMoveStop>FishingAssistant_OnMoveStop()</OnMoveStop>
+
+            <Controls>
+                <!-- Background styling -->
+                <Backdrop name="$(parent)BG" integralWrapping="true">
+                    <AnchorFill/>
+                    <!-- Full transparency for center -->
+                    <CenterColor r="0" g="0" b="0" a="0"/>
+                    <EdgeColor r="0.4" g="0.7" b="0.9" a="0.9"/>
+                    <Edge thickness="1"/>
+                </Backdrop>
+
+                <!-- Title text element -->
+                <Label name="$(parent)Title"
+                       font="ZoFontGameBold"
+                       color="7FD4FF"
+                       text="Fishing Assistant"
+                       horizontalAlignment="LEFT"
+                       verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="6"/>
+                </Label>
+
+                <!-- Water type display element -->
+                <Label name="$(parent)Water"
+                       font="ZoFontGame"
+                       color="FFFFFF"
+                       text="Water: ? - first catch will tell"
+                       horizontalAlignment="LEFT"
+                       verticalAlignment="TOP"
+                       wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="28"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

@@ -30,8 +30,24 @@ function SatchelExchangeState.Create()
             -- Opt-in: opening every container a player receives is theirs to turn on.
             autoOpenMode = "off",
             openGeodes = false,
-            -- Unopened maps, surveys and master writs are kept as stacks unless asked for.
-            openUnopened = false,
+            -- The game's Unopened items are kept as they are: each kind is opened only
+            -- once its own switch is on (BagUtils.UNOPENED_GROUPS maps item to switch;
+            -- openUnopenedOther is for the rest: antiquity leads, the Nowhere Key).
+            openSurveyAlchemist = false,
+            openSurveyBlacksmith = false,
+            openSurveyClothier = false,
+            openSurveyEnchanter = false,
+            openSurveyJewelry = false,
+            openSurveyWoodworker = false,
+            openWritAlchemy = false,
+            openWritBlacksmithing = false,
+            openWritClothier = false,
+            openWritEnchanting = false,
+            openWritJewelry = false,
+            openWritProvisioning = false,
+            openWritWoodworking = false,
+            openTreasureMaps = false,
+            openUnopenedOther = false,
             -- Contents can land beside a stack the bag already holds; merge them.
             stackAfterOpening = true,
         },
@@ -65,6 +81,30 @@ function SatchelExchangeState.Create()
             lootWatchUntilMs = 0,
         },
     }
+end
+
+---Carry saved settings of an earlier release over to today's shape.
+---
+---0.11 and 0.12 had one switch, openUnopened, labelled "Open unopened maps,
+---surveys and writs". Each kind now has its own; the surveys, writs and maps
+---start at the value the single switch had, so the addon opens what the
+---player asked for until they narrow it. The switch for the rest of the
+---Unopened type (antiquity leads, the Nowhere Key) starts off: the old switch
+---opened those too, but its label never named them. The old key is removed,
+---so this happens once.
+---@param savedVars SatchelExchangeSavedVars
+function SatchelExchangeState.MigrateSavedVars(savedVars)
+    local openUnopened = savedVars["openUnopened"]
+    if openUnopened == nil then
+        return
+    end
+    for _, group in ipairs(SatchelExchange.BagUtils.UNOPENED_GROUPS) do
+        for _, entry in ipairs(group.entries) do
+            -- An entry with an item id is one of the kinds the old label named.
+            savedVars[entry.setting] = entry.itemId ~= nil and openUnopened == true
+        end
+    end
+    savedVars["openUnopened"] = nil
 end
 
 SatchelExchange.State = SatchelExchangeState

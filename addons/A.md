@@ -41,6 +41,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AdBlock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/peniku8/AdBlock__2862) | peniku8 | PC / Mac | 1.3.7 |
 | [AdBlock Plus - Block Chat Advertisements, Spam, & More!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/scorpius2k1/AdBlock-Plus---Block-Chat-Advertisements-Spam-More__3032) | scorpius2k1 | PC / Mac | 1.7 |
 | [Add-On Memory Watch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khazaril/Add-On-Memory-Watch__114d9b29-d8d7-4dde-a962-edcf1670fb91) | Khazaril | Console | — |
+| [Add-on, Add-off](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chin/Add-on-Add-off__76b60fca-3420-4db5-ab1d-f9eea3bc83ed) | -Chin | Console | — |
 | [Added Info - Friend List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Added-Info---Friend-List__2629) | MrPikPik | PC / Mac | 1.3.1 |
 | [Added Info - Group Window](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Added-Info---Group-Window__2632) | MrPikPik | PC / Mac | 2.1 |
 | [Added Info - Group Window: Show Ignored Players Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Added-Info---Group-Window-Show-Ignored-Players-Patch__2658) | MrPikPik | PC / Mac | 1.1 |

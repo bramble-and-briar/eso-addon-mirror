@@ -68,9 +68,14 @@ end
 
 function P.Status()
     local sv=FastReset.savedVariables
+    local current,cost,maximum=FastReset.util.getUltimateCost()
+    local _,target=FastReset.util.getUltimateTarget()
     d('[FastReset '..FastReset.version..'] '..(sv.enabled and 'AN' or 'AUS')
         ..' | Todesgrenze '..tostring(FastReset.Share.MAXDEATHCOUNT.VALUE)
         ..' | Ulti-Haus '..(sv.autoPortToUltiHouseEnabled and 'AN' or 'AUS'))
+    d('[FastReset] Ulti '..tostring(current)..' | Ziel '..tostring(target or 'unbekannt')
+        ..' | Maximum '..tostring(maximum)..' | Faehigkeitskosten '..tostring(cost)
+        ..' | Maximum auffuellen '..(sv.autoPortToUltiHouseWithMaxUltimate and 'AN' or 'AUS'))
 end
 
 function P.RegisterRadial()

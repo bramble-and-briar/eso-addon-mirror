@@ -1,17 +1,26 @@
-kpuiConst = {}
+-- The add-on's one global table. Every shared function, table and constant is
+-- a field of it. It is created here, by the first add-on Lua file after the
+-- language strings, because the other files read it while they load;
+-- KelaPadUI.lua loads last and fills in the rest.
+KelaPadUI = {
+	name = "KelaPadUIEnhanced",
+	displayName = "|cFF00FF" .. "KelaPadUI Enhanced interface for Gamepad UI" .. "|r",
+}
+
+KelaPadUI.Const = {}
 
 
-kpuiConst.stringDDS = {
+KelaPadUI.Const.stringDDS = {
 	["rightStickXBOne"] = "esoui/art/buttons/gamepad/xbox/nav_xbone_rs_press.dds",
 	["leftStickXBOne"] = "esoui/art/buttons/gamepad/xbox/nav_xbone_ls_press.dds",
 }
 
 -- Shared shortcut for the additional gamepad menu filters.  L3 is reserved by
 -- the crafting advisor for cycling writs, and the face buttons are occupied.
-kpuiConst.GamepadFilterKeybind = "UI_SHORTCUT_QUINARY"
+KelaPadUI.Const.GamepadFilterKeybind = "UI_SHORTCUT_QUINARY"
 
 
-kpuiConst.Colors = {
+KelaPadUI.Const.Colors = {
 	COLOR_ORANGE 			= ZO_ColorDef:New(220/255, 129/255, 34/255),
 	COLOR_GOLD 				= ZO_ColorDef:New(254/255, 234/255, 2/255),
 	COLOR_RED 				= ZO_ColorDef:New(255/255, 25/255, 25/255),
@@ -59,39 +68,42 @@ kpuiConst.Colors = {
 -- Shared text styles.  Every user-facing label in KelaPadUI should take one of
 -- these so the add-on reads consistently: bold gold section titles, white body
 -- text, and one semantic colour per value state.  Apply a style with
--- KelaApplyTextStyle (plain labels) or KelaApplyEntryTextStyle (gamepad rows).
-kpuiConst.TextStyles = {
+-- KelaPadUI.ApplyTextStyle (plain labels) or KelaPadUI.ApplyEntryTextStyle (gamepad rows).
+KelaPadUI.Const.TextStyles = {
 	-- Screen and page titles.
-	Title 					= { font = "ZoFontGamepadCondensed54", color = kpuiConst.Colors.COLOR_WHITE },
+	Title 					= { font = "ZoFontGamepadCondensed54", color = KelaPadUI.Const.Colors.COLOR_WHITE },
 	-- Section titles, e.g. the WEAPONS / ARMOR / JEWELRY labels.
-	SectionTitle 			= { font = "ZoFontGamepadBold22", color = kpuiConst.Colors.COLOR_GOLD },
+	SectionTitle 			= { font = "ZoFontGamepadBold22", color = KelaPadUI.Const.Colors.COLOR_GOLD },
 	-- Headers inside a list, e.g. the CHARACTERS row.  This mirrors the game's own
 	-- list headers (ZO_GamepadMenuEntryHeaderTemplate): bold, uppercase, the
 	-- interface normal text colour, left-aligned at the list indent.
-	ListHeader 				= { font = "ZoFontGamepadBold22", color = kpuiConst.Colors.GENERAL_COLOR_NORMAL },
+	ListHeader 				= { font = "ZoFontGamepadBold22", color = KelaPadUI.Const.Colors.GENERAL_COLOR_NORMAL },
 	-- The selected character's name on the trait research page, larger than body
 	-- text so it reads as the page's subject.
-	CharacterName 			= { font = "ZoFontGamepadCondensed42", color = kpuiConst.Colors.COLOR_WHITE },
+	CharacterName 			= { font = "ZoFontGamepadCondensed42", color = KelaPadUI.Const.Colors.COLOR_WHITE },
 	-- Normal body text.
-	Body 					= { font = "ZoFontGamepad20", color = kpuiConst.Colors.COLOR_WHITE },
+	Body 					= { font = "ZoFontGamepad20", color = KelaPadUI.Const.Colors.COLOR_WHITE },
 	-- Larger body text, e.g. trait names and group headings.
-	BodyLarge 				= { font = "ZoFontGamepad27", color = kpuiConst.Colors.COLOR_WHITE },
+	BodyLarge 				= { font = "ZoFontGamepad27", color = KelaPadUI.Const.Colors.COLOR_WHITE },
 	-- Secondary text.
-	Dim 					= { font = "ZoFontGamepad20", color = kpuiConst.Colors.COLOR_OFF_WHITE },
+	Dim 					= { font = "ZoFontGamepad20", color = KelaPadUI.Const.Colors.COLOR_OFF_WHITE },
 	-- Value colours: complete, close to full, full, and a running timer.
-	ValuePositive 			= { color = kpuiConst.Colors.COLOR_LIGHT_GREEN },
-	ValueWarning 			= { color = kpuiConst.Colors.COLOR_LIGHT_ORANGE },
-	ValueNegative 			= { color = kpuiConst.Colors.COLOR_LIGHT_RED },
-	ValueTimer 				= { color = kpuiConst.Colors.COLOR_GOLD },
+	ValuePositive 			= { color = KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN },
+	ValueWarning 			= { color = KelaPadUI.Const.Colors.COLOR_LIGHT_ORANGE },
+	ValueNegative 			= { color = KelaPadUI.Const.Colors.COLOR_LIGHT_RED },
+	ValueTimer 				= { color = KelaPadUI.Const.Colors.COLOR_GOLD },
 }
 
-	 -- tooltips size
-KELA_TOOLTIPS_WIDTH = 470 --650
-KELA_TOOLTIPS_CONTENT_WIDTH = KELA_TOOLTIPS_WIDTH - 2 * 40
-KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT = 100
-KELA_TOOLTIPS_FONT_BIG = 32
-KELA_TOOLTIPS_FONT_MEDIUM = 27
-KELA_TOOLTIPS_FONT_SMALL = 23
+-- Tooltip size. kpui_tradinghouse_gamepad.xml repeats CONTENT_WIDTH as the
+-- literal 390 (XML reads only plain globals), so change both together.
+KelaPadUI.TooltipSize = {
+	WIDTH = 470, --650
+	CONTENT_WIDTH = 470 - 2 * 40,
+	CONTENT_WIDTH_PERCENT = 100,
+	FONT_BIG = 32,
+	FONT_MEDIUM = 27,
+	FONT_SMALL = 23,
+}
 
 	
 -- SI_ITEM_FORMAT_STR_SET_NAME is overridden with SafeAddString in

@@ -1,6 +1,6 @@
 -- KelaPadUI: names and lead acquisition information for hidden Antiquities
--- Journal entries (gamepad). The lead data tables (KELA_ANTIQUITY_LEAD_SOURCES,
--- KELA_ANTIQUITY_LEAD_SOURCE_OVERRIDES) live in kpui_data/kpui_antiquity_lead_data.lua.
+-- Journal entries (gamepad). The lead data tables (KelaPadUI.AntiquityLeadSources,
+-- KelaPadUI.AntiquityLeadSourceOverrides) live in kpui_data/kpui_antiquity_lead_data.lua.
 
 
 local kelaLeadTooltipShown = false
@@ -17,13 +17,13 @@ end
 
 local function GetAntiquityLeadSource(antiquityData)
     local antiquityId = antiquityData:GetId()
-    local overrides = KELA_ANTIQUITY_LEAD_SOURCE_OVERRIDES and KELA_ANTIQUITY_LEAD_SOURCE_OVERRIDES[antiquityId]
+    local overrides = KelaPadUI.AntiquityLeadSourceOverrides and KelaPadUI.AntiquityLeadSourceOverrides[antiquityId]
     if overrides then
         local name = antiquityData.GetName and antiquityData:GetName()
         return name and overrides[name]
     end
-    if KELA_ANTIQUITY_LEAD_SOURCES then
-        return KELA_ANTIQUITY_LEAD_SOURCES[antiquityId]
+    if KelaPadUI.AntiquityLeadSources then
+        return KelaPadUI.AntiquityLeadSources[antiquityId]
     end
 end
 
@@ -134,7 +134,7 @@ local function ApplyHiddenEntryName(control, data)
     end
 end
 
-function KelaSetupAntiquityLeadInfo()
+function KelaPadUI.SetupAntiquityLeadInfo()
     if kelaAntiquityLeadSetupDone then return end
     if not ZO_AntiquityJournalListGamepad then return end
 

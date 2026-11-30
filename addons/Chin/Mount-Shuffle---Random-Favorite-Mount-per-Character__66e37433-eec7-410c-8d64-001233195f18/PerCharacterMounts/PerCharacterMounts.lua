@@ -1,111 +1,54 @@
---[[
-    Mount Shuffle (formerly Per-Character Mounts)
-    Copyright (c) 2026 the author. All rights reserved.
-    No copying, modifying, reusing or redistributing any part of this code
-    without written permission. See LICENSE.md.
-
-    ESO stores favourite mounts account-wide. With this addon each character
-    has its own favourites, starting from a clean slate: star the mounts you
-    want on that character and it switches to "Random Favorite Mount". Its
-    list is put back every time you log in to it.
-
-    It's on for every character by default. Turn it off for a character (the
-    settings menu, or /pcm off) and that character uses your normal favourites
-    again: the ones you had before installing, plus any you change while it's
-    off.
-
-    The settings menu (Settings > Add-Ons) shows this character's list. On
-    console its Mounts screen lists every mount you own, grouped as in
-    Collections: X (A on Xbox) adds or removes a favourite.
-]]
-
 local ADDON_NAME = "PerCharacterMounts"
 local ADDON_VERSION = "1.5.1"
--- Stored with each character. 2 (1.3.2): characters that 1.3.0 or 1.3.1 left
--- off are turned back on once. 3 (1.4.3): characters that already have a list
--- of their own are switched to Random Favorite Mount once.
 local DATA_REVISION = 3
-
 local MOUNT = COLLECTIBLE_CATEGORY_TYPE_MOUNT
 local FAVOURITE = COLLECTIBLE_USER_FLAG_FAVORITE
 local PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
-
--- Favourites are changed one at a time, this far apart, so swapping a big set
--- doesn't flood the server.
 local CHANGE_INTERVAL_MS = 200
--- After the last change, give the server this long before checking the result.
 local VERIFY_DELAY_MS = 2000
 local MAX_ATTEMPTS = 3
 local LINKS_PER_LINE = 8
--- On the first run, the UI reloads this long after login to save the normal
--- favourites; if it hasn't reloaded this much later, carry on without it.
 local RELOAD_DELAY_MS = 1500
 local RELOAD_TIMEOUT_MS = 10000
-
-local savedCharacters -- every character's saved data on this server, by character ID
-local character -- this character's saved data: name, account, enabled, favourites, randomMountType, switchToRandomFavourite
-local normals -- this server's normal favourites, by account
-local normal -- this account's normal favourites: favourites, timestamp, introduced (chat has explained the addon)
--- ESO only writes saved data on logout or /reloadui, so until the normal
--- favourites have been written once, nothing is un-starred.
+local savedCharacters
+local character
+local normals
+local normal
 local normalIsSaved = false
--- Mounts saved on disk when this session started (normal favourites and every
--- character's list). Only these are ever un-starred: something saved only this
--- session would be lost if the game crashed before ESO wrote it.
 local savedOnDisk = {}
--- "loading" until the player is in the world, "swapping" while the right
--- favourites are put on the account, then "ready".
 local state = "loading"
-local requested = {} -- while swapping: the favourite state this addon asked for, by collectible ID
--- Favourite mounts on the account as last seen. A flag event that doesn't
--- change this (the game repeating what's already there) isn't a player's change.
+local requested = {}
 local known = {}
--- On or off, asked for while swapping: applied as soon as the swap ends.
 local pendingEnabled
--- This character was off and 1.3.2 turned it back on (see DATA_REVISION).
 local turnedBackOn = false
--- With no favourite mounts on the account, the game switches "Random Favorite
--- Mount" to "Random Mount" by itself; this is set when that may have happened.
 local gameMaySwitchToAny = false
--- Random Favorite Mount was switched on and the game hasn't confirmed it yet:
--- starring several mounts quickly says so once.
 local randomFavouriteSent = false
 local queue = {}
 local attempts = 0
-local applyReason -- "first", "login", "on", "off", "apply", "copy", "edit" or "clear"
+local applyReason
 local copiedCount = 0
--- Mounts taken off this character's list in the settings menu. They're
--- un-starred even if they're saved nowhere else: the player asked for it.
 local dropped = {}
--- The list was edited in the settings menu during a swap (see Verify).
 local pendingEdit = false
--- Settings menu
-local settingsPanel -- the LibHarvensAddonSettings or LibAddonMenu-2.0 panel, if either is installed
+local settingsPanel
 local settingsUsesLam = false
-local selectedMount -- the mount picked in the settings menu
-local mountNames = {} -- display names, by collectible ID
--- Clear all was pressed once on console and waits for the second press.
+local selectedMount
+local mountNames = {}
 local clearArmed = false
-
 local function Print(message, ...)
     CHAT_ROUTER:AddSystemMessage("|c7FB2E5Mount Shuffle:|r " .. string.format(message, ...))
 end
-
 local function MountCount(count)
     if count == 1 then
         return "1 favourite mount"
     end
     return string.format("%d favourite mounts", count)
 end
-
 local function IsFavourite(collectibleId)
     return ZO_FlagHelpers.MaskHasFlag(GetCollectibleUserFlags(collectibleId), FAVOURITE)
 end
-
 local function HasAnyFavouriteMounts()
     return DoesCollectibleCategoryContainAnyCollectiblesWithUserFlags(MOUNT, FAVOURITE)
 end
-
 local function CopySet(set)
     local copy = {}
     for key in pairs(set) do
@@ -113,8 +56,6 @@ local function CopySet(set)
     end
     return copy
 end
-
--- Reads the account's favourite mounts, and remembers them as the last seen.
 local function GetAccountFavourites()
     local favourites = {}
     for index = 1, GetTotalCollectiblesByCategoryType(MOUNT) do
@@ -126,7 +67,6 @@ local function GetAccountFavourites()
     known = CopySet(favourites)
     return favourites
 end
-
 local function MountName(collectibleId)
     local name = mountNames[collectibleId]
     if not name then
@@ -135,8 +75,6 @@ local function MountName(collectibleId)
     end
     return name
 end
-
--- Redraws the settings menu, if it's open.
 local function RefreshSettings()
     if not settingsPanel then
         return
@@ -146,7 +84,6 @@ local function RefreshSettings()
         settingsPanel:UpdateControls()
     end
 end
-
 local function PrintMountLinks(collectibleIds)
     local mounts = {}
     for collectibleId in pairs(collectibleIds) do
@@ -164,22 +101,12 @@ local function PrintMountLinks(collectibleIds)
         CHAT_ROUTER:AddSystemMessage(table.concat(links, ", "))
     end
 end
-
--- The list this character's favourites should match: its own when it's on,
--- your normal favourites when it's off.
 local function GetTargetList()
     if character.enabled and normalIsSaved then
         return character.favourites
     end
     return normal.favourites
 end
-
--- Favourites saved somewhere other than the target list: your normal ones and
--- characters' own lists (this one's too, when it's off). Deleted characters
--- don't count, as their lists can never be loaded again.
--- Whether a saved character still exists, so its list can be loaded again. A
--- character list missing this character can't be trusted to say which were
--- deleted; then every saved character of this account counts.
 local function GetCharacterCounter()
     local existing = {}
     for index = 1, GetNumCharacters() do
@@ -195,7 +122,6 @@ local function GetCharacterCounter()
         return entry.account == nil or entry.account == account
     end
 end
-
 local function GetFavouritesSavedElsewhere()
     local counts = GetCharacterCounter()
     local target = GetTargetList()
@@ -214,9 +140,6 @@ local function GetFavouritesSavedElsewhere()
     end
     return saved
 end
-
--- A favourite that isn't saved anywhere (set just before a crash, say) joins
--- your normal favourites, so it's never lost.
 local function SaveUnsavedFavourites(accountFavourites)
     local target = GetTargetList()
     local savedElsewhere = GetFavouritesSavedElsewhere()
@@ -231,13 +154,6 @@ local function SaveUnsavedFavourites(accountFavourites)
         Print("added %s that no character had saved to your normal favourites.", MountCount(added))
     end
 end
-
--- The changes that make the account's favourites match the target list.
--- Additions come first: if the account is ever left with no favourite mounts,
--- the game switches "Random Favorite Mount" over to "Random Mount". Mounts you
--- don't own are left alone, as the game only lets you favourite mounts you own,
--- and so are mounts not yet saved on disk (they're un-starred next session),
--- unless they were taken off in the settings menu.
 local function GetPendingChanges(accountFavourites)
     local target = GetTargetList()
     local changes = {}
@@ -254,22 +170,14 @@ local function GetPendingChanges(accountFavourites)
     end
     return changes
 end
-
--- Reads the account once, saves unsaved favourites, and works out what's left to change.
 local function PlanChanges()
     local accountFavourites = GetAccountFavourites()
     SaveUnsavedFavourites(accountFavourites)
     return GetPendingChanges(accountFavourites)
 end
-
--- Puts this character on "Random Favorite Mount" once the account has
--- favourites: after mounts were added to its list (see WantRandomFavourite),
--- or when the game switched it to "Random Mount" because the account had none
--- (say the last character played had none, or its list was cleared). Any
--- other switch the player made is left alone.
 local function RestoreRandomFavourite()
     if not HasAnyFavouriteMounts() then
-        return -- with no favourites yet (a clean slate, say), once there are some
+        return
     end
     local current = GetRandomMountType(PLAYER)
     if character.switchToRandomFavourite and current ~= RANDOM_MOUNT_TYPE_FAVORITE then
@@ -285,17 +193,9 @@ local function RestoreRandomFavourite()
     character.switchToRandomFavourite = nil
     gameMaySwitchToAny = false
 end
-
--- Mounts added to this character's own list are meant for Random Favorite
--- Mount, so adding one switches the character to it (see
--- RestoreRandomFavourite). A switch the player makes afterwards sticks until
--- the next mount is added.
 local function WantRandomFavourite()
     character.switchToRandomFavourite = true
 end
-
--- Said once per account on each server, at the end of the first swap: what
--- the addon does and where to change it.
 local function Introduce()
     normal.introduced = true
     local opening = "each character has its own favourite mounts for Random Favorite Mount"
@@ -308,21 +208,15 @@ local function Introduce()
         Print("%s. Star the ones you want in Collections. /pcm off brings back your normal favourites.", opening)
     end
 end
-
 local Apply
-
--- After the introduction, chat gets one short line for what the player did,
--- and nothing at login unless something needs them.
 local function Finish(failedCount)
     state = "ready"
     if pendingEnabled ~= nil then
-        -- Turned on or off during the swap: switch now.
         character.enabled = pendingEnabled
         pendingEnabled = nil
         Apply(character.enabled and "on" or "off")
         return
     end
-
     if not normal.introduced then
         Introduce()
     elseif applyReason == "first" then
@@ -344,19 +238,13 @@ local function Finish(failedCount)
     RestoreRandomFavourite()
     RefreshSettings()
 end
-
 local StartApplying
-
 local function Verify()
     if pendingEdit then
-        -- The list was edited during the swap: fresh attempts for the new list.
         pendingEdit = false
         attempts = 0
     end
     local remaining = PlanChanges()
-    -- Forget changes the list no longer wants (it was edited since), so the
-    -- player changing that mount later isn't taken for this addon's change
-    -- coming back. Ones it still wants are sent again if they didn't stick.
     local target = GetTargetList()
     for collectibleId, favourite in pairs(requested) do
         if (target[collectibleId] or false) ~= favourite then
@@ -369,9 +257,6 @@ local function Verify()
         StartApplying(remaining)
     end
 end
-
--- Sends the next change that still needs making. Ones already in place, or that
--- the list no longer wants (it was edited mid-swap), don't use up a turn.
 local function SendNextChange()
     local target = GetTargetList()
     while #queue > 0 do
@@ -386,14 +271,12 @@ local function SendNextChange()
     EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME)
     zo_callLater(Verify, VERIFY_DELAY_MS)
 end
-
 function StartApplying(changes)
     attempts = attempts + 1
     queue = changes
     EVENT_MANAGER:RegisterForUpdate(ADDON_NAME, CHANGE_INTERVAL_MS, SendNextChange)
     SendNextChange()
 end
-
 function Apply(reason)
     state = "swapping"
     requested = {}
@@ -406,7 +289,6 @@ function Apply(reason)
         Finish(0)
     end
 end
-
 local function IsBusy()
     if state ~= "ready" then
         Print("still updating favourite mounts. Try again in a moment.")
@@ -414,15 +296,12 @@ local function IsBusy()
     end
     return false
 end
-
--- Whether this character is on, counting a switch waiting for the swap to end.
 local function IsEnabled()
     if pendingEnabled ~= nil then
         return pendingEnabled
     end
     return character.enabled
 end
-
 local function SetEnabled(enabled)
     if not normalIsSaved then
         Print("still saving your normal favourites. Try again after the UI reload.")
@@ -433,7 +312,6 @@ local function SetEnabled(enabled)
         return
     end
     if state ~= "ready" then
-        -- Mid-swap: keep the switch for when it ends rather than dropping it.
         if enabled == character.enabled then
             pendingEnabled = nil
         else
@@ -446,8 +324,6 @@ local function SetEnabled(enabled)
     character.favourites = character.favourites or {}
     Apply(enabled and "on" or "off")
 end
-
--- Adds your normal favourites to this character's own list.
 local function CopyNormalFavourites()
     if not character.enabled then
         Print("off for %s, so it already uses your normal favourites.", character.name)
@@ -467,7 +343,6 @@ local function CopyNormalFavourites()
         Apply("copy")
     end
 end
-
 local function ShowStatus()
     local list = GetTargetList()
     local count = NonContiguousCount(list)
@@ -481,15 +356,9 @@ local function ShowStatus()
     end
     Print("/pcm on, /pcm off, /pcm copy adds your normal favourites to this character, /pcm clear empties its list, /pcm apply re-applies.")
 end
-
--- Editing this character's list from the settings menu -----------------------
-
 local function CanEditList()
     return normalIsSaved and IsEnabled()
 end
-
--- Puts the edited list on the account: now, or once the current swap has done
--- its checks (see Verify).
 local function ApplyEdit(reason)
     if state == "ready" then
         Apply(reason)
@@ -501,7 +370,6 @@ local function ApplyEdit(reason)
     end
     RefreshSettings()
 end
-
 local function SetFavourite(collectibleId, isFavourite)
     if not collectibleId or not CanEditList() or (character.favourites[collectibleId] or false) == isFavourite then
         return
@@ -513,7 +381,6 @@ local function SetFavourite(collectibleId, isFavourite)
     end
     ApplyEdit("edit")
 end
-
 local function ClearFavourites()
     clearArmed = false
     if not CanEditList() then
@@ -525,7 +392,6 @@ local function ClearFavourites()
     end
     ApplyEdit("clear")
 end
-
 local function OnSlashCommand(arguments)
     local command = zo_strlower(zo_strtrim(arguments))
     if command == "on" then
@@ -548,47 +414,22 @@ local function OnSlashCommand(arguments)
         ShowStatus()
     end
 end
-
--- Previewing a mount from the PC menu ----------------------------------------
-
 local function CanPreview(collectibleId)
     return collectibleId ~= nil and CanCollectibleBePreviewed(collectibleId) and IsCharacterPreviewingAvailable()
 end
-
--- Collections opens on the mount, which previews it there.
 local function PreviewMount(collectibleId)
     if CanPreview(collectibleId) then
         COLLECTIONS_BOOK_SINGLETON:BrowseToCollectible(collectibleId)
     end
 end
-
--- Settings menu --------------------------------------------------------------
--- Console, and PC without LibAddonMenu-2.0, use LibHarvensAddonSettings: a
--- Mounts entry that opens the mount list (below), Clear all, and the on/off
--- switch. PC uses LibAddonMenu-2.0: a mount picker with Add, Remove and
--- Preview next to this character's list, Clear all, and the switch.
---
--- On console this addon opens no game dialogs and previews nothing. A game
--- dialog opened by an addon taints the buttons all game dialogs share, and the
--- console's add-on browser then can't install or update add-ons until the UI
--- reloads. Previewing a collectible is closed to addons (PreviewCollectible is
--- private).
-
 local PICK_A_MOUNT = "Choose a mount"
--- Clear all on console needs a second press within this long.
 local CLEAR_CONFIRM_MS = 5000
-
--- The PC picker's entries, and the mount behind each one
 local pickerMounts = {}
 local pickerNames = {}
 local lamChoices = {}
-
--- An owned mount that Collections shows (it hides a few in every case).
 local function IsListedMount(collectibleId)
     return IsCollectibleUnlocked(collectibleId) and GetCollectibleHideMode(collectibleId) ~= COLLECTIBLE_HIDE_MODE_ALWAYS
 end
-
--- Owned mounts, sorted by name.
 local function GetOwnedMounts()
     local mounts = {}
     for index = 1, GetTotalCollectiblesByCategoryType(MOUNT) do
@@ -600,8 +441,6 @@ local function GetOwnedMounts()
     table.sort(mounts, function(a, b) return MountName(a) < MountName(b) end)
     return mounts
 end
-
--- Builds the PC picker: every owned mount by name, after a "choose" entry.
 local function BuildPicker()
     local entries = { PICK_A_MOUNT }
     local seen = {}
@@ -618,8 +457,6 @@ local function BuildPicker()
     end
     return entries
 end
-
--- This character's mounts sorted by name, and how many.
 local function GetListedMounts()
     local mounts = {}
     for collectibleId in pairs(character.favourites) do
@@ -628,13 +465,10 @@ local function GetListedMounts()
     table.sort(mounts, function(a, b) return MountName(a) < MountName(b) end)
     return mounts, #mounts
 end
-
 local function GetListTitle()
     local _, count = GetListedMounts()
     return string.format("%s's favourite mounts: %d", character.name, count)
 end
-
--- One line, for the gamepad's info panel.
 local function GetListText()
     local mounts, count = GetListedMounts()
     local names = {}
@@ -652,8 +486,6 @@ local function GetListText()
     end
     return string.format("%s's favourites: %s", character.name, list)
 end
-
--- One mount per line with its icon, for the keyboard menu.
 local function GetListLines()
     local mounts, count = GetListedMounts()
     if count == 0 then
@@ -665,29 +497,22 @@ local function GetListLines()
     end
     return table.concat(lines, "\n")
 end
-
 local function GetActionTooltip(action)
     if not selectedMount then
         return "Pick a mount first."
     end
     return string.format(action, MountName(selectedMount), character.name)
 end
-
 local function CannotAdd()
     return not CanEditList() or not selectedMount or character.favourites[selectedMount] == true
 end
-
 local function CannotRemove()
     return not CanEditList() or not selectedMount or not character.favourites[selectedMount]
 end
-
 local function CannotClear()
     return not CanEditList() or next(character.favourites) == nil
 end
-
--- Console Clear all: the first press asks for a second, which clears.
 local clearPresses = 0
-
 local function PressClearAll()
     if CannotClear() then
         clearArmed = false
@@ -708,24 +533,9 @@ local function PressClearAll()
     end, CLEAR_CONFIRM_MS)
     RefreshSettings()
 end
-
--- Console mount list ----------------------------------------------------------
--- Every mount you own in the right-hand panel: this character's favourites at
--- the top, then all of them grouped as Collections groups them. Favourites
--- carry Collections' star, so adding or removing one leaves every mount
--- where it is and the cursor on its row. X (A on Xbox) adds or removes a
--- favourite and Back returns to the menu. It's the game's own list screen;
--- PerCharacterMounts.xml puts it on the right.
-
 local MOUNT_LIST_SCENE = "PerCharacterMountsGamepad"
--- Collections' own row, with room for its favourite star.
 local MOUNT_ROW = "ZO_GamepadSubMenuEntryTemplateWithStatus"
-local mountList -- created the first time it's opened
-
--- Owned mounts in the game's collection categories, in Collections' order.
--- Read from the game's collection functions directly: its collection data
--- object rebuilds shared game data when called, and addon code shouldn't
--- set that off.
+local mountList
 local function GetMountGroups()
     local groups, byCategory, sortKeys = {}, {}, {}
     for index = 1, GetTotalCollectiblesByCategoryType(MOUNT) do
@@ -758,7 +568,6 @@ local function GetMountGroups()
         end
         return a.subcategoryIndex < b.subcategoryIndex
     end)
-    -- Collections' order within a category, without its favourites first.
     local function Compare(a, b)
         local keyA, keyB = sortKeys[a], sortKeys[b]
         if keyA[1] ~= keyB[1] then
@@ -773,10 +582,8 @@ local function GetMountGroups()
     end
     return groups
 end
-
 local function CreateMountList()
     local MountList = ZO_Gamepad_ParametricList_Screen:Subclass()
-
     function MountList:Initialize(control)
         local scene = ZO_Scene:New(MOUNT_LIST_SCENE, SCENE_MANAGER)
         ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, true, scene)
@@ -789,21 +596,17 @@ local function CreateMountList()
         scene:AddFragment(STOP_MOVEMENT_FRAGMENT)
         self.headerData = { data1HeaderText = GetString(SI_COLLECTIONS_FAVORITES_CATEGORY_HEADER) }
     end
-
     function MountList:SetupList(list)
         list:AddDataTemplate(MOUNT_ROW, ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction)
         list:AddDataTemplateWithHeader(MOUNT_ROW, ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
     end
-
     function MountList:GetSelectedMount()
         local data = self:GetMainList():GetTargetData()
         return data and data.collectibleId
     end
-
     function MountList:InitializeKeybindStripDescriptors()
         self.keybindStripDescriptor = {
             alignment = KEYBIND_STRIP_ALIGN_LEFT,
-            -- X on PlayStation, A on Xbox
             {
                 name = function()
                     if character.favourites[self:GetSelectedMount()] then
@@ -830,7 +633,6 @@ local function CreateMountList()
         }
         ZO_Gamepad_AddBackNavigationKeybindDescriptorsWithSound(self.keybindStripDescriptor, GAME_NAVIGATION_TYPE_BUTTON)
     end
-
     function MountList:PerformUpdate()
         self.dirty = false
         local list = self:GetMainList()
@@ -853,7 +655,7 @@ local function CreateMountList()
                 entry:SetIconTintOnSelection(true)
                 entry.collectibleId = collectibleId
                 entry.inFavourites = inFavourites
-                entry.isFavorite = character.favourites[collectibleId] == true -- Collections' star
+                entry.isFavorite = character.favourites[collectibleId] == true
                 if index == 1 then
                     entry:SetHeader(group.name)
                     list:AddEntryWithHeader(MOUNT_ROW, entry)
@@ -867,8 +669,6 @@ local function CreateMountList()
             end
         end
         list:Commit()
-        -- After X the cursor stays on the same row, or on the one that
-        -- took its place when a favourite left the top section.
         if focus then
             list:SetSelectedIndexWithoutAnimation(focusRow or math.min(focus.index, row))
             self.focus = nil
@@ -878,13 +678,10 @@ local function CreateMountList()
         ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
         self:RefreshKeybinds()
     end
-
     return MountList:New(PerCharacterMountsGamepad)
 end
-
 local function OpenMountList()
     if not IsInGamepadPreferredMode() then
-        -- Keyboard: Collections, where mounts are starred and previewed.
         local collectibleId = GetListedMounts()[1] or GetOwnedMounts()[1]
         if collectibleId then
             COLLECTIONS_BOOK_SINGLETON:BrowseToCollectible(collectibleId)
@@ -895,8 +692,6 @@ local function OpenMountList()
     mountList.dirty = true
     SCENE_MANAGER:Push(MOUNT_LIST_SCENE)
 end
-
--- Console and gamepad: each row's tooltip is shown in the panel on the right.
 local function CreateHarvensSettings()
     local LHAS = LibHarvensAddonSettings
     settingsPanel = LHAS:AddAddon("Mount Shuffle", { allowRefresh = true })
@@ -932,8 +727,6 @@ local function CreateHarvensSettings()
         },
     })
 end
-
--- PC keyboard: the list sits on the right of the picker.
 local function CreateLamSettings()
     local LAM = LibAddonMenu2
     settingsUsesLam = true
@@ -1003,15 +796,12 @@ local function CreateLamSettings()
             default = true,
         },
     })
-    -- Mounts you get mid-session show up the next time the menu opens.
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
         if panel == settingsPanel and PerCharacterMountsPicker then
             PerCharacterMountsPicker:UpdateChoices(BuildPicker())
         end
     end)
 end
-
--- Fills the keyboard picker before the menu is first opened.
 local function FillLamPicker()
     if settingsUsesLam then
         for index, name in ipairs(BuildPicker()) do
@@ -1019,7 +809,6 @@ local function FillLamPicker()
         end
     end
 end
-
 local function CreateSettingsPanel()
     local isConsole = IsConsoleUI and IsConsoleUI()
     if LibHarvensAddonSettings and (isConsole or not LibAddonMenu2) then
@@ -1028,7 +817,6 @@ local function CreateSettingsPanel()
         CreateLamSettings()
     end
 end
-
 local function Start()
     local reason = "login"
     if character.isNew then
@@ -1039,9 +827,6 @@ local function Start()
     character.isNew = nil
     Apply(reason)
 end
-
--- Without a UI reload, carry on anyway: the normal favourites are kept in
--- memory and saved when you log out.
 local function StartWithoutReload()
     if normalIsSaved then
         return
@@ -1052,31 +837,24 @@ local function StartWithoutReload()
     end
     Start()
 end
-
 local function ReloadToSaveNormal()
     if not pcall(ReloadUI, "ingame") then
         StartWithoutReload()
     end
 end
-
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED)
     FillLamPicker()
     local accountFavourites = GetAccountFavourites()
     if not normal then
-        -- First run on this account: what's favourited now is your normal list.
         normal = { favourites = accountFavourites, timestamp = GetTimeStamp() }
         normals[GetDisplayName()] = normal
     end
-    -- Logging in with no favourite mounts on the account makes the game switch
-    -- "Random Favorite Mount" to "Random Mount" (see Finish).
     gameMaySwitchToAny = not HasAnyFavouriteMounts()
     if character.randomMountType == nil then
         character.randomMountType = GetRandomMountType(PLAYER)
     end
     if not normalIsSaved then
-        -- ESO only writes saved data on logout or a UI reload. Reload once now so
-        -- the normal favourites are safely stored before any clean slate.
         Print("reloading the UI once to save your current favourite mounts.")
         state = "ready"
         zo_callLater(ReloadToSaveNormal, RELOAD_DELAY_MS)
@@ -1085,7 +863,6 @@ local function OnPlayerActivated()
     end
     Start()
 end
-
 local function OnCollectibleUserFlagsUpdated(_, collectibleId, _, newFlags)
     if state == "loading" or GetCollectibleCategoryType(collectibleId) ~= MOUNT then
         return
@@ -1096,9 +873,6 @@ local function OnCollectibleUserFlagsUpdated(_, collectibleId, _, newFlags)
     if not changed then
         return
     end
-    -- While swapping, only take changes the player made: to a mount this addon
-    -- isn't touching, or favouriting one it's removing. Anything else is this
-    -- addon's own change coming back (or the server undoing it).
     local asked = requested[collectibleId]
     if state == "ready" or asked == nil or (isFavourite and asked == false) then
         local target = GetTargetList()
@@ -1114,28 +888,21 @@ local function OnCollectibleUserFlagsUpdated(_, collectibleId, _, newFlags)
         end
     end
 end
-
 local function OnRandomMountSettingChanged(_, playerRandomMountType)
     randomFavouriteSent = false
-    -- A switch to "Random Mount" while the account has no favourites (or one
-    -- arriving mid-swap after such a login) is the game's doing, not the
-    -- player's; RestoreRandomFavourite undoes it.
     if playerRandomMountType == RANDOM_MOUNT_TYPE_ANY
         and (not HasAnyFavouriteMounts() or (state ~= "ready" and gameMaySwitchToAny)) then
         gameMaySwitchToAny = true
         return
     end
     character.randomMountType = playerRandomMountType
-    character.switchToRandomFavourite = nil -- the player's choice wins over one still waiting
+    character.switchToRandomFavourite = nil
 end
-
 local function OnAddOnLoaded(_, addonName)
     if addonName ~= ADDON_NAME then
         return
     end
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
-
-    -- Saved per server, then per character ID so renamed characters keep theirs.
     PerCharacterMounts_SV = PerCharacterMounts_SV or {}
     local world = GetWorldName()
     PerCharacterMounts_SV[world] = PerCharacterMounts_SV[world] or {}
@@ -1146,28 +913,21 @@ local function OnAddOnLoaded(_, addonName)
     character.name = GetUnitName("player")
     character.account = GetDisplayName()
     if character.enabled == nil then
-        -- New character, or one saved by 1.2.0 or earlier: on, from a clean slate.
         character.enabled = true
         character.favourites = {}
         character.isNew = true
     elseif not character.enabled and (character.revision or 1) < 2 then
-        -- 1.3.0 and 1.3.1 dropped a switch back on made during a swap, which
-        -- could leave a character off by mistake. Turn it on, keeping its list.
         character.enabled = true
         turnedBackOn = true
     end
     if (character.revision or 1) < 3 and character.enabled and next(character.favourites or {}) ~= nil then
-        -- Before 1.4.3, adding mounts didn't switch on Random Favorite Mount.
         WantRandomFavourite()
     end
     character.revision = DATA_REVISION
-
-    -- Normal favourites, one list per account on each server. They start as
-    -- the favourites you had when the addon first ran (its backup in 1.2.0).
     PerCharacterMounts_Backup = PerCharacterMounts_Backup or {}
     normals = PerCharacterMounts_Backup[world] or {}
     if normals.favourites then
-        normals = { [GetDisplayName()] = normals } -- 1.1.0 kept a single one per server
+        normals = { [GetDisplayName()] = normals }
     end
     PerCharacterMounts_Backup[world] = normals
     normal = normals[GetDisplayName()]
@@ -1185,12 +945,10 @@ local function OnAddOnLoaded(_, addonName)
             end
         end
     end
-
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_COLLECTIBLE_USER_FLAGS_UPDATED, OnCollectibleUserFlagsUpdated)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_RANDOM_MOUNT_SETTING_CHANGED, OnRandomMountSettingChanged)
     SLASH_COMMANDS["/pcm"] = OnSlashCommand
     CreateSettingsPanel()
 end
-
 EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

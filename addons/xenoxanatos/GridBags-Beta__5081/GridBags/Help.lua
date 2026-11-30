@@ -1,6 +1,7 @@
+local GridBags = GridBags
 -- Help is attached only to GridBags controls, never native inventory slot handlers.
-GridBagsHelp = {}
-local H = GridBagsHelp
+GridBags.Help = {}
+local H = GridBags.Help
 H.text = {
     ["Gather ingredients..."]="Choose a learned recipe and review its ingredient needs, available stock and named source deliveries. Confirm selected transfers first. No crafting is triggered.",
     ["Recipe holds..."]="Open recipe requests to release their ingredient holds after crafting. Releasing a hold does not cancel previously approved deliveries; cancel those in the planner if unwanted.",
@@ -23,6 +24,7 @@ H.text = {
     ["Deposit currency"]="Open ESO's native gold deposit dialog. Automatic gold is skipped for this bank opening to avoid competing with your manual transfer.",
     ["Withdraw currency"]="Open ESO's native gold withdrawal dialog. Automatic gold is skipped for this bank opening to avoid competing with your manual transfer.",
     ["Locked"]="Lock the grid window's position. Unlock to move it by its header; inventory and bank layouts remember separate positions.",
+    ["Start / Continue transfers"]="Refresh the personal bank queue using current items and space. New plans still need their normal approval. Skipped stacks stay skipped for this visit.",
     ["Crafting / material rules"]="Inspect each character's profession skills and recipe scan, assign crafting roles, or create blanket material routes and gatherer clearing rules.",
     ["Profiles..."]="Assign general crafting, learning, research and overflow roles. Per-profession roles in Crafting can override these general defaults.",
     ["Frequency"]="Choose whether the fixed gold deposit is eligible each bank visit or once per UTC reset day. No transfer occurs while offline.",
@@ -30,7 +32,7 @@ H.text = {
     ["Gold rules..."]="Open gold policy settings. Item and currency transfers are serialized so they do not compete for the same banking operation.",
     ["Skip this visit"]="Skip this gold proposal for the current bank opening. The saved policy can propose again at a later eligible visit.",
     ["Planner"]="Create and edit item routes. Mark an item with P, choose a destination and approval policy, then visit a personal bank.",
-    ["Mark items: off"]="Show a P planning button on items. Planning a snapshot item does not move it; the source character must visit a banker.",
+    ["Mark items: off"]="Show P to plan deliveries and S to mark live backpack stacks for vendor review. Snapshot deliveries still require the source character to visit a banker.",
     ["Log"]="View transfer results and failure reasons. Open Deliveries here to track pending, banked and completed item routes.",
     ["Deliveries"]="Track saved item deliveries across characters. Filter by item, source/destination character or delivery stage. Viewing does not move or approve items.",
     ["Preview"]="Simulate the current character's next bank visit without moving items, reserving stock or spending approval allowances. Capacity is tentative away from a banker.",

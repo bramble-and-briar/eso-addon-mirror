@@ -1,5 +1,6 @@
-GridBagsLayout = {}
-local L = GridBagsLayout
+local GridBags = GridBags
+GridBags.Layout = {}
+local L = GridBags.Layout
 
 function L:Get(mode)
     local saved = self.owner.saved

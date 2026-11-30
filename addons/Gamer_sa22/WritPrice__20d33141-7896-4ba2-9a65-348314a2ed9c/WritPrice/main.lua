@@ -22,20 +22,20 @@ local function SplitMasterWritLink(item_link,indexToGet)
 		local index = select(indexToGet,ZO_LinkHandler_ParseLink(item_link))
 		return tonumber(index)
 	end
-  local ParsedLink = { ZO_LinkHandler_ParseLink(item_link) } 
-  return {
-	writ1 = tonumber(ParsedLink[10]), -- glyphId, writId, ProvisioningItemId, AlchemySolvent
-	writ2 = tonumber(ParsedLink[11]), -- glyphLvl, AlchemyEffect1
-	writ3 = tonumber(ParsedLink[12]), -- itemQuality, AlchemyEffect2
-	--writ4 = tonumber(ParsedLink[13]), -- AlchemyEffect3
-	writ5 = tonumber(ParsedLink[14]), -- traitItemIndex - smithing
-	writ6 = tonumber(ParsedLink[15]), -- itemStyleId - smithing
-  }
+	local ParsedLink = { ZO_LinkHandler_ParseLink(item_link) }
+	return {
+		writ1 = tonumber(ParsedLink[10]), -- glyphId, writId, ProvisioningItemId, AlchemySolvent
+		writ2 = tonumber(ParsedLink[11]), -- glyphLvl, AlchemyEffect1
+		writ3 = tonumber(ParsedLink[12]), -- itemQuality, AlchemyEffect2
+		--writ4 = tonumber(ParsedLink[13]), -- AlchemyEffect3
+		writ5 = tonumber(ParsedLink[14]), -- traitItemIndex - smithing
+		writ6 = tonumber(ParsedLink[15]), -- itemStyleId - smithing
+	}
 end
 
 
 local function GetMatPriceFromLink(mat_link, ct)
-	local mat={} 
+	local mat={}
 	mat.price = TSCPriceDataAPI:GetPrice(mat_link) --LibPrice.ItemLinkToPriceGold(mat_link, "ttc") -- console libPrice is broken right now. this is for pc tests
 	if not mat.price then
 		mat.price = 0
@@ -65,15 +65,15 @@ local function GetTotalOfMatList(matList)
 			total = total + mat.total
 		end
 	end
-  return total, missing
+	return total, missing
 end
 
 local baseMatId={hvy=64489,mid=64504,lgt=64506,wood=64502,jwy=135146}
 
--- [number]		   		Id it has in master writ
--- craftingSkillType 	Golbal Crafting type used it know improvment mats
+-- [number]				Id it has in master writ
+-- craftingSkillType	Golbal Crafting type used it know improvment mats
 -- matId				ItemId of the matiral used to inital craft
--- matCount 			How much of that matiral is needed
+-- matCount				How much of that matiral is needed
 -- motifPage			What Motif Chapter pasg it uses
 local SmithingItemData = {
 	[18] = {
@@ -111,13 +111,13 @@ local SmithingItemData = {
 		matId = baseMatId.lgt,
 		matCount = 13,
 		motifPage = ITEM_STYLE_CHAPTER_BELTS,
-	},	
+	},
 	[31] = {
 		craftingSkillType = CRAFTING_TYPE_CLOTHIER,
 		matId = baseMatId.lgt,
 		matCount = 14,
 		motifPage = ITEM_STYLE_CHAPTER_LEGS,
-	},	
+	},
 	[32] = {
 		craftingSkillType = CRAFTING_TYPE_CLOTHIER,
 		matId = baseMatId.lgt,
@@ -135,7 +135,7 @@ local SmithingItemData = {
 		matId = baseMatId.mid,
 		matCount = 13,
 		motifPage = ITEM_STYLE_CHAPTER_HELMETS,
-	},	
+	},
 	[37] = {
 		craftingSkillType = CRAFTING_TYPE_CLOTHIER,
 		matId = baseMatId.mid,
@@ -153,13 +153,13 @@ local SmithingItemData = {
 		matId = baseMatId.mid,
 		matCount = 13,
 		motifPage = ITEM_STYLE_CHAPTER_BELTS,
-	},	
+	},
 	[40] = {
 		craftingSkillType = CRAFTING_TYPE_CLOTHIER,
 		matId = baseMatId.mid,
 		matCount = 14,
 		motifPage = ITEM_STYLE_CHAPTER_LEGS,
-	},	
+	},
 	[41] = {
 		craftingSkillType = CRAFTING_TYPE_CLOTHIER,
 		matId = baseMatId.mid,
@@ -213,7 +213,7 @@ local SmithingItemData = {
 		matId = baseMatId.hvy,
 		matCount = 13,
 		motifPage = ITEM_STYLE_CHAPTER_GLOVES,
-	},	
+	},
 	[53] = {
 		craftingSkillType = CRAFTING_TYPE_BLACKSMITHING,
 		matId = baseMatId.hvy,
@@ -231,7 +231,7 @@ local SmithingItemData = {
 		matId = baseMatId.hvy,
 		matCount = 11,
 		motifPage = ITEM_STYLE_CHAPTER_SWORDS,
-	},	
+	},
 	[62] = {
 		craftingSkillType = CRAFTING_TYPE_BLACKSMITHING,
 		matId = baseMatId.hvy,
@@ -311,11 +311,11 @@ local function GetSmithingMats(writLink)
 	-- Base material (Rubedite, Platinum, etc)
 	table.insert(materialList, GetMatPriceFromLink(itemIdToLink(itemData.matId), itemData.matCount))
 	-- Trait material (Malachite, Fortified Nirncrux, etc)
-	table.insert(materialList, GetMatPriceFromLink(GetSmithingTraitItemLink(fields.writ5 + 1, LINK_STYLE_BRACKETS)))	
-	
-	-- Check if the Writ has a style, jewelry dosen't 		
+	table.insert(materialList, GetMatPriceFromLink(GetSmithingTraitItemLink(fields.writ5 + 1, LINK_STYLE_BRACKETS)))
+
+	-- Check if the Writ has a style, jewelry dosen't
 	if 0 < itemStyleId then
-		-- Using LibCharacterKnowledge to get motif data and to get the itemId for the motif, 
+		-- Using LibCharacterKnowledge to get motif data and to get the itemId for the motif,
 		local motifItemData = LCK.GetMotifItemsFromStyle(itemStyleId)
 		local motifItemId = motifItemData.chapters[itemData.motifPage] or motifItemData.books[1]
 		-- Style material (bone, nickel, malachite, etc)
@@ -330,7 +330,7 @@ local function GetSmithingMats(writLink)
 			end
 		end
 	end
-	
+
 	-- Add Improvement Mats to materialList
 	local itemQuality = fields.writ3
 	local itemSkillType=itemData.craftingSkillType
@@ -361,7 +361,7 @@ end
 local function GetProvisioningMats(writLink)
 	local materialList = {}
 	local itemLink = itemIdToLink(LCK.GetSourceItemIdFromResultItem(SplitMasterWritLink(writLink,10)))
-	if SavedVars.ExtraInToolTip and LCK.GetItemKnowledgeForCharacter(itemLink) == LCK.KNOWLEDGE_UNKNOWN then 
+	if SavedVars.ExtraInToolTip and LCK.GetItemKnowledgeForCharacter(itemLink) == LCK.KNOWLEDGE_UNKNOWN then
 		local recipe = GetMatPriceFromLink(itemLink)
 		-- Only add if we know the price no need to display "Recipe: 0"
 		if not recipe.unknownPrice then
@@ -409,18 +409,18 @@ local function CombineAndFormatForGold(text, amount)
 end
 
 local function MaterialsTooltipText(materialList, buyCost, vouchers)
-	
+
 	local tableOfTextForTooltip ={}
-	local totalCost = 0	
+	local totalCost = 0
 	-- gets and the material cost to the table for tooltip
-	local materialCost, materialsUnknown = GetTotalOfMatList(materialList)	
+	local materialCost, materialsUnknown = GetTotalOfMatList(materialList)
 	totalCost = totalCost + materialCost
 	tableOfTextForTooltip.materialCost = CombineAndFormatForGold("Mats", materialCost)
-	
+
 	if materialList.extra then -- for missing Motif and recipes ( can do extra.link if needed )
 		tableOfTextForTooltip.extraCost = CombineAndFormatForGold(materialList.extra.text, materialList.extra.total)
 	end
-	
+
 	if buyCost then -- only show when its a master writ we have to buy
 		totalCost = totalCost + buyCost
 		tableOfTextForTooltip.buyCost = CombineAndFormatForGold("Buy", buyCost)
@@ -432,9 +432,11 @@ local function MaterialsTooltipText(materialList, buyCost, vouchers)
 		else
 			goldToVoucher = "|c"..SavedVars.ColorBad..CombineAndFormatForGold("G : V", goldToVoucher).."|r"
 		end
+	else
+		goldToVoucher = CombineAndFormatForGold("G : V", goldToVoucher)
 	end
 	tableOfTextForTooltip.goldToVoucher = goldToVoucher
-	
+
 	if materialsUnknown ~= "" then -- show if there was a material with it's price missing
 		tableOfTextForTooltip.materialsUnknown = "Price Missing: "..materialsUnknown
 	end
@@ -461,7 +463,7 @@ end
 local function MakeTextForToolTip(control, item_link, cost, style)
 	-- Ensure that we only try to run on master writs
 	if ITEMTYPE_MASTER_WRIT ~= GetItemLinkItemType(item_link) then return end
-	
+
 	-- Get Info from writ and put matirals into table contains {price, count, link, unknownPrice, total}
 	local matTable = TEXTURE_TO_FUNCTION[GetItemLinkInfo(item_link)]
 	if matTable then matTable = matTable(item_link) end
@@ -510,52 +512,52 @@ local function SetupToolTipHooks()
 end
 
 local function SetupSettings()
- 	local options = {
-        allowDefaults = true, 
-        allowRefresh = false, 
-    }
-    local settings = LHAS:AddAddon(WritPrice.name,options)
-    if not settings then return end
-	
+	local options = {
+		allowDefaults = true,
+		allowRefresh = false,
+	}
+	local settings = LHAS:AddAddon(WritPrice.name,options)
+	if not settings then return end
+
 	settings:AddSetting({
-        type = LHAS.ST_CHECKBOX,
-        label = "Extra in ToolTip", 
+		type = LHAS.ST_CHECKBOX,
+		label = "Extra in ToolTip",
 		tooltip = "Shows the price of missing Motif / Recipe in tooltip",
-		default = DefaultVars.ExtraInToolTip, 
-        setFunction = function(value)
-           SavedVars.ExtraInToolTip = value
-        end,
-        getFunction = function()
-            return SavedVars.ExtraInToolTip
-        end,
-    })
+		default = DefaultVars.ExtraInToolTip,
+		setFunction = function(value)
+		   SavedVars.ExtraInToolTip = value
+		end,
+		getFunction = function()
+			return SavedVars.ExtraInToolTip
+		end,
+	})
 	settings:AddSetting({
-        type = LHAS.ST_CHECKBOX,
-        label = "Color G to V?", 
+		type = LHAS.ST_CHECKBOX,
+		label = "Color G to V?",
 		tooltip = "Applys color to G to V so you know if good at a glance",
-		default = DefaultVars.ColorBelowNumber, 
-        setFunction = function(value)
-           SavedVars.ColorBelowNumber = value
-        end,
-        getFunction = function()
-            return SavedVars.ColorBelowNumber
-        end,
-    })
+		default = DefaultVars.ColorBelowNumber,
+		setFunction = function(value)
+		   SavedVars.ColorBelowNumber = value
+		end,
+		getFunction = function()
+			return SavedVars.ColorBelowNumber
+		end,
+	})
 	 settings:AddSetting({
-        type = LHAS.ST_SLIDER,
-        label = "Below This is Good",
+		type = LHAS.ST_SLIDER,
+		label = "Below This is Good",
 		tooltip = "Default: "..DefaultVars.ColorNumber,
-		default = DefaultVars.ColorNumber, 
-        setFunction = function(value)
-           SavedVars.ColorNumber = value
-        end,
-        getFunction = function()
-            return SavedVars.ColorNumber
-        end,
-        min = 100,
-        max = 2000,
-        step = 100
-    })	
+		default = DefaultVars.ColorNumber,
+		setFunction = function(value)
+		   SavedVars.ColorNumber = value
+		end,
+		getFunction = function()
+			return SavedVars.ColorNumber
+		end,
+		min = 100,
+		max = 2000,
+		step = 100
+	})
 	settings:AddSetting({
 		type = LHAS.ST_COLOR,
 		label = "Good Color",
@@ -581,8 +583,8 @@ local function SetupSettings()
 		end
 	})
 	settings:AddSetting({
-        type = LHAS.ST_BUTTON,
-        label = "Submit Feedback / Request",
+		type = LHAS.ST_BUTTON,
+		label = "Submit Feedback / Request",
 		tooltip = "link to a form where you can leave feedback or even leave a request",
 		buttonText = "Open URL",
 		clickHandler = function(control, button)
@@ -601,7 +603,6 @@ local function OnAddOnLoaded(event, addonName)
 		if not SavedVars.ColorBad then SavedVars.ColorBad = DefaultVars.ColorBad end
 		SetupSettings()
 		SetupToolTipHooks()
-		
 	end
 end
 

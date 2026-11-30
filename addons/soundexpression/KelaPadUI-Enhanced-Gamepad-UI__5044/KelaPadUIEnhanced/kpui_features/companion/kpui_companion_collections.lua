@@ -11,18 +11,18 @@ local COMPANION_SNAPSHOT_VERSION = 1
 local COMPANION_TOOLTIP_STYLE = "companionCollectionsSection"
 
 local function GetCompanionSnapshotStore()
-    if type(kpuiSavedVariables) ~= "table" then
-        kpuiSavedVariables = {}
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
+        KelaPadUIEnhanced_SV = {}
     end
 
-    local snapshots = kpuiSavedVariables.companionSnapshots
+    local snapshots = KelaPadUIEnhanced_SV.companionSnapshots
     if type(snapshots) ~= "table" then
         snapshots = {
             version = COMPANION_SNAPSHOT_VERSION,
             builds = {},
             rapport = {},
         }
-        kpuiSavedVariables.companionSnapshots = snapshots
+        KelaPadUIEnhanced_SV.companionSnapshots = snapshots
     end
 
     if type(snapshots.builds) ~= "table" then
@@ -312,7 +312,7 @@ local function FormatGearLine(equipSlot, itemLink)
     end
 
     local quality = GetItemLinkDisplayQuality(itemLink) or ITEM_DISPLAY_QUALITY_NORMAL
-    local qualityColor = GetItemQualityColor(quality) or kpuiConst.Colors.COLOR_WHITE
+    local qualityColor = GetItemQualityColor(quality) or KelaPadUI.Const.Colors.COLOR_WHITE
     local cleanName = zo_strformat(SI_TOOLTIP_ITEM_NAME, name)
     local formattedName = qualityColor:Colorize(cleanName)
 
@@ -353,21 +353,21 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
 
     -- Add the line to tell if the companion is active or not
     if isActive then
-        section:AddLine(kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_COMPANION_TOOLTIP_ACTIVE)))
+        section:AddLine(KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_COMPANION_TOOLTIP_ACTIVE)))
     end
 
     -- Add Companion Level
     if display and display.level then
         if display.isMaxLevel or display.xpTotal == 0 then
-            section:AddLine(kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(zo_strformat(
+            section:AddLine(KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(zo_strformat(
                 GetString(KELA_COMPANION_TOOLTIP_LEVEL_MAX), display.level
             )))
         elseif display.xp ~= nil and display.xpTotal ~= nil then
             section:AddLine(zo_strformat(
                 GetString(KELA_COMPANION_TOOLTIP_LEVEL_XP),
                 display.level,
-                KelaLocalizedFormatNumber(display.xp),
-                KelaLocalizedFormatNumber(display.xpTotal)
+                KelaPadUI.LocalizedFormatNumber(display.xp),
+                KelaPadUI.LocalizedFormatNumber(display.xpTotal)
             ))
         else
             section:AddLine(zo_strformat(GetString(KELA_COMPANION_TOOLTIP_LEVEL), display.level))
@@ -384,14 +384,14 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
             local rapportDetailsLine = zo_strformat(
                 GetString(KELA_COMPANION_TOOLTIP_RAPPORT),
                 rapportLevel,
-                KelaLocalizedFormatNumber(rapportValue),
-                KelaLocalizedFormatNumber(maxRapport),
+                KelaPadUI.LocalizedFormatNumber(rapportValue),
+                KelaPadUI.LocalizedFormatNumber(maxRapport),
                 percent,
                 rapportTier
             )
 
             if rapportLevel > 6 then
-                rapportDetailsLine = kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(rapportDetailsLine)
+                rapportDetailsLine = KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(rapportDetailsLine)
             end
 
             section:AddLine(rapportDetailsLine)
@@ -399,7 +399,7 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
             section:AddLine(zo_strformat(GetString(KELA_COMPANION_TOOLTIP_RAPPORT_LEVEL), rapportLevel, rapportTier))
         end
     else
-        section:AddLine(kpuiConst.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_RAPPORT_MISSING)))
+        section:AddLine(KelaPadUI.Const.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_RAPPORT_MISSING)))
     end
 
     -- Add the Perk section
@@ -454,14 +454,14 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
     -- If companion info was not recorded, display a note
     if hasBuild then
         -- if not rapportTier then
-        --     section:AddLine(kpuiConst.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_RAPPORT_MISSING)))
+        --     section:AddLine(KelaPadUI.Const.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_RAPPORT_MISSING)))
         -- end
 
         if not isActive then
-            section:AddLine(kpuiConst.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_CACHED)))
+            section:AddLine(KelaPadUI.Const.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_CACHED)))
         end
     elseif not isActive then
-        section:AddLine(kpuiConst.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_SUMMON)))
+        section:AddLine(KelaPadUI.Const.Colors.COLOR_OFF_WHITE:Colorize(GetString(KELA_COMPANION_TOOLTIP_SUMMON)))
     end
 
     if section:HasControls() then
@@ -588,7 +588,7 @@ end
 
 local companionCollectionsInitialized = false
 
-function KelaSetupCompanionCollections()
+function KelaPadUI.SetupCompanionCollections()
     if companionCollectionsInitialized then
         return
     end

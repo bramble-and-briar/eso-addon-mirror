@@ -238,12 +238,11 @@ function N.extraAction(I,e,kind,notice)
    else GAMEPAD_QUICKSLOT:SetItemToQuickslot(e.bag,e.slot);SCENE_MANAGER:Push('gamepad_quickslot') end
   elseif kind=='Retrieve' then
    if e.bag~=BAG_VIRTUAL then error('Not a craft bag item') end
-   ZO_TryMoveToInventoryFromBagAndSlot(e.bag,e.slot)
+   -- Never invoke the native transfer dialog from add-on code: its callback uses private PickupInventoryItem.
+   notice('Retrieve uses the OnePack quantity selector. R2 opens native inventory.')
   elseif kind=='Stow' then
    if not N.canStow(e) then error('Cannot stow this item') end
-   local data=SHARED_INVENTORY:GenerateSingleSlotData(e.bag,e.slot)
-   if not data then error('Item data unavailable') end
-   if data.isGemmable then ZO_Dialogs_ShowPlatformDialog('CONFIRM_STOW_GEMIFIABLE',{sourceBagId=e.bag,sourceSlotIndex=e.slot}) else transfer(e,BAG_VIRTUAL) end
+   notice('Stow uses the OnePack secure transfer. R2 opens native inventory.')
   elseif kind=='Bind' then
    if s(ZO_InventorySlot_WillItemBecomeBoundOnEquip,e.bag,e.slot)~=true then error('Binding unavailable') end
    ZO_Dialogs_ShowPlatformDialog('CONFIRM_BIND_ITEM',{onAcceptCallback=function()

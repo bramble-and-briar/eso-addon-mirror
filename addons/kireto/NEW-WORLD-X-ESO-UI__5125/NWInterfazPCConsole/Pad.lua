@@ -99,6 +99,10 @@ local function Containers()
         if EQ.mundusSlots and EQ.mundus and not EQ.mundus:IsHidden() then
             list[#list + 1] = { id = "eq:mundus", ctrls = EQ.mundusSlots }
         end
+        -- Estadísticas: se entra con → y ↑ ↓ desplazan la lista
+        if EQ.statsBox and not EQ.statsBox:IsHidden() and EQ.statsBox.data then
+            list[#list + 1] = { id = "eq:stats", ctrls = { EQ.statsBox } }
+        end
     end
     -- icono de comprar espacio (pie del inventario)
     local bb = INV and INV.backpack and INV.backpack.bagBtn
@@ -261,7 +265,7 @@ local function Occupied()
     local INV, EQ = NWUI.Inventory, NWUI.Equipment
     for _, p in ipairs(INV and INV.panels or {}) do add(p.tlw) end
     if EQ and EQ.tlw and not EQ.tlw:IsHidden() then
-        add(EQ.armor); add(EQ.stats); add(EQ.weapons); add(EQ.jewel); add(EQ.mundus); add(EQ.vitals)
+        add(EQ.armor); add(EQ.stats); add(EQ.weapons); add(EQ.jewel); add(EQ.mundus); add(EQ.vitals); add(EQ.ident)
     end
     if INV and INV.tabs then add(INV.tabs.bar) end
     table.sort(spans, function(a, b) return a[1] < b[1] end)
@@ -369,6 +373,8 @@ function PAD.ShowTooltip(it)
         local v
         for _, x in ipairs(NWUI.Inventory.VIEWS) do if x.key == d.view then v = x end end
         if v then GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(TIP, v.title, v.tip) end
+    elseif d.kind == "stats" then
+        GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(TIP, T("stats"), T("pad_stats_tip"))
     elseif d.kind == "mundus" then
         if d.empty then
             GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(TIP, T("mundus"), T("no_mundus_tip"))
@@ -579,7 +585,7 @@ function PAD.PrimaryInfo(d)
             bp:SetView(d.view)
         end
     end
-    if d.kind == "mount" or d.kind == "mundus" then return end
+    if d.kind == "mount" or d.kind == "mundus" or d.kind == "stats" then return end
     if d.kind == "section" then
         local p = d.panel
         if not p or (p.search or "") ~= "" then return end
@@ -751,7 +757,7 @@ local function CreateMenu()
     line:SetAnchor(TOPRIGHT, tlw, TOPRIGHT, -12, 46)
     line:SetHeight(1)
     tlw.rows = {}
-    tlw.sel = NWUI.Tex(tlw, {0.89, 0.74, 0.40, 0.22}, 3)
+    tlw.sel = NWUI.Tex(tlw, NWUI.Accent("gold", 0.22), 3)
     tlw.selEdge = NWUI.Tex(tlw, C.gold, 4)
     tlw.selEdge:SetWidth(3)
     PAD.menu = tlw
@@ -902,7 +908,13 @@ local function Best(cands, cur, dx, dy)
             local vx, vy = it.sx + it.w / 2 - cx, it.sy + it.h / 2 - cy
             local prim = vx * dx + vy * dy
             if prim > 4 then
-                list[#list + 1] = { it = it, prim = prim, sec = math.abs(vx * dy - vy * dx) }
+                local sec = math.abs(vx * dy - vy * dx)
+                -- Estadísticas es un bloque alto: a izquierda / derecha cuenta
+                -- como "misma fila" toda su altura
+                if horiz and it.d and it.d.kind == "stats" then
+                    sec = math.max(0, it.sy - cy, cy - (it.sy + it.h))
+                end
+                list[#list + 1] = { it = it, prim = prim, sec = sec }
             end
         end
     end
@@ -1008,10 +1020,42 @@ function PAD.FocusFirst(preferId)
     return false
 end
 
+local function FocusIn(id, pick)
+    for _, ct in ipairs(Containers()) do
+        if ct.id == id then
+            local items = Items(ct)
+            local it = pick and pick(items) or items[1]
+            if it then PAD.SetFocus(it) return true end
+        end
+    end
+    return false
+end
+
 function PAD.Move(dx, dy)
     local cur = PAD.cur
     if not cur then PAD.FocusFirst() return end
     cur = Fresh(cur)
+    local EQ = NWUI.Equipment
+    local kind = cur.d and cur.d.kind
+    -- Estadísticas: ↑ ↓ desplazan la lista; al final, ↓ pasa al Mundus.
+    -- ← vuelve a la casilla desde la que se entró.
+    if kind == "stats" and EQ then
+        if dy ~= 0 then
+            if EQ.StatsScroll(dy) then PAD.ShowTooltip(cur) return end
+            if dy > 0 then FocusIn("eq:mundus") end
+            return
+        end
+        if dx < 0 and PAD.statsFrom then
+            local from = PAD.statsFrom
+            if FocusIn(from.ct, function(items)
+                for _, x in ipairs(items) do if Ident(x.d) == from.ident then return x end end
+            end) then return end
+        end
+    end
+    -- ↑ desde el Mundus: a Estadísticas
+    if kind == "mundus" and dy < 0 and dx == 0 and cur.d.mundusIndex == 1 then
+        if FocusIn("eq:stats") then return end
+    end
     -- Se busca en TODA la pantalla a la vez (inventario, equipo, pestañas,
     -- montura...): el destino es el más cercano en esa dirección, así no se
     -- salta el inventario que queda en medio. Del panel actual cuentan también
@@ -1024,7 +1068,15 @@ function PAD.Move(dx, dy)
         end
     end
     local tgt = Best(cands, cur, dx, dy)
-    if tgt then PAD.SetFocus(tgt) end
+    if tgt then
+        -- se recuerda de dónde se entró a Estadísticas solo si fue con →
+        -- (desde Armadura o Joyería): ← vuelve ahí. Si se entró con ← (desde
+        -- el inventario), ← sigue hacia la armadura.
+        if tgt.d and tgt.d.kind == "stats" and kind ~= "stats" then
+            PAD.statsFrom = (dx > 0) and { ct = cur.ct.id, ident = Ident(cur.d) } or nil
+        end
+        PAD.SetFocus(tgt)
+    end
 end
 
 -- LB / RB: primera casilla de la sección anterior / siguiente

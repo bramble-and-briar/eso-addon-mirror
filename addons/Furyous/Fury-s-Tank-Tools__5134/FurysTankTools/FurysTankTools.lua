@@ -6,6 +6,9 @@
 --   Crosshair.lua  a warning on the crosshair when your target isn't taunted
 --   Meter.lua      a small meter: resistances (with the cap), block, stamina and magicka regen
 --   Taunts.lua     a list of the mobs you taunted, with time left, taunt counter and immunity
+--   Mini.lua       a small box with live fight numbers
+--   MissedBlocks.lua  counts the big hits you took without blocking
+--   FightDetails.lua  the deeper fight tables and graph on the tank page
 --   Page.lua       the tank page: mitigation, caps, effective health, buffs, fight summary
 
 FurysTankTools = {}
@@ -13,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "0.4.10"
+TT.version = "1.0.7"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -35,7 +38,9 @@ local defaults = {
     meterBlock = false,        -- block mitigation and block cost
     meterMitigation = false,   -- damage stopped and the 100k hit, not blocking / blocking
     meterRegen = false,        -- stamina and magicka regen, red at 0
+    meterMissed = false,       -- the missed-blocks line on the meter
     meterWatchBar = false,     -- also call regen stopped when the bar isn't filling
+    meterHide = {},            -- lines turned off one by one (key = true), inside the parts that are on
     meterCombatOnly = false,   -- hide the meter outside combat
     meterBg = true,            -- dark background behind the meter
     meterScale = 100,
@@ -45,11 +50,41 @@ local defaults = {
     listOn = false,            -- one row per mob you taunted
     listPriority = false,      -- only bosses and big adds
     listMax = 6,               -- most rows shown
+    tauntSoundOn = false,      -- a sound when one of your taunts has 5 seconds left
+    tauntSound = "DUEL_BOUNDARY_WARNING",   -- which game sound (a key of the game's SOUNDS list)
     listX = -560, listY = -60, -- top left corner, from the middle of the screen
+
+    -- Mini box
+    miniOn = false,            -- the small box with live fight numbers
+    miniHide = {},             -- mini box lines turned off one by one (key = true)
+    miniDebuffs = false,       -- debuff uptimes on your target in the mini box
+    miniCombatOnly = false,    -- hide it outside combat
+    miniMissed = false,        -- the missed-blocks line in the mini box
+
+    -- After a fight (for the meter and the mini box when they show only in combat)
+    afterFight = "hide",       -- "hide" right away, "minutes" for afterMinutes, "click" until closed
+    afterMinutes = 3,
+
+    -- Missed blocks
+    missPercent = 30,          -- a hit counts as big above this % of max health (set at fight start)
+    miniScale = 100,
+    miniX = 300, miniY = 200,  -- offset from the middle of the screen
 
     -- Tank page
     pagePinned = false,        -- the page stays on the game screen instead of opening like a menu
     fightOn = false,           -- track fights for the page (last target's debuffs, taunt summary)
+    fightTankOnly = false,     -- track fights only while your group role is Tank
+    fightOffPvP = false,       -- no fight tracking in Cyrodil, Imperial City and battlegrounds
+
+    -- Fights on the tank page (saving is by hand with the Save button)
+    fights = {},               -- fights saved by hand, newest first (up to 50, kept until deleted)
+    holdBoss = false,          -- hold the last boss fight until the next one
+    -- lastBoss: that fight (nil until there is one)
+    autoOn = false,            -- also keep the last few fights
+    autoBossOnly = true,       -- ... only boss fights (false: all fights)
+    autoMax = 10,              -- how many
+    autoMinSeconds = 15,       -- leave out fights shorter than this (all fights)
+    autoFights = {},           -- those fights, newest first
     -- compare: the numbers saved with "Save for compare" (nil until saved)
 }
 
@@ -73,8 +108,9 @@ function TT.ToggleMove()
     TT.RefreshCrosshair()
     TT.RefreshMeter()
     TT.RefreshTaunts()
+    TT.RefreshMini()
     if sv.moving then
-        Say("Drag the crosshair icon, the meter and the taunt list where you want them. Type /ftank move again (or use the switch in the settings) to lock them.")
+        Say("Drag the crosshair icon, the meter, the mini box and the taunt list where you want them. Type /ftank move again (or use the switch in the settings) to lock them.")
     else
         Say("Locked in place.")
     end
@@ -86,8 +122,74 @@ function TT.ResetPlaces()
     sv.listX, sv.listY = defaults.listX, defaults.listY
     TT.RefreshCrosshair()
     TT.RefreshMeter()
+    sv.miniX, sv.miniY = defaults.miniX, defaults.miniY
     TT.RefreshTaunts()
-    Say("The crosshair icon, the meter and the taunt list are back in their first places.")
+    TT.RefreshMini()
+    Say("The crosshair icon, the meter, the mini box and the taunt list are back in their first places.")
+end
+
+------------------------------------------------------------------------------
+-- After a fight: the meter and the mini box (when set to show only in combat) can stay up for a
+-- few minutes after the fight, or until you close them. A new fight always brings them back.
+------------------------------------------------------------------------------
+local held = false        -- the boxes stay up although the fight is over
+local holdToken = 0       -- makes an older timer do nothing
+
+function TT.BoxesHeld()
+    return held
+end
+
+local function RefreshBoxes()
+    TT.RefreshMeter()
+    TT.RefreshMini()
+end
+
+function TT.CloseBoxes()
+    if not held then return end
+    held = false
+    holdToken = holdToken + 1
+    RefreshBoxes()
+end
+
+local function OnBoxesCombat(_, inCombat)
+    holdToken = holdToken + 1
+    if inCombat or sv.afterFight == "hide" then
+        held = false
+    else
+        held = true
+        if sv.afterFight == "minutes" then
+            local token = holdToken
+            zo_callLater(function()
+                if token == holdToken and held then
+                    held = false
+                    RefreshBoxes()
+                end
+            end, sv.afterMinutes * 60000)
+        end
+    end
+    RefreshBoxes()
+end
+
+-- A small X just above a box's top right corner. It shows only while the box is staying up after
+-- a fight. Clicking it puts the meter and the mini box away until the next fight.
+function TT.AddCloseX(box, name)
+    local x = WINDOW_MANAGER:CreateControl(name, box, CT_LABEL)
+    x:SetFont("$(BOLD_FONT)|16|soft-shadow-thin")
+    x:SetText("X")
+    x:SetColor(TT.Theme.VIOLET:UnpackRGBA())
+    x:SetAnchor(BOTTOMRIGHT, box, TOPRIGHT, -2, -1)
+    x:SetMouseEnabled(true)
+    x:SetHidden(true)
+    x:SetHandler("OnMouseUp", function(_, button, upInside)
+        if upInside and button == MOUSE_BUTTON_INDEX_LEFT then TT.CloseBoxes() end
+    end)
+    TT.Theme.Tip(x, "Put the meter and the mini box away until your next fight. Press the mouse-cursor key to click it, or use /ftank close or its key.")
+    return x
+end
+
+-- Whether that X shows now.
+function TT.CloseXShown()
+    return held and not sv.moving and not IsUnitInCombat("player")
 end
 
 ------------------------------------------------------------------------------
@@ -113,7 +215,7 @@ local START_SECTIONS = {
       } },
     { title = "3. Tank meter",
       lines = {
-          "A small box with the numbers a tank cares about. Turn on the parts you want: resistances, block, regen.",
+          "A small box with the numbers a tank cares about. Turn on the parts you want: resistances, block, regen. Under \"Meter lines\" in the settings you can also turn single lines off.",
           "Resistances: physical and spell resistance. The cap is 33,100 (50% less damage). Under the cap the number is white, at the cap green, a little over it yellow and far over it red: stats past the cap are wasted and could go somewhere else.",
           "Block: how much damage your block stops (green at the 90% cap, red past it), and what a block costs.",
           "Mitigation: how much of a physical and of a spell hit you stop, and what a 100k hit becomes. The first number is not blocking, the second blocking (the same numbers as the tank page).",
@@ -128,9 +230,25 @@ local START_SECTIONS = {
           "One row for each mob you taunted. The bar shows the time left on your taunt; it turns orange in the last 5 seconds.",
           "When your taunt drops (it runs out, or another taunt or a mechanic takes it away), the row flashes red and says Lost for 3 seconds, then goes away. Dead mobs leave the list at once, and the list empties when the fight ends.",
           "x3 is the mob's taunt counter: how many times it was taunted recently. When the counter is full the mob becomes taunt immune; the row then says Immune and how long. Taunting it then is wasted. One tank adds only one to the counter, so it fills when two tanks (or more) taunt the same mob.",
+          "Sound: with \"Sound when a taunt has 5 seconds left\" on, a sound plays once when one of your taunts on a living mob gets to 5 seconds (when its bar turns orange), so you can re-taunt without watching the list. Pick the sound in the settings; picking one plays it. It works with the list hidden too.",
           "\"Only bosses and big adds\" leaves out the small trash. A mob's size is read when you taunt it while looking at it, or from the boss bar.",
       } },
-    { title = "5. Tank page",
+    { title = "5. Mini box",
+      lines = {
+          "A small box of its own with live numbers about the fight you are in (the meter shows your stats; this box shows the fight): how long the fight has gone on, taunt uptime (all the mobs you taunted together), how much of the fight you held block, your average health, stamina and magicka (and how long each was under 25%), damage taken and healing in (this fight, and per second over the last 5 seconds), what the damage would have been with only your resistances (no block, Protection, champion stars or shields) and how much your active mitigation saved, damage your shields soaked up, how many enemy hits you blocked of all the hits on you, and the biggest hit.",
+          "Two optional lines: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; from anyone in your group) and missed blocks.",
+          "The numbers start over when a new fight starts, and the last fight's numbers stay until then. Hover a line for what it means.",
+          "Turn it on under Mini box in the settings; place it with Move them. Under \"Mini box lines\" you can turn each line on or off.",
+          "When the meter or the mini box shows only in combat, \"After a fight\" in the settings can keep them up for a few minutes after the fight, or until you close them with the small X above them (press the mouse-cursor key to click it), /ftank close or its key. A new fight always brings them back.",
+      } },
+    { title = "6. Missed blocks",
+      lines = {
+          "A line on the meter and/or the mini box that counts the big hits you took without blocking in this fight, with the damage of the last one. It turns red for 2 seconds after each miss. Hover it for the last few hits you missed.",
+          "The game doesn't mark which attacks are heavy, so you pick what counts as big, as a share of your max health (30% at first): a hit counts when you took more than that from it. The number is worked out when a fight starts, from your max health then, and stays the same for the whole fight. Set the % under Missed blocks in the settings, a little under what the boss's heavy attacks do to you.",
+          "A hit that lands while you hold block is unblockable, so it doesn't count, unless you have blocked that same attack before: then your block came too late, and it counts as a late block. The hit that kills you always counts. Damage over time doesn't count. The count starts over when a fight starts; the tank page shows it under Your last fight.",
+          "Turn it on with \"Missed blocks\" under Tank meter, or \"Missed blocks in the mini box\" under Mini box.",
+      } },
+    { title = "7. Tank page",
       lines = {
           "Type /ftank (or click Fury's Tank Tools in the Fury sidebar) for the tank page. It shows what the gear you wear right now gives you, and updates live while it is open.",
           "Your numbers and the caps: physical and spell resistance (cap 33,100 = 50% less damage), block mitigation (cap 90%), critical resistance (no cap, it only matters in PvP) and max health. Anything past a cap is marked wasted.",
@@ -138,19 +256,24 @@ local START_SECTIONS = {
           "Champion points (defense): your defensive stars with their points, whether they are slotted, and whether they are in the numbers above. Hover a star for the game's own text.",
           "Effective health: how big a hit you could take from full health. Block sustain: block cost, and how many hits a full stamina or magicka bar can block.",
           "Your defensive buffs: Resolve, Protection and Evasion. The name is bright while it is up; with \"Track fights for the page\" on, the number is how much of the fight it was up.",
-          "With \"Track fights for the page\" on in the settings: the uptime of the debuffs on your target (Breach, Vulnerability, Maim, Off Balance and more; read from the boss, or the enemy under your crosshair when there is no boss) and a summary of your last fight: for each mob you taunted, how much of the time your taunt was up, how often it dropped and how often it went immune.",
+          "With \"Track fights for the page\" on in the settings: the uptime of the debuffs on your target (Breach, Vulnerability, Maim, Off Balance and more; read from the boss, or the enemy under your crosshair when there is no boss) and everything about your last fight: every number the mini box can show (also the lines you turned off or with the mini box off), the missed blocks, and for each mob you taunted how much of the time your taunt was up, how often it dropped and how often it went immune. Keep your screen clear and come here for the details.",
           "Pin (top right of the page): the page stays on screen while you play, like the meter, so you can move and look around; press the mouse-cursor key to click or scroll it; the X or /ftank closes it. Unpin to make it open like a menu again.",
+          "\"Only track fights when my role is Tank\": fights are tracked only while the role you picked in the group finder is Tank, so fights you play as damage or healer don't replace your last tank fight on the page and in the mini box.",
+          "Fight details (with \"Track fights for the page\" on), under Your last fight: a graph of your health, stamina, magicka, the boss's health and the damage you took; your hits split into normal, critical, blocked, over time and shielded; damage by attack (how many of each you blocked) and by enemy; the big hits; your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; whether the boss died or it was a wipe; your sets' own effects (read from your gear) on the boss, on you and on your group; and the Major and Minor buffs on your group.",
+          "Name gives a saved fight a name. Post puts a short summary in your chat box (group chat in a group); nothing is sent until you press Enter.",
+          "Saving fights: under Your last fight, Save keeps the fight for good (up to 50; they stay until you delete them). Older and Newer step through your fights; each shows the boss, zone, date and every number of that fight. Delete removes one (it asks first).",
+          "With \"Hold my last boss fight\" on, your last boss fight is held for you until the next boss fight takes its place. With \"Keep my last fights\" on, your last few fights (boss fights only, or all) are kept too, the oldest dropping off. Save keeps any of them for good.",
           "Compare gear: \"Save for compare\" keeps your numbers; change gear and the page shows what got better (green) or worse (red).",
       } },
-    { title = "6. Commands and keys",
+    { title = "8. Commands and keys",
       lines = {
-          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank move unlocks or locks the icon and the meter. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
-          "Under Controls > Keybindings > Fury's Tank Tools you can give the tank page, this page and Move their own keys.",
+          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank move unlocks or locks the icon and the meter. /ftank close puts the meter and the mini box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
+          "Under Controls > Keybindings > Fury's Tank Tools you can give the tank page, this page, Move and putting the boxes away after a fight their own keys.",
       } },
-    { title = "7. Thanks",
+    { title = "9. Thanks",
       lines = {
           "Fury's Tank Tools takes its ideas from these addons. Thank you to their authors:",
-          "Branddi's Taunt Helper by Branddi (the taunt list, taunt counter and immunity), Dryzler's Taunt Helper by dryzler (the crosshair warning), Meterskull by bibik92 and Resist-O-Meter by Complicative (the tank meter and the resistance cap colors).",
+          "Branddi's Taunt Helper by Branddi (the taunt list, taunt counter and immunity), Dryzler's Taunt Helper by dryzler (the crosshair warning), Meterskull by bibik92 and Resist-O-Meter by Complicative (the tank meter and the resistance cap colors), Combat Metrics by Solinur (saving your fights and the fight details).",
           "Tank Tools is written from scratch: no code, art or data was copied from them.",
       } },
 }
@@ -191,8 +314,10 @@ local function Help()
     Say("/ftank start  open or close the Start here page")
     Say("/ftank settings  open the settings")
     Say("/ftank move  unlock or lock the crosshair icon, the meter and the taunt list")
+    Say("/ftank close  put the meter and the mini box away after a fight (when they stay up after fights)")
     Say("/ftank target  turn on or off a watch that reports in chat what the game says about the mob under your crosshair (for testing)")
     Say("/ftank debug  print regen changes to chat (for testing)")
+    Say("/ftank missdebug  print every big hit on you, and whether it counted as a missed block (for testing)")
     Say("/ftank cpinfo  print the defensive champion stars the page counts, with the game's text")
     Say("/ftank tauntdebug  print a line each time one of your taunts ends, and whether the list called it died or lost")
     Say("/ftank pageinfo  print what the tank page is doing (pinned or not), for bug reports")
@@ -211,10 +336,14 @@ local function Slash(args)
         TT.OpenSettings()
     elseif cmd == "move" then
         TT.ToggleMove()
+    elseif cmd == "close" then
+        TT.CloseBoxes()
     elseif cmd == "debug" then
         TT.MeterDebug()
     elseif cmd == "tauntdebug" then
         TT.TauntDebug()
+    elseif cmd == "missdebug" then
+        TT.MissedDebug()
     elseif cmd == "cpinfo" then
         TT.ChampionInfo()
     elseif cmd == "pageinfo" then
@@ -247,12 +376,17 @@ local function OnAddOnLoaded(_, name)
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_PAGE", "Open/close the tank page")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE", "Open/close the Start here page")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Unlock/lock the crosshair icon, the meter and the taunt list")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE", "Put the meter and mini box away after a fight")
 
     TT.InitCrosshair()
     TT.InitMeter()
     TT.InitTaunts()
     TT.InitPage()
+    TT.InitMini()
+    TT.InitMissed()
+    TT.InitDetails()
     TT.InitSettings()
+    EVENT_MANAGER:RegisterForEvent(TT.name .. "AfterFight", EVENT_PLAYER_COMBAT_STATE, OnBoxesCombat)
 
     SLASH_COMMANDS["/ftank"] = Slash
     SLASH_COMMANDS["/furytank"] = Slash

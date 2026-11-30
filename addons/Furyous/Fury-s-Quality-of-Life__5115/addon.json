@@ -22,7 +22,7 @@
     "FurysQualityOfLife"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5115/",
-  "fingerprint": "7505921d1a898d84306d3815ebc5dee1694ea1e3b5efe071a8d35dd0b9e14628",
+  "fingerprint": "dcdce50445c7c3257bfc40730f8c126398dcd478a7ed14bb4f7be56310dbf551",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5115",
   "source_url": "https://www.esoui.com/downloads/info5115-FurysQualityofLife.html",
   "stats": {
-    "downloads": 36,
+    "downloads": 53,
     "favorites": 2,
-    "monthly_downloads": 32
+    "monthly_downloads": 47
   },
   "title": "Fury's Quality of Life",
-  "updated_at": 1795934413000,
-  "version": "0.6.18"
+  "updated_at": 1796018496000,
+  "version": "1.0.1"
 }

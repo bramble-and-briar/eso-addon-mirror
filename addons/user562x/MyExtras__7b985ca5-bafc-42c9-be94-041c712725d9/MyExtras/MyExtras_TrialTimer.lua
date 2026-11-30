@@ -67,7 +67,6 @@ local RUN_EVENTS = {
 TT.preview = false
 TT.moving  = false
 
-local hudShowing = { hud = false, hudui = false }
 local watching   = false
 local ticking    = false
 local lastText   = nil
@@ -256,7 +255,7 @@ end
 function TT:ShouldShow()
     if self.preview or self.moving then return true end
     if not SV().trialTimerShow or not InTrial() then return false end
-    return hudShowing.hud or hudShowing.hudui or ME.placing == true
+    return LibUser562:IsHudShowing() or ME.placing == true
 end
 
 function TT:UpdateVisibility()
@@ -289,18 +288,7 @@ function TT:SetPreview(value)
 end
 
 function TT:RegisterScenes()
-    local names = { "hud", "hudui" }
-    for i = 1, #names do
-        local sceneName = names[i]
-        local scene = SCENE_MANAGER:GetScene(sceneName)
-        if scene then
-            hudShowing[sceneName] = scene:IsShowing()
-            scene:RegisterCallback("StateChange", function(oldState, newState)
-                hudShowing[sceneName] = newState == SCENE_SHOWING or newState == SCENE_SHOWN
-                TT:UpdateVisibility()
-            end)
-        end
-    end
+    LibUser562:WatchHud(function() TT:UpdateVisibility() end)
 end
 
 --------------------------------------------------

@@ -1,5 +1,5 @@
 local addon = ShadowStrikerrWaypointPathfinder
-local styles = { "Chevron", "Arrowhead", "Diamond", "FlatChevron", "DoubleChevron", "NeedleArrow", "WayshrineArrow" }
+local styles = { "Chevron", "Arrowhead", "Diamond", "FlatChevron", "DoubleChevron", "NeedleArrow", "WayshrineArrow", "EsoDefault" }
 
 ZO_CreateStringId("SI_BINDING_NAME_SHADOWSTRIKERR_WPF_SETTINGS", "Open quick settings")
 ZO_CreateStringId("SI_BINDING_NAME_SHADOWSTRIKERR_WPF_GUIDANCE", "Toggle waypoint guidance")
@@ -24,7 +24,7 @@ function addon.RegisterSettings()
     local function refreshPreview()
         if not preview then return end
         local color = settings.groundColors.near
-        preview:SetTexture("WaypointPathfinder/" .. settings.icon .. ".dds")
+        preview:SetTexture(addon.GetGroundTexture(settings.icon))
         preview:SetColor(color[1], color[2], color[3], 1)
     end
     local function checkbox(name, key, tip)
@@ -59,7 +59,7 @@ function addon.RegisterSettings()
     local dropdownId = panelId .. "GroundStyle"
     addon.settingsPanel = lam:RegisterAddonPanel(panelId, {
         type = "panel", name = "WayShrine Pathfinder", displayName = "WayShrine Pathfinder",
-        author = "ShadowStrikerr", version = "0.1.3",
+        author = "ShadowStrikerr", version = "0.1.6",
         website = "https://www.esoui.com/downloads/info5129-ShadowStrikerrsWayShrinePathfinder.html",
         registerForRefresh = true,
     })
@@ -79,19 +79,25 @@ function addon.RegisterSettings()
     end
     lam:RegisterOptionControls(panelId, {
         {
-            type = "checkbox", name = "Show ground arrows",
+            type = "checkbox", name = "Show Pathfinder trails",
+            tooltip = "Enable ground arrows and allow minimap dots when the AUI minimap option is enabled.",
             getFunc = function() return settings.groundTrail end,
             setFunc = addon.SetGroundArrows,
         },
         checkbox("Follow recorded walked paths", "followWalkedPaths",
             "Records your overland movement locally for future waypoint routes."),
         checkbox("Show arrows through terrain", "visibleThroughTerrain"),
-        checkbox("Show dots on AUI's minimap only", "minimapTrail",
-            "Requires the optional AUI - Advanced UI minimap. The world map is unchanged."),
+        {
+            type = "checkbox", name = "Show dots on AUI's minimap only",
+            tooltip = "Requires AUI - Advanced UI and Show Pathfinder trails.",
+            getFunc = function() return settings.minimapTrail end,
+            setFunc = addon.SetMinimapTrail,
+        },
         {
             type = "dropdown", name = "Ground trail icon", reference = dropdownId,
             tooltip = "The preview uses the very-close waypoint color.",
-            choices = { "Chevron", "Arrowhead", "Diamond", "Flat chevron", "Double chevron", "Needle arrow", "Wayshrine Arrow" },
+            choices = { "Chevron", "Arrowhead", "Diamond", "Flat chevron", "Double chevron", "Needle arrow",
+                "Wayshrine Arrow", "ESO Default Wayshrine" },
             choicesValues = styles,
             getFunc = function() return settings.icon end,
             setFunc = function(value)

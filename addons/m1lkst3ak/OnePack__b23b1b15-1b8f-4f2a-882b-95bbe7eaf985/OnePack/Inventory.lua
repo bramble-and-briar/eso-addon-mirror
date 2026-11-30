@@ -3,7 +3,7 @@ if ZO_CreateStringId then ZO_CreateStringId('SI_ONEPACK_NATIVE_GRID_LAYER','OneP
 local N=OnePack; local s=N.safe;local G=N.gear
 local I={rows={},cells={},page=1,selected=1,category=1,sort=1,dirty=true};N.inventory=I
 local PAGE_SIZE=60
-local categories={'All','Weapons','Armor','Consumables','Materials','Other','Equipped','Furnishings'}
+local categories={'All','Weapons','Armor','Consumables','Materials on Hand','Other','Equipped','Furnishings','Craft Bag'}
 local sorts={'Category','Name','Quality','Quantity','Vendor value','TSC / Guild Trader Value'}
 local function matches(v,...)
  for i=1,select('#',...) do local k=select(i,...);if k and _G[k]~=nil and v==_G[k] then return true end end
@@ -14,7 +14,7 @@ local function category(t)
  if matches(t,'ITEMTYPE_ARMOR') then return 3 end
  if matches(t,'ITEMTYPE_FURNISHING') then return 8 end
  if matches(t,'ITEMTYPE_POTION','ITEMTYPE_POISON','ITEMTYPE_FOOD','ITEMTYPE_DRINK','ITEMTYPE_RECIPE','ITEMTYPE_CONTAINER','ITEMTYPE_SCROLL') then return 4 end
- if matches(t,'ITEMTYPE_BLACKSMITHING_RAW_MATERIAL','ITEMTYPE_BLACKSMITHING_MATERIAL','ITEMTYPE_CLOTHIER_RAW_MATERIAL','ITEMTYPE_CLOTHIER_MATERIAL','ITEMTYPE_WOODWORKING_RAW_MATERIAL','ITEMTYPE_WOODWORKING_MATERIAL','ITEMTYPE_JEWELRYCRAFTING_RAW_MATERIAL','ITEMTYPE_JEWELRYCRAFTING_MATERIAL','ITEMTYPE_INGREDIENT','ITEMTYPE_REAGENT','ITEMTYPE_POTION_BASE','ITEMTYPE_POISON_BASE','ITEMTYPE_ENCHANTING_RUNE_ASPECT','ITEMTYPE_ENCHANTING_RUNE_ESSENCE','ITEMTYPE_ENCHANTING_RUNE_POTENCY','ITEMTYPE_STYLE_MATERIAL','ITEMTYPE_ARMOR_TRAIT','ITEMTYPE_WEAPON_TRAIT','ITEMTYPE_JEWELRY_TRAIT','ITEMTYPE_RAW_MATERIAL','ITEMTYPE_BLACKSMITHING_BOOSTER','ITEMTYPE_CLOTHIER_BOOSTER','ITEMTYPE_WOODWORKING_BOOSTER','ITEMTYPE_JEWELRYCRAFTING_BOOSTER') then return 5 end
+ if matches(t,'ITEMTYPE_BLACKSMITHING_RAW_MATERIAL','ITEMTYPE_BLACKSMITHING_MATERIAL','ITEMTYPE_CLOTHIER_RAW_MATERIAL','ITEMTYPE_CLOTHIER_MATERIAL','ITEMTYPE_WOODWORKING_RAW_MATERIAL','ITEMTYPE_WOODWORKING_MATERIAL','ITEMTYPE_JEWELRYCRAFTING_RAW_MATERIAL','ITEMTYPE_JEWELRYCRAFTING_MATERIAL','ITEMTYPE_INGREDIENT','ITEMTYPE_REAGENT','ITEMTYPE_POTION_BASE','ITEMTYPE_POISON_BASE','ITEMTYPE_ENCHANTING_RUNE_ASPECT','ITEMTYPE_ENCHANTING_RUNE_ESSENCE','ITEMTYPE_ENCHANTING_RUNE_POTENCY','ITEMTYPE_STYLE_MATERIAL','ITEMTYPE_ARMOR_TRAIT','ITEMTYPE_WEAPON_TRAIT','ITEMTYPE_JEWELRY_TRAIT','ITEMTYPE_RAW_MATERIAL','ITEMTYPE_BLACKSMITHING_BOOSTER','ITEMTYPE_CLOTHIER_BOOSTER','ITEMTYPE_WOODWORKING_BOOSTER','ITEMTYPE_JEWELRYCRAFTING_BOOSTER','ITEMTYPE_JEWELRYCRAFTING_RAW_BOOSTER','ITEMTYPE_JEWELRY_RAW_TRAIT','ITEMTYPE_FURNISHING_MATERIAL','ITEMTYPE_SCRIBING_INK','ITEMTYPE_LURE','ITEMTYPE_SPICE','ITEMTYPE_FLAVORING') then return 5 end
  return 6
 end
 local function fmt(n) if type(n)~='number' then return '—' end;return tostring(math.floor(n)) end
@@ -41,15 +41,15 @@ local function scan()
   local icon,qty=s(GetItemInfo,bag,slot);qty=s(GetSlotStackSize,bag,slot) or qty or 0
   if qty<=0 then return end
   local typ=s(GetItemType,bag,slot) or s(GetItemLinkItemType,link)
-  local cat=bag==BAG_WORN and 7 or (bag==BAG_VIRTUAL and 5 or category(typ))
+  local cat=bag==BAG_WORN and 7 or (bag==BAG_VIRTUAL and 9 or ((s(CanItemBeVirtual,bag,slot)==true) and 5 or category(typ)))
   local name=N.cleanName(s(GetItemLinkName,link) or link)
   local quality=readQuality(bag,slot,link)
   if (I.category==1 or cat==I.category) and (I.qualityFilter==0 or quality==I.qualityFilter-1) and N.matchesName(name,I.query) then
    rows[#rows+1]={bag=bag,slot=slot,link=link,icon=icon or s(GetItemLinkIcon,link),qty=qty,name=name,quality=quality,cat=cat,value=(s(GetItemLinkValue,link,true) or 0)*qty,uid=N.uid(bag,slot)}
   end
  end
- if I.category~=7 and I.location~=3 then for slot=0,cap-1 do visit(BAG_BACKPACK,slot) end end
- if BAG_VIRTUAL and I.category~=7 and I.location~=2 then
+ if I.category~=7 and I.category~=9 and I.location~=3 then for slot=0,cap-1 do visit(BAG_BACKPACK,slot) end end
+ if BAG_VIRTUAL and (I.category==9 or (I.category==1 and I.location~=2)) then
   local i=s(GetNextVirtualBagSlotId);local seen={}
   while type(i)=='number' and i>0 and not seen[i] do seen[i]=true;visit(BAG_VIRTUAL,i);i=s(GetNextVirtualBagSlotId,i) end
   if SHARED_INVENTORY then local cache=s(SHARED_INVENTORY.GetOrCreateBagCache,SHARED_INVENTORY,BAG_VIRTUAL);if type(cache)=='table' then for k,v in pairs(cache) do local slot=type(v)=='table' and (v.slotIndex or v.itemId) or k;if type(slot)=='number' and slot>0 and not seen[slot] then seen[slot]=true;visit(BAG_VIRTUAL,slot) end end end end
@@ -121,7 +121,8 @@ local function render()
  local total=math.max(1,math.ceil(#I.rows/PAGE_SIZE));I.page=math.max(1,math.min(total,I.page));local count=math.min(PAGE_SIZE,#I.rows-(I.page-1)*PAGE_SIZE);I.selected=math.max(1,math.min(math.max(1,count),I.selected))
  I.header:SetText('ONEPACK INVENTORY     •     '..I.used..' / '..I.cap..' backpack slots')
  I.filter:SetText(locations[I.location]..'  |  '..categories[I.category]..'  |  '..(I.sort==6 and N.marketSortLabel() or sorts[I.sort])..'  |  '..N.qualityName(I.qualityFilter)..'  |  '..#I.rows..' items  |  Page '..I.page..' / '..total)
- I.searchLabel:SetText('Search: '..(I.query~='' and I.query or 'All names')..'\nL2: Search / clear   L3: Location   R3: Quality')
+ I.searchLabel:SetText('Search: '..(I.query~='' and I.query or 'All names')..'  |  L2: Search   L3: Location   R3: Quality')
+ for j,t in ipairs(I.tabLabels) do local active=j==I.category;t.bg:SetCenterColor(active and .18 or .045,active and .15 or .043,active and .075 or .038,1);t.bg:SetEdgeColor(active and 1 or .27,active and .79 or .45,active and .30 or .65,1);t.text:SetColor(active and 1 or .75,active and .87 or .75,active and .40 or .75,1) end
  for j,c in ipairs(I.cells) do local e=I.rows[(I.page-1)*PAGE_SIZE+j];c.icon:SetHidden(not e);c.qty:SetText(e and e.qty>1 and fmt(e.qty) or '');local col=e and qualityColor(e.quality) or {.25,.21,.15};if e and e.icon then c.icon:SetTexture(e.icon) else c.icon:SetHidden(true) end;c.bg:SetEdgeColor(col[1],col[2],col[3],1);local active=not I.dollFocus and j==I.selected and e~=nil;c.sel:SetHidden(not active);c.icon:SetColor(active and 1 or .78,active and 1 or .78,active and 1 or .78,1) end
  renderDoll()
  local e=I.rows[(I.page-1)*PAGE_SIZE+I.selected]
@@ -129,7 +130,7 @@ local function render()
   e=wornEntry(I.dollSelected);detail(e)
   if not e then I.detailTitle:SetColor(.94,.87,.72,1);I.detailTitle:SetText(dollSlots[I.dollSelected][2]);I.detail:SetText('Empty equipment slot') end
  else detail(e) end
- I.money:SetText('Gold: '..fmt(N.gold())..'    •    Backpack: '..I.used..' / '..I.cap..'    •    Craft bag included in All carried')
+ I.money:SetText('Gold: '..fmt(N.gold())..'    •    Backpack: '..I.used..' / '..I.cap..'    •    L1/R1: tabs')
 end
 local function build()
  local p=WINDOW_MANAGER:CreateTopLevelWindow('OnePackNativeInventoryGrid');I.root=p
@@ -152,7 +153,9 @@ local function build()
  local content=WINDOW_MANAGER:CreateControl(nil,p,CT_CONTROL);content:SetAnchor(TOPLEFT,p,TOPLEFT,270,0);content:SetDimensions(1250,680);p=content
  local headerRule=frame(p,24,88,1202,1);headerRule:SetEdgeColor(.40,.32,.19,1)
  I.header=label(p,24,16,1200,36,30);I.filter=label(p,24,56,1200,28,20)
- I.searchLabel=label(p,25,565,780,54,18)
+ I.searchLabel=label(p,25,553,780,25,16)
+ I.tabLabels={};local x=25
+ for j,name in ipairs(categories) do local width=(j==5 and 156 or j==9 and 100 or 112);local bg=frame(p,x,623,width,32);local text=label(bg,2,0,width-4,32,16);text:SetHorizontalAlignment(TEXT_ALIGN_CENTER);text:SetVerticalAlignment(TEXT_ALIGN_CENTER);text:SetText(name);I.tabLabels[j]={bg=bg,text=text};x=x+width+4 end
  local panel=frame(p,825,100,401,515);panel:SetCenterColor(.045,.043,.038,.98);panel:SetEdgeColor(.40,.32,.19,1)
  for j=1,PAGE_SIZE do
   local x=25+((j-1)%10)*80;local y=105+math.floor((j-1)/10)*75
@@ -164,8 +167,8 @@ local function build()
   I.cells[j]={bg=bg,icon=icon,qty=qty,sel=sel}
  end
  I.detailTitle=label(p,840,114,371,76,23);I.detail=label(p,840,198,371,397,17);I.detail:SetVerticalAlignment(TEXT_ALIGN_TOP);I.detailHint=label(p,840,595,371,19,13)
- local footerRule=frame(p,24,628,1202,1);footerRule:SetEdgeColor(.40,.32,.19,1)
- I.money=label(p,24,641,1202,30,22)
+ local footerRule=frame(p,24,659,1202,1);footerRule:SetEdgeColor(.40,.32,.19,1)
+ I.money=label(p,24,661,1202,18,16)
 end
 
 local function current() if I.dollFocus then return wornEntry(I.dollSelected) end;return I.rows[(I.page-1)*PAGE_SIZE+I.selected] end
@@ -173,7 +176,7 @@ local function move(delta)
  local n=#I.rows;if n==0 then return end
  local old=(I.page-1)*PAGE_SIZE+I.selected; if delta==-1 and (old-1)%10==0 then return end; if delta==1 and old%10==0 then return end; local index=old+delta; if index<1 or index>n then return end; I.page=math.floor((index-1)/PAGE_SIZE)+1;I.selected=(index-1)%PAGE_SIZE+1;render()
 end
-local function filter(delta) I.category=(I.category-1+delta)%#categories+1;I.page=1;I.selected=1;I.dirty=true;render() end
+local function filter(delta) I.category=(I.category-1+delta)%#categories+1;I.location=I.category==9 and 3 or I.category==1 and 1 or 2;I.page=1;I.selected=1;I.dirty=true;render() end
 local function sort() I.sort=I.sort%#sorts+1;I.page=1;I.selected=1;I.dirty=true;render() end
 local function valid()
  local e=current();if not e then return end;
@@ -211,6 +214,7 @@ local function handoff() native() end
 local function secureAction(name,...)
  -- Never read a protected native function from _G: even type() can taint it.
  -- For known protected actions use only the supported string-based dispatcher.
+ if s(IsPrivateFunction,name)==true then return false,'Private action; use native UI' end
  if name=='RequestMoveItem' or name=='UseItem' or s(IsProtectedFunction,name)==true then
   if type(CallSecureProtected)=='function' then return pcall(CallSecureProtected,name,...) end
   return false,'Secure API unavailable; use native UI'
@@ -333,7 +337,7 @@ local function primary(e,chosen,destChoice)
  local function execute()
   if not N.same(e) or s(IsUnitInCombat,'player')~=false or s(GetSlotStackSize,e.bag,e.slot)~=e.qty then notice('Item or combat state changed.');return end
   local before=s(GetSlotStackSize,e.bag,e.slot)
-  if kind=='Destroy' and (s(IsItemPlayerLocked,e.bag,e.slot)~=false or before~=e.qty or N.canDestroy(e)~=true) then notice('Lock or stack changed; destruction cancelled.');return end
+  if kind=='Destroy' and (s(IsItemPlayerLocked,e.bag,e.slot)~=false or before~=e.qty or N.canDestroy(e)~=true or s(IsItemInArmory,e.bag,e.slot)~=false or s(IsUnitDead,'player')==true) then notice('Lock or stack changed; destruction cancelled.');return end
   if kind=='Unequip' and s(GetItemLink,BAG_BACKPACK,args[4],LINK_STYLE_DEFAULT)~='' then notice('Backpack destination changed; retry.');return end
   if kind=='Equip' or kind=='Unequip' then
    if kind=='Equip' and (s(FindFirstEmptySlotInBag,BAG_BACKPACK) or -1)<0 then notice('Keep one backpack slot free before swapping equipment.');return end
@@ -386,23 +390,123 @@ local function paintMenu()
  I.actionPanel:SetHidden(false)
 end
 local function closeSplit() I.split=nil;if I.splitPanel then I.splitPanel:SetHidden(true) end end
+local function quantityLimit(m)
+ if m.retrieve then return math.min(m.item.qty,200) end
+ return m.item.qty-1
+end
 local function paintSplit()
  local m=I.split;if not m then return end
- m.amount=math.max(1,math.min(m.item.qty-1,m.amount))
- local color=qualityColor(m.item.quality);I.splitTitle:SetColor(color[1],color[2],color[3],1);I.splitTitle:SetText('SPLIT STACK — '..coloredName(m.item))
- I.splitText:SetText('New stack: '..m.amount..'     Remaining: '..(m.item.qty-m.amount)..'\n\nLeft / Right: -1 / +1\nUp / Down: +10 / -10\nL1: quarter    R1: half\nSquare: leave one\n\nX: split     Circle: cancel')
+ m.amount=math.max(1,math.min(quantityLimit(m),m.amount))
+ local color=qualityColor(m.item.quality);I.splitTitle:SetColor(color[1],color[2],color[3],1);I.splitTitle:SetText((m.retrieve and 'RETRIEVE FROM CRAFT BAG — ' or 'SPLIT STACK — ')..coloredName(m.item))
+ I.splitText:SetText((m.retrieve and 'Retrieve: ' or 'New stack: ')..m.amount..'     Remaining: '..(m.item.qty-m.amount)..'\n\nLeft / Right: -1 / +1\nUp / Down: +10 / -10\nL1: quarter    R1: half\nSquare: '..(m.retrieve and 'max (up to 200)' or 'leave one')..'\n\nX: '..(m.retrieve and 'retrieve' or 'split')..'     Circle: cancel')
 end
-local function openSplit(e)
- if I.pending or e.qty<2 then return end
+local function openSplit(e,retrieve)
+ if I.pending or e.qty<(retrieve and 1 or 2) then return end
  if not I.splitPanel then
   local p=frame(I.root,400,125,620,365);p:SetDrawLayer(DL_OVERLAY);p:SetDrawLevel(40);I.splitPanel=p
   I.splitTitle=label(p,20,15,580,50,23);I.splitTitle:SetDrawLayer(DL_OVERLAY);I.splitTitle:SetDrawLevel(41)
   I.splitText=label(p,20,75,580,270,22);I.splitText:SetDrawLayer(DL_OVERLAY);I.splitText:SetDrawLevel(41)
  end
- I.split={item=e,amount=math.floor(e.qty/2)};I.splitPanel:SetHidden(false);paintSplit()
+ I.split={item=e,amount=retrieve and 1 or math.floor(e.qty/2),retrieve=retrieve};I.splitPanel:SetHidden(false);paintSplit()
+end
+local function retrieveTarget(e,amount)
+ local size=s(GetBagSize,BAG_BACKPACK)
+ if type(size)~='number' then return end
+ for slot=0,size-1 do
+  if s(GetItemLink,BAG_BACKPACK,slot,LINK_STYLE_DEFAULT)==e.link then
+   local count,max=s(GetSlotStackSize,BAG_BACKPACK,slot)
+   if type(count)=='number' and type(max)=='number' and count>0 and max-count>=amount then return slot,count end
+  end
+ end
+ local slot=s(FindFirstEmptySlotInBag,BAG_BACKPACK)
+ if type(slot)=='number' and slot>=0 and slot<size and s(GetItemLink,BAG_BACKPACK,slot,LINK_STYLE_DEFAULT)=='' then return slot,0 end
+end
+-- Craft bag and backpack links may differ in presentation or metadata.
+-- Observe by material item ID across the backpack, rather than requiring a particular stack.
+local function retrieveItemMatches(bag,slot,e,itemId)
+ if type(itemId)=='number' and itemId>0 then
+  local id=s(GetItemId,bag,slot)
+  if type(id)=='number' and id>0 then return id==itemId end
+  local link=s(GetItemLink,bag,slot,LINK_STYLE_DEFAULT)
+  if type(link)=='string' and link~='' then
+   id=s(GetItemLinkItemId,link)
+   if type(id)=='number' and id>0 then return id==itemId end
+   return link==e.link
+  end
+  return false
+ end
+ return s(GetItemLink,bag,slot,LINK_STYLE_DEFAULT)==e.link
+end
+local function retrieveBackpackCount(e,itemId)
+ local size=s(GetBagSize,BAG_BACKPACK)
+ if type(size)~='number' then return nil end
+ local total=0
+ for i=0,size-1 do
+  if retrieveItemMatches(BAG_BACKPACK,i,e,itemId) then
+   local count=s(GetSlotStackSize,BAG_BACKPACK,i)
+   if type(count)~='number' then return nil end
+   total=total+count
+  end
+ end
+ return total
+end
+local function executeRetrieve(m)
+ local e,amount=m.item,m.amount
+ if I.pending or not I.focus or e.bag~=BAG_VIRTUAL or s(IsUnitInCombat,'player')~=false or s(IsUnitDead,'player')==true or not N.same(e) or s(GetSlotStackSize,e.bag,e.slot)~=e.qty then closeSplit();notice('Retrieve cancelled: item or interaction changed.');return end
+ if amount<1 or amount>quantityLimit(m) or amount~=math.floor(amount) then return end
+ local slot,prior=retrieveTarget(e,amount)
+ if slot==nil then notice('No backpack slot fits this amount. Reduce quantity or use R2 native inventory.');return end
+ if not zo_callLater or s(IsProtectedFunction,'RequestMoveItem')~=true or type(CallSecureProtected)~='function' then closeSplit();notice('Secure retrieve unavailable. R2 opens native inventory.');return end
+ local itemId=s(GetItemLinkItemId,e.link) or s(GetItemId,e.bag,e.slot)
+ local backpackBefore=retrieveBackpackCount(e,itemId)
+ closeSplit();I.pending=true
+ local ok,result=secureAction('RequestMoveItem',e.bag,e.slot,BAG_BACKPACK,slot,amount)
+ if not ok or result==false then I.pending=false;I.dirty=true;notice('Retrieve rejected. R2 opens native inventory.');return end
+ -- Only observe subsequent inventory updates; never retry a protected move automatically.
+ local checks=0
+ local function verify()
+  checks=checks+1;I.dirty=true
+  local source=s(GetSlotStackSize,e.bag,e.slot)
+  local sourceLink=s(GetItemLink,e.bag,e.slot,LINK_STYLE_DEFAULT)
+  local sourceOK=(source==e.qty-amount and (retrieveItemMatches(e.bag,e.slot,e,itemId) or source==0)) or (e.qty==amount and sourceLink=='' and (source==nil or source==0))
+  local backpackAfter=retrieveBackpackCount(e,itemId)
+  local destOK=type(backpackBefore)=='number' and type(backpackAfter)=='number' and backpackAfter==backpackBefore+amount
+  if sourceOK and destOK then I.pending=false;notice('Retrieved '..amount..' × '..e.name..'.');return end
+  -- An inconclusive read-back is not a rejection. Refresh and release the lock
+  -- silently; only explicit API rejection or preflight errors produce warnings.
+  if checks<12 then zo_callLater(verify,250) else I.pending=false;I.dirty=true end
+ end
+ zo_callLater(verify,250)
+end
+local function executeStow(e)
+ if I.pending or not I.focus or not N.same(e) or not N.canStow(e) or s(IsItemPlayerLocked,e.bag,e.slot)==true or s(IsUnitInCombat,'player')~=false or s(IsUnitDead,'player')==true or s(GetSlotStackSize,e.bag,e.slot)~=e.qty then notice('Stow cancelled: item or interaction changed.');return end
+ local gem=CROWN_GEMIFICATION_MANAGER
+ local data=SHARED_INVENTORY and s(SHARED_INVENTORY.GenerateSingleSlotData,SHARED_INVENTORY,e.bag,e.slot)
+ if (data and data.isGemmable) or s(IsItemGemmable,e.bag,e.slot)==true or (gem and s(gem.IsItemGemmable,e.bag,e.slot)==true) then notice('Use R2 native inventory to confirm stowing gemmable items.');return end
+ local id=s(GetItemId,e.bag,e.slot) or s(GetItemLinkItemId,e.link)
+ if type(id)~='number' or id<=0 or type(e.qty)~='number' or e.qty<1 or not zo_callLater or s(IsProtectedFunction,'RequestMoveItem')~=true or type(CallSecureProtected)~='function' then notice('Secure stow unavailable. R2 opens native inventory.');return end
+ local before=s(GetSlotStackSize,BAG_VIRTUAL,id)
+ local beforeLink=s(GetItemLink,BAG_VIRTUAL,id,LINK_STYLE_DEFAULT)
+ if before==nil and beforeLink=='' then before=0 end
+ if type(before)~='number' or before<0 or (before>0 and not retrieveItemMatches(BAG_VIRTUAL,id,e,id)) then notice('Craft Bag destination unavailable. Use R2.');return end
+ I.pending=true
+ local ok,result=secureAction('RequestMoveItem',e.bag,e.slot,BAG_VIRTUAL,id,e.qty)
+ if not ok or result==false then I.pending=false;I.dirty=true;notice('Stow rejected. R2 opens native inventory.');return end
+ local checks=0
+ local function verify()
+  checks=checks+1;I.dirty=true
+  local link=s(GetItemLink,e.bag,e.slot,LINK_STYLE_DEFAULT)
+  local count=s(GetSlotStackSize,e.bag,e.slot)
+  local after=s(GetSlotStackSize,BAG_VIRTUAL,id)
+  if link=='' and (count==0 or count==nil) and after==before+e.qty and retrieveItemMatches(BAG_VIRTUAL,id,e,id) then I.pending=false;return end
+  if checks<12 then zo_callLater(verify,250) else I.pending=false;I.dirty=true end
+ end
+ zo_callLater(verify,250)
 end
 local function executeSplit()
- local m=I.split;local e=m.item;local amount=m.amount
+ local m=I.split;if not m then return end
+ if m.retrieve then executeRetrieve(m);return end
+ local e=m.item;local amount=m.amount
  if I.pending or not I.focus or s(IsUnitInCombat,'player')~=false or not N.same(e) or s(GetSlotStackSize,e.bag,e.slot)~=e.qty then closeSplit();notice('Split cancelled: item or interaction changed.');return end
  if amount<1 or amount>=e.qty then return end
  local slot=s(FindFirstEmptySlotInBag,e.bag)
@@ -463,7 +567,9 @@ local function selectAction()
  if not N.same(e) then notice('Item changed.');return end
  if v.kind=='DetailPage' then N.nextDetails(I);return end
  if v.kind=='Split' then openSplit(e);return end
- if v.kind=='Destroy' then N.destroy(e,notice);return end
+ if v.kind=='Retrieve' then openSplit(e,true);return end
+ if v.kind=='Stow' then executeStow(e);return end
+ if v.kind=='Destroy' then if s(IsPrivateFunction,'DestroyItem')==true or s(IsItemInArmory,e.bag,e.slot)~=false then notice('Use native inventory to destroy this item.');handoff() else primary(e,'Destroy') end;return end
  if N.extraAction(I,e,v.kind,notice) then return end
  if v.kind=='Lock' then
   local old=s(IsItemPlayerLocked,e.bag,e.slot)
@@ -487,8 +593,8 @@ function OnePackNativeInventoryInput(action)
   if action=='back' then closeSplit();return elseif action=='primary' then executeSplit();return
   elseif action=='left' then m.amount=m.amount-1 elseif action=='right' then m.amount=m.amount+1
   elseif action=='up' then m.amount=m.amount+10 elseif action=='down' then m.amount=m.amount-10
-  elseif action=='prev' then m.amount=math.floor(m.item.qty/4) elseif action=='next' then m.amount=math.floor(m.item.qty/2)
-  elseif action=='sort' then m.amount=m.item.qty-1 end
+  elseif action=='prev' then m.amount=math.floor((m.retrieve and quantityLimit(m) or m.item.qty)/4) elseif action=='next' then m.amount=math.floor((m.retrieve and quantityLimit(m) or m.item.qty)/2)
+  elseif action=='sort' then m.amount=quantityLimit(m) end
   paintSplit();return
  end
  if I.menu then
@@ -497,7 +603,7 @@ function OnePackNativeInventoryInput(action)
   return
  end
  if action=='search' then N.search(I,render,layerName);return end
- if action=='location' then I.location=I.location%#locations+1;I.category=1;I.dollFocus=false;I.page=1;I.selected=1;I.dirty=true;render();return end
+ if action=='location' then I.location=I.location%#locations+1;I.category=I.location==3 and 9 or 1;I.dollFocus=false;I.page=1;I.selected=1;I.dirty=true;render();return end
  if action=='quality' then I.qualityFilter=(I.qualityFilter+1)%7;I.page=1;I.selected=1;I.dollFocus=false;I.dirty=true;render();return end
  if action=='equipment' then I.dollFocus=not I.dollFocus;render();return end
  if action=='sort' and I.dollFocus then openGear();return end

@@ -1,0 +1,10 @@
+## Title: Fishing Assistant
+## Version: 1.0.0
+## AddOnVersion: 10
+## Author: Drakar (built for Lonnie)
+## APIVersion: 101050 101051
+## SavedVariables: FishingAssistantSavedVariables
+## Description: A fishing companion for console. Flashes a big REEL IN alert the moment a fish bites, tells you which bait the water you are standing at wants, and tracks your catches - this hole, this session, and lifetime, with a callout when a rare fish lands. It never casts or reels for you: you press every button yourself.
+
+FishingAssistant.xml
+FishingAssistant.lua

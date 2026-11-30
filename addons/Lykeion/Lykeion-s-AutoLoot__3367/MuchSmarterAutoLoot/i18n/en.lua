@@ -96,7 +96,6 @@ ZO_CreateStringId("MSAL_STYLE_MATERIAL_3RD_TOOLTIP","When set to |ccc922f<<1>>|r
 ZO_CreateStringId("MSAL_STYLE_MATERIAL_3RD_GEAR_LOOTING","Loot Corresponding Style Gear")
 ZO_CreateStringId("MSAL_STYLE_MATERIAL_3RD_GEAR_LOOTING_TOOLTIP","Also loot these high-value style gears so you can deconstruct them to get style materials")
 ZO_CreateStringId("MSAL_WRIT_REWARD_HANDOFF","Handled by <<1>>")
-ZO_CreateStringId("MSAL_CRAFTED_GEARS","Player Crafted Gear")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER","Gear Disposer")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER_TOOLTIP","Apply automatic actions to unwanted gear items. |ccc922f<<1>>|r will auto-select them from your backpack at the deconstruction station")
 ZO_CreateStringId("MSAL_REGISTER_FOR_DECON","Register for Decon")

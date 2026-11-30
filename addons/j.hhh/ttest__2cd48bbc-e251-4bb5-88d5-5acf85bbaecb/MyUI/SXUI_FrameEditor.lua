@@ -4,7 +4,7 @@ BUI.FrameEditor = BUI.FrameEditor or {}
 local Editor = BUI.FrameEditor
 local STEP = 8
 local FRAME_NAMES = {
-    'BUI_PlayerFrame', 'BUI_BuffsP', 'BUI_BuffsT',
+    'BUI_PlayerFrame', 'BUI_TargetFrame', 'ZO_TargetUnitFramereticleover', 'BUI_BuffsP', 'BUI_BuffsT',
     'BUI_BuffsC', 'BUI_BuffsS', 'BUI_BuffsPas', 'BUI_BossFrame',
     'BUI_OnScreen', 'BUI_OnScreenS', 'BUI_Glyphs', 'BUI_MiniMeter',
     'BUI_GroupDPS', 'BUI_Attackers', 'BUI_BuffsUp',
@@ -440,7 +440,7 @@ function Editor:Open()
     if BUI.DefaultFrames then
         for name,desc in pairs(BUI.DefaultFrames) do
             local control=rawget(_G,name)
-            if name~='BUI_TargetFrame' and name~='ZO_TargetUnitFramereticleover' and name~='ZO_AlertTextNotification' and not TRACKER_NAMES[name] and not (BUI.Vars and BUI.Vars.MyUI_AlternativeActive and (name=='ZO_PlayerAttributeHealth' or name=='ZO_PlayerAttributeMagicka' or name=='ZO_PlayerAttributeStamina')) and control and not ((name=='ZO_LootHistoryControl_Keyboard' and BUI.GamepadMode) or (name=='ZO_LootHistoryControl_Gamepad' and not BUI.GamepadMode)) then
+            if name~='ZO_AlertTextNotification' and not TRACKER_NAMES[name] and not (BUI.Vars and BUI.Vars.MyUI_AlternativeActive and (name=='ZO_PlayerAttributeHealth' or name=='ZO_PlayerAttributeMagicka' or name=='ZO_PlayerAttributeStamina')) and control and not ((name=='ZO_LootHistoryControl_Keyboard' and BUI.GamepadMode) or (name=='ZO_LootHistoryControl_Gamepad' and not BUI.GamepadMode)) then
                 include(control, name, SPECIAL_ANCHOR_POINTS[name], desc)
             end
         end

@@ -13,6 +13,8 @@
 --   Callouts.lua   chest and heavy sack callouts in the group chat box (you press Enter)
 --   WhoPulled.lua  who pulled, in your own chat window
 --   ActionBars.lua our own two-row action bar: both bars, both ultimates, timers
+--   Crux.lua       the crux count on skills that use crux
+--   Stacks.lua     stack tracker: crux, Bound Armaments, Molten Whip, Grim Focus, Flame Skull, Fetcher Infection
 --   Armory.lua     your look saved and put back with each armory build
 --   Bind.lua       bind set pieces for the Set Collection
 --   GameSettings.lua  game settings the menus don't show
@@ -23,7 +25,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "0.6.18"
+QOL.version = "1.0.1"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -109,11 +111,40 @@ local defaults = {
     barX = 0,
     barY = -110,
 
+    -- Crux on skills
+    cruxCounter = false,       -- the crux count on skills that use crux
+
+    -- Stack tracker: one switch per class stack
+    stackCrux = false,         -- Arcanist crux
+    stackBA = false,           -- Sorcerer Bound Armaments
+    stackMW = false,           -- Dragonknight Molten Whip (Seething Fury)
+    stackGF = false,           -- Nightblade Grim Focus and morphs
+    stackFS = false,           -- Necromancer Flame Skull and morphs
+    stackFI = false,           -- Warden Fetcher Infection
+    stackTimer = false,        -- time left next to the boxes
+    stackBar = false,          -- a timer bar under the boxes
+    stackWarn = false,         -- red and pulsing when about to run out
+    stackWarnSec = 3,
+    stackWarnSound = false,
+    stackFullPulse = false,    -- pulse while all stacks are full
+    stackFullSound = false,
+    stackSound = "ABILITY_ULTIMATE_READY",
+    stackCombat = false,       -- only in combat
+    stackScale = 100,
+    stackMove = false,
+    stackX = 0,
+    stackY = -260,
+
     -- Armory style
     armoryStyle = false,       -- save and put back your look with each armory build
     armoryTitle = false,       -- the title too
     armoryRole = false,        -- the group finder role too
-    armoryLoaded = false,      -- "Last loaded" at the top of the armory screen
+    armoryLoaded = false,      -- "Current build" at the top of the armory screen
+    armoryShowLook = false,    -- icons of the saved look on the open build (armory screen)
+    armoryLock = false,        -- lock button so a build can't be saved over
+    armorySort = false,        -- sort the build list on the armory screen
+    armorySortBy = "game",     -- game, name, made, saved, loaded, role
+    armoryNames = false,       -- "Suggest a name" in the armory build settings dialog
 
     -- Bind for the Set Collection
     bindOnLoot = false,        -- bind new pieces as they are looted
@@ -220,33 +251,42 @@ local START_SECTIONS = {
           "Our own action bar, in two rows: your front bar on top, your back bar under it, and a green arrow pointing at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it.",
           "Every slot shows how long its effect has left. Each ultimate can show your ultimate points: green when you have enough for it, yellow at 90%, red below. The bar you are not on is dimmed. Key labels and the quickslot each have their own switch. Move it and size it in the settings.",
           "It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. \"Hide the game's action bar\" leaves only ours on screen.",
+          "For Arcanists, \"Crux on skills\" puts the number of crux you have on every skill that uses crux, on the game's bar and on ours.",
       } },
-    { title = "15. Armory style",
+    { title = "15. Stack tracker",
+      lines = {
+          "A small row for each class stack you turn on: Arcanist crux, Sorcerer Bound Armaments, Dragonknight Molten Whip, Nightblade Grim Focus, Necromancer Flame Skull and Warden Fetcher Infection. Each row has a box per stack that lights up with the skill's icon, filling in from the bottom as it comes in, framed gold when they are all full.",
+          "A row shows while its skill is slotted on either bar. Its own switches add the time left (a number, a bar or both), a warning when it is about to run out (red, pulsing, a sound), a pulse or a sound when the stacks are full, and only in combat. Move it and size it in the settings.",
+      } },
+    { title = "16. Armory style",
       lines = {
           "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title and group finder role.",
           "Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can.",
-          "Its own switch shows \"Last loaded\" with the build's icon and name at the top of the armory screen. The game doesn't say which build you have on, so it is the build you last loaded or saved on this character.",
+          "Its own switch shows \"Current build\" with the build's icon and name at the top of the armory screen: the build whose skills (both bars) and gear match what you have on now. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK.",
+          "\"Show the saved look on the armory screen\" puts small icons of what the open build keeps at the right of its header (hover one for its name and the saved title). \"Lock button for armory builds\" adds a lock next to the build's arrow: a locked build can't be saved over by accident (Save is greyed out), but still loads.",
+          "\"Sort the armory builds\" adds \"Sort:\" at the top right of the armory screen: click it to list your builds in the game's order, by name, by first saved, last saved, last loaded or group role. Only the list order changes. The game keeps no dates for builds, so the times count from the first save or load with Sort on.",
+          "\"Suggest build names\" adds \"Suggest a name\" to the armory's build settings window (where you rename a build). It fills in a short name from what the build holds: role (Tank, Heal or DPS), the classes its skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example \"Tank Arc/DK/NB Null/Spat/Slime\". Parts are dropped to fit the game's name limit, and you can still edit it.",
           "Builds you saved before turning it on have no look yet: save them once. \"Show saved styles\" in the settings lists what each build keeps.",
       } },
-    { title = "16. Bind for the Set Collection",
+    { title = "17. Bind for the Set Collection",
       lines = {
           "Gear that binds when equipped only goes into your Set Collection once it is bound. One click binds every such piece in your bag that you haven't collected yet, after a pop-up that says how many.",
           "Locked and stolen items are left alone, and so are items looted in a group that can still be traded. Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first).",
           "Bound items can't be traded or sold to other players any more. \"Bind when looted\" does it as new pieces land in your bag, without asking.",
       } },
-    { title = "17. Hidden game settings",
+    { title = "18. Hidden game settings",
       lines = {
           "The settings page shows a few of the game's own settings that its menus don't: the frame rate limit, skipping the logos at start-up, detail texture maps and the game language.",
           "They are saved by the game for every character and stay as you set them even without this addon. Changing the language asks first, then reloads the UI.",
       } },
-    { title = "18. Commands and keys",
+    { title = "19. Commands and keys",
       lines = {
           "/qol opens this page. /qol settings opens the settings. /qol help lists the commands. /furyqol does the same if another addon uses /qol.",
           "/qol log turns the combat log on or off. /qol bind binds your uncollected set pieces (it asks first). /qol styles lists the look saved with each armory build.",
           "Under Controls > Keybindings > Fury's Quality of Life you can give Select all, Lock, Unlock, the combat log and Bind for the Set Collection their own keys.",
           "The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.",
       } },
-    { title = "19. Credits",
+    { title = "20. Credits",
       lines = {},
     },
 }
@@ -366,6 +406,8 @@ local function OnAddOnLoaded(_, name)
     QOL.InitCallouts()
     QOL.InitWhoPulled()
     QOL.InitActionBars()
+    QOL.InitCrux()
+    QOL.InitStacks()
     QOL.InitArmory()
     QOL.InitBind()
     QOL.InitSettings()

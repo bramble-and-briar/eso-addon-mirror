@@ -18,8 +18,10 @@
 --   * targets: the few enemies that took the most damage, with what each took
 --     from you per skill, from the whole group, and which debuffs it carried.
 --
--- Nothing is stored per event: every callback adds into a few counters, so no
--- combat log is kept. LibCombat tracks these events while anything listens to
+-- Nothing is stored per event: every callback adds into a few counters. The
+-- one exception is opt-in: with "Record full fight log" on, every callback is
+-- also written to a compact text log (kpui_fight_log.lua) for checking the
+-- numbers, and Take returns it beside the detail. LibCombat tracks these events while anything listens to
 -- them, which is why Start is only called where Fight Stats records (PvE and
 -- battlegrounds, see kpui_fight_stats.lua) and Stop everywhere else.
 --
@@ -58,6 +60,12 @@ local function NewTally()
 		-- Your healing done and the damage you took, per ability.
 		healSkills = {},
 		takenSkills = {},
+		-- Healing other players gave you, per ability and per healer unit id
+		-- (the game names the healer when you are the target).
+		healInSkills = {},
+		healIn = {},
+		-- Synergies you used: [group key] = { id = first cooldown id seen, count }.
+		synergies = {},
 		effects = { inBuff = {}, inDebuff = {}, outBuff = {}, outDebuff = {} },
 		stats = {},
 		resources = {},
@@ -74,6 +82,8 @@ local function NewTally()
 		lastWasAttack = nil,
 		-- Deaths and revives in the fight: { ms, state, unitId, ability }.
 		deaths = {},
+		-- LibCombat's death recaps, copied (see CopyRecap).
+		recaps = {},
 		-- Damage, healing and damage taken per ten seconds, and the boss health.
 		timeline = { damage = {}, healing = {}, taken = {}, boss = {} },
 		bossHp = {},
@@ -370,6 +380,12 @@ end
 local TIMELINE_STEP = 10
 local MAX_TIMELINE_BUCKETS = 360
 local MAX_DEATHS = 60
+-- Death recaps kept per fight (and per battleground match), and the last
+-- events kept of each: enough to see what killed someone, small when saved.
+local MAX_RECAPS = 10
+local MAX_MATCH_RECAPS = 20
+local MAX_RECAP_EVENTS = 12
+local MAX_RECAP_NAME = 40
 
 local function GetBucket(timems)
 	local startMs = tally.startMs
@@ -501,6 +517,38 @@ local function OnHealOut(_, timems, result, _, targetUnitId, abilityId, hitValue
 	end
 end
 
+-- Healing another player gave you (LibCombat sends your own as HEAL_SELF).
+-- Damage shields count by what they absorbed, as LibCombat counts them.
+local function OnHealIn(_, _, result, sourceUnitId, _, abilityId, hitValue, _, overflow)
+	if tally and tally.started and abilityId and hitValue then
+		local counters = GetCounters(tally.healInSkills, abilityId)
+		AddHit(counters, result, hitValue)
+		counters.overheal = (counters.overheal or 0) + (overflow or 0)
+		local key = sourceUnitId or 0
+		local healer = tally.healIn[key]
+		if not healer then
+			healer = { heal = 0, over = 0 }
+			tally.healIn[key] = healer
+		end
+		healer.heal = healer.heal + hitValue
+		healer.over = healer.over + (overflow or 0)
+	end
+end
+
+local SYNERGY_COOLDOWNS = KelaPadUI.FightEffects and KelaPadUI.FightEffects.synergyCooldowns or {}
+
+local function NoteSynergy(abilityId)
+	local key = SYNERGY_COOLDOWNS[abilityId]
+	if key then
+		local entry = tally.synergies[key]
+		if not entry then
+			entry = { id = abilityId, count = 0 }
+			tally.synergies[key] = entry
+		end
+		entry.count = entry.count + 1
+	end
+end
+
 local function OnDamageIn(_, timems, result, _, _, abilityId, hitValue, _, overflow)
 	if tally and tally.started and abilityId and hitValue then
 		local amount = hitValue + (overflow or 0)
@@ -525,6 +573,94 @@ end
 local function OnDeathEvent(_, timems, state, unitId, abilityId)
 	if tally and tally.started and unitId and #tally.deaths < MAX_DEATHS then
 		tally.deaths[#tally.deaths + 1] = { ms = timems, state = state, unitId = unitId, ability = abilityId }
+	end
+end
+
+-- The fight that ended last: LibCombat sends a recap up to about 0.7 seconds
+-- after the death, which can be after the fight's summary when the death ended
+-- it (a wipe). Such a recap joins the fight it belongs to.
+local lastFight = nil
+
+-- A recap as plain codes: LibCombat's recap is its own unit cache object, so
+-- only what is needed is copied out. Each event is
+-- { ms before the death, result, ability id, amount, absorbed, health, source };
+-- `maxHealth` is the highest health maximum seen in its events.
+local function CopyRecap(timems, recap)
+	if type(recap) ~= "table" or type(recap.log) ~= "table" or type(timems) ~= "number" then
+		return nil
+	end
+	local copy = { ms = timems, unitId = recap.unitId, events = {}, maxHealth = 0 }
+	if type(recap.name) == "string" and recap.name ~= "" then
+		copy.name = string.sub(recap.name, 1, MAX_RECAP_NAME)
+	end
+	local log = recap.log
+	local first = zo_max(#log - MAX_RECAP_EVENTS + 1, 1)
+	for index = first, #log do
+		local data = log[index]
+		if type(data) == "table" and type(data[1]) == "number" then
+			local source = type(data[3]) == "string" and string.sub(data[3], 1, MAX_RECAP_NAME) or nil
+			copy.events[#copy.events + 1] =
+			{
+				data[1] - timems, data[2], data[4], data[6], data[7], data[8], source,
+			}
+			if type(data[9]) == "number" and data[9] > copy.maxHealth then
+				copy.maxHealth = data[9]
+			end
+		end
+	end
+	if #copy.events == 0 then
+		return nil
+	end
+	return copy
+end
+
+-- A copied recap as saved: { t = seconds into the fight, name, maxHealth, events }.
+-- `name` is the fight's name for the unit when known, else the recap's own.
+local function FinishRecap(copy, startMs, name)
+	if not name and copy.name then
+		name = ZO_CachedStrFormat(SI_UNIT_NAME, copy.name)
+	end
+	if not name then
+		return nil
+	end
+	return
+	{
+		t = zo_floor(zo_max(copy.ms - startMs, 0) / 100 + 0.5) / 10,
+		name = name,
+		maxHealth = copy.maxHealth > 0 and copy.maxHealth or nil,
+		events = copy.events,
+	}
+end
+
+local function OnDeathRecap(_, timems, recap)
+	if not tally or type(timems) ~= "number" then
+		return
+	end
+	local current = tally.started and (not tally.startMs or timems >= tally.startMs)
+	if not current then
+		-- A death that ended the fight before: saved with that fight.
+		if lastFight and #lastFight.recaps < MAX_RECAPS
+			and timems >= lastFight.startMs and timems <= lastFight.endMs + 2000 then
+			local copy = CopyRecap(timems, recap)
+			local finished = copy and FinishRecap(copy, lastFight.startMs)
+			if finished then
+				lastFight.recaps[#lastFight.recaps + 1] = finished
+				local match = lastFight.match
+				if match and #match.recaps < MAX_MATCH_RECAPS then
+					match.recaps[#match.recaps + 1] =
+					{
+						t = finished.t + match.offset, name = finished.name, maxHealth = finished.maxHealth, events = finished.events,
+					}
+				end
+			end
+		end
+		return
+	end
+	if #tally.recaps < MAX_RECAPS then
+		local copy = CopyRecap(timems, recap)
+		if copy then
+			tally.recaps[#tally.recaps + 1] = copy
+		end
 	end
 end
 
@@ -626,6 +762,9 @@ local function OnEffect(eventType, timems, unitId, abilityId, changeType, effect
 	local list
 	if eventType == LIBCOMBAT_EVENT_EFFECTS_IN then
 		list = isBuff and effects.inBuff or effects.inDebuff
+		if changeType == EFFECT_RESULT_GAINED and tally.started then
+			NoteSynergy(abilityId)
+		end
 	else
 		list = isBuff and effects.outBuff or effects.outDebuff
 	end
@@ -830,8 +969,16 @@ local function GetMemberEffect(name, abilityId)
 	return state
 end
 
+-- The other players in your group by unit id, learned from their effect
+-- changes: a hit on another member arrives with no unit type, so its target
+-- unit id is the only way to tell it is a member's (see OnGroupTaken).
+local memberUnits = {}
+
 -- EVENT_EFFECT_CHANGED on a group unit tag.
-local function OnMemberEffect(_, changeType, _, _, unitTag, _, _, _, _, _, effectType, _, _, unitName, _, abilityId)
+local function OnMemberEffect(_, changeType, _, _, unitTag, _, _, _, _, _, effectType, _, _, unitName, unitId, abilityId)
+	if unitId and unitName and unitName ~= "" and IsUnitPlayer(unitTag) and not AreUnitsEqual(unitTag, "player") then
+		memberUnits[unitId] = unitName
+	end
 	if not tally or effectType ~= BUFF_EFFECT_TYPE_BUFF or not abilityId or not unitName or unitName == "" then
 		return
 	end
@@ -966,24 +1113,26 @@ end
 -- healing arrive without a source: per-member damage cannot be counted here
 -- (LibCombat totals the whole group's damage per target instead, and each
 -- member's own figures come from LibGroupCombatStats, see ReadGroupStats). The
--- target of a hit on a group member is known, so their damage taken is.
+-- target of a hit on a group member is known by unit id, so their damage taken
+-- is. The game gives such a hit no unit type (a filter on the group unit type
+-- matched nothing in logged dungeon fights), so every hit of these results
+-- comes here and only those on a known member's unit id count.
 -- Damage taken by group members (you are counted from your own damage events),
 -- by unit id; names come from the fight's units when it ends. Blocked hits and
 -- what shields absorbed count, as they do for you.
-local function OnGroupTaken(_, result, _, _, _, _, _, _, targetName, _, hitValue, _, _, _, _, targetUnitId, abilityId)
-	if not tally or not tally.started or not hitValue or hitValue <= 0 then
+local function OnGroupTaken(eventCode, ...)
+	local result, _, _, _, _, _, _, _, _, hitValue, _, _, _, _, targetUnitId, abilityId = ...
+	local memberName = targetUnitId and memberUnits[targetUnitId]
+	if not memberName or not tally or not tally.started or not hitValue or hitValue <= 0 then
 		return
 	end
-	local key = targetUnitId or 0
-	local entry = tally.takenByUnit[key]
+	KelaPadUI.FightLog.Add("G", ...)
+	local entry = tally.takenByUnit[targetUnitId]
 	if not entry then
-		entry = { amount = 0, name = nil }
-		tally.takenByUnit[key] = entry
+		entry = { amount = 0, name = ZO_CachedStrFormat(SI_UNIT_NAME, memberName) }
+		tally.takenByUnit[targetUnitId] = entry
 	end
 	entry.amount = entry.amount + hitValue
-	if not entry.name and targetName and targetName ~= "" then
-		entry.name = ZO_CachedStrFormat(SI_UNIT_NAME, targetName)
-	end
 	if abilityId then
 		AddHit(GetCounters(tally.groupTaken, abilityId), result, hitValue)
 	end
@@ -1003,15 +1152,22 @@ local GROUP_TAKEN_RESULTS =
 	ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DAMAGE_SHIELDED,
 }
 
+-- The game-event handlers as registered: each also writes the full fight log
+-- when that is on (kpui_fight_log.lua). OnGroupTaken logs only the hits it
+-- counts: it sees every hit in range, most of them on enemies.
+local LoggedDodge = KelaPadUI.FightLog.Wrap("D", OnDodge)
+local LoggedMemberEffect = KelaPadUI.FightLog.Wrap("E", OnMemberEffect)
+local LoggedCombatState = KelaPadUI.FightLog.Wrap("S", OnCombatState)
+
 local function RegisterGroupEvents(register)
 	for index, result in ipairs(GROUP_TAKEN_RESULTS) do
 		local namespace = EVENT_NAMESPACE .. "GroupTaken" .. index
 		if register then
 			EVENT_MANAGER:RegisterForEvent(namespace, EVENT_COMBAT_EVENT, OnGroupTaken)
 			-- All filters in one call: each call replaces the previous ones.
+			-- No unit type filter: hits on other members have none.
 			EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_COMBAT_EVENT,
 				REGISTER_FILTER_COMBAT_RESULT, result,
-				REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_GROUP,
 				REGISTER_FILTER_IS_ERROR, false)
 		else
 			EVENT_MANAGER:UnregisterForEvent(namespace, EVENT_COMBAT_EVENT)
@@ -1019,7 +1175,7 @@ local function RegisterGroupEvents(register)
 	end
 	local dodgeNamespace = EVENT_NAMESPACE .. "Dodge"
 	if register then
-		EVENT_MANAGER:RegisterForEvent(dodgeNamespace, EVENT_COMBAT_EVENT, OnDodge)
+		EVENT_MANAGER:RegisterForEvent(dodgeNamespace, EVENT_COMBAT_EVENT, LoggedDodge)
 		EVENT_MANAGER:AddFilterForEvent(dodgeNamespace, EVENT_COMBAT_EVENT,
 			REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DODGED,
 			REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
@@ -1029,7 +1185,7 @@ local function RegisterGroupEvents(register)
 	end
 	local effectNamespace = EVENT_NAMESPACE .. "GroupEffects"
 	if register then
-		EVENT_MANAGER:RegisterForEvent(effectNamespace, EVENT_EFFECT_CHANGED, OnMemberEffect)
+		EVENT_MANAGER:RegisterForEvent(effectNamespace, EVENT_EFFECT_CHANGED, LoggedMemberEffect)
 		EVENT_MANAGER:AddFilterForEvent(effectNamespace, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 	else
 		EVENT_MANAGER:UnregisterForEvent(effectNamespace, EVENT_EFFECT_CHANGED)
@@ -1046,6 +1202,7 @@ local CALLBACKS =
 	{ LIBCOMBAT_EVENT_DAMAGE_OUT, OnDamageOut },
 	{ LIBCOMBAT_EVENT_HEAL_OUT, OnHealOut },
 	{ LIBCOMBAT_EVENT_HEAL_SELF, OnHealOut },
+	{ LIBCOMBAT_EVENT_HEAL_IN, OnHealIn },
 	{ LIBCOMBAT_EVENT_DAMAGE_IN, OnDamageIn },
 	{ LIBCOMBAT_EVENT_SKILL_TIMINGS, OnSkillTiming },
 	{ LIBCOMBAT_EVENT_EFFECTS_IN, OnEffect },
@@ -1056,11 +1213,17 @@ local CALLBACKS =
 	{ LIBCOMBAT_EVENT_PLAYERSTATS, OnStat },
 	{ LIBCOMBAT_EVENT_RESOURCES, OnResource },
 	{ LIBCOMBAT_EVENT_DEATH, OnDeathEvent },
+	{ LIBCOMBAT_EVENT_DEATHRECAP, OnDeathRecap },
 	{ LIBCOMBAT_EVENT_MESSAGES, OnMessage },
 	{ LIBCOMBAT_EVENT_BOSSHP, OnBossHp },
 	{ LIBCOMBAT_EVENT_QUICKSLOT, OnQuickslot },
 	{ LIBCOMBAT_EVENT_GROUPRECAP, OnGroupRecap },
 }
+-- What is registered: the handler, also writing the full fight log when that
+-- is on. Unregistering needs these same functions.
+for _, entry in ipairs(CALLBACKS) do
+	entry[3] = KelaPadUI.FightLog.Wrap("L" .. tostring(entry[1]), entry[2])
+end
 
 -- ---------------------------------------------------------------------------
 -- Snapshot
@@ -1457,6 +1620,33 @@ local function BuildDetail(t, fight)
 		end
 	end
 
+	local recaps = {}
+	for _, copy in ipairs(t.recaps) do
+		local finished = FinishRecap(copy, startMs, copy.unitId and GetFightUnitName(copy.unitId) or nil)
+		if finished then
+			recaps[#recaps + 1] = finished
+		end
+	end
+
+	-- Healing you received by who gave it.
+	local healingIn = {}
+	for unitId, entry in pairs(t.healIn) do
+		local name = GetFightUnitName(unitId)
+		if not name and memberUnits[unitId] then
+			name = ZO_CachedStrFormat(SI_UNIT_NAME, memberUnits[unitId])
+		end
+		if name then
+			local healer = healingIn[name] or { heal = 0, over = 0 }
+			healer.heal = healer.heal + entry.heal
+			healer.over = healer.over + entry.over
+			healingIn[name] = healer
+		end
+	end
+	local synergies = {}
+	for key, entry in pairs(t.synergies) do
+		synergies[key] = { id = entry.id, count = entry.count }
+	end
+
 	-- Damage taken by name: yours, then each member's by their unit.
 	local takenBy = {}
 	for name, amount in pairs(t.takenBy) do
@@ -1509,6 +1699,14 @@ local function BuildDetail(t, fight)
 		deaths = deaths,
 		timeline = timeline,
 		yourHealing = yourHealing,
+		recaps = recaps,
+		-- The fight's span, for a recap that arrives after the summary; Take
+		-- moves these out before the detail is saved.
+		recapStartMs = startMs,
+		recapEndMs = endMs,
+		healingIn = healingIn,
+		healInSkills = CopySkills(t.healInSkills, MAX_HEAL_SKILLS),
+		synergies = synergies,
 		groupTaken = CopySkills(t.groupTaken, MAX_HEAL_SKILLS),
 		takenBy = takenBy,
 		mitigation = t.mitigation,
@@ -1545,11 +1743,11 @@ end
 -- Public interface
 -- ---------------------------------------------------------------------------
 
-KPUI_FIGHT_TALLY = {}
+KelaPadUI.FightTally = {}
 
 -- `filter(abilityId)` says whether a buff is one the screen wants per member
 -- (the essential buffs). Set before the first fight.
-function KPUI_FIGHT_TALLY.SetEffectFilter(filter)
+function KelaPadUI.FightTally.SetEffectFilter(filter)
 	effectFilter = filter
 	trackedCache = {}
 	abilitySetCache = {}
@@ -1557,30 +1755,30 @@ end
 
 -- `provider(abilityId)` describes the debuffs that change what a hit on an
 -- enemy is worth: key, penetration, critical damage, isStatusEffect.
-function KPUI_FIGHT_TALLY.SetDebuffProvider(provider)
+function KelaPadUI.FightTally.SetDebuffProvider(provider)
 	debuffProvider = provider
 	debuffCache = {}
 end
 
 -- `provider()` is asked when a fight begins; its value comes back as the
 -- detail's `context` (the screen keeps the content type there).
-function KPUI_FIGHT_TALLY.SetContextProvider(provider)
+function KelaPadUI.FightTally.SetContextProvider(provider)
 	contextProvider = provider
 end
 
 -- Each group member's stats as they share them through LibGroupCombatStats
 -- right now, by name (see ReadGroupStats).
-function KPUI_FIGHT_TALLY.ReadGroupStats()
+function KelaPadUI.FightTally.ReadGroupStats()
 	return ReadGroupStats()
 end
 
 -- Whether group members' own DPS and HPS can be read at all.
-function KPUI_FIGHT_TALLY.HasGroupStats()
+function KelaPadUI.FightTally.HasGroupStats()
 	return groupStatsSource ~= nil
 end
 
 -- The gear set an ability is named after, or nil (see GetSetOfAbility).
-function KPUI_FIGHT_TALLY.GetSetOfAbility(abilityId)
+function KelaPadUI.FightTally.GetSetOfAbility(abilityId)
 	return GetSetOfAbility(abilityId)
 end
 
@@ -1589,26 +1787,28 @@ local function CanTally()
 		and LIBCOMBAT_EVENT_SKILL_TIMINGS ~= nil and LIBCOMBAT_EVENT_RESOURCES ~= nil
 		and LIBCOMBAT_SKILLSTATUS_INSTANT ~= nil
 		and LIBCOMBAT_EVENT_HEAL_OUT ~= nil and LIBCOMBAT_EVENT_HEAL_SELF ~= nil
-		and LIBCOMBAT_EVENT_DAMAGE_IN ~= nil
-		and LIBCOMBAT_EVENT_DEATH ~= nil and LIBCOMBAT_EVENT_MESSAGES ~= nil and LIBCOMBAT_EVENT_BOSSHP ~= nil
+		and LIBCOMBAT_EVENT_DAMAGE_IN ~= nil and LIBCOMBAT_EVENT_HEAL_IN ~= nil
+		and LIBCOMBAT_EVENT_DEATH ~= nil and LIBCOMBAT_EVENT_DEATHRECAP ~= nil and LIBCOMBAT_EVENT_MESSAGES ~= nil and LIBCOMBAT_EVENT_BOSSHP ~= nil
 		and LIBCOMBAT_MESSAGE_WEAPONSWAP ~= nil and LIBCOMBAT_EVENT_QUICKSLOT ~= nil
 		and LIBCOMBAT_EVENT_GROUPEFFECTS_OUT ~= nil and LIBCOMBAT_EVENT_GROUPRECAP ~= nil
 end
 
 -- Starts collecting for the next fight.
-function KPUI_FIGHT_TALLY.Start()
+function KelaPadUI.FightTally.Start()
 	if active or not CanTally() then
 		return
 	end
 	active = true
 	tally = NewTally()
+	memberUnits = {}
 	RegisterGroupStatsSource()
 	setIndexTried = false
 	GetSetByName()
+	KelaPadUI.FightLog.Start()
 	for _, entry in ipairs(CALLBACKS) do
-		LibCombat:RegisterCallbackType(entry[1], entry[2], EVENT_NAMESPACE)
+		LibCombat:RegisterCallbackType(entry[1], entry[3], EVENT_NAMESPACE)
 	end
-	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_PLAYER_COMBAT_STATE, OnCombatState)
+	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_PLAYER_COMBAT_STATE, LoggedCombatState)
 	RegisterGroupEvents(true)
 	-- Already in combat when started: count from now.
 	if IsUnitInCombat("player") then
@@ -1617,26 +1817,36 @@ function KPUI_FIGHT_TALLY.Start()
 end
 
 -- Stops collecting and drops whatever was counted.
-function KPUI_FIGHT_TALLY.Stop()
+function KelaPadUI.FightTally.Stop()
 	if not active then
 		return
 	end
 	active = false
 	tally = nil
+	KelaPadUI.FightLog.Stop()
 	for _, entry in ipairs(CALLBACKS) do
-		LibCombat:UnregisterCallbackType(entry[1], entry[2], EVENT_NAMESPACE)
+		LibCombat:UnregisterCallbackType(entry[1], entry[3], EVENT_NAMESPACE)
 	end
 	EVENT_MANAGER:UnregisterForEvent(EVENT_NAMESPACE, EVENT_PLAYER_COMBAT_STATE)
 	RegisterGroupEvents(false)
 end
 
--- The detail of the fight LibCombat just summarized, or nil. Counting starts
--- over for the next fight.
-function KPUI_FIGHT_TALLY.Take(fight)
+-- Turns the full fight log on or off to match its setting while collecting;
+-- a log started now begins with the next event.
+function KelaPadUI.FightTally.UpdateLogging()
+	if active and KelaPadUI.FightLog.IsWanted() ~= KelaPadUI.FightLog.IsRecording() then
+		KelaPadUI.FightLog.Start()
+	end
+end
+
+-- The detail of the fight LibCombat just summarized, or nil, and its full
+-- fight log when that is on. Counting starts over for the next fight.
+function KelaPadUI.FightTally.Take(fight)
 	local t = tally
 	if not t then
 		return nil
 	end
+	local log = KelaPadUI.FightLog.Take()
 	tally = NewTally()
 	-- LibCombat can end a fight while you are still fighting (a reset at an
 	-- encounter, or Combat Metrics' reset button). No "entered combat" follows,
@@ -1654,7 +1864,9 @@ function KPUI_FIGHT_TALLY.Take(fight)
 		end
 		return nil
 	end
-	return detail
+	lastFight = { startMs = detail.recapStartMs, endMs = detail.recapEndMs, recaps = detail.recaps }
+	detail.recapStartMs, detail.recapEndMs = nil, nil
+	return detail, log
 end
 
 local function NewDetail()
@@ -1701,7 +1913,7 @@ end
 -- Adds `from` into `into` (creating it when nil) and returns it: seconds, skill
 -- counters, effect seconds, time-weighted stats, resources, targets and group
 -- members all sum.
-function KPUI_FIGHT_TALLY.Merge(into, from)
+function KelaPadUI.FightTally.Merge(into, from)
 	if type(from) ~= "table" then
 		return into
 	end
@@ -1759,6 +1971,16 @@ function KPUI_FIGHT_TALLY.Merge(into, from)
 			into.deaths[#into.deaths + 1] = { t = death.t + offsetSeconds, name = death.name, state = death.state, ability = death.ability }
 		end
 	end
+	into.recaps = into.recaps or {}
+	for _, recap in ipairs(from.recaps or {}) do
+		if #into.recaps < MAX_MATCH_RECAPS then
+			into.recaps[#into.recaps + 1] = { t = recap.t + offsetSeconds, name = recap.name, maxHealth = recap.maxHealth, events = recap.events }
+		end
+	end
+	-- A recap of this fight that arrives late goes into the match too.
+	if lastFight and lastFight.recaps == from.recaps then
+		lastFight.match = { recaps = into.recaps, offset = offsetSeconds }
+	end
 	into.timeline = into.timeline or { step = TIMELINE_STEP, n = 0, damage = {}, healing = {}, taken = {}, boss = {} }
 	local before = into.timeline.n or 0
 	for index = 1, zo_min(from.timeline and from.timeline.n or 0, MAX_TIMELINE_BUCKETS - before) do
@@ -1773,6 +1995,21 @@ function KPUI_FIGHT_TALLY.Merge(into, from)
 		target.heal = target.heal + entry.heal
 		target.over = target.over + entry.over
 		into.yourHealing[name] = target
+	end
+	into.healingIn = into.healingIn or {}
+	for name, entry in pairs(from.healingIn or {}) do
+		local healer = into.healingIn[name] or { heal = 0, over = 0 }
+		healer.heal = healer.heal + entry.heal
+		healer.over = healer.over + entry.over
+		into.healingIn[name] = healer
+	end
+	into.healInSkills = into.healInSkills or {}
+	AddSkillMap(into.healInSkills, from.healInSkills)
+	into.synergies = into.synergies or {}
+	for key, entry in pairs(from.synergies or {}) do
+		local merged = into.synergies[key] or { id = entry.id, count = 0 }
+		merged.count = merged.count + entry.count
+		into.synergies[key] = merged
 	end
 	into.groupTaken = into.groupTaken or {}
 	AddSkillMap(into.groupTaken, from.groupTaken)

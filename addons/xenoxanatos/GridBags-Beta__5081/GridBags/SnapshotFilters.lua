@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- Capture core AF classifications while the source bags are genuinely live.
 -- Offline evaluation reads booleans only: no AF callback or bag API is replayed.
-GridBagsSnapshotFilters = { cache = {}, warnings = {} }
-local F = GridBagsSnapshotFilters
+GridBags.SnapshotFilters = { cache = {}, warnings = {} }
+local F = GridBags.SnapshotFilters
 
 local function LabelFor(name)
     local strings = AdvancedFilters and AdvancedFilters.strings
@@ -139,7 +140,7 @@ function F:Normalize(record, panel)
 end
 
 function F:Menu(owner, button, level)
-    local record = GridBagsSnapshots:GetSelected(owner)
+    local record = GridBags.Snapshots:GetSelected(owner)
     if not record or not record.afFilters then return end
     local panel = owner.backpack
     local selection, category, subfilter = self:Normalize(record, panel)

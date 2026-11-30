@@ -9,6 +9,10 @@ local function clean(v) return tostring(v or ''):gsub('%^%a+','') end
 local function alert(key,title,detail,priority,seconds)
  X.alerts[key]={title=title,detail=detail,priority=priority,ends=now()+seconds}
 end
+function N.showCooldownCallout(category,name)
+ local titles={burst='ENEMY BURST',defense='ENEMY DEFENSIVE',control='CROWD CONTROL'}
+ alert('cooldown',titles[category] or 'ENEMY COOLDOWN',name,85,2.5)
+end
 local function panel(name,w,h)
  local p=WINDOW_MANAGER:CreateTopLevelWindow(name);p:SetDimensions(w,h);p:SetHidden(true)
  local b=WINDOW_MANAGER:CreateControl(nil,p,CT_BACKDROP);b:SetAnchorFill(p);b:SetCenterColor(.025,.023,.020,.91);b:SetEdgeColor(.66,.51,.29,1);b:SetEdgeTexture('',1,1,1)

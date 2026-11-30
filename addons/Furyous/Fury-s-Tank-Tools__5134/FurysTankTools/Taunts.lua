@@ -29,7 +29,8 @@ local mobs = {}              -- unitId -> { name, endMs, lenMs, lostAt, stacks, 
 local running = false
 local debugOn = false     -- /ftank tauntdebug
 
--- Fight summary for the tank page (Page.lua), kept only while "Track fights for the page" is on.
+-- Fight summary for the tank page (Page.lua) and the mini box, kept only while "Track fights for
+-- the page" or the mini box is on.
 -- One entry per mob you taunted in the fight: when you first taunted it, how long your taunt was
 -- up, how often it dropped early and how often the mob went immune.
 local fight = { startMs = 0, endMs = nil, taunts = 0, mobs = {} }
@@ -46,16 +47,27 @@ end
 local function FightMob(unitId, name)
     local entry = fight.mobs[unitId]
     if not entry then
-        entry = { name = name, firstMs = GetFrameTimeMilliseconds(), upMs = 0, since = nil, losses = 0, immunes = 0 }
+        entry = { name = name, firstMs = GetFrameTimeMilliseconds(), upMs = 0, since = nil, losses = 0, immunes = 0,
+                  drops = {}, downAt = nil }
         fight.mobs[unitId] = entry
     end
     return entry
 end
 
+local DROP_MIN_MS = 250       -- shorter gaps are a taunt being refreshed, not a drop
+local DROP_END_MS = 3000      -- a drop this close to the end of the fight is the wipe or reset
+
 local function FightUp(unitId, name)
-    if not TT.SV().fightOn then return end
+    if not TT.FightTracking() then return end
     local entry = FightMob(unitId, name)
-    if not entry.since then entry.since = GetFrameTimeMilliseconds() end
+    local now = GetFrameTimeMilliseconds()
+    if entry.downAt then
+        if now - entry.downAt >= DROP_MIN_MS then
+            entry.drops[#entry.drops + 1] = { fromMs = entry.downAt, toMs = now }
+        end
+        entry.downAt = nil
+    end
+    if not entry.since then entry.since = now end
 end
 
 local function FightDown(unitId, now)
@@ -63,12 +75,57 @@ local function FightDown(unitId, now)
     if entry and entry.since then
         entry.upMs = entry.upMs + now - entry.since
         entry.since = nil
+        entry.downAt = now
     end
+end
+
+-- Every time your taunt dropped this fight, on any mob: { name, fromMs, toMs, open }, oldest first.
+-- `open` means it never came back (the mob died or the fight ended first). A drop that starts as
+-- the mob dies, or in the last seconds of the fight (the wipe or reset), is left out.
+function TT.TauntDrops(now)
+    local list = {}
+    local stop = fight.endMs or now
+    for _, entry in pairs(fight.mobs) do
+        for _, drop in ipairs(entry.drops or {}) do
+            list[#list + 1] = { name = entry.name, fromMs = drop.fromMs, toMs = drop.toMs }
+        end
+        if entry.downAt and not entry.since then
+            local finish = entry.deadMs or stop
+            if finish - entry.downAt >= DROP_END_MS then
+                list[#list + 1] = { name = entry.name, fromMs = entry.downAt, toMs = finish, open = true }
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.fromMs < b.fromMs end)
+    return list
+end
+
+-- When your first taunt of the fight landed (ms), or nil.
+function TT.FirstTauntMs()
+    local first
+    for _, entry in pairs(fight.mobs) do
+        if not first or entry.firstMs < first then first = entry.firstMs end
+    end
+    return first
 end
 
 -- The last (or current) fight: the table and whether it is still going. Read by Page.lua.
 function TT.FightSummary()
     return fight, not fightOver
+end
+
+-- All the mobs you taunted this fight together: how much of the time from your first taunt on
+-- each until it died (or the fight ended) it was taunted by you. nil before the first taunt.
+-- Read by the mini box.
+function TT.TauntUptime(now)
+    local up, span = 0, 0
+    local stop = fight.endMs or now
+    for _, entry in pairs(fight.mobs) do
+        up = up + entry.upMs + (entry.since and (now - entry.since) or 0)
+        span = span + math.max((entry.deadMs or stop) - entry.firstMs, 0)
+    end
+    if span <= 0 then return nil end
+    return zo_clamp(up / span, 0, 1)
 end
 
 local function Now()
@@ -128,9 +185,15 @@ local function OnTaunt(_, changeType, _, _, _, beginTime, endTime, _, _, _, _, _
     mob.lenMs = (endTime - beginTime) * 1000
     mob.lostAt = nil
     mob.fadedAt = nil
+    mob.warned = nil       -- a fresh taunt: the low-time sound may play again
     mob.mine = true
-    if TT.SV().fightOn then NewFightIfOver() end
-    if changeType == EFFECT_RESULT_GAINED and TT.SV().fightOn then fight.taunts = fight.taunts + 1 end
+    if TT.FightTracking() then NewFightIfOver() end
+    -- One taunt shows up as two effects (both ids), so count it once per mob within a second.
+    if changeType == EFFECT_RESULT_GAINED and TT.FightTracking()
+        and not (mob.countedAt and now - mob.countedAt < 1000) then
+        fight.taunts = fight.taunts + 1
+        mob.countedAt = now
+    end
     FightUp(unitId, mob.name)
 end
 
@@ -177,23 +240,24 @@ local function OnDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
     mobs[targetUnitId] = nil
     FightDown(targetUnitId, Now())
     local entry = fight.mobs[targetUnitId]
-    if entry then entry.dead = true end
+    if entry then entry.dead = true; entry.deadMs = entry.deadMs or Now() end
 end
 
 local function OnCombat(_, inCombat)
     if inCombat then
         -- A new fight starts a new summary; a short break inside one fight keeps it.
-        if TT.SV().fightOn then NewFightIfOver() end
+        if TT.FightTracking() then NewFightIfOver() end
         return
     end
-    -- Out of combat for two seconds: the fight is over, empty the list.
+    -- Out of combat for two seconds: the fight is over, empty the list. The fight ends when
+    -- combat ended, not two seconds later (those seconds would count as taunt down).
+    local leftAt = Now()
     zo_callLater(function()
         if IsUnitInCombat("player") then return end
         mobs = {}
         if not fightOver then
-            local now = Now()
-            for unitId in pairs(fight.mobs) do FightDown(unitId, now) end
-            fight.endMs = now
+            for unitId in pairs(fight.mobs) do FightDown(unitId, leftAt) end
+            fight.endMs = leftAt
             fightOver = true
         end
     end, 2000)
@@ -283,11 +347,12 @@ local function Sorted(now)
             local counterGone = mob.counterFadedAt and math.abs(mob.counterFadedAt - mob.fadedAt) <= DEATH_WAIT
             local dead = counterGone or MobLooksDead(mob)
             Debug(mob, now, dead and "died, removed" or "Lost")
+            local fadedAt = mob.fadedAt
             mob.fadedAt = nil
             if dead then
                 mobs[unitId] = nil
                 local entry = fight.mobs[unitId]
-                if entry then entry.dead = true end
+                if entry then entry.dead = true; entry.deadMs = entry.deadMs or fadedAt or now end
             else
                 mob.lostAt = now
                 local entry = fight.mobs[unitId]
@@ -310,6 +375,70 @@ local function Sorted(now)
     return list
 end
 
+------------------------------------------------------------------------------
+-- Sound when a taunt runs low: once per taunt, when one of your taunts on a living mob reaches
+-- 5 seconds left (the moment its bar turns orange). Taunting it again re-arms it. The sounds are
+-- the game's own; the list keeps only the ones this game version has.
+------------------------------------------------------------------------------
+local SOUND_CHOICES = {
+    { "DUEL_BOUNDARY_WARNING",      "Duel boundary warning" },
+    { "GENERAL_ALERT_ERROR",        "Error alert" },
+    { "ABILITY_ULTIMATE_READY",     "Ultimate ready" },
+    { "DUEL_START",                 "Duel start" },
+    { "NEW_NOTIFICATION",           "New notification" },
+    { "NEW_MAIL",                   "New mail" },
+    { "CHAMPION_POINTS_COMMITTED",  "Champion points committed" },
+    { "LEVEL_UP",                   "Level up" },
+    { "QUEST_COMPLETED",            "Quest completed" },
+    { "QUEST_ABANDONED",            "Quest abandoned" },
+    { "ACHIEVEMENT_AWARDED",        "Achievement" },
+    { "BOOK_ACQUIRED",              "Book found" },
+    { "SKILL_GAINED",               "Skill gained" },
+    { "LOCKPICKING_BREAK",          "Lockpick breaks" },
+    { "LOCKPICKING_SUCCESS",        "Lockpick opens" },
+    { "JUSTICE_STATE_CHANGED",      "Bounty" },
+    { "ENLIGHTENED_STATE_GAINED",   "Enlightened" },
+    { "RAID_TRIAL_COUNTER_UPDATE",  "Trial score" },
+    { "BATTLEGROUND_COUNTDOWN_FINISH", "Battleground countdown" },
+    { "COUNTDOWN_TICK",             "Countdown tick" },
+    { "DEFAULT_CLICK",              "Click" },
+}
+TT.DEFAULT_TAUNT_SOUND = "DUEL_BOUNDARY_WARNING"
+
+-- The choices this game has: names and keys, for the settings dropdown.
+function TT.TauntSoundChoices()
+    local names, keys = {}, {}
+    for _, choice in ipairs(SOUND_CHOICES) do
+        if SOUNDS[choice[1]] then
+            names[#names + 1] = choice[2]
+            keys[#keys + 1] = choice[1]
+        end
+    end
+    return names, keys
+end
+
+function TT.PlayTauntSound(key)
+    local sound = SOUNDS[key or TT.SV().tauntSound] or SOUNDS[TT.DEFAULT_TAUNT_SOUND] or SOUNDS.GENERAL_ALERT_ERROR
+    if sound then PlaySound(sound) end
+end
+
+local function CheckSound(sv, now)
+    if not sv.tauntSoundOn then return end
+    local play = false
+    for _, mob in pairs(mobs) do
+        local left = mob.endMs - now
+        local live = mob.mine and not mob.lostAt and not mob.fadedAt and left > 0
+        local big = mob.difficulty >= MONSTER_DIFFICULTY_HARD
+        if live and not mob.warned and left <= WARN_AT and mob.immuneEnd <= now
+            and (not sv.listPriority or big) then
+            mob.warned = true
+            play = true
+        end
+    end
+    -- One sound even when several taunts run low together.
+    if play then TT.PlayTauntSound() end
+end
+
 local function Update()
     local sv = TT.SV()
     local T = TT.Theme
@@ -326,6 +455,7 @@ local function Update()
     end
 
     local list = Sorted(now)
+    CheckSound(sv, now)
     if not sv.listOn then
         -- Only the fight summary is on: keep the bookkeeping, draw nothing.
         box:SetHidden(true)
@@ -413,7 +543,7 @@ function TT.RefreshTaunts()
     edge:SetHidden(not sv.moving)
 
     Unregister()
-    local tracking = sv.listOn or sv.fightOn
+    local tracking = sv.listOn or sv.fightOn or sv.tauntSoundOn or sv.miniOn
     if tracking then Register() else mobs = {} end
     if tracking or sv.moving then StartLoop() else StopLoop() end
     if not sv.listOn and not sv.moving then box:SetHidden(true) end

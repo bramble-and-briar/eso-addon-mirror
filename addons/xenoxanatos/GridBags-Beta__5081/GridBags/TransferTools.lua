@@ -1,5 +1,6 @@
-GridBagsTransferTools = {}
-local T = GridBagsTransferTools
+local GridBags = GridBags
+GridBags.TransferTools = {}
+local T = GridBags.TransferTools
 
 function T:Clone(value)
     if type(value) ~= "table" then return value end
@@ -7,8 +8,8 @@ function T:Clone(value)
 end
 
 function T:Preview()
-    local R, A = GridBagsRouting, GridBagsActivity
-    if R.pending or GridBagsGold.pending then return nil, "Wait for the current transfer receipt before previewing." end
+    local R, A = GridBags.Routing, GridBags.Activity
+    if R.pending or GridBags.Gold.pending then return nil, "Wait for the current transfer receipt before previewing." end
     local original, depth, originalClaims = R.data, A.previewDepth or 0, R.materialClaims
     local originalPlans={};for _,p in ipairs(original.plans)do originalPlans[p.id]=p end
     R.data = self:Clone(original); A.previewDepth = depth + 1
@@ -88,7 +89,7 @@ function T:Preview()
 end
 
 function T:Report()
-    local A, R, Gold = GridBagsActivity, GridBagsRouting, GridBagsGold
+    local A, R, Gold = GridBags.Activity, GridBags.Routing, GridBags.Gold
     local counts = { source = 0, bank = 0, review = 0 }
     for _, p in ipairs(R.data.plans) do if counts[p.state] then counts[p.state] = counts[p.state] + 1 end end
     local lines = { "GridBags troubleshooting report", "Version: " .. tostring(GridBags.version),
@@ -120,13 +121,13 @@ function T:Report()
     lines[#lines + 1] = "Recent outcomes (private details omitted):"
     for index = math.max(1, #A.data.history - 19), #A.data.history do
         local e = A.data.history[index]
-        local kinds={item=true,gold=true,rule=true,control=true,error=true}
+        local kinds={item=true,gold=true,rule=true,control=true,error=true,vendor=true}
         local outcomes={success=true,requested=true,waiting=true,skipped=true,review=true,failed=true,control=true}
         lines[#lines + 1] = tostring(e.at) .. " " .. (kinds[e.kind] and e.kind or "unknown") .. " " .. (outcomes[e.outcome] and e.outcome or "unknown") .. " " .. A:SafeCode(e.code)
     end
     lines[#lines + 1] = "Recent GridBags error frames (raw messages omitted):"
     local files={Compatibility=true,Activity=true,SnapshotFilters=true,Snapshots=true,Equipment=true,Routing=true,RoutingUI=true,
-        SmartRouting=true,Crafting=true,GearRouting=true,CraftingUI=true,Help=true,RoutingInsights=true,DeliveryUI=true,ProtectionUI=true,RecipeGather=true,RecipeGatherUI=true,Layout=true,GoldRouting=true,GoldUI=true,TransferTools=true,ConfigCodec=true,ToolsUI=true,AdvancedFilters=true,GridBags=true}
+        SmartRouting=true,Crafting=true,GearRouting=true,CraftingUI=true,Help=true,RoutingInsights=true,DeliveryUI=true,ProtectionUI=true,RecipeGather=true,RecipeGatherUI=true,Layout=true,GoldRouting=true,GoldUI=true,TransferTools=true,ConfigCodec=true,ToolsUI=true,AdvancedFilters=true,Namespace=true,Vendor=true,GridBags=true}
     for _, entry in ipairs(A.data.errors) do
         local frames = {}
         local raw=type(entry.text)=="string"and entry.text or ""
@@ -146,7 +147,7 @@ function T:Report()
 end
 
 function T:CaptureConfig()
-    local R, Gold = GridBagsRouting, GridBagsGold
+    local R, Gold = GridBags.Routing, GridBags.Gold
     local result = { schema = 1, world = GetWorldName(), characters = {}, rules = {}, roles = self:Clone(R.data.profiles),
         protections = self:Clone(R.data.protections), gold = self:Clone(Gold.data.profiles), bankReserve = Gold.data.bankReserve or 0,
         view = {} }
@@ -167,9 +168,9 @@ function T:CaptureConfig()
 end
 
 function T:Backup(label)
-    local backups = GridBagsActivity.data.backups
+    local backups = GridBags.Activity.data.backups
     backups[#backups + 1] = { at = GetTimeStamp(), label = label or "Manual configuration backup", config = self:CaptureConfig() }
     if #backups > 5 then table.remove(backups, 1) end
-    GridBagsActivity:Append({kind="control",outcome="control",code="CONFIG_BACKUP",reason="Configuration backed up locally; no inventory or transfer journal copied"})
+    GridBags.Activity:Append({kind="control",outcome="control",code="CONFIG_BACKUP",reason="Configuration backed up locally; no inventory or transfer journal copied"})
     return backups[#backups]
 end

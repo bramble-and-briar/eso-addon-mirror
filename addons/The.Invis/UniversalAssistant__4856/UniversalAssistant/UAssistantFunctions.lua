@@ -190,6 +190,7 @@ local function GetSavedVariableDefaults()
     local migratedDefaults = defaults
     local migratableKeys = {
         "language",
+        "autoLanguage",
         "showWelcome",
         "accountWide",
         "bankingEnabled",
@@ -249,6 +250,7 @@ end
 function ua.GetAccountDefaults()
     return {
         language = ua.Localization.defaultLanguage,
+        autoLanguage = true,
         showWelcome = false,
         accountWide = true,
         profileSystemVersion = 1,

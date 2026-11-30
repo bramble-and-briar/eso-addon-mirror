@@ -28,7 +28,6 @@ local EFFECT_RESULT_UPDATED = EFFECT_RESULT_UPDATED
 local EVENT_ACTION_SLOT_ABILITY_USED = EVENT_ACTION_SLOT_ABILITY_USED
 local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
 local EVENT_EFFECT_CHANGED = EVENT_EFFECT_CHANGED
-local EVENT_MANAGER = EVENT_MANAGER
 local GetAbilityBaseCostInfo = GetAbilityBaseCostInfo
 local GetAbilityCastInfo = GetAbilityCastInfo
 local GetAbilityDescription = GetAbilityDescription
@@ -99,7 +98,7 @@ local sorc={initialized=false,debug=false,casts=0,paid=0,classCasts=0,
        shieldObserved=false,bonusObserved=false,lastId=0},
   sphere={shieldUntil=0,recoveryUntil=0,shieldObserved=false,recoveryObserved=false,
           shieldId=0,recoveryId=0,lastId=0,lastCastId=0,lastUnit='',
-          lastSource='none',lastCandidate=0,probeCount=0},
+          lastSource='none',lastCandidate=0},
   recentCastAt=-100,lastEligibleAt=-100,lastShieldCastAt=-100,unknownPets=nil,
   shieldEvents=0,lastShieldReason='none',
   lastAbility=0,lastCost=0,lastPerTick=nil,lastClass=nil}
@@ -232,7 +231,6 @@ local function SorcStartSpherePrediction(id,now)
   local p=sorc.sphere
   sorc.lastShieldCastAt=now
   p.lastCastId=id
-  p.probeCount=0
   p.lastSource='shield-cast (estimated)'
   p.lastUnit='own cast / target not guaranteed'
   p.shieldUntil=now+4
@@ -524,7 +522,6 @@ local function SorcDisplay(key,state,now)
   HideState(state)
   return true,nil
 end
-local SorcSphereProbe
 local function SorcDebug(input)
   local command=(input or ''):lower():match('^%s*(.-)%s*$')
   if command=='sphere test' then
@@ -538,12 +535,6 @@ local function SorcDebug(input)
   end
   if command=='debug' then
     sorc.debug=not sorc.debug
-    if sorc.debug then
-      EVENT_MANAGER:RegisterForEvent('RamaladniSorc_SphereProbe',
-        EVENT_EFFECT_CHANGED,SorcSphereProbe)
-    else
-      EVENT_MANAGER:UnregisterForEvent('RamaladniSorc_SphereProbe',EVENT_EFFECT_CHANGED)
-    end
     SorcPrint('debug '..(sorc.debug and 'ON' or 'OFF'))
   end
   local m=SorcMaxPower(COMBAT_MECHANIC_FLAGS_MAGICKA)
@@ -571,29 +562,9 @@ local function SorcDebug(input)
   SorcPrint('shield events='..tostring(sorc.shieldEvents)..
     ' lastShieldReason='..tostring(sorc.lastShieldReason))
 end
--- Optional event discovery: only enabled by /rmsorc debug, only around
--- a recognized shield cast. Captures unverified IDs WITHOUT activating a
--- mastery timer from arbitrary nearby buffs.
-SorcSphereProbe=function(_,change,_,name,unitTag,start,finish,_,_,_,effectType,
-                              _,_,unitName,unitId,abilityId,sourceType)
-  if change~=EFFECT_RESULT_GAINED and change~=EFFECT_RESULT_UPDATED and
-     change~=EFFECT_RESULT_FULL_REFRESH then return end
-  local now=LeadNow()
-  if now-sorc.lastShieldCastAt>2.5 then return end
-  if type(finish)~='number' or finish<=now then return end
-  if not (SorcOwnSource(sourceType) or
-     (sourceType==COMBAT_UNIT_TYPE_NONE)) then return end
-  if effectType==BUFF_EFFECT_TYPE_DEBUFF then return end
-  local duration=(type(start)=='number' and start>0) and finish-start or finish-now
-  if not ((duration>=2.5 and duration<=5.5) or
-          (duration>=10 and duration<=14)) then return end
-  local p=sorc.sphere
-  if p.probeCount>=12 then return end
-  p.probeCount=p.probeCount+1
-  SorcPrint(string.format('SPHERE candidate id=%s name=%s target=%s/%s duration=%.1f src=%s (unverified)',
-    tostring(abilityId),tostring(name),tostring(unitTag),tostring(unitName),
-    duration,tostring(sourceType)))
-end
+-- The former unfiltered SphereProbe was diagnostic-only. Keep production
+-- shield correlation and known aura registrations; /rmsorc debug still
+-- reports the actual shield/aura/cast diagnostics without a global listener.
 local syncEvents=M.NewEventSet()
 runtime.SyncEvents=function(selected)
   if not selected[SORC_CONSERVATION] then sorc.conservation.at=-100 end

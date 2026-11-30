@@ -33,7 +33,7 @@
 
 		<!-- GUILD SALES STATISTICS BY PRODUCT TYPE -->
 		<Control name="KPUI_ItemTypeGuildStatRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>		
 				<Label name="$(parent)StatGuild" horizontalAlignment="RIGHT"  font="ZoFontGamepad20" verticalAlignment="CENTER" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" >
@@ -101,7 +101,7 @@
  
 		<!-- MAIN PRODUCT TABLE -->
 		<Control name="KPUI_MainRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>
 				<Label name="$(parent)TTC" horizontalAlignment="RIGHT"  font="ZoFontGamepad20" verticalAlignment="CENTER" wrapMode="ELLIPSIS" color="GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_1" >
@@ -119,7 +119,7 @@
 			</Controls>
 		</Control>
         <Control name="KPUI_MainInfo" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<OnInitialized>
 				KPUI_MainInfo_OnInitialize(self)
             </OnInitialized>
@@ -200,7 +200,7 @@
 		
  		<!-- ATT GRAPH -->		
 		<Control name="KPUI_GraphRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>		
 				<Label name="$(parent)Stat" horizontalAlignment="RIGHT"  font="ZoFontGamepad20" verticalAlignment="CENTER" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" >
@@ -269,7 +269,7 @@
 			
 		<!-- PREVIOUS LISTINGS -->
 		<Control name="KPUI_PreviousListingsRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>		
 				<Label name="$(parent)Guild" horizontalAlignment="RIGHT"  font="ZoFontGamepad20" verticalAlignment="CENTER" color="GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_1" >
@@ -294,7 +294,7 @@
 			</Controls>
 		</Control>
 		<Control name="KPUI_PreviousListings" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<OnInitialized>
 				KPUI_PreviousListings_OnInitialize(self)
 			</OnInitialized>
@@ -352,7 +352,7 @@
 		
 		<!-- OTHER QUALITY ITEM INFO -->
 		<Control name="KPUI_OtherQualityInfoRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>		
 				<Label name="$(parent)TradeSystem" horizontalAlignment="LEFT"  font="ZoFontGamepad20" verticalAlignment="CENTER" wrapMode="ELLIPSIS" color="GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_1" >
@@ -377,7 +377,7 @@
 			</Controls>
 		</Control>
         <Control name="KPUI_OtherQualityInfo" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
             <OnInitialized>
 				KPUI_OtherQualityInfo_OnInitialize(self)
             </OnInitialized>
@@ -443,7 +443,7 @@
 
 		<!-- TABLE FOR PRODUCT (PRODUCTS, RESOURCES) -->
 		<Control name="KPUI_ProductMaterialInfoRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>		
 				<Label name="$(parent)TradeSystem" horizontalAlignment="LEFT"  font="ZoFontGamepad20" verticalAlignment="CENTER" wrapMode="ELLIPSIS" color="GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_1" >
@@ -468,7 +468,7 @@
 			</Controls>
 		</Control>
         <Control name="KPUI_ProductMaterialInfo" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
             <OnInitialized>
 				KPUI_ProductMaterialInfo_OnInitialize(self)
             </OnInitialized>
@@ -527,7 +527,7 @@
 
 		<!-- CRAFT TABLE FOR MASTER WRITS -->
 		<Control name="KPUI_CraftingInfoRow" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
 			<Dimensions y="25" />
 			<Controls>
 				<Label name="$(parent)Quantity" horizontalAlignment="LEFT"  font="ZoFontGamepad20" verticalAlignment="CENTER" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" >
@@ -550,7 +550,7 @@
 			</Controls>
 		</Control>
         <Control name="KPUI_CraftingInfo" virtual="true">
-			<Dimensions x="KELA_TOOLTIPS_CONTENT_WIDTH" />
+			<Dimensions x="390" />
             <OnInitialized>
 				KPUI_CraftingInfo_OnInitialize(self)
             </OnInitialized>

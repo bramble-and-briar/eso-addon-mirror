@@ -75,17 +75,6 @@ local function collectUpdate()
     end
 end
 
-local function getPlayerMapZone(player)
-    local index = GetUnitZoneIndex("player")
-    local zone = GetZoneId(index)
-    local currentMap = DoesCurrentMapMatchMapForPlayerLocation()
-    if not currentMap and DoesCurrentMapShowPlayerWorld and GetMapIdByZoneId then
-        currentMap = DoesCurrentMapShowPlayerWorld() and GetCurrentMapZoneIndex() == index
-            and player.map == GetMapIdByZoneId(zone)
-    end
-    if currentMap then return zone end
-end
-
 function addon.InvalidateTrailCandidates()
     candidates, trackedShard, confirmationTarget = nil, nil, nil
 end
@@ -178,7 +167,7 @@ local function update()
     end
     local targets, confirmation
     groundSamples = addon.SampleGround(groundSamples, player)
-    local zone = getPlayerMapZone(player)
+    local zone = addon.GetPlayerMapZone()
     if settings.learnWalkedPaths and zone and (not IsUnitDead or not IsUnitDead("player"))
         and (not IsUnitSwimming or not IsUnitSwimming("player")) then
         recording = addon.RecordWalkedPoint(settings.walkedPaths, recording, player)
@@ -377,7 +366,7 @@ local function handleSlashCommand(command)
     elseif command == "move" then
         addon.MoveDistancePanel()
     elseif command == "trail" then
-        say(trailState)
+        say(trailState .. " " .. addon.GetMinimapTrailStatus())
     elseif command == "icon" then
         say("Current icon: " .. settings.icon .. ". Choices: chevron, arrowhead, shard, flat-chevron, double-chevron, needle-arrow, eso.")
     elseif command:match("^icon%s+") then

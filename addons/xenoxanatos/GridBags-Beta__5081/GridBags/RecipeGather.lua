@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- An explicit, finite recipe request. No crafting or off-bank inventory API calls.
-GridBagsRecipeGather = {}
-local Q=GridBagsRecipeGather
-local R,F,M,T=GridBagsRouting,GridBagsCrafting,GridBagsSmartRouting,GridBagsTransferTools
+GridBags.RecipeGather = {}
+local Q=GridBags.RecipeGather
+local R,F,M,T=GridBags.Routing,GridBags.Crafting,GridBags.SmartRouting,GridBags.TransferTools
 local function Whole(value)return type(value)=="number"and value==math.floor(value)and value>0 end
 local function Key(link)return GetItemLinkItemId and GetItemLinkItemId(link)end
 local function Active(p)return p.state=="source"or p.state=="bank"or p.state=="review"end
@@ -76,7 +77,7 @@ end
 
 function Q:SourceItems(source)
     if source==R.BANK and R:IsBanking()then return R:Scan(R.BANK),true end
-    local record=source==R.BANK and GridBags.saved.bankSnapshots[GetWorldName()]or GridBagsSnapshots.records[source]
+    local record=source==R.BANK and GridBags.saved.bankSnapshots[GetWorldName()]or GridBags.Snapshots.records[source]
     if not record or GetTimeStamp()-(record.updatedAt or 0)>7*86400 then return {},false end
     local items={}
     for _,item in ipairs(record.items or {})do
@@ -92,7 +93,7 @@ function Q:CraftBagCount(ingredient)
 end
 
 function Q:Preview(list,index,batches)
-    if R.pending or GridBagsGold.pending then return nil,"Wait for the current transfer to settle."end
+    if R.pending or GridBags.Gold.pending then return nil,"Wait for the current transfer to settle."end
     local recipe,reason=self:Read(list,index,batches);if not recipe then return nil,reason end
     for _,request in pairs(R.data.gatherRequests or {})do
         if request.target==R.character and not request.closed and request.recipe.fingerprint==recipe.fingerprint then return nil,"An active gather request already covers this recipe. Use Requests to inspect or release its ingredient hold first."end
@@ -100,7 +101,7 @@ function Q:Preview(list,index,batches)
     local draft={recipe=recipe,target=R.character,rows={},proposals={},notices={}}
     local backpack=R:Scan(R.character)
     local sources={{id=R.BANK}}
-    for id in pairs(GridBagsSnapshots.records)do if id~=R.character then sources[#sources+1]={id=id}end end
+    for id in pairs(GridBags.Snapshots.records)do if id~=R.character then sources[#sources+1]={id=id}end end
     table.sort(sources,function(a,b)if a.id==b.id then return false elseif a.id==R.BANK then return true elseif b.id==R.BANK then return false else return R:Name(a.id)<R:Name(b.id)end end)
     for _,source in ipairs(sources)do
         source.items,source.observed=self:SourceItems(source.id)
@@ -183,7 +184,7 @@ function Q:Commit(draft)
         end
     end
     if prune then requests[prune]=nil end
-    GridBagsActivity:Append({kind="control",outcome="control",code="RECIPE_GATHER_CONFIRMED",reason="Selected recipe ingredient deliveries explicitly approved; target ingredient hold active",item=request.recipe.name,destination=request.target})
+    GridBags.Activity:Append({kind="control",outcome="control",code="RECIPE_GATHER_CONFIRMED",reason="Selected recipe ingredient deliveries explicitly approved; target ingredient hold active",item=request.recipe.name,destination=request.target})
     R:Notify();return request
 end
 
@@ -198,7 +199,7 @@ function Q:Eligible(plan)
         if not current then return false,reason,"RECIPE_GATHER_INVALID"end
     else
         if not recipe.valid or GetTimeStamp()-recipe.at>7*86400 then return false,"Recipient's specific recipe proof is missing/stale; log into the recipient to refresh","RECIPE_GATHER_STALE"end
-        local record=GridBagsSnapshots.records[plan.dest]
+        local record=GridBags.Snapshots.records[plan.dest]
         local skills=recipe.skills
         if record and record.updatedAt>=recipe.at then skills=record.professions end
         if not skills or not skills[recipe.craft]then return false,"Recipient profession evidence unavailable","CRAFT_DATA_MISSING"end

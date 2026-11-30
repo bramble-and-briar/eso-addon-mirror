@@ -379,7 +379,7 @@ function Panel:Initialize(id, title, family)
     sbox:SetMouseEnabled(true)
     sbox:SetHandler("OnMouseDown", function() edit:TakeFocus() end)
     edit:SetHandler("OnFocusGained", function()
-        NWUI.SetColor(self.searchEdge, {0.89, 0.74, 0.40, 1})
+        NWUI.SetColor(self.searchEdge, NWUI.Accent("gold", 1))
         PlaySound(SOUNDS.EDIT_CLICK)
     end)
     edit:SetHandler("OnFocusLost", function()
@@ -588,7 +588,7 @@ function Panel:Initialize(id, title, family)
 end
 
 -- ---------------- Candado (fijar la posición del panel) ----------------
-local LOCK_GOLD = {0.89, 0.74, 0.40, 1}
+local function LockGold() return NWUI.Accent("gold", 1) end
 local LOCK_DIM  = {0.55, 0.55, 0.57, 1}
 
 function Panel:IsLocked()
@@ -602,17 +602,17 @@ function Panel:BuildLock(hdr)
     b:SetAnchor(RIGHT, self.capLabel, LEFT, -9, 0)
     b:SetMouseEnabled(true)
     -- candado plano dibujado con rectángulos (cuerpo + arco)
-    local body = NWUI.Tex(b, LOCK_GOLD, 3)
+    local body = NWUI.Tex(b, LockGold(), 3)
     body:SetDimensions(16, 11)
     body:SetAnchor(BOTTOM, b, BOTTOM, 0, -3)
     local hole = NWUI.Tex(b, {0.05, 0.08, 0.13, 1}, 4)
     hole:SetDimensions(2, 4)
     hole:SetAnchor(CENTER, body, CENTER, 0, 0)
-    local left = NWUI.Tex(b, LOCK_GOLD, 3)
+    local left = NWUI.Tex(b, LockGold(), 3)
     left:SetWidth(2)
-    local right = NWUI.Tex(b, LOCK_GOLD, 3)
+    local right = NWUI.Tex(b, LockGold(), 3)
     right:SetWidth(2)
-    local top = NWUI.Tex(b, LOCK_GOLD, 3)
+    local top = NWUI.Tex(b, LockGold(), 3)
     top:SetDimensions(12, 2)
     b.body, b.left, b.right, b.top = body, left, right, top
     b:SetHandler("OnMouseEnter", function(ctrl)
@@ -639,7 +639,7 @@ function Panel:ApplyLock()
     self.tlw:SetMovable((not locked) or NWUI.unlocked)
     local b = self.lockBtn
     if not b then return end
-    local col = locked and LOCK_GOLD or LOCK_DIM
+    local col = locked and LockGold() or LOCK_DIM
     for _, t in ipairs({ b.body, b.left, b.right, b.top }) do NWUI.SetColor(t, col) end
     -- arco: cerrado (pegado al cuerpo) o abierto (levantado y sin el lado derecho)
     local lift = locked and 0 or 4
@@ -786,7 +786,7 @@ function Panel:BuildFundsButton(foot)
     local b = WM:CreateControl(NWUI.UID("NWUIC_Funds"), foot, CT_CONTROL)
     b:SetAnchor(TOPRIGHT, foot, TOPRIGHT, -PAD, 4)
     b:SetHeight(24)
-    NWUI.EdgeBox(b, {0.06, 0.06, 0.07, 0.85}, {0.71, 0.58, 0.33, 0.9})
+    NWUI.EdgeBox(b, {0.06, 0.06, 0.07, 0.85}, NWUI.Accent("headerLine", 0.9))
     b.arrow = NWUI.Tex(b, C.gold, 3)
     b.arrow:SetTexture(FUNDS_ARROW)
     b.arrow:SetDimensions(16, 16)
@@ -1002,7 +1002,7 @@ function Panel:UpdateFooter()
 
     local used, total = self:UsedTotal()
     local label = (self.family == "backpack") and NWUI.T("space_inv") or NWUI.T("space")
-    self.spaceLabel:SetText(label .. "|cE3BD66" .. used .. "/" .. total .. "|r")
+    self.spaceLabel:SetText(label .. "|c" .. NWUI.AccentHex() .. used .. "/" .. total .. "|r")
     goldText = CurrencyText(CURT_MONEY, goldLoc)
     if goldText then
         -- número primero y moneda después, como en la barra original
@@ -1588,7 +1588,7 @@ function Panel:RenderQuickslots()
     if not hub then
         hub = WM:CreateControl(NWUI.UID("NWUIC_WheelHub"), self.content, CT_CONTROL)
         hub:SetDimensions(46, 46)
-        NWUI.EdgeBox(hub, {0, 0, 0, 0.55}, {0.71, 0.58, 0.33, 0.9})
+        NWUI.EdgeBox(hub, {0, 0, 0, 0.55}, NWUI.Accent("headerLine", 0.9))
         hub.label = NWUI.Label(hub, NWUI.FB .. "|24|soft-shadow-thick", C.gold, "")
         hub.label:SetAnchor(CENTER, hub, CENTER, 0, 0)
         self.wheelHub = hub
@@ -1832,7 +1832,7 @@ function INV.CreateTabs()
     -- con el mismo estilo y separación que ARMAS y MONTURA
     t.label = NWUI.Label(bar, F.section, C.text, "")
     t.label:SetAnchor(TOPLEFT, bar, TOPLEFT, 0, 0)
-    t.line = NWUI.Tex(bar, {0.71, 0.58, 0.33, 0.55}, 2)
+    t.line = NWUI.Tex(bar, NWUI.Accent("headerLine", 0.55), 2)
     t.line:SetAnchor(TOPLEFT, bar, TOPLEFT, 0, TITLE_H - 3)
     t.line:SetAnchor(TOPRIGHT, bar, TOPRIGHT, 0, TITLE_H - 3)
     t.line:SetHeight(1)
@@ -1974,7 +1974,7 @@ function INV.CreateMountBox(parent, w)
     block:SetAnchor(TOPRIGHT, parent, BOTTOMRIGHT, 0, 18)
     local title = NWUI.Label(block, F.section, C.text, NWUI.T("mount"))
     title:SetAnchor(TOPLEFT, block, TOPLEFT, 0, 0)
-    local tline = NWUI.Tex(block, {0.71, 0.58, 0.33, 0.55}, 2)
+    local tline = NWUI.Tex(block, NWUI.Accent("headerLine", 0.55), 2)
     tline:SetAnchor(TOPLEFT, block, TOPLEFT, 0, MOUNT_TITLE_H - 3)
     tline:SetAnchor(TOPRIGHT, block, TOPRIGHT, 0, MOUNT_TITLE_H - 3)
     tline:SetHeight(1)
@@ -2038,7 +2038,7 @@ function INV.CreateMountBox(parent, w)
         end
         InitializeTooltip(InformationTooltip, self, RIGHT, -8, 0, LEFT)
         local text = name or NWUI.T("no_mount")
-        if sub then text = text .. "\n|cE3BD66" .. sub .. "|r" end
+        if sub then text = text .. "\n|c" .. NWUI.AccentHex() .. sub .. "|r" end
         if desc and desc ~= "" then text = text .. "\n\n" .. desc end
         if not name then text = text .. "\n\n" .. NWUI.T("mount_hint") end
         SetTooltipText(InformationTooltip, text)
@@ -2152,16 +2152,33 @@ function INV.ResizeAll()
 end
 
 -- ---------------- Casillas creadas por adelantado ----------------
--- Tras entrar al mundo se crean, poco a poco (unas pocas por cuadro, sin que
--- se note), las casillas que harán falta para la mochila, el arcón de
--- artesanía y el banco. Al abrirlos solo se rellenan: se ven al instante.
-local PREWARM_PER_FRAME = 6
+-- Tras entrar al mundo se crean, muy poco a poco, las casillas que harán
+-- falta para la mochila, el arcón de artesanía y el banco; al abrirlos solo
+-- se rellenan y se ven al instante. 1.4.1: precarga suave para que no se
+-- note al entrar: empieza 10 s después, 2 casillas por cuadro (1 si el juego
+-- va lento), se pausa en combate y los precios se buscan una vez por sesión.
+-- Se puede apagar en Ajustes (Precarga al entrar).
+local PREWARM_PER_FRAME = 2
+local PRICES_PER_FRAME = 3
 local PREWARM_MAX = 800
+local SLOW_FRAME_MS = 40          -- cuadro lento (menos de 25 FPS): solo 1
+local FIRST_DELAY, LATER_DELAY = 10000, 5000
 
 local function CountSlots(bag)
     local n = 0
     for _ in BagSlots(bag) do n = n + 1 end
     return n
+end
+
+-- Cuánto trabajo cabe en este cuadro: 0 en combate (se espera), 1 si el
+-- último cuadro fue lento, si no el normal.
+local function Budget(normal)
+    local now = GetFrameTimeMilliseconds()
+    local dt = now - (INV.lastWarmT or now)
+    INV.lastWarmT = now
+    if IsUnitInCombat("player") then return 0 end
+    if dt > SLOW_FRAME_MS then return 1 end
+    return normal
 end
 
 function INV.PrewarmTargets()
@@ -2177,11 +2194,13 @@ function INV.Prewarm()
     if INV.prewarming then return end
     local jobs = INV.PrewarmTargets()
     INV.prewarming = true
+    INV.lastWarmT = nil
     EVENT_MANAGER:RegisterForUpdate("NWUIC_Prewarm", 0, function()
-        local made = 0
+        local budget = Budget(PREWARM_PER_FRAME)
+        local made, pending = 0, false
         for _, j in ipairs(jobs) do
             local p = j.panel
-            while made < PREWARM_PER_FRAME and p.slotCount < j.want do
+            while made < budget and p.slotCount < j.want do
                 local c = NWUI.Slot.Create(p.content)
                 c.panel = p
                 c:SetHidden(true)
@@ -2189,8 +2208,9 @@ function INV.Prewarm()
                 p.slotCount = p.slotCount + 1
                 made = made + 1
             end
+            if p.slotCount < j.want then pending = true end
         end
-        if made == 0 then
+        if not pending then
             EVENT_MANAGER:UnregisterForUpdate("NWUIC_Prewarm")
             INV.prewarming = false
             INV.PrewarmPrices()
@@ -2198,25 +2218,26 @@ function INV.Prewarm()
     end)
 end
 
--- Precios (TTC): se buscan también por adelantado, unos pocos por cuadro,
--- los de la mochila, el banco y el arcón de artesanía. Era la otra parte del
--- tirón de la primera apertura en cada personaje.
-local PRICES_PER_FRAME = 8
-
+-- Precios (TTC): se buscan también por adelantado, poco a poco, los de la
+-- mochila, el banco y el arcón de artesanía. Una vez por sesión (los objetos
+-- nuevos se calculan al verlos, como siempre).
 function INV.PrewarmPrices()
-    if INV.warmingPrices or not NWUI.Price.Enabled() then return end
+    if INV.warmingPrices or INV.pricesDone or not NWUI.Price.Enabled() then return end
     local bags = { BAG_BACKPACK, BAG_BANK }
     if BAG_SUBSCRIBER_BANK then bags[#bags + 1] = BAG_SUBSCRIBER_BANK end
     if BAG_VIRTUAL and HasCraftBagAccess() then bags[#bags + 1] = BAG_VIRTUAL end
     local bi, iter = 1, nil
     INV.warmingPrices = true
+    INV.lastWarmT = nil
     EVENT_MANAGER:RegisterForUpdate("NWUIC_PrewarmPrices", 0, function()
+        local budget = Budget(PRICES_PER_FRAME)
         local n = 0
-        while n < PRICES_PER_FRAME do
+        while n < budget do
             local bag = bags[bi]
             if not bag then
                 EVENT_MANAGER:UnregisterForUpdate("NWUIC_PrewarmPrices")
                 INV.warmingPrices = false
+                INV.pricesDone = true
                 return
             end
             iter = iter or BagSlots(bag)
@@ -2255,7 +2276,10 @@ function INV.Init()
     -- casillas por adelantado: unos segundos después de entrar (y al cambiar
     -- de zona, por si la mochila o el banco crecieron)
     NWUI.On("NWUIC_Inv_Prewarm", "EVENT_PLAYER_ACTIVATED", function()
-        zo_callLater(INV.Prewarm, 3000)
+        if NWUI.sv.inv.prewarm == false then return end
+        local delay = INV.activatedOnce and LATER_DELAY or FIRST_DELAY
+        INV.activatedOnce = true
+        zo_callLater(INV.Prewarm, delay)
     end)
 
     NWUI.On("NWUIC_Inv_Slot", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", function(_, bag, slot, isNewItem)

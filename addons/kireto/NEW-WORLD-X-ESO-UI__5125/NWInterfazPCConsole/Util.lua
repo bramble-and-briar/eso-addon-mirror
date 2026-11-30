@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.3.7"
+NWUI.version = "1.4.4"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false
@@ -40,6 +40,61 @@ NWUI.QUALITY = {
     [5] = {0.66, 0.48, 0.12}, -- legendario (dorado)
     [6] = {0.64, 0.33, 0.13}, -- mítico (naranja)
 }
+
+-- ---------------------------------------------------------------------
+-- Paletas (lista cerrada, se eligen en Ajustes). Los colores de calidad de
+-- los objetos y el texto de las barras (marfil con sombra) no cambian.
+-- ---------------------------------------------------------------------
+local function HEX(h, a)
+    return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255, a or 1 }
+end
+
+-- Barras de atributos: vida, magia y aguante
+NWUI.BAR_PALETTES = {
+    { health = HEX("B8211F"), magicka = HEX("2961D1"), stamina = HEX("DBAD24") }, -- 1 New World (la de siempre)
+    { health = HEX("B8211F"), magicka = HEX("2961D1"), stamina = HEX("4D9E33") }, -- 2 ESO clásico
+    { health = HEX("D62B2B"), magicka = HEX("2F7BF0"), stamina = HEX("F2B321") }, -- 3 Vívido
+    { health = HEX("8F2A28"), magicka = HEX("3A5C93"), stamina = HEX("A88A3E") }, -- 4 Sobrio
+    { health = HEX("A3263F"), magicka = HEX("4B4FC9"), stamina = HEX("C98F2A") }, -- 5 Nocturno
+    { health = HEX("E0402B"), magicka = HEX("1E66F5"), stamina = HEX("FFD43B") }, -- 6 Alto contraste
+}
+
+-- Color de relleno de una barra ("health", "magicka" o "stamina")
+function NWUI.BarFill(key)
+    local i = NWUI.sv and NWUI.sv.hud and NWUI.sv.hud.barPalette or 1
+    local p = NWUI.BAR_PALETTES[i] or NWUI.BAR_PALETTES[1]
+    return p[key]
+end
+
+-- Inventario, equipo y textos de acento: cabeceras, filetes, orden elegido,
+-- contadores, capacidad, barra lateral y textos dorados.
+NWUI.INV_PALETTES = {
+    { headerBg = HEX("162A44"), headerLine = HEX("B5944F"), gold = HEX("E3BD66"), capFill = HEX("C2AD87"), scrollThumb = HEX("CC9429") }, -- 1 Aeternum
+    { headerBg = HEX("3D1733"), headerLine = HEX("B04A8C"), gold = HEX("E07BBF"), capFill = HEX("C2649F"), scrollThumb = HEX("C2408F") }, -- 2 Amatista
+    { headerBg = HEX("12322A"), headerLine = HEX("3E9B78"), gold = HEX("7FD3AE"), capFill = HEX("5DB592"), scrollThumb = HEX("2F9B70") }, -- 3 Esmeralda
+    { headerBg = HEX("3A1214"), headerLine = HEX("A8443C"), gold = HEX("E88A7A"), capFill = HEX("C46A5E"), scrollThumb = HEX("B83A30") }, -- 4 Carmesí
+    { headerBg = HEX("13263D"), headerLine = HEX("5E8FC4"), gold = HEX("9CC6F0"), capFill = HEX("7FA6CF"), scrollThumb = HEX("4C8FD6") }, -- 5 Escarcha
+    { headerBg = HEX("24262B"), headerLine = HEX("8D9099"), gold = HEX("D5D8DE"), capFill = HEX("A9ACB3"), scrollThumb = HEX("8D9099") }, -- 6 Ceniza
+}
+
+-- Se aplica al cargar, antes de crear las ventanas (cambiarla pide recargar)
+function NWUI.ApplyInvPalette()
+    local i = NWUI.sv and NWUI.sv.inv and NWUI.sv.inv.palette or 1
+    local p = NWUI.INV_PALETTES[i] or NWUI.INV_PALETTES[1]
+    for k, v in pairs(p) do NWUI.C[k] = { v[1], v[2], v[3], v[4] } end
+end
+
+-- Color de acento de la paleta con otra opacidad
+function NWUI.Accent(key, a)
+    local c = NWUI.C[key] or NWUI.C.gold
+    return { c[1], c[2], c[3], a or c[4] or 1 }
+end
+
+-- El dorado de la paleta como código de color de texto (|cRRGGBB)
+function NWUI.AccentHex()
+    local c = NWUI.C.gold
+    return string.format("%02X%02X%02X", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
+end
 
 -- Fuentes: en PC (modo mando) las mismas que la versión de PC; en consola,
 -- las del modo mando, que son las que trae la consola.

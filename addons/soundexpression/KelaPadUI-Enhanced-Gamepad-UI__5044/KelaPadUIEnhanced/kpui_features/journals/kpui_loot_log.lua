@@ -39,13 +39,13 @@ local QUALITIES =
 	ITEM_DISPLAY_QUALITY_LEGENDARY,
 }
 
-function KelaIsLootLogAvailable()
+function KelaPadUI.IsLootLogAvailable()
 	return type(LootLog) == "table"
 		and type(LootLog.history) == "table"
 		and type(LootLog.Unpack) == "function"
 		and type(LootLog.flags) == "table"
 		and type(LootLog.self) == "table"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_LOOT_LOG)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG)
 end
 
 -- ---------------------------------------------------------------------------
@@ -170,7 +170,7 @@ end
 local function GetItemText(info)
 	local text = info.color:Colorize(info.name)
 	if info.setName ~= "" then
-		text = text .. " " .. kpuiConst.Colors.COLOR_GREY:Colorize(info.setName)
+		text = text .. " " .. KelaPadUI.Const.Colors.COLOR_GREY:Colorize(info.setName)
 	end
 	return text
 end
@@ -300,8 +300,8 @@ end
 
 local COLLECTION_TEXT =
 {
-	[COLLECTION_UNCOLLECTED] = function() return kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_LOOTLOG_UNCOLLECTED)) end,
-	[COLLECTION_COLLECTED] = function() return kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_LOOTLOG_COLLECTED)) end,
+	[COLLECTION_UNCOLLECTED] = function() return KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_LOOTLOG_UNCOLLECTED)) end,
+	[COLLECTION_COLLECTED] = function() return KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_LOOTLOG_COLLECTED)) end,
 }
 
 function history:GetCellTexts(record)
@@ -362,7 +362,7 @@ local function GetPlayerOptions()
 end
 
 function history:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	return
 	{
 		Filter.SearchFilter(self, "search"),
@@ -477,7 +477,7 @@ function materials:GetCellTexts(record)
 	local info = record.info
 	local owned = tostring(record.total)
 	if record.total == 0 then
-		owned = kpuiConst.Colors.COLOR_GREY:Colorize(owned)
+		owned = KelaPadUI.Const.Colors.COLOR_GREY:Colorize(owned)
 	end
 	return { info.color:Colorize(info.name), info.typeName, tostring(record.count), owned }, info.icon
 end
@@ -517,7 +517,7 @@ local function GetStockOptions()
 end
 
 function materials:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	return
 	{
 		Filter.SearchFilter(self, "search"),
@@ -555,7 +555,7 @@ local function RegisterRefreshCallback()
 		-- Runs inside Loot Log's own refresh loop: never raise into it.
 		local ok, err = pcall(function()
 			for _, source in ipairs(sources) do
-				KelaGamepadBrowser.Changed(source)
+				KelaPadUI.GamepadBrowser.Changed(source)
 			end
 		end)
 		if not ok and KelaPadUI.log then
@@ -564,13 +564,13 @@ local function RegisterRefreshCallback()
 	end)
 end
 
-function KelaShowLootLog()
-	if not KelaIsLootLogAvailable() then
+function KelaPadUI.ShowLootLog()
+	if not KelaPadUI.IsLootLogAvailable() then
 		return
 	end
 	RegisterRefreshCallback()
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources(sources, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)

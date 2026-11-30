@@ -1,5 +1,51 @@
 # Fury's Quality of Life changelog
 
+## 1.0.1
+- **ESOUI rules:** removed checks that asked whether the game's own windows (action bar, armory, Dungeon Finder, group list, leaderboards, emperor list) exist before using them. They always exist, and ESOUI's addon checker flags such checks. Nothing you see changes.
+
+## 1.0.0
+- **Version 1.0.0.** The version number now starts at 1. Everything from the 0.6.19 to 0.6.30 builds below is in this release.
+
+## 0.6.30
+- **New: Stack tracker** (replaces the 0.6.29 crux bar). A row of boxes for each class stack you turn on: Arcanist crux, Sorcerer Bound Armaments, Dragonknight Molten Whip, Nightblade Grim Focus, Necromancer Flame Skull and Warden Fetcher Infection. Each box lights up with the skill's icon as the stack comes in. Optional time left, timer bar, warning before they run out, pulse and sound when full, only in combat. Each starts turned off.
+
+## 0.6.29
+- **New: Arcanist crux.** "Crux on skills" shows how much crux you have on every skill that uses crux, on the game's bar and on Both bars. "Crux bar" shows three diamonds that fill in as you build crux, and you can move it. Each starts turned off.
+- **More from Fury:** now lists Fury's Tank Tools.
+
+## 0.6.28
+- **Armory style:** a build saved with "random favorite mount" (or "random mount") gets that setting back when loaded. Before, the one mount that was out when you saved was put back, which switched random mounts off. The saved-look icons show the random mount icon for such builds.
+
+## 0.6.27
+- **Armory style:** really fixes the "Avoiding anchor cycle" error on the armory screen (0.6.26 didn't).
+
+## 0.6.26
+- **Armory style:** fixes the "Avoiding anchor cycle" error when you open a build on the armory screen (came with 0.6.25).
+
+## 0.6.25
+- **Armory style:** the saved-look icons line up from the right of the build's header, so they no longer run into the build's name or other buttons there (more room is kept when Armory Style Manager is on too). The saved title is no longer drawn under the name; it shows in the icons' tips.
+
+## 0.6.24
+- **Settings:** "What Select all may pick up" is now part of the "Select all on the deconstruct screens" group instead of a group of its own.
+
+## 0.6.23
+- **Armory style:** "Last loaded" is now "Current build": it checks your skills on both bars and your gear against each build and shows the one you really have on, or UNK when none matches. Before, it only remembered the last build loaded or saved, which could be wrong.
+- **Armory style:** fixes the Lua error when saving a build with "Save my look" on (came with 0.6.19).
+
+## 0.6.22
+- **Armory style:** suggested build names are easier to read: role as Tank, Heal or DPS, the classes the skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example "Tank Arc/DK/NB Null/Spat/Slime".
+
+## 0.6.21
+- **Armory style:** new switch "Suggest build names": "Suggest a name" in the armory's build settings window fills in a short name from the build's role (T, H, D), class skill lines (Ardent Flame = AF) and main gear sets (Pearlescent Ward = PW), for example "T AF/EH/DP PW+Yol". Parts are dropped to fit the game's name limit. Starts turned off.
+
+## 0.6.20
+- **Armory style:** new switch "Sort the armory builds": "Sort:" at the top right of the armory screen lists your builds in the game's order, by name, first saved, last saved, last loaded or group role. Only the list order changes. The game keeps no dates for builds, so the times count from the first save or load with it on. Starts turned off.
+
+## 0.6.19
+- **Armory style:** new switch "Show the saved look on the armory screen": small icons next to the open build's name show what that build keeps (costume, hat, mount, pet and the rest, plus the group finder role); hover one for its name. The saved title shows under the build's name.
+- **Armory style:** new switch "Lock button for armory builds": a lock next to the open build's arrow. A locked build can't be saved over by accident (Save is greyed out); loading still works.
+- Both ideas from Armory Style Manager by @CyberOnEso, @Dekakaruk and loosej (credited). Both start turned off.
+
 ## 0.6.18
 - **Combat log:** trials are found by the place you are in, not by your group. Before, a trial with a group of four or fewer (or alone) counted as a dungeon, so "Log in trials" did nothing there.
 

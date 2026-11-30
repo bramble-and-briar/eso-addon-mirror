@@ -1,21 +1,13 @@
--- Where the player is, and what drives the title there: the best title earned in this trial,
--- dungeon or arena, or else the rotation.
 local FT = Flexatron
 local Titles = FT.Titles
 local Zones = {}
 FT.Zones = Zones
-
--- Trials, dungeons and arenas (delves and public dungeons count too, but rarely grant titles).
 function Zones.InContent()
     return IsPlayerInRaid() or IsUnitInDungeon("player")
 end
-
 function Zones.Current()
     return GetZoneId(GetUnitZoneIndex("player")), GetUnitZone("player")
 end
-
--- True if the text names the zone as a whole name, so "Fungal Grotto I" doesn't match
--- "Fungal Grotto II".
 local function Mentions(text, name)
     if not text or not name or name == "" then
         return false
@@ -35,10 +27,6 @@ local function Mentions(text, name)
         start = i + 1
     end
 end
-
--- Title achievements for this zone, best first. Data/ZoneTitles.lua wins when it lists the zone;
--- otherwise every title achievement whose name or description names the zone, ranked by points
--- (trifectas and hard modes are worth the most), then by the longer description.
 function Zones.Candidates()
     local zoneId, zoneName = Zones.Current()
     local found = {}
@@ -69,8 +57,6 @@ function Zones.Candidates()
     end)
     return found, zoneId, zoneName
 end
-
--- Index of the best title the player has earned here, or nil.
 function Zones.BestTitle()
     for _, candidate in ipairs((Zones.Candidates())) do
         if IsAchievementComplete(candidate.id) then
@@ -82,9 +68,6 @@ function Zones.BestTitle()
     end
     return nil
 end
-
--- What should drive the title here: { kind = "hold", index }, { kind = "rotate", names }, or nil
--- to leave the title alone (always, while Flexatron is off).
 function Zones.Plan()
     local sv = FT.sv
     if not sv.active then

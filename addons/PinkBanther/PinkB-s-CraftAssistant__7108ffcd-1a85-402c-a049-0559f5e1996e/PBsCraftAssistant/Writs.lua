@@ -31,6 +31,7 @@ local function IsMasterWrit(questIndex, step, numConditions)
 	end
 	return false
 end
+A.IsMasterWrit = IsMasterWrit
 
 -- Fill `out` (default A.lines) with the writ lines; with includeDone also the finished ones (the panel shows them).
 -- Returns the count. Each record: quest, step, cond, kind ("craft" | "gather"), conditionType, itemId,

@@ -139,12 +139,12 @@ local function IsGamepad()
 end
 
 local function RefreshSettings()
-	settings.showStacks = KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_STACKS)
-	settings.warnMS = (KelaGetSetting_Number(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING) or 0) * 1000
-	settings.raise = KelaGetSetting_Number(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_RAISE) or 0
-	settings.showBar = KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_BAR)
-	settings.showNumbers = KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_SECONDS)
-	settings.alwaysShow = KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW)
+	settings.showStacks = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS)
+	settings.warnMS = (KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING) or 0) * 1000
+	settings.raise = KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE) or 0
+	settings.showBar = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_BAR)
+	settings.showNumbers = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS)
+	settings.alwaysShow = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW)
 end
 
 local function ForEachSlot(callback)
@@ -835,7 +835,7 @@ local function OnPlayerActivated()
 	RefreshAll()
 end
 
-function KelaSetupActionBar()
+function KelaPadUI.SetupActionBar()
 	if KelaPadUI.KelaActionBarInitialized then
 		return
 	end

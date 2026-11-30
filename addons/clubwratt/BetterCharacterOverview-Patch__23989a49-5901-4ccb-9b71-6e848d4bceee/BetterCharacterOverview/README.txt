@@ -1,6 +1,148 @@
 Better Character Overview
-Version 1.16.0
+Version 1.18.2
 PS5 Update 50 native-list architecture test
+
+
+COLLECTIONS WHILE ALL INVENTORIES IS OPEN, IN 1.18.2
+- Seen on the console (1.18.0): with All Inventories open, add-on memory
+  went from 71.9 to 85.9 of 100 MB in under a minute, 2 MB every 5 to 10
+  seconds, and the game reloaded the UI within the next 106 seconds. Going
+  by the rate, it reached the 100 MB limit. The last 106 seconds are not
+  on record: the game saved nothing at that reload.
+- The collection after the close comes too late for that. BCO now reads
+  the Lua heap once a second while All Inventories is open, and asks for a
+  collection whenever it stands 4 MB over its lowest reading.
+- Memory that a collection does not free is held, not garbage: the mark
+  moves up and the next collection waits for the next 4 MB, so held
+  memory costs one collection, not one a second.
+- Cost: one pause of about 60 ms per 4 MB left behind. At the rate above
+  that is one every 10 to 20 seconds while the list is in use.
+- Not yet shown on the console: that these collections keep the memory
+  level, and what leaves 2 MB behind every 5 to 10 seconds. The lines
+  below are there to say.
+- /bcolog now also writes, while All Inventories is open:
+    open N s, collection #n   the add-on pool and Lua heap before and after.
+    open N s, no collection   the pool stands 2 MB over the last line with
+    due                       the heap under its limit.
+    All Inventories left      the visit's length and its collections.
+  Each ends with what ran since the line before: index builds, source
+  updates, character scans, list refreshes, search callbacks and
+  refreshes, selection changes, tooltips, header refreshes.
+
+REGRESSION TEST FOR 1.18.2
+1. "/bcolog on". Open Inventory, go to All Inventories, open ALL ITEMS,
+   scroll, search, stay a minute or two, close.
+2. Export (LibConsoleLogger scope BetterCharacterOverview): in each
+   "collection" line the Lua heap is lower after than before, and the
+   add-on pool of the last line is within a few MB of the first.
+
+
+THE COLLECTION AFTER ALL INVENTORIES, SHOWN ON THE CONSOLE, IN 1.18.1
+- First run of 1.18.0 on the console, four visits to All Inventories in
+  one UI load (1924 items in the index):
+    visit   collection   Lua heap, MB      add-on pool, MB
+    1       1 ms         140.7 -> 140.3    72.9 -> 72.9
+    2       59 ms        145.3 -> 122.6    77.5 -> 76.0
+    3       68 ms        126.7 -> 121.6    76.3 -> 74.4
+    4       58 ms        126.7 -> 122.1    74.6 -> 73.7
+  The pool no longer rises with each visit, and 22.7 MB of Lua heap that
+  the game's collector had left standing came back at the first collection
+  that did its work.
+- The first call did nothing: 1 ms, 0.4 MB. A call that frees under 1 MB
+  of Lua heap is now made once more, in the same frame.
+- Still not shown: a heavy visit (a search over ALL ITEMS, which builds a
+  row per item). The visits above showed 5 to 23 rows.
+
+
+MEMORY GIVEN BACK AFTER ALL INVENTORIES, IN 1.18.0
+- Seen on the console (1.17.0, one UI load of 23 minutes): add-on memory
+  went from 60 to 87 of 100 MB, and the game's low memory warning came up
+  at 70. Three visits to All Inventories raised it by 4.6, 11.6 and 4.1 MB,
+  and none of that had come back ten minutes after the last one.
+- BCO already let go of its index and its list rows when Inventory closed.
+  Letting go does not give the memory back by itself: the game's collector
+  has to get to it, and it had not.
+- BCO now asks for one full collection half a second after Inventory
+  closes. It runs only when All Inventories was visited, and waits for the
+  next close when Inventory is opened again first.
+- Cost: one pause of 50 to 90 ms (measured on the console by Furnishing
+  Catalog) after closing Inventory, on visits that used All Inventories.
+- Not yet shown on the console: that the collection brings the memory
+  back. If the figures below do not fall, something else still holds the
+  rows.
+- /bcolog now also writes memory lines to a LibConsoleLogger export:
+    index built        items, entries, frames, and the add-on pool and Lua
+                       heap before and after the build.
+    Inventory closed   what was released, and the pool and heap then.
+    full collection    the pool and heap before and after it.
+
+REGRESSION TEST FOR 1.18.0
+1. "/bcolog on". /reloadui.
+2. Open Inventory, go to All Inventories, open a category, search, close.
+   Do it three times.
+3. Export the log (LibConsoleLogger scope BetterCharacterOverview): each
+   "full collection" line shows the add-on pool lower after than before,
+   and the pool after the third close is near the pool after the first.
+4. Open and close Inventory without All Inventories: no new line.
+
+
+GUILD TRADER: NO WAIT ON ARRIVAL, AND LISTINGS THAT COME OFF, IN 1.17.0
+- Reported from the console: at every guild trader, Search could not be
+  used for about three seconds after the trader opened.
+- BCO asked the trading house for the account's own listings one second
+  after any trader opened, and again after a guild switch, a listing or a
+  cancel. The trading house takes one request at a time, so Search stayed
+  locked until that one was answered.
+- BCO now sends no trading house request at all. The listings are read
+  when the game fetches them itself:
+    Listings tab opened   the game's list is read: one entry per listing,
+                          with its stack, its price and its time left.
+    item listed           the item, stack and price are read off the
+                          game's own call (RequestPostItemOnTradingHouse,
+                          a read-only pre-hook) and counted once the
+                          trading house confirms.
+    listing canceled      the game's list, already one shorter, is read
+                          again.
+- Listings now also come off away from the trader:
+    expired               each entry holds when its 30 days end; it comes
+                          off at the next load screen or when the mail is
+                          opened.
+    sold                  the mail of a sale names neither item nor guild,
+                          only the gold: the price less the guild store's
+                          cut. When the inbox loads, system mail holding
+                          gold and no item takes off the listing with that
+                          amount, among the listings known before the mail
+                          was sent. Two listings at one price are told
+                          apart only at the next visit to the Listings tab;
+                          until then the one nearest its expiry comes off,
+                          so the total is right either way.
+                          A listing missing from a fresh fetch of the
+                          Listings tab, before its time ran out, was sold:
+                          the fetch takes it off, and its mail, read later,
+                          takes nothing more (else the same item at the
+                          same price in another guild would come off too).
+                          A guild the account has left gives up nothing.
+  Each mail is counted once: its id is kept in SavedVariables while the
+  mail is in the inbox, and until 15 days after the sale.
+- A snapshot taken by an earlier version holds no prices or expiry times.
+  It keeps its counts, empties 30 days after it was taken at the latest,
+  and sales come off it only after one visit to that guild's Listings tab.
+- Cost: nothing at a trader beyond reading a list the game already holds;
+  one GetMailItemInfo per mail the first time an inbox shows it in a
+  session; up to 150 small entries in SavedVariables.
+- /bcolog writes the listing events (read, listed, sold, expired) to a
+  LibConsoleLogger export while it is on. Off by default. From 1.18.0 it
+  writes the memory lines too, and "/bcolog on" / "/bcolog off" set it
+  whatever it was (alone it still toggles).
+
+REGRESSION TEST FOR 1.17.0
+1. Open any guild trader: Search works at once.
+2. Open the Listings tab at a trader, leave, select a listed item in the
+   bag: the guild trader icon and count appear.
+3. List an item without opening the Listings tab: its count goes up.
+4. Cancel a listing: its count goes down.
+5. After a sale, open the mail: the sold item's guild trader count is
+   lower by that listing's stack.
 
 
 WHAT SHARES A ROW IN 1.16.0

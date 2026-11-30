@@ -832,7 +832,7 @@ function QoL:GetOptions()
             type    = "submenu",
             name    = "Quality of Life",
             icon    = SUBMENU_ICON,
-            tooltip = "Small helpers that make the game smoother.",
+            tooltip = "Skips confirmation pop-ups, keeps you on your mount, reminds you about riding lessons, claims rewards for you and controls what happens when an addon has an error.",
             options = options,
         },
     }

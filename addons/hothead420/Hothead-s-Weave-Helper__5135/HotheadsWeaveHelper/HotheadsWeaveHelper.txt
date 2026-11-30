@@ -1,0 +1,20 @@
+## Title: Hothead's Weave Helper
+## Author: Hothead420
+## Description: Light attack weaving trainer: GCD bar with a light attack marker, timing feedback (popup and chat), recast sound, target dummy and combat-only modes.
+## APIVersion: 101051
+## Version: 1.1
+## AddOnVersion: 101
+## SavedVariables: HotheadsWeaveHelper_SV
+## OptionalDependsOn: LibAddonMenu-2.0
+
+; DISCLOSURE:
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+lang/en.lua
+lang/$(language).lua
+HotheadsWeaveHelper.lua
+HotheadsWeaveHelper_Settings.lua

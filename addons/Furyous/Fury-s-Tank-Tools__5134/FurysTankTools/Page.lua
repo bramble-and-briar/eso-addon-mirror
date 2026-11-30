@@ -250,6 +250,18 @@ local function Taken(kind, s, blocking)
     return 1 - left
 end
 
+-- What is left of a hit after your active mitigation only (not resistance), per kind: after
+-- damage reduction (Protection and champion stars) and after block. For the mini box's
+-- "If base only" line, which divides the damage you took by these to get back to resistance only.
+function TT.ActiveLeft()
+    local s = Read()
+    local blockLeft = 1 - math.min(s.block, BLOCK_CAP) / 100
+    local function ReductionLeft(kind)
+        return 1 - math.min(s.protection + s.cp.hit + s.cp[kind], 0.95)
+    end
+    return { physical = ReductionLeft("physical"), spell = ReductionLeft("spell"), block = blockLeft }
+end
+
 -- The damage stopped, not blocking and blocking, for the meter's Mitigation part.
 function TT.Mitigation()
     local s = Read()
@@ -529,38 +541,511 @@ local function Duration(ms)
     return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
 end
 
-local function DrawFight(sv, now)
+------------------------------------------------------------------------------
+-- Fights: the last fight (live) and saved fights. A fight is kept as a "snapshot": plain text
+-- and color names only, so the same drawing works for both and saved fights stay small.
+-- Saving fights is modeled on Combat Metrics by Solinur (idea only, written from scratch).
+------------------------------------------------------------------------------
+local TAUNT_TIP = "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Dropped: how often your taunt ended while it was alive. Immune: how often it went taunt immune."
+local viewIndex = 0            -- 0: the last fight (live); 1..n: FightList()
+local olderButton, newerButton, keepButton, nameButton, postButton, deleteButton
+
+-- The name of a theme color, so a saved fight can keep its colors.
+local function ColorName(color)
     local T = TT.Theme
-    Section("Your last fight", "Your taunts in the last fight (or this one, while it lasts).")
-    if not sv.fightOn then
-        Note("Turn on \"Track fights for the page\" in the settings to see this.")
-        return
+    for _, name in ipairs({ "GOOD", "WARN", "BAD", "MUTED", "TEXT", "BLUE", "SUB" }) do
+        if T[name] == color then return name end
     end
+    return "TEXT"
+end
+
+-- The last fight as a snapshot. nil while there is nothing yet.
+local function Snapshot(now)
+    local snap = { lines = {}, missed = {}, taunts = {} }
+    for _, line in ipairs(TT.LiveLines(now)) do
+        snap.lines[#snap.lines + 1] = { key = line.key, label = line.label, text = line.text, color = ColorName(line.color) }
+    end
+    for _, entry in ipairs(TT.MissedRecent()) do
+        snap.missed[#snap.missed + 1] = string.format("%s %s", entry.name, Fmt(entry.value))
+    end
+    local count, biggest = TT.MissedSummary()
+    snap.biggestMissed = count > 0 and biggest or nil
     local fight, going = TT.FightSummary()
     local list = {}
     for _, entry in pairs(fight.mobs) do list[#list + 1] = entry end
-    if #list == 0 then
-        Note("No taunts yet. Taunt something and come back.")
-        return
-    end
-    local stop = fight.endMs or now
-    Note(string.format("%s, %s long, %d %s cast on %d %s.", going and "Going on" or "Over",
-        Duration(stop - fight.startMs), fight.taunts, fight.taunts == 1 and "taunt" or "taunts",
-        #list, #list == 1 and "mob" or "mobs"))
     table.sort(list, function(a, b) return a.firstMs < b.firstMs end)
-    Heads("Taunt up", "Dropped", "Immune")
+    local stop = fight.endMs or now
+    if #list > 0 then
+        snap.tauntNote = string.format("%s, %s long, %d %s cast on %d %s.", going and "Going on" or "Over",
+            Duration(stop - fight.startMs), fight.taunts, fight.taunts == 1 and "taunt" or "taunts",
+            #list, #list == 1 and "mob" or "mobs")
+    end
     for index = 1, math.min(#list, 12) do
         local entry = list[index]
         local up = entry.upMs + (entry.since and (now - entry.since) or 0)
-        local span = math.max(stop - entry.firstMs, 1)
-        local uptime = zo_clamp(up / span, 0, 1)
-        local color = uptime >= 0.9 and T.GOOD or uptime >= 0.7 and T.WARN or T.BAD
-        Row(entry.name .. (entry.dead and "  (died)" or ""), { Pct(uptime), color },
-            { tostring(entry.losses), entry.losses > 0 and T.BAD or T.TEXT },
-            { tostring(entry.immunes), entry.immunes > 0 and T.BLUE or T.TEXT },
-            "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Dropped: how often your taunt ended while it was alive. Immune: how often it went taunt immune.")
+        local span = math.max((entry.deadMs or stop) - entry.firstMs, 1)
+        snap.taunts[#snap.taunts + 1] = { name = entry.name, dead = entry.dead, up = zo_clamp(up / span, 0, 1),
+            losses = entry.losses, immunes = entry.immunes }
     end
-    if #list > 12 then Note(string.format("And %d more.", #list - 12)) end
+    snap.moreMobs = math.max(#list - 12, 0)
+    snap.details = TT.DetailsSnapshot(now)
+    -- Taunt drops, in seconds from the start of the fight (for the graph and the list).
+    local base = TT.DetailsStartMs()
+    if snap.details and base > 0 then
+        local first = TT.FirstTauntMs()
+        snap.details.tauntFirst = first and math.max((first - base) / 1000, 0) or nil
+        local drops = {}
+        for _, drop in ipairs(TT.TauntDrops(now)) do
+            drops[#drops + 1] = { name = drop.name, at = math.max((drop.fromMs - base) / 1000, 0),
+                                  len = (drop.toMs - drop.fromMs) / 1000, open = drop.open }
+        end
+        snap.details.tauntDrops = drops
+    end
+    return snap
+end
+
+------------------------------------------------------------------------------
+-- Fight details (FightDetails.lua): the deeper tables under Your last fight. Ideas from Combat
+-- Metrics by Solinur; written from scratch.
+------------------------------------------------------------------------------
+local GRAPH_H = 150
+local graphBox, graphBg
+local graphLines, graphBars = {}, {}
+local linesUsed, barsUsed = 0, 0
+
+local function Short(n)
+    n = n or 0
+    if n >= 1000000 then return string.format("%.2fm", n / 1000000) end
+    if n >= 1000 then return string.format("%.1fk", n / 1000) end
+    return tostring(zo_round(n))
+end
+
+local function Clock(seconds)
+    seconds = math.floor(seconds or 0)
+    return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+-- A small violet heading inside a section.
+local function Sub(text, tip)
+    local T = TT.Theme
+    y = y + 6
+    Cell({ 0, WIDTH }, text, T.FONT_HEADER, T.VIOLET, nil, tip, true)
+    y = y + LINE_H
+end
+
+local function GraphLine(x1, y1, x2, y2, color)
+    linesUsed = linesUsed + 1
+    local line = graphLines[linesUsed]
+    if not line then
+        line = WINDOW_MANAGER:CreateControl(NAME .. "GraphLine" .. linesUsed, graphBox, CT_LINE)
+        line:SetThickness(2)
+        line:SetDrawLayer(DL_CONTROLS)
+        graphLines[linesUsed] = line
+    end
+    line:SetColor(color:UnpackRGBA())
+    line:ClearAnchors()
+    line:SetAnchor(TOPLEFT, graphBox, TOPLEFT, x1, y1)
+    line:SetAnchor(BOTTOMRIGHT, graphBox, TOPLEFT, x2, y2)
+    line:SetHidden(false)
+end
+
+local function GraphBar(x, width, height, color)
+    barsUsed = barsUsed + 1
+    local bar = graphBars[barsUsed]
+    if not bar then
+        bar = TT.Theme.Rect(NAME .. "GraphBar" .. barsUsed, graphBox, color, DL_CONTROLS, 1)
+        graphBars[barsUsed] = bar
+    end
+    bar:SetColor(color:UnpackRGBA())
+    bar:SetAlpha(0.45)
+    bar:ClearAnchors()
+    height = math.max(height, 1)
+    bar:SetAnchor(TOPLEFT, graphBox, TOPLEFT, x, GRAPH_H - height)
+    bar:SetDimensions(math.max(width, 1), height)
+    bar:SetHidden(false)
+end
+
+-- The taunt strip under the graph: one piece of it.
+local BAND_H, BAND_GAP = 8, 4
+local bandBars, bandsUsed = {}, 0
+local function GraphBand(x, width, color)
+    bandsUsed = bandsUsed + 1
+    local bar = bandBars[bandsUsed]
+    if not bar then
+        bar = TT.Theme.Rect(NAME .. "GraphBand" .. bandsUsed, graphBox, color, DL_CONTROLS, 1)
+        bandBars[bandsUsed] = bar
+    end
+    bar:SetColor(color:UnpackRGBA())
+    bar:SetAlpha(0.9)
+    bar:ClearAnchors()
+    bar:SetAnchor(TOPLEFT, graphBox, TOPLEFT, x, GRAPH_H + BAND_GAP)
+    bar:SetDimensions(math.max(width, 2), BAND_H)
+    bar:SetHidden(false)
+end
+
+local function HideGraph()
+    if not graphBox then return end
+    graphBox:SetHidden(true)
+    for _, line in ipairs(graphLines) do line:SetHidden(true) end
+    for _, bar in ipairs(graphBars) do bar:SetHidden(true) end
+    for _, bar in ipairs(bandBars) do bar:SetHidden(true) end
+    linesUsed, barsUsed, bandsUsed = 0, 0, 0
+end
+
+-- Health, stamina, magicka and boss health as lines (0 to 100%), damage taken as bars.
+local function DrawGraph(g, seconds, dd)
+    local T = TT.Theme
+    local n = #g.h
+    if n < 2 then
+        Note("Not enough of the fight for a graph yet (a point every 2 seconds).")
+        return
+    end
+    graphBox:ClearAnchors()
+    graphBox:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
+    graphBox:SetDimensions(WIDTH, GRAPH_H)
+    graphBox:SetHidden(false)
+    local step = WIDTH / (n - 1)
+    local maxDmg = 1
+    for _, value in ipairs(g.dmg) do maxDmg = math.max(maxDmg, value) end
+    for index, value in ipairs(g.dmg) do
+        GraphBar(math.max((index - 1) * step - step / 2 + 1, 0), step - 2, value / maxDmg * GRAPH_H, T.ORANGE)
+    end
+    local function Series(values, color)
+        for index = 1, #values - 1 do
+            local a, b = values[index], values[index + 1]
+            if a and b and a >= 0 and b >= 0 then
+                GraphLine((index - 1) * step, GRAPH_H - a / 100 * GRAPH_H,
+                          index * step, GRAPH_H - b / 100 * GRAPH_H, color)
+            end
+        end
+    end
+    Series(g.boss, T.TEXT)
+    Series(g.m, T.BLUE)
+    Series(g.s, T.GOOD)
+    Series(g.h, T.BAD)
+    -- Taunts: a strip under the graph, green while your taunt was up, red while it was down, and
+    -- a red line up the graph where each drop started.
+    local hasBand = dd and dd.tauntFirst ~= nil
+    if hasBand then
+        local function X(t) return zo_clamp(t / seconds * WIDTH, 0, WIDTH) end
+        local first = X(dd.tauntFirst)
+        if first > 0 then GraphBand(0, first, T.MUTED) end
+        GraphBand(first, WIDTH - first, T.GOOD)
+        for _, drop in ipairs(dd.tauntDrops or {}) do
+            local x1, x2 = X(drop.at), X(drop.at + drop.len)
+            GraphBand(x1, x2 - x1, T.BAD)
+            GraphLine(x1, 0, x1 + 1, GRAPH_H, T.BAD)
+        end
+        graphBox:SetDimensions(WIDTH, GRAPH_H + BAND_GAP + BAND_H)
+    end
+    y = y + GRAPH_H + (hasBand and (BAND_GAP + BAND_H) or 0) + 6
+    Note(string.format("Red: your health. Green: stamina. Blue: magicka. White: boss health. Orange bars: damage you took (highest %s/s).%s From 0:00 to %s.",
+        Short(maxDmg), hasBand and " Strip below: your taunt, green while up, red while it dropped (red lines mark each drop)." or "",
+        Clock(seconds)))
+end
+
+local function DrawDetails(dd)
+    local T = TT.Theme
+    local seconds = dd.seconds
+    if dd.result then Note("Boss: " .. dd.result .. ".") end
+
+    Sub("Fight graph", "Your health, stamina and magicka, the boss's health, and the damage you took, over the fight.")
+    DrawGraph(dd.graph, seconds, dd)
+
+    local h = dd.hit
+    local total = h.normal + h.crit + h.blocked + h.dot + h.shielded
+    Sub("Hits on you", "All the damage on you, split by kind. Shielded: what your damage shields soaked up.")
+    Heads("Damage", "Hits", "Share")
+    local function Kind(label, amount, hits, tip)
+        Row(label, { Short(amount), T.TEXT }, { hits and tostring(hits) or "", T.TEXT },
+            { total > 0 and string.format("%d%%", zo_round(amount / total * 100)) or "-", T.SUB }, tip)
+    end
+    Kind("Normal hits", h.normal, h.normalN, "Hits you didn't block.")
+    Kind("Critical hits", h.crit, h.critN, "Critical hits you didn't block. Critical resistance lowers these.")
+    Kind("Blocked hits", h.blocked, h.blockedN, "Hits you blocked: the damage that still got through.")
+    Kind("Damage over time", h.dot, h.dotN, "Ticks of damage over time (can't be blocked).")
+    Kind("Shielded", h.shielded, nil, "Damage your damage shields soaked up.")
+
+    if #dd.abilities > 0 then
+        Sub("Damage by attack", "Each enemy attack that hit you: how much of its hits you blocked, all its damage, and its biggest hit. Attacks you rarely block are the ones to watch.")
+        Heads("Blocked", "Damage", "Biggest")
+        for _, entry in ipairs(dd.abilities) do
+            local hits = entry.hits or 0
+            local share = hits > 0 and (entry.blocked or 0) / hits or nil
+            Row(entry.name, { share and string.format("%d of %d", entry.blocked or 0, hits) or "over time",
+                    share and (share >= 0.7 and T.GOOD or share >= 0.4 and T.WARN or T.BAD) or T.MUTED },
+                { Short(entry.total), T.TEXT }, { Short(entry.max), T.TEXT })
+        end
+        if dd.moreAbilities > #dd.abilities then Note(string.format("And %d more.", dd.moreAbilities - #dd.abilities)) end
+    end
+
+    if #dd.enemies > 0 then
+        Sub("Damage by enemy", "Which enemies hurt you most.")
+        Heads("Hits", "Damage", "Share")
+        local all = h.normal + h.crit + h.blocked + h.dot
+        for _, entry in ipairs(dd.enemies) do
+            Row(entry.name, { tostring(entry.hits or 0), T.TEXT }, { Short(entry.total), T.TEXT },
+                { all > 0 and string.format("%d%%", zo_round(entry.total / all * 100)) or "-", T.SUB })
+        end
+    end
+
+    Sub("Big hits", "Hits of 10% of your max health or more, newest first.")
+    if #dd.big == 0 then
+        Note("None.")
+    else
+        Heads("Time", "Damage", "Blocked")
+        for _, entry in ipairs(dd.big) do
+            Row(entry.name, { Clock(entry.t), T.SUB }, { Fmt(entry.value), T.TEXT },
+                { entry.blocked and "yes" or "no", entry.blocked and T.GOOD or T.BAD })
+        end
+    end
+
+    Sub("Your deaths", "When you died, and the last hit before it.")
+    if #dd.deaths == 0 then
+        Note("You didn't die.")
+    else
+        Heads("Time", "Last hit", "From")
+        for _, entry in ipairs(dd.deaths) do
+            Row(entry.name, { Clock(entry.t), T.BAD }, { Fmt(entry.value), T.TEXT }, { entry.from, T.SUB })
+        end
+    end
+
+    if #dd.healers > 0 then
+        Sub("Who healed you", "Healing you got, by who cast it (only what actually healed you).")
+        Heads("Healing", "Per second", nil)
+        for _, entry in ipairs(dd.healers) do
+            Row(entry.name, { Short(entry.total), T.GOOD }, { Short(entry.total / seconds) .. "/s", T.TEXT })
+        end
+    end
+
+    Sub("Resources", "Stamina and magicka you spent (blocks, rolls, skills, sprinting) and got back (regen and restores) over the fight.")
+    Heads("Spent", "Got back", "Per second")
+    for _, entry in ipairs({ { "Stamina", dd.stamina }, { "Magicka", dd.magicka } }) do
+        local net = (entry[2].gained - entry[2].spent) / seconds
+        Row(entry[1], { Short(entry[2].spent), T.TEXT }, { Short(entry[2].gained), T.TEXT },
+            { string.format("%s%s/s", net >= 0 and "+" or "-", Short(math.abs(net))), net >= 0 and T.GOOD or T.BAD })
+    end
+
+    if dd.tauntFirst then
+        Sub("Taunt drops", "Every time your taunt fell off a mob before you taunted it again: when it dropped (fight time), which mob, and how long it stayed down. Keeping taunt up is the tank's first job.")
+        local drops = dd.tauntDrops or {}
+        if #drops == 0 then
+            Note("Your taunt never dropped this fight.")
+        else
+            local downTotal = 0
+            Heads("Dropped at", "Down for", nil)
+            for _, drop in ipairs(drops) do
+                downTotal = downTotal + drop.len
+                local long = drop.open and string.format("%.1f s (never back)", drop.len) or string.format("%.1f s", drop.len)
+                Row(drop.name, { Clock(drop.at), T.TEXT }, { long, drop.len >= 2 and T.BAD or T.WARN })
+            end
+            Note(string.format("%d %s, %.1f s down in all.", #drops, #drops == 1 and "drop" or "drops", downTotal))
+        end
+    end
+
+    Sub("Taunts and skills", "How often you taunted, the skills you cast, and your light attacks, heavy attacks, bashes and roll dodges (attacks and bashes counted from the hits that landed).")
+    local perMinute = dd.taunts / (seconds / 60)
+    Row("Taunts", { tostring(dd.taunts), T.TEXT }, { string.format("%.1f a minute", perMinute), T.TEXT },
+        { dd.taunts > 1 and string.format("every %.1f s", seconds / dd.taunts) or "-", T.SUB },
+        "All your taunts this fight, how many a minute, and the time between them on average.")
+    if #dd.casts > 0 then
+        Heads("Casts", "A minute", nil)
+        for _, entry in ipairs(dd.casts) do
+            Row(entry.name, { tostring(entry.n), T.TEXT }, { string.format("%.1f", entry.n / (seconds / 60)), T.SUB })
+        end
+    end
+
+    if #dd.sets > 0 then
+        Sub("Your sets", "The sets you wore, read from your gear. Each buff or debuff with the set's name is tracked: on the boss (or the enemy under your crosshair), on you, and on your group.")
+        Heads("On target", "On you", "On group")
+        local function Up(value)
+            if not value or value == 0 then return { "-", T.MUTED } end
+            return { string.format("%d%%", zo_round(value * 100)), value >= 0.9 and T.GOOD or value >= 0.7 and T.WARN or T.BAD }
+        end
+        for _, set in ipairs(dd.sets) do
+            Row(string.format("%s (%d/%d)", set.name, set.worn or 0, set.max or 0), Up(set.onTarget), Up(set.onYou), Up(set.onGroup),
+                "How much of the fight this set's own effect was up. A dash: the game showed no effect with this set's name there (many sets don't show one, or name it differently).")
+        end
+    end
+
+    if #dd.group > 0 then
+        Sub(string.format("Major and Minor on your group (%d people)", dd.groupSize or 0),
+            "Each Major and Minor buff your group had: the average over all members, and who had it least.")
+        Heads("Average", "Lowest", "Who")
+        for _, entry in ipairs(dd.group) do
+            Row(entry.name, { string.format("%d%%", zo_round(entry.avg * 100)), entry.avg >= 0.9 and T.GOOD or entry.avg >= 0.7 and T.WARN or T.TEXT },
+                { string.format("%d%%", zo_round(entry.low * 100)), T.SUB }, { entry.lowName or "", T.SUB })
+        end
+    end
+end
+
+local function DrawSnapshot(snap, tips)
+    local T = TT.Theme
+    for _, line in ipairs(snap.lines) do
+        local tip = tips[line.key]
+        if type(tip) == "function" then tip = tip() end
+        Row(line.label, nil, nil, { line.text, T[line.color] or T.TEXT }, tip)
+    end
+    if #snap.missed > 0 then Note("Last missed blocks: " .. table.concat(snap.missed, ", ") .. ".") end
+    if snap.biggestMissed then Note(string.format("Biggest missed block: %s.", Fmt(snap.biggestMissed))) end
+    y = y + 8
+    if #snap.taunts == 0 then
+        Note("No taunts in this fight.")
+    else
+        Note(snap.tauntNote)
+        Heads("Taunt up", "Dropped", "Immune")
+        for _, entry in ipairs(snap.taunts) do
+            local color = entry.up >= 0.9 and T.GOOD or entry.up >= 0.7 and T.WARN or T.BAD
+            Row(entry.name .. (entry.dead and "  (died)" or ""), { Pct(entry.up), color },
+                { tostring(entry.losses), entry.losses > 0 and T.BAD or T.TEXT },
+                { tostring(entry.immunes), entry.immunes > 0 and T.BLUE or T.TEXT }, TAUNT_TIP)
+        end
+        if snap.moreMobs > 0 then Note(string.format("And %d more.", snap.moreMobs)) end
+    end
+    if snap.details and snap.details.started then DrawDetails(snap.details) end
+end
+
+local MAX_SAVED = 50
+
+-- Adds what the fight was (boss, zone, date, length) to a snapshot.
+local function Stamp(snap, info)
+    snap.when = GetTimeStamp()
+    snap.whenText = GetDateStringFromTimestamp(snap.when) .. " " .. GetTimeString()
+    snap.zone = info.zone
+    snap.boss = info.boss
+    snap.duration = Duration(info.durationMs)
+    return snap
+end
+
+-- Called by the mini box code once a fight is over (Mini.lua). info: boss, zone, durationMs.
+-- Holds the last boss fight, and keeps the last fights when that is on. Saving for good is
+-- only by hand (the Save button).
+function TT.FightEnded(info)
+    local sv = TT.SV()
+    if not sv.fightOn then return end
+    local snap
+    if sv.holdBoss and info.boss then
+        snap = Stamp(Snapshot(GetFrameTimeMilliseconds()), info)
+        sv.lastBoss = snap
+    end
+    if sv.autoOn and (info.boss or not sv.autoBossOnly) and info.durationMs >= sv.autoMinSeconds * 1000 then
+        snap = snap or Stamp(Snapshot(GetFrameTimeMilliseconds()), info)
+        table.insert(sv.autoFights, 1, snap)
+        while #sv.autoFights > sv.autoMax do table.remove(sv.autoFights) end
+    end
+end
+
+-- Everything that can be looked at, in the order Older steps through it. Index 0 is the live
+-- last fight, so this list starts at 1.
+local function FightList()
+    local sv = TT.SV()
+    local list = {}
+    if sv.lastBoss then list[#list + 1] = { snap = sv.lastBoss, kind = "boss" } end
+    for index, snap in ipairs(sv.fights) do list[#list + 1] = { snap = snap, kind = "saved", index = index, count = #sv.fights } end
+    for index, snap in ipairs(sv.autoFights) do list[#list + 1] = { snap = snap, kind = "auto", index = index, count = #sv.autoFights } end
+    return list
+end
+
+local NAME_DIALOG = "FURYSTANKTOOLS_NAME_FIGHT"
+
+-- One chat line about a fight (the Post button).
+local function PostText(snap)
+    local values = {}
+    for _, line in ipairs(snap.lines) do values[line.key] = line.text end
+    local parts = { "Tank Tools:" }
+    local what = snap.title or snap.boss
+    if what then parts[#parts + 1] = what end
+    if snap.details and snap.details.result then parts[#parts + 1] = "(" .. snap.details.result .. ")" end
+    parts[#parts + 1] = (values.fight or snap.duration or "") .. ","
+    local stats = {}
+    local function Add(label, key)
+        if values[key] and values[key] ~= "-" then stats[#stats + 1] = label .. " " .. values[key] end
+    end
+    Add("taunt up", "taunt")
+    Add("block up", "block")
+    Add("hits blocked", "blocked")
+    Add("missed blocks", "missed")
+    if snap.details then stats[#stats + 1] = "deaths " .. #snap.details.deaths end
+    parts[#parts + 1] = table.concat(stats, ", ")
+    local text = table.concat(parts, " ")
+    if #text > 340 then text = string.sub(text, 1, 340) end
+    return text
+end
+
+-- Saves a snapshot for good (the Save button).
+local function SaveForGood(snap)
+    local sv = TT.SV()
+    if #sv.fights >= MAX_SAVED then
+        TT.Msg(string.format("You have %d saved fights, the most there can be. Delete one on the tank page first.", MAX_SAVED))
+        return false
+    end
+    local copy = ZO_DeepTableCopy(snap)
+    table.insert(sv.fights, 1, copy)
+    return true
+end
+
+function TT.DeleteAllFights()
+    local sv = TT.SV()
+    sv.fights, sv.autoFights, sv.lastBoss = {}, {}, nil
+    viewIndex = 0
+end
+
+local function PlaceFightButtons(show, entry, canSave)
+    for _, button in ipairs({ olderButton, newerButton, keepButton, nameButton, postButton, deleteButton }) do
+        button:SetHidden(not show)
+    end
+    if not show then return end
+    olderButton:ClearAnchors()
+    olderButton:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
+    newerButton:ClearAnchors()
+    newerButton:SetAnchor(LEFT, olderButton, RIGHT, 10, 0)
+    keepButton:ClearAnchors()
+    keepButton:SetAnchor(LEFT, newerButton, RIGHT, 10, 0)
+    nameButton:ClearAnchors()
+    nameButton:SetAnchor(LEFT, keepButton, RIGHT, 10, 0)
+    postButton:ClearAnchors()
+    postButton:SetAnchor(LEFT, nameButton, RIGHT, 10, 0)
+    deleteButton:ClearAnchors()
+    deleteButton:SetAnchor(LEFT, postButton, RIGHT, 10, 0)
+    olderButton:SetEnabled(viewIndex < #FightList())
+    newerButton:SetEnabled(viewIndex > 0)
+    keepButton:SetEnabled(canSave)
+    nameButton:SetEnabled(entry ~= nil and entry.kind == "saved")
+    postButton:SetEnabled(entry ~= nil or TT.LiveFightInfo() ~= nil)
+    deleteButton:SetEnabled(entry ~= nil)
+    y = y + 36
+end
+
+local function DrawFight(sv, now)
+    local tips = TT.MiniTips()
+    local list = FightList()
+    if viewIndex > #list then viewIndex = #list end
+    local entry = list[viewIndex]
+    if entry then
+        local snap = entry.snap
+        if entry.kind == "boss" then
+            Section("Last boss fight", "Your last boss fight, held so you can look at it later. The next boss fight takes its place; Save keeps it for good.")
+        elseif entry.kind == "saved" then
+            Section(snap.title and string.format("Saved fight %d of %d: %s", entry.index, entry.count, snap.title)
+                or string.format("Saved fight %d of %d", entry.index, entry.count), "A fight you saved. It stays until you delete it. Name gives it a name.")
+        else
+            Section(string.format("Recent fight %d of %d", entry.index, entry.count), "One of your last fights, kept by \"Keep my last fights\". The oldest drops off when a new one comes in; Save keeps it for good.")
+        end
+        PlaceFightButtons(true, entry, entry.kind ~= "saved")
+        Note(string.format("%s%s, %s, %s long.", snap.boss and (snap.boss .. ", ") or "", snap.zone or "",
+            snap.whenText or "", snap.duration or ""))
+        DrawSnapshot(snap, tips)
+        return
+    end
+    Section("Your last fight", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the mini box and the meter. Hover a line for what it means. Save keeps it; Older shows your saved and held fights.")
+    if not sv.fightOn then
+        PlaceFightButtons(#list > 0, nil, false)
+        Note("Turn on \"Track fights for the page\" in the settings to see this." .. (#list > 0 and " Older shows your saved fights." or ""))
+        return
+    end
+    local info = TT.LiveFightInfo()
+    PlaceFightButtons(true, nil, info ~= nil)
+    DrawSnapshot(Snapshot(now), tips)
 end
 
 -- Compare: the numbers saved with the button, next to the ones now.
@@ -614,6 +1099,7 @@ local function Refresh()
     local now = GetFrameTimeMilliseconds()
     local s = Read()
     used, y = 0, 0
+    HideGraph()
     DrawCaps(s)
     DrawMitigation(s)
     DrawHealth(s)
@@ -665,6 +1151,8 @@ local function Sample()
         if not uptime.over and now - uptime.lastMs > FIGHT_GAP then uptime.over = true end
         return
     end
+    -- "Only when my group role is Tank": no samples while you play another role.
+    if not TT.FightTracking() then return end
     if uptime.over then
         uptime = { over = false, samples = 0, buffs = {}, targetSamples = 0, debuffs = {}, startMs = now, lastMs = now }
     end
@@ -679,8 +1167,14 @@ local function Sample()
     lastTarget = { name = zo_strformat("<<1>>", GetUnitName(unit)), ms = now, has = has }
 end
 
+-- Debuff counts on your target in the current (or last) fight and how many reads there were.
+-- Read by the mini box.
+function TT.DebuffUptime()
+    return uptime.debuffs, uptime.targetSamples
+end
+
 function TT.RefreshPageTracking()
-    local on = TT.SV().fightOn
+    local on = TT.SV().fightOn or TT.SV().miniOn
     if on and not sampling then
         sampling = true
         EVENT_MANAGER:RegisterForUpdate(NAME .. "Sample", TICK, Sample)
@@ -797,6 +1291,95 @@ local function Setup()
     clearButton:SetText("Clear")
     clearButton:SetHandler("OnClicked", ClearCompare)
     T.Tip(clearButton, "Forgets the saved numbers.")
+
+    -- Saved fights: step through, keep, delete.
+    local function FightButton(suffix, text, width, onClick, tip)
+        local button = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. suffix, child, "ZO_DefaultButton")
+        button:SetDimensions(width, 28)
+        button:SetText(text)
+        button:SetHandler("OnClicked", onClick)
+        T.Tip(button, tip)
+        button:SetHidden(true)
+        return button
+    end
+    graphBox = WINDOW_MANAGER:CreateControl(NAME .. "Graph", child, CT_CONTROL)
+    graphBg = T.Rect(NAME .. "GraphBg", graphBox, T.PANEL, DL_BACKGROUND, 1)
+    graphBg:SetAnchorFill(graphBox)
+    graphBg:SetAlpha(0.9)
+    graphBox:SetHidden(true)
+    olderButton = FightButton("Older", "< Older", 120, function()
+        viewIndex = math.min(viewIndex + 1, #TT.SV().fights)
+        Refresh()
+    end, "Shows the next older saved fight.")
+    newerButton = FightButton("Newer", "Newer >", 120, function()
+        viewIndex = math.max(viewIndex - 1, 0)
+        Refresh()
+    end, "Shows the next newer saved fight, and after the newest your last fight again (live).")
+    keepButton = FightButton("Keep", "Save", 110, function()
+        local entry = FightList()[viewIndex]
+        local snap
+        if entry then
+            snap = entry.snap
+        else
+            local info = TT.LiveFightInfo()
+            if not info then return end
+            snap = Stamp(Snapshot(GetFrameTimeMilliseconds()), info)
+        end
+        if SaveForGood(snap) then
+            TT.Msg("Fight saved. Find it on the tank page with Older.")
+        end
+        Refresh()
+    end, "Saves the fight shown here for good (up to 50). Saved fights stay until you delete them; find them with Older.")
+    nameButton = FightButton("Name", "Name", 90, function()
+        local entry = FightList()[viewIndex]
+        if not entry or entry.kind ~= "saved" then return end
+        ZO_Dialogs_ShowDialog(NAME_DIALOG, { snap = entry.snap })
+    end, "Gives this saved fight a name of your own, like \"vDSR last boss, hard mode\".")
+    postButton = FightButton("Post", "Post", 90, function()
+        local entry = FightList()[viewIndex]
+        local snap = entry and entry.snap or Snapshot(GetFrameTimeMilliseconds())
+        if not entry then
+            local info = TT.LiveFightInfo()
+            if not info then return end
+            Stamp(snap, info)
+        end
+        -- Puts the line in your chat box; you press Enter to send it.
+        StartChatInput(PostText(snap), IsUnitGrouped("player") and CHAT_CHANNEL_PARTY or nil)
+    end, "Puts a short summary of this fight in your chat box (group chat when you are in a group). Nothing is sent until you press Enter.")
+    if not ESO_Dialogs[NAME_DIALOG] then
+        ZO_Dialogs_RegisterCustomDialog(NAME_DIALOG, {
+            title = { text = "Name this fight" },
+            mainText = { text = "Type a name for this saved fight. Leave it empty to remove the name." },
+            editBox = { maxInputCharacters = 40 },
+            buttons = {
+                { text = SI_DIALOG_ACCEPT, callback = function(dialog)
+                    local text = ZO_Dialogs_GetEditBoxText(dialog) or ""
+                    text = string.gsub(text, "^%s+", "")
+                    text = string.gsub(text, "%s+$", "")
+                    dialog.data.snap.title = text ~= "" and text or nil
+                    Refresh()
+                end },
+                { text = SI_DIALOG_CANCEL },
+            },
+        })
+    end
+    deleteButton = FightButton("Delete", "Delete", 110, function()
+        local entry = FightList()[viewIndex]
+        if not entry then return end
+        T.Confirm("Delete fight", "Delete this fight? This can't be undone.", "Delete", function()
+            local sv = TT.SV()
+            if entry.kind == "boss" then
+                sv.lastBoss = nil
+            else
+                local from = entry.kind == "saved" and sv.fights or sv.autoFights
+                for index, snap in ipairs(from) do
+                    if snap == entry.snap then table.remove(from, index) break end
+                end
+            end
+            viewIndex = math.min(viewIndex, #FightList())
+            Refresh()
+        end)
+    end, "Deletes the fight shown here (asks first).")
 end
 
 local function IsOpen()

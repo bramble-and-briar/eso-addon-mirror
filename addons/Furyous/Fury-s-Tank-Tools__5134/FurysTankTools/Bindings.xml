@@ -10,6 +10,9 @@
             <Action name="FURYSTANKTOOLS_MOVE">
                 <Down>FurysTankTools.ToggleMove()</Down>
             </Action>
+            <Action name="FURYSTANKTOOLS_CLOSE">
+                <Down>FurysTankTools.CloseBoxes()</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

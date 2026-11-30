@@ -1,7 +1,8 @@
-GridBagsRoutingUI = {}
-local U = GridBagsRoutingUI
+local GridBags = GridBags
+GridBags.RoutingUI = {}
+local U = GridBags.RoutingUI
 local WM = WINDOW_MANAGER
-local R = GridBagsRouting
+local R = GridBags.Routing
 
 local function Label(parent, text, x, y, width, font)
     local c = WM:CreateControl(nil, parent, CT_LABEL)
@@ -11,7 +12,7 @@ end
 local function Button(parent, text, x, y, width, fn)
     local c = WM:CreateControlFromVirtual(nil, parent, "ZO_DefaultButton")
     c:SetDimensions(width, 28); c:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
-    c:SetText(text); c:SetHandler("OnClicked", fn); GridBagsHelp:Auto(c,text); return c
+    c:SetText(text); c:SetHandler("OnClicked", fn); GridBags.Help:Auto(c,text); return c
 end
 local function Frame(name, width, height)
     local c = WM:CreateTopLevelWindow(name)
@@ -34,7 +35,7 @@ local function Edit(parent, label, x, y, value)
     c:SetText(tostring(value or 0)); c:LoseFocus()
     c:SetHandler("OnEscape", function(edit) edit:LoseFocus() end)
     c:SetHandler("OnEnter", function(edit) edit:LoseFocus() end)
-    GridBagsHelp:Auto(c,label)
+    GridBags.Help:Auto(c,label)
     return c
 end
 
@@ -46,7 +47,7 @@ function U:Characters(button, fn, includeBank, includeAny)
     if includeAny then AddMenuItem("Any source (characters + account bank)",function()ClearMenu();fn(R.ANY)end)end
     if includeBank then AddMenuItem("Account bank", function() ClearMenu(); fn(R.BANK) end) end
     local entries, seen = {}, {}
-    for id in pairs(GridBagsSnapshots.records) do entries[#entries + 1] = id; seen[id] = true end
+    for id in pairs(GridBags.Snapshots.records) do entries[#entries + 1] = id; seen[id] = true end
     if not seen[R.character] then entries[#entries + 1] = R.character end
     table.sort(entries, function(a, b) return R:Name(a) < R:Name(b) end)
     for _, id in ipairs(entries) do
@@ -65,7 +66,7 @@ end
 function U:Mark(panel, item)
     if R.pending then self:Message("Wait for the current bank operation to settle."); return end
     if item.equipSlot ~= nil then self:Message("Equipped snapshots are read-only comparison context."); return end
-    local selected = panel.key == "Backpack" and GridBagsSnapshots:GetSelected(GridBags)
+    local selected = panel.key == "Backpack" and GridBags.Snapshots:GetSelected(GridBags)
     local source = panel.key == "Bank" and R.BANK or R.character
     local evidence
     if selected then
@@ -112,9 +113,9 @@ function U:UpdateEditor()
     self.neverButton:SetText(self.never and "Never export: ON" or "Never export: off")
     if self.deconstructButton then
         for kind,button in pairs({deconstruct=self.deconstructButton,research=self.researchButton})do
-            local entries,reason=GridBagsGearRouting:Choices(self.editing,kind)
+            local entries,reason=GridBags.GearRouting:Choices(self.editing,kind)
             button:SetEnabled(#entries>0)
-            GridBagsHelp:Bind(button,(kind=="research"and "Send this item to a designated researcher who needs its trait. "or "Send this item to a designated crafter for later manual deconstruction. ")..(reason or "").." No item is consumed automatically.")
+            GridBags.Help:Bind(button,(kind=="research"and "Send this item to a designated researcher who needs its trait. "or "Send this item to a designated crafter for later manual deconstruction. ")..(reason or "").." No item is consumed automatically.")
         end
     end
     self.keep:SetEditEnabled(self.editing.source ~= R.ANY)
@@ -138,7 +139,7 @@ end
 
 function U:GearRecipients(button,kind)
     if not self.editing then return end
-    local entries,reason=GridBagsGearRouting:Choices(self.editing,kind)
+    local entries,reason=GridBags.GearRouting:Choices(self.editing,kind)
     if #entries==0 then self:Message(reason);self:UpdateEditor();return end
     ClearMenu()
     local ties=0
@@ -168,13 +169,13 @@ function U:EditorSpec()
 end
 
 function U:EditRule(rule, override)
-    if rule.material then GridBagsCraftingUI:Edit(rule); return end
+    if rule.material then GridBags.CraftingUI:Edit(rule); return end
     if R.pending then self:Message("Wait for the current transfer to settle."); return end
     GridBags:ReleaseSearchFocus(); self:Close()
     self.editingRuleId = rule.id
     self.editingSession = true
     self.confirmWindow:SetHidden(true)
-    if GridBagsGoldUI and GridBagsGoldUI.window then GridBagsGoldUI:Update() end
+    if GridBags.GoldUI and GridBags.GoldUI.window then GridBags.GoldUI:Update() end
     self.editing = override or { source = rule.source, dest = rule.dest, link = rule.link, name = rule.name,
         qty = rule.maxPerStack, maxStack = rule.maxStack, mode = rule.mode, units = rule.unitsLeft,
         moves = rule.movesLeft, overflowStacks = rule.overflowStacks, strategy = rule.strategy,
@@ -203,7 +204,7 @@ function U:Save(kind)
     local result, err
     if kind == "learning" then
         local lib = LibCharacterKnowledge
-        if GridBagsSmartRouting:ResearchKey(spec.link) then spec.strategy = "research"
+        if GridBags.SmartRouting:ResearchKey(spec.link) then spec.strategy = "research"
         elseif lib and lib.GetItemCategory and lib.GetItemCategory(spec.link) ~= lib.ITEM_CATEGORY_NONE then spec.strategy = "recipe"
         else self:Message("Character Knowledge has no supported recipe/research classification for this item."); return end
         spec.dest = "@learners"; spec.qty = 1; spec.smart = nil
@@ -211,7 +212,7 @@ function U:Save(kind)
         else result, err = R:AddRule(spec) end
     elseif kind == "once" then
         if spec.source == R.BANK then
-            local record = GridBagsSnapshots:GetSelected(GridBags)
+            local record = GridBags.Snapshots:GetSelected(GridBags)
             local total
             if record and GridBags.selectedCharacter == "@account-bank" then
                 total = 0; for _, item in ipairs(record.items) do if item.link == spec.link then total = total + item.stack end end
@@ -258,7 +259,7 @@ end
 function U:Suggestions(button)
     local spec = self.editing
     if not spec then return end
-    local M = GridBagsSmartRouting
+    local M = GridBags.SmartRouting
     ClearMenu()
     if M:CraftRequirement(spec.link) then AddMenuItem("Suggest highest qualified designated crafter", function()
         local id, err, requirement, reason = M:Crafter(spec.link, spec.source)
@@ -269,10 +270,10 @@ function U:Suggestions(button)
     local lib = LibCharacterKnowledge
     local recipe = lib and lib.GetItemCategory and lib.GetItemCategory(spec.link)
     local kinds = {}
-    local materialEntries, materialSupported = GridBagsCrafting:RecipientSuggestions(spec.link, spec.source)
+    local materialEntries, materialSupported = GridBags.Crafting:RecipientSuggestions(spec.link, spec.source)
     for _, entry in ipairs(materialEntries) do
         local target, craft, scope = entry.id, entry.craft, entry.scope
-        local label = (entry.lead and "Lead " or "Qualified ") .. GridBagsCrafting.names[craft] .. ": " .. R:Name(target) ..
+        local label = (entry.lead and "Lead " or "Qualified ") .. GridBags.Crafting.names[craft] .. ": " .. R:Name(target) ..
             (entry.cross and " (cross-profession known recipe; manual approval)"or (scope == "known" and " (known recipe ingredients)" or " (usable material)"))
         AddMenuItem(label, function()
             spec.dest=target; spec.smart={kind="materials",craft=craft,scope=scope}
@@ -320,8 +321,8 @@ function U:EntryMenu(button, entry, isRule)
     ClearMenu()
     AddMenuItem(isRule and "Explain this rule..." or "Delivery details...",function()
         ClearMenu()
-        if isRule then GridBagsDeliveryUI:Explain(entry)
-        else GridBagsDeliveryUI:Details("DELIVERY DETAILS",GridBagsRoutingInsights:DeliveryDetails(entry))end
+        if isRule then GridBags.DeliveryUI:Explain(entry)
+        else GridBags.DeliveryUI:Details("DELIVERY DETAILS",GridBags.RoutingInsights:DeliveryDetails(entry))end
     end)
     if R.pending then ShowMenu(button);return end
     if isRule then
@@ -383,9 +384,9 @@ function U:Update(routing)
             local p = entry.value
             row.button:SetText(entry.rule and ("Rule " .. entry.number) or ("Plan " .. entry.number))
             row.button:SetHandler("OnClicked", function(c) self:EntryMenu(c, p, entry.rule) end)
-            GridBagsHelp:Bind(row.button,entry.rule and
-                ("Click for Explain this rule, edit, pause or delete. Priority group: "..GridBagsRoutingInsights.stages[R:RulePriority(p)]..". "..(p.reason or "Open the explanation for processing order, overlap examples and a read-only preview.")) or
-                ("Click for delivery details or cancellation. "..GridBagsRoutingInsights:Reason(p)))
+            GridBags.Help:Bind(row.button,entry.rule and
+                ("Click for Explain this rule, edit, pause or delete. Priority group: "..GridBags.RoutingInsights.stages[R:RulePriority(p)]..". "..(p.reason or "Open the explanation for processing order, overlap examples and a read-only preview.")) or
+                ("Click for delivery details or cancellation. "..GridBags.RoutingInsights:Reason(p)))
             local state = entry.rule and (p.enabled and "repeat: " .. p.mode or "paused") or p.state
             local amount = entry.rule and p.maxPerStack or p.remaining
             local ruleDetails = entry.rule and (p.mode == "limited" and
@@ -394,9 +395,9 @@ function U:Update(routing)
             row.label:SetText(string.format("%s x%d | %s > %s | %s\n%s", p.name, amount, routing:Name(p.source), routing:Name(p.dest), state, details))
         end
     end
-    self.summary:SetText((GridBagsActivity:IsPaused() and "PAUSED | " or "") .. string.format("%d pending plans/rules | page %d | Equipped gear is never a source", #entries, self.page + 1))
+    self.summary:SetText((GridBags.Activity:IsPaused() and "PAUSED | " or "") .. string.format("%d pending plans/rules | page %d | Equipped gear is never a source", #entries, self.page + 1))
     local op = routing.current
-    self.confirmWindow:SetHidden(not op or not routing:IsBanking() or self.editingSession == true or GridBagsActivity:IsPaused())
+    self.confirmWindow:SetHidden(not op or not routing:IsBanking() or self.editingSession == true or GridBags.Activity:IsPaused())
     if op then
         local lines = { op.name .. " x" .. op.qty, "From " .. routing:Name(op.source) .. " | " .. (op.phase == "source" and "Deposit into account bank" or "Withdraw into current character's inventory") }
         if routing:NeedsRecipeConsent(op)then lines[#lines+1]="Recipe ingredient or furniture-material exception: explicit confirmation required for this named delivery."end
@@ -413,7 +414,7 @@ function U:Update(routing)
             local recipient = recipients[id]
             lines[#lines + 1] = string.format("%d for %s (%d named plan(s))", recipient.qty, routing:Name(id), recipient.plans)
         end
-        lines[#lines + 1] = "Confirm approves this stack's named route. All applies only to this frozen bank-visit queue."
+        lines[#lines + 1] = "Confirm approves this stack's named route. All applies to the current queue, including stacks waiting for space."
         self.confirmText:SetText(table.concat(lines, "\n"))
         local textHeight = #lines * 26 + 48
         self.confirmText:SetDimensions(660, textHeight)
@@ -429,7 +430,7 @@ function U:Close(keepRuleSession)
     for _, edit in ipairs({ self.quantity, self.keep, self.allowUnits, self.allowMoves, self.bankStacks }) do if edit then edit:LoseFocus() end end
     if self.window then self.window:SetHidden(true); self.editor:SetHidden(true) end
     if wasEditing and not self.editingSession then R:Notify() end
-    if wasEditing and not self.editingSession and GridBagsGoldUI and GridBagsGoldUI.window then GridBagsGoldUI:Update() end
+    if wasEditing and not self.editingSession and GridBags.GoldUI and GridBags.GoldUI.window then GridBags.GoldUI:Update() end
 end
 
 function U:Initialize(owner)
@@ -448,10 +449,10 @@ function U:Initialize(owner)
         owner.planMode = not owner.planMode; self:Close(); owner:Refresh()
     end)
     self.profileButton = Button(self.window, "Profiles...", 450, 500, 150, function(c) self:Profiles(c) end)
-    Button(self.window, "History / tools", 620, 500, 160, function() GridBagsToolsUI:Show("history") end)
-    Button(self.window, "Crafting / material rules", 20, 620, 240, function() GridBagsCraftingUI:Show() end)
-    Button(self.window, "Deliveries", 280, 620, 230, function() GridBagsDeliveryUI:Show() end)
-    Button(self.window, "Protected items", 530, 620, 250, function() GridBagsProtectionUI:Show() end)
+    Button(self.window, "History / tools", 620, 500, 160, function() GridBags.ToolsUI:Show("history") end)
+    Button(self.window, "Crafting / material rules", 20, 620, 240, function() GridBags.CraftingUI:Show() end)
+    Button(self.window, "Deliveries", 280, 620, 230, function() GridBags.DeliveryUI:Show() end)
+    Button(self.window, "Protected items", 530, 620, 250, function() GridBags.ProtectionUI:Show() end)
     self.message = Label(self.window, "Use Mark items, then the P button on a bag/bank item to create a route. Snapshot plans wait for the source character's bank visit.", 20, 548, 760)
 
     self.editor = Frame("GridBagsRouteEditor", 700, 700)
@@ -501,7 +502,7 @@ function U:Initialize(owner)
     self.keep = Edit(self.editor, "Keep units on source", 20, 405, 0)
     self.neverButton = Button(self.editor, "Never export: off", 330, 405, 200, function() self.never = not self.never; self:UpdateEditor() end)
     self.protectionButton = Button(self.editor, "Save source protection", 20, 450, 240, function()
-        if self.editing.source == R.ANY then GridBagsProtectionUI:Show();return end
+        if self.editing.source == R.ANY then GridBags.ProtectionUI:Show();return end
         local ok, err = R:SetProtection(self.editing.source, self.editing.link, self.never, self.keep:GetText())
         self:Message(ok and "Source protection saved. It applies to all plans for this exact item variant." or err)
     end)
@@ -516,7 +517,7 @@ function U:Initialize(owner)
     }
     self.saveRuleButton = Button(self.editor, "Save rule changes", 20, 507, 240, function() self:Save(self.ruleKind) end)
     for _, c in ipairs({self.sourceButton,self.kindButton,self.replaceButton,self.enabledButton,self.saveRuleButton}) do c:SetHidden(true) end
-    Label(self.editor, "New plans never change the current frozen bank queue. Source protections override all approvals. Gear deliveries go to inventory; nothing auto-equips.", 20, 555, 660)
+    Label(self.editor, "Use Start / Continue transfers at the bank to include new plans. Source protections override approvals. Gear deliveries go to inventory.", 20, 555, 660)
     self.editorMessage = Label(self.editor, "", 20, 615, 660)
     self.editorMessage:SetDimensions(660, 60)
 
@@ -536,10 +537,10 @@ function U:Initialize(owner)
 end
 
 function U:Show()
-    if GridBagsRecipeGatherUI then GridBagsRecipeGatherUI:Close()end
-    if GridBagsProtectionUI then GridBagsProtectionUI:Close() end
-    if GridBagsDeliveryUI then GridBagsDeliveryUI:Close() end
-    if GridBagsCraftingUI and GridBagsCraftingUI.window then GridBagsCraftingUI:Close() end
+    if GridBags.RecipeGatherUI then GridBags.RecipeGatherUI:Close()end
+    if GridBags.ProtectionUI then GridBags.ProtectionUI:Close() end
+    if GridBags.DeliveryUI then GridBags.DeliveryUI:Close() end
+    if GridBags.CraftingUI and GridBags.CraftingUI.window then GridBags.CraftingUI:Close() end
     self.replacingRule = nil
     GridBags:ReleaseSearchFocus(); self:Close(); self.window:SetHidden(false); self:Update(R)
 end

@@ -1,16 +1,10 @@
--- Next titles: the titles the player is closest to unlocking, with progress, for the info panel
--- beside the settings list. Worked out each time the panel shows them, so it's always current.
 local FT = Flexatron
 local Titles = FT.Titles
 local L = FT.L
 local NextTitles = {}
 FT.NextTitles = NextTitles
-
 local LIMIT = 50
-local ACHIEVEMENT_COLOR = "A0A0A0" -- the achievement under each title, in grey
-
--- The closest unfinished titles: { { id, title, done, need }, ... }, one entry per title, leaving
--- out titles the player already has.
+local ACHIEVEMENT_COLOR = "A0A0A0"
 function NextTitles.Find(limit)
     local candidates = {}
     for _, entry in ipairs(FT.TitleIndex.Entries()) do
@@ -50,9 +44,6 @@ function NextTitles.Find(limit)
     end
     return picked
 end
-
--- The info panel's text: how many, then each title with its progress, and the achievement that
--- grants it on the line below in grey. Closest first.
 function NextTitles.PanelText()
     local picked = NextTitles.Find(LIMIT)
     if #picked == 0 then

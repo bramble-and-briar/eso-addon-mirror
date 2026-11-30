@@ -70,12 +70,25 @@ local function TargetNeedsTaunt()
     return not taunted and not immune
 end
 
-local function RoleAllows()
-    if not TT.SV().crossTankOnly then return true end
-    -- The role picked in the group finder; it is there solo too. The group's role is checked as
-    -- well, for when you are grouped and the group shows you as Tank.
+-- True when your role is Tank. The role picked in the group finder is there solo too; the
+-- group's role is checked as well, for when you are grouped and the group shows you as Tank.
+-- Also used by "Track fights for the page" (Taunts.lua, Page.lua).
+function TT.IsTankRole()
     if GetSelectedLFGRole() == LFG_ROLE_TANK then return true end
     return IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") == LFG_ROLE_TANK
+end
+
+-- True when fights are tracked right now (for the tank page or the mini box): one of them is on
+-- and, with "Only track fights when my role is Tank" on, your role is Tank.
+function TT.FightTracking()
+    local sv = TT.SV()
+    return (sv.fightOn or sv.miniOn) and (not sv.fightTankOnly or TT.IsTankRole())
+        and not (sv.fightOffPvP and TT.InPvP())
+end
+
+local function RoleAllows()
+    if not TT.SV().crossTankOnly then return true end
+    return TT.IsTankRole()
 end
 
 -- /ftank target: a watch for testing. Typing in chat hides the crosshair target, so the command

@@ -1,10 +1,11 @@
-GridBagsToolsUI = {}
-local U = GridBagsToolsUI
-local A,T,C = GridBagsActivity,GridBagsTransferTools,GridBagsConfig
-local UI = GridBagsRoutingUI
+local GridBags = GridBags
+GridBags.ToolsUI = {}
+local U = GridBags.ToolsUI
+local A,T,C = GridBags.Activity,GridBags.TransferTools,GridBags.Config
+local UI = GridBags.RoutingUI
 
 function U:Name(id)
-    return id and GridBagsRouting:Name(id) or "—"
+    return id and GridBags.Routing:Name(id) or "—"
 end
 
 function U:Close()
@@ -56,8 +57,8 @@ function U:MapNext(button)
     local source=self.nextCharacter;if not source then return end
     ClearMenu()
     local entries,seen={},{}
-    for id in pairs(GridBagsSnapshots.records)do entries[#entries+1]=id;seen[id]=true end
-    if not seen[GridBagsRouting.character]then entries[#entries+1]=GridBagsRouting.character end
+    for id in pairs(GridBags.Snapshots.records)do entries[#entries+1]=id;seen[id]=true end
+    if not seen[GridBags.Routing.character]then entries[#entries+1]=GridBags.Routing.character end
     table.sort(entries,function(a,b)return self:Name(a)<self:Name(b)end)
     for _,id in ipairs(entries)do
         local target=id
@@ -75,7 +76,7 @@ end
 
 function U:ConfigMenu(button)
     ClearMenu()
-    AddMenuItem("Rule change history (saves / edits / deletions)",function()ClearMenu();self:Text("PRIVATE RULE CHANGE HISTORY",GridBagsRouting:RuleHistory())end)
+    AddMenuItem("Rule change history (saves / edits / deletions)",function()ClearMenu();self:Text("PRIVATE RULE CHANGE HISTORY",GridBags.Routing:RuleHistory())end)
     AddMenuItem("Create local configuration backup",function()
         T:Backup();ClearMenu();self.summary:SetText("Configuration backed up locally. The latest five are retained.")
     end)
@@ -143,11 +144,11 @@ function U:Update()
 end
 
 function U:Show(mode)
-    if GridBagsRecipeGatherUI then GridBagsRecipeGatherUI:Close()end
-    if GridBagsProtectionUI then GridBagsProtectionUI:Close() end
-    if GridBagsDeliveryUI then GridBagsDeliveryUI:Close() end
-    GridBagsCraftingUI:Close()
-    GridBags:ReleaseSearchFocus();GridBagsRoutingUI:Close();GridBagsGoldUI:Close()
+    if GridBags.RecipeGatherUI then GridBags.RecipeGatherUI:Close()end
+    if GridBags.ProtectionUI then GridBags.ProtectionUI:Close() end
+    if GridBags.DeliveryUI then GridBags.DeliveryUI:Close() end
+    GridBags.CraftingUI:Close()
+    GridBags:ReleaseSearchFocus();GridBags.RoutingUI:Close();GridBags.GoldUI:Close()
     self.mode=mode or"history";self.page=0
     if self.mode=="preview"then
         local result,err=T:Preview();self.previewResult=result
@@ -184,8 +185,8 @@ function U:Initialize(owner)
     end
     UI.MakeButton(self.window,"Previous",20,620,120,function()self.page=math.max(0,(self.page or 0)-1);self:Update()end)
     UI.MakeButton(self.window,"Next",150,620,120,function()self.page=(self.page or 0)+1;self:Update()end)
-    UI.MakeButton(self.window,"Deliveries",300,620,245,function()GridBagsDeliveryUI:Show()end)
-    UI.MakeButton(self.window,"Protected items",560,620,270,function()GridBagsProtectionUI:Show()end)
+    UI.MakeButton(self.window,"Deliveries",300,620,245,function()GridBags.DeliveryUI:Show()end)
+    UI.MakeButton(self.window,"Protected items",560,620,270,function()GridBags.ProtectionUI:Show()end)
     UI.MakeLabel(self.window,"Preview never moves items or consumes approval. Imports start paused and retain existing deposited deliveries. Normal ESO SavedVariables persistence applies.",20,665,800,"ZoFontGameSmall")
     self.textWindow=UI.MakeFrame("GridBagsToolsText",860,720)
     self.textTitle=UI.MakeLabel(self.textWindow,"",20,12,700,"ZoFontWinH3")

@@ -1,6 +1,83 @@
 # Fury's Tank Tools changelog
 
-## 0.4.10 (test build, not released)
+## 1.0.7 (released 2026-11-30)
+- After a fight: when the meter or the mini box shows only in combat, a new setting can keep them up after the fight, for 1 to 10 minutes or until you close them. Close them with the small X above each box, /ftank close, or a new key under Controls > Keybindings. A new fight always brings them back. It starts as "Hide right away", so nothing changes until you pick another choice.
+
+## 1.0.6 (released 2026-11-30)
+- Everything from the 0.4.11 to 1.0.5 test builds below is in this release.
+- Missed blocks: the hit that kills you now always counts. It often lands just after the game marks you dead, when block could still read as held.
+- Resources: dying no longer counts as resource spent (your bars empty when you die, which made spent look about one full bar higher than gained). Time spent dead is left out of the stamina and magicka averages, and the graph keeps your last stamina and magicka at the death point instead of dropping to 0.
+
+## 1.0.5 (test build, not released)
+- Missed blocks: a big hit that lands for full damage while you hold block now counts as a missed block when you have blocked that same attack before (your block came too late). It shows as "(late block)". Attacks you have never blocked are still taken as unblockable.
+
+## 1.0.4 (test build, not released)
+- Taunt count: counted twice again in 1.0.3 (the 0.4.22 fix had been lost). Fixed.
+- Taunt uptime ends when combat ends, not two seconds later, so a clean fight reads 100%.
+
+## 1.0.3 (test build, not released)
+- Taunt drops: Your last fight lists every time your taunt fell off a mob before you taunted it again, with the fight time it dropped, the mob, and how long it stayed down (red at 2 seconds or more). Saved fights keep the list.
+- The fight graph has a taunt strip under it: green while your taunt was up, red while it was down, with a red line up the graph where each drop started.
+
+## 1.0.2 (test build, not released)
+- Roll dodges are counted from your stamina: a drop of exactly your roll dodge cost is a roll dodge (the game gives addons no roll dodge event). 1.0.1 still counted none.
+
+## 1.0.1 (test build, not released)
+Fixes from a second comparison with ESO Logs (damage, blocks, healing, taunts, debuffs and skills all matched):
+- Roll dodges are counted now (1.0.0 counted none).
+- The fight graph keeps the lowest health, stamina and magicka of each point on long fights, so dips and a death show (they were averaged away).
+- The Health, Stamina and Magicka lines no longer show "low 0:00" for less than a second under 25%.
+
+## 1.0.0
+- **Version 1.0.0.** The version number now starts at 1. Everything from the 0.4.11 to 0.4.22 test builds below is in this release.
+
+## 0.4.22 (test build, not released)
+Fixes found by comparing a fight with ESO Logs:
+- Taunt count: each taunt was counted twice. It is counted once now.
+- A finished or saved fight shows damage taken and healing per second as the average for the whole fight (it showed 0/s).
+- Casts: light attacks, heavy attacks and bashes are counted from the hits that landed, and roll dodges are counted too. Before, light and heavy attacks were lumped together under one wrong number.
+- Boss health at a wipe is rounded down (99.6% reads 99%, not 100%).
+- The fight graph takes one more reading when you die, so the death shows on it.
+
+## 0.4.21 (test build, not released)
+- New fight details on the tank page (ideas from Combat Metrics by Solinur), under Your last fight and in every saved fight: a fight graph (your health, stamina, magicka, the boss's health, damage taken); hits on you split into normal, critical, blocked, over time and shielded; damage by attack (with how many you blocked) and by enemy; big hits (10% of your max health or more); your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; kill or wipe at x%; your sets' own effects, read from the gear you wear (on the boss, on you, on your group); Major and Minor buffs on your group (average and who had them least).
+- Name a saved fight; Post puts a short summary of a fight in your chat box (you press Enter to send).
+- New "No fight tracking in PvP" switch. Starts turned off.
+
+## 0.4.20 (test build, not released)
+- New saving fights (idea from Combat Metrics by Solinur): under Your last fight on the tank page, Save keeps the fight for good (up to 50, until you delete them); Older and Newer step through your fights, each with the boss, zone, date, length and every number; Delete removes one (asks first). Options, all starting turned off: "Hold my last boss fight" (the next boss fight takes its place) and "Keep my last fights" (how many, boss fights only or all, shortest fight). "Delete all fights" in the settings.
+
+## 0.4.19 (test build, not released)
+- Mini box: the last line was cut off. The box now sizes itself to the real height of its lines, at every size, and sizes itself again if the lines showing change.
+
+## 0.4.18 (test build, not released)
+- Tank page: "Your last fight" now shows every fight number (fight time, taunt and block uptime, average health/stamina/magicka, damage taken, if base only, healing, shielded, hits blocked, biggest hit, debuff uptimes, missed blocks with the last ones), also the ones turned off or hidden in the mini box and the meter. With "Track fights for the page" on, these are kept even with the mini box off.
+
+## 0.4.17 (test build, not released)
+- Mini box: new "If base only" line: what the damage you took this fight would have been with only your resistances (no block, Major/Minor Protection, defensive champion stars or damage shields), and how much your active mitigation saved.
+- Settings: "Meter lines" and "Mini box lines" let you turn each line of the two boxes on or off. Every line stays as it was until you turn it off.
+
+## 0.4.16 (test build, not released)
+- Mini box: new Health, Stamina and Magicka lines: your average level this fight (% of max; green 60% or more, yellow 35% or more, red under) and how long it was under 25%.
+
+## 0.4.15 (test build, not released)
+- Mini box now shows live fight numbers instead of the mitigation numbers (those stay on the meter and the tank page): fight time, taunt uptime (all the mobs you taunted together), block uptime, damage taken and healing in (this fight, and per second over the last 5 seconds), shielded, hits blocked of all enemy hits, and biggest hit. New optional line: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance). Starts over each fight.
+- Tank page: a taunted mob's taunt uptime now stops counting when it dies (it went on until the fight ended).
+
+## 0.4.14 (test build, not released)
+- Tank page: new "Only track fights when my role is Tank" under Track fights for the page: fights are tracked only while your group finder role is Tank. Starts turned off.
+
+## 0.4.13 (test build, not released)
+- New missed blocks: a line on the meter and/or the mini box that counts the big hits you took without blocking in this fight, with the damage of the last one, red for 2 seconds after each miss. Hover it for the last 5. You pick what counts as big as a % of your max health (30% at first), worked out when each fight starts and fixed for the fight; no list of boss attacks to keep up. Hits while holding block (unblockable) and damage over time don't count. Also in "Your last fight" on the tank page. /ftank missdebug prints each big hit. Starts turned off.
+
+## 0.4.12 (test build, not released)
+- New mini box: a small box of its own with only the mitigation numbers (physical and spell damage stopped, and the 100k hit, not blocking / blocking). Its own switch, "only in combat" and size; moves with Move them. Starts turned off.
+- "More from Fury" now lists Fury's Tank Tools in the other Fury addons (shared look, LIB 20).
+
+## 0.4.11 (test build, not released)
+- Taunt list: new "Sound when a taunt has 5 seconds left": one sound when one of your taunts on a living mob gets to 5 seconds (re-armed when you taunt it again). Pick the sound from a list of the game's sounds; picking one plays it, and "Play sound" plays it again. Works with the list hidden. Starts turned off.
+
+## 0.4.10 (released 2026-11-29)
 - Tank page: champion star values are read for your points (0.4.6 to 0.4.9 asked the game for the value at 0 points, so every star said 0%).
 
 ## 0.4.9 (test build, not released)

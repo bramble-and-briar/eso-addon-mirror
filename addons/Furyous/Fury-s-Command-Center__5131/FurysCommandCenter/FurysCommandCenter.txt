@@ -1,8 +1,8 @@
-## Title: |cA08CFFFury's Command Center|r |c8A86B0v1.0.3|r
+## Title: |cA08CFFFury's Command Center|r |c8A86B0v1.0.4|r
 ## Description: One place for all of Fury's addons: a small strip with a button per addon and tiles that count what needs you, and a window with a card per addon. /fury opens it.
 ## Author: Furyous
-## Version: 1.0.3
-## AddOnVersion: 103
+## Version: 1.0.4
+## AddOnVersion: 104
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysCommandCenter_SV
 ## OptionalDependsOn: FurysAddonMenu

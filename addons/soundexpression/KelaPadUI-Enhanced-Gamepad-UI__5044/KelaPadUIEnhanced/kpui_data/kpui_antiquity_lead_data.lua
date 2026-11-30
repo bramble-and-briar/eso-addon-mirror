@@ -14,7 +14,7 @@
 -- BEGIN KELA GENERATED ANTIQUITY LEAD DATA
 -- Generated from UESP by _tools/generate_antiquity_lead_data.py.
 -- Generated: 2026-10-18
-KELA_ANTIQUITY_LEAD_SOURCES =
+KelaPadUI.AntiquityLeadSources =
 {
     [18] = "Stros M'Kai Treasure Maps",
     [19] = "Betnikh Treasure Maps",
@@ -774,7 +774,7 @@ KELA_ANTIQUITY_LEAD_SOURCES =
     [813] = "Antiquity Lead: All Flags Navy Astrolabe\n(High Seas of Tamriel)",
 }
 
-KELA_ANTIQUITY_LEAD_SOURCE_OVERRIDES =
+KelaPadUI.AntiquityLeadSourceOverrides =
 {
     [435] =
     {

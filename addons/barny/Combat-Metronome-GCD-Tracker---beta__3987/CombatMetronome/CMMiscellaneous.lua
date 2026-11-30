@@ -18,7 +18,9 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 	["global"] = true,
 	["Progressbar"] = {
 		["hideProgressbar"] = false,
-		["hideCMInPVP"] = false,
+		["hideInPVP"] = false,
+		["hide"] = false,
+		["showOOC"] = true,
 		["xOffset"] = (GuiRoot:GetWidth() - 303) / 2,
 		["yOffset"] = (GuiRoot:GetHeight() - 30) / 2,
 		["width"] = 303,
@@ -37,6 +39,11 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 		["labelFont"] = "CHAT_FONT",
 		["fontStyle"] = "outline",
 		["trackGCD"] = false,
+		["alwaysShowSpell"] = true,
+		["alwaysShowTimeRemaining"] = true,
+		["showHeavyDetails"] = false,
+		["noTickOnHeavy"] = false,
+		["showSample"] = false,
 		["displayPingOnHeavy"] = true,
 		["showHeavyLabels"] = false,
 		["spellSize"] = 25,
@@ -49,6 +56,7 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 		["tickVolume"] = 5,
 		["soundTickEffect"] = "Justice_PickpocketFailed",
 		["soundTickOffset"] = 200,
+		["soundTickMidAbility"] = true,
 		["soundTockEnabled"] = false,
 		["soundTockEffect"] = "Dialog_Decline",
 		["soundTockOffset"] = 300,
@@ -64,11 +72,12 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 		["forceTickMSBeforeEnd"] = false,
 		["forceTickTime"] = 500,
 		["noSoundOnLongAbilities"] = false,
+		["showMountNick"] = false,
 		-- ["hardForceTickTock"] = false,
 	},
 	["Resources"] = {
 		["anchorResourcesToProgressbar"] = true,
-		["hideResourcesInPVP"] = false,
+		["hideInPVP"] = false,
 		["xOffset"] = (GuiRoot:GetWidth() - 303) / 2,
 		["yOffset"] = (GuiRoot:GetHeight() - 80) / 2,
 		["width"] = 303,
@@ -97,6 +106,7 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 		["showResourcesForGuard"] = false,
 		["hpHighlightThreshold"] = 25,
 		["reticleHp"] = false,
+		["reticleMagStam"] = false,
 		["unlockExecuteReminder"] = false,
 		["showExecuteReminder"] = false,
 		["executeDifficulty"] = 1,
@@ -108,6 +118,7 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 	},
 	["StackTracker"] = {
 		["isUnlocked"] = false,
+		["onlyInCombat"] = true,
 	},
 	["LATracker"] = {
 		["xOffset"] = GuiRoot:GetWidth()/2,
@@ -116,6 +127,9 @@ CombatMetronome.DEFAULT_SAVED_VARS = {
 		["height"] = 50,
 		["choice"] = "Nothing",
 		["timeTilHiding"] = 15,
+		["showLALogAfterFight"] = false,
+		["hideInPVP"] = true,
+		["isUnlocked"] = false,
 	},
 	["debug"] = {
 		["enabled"] = false,
@@ -224,6 +238,12 @@ CombatMetronome.menu.CONTROLS = {
 	},
 }
 
+do
+	for _, entry in ipairs(CombatMetronome.menu.CONTROLS.progressbar) do
+		CombatMetronome.DEFAULT_SAVED_VARS.Progressbar[entry.SavedVars] = false
+	end
+end
+
 CombatMetronome.StackTracker.SKILL_ATTRIBUTES = {
 	["Crux"] = {
 		["iMax"] = 3,
@@ -243,7 +263,7 @@ CombatMetronome.StackTracker.SKILL_ATTRIBUTES = {
 		["graphic"] = "/esoui/art/icons/ability_dragonknight_001_b.dds",
 		["highlight"] = {1,0,0,0.2},
 		["highlightAnimation"] = {1,0.8,0.8,0.8},
-		["id"] = { ["buff"] = 122658, ["ability"] = 20805,}, -- 122729					--34117 FlameWhip 20816, machtpeitsche 20824
+		["id"] = { ["buff"] = 122658, ["ability"] = 20805,}, -- 122729					--34117 FlameWhip 20816, PowerLash 20824
 		["skillLineId"] = {35,297},
 		-- ["skillLineIndex"] = 7,
 	},
@@ -344,6 +364,28 @@ do
 					end
 				end
 			end
+		end
+		-- create default SV entries
+		CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill] = {
+			tracked = false,
+			hideInPVP = false,
+			alpha = 1,
+			indicatorSize = 30,
+			playSound = false,
+			volume = 2,
+			sound = "ABILITY_COMPANION_ULTIMATE_READY",
+			hightlightOnFullStacks = true,
+		}
+		if entry.countdown then
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].showTimer = true
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].showTimerBar = true
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].timerBarOrientation = "LEFT"
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].animateTimer = false
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].soundReminder = false
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].expirationSound = "Dialog_Decline"
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].reminderVolume = 2
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].expirationTimer = 500
+			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].remindersOnlyInCombat = true
 		end
 	end
 end

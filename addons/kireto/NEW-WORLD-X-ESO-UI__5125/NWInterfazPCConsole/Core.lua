@@ -7,14 +7,15 @@ local defaults = {
     snap = true,
     compatNoticeShown = false,
     lang = "auto",
-    layoutRev = 9,   -- versión nueva: no necesita las migraciones de la de PC
+    layoutRev = 10,  -- versión nueva: no necesita las migraciones de la de PC
     hud = {
         enabled = true,
         hideDefaultBars = true,
-        barWidth = 400,
+        barWidth = 360,
         healthHeight = 28,
         resourceHeight = 17,
         staminaColor = "nw",
+        barPalette = 1,
         showBarText = true,
         showLevel = true,
         levelSize = 18,
@@ -24,8 +25,8 @@ local defaults = {
         moveActionBar = true,
         flatAbilities = true,
         abilitySize = 46,
-        ultSize = 52,
-        abilityGap = 3,
+        ultSize = 46,
+        abilityGap = 4,
         backBar = true,
         weaponIcon = true,
         swapAnim = true,
@@ -33,14 +34,16 @@ local defaults = {
         swapSweepMs = 1000,
         consumablesEnabled = true,
         consumableCount = 4,
-        consumableSize = 40,
-        quickslotSize = 50,
+        consumableSize = 46,
+        quickslotSize = 46,
         hideBanditsQuickslots = true,
         iconBorder = 2,
         barBorder = "dark",
     },
     inv = {
         enabled = true,
+        palette = 1,
+        prewarm = true,
         iconSize = 50,
         iconsPerRow = 4,
         iconGap = 7,
@@ -130,6 +133,25 @@ local function OnLoaded(_, addonName)
         if (h.levelSize or 0) >= 26 then h.levelSize = 18 end
         NWUI.sv.layoutRev = 9
     end
+
+    -- 1.4.0 (P/C): propuesta B del HUD. Barras de 360 px, objetos rápidos y
+    -- definitiva del mismo tamaño que las habilidades, 32 px a cada lado de
+    -- las barras; Estadísticas alineada con Armadura y Mundus junto a Joyería.
+    if (NWUI.sv.layoutRev or 0) < 10 then
+        local h = NWUI.sv.hud
+        if h.barWidth == 400 then h.barWidth = 360 end
+        h.ultSize = h.abilitySize or 46
+        if (h.abilityGap or 0) < 4 then h.abilityGap = 4 end
+        if h.consumableSize == 40 then h.consumableSize = 46 end
+        if h.quickslotSize == 50 then h.quickslotSize = 46 end
+        if h.staminaColor == "eso" then h.barPalette = 2 end
+        for _, k in ipairs({ "hud_abilities", "hud_consumables", "eq_stats", "eq_mundus" }) do NWUI.sv.positions[k] = nil end
+        NWUI.sv.layoutRev = 10
+    end
+    NWUI.sv.hud.barPalette = NWUI.sv.hud.barPalette or 1
+    NWUI.sv.inv.palette = NWUI.sv.inv.palette or 1
+    -- paleta del inventario: antes de crear cualquier ventana
+    NWUI.ApplyInvPalette()
 
     -- El menú de ajustes existe siempre (también en modo teclado)
     InitModule(NWUI.Settings)

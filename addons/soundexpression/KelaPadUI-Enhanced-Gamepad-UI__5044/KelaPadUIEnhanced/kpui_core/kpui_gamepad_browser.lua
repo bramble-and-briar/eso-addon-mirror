@@ -36,7 +36,7 @@
 -- source orders its rows sensibly and the sort only reorders by the column.
 --
 -- A source calls browser:RefreshSource(source) when its data changes, or
--- KelaGamepadBrowser.Changed(source) from anywhere (SetSources stores the
+-- KelaPadUI.GamepadBrowser.Changed(source) from anywhere (SetSources stores the
 -- browser on each source). The filter builders below keep their state on the
 -- source, as `source[field]`, and call Changed themselves.
 
@@ -70,7 +70,7 @@ local function RegisterChoiceDialog()
 		return
 	end
 	choiceDialogRegistered = true
-	KelaRegisterGamepadDialog(CHOICE_DIALOG,
+	KelaPadUI.RegisterGamepadDialog(CHOICE_DIALOG,
 	{
 		gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
 		title = { text = function(dialog) return dialog.data and dialog.data.title or "" end },
@@ -100,7 +100,7 @@ local function RegisterChoiceDialog()
 		end,
 		parametricList = {},
 		blockDialogReleaseOnPress = true,
-		buttons = KelaParametricSelectBackButtons(CHOICE_DIALOG),
+		buttons = KelaPadUI.ParametricSelectBackButtons(CHOICE_DIALOG),
 	})
 end
 
@@ -112,7 +112,7 @@ local function ShowChoices(title, labels, selectedIndex, onPick)
 end
 
 -- Shared with the other Kela gamepad screens (Fight Stats filters).
-KelaShowChoiceDialog = ShowChoices
+KelaPadUI.ShowChoiceDialog = ShowChoices
 
 local function RunActions(actions)
 	if #actions == 1 then
@@ -392,11 +392,11 @@ end
 -- Screen: filters and tab bar on the left
 -- ---------------------------------------------------------------------------
 
-KelaGamepadBrowser = ZO_Gamepad_ParametricList_Screen:Subclass()
+KelaPadUI.GamepadBrowser = ZO_Gamepad_ParametricList_Screen:Subclass()
 
 -- `name` prefixes every control and names the browser's own scene, ready to
 -- push.
-function KelaGamepadBrowser:New(name)
+function KelaPadUI.GamepadBrowser:New(name)
 	local root = CreateTopLevelWindow(name .. "Root")
 	root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
 	root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
@@ -406,7 +406,7 @@ function KelaGamepadBrowser:New(name)
 	return browser
 end
 
-function KelaGamepadBrowser:Initialize(control, name, root)
+function KelaPadUI.GamepadBrowser:Initialize(control, name, root)
 	self.name = name
 	self.root = root
 	self.sources = {}
@@ -437,7 +437,7 @@ function KelaGamepadBrowser:Initialize(control, name, root)
 end
 
 -- `sources` is an array; `index` the one to show first.
-function KelaGamepadBrowser:SetSources(sources, index)
+function KelaPadUI.GamepadBrowser:SetSources(sources, index)
 	self.sources = sources
 	for _, source in ipairs(sources) do
 		source.browser = self
@@ -445,12 +445,12 @@ function KelaGamepadBrowser:SetSources(sources, index)
 	self.sourceIndex = zo_clamp(index or self.sourceIndex or 1, 1, zo_max(#sources, 1))
 end
 
-function KelaGamepadBrowser:OnSceneStateChanged(newState)
+function KelaPadUI.GamepadBrowser:OnSceneStateChanged(newState)
 	self:OnStateChanged(self.scene, newState)
 end
 
 -- Calls into a source while ignoring the refreshes it causes.
-function KelaGamepadBrowser:RunSourceCall(fn)
+function KelaPadUI.GamepadBrowser:RunSourceCall(fn)
 	self.inSourceCall = true
 	local ok, err = pcall(fn)
 	self.inSourceCall = false
@@ -459,7 +459,7 @@ function KelaGamepadBrowser:RunSourceCall(fn)
 	end
 end
 
-function KelaGamepadBrowser:SetupList(list)
+function KelaPadUI.GamepadBrowser:SetupList(list)
 	list:AddDataTemplate("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction)
 	list:AddDataTemplateWithHeader("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
 	-- The search box shows "Search" itself, so it has no header.
@@ -468,7 +468,7 @@ function KelaGamepadBrowser:SetupList(list)
 	end, ZO_GamepadMenuEntryTemplateParametricListFunction)
 end
 
-function KelaGamepadBrowser:InitializeKeybindStripDescriptors()
+function KelaPadUI.GamepadBrowser:InitializeKeybindStripDescriptors()
 	self.keybindStripDescriptor =
 	{
 		alignment = KEYBIND_STRIP_ALIGN_LEFT,
@@ -503,18 +503,18 @@ end
 
 -- ---- sources and tables ------------------------------------------------------
 
-function KelaGamepadBrowser:GetCurrentSource()
+function KelaPadUI.GamepadBrowser:GetCurrentSource()
 	return self.sources[self.sourceIndex]
 end
 
-function KelaGamepadBrowser:GetCurrentTable()
+function KelaPadUI.GamepadBrowser:GetCurrentTable()
 	local source = self:GetCurrentSource()
 	return source and self.tables[source]
 end
 
 -- The table's control in quadrants 2-4, with one core header per column,
 -- widths proportional to the source's.
-function KelaGamepadBrowser:CreateTable(source)
+function KelaPadUI.GamepadBrowser:CreateTable(source)
 	local columns = {}
 	for index, column in ipairs(source:GetColumns() or {}) do
 		columns[index] =
@@ -572,7 +572,7 @@ end
 
 -- Title and count above the table. A source with GetSummary shows up to four
 -- label/value pairs there (its current filters), with the count in the title.
-function KelaGamepadBrowser:RefreshTableHeader(browserTable)
+function KelaPadUI.GamepadBrowser:RefreshTableHeader(browserTable)
 	local source = browserTable.source
 	local name = ResolveText(source.name, source)
 	local count = zo_strformat(GetString(KELA_BROWSER_COUNT), #ZO_ScrollList_GetDataList(browserTable.list))
@@ -594,7 +594,7 @@ function KelaGamepadBrowser:RefreshTableHeader(browserTable)
 end
 
 -- Called by a source when its data changed.
-function KelaGamepadBrowser:RefreshSource(source)
+function KelaPadUI.GamepadBrowser:RefreshSource(source)
 	local browserTable = self.tables[source]
 	if browserTable and not self.inSourceCall and self:IsShowing() then
 		browserTable:RefreshData()
@@ -603,7 +603,7 @@ function KelaGamepadBrowser:RefreshSource(source)
 	end
 end
 
-function KelaGamepadBrowser:RefreshTabs()
+function KelaPadUI.GamepadBrowser:RefreshTabs()
 	local entries = {}
 	for index, source in ipairs(self.sources) do
 		entries[index] =
@@ -621,7 +621,7 @@ function KelaGamepadBrowser:RefreshTabs()
 	end
 end
 
-function KelaGamepadBrowser:SelectSource(index)
+function KelaPadUI.GamepadBrowser:SelectSource(index)
 	local source = self.sources[index]
 	if not source then
 		return
@@ -646,7 +646,7 @@ end
 
 -- ---- filters ---------------------------------------------------------------
 
-function KelaGamepadBrowser:RefreshFilters()
+function KelaPadUI.GamepadBrowser:RefreshFilters()
 	local list = self:GetMainList()
 	list:Clear()
 	local source = self:GetCurrentSource()
@@ -690,7 +690,7 @@ function KelaGamepadBrowser:RefreshFilters()
 	list:Commit()
 end
 
-function KelaGamepadBrowser:GetFilterValueText(filter)
+function KelaPadUI.GamepadBrowser:GetFilterValueText(filter)
 	if filter.kind == FILTER_CHOICE then
 		return filter.GetChoices()[filter.GetSelected()] or ""
 	elseif filter.kind == FILTER_TOGGLE then
@@ -699,7 +699,7 @@ function KelaGamepadBrowser:GetFilterValueText(filter)
 	return ""
 end
 
-function KelaGamepadBrowser:SetupSearchField(control, data, selected)
+function KelaPadUI.GamepadBrowser:SetupSearchField(control, data, selected)
 	control.highlight:SetHidden(not selected)
 	local editBox = control.editBoxControl
 	local filter = data.filter
@@ -716,7 +716,7 @@ function KelaGamepadBrowser:SetupSearchField(control, data, selected)
 	end
 end
 
-function KelaGamepadBrowser:ActivateFilter(data)
+function KelaPadUI.GamepadBrowser:ActivateFilter(data)
 	local filter = data and data.filter
 	if not filter then
 		return
@@ -744,7 +744,7 @@ end
 -- ---- details ---------------------------------------------------------------
 
 -- Right tooltip for a record: an item, a collectible, or text.
-function KelaGamepadBrowser:ShowDetails(record)
+function KelaPadUI.GamepadBrowser:ShowDetails(record)
 	GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
 	local source = self:GetCurrentSource()
 	if record == nil or not self.showDetails or not (source and source.GetTooltip) then
@@ -767,7 +767,7 @@ end
 
 -- ---- focus -----------------------------------------------------------------
 
-function KelaGamepadBrowser:FocusTable()
+function KelaPadUI.GamepadBrowser:FocusTable()
 	local browserTable = self:GetCurrentTable()
 	if not (browserTable and browserTable:HasEntries()) then
 		return
@@ -778,7 +778,7 @@ function KelaGamepadBrowser:FocusTable()
 	self.tableFocused = true
 end
 
-function KelaGamepadBrowser:FocusFilters()
+function KelaPadUI.GamepadBrowser:FocusFilters()
 	local browserTable = self:GetCurrentTable()
 	if browserTable then
 		browserTable:Deactivate()
@@ -796,11 +796,11 @@ end
 
 -- ---- lifecycle -------------------------------------------------------------
 
-function KelaGamepadBrowser:PerformUpdate()
+function KelaPadUI.GamepadBrowser:PerformUpdate()
 	self.dirty = false
 end
 
-function KelaGamepadBrowser:OnShowing()
+function KelaPadUI.GamepadBrowser:OnShowing()
 	self.tableFocused = false
 	self:RefreshTabs()
 	ZO_GamepadGenericHeader_Activate(self.header)
@@ -808,11 +808,11 @@ end
 
 -- Sources get the scene shown before their first table is built, so one that
 -- needs to load its data can do it in Activate.
-function KelaGamepadBrowser:OnShow()
+function KelaPadUI.GamepadBrowser:OnShow()
 	self:SelectSource(self.sourceIndex or 1)
 end
 
-function KelaGamepadBrowser:OnHiding()
+function KelaPadUI.GamepadBrowser:OnHiding()
 	ZO_GamepadGenericHeader_Deactivate(self.header)
 	local browserTable = self:GetCurrentTable()
 	if browserTable then
@@ -827,21 +827,21 @@ end
 -- ---------------------------------------------------------------------------
 
 -- Tells the browser a source's data or filters changed.
-function KelaGamepadBrowser.Changed(source)
+function KelaPadUI.GamepadBrowser.Changed(source)
 	if source.browser then
 		source.browser:RefreshSource(source)
 	end
 end
 
 -- A search box over source[field].
-function KelaGamepadBrowser.SearchFilter(source, field)
+function KelaPadUI.GamepadBrowser.SearchFilter(source, field)
 	return
 	{
 		kind = FILTER_SEARCH,
 		Get = function() return source[field] or "" end,
 		Set = function(text)
 			source[field] = text or ""
-			KelaGamepadBrowser.Changed(source)
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end,
 	}
 end
@@ -851,7 +851,7 @@ end
 -- (nil for the first entry when its value is nil), never an index, so a list
 -- that changes under the player keeps the choice. A chosen value that fell out
 -- of the list stays listed, so what shows is what filters.
-function KelaGamepadBrowser.ChoiceFilter(source, field, caption, GetOptions)
+function KelaPadUI.GamepadBrowser.ChoiceFilter(source, field, caption, GetOptions)
 	local function Options()
 		local options = GetOptions()
 		local current = source[field]
@@ -892,20 +892,20 @@ function KelaGamepadBrowser.ChoiceFilter(source, field, caption, GetOptions)
 			local option = Options()[index]
 			if option and option.value ~= source[field] then
 				source[field] = option.value
-				KelaGamepadBrowser.Changed(source)
+				KelaPadUI.GamepadBrowser.Changed(source)
 			end
 		end,
 	}
 end
 
 -- Starts a new section of the filter list, named `header`, at this filter.
-function KelaGamepadBrowser.WithHeader(filter, header)
+function KelaPadUI.GamepadBrowser.WithHeader(filter, header)
 	filter.header = header
 	return filter
 end
 
 -- An on/off toggle over source[field].
-function KelaGamepadBrowser.ToggleFilter(source, field, caption)
+function KelaPadUI.GamepadBrowser.ToggleFilter(source, field, caption)
 	return
 	{
 		kind = FILTER_TOGGLE,
@@ -913,7 +913,7 @@ function KelaGamepadBrowser.ToggleFilter(source, field, caption)
 		Get = function() return source[field] == true end,
 		Set = function(checked)
 			source[field] = checked == true
-			KelaGamepadBrowser.Changed(source)
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end,
 	}
 end

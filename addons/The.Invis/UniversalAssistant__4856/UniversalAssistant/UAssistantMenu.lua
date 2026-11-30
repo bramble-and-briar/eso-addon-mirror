@@ -42,6 +42,19 @@ function ua.CreateSettings()
         },
         { type = "divider" },
         {
+            type = "checkbox",
+            name = L("AUTO_LANGUAGE"),
+            tooltip = L("AUTO_LANGUAGE_TOOLTIP"),
+            getFunc = function()
+                return ua.profileStorage.autoLanguage ~= false
+            end,
+            setFunc = function(value)
+                ua.profileStorage.autoLanguage = value
+            end,
+            default = true,
+            requiresReload = true,
+        },
+        {
             type = "dropdown",
             name = L("LANGUAGE"),
             choices = languageChoices,
@@ -54,6 +67,9 @@ function ua.CreateSettings()
             end,
             default = ua.Localization.defaultLanguage,
             requiresReload = true,
+            disabled = function()
+                return ua.profileStorage.autoLanguage ~= false
+            end,
         },
         { type = "divider" },
         ua.Profiles.CreateMenuControl(),

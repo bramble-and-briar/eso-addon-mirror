@@ -1,7 +1,8 @@
+local GridBags = GridBags
 -- Item delivery purposes only. Never calls a deconstruction or research action.
-GridBagsGearRouting = {}
-local G = GridBagsGearRouting
-local R,M,F,S = GridBagsRouting,GridBagsSmartRouting,GridBagsCrafting,GridBagsSnapshots
+GridBags.GearRouting = {}
+local G = GridBags.GearRouting
+local R,M,F,S = GridBags.Routing,GridBags.SmartRouting,GridBags.Crafting,GridBags.Snapshots
 local CRAFTS = {[1]=true,[2]=true,[3]=true,[6]=true,[7]=true}
 local RESEARCH = {[1]=true,[2]=true,[6]=true,[7]=true}
 

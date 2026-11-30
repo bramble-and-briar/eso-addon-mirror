@@ -9,7 +9,7 @@
 -- core dialog that calls a private function (ready check, duel) fails with
 -- "Attempt to access a private function ... from insecure code".
 --
--- KelaRegisterGamepadDialog takes a normal dialog table, removes its `buttons`
+-- KelaPadUI.RegisterGamepadDialog takes a normal dialog table, removes its `buttons`
 -- so the core never touches the pool for it, and shows the same buttons as an
 -- add-on keybind group on the dialog's keybind state instead.
 
@@ -35,7 +35,7 @@ end
 -- takes; its `buttons` entries keep the core shape (keybind, text, callback,
 -- visible, enabled, clickSound). The first two default to DIALOG_PRIMARY and
 -- DIALOG_NEGATIVE, as in core.
-function KelaRegisterGamepadDialog(name, info)
+function KelaPadUI.RegisterGamepadDialog(name, info)
 	local buttons = info.buttons or {}
 	info.buttons = nil
 
@@ -107,7 +107,7 @@ function KelaRegisterGamepadDialog(name, info)
 end
 
 -- Replaces ZO_GenericGamepadDialog_RefreshKeybinds for dialogs registered above.
-function KelaRefreshGamepadDialogKeybinds(name)
+function KelaPadUI.RefreshGamepadDialogKeybinds(name)
 	local registered = registeredGroups[name]
 	if registered and registered.entry.stateIndex then
 		KEYBIND_STRIP:UpdateKeybindButtonGroup(registered.group, registered.entry.stateIndex)
@@ -116,7 +116,7 @@ end
 
 -- Select / Back buttons shared by the parametric filter dialogs: Select runs
 -- the highlighted entry's callback, Back closes the dialog.
-function KelaParametricSelectBackButtons(name)
+function KelaPadUI.ParametricSelectBackButtons(name)
 	return
 	{
 		{
@@ -146,10 +146,10 @@ end
 local CONFIRM_DIALOG = "KELA_CONFIRM_DIALOG"
 local confirmRegistered = false
 
-function KelaShowConfirmDialog(text, onConfirm)
+function KelaPadUI.ShowConfirmDialog(text, onConfirm)
 	if not confirmRegistered then
 		confirmRegistered = true
-		KelaRegisterGamepadDialog(CONFIRM_DIALOG,
+		KelaPadUI.RegisterGamepadDialog(CONFIRM_DIALOG,
 		{
 			canQueue = true,
 			gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },

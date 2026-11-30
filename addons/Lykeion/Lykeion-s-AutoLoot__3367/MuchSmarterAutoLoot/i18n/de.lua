@@ -99,7 +99,6 @@ ZO_CreateStringId("MSAL_REGISTER_ABOVE_ITEM_FOR_DECON","Obige Gegenstände regis
 ZO_CreateStringId("MSAL_REGISTER_ABOVE_ITEM_FOR_DECON_TOOLTIP","Wenn aktiviert, werden über obige Option geplünderte Gegenstände im Rucksack beim nächsten Besuch einer Werkstation oder des Zerlegungs-Assistenten automatisch zum Zerlegen ausgewählt")
 ZO_CreateStringId("MSAL_INTRICATE_DECON_TOOLTIP","Bei |ccc922f<<1>>|r werden geplünderte Gegenstände im Rucksack beim nächsten Werkstatt- oder Zerlegungs-Assistenten-Besuch automatisch ausgewählt\n\nNur aktiv, wenn die entsprechende |ccc922fHandwerkslinie noch NICHT Stufe 50 erreicht hat|r. Bei maximalen Skill-Linien werden sie nicht mehr registriert")
 ZO_CreateStringId("MSAL_WRIT_REWARD_HANDOFF","Übergeben an <<1>>")
-ZO_CreateStringId("MSAL_CRAFTED_GEARS","Selbst hergestellte Ausrüstung")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER","Ausrüstungs-Entsorgung")
 ZO_CreateStringId("MSAL_GEAR_DISPOSER_TOOLTIP","Führt automatische Aktionen für unerwünschte Ausrüstung aus. |ccc922f<<1>>|r wählt sie aus dem Rucksack an der Werkstation automatisch aus")
 ZO_CreateStringId("MSAL_REGISTER_FOR_DECON","Zum Zerlegen registrieren")

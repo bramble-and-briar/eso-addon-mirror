@@ -38,7 +38,7 @@ local draftId = ""
 local draftUnit = "player"
 local refreshSettings, update, setUnlocked, selectTracker
 local seedGroupTimers
-local defaults = { combatOnly = false, nextKey = 1, trackers = {} }
+local defaults = { combatOnly = false, skillDamageEnabled = true, skillBossesOnly = false, nextKey = 1, trackers = {} }
 local unitNames = { player = L("Auf mir"), reticleover = L("Auf dem Gegner"), group = L("Auf der Gruppe"), dds = L("Nur DDs") }
 local unitDescriptions = {
     player = L("Zeigt Restzeit und Uptime des Effekts auf dir."),
@@ -872,6 +872,15 @@ refreshSettings = function(openSection, selectedLabel)
           tooltip = L("Blendet HUD und Panels ausserhalb des Kampfes aus. Die Erfassung bleibt unveraendert."),
           getFunction = function() return settings.combatOnly end,
           setFunction = function(value) settings.combatOnly = value; update() end },
+        { type = lib.ST_CHECKBOX, label = L("Skill-Schaden berechnen"),
+          tooltip = L("Erfasst eigenen Skill-Schaden und DPS ab dem naechsten Kampf. Buffs und Debuffs werden weiter erfasst."),
+          getFunction = function() return settings.skillDamageEnabled ~= false end,
+          setFunction = function(value) settings.skillDamageEnabled = value end },
+        { type = lib.ST_CHECKBOX, label = L("Skill-Schaden nur fuer Bosse"),
+          tooltip = L("Ab dem naechsten Kampf enthalten die Skill-Werte nur von ESO oder LibCombat erkannte Bosse. Adds werden ausgeschlossen. Buffs und Debuffs bleiben unveraendert."),
+          disable = function() return settings.skillDamageEnabled == false end,
+          getFunction = function() return settings.skillBossesOnly == true end,
+          setFunction = function(value) settings.skillBossesOnly = value end },
         { type = lib.ST_SECTION, label = L("Neuer Tracker") },
         { type = lib.ST_EDIT, label = L("Effekt-ID"), maxChars = 10,
           tooltip = L("ID des Buffs oder Debuffs, nicht unbedingt die ID der ausloesenden Fertigkeit."),

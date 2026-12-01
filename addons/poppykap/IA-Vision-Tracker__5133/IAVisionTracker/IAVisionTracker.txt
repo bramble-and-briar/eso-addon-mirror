@@ -1,8 +1,9 @@
 ## Title: IA Vision Tracker
-## Author: You
-## Version: 0.9
+## Author: Poppykap
+## Version: 0.22
+## AddOnVersion: 22
 ## APIVersion: 101051
-## Description: Shows collected and missing Infinite Archive Visions by category (Offensive / Defensive / Utility).
+## Description: Infinite Archive tracker: shows collected / missing visions by category, your verse, arc, score, threads and run timer. AI disclosure: written with the help of AI (Claude by Anthropic).
 ## SavedVariables: IAVisionTrackerSV
 
 IAVisionTracker.lua

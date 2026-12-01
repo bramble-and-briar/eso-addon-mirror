@@ -1,5 +1,7 @@
 # Authors / Credits
 
+ESOUI maintenance 2026-11-30: review feedback from Baertram informed the optional-manifest/native-API/event-filter cleanup. Existing ALTHI artwork encoded as DXT5 with alpha using Pillow 13.0.0; no new external artwork added. Native API references remain credited below.
+
 **Althi & Roman (@namorstradam & @bakaroobanzai)**
 
 Althi is the name used for the OpenAI ChatGPT/Codex assistant supporting Roman with programming, documentation and translation drafts. Roman directs development and tests the addon in ESO.
@@ -77,4 +79,4 @@ Single-survey capture reuses ALTHI interaction provenance and native ESO EVENT_L
 
 Survey tooltip extension: native TooltipControl SetTradingHouseItem/SetTradingHouseListing and GetTradingHouseSearchResultItemLink/GetTradingHouseListingItemLink verified in https://github.com/esoui/esoui/blob/live/ESOUIDocumentation.txt . Uses ZO_PreHook/ZO_PostHook for native userdata controls.
 
-Public 2.2.0 includes the Live balance and custom OpenAI-generated flat wood/stone DDS textures. LibMapPins-1.0 is optional for map pins. Native IsUnitInDungeon was verified against ESOUIDocumentation.txt to restrict personal world-arrow display outside dungeons. Release rules were reviewed on 28 November 2026: https://www.esoui.com/forums/showthread.php?t=10790 and https://www.esoui.com/forums/showthread.php?t=9865 .
+Public 2.2.1 includes the Live balance and custom OpenAI-generated flat wood/stone DDS textures. LibMapPins-1.0 is optional for map pins. Native IsUnitInDungeon was verified against ESOUIDocumentation.txt to restrict personal world-arrow display outside dungeons. Release rules were reviewed on 28 November 2026: https://www.esoui.com/forums/showthread.php?t=10790 and https://www.esoui.com/forums/showthread.php?t=9865 .

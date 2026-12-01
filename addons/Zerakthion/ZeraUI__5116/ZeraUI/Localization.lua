@@ -200,6 +200,7 @@ Gold flash when an effect expires	Efekt bitince altın parlama
 Continuous gold border	Sürekli altın çerçeve
 Gold loop near expiration	Bitişe yakın dönen altın ışık
 Gold loop warning (seconds)	Altın ışık uyarısı (sn)
+Gold loop after expiration (seconds)	Bitiş sonrası altın ışık (sn)
 Gold loop at stack threshold	Stack eşiğinde dönen altın ışık
 Gold loop stack threshold	Altın ışık stack eşiği
 Gold loop revolution (ms)	Altın ışık tur süresi (ms)
@@ -1092,7 +1093,7 @@ Show sample timers, stacks, buffs, sets and meters while configuring Zera UI.	Ze
 Global default HUD font. Widgets set to 'HUD font' inherit this choice.	Genel varsayılan HUD yazı tipi. 'HUD yazı tipi' seçili bileşenler bunu kullanır.
 Global default text outline. Widgets set to 'HUD outline' inherit this choice.	Genel varsayılan yazı konturu. 'HUD konturu' seçili bileşenler bunu kullanır.
 Restore HUD colors, sizes, positioning and animations. Custom skill tracking rules remain intact.	HUD renklerini, boyutlarını, konumlarını ve animasyonlarını varsayılana döndürür. Özel yetenek takip kuralları korunur.
-Zera UI 1.1.91  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.1.91  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
+Zera UI 1.1.93  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.1.93  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
 Darken skills whose Magicka or Stamina cost exceeds your current resource.	Magicka veya Stamina maliyeti mevcut kaynağını aşan yetenekleri karartır.
 Darken Blastbones/corpse consumers when ESO reports a corpse is required and none is available.	ESO ceset gerektiğini bildirdiğinde ve uygun ceset olmadığında Blastbones ve ceset tüketen yetenekleri karartır.
 Darken enemy-targeted skills when you have no valid attackable target or are out of range.	Saldırılabilir geçerli bir hedefin olmadığında veya menzil dışındayken düşman hedefli yetenekleri karartır.

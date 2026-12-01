@@ -1,4 +1,4 @@
-ShadowStrikerr's WayShrine Pathfinder 0.1.6
+ShadowStrikerr's WayShrine Pathfinder 0.1.16
 In-game name: WayShrine Pathfinder
 
 Extract the WaypointPathfinder folder into Documents/Elder Scrolls Online/live/AddOns.
@@ -15,8 +15,8 @@ ESO exposes valid coordinates on the supported overland map matching your locati
 
 Click the square wayshrine icon to open settings. Use the arrow chevron to
 toggle ground arrows and AUI minimap trail dots together. The padlock prevents moving and
-resizing. The minimize chevron hides the list while guidance continues.
-Right-click the minimize chevron to collapse and pause. Click the compact
+resizing. Right-click Pause to hide or restore the list while guidance continues.
+Left-click Pause to collapse and pause. Click the compact
 icon to reopen and resume, or drag it to reposition the panel when unlocked.
 Drag the title to move the expanded panel or the cyan corner to resize it.
 Use the wheel or drag the scrollbar thumb when the destination list overflows.
@@ -78,3 +78,7 @@ for this add-on. OpenAI Codex assisted with code generation and documentation.
 Please use the ESOUI Comments tab for support once the listing is available.
 
 This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Group leaders can use the rally flag to the left of Auto to share wayshrine targets.
+Party announcements open as drafts for the leader to send. Right-click a map
+pin for private follow or group rally. Pause icon alignment defaults to Right.

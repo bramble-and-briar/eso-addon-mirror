@@ -1,0 +1,12 @@
+ESO Housing 0.7.4
+Project: ESOHousing.com / Andrey
+
+Community builds, photography, stories and portraits retain their creators' authorship. Creator names and account handles accompany catalog entries in the gallery, house panels and builder portfolios.
+
+World-marker rendering references:
+HarvestMap by Shinni and contributors: https://www.esoui.com/downloads/info57-HarvestMap.html
+The shared render origin, raw world coordinates and HUD scene integration were studied from this addon. Addon files and libraries are not bundled here.
+
+Optional integration: LibMainMenu-2.0. Install it separately if desired; ESO Housing also opens using /esohousing without it.
+
+ESO Housing is an independent fan addon. The Elder Scrolls Online and related marks belong to ZeniMax Media Inc. See Readme.txt for the addon notice.

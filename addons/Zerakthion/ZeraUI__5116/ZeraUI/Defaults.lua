@@ -63,7 +63,7 @@ function ZeraUI.AttachDefaults(A,UI)
         procHighlight=true,procColor={.35,.85,1,1},procPulse=true,
         toggleGlow=true,toggleGlowStrength=1,overloadStyle="Classic",
         togglePulse=true,togglePulsePeriod=1000,togglePulseColor={.30,.78,1,1},
-        expiryLoop=true,stackLoop=true,loopSeconds=1,loopStacks=3,loopPeriod=1150,loopInactive=true,
+        expiryLoop=true,stackLoop=true,loopSeconds=1,loopAfterSeconds=1,loopStacks=3,loopPeriod=1150,loopInactive=true,
         showNothingWasted=true,nwWarning=true,nwWarnSeconds=2,
         showVampirePassive=true,arcanistPassiveMode="Fatecarver",
         attrEnabled=true,attrMode="Custom",attrTrauma=true,attrNoHealing=true,attrUpdateRate="Every change",attrLayout="Pyramid",attrCustomSkin=true,attrSplit=false,attrWidth=237,attrScale=1,attrGap=2,attrCleanGlow=true,

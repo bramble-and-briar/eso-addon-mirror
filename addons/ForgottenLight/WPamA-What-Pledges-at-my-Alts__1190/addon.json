@@ -18,7 +18,7 @@
     "WPamA"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1190/",
-  "fingerprint": "4d4b9a9cff600dc22448add0dd665ef6fe10ab29f9b395758949b5096c8bed30",
+  "fingerprint": "a06b6ba29f74e62245d427fe6b3cce3cc2b6bb9b06166bf30f8fbfa2ab110075",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw6041.png",
     "https://cdn-eso.mmoui.com/preview/pvw6042.png",
@@ -37,11 +37,11 @@
   "source_id": "1190",
   "source_url": "https://www.esoui.com/downloads/info1190-WPamAWhatPledgesatmyAlts.html",
   "stats": {
-    "downloads": 744625,
-    "favorites": 235,
-    "monthly_downloads": 2542
+    "downloads": 748245,
+    "favorites": 236,
+    "monthly_downloads": 966
   },
   "title": "WPamA (What Pledges at my Alts)",
-  "updated_at": 1790788705000,
-  "version": "2.6.8"
+  "updated_at": 1796058678000,
+  "version": "2.6.9"
 }

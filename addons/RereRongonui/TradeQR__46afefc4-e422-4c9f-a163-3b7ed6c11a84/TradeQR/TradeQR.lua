@@ -4,14 +4,30 @@ local function OnPlayerActivated()
     TradeQR.saleQueue:PruneSeen(GetTimeStamp())
     TradeQR.saleWatcher:Start()
     TradeQR.listingWatcher:Start()
+    TradeQR.activityTracker:Start()
     TradeQR.saleScreen:StartAutoShow()
 end
 
 -- "/tradeqr" opens the screen, "/tradeqr diag" prints the watcher state, "/tradeqr scan" polls now,
--- "/tradeqr trader" queues the guild traders hired this week.
+-- "/tradeqr trader" queues the guild traders hired this week,
+-- "/tradeqr ripristina [n]" puts back the last n records marked as done (all the remembered ones without n).
+local function RestoreRecentlyDone(countText)
+    local count = tonumber(countText) or TradeQR.saleQueue:GetRecentlyDoneCount()
+    local restored = TradeQR.saleQueue:RestoreRecentlyDone(count)
+    if restored == 0 then
+        d(GetString(TRADEQR_CHAT_NOTHING_TO_RESTORE))
+        return
+    end
+    d(zo_strformat(GetString(TRADEQR_CHAT_RESTORED), restored))
+    TradeQR.saleScreen:Show()
+end
+
 local function OnSlashCommand(arguments)
-    local command = string.lower(string.match(arguments or "", "^%s*(.-)%s*$"))
-    if command == "diag" then
+    local text = string.lower(string.match(arguments or "", "^%s*(.-)%s*$"))
+    local command, parameter = string.match(text, "^(%S*)%s*(.-)$")
+    if command == "ripristina" then
+        RestoreRecentlyDone(parameter)
+    elseif command == "diag" then
         TradeQR.diagnostics:Print()
     elseif command == "scan" then
         TradeQR.saleWatcher:PollAllGuilds()
@@ -40,7 +56,8 @@ local function OnAddOnLoaded(_, addonName)
     TradeQR.saleWatcher = TradeQR.SaleWatcher:New(savedVars, TradeQR.saleQueue)
     TradeQR.listingWatcher = TradeQR.ListingWatcher:New(savedVars, TradeQR.saleQueue)
     TradeQR.traderReporter = TradeQR.TraderReporter:New(TradeQR.saleQueue)
-    TradeQR.saleScreen = TradeQR.SaleScreen:New(TradeQR.saleQueue, salePayload, savedVars)
+    TradeQR.activityTracker = TradeQR.PlayerActivityTracker:New()
+    TradeQR.saleScreen = TradeQR.SaleScreen:New(TradeQR.saleQueue, salePayload, savedVars, TradeQR.activityTracker)
     TradeQR.diagnostics = TradeQR.Diagnostics:New(TradeQR.saleWatcher, TradeQR.listingWatcher, TradeQR.saleQueue, savedVars)
 
     SLASH_COMMANDS["/tradeqr"] = OnSlashCommand

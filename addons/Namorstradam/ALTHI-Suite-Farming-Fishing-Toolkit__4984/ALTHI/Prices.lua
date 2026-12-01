@@ -6,6 +6,7 @@ local function Number(value, zeroAllowed)
         return value
     end
 end
+-- Optional external price providers may fail; the native fallback below is called directly.
 local function Safe(method, ...)
     if type(method) ~= "function" then return nil end
     local ok, value = pcall(method, ...)
@@ -55,7 +56,7 @@ function A:GrossPrice(id)
         end
     end
     if price == nil then
-        price = Number(Safe(GetItemLinkValue, link, false), true)
+        price = Number(GetItemLinkValue(link, false), true)
         if price ~= nil then source = L("NPC_VENDOR_PRICE_FALLBACK") end
     end
     source = source or L("NO_PRICE_AVAILABLE")

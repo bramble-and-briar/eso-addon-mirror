@@ -4,9 +4,9 @@ local Tracker = ZeraUI.Tracker
 local A = { slots = {}, nativeAlpha = {}, nativeAlphaWatch = {}, nativeAlphaCount = 0, nativeWatchCount = 0, animated = {}, animCount = 0, procSlots={}, procCount = 0, loopSlots={}, loopCount = 0, loopExits={}, loopExitCount = 0, pressAnims={}, pressCount = 0, togglePulses={}, togglePulseCount = 0, iconTransitions={}, iconTransCount = 0, fillSlots={}, fillCount = 0, lastSynergy = nil, hotkeys = {}, hudVisualGen = 0 }
 local TWO_PI = 2 * math.pi
 local GOLD_LOOP_UV = {}
-for f=0,31 do
-    local col,row=f%8,math.floor(f/8)
-    GOLD_LOOP_UV[f]={col/8,(col+1)/8,row/4,(row+1)/4}
+for f=0,127 do
+    local col,row=f%16,math.floor(f/16)
+    GOLD_LOOP_UV[f]={col/16,(col+1)/16,row/8,(row+1)/8}
 end
 local function mapSet(tbl,key,val,field)
     local had=tbl[key]~=nil
@@ -198,6 +198,7 @@ local function syncSlotOptions(s)
     s.optLoopInactive=A:SkillOption(s,"loopInactive")
     s.optExpiryLoop=A:SkillOption(s,"expiryLoop")
     s.optLoopSeconds=A:SkillOption(s,"loopSeconds")
+    s.optLoopAfter=A:SkillOption(s,"loopAfterSeconds") or 0
     s.optStackLoop=A:SkillOption(s,"stackLoop")
     s.optLoopStacks=A:SkillOption(s,"loopStacks")
 end
@@ -1009,10 +1010,11 @@ local function clearEmptySlot(self,s)
     mapSet(self.fillSlots,s,nil,"fillCount")
     s.isCharge=false
     setStack(s,0)
-    self:SetToggle(s,false); self:SetProc(s,false); self:SetGoldLoop(s,false)
+    self:SetToggle(s,false); self:SetProc(s,false); self:SetGoldLoop(s,false); s.loopExpireUntil=nil
     self:ShowTargetCount(s,""); s.lastTargetCountVal=0
     if s.auxCount or s.landslideLabel then self:AuxiliaryCount(s,nil) end
     if s.passiveBadges then self:ShowPassiveBadges(s,nil,nil,nil,nil,nil) end
+    s.expiryActive[1]=nil
     for idx=2,3 do
         local lbl=s.extraTimers[idx]
         if lbl.vabVisible~=false then labelHidden(lbl,true); lbl.vabVisible=false end
@@ -1028,6 +1030,7 @@ function A:ResetExpiryState()
         -- State events may have arrived while the custom HUD was hidden.
         slot.appearanceDirty=true
         slot.expiryActive={}
+        slot.loopExpireUntil=nil
         slot.timerTenth=nil
         slot.whipTimerKind=nil
         slot.hideWhenAnimDone=nil
@@ -1300,8 +1303,7 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
     local swapGuard=self.swapPending and now<self.swapPending.untilTime
     local stable=category==self.active and not swapGuard and slotMatches(s,slot,category,sample)
     if s.focusRequired then
-        local count=self.tracker:GetStack(s,now)
-        if count==nil then count=stable and self:ReadNativeStack(s,slot,category,now) or s.nativeStack or 0 end
+        local count=self.tracker:GetStack(s,now) or 0
         if count<s.focusRequired then return true,"STACKS" end
         -- Inactive bar: a fixed look; the reticle
         -- never darkens it (no flicker while sweeping between enemies).
@@ -1511,11 +1513,12 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
         self:CacheSkillDuration(s)
         if changed then
             if oldKey~=s.abilityKey or oldCategory~=category then
-                local oldNative,oldDisplay=s.nativeStack or 0,s.displayedStack or 0
-                s.replacedStackUntil=(oldNative>0 or oldDisplay>0) and GetFrameTimeMilliseconds()+650 or nil
                 setStack(s,0)
+                self:SetGoldLoop(s,false)
             end
-            s.nativeTimer=nil; s.nativeStack=nil; clearFlash(s); s.lastPress=nil; s.lastCastEvent=nil
+            s.expiryActive[1]=nil; s.expiryActive[2]=nil; s.expiryActive[3]=nil
+            s.loopExpireUntil=nil
+            s.nativeTimer=nil; clearFlash(s); s.lastPress=nil; s.lastCastEvent=nil
             s.whipTimerKind=nil
         elseif oldCategory~=category then
             s.nativeTimer=nil
@@ -1671,7 +1674,7 @@ function A:RefreshSlots(deferBindings,snapshot)
                     if self:RefreshSlot(s,i,category,forceBind,settled,verifyList and not marked,raw) then bindingsUpdated=true
                     elseif modifierDirty then self:CacheSkillDuration(s) end
                 end
-            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
+            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; s.loopExpireUntil=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
         end
         local state=self.slots[row][6]
         if category then
@@ -1917,19 +1920,10 @@ function A:ReadNativeTimer(s,slot,category,now)
     return readNativeCached(self,s,slot,category,now,true)
 end
 
-function A:ReadNativeStack(s,slot,category,now)
-    if self.swapTimerUntil and now<self.swapTimerUntil then return s.nativeStack or 0 end
-    local value=GetActionSlotEffectStackCount(slot,category) or 0
-    if s.replacedStackUntil then
-        -- Ignore outgoing positive counts during the short binding grace.
-        -- A newly equipped skill can already have stacks and may never
-        -- produce zero, so do not wait for zero indefinitely.
-        if value>0 and now<s.replacedStackUntil then return 0 end
-        s.replacedStackUntil=nil
-    end
-    s.nativeStack=value
-    return s.nativeStack
-end
+-- Unowned GetActionSlotEffectStackCount is intentionally not polled here:
+-- ESO can retain an outgoing skill's stack count on a physical slot after
+-- automatic build swaps. Curated stack skills read Tracker:GetStack, and
+-- Power Lash (20824) reads strictly bound-gated ObservePowerLashSlot.
 
 -- Slow recovery polls cover login, UI loading and missed events. Event-driven
 -- clients otherwise avoid polling power/cost/inventory at the timer rate.
@@ -3059,12 +3053,16 @@ function A:UpdateSkillTimers(now,active)
                 if mode then whipLeft,whipDuration,whipEstimated,whipKind=bl,bd,be,mode=="active" and "balance" or "immune" end
             end
             local remain,duration,stack,estimated,nativeRead
+            local targetFollowed=false
             -- Your debuff timers follow the enemy you are looking at.
             if follow and s.followTargetEligible and not whipKind and not exhaustingChannel then
-                local fl,fd=tracker:TargetTimer(s,now)
+                local fl,fd,fst=tracker:TargetTimer(s,now)
                 if fl~=nil then
                     remain,duration,estimated,nativeRead=fl,fd,false,false
-                    if s.hasTrackerPrimary and not (s.suppressStack or s.stackEffect~=nil or s.chargeId or s.shieldCharges or s.targetStackEffect or s.phaseStack) then
+                    targetFollowed=true
+                    if s.stackEffect and s.track and s.track[1] and s.track[1].effect==s.stackEffect then
+                        stack=fst or 0
+                    elseif s.hasTrackerPrimary and not (s.suppressStack or s.stackEffect~=nil or s.chargeId or s.shieldCharges or s.targetStackEffect or s.phaseStack) then
                         local _,_,st=tracker:Get(s,now)
                         stack=st
                     end
@@ -3115,15 +3113,14 @@ function A:UpdateSkillTimers(now,active)
                 end
                 if charge~=nil then stack=charge; s.isCharge=true
                 else
-                    local trackedStack
-                    if s.stackEffect then trackedStack=tracker:GetStack(s,now) end
-                    if trackedStack~=nil then stack=trackedStack
-                    else
-                        -- A duration effect's stackCount may be zero even while
-                        -- the actual slot has stacks; preserve the independent counter.
-                        local nativeStack=self:ReadNativeStack(s,slot,cat,now)
-                        stack=nativeStack>0 and nativeStack or (stack or 0)
-                    end
+                    -- Never fall back to unowned GetActionSlotEffectStackCount: ESO can
+                    -- retain an outgoing skill's stack count on a physical slot across
+                    -- automatic build swaps (both stack->stackless and stack->stack).
+                    if s.stackEffect then
+                        if not (targetFollowed and s.track and s.track[1] and s.track[1].effect==s.stackEffect) then
+                            stack=tracker:GetStack(s,now) or 0
+                        end
+                    else stack=stack or 0 end
                 end
             end
             if cat==active and s.stackEffect and not s.focusRequired and self.settings.showUnavailable then
@@ -3231,8 +3228,21 @@ function A:UpdateSkillTimers(now,active)
             -- A phase chain warns for its last phase, not each promotion.
             local loopT=s.chain and seconds(tracker:ChainRemaining(s,now)) or t
             local fragReady=s.fragProc and procActive or false
-            local loop=false
-            if cfg.animations and not toggled and not s.unavailable and not s.iconHidden and not s.noExpiryGlow
+            if loopT>0 or toggled or s.unavailable or s.iconHidden or not cfg.animations then
+                s.loopExpireUntil=nil
+            elseif expired and self.updating and not self.preview and not s.noExpiryGlow
+                and s.toggleGroup~="banner" and not s.focusRequired and not s.stackReadyAt
+                and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown" then
+                syncSlotOptions(s)
+                local after=s.optExpiryLoop and (s.optLoopAfter or 0) or 0
+                if after>0 then s.loopExpireUntil=now+after*1000 end
+            elseif s.loopExpireUntil and now>=s.loopExpireUntil then
+                s.loopExpireUntil=nil
+            end
+            if s.loopExpireUntil then syncSlotOptions(s) end
+            local loopAfter=s.loopExpireUntil~=nil and now<s.loopExpireUntil and s.optExpiryLoop and (s.optLoopAfter or 0)>0 and (cat==active or s.optLoopInactive) or false
+            local loop=loopAfter
+            if not loop and cfg.animations and not toggled and not s.unavailable and not s.iconHidden and not s.noExpiryGlow
                 and s.toggleGroup~="banner" and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown"
                 and (loopT>0 or stack>0 or whipKind=="charges" or fragReady) then
                 loop=self:SkillLoopReady(s,stack,loopT,nw,whipKind,cat,active,fragReady)
@@ -3664,8 +3674,8 @@ function A:Render(now)
                 -- Phase 3 (142 ms+): steady crisp champagne-gold loop locks on at slam impact.
                 if elapsed>=142 then
                     if not slot.goldLoopShown then slot.goldLoop:SetHidden(false); slot.goldLoopShown=true end
-                    local frame=math.floor((elapsed%breathDenom)*32/breathDenom)
-                    if frame>31 then frame=31 end
+                    local frame=math.floor((elapsed%breathDenom)*128/breathDenom)
+                    if frame>127 then frame=127 end
                     if slot.loopFrame~=frame then
                         local uv=GOLD_LOOP_UV[frame]
                         slot.goldLoop:SetTextureCoords(uv[1],uv[2],uv[3],uv[4])
@@ -3683,8 +3693,8 @@ function A:Render(now)
                     slot.loopEntryDone=true; slot.loopAlpha=nil
                 end
             else
-                local frame=math.floor((elapsed%breathDenom)*32/breathDenom)
-                if frame>31 then frame=31 end
+                local frame=math.floor((elapsed%breathDenom)*128/breathDenom)
+                if frame>127 then frame=127 end
                 if slot.loopFrame~=frame then
                     local uv=GOLD_LOOP_UV[frame]
                     slot.goldLoop:SetTextureCoords(uv[1],uv[2],uv[3],uv[4])

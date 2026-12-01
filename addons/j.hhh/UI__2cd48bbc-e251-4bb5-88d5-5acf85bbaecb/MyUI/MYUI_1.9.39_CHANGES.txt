@@ -1,0 +1,6 @@
+MyUI 1.9.39
+- Basegame native player attribute bars fixed to 270 UI units (health, magicka, stamina).
+- Removed adjustable basegame attribute width slider.
+- Native fill width capped from current right/left on-screen edges to stop right overflow, with 4 UI units right padding.
+- Targetframe and Move UI behavior unchanged from v1.9.38 (targetframe code from v1.9.34).
+- Not verified inside ESO/PS5; test in game.

@@ -137,15 +137,13 @@ function A:Initialize()
             end)
         end
     end
-    if ZO_PreHook then
-        for _,name in ipairs({'TakeMailAttachedMoney','TakeMailAttachments'}) do
-            if type(_G[name])=='function' then ZO_PreHook(name,function(id) self:GoldSnapshotMail(id); return false end) end
-        end
-        if TakeAllMailAttachmentsInCategory and GetNumMailItemsByCategory and GetMailIdByIndex then
-            ZO_PreHook('TakeAllMailAttachmentsInCategory',function(category)
-                for index=1,GetNumMailItemsByCategory(category) do self:GoldSnapshotMail(GetMailIdByIndex(category,index)) end
-                return false
-            end)
-        end
+    for _,name in ipairs({'TakeMailAttachedMoney','TakeMailAttachments'}) do
+        if type(_G[name])=='function' then ZO_PreHook(name,function(id) self:GoldSnapshotMail(id); return false end) end
+    end
+    if TakeAllMailAttachmentsInCategory and GetNumMailItemsByCategory and GetMailIdByIndex then
+        ZO_PreHook('TakeAllMailAttachmentsInCategory',function(category)
+            for index=1,GetNumMailItemsByCategory(category) do self:GoldSnapshotMail(GetMailIdByIndex(category,index)) end
+            return false
+        end)
     end
 end

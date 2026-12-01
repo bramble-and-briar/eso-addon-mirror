@@ -1,0 +1,76 @@
+## Title: |cD65AD6All In One|r
+## Author: user|c4F81BD5|r|cC2AA496|r|cDE5B4E2|r
+## Version: 16.2
+## APIVersion: 101048 101049 101050 101051
+## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
+## DependsOn: LibUser562>=26
+## OptionalDependsOn: LibRadialMenu AutoConsume VerticalBuffsDebuffs
+
+AllinOne.xml
+AllinOne.lua
+HUD/Trackers.lua
+HUD/BuffsDebuffs/BuffsDebuffs.lua
+HUD/BuffsDebuffs/Display.lua
+HUD/BuffsDebuffs/Settings.lua
+Social/GuildLoop/GuildLoop.lua
+Social/GuildLoop/Favorites.lua
+Social/GuildLoop/Dropdown.lua
+Social/TitleLoop/TitleLoop.lua
+Social/TitleLoop/Favorites.lua
+Social/TitleLoop/Dropdown.lua
+Social/ChatTravel.lua
+Items/Loot.lua
+Antiquities/Antiquities.lua
+Antiquities/LeadReminder.lua
+Antiquities/AntiquarianEye.lua
+Antiquities/LeadList.lua
+ActionBar/Config.lua
+ActionBar/Layout.lua
+ActionBar/Updates.lua
+ActionBar/Food.lua
+ActionBar/Visibility.lua
+ActionBar/Settings.lua
+ActionBar/ActionBar.lua
+Gear/Gear.lua
+Gear/Equipped.lua
+Gear/Maintenance.lua
+Builds/Builds.lua
+Builds/Snapshot.lua
+Builds/Loading.lua
+Builds/Overview/Overview.lua
+Builds/Overview/Navigation.lua
+Builds/SharedBuilds.lua
+HUD/Streamer.lua
+HUD/FPSPing.lua
+Group/Meter/Meter.lua
+Group/Meter/Panel.lua
+Group/Meter/Fights.lua
+Group/Meter/Settings.lua
+Group/GroupShare.lua
+Group/GroupFrames/GroupFrames.lua
+Group/GroupFrames/Frames.lua
+Group/GroupFrames/Panel.lua
+Group/GroupFrames/Settings.lua
+Social/FriendsStatus.lua
+Group/Group.lua
+Group/TrialTimer.lua
+Group/GroupFinder/GroupFinder.lua
+Group/GroupFinder/Scan.lua
+Group/GroupFinder/Panel.lua
+Group/GroupFinder/Settings.lua
+QualityOfLife/QualityOfLife.lua
+QualityOfLife/Confirmations.lua
+QualityOfLife/Mounts.lua
+QualityOfLife/AutoClaim.lua
+QualityOfLife/LuaErrors.lua
+QualityOfLife/AutoConsume/AutoConsume.lua
+QualityOfLife/AutoConsume/BuffIcons.lua
+QualityOfLife/AutoConsume/Settings.lua
+HUD/QuestTracker.lua
+Group/AutoReadyCheck.lua
+Items/DoNotLearn.lua
+Items/MissingItems.lua
+Items/Knowledge.lua
+QualityOfLife/InstantConfirm.lua
+Items/Items.lua
+WhatsNew.lua

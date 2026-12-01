@@ -1,9 +1,9 @@
 ## Title: CombatBar
-## Author: Bucketmore (ベース: Fancy Action Bar+ v2.19.9 / Incanus, dack_janiels, nogetrandom, andy.s)
+## Author: Bucketmore
 ## Description: Fancy Action Bar+ v2.19.9 をベースにした日本語版・軽量化版アクションバーアドオン。
-## Version: 3.0.8
+## Version: 3.1.0
 ## APIVersion: 101050
-## AddOnVersion: 30008
+## AddOnVersion: 30100
 ## SavedVariables: CombatBarSV
 ## PCDependsOn: LibAddonMenu-2.0>=40
 ## ConsoleDependsOn: LibAddonMenu-2.0>=40

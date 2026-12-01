@@ -66,11 +66,9 @@ function A:WaymarkRoot()
         root:SetAnchorFill(GuiRoot); root:SetMouseEnabled(false)
         root:SetDrawTier(DT_LOW); root:SetDrawLayer(DL_BACKGROUND); root:SetDrawLevel(0)
         root:SetHidden(false); self.waymarkRoot=root
-        if ZO_SimpleSceneFragment and HUD_SCENE and HUD_UI_SCENE then
-            self.waymarkFragment=ZO_SimpleSceneFragment:New(root)
-            HUD_SCENE:AddFragment(self.waymarkFragment)
-            HUD_UI_SCENE:AddFragment(self.waymarkFragment)
-        end
+        self.waymarkFragment=ZO_SimpleSceneFragment:New(root)
+        HUD_SCENE:AddFragment(self.waymarkFragment)
+        HUD_UI_SCENE:AddFragment(self.waymarkFragment)
     end
     return self.waymarkRoot
 end

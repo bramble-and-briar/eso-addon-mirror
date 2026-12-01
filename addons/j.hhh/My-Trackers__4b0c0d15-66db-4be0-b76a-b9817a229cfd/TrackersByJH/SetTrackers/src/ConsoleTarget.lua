@@ -1,5 +1,6 @@
--- PS5 seven-tracker build: only these trackers are present in JHSetTrackers.Data.Sets.
+-- All integrated set trackers.
 JHSetTrackers.ConsoleTargets = {
+  "Turning Tide",
   "Arkasis's Genius",
   "Sul-Xan's Torment",
   "Slivers of the Null Arca",
@@ -18,5 +19,15 @@ JHSetTrackers.ConsoleTargets = {
   "Rush of Agony",
   "Whorl of the Depths",
   "Wrath of Elements",
+  "Zaan",
+  "Spaulder of Ruin",
+  "Highland Sentinel",
+  "Powerful Assault",
+  "Master Architect",
+  "War Machine",
+  "Void Bash",
+  "Archdruid Devyric",
+  "Spectral Cloak",
+  "Vestment of Olorime",
 }
 JHSetTrackers.ConsoleTarget = JHSetTrackers.ConsoleTargets[1]

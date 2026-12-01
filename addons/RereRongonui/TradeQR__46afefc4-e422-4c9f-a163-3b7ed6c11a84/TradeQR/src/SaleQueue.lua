@@ -24,10 +24,8 @@ end
 -- For records asked for on demand (guild traders): no seen-id check, so the command can show them again,
 -- but never twice in the queue at the same time.
 function SaleQueue:AddUnlessPending(record)
-    for _, pending in ipairs(self.savedVars.pendingSales) do
-        if pending.eventId == record.eventId then
-            return false
-        end
+    if self:IsPending(record.eventId) then
+        return false
     end
     table.insert(self.savedVars.pendingSales, record)
     table.sort(self.savedVars.pendingSales, function(a, b) return a.timestamp < b.timestamp end)
@@ -48,6 +46,52 @@ function SaleQueue:RemoveFirst()
         table.remove(self.savedVars.pendingSales, 1)
         self:FireCallbacks("Changed")
     end
+end
+
+-- "Registrata": the first record leaves the queue but is remembered, so "/tradeqr ripristina" can bring it back.
+function SaleQueue:MarkFirstDone()
+    local record = self:GetFirst()
+    if not record then
+        return
+    end
+    local recentlyDone = self.savedVars.recentlyDone
+    table.insert(recentlyDone, record)
+    while #recentlyDone > self.savedVars.recentlyDoneMax do
+        table.remove(recentlyDone, 1)
+    end
+    self:RemoveFirst()
+end
+
+function SaleQueue:GetRecentlyDoneCount()
+    return #self.savedVars.recentlyDone
+end
+
+-- Puts the last `count` records marked as done back in the queue (newest first out of the done list).
+-- Returns how many were restored. The ESO Helper API ignores records it already has, so scanning one twice is harmless.
+function SaleQueue:RestoreRecentlyDone(count)
+    local recentlyDone = self.savedVars.recentlyDone
+    local restored = 0
+    while restored < count and #recentlyDone > 0 do
+        local record = table.remove(recentlyDone)
+        if not self:IsPending(record.eventId) then
+            table.insert(self.savedVars.pendingSales, record)
+        end
+        restored = restored + 1
+    end
+    if restored > 0 then
+        table.sort(self.savedVars.pendingSales, function(a, b) return a.timestamp < b.timestamp end)
+        self:FireCallbacks("Changed")
+    end
+    return restored
+end
+
+function SaleQueue:IsPending(eventId)
+    for _, pending in ipairs(self.savedVars.pendingSales) do
+        if pending.eventId == eventId then
+            return true
+        end
+    end
+    return false
 end
 
 function SaleQueue:MoveFirstToEnd()

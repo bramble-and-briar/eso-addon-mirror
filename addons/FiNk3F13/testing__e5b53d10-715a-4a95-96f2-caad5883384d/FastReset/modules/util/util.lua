@@ -45,7 +45,7 @@ end
 
 function FastReset.util.getUltimateTarget()
     local current,cost,maximum=FastReset.util.getUltimateCost()
-    local needed=FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate and maximum or cost
+    local needed=FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate and math.min(maximum,400) or cost
     -- Empty slots or a loading screen must never count as a full ultimate pool.
     if type(current)~='number' or type(needed)~='number' or needed<=0 then
         return current,nil

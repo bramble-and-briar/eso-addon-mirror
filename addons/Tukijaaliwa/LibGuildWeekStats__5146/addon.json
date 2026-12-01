@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Tukijaaliwa/LibGuildWeekStats__5146",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Tukijaaliwa",
+  "canonical_id": "esoui:5146",
+  "category_id": "53",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5146",
+  "deleted": false,
+  "directories": [
+    "LibGuildWeekStats"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5146/",
+  "fingerprint": "c519de5f16d40dffbc37cc6376d9aa82d0c4b3cbe35094f55c43a43e8024d750",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5146",
+  "source_url": "https://www.esoui.com/downloads/info5146-LibGuildWeekStats.html",
+  "stats": {
+    "downloads": 28,
+    "favorites": 0,
+    "monthly_downloads": 14
+  },
+  "title": "LibGuildWeekStats",
+  "updated_at": 1796138643000,
+  "version": "1.1.0"
+}

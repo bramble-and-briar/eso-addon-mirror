@@ -22,7 +22,7 @@
     "CrutchAlerts"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3137/",
-  "fingerprint": "f1875902bc910ebd253cb3f6f1f4d589f21d54182034de2d48b5c797a2b6253f",
+  "fingerprint": "a1c49e1e7e1749ff6b18c79ca64d0db8ced5c19c908dc7d3241c8eb9be057003",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw10631.png",
     "https://cdn-eso.mmoui.com/preview/pvw12589.png",
@@ -39,11 +39,11 @@
   "source_id": "3137",
   "source_url": "https://www.esoui.com/downloads/info3137-CrutchAlerts.html",
   "stats": {
-    "downloads": 1031684,
+    "downloads": 1039170,
     "favorites": 169,
-    "monthly_downloads": 15258
+    "monthly_downloads": 17440
   },
   "title": "CrutchAlerts",
-  "updated_at": 1795750161000,
-  "version": "2.29.0"
+  "updated_at": 1796078025000,
+  "version": "2.30.0"
 }

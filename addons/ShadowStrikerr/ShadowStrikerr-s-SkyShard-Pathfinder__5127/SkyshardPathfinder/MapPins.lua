@@ -4,7 +4,7 @@ local groups = {
     { name = "SkyshardPathfinderUncollectedPin", visibility = "showUncollected", color = "uncollectedColor", visible = false },
     { name = "SkyshardPathfinderCollectedPin", visibility = "showCollected", color = "collectedColor", visible = false, collected = true },
 }
-local manager
+local manager, pinSettings
 local listening = false
 local styles = { ESO = true, Chevron = true, Arrowhead = true, Shard = true,
     RingedDiamond = true, BeaconCrystal = true, DelveMarker = true }
@@ -15,28 +15,32 @@ end
 
 function addon.GetMapPinAppearance(settings, collected)
     if settings.mapIcon == "ESO" then
-        local texture = collected and "skyshard_complete.dds" or "skyshard_seen.dds"
-        return "EsoUI/Art/MapPins/" .. texture, 1, 1, 1
+        if not collected and _G.pinType_Skyshards then
+            return "/MapPins/textures/Skyshard_1.dds", 1, 1, 1, 1
+        end
+        local shade = collected and 1 or .18
+        -- Settings previews and map pins need different compensation for the native artwork.
+        return "/esoui/art/mappins/skyshard_complete.dds", shade, shade, shade, 1.5, 1.2
     end
     local color = collected and settings.collectedColor or settings.uncollectedColor
     local black = color[1] == 0 and color[2] == 0 and color[3] == 0
     local variant = black and "Uncollected" or "Collected"
     local texture = "SkyshardPathfinder/Pins/" .. settings.mapIcon .. variant .. ".dds"
-    if black then return texture, 1, 1, 1 end
-    return texture, unpack(color)
+    if black then return texture, 1, 1, 1, 1 end
+    return texture, color[1], color[2], color[3], 1
 end
 
 local function refreshGroup(group, settings)
-    local texture, r, g, b = addon.GetMapPinAppearance(settings, group.collected)
+    local texture, r, g, b, _, mapScale = addon.GetMapPinAppearance(settings, group.collected)
     group.texture = texture
     group.tint = ZO_ColorDef:New(r, g, b, 1)
     group.layout.level = settings.pinLayer
-    group.layout.size = settings.pinSize
+    group.layout.size = math.floor(settings.pinSize * (mapScale or 1) + .5)
     manager:RefreshCustomPins(group.id)
 end
 
 function addon.RefreshMapPins(settings, colorKey)
-    if not manager or settings.arrowsOnly then return end
+    if not manager or settings.collapsed or settings.arrowsOnly then return end
     for _, group in ipairs(groups) do
         if settings[group.visibility] and (not colorKey or group.color == colorKey) then
             refreshGroup(group, settings)
@@ -74,7 +78,7 @@ function addon.UpdateMapPinVisibility(settings)
     local mapChanged = mapId ~= lastMapId or mapContent ~= lastMapContent
     lastMapId, lastMapContent = mapId, mapContent
     for _, group in ipairs(groups) do
-        local visible = not settings.arrowsOnly and settings[group.visibility]
+        local visible = not settings.collapsed and not settings.arrowsOnly and settings[group.visibility]
         local changed = group.visible ~= visible
         if changed then
             group.visible = visible
@@ -89,7 +93,7 @@ function addon.UpdateMapPinVisibility(settings)
             end
         end
     end
-    local shouldListen = not settings.arrowsOnly and (settings.showUncollected == true or settings.showCollected == true)
+    local shouldListen = not settings.collapsed and not settings.arrowsOnly and (settings.showUncollected == true or settings.showCollected == true)
     if listening == shouldListen then return end
     listening = shouldListen
     if shouldListen then
@@ -176,33 +180,56 @@ local function getTargetTag(pin)
     return getCompatibleShardId(tag)
 end
 
+local function selectPin(pin, selection)
+    local id, tag = getTargetTag(pin)
+    if not id or pinSettings.collapsed then return end
+    local zoneIndex = GetCurrentMapZoneIndex()
+    if not tag and pin.GetNormalizedPosition then
+        addon.RememberDelvePin(id, pin:GetNormalizedPosition())
+    end
+    local entrance = tag and tag.entrance
+    if not tag and zoneIndex and zoneIndex > 0 then entrance = addon.GetShardEntrances(zoneIndex)[id] end
+    selection(id, addon.GetShardCollectionStatus(id) == true, entrance, zoneIndex)
+end
+
 local followAction = {
     name = "SkyShard Pathfinder - Set SkyShard target",
-    show = function(pin) return getTargetTag(pin) ~= nil end,
+    show = function(pin) return not pinSettings.collapsed and getTargetTag(pin) ~= nil end,
     duplicates = function(pin, otherPin)
         return getTargetTag(pin) == getTargetTag(otherPin)
     end,
     callback = function(pin)
-        local id, tag = getTargetTag(pin)
-        if not id then return end
-        if addon.IsFollowingShard(id) then
-            addon.ClearSelectedShard()
-            return
-        end
-        local zoneIndex = GetCurrentMapZoneIndex()
-        if not tag and pin.GetNormalizedPosition then
-            addon.RememberDelvePin(id, pin:GetNormalizedPosition())
-        end
-        local entrance = tag and tag.entrance
-        if not tag and zoneIndex and zoneIndex > 0 then entrance = addon.GetShardEntrances(zoneIndex)[id] end
-        addon.FollowShard(id, addon.GetShardCollectionStatus(id) == true, entrance, zoneIndex)
+        if pinSettings.collapsed then return end
+        selectPin(pin, addon.SelectShardFromMap)
+    end,
+}
+local privateAction = {
+    name = "SkyShard Pathfinder - Follow privately",
+    show = followAction.show,
+    duplicates = followAction.duplicates,
+    callback = function(pin) selectPin(pin, addon.FollowShard) end,
+}
+local shareAction = {
+    name = "SkyShard Pathfinder - Share group rally",
+    show = function(pin) return addon.CanShareShard(getTargetTag(pin)) end,
+    duplicates = followAction.duplicates,
+    callback = function(pin) selectPin(pin, addon.ShareShard) end,
+}
+
+local rallyMenu = {
+    show = followAction.show,
+    duplicates = followAction.duplicates,
+    GetDynamicHandlers = function(pin)
+        local choices = { privateAction }
+        if shareAction.show(pin) then choices[#choices + 1] = shareAction end
+        return choices
     end,
 }
 
-local function registerWorldMapClick()
+local function registerWorldMapClick(settings)
     if not ZO_WorldMap_MouseUp or not manager.GetCurrentMouseOverPins then return end
     ZO_PreHook(_G, "ZO_WorldMap_MouseUp", function(_, button, upInside)
-        if button ~= MOUSE_BUTTON_INDEX_LEFT or not upInside or IsInGamepadPreferredMode()
+        if settings.collapsed or button ~= MOUSE_BUTTON_INDEX_LEFT or not upInside or IsInGamepadPreferredMode()
             or IsControlKeyDown() or IsShiftKeyDown() or IsAltKeyDown() then return end
         local mouseX, mouseY = GetUIMousePosition()
         local mapX, mapY = NormalizeMousePositionToControl(ZO_WorldMapContainer)
@@ -272,24 +299,28 @@ local function registerGroup(group, settings)
     if left then
         left[group.id] = { followAction }
     end
+    local right = clickHandlers and clickHandlers[MOUSE_BUTTON_INDEX_RIGHT]
+    if right then right[group.id] = { rallyMenu } end
 end
 
 function addon.RegisterCompatiblePinClicks()
     local clickHandlers = ZO_MapPin and ZO_MapPin.PIN_CLICK_HANDLERS
-    local left = clickHandlers and clickHandlers[MOUSE_BUTTON_INDEX_LEFT]
-    if not left then return end
+    if not clickHandlers then return end
+    local function register(button, id, action)
+        local handlers = clickHandlers[button]
+        if not handlers then return end
+        local actions = handlers[id] or {}
+        for _, existing in ipairs(actions) do
+            if existing == action then return end
+        end
+        actions[#actions + 1] = action
+        handlers[id] = actions
+    end
     for _, name in ipairs({ "pinType_Skyshards", "pinType_Skyshards_done" }) do
         local id = _G[name]
         if id then
-            local actions = left[id] or {}
-            local registered = false
-            for _, action in ipairs(actions) do
-                if action == followAction then registered = true end
-            end
-            if not registered then
-                actions[#actions + 1] = followAction
-                left[id] = actions
-            end
+            register(MOUSE_BUTTON_INDEX_LEFT, id, followAction)
+            register(MOUSE_BUTTON_INDEX_RIGHT, id, rallyMenu)
         end
     end
 end
@@ -316,7 +347,7 @@ local function watchCompatibleShardPins(settings)
             end
         end
         local collected = addon.GetShardCollectionStatus(id)
-        if collected ~= nil and not settings.arrowsOnly then
+        if collected ~= nil and not settings.collapsed and not settings.arrowsOnly then
             local group = collected and groups[2] or groups[1]
             return settings[group.visibility] == true and manager:IsCustomPinEnabled(group.id)
         end
@@ -325,10 +356,11 @@ end
 
 function addon.RegisterMapPins(settings)
     if not styles[settings.mapIcon] then settings.mapIcon = "ESO" end
+    pinSettings = settings
     manager = ZO_WorldMap_GetPinManager()
     if not manager then return end
     for _, group in ipairs(groups) do registerGroup(group, settings) end
-    registerWorldMapClick()
+    registerWorldMapClick(settings)
     watchCompatibleShardPins(settings)
     addon.UpdateMapPinVisibility(settings)
 end

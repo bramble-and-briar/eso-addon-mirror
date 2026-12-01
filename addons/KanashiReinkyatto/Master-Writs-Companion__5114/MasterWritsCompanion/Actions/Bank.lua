@@ -1,12 +1,12 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
-MWC.Bank = {}
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+MasterWritsCompanion.Bank = {}
 
-local EVENT_NS = MWC.name .. "Bank"
+local EVENT_NS = MasterWritsCompanion.name .. "Bank"
 local POLL_MS = 50
 local MOVE_TIMEOUT_MS = 3000
 -- A completely full backpack blocks quest turn-in, so withdrawals always leave this many slots free.
-local FREE_SLOT_RESERVE = MWC.BAG_RESERVE
+local FREE_SLOT_RESERVE = MasterWritsCompanion.BAG_RESERVE
 local BANK_BAGS = { BAG_BANK, BAG_SUBSCRIBER_BANK }
 local ALL_BAGS = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }
 
@@ -87,13 +87,12 @@ end
 local function Finish(message)
   EVENT_MANAGER:UnregisterForUpdate(EVENT_NS)
   queue, stats = nil, nil
-  MWC.Activity.End(message)
-  MWC.Activity.Notify(message)
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.Activity.End(message)
+  MasterWritsCompanion.Activity.Notify(message)
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
--- What was moved, in what takes bag space: writs, item stacks (a count of items alone says nothing about slots)
--- and the bag's free slots before and after.
+-- What was moved (writs, item stacks) and the bag's free slots before and after.
 local function Summary()
   local text = string.format(L.MOVED_WRITS, stats.writs)
   if stats.items > 0 then
@@ -105,7 +104,7 @@ end
 local function Step()
   local move = queue[1]
   if not move then
-    MWC.Activity.Succeed()
+    MasterWritsCompanion.Activity.Succeed()
     Finish(Summary())
     return
   end
@@ -150,11 +149,11 @@ local function Step()
           stats.stacks = stats.stacks + 1
         end
       end
-      MWC.Activity.Progress(stats.total - #queue,
+      MasterWritsCompanion.Activity.Progress(stats.total - #queue,
         string.format(L.MOVING_PROGRESS, stats.writs, stats.items))
       Step()
     elseif not openBag then
-      -- Closed while the move was under way: said as it is, without waiting out the timeout.
+      -- Bank closed mid-move: reported at once.
       Finish(L.BANK_CLOSED_STOPPED .. Summary())
     elseif GetGameTimeMilliseconds() - started > MOVE_TIMEOUT_MS then
       Finish(L.MOVE_NOT_CONFIRMED)
@@ -165,10 +164,10 @@ end
 -- emptyMessage: printed when there is nothing to move (nil for a quiet automatic run).
 local function Start(moves, emptyMessage)
   if #moves == 0 then
-    if emptyMessage then MWC.Print("%s", emptyMessage) end
+    if emptyMessage then MasterWritsCompanion.Print("%s", emptyMessage) end
     return
   end
-  if not MWC.Activity.Begin(L.ACTIVITY_MOVING, #moves, function() Finish(L.MOVING_STOPPED .. Summary()) end) then return end
+  if not MasterWritsCompanion.Activity.Begin(L.ACTIVITY_MOVING, #moves, function() Finish(L.MOVING_STOPPED .. Summary()) end) then return end
   queue, stats = moves, { writs = 0, items = 0, stacks = 0, total = #moves,
     freeBefore = GetNumBagFreeSlots(BAG_BACKPACK) }
   Step()
@@ -176,15 +175,15 @@ end
 
 local function CanMove(needHouseChest)
   if queue then
-    MWC.Print(L.ALREADY_MOVING)
+    MasterWritsCompanion.Print(L.ALREADY_MOVING)
     return false
   end
   if needHouseChest and not IsHouseChestOpen() then
-    MWC.Print(L.OPEN_HOUSE_CHEST)
+    MasterWritsCompanion.Print(L.OPEN_HOUSE_CHEST)
     return false
   end
   if not needHouseChest and not IsPlayerBankOpen() then
-    MWC.Print(L.OPEN_BANK_FIRST)
+    MasterWritsCompanion.Print(L.OPEN_BANK_FIRST)
     return false
   end
   return true
@@ -192,15 +191,15 @@ end
 
 local function ExcludedWrits(bags)
   local writs = {}
-  for _, writ in ipairs(MWC.Writs.Scan(bags)) do
-    if MWC.Session.IsExcluded(writ.uid) then
+  for _, writ in ipairs(MasterWritsCompanion.Writs.Scan(bags)) do
+    if MasterWritsCompanion.Session.IsExcluded(writ.uid) then
       table.insert(writs, writ)
     end
   end
   return writs
 end
 
-function MWC.Bank.WithdrawExcluded()
+function MasterWritsCompanion.Bank.WithdrawExcluded()
   if not CanMove(false) then return end
   local free = GetNumBagFreeSlots(BAG_BACKPACK) - FREE_SLOT_RESERVE
   local moves = {}
@@ -212,13 +211,13 @@ function MWC.Bank.WithdrawExcluded()
 end
 
 -- Sealed writs stack to 200, so taking every stack costs only a few slots.
-function MWC.Bank.WithdrawSealed()
+function MasterWritsCompanion.Bank.WithdrawSealed()
   if not CanMove(false) then return end
   local free = GetNumBagFreeSlots(BAG_BACKPACK) - FREE_SLOT_RESERVE
   local moves = {}
   for _, bag in ipairs(BANK_BAGS) do
     for slot = 0, GetBagSize(bag) - 1 do
-      if #moves < free and MWC.Sealed.IsSealedSlot(bag, slot) then
+      if #moves < free and MasterWritsCompanion.Sealed.IsSealedSlot(bag, slot) then
         AddMove(moves, bag, slot, GetSlotStackSize(bag, slot), false, false)
       end
     end
@@ -227,7 +226,7 @@ function MWC.Bank.WithdrawSealed()
 end
 
 -- Every opened master writ in the backpack, of any craft.
-function MWC.Bank.DepositWrits()
+function MasterWritsCompanion.Bank.DepositWrits()
   if not CanMove(false) then return end
   local moves = {}
   for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
@@ -238,7 +237,7 @@ function MWC.Bank.DepositWrits()
   Start(moves, L.NO_MASTER_WRITS_IN_BAG)
 end
 
-function MWC.Bank.StoreExcludedInChest()
+function MasterWritsCompanion.Bank.StoreExcludedInChest()
   if not CanMove(true) then return end
   local moves = {}
   for _, writ in ipairs(ExcludedWrits({ BAG_BACKPACK })) do
@@ -256,39 +255,38 @@ local function ResultSpec(group)
     if not itemId then return nil end
     return {
       key = "food:" .. itemId,
-      matches = function(bag, slot) return GetItemId(bag, slot) == itemId and MWC.IsMine(bag, slot) end,
-      perWrit = writ.eventCount or MWC.Plan.ITEMS_PER_PROVISIONING_WRIT,
+      matches = function(bag, slot) return GetItemId(bag, slot) == itemId and MasterWritsCompanion.IsMine(bag, slot) end,
+      perWrit = writ.eventCount or MasterWritsCompanion.Plan.ITEMS_PER_PROVISIONING_WRIT,
       itemId = itemId,
     }
   elseif group.type == "alchemy" then
-    local key = MWC.Alchemy.IndexKey(group.isPoison, group.effectKey, group.nameKey)
+    local key = MasterWritsCompanion.Alchemy.IndexKey(group.isPoison, group.effectKey)
     return {
       key = key,
-      matches = function(bag, slot) return MWC.Alchemy.SlotIndexKey(bag, slot) == key end,
-      perWrit = MWC.Alchemy.ITEMS_PER_WRIT,
+      matches = function(bag, slot) return MasterWritsCompanion.Alchemy.SlotIndexKey(bag, slot) == key end,
+      perWrit = MasterWritsCompanion.Alchemy.ITEMS_PER_WRIT,
     }
   elseif group.type == "enchanting" and group.indexKey then
     local key = group.indexKey
     return {
       key = key,
-      matches = function(bag, slot) return MWC.Enchanting.SlotIndexKey(bag, slot) == key end,
-      perWrit = MWC.Enchanting.ITEMS_PER_WRIT,
-      stackSize = MWC.Enchanting.STACK_SIZE,
+      matches = function(bag, slot) return MasterWritsCompanion.Enchanting.SlotIndexKey(bag, slot) == key end,
+      perWrit = MasterWritsCompanion.Enchanting.ITEMS_PER_WRIT,
+      stackSize = MasterWritsCompanion.Enchanting.STACK_SIZE,
     }
   elseif group.indexKey then
     local key = group.indexKey
     return {
       key = key,
-      matches = function(bag, slot) return MWC.Gear.SlotIndexKey(bag, slot) == key end,
-      perWrit = MWC.Gear.ITEMS_PER_WRIT,
-      stackSize = MWC.Gear.STACK_SIZE,
+      matches = function(bag, slot) return MasterWritsCompanion.Gear.SlotIndexKey(bag, slot) == key end,
+      perWrit = MasterWritsCompanion.Gear.ITEMS_PER_WRIT,
+      stackSize = MasterWritsCompanion.Gear.STACK_SIZE,
     }
   end
 end
 
--- Writ groups that hand in the same crafted item (alchemy writs listing the same effects in another order)
--- share its stacks, so bank moves are worked out per item: { spec, keys = group keys, active, type, typeOrder }.
--- Groups whose item can't be recognised stay on their own, without a spec.
+-- Groups handing in the same item share its stacks, so bank moves are per item. Unrecognised items stay
+-- per group.
 local function Families(groups)
   local byKey, families = {}, {}
   for _, group in ipairs(groups) do
@@ -310,7 +308,7 @@ end
 local function QueuedWrits(writs, keys)
   local inBag, inBank = 0, {}
   for _, writ in ipairs(writs) do
-    if keys[writ.key] and not MWC.Session.IsExcluded(writ.uid) then
+    if keys[writ.key] and not MasterWritsCompanion.Session.IsExcluded(writ.uid) then
       if writ.bag == BAG_BACKPACK then
         inBag = inBag + 1
       else
@@ -345,10 +343,10 @@ end
 
 -- Moves every writ of these groups from the backpack to the bank, plus their crafted items, except the items
 -- their active quests still need for handing in.
-function MWC.Bank.Deposit(groups)
+function MasterWritsCompanion.Bank.Deposit(groups)
   if not CanMove(false) then return end
   local moves, keys = {}, KeySet(groups)
-  local bagWrits = MWC.Writs.Scan({ BAG_BACKPACK })
+  local bagWrits = MasterWritsCompanion.Writs.Scan({ BAG_BACKPACK })
   for _, writ in ipairs(bagWrits) do
     if keys[writ.key] then
       AddMove(moves, writ.bag, writ.slot, 1, true, true)
@@ -359,7 +357,7 @@ function MWC.Bank.Deposit(groups)
   for _, family in ipairs(Families(groups)) do
     if family.spec then deposited[family.spec.key] = true end
   end
-  for _, family in ipairs(Families(MWC.Plan.Build().groups)) do
+  for _, family in ipairs(Families(MasterWritsCompanion.Plan.Build().groups)) do
     if family.spec and deposited[family.spec.key] then
       local staying = {}
       for key in pairs(family.keys) do
@@ -386,7 +384,7 @@ local function PlanWithdrawFamily(moves, family, writs, free)
     local reservedSlots = 0
     for count = #inBank, 0, -1 do
       local missingInBag = math.max(0, (inBag + count) * spec.perWrit - haveBag)
-      local slots = count + MWC.Plan.SlotsFor(spec.itemId, missingInBag, spec.stackSize)
+      local slots = count + MasterWritsCompanion.Plan.SlotsFor(spec.itemId, missingInBag, spec.stackSize)
       if slots <= free then
         takeWrits, takeItems, reservedSlots = count, math.min(missingInBag, haveBank), slots
         break
@@ -411,9 +409,9 @@ local function PlanWithdrawFamily(moves, family, writs, free)
   return free
 end
 
-function MWC.Bank.Withdraw(groups)
+function MasterWritsCompanion.Bank.Withdraw(groups)
   if not CanMove(false) then return end
-  local writs = MWC.Writs.Scan(ALL_BAGS)
+  local writs = MasterWritsCompanion.Writs.Scan(ALL_BAGS)
   local free = GetNumBagFreeSlots(BAG_BACKPACK) - FREE_SLOT_RESERVE
   local moves = {}
   for _, family in ipairs(Families(groups)) do
@@ -425,17 +423,17 @@ end
 -- For turning in: only writs whose crafted items exist (in the bag or bank), with those items, as many as fit.
 -- Taken round-robin by craft, so every turn-in batch can start one quest for each craft.
 -- quiet: an automatic run (Autodelivery on opening the bank) says nothing when there is nothing to take.
-function MWC.Bank.WithdrawReady(quiet)
-  if quiet and (queue or not IsPlayerBankOpen() or MWC.Activity.Current()) then return end
+function MasterWritsCompanion.Bank.WithdrawReady(quiet)
+  if quiet and (queue or not IsPlayerBankOpen() or MasterWritsCompanion.Activity.Current()) then return end
   if not CanMove(false) then return end
-  local writs = MWC.Writs.Scan(ALL_BAGS)
+  local writs = MasterWritsCompanion.Writs.Scan(ALL_BAGS)
   local free = GetNumBagFreeSlots(BAG_BACKPACK) - FREE_SLOT_RESERVE
   local plans = {}
   local candidates = {}
   -- Holiday writs (Event checkbox on) come too, but only with the bag space master writs leave: their quests
   -- start one at a time, so master writs go first.
-  for _, group in ipairs(MWC.Plan.Build().groups) do
-    if group.selectedCount > 0 and not group.problem and (not group.event or MWC.sv.showEvent) then
+  for _, group in ipairs(MasterWritsCompanion.Plan.Build().groups) do
+    if group.selectedCount > 0 and not group.problem and (not group.event or MasterWritsCompanion.sv.showEvent) then
       table.insert(candidates, group)
     end
   end
@@ -464,7 +462,7 @@ function MWC.Bank.WithdrawReady(quiet)
 
   local function Cost(plan, count)
     local missing = math.max(0, (plan.inBag + count) * plan.spec.perWrit - plan.haveBag)
-    return count + MWC.Plan.SlotsFor(plan.spec.itemId, missing, plan.spec.stackSize), missing
+    return count + MasterWritsCompanion.Plan.SlotsFor(plan.spec.itemId, missing, plan.spec.stackSize), missing
   end
   table.sort(plans, function(a, b) return a.typeOrder < b.typeOrder end)
   -- First what the writs already in the bag (and active quests) lack, then new writs round-robin.
@@ -475,10 +473,8 @@ function MWC.Bank.WithdrawReady(quiet)
       plan.slots, plan.missing = slots, missing
     end
   end
-  -- Each round takes one writ per craft. Within a craft the cheapest writ comes first: one whose items are
-  -- already in the bag costs only its own slot, one whose items are in the bank costs their slots too, so a
-  -- tight bag holds as many ready writs as possible. Master writs first, then holiday writs with what is left, and
-  -- Imperial charity writs with what is left after those.
+  -- One writ per craft per round; within a craft the one needing the fewest bag slots first. Master writs
+  -- first, then holiday writs, Imperial charity writs last.
   local types = {}
   for _, plan in ipairs(plans) do
     if not types[plan.type] then
@@ -527,11 +523,11 @@ function MWC.Bank.WithdrawReady(quiet)
 end
 
 -- Crafted items in the bag beyond what the queued writs in the bag need (say, spare potions after turning in).
-function MWC.Bank.DepositLeftovers()
+function MasterWritsCompanion.Bank.DepositLeftovers()
   if not CanMove(false) then return end
-  local writs = MWC.Writs.Scan({ BAG_BACKPACK })
+  local writs = MasterWritsCompanion.Writs.Scan({ BAG_BACKPACK })
   local moves = {}
-  for _, family in ipairs(Families(MWC.Plan.Build().groups)) do
+  for _, family in ipairs(Families(MasterWritsCompanion.Plan.Build().groups)) do
     if family.spec then
       local inBag = QueuedWrits(writs, family.keys)
       DepositItems(moves, family.spec, (family.active + inBag) * family.spec.perWrit)
@@ -540,19 +536,19 @@ function MWC.Bank.DepositLeftovers()
   Start(moves, L.NO_LEFTOVERS)
 end
 
-MWC.Bank.IsPlayerBankOpen = IsPlayerBankOpen
-MWC.Bank.IsHouseChestOpen = IsHouseChestOpen
+MasterWritsCompanion.Bank.IsPlayerBankOpen = IsPlayerBankOpen
+MasterWritsCompanion.Bank.IsHouseChestOpen = IsHouseChestOpen
 
-function MWC.Bank.Init()
+function MasterWritsCompanion.Bank.Init()
   EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_OPEN_BANK, function(_, bankBag)
     openBag = bankBag
-    MWC.UI.OnBankStateChanged()
+    MasterWritsCompanion.UI.OnBankStateChanged()
   end)
   EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_CLOSE_BANK, function()
     openBag = nil
-    MWC.UI.OnBankStateChanged()
+    MasterWritsCompanion.UI.OnBankStateChanged()
     -- A bank problem (bank or bag full...) shown in red is over once the bank is left; a moment later, so an
     -- operation stopped by the closing has ended first.
-    zo_callLater(function() MWC.Activity.DismissIf(L.ACTIVITY_MOVING) end, 200)
+    zo_callLater(function() MasterWritsCompanion.Activity.DismissIf(L.ACTIVITY_MOVING) end, 200)
   end)
 end

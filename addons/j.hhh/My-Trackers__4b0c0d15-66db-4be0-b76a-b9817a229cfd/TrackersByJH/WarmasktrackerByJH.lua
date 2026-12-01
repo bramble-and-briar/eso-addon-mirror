@@ -114,14 +114,14 @@ local fontPaths = {
 }
 
 local function GetTimerFont()
-    local fontSize = tonumber(HWRSV.timerFontSize) or 32
+    local fontSize = math.max(12,math.floor((tonumber(HWRSV.timerFontSize) or 32)*(HWRSV.iconSize or 100)/100))
     local fontPath = fontPaths[HWRSV.textFont or "Univers67"]
     local outline = "soft-shadow-thin"
     return string.format("%s|%d|%s", fontPath, fontSize, outline)
 end
 
 local function GetTargetNameFont()
-    local fontSize = tonumber(HWRSV.targetFontSize) or 15
+    local fontSize = math.max(10,math.floor((tonumber(HWRSV.targetFontSize) or 15)*(HWRSV.iconSize or 100)/100))
     local fontPath = fontPaths[HWRSV.textFont or "Univers67"]
     local outline = "soft-shadow-thin"
     return string.format("%s|%d|%s", fontPath, fontSize, outline)
@@ -153,7 +153,8 @@ local function UpdateIconSize()
         
         warningIcon:SetDimensions(iconDimensions, iconDimensions)
         
-        warningTimer:SetAnchor(CENTER, reminderControl, CENTER, 0, iconDimensions/2 + 10)
+        warningTimer:SetFont(GetTimerFont())
+        if targetNameLabel then targetNameLabel:SetFont(GetTargetNameFont()) end
         warningTimer:ClearAnchors()
         if HWRSV.textRight then
                 warningTimer:SetAnchor(LEFT, warningIcon, RIGHT, 10, 0)

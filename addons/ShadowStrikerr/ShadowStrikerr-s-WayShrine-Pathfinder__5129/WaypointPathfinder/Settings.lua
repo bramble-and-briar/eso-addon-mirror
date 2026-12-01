@@ -59,7 +59,7 @@ function addon.RegisterSettings()
     local dropdownId = panelId .. "GroundStyle"
     addon.settingsPanel = lam:RegisterAddonPanel(panelId, {
         type = "panel", name = "WayShrine Pathfinder", displayName = "WayShrine Pathfinder",
-        author = "ShadowStrikerr", version = "0.1.6",
+        author = "ShadowStrikerr", version = "0.1.16",
         website = "https://www.esoui.com/downloads/info5129-ShadowStrikerrsWayShrinePathfinder.html",
         registerForRefresh = true,
     })
@@ -159,5 +159,20 @@ function addon.RegisterSettings()
                 addon.RefreshPanel()
             end,
         },
+        { type = "header", name = "Pause and group rally" },
+        {
+            type = "dropdown", name = "Paused icon alignment",
+            choices = { "Left", "Right" },
+            getFunc = function() return settings.pausedIconAlignment end,
+            setFunc = function(value)
+                settings.pausedIconAlignment = value
+                addon.RefreshPanel()
+            end,
+        },
+        checkbox("Hide paused icon in combat", "hideCollapsedInCombat"),
+        checkbox("Group auto-share and auto-follow", "autoFollowGroupRally",
+            "Leaders share selected wayshrines. Group members can follow recognized rally points."),
+        checkbox("Announce rally in group chat", "announceRallyInPartyChat",
+            "Open a Party chat draft after the map closes. Press Enter yourself to send it."),
     })
 end

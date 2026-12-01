@@ -1,4 +1,4 @@
-# ALTHI Suite 2.2.0
+# ALTHI Suite 2.2.1
 
 AI disclosure: developed with OpenAI ChatGPT/Codex assistance for programming, documentation, translation drafts and custom wood/stone arrow artwork. Roman directs development, defines features and tests the addon in ESO. This is not a claim of an independent human code audit.
 
@@ -10,9 +10,9 @@ Quick start: see QUICKSTART_EN.txt or QUICKSTART_DE.txt in this folder.
 
 Extract the single ALTHI folder into live/AddOns, so the manifest is live/AddOns/ALTHI/ALTHI.txt. Install one ALTHI edition at a time. Keep your existing SavedVariables: no reset is needed. For a backup, close ESO and copy your SavedVariables/ALTHI.lua; do not move or delete it. ALTHI and ALTHISavedVariables keep their existing internal names and storage version.
 
-No mandatory libraries. Optional libraries are **LibAddonMenu-2.0** for ESO's addon settings panel (standalone settings also work) and **LibMapPins-1.0>=10047** for ALTHI resource/survey pins and map filters. Compatible minimaps can inherit map pins. Neither library is bundled.
+No mandatory libraries. Optional libraries are **LibAddonMenu-2.0** for ESO's addon settings panel (standalone settings also work) and **LibMapPins-1.0** for ALTHI resource/survey pins and map filters. Compatible minimaps can inherit map pins. Neither library is bundled. Use current compatible library releases; LibMapPins 10047 was the reference version.
 
-Optional price/trade integrations: Awesome Guild Store, Tamriel Trade Centre, Arkadius' Trade Tools, Master Merchant and LibHistoire>=1105. These are independent optional features, not a required collection of addons. LibHistoire supplies available guild-sale history; it does not reconstruct unknown purchases.
+Optional price/trade integrations: Awesome Guild Store, Tamriel Trade Centre, Arkadius' Trade Tools, Master Merchant and LibHistoire (v2 API, reference version 1105). These are independent optional features, not a required collection of addons. LibHistoire supplies available guild-sale history; it does not reconstruct unknown purchases. The manifest lists optional names only; integrations check the APIs they use at runtime.
 
 ## Gathering, fishing and refining
 

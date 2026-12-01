@@ -2,7 +2,9 @@
 --
 --   The strip   a small bar of icons you can drag anywhere: one button per Fury addon and one
 --               tile per thing worth knowing (pending applications, open writs...), each with a
---               count. Left-click opens, right-click gives a menu. Hides in combat.
+--               count. An addon with a tile on the strip is reached through its tiles; an addon
+--               with none gets a plain button. Left-click opens, right-click opens that addon's
+--               settings, Shift+click gives a menu. Sorted by addon name. Hides in combat.
 --   The view    a window with a card per Fury addon (its tiles, Open and Settings) and the other
 --               Fury addons you could add, plus the strip's settings (/fury).
 --
@@ -20,7 +22,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "1.0.4"
+CC.version = "1.0.7"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -38,11 +40,20 @@ local function SortByOrder(list)
     return list
 end
 
--- The registered addons, in order.
+-- The registered addons, by name (A to Z, ignoring case).
+local function SortByName(list)
+    table.sort(list, function(a, b)
+        local na, nb = zo_strlower(a.name), zo_strlower(b.name)
+        if na ~= nb then return na < nb end
+        return a.name < b.name
+    end)
+    return list
+end
+
 function CC.AddonList()
     local list = {}
     for _, entry in pairs(addons) do list[#list + 1] = entry end
-    return SortByOrder(list)
+    return SortByName(list)
 end
 
 -- The tiles of one addon (or of every addon when `addonName` is nil), in order.
@@ -52,7 +63,7 @@ function CC.TileList(addonName)
         if addonName == nil or tile.addon == addonName then list[#list + 1] = tile end
     end
     if addonName ~= nil then return SortByOrder(list) end
-    -- every tile: grouped by addon, in the addons' order
+    -- every tile: grouped by addon, the addons by name
     local rank = {}
     for i, entry in ipairs(CC.AddonList()) do rank[entry.name] = i end
     table.sort(list, function(a, b)
@@ -71,7 +82,7 @@ end
 --   open      function that opens its main window
 --   settings  function that opens its settings (optional)
 --   about     one line on what it does, shown on its card (optional)
---   order     where it sits among the others, lower first (optional, default 100)
+--   order     no longer used: addons are sorted by name (kept so older calls still work)
 function CC:RegisterAddon(entry)
     local old = addons[entry.name]
     addons[entry.name] = entry
@@ -93,10 +104,11 @@ end
 --   essential  true: on the strip on a new install. Otherwise the tile starts turned off.
 --   count      function returning (number, level): the number on the tile (0 or nil: nothing to
 --              do, the tile goes dim) and how urgent it is, "bad", "warn" (default) or "good"
---   open       function run on left-click (default: the addon's open)
+--   open       function run on left-click (default: the addon's open). Open the view that
+--              matches the tile, since the tile is also the addon's way in from the strip.
 --   line       function returning the words for this tile's status line on the addon's card,
 --              e.g. "2 pending applications (nUber 2)" (optional, default "<name>")
---   menu       function returning extra right-click choices, { { "words", function }, ... }
+--   menu       function returning extra choices for the tile's Shift+click menu, { { "words", function }, ... }
 --              (optional), e.g. one per guild
 --   tip        text or function returning text, shown under the name on hover (optional)
 --   order      where it sits among the addon's tiles, lower first (optional)
@@ -178,7 +190,8 @@ function CC.SetTileOn(tile, on)
     if CC.Rebuild then CC.Rebuild() end
 end
 
--- Is this addon's button on the strip? (All of them are, unless the player turned one off.)
+-- May this addon have a plain button on the strip? (All of them may, unless the player turned one
+-- off.) The strip shows it only while none of the addon's tiles is on the strip.
 function CC.LauncherOn(entry)
     return CC.saved.launchers and CC.saved.hiddenAddons[entry.name] ~= true
 end
@@ -300,7 +313,7 @@ local function OnActivated()
     -- /fury is the Command Center's from now on, even with Fury's Addons Menu still installed.
     SLASH_COMMANDS["/fury"] = Slash
     CC.StartStrip()
-    CC.Theme.Welcome(CC.saved, "welcomed", "Welcome to Fury's Command Center. The strip shows your Fury addons and what needs you; left-click a button to open, right-click for options. " .. HELP)
+    CC.Theme.Welcome(CC.saved, "welcomed", "Welcome to Fury's Command Center. The strip shows your Fury addons and what needs you; left-click an icon to open, right-click for that addon's settings, Shift+click for more. " .. HELP)
 end
 
 local function OnLoaded(_, name)

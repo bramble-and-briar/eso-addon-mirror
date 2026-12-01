@@ -1,8 +1,8 @@
-## Title: |cFF69B4PB's Costume Changer|r 0.3.0
+## Title: |cFF69B4PB's Costume Changer|r 0.4.0
 ## Author: |cFF69B4PinkBanther|r
-## Description: Adds one page to the D-pad up wheel with the costumes you registered, and a button on the Inventory and Collections screens that puts a costume on that page.
-## Version: 0.3.0
-## AddOnVersion: 3
+## Description: Adds one page to the D-pad up wheel with the costumes and looks you registered, and a button on the Inventory and Collections screens that puts one on that page.
+## Version: 0.4.0
+## AddOnVersion: 4
 ## APIVersion: 101050 101051
 ## OptionalDependsOn: LibHarvensAddonSettings>=20106
 ## SavedVariables: PBsCostumeChanger_Data

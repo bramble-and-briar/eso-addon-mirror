@@ -1,5 +1,8 @@
-2026.11.28
-- Final scroll image. It's all I can do while keeping the scroll. You will see its equally annoying to look at for all colors, no racism here!
+2026.12.01
+- Fixed minor sorting issue by correcting the data table date format in player detail view.
+- Fixed minor unused variable left in data colection by mistake.
+- Added brackets to link to chat itemlinks.
+- Resized the scroll image so its approx 2/3 the size and is now a compatible resolution to be stretched to any dimention.
 
 ** POSSIBLE FUTURE OPTIONS **
 - fix name length issue

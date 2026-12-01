@@ -351,7 +351,7 @@ function AutoLog:GetRow(e)
         end
         GT.Report:RefreshIfShown()
     end }
-    for _, item in ipairs(GT.Report.ContactItems(e.who)) do actions[#actions + 1] = item end
+    for _, item in ipairs(GT.Report.ContactItems(e.who, { guildId = e.g })) do actions[#actions + 1] = item end
     return GT.Report.AddMenu({ text = text, tooltip = self:GetTooltip(e) }, actions)
 end
 

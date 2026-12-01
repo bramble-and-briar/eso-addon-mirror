@@ -84,7 +84,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         name = "World Boss Pathfinder",
         displayName = "World Boss Pathfinder",
         author = "ShadowStrikerr",
-        version = "0.1.25",
+        version = "0.1.48",
         website = "https://www.esoui.com/downloads/info5137-ShadowStrikerrsWorldBossPathfinder.html",
         registerForRefresh = true,
     })
@@ -212,6 +212,19 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             getFunc = function() return settings.collapsedLogoOnly end,
             setFunc = function(value)
                 settings.collapsedLogoOnly = value
+                addon.RefreshResumeIcon()
+            end,
+        },
+        {
+            type = "dropdown",
+            name = "Paused icon alignment",
+            tooltip = "Place the paused icon at the left edge of the panel or over the pause button on the right.",
+            choices = { "Left", "Right" },
+            choicesValues = { "left", "right" },
+            default = "right",
+            getFunc = function() return settings.collapsedIconAlignment end,
+            setFunc = function(value)
+                settings.collapsedIconAlignment = value
                 addon.RefreshResumeIcon()
             end,
         },

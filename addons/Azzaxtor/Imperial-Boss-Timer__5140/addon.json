@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Azzaxtor/Imperial-Boss-Timer__5140",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Azzaxtor",
+  "canonical_id": "esoui:5140",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5140",
+  "deleted": false,
+  "directories": [
+    "ImperialBossTimer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5140/",
+  "fingerprint": "adb94e6fb0a9cd692559fbc22b48a26505f26ed6f7577a84c89de0c1e9194043",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18975.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5140",
+  "source_url": "https://www.esoui.com/downloads/info5140-ImperialBossTimer.html",
+  "stats": {
+    "downloads": 33,
+    "favorites": 0,
+    "monthly_downloads": 23
+  },
+  "title": "Imperial Boss Timer",
+  "updated_at": 1796052189000,
+  "version": "1.1.1"
+}

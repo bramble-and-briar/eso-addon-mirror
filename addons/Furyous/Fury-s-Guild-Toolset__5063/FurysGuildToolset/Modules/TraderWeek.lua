@@ -709,6 +709,11 @@ function TraderWeek:ContactMenu(control, e)
             self:PostToGuild(e.g, { self:ShoutOutText(e) })
         end)
     end
+    -- 1.34.24 (Albert): Kick and Kick and blacklist, as on member names in every other tab.
+    for _, item in ipairs(GT.Report.RemoveItems(e.name, { guildId = e.g })) do
+        AddMenuItem(item.label, function() GT.Report.HideTip(); item.fn() end, nil, nil, nil, nil, nil, nil, nil,
+            function(itemControl) GT.Report.ShowMenuTip(itemControl, item.tip) end, GT.Report.HideTip)
+    end
     ShowMenu(control)
 end
 

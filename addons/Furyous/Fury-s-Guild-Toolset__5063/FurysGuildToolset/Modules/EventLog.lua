@@ -10,15 +10,14 @@ local U = GT.Util
 
 local EventLog = GT:RegisterModule("log", {})
 
-local MAX_ROWS_SHOWN = 2000
-
 EventLog.defaults = {
     enabled = false,   -- every feature starts turned off on a new install (Albert, 1.3.0)
     keepDays = 90,
     maxEntries = 20000,
     returnHours = 72,   -- a deposit of the same item by the same member within this time counts as a return
     -- History tab filters, saved so they stay as you left them after a reload or relog.
-    filter = { group = "all", rangeIndex = 2, guildId = 0, view = "events", search = "" },
+    -- 1.34.21: cat (All, Roster, Bank items, ...), type, when, guild, view; see Modules/HistoryTab.lua.
+    filter = { cat = "all", type = "all", when = "7", guildId = 0, view = "events", search = "" },
     -- 1.28.0: the log, one line of text per event: "g;id;ts;t;who;target;qty;link;amount;rank".
     -- Before 1.28.0 it was sv.entries, one table per event, which took three times the room in
     -- the saved file. While the addon runs, self.entries holds the same events as tables.
@@ -44,12 +43,17 @@ local TYPES = {
     app_no     = { label = "Declined application", group = "roster" },
     bl_add     = { label = "Blacklisted",      group = "roster" },
     bl_remove  = { label = "Removed from blacklist", group = "roster" },
+    -- 1.34.21: read from LibHistoire by the History tab when shown, never saved in the log.
+    kiosk_bid    = { label = "Bid on a trader",   group = "gold" },
+    kiosk_buy    = { label = "Hired a trader",    group = "gold" },
+    kiosk_refund = { label = "Bid refunded",      group = "gold" },
+    heraldry     = { label = "Paid for heraldry", group = "gold" },
+    sale         = { label = "Sold",              group = "trader" },
+    milestone    = { label = "Unlock",            group = "milestone" },
+    activity     = { label = "Customization",     group = "activity" },
+    ava          = { label = "Alliance War",      group = "ava" },
 }
-
-local GROUP_FILTERS = { "all", "items", "gold", "roster" }
-local GROUP_LABEL = { all = "All events", items = "Bank items", gold = "Bank gold", roster = "Roster" }
-local RANGES = { 1, 7, 30, 90 }
-local VIEWS = { "events", "members" }
+EventLog.TYPES = TYPES
 
 -- Event ids are only unique within one guild and history category, so the de-duplication key has both.
 local function GroupOfType(t)
@@ -408,296 +412,11 @@ function EventLog:OnHistoryCaughtUp()
     end
 end
 
--- Formatting -----------------------------------------------------------------
-
-local itemNameCache = {}
-local function ItemName(link)
-    if not link then return "" end
-    local name = itemNameCache[link]
-    if not name then
-        name = GetItemLinkName(link)
-        name = (name and name ~= "") and zo_strformat("<<t:1>>", name) or link
-        itemNameCache[link] = name
-    end
-    return name
-end
-
-local function Describe(e, returns, showNone)
-    local label = TYPES[e.t].label
-    if e.t == "item_out" or e.t == "item_in" then
-        local text = string.format("%s %s %dx %s", e.who, zo_strlower(label), e.qty or 1, ItemName(e.link))
-        local r = returns and returns.byEntry[e]
-        if e.t == "item_out" and (r or showNone) then
-            local note = EventLog.ReturnNote(r, e.ts, showNone)
-            if note then text = text .. "  " .. note end
-        elseif r then
-            text = text .. "  |cB4B0D8(return)|r"
-        end
-        return text
-    elseif e.t == "gold_out" or e.t == "gold_in" then
-        return string.format("%s %s %s", e.who, zo_strlower(label), U.FormatGold(e.amount))
-    elseif e.t == "promote" or e.t == "demote" then
-        return string.format("%s %s %s to %s", e.who, zo_strlower(label), e.target or "?", e.rank or "?")
-    elseif e.target then
-        return string.format("%s %s %s", e.who, zo_strlower(label), e.target)
-    end
-    return string.format("%s %s", e.who, zo_strlower(label))
-end
-
--- Filtering ------------------------------------------------------------------
-
-function EventLog:GetGuildFilter()
-    local ids = U.GetGuildIds()
-    local wanted = self.filter.guildId
-    for _, guildId in ipairs(ids) do
-        if guildId == wanted then return guildId end
-    end
-    return nil
-end
-
--- 1.27.0: built once per redraw (the top line and the rows used to filter and sort the whole
--- log once each).
-function EventLog:GetFiltered()
-    return GT.Report:Cached("log:filtered", function() return self:BuildFiltered() end)
-end
-
-function EventLog:BuildFiltered()
-    local f = self.filter
-    local guildId = self:GetGuildFilter()
-    local since = GetTimeStamp() - RANGES[f.rangeIndex] * 86400
-    local tab = GT.Report:GetTab("log")
-    local search = zo_strlower(zo_strtrim(tab and tab.searchText or ""))
-    local list = {}
-    for _, e in ipairs(self.entries) do
-        local wanted = TYPES[e.t] and (f.group == "all" or TYPES[e.t].group == f.group)
-        if e.ts >= since and (not guildId or e.g == guildId) and wanted then
-            if search == "" or zo_strlower(e.who or ""):find(search, 1, true)
-                or zo_strlower(e.target or ""):find(search, 1, true)
-                or (e.link and zo_strlower(ItemName(e.link)):find(search, 1, true)) then
-                list[#list + 1] = e
-            end
-        end
-    end
-    table.sort(list, function(a, b)
-        if a.ts ~= b.ts then return a.ts > b.ts end
-        return a.id > b.id
-    end)
-    return list
-end
-
--- Per-member totals for the "By member" view.
-function EventLog:GetMemberTotals(list)
-    return GT.Report:Cached("log:memberTotals", function() return self:BuildMemberTotals(list) end)
-end
-
-function EventLog:BuildMemberTotals(list)
-    local byKey, out = {}, {}
-    local returns = self:GetReturns()
-    for _, e in ipairs(list) do
-        if e.who and e.who ~= "" then
-            local key = tostring(e.g) .. e.who
-            local m = byKey[key]
-            if not m then
-                m = { g = e.g, who = e.who, stacksOut = 0, itemsOut = 0, itemsIn = 0, goldOut = 0, goldIn = 0, roster = 0, last = 0,
-                    returnedWhole = 0, returnedPart = 0 }
-                byKey[key] = m
-                out[#out + 1] = m
-            end
-            if e.t == "item_out" then
-                m.itemsOut = m.itemsOut + (e.qty or 1)
-                m.stacksOut = m.stacksOut + 1
-                local state = EventLog.ReturnState(returns.byEntry[e])
-                if state == "whole" then m.returnedWhole = m.returnedWhole + 1
-                elseif state == "partial" then m.returnedPart = m.returnedPart + 1 end
-            elseif e.t == "item_in" then m.itemsIn = m.itemsIn + (e.qty or 1)
-            elseif e.t == "gold_out" then m.goldOut = m.goldOut + (e.amount or 0)
-            elseif e.t == "gold_in" then m.goldIn = m.goldIn + (e.amount or 0)
-            else m.roster = m.roster + 1 end
-            m.last = math.max(m.last, e.ts)
-        end
-    end
-    table.sort(out, function(a, b)
-        if a.stacksOut ~= b.stacksOut then return a.stacksOut > b.stacksOut end
-        return a.goldOut > b.goldOut
-    end)
-    return out
-end
-
--- Export ---------------------------------------------------------------------
-
-local function Clean(value)
-    return (tostring(value or ""):gsub("[\t\n]", " "))
-end
-
-function EventLog:GetExportLines()
-    local list = self:GetFiltered()
-    local lines = {}
-    if self.filter.view == "members" then
-        lines[1] = "Guild\tMember\tStacks withdrawn\tStacks returned whole\tStacks returned partly\tItems withdrawn\tItems deposited\tGold withdrawn\tGold deposited\tRoster events\tLast activity"
-        for _, m in ipairs(self:GetMemberTotals(list)) do
-            lines[#lines + 1] = table.concat({ Clean(U.GuildName(m.g)), Clean(m.who), m.stacksOut, m.returnedWhole, m.returnedPart, m.itemsOut, m.itemsIn,
-                m.goldOut, m.goldIn, m.roster, U.FormatDate(m.last) }, "\t")
-        end
-    else
-        lines[1] = "Date\tGuild\tEvent\tMember\tTarget\tItem\tQuantity\tGold\tRank\tReturned\tReturned by"
-        local returns = self:GetReturns()
-        for _, e in ipairs(list) do
-            local r, returned, returnedBy = returns.byEntry[e], "", ""
-            if e.t == "item_out" then
-                returned = r and r.returned or 0
-                if r and r.lastTs then returnedBy = U.FormatDate(r.lastTs) end
-            elseif r then
-                returned = "put back " .. r.returnQty
-            end
-            lines[#lines + 1] = table.concat({ U.FormatDate(e.ts), Clean(U.GuildName(e.g)), TYPES[e.t].label,
-                Clean(e.who), Clean(e.target), Clean(e.link and ItemName(e.link) or ""),
-                e.qty or "", e.amount or "", Clean(e.rank), returned, returnedBy }, "\t")
-        end
-    end
-    return lines
-end
-
 -- Report tab -----------------------------------------------------------------
 
-local function Cycle(list, current)
-    for i, v in ipairs(list) do
-        if v == current then return list[(i % #list) + 1] end
-    end
-    return list[1]
-end
-
-function EventLog:FilterSummary()
-    local guildId = self:GetGuildFilter()
-    return string.format("%s, last %d %s, %s", GROUP_LABEL[self.filter.group], RANGES[self.filter.rangeIndex],
-        RANGES[self.filter.rangeIndex] == 1 and "day" or "days", guildId and U.GuildName(guildId) or "all guilds")
-end
-
-function EventLog:TabRows()
-    local list = self:GetFiltered()
-    local rows = {}
-    if self.filter.view == "members" then
-        for _, m in ipairs(self:GetMemberTotals(list)) do
-            if #rows >= MAX_ROWS_SHOWN then break end
-            local back = ""
-            if m.returnedWhole + m.returnedPart > 0 then
-                back = string.format(" |c5EE6A0(%d put back)|r", m.returnedWhole + m.returnedPart)
-            end
-            rows[#rows + 1] = GT.Report.AddMenu({
-                text = string.format("%s  |cB4B0D8%s|r  took %d stacks%s (%d items), gave %d items   gold out %s / in %s",
-                    m.who, U.GuildName(m.g), m.stacksOut, back, m.itemsOut, m.itemsIn, U.FormatGold(m.goldOut), U.FormatGold(m.goldIn)),
-                tooltip = string.format("Stacks put back whole: %d\nStacks put back partly used: %d\nRoster events: %d\nLast activity: %s",
-                    m.returnedWhole, m.returnedPart, m.roster, U.FormatDate(m.last)),
-            }, GT.Report.ContactItems(m.who))
-        end
-    else
-        local returns = self:GetReturns()
-        local showNone = self.filter.group == "items"
-        for _, e in ipairs(list) do
-            if #rows >= MAX_ROWS_SHOWN then break end
-            local tooltip = string.format("%s\n%s\n%s", Describe(e), U.GuildName(e.g), U.FormatDate(e.ts))
-            local r = returns.byEntry[e]
-            if e.t == "item_out" then
-                local state = EventLog.ReturnState(r)
-                if state == "whole" then
-                    tooltip = tooltip .. string.format("\n|c5EE6A0Put back whole (%d) by %s|r", r.returned, U.FormatDate(r.lastTs))
-                elseif state == "partial" then
-                    tooltip = tooltip .. string.format("\n|cFFC857Put back %d of %d by %s, %d used or kept|r", r.returned, r.taken,
-                        U.FormatDate(r.lastTs), r.taken - r.returned)
-                else
-                    tooltip = tooltip .. string.format("\nNot put back within %dh", GT:GuildSettings(self, e.g).returnHours)
-                end
-            elseif r then
-                tooltip = tooltip .. string.format("\nPut back %d of an earlier withdrawal", r.returnQty)
-            end
-            -- Right-click: whisper or mail whoever did it, and the member it was done to.
-            local items = GT.Report.ContactItems(e.who)
-            if e.target and e.target ~= e.who then
-                for _, item in ipairs(GT.Report.ContactItems(e.target)) do items[#items + 1] = item end
-            end
-            rows[#rows + 1] = GT.Report.AddMenu({
-                text = string.format("|cB4B0D8%s|r  %s  |cB4B0D8%s|r", U.FormatDate(e.ts), Describe(e, returns, showNone), U.GuildName(e.g)),
-                tooltip = tooltip,
-            }, items)
-        end
-    end
-    return rows
-end
-
-function EventLog:TabSummary()
-    local list = self:GetFiltered()
-    local count = (self.filter.view == "members") and (#self:GetMemberTotals(list) .. " members") or (#list .. " events")
-    if self.filter.group == "items" and self.filter.view ~= "members" then
-        local returns, taken, whole, part = self:GetReturns(), 0, 0, 0
-        for _, e in ipairs(list) do
-            if e.t == "item_out" then
-                taken = taken + 1
-                local state = EventLog.ReturnState(returns.byEntry[e])
-                if state == "whole" then whole = whole + 1 elseif state == "partial" then part = part + 1 end
-            end
-        end
-        count = string.format("%s (%d stacks taken, %d returned whole, %d partly, %d not returned)", count, taken, whole, part, taken - whole - part)
-    end
-    return string.format("%s: %s. Use the buttons below to filter.", self:FilterSummary(), count)
-end
-
--- The top line's note while the tab lists nothing: still loading, or nothing matches.
-function EventLog:EmptyText()
-    if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM) then
-        return "Guild history is still loading. Events appear here as LibHistoire delivers them."
-    end
-    return "No events match. Try a longer range, another guild or clear the search."
-end
-
+-- 1.34.21: the History tab (categories, filters, views) lives in Modules/HistoryTab.lua.
 function EventLog:RegisterTab()
-    GT.Report:RegisterTab({
-        id = "log",
-            GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "The history log") end,
-        tip = "Bank item, bank gold and roster events for all your guilds.",
-        title = "History",
-        about = {
-            "A searchable record of bank items, bank gold and roster changes in all your guilds.",
-            "The buttons below pick the kind of event, how far back to look, the guild, and single events or totals per member.",
-            "Export / copy gives you the same rows as text for Excel, Google Sheets or Discord.",
-        },
-        emptyText = function() return self:EmptyText() end,
-        searchable = true,
-        searchText = self.sv.filter.search or "",
-        OnSearchChanged = function(text) self.sv.filter.search = text end,
-        GetSummary = function() return self:TabSummary() end,
-        GetRows = function() return self:TabRows() end,
-        footer = function()
-            local guildId = self:GetGuildFilter()
-            return {
-                { label = "Show: " .. GROUP_LABEL[self.filter.group], tip = "Click to switch between all events, bank items, bank gold and roster.\nBank items marks every withdrawal returned whole, returned partly or not returned, and counts them at the top.", fn = function()
-                    self.filter.group = Cycle(GROUP_FILTERS, self.filter.group)
-                    GT.Report:Refresh()
-                end },
-                { label = "Range: " .. RANGES[self.filter.rangeIndex] .. "d", tip = "How far back to look. Click to switch between 1, 7, 30 and 90 days.", fn = function()
-                    self.filter.rangeIndex = (self.filter.rangeIndex % #RANGES) + 1
-                    GT.Report:Refresh()
-                end },
-                { label = "Guild: " .. (guildId and U.GuildName(guildId) or "All guilds"), tip = "Pick which guild to show.", fn = function(button)
-                    -- Drop-down list of guilds; the choice is remembered (sv.filter).
-                    local current = self:GetGuildFilter()
-                    ClearMenu()
-                    local function Add(label, id)
-                        AddMenuItem((id == (current or 0)) and ("|cA08CFF" .. label .. "|r") or label, function()
-                            self.filter.guildId = id
-                            GT.Report:Refresh()
-                        end)
-                    end
-                    Add("All guilds", 0)
-                    for _, id in ipairs(U.GetGuildIds()) do Add(U.GuildName(id), id) end
-                    ShowMenu(button)
-                end },
-                { label = self.filter.view == "members" and "View: by member" or "View: events", tip = "Click to switch between single events and totals per member.", fn = function()
-                    self.filter.view = Cycle(VIEWS, self.filter.view)
-                    GT.Report:Refresh()
-                end },
-            }
-        end,
-        GetExportLines = function() return self:GetExportLines() end,
-    })
+    GT.HistoryTab:Register(self)
 end
 
 -- Settings -------------------------------------------------------------------

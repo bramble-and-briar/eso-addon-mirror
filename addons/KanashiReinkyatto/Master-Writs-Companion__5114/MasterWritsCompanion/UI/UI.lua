@@ -1,6 +1,6 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
-MWC.UI = {}
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+MasterWritsCompanion.UI = {}
 
 -- The keybinding keeps its first name (MWB_TOGGLE): the game stores the key a player bound under it.
 ZO_CreateStringId("SI_BINDING_NAME_MWB_TOGGLE", L.BINDING_TOGGLE)
@@ -9,6 +9,9 @@ ZO_CreateStringId("SI_BINDING_NAME_MWB_TOGGLE", L.BINDING_TOGGLE)
 local CONTROL_TEXTS = {
   MasterWritsCompanion_KeyWindowTitle = "KEEP_MATERIALS", MasterWritsCompanion_KeyWindowHint = "KEEP_HINT",
   MasterWritsCompanion_TotalsWindowTitle = "SESSION_TOTALS", MasterWritsCompanion_TotalsWindowHint = "SESSION_TOTALS_HINT",
+  MasterWritsCompanion_SettingsWindowSubtitle = "SETTINGS", MasterWritsCompanion_SettingsWindowPriceTitle = "SETTINGS_PRICE",
+  MasterWritsCompanion_SettingsWindowFeedbackTitle = "FEEDBACK", MasterWritsCompanion_SettingsWindowFeedbackHint = "SETTINGS_FEEDBACK_HINT",
+  MasterWritsCompanion_SettingsWindowFeedbackMail = "BUTTON_FEEDBACK_MAIL", MasterWritsCompanion_SettingsWindowFeedbackESOUI = "BUTTON_FEEDBACK_ESOUI",
   MasterWritsCompanion_WindowKeyItems = "KEEP_MATERIALS", MasterWritsCompanion_WindowDeselectUnprofitable = "DESELECT_KEPT",
   MasterWritsCompanion_WindowPanelStatsReset = "RESET_SESSION", MasterWritsCompanion_WindowPanelStatsTotals = "BUTTON_SESSION_TOTALS",
   MasterWritsCompanion_WindowPanelTurnInWithdraw = "BUTTON_WITHDRAW_READY", MasterWritsCompanion_WindowPanelTurnInStart = "BUTTON_START",
@@ -31,9 +34,7 @@ local function ApplyControlTexts()
   end
 end
 
--- Texts that don't fit (longer translations): the font gets smaller step by step until they do. Only text
--- that overflows is touched, so English keeps its fonts. Buttons always; labels when marked with mwcFit (one-line
--- labels of a fixed width: wrapped hints must not shrink).
+-- Text that doesn't fit gets a smaller font step by step: buttons always, labels marked mwcFit.
 local FIT_BUTTON_FONT = "$(BOLD_FONT)|%d|soft-shadow-thick"
 local FIT_LABEL_FONT = "$(MEDIUM_FONT)|%d|soft-shadow-thin"
 local FIT_SIZES = { 20, 19, 18, 17, 16, 15, 14, 13, 12 }
@@ -89,7 +90,8 @@ local function FitTextsIn(control)
 end
 
 local function FitButtons()
-  for _, name in ipairs({ "MasterWritsCompanion_Window", "MasterWritsCompanion_KeyWindow", "MasterWritsCompanion_TotalsWindow" }) do
+  for _, name in ipairs({ "MasterWritsCompanion_Window", "MasterWritsCompanion_KeyWindow", "MasterWritsCompanion_TotalsWindow",
+      "MasterWritsCompanion_SettingsWindow" }) do
     if _G[name] then FitTextsIn(_G[name]) end
   end
 end
@@ -138,8 +140,8 @@ local ACTIONS = {
 local PANELS = { "Materials", "Stats", "TurnIn" }
 local GOLD = { 0.77, 0.76, 0.62, 1 }
 
-local C = MWC.COLOR
-local Color = MWC.Colorize
+local C = MasterWritsCompanion.COLOR
+local Color = MasterWritsCompanion.Colorize
 
 local window, list, materialsList, panel
 local tabControls = {}
@@ -162,7 +164,7 @@ local function SetQuality(texture, quality)
   texture:SetColor(GetItemQualityColor(quality):UnpackRGBA())
 end
 
--- Writs table ---------------------------------------------------------------
+-- Writs table
 
 -- A recipe's writs are shown in up to four rows ("parts"): active quests (writ used, quest open), writs in
 -- the bags, handed-in writs, and writs whose quest was abandoned or lost track of. Crafted items go to the
@@ -208,7 +210,7 @@ local function NameWithCounters(group, part)
     local bank = group.readyBank - math.max(0, group.activeCount - group.readyBag)
     text = text .. " " .. Color(C.GREEN, string.format("(%d/%d)", bag, math.max(0, bank)))
   end
-  return text .. MWC.Report.Warnings(group, true)
+  return text .. MasterWritsCompanion.Report.Warnings(group, true)
 end
 
 -- Vouchers for one writ of the group ("40-47" when its writs differ), shown even for unqueued writs.
@@ -237,8 +239,7 @@ local function SetReady(row, ready, total)
   fill:SetHidden(width <= 0)
 end
 
--- A step that can't go further is hidden rather than dimmed: the hover handlers recolor the label, which made
--- dimming unreliable. Hidden controls keep their place, so the columns don't move.
+-- A step that can't go further is hidden (hover handlers recolor labels, so dimming was unreliable).
 local function SetStepEnabled(label, enabled)
   label:SetHidden(not enabled)
   label:SetMouseEnabled(enabled)
@@ -250,9 +251,7 @@ local function SetSteps(row, canDecrease, canIncrease)
   SetStepEnabled(row:GetNamedChild("Plus"), canIncrease)
 end
 
--- problem: why the writ can't be crafted (a recipe or style not known...): a small red mark over the icon (the
--- game's "new item" mark tinted red, as CraftStore marks what a character still needs), and the reason in the
--- icon's tooltip.
+-- problem: a small red mark over the icon, the reason in its tooltip.
 local PROBLEM_ICON = "EsoUI/Art/Inventory/newItem_icon.dds"
 local PROBLEM_ICON_SIZE = 18
 local PROBLEM_ICON_RGB = { 1, 0.1, 0.1 }
@@ -261,7 +260,7 @@ local function SetTypeIcon(row, icon, label, problem)
   local texture = row:GetNamedChild("TypeIcon")
   texture:SetTexture(icon)
   texture:SetHidden(not icon)
-  texture.tooltipText = problem and string.format("%s\n%s", label or "", MWC.Colorize(C.RED, problem)) or label
+  texture.tooltipText = problem and string.format("%s\n%s", label or "", MasterWritsCompanion.Colorize(C.RED, problem)) or label
   local mark = row.problemMark
   if not mark then
     if not problem then return end
@@ -286,7 +285,7 @@ local COLUMN_MIN_WIDTH = { Set = 50, Style = 50, Trait = 50, Vouchers = 24 }
 local NAME_MIN_WIDTH = 120
 
 local function ColumnWidth(column)
-  return MWC.sv.columnWidths and MWC.sv.columnWidths[column] or COLUMN_DEFAULT_WIDTH[column]
+  return MasterWritsCompanion.sv.columnWidths and MasterWritsCompanion.sv.columnWidths[column] or COLUMN_DEFAULT_WIDTH[column]
 end
 
 local function ApplyColumnWidths(row)
@@ -311,7 +310,7 @@ end
 -- Styled gear writs show a Crown Mimic Stone in the Style cell: bright when it replaces the style material,
 -- dim otherwise. Clicking it switches (bag writs only).
 local function MimicIcon()
-  return (GetItemLinkInfo(MWC.LinkFromItemId(MWC.Gear.MIMIC_STONE_ID)))
+  return (GetItemLinkInfo(MasterWritsCompanion.LinkFromItemId(MasterWritsCompanion.Gear.MIMIC_STONE_ID)))
 end
 
 local function SetGearCells(row, group, part)
@@ -330,12 +329,12 @@ local function SetGearCells(row, group, part)
   style:SetMouseEnabled(canSwitch and true or false)
 end
 
-function MWC.UI.OnStyleClicked(row)
-  if MWC.Activity.Current() or not (row.group and row.group.styled and row.part == "inventory") then return end
-  MWC.Session.SetMimic(row.group, not row.group.mimic)
+function MasterWritsCompanion.UI.OnStyleClicked(row)
+  if MasterWritsCompanion.Activity.Current() or not (row.group and row.group.styled and row.part == "inventory") then return end
+  MasterWritsCompanion.Session.SetMimic(row.group, not row.group.mimic)
 end
 
-function MWC.UI.OnStyleEnter(row, label)
+function MasterWritsCompanion.UI.OnStyleEnter(row, label)
   local group = row.group
   if not (group and group.styled) then return end
   ZO_Tooltips_ShowTextTooltip(label, TOP, group.mimic
@@ -343,23 +342,35 @@ function MWC.UI.OnStyleEnter(row, label)
     or L.MIMIC_OFF)
 end
 
--- TTC adds its lines to tooltips of real bag slots, so prefer an owned copy of the item.
-function MWC.UI.ShowItemTooltip(control, link)
+-- Some price addons (ESO-Hub) don't read the tooltip but the row under the mouse, as an inventory row: its
+-- dataEntry.data with bagId and slotIndex, or with itemLink for an item not in a bag. The row says which item it is.
+local function DescribeRow(control, bag, slot, link)
+  if not control.dataEntry then control.dataEntry = { data = {} } end
+  local data = control.dataEntry.data
+  data.bagId, data.slotIndex = bag, slot
+  data.itemLink = not bag and MasterWritsCompanion.Price.TooltipLink(link) or nil
+end
+
+-- Price addons (TTC...) add their lines to tooltips of real bag slots, so prefer an owned copy of the item.
+function MasterWritsCompanion.UI.ShowItemTooltip(control, link)
   -- A wider gap keeps the tooltip clear of the window border it would otherwise overlap.
   InitializeTooltip(ItemTooltip, control, LEFT, 32, 0, RIGHT)
   local itemId = GetItemLinkItemId(link)
   if GetSlotStackSize(BAG_VIRTUAL, itemId) > 0 then
+    DescribeRow(control, BAG_VIRTUAL, itemId)
     ItemTooltip:SetBagItem(BAG_VIRTUAL, itemId)
     return
   end
   for _, bag in ipairs({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }) do
     for slot = 0, GetBagSize(bag) - 1 do
       if GetItemId(bag, slot) == itemId then
+        DescribeRow(control, bag, slot)
         ItemTooltip:SetBagItem(bag, slot)
         return
       end
     end
   end
+  DescribeRow(control, nil, nil, link)
   ItemTooltip:SetLink(link)
 end
 
@@ -443,7 +454,7 @@ local function SetupSealedRow(row, data)
   local count = string.format("%d/%d", sealed.planned, sealed.inBag)
   row:GetNamedChild("Count"):SetText(sealed.overflow > 0 and Color(C.RED, count) or count)
   SetSteps(row, sealed.planned > 0, sealed.canIncrease)
-  SetReady(row, MWC.Sealed.RunProgress(sealed.itemId))
+  SetReady(row, MasterWritsCompanion.Sealed.RunProgress(sealed.itemId))
   row:GetNamedChild("Vouchers"):SetText("—")
 end
 
@@ -498,42 +509,42 @@ SetupRowContent = function(row, data)
   end
 end
 
-function MWC.UI.Step(row, delta)
+function MasterWritsCompanion.UI.Step(row, delta)
   -- The plan must not change under a running operation.
-  if MWC.Activity.Current() then return end
+  if MasterWritsCompanion.Activity.Current() then return end
   if row.sealed then
-    MWC.Sealed.SetCount(row.sealed, row.sealed.planned + delta)
+    MasterWritsCompanion.Sealed.SetCount(row.sealed, row.sealed.planned + delta)
     return
   end
   if row.part ~= "inventory" then return end
   local group = row.group
   local count = zo_clamp(group.queued + delta, 0, group.inventoryCount)
   if count ~= group.queued then
-    MWC.Session.SetSelectedCount(group, count)
+    MasterWritsCompanion.Session.SetSelectedCount(group, count)
   end
 end
 
-function MWC.UI.ShowRowMenu(row)
+function MasterWritsCompanion.UI.ShowRowMenu(row)
   local group = row.group
   if not group then return end
   ClearMenu()
   if row.part ~= "inventory" then
-    AddMenuItem(L.MENU_LINK_WRIT, function() MWC.LinkInChat(group.link) end)
+    AddMenuItem(L.MENU_LINK_WRIT, function() MasterWritsCompanion.LinkInChat(group.link) end)
     ShowMenu(row)
     return
   end
   if group.queued < group.inventoryCount then
     AddMenuItem(string.format(L.MENU_QUEUE_ALL, group.inventoryCount),
-      function() MWC.Session.SetSelectedCount(group, group.inventoryCount) end)
+      function() MasterWritsCompanion.Session.SetSelectedCount(group, group.inventoryCount) end)
   end
   if group.recipe then
-    local affordable = MWC.Plan.MaxAffordable(group)
+    local affordable = MasterWritsCompanion.Plan.MaxAffordable(group)
     AddMenuItem(string.format(L.MENU_QUEUE_AFFORDABLE, affordable),
-      function() MWC.Session.SetSelectedCount(group, affordable) end)
+      function() MasterWritsCompanion.Session.SetSelectedCount(group, affordable) end)
   end
-  AddMenuItem(L.MENU_WITHDRAW, function() MWC.Bank.Withdraw({ group }) end)
-  AddMenuItem(L.MENU_DEPOSIT, function() MWC.Bank.Deposit({ group }) end)
-  AddMenuItem(L.MENU_LINK_WRIT, function() MWC.LinkInChat(group.link) end)
+  AddMenuItem(L.MENU_WITHDRAW, function() MasterWritsCompanion.Bank.Withdraw({ group }) end)
+  AddMenuItem(L.MENU_DEPOSIT, function() MasterWritsCompanion.Bank.Deposit({ group }) end)
+  AddMenuItem(L.MENU_LINK_WRIT, function() MasterWritsCompanion.LinkInChat(group.link) end)
   ShowMenu(row)
 end
 
@@ -546,7 +557,7 @@ local function AddGearLine(group)
   ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. table.concat(parts, "  ·  "), "ZoFontGame", ZO_NORMAL_TEXT:UnpackRGB())
 end
 
-function MWC.UI.OnRowEnter(row)
+function MasterWritsCompanion.UI.OnRowEnter(row)
   if not (row.group or row.sealed) then return end
   row:GetNamedChild("Highlight"):SetHidden(false)
   InitializeTooltip(ItemTooltip, row, LEFT, 8, 0, RIGHT)
@@ -580,16 +591,13 @@ function MWC.UI.OnRowEnter(row)
     end
     ItemTooltip:SetBagItem(writ.bag, writ.slot)
     AddGearLine(row.group)
-    if row.group.reagentsUnchecked then
-      ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. L.TOOLTIP_ALCHEMY_UNCHECKED, "ZoFontGame", ZO_ColorDef:New(C.YELLOW):UnpackRGB())
-    end
     if row.group.problem then
       ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. row.group.problem, "ZoFontGame", ZO_ERROR_COLOR:UnpackRGB())
     end
     if row.group.kept then
       local names = {}
       for _, link in ipairs(row.group.kept) do
-        table.insert(names, "[" .. MWC.ItemName(link) .. "]")
+        table.insert(names, "[" .. MasterWritsCompanion.ItemName(link) .. "]")
       end
       ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. L.TOOLTIP_SPENDS_KEPT .. table.concat(names, ", "), "ZoFontGame",
         ZO_ColorDef:New(C.ORANGE):UnpackRGB())
@@ -597,12 +605,12 @@ function MWC.UI.OnRowEnter(row)
   end
 end
 
-function MWC.UI.OnRowExit(row)
+function MasterWritsCompanion.UI.OnRowExit(row)
   row:GetNamedChild("Highlight"):SetHidden(true)
   ClearTooltip(ItemTooltip)
 end
 
--- Materials panel -----------------------------------------------------------
+-- Materials panel
 
 -- Tabs by material kind; every list is ordered by craft, kind, quality, then name.
 local MATERIAL_TABS = { "All", "Base", "Upgrade", "Trait", "Style", "Reagent", "Rune", "Ingredient" }
@@ -636,9 +644,9 @@ end
 local function SortMaterials(materials, totals)
   for _, material in ipairs(materials) do
     material.quality = material.quality or GetItemLinkFunctionalQuality(material.link)
-    material.sortName = material.sortName or zo_strlower(MWC.ItemName(material.link))
+    material.sortName = material.sortName or zo_strlower(MasterWritsCompanion.ItemName(material.link))
   end
-  local sort = MWC.sv.materialsSort
+  local sort = MasterWritsCompanion.sv.materialsSort
   local value = sort and MATERIAL_SORT_VALUES[sort.column]
   table.sort(materials, function(a, b)
     if value then
@@ -654,30 +662,32 @@ local function SortMaterials(materials, totals)
 end
 
 local function ApplyMaterialHeaderTitles()
-  local sort = MWC.sv.materialsSort
+  local sort = MasterWritsCompanion.sv.materialsSort
   for _, header in ipairs(materialHeaders) do
     for column, title in pairs(header.titles) do
+      -- The price column is named after the price source chosen in Settings.
+      if column == "Price" then title = MasterWritsCompanion.Price.ColumnTitle() end
       local active = sort and sort.column == column
       header.control:GetNamedChild(column):SetText(active and (title .. " " .. MATERIAL_SORT_ARROW[sort.desc]) or title)
     end
   end
 end
 
-function MWC.UI.SortMaterialsBy(column)
-  local sort = MWC.sv.materialsSort
+function MasterWritsCompanion.UI.SortMaterialsBy(column)
+  local sort = MasterWritsCompanion.sv.materialsSort
   if sort and sort.column == column then
     sort.desc = not sort.desc
   else
-    MWC.sv.materialsSort = { column = column, desc = not MATERIAL_TEXT_COLUMNS[column] }
+    MasterWritsCompanion.sv.materialsSort = { column = column, desc = not MATERIAL_TEXT_COLUMNS[column] }
   end
   ApplyMaterialHeaderTitles()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
-function MWC.UI.ResetMaterialsSort()
-  MWC.sv.materialsSort = nil
+function MasterWritsCompanion.UI.ResetMaterialsSort()
+  MasterWritsCompanion.sv.materialsSort = nil
   ApplyMaterialHeaderTitles()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
 -- Shared by the panel and the totals window: craft, quality bar, icon, colored name, orange tint when kept.
@@ -689,7 +699,7 @@ local function SetupMaterialCells(row, data)
   SetQuality(row:GetNamedChild("Quality"), GetItemLinkFunctionalQuality(material.link))
   row:GetNamedChild("Icon"):SetTexture((GetItemLinkInfo(material.link)))
   row:GetNamedChild("Name"):SetText(GetItemQualityColor(GetItemLinkFunctionalQuality(material.link))
-    :Colorize("[" .. MWC.ItemName(material.link) .. "]"))
+    :Colorize("[" .. MasterWritsCompanion.ItemName(material.link) .. "]"))
 end
 
 local function SetupMaterialRow(row, data)
@@ -702,38 +712,38 @@ local function SetupMaterialRow(row, data)
   row:GetNamedChild("Cost"):SetText(material.price and Number(material.cost) or "—")
 end
 
-function MWC.UI.OnMaterialEnter(row)
+function MasterWritsCompanion.UI.OnMaterialEnter(row)
   if not row.material then return end
   row:GetNamedChild("Highlight"):SetHidden(false)
-  MWC.UI.ShowItemTooltip(row, row.material.link)
+  MasterWritsCompanion.UI.ShowItemTooltip(row, row.material.link)
 end
 
-function MWC.UI.OnMaterialClicked(row, button)
+function MasterWritsCompanion.UI.OnMaterialClicked(row, button)
   if not row.material then return end
   if button == MOUSE_BUTTON_INDEX_RIGHT then
-    MWC.UI.ShowMaterialMenu(row)
+    MasterWritsCompanion.UI.ShowMaterialMenu(row)
   else
     ZO_PopupTooltip_SetLink(row.material.link)
   end
 end
 
-function MWC.UI.OnMaterialExit(row)
+function MasterWritsCompanion.UI.OnMaterialExit(row)
   row:GetNamedChild("Highlight"):SetHidden(true)
   ClearTooltip(ItemTooltip)
 end
 
-function MWC.UI.ShowMaterialMenu(row)
+function MasterWritsCompanion.UI.ShowMaterialMenu(row)
   local material = row.material
   if not material then return end
   ClearMenu()
   AddMenuItem(string.format(L.MENU_SKIP_USING, #material.groups),
-    function() MWC.Session.ExcludeGroups(material.groups) end)
-  AddMenuItem(L.MENU_LINK, function() MWC.LinkInChat(material.link) end)
+    function() MasterWritsCompanion.Session.ExcludeGroups(material.groups) end)
+  AddMenuItem(L.MENU_LINK, function() MasterWritsCompanion.LinkInChat(material.link) end)
   ShowMenu(row)
 end
 
 local function RefreshMaterialTabs(counts)
-  local current = MWC.sv.materialsTab or "All"
+  local current = MasterWritsCompanion.sv.materialsTab or "All"
   for _, control in ipairs(materialTabControls) do
     local active = control.tabKey == current
     control:SetText(string.format("%s (%d)", L.KIND[control.tabKey] or control.tabKey, counts[control.tabKey] or 0))
@@ -745,7 +755,7 @@ end
 -- When the chosen kind has nothing for these writs (say Reagent after switching to a gear tab), the first
 -- kind that has something is shown instead, and stays chosen.
 local function EffectiveMaterialsTab(materials)
-  local tab = MWC.sv.materialsTab or "All"
+  local tab = MasterWritsCompanion.sv.materialsTab or "All"
   if tab == "All" or #materials == 0 then return tab end
   local present = {}
   for _, material in ipairs(materials) do
@@ -754,7 +764,7 @@ local function EffectiveMaterialsTab(materials)
   if present[tab] then return tab end
   for _, key in ipairs(MATERIAL_TABS) do
     if present[key] then
-      MWC.sv.materialsTab = key
+      MasterWritsCompanion.sv.materialsTab = key
       return key
     end
   end
@@ -762,8 +772,10 @@ local function EffectiveMaterialsTab(materials)
 end
 
 local function RefreshMaterials(groups)
-  local materials = SortMaterials(MWC.Plan.Materials(groups))
-  local shortages = MWC.Plan.Shortages(materials)
+  -- The price column is named after the price source, which may change (Settings, an addon turned on or off).
+  ApplyMaterialHeaderTitles()
+  local materials = SortMaterials(MasterWritsCompanion.Plan.Materials(groups))
+  local shortages = MasterWritsCompanion.Plan.Shortages(materials)
   local tab = EffectiveMaterialsTab(materials)
   ZO_ScrollList_Clear(materialsList)
   local dataList = ZO_ScrollList_GetDataList(materialsList)
@@ -783,8 +795,8 @@ local function RefreshMaterials(groups)
   RefreshMaterialTabs(counts)
 
   local text
-  if not MWC.Price.Available() then
-    text = Color(C.YELLOW, L.TTC_MISSING)
+  if not MasterWritsCompanion.Price.Available() then
+    text = Color(C.YELLOW, string.format(L.PRICE_MISSING, MasterWritsCompanion.Price.KnownNames(true)))
   else
     text = string.format(L.MATERIALS_COST, Color(C.ORANGE, L.KEPT), Number(keyCost), Number(totalCost))
   end
@@ -794,12 +806,12 @@ local function RefreshMaterials(groups)
   panel:GetNamedChild("MaterialsCost"):SetText(text)
 end
 
-function MWC.UI.SelectMaterialsTab(key)
-  MWC.sv.materialsTab = key
-  MWC.UI.Refresh("view")
+function MasterWritsCompanion.UI.SelectMaterialsTab(key)
+  MasterWritsCompanion.sv.materialsTab = key
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
--- Session totals window -------------------------------------------------------
+-- Session totals window
 -- Every material the queued writs of the current tab take: spent on what is already crafted, and what is left.
 
 local totalsWindow, totalsList
@@ -814,11 +826,11 @@ local function SetupTotalsRow(row, data)
   row:GetNamedChild("Cost"):SetText(material.price and Number(material.totalCost) or "—")
 end
 
-function MWC.UI.RefreshTotals()
+function MasterWritsCompanion.UI.RefreshTotals()
   if not totalsWindow or totalsWindow:IsHidden() then return end
-  local tab = MWC.sv.tab
+  local tab = MasterWritsCompanion.sv.tab
   local crafts = tab ~= "all" and { [tab] = true } or nil
-  local materials = SortMaterials(MWC.Plan.AddSpent(MWC.Plan.Materials(visibleGroups, true), crafts), true)
+  local materials = SortMaterials(MasterWritsCompanion.Plan.AddSpent(MasterWritsCompanion.Plan.Materials(visibleGroups, true), crafts), true)
   ZO_ScrollList_Clear(totalsList)
   local dataList = ZO_ScrollList_GetDataList(totalsList)
   local usedCost, leftCost = 0, 0
@@ -832,25 +844,26 @@ function MWC.UI.RefreshTotals()
     Number(usedCost), Number(leftCost), Number(usedCost + leftCost)))
 end
 
-function MWC.UI.ToggleTotals()
+function MasterWritsCompanion.UI.ToggleTotals()
   if totalsWindow:IsHidden() then
     totalsWindow:SetHidden(false)
     totalsWindow:BringWindowToTop()
-    MWC.UI.RefreshTotals()
+    MasterWritsCompanion.UI.RefreshTotals()
   else
     totalsWindow:SetHidden(true)
     ClearTooltip(ItemTooltip)
   end
 end
 
-function MWC.UI.SaveTotalsPosition()
-  MWC.sv.totalsLeft = totalsWindow:GetLeft()
-  MWC.sv.totalsTop = totalsWindow:GetTop()
+function MasterWritsCompanion.UI.SaveTotalsPosition()
+  MasterWritsCompanion.sv.totalsLeft = totalsWindow:GetLeft()
+  MasterWritsCompanion.sv.totalsTop = totalsWindow:GetTop()
 end
 
--- Stats panel ---------------------------------------------------------------
+-- Stats panel
 
--- Rows: writs, vouchers, materials (TTC gold), gold per voucher. Columns: queued, ready, turned in this session.
+-- Rows: writs, vouchers, materials (gold at the chosen source's prices), gold per voucher.
+-- Columns: queued, ready, turned in this session.
 local STAT_ROWS = { L.STAT_WRITS, L.STAT_VOUCHERS, L.STAT_MATERIALS, L.STAT_GOLD_PER_VOUCHER }
 local STAT_COLUMNS = { L.STAT_QUEUED, L.STAT_READY, L.STAT_TURNED_IN }
 local STAT_ROW_HEIGHT, STAT_LABEL_WIDTH, STAT_COLUMN_WIDTH = 22, 150, 120
@@ -900,17 +913,17 @@ end
 local function RefreshStats(totals)
   StatColumn(1, totals.writs, totals.vouchers, totals.materials)
   StatColumn(2, totals.ready, totals.readyVouchers, totals.readyMaterials)
-  local tab = MWC.sv.tab
-  local count, vouchers, materials = MWC.Journal.Completed(tab ~= "all" and { [tab] = true } or nil)
+  local tab = MasterWritsCompanion.sv.tab
+  local count, vouchers, materials = MasterWritsCompanion.Journal.Completed(tab ~= "all" and { [tab] = true } or nil)
   local gold = 0
   for _, material in pairs(materials) do
-    gold = gold + material.amount * (MWC.Price.Of(material.link) or 0)
+    gold = gold + material.amount * (MasterWritsCompanion.Price.Of(material.link) or 0)
   end
   StatColumn(3, count, vouchers, gold)
-  panel:GetNamedChild("StatsSession"):SetText(MWC.Session.Summary())
+  panel:GetNamedChild("StatsSession"):SetText(MasterWritsCompanion.Session.Summary())
 end
 
--- Turn-in panel -----------------------------------------------------------------
+-- Turn-in panel
 
 local TURN_IN_CRAFTS = { "blacksmithing", "clothier", "woodworking", "jewelry", "alchemy", "enchanting", "provisioning" }
 local TURN_IN_COLUMNS = { { key = "craft", title = L.TI_CRAFT, x = 0, width = 120 },
@@ -962,7 +975,7 @@ local function InitTurnIn()
   end)
   auto:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
   ZO_CheckButton_SetCheckState(auto, false)
-  ZO_CheckButton_SetToggleFunction(auto, function(_, checked) MWC.TurnIn.SetAutoHandIn(checked) end)
+  ZO_CheckButton_SetToggleFunction(auto, function(_, checked) MasterWritsCompanion.TurnIn.SetAutoHandIn(checked) end)
 end
 
 -- The advice and its color: yellow = wait (something is running), green = go hand in at the mediator,
@@ -970,13 +983,13 @@ end
 local STEP_COLOR = { wait = C.YELLOW, mediator = C.GREEN, bank = C.BLUE, button = C.ORANGE, idle = C.GREY }
 
 local function NextTurnInStep(totals, event)
-  local activity = MWC.Activity.Current()
+  local activity = MasterWritsCompanion.Activity.Current()
   if activity then return activity.detail, "wait" end
-  local quests = MWC.TurnIn.ActiveCraftingQuests()
-  local startable = MWC.TurnIn.StartableCrafts(allGroups)
+  local quests = MasterWritsCompanion.TurnIn.ActiveCraftingQuests()
+  local startable = MasterWritsCompanion.TurnIn.MasterStartable(allGroups)
   local bank = totals.bank + event.bank
-  if MWC.Bank.IsPlayerBankOpen() then
-    local auto = MWC.TurnIn.IsAutoHandIn()
+  if MasterWritsCompanion.Bank.IsPlayerBankOpen() then
+    local auto = MasterWritsCompanion.TurnIn.IsAutoHandIn()
     if bank > 0 then
       return auto and string.format(L.STEP_TAKING, bank)
         or string.format(L.STEP_PRESS_WITHDRAW, bank), "bank"
@@ -986,7 +999,7 @@ local function NextTurnInStep(totals, event)
     end
     return L.STEP_NOTHING_IN_BANK, "idle"
   end
-  if startable > 0 and not MWC.TurnIn.IsAutoHandIn() then
+  if startable > 0 and not MasterWritsCompanion.TurnIn.IsAutoHandIn() then
     return string.format(L.STEP_START_MORE, startable), "button"
   end
   if quests > 0 then
@@ -995,12 +1008,12 @@ local function NextTurnInStep(totals, event)
   if startable > 0 then return string.format(L.STEP_START, startable), "button" end
   if totals.bank > 0 then
     return string.format(L.STEP_OPEN_BANK, totals.bank,
-      MWC.TurnIn.IsAutoHandIn() and L.STEP_TAKEN_AT_ONCE or ""), "bank"
+      MasterWritsCompanion.TurnIn.IsAutoHandIn() and L.STEP_TAKEN_AT_ONCE or ""), "bank"
   end
   -- Holiday writs in the bank: only once the holiday quest in hand (if any) is dealt with, see EventTurnInStep.
-  if event.bank > 0 and not MWC.TurnIn.EventState() then
+  if event.bank > 0 and not MasterWritsCompanion.TurnIn.EventState() then
     return string.format(L.STEP_OPEN_BANK_HOLIDAY, event.bank,
-      MWC.TurnIn.IsAutoHandIn() and L.STEP_TAKEN_AT_ONCE or ""), "bank"
+      MasterWritsCompanion.TurnIn.IsAutoHandIn() and L.STEP_TAKEN_AT_ONCE or ""), "bank"
   end
   if totals.notReady > 0 then return L.STEP_CRAFT_FIRST, "idle" end
   return L.STEP_ALL_DONE, "idle"
@@ -1009,11 +1022,11 @@ end
 -- The holiday quest's line in the Turn in panel (Event checkbox on), or nil.
 -- Imperial charity writs go to one NPC (named as the client last showed it, else as the language file has it).
 local function ImperialNpc()
-  return MWC.sv.imperialNpc or L.IMPERIAL_NPC
+  return MasterWritsCompanion.sv.imperialNpc or L.IMPERIAL_NPC
 end
 
 local function EventTurnInStep()
-  local state, name, kind = MWC.TurnIn.EventState()
+  local state, name, kind = MasterWritsCompanion.TurnIn.EventState()
   if state == "starting" then
     return string.format(L.STEP_EVENT_STARTING, name)
   elseif state == "deliver" and kind == "imperial" then
@@ -1023,7 +1036,7 @@ local function EventTurnInStep()
   elseif state == "craft" then
     return string.format(L.STEP_EVENT_CRAFT, name)
   elseif state == "ready" then
-    return MWC.TurnIn.IsAutoHandIn() and string.format(L.STEP_EVENT_READY_AUTO, name)
+    return MasterWritsCompanion.TurnIn.IsAutoHandIn() and string.format(L.STEP_EVENT_READY_AUTO, name)
       or string.format(L.STEP_EVENT_READY, name)
   end
 end
@@ -1033,16 +1046,16 @@ local EVENT_SHORT_STEP = { starting = L.SHORT_EVENT_STARTING, deliver = L.SHORT_
 
 -- The same advice in two words, for the progress bar: what to do now in the turn-in loop.
 local function ShortTurnInStep(totals, event)
-  local startable = MWC.TurnIn.StartableCrafts(allGroups)
-  if MWC.Bank.IsPlayerBankOpen() then
+  local startable = MasterWritsCompanion.TurnIn.MasterStartable(allGroups)
+  if MasterWritsCompanion.Bank.IsPlayerBankOpen() then
     if totals.bank + event.bank > 0 then return L.SHORT_WITHDRAW end
     return startable > 0 and L.SHORT_CLOSE_BANK or L.SHORT_NOTHING_IN_BANK
   end
-  if startable > 0 and not MWC.TurnIn.IsAutoHandIn() then return L.SHORT_START end
-  if MWC.TurnIn.ActiveCraftingQuests() > 0 then return L.SHORT_MEDIATOR end
+  if startable > 0 and not MasterWritsCompanion.TurnIn.IsAutoHandIn() then return L.SHORT_START end
+  if MasterWritsCompanion.TurnIn.ActiveCraftingQuests() > 0 then return L.SHORT_MEDIATOR end
   if startable > 0 then return L.SHORT_START end
   if totals.bank > 0 then return L.SHORT_OPEN_BANK end
-  local state, _, kind = MWC.TurnIn.EventState()
+  local state, _, kind = MasterWritsCompanion.TurnIn.EventState()
   local eventStep = state == "deliver" and kind == "imperial" and ImperialNpc() or EVENT_SHORT_STEP[state or ""]
   if eventStep then return eventStep end
   if event.bank > 0 then return L.SHORT_OPEN_BANK end
@@ -1050,10 +1063,10 @@ local function ShortTurnInStep(totals, event)
 end
 
 -- While the Turn in panel is open, the bar follows the session's hand-ins: turned in / turned in + ready left.
-function MWC.UI.TurnInProgress()
-  if MWC.sv.panel ~= "TurnIn" or MWC.sv.tab == "sealed" then return nil end
-  local _, totals, event = MWC.TurnIn.Counts(allGroups)
-  local turned = (MWC.Journal.Completed())
+function MasterWritsCompanion.UI.TurnInProgress()
+  if MasterWritsCompanion.sv.panel ~= "TurnIn" or MasterWritsCompanion.sv.tab == "sealed" then return nil end
+  local _, totals, event = MasterWritsCompanion.TurnIn.Counts(allGroups)
+  local turned = (MasterWritsCompanion.Journal.Completed())
   local active = 0
   for _, group in ipairs(allGroups) do
     active = active + group.activeCount
@@ -1062,14 +1075,14 @@ function MWC.UI.TurnInProgress()
   return turned, math.max(all, 1), string.format("%s  ·  %d / %d", ShortTurnInStep(totals, event), turned, all)
 end
 
-function MWC.UI.ImportQuests()
-  local imported, unmatched = MWC.Journal.ImportQuests(allGroups)
-  MWC.Print(L.IMPORTED, imported)
+function MasterWritsCompanion.UI.ImportQuests()
+  local imported, unmatched = MasterWritsCompanion.Journal.ImportQuests(allGroups)
+  MasterWritsCompanion.Print(L.IMPORTED, imported)
   for _, text in ipairs(unmatched) do
-    MWC.Print(L.NOT_IMPORTED, text)
+    MasterWritsCompanion.Print(L.NOT_IMPORTED, text)
   end
-  MWC.Marks.Refresh()
-  MWC.UI.Refresh()
+  MasterWritsCompanion.Marks.Refresh()
+  MasterWritsCompanion.UI.Refresh()
 end
 
 local function SetButtonEnabled(button, enabled)
@@ -1081,24 +1094,24 @@ end
 -- turned off there, the warning goes at once. Nothing runs while there is no warning.
 local CONFLICT_WATCH_MS = 1000
 local function WatchConflicts(shown)
-  local name = MWC.name .. "ConflictWatch"
+  local name = MasterWritsCompanion.name .. "ConflictWatch"
   EVENT_MANAGER:UnregisterForUpdate(name)
   if not shown then return end
   EVENT_MANAGER:RegisterForUpdate(name, CONFLICT_WATCH_MS, function()
-    if not MWC.UI.IsShown() or MWC.sv.panel ~= "TurnIn" then
+    if not MasterWritsCompanion.UI.IsShown() or MasterWritsCompanion.sv.panel ~= "TurnIn" then
       EVENT_MANAGER:UnregisterForUpdate(name)
-    elseif not MWC.TurnIn.IsAutoHandIn() or #MWC.TurnIn.ConflictingAddons() == 0 then
+    elseif not MasterWritsCompanion.TurnIn.IsAutoHandIn() or #MasterWritsCompanion.TurnIn.ConflictingAddons() == 0 then
       EVENT_MANAGER:UnregisterForUpdate(name)
-      MWC.UI.Refresh("view")
+      MasterWritsCompanion.UI.Refresh("view")
     end
   end)
 end
 
 local function RefreshTurnIn(groups)
   local section = panel:GetNamedChild("TurnIn")
-  local byCraft, totals, event = MWC.TurnIn.Counts(groups)
-  local active = MWC.TurnIn.ActiveCrafts()
-  local progress = MWC.TurnIn.Progress()
+  local byCraft, totals, event = MasterWritsCompanion.TurnIn.Counts(groups)
+  local active = MasterWritsCompanion.TurnIn.ActiveCrafts()
+  local progress = MasterWritsCompanion.TurnIn.Progress()
   for _, craft in ipairs(TURN_IN_CRAFTS) do
     local counts = byCraft[craft] or { bag = 0, bank = 0, notReady = 0 }
     local cells = turnInCells[craft]
@@ -1115,31 +1128,30 @@ local function RefreshTurnIn(groups)
   end
   local eventCells = turnInCells.event
   for _, cell in pairs(eventCells) do
-    cell:SetHidden(not MWC.sv.showEvent)
+    cell:SetHidden(not MasterWritsCompanion.sv.showEvent)
   end
-  if MWC.sv.showEvent then
-    local state = MWC.TurnIn.EventState()
+  if MasterWritsCompanion.sv.showEvent then
+    local state = MasterWritsCompanion.TurnIn.EventState()
     eventCells.quest:SetText(state == "starting" and Color(C.YELLOW, L.TI_STARTING)
       or (state == "deliver" or state == "craft") and Color(C.ORANGE, L.TI_ACTIVE) or Color(C.GREY, "—"))
     eventCells.bag:SetText(event.bag > 0 and Color(C.GREEN, event.bag) or Color(C.GREY, "0"))
     eventCells.bank:SetText(event.bank > 0 and Color(C.BLUE, event.bank) or Color(C.GREY, "0"))
     eventCells.notReady:SetText(Color(C.GREY, event.notReady))
   end
-  local _, questCount, unknown = MWC.TurnIn.ActiveCrafts()
+  local _, questCount, unknown = MasterWritsCompanion.TurnIn.ActiveCrafts()
   section:GetNamedChild("Info"):SetText(string.format(L.TURNIN_INFO,
-    questCount, unknown > 0 and string.format(L.TURNIN_UNKNOWN_CRAFT, unknown) or "", (MWC.Journal.Completed())))
-  MWC.TurnIn.CheckFinished(totals, event)
-  ZO_CheckButton_SetCheckState(section:GetNamedChild("AutoHandIn"), MWC.TurnIn.IsAutoHandIn())
+    questCount, unknown > 0 and string.format(L.TURNIN_UNKNOWN_CRAFT, unknown) or "", (MasterWritsCompanion.Journal.Completed())))
+  MasterWritsCompanion.TurnIn.CheckFinished(totals, event)
+  ZO_CheckButton_SetCheckState(section:GetNamedChild("AutoHandIn"), MasterWritsCompanion.TurnIn.IsAutoHandIn())
   local step, kind = NextTurnInStep(totals, event)
-  -- The holiday quest: in place of an idle master writ step, else on its own line under it.
-  -- A holiday writ that is only ready waits its turn like any ready writ: no line of its own while master work is left.
+  -- The holiday quest's step: replaces an idle master writ step, else its own line (not for a merely ready writ).
   local eventStep = EventTurnInStep()
   if eventStep and kind == "idle" then
     step, kind = eventStep, "mediator"
-  elseif eventStep and MWC.TurnIn.EventState() ~= "ready" then
+  elseif eventStep and MasterWritsCompanion.TurnIn.EventState() ~= "ready" then
     step = step .. "\n" .. Color(C.PURPLE, eventStep)
   end
-  local conflicts = MWC.TurnIn.IsAutoHandIn() and MWC.TurnIn.ConflictingAddons() or {}
+  local conflicts = MasterWritsCompanion.TurnIn.IsAutoHandIn() and MasterWritsCompanion.TurnIn.ConflictingAddons() or {}
   if #conflicts > 0 then
     step = step .. "\n" .. Color(C.RED, string.format(L.CONFLICT_PANEL, table.concat(conflicts, ", "))) .. " "
       .. Color(C.BLUE, L.OPEN_ITS_SETTINGS)
@@ -1151,14 +1163,14 @@ local function RefreshTurnIn(groups)
   if not nextLabel.linkSet then
     nextLabel.linkSet = true
     nextLabel:SetHandler("OnMouseUp", function(_, button, upInside)
-      if upInside and button == MOUSE_BUTTON_INDEX_LEFT then MWC.TurnIn.OpenDolgubonSettings() end
+      if upInside and button == MOUSE_BUTTON_INDEX_LEFT then MasterWritsCompanion.TurnIn.OpenDolgubonSettings() end
     end)
   end
   WatchConflicts(#conflicts > 0)
-  local bankOpen, busy = MWC.Bank.IsPlayerBankOpen(), MWC.Activity.Current() ~= nil
+  local bankOpen, busy = MasterWritsCompanion.Bank.IsPlayerBankOpen(), MasterWritsCompanion.Activity.Current() ~= nil
   SetButtonEnabled(section:GetNamedChild("Withdraw"), bankOpen and not busy and totals.bank > 0)
   SetButtonEnabled(section:GetNamedChild("Deposit"), bankOpen and not busy)
-  local untracked = #MWC.Journal.UntrackedQuests()
+  local untracked = #MasterWritsCompanion.Journal.UntrackedQuests()
   SetButtonEnabled(section:GetNamedChild("Import"), not busy and untracked > 0)
   local import = section:GetNamedChild("Import")
   import:SetText(untracked > 0 and string.format(L.BUTTON_IMPORT_COUNT, untracked) or L.BUTTON_IMPORT)
@@ -1168,12 +1180,12 @@ local function RefreshTurnIn(groups)
   else
     import:SetNormalFontColor(unpack(GOLD))
   end
-  local startable = MWC.TurnIn.StartableCrafts(groups)
+  local startable = MasterWritsCompanion.TurnIn.StartableCrafts(groups)
   SetButtonEnabled(section:GetNamedChild("Start"), not bankOpen and not busy and startable > 0)
   section:GetNamedChild("Start"):SetText(startable > 0 and string.format(L.BUTTON_START_COUNT, startable) or L.BUTTON_START)
 end
 
--- Layout --------------------------------------------------------------------
+-- Layout
 
 -- The summary fills the space between the panel toggles and whichever action buttons are visible.
 local function LayoutFooter()
@@ -1186,7 +1198,7 @@ local function LayoutFooter()
   end
   local summary = window:GetNamedChild("Summary")
   summary:ClearAnchors()
-  if MWC.sv.tab == "sealed" then
+  if MasterWritsCompanion.sv.tab == "sealed" then
     summary:SetAnchor(LEFT, window:GetNamedChild("MaterialsToggle"), LEFT, 4, 0)
   else
     summary:SetAnchor(LEFT, window:GetNamedChild("TurnInToggle"), RIGHT, 16, 0)
@@ -1199,14 +1211,14 @@ end
 -- Sealed writs have no materials or stats, so that tab has neither the panels nor their toggles.
 -- The saved height of a resizable panel, kept within what the window leaves after the list's minimum.
 local function PanelHeight(name)
-  local height = RESIZABLE_PANELS[name] and MWC.sv.panelHeights and MWC.sv.panelHeights[name] or PANEL_HEIGHTS[name]
+  local height = RESIZABLE_PANELS[name] and MasterWritsCompanion.sv.panelHeights and MasterWritsCompanion.sv.panelHeights[name] or PANEL_HEIGHTS[name]
   local maxHeight = window:GetHeight() - LIST_TOP - MIN_LIST_HEIGHT - FOOTER_HEIGHT - PANEL_GAP
   return zo_clamp(height, math.min(MIN_PANEL_HEIGHT, maxHeight), math.max(maxHeight, MIN_PANEL_HEIGHT))
 end
 
 local function LayoutPanel()
-  local sealedTab = MWC.sv.tab == "sealed"
-  local open = not sealedTab and MWC.sv.panel or nil
+  local sealedTab = MasterWritsCompanion.sv.tab == "sealed"
+  local open = not sealedTab and MasterWritsCompanion.sv.panel or nil
   panel:SetHidden(not open)
   for _, name in ipairs(PANELS) do
     panel:GetNamedChild(name):SetHidden(open ~= name)
@@ -1233,42 +1245,42 @@ end
 -- Splitter drag: the panel follows the cursor until the button is released, then the height is saved.
 local dragStartY, dragStartHeight
 
-function MWC.UI.OnSplitterDown(splitter)
-  local open = MWC.sv.panel
+function MasterWritsCompanion.UI.OnSplitterDown(splitter)
+  local open = MasterWritsCompanion.sv.panel
   if not RESIZABLE_PANELS[open] then return end
   local _, y = GetUIMousePosition()
   dragStartY, dragStartHeight = y, PanelHeight(open)
   splitter:SetHandler("OnUpdate", function()
     local _, currentY = GetUIMousePosition()
-    MWC.sv.panelHeights = MWC.sv.panelHeights or {}
-    MWC.sv.panelHeights[open] = dragStartHeight + (dragStartY - currentY)
-    MWC.sv.panelHeights[open] = PanelHeight(open)
+    MasterWritsCompanion.sv.panelHeights = MasterWritsCompanion.sv.panelHeights or {}
+    MasterWritsCompanion.sv.panelHeights[open] = dragStartHeight + (dragStartY - currentY)
+    MasterWritsCompanion.sv.panelHeights[open] = PanelHeight(open)
     LayoutPanel()
   end)
 end
 
-function MWC.UI.OnSplitterUp(splitter)
+function MasterWritsCompanion.UI.OnSplitterUp(splitter)
   splitter:SetHandler("OnUpdate", nil)
   if dragStartY then
     dragStartY = nil
-    MWC.UI.Refresh("view")
+    MasterWritsCompanion.UI.Refresh("view")
   end
 end
 
-function MWC.UI.TogglePanel(name)
-  MWC.sv.panel = MWC.sv.panel ~= name and name or nil
+function MasterWritsCompanion.UI.TogglePanel(name)
+  MasterWritsCompanion.sv.panel = MasterWritsCompanion.sv.panel ~= name and name or nil
   LayoutPanel()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
 -- While an operation runs only Stop is offered; otherwise the buttons depend on the location and the tab.
 local function LayoutActions()
-  local sealedTab = MWC.sv.tab == "sealed"
+  local sealedTab = MasterWritsCompanion.sv.tab == "sealed"
   local visible = {}
-  if MWC.Activity.Current() then
+  if MasterWritsCompanion.Activity.Current() then
     visible.Stop = true
   else
-    local place = MWC.Bank.IsPlayerBankOpen() and "bank" or MWC.Bank.IsHouseChestOpen() and "chest" or "field"
+    local place = MasterWritsCompanion.Bank.IsPlayerBankOpen() and "bank" or MasterWritsCompanion.Bank.IsHouseChestOpen() and "chest" or "field"
     for _, name in ipairs(ACTIONS[place][sealedTab and "sealed" or "writs"]) do
       visible[name] = true
     end
@@ -1281,12 +1293,12 @@ local function LayoutActions()
   LayoutFooter()
 end
 
-function MWC.UI.OnBankStateChanged()
+function MasterWritsCompanion.UI.OnBankStateChanged()
   LayoutActions()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
--- Refresh -------------------------------------------------------------------
+-- Refresh
 
 -- The title bar shows the running operation's progress, or otherwise the crafting progress of the tab.
 local PROGRESS_GREEN = { ZO_ColorDef:New(0.2, 0.55, 0.2, 1), ZO_ColorDef:New(0.4, 0.85, 0.4, 1) }
@@ -1295,18 +1307,18 @@ local PROGRESS_RED = { ZO_ColorDef:New(0.6, 0.12, 0.12, 1), ZO_ColorDef:New(0.9,
 -- A stopped operation's problem stays on the bar in red until the next one starts or the bar is clicked.
 local function RefreshProgress(totals)
   lastTotals = totals or lastTotals
-  local activity = MWC.Activity.Current()
-  local outcome = not activity and MWC.Activity.Outcome()
+  local activity = MasterWritsCompanion.Activity.Current()
+  local outcome = not activity and MasterWritsCompanion.Activity.Outcome()
   if outcome and outcome.warning then outcome = nil end
   local done, total, text
   if outcome then
     done, total, text = 1, 1, L.BAR_STOPPED .. outcome.short
-  elseif not activity and MWC.UI.TurnInProgress() then
-    done, total, text = MWC.UI.TurnInProgress()
+  elseif not activity and MasterWritsCompanion.UI.TurnInProgress() then
+    done, total, text = MasterWritsCompanion.UI.TurnInProgress()
   elseif activity then
     done, total = activity.done, math.max(activity.total, 1)
     text = string.format("%s %d / %d", activity.label, activity.done, activity.total)
-  elseif MWC.sv.tab == "sealed" then
+  elseif MasterWritsCompanion.sv.tab == "sealed" then
     if sealedLimit then
       done, total = sealedLimit.planned, sealedLimit.wanted
       text = string.format(L.BAR_INVENTORY_LIMIT, done, total)
@@ -1322,7 +1334,7 @@ local function RefreshProgress(totals)
     end
   end
   local bar, label = window:GetNamedChild("Progress"), window:GetNamedChild("ProgressText")
-  local limited = not activity and not outcome and MWC.sv.tab == "sealed" and sealedLimit ~= nil
+  local limited = not activity and not outcome and MasterWritsCompanion.sv.tab == "sealed" and sealedLimit ~= nil
   ZO_StatusBar_SetGradientColor(bar, (outcome or limited) and PROGRESS_RED or PROGRESS_GREEN)
   bar:SetHidden(not text)
   label:SetHidden(not text)
@@ -1335,30 +1347,30 @@ end
 
 local function ShowSummary(text)
   lastSummary = text or lastSummary
-  local activity = MWC.Activity.Current()
-  local outcome = not activity and MWC.Activity.Outcome()
+  local activity = MasterWritsCompanion.Activity.Current()
+  local outcome = not activity and MasterWritsCompanion.Activity.Outcome()
   window:GetNamedChild("Summary"):SetText(activity and activity.detail
     or outcome and Color(outcome.warning and C.ORANGE or C.RED, outcome.message) or lastSummary)
 end
 
 -- The footer line: a note or problem left by the last operation (cut to one line there) is shown whole on hover
 -- and goes away on a click.
-function MWC.UI.OnSummaryEnter(label)
-  local outcome = not MWC.Activity.Current() and MWC.Activity.Outcome()
+function MasterWritsCompanion.UI.OnSummaryEnter(label)
+  local outcome = not MasterWritsCompanion.Activity.Current() and MasterWritsCompanion.Activity.Outcome()
   if outcome then
     ZO_Tooltips_ShowTextTooltip(label, TOP, outcome.message .. L.BAR_CLICK_DISMISS)
   end
 end
 
-function MWC.UI.OnSummaryClicked()
-  if MWC.Activity.Outcome() and not MWC.Activity.Current() then
+function MasterWritsCompanion.UI.OnSummaryClicked()
+  if MasterWritsCompanion.Activity.Outcome() and not MasterWritsCompanion.Activity.Current() then
     ZO_Tooltips_HideTextTooltip()
-    MWC.Activity.Dismiss()
+    MasterWritsCompanion.Activity.Dismiss()
   end
 end
 
-function MWC.UI.OnProgressEnter(bar)
-  local outcome = not MWC.Activity.Current() and MWC.Activity.Outcome()
+function MasterWritsCompanion.UI.OnProgressEnter(bar)
+  local outcome = not MasterWritsCompanion.Activity.Current() and MasterWritsCompanion.Activity.Outcome()
   if outcome and not outcome.warning then
     ZO_Tooltips_ShowTextTooltip(bar, BOTTOM, outcome.message .. L.BAR_CLICK_DISMISS)
   end
@@ -1367,15 +1379,17 @@ end
 local function UpdateTabs(groups, sealedRows)
   local counts = { all = 0, sealed = 0 }
   for _, group in ipairs(groups) do
-    counts[group.type] = (counts[group.type] or 0) + group.writCount
-    counts.all = counts.all + group.writCount
+    -- As the list shows them: active quests, and bag writs without the skipped ones while Skipped is off.
+    local shown = group.activeCount + (MasterWritsCompanion.sv.showSkipped and group.inventoryCount or group.queued)
+    counts[group.type] = (counts[group.type] or 0) + shown
+    counts.all = counts.all + shown
   end
   for _, row in ipairs(sealedRows) do
     counts.sealed = counts.sealed + row.inBag + row.inBank
   end
   for i, tab in ipairs(TABS) do
     local control = tabControls[i]
-    local selected = tab.type == MWC.sv.tab
+    local selected = tab.type == MasterWritsCompanion.sv.tab
     local count = control:GetNamedChild("Count")
     count:SetText(tostring(counts[tab.type] or 0))
     count:SetColor(1, 1, 1, selected and 1 or 0.6)
@@ -1385,11 +1399,11 @@ local function UpdateTabs(groups, sealedRows)
   end
 end
 
-function MWC.UI.OnTabEnter(control)
+function MasterWritsCompanion.UI.OnTabEnter(control)
   ZO_Tooltips_ShowTextTooltip(control, BOTTOM, control.tabLabel)
 end
 
-function MWC.UI.OnTabExit()
+function MasterWritsCompanion.UI.OnTabExit()
   ZO_Tooltips_HideTextTooltip()
 end
 
@@ -1416,17 +1430,17 @@ local TYPE_SORT_IDLE = "|t20:20:EsoUI/Art/Miscellaneous/list_sortheader_icon_neu
 local TYPE_SORT_ARROW = { [true] = "|t20:20:EsoUI/Art/Miscellaneous/list_sortdown.dds|t", [false] = "|t20:20:EsoUI/Art/Miscellaneous/list_sortup.dds|t" }
 
 local function SortItems(items)
-  local sort = MWC.sv.sort
+  local sort = MasterWritsCompanion.sv.sort
   local value = sort and SORT_VALUES[sort.column]
-  -- No column chosen: by craft (only the All tab has several), then the same order as sorted by name and as Craft.
+  -- No column chosen: by craft (only the All tab has several), then A-Z as Craft goes (MasterWritsCompanion.WritOrder).
   if not value then
-    sort, value = { desc = false }, SORT_VALUES.Type
+    sort, value = { desc = false }, function(item) return item.typeOrder or 99 end
   end
   table.sort(items, function(a, b)
     local va, vb = value(a), value(b)
     if va == vb then
       -- Ties: item name, set, style, trait (the same order Craft goes in), then the key, so equal rows never swap.
-      local before = MWC.WritOrder(a, b)
+      local before = MasterWritsCompanion.WritOrder(a, b)
       if before ~= nil then return before end
       return tostring(a.key or a.itemId or "") < tostring(b.key or b.itemId or "")
     end
@@ -1438,8 +1452,8 @@ end
 
 ApplyHeaderTitles = function()
   local header = window:GetNamedChild("Header")
-  local sort = MWC.sv.sort
-  for child, text in pairs(headerTitles[MWC.sv.tab == "sealed" and "sealed" or "writs"]) do
+  local sort = MasterWritsCompanion.sv.sort
+  for child, text in pairs(headerTitles[MasterWritsCompanion.sv.tab == "sealed" and "sealed" or "writs"]) do
     local active = sort and sort.column == child
     if child == "Type" and text ~= "" then
       text = active and TYPE_SORT_ARROW[sort.desc] or TYPE_SORT_IDLE
@@ -1450,21 +1464,21 @@ ApplyHeaderTitles = function()
   end
 end
 
-function MWC.UI.SortBy(column)
-  local sort = MWC.sv.sort
+function MasterWritsCompanion.UI.SortBy(column)
+  local sort = MasterWritsCompanion.sv.sort
   if sort and sort.column == column then
     sort.desc = not sort.desc
   else
-    MWC.sv.sort = { column = column, desc = not TEXT_COLUMNS[column] }
+    MasterWritsCompanion.sv.sort = { column = column, desc = not TEXT_COLUMNS[column] }
   end
   ApplyHeaderTitles()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
-function MWC.UI.ResetSort()
-  MWC.sv.sort = nil
+function MasterWritsCompanion.UI.ResetSort()
+  MasterWritsCompanion.sv.sort = nil
   ApplyHeaderTitles()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
 -- Which of a group's rows are shown: bag writs (hidden when all are skipped and Skipped is off), active
@@ -1472,9 +1486,9 @@ end
 local function VisibleParts(group)
   local show = {
     active = group.activeCount > 0,
-    inventory = group.inventoryCount > 0 and (MWC.sv.showSkipped or group.queued > 0),
-    completed = group.completedCount > 0 and MWC.sv.showCompleted,
-    closed = group.closedCount > 0 and MWC.sv.showCompleted,
+    inventory = group.inventoryCount > 0 and (MasterWritsCompanion.sv.showSkipped or group.queued > 0),
+    completed = group.completedCount > 0 and MasterWritsCompanion.sv.showCompleted,
+    closed = group.closedCount > 0 and MasterWritsCompanion.sv.showCompleted,
   }
   local parts = {}
   for _, part in ipairs(PART_ORDER) do
@@ -1488,7 +1502,7 @@ end
 local function VisibleGroups(groups)
   local visible = {}
   for _, group in ipairs(groups) do
-    local inTab = MWC.sv.tab == "all" or group.type == MWC.sv.tab
+    local inTab = MasterWritsCompanion.sv.tab == "all" or group.type == MasterWritsCompanion.sv.tab
     if inTab and #VisibleParts(group) > 0 then
       table.insert(visible, group)
     end
@@ -1497,13 +1511,13 @@ local function VisibleGroups(groups)
 end
 
 local function SummaryText(totals, hasGroups)
-  if not (MWC.sv.includeBag or MWC.sv.includeBank) then
+  if not (MasterWritsCompanion.sv.includeBag or MasterWritsCompanion.sv.includeBank) then
     return L.SELECT_BAG_OR_BANK
   end
   if not hasGroups then
     return L.NO_WRITS
   end
-  return MWC.Report.BagLine(totals)
+  return MasterWritsCompanion.Report.BagLine(totals)
 end
 
 -- Queued writs on any tab that would spend a material from Keep materials.
@@ -1528,21 +1542,21 @@ RefreshDeselectButton = function()
   button:SetText(string.format(L.DESELECT_KEPT_COUNT, count))
 end
 
-function MWC.UI.DeselectUnprofitable()
-  if MWC.Activity.Current() then return end
+function MasterWritsCompanion.UI.DeselectUnprofitable()
+  if MasterWritsCompanion.Activity.Current() then return end
   local groups = UnprofitableGroups()
   if #groups > 0 then
-    MWC.Session.SetGroupsSelected(groups, false)
+    MasterWritsCompanion.Session.SetGroupsSelected(groups, false)
   end
 end
 
 -- Turned-in writs count in the progress only while Completed is shown, and then for every recipe of the tab,
 -- whether its row is visible or not (rows whose writs are all turned in disappear with Completed off).
 local function CompletedInTab()
-  if not MWC.sv.showCompleted then return 0 end
+  if not MasterWritsCompanion.sv.showCompleted then return 0 end
   local count = 0
   for _, group in ipairs(allGroups) do
-    if MWC.sv.tab == "all" or group.type == MWC.sv.tab then
+    if MasterWritsCompanion.sv.tab == "all" or group.type == MasterWritsCompanion.sv.tab then
       count = count + group.completedCount
     end
   end
@@ -1556,24 +1570,21 @@ end
 --   "view"    only how the list is shown (sort, tab, filters, layout): the plan is kept as it is;
 --   nil       anything may have changed (opening the window, settings, the end of an operation): a fresh plan.
 -- Anything else (zo_callLater passes its id) counts as nil, so a refresh can be too thorough, never too lax.
-function MWC.UI.Refresh(what)
+function MasterWritsCompanion.UI.Refresh(what)
   refreshPending = false
   if what == true then
-    MWC.Plan.Touch()
+    MasterWritsCompanion.Plan.Touch()
   elseif type(what) == "table" then
-    MWC.Plan.MarkDirty(what)
+    MasterWritsCompanion.Plan.MarkDirty(what)
   elseif what ~= "view" then
-    MWC.Plan.Invalidate()
+    MasterWritsCompanion.Plan.Invalidate()
   end
   if window:IsHidden() then return end
-  MWC.Timed("list refresh", MWC.UI.RefreshNow)
+  MasterWritsCompanion.Timed("list refresh", MasterWritsCompanion.UI.RefreshNow)
   FitButtons()
 end
 
--- The list is redrawn like a recycler view with a diff: when the rows are the same ones in the same order (same
--- writ groups and parts), their data is swapped in place and only the visible rows are drawn again, keeping the
--- scroll position; only a different set of rows, or a list resized (splitter, window: the number of rows that
--- fit changes), rebuilds the list.
+-- Same rows in the same order: data swapped in place, visible rows redrawn, scroll kept. Otherwise rebuilt.
 local shownRowKeys, shownWidth, shownHeight = {}, 0, 0
 
 local function ShowRows(rows)
@@ -1603,16 +1614,16 @@ local function ShowRows(rows)
   shownRowKeys, shownWidth, shownHeight = keys, width, height
 end
 
-function MWC.UI.RefreshNow()
+function MasterWritsCompanion.UI.RefreshNow()
 
-  local plan = MWC.Plan.Build()
+  local plan = MasterWritsCompanion.Plan.Build()
   allGroups = plan.groups
-  local sealedRows = MWC.Sealed.Scan()
+  local sealedRows = MasterWritsCompanion.Sealed.Scan()
   UpdateTabs(plan.groups, sealedRows)
   allGroups = plan.groups
   RefreshDeselectButton()
 
-  if MWC.sv.tab == "sealed" then
+  if MasterWritsCompanion.sv.tab == "sealed" then
     showGearColumns = false
     LayoutGearColumns(window:GetNamedChild("Header"))
     visibleGroups, visibleSealed = {}, SortItems(sealedRows)
@@ -1630,9 +1641,9 @@ function MWC.UI.RefreshNow()
     local bagSize = GetBagSize(BAG_BACKPACK)
     local used = bagSize - GetNumBagFreeSlots(BAG_BACKPACK)
     ShowSummary(string.format(L.SEALED_SUMMARY, planned, inBag, inBank,
-      MWC.Report.BagLine({ used = used, usedAfter = used + planned, bagSize = bagSize, overflow = overflow })))
+      MasterWritsCompanion.Report.BagLine({ used = used, usedAfter = used + planned, bagSize = bagSize, overflow = overflow })))
     sealedLimit = overflow > 0 and { planned = planned, wanted = planned + overflow } or nil
-    RefreshProgress(MWC.Plan.Totals({}))
+    RefreshProgress(MasterWritsCompanion.Plan.Totals({}))
     return
   end
 
@@ -1667,37 +1678,36 @@ function MWC.UI.RefreshNow()
   allSelected = allSelected and anyInBags
   ZO_CheckButton_SetCheckState(window:GetNamedChild("HeaderCheck"), allSelected)
 
-  local totals = MWC.Plan.Totals(groups)
+  local totals = MasterWritsCompanion.Plan.Totals(groups)
   totals.completed = CompletedInTab()
   ShowSummary(SummaryText(totals, #groups > 0))
   RefreshProgress(totals)
-  if MWC.sv.panel == "Materials" then
+  if MasterWritsCompanion.sv.panel == "Materials" then
     RefreshMaterials(groups)
-  elseif MWC.sv.panel == "Stats" then
+  elseif MasterWritsCompanion.sv.panel == "Stats" then
     RefreshStats(totals)
-  elseif MWC.sv.panel == "TurnIn" then
+  elseif MasterWritsCompanion.sv.panel == "TurnIn" then
     RefreshTurnIn(plan.groups)
   end
-  MWC.UI.RefreshTotals()
+  MasterWritsCompanion.UI.RefreshTotals()
 end
 
 -- Light update for frequent progress ticks; the full Refresh follows inventory changes anyway.
-function MWC.UI.OnActivityChanged()
+function MasterWritsCompanion.UI.OnActivityChanged()
   if not window then return end
   LayoutActions()
   RefreshProgress()
   ShowSummary()
-  if MWC.sv.panel == "TurnIn" and MWC.sv.tab ~= "sealed" then
+  if MasterWritsCompanion.sv.panel == "TurnIn" and MasterWritsCompanion.sv.tab ~= "sealed" then
     RefreshTurnIn(allGroups)
   end
-  if MWC.sv.tab == "sealed" then
+  if MasterWritsCompanion.sv.tab == "sealed" then
     ZO_ScrollList_RefreshVisible(list)
   end
 end
 
--- While crafting: count items just made into the listed writs and redraw the visible rows only. A full rebuild
--- takes long enough with many writs to hold up the next craft, so it waits for the end of crafting.
-function MWC.UI.CountMade(groupKey, amount)
+-- While crafting: only items just made are counted and visible rows redrawn; the full rebuild waits.
+function MasterWritsCompanion.UI.CountMade(groupKey, amount)
   for _, group in ipairs(allGroups) do
     if group.key == groupKey and group.ready then
       group.have = (group.have or 0) + amount
@@ -1709,93 +1719,88 @@ function MWC.UI.CountMade(groupKey, amount)
   end
 end
 
--- Bag changes come in floods (banking, trading, looting): the list is rebuilt once they have been quiet for
--- REFRESH_DELAY_MS, and at the latest REFRESH_MAX_WAIT_MS after the first one, not after every half second.
+-- Bag changes come in floods: rebuilt after REFRESH_DELAY_MS of quiet, at most REFRESH_MAX_WAIT_MS late.
 local REFRESH_MAX_WAIT_MS, REFRESH_POLL_MS = 3000, 100
 local firstChangeAt, lastChangeAt
 
 local function QueueRefresh()
-  if window:IsHidden() or MWC.Activity.IsCrafting() or MWC.TurnIn.InConversation() then return end
+  if window:IsHidden() or MasterWritsCompanion.Activity.IsCrafting() or MasterWritsCompanion.TurnIn.InConversation() then return end
   local now = GetGameTimeMilliseconds()
   lastChangeAt = now
   if refreshPending then return end
   refreshPending, firstChangeAt = true, now
-  EVENT_MANAGER:RegisterForUpdate(MWC.name .. "UIRefresh", REFRESH_POLL_MS, function()
+  EVENT_MANAGER:RegisterForUpdate(MasterWritsCompanion.name .. "UIRefresh", REFRESH_POLL_MS, function()
     local current = GetGameTimeMilliseconds()
     if not refreshPending then
-      EVENT_MANAGER:UnregisterForUpdate(MWC.name .. "UIRefresh")
+      EVENT_MANAGER:UnregisterForUpdate(MasterWritsCompanion.name .. "UIRefresh")
     elseif current - lastChangeAt >= REFRESH_DELAY_MS or current - firstChangeAt >= REFRESH_MAX_WAIT_MS then
-      EVENT_MANAGER:UnregisterForUpdate(MWC.name .. "UIRefresh")
-      MWC.UI.Refresh(true)
+      EVENT_MANAGER:UnregisterForUpdate(MasterWritsCompanion.name .. "UIRefresh")
+      MasterWritsCompanion.UI.Refresh(true)
     end
   end)
 end
 
-function MWC.UI.WithdrawAll()
-  MWC.Bank.Withdraw(visibleGroups)
+function MasterWritsCompanion.UI.WithdrawAll()
+  MasterWritsCompanion.Bank.Withdraw(visibleGroups)
 end
 
-function MWC.UI.DepositAll()
-  MWC.Bank.Deposit(visibleGroups)
+function MasterWritsCompanion.UI.DepositAll()
+  MasterWritsCompanion.Bank.Deposit(visibleGroups)
 end
 
-function MWC.UI.SelectTab(tabType)
-  MWC.sv.tab = tabType
+function MasterWritsCompanion.UI.SelectTab(tabType)
+  MasterWritsCompanion.sv.tab = tabType
   LayoutPanel()
   LayoutActions()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
--- Like WritWorthy: the window only shows and hides, the mouse cursor is left to the player (the game's own
--- cursor key), so the window can stay open while walking or at a station.
-function MWC.UI.Show()
+-- Like WritWorthy: the window only shows and hides; the cursor is left to the player.
+function MasterWritsCompanion.UI.Show()
   window:SetHidden(false)
   -- Showing the window refreshes it (OnWindowShown).
 end
 
-function MWC.UI.Hide()
+function MasterWritsCompanion.UI.Hide()
   window:SetHidden(true)
   ClearTooltip(ItemTooltip)
 end
 
 -- Whether the addon is open is followed from the window itself.
-function MWC.UI.IsShown()
+function MasterWritsCompanion.UI.IsShown()
   return window ~= nil and not window:IsHidden()
 end
 
-function MWC.UI.OnWindowShown()
-  MWC.sv.windowOpen = true
-  MWC.Marks.Refresh()
-  MWC.UI.Refresh()
-  if GetCraftingInteractionType() == CRAFTING_TYPE_ALCHEMY then
-    zo_callLater(MWC.Craft.LearnAlchemyNames, 0)
-  end
+function MasterWritsCompanion.UI.OnWindowShown()
+  MasterWritsCompanion.sv.windowOpen = true
+  MasterWritsCompanion.Marks.Refresh()
+  MasterWritsCompanion.UI.Refresh()
 end
 
-function MWC.UI.OnWindowHidden()
-  MWC.sv.windowOpen = false
+function MasterWritsCompanion.UI.OnWindowHidden()
+  MasterWritsCompanion.sv.windowOpen = false
   ClearTooltip(ItemTooltip)
 end
 
-function MWC.UI.Toggle()
+function MasterWritsCompanion.UI.Toggle()
   if window:IsHidden() then
-    MWC.UI.Show()
+    MasterWritsCompanion.UI.Show()
   else
-    MWC.UI.Hide()
+    MasterWritsCompanion.UI.Hide()
   end
 end
 
-function MWC.UI.SavePosition()
-  MWC.sv.left = window:GetLeft()
-  MWC.sv.top = window:GetTop()
-  MWC.sv.width = window:GetWidth()
-  MWC.sv.height = window:GetHeight()
+function MasterWritsCompanion.UI.SavePosition()
+  MasterWritsCompanion.sv.left = window:GetLeft()
+  MasterWritsCompanion.sv.top = window:GetTop()
+  MasterWritsCompanion.sv.width = window:GetWidth()
+  MasterWritsCompanion.sv.height = window:GetHeight()
 end
 
-function MWC.UI.OnResized()
-  MWC.UI.SavePosition()
+function MasterWritsCompanion.UI.OnResized()
+  MasterWritsCompanion.UI.SavePosition()
   LayoutPanel()
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
 -- Opening a crafting station shows that craft's writs.
@@ -1808,12 +1813,12 @@ local TAB_BY_STATION = {
 
 local function OnStationOpened(_, craftSkill)
   local tab = TAB_BY_STATION[craftSkill]
-  if tab and tab ~= MWC.sv.tab and not MWC.Activity.Current() then
-    MWC.UI.SelectTab(tab)
+  if tab and tab ~= MasterWritsCompanion.sv.tab and not MasterWritsCompanion.Activity.Current() then
+    MasterWritsCompanion.UI.SelectTab(tab)
   end
 end
 
--- Init ----------------------------------------------------------------------
+-- Init
 
 -- Column border drag: the column's left edge follows the cursor (the columns are laid out from the right).
 local function StartColumnDrag(grip, header, column)
@@ -1822,8 +1827,8 @@ local function StartColumnDrag(grip, header, column)
   local maxWidth = startWidth + math.max(0, header:GetNamedChild("Name"):GetWidth() - NAME_MIN_WIDTH)
   grip:SetHandler("OnUpdate", function()
     local x = GetUIMousePosition()
-    MWC.sv.columnWidths = MWC.sv.columnWidths or {}
-    MWC.sv.columnWidths[column] = zo_clamp(zo_round(startWidth + startX - x), COLUMN_MIN_WIDTH[column], maxWidth)
+    MasterWritsCompanion.sv.columnWidths = MasterWritsCompanion.sv.columnWidths or {}
+    MasterWritsCompanion.sv.columnWidths[column] = zo_clamp(zo_round(startWidth + startX - x), COLUMN_MIN_WIDTH[column], maxWidth)
     ApplyColumnWidths(header)
     ZO_ScrollList_RefreshVisible(list)
   end)
@@ -1855,7 +1860,7 @@ local function InitColumnGrips(header)
     grip:SetHandler("OnMouseUp", function(_, button, upInside)
       grip:SetHandler("OnUpdate", nil)
       if button == MOUSE_BUTTON_INDEX_RIGHT and upInside then
-        MWC.sv.columnWidths = nil
+        MasterWritsCompanion.sv.columnWidths = nil
         ApplyColumnWidths(header)
         ZO_ScrollList_RefreshVisible(list)
       end
@@ -1897,14 +1902,14 @@ end
 local function InitCheckbox(name, label, settingKey, viewOnly)
   local control = window:GetNamedChild(name)
   ZO_CheckButton_SetLabelText(control, label)
-  ZO_CheckButton_SetCheckState(control, MWC.sv[settingKey])
+  ZO_CheckButton_SetCheckState(control, MasterWritsCompanion.sv[settingKey])
   ZO_CheckButton_SetToggleFunction(control, function(_, checked)
-    MWC.sv[settingKey] = checked
+    MasterWritsCompanion.sv[settingKey] = checked
     -- Showing holiday writs or not changes which bag writs get marks too.
     if settingKey == "showEvent" then
-      MWC.Marks.Refresh()
+      MasterWritsCompanion.Marks.Refresh()
     end
-    MWC.UI.Refresh(viewOnly and "view" or nil)
+    MasterWritsCompanion.UI.Refresh(viewOnly and "view" or nil)
   end)
 end
 
@@ -1932,17 +1937,17 @@ local function InitList()
       row:GetNamedChild("ReadyFill"):SetColor(0.33, 0.8, 0.33, 1)
       local style = row:GetNamedChild("Style")
       style:SetHandler("OnMouseUp", function(_, button, upInside)
-        if upInside and button == MOUSE_BUTTON_INDEX_LEFT then MWC.UI.OnStyleClicked(row) end
+        if upInside and button == MOUSE_BUTTON_INDEX_LEFT then MasterWritsCompanion.UI.OnStyleClicked(row) end
       end)
-      style:SetHandler("OnMouseEnter", function(label) MWC.UI.OnStyleEnter(row, label) end)
+      style:SetHandler("OnMouseEnter", function(label) MasterWritsCompanion.UI.OnStyleEnter(row, label) end)
       style:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
       ZO_CheckButton_SetToggleFunction(row:GetNamedChild("Check"), function(_, checked)
-        if MWC.Activity.Current() then
-          MWC.UI.Refresh("view")
+        if MasterWritsCompanion.Activity.Current() then
+          MasterWritsCompanion.UI.Refresh("view")
         elseif row.sealed then
-          MWC.Sealed.SetEnabled(row.sealed.itemId, checked)
+          MasterWritsCompanion.Sealed.SetEnabled(row.sealed.itemId, checked)
         else
-          MWC.Session.SetSelectedCount(row.group, checked and row.group.inventoryCount or 0)
+          MasterWritsCompanion.Session.SetSelectedCount(row.group, checked and row.group.inventoryCount or 0)
         end
       end)
       row.initialized = true
@@ -1979,9 +1984,9 @@ local function InitList()
     label:SetHandler("OnMouseUp", function(_, button, upInside)
       if not upInside then return end
       if button == MOUSE_BUTTON_INDEX_RIGHT then
-        MWC.UI.ResetSort()
+        MasterWritsCompanion.UI.ResetSort()
       else
-        MWC.UI.SortBy(column)
+        MasterWritsCompanion.UI.SortBy(column)
       end
     end)
   end
@@ -1991,12 +1996,12 @@ local function InitList()
   ready:SetAnchor(LEFT, header:GetNamedChild("Plus"), RIGHT, 20, 0)
   ready:SetHeight(ROW_HEIGHT)
   ZO_CheckButton_SetToggleFunction(window:GetNamedChild("HeaderCheck"), function(_, checked)
-    if MWC.Activity.Current() then
-      MWC.UI.Refresh("view")
-    elseif MWC.sv.tab == "sealed" then
-      MWC.Sealed.SetAllEnabled(visibleSealed, checked)
+    if MasterWritsCompanion.Activity.Current() then
+      MasterWritsCompanion.UI.Refresh("view")
+    elseif MasterWritsCompanion.sv.tab == "sealed" then
+      MasterWritsCompanion.Sealed.SetAllEnabled(visibleSealed, checked)
     else
-      MWC.Session.SetGroupsSelected(visibleGroups, checked)
+      MasterWritsCompanion.Session.SetGroupsSelected(visibleGroups, checked)
     end
   end)
 end
@@ -2009,7 +2014,7 @@ local function InitMaterialHeader(header, titles)
     label:SetMouseEnabled(true)
     label:SetHandler("OnMouseUp", function(_, button, upInside)
       if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
-        MWC.UI.SortMaterialsBy(column)
+        MasterWritsCompanion.UI.SortMaterialsBy(column)
       end
     end)
   end
@@ -2017,7 +2022,7 @@ local function InitMaterialHeader(header, titles)
   reset:SetDimensions(20, 20)
   reset:SetAnchor(LEFT, header, LEFT, 0, 0)
   reset:SetNormalTexture("EsoUI/Art/Miscellaneous/list_sortheader_icon_neutral.dds")
-  reset:SetHandler("OnClicked", MWC.UI.ResetMaterialsSort)
+  reset:SetHandler("OnClicked", MasterWritsCompanion.UI.ResetMaterialsSort)
   reset:SetHandler("OnMouseEnter", function(self) ZO_Tooltips_ShowTextTooltip(self, TOP, L.MATERIALS_DEFAULT_ORDER) end)
   reset:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
   table.insert(materialHeaders, { control = header, titles = titles })
@@ -2036,7 +2041,7 @@ local function InitMaterials()
   end)
   InitMaterialHeader(panel:GetNamedChild("MaterialsHeader"),
     { Craft = L.COLUMN_CRAFT, Name = L.COLUMN_MATERIAL, Need = L.COLUMN_NEED, Have = L.COLUMN_HAVE,
-      Price = L.COLUMN_TTC_PRICE, Cost = L.COLUMN_TOTAL })
+      Price = L.COLUMN_PRICE, Cost = L.COLUMN_TOTAL })
   local container = panel:GetNamedChild("MaterialsTabs")
   local previous
   for i, key in ipairs(MATERIAL_TABS) do
@@ -2069,19 +2074,16 @@ local function InitTotals()
   end)
   InitMaterialHeader(totalsWindow:GetNamedChild("Header"),
     { Craft = L.COLUMN_CRAFT, Name = L.COLUMN_MATERIAL, Need = L.COLUMN_USED_TOTAL, Have = L.COLUMN_LEFT,
-      Price = L.COLUMN_TTC_PRICE, Cost = L.COLUMN_TOTAL_COST })
-  if MWC.sv.totalsLeft then
+      Price = L.COLUMN_PRICE, Cost = L.COLUMN_TOTAL_COST })
+  if MasterWritsCompanion.sv.totalsLeft then
     totalsWindow:ClearAnchors()
-    totalsWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, MWC.sv.totalsLeft, MWC.sv.totalsTop)
+    totalsWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, MasterWritsCompanion.sv.totalsLeft, MasterWritsCompanion.sv.totalsTop)
   end
 end
 
--- The addon's windows draw on the highest tier and layer (UI.xml), which put the game's tooltips and the
--- right-click menu under them. Those are raised to the same tier and layer one level higher, so they show above
--- the windows they belong to (and above every other window, as tooltips should).
--- Drawing order ---------------------------------------------------------------------------------------------
+-- Drawing order
 -- Our windows draw on the highest tier and layer, above the game's UI: main window 1 < Keep materials,
--- Session totals 2. Tooltips and menus go above them (10). Game windows are otherwise never changed for good:
+-- Session totals, Settings 2. Tooltips and menus go above them (10). Game windows are otherwise never changed for good:
 -- only while one the addon opened itself is up (see WithDialogOnTop), and put back exactly afterwards.
 local LEVEL_MAIN, LEVEL_SMALL, LEVEL_OWN_DIALOG, LEVEL_POPUP = 1, 2, 9, 10
 
@@ -2102,13 +2104,14 @@ local function RaisePopups()
   end
 end
 
-function MWC.UI.ApplyLayers()
+function MasterWritsCompanion.UI.ApplyLayers()
   SetLevel(MasterWritsCompanion_Window, LEVEL_MAIN)
   SetLevel(MasterWritsCompanion_KeyWindow, LEVEL_SMALL)
   SetLevel(MasterWritsCompanion_TotalsWindow, LEVEL_SMALL)
+  SetLevel(MasterWritsCompanion_SettingsWindow, LEVEL_SMALL)
 end
 
--- RULE: every game dialog the addon opens itself (a confirmation...) is shown through MWC.UI.WithDialogOnTop,
+-- RULE: every game dialog the addon opens itself (a confirmation...) is shown through MasterWritsCompanion.UI.WithDialogOnTop,
 -- so it is never under our windows. While it is up, the game's dialog windows and whatever top-level window
 -- became visible after `show` are lifted above ours; once all of them are closed, each gets back exactly the
 -- tier, layer and level it had. Game windows that aren't dialogs (mail, the browser link prompt) are opened
@@ -2132,7 +2135,7 @@ local function Raise(control)
   local name = control:GetName() or ""
   if raised[control] or name:find("^MasterWritsCompanion_") then return end
   raised[control] = { control:GetDrawTier(), control:GetDrawLayer(), control:GetDrawLevel() }
-  MWC.Log("Dialog on top: %s", name)
+  MasterWritsCompanion.Log("Dialog on top: %s", name)
   SetLevel(control, LEVEL_OWN_DIALOG)
 end
 
@@ -2150,7 +2153,7 @@ local function IsDialogWindow(control)
   return name:find("Dialog", 1, true) and not name:find("Gamepad", 1, true)
 end
 
-function MWC.UI.WithDialogOnTop(show)
+function MasterWritsCompanion.UI.WithDialogOnTop(show)
   local before = VisibleTopLevels()
   show()
   local function RaiseNew()
@@ -2163,7 +2166,7 @@ function MWC.UI.WithDialogOnTop(show)
   end
   -- Levels go back only after the last check, and only once everything raised is closed again.
   local waited = 0
-  local name = MWC.name .. "DialogWatch"
+  local name = MasterWritsCompanion.name .. "DialogWatch"
   EVENT_MANAGER:UnregisterForUpdate(name)
   EVENT_MANAGER:RegisterForUpdate(name, WATCH_MS, function()
     waited = waited + WATCH_MS
@@ -2178,40 +2181,29 @@ function MWC.UI.WithDialogOnTop(show)
   end)
 end
 
--- Feedback (the letter next to the title): an in-game mail to the author on their megaserver (offered only
--- there: mail can't reach another server), or the comments on the addon's ESOUI page.
-local FEEDBACK_TO, FEEDBACK_SERVER = "@KanashiReinkyatto", "EU Megaserver"
-local FEEDBACK_URL = "https://www.esoui.com/downloads/info5114-MasterWritsCompanion.html#comments"
-
-local function MailAuthors()
-  -- The mail window is a game window: ours would cover it.
-  MWC.UI.Hide()
-  local subject = "MasterWrits Companion " .. MWC.VERSION
-  if MAIL_SEND and MAIL_SEND.ComposeMailTo then
-    MAIL_SEND:ComposeMailTo(FEEDBACK_TO, subject)
-  else
-    SCENE_MANAGER:Show("mailSend")
-  end
+-- The price source changed (Settings): everything priced follows it: the price columns' titles, the plan (alchemy
+-- picks the cheapest reagents), the panels and the small windows.
+function MasterWritsCompanion.UI.OnPriceSourceChanged()
+  ApplyMaterialHeaderTitles()
+  MasterWritsCompanion.UI.Refresh()
+  MasterWritsCompanion.KeyWindow.Refresh()
+  MasterWritsCompanion.UI.RefreshTotals()
 end
 
-function MWC.UI.ShowFeedbackMenu(control)
-  ZO_Tooltips_HideTextTooltip()
-  ClearMenu()
-  if GetWorldName() == FEEDBACK_SERVER then
-    AddMenuItem(L.FEEDBACK_MAIL, MailAuthors)
-  end
-  AddMenuItem(L.FEEDBACK_ESOUI, function()
-    -- The game's link prompt can't be lifted reliably: our window steps aside for it.
-    MWC.UI.Hide()
-    RequestOpenUnsafeURL(FEEDBACK_URL)
-  end)
-  ShowMenu(control)
+function MasterWritsCompanion.UI.FitTexts(control)
+  FitTextsIn(control)
 end
 
-function MWC.UI.Init()
+-- Game windows (mail, the link prompt) would be covered by ours: the main window and Settings step aside.
+function MasterWritsCompanion.UI.StepAside()
+  MasterWritsCompanion.UI.Hide()
+  MasterWritsCompanion.Settings.Hide()
+end
+
+function MasterWritsCompanion.UI.Init()
   ApplyControlTexts()
   RaisePopups()
-  MWC.UI.ApplyLayers()
+  MasterWritsCompanion.UI.ApplyLayers()
   window = MasterWritsCompanion_Window
   list = window:GetNamedChild("List")
   panel = window:GetNamedChild("Panel")
@@ -2223,6 +2215,7 @@ function MWC.UI.Init()
   InitList()
   InitMaterials()
   InitTotals()
+  MasterWritsCompanion.Settings.Init()
   InitTurnIn()
   InitStats()
   InitCheckbox("IncludeBag", L.CHECK_BAG, "includeBag")
@@ -2236,19 +2229,19 @@ function MWC.UI.Init()
   LayoutActions()
 
   window:SetDimensionConstraints(MIN_WIDTH, MIN_HEIGHT, GuiRoot:GetWidth(), GuiRoot:GetHeight())
-  if MWC.sv.width then
-    window:SetDimensions(math.max(MWC.sv.width, MIN_WIDTH), math.max(MWC.sv.height, MIN_HEIGHT))
+  if MasterWritsCompanion.sv.width then
+    window:SetDimensions(math.max(MasterWritsCompanion.sv.width, MIN_WIDTH), math.max(MasterWritsCompanion.sv.height, MIN_HEIGHT))
   end
-  if MWC.sv.left then
+  if MasterWritsCompanion.sv.left then
     window:ClearAnchors()
-    window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, MWC.sv.left, MWC.sv.top)
+    window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, MasterWritsCompanion.sv.left, MasterWritsCompanion.sv.top)
   end
-  local title = string.format("MasterWrits Companion |c999999v%s|r", MWC.VERSION)
+  local title = string.format("MasterWrits Companion |c999999v%s|r", MasterWritsCompanion.VERSION)
   window:GetNamedChild("Title"):SetText(title)
 
-  EVENT_MANAGER:RegisterForEvent(MWC.name .. "UI", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, QueueRefresh)
+  EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "UI", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, QueueRefresh)
   -- Only items coming, going or changing count: durability, charges and dyes don't change the list.
-  EVENT_MANAGER:AddFilterForEvent(MWC.name .. "UI", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+  EVENT_MANAGER:AddFilterForEvent(MasterWritsCompanion.name .. "UI", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
     REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
-  EVENT_MANAGER:RegisterForEvent(MWC.name .. "UI", EVENT_CRAFTING_STATION_INTERACT, OnStationOpened)
+  EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "UI", EVENT_CRAFTING_STATION_INTERACT, OnStationOpened)
 end

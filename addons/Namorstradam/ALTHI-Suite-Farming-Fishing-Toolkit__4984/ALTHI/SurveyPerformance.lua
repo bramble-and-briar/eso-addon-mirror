@@ -108,6 +108,6 @@ end
 local initialize=A.Initialize
 function A:Initialize()
     initialize(self)
-    if EVENT_FAST_TRAVEL_NETWORK_UPDATED then EVENT_MANAGER:RegisterForEvent('ALTHISurveyShrines',EVENT_FAST_TRAVEL_NETWORK_UPDATED,function() self.surveyShrineDirty=true end) end
+    EVENT_MANAGER:RegisterForEvent('ALTHISurveyShrines',EVENT_FAST_TRAVEL_NETWORK_UPDATED,function() self.surveyShrineDirty=true end)
     EVENT_MANAGER:RegisterForEvent('ALTHISurveyTickReset',EVENT_PLAYER_DEACTIVATED,function() self.surveyTickInterval=nil end)
 end

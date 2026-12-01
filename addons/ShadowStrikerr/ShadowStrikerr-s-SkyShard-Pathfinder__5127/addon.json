@@ -18,11 +18,11 @@
     "SkyshardPathfinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5127/",
-  "fingerprint": "f63318cf92a141d740de7aedaf6416821546542a540ad0e7db3677173f139dd6",
+  "fingerprint": "543c0ba32ca70645e845fac2918057bef2a02f991812838d3235e07249da32d1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18850.png",
     "https://cdn-eso.mmoui.com/preview/pvw18851.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18852.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19000.png",
     "https://cdn-eso.mmoui.com/preview/pvw18853.png",
     "https://cdn-eso.mmoui.com/preview/pvw18854.png",
     "https://cdn-eso.mmoui.com/preview/pvw18855.png",
@@ -37,11 +37,11 @@
   "source_id": "5127",
   "source_url": "https://www.esoui.com/downloads/info5127-ShadowStrikerrsSkyShardPathfinder.html",
   "stats": {
-    "downloads": 124,
+    "downloads": 152,
     "favorites": 1,
-    "monthly_downloads": 84
+    "monthly_downloads": 129
   },
   "title": "ShadowStrikerr's SkyShard Pathfinder",
-  "updated_at": 1795985168000,
-  "version": "0.4.46"
+  "updated_at": 1796082321000,
+  "version": "0.4.57"
 }

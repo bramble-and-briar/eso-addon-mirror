@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Azzaxtor/Imperial-Chat__5142",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Azzaxtor",
+  "canonical_id": "esoui:5142",
+  "category_id": "55",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5142",
+  "deleted": false,
+  "directories": [
+    "ImperialChat"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5142/",
+  "fingerprint": "292ecd51a171549ad2f837ecea3691106bfbe0af2fb8573d22773a441b4db119",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18977.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5142",
+  "source_url": "https://www.esoui.com/downloads/info5142-ImperialChat.html",
+  "stats": {
+    "downloads": 18,
+    "favorites": 0,
+    "monthly_downloads": 12
+  },
+  "title": "Imperial Chat",
+  "updated_at": 1796052322000,
+  "version": "1.0.0"
+}

@@ -1,0 +1,5 @@
+MyUI 1.9.57
+- Main menu items are consecutively numbered in the native Gamepad menu and its fallback; original ordering and option IDs remain intact.
+- Account allowlist: only ESO account @jh20405270 loads the Lua modules; all other accounts return before any module initializes.
+- One Hitter, Targetframe, colors and all other behavior unchanged.
+- This is an addon-level access restriction, not tamper-proof DRM; someone modifying the files can remove it.

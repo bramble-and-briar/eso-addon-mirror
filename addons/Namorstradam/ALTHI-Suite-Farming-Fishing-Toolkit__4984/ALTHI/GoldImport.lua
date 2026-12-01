@@ -1,3 +1,4 @@
+-- pcall boundaries isolate optional LibHistoire callbacks/processors; failed jobs remain incomplete.
 -- Optional historical sales supplement trading statistics only, never real cash.
 local A=ALTHarvestItems
 local function L(key) return A:T(key) end

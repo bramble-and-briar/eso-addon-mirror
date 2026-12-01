@@ -1,11 +1,14 @@
 -- Full-screen scene that shows the first pending record (sale or listing) as a QR code plus readable details.
--- Opens by itself when there are pending sales and the player is idle in the HUD
--- (no combat, no other menu open), so it never interrupts gameplay.
+-- Opens by itself when there are pending records and the character has been idle in the HUD for a few seconds
+-- (standing still, on foot, no combat, no interaction, no group content, no other menu open).
+-- Every time it opens, all its buttons stay disabled for inputLockSeconds, so a button pressed for the game
+-- right when the screen appears does nothing.
 local SaleScreen = ZO_InitializingObject:Subclass()
 
 local GAMEPAD_SCENE_NAME = "TradeQRGamepad"
 local KEYBOARD_SCENE_NAME = "TradeQRKeyboard"
 local AUTO_SHOW_UPDATE_NAME = "TradeQR_SaleScreen_AutoShow"
+local INPUT_LOCK_UPDATE_NAME = "TradeQR_SaleScreen_InputLock"
 
 local WINDOW_WIDTH = 1200
 local WINDOW_HEIGHT = 720
@@ -14,8 +17,10 @@ local PADDING = 40
 -- luaqrcode error correction levels: 1 = L, 2 = M, 3 = Q, 4 = H. M survives TV glare well enough.
 local QR_ERROR_CORRECTION = 2
 
-function SaleScreen:Initialize(saleQueue, salePayload, savedVars)
+function SaleScreen:Initialize(saleQueue, salePayload, savedVars, activityTracker)
     self.saleQueue = saleQueue
+    self.activityTracker = activityTracker
+    self.inputUnlockAtMs = 0
     self.salePayload = salePayload
     self.savedVars = savedVars
     self.snoozedUntilS = 0
@@ -58,7 +63,6 @@ function SaleScreen:CreateControls()
     self.hintLabel = self:CreateLabel("TradeQRScreenHint", "ZoFontGamepad27")
     self.hintLabel:SetAnchor(BOTTOMLEFT, qrCanvas, BOTTOMRIGHT, PADDING, 0)
     self.hintLabel:SetWidth(WINDOW_WIDTH - QR_CANVAS_SIZE - 3 * PADDING)
-    self.hintLabel:SetText(GetString(TRADEQR_HINT))
 end
 
 function SaleScreen:CreateLabel(name, font)
@@ -74,17 +78,20 @@ function SaleScreen:CreateKeybinds()
         {
             name = GetString(TRADEQR_KEYBIND_DONE),
             keybind = "UI_SHORTCUT_PRIMARY",
+            enabled = function() return self:IsInputUnlocked() end,
             callback = function() self:OnDone() end,
         },
         {
             name = GetString(TRADEQR_KEYBIND_SKIP),
             keybind = "UI_SHORTCUT_SECONDARY",
             visible = function() return self.saleQueue:GetCount() > 1 end,
+            enabled = function() return self:IsInputUnlocked() end,
             callback = function() self:OnSkip() end,
         },
         {
             name = GetString(TRADEQR_KEYBIND_LATER),
             keybind = "UI_SHORTCUT_NEGATIVE",
+            enabled = function() return self:IsInputUnlocked() end,
             callback = function() self:OnLater() end,
         },
     }
@@ -104,8 +111,10 @@ function SaleScreen:CreateScene(sceneName, fragmentGroup, fragment)
     scene:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING then
             KEYBIND_STRIP:AddKeybindButtonGroup(self.keybindDescriptor)
+            self:StartInputLock()
             self:Refresh()
         elseif newState == SCENE_HIDDEN then
+            self:StopInputLock()
             KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybindDescriptor)
         end
     end)
@@ -146,8 +155,35 @@ function SaleScreen:CanAutoShow()
     return self.saleQueue:GetCount() > 0
         and GetTimeStamp() >= self.snoozedUntilS
         and SCENE_MANAGER:IsShowing("hud")
-        and not IsUnitInCombat("player")
-        and not IsUnitDeadOrReincarnating("player")
+        and self.activityTracker:GetIdleSeconds() >= self.savedVars.idleSecondsBeforeAutoShow
+end
+
+function SaleScreen:IsInputUnlocked()
+    return GetFrameTimeMilliseconds() >= self.inputUnlockAtMs
+end
+
+function SaleScreen:StartInputLock()
+    self.inputUnlockAtMs = GetFrameTimeMilliseconds() + self.savedVars.inputLockSeconds * 1000
+    self:RefreshInputLock()
+    EVENT_MANAGER:RegisterForUpdate(INPUT_LOCK_UPDATE_NAME, TradeQR.inputLockTickMs, function()
+        self:RefreshInputLock()
+    end)
+end
+
+function SaleScreen:StopInputLock()
+    EVENT_MANAGER:UnregisterForUpdate(INPUT_LOCK_UPDATE_NAME)
+end
+
+-- Shows the countdown in the hint while the buttons are disabled, then the normal hint and enabled buttons.
+function SaleScreen:RefreshInputLock()
+    if self:IsInputUnlocked() then
+        self:StopInputLock()
+        self.hintLabel:SetText(GetString(TRADEQR_HINT))
+    else
+        local remainingS = math.ceil((self.inputUnlockAtMs - GetFrameTimeMilliseconds()) / 1000)
+        self.hintLabel:SetText(zo_strformat(GetString(TRADEQR_HINT_LOCKED), remainingS))
+    end
+    KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindDescriptor)
 end
 
 function SaleScreen:TryAutoShow()
@@ -169,7 +205,7 @@ function SaleScreen:OnQueueChanged()
 end
 
 function SaleScreen:OnDone()
-    self.saleQueue:RemoveFirst()
+    self.saleQueue:MarkFirstDone()
     if self.saleQueue:GetCount() == 0 then
         self:Hide()
     end

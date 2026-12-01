@@ -435,9 +435,15 @@ function WPamA:UpdRowModeAvAXPBuffs(v, r, ttl, TS)
   local ccte = v.TimedEffects.AvA -- { Index = ava[aid], EndTS = ETS, SecUE = SecUntilEnd }
   local isCurChar = v.Name == self.CurChar.Name
   local map = self.ModeSettings[50].Map
---  local II = self.Inventory.InvtItem
-  local timeTxt = isCurChar and self:DifTSToStr(ccte.EndTS - TS, true, 0) or self:DifTSToStr(ccte.SecUE, false, 0)
-  local isDataActual = isCurChar and (TS < ccte.EndTS) or (ccte.SecUE > 0)
+  local timeTxt = ""
+  local isDataActual = false
+  if isCurChar then
+    timeTxt = self:DifTSToStr(ccte.EndTS - TS, true, 0)
+    isDataActual = TS < ccte.EndTS
+  else
+    timeTxt = self:DifTSToStr(ccte.SecUE, false, 0)
+    isDataActual = ccte.SecUE > 0
+  end
   ---
   if isDataActual then
     r.B[1]:SetColor(self:GetColor(self.Colors.LabelLvl))
@@ -463,3 +469,47 @@ function WPamA:UpdRowModeAvAXPBuffs(v, r, ttl, TS)
   end
   ---
 end -- UpdRowModeAvAXPBuffs end
+
+function WPamA:UpdRowModePvEXPBuffs(v, r, ttl, TS)
+  local pve = self.TimedEffects.PvE -- [index] = { AbilityId = {aid}, Perc = 00, ItemId = {item_id} }
+  local ccte = v.TimedEffects.PvE -- { Index = pve[aid], EndTS = ETS, SecUE = SecUntilEnd }
+  local isCurChar = v.Name == self.CurChar.Name
+  local map = self.ModeSettings[53].Map
+  local timeTxt = ""
+  local isDataActual = false
+  if isCurChar then
+    timeTxt = self:DifTSToStr(ccte.EndTS - TS, true, 0)
+    isDataActual = TS < ccte.EndTS
+  else
+    timeTxt = self:DifTSToStr(ccte.SecUE, false, 0)
+    isDataActual = ccte.SecUE > 0
+  end
+  ---
+  if isDataActual then
+    r.B[1]:SetColor(self:GetColor(self.Colors.LabelLvl))
+--    r.B[1]:SetText(zo_strformat("+<<1>>%", pve[ ccte.Index ].Perc))
+    r.B[1]:SetText(zo_strformat(SI_TOOLTIP_DISTRICT_TEL_VAR_BONUS_FORMAT, pve[ ccte.Index ].Perc))
+    r.B[2]:SetColor(self:GetColor(self.Colors.LabelLvl))
+    r.B[2]:SetText(timeTxt)
+  else -- saved data is outdated or not available
+    r.B[1]:SetColor(self:GetColor(self.Colors.DungStNA))
+    r.B[1]:SetText("---")
+    r.B[2]:SetColor(self:GetColor(self.Colors.DungStNA))
+    r.B[2]:SetText("---")
+  end
+  ---
+  for j = 3, 8 do
+    if map[j] then
+      local k = v.Invt[ map[j] ] or 0
+      if j == 6 then -- 50% scrolls
+        local kk = v.Invt[15] or 0
+        k = k + kk
+      end
+      ttl[j] = ttl[j] + k
+      self:UpdInvtItemCtrl(r.B[j], k, false)
+    else
+      r.B[j]:SetText("")
+    end
+  end
+  ---
+end -- UpdRowModePvEXPBuffs end

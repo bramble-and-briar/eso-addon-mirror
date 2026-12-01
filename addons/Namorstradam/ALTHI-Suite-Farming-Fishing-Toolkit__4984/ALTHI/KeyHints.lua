@@ -9,16 +9,7 @@ function A:ActionBindings(action)
     for slot=1,(GetMaxBindingsPerAction and GetMaxBindingsPerAction() or 2) do
         local key,m1,m2,m3,m4=GetActionBindingInfo(layer,category,index,slot)
         if key and key~=(KEY_INVALID or 0) then
-            local label
-            if ZO_Keybindings_GetBindingStringFromKeys then
-                label=ZO_Keybindings_GetBindingStringFromKeys(key,m1 or KEY_INVALID or 0,m2 or KEY_INVALID or 0,m3 or KEY_INVALID or 0,m4 or KEY_INVALID or 0)
-            elseif GetKeyName then
-                local keys={}
-                for _,modifier in ipairs({m1 or 0,m2 or 0,m3 or 0,m4 or 0}) do
-                    if modifier~=(KEY_INVALID or 0) then keys[#keys+1]=GetKeyName(modifier) end
-                end
-                keys[#keys+1]=GetKeyName(key); label=table.concat(keys,'+')
-            end
+            local label=ZO_Keybindings_GetBindingStringFromKeys(key,m1 or KEY_INVALID,m2 or KEY_INVALID,m3 or KEY_INVALID,m4 or KEY_INVALID)
             if label and label~='' then result[#result+1]=label end
         end
     end
@@ -51,9 +42,9 @@ function A:HintButton(button,action,label)
     if not button.althiHintInstalled then
         button.althiHintInstalled=true
         button:SetHandler('OnMouseEnter',function(control)
-            if ZO_Tooltips_ShowTextTooltip then ZO_Tooltips_ShowTextTooltip(control,TOP,control.althiHint) end
+            ZO_Tooltips_ShowTextTooltip(control,TOP,control.althiHint)
         end)
-        button:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end end)
+        button:SetHandler('OnMouseExit',function() ZO_Tooltips_HideTextTooltip() end)
     end
 end
 function A:LayoutHintButton(button)
@@ -139,7 +130,7 @@ function A:Initialize()
         local event=_G[name]
         if event then EVENT_MANAGER:RegisterForEvent('ALTHIKeyHints',event,function() self:QueueRefresh() end) end
     end
-    if EVENT_INVENTORY_ITEM_USED then EVENT_MANAGER:RegisterForEvent('ALTHIItemOrigin',EVENT_INVENTORY_ITEM_USED,function()
+    EVENT_MANAGER:RegisterForEvent('ALTHIItemOrigin',EVENT_INVENTORY_ITEM_USED,function()
         self.recentItemUseUntil=self.Now()+2
-    end) end
+    end)
 end

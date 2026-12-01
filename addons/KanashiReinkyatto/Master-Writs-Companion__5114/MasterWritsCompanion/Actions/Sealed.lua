@@ -1,16 +1,15 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
-MWC.Sealed = {}
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+MasterWritsCompanion.Sealed = {}
 
-local EVENT_NS = MWC.name .. "Sealed"
+local EVENT_NS = MasterWritsCompanion.name .. "Sealed"
 local POLL_MS = 50
 -- Using an item starts a short cooldown; a use during it is silently ignored, so wait it out and retry.
 local ATTEMPT_TIMEOUT_MS = 1500
 local MAX_ATTEMPTS = 3
 local COOLDOWN_WAIT_LIMIT_MS = 5000
 local SCAN_BAGS = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }
--- "Unknown <Craft> Writ" containers, one per craft. 217917, 217918, 217922, 217923 are verified in game;
--- the ids in between follow the same sequence.
+-- "Unknown <Craft> Writ" containers: 217917, 217918, 217922, 217923 verified, the rest by sequence.
 local SEALED_IDS = { 217917, 217918, 217919, 217920, 217921, 217922, 217923 }
 
 local IS_SEALED = {}
@@ -20,29 +19,29 @@ end
 
 local run = nil
 
-function MWC.Sealed.IsSealedSlot(bag, slot)
+function MasterWritsCompanion.Sealed.IsSealedSlot(bag, slot)
   return IS_SEALED[GetItemId(bag, slot)] == true
 end
 
 -- Per-kind choice of what to open: { enabled = bool, count = n or nil (nil = as many as fit) }.
 local function Choice(itemId)
-  local choices = MWC.sv.sealedChoices
+  local choices = MasterWritsCompanion.sv.sealedChoices
   choices[itemId] = choices[itemId] or { enabled = true }
   return choices[itemId]
 end
 
 -- One row per container kind with how many will be opened: { itemId, link, name, inBag, inBank, planned }.
 -- Kinds are planned in display order; each opened writ takes one bag slot.
-function MWC.Sealed.Scan()
+function MasterWritsCompanion.Sealed.Scan()
   local byId, rows = {}, {}
-  for _, at in ipairs(MWC.ItemSlots(SCAN_BAGS)) do
+  for _, at in ipairs(MasterWritsCompanion.ItemSlots(SCAN_BAGS)) do
     local bag, slot = at[1], at[2]
     local id = GetItemId(bag, slot)
     if IS_SEALED[id] then
       local row = byId[id]
       if not row then
         local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
-        row = { itemId = id, link = link, name = MWC.ItemName(link), inBag = 0, inBank = 0 }
+        row = { itemId = id, link = link, name = MasterWritsCompanion.ItemName(link), inBag = 0, inBank = 0 }
         byId[id] = row
         table.insert(rows, row)
       end
@@ -82,27 +81,27 @@ local function SetChoiceEnabled(itemId, enabled)
   end
 end
 
-function MWC.Sealed.SetEnabled(itemId, enabled)
+function MasterWritsCompanion.Sealed.SetEnabled(itemId, enabled)
   SetChoiceEnabled(itemId, enabled)
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
-function MWC.Sealed.SetAllEnabled(rows, enabled)
+function MasterWritsCompanion.Sealed.SetAllEnabled(rows, enabled)
   for _, row in ipairs(rows) do
     SetChoiceEnabled(row.itemId, enabled)
   end
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
-function MWC.Sealed.SetCount(row, count)
+function MasterWritsCompanion.Sealed.SetCount(row, count)
   local choice = Choice(row.itemId)
   choice.count = zo_clamp(count, 0, row.inBag)
   choice.enabled = choice.count > 0
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
 -- Progress of the current run for one kind: opened, planned. Nil when nothing is being opened.
-function MWC.Sealed.RunProgress(itemId)
+function MasterWritsCompanion.Sealed.RunProgress(itemId)
   if not run then return nil end
   local entry = run.byId[itemId]
   if not entry then return nil end
@@ -120,9 +119,9 @@ local function Finish(message)
     end
   end
   run = nil
-  MWC.Activity.End(message)
-  MWC.Activity.Notify(string.format(L.OPENED_COUNT, message, opened))
-  MWC.UI.Refresh("view")
+  MasterWritsCompanion.Activity.End(message)
+  MasterWritsCompanion.Activity.Notify(string.format(L.OPENED_COUNT, message, opened))
+  MasterWritsCompanion.UI.Refresh("view")
 end
 
 local function SlotOf(itemId)
@@ -149,7 +148,7 @@ local function Step()
   if not run then return end
   local entry = NextEntry()
   if not entry then
-    MWC.Activity.Succeed()
+    MasterWritsCompanion.Activity.Succeed()
     Finish(L.DONE)
     return
   end
@@ -168,7 +167,7 @@ local function Step()
     return
   end
 
-  MWC.Activity.Progress(run.opened, string.format(L.OPENING_ITEM, entry.name))
+  MasterWritsCompanion.Activity.Progress(run.opened, string.format(L.OPENING_ITEM, entry.name))
   local before = GetSlotStackSize(BAG_BACKPACK, slot)
   local attempts, usedAt = 0, nil
   local waitStarted = GetGameTimeMilliseconds()
@@ -184,7 +183,7 @@ local function Step()
       EVENT_MANAGER:UnregisterForUpdate(EVENT_NS)
       entry.opened = entry.opened + 1
       run.opened = run.opened + 1
-      MWC.Activity.Progress(run.opened)
+      MasterWritsCompanion.Activity.Progress(run.opened)
       Step()
       return
     end
@@ -208,14 +207,14 @@ local function Step()
   end)
 end
 
-function MWC.Sealed.Open()
+function MasterWritsCompanion.Sealed.Open()
   if run then return end
   if not CanUseItems() then
-    MWC.Print("%s", L.CANT_OPEN_NOW)
+    MasterWritsCompanion.Print("%s", L.CANT_OPEN_NOW)
     return
   end
   local entries, byId, target = {}, {}, 0
-  for _, row in ipairs(MWC.Sealed.Scan()) do
+  for _, row in ipairs(MasterWritsCompanion.Sealed.Scan()) do
     if row.planned > 0 then
       local entry = { itemId = row.itemId, name = row.name, planned = row.planned, opened = 0 }
       table.insert(entries, entry)
@@ -224,10 +223,10 @@ function MWC.Sealed.Open()
     end
   end
   if target == 0 then
-    MWC.Print("%s", L.NOTHING_TO_OPEN)
+    MasterWritsCompanion.Print("%s", L.NOTHING_TO_OPEN)
     return
   end
-  if not MWC.Activity.Begin(L.ACTIVITY_OPENING, target, function() Finish(L.OPENING_STOPPED) end) then return end
+  if not MasterWritsCompanion.Activity.Begin(L.ACTIVITY_OPENING, target, function() Finish(L.OPENING_STOPPED) end) then return end
   run = { entries = entries, byId = byId, opened = 0 }
   -- Some containers show a loot window instead of dropping straight into the bag.
   EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_LOOT_UPDATED, function()

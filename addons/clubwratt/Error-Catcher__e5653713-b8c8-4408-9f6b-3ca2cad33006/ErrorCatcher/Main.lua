@@ -7,13 +7,16 @@ local GameUtils = ErrorCatcher.GameUtils
 -- does its work on arrival and the pool is at its highest (2026-11-24: 66 to 88 MB in six seconds); the scan
 -- neither adds to that peak nor has its own cost mixed up with it.
 local SCAN_DELAY_MS = 20000
+-- The UI's controls are counted for the first time this long after the scan began, clear of it.
+local CONTROLS_AFTER_SCAN_MS = 15000
 -- The game's add-on list is read early: its lines say who is enabled, which a crash soon after should not lose.
 local ADDON_LIST_DELAY_MS = 1500
 
--- File scope so "/ec" answers even if a later step fails.
-SLASH_COMMANDS["/ec"] = function(args)
+-- File scope so "/ec" answers even if a later step fails. Guarded: a command reads saved data and game
+-- objects, and one that fails says so in the log.
+SLASH_COMMANDS["/ec"] = GameUtils.Guard("SlashCommand", function(args)
     ErrorCatcher.SlashCommandActions.HandleCommand(args)
-end
+end)
 SLASH_COMMANDS["/errorcatcher"] = SLASH_COMMANDS["/ec"]
 
 ---What the game says of a few known functions: a closure of this add-on has to read untrusted and the
@@ -57,6 +60,22 @@ local function InstallAtFileScope()
     end
     ErrorCatcher.ErrorActions.Register()
     Log.Line("watching: %s", #installed > 0 and table.concat(installed, ", ") or "nothing (no hook could be placed)")
+    -- What is followed besides: the trail of the last things done, and the calls a merchant takes. Each in
+    -- a pcall of its own: one that fails is said and leaves the hooks above, and the other, as they are.
+    local also = {}
+    for _, actions in ipairs({ "TrailActions", "StoreActions" }) do
+        local ok, names = pcall(function()
+            return ErrorCatcher[actions].Install()
+        end)
+        if ok then
+            for _, name in ipairs(names) do
+                also[#also + 1] = name
+            end
+        else
+            Log.Line("internal error in %s.Install: %s", actions, tostring(names))
+        end
+    end
+    Log.Line("also following: %s", #also > 0 and table.concat(also, ", ") or "nothing")
     LogTrustProbe("after hooks")
 end
 
@@ -74,6 +93,8 @@ local function OnAddOnLoaded()
     GameUtils.Guard("Session.Start", ErrorCatcher.SessionActions.Start)()
     GameUtils.Guard("Memory.Start", ErrorCatcher.MemoryActions.Start)()
     GameUtils.Guard("Session.Register", ErrorCatcher.SessionActions.Register)(ErrorCatcher.MemoryActions.Note)
+    GameUtils.Guard("Trail.Register", ErrorCatcher.TrailActions.Register)()
+    GameUtils.Guard("Store.Register", ErrorCatcher.StoreActions.Register)()
     ErrorCatcher.LoadActions.StartWatch()
     -- In a step of its own: should the game refuse the call in a way pcall cannot catch, nothing else is lost.
     zo_callLater(GameUtils.Guard("Session.RequestSave", ErrorCatcher.SessionActions.RequestSave), 0)
@@ -94,6 +115,7 @@ local function OnPlayerActivated()
     zo_callLater(GameUtils.Guard("Scan.Start", function()
         ErrorCatcher.ScanActions.Start(false)
     end), SCAN_DELAY_MS)
+    zo_callLater(GameUtils.Guard("Controls.Start", ErrorCatcher.ControlActions.Start), SCAN_DELAY_MS + CONTROLS_AFTER_SCAN_MS)
 end
 
 InstallAtFileScope()

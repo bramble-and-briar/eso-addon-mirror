@@ -29,8 +29,8 @@ function A:RefreshGoldHeader()
         x=x+width+6
         if label:GetStringWidth(label:GetText())>width then label:SetFont('ZoFontGameSmall') end
         label:SetMouseEnabled(true); label.althiTip=i==3 and L('SUITE_CAPTURED_CHARACTERS') or L(tips[i])..': '..values[i]
-        label:SetHandler('OnMouseEnter',function(control) if ZO_Tooltips_ShowTextTooltip then ZO_Tooltips_ShowTextTooltip(control,TOP,control.althiTip) end end)
-        label:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end end)
+        label:SetHandler('OnMouseEnter',function(control) ZO_Tooltips_ShowTextTooltip(control,TOP,control.althiTip) end)
+        label:SetHandler('OnMouseExit',function() ZO_Tooltips_HideTextTooltip() end)
     end
     local money=self:GoldInboxAmount(); local text=L('SUITE_NO_POST')
     if (money and money>0) or self:GoldHasMailNotice() then
@@ -189,8 +189,8 @@ function A:Refresh()
     self.filterButton:SetHidden(true)
     self.mainSettingsButton:ClearAnchors(); self.mainSettingsButton:SetAnchor(TOPRIGHT,self.window,TOPRIGHT,-54,12)
     self.mainSettingsButton:SetDimensions(30,30); self.mainSettingsButton:SetText(icon('EsoUI/Art/ChatWindow/chat_options_up.dds'))
-    self.mainSettingsButton:SetHandler('OnMouseEnter',function(control) if ZO_Tooltips_ShowTextTooltip then ZO_Tooltips_ShowTextTooltip(control,TOP,L('SETTINGS')) end end)
-    self.mainSettingsButton:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end end)
+    self.mainSettingsButton:SetHandler('OnMouseEnter',function(control) ZO_Tooltips_ShowTextTooltip(control,TOP,L('SETTINGS')) end)
+    self.mainSettingsButton:SetHandler('OnMouseExit',function() ZO_Tooltips_HideTextTooltip() end)
     for i,button in ipairs(self.suiteButtons) do
         place(button,self.window,18+(i-1)*(width+8)/2,114,(width-8)/2,30)
         local active=(i==2)==gold

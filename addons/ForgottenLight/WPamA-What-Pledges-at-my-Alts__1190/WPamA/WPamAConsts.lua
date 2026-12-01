@@ -1,6 +1,6 @@
 WPamA = {
   Name = "WPamA",
-  Version = "2.6.8",
+  Version = "2.6.9",
   RGLA_Mode = 0,
   RGLA_Started = false,
   RGLA_QuestJI = 0,
@@ -353,7 +353,7 @@ WPamA.Inventory = { -- Character Inventory
   InvtPetUpgrade = 0, -- will be calculated
   InvtPetCIDs = {4732, 4740, 5852}, -- Mournhold Packrat, Bristleneck War Boar, Explorer's Pack Donkey
   InvtItemByID = {},
-  InvtItemModes = {[3]=0,[19]=0,[20]=0,[21]=0,[23]=0,[35]=0,[37]=0,[50]=0},
+  InvtItemModes = {[3]=0,[19]=0,[20]=0,[21]=0,[23]=0,[35]=0,[37]=0,[50]=0,[53]=0},
   InvtItem = {
     -- 4=ITEMTYPE_FOOD, 5=ITEMTYPE_TROPHY, 7=ITEMTYPE_POTION, 9=ITEMTYPE_TOOL, 18=ITEMTYPE_CONTAINER
     -- 19=ITEMTYPE_SOUL_GEM, 60=ITEMTYPE_MASTER_WRIT, 70=ITEMTYPE_CONTAINER_CURRENCY, 74=ITEMTYPE_SCRIBING_INK
@@ -375,9 +375,8 @@ WPamA.Inventory = { -- Character Inventory
            -- { 225247, 225248, 225249 } = "Veterancy Rewards for the Worthy"
     [14] = {t = 70, TT =168, ids = {211304,134618}, link = "211304:122:1", HdT=GetIcon(60,24) .. "(25)", TTf="%(.+", nL=25, nH=25}, -- Transmutation Geode (25) + Uncracked (4-25)
     [15] = {t = 57, TT =165, ids = 94439, link = "94439:124:1", HdT="|t24:24:esoui/art/icons/crowncrate_experiencescroll_001.dds|t(50%)",}, -- Gold Coast Experience Scroll (50%)
-    [16] = {t = 57, TT =166, ids = 94440, link = "94440:124:1", HdT="|t24:24:esoui/art/icons/crowncrate_experiencescroll_002.dds|t(100%)",}, -- Major Gold Coast Experience Scroll (100%)
-                                                                --|H1:item:187936:124:1:0:0:0:0:0:0:0:0:0:0:0:1:36:0:1:0:0:0|h|h -- "Pre-Purchase Crown Experience Scroll" (100%)
-    [17] = {t = 57, TT =167, ids = 94441, link = "94441:124:1", HdT="|t24:24:esoui/art/icons/crowncrate_experiencescroll_003.dds|t(150%)",}, -- Grand Gold Coast Experience Scroll (150%)
+    [16] = {t = 57, TT =166, ids = {94440,187936}, link = "94440:124:1", HdT="|t24:24:esoui/art/icons/crowncrate_experiencescroll_002.dds|t(100%)",}, -- Major Gold Coast Experience Scroll (100%)
+    [17] = {t = 57, TT =167, ids = {94441,214517}, link = "94441:124:1", HdT="|t24:24:esoui/art/icons/crowncrate_experiencescroll_003.dds|t(150%)",}, -- Grand Gold Coast Experience Scroll (150%)
     [18] = {t = 70, TT =168, ids =134583, link ="134583:121:1", HdT=GetIcon(60,24) .. "(1)", nL=1, nH=1}, -- Transmutation Geode (1)
     [19] = {t = 18, TT = 70, ids =203614, link ="203614:122:1", HdT="|t24:24:esoui/art/icons/delivery_box_001.dds|t"}, -- Archival Fortunes Container
     [20] = {t = 70, TT =168, ids =134588, link ="134588:121:1", HdT=GetIcon(60,24) .. "(5)", nL=5, nH=5}, -- Transmutation Geode (5)
@@ -389,9 +388,11 @@ WPamA.Inventory = { -- Character Inventory
     [26] = {t = 70, TT =170, ids =138783, link ="138783:1:1", HdT=GetIcon(64,24)}, -- Arena Gladiator's Proof
     [27] = {t = 18, TT =171, ids =151941, link ="151941:1:1", HdT="|t24:24:esoui/art/icons/justice_stolen_trinket.dds|t",}, -- Siegemaster's Coffer
     [28] = {t = 70, TT =172, ids =151939, link ="151939:1:1", HdT=GetIcon(64,24)}, -- Siege of Cyrodiil Merit
+    ---
     [29] = {t = 12, TT =173, ids = 64221, link = "64221:364:1", HdT="|t24:24:esoui/art/icons/quest_potion_001.dds|t(50%)",}, -- Psijic Ambrosia
     [30] = {t = 12, TT =174, ids =120076, link ="120076:364:1", HdT="|t24:24:esoui/art/icons/consumeable_experience_002.dds|t(100%)",}, -- Aetherial Ambrosia
     [31] = {t = 12, TT =175, ids =115027, link ="115027:364:1", HdT="|t24:24:esoui/art/icons/consumeable_experience_003.dds|t(150%)",}, -- Mythic Aetherial Ambrosia
+    ---
     [32] = {t =  5, TT =176, st = 100, TTs = GetString(SI_SPECIALIZEDITEMTYPE100), HdT=GetIcon(61,24) .. GetIcon(65,24)}, -- Treasure map
     [33] = {t =  5, TT =177, st = 101, TTs = GetString(SI_SPECIALIZEDITEMTYPE101), HdT=GetIcon(61,24) .. "|t24:24:esoui/art/treeicons/tutorial_idexicon_tradeskills_up.dds|t"}, -- Survey report
     ---
@@ -423,7 +424,7 @@ WPamA.Inventory = { -- Character Inventory
     [51] = {t = 57, TT =278, ids =170148, link = "170148:124:10", HdT="|t24:24:esoui/art/icons/store_alliancewarscroll_major.dds|t"}, -- Alliance War Skill Line Scroll (Major)
     [52] = {t = 57, TT =279, ids =171263, link = "171263:124:10", HdT="|t24:24:esoui/art/icons/store_alliancewarscroll_grand.dds|t"}, -- Alliance War Skill Line Scroll (Grand)
     ---
-    [53] = {t =  5, TT =280, ids =224302, link ="224302:1:1", HdT="|t24:24:esoui/art/icons/housing_uni_inc_nowherekey001.dds|t",
+    [53] = {t =  5, TT =280, ids =224302, link ="224302:4:1", HdT="|t24:24:esoui/art/icons/housing_uni_inc_nowherekey001.dds|t",
             i = "/esoui/art/icons/housing_uni_inc_nowherekey001.dds"}, -- Unformed Planar Key / Wondrous Nowhere Key
     -- GetItemLinkInfo("|H1:item:217922:123:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
     -- GetItemLinkItemType("|H1:item:217922:123:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
@@ -463,7 +464,56 @@ WPamA.Inventory = { -- Character Inventory
        if IsCollectibleUnlocked( pets[i] ) then sum = sum + 1 end
      end
      Inv.InvtPetUpgrade = sum
-  end,
+  end, -- CreateModesHeaders end
+  InvtBagOptions = {
+    [BAG_BACKPACK] = INVENTORY_COUNT_BAG_OPTION_BACKPACK,
+    -- INVENTORY_COUNT_BAG_OPTION_BACKPACK_AND_BANK
+    -- INVENTORY_COUNT_BAG_OPTION_BACKPACK_AND_BANK_AND_CRAFT_BAG
+    -- INVENTORY_COUNT_BAG_OPTION_BACKPACK_AND_CRAFT_BAG
+    [BAG_BANK] = INVENTORY_COUNT_BAG_OPTION_BANK,
+    -- [BAG_SUBSCRIBER_BANK] =
+    [BAG_VIRTUAL] = INVENTORY_COUNT_BAG_OPTION_CRAFT_BAG
+  },
+  GetInvtItemCount = function(BagId, InvtItemIndex)
+    local II = WPamA.Inventory.InvtItem
+    if not II[InvtItemIndex] then return -1 end -- no Index is no Count
+    local BI  = WPamA.Inventory.InvtItemByID
+    local IBO = WPamA.Inventory.InvtBagOptions
+    local IT  = WPamA.Inventory.ItemTypeForCheckST
+    local LNK = "|H0:item:<<1>>:0:0:0:0:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h"
+    ---
+    local count = 0
+    local item = II[InvtItemIndex]
+    if item.c then
+      --- Currency ---
+      if BagId == BAG_BACKPACK then
+        count = GetCurrencyAmount(item.c, CURRENCY_LOCATION_CHARACTER)
+      else
+        count = GetCurrencyAmount(item.c, CURRENCY_LOCATION_BANK)
+      end
+    elseif item.st then
+      --- Special Type ---
+      --!! ToDo
+      return -1
+    elseif item.ids then
+      --- Item by Ids ---
+      if not IBO[BagId] then return -1 end -- no Option is no Count
+      local link = ""
+      if type(item.ids) == "table" then
+        for _, id in pairs(item.ids) do
+          link = zo_strformat(LNK, item.link:gsub("^[^:]+", tostring(id)))
+          count = count + GetItemLinkInventoryCount(link, IBO[BagId])
+        end
+      else
+        link = zo_strformat(LNK, item.link)
+        count = GetItemLinkInventoryCount(link, IBO[BagId])
+      end
+    end
+    ---
+    return count
+  end, -- GetInvtItemCount end
+---- WPamA.Inventory.GetInvtItemCount(BAG_VIRTUAL, 44) -- test for Ink
+---- WPamA.Inventory.GetInvtItemCount(BAG_BACKPACK, 1)
 }
 ---
 WPamA.Equipment = {
@@ -1240,23 +1290,24 @@ WPamA.TimedEffects = { -- Character Timed Effects (long-term buffs)
   PvE = {
      -- "Increased Experience" (50%) esoui/art/icons/ability_alchemy_001.dds
      [1] = { AbilityId = {66776, 85501}, Perc = 50,
-             ItemId = { 64221, -- Psijic Ambrosia (30 min)
-                        64537, -- Crown Experience Scroll (60 min)
+             ItemId = { 64537, -- Crown Experience Scroll (60 min)
                         94439, -- Gold Coast Experience Scroll (120 min)
+                        64221, -- Psijic Ambrosia (30 min)
                         135110, -- Bound Crown Experience Scroll
+                        138811, -- Crown Experience Scroll (2)
                       },
            },
      -- "Increased Experience" (100%) esoui/art/icons/ability_alchemy_001.dds
      [2] = { AbilityId = {85502, 174237}, Perc = 100,
-             ItemId = { 120076, -- Aetherial Ambrosia (30 min)
-                        94440, -- Major Gold Coast Experience Scroll (60 min)
+             ItemId = { 94440, -- Major Gold Coast Experience Scroll (60 min)
+                        120076, -- Aetherial Ambrosia (30 min)
                         187936, -- Pre-Purchase Crown Experience Scroll (60 min)
                       },
            },
      -- "Increased Experience" (150%) esoui/art/icons/ability_alchemy_001.dds
      [3] = { AbilityId = {85503}, Perc = 150,
-             ItemId = { 115027, -- Mythic Aetherial Ambrosia (30 min)
-                        94441, -- Grand Gold Coast Experience Scroll (60 min)
+             ItemId = { 94441, -- Grand Gold Coast Experience Scroll (60 min)
+                        115027, -- Mythic Aetherial Ambrosia (30 min)
                         214517, -- Hero's Return Experience Scroll (60 min)
                       },
            },
@@ -1326,6 +1377,15 @@ WPamA.TimedEffects = { -- Character Timed Effects (long-term buffs)
      ---
   end,
 } -- TimedEffects end
+---
+WPamA.Rumors = {
+  Types = {
+    [1] = { N = GetString(SI_RUMORTYPE_JOURNALCATEGORY1), T = RUMOR_TYPE_WHISPER    }, -- Whispers
+    [2] = { N = GetString(SI_RUMORTYPE_JOURNALCATEGORY2), T = RUMOR_TYPE_PLOT       }, -- Plots
+    [3] = { N = GetString(SI_RUMORTYPE_JOURNALCATEGORY3), T = RUMOR_TYPE_CONSPIRACY }, -- Conspiracies
+  },
+  Title = GetString(SI_QUEST_JOURNAL_RUMORS_MODE)
+} -- Rumors end
 --================================================================
 -- Replace values for PTS
 --if WPamA.Consts.RealmIndex == 1 then

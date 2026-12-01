@@ -139,7 +139,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [House Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/House-Hotkey__4185) | thisbeaurielle | PC / Mac | 1.8.3 |
 | [House ID](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Trunxrdm/House-ID__1a4c7280-2bf3-4373-b9b5-6f872886f724) | Trunxrdm | Console | — |
 | [House Preview Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/House-Preview-Hotkey__4391) | TwinLamps | PC / Mac | 1.0 |
-| [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.0.0 |
+| [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.1.1 |
 | [HouseTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/HouseTravel__2960) | ShadowMau | PC / Mac | 1.0.1 |
 | [HouseValue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumChee/HouseValue__3162) | DeDumChee | PC / Mac | 1.0.1 |
 | [Housing Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Architectura/Housing-Hub__2923) | Architectura | PC / Mac | 1776 |

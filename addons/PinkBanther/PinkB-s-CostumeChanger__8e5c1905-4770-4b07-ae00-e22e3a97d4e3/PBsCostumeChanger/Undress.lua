@@ -125,6 +125,16 @@ function A:BeforeWear()
 	end
 end
 
+-- A single look was asked for (id 0: taken off). When the costume is off already and the looks are still to be put back,
+-- the choice is part of what they are put back to. While a costume is worn it is for the costume only, like any look
+-- that is changed then.
+function A:LookChosen(kind, id)
+	local base = self.sv.otherLooks and Base()
+	if base and base.state and base.looks and not IsDressed() then
+		base.looks[kind] = id
+	end
+end
+
 -- A set is being put on (the looks may change before the game has put the costume on).
 function A:MarkDressed()
 	Base().state = "dressed"

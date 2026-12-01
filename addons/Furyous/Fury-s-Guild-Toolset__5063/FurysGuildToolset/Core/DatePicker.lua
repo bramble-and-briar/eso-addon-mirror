@@ -1,0 +1,310 @@
+-- 1.34.18 (Albert): a calendar date and time picker. ESO has no calendar control, so this is a
+-- small window of our own: a month grid to click a day on, hour and minute buttons, AM / PM,
+-- and a line saying exactly what you picked. All times are your local time, like the rest of
+-- the raffle. The raffle uses it for when ticket sales start and end.
+--
+-- GT.DatePicker:Open(opts)
+--   opts.title   window title
+--   opts.what    "Sales end": the start of the line under the calendar
+--   opts.value   the time shown when it opens (a timestamp; default now)
+--   opts.min     days that end before this timestamp are greyed out (optional)
+--   opts.check   function(ts) returning a reason text when ts can't be used (optional)
+--   opts.okText  the button text (default "Set")
+--   opts.okTip   the button's hover tip
+--   opts.onPick  function(ts), called with the picked time
+
+local GT = FurysGuildToolset
+local U = GT.Util
+local DP = {}
+GT.DatePicker = DP
+
+local MONTHS = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" }
+local WEEKDAYS = { "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa" }
+local WEEKDAY_NAMES = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local DAYS_IN = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+local CELL_W, CELL_H, GAP = 44, 32, 4
+local LEFT_X = 20
+local MINUTE_STEP = 5
+
+local function IsLeap(y)
+    return (y % 4 == 0 and y % 100 ~= 0) or y % 400 == 0
+end
+
+local function DaysIn(y, m)
+    if m == 2 and IsLeap(y) then return 29 end
+    return DAYS_IN[m]
+end
+
+-- 1 = Sunday. Noon keeps daylight saving changes out of it.
+local function Weekday(y, m, d)
+    return os.date("*t", os.time({ year = y, month = m, day = d, hour = 12 })).wday
+end
+
+-- "Monday, December 1, 8:00 PM"
+local function LongDate(ts)
+    local text = os.date("%A, %B %d, %I:%M %p", ts)
+    text = text:gsub(" 0(%d)", " %1")
+    return text
+end
+
+-- "1 day 4 hours", "3 hours 20 minutes", "12 minutes"
+local function Span(seconds)
+    seconds = math.max(0, seconds)
+    local d, h, m = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
+    local function Part(n, word) return string.format("%d %s%s", n, word, n == 1 and "" or "s") end
+    if d > 0 then return h > 0 and (Part(d, "day") .. " " .. Part(h, "hour")) or Part(d, "day") end
+    if h > 0 then return m > 0 and (Part(h, "hour") .. " " .. Part(m, "minute")) or Part(h, "hour") end
+    return Part(m, "minute")
+end
+
+function DP:Value()
+    return os.time({ year = self.pickY, month = self.pickM, day = self.pickD, hour = self.hour, min = self.minute, sec = 0 })
+end
+
+function DP:Build()
+    if self.win then return self.win end
+    local T = GT.Theme
+    local win = FurysGuildToolset_DatePicker
+    SCENE_MANAGER:RegisterTopLevel(win, false)
+    self.win = win
+    local tip = GT.Report.SetTip
+
+    local function Label(name, text, font, color)
+        local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
+        label:SetFont(font or "ZoFontGame")
+        label:SetText(text or "")
+        T.Paint(label, color or T.TEXT)
+        return label
+    end
+    local function Button(name, text, width, tipText, fn)
+        local button = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton")
+        button:SetDimensions(width, 28)
+        button:SetText(text)
+        button:SetHandler("OnClicked", fn)
+        tip(button, tipText)
+        return button
+    end
+
+    -- Month row: < December 2026 >
+    local prev = Button("Prev", "<", 44, "The month before.", function() self:ShiftMonth(-1) end)
+    prev:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)
+    local nextMonth = Button("Next", ">", 44, "The month after.", function() self:ShiftMonth(1) end)
+    nextMonth:SetAnchor(TOPRIGHT, win, TOPLEFT, LEFT_X + 7 * CELL_W + 6 * GAP, 50)
+    local month = Label("Month", "", "ZoFontWinH4", T.VIOLET)
+    month:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    month:SetAnchor(LEFT, prev, RIGHT, 4, 0)
+    month:SetAnchor(RIGHT, nextMonth, LEFT, -4, 0)
+    self.monthLabel = month
+
+    -- Su Mo Tu ... column headers.
+    for i, name in ipairs(WEEKDAYS) do
+        local head = Label("Head" .. i, name, "ZoFontGameSmall", T.BLUE)
+        head:SetDimensions(CELL_W, 20)
+        head:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        head:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + (i - 1) * (CELL_W + GAP), 88)
+    end
+
+    -- Six weeks of day cells.
+    self.cells = {}
+    for i = 1, 42 do
+        local cell = WINDOW_MANAGER:CreateControl("$(parent)Day" .. i, win, CT_CONTROL)
+        cell:SetDimensions(CELL_W, CELL_H)
+        local col, row = (i - 1) % 7, math.floor((i - 1) / 7)
+        cell:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + col * (CELL_W + GAP), 112 + row * (CELL_H + GAP))
+        cell:SetMouseEnabled(true)
+        local bg = T.Rect("$(parent)Bg", cell, T.STRIPE, DL_CONTROLS, 1)
+        bg:SetAnchorFill(cell)
+        local label = WINDOW_MANAGER:CreateControl("$(parent)Text", cell, CT_LABEL)
+        label:SetFont("ZoFontGame")
+        label:SetAnchorFill(cell)
+        label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        label:SetDrawLayer(DL_CONTROLS)
+        label:SetDrawLevel(2)
+        cell.bg, cell.label = bg, label
+        cell:SetHandler("OnMouseEnter", function(control)
+            if not control.day then return end
+            control.hover = true
+            self:PaintCell(control)
+            local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM], control.day)
+            T.ShowTip(control, control.usable and ("Pick " .. when .. ".") or (when .. " can't be picked: it's too early."))
+        end)
+        cell:SetHandler("OnMouseExit", function(control)
+            control.hover = false
+            self:PaintCell(control)
+            T.HideTip()
+        end)
+        cell:SetHandler("OnMouseUp", function(control, button, upInside)
+            if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.day or not control.usable then return end
+            self.pickY, self.pickM, self.pickD = self.viewY, self.viewM, control.day
+            PlaySound(SOUNDS.DEFAULT_CLICK)
+            self:Refresh()
+        end)
+        self.cells[i] = cell
+    end
+
+    -- Time: [-] 8 [+] : [-] 00 [+] [PM]
+    local timeY = 112 + 6 * (CELL_H + GAP) + 10
+    local timeLabel = Label("TimeLabel", "Time", "ZoFontGame", T.SUB)
+    timeLabel:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 4)
+    local function Value(name, tipText, onWheel)
+        local value = Label(name, "", "ZoFontWinH4", T.TEXT)
+        value:SetDimensions(36, 28)
+        value:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        value:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        value:SetMouseEnabled(true)
+        value:SetHandler("OnMouseWheel", function(_, delta) onWheel(delta > 0 and 1 or -1) end)
+        tip(value, tipText)
+        return value
+    end
+    local hourDown = Button("HourDown", "-", 30, "One hour earlier.", function() self:ShiftHour(-1) end)
+    hourDown:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + 46, timeY)
+    local hour = Value("Hour", "The hour. Scroll the mouse wheel over it, or use - and +.", function(step) self:ShiftHour(step) end)
+    hour:SetAnchor(LEFT, hourDown, RIGHT, 2, 0)
+    local hourUp = Button("HourUp", "+", 30, "One hour later.", function() self:ShiftHour(1) end)
+    hourUp:SetAnchor(LEFT, hour, RIGHT, 2, 0)
+    local colon = Label("Colon", ":", "ZoFontWinH4", T.TEXT)
+    colon:SetAnchor(LEFT, hourUp, RIGHT, 6, 0)
+    local minuteDown = Button("MinuteDown", "-", 30, string.format("%d minutes earlier.", MINUTE_STEP), function() self:ShiftMinute(-1) end)
+    minuteDown:SetAnchor(LEFT, colon, RIGHT, 6, 0)
+    local minute = Value("Minute", string.format("The minutes, in steps of %d. Scroll the mouse wheel over it, or use - and +.", MINUTE_STEP), function(step) self:ShiftMinute(step) end)
+    minute:SetAnchor(LEFT, minuteDown, RIGHT, 2, 0)
+    local minuteUp = Button("MinuteUp", "+", 30, string.format("%d minutes later.", MINUTE_STEP), function() self:ShiftMinute(1) end)
+    minuteUp:SetAnchor(LEFT, minute, RIGHT, 2, 0)
+    local ampm = Button("AmPm", "PM", 56, "Switches between AM and PM.", function()
+        self.hour = (self.hour + 12) % 24
+        self:Refresh()
+    end)
+    ampm:SetAnchor(LEFT, minuteUp, RIGHT, 8, 0)
+    self.hourLabel, self.minuteLabel, self.ampmButton = hour, minute, ampm
+
+    -- What you picked, or why it can't be used.
+    local summary = Label("Summary", "", "ZoFontGame", T.TEXT)
+    summary:SetDimensions(7 * CELL_W + 6 * GAP, 50)
+    summary:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 40)
+    self.summary = summary
+
+    local ok = Button("Ok", "Set", 170, "", function() self:Accept() end)
+    ok:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, LEFT_X, -16)
+    tip(ok, function() return self.opts and self.opts.okTip or "Uses the date and time you picked." end)
+    local cancel = Button("Cancel", "Cancel", 130, "Closes the calendar. Nothing changes.", function() self:Close() end)
+    cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -LEFT_X, -16)
+    self.okButton = ok
+    return win
+end
+
+function DP:PaintCell(cell)
+    local T = GT.Theme
+    if not cell.day then
+        cell.bg:SetHidden(true)
+        cell.label:SetText("")
+        return
+    end
+    cell.bg:SetHidden(false)
+    local picked = self.viewY == self.pickY and self.viewM == self.pickM and cell.day == self.pickD
+    if picked then
+        T.Paint(cell.bg, T.SELECT)
+    elseif cell.hover and cell.usable then
+        T.Paint(cell.bg, T.HOVER)
+    else
+        T.Paint(cell.bg, T.STRIPE)
+    end
+    cell.label:SetText(tostring(cell.day))
+    if not cell.usable then
+        T.Paint(cell.label, T.MUTED)
+        cell.label:SetAlpha(0.5)
+    else
+        cell.label:SetAlpha(1)
+        T.Paint(cell.label, cell.today and T.VIOLET or T.TEXT)
+    end
+end
+
+function DP:Refresh()
+    local T = GT.Theme
+    local y, m = self.viewY, self.viewM
+    self.monthLabel:SetText(string.format("%s %d", MONTHS[m], y))
+    local first = Weekday(y, m, 1)
+    local count = DaysIn(y, m)
+    local now = os.date("*t", GetTimeStamp())
+    local minTs = self.opts.min
+    for i, cell in ipairs(self.cells) do
+        local day = i - first + 1
+        if day >= 1 and day <= count then
+            cell.day = day
+            cell.today = now.year == y and now.month == m and now.day == day
+            -- A day can be picked while any part of it is at or after the earliest time.
+            cell.usable = not minTs or os.time({ year = y, month = m, day = day, hour = 23, min = 59, sec = 59 }) >= minTs
+        else
+            cell.day, cell.today, cell.usable = nil, false, false
+        end
+        self:PaintCell(cell)
+    end
+
+    local h12 = self.hour % 12
+    if h12 == 0 then h12 = 12 end
+    self.hourLabel:SetText(tostring(h12))
+    self.minuteLabel:SetText(string.format("%02d", self.minute))
+    self.ampmButton:SetText(self.hour < 12 and "AM" or "PM")
+
+    local ts = self:Value()
+    local problem = self.opts.check and self.opts.check(ts)
+    local line = string.format("%s: %s", self.opts.what or "Picked", LongDate(ts))
+    if problem then
+        self.summary:SetText(line .. "\n" .. problem)
+        T.Paint(self.summary, T.BAD)
+    else
+        local now = GetTimeStamp()
+        local when = ts >= now and ("in " .. Span(ts - now)) or (Span(now - ts) .. " ago")
+        self.summary:SetText(string.format("%s\n|c8A86B0%s, your local time|r", line, when))
+        T.Paint(self.summary, T.TEXT)
+    end
+    self.okButton:SetEnabled(not problem)
+end
+
+function DP:ShiftMonth(step)
+    local m = self.viewM + step
+    local y = self.viewY
+    if m < 1 then m, y = 12, y - 1 elseif m > 12 then m, y = 1, y + 1 end
+    self.viewY, self.viewM = y, m
+    self:Refresh()
+end
+
+function DP:ShiftHour(step)
+    self.hour = (self.hour + step) % 24
+    self:Refresh()
+end
+
+function DP:ShiftMinute(step)
+    self.minute = (self.minute + step * MINUTE_STEP) % 60
+    self:Refresh()
+end
+
+function DP:Open(opts)
+    local win = self:Build()
+    self.opts = opts
+    win:GetNamedChild("Title"):SetText(opts.title or "Pick a date and time")
+    self.okButton:SetText(opts.okText or "Set")
+    local t = os.date("*t", opts.value or GetTimeStamp())
+    self.pickY, self.pickM, self.pickD = t.year, t.month, t.day
+    self.viewY, self.viewM = t.year, t.month
+    self.hour = t.hour
+    self.minute = math.floor(t.min / MINUTE_STEP) * MINUTE_STEP
+    self:Refresh()
+    U.ShowOnTop(win)
+end
+
+function DP:Accept()
+    local ts = self:Value()
+    local problem = self.opts.check and self.opts.check(ts)
+    if problem then
+        U.Alert(problem)
+        return
+    end
+    local onPick = self.opts.onPick
+    self:Close()
+    onPick(ts)
+end
+
+function DP:Close()
+    if self.win then SCENE_MANAGER:HideTopLevel(self.win) end
+end

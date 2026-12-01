@@ -592,7 +592,7 @@ function Members:MemberItems(m, inactive)
         Add(GT.Report.TravelItem(m.name))
         Add(GT.Report.HouseItem(m.name))
     else
-        for _, item in ipairs(GT.Report.ContactItems(m.name)) do Add(item) end
+        for _, item in ipairs(GT.Report.ContactItems(m.name, { noRemove = true })) do Add(item) end
         Add({ label = "Whisper the contact text", fn = function() A.Warn(m.name, subject, text, "whisper") end })
         Add({ label = "Mail the contact text", fn = function() A.Warn(m.name, subject, text, "mail") end })
         if #GT.Raffle:GiftRaffles() > 0 then

@@ -30,7 +30,7 @@ WPamA.WindSettings = {
     Mds = {[1]=10,[2]=34,[3]=49,[4]=51},
   },
   [8] = {
-    Mds = {[1]=27,[2]=31,[3]=38,[4]=42,[5]=48},
+    Mds = {[1]=27,[2]=31,[3]=38,[4]=42,[5]=48,[6]=53},
   },
 }
 WPamA.WindCount = #WPamA.WindSettings + 1
@@ -47,15 +47,15 @@ WPamA.WindCount = #WPamA.WindSettings + 1
 -- esoui/art/treeicons/reconstruction_tabicon_arenasolo_up. dds -- Arena
 -- esoui/art/treeicons/collection_indexicon_equipment_up. dds -- companion equipment
 -- esoui/art/help/help_tabicon_trial_up. dds
--- esoui/art/crafting/blueprints_tabicon_up. dds
 -- esoui/art/treeicons/achievements_indexicon_darkanchors_up. dds  -- World Events
 -- esoui/art/treeicons/tutorial_idexicon_deadlands_up. dds -- Dead Lands
 -- esoui/art/treeicons/collection_indexicon_tribute_up. dds -- Tribute
 -- esoui/art/treeicons/tutorial_indexicon_scribing_up. dds -- Scribing
--- esoui/art/lfg/gamepad/lfg_menuicon_promotionalevents.dds
--- esoui/art/treeicons/gamepad/lfg_menuicon_promotionalevents.dds
--- esoui/art/lfg/lfg_indexicon_promotionalevents_up.dds
--- esoui/art/armory/buildicons/buildicon_13.dds -- Dark Bro fugure
+-- esoui/art/lfg/gamepad/lfg_menuicon_promotionalevents. dds
+-- esoui/art/treeicons/gamepad/lfg_menuicon_promotionalevents. dds
+-- esoui/art/lfg/lfg_indexicon_promotionalevents_up. dds
+-- esoui/art/armory/buildicons/buildicon_13. dds -- Dark Bro fugure
+-- esoui/art/tradinghouse/tradinghouse_trophy_scroll_up. dds -- Trophy Scroll
 WPamA.ModeSettings = {
   [0] = {
     WinX = 820,
@@ -1095,7 +1095,7 @@ WPamA.ModeSettings = {
     --UpdV_TrialAvl = nil,
     --UpdV_LFGRndAvl = nil,
     --UpdV_FreqRedrawMode = nil,
-    FavRadMenuIcon = "esoui/art/crafting/blueprints_tabicon_up.dds",
+    FavRadMenuIcon = "esoui/art/crafting/sketches_tabicon_up.dds",
     isVisibleDef = true,
     Col = {[1]=95,[2]=95,[3]=95,[4]=100,[5]=110,[6]=110,[7]=85},
     BTT = {[1]=-1,[2]=-1,[3]=-1,[4]=-1,[5]=-1,[6]=-1,[7]=-1},
@@ -1162,6 +1162,7 @@ WPamA.ModeSettings = {
     BTTA = {[1] = GetMailListName(1), [2] = GetMailListName(2), [3] = GetMailListName(3)},
     HdT = {},
   }, -- mode 51
+-----
   [52] = {
     WinX = 820,
     TT = -1,
@@ -1188,6 +1189,27 @@ WPamA.ModeSettings = {
       [6] = zo_strformat(SI_UTILITY_WHEEL_SLOT_FORMATTER, 6)
     },
   }, -- mode 52
+-----
+  [53] = {
+    WinX = 890,
+    TT = -1,
+    --UpdV_ShowLoc = nil,
+    --UpdV_ENDung = nil,
+    UpdV_DontShowNone = false,
+    UpdV_TitleToolTip = true,
+    UpdV_CharVisible = false,
+    --UpdV_DateTime = nil,
+    --UpdV_TrialAvl = true,
+    UpdV_LFGRndAvl = true,
+    UpdV_FreqRedrawMode = 1,
+    FavRadMenuIcon = "esoui/art/crafting/blueprints_tabicon_up.dds",
+    isVisibleDef = true,
+    Col = {[1]=100,[2]=130,[3]=63,[4]=63,[5]=63,[6]=63,[7]=63,[8]=63},
+    BTT = {[1]=-1},
+    BTTA = {[1]=GetString(SI_CHAMPION_TOOLTIP_CURRENT_BONUS)},
+    HdT = {},
+    Map = {[3]=29,[4]=30,[5]=31,[6]=1,[7]=16,[8]=17},
+  }, -- mode 53
 -----
 } -- ModeSettings end
 --================================================================

@@ -113,6 +113,7 @@ function addon:InitSettings()
 		local styleItems = {
 			{name = GetString(SI_PBSMINIMAP_STYLE_SQUARE), data = {value = "square"}},
 			{name = GetString(SI_PBSMINIMAP_STYLE_COMPASS), data = {value = "compass"}},
+			{name = GetString(SI_PBSMINIMAP_STYLE_PARCHMENT), data = {value = "parchment"}},
 		}
 		settings:AddSetting({
 			type = LibHarvensAddonSettings.ST_DROPDOWN,
@@ -121,7 +122,12 @@ function addon:InitSettings()
 			items = styleItems,
 			default = styleItems[1].name,
 			getFunction = function()
-				return styleItems[self.account.mapStyle == "compass" and 2 or 1].name
+				for index = 1, #styleItems do
+					if styleItems[index].data.value == self.account.mapStyle then
+						return styleItems[index].name
+					end
+				end
+				return styleItems[1].name
 			end,
 			setFunction = function(_, _, item)
 				self.account.mapStyle = item.data.value

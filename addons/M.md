@@ -72,7 +72,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Master Merchant 3.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Master-Merchant-3.0__2753) | Sharlikran | PC / Mac | 3.8.34 |
 | [Master Merchant RU Patch (for v1.9.2)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/Master-Merchant-RU-Patch-for-v1.9.2__1450) | ForgottenLight | PC / Mac | 1.9.2.1 |
 | [Master Writ Inventory Marker (WritWorthy Extension)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Master-Writ-Inventory-Marker-WritWorthy-Extension__2887) | code65536 | PC / Mac | 4.0.4 |
-| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.4.8b |
+| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.5.0b |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Adalan/MasterThief__1014) | Adalan | PC / Mac | 1.9 |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f3c99a31-b8b1-46d8-9717-1c3877f00995) | thewizadt | Console | — |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f7a31693-2690-4ce0-973f-0af5e5ce92f8) | thewizadt | Console | — |
@@ -125,7 +125,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Mini Clock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hatsune681/Mini-Clock__1197) | hatsune681 | PC / Mac | 7.101035 |
 | [Mini Map Coordinate Block(PTS)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/snichols7778/Mini-Map-Coordinate-Block-PTS__5045) | snichols7778 | PC / Mac | 1.03 |
 | [MiniBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LumpyLemon/MiniBars__3121) | LumpyLemon | PC / Mac | 0.3 |
-| [MiniMap by Fyrakin \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/MiniMap-by-Fyrakin-Masteroshi430-s-branch__3384) | Masteroshi430 | PC / Mac | 2026.11.15 |
+| [MiniMap by Fyrakin \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/MiniMap-by-Fyrakin-Masteroshi430-s-branch__3384) | Masteroshi430 | PC / Mac | 2026.11.30 |
 | [MiniMap Map API refences](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fyrakin/MiniMap-Map-API-refences__1131) | Fyrakin | PC / Mac | 1.0 |
 | [MiniMap_jpFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/MiniMap_jpFix__1397) | 2ch | PC / Mac | 3.00.1 |
 | [MiniStats – Post-Combat Summary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PossEU/MiniStats-Post-Combat-Summary__4222) | PossEU | PC / Mac | 0.1.0 |
@@ -207,7 +207,6 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [MyDebuffLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Unfounded_Puppy3/MyDebuffLog__eae4a86c-cd3b-44d0-81f9-5ca0caf0eb10) | Unfounded_Puppy3 | Console | — |
 | [MyDung](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awfuldead/MyDung__2888) | awfuldead | PC / Mac | 1.1.1 |
 | [MyDynamicCamera](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/vatechier/MyDynamicCamera__4115) | vatechier | PC / Mac | 1 |
-| [MyExtras](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/MyExtras__7b985ca5-bafc-42c9-be94-041c712725d9) | user562x | Console | — |
 | [MyGridHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Unfounded_Puppy3/MyGridHelper__36ae3d1e-dbb6-45d2-b0a4-30934a0634f8) | Unfounded_Puppy3 | Console | — |
 | [MyMapPos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Unfounded_Puppy3/MyMapPos__2c07f374-57bc-4f20-814f-d40e4d93285b) | Unfounded_Puppy3 | Console | — |
 | [MyOmBuffHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Unfounded_Puppy3/MyOmBuffHUD__c8d15550-8307-43a1-9803-acf475da93bd) | Unfounded_Puppy3 | Console | — |

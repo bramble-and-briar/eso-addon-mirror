@@ -1,0 +1,1 @@
+v1.9.45: Corrected Bandits target health fill direction: health remains centered; as it decreases, both outer filled edges retract toward center. Based on v1.9.44; no other UI positioning changes.

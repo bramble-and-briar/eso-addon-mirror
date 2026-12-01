@@ -1,6 +1,6 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
-MWC.Plan = {
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+MasterWritsCompanion.Plan = {
   FOOD_STACK_SIZE = 100,
   MAX_YIELD = 4,
   ITEMS_PER_PROVISIONING_WRIT = 8,
@@ -41,9 +41,9 @@ local AUTO_SKIP_PROBLEMS = {
   [L.PROBLEM_GOLD_GLYPH] = true, [L.PROBLEM_THREE_REAGENTS] = true,
 }
 
--- Prices are cached for the session by MWC.Price.
+-- Prices are cached for the session by MasterWritsCompanion.Price.
 local function PriceOf(link)
-  return MWC.Price.Of(link)
+  return MasterWritsCompanion.Price.Of(link)
 end
 
 local function Owned(link)
@@ -51,12 +51,11 @@ local function Owned(link)
   return backpack + bank + craftBag
 end
 
--- Crafted items can differ from the recipe's result link in non-id fields, so count by item id; only this
--- character's own (see MWC.IsMine).
+-- Crafted items may differ in non-id fields: count by item id, own items only (MasterWritsCompanion.IsMine).
 local function CountInBag(bag, itemId)
   local count = 0
   for slot = 0, GetBagSize(bag) - 1 do
-    if GetItemId(bag, slot) == itemId and MWC.IsMine(bag, slot) then
+    if GetItemId(bag, slot) == itemId and MasterWritsCompanion.IsMine(bag, slot) then
       count = count + GetSlotStackSize(bag, slot)
     end
   end
@@ -64,18 +63,18 @@ local function CountInBag(bag, itemId)
 end
 
 -- Returns total, backpack, bank.
-function MWC.Plan.CountItem(itemId)
+function MasterWritsCompanion.Plan.CountItem(itemId)
   local backpack = CountInBag(BAG_BACKPACK, itemId)
   local bank = CountInBag(BAG_BANK, itemId) + CountInBag(BAG_SUBSCRIBER_BANK, itemId)
   return backpack + bank, backpack, bank
 end
 
 -- Free room in stacks of this item already in the backpack; new items fill these first.
-function MWC.Plan.PartialStackRoom(itemId)
+function MasterWritsCompanion.Plan.PartialStackRoom(itemId)
   local room = 0
   for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
     -- A new craft stacks only onto this character's own stacks.
-    if GetItemId(BAG_BACKPACK, slot) == itemId and MWC.IsMine(BAG_BACKPACK, slot) then
+    if GetItemId(BAG_BACKPACK, slot) == itemId and MasterWritsCompanion.IsMine(BAG_BACKPACK, slot) then
       local stack, maxStack = GetSlotStackSize(BAG_BACKPACK, slot)
       room = room + (maxStack - stack)
     end
@@ -84,23 +83,21 @@ function MWC.Plan.PartialStackRoom(itemId)
 end
 
 -- Without an item id (potions differ by effects, not id) no partial stacks are assumed.
-function MWC.Plan.SlotsFor(itemId, count, stackSize)
-  local room = itemId and MWC.Plan.PartialStackRoom(itemId) or 0
-  return math.ceil(math.max(0, count - room) / (stackSize or MWC.Plan.FOOD_STACK_SIZE))
+function MasterWritsCompanion.Plan.SlotsFor(itemId, count, stackSize)
+  local room = itemId and MasterWritsCompanion.Plan.PartialStackRoom(itemId) or 0
+  return math.ceil(math.max(0, count - room) / (stackSize or MasterWritsCompanion.Plan.FOOD_STACK_SIZE))
 end
 
--- Real links of owned materials (by item id); constructed links may not match inventory counts. A material's
--- link never changes, so the bags and the craft bag are read once and again only after crafting or banking by
--- the addon (MWC.Plan.ForgetLinks) or a reload; a material not found falls back to a constructed link.
+-- Real links of owned materials by item id, read once; refreshed after the addon's crafting or banking
+-- (MasterWritsCompanion.Plan.ForgetLinks) or a reload. Falls back to a constructed link.
 local ownedLinks
 
-function MWC.Plan.ForgetLinks()
+function MasterWritsCompanion.Plan.ForgetLinks()
   ownedLinks = nil
 end
 
--- A material that arrives later (looted, bought, from the bank) is added on the spot, without a new scan.
--- Registered for new items only.
-EVENT_MANAGER:RegisterForEvent(MWC.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+-- New materials (looted, bought, withdrawn) are added on the spot (new-item events only).
+EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
   function(_, bag, slot)
     if not ownedLinks then return end
     local id = GetItemId(bag, slot)
@@ -108,7 +105,7 @@ EVENT_MANAGER:RegisterForEvent(MWC.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_
       ownedLinks[id] = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
     end
   end)
-EVENT_MANAGER:AddFilterForEvent(MWC.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+EVENT_MANAGER:AddFilterForEvent(MasterWritsCompanion.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
   REGISTER_FILTER_IS_NEW_ITEM, true)
 
 local function OwnedLinks()
@@ -138,7 +135,7 @@ local INGREDIENT_KIND = { provisioning = "Ingredient", alchemy = "Reagent", ench
 local function FillCrafting(group, recipe)
   group.crafts = math.ceil(math.max(0, group.required - group.have) / recipe.yield)
   group.produce = group.crafts * recipe.yield
-  group.slots = MWC.Plan.SlotsFor(recipe.resultItemId, group.produce, recipe.stackSize)
+  group.slots = MasterWritsCompanion.Plan.SlotsFor(recipe.resultItemId, group.produce, recipe.stackSize)
   -- For the session totals: everything the queued writs take, and the part already in crafted items.
   local totalCrafts = math.ceil(group.selectedCount * group.perWrit / recipe.yield)
   local usedCrafts = math.min(totalCrafts, math.ceil((group.ready or 0) * group.perWrit / recipe.yield))
@@ -161,12 +158,12 @@ end
 local function FillProvisioning(group, recipes)
   local foodItemId = group.writs[1].foodItemId
   local recipe = foodItemId and recipes[foodItemId]
-  local foodLink = recipe and recipe.resultLink or MWC.LinkFromItemId(foodItemId)
+  local foodLink = recipe and recipe.resultLink or MasterWritsCompanion.LinkFromItemId(foodItemId)
   -- Holiday writs (food or furnishings, made the same way from a recipe) want their own count.
-  local perWrit = group.writs[1].eventCount or MWC.Plan.ITEMS_PER_PROVISIONING_WRIT
+  local perWrit = group.writs[1].eventCount or MasterWritsCompanion.Plan.ITEMS_PER_PROVISIONING_WRIT
 
   group.perWrit = perWrit
-  group.name = MWC.ItemName(foodLink)
+  group.name = MasterWritsCompanion.ItemName(foodLink)
   group.quality = GetItemLinkFunctionalQuality(foodLink)
   local isDrink = GetItemLinkItemType(foodLink) == ITEMTYPE_DRINK
   group.typeLabel = isDrink and L.TYPE_DRINK or L.TYPE_FOOD
@@ -175,7 +172,7 @@ local function FillProvisioning(group, recipes)
 
   local have, haveBag, haveBank = 0, 0, 0
   if foodItemId then
-    have, haveBag, haveBank = MWC.Plan.CountItem(foodItemId)
+    have, haveBag, haveBank = MasterWritsCompanion.Plan.CountItem(foodItemId)
   end
   group.have = have
   group.readyBag = math.floor(haveBag / perWrit)
@@ -192,20 +189,18 @@ local function FillProvisioning(group, recipes)
   end
 end
 
--- Combinations ordered best first: those without a reagent from Keep materials (always first: a kept reagent
--- is used only when no combination avoids it), then those the owned reagents fully cover, then the cheapest
--- (TTC), then the fewest reagents. Planning takes the first; crafting tries them in this order at the station.
-function MWC.Plan.RankCombos(combos, crafts, links)
+-- Combinations best first: no kept reagent, fully owned, cheapest (at the chosen price source), fewest reagents.
+function MasterWritsCompanion.Plan.RankCombos(combos, crafts, links)
   links = links or {}
   local ranked = {}
   for _, combo in ipairs(combos) do
     local enough, cost, kept = true, 0, false
     for _, id in ipairs(combo) do
-      local link = links[id] or MWC.LinkFromItemId(id)
+      local link = links[id] or MasterWritsCompanion.LinkFromItemId(id)
       if Owned(link) < crafts then
         enough = false
       end
-      if MWC.KeyItems.IsEnabled(MWC.KeyItems.ItemKey(id)) then
+      if MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)) then
         kept = true
       end
       cost = cost + (PriceOf(link) or 0)
@@ -226,12 +221,12 @@ function MWC.Plan.RankCombos(combos, crafts, links)
 end
 
 -- The combinations with no reagent from Keep materials, in their order.
-function MWC.Plan.WithoutKept(combos)
+function MasterWritsCompanion.Plan.WithoutKept(combos)
   local result = {}
   for _, combo in ipairs(combos) do
     local kept = false
     for _, id in ipairs(combo) do
-      if MWC.KeyItems.IsEnabled(MWC.KeyItems.ItemKey(id)) then
+      if MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)) then
         kept = true
       end
     end
@@ -244,24 +239,22 @@ end
 
 local function FillAlchemy(group, potionIndex, links)
   local writ = group.writs[1]
-  local isPoison = MWC.Alchemy.IsPoison(writ.fields[1])
-  local perWrit = MWC.Alchemy.ITEMS_PER_WRIT
-  local text = GenerateMasterWritBaseText(group.link) or ""
+  local isPoison = MasterWritsCompanion.Alchemy.IsPoison(writ.fields[1])
+  local perWrit = MasterWritsCompanion.Alchemy.ITEMS_PER_WRIT
 
   group.isPoison = isPoison
-  group.effectKey = MWC.Alchemy.EffectKeyOf(writ)
+  group.effectKey = MasterWritsCompanion.Alchemy.EffectKeyOf(writ)
   group.perWrit = perWrit
-  group.name = MWC.Alchemy.WritPotionName(group.link)
-  group.nameKey = MWC.Alchemy.ExpectedName(writ, potionIndex)
+  group.name = MasterWritsCompanion.Alchemy.WritPotionName(group.link)
+  group.effectOrder = MasterWritsCompanion.Alchemy.EffectOrder(group.effectKey)
   group.quality = GetItemLinkFunctionalQuality(group.link)
   group.typeLabel = isPoison and L.TYPE_POISON or L.TYPE_POTION
-  -- The icon of the potion the writ asks for, once one with that name has been seen; a generic one before.
-  group.typeIcon = MWC.Alchemy.IconFor(isPoison, group.nameKey)
+  -- The icon of the potion the writ asks for, once one has been seen; a generic one before.
+  group.typeIcon = MasterWritsCompanion.Alchemy.IconFor(isPoison, group.effectKey)
     or (GetItemLinkInfo(isPoison and SAMPLE_POISON_LINK or SAMPLE_POTION_LINK))
   group.required = group.selectedCount * perWrit
-  -- Writs listing the same effects in another order are different writs wanting the same potion: they share one
-  -- pool, each taking what its pending writs need (bag first), so no potion is counted for two writs.
-  local entry = potionIndex[MWC.Alchemy.IndexKey(isPoison, group.effectKey, group.nameKey)] or { bag = 0, bank = 0 }
+  -- Writs listing the same effects in another order share one potion pool, each taking what it needs.
+  local entry = potionIndex[MasterWritsCompanion.Alchemy.IndexKey(isPoison, group.effectKey)] or { bag = 0, bank = 0 }
   local need = group.selectedCount * perWrit
   local takeBag = math.min(entry.bag - (entry.takenBag or 0), need)
   local takeBank = math.min(entry.bank - (entry.takenBank or 0), need - takeBag)
@@ -272,41 +265,30 @@ local function FillAlchemy(group, potionIndex, links)
   group.ready = math.min(group.selectedCount, math.floor(group.have / perWrit))
 
   group.crafts, group.produce, group.slots = 0, 0, 0
-  local yield = MWC.Alchemy.Yield(isPoison)
+  local yield = MasterWritsCompanion.Alchemy.Yield(isPoison)
   local crafts = math.ceil(math.max(0, group.required - group.have) / yield)
-  local solventId = MWC.Alchemy.SolventItemId(isPoison)
-  local ranked = MWC.Plan.RankCombos(MWC.Alchemy.UsableCombos(group.effectKey), crafts, links)
+  local solventId = MasterWritsCompanion.Alchemy.SolventItemId(isPoison)
+  local ranked = MasterWritsCompanion.Plan.RankCombos(MasterWritsCompanion.Alchemy.UsableCombos(group.effectKey), crafts, links)
   if #ranked == 0 then
-    group.problem = #MWC.Alchemy.Combos(group.effectKey) > 0 and L.PROBLEM_THREE_REAGENTS
+    group.problem = #MasterWritsCompanion.Alchemy.Combos(group.effectKey) > 0 and L.PROBLEM_THREE_REAGENTS
       or L.PROBLEM_NO_COMBINATION
     return
   end
-  -- The writ wants its exact name, which the reagents decide (see Alchemy.ChooseByResult). Reagents from Keep
-  -- materials are never used. The reagents this writ was last crafted with come first, so the plan and the
-  -- session history show what was really used.
-  local allowed = MWC.Plan.WithoutKept(ranked)
+  -- Kept reagents are never used; the reagents last crafted with come first.
+  local allowed = MasterWritsCompanion.Plan.WithoutKept(ranked)
   if #allowed == 0 then
     group.problem = L.PROBLEM_ONLY_KEPT_REAGENTS
     return
   end
-  local crafted = MWC.sv.alchemyCrafted and MWC.sv.alchemyCrafted[group.key]
-  if crafted and MWC.Alchemy.ResultKey(crafted) == group.effectKey then
-    allowed = MWC.Plan.WithoutKept({ crafted, unpack(allowed) })
+  local crafted = MasterWritsCompanion.sv.alchemyCrafted and MasterWritsCompanion.sv.alchemyCrafted[group.key]
+  if crafted and MasterWritsCompanion.Alchemy.ResultKey(crafted) == group.effectKey then
+    allowed = MasterWritsCompanion.Plan.WithoutKept({ crafted, unpack(allowed) })
   end
-  local combo, verdict, nameKey = MWC.Alchemy.ChooseByResult(solventId, allowed, group.effectKey, text, false, false)
-  if verdict == "confirmed" and nameKey ~= group.nameKey then
-    MWC.Alchemy.LearnName(group.key, nameKey)
-    group.nameKey = nameKey
-  end
-  if not combo then
-    group.problem = L.PROBLEM_NO_EXACT_POTION
-    return
-  end
-  group.reagentsUnchecked = verdict == "unchecked"
+  local combo = allowed[1]
 
-  local ingredients = { { itemId = solventId, link = links[solventId] or MWC.LinkFromItemId(solventId), quantity = 1 } }
+  local ingredients = { { itemId = solventId, link = links[solventId] or MasterWritsCompanion.LinkFromItemId(solventId), quantity = 1 } }
   for _, id in ipairs(combo) do
-    table.insert(ingredients, { itemId = id, link = links[id] or MWC.LinkFromItemId(id), quantity = 1 })
+    table.insert(ingredients, { itemId = id, link = links[id] or MasterWritsCompanion.LinkFromItemId(id), quantity = 1 })
   end
   group.recipe = { known = true, yield = yield, ingredients = ingredients }
   FillCrafting(group, group.recipe)
@@ -317,13 +299,13 @@ local function FillGear(group, gearIndex)
   local writ = group.writs[1]
   -- Names from the writ's numbers (any client language).
   local fields = writ.fields
-  group.setName = MWC.CapitalFirst(zo_strformat("<<1>>", GetItemSetName(fields[4])))
+  group.setName = MasterWritsCompanion.CapitalFirst(zo_strformat("<<1>>", GetItemSetName(fields[4])))
   group.styleName = fields[6] > 0 and zo_strformat("<<1>>", GetItemStyleName(fields[6])) or nil
   group.traitName = zo_strformat("<<1>>", GetString("SI_ITEMTRAITTYPE", fields[5]))
-  local rawItem = MWC.Gear.ItemName(group.link)
-  group.indexKey = MWC.Gear.WritKey(writ)
-  -- English writ texts lowercase some words ("platinum Necklace"): see MWC.GearDisplayName.
-  group.name = MWC.GearDisplayName(rawItem)
+  local rawItem = MasterWritsCompanion.Gear.ItemName(group.link)
+  group.indexKey = MasterWritsCompanion.Gear.WritKey(writ)
+  -- English writ texts lowercase some words ("platinum Necklace"): see MasterWritsCompanion.GearDisplayName.
+  group.name = MasterWritsCompanion.GearDisplayName(rawItem)
   local entry = gearIndex[group.indexKey] or { bag = 0, bank = 0 }
   group.readyBag, group.readyBank = entry.bag, entry.bank
 
@@ -331,15 +313,15 @@ local function FillGear(group, gearIndex)
   local done = math.min(group.selectedCount, entry.bag + entry.bank)
   local remaining = group.selectedCount - done
   local perItem = {}
-  for _, material in ipairs(MWC.Gear.Materials(group.type, writ.fields)) do
-    table.insert(perItem, { link = MWC.LinkFromItemId(material.itemId), quantity = material.quantity, kind = material.kind })
+  for _, material in ipairs(MasterWritsCompanion.Gear.Materials(group.type, writ.fields)) do
+    table.insert(perItem, { link = MasterWritsCompanion.LinkFromItemId(material.itemId), quantity = material.quantity, kind = material.kind })
   end
-  local traitStone = MWC.KeyItems.TraitStone(writ.fields[5])
-  local styleMaterial = MWC.KeyItems.StyleMaterial(writ.fields[6])
+  local traitStone = MasterWritsCompanion.KeyItems.TraitStone(writ.fields[5])
+  local styleMaterial = MasterWritsCompanion.KeyItems.StyleMaterial(writ.fields[6])
   group.styled = writ.fields[6] > 0
-  group.mimic = group.styled and MWC.Session.UsesMimic(group.key) or nil
+  group.mimic = group.styled and MasterWritsCompanion.Session.UsesMimic(group.key) or nil
   if group.mimic then
-    styleMaterial = MWC.LinkFromItemId(MWC.Gear.MIMIC_STONE_ID)
+    styleMaterial = MasterWritsCompanion.LinkFromItemId(MasterWritsCompanion.Gear.MIMIC_STONE_ID)
   end
   if traitStone then
     table.insert(perItem, { link = traitStone, quantity = 1, kind = "Trait" })
@@ -360,33 +342,33 @@ local function FillGear(group, gearIndex)
   group.typeLabel = GEAR_LABEL[group.type]
   group.typeIcon = GEAR_ICON[group.type]
   group.quality = writ.fields[3] >= 1 and writ.fields[3] <= 5 and writ.fields[3] or GetItemLinkFunctionalQuality(group.link)
-  group.perWrit = MWC.Gear.ITEMS_PER_WRIT
+  group.perWrit = MasterWritsCompanion.Gear.ITEMS_PER_WRIT
   group.required = group.selectedCount
   group.have = entry.bag + entry.bank
   group.ready = math.min(group.selectedCount, group.have)
   group.crafts = 0
   group.produce, group.slots = remaining, remaining
-  if MWC.Gear.IsStyleKnown(writ.fields[6], writ.fields[1]) == false then
+  if MasterWritsCompanion.Gear.IsStyleKnown(writ.fields[6], writ.fields[1]) == false then
     group.problem = L.PROBLEM_STYLE_UNKNOWN
   end
-  local traitKnown, traitCount = MWC.Gear.TraitResearch(writ.fields)
-  local setNeeds = MWC.Gear.SetTraitsRequired(writ.fields[4])
+  local traitKnown, traitCount = MasterWritsCompanion.Gear.TraitResearch(writ.fields)
+  local setNeeds = MasterWritsCompanion.Gear.SetTraitsRequired(writ.fields[4])
   if traitKnown == false then
     group.problem = group.problem or L.PROBLEM_TRAIT_UNKNOWN
   elseif traitCount and setNeeds and traitCount < setNeeds then
     group.problem = group.problem or string.format(L.PROBLEM_SET_TRAITS, setNeeds, traitCount)
   end
-  group.improvementNotMaxed = group.quality == 5 and not MWC.Gear.IsImprovementMaxed(group.type) or nil
+  group.improvementNotMaxed = group.quality == 5 and not MasterWritsCompanion.Gear.IsImprovementMaxed(group.type) or nil
 end
 
 local function FillEnchanting(group, glyphIndex, links)
   local writ = group.writs[1]
   local text = GenerateMasterWritBaseText(group.link) or ""
-  local spec, problem = MWC.Enchanting.Recipe(writ)
+  local spec, problem = MasterWritsCompanion.Enchanting.Recipe(writ)
 
-  group.perWrit = MWC.Enchanting.ITEMS_PER_WRIT
-  group.name = MWC.WritItemName(text, L.GEAR_NAME_PATTERN)
-  local glyphLink = MWC.LinkFromItemId(writ.fields[1])
+  group.perWrit = MasterWritsCompanion.Enchanting.ITEMS_PER_WRIT
+  group.name = MasterWritsCompanion.WritItemName(text, L.GEAR_NAME_PATTERN)
+  local glyphLink = MasterWritsCompanion.LinkFromItemId(writ.fields[1])
   group.typeLabel = GLYPH_LABEL[GetItemLinkItemType(glyphLink)] or L.TYPE_GLYPH
   group.typeIcon = (GetItemLinkInfo(glyphLink))
   group.quality = spec and spec.quality or GetItemLinkFunctionalQuality(group.link)
@@ -399,7 +381,7 @@ local function FillEnchanting(group, glyphIndex, links)
   end
 
   group.indexKey = spec.indexKey
-  if MWC.Enchanting.NeedsGoldAspect(spec.quality) and not MWC.Enchanting.CanUseGoldAspect() then
+  if MasterWritsCompanion.Enchanting.NeedsGoldAspect(spec.quality) and not MasterWritsCompanion.Enchanting.CanUseGoldAspect() then
     group.problem = L.PROBLEM_GOLD_GLYPH
   end
   local entry = glyphIndex[spec.indexKey] or { bag = 0, bank = 0 }
@@ -409,52 +391,50 @@ local function FillEnchanting(group, glyphIndex, links)
 
   local ingredients = {}
   for _, id in ipairs(spec.runes) do
-    table.insert(ingredients, { itemId = id, link = links[id] or MWC.LinkFromItemId(id), quantity = 1 })
+    table.insert(ingredients, { itemId = id, link = links[id] or MasterWritsCompanion.LinkFromItemId(id), quantity = 1 })
   end
-  group.recipe = { known = true, yield = MWC.Enchanting.YIELD, stackSize = MWC.Enchanting.STACK_SIZE, ingredients = ingredients }
+  group.recipe = { known = true, yield = MasterWritsCompanion.Enchanting.YIELD, stackSize = MasterWritsCompanion.Enchanting.STACK_SIZE, ingredients = ingredients }
   FillCrafting(group, group.recipe)
 end
 
--- A group with nothing left to do (only writs already handed in or abandoned, the session history): what its row
--- shows and the key of its crafted item (the bank still recognises leftovers of it), nothing more. No reagents,
--- materials, prices, readiness or skill checks, and no bag scan for it.
+-- A group with nothing left to do (history only): row display and item key only, nothing computed.
 local function FillHistory(group)
   local writ = group.writs[1]
   local fields = writ.fields
   group.crafts, group.produce, group.slots = 0, 0, 0
   if group.type == "provisioning" then
-    local foodLink = MWC.LinkFromItemId(writ.foodItemId or 0)
+    local foodLink = MasterWritsCompanion.LinkFromItemId(writ.foodItemId or 0)
     local isDrink = GetItemLinkItemType(foodLink) == ITEMTYPE_DRINK
-    group.name = MWC.ItemName(foodLink)
+    group.name = MasterWritsCompanion.ItemName(foodLink)
     group.quality = GetItemLinkFunctionalQuality(foodLink)
     group.typeLabel = isDrink and L.TYPE_DRINK or L.TYPE_FOOD
     group.typeIcon = isDrink and DRINK_ICON or FOOD_ICON
   elseif group.type == "alchemy" then
-    local isPoison = MWC.Alchemy.IsPoison(fields[1])
+    local isPoison = MasterWritsCompanion.Alchemy.IsPoison(fields[1])
     group.isPoison = isPoison
-    group.effectKey = MWC.Alchemy.EffectKeyOf(writ)
-    group.name = MWC.Alchemy.WritPotionName(group.link)
-    group.nameKey = MWC.sv.potionNames and MWC.sv.potionNames[writ.key]
+    group.effectKey = MasterWritsCompanion.Alchemy.EffectKeyOf(writ)
+    group.name = MasterWritsCompanion.Alchemy.WritPotionName(group.link)
+    group.effectOrder = MasterWritsCompanion.Alchemy.EffectOrder(group.effectKey)
     group.quality = GetItemLinkFunctionalQuality(group.link)
     group.typeLabel = isPoison and L.TYPE_POISON or L.TYPE_POTION
-    group.typeIcon = MWC.Alchemy.IconFor(isPoison, group.nameKey)
+    group.typeIcon = MasterWritsCompanion.Alchemy.IconFor(isPoison, group.effectKey)
       or (GetItemLinkInfo(isPoison and SAMPLE_POISON_LINK or SAMPLE_POTION_LINK))
   elseif group.type == "enchanting" then
     local text = GenerateMasterWritBaseText(group.link) or ""
-    local spec = MWC.Enchanting.Recipe(writ)
-    local glyphLink = MWC.LinkFromItemId(fields[1])
+    local spec = MasterWritsCompanion.Enchanting.Recipe(writ)
+    local glyphLink = MasterWritsCompanion.LinkFromItemId(fields[1])
     group.indexKey = spec and spec.indexKey
-    group.name = MWC.WritItemName(text, L.GEAR_NAME_PATTERN)
+    group.name = MasterWritsCompanion.WritItemName(text, L.GEAR_NAME_PATTERN)
     group.typeLabel = GLYPH_LABEL[GetItemLinkItemType(glyphLink)] or L.TYPE_GLYPH
     group.typeIcon = (GetItemLinkInfo(glyphLink))
     group.quality = spec and spec.quality or GetItemLinkFunctionalQuality(group.link)
   else
-    group.setName = MWC.CapitalFirst(zo_strformat("<<1>>", GetItemSetName(fields[4])))
+    group.setName = MasterWritsCompanion.CapitalFirst(zo_strformat("<<1>>", GetItemSetName(fields[4])))
     group.styleName = fields[6] > 0 and zo_strformat("<<1>>", GetItemStyleName(fields[6])) or nil
     group.traitName = zo_strformat("<<1>>", GetString("SI_ITEMTRAITTYPE", fields[5]))
     group.styled = fields[6] > 0
-    group.indexKey = MWC.Gear.WritKey(writ)
-    group.name = MWC.GearDisplayName(MWC.Gear.ItemName(group.link))
+    group.indexKey = MasterWritsCompanion.Gear.WritKey(writ)
+    group.name = MasterWritsCompanion.GearDisplayName(MasterWritsCompanion.Gear.ItemName(group.link))
     group.typeLabel = GEAR_LABEL[group.type]
     group.typeIcon = GEAR_ICON[group.type]
     group.quality = fields[3] >= 1 and fields[3] <= 5 and fields[3] or GetItemLinkFunctionalQuality(group.link)
@@ -463,7 +443,7 @@ end
 
 -- Ingredients are shared between recipes, so sufficiency and cost must be computed on the sum.
 -- With includeDone, materials already fully spent on crafted items are kept too (session totals).
-function MWC.Plan.Materials(groups, includeDone)
+function MasterWritsCompanion.Plan.Materials(groups, includeDone)
   local byId, materials = {}, {}
   for _, group in ipairs(groups) do
     for _, ingredient in ipairs(group.ingredients) do
@@ -475,7 +455,7 @@ function MWC.Plan.Materials(groups, includeDone)
           material = {
             link = ingredient.link, kind = ingredient.kind or "Base", craft = group.type, craftOrder = TYPE_ORDER[group.type],
             need = 0, have = ingredient.have, price = price, total = 0, used = 0,
-            key = MWC.KeyItems.IsEnabled(MWC.KeyItems.ItemKey(id)), groups = {},
+            key = MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)), groups = {},
           }
           byId[id] = material
           table.insert(materials, material)
@@ -500,12 +480,12 @@ function MWC.Plan.Materials(groups, includeDone)
 end
 
 -- Adds what handed-in writs took (from the session journal) to a session totals list, for the given crafts.
-function MWC.Plan.AddSpent(materials, crafts)
+function MasterWritsCompanion.Plan.AddSpent(materials, crafts)
   local byId = {}
   for _, material in ipairs(materials) do
     byId[GetItemLinkItemId(material.link)] = material
   end
-  local _, _, spent = MWC.Journal.Completed()
+  local _, _, spent = MasterWritsCompanion.Journal.Completed()
   for id, entry in pairs(spent) do
     if not crafts or crafts[entry.craft] then
       local material = byId[id]
@@ -514,7 +494,7 @@ function MWC.Plan.AddSpent(materials, crafts)
         material = {
           link = entry.link, kind = entry.kind, craft = entry.craft, craftOrder = TYPE_ORDER[entry.craft] or 99,
           need = 0, have = Owned(entry.link), price = price, total = 0, used = 0, cost = 0,
-          key = MWC.KeyItems.IsEnabled(MWC.KeyItems.ItemKey(id)), groups = {},
+          key = MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)), groups = {},
         }
         byId[id] = material
         table.insert(materials, material)
@@ -527,7 +507,7 @@ function MWC.Plan.AddSpent(materials, crafts)
   return materials
 end
 
-function MWC.Plan.Shortages(materials)
+function MasterWritsCompanion.Plan.Shortages(materials)
   local short = {}
   for _, material in ipairs(materials) do
     if material.short then
@@ -539,10 +519,10 @@ end
 
 local function SourceBags()
   local bags = {}
-  if MWC.sv.includeBag then
+  if MasterWritsCompanion.sv.includeBag then
     table.insert(bags, BAG_BACKPACK)
   end
-  if MWC.sv.includeBank then
+  if MasterWritsCompanion.sv.includeBank then
     table.insert(bags, BAG_BANK)
     table.insert(bags, BAG_SUBSCRIBER_BANK)
   end
@@ -562,7 +542,7 @@ local function MarkKept(group)
   local seen = {}
   for _, ingredient in ipairs(group.ingredients) do
     local id = GetItemLinkItemId(ingredient.link)
-    if not seen[id] and MWC.KeyItems.IsEnabled(MWC.KeyItems.ItemKey(id)) then
+    if not seen[id] and MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)) then
       seen[id] = true
       group.kept = group.kept or {}
       table.insert(group.kept, ingredient.link)
@@ -570,19 +550,15 @@ local function MarkKept(group)
   end
 end
 
--- The plan is made of one part per craft (station). A part is worked out again only when something of its own
--- craft changed: its writs (which, where, queued or not, quest state) or an item of its craft in the bags. A
--- bag change that concerns no craft (own gear, furniture, trophies, mail, trades) costs nothing. Materials,
--- totals and stats are summed up from the parts every time (cheap). Whatever can't be told apart for sure
--- marks every part as changed, so the plan can be slower, never wrong. MWC.Plan.Invalidate (the player's
--- actions, settings, the end of an operation) marks all of them.
+-- The plan has one part per craft, recomputed only when its writs or an item of its craft changed. Anything
+-- uncertain marks every part changed (slower, never wrong). MasterWritsCompanion.Plan.Invalidate marks all.
 local cachedPlan
 local craftParts = {}
 local dirtyCrafts, allDirty = {}, true
 local GEAR_CRAFTS = { "blacksmithing", "clothier", "woodworking", "jewelry" }
 local ALL_CRAFTS = { "blacksmithing", "clothier", "woodworking", "jewelry", "alchemy", "enchanting", "provisioning" }
 
-function MWC.Plan.Invalidate()
+function MasterWritsCompanion.Plan.Invalidate()
   allDirty, cachedPlan = true, nil
 end
 
@@ -593,17 +569,15 @@ local function MarkDirty(crafts)
   end
 end
 
--- Only these crafts changed (the player's action on their writs or materials): only their parts are worked out
--- again.
-MWC.Plan.MarkDirty = MarkDirty
+-- Only these crafts changed: only their parts are recomputed.
+MasterWritsCompanion.Plan.MarkDirty = MarkDirty
 
--- The writs or their state may have changed (quests, queueing): the plan is put together again, but a part
--- whose writs are the same (its signature) is kept.
-function MWC.Plan.Touch()
+-- Writs or their state may have changed: parts with the same signature are kept.
+function MasterWritsCompanion.Plan.Touch()
   cachedPlan = nil
 end
 for _, event in ipairs({ EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED }) do
-  EVENT_MANAGER:RegisterForEvent(MWC.name .. "PlanCacheQuest" .. event, event, MWC.Plan.Touch)
+  EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCacheQuest" .. event, event, MasterWritsCompanion.Plan.Touch)
 end
 
 -- Item type -> the crafts it matters to. Any type not listed matters to none.
@@ -638,26 +612,25 @@ Matters({ "blacksmithing", "clothier", "woodworking", "jewelry", "provisioning" 
 local NONE = {}
 local function CraftsOfLink(link, itemType)
   if itemType == ITEMTYPE_MASTER_WRIT then
-    local craft = MWC.Writs.TypeOf(link)
+    local craft = MasterWritsCompanion.Writs.TypeOf(link)
     return craft and { craft } or ALL_CRAFTS
   end
-  if GetItemLinkItemId(link) == MWC.Gear.MIMIC_STONE_ID then return GEAR_CRAFTS end
+  if GetItemLinkItemId(link) == MasterWritsCompanion.Gear.MIMIC_STONE_ID then return GEAR_CRAFTS end
   return CRAFTS_BY_ITEM_TYPE[itemType] or NONE
 end
 
 -- The crafts an item matters to, by its link alone.
-function MWC.Plan.CraftsOfItem(link)
+function MasterWritsCompanion.Plan.CraftsOfItem(link)
   return CraftsOfLink(link, GetItemLinkItemType(link))
 end
 
--- What each slot of the bags the plan reads held at the last look, so a removed item (its slot is empty by the
--- time the game reports it) is still known. A bag not looked at yet makes every part changed.
+-- Each read slot's last item, so a removed item is still known. An unread bag marks every part changed.
 local SNAPSHOT_BAGS = { [BAG_BACKPACK] = true, [BAG_BANK] = true, [BAG_SUBSCRIBER_BANK] = true }
 local snapshot = {}
 
 local function Snapshot(bag)
   local slots = {}
-  for _, at in ipairs(MWC.ItemSlots({ bag })) do
+  for _, at in ipairs(MasterWritsCompanion.ItemSlots({ bag })) do
     local link = GetItemLink(bag, at[2], LINK_STYLE_DEFAULT)
     slots[at[2]] = CraftsOfLink(link, GetItemLinkItemType(link))
   end
@@ -666,7 +639,7 @@ end
 
 -- Craft bag: the slot is the item id, so what it is never changes.
 local function OnCraftBagUpdate(_, _, slot)
-  local link = MWC.LinkFromItemId(slot)
+  local link = MasterWritsCompanion.LinkFromItemId(slot)
   MarkDirty(CraftsOfLink(link, GetItemLinkItemType(link)))
 end
 
@@ -674,7 +647,7 @@ end
 local function OnSlotUpdate(_, bag, slot)
   local slots = snapshot[bag]
   if not slots then
-    MWC.Plan.Invalidate()
+    MasterWritsCompanion.Plan.Invalidate()
     return
   end
   local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
@@ -683,11 +656,10 @@ local function OnSlotUpdate(_, bag, slot)
   MarkDirty(now)
   slots[slot] = now
 end
--- One registration per bag, each filtered by the game: only that bag, and only items coming, going or changing count
--- (durability, charges, dyes and the like change no plan).
+-- One registration per bag, filtered by the game: only items coming, going or changing.
 for bag, handler in pairs({ [BAG_BACKPACK] = OnSlotUpdate, [BAG_BANK] = OnSlotUpdate,
     [BAG_SUBSCRIBER_BANK] = OnSlotUpdate, [BAG_VIRTUAL] = OnCraftBagUpdate }) do
-  local name = MWC.name .. "PlanCacheSlots" .. bag
+  local name = MasterWritsCompanion.name .. "PlanCacheSlots" .. bag
   EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, handler)
   EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bag,
     REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
@@ -698,7 +670,7 @@ local CRAFTS_BY_STATION = {
   [CRAFTING_TYPE_ALCHEMY] = { "alchemy" }, [CRAFTING_TYPE_ENCHANTING] = { "enchanting" },
   [CRAFTING_TYPE_PROVISIONING] = { "provisioning" },
 }
-EVENT_MANAGER:RegisterForEvent(MWC.name .. "PlanCacheCraft", EVENT_CRAFT_COMPLETED, function(_, craftSkill)
+EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCacheCraft", EVENT_CRAFT_COMPLETED, function(_, craftSkill)
   MarkDirty(CRAFTS_BY_STATION[craftSkill] or GEAR_CRAFTS)
 end)
 
@@ -706,7 +678,7 @@ end)
 for _, name in ipairs({ "EVENT_STYLE_LEARNED", "EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED", "EVENT_SKILL_POINTS_CHANGED",
     "EVENT_SKILL_RANK_UPDATE", "EVENT_RECIPE_LEARNED", "EVENT_MULTIPLE_RECIPES_LEARNED" }) do
   if _G[name] then
-    EVENT_MANAGER:RegisterForEvent(MWC.name .. "PlanCache" .. name, _G[name], MWC.Plan.Invalidate)
+    EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCache" .. name, _G[name], MasterWritsCompanion.Plan.Invalidate)
   end
 end
 
@@ -715,7 +687,7 @@ local function PartSignature(writs)
   local parts = {}
   for _, writ in ipairs(writs) do
     table.insert(parts, string.format("%s:%s:%s:%s", writ.uid or "?", writ.state or "", tostring(writ.bag),
-      MWC.Session.IsExcluded(writ.uid) and "x" or ""))
+      MasterWritsCompanion.Session.IsExcluded(writ.uid) and "x" or ""))
   end
   table.sort(parts)
   return table.concat(parts, ",")
@@ -723,9 +695,9 @@ end
 
 local BuildPlan
 
-function MWC.Plan.Build()
+function MasterWritsCompanion.Plan.Build()
   if not cachedPlan then
-    cachedPlan = MWC.Timed("plan build", BuildPlan)
+    cachedPlan = MasterWritsCompanion.Timed("plan build", BuildPlan)
   end
   return cachedPlan
 end
@@ -758,7 +730,7 @@ local function BuildPart(craftWrits)
       else
         group.inBank = group.inBank + 1
       end
-      if not MWC.Session.IsExcluded(writ.uid) then
+      if not MasterWritsCompanion.Session.IsExcluded(writ.uid) then
         group.queued = group.queued + 1
         group.queuedVouchers = group.queuedVouchers + writ.vouchers
         group.selectedCount = group.selectedCount + 1
@@ -784,25 +756,27 @@ local function BuildPart(craftWrits)
     if group.selectedCount == 0 and group.inventoryCount == 0 then
       FillHistory(group)
     elseif group.type == "provisioning" or (group.event and group.type ~= "alchemy") then
-      FillProvisioning(group, MWC.Recipes.Build())
+      FillProvisioning(group, MasterWritsCompanion.Recipes.Build())
     elseif group.type == "alchemy" then
-      potionIndex = potionIndex or MWC.Alchemy.PotionIndex()
+      potionIndex = potionIndex or MasterWritsCompanion.Alchemy.PotionIndex()
       links = links or OwnedLinks()
       FillAlchemy(group, potionIndex, links)
     elseif group.type == "enchanting" then
-      glyphIndex = glyphIndex or MWC.Enchanting.GlyphIndex()
+      glyphIndex = glyphIndex or MasterWritsCompanion.Enchanting.GlyphIndex()
       links = links or OwnedLinks()
       FillEnchanting(group, glyphIndex, links)
     else
-      gearIndex = gearIndex or MWC.Gear.Index()
+      gearIndex = gearIndex or MasterWritsCompanion.Gear.Index()
       FillGear(group, gearIndex)
     end
     if group.event then
       group.typeIcon, group.typeLabel = EVENT_ICON[group.event], EVENT_LABEL[group.event]
+      -- The list shows how many the writ asks for; the item's own name stays apart (crafting progress counts its own).
+      group.itemName = group.name
       group.name = string.format("%s ×%d", group.name or "?", group.perWrit or 0)
     end
     MarkKept(group)
-    -- Stats: TTC value of everything the queued writs take, and of the part already in finished items.
+    -- Stats: market value of everything the queued writs take, and of the part already in finished items.
     group.materialCost, group.readyMaterialCost = 0, 0
     for _, ingredient in ipairs(group.ingredients) do
       local price = PriceOf(ingredient.link) or 0
@@ -814,30 +788,28 @@ local function BuildPart(craftWrits)
 end
 
 BuildPlan = function()
-  -- Writs in the bags, then the session journal's writs whose quest the addon started (their writ item is
-  -- gone). Counts used for planning (selectedCount, writCount, vouchers) cover the writs still to be handed
-  -- in: queued ones in the bags plus active quests, whose crafted items stay reserved for them. "queued" and
-  -- "inventoryCount" are the bag writs alone, which the player can queue and skip.
+  -- Bag writs plus journal writs whose quest the addon started. Planning counts cover writs still to hand in
+  -- (queued bag writs + active quests); "queued" and "inventoryCount" are bag writs only.
   for bag in pairs(SNAPSHOT_BAGS) do
     if not snapshot[bag] then Snapshot(bag) end
   end
-  local writs, inBags = MWC.Writs.Scan(SourceBags()), {}
+  local writs, inBags = MasterWritsCompanion.Writs.Scan(SourceBags()), {}
   for _, writ in ipairs(writs) do
     inBags[writ.uid] = true
     if not writ.event then
-      MWC.Journal.RememberWrit(writ)
+      MasterWritsCompanion.Journal.RememberWrit(writ)
     end
   end
-  -- Right after a writ is used it can still show in the bag for a moment; it counts once, as a bag writ.
-  -- Only the bags searched count here, so an acceptance is dropped only when its writ is seen again.
-  MWC.Journal.ForgetUnused(inBags)
-  for _, writ in ipairs(MWC.Journal.Writs()) do
+  -- A just-used writ may still show in the bag: it counts once. An acceptance is dropped only when its writ
+  -- is seen again.
+  MasterWritsCompanion.Journal.ForgetUnused(inBags)
+  for _, writ in ipairs(MasterWritsCompanion.Journal.Writs()) do
     if not inBags[writ.uid] then
       table.insert(writs, writ)
     end
   end
-  if MWC.sv.showEvent then
-    for _, writ in ipairs(MWC.Journal.EventQuestWrits()) do
+  if MasterWritsCompanion.sv.showEvent then
+    for _, writ in ipairs(MasterWritsCompanion.Journal.EventQuestWrits()) do
       table.insert(writs, writ)
     end
   end
@@ -871,23 +843,23 @@ BuildPlan = function()
     if AUTO_SKIP_PROBLEMS[group.problem] then
       for _, writ in ipairs(group.writs) do
         if not writ.state then
-          newlySkipped = MWC.Session.AutoSkip(writ.uid) or newlySkipped
+          newlySkipped = MasterWritsCompanion.Session.AutoSkip(writ.uid) or newlySkipped
         end
       end
     end
   end
   if newlySkipped then
-    zo_callLater(MWC.Marks.Refresh, 0)
+    zo_callLater(MasterWritsCompanion.Marks.Refresh, 0)
     return BuildPlan()
   end
   table.sort(groups, CompareGroups)
 
-  local materials = MWC.Plan.Materials(groups)
-  return { groups = groups, materials = materials, shortages = MWC.Plan.Shortages(materials) }
+  local materials = MasterWritsCompanion.Plan.Materials(groups)
+  return { groups = groups, materials = materials, shortages = MasterWritsCompanion.Plan.Shortages(materials) }
 end
 
 -- Largest number of this group's writs that the owned ingredients can cover on their own.
-function MWC.Plan.MaxAffordable(group)
+function MasterWritsCompanion.Plan.MaxAffordable(group)
   local recipe = group.recipe
   if not recipe then return 0 end
   local perWrit = group.perWrit
@@ -905,7 +877,7 @@ function MWC.Plan.MaxAffordable(group)
   return 0
 end
 
-function MWC.Plan.Totals(groups)
+function MasterWritsCompanion.Plan.Totals(groups)
   local t = {
     writs = 0, vouchers = 0, ready = 0, crafts = 0, items = 0, slots = 0,
     readyVouchers = 0, materials = 0, readyMaterials = 0, trackedWrits = 0, completed = 0,

@@ -123,13 +123,46 @@ function JHSetTrackers.UI.GetSavedTimerPosition(key)
   return x, y
 end
 
-function JHSetTrackers.UI.UpdateBarConstraints(key)
+-- Resize the actual controls, never the top-level coordinate system.
+function JHSetTrackers.UI.ApplySize(key, size)
   local c = JHSetTrackers.Controls[key]
-  if c then
-    c:SetScale(JHSetTrackers.UI.GetSavedScaleForControl(key) / scaleBase)
-    local l = GetBarContraints(key)
-    c.bar:SetDimensionConstraints(l, 0, l, l)
+  if not c then return end
+  size = size or JHSetTrackers.UI.GetSavedScaleForControl(key)
+  local ratio = size / scaleBase
+  local function dim(control, w, h)
+    if control then control:SetDimensions(w * ratio, h * ratio) end
   end
+  local function font(control, n)
+    if control then control:SetFont(string.format("$(BOLD_FONT)|%d|thick-outline", math.max(12, math.floor(n * ratio)))) end
+  end
+  local set = JHSetTrackers.Data.Sets[key]
+  dim(c, 100, 100); dim(c.icon, 100, 100)
+  if c.frame then local n = set.procType == "passive" and 105 or 100; dim(c.frame,n,n) end
+  dim(c.activation,160,160)
+  local power = set.id == 147462 or set.id == 193411
+  font(c.label, power and 40 or 48)
+  local x,y = JHSetTrackers.UI.GetSavedTimerPosition(key)
+  c.label:ClearAnchors()
+  c.label:SetAnchor(CENTER,c,CENTER,x*ratio,JHSetTrackers.UI.FormatTimerY(y)*ratio)
+  if c.stacks then
+    if key == "Death Dealer's Fete" then dim(c.stacks,64,64); font(c.stacks,37)
+    else font(c.stacks,45) end
+  end
+  if power and c.bar then
+    local l = size * barMax / scaleBase
+    c.bar:SetDimensionConstraints(l,0,l,l)
+    local proc = JHSetTrackers.Procs[key]
+    c.bar:SetDimensions(l,l*math.max(0,math.min(100,proc and proc.current or 0))/100)
+    c.bar:ClearAnchors(); c.bar:SetAnchor(BOTTOM,c,BOTTOM,0,-7*ratio)
+    dim(c.bg,100,100); dim(c.line,100,4)
+    c.line:ClearAnchors(); c.line:SetAnchor(CENTER,c,BOTTOM,0,-set.threshold*ratio)
+    font(c.counter,30)
+    c.counter:ClearAnchors(); c.counter:SetAnchor(TOP,c,BOTTOM,0,-5*ratio)
+  elseif c.bar then c.bar:SetHeight(15*ratio) end
+end
+
+function JHSetTrackers.UI.UpdateBarConstraints(key)
+  JHSetTrackers.UI.ApplySize(key)
 end
 
 function JHSetTrackers.UI.JorvuldCheck(setKey)
@@ -190,7 +223,6 @@ function JHSetTrackers.UI.Draw(key)
       -- then c:SetHidden(true)
       -- else c:SetHidden(false) end
 
-      c:SetScale(JHSetTrackers.UI.GetSavedScaleForControl(key) / scaleBase)
 
       local r = WM:CreateControl(key .. "_Icon", c, CT_TEXTURE)
       r:SetTexture(set.texture)
@@ -273,7 +305,6 @@ function JHSetTrackers.UI.Draw(key)
         local barConstraints = GetBarContraints(key)
         local bar = WM:CreateControl(key .. "_BAR", c, CT_BACKDROP)
 
-        bar:SetInheritScale(false)
         bar:SetDimensions(barConstraints, barConstraints)
         bar:SetDimensionConstraints(barConstraints, 0, barConstraints, barConstraints)
         bar:SetAnchor(BOTTOM, c, BOTTOM, 0, -7)
@@ -329,6 +360,7 @@ function JHSetTrackers.UI.Draw(key)
         JHSetTrackers.Controls[key].activation = nil
         SetActivationTexture(JHSetTrackers.Controls[key], saved)
       end
+      JHSetTrackers.UI.ApplySize(key)
 
     else -- Reuse context
       -- if JHSetTrackers.inMenu or (not JHSetTrackers.HUDHidden and JHSetTrackers.inventoryHidden) then
@@ -407,6 +439,7 @@ function JHSetTrackers.UI.UpdateDDFStacks(stacks)
   local key = "Death Dealer's Fete"
   local c = JHSetTrackers.Controls[key] or WM:GetControlByName(key .. "_Container")
   if not c then return end
+  if JHSetTrackers.character[JHSetTrackers.Data.Sets[key].procType][key] == false then c:SetHidden(true); return end
   stacks = tonumber(stacks) or 0
   if stacks <= 0 then
     c:SetHidden(true)
@@ -422,8 +455,9 @@ function JHSetTrackers.UI.UpdateDDFStacks(stacks)
     c.stacks:SetAnchor(CENTER, c, CENTER, 0, 0)
     c.stacks:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     c.stacks:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    c.stacks:SetDimensions(64, 64)
-    c.stacks:SetFont("$(BOLD_FONT)|37|thick-outline")
+    local ratio = JHSetTrackers.UI.GetSavedScaleForControl(key) / scaleBase
+    c.stacks:SetDimensions(64*ratio, 64*ratio)
+    c.stacks:SetFont(string.format("$(BOLD_FONT)|%d|thick-outline",math.max(12,math.floor(37*ratio))))
     c.stacks:SetText(tostring(stacks))
     local r,g,b
     if stacks <= 15 then

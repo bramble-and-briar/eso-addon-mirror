@@ -1,8 +1,7 @@
-local MWC = MasterWritsCompanion
-MWC.Recipes = {}
+local MasterWritsCompanion = MasterWritsCompanion
+MasterWritsCompanion.Recipes = {}
 
--- Maps result item id -> recipe. Built from the game API, so new recipes need no data updates. Thousands of
--- calls, so it is kept until a recipe is learned or skill points change (the yield follows the passives).
+-- Result item id -> recipe, from the game API. Cached until a recipe is learned or skill points change.
 local cache
 
 local function Invalidate()
@@ -10,11 +9,11 @@ local function Invalidate()
 end
 for _, event in ipairs({ EVENT_RECIPE_LEARNED, EVENT_MULTIPLE_RECIPES_LEARNED, EVENT_SKILL_POINTS_CHANGED }) do
   if event then
-    EVENT_MANAGER:RegisterForEvent(MWC.name .. "Recipes", event, Invalidate)
+    EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "Recipes", event, Invalidate)
   end
 end
 
-function MWC.Recipes.Build()
+function MasterWritsCompanion.Recipes.Build()
   if cache then return cache end
   local byItemId = {}
   for listIndex = 1, GetNumRecipeLists() do

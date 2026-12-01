@@ -6,12 +6,14 @@
 --       GetSummary = function() return "..." end,      -- optional line under the tabs
 --       GetOffText = function() return GT:FeatureOffText(on, "Name") end,  -- optional: shown while the feature is off
 --       about = { "line", ... },                       -- optional (1.27.0): what the tab is for, listed while it has no rows
+--       about = { lines } or function, aboutTitle = "..." or function,  -- optional: shown while the tab has no rows
 --       emptyText = "..." or function,                 -- optional (1.27.0): the top line's note while it has no rows
 --       hidden = true,                                 -- optional (1.27.0): no tab button (the Start here page has its own button)
 --       GetRows = function() return { { text=, tooltip=, actions={ {label=, fn=}, ... } } } end,
 --       footer = { { label = "Dismiss all", tip = "Hover text", fn = function() end }, ... },  -- optional
 --       searchable = true,                             -- optional: shows the search box, tab.searchText holds it
 --       topBar = control or function,                  -- optional (1.23.0): controls in the title row, shown only on this tab
+--       subBar = control or function, UpdateSubBar = function() end,  -- optional (1.34.21): a bar above the footer buttons
 --       UpdateTopBar = function() end,                 -- optional: refreshes them (may hide them)
 --       GetExportLines = function() return { "header", "row", ... } end,  -- optional: adds an Export button
 --   })
@@ -36,6 +38,7 @@ local MAX_COLUMNS = 8
 local COLUMN_GAP = 8
 local FADED_ALPHA = 0.6   -- rows marked faded (offline members) draw their text a bit dimmer
 local ROW_HEIGHT = 32
+local FOOTER_GAP = 6
 local MAX_FOOTER_BUTTONS = 7   -- 1.15.0: 7 for the Events tab (its buttons are narrower)
 local EXPORT_PART_CHARS = 20000
 local REFRESH_DELAY_MS = 100   -- 1.27.0: redraw requests from events are collected and done once
@@ -111,7 +114,19 @@ function Report.AddMenu(row, items)
     row.tooltip = (row.tooltip and (row.tooltip .. "\n") or "") .. "|cB4B0D8Right-click for options.|r"
     row.OnRightClick = function(control)
         ClearMenu()
+        -- 1.34.24: an item with expand = function() return { items } end is worked out only
+        -- when the menu opens (the Kick items), not for every row on every redraw. They go
+        -- last in the menu, away from the everyday items.
+        local shown, last = {}, {}
         for _, item in ipairs(items) do
+            if item.expand then
+                for _, sub in ipairs(item.expand()) do last[#last + 1] = sub end
+            else
+                shown[#shown + 1] = item
+            end
+        end
+        for _, item in ipairs(last) do shown[#shown + 1] = item end
+        for _, item in ipairs(shown) do
             -- 1.34.7: an item's tip shows beside the menu while the mouse is over it.
             local onEnter, onExit
             if item.tip then
@@ -134,15 +149,85 @@ function Report.AddMenu(row, items)
 end
 
 -- Whisper and Mail items for a menu. Nothing is sent until you press Enter or Send.
-function Report.ContactItems(displayName)
+-- 1.34.24 (Albert): also Kick and Kick and blacklist, on member names in every tab.
+-- opts (optional): guildId = only that guild (nil or 0: any of your guilds they are in),
+-- note = blacklist note to start with, onDone = after a kick, noRemove = leave them out
+-- (tabs that have their own Kick items).
+function Report.ContactItems(displayName, opts)
     if not displayName or displayName == "" or displayName == GetDisplayName() then return {} end
-    return {
+    local items = {
         { label = "Whisper " .. displayName, tip = "Starts a whisper to them in the chat box.", fn = function() GT.Actions.Warn(displayName, "", "", "whisper") end },
         { label = "Mail " .. displayName, tip = "Opens an empty mail to them.", fn = function() GT.Actions.Warn(displayName, "", "", "mail") end },
         Report.CopyItem(displayName),
         Report.TravelItem(displayName),
         Report.HouseItem(displayName),
     }
+    if not (opts and opts.noRemove) then
+        items[#items + 1] = { expand = function() return Report.RemoveItems(displayName, opts) end }
+    end
+    return items
+end
+
+-- Kick and Kick and blacklist for a menu (1.34.24). Kick shows for guilds where they are still
+-- a member, you may remove members, and their rank is below yours (the game won't let you
+-- remove anyone at or above your rank). Kick and blacklist also needs the blacklist permission,
+-- and (Albert) shows for people who already left too: then it only blacklists them. It is left
+-- out where they are on that guild's blacklist already. Both open the usual confirm window
+-- first, so nothing happens from the menu alone.
+local function OnBlacklist(guildId, displayName)
+    local wanted = zo_strlower(displayName)
+    for i = 1, GetNumGuildBlacklistEntries(guildId) do
+        local accountName = GetGuildBlacklistInfoAt(guildId, i)
+        if accountName and zo_strlower(accountName) == wanted then return true end
+    end
+    return false
+end
+
+function Report.RemoveItems(displayName, opts)
+    opts = opts or {}
+    local me = GetDisplayName()
+    if not displayName or displayName == "" or displayName == me then return {} end
+    local U = GT.Util
+    local ids = (opts.guildId and opts.guildId ~= 0) and { opts.guildId } or U.GetGuildIds()
+    -- Each guild: kick = they are a member you can remove; blacklist = you can blacklist them.
+    local found = {}
+    for _, guildId in ipairs(ids) do
+        if U.IsPlayerInGuild(guildId) then
+            local theirs = U.GetMemberRank(guildId, displayName)
+            local mine = U.GetMemberRank(guildId, me)
+            local canRemove = theirs and mine and theirs > mine and U.HasPermission(guildId, GUILD_PERMISSION_REMOVE)
+            local canBlacklist = U.HasPermission(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST) and not OnBlacklist(guildId, displayName)
+            if theirs then
+                -- A member: both need the right to remove them.
+                if canRemove then found[#found + 1] = { id = guildId, member = true, blacklist = canBlacklist } end
+            elseif canBlacklist then
+                found[#found + 1] = { id = guildId, member = false, blacklist = true }
+            end
+        end
+    end
+    local onDone = opts.onDone or function() Report:RefreshIfShown() end
+    local items = {}
+    for _, f in ipairs(found) do
+        local gid = f.id
+        local guild = U.GuildName(gid)
+        local from = (#found > 1) and (" from " .. guild) or ""
+        local function Note() return opts.note or GT:GetModule("members"):G(gid).removeNote end
+        if f.member then
+            items[#items + 1] = { label = "Kick" .. from .. " (asks first)",
+                tip = string.format("Removes %s from %s. A window asks first.", displayName, guild),
+                fn = function() GT.Actions.Kick(gid, displayName, false, nil, onDone) end }
+        end
+        if f.blacklist and f.member then
+            items[#items + 1] = { label = "Kick and blacklist" .. from .. " (asks first)",
+                tip = string.format("Removes %s from %s and adds them to the guild blacklist. A window asks first, where you can change the note and choose to mail them the reason.", displayName, guild),
+                fn = function() GT.Actions.Kick(gid, displayName, true, Note(), onDone) end }
+        elseif f.blacklist then
+            items[#items + 1] = { label = "Kick and blacklist" .. from .. " (asks first)",
+                tip = string.format("%s is not in %s any more, so this only adds them to its blacklist. A window asks first, where you can change the note and choose to mail them the reason.", displayName, guild),
+                fn = function() GT.Actions.ConfirmBlacklist(gid, displayName, Note(), onDone) end }
+        end
+    end
+    return items
 end
 
 -- "Travel to @name" and "Visit @name's Primary Residence" (1.34.7, Albert). Same as the game's
@@ -365,7 +450,7 @@ function Report:Initialize()
         local button = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportFooter" .. i, FurysGuildToolset_ReportFooter, "ZO_DefaultButton")
         button:SetDimensions(180, 28)   -- 1.7.0: wider, for labels like "Winners for Discord"
         if previous then
-            button:SetAnchor(LEFT, previous, RIGHT, 6, 0)
+            button:SetAnchor(LEFT, previous, RIGHT, FOOTER_GAP, 0)
         else
             button:SetAnchor(LEFT, FurysGuildToolset_ReportFooter, LEFT, 0, 0)
         end
@@ -587,6 +672,24 @@ function Report:Refresh()
     if usesPanel then self.panelTab = tab end
     self.list:SetHidden(usesPanel)
 
+    -- 1.34.21: a tab can have a bar of its own. 1.34.22 (Albert: every tab has its menus at the
+    -- bottom): it sits just above the footer buttons, and the list ends above it.
+    local subBar
+    for _, other in ipairs(self.tabs) do
+        if other.subBar then
+            local bar = Resolve(other.subBar)
+            if other == tab then subBar = bar else bar:SetHidden(true) end
+        end
+    end
+    local listBottom = -56
+    if subBar then
+        subBar:ClearAnchors()
+        subBar:SetAnchor(BOTTOMLEFT, FurysGuildToolset_ReportFooter, TOPLEFT, 0, -4)
+        subBar:SetHidden(false)
+        if tab.UpdateSubBar then tab.UpdateSubBar() end
+        listBottom = listBottom - subBar:GetHeight() - 4
+    end
+
     local rows = usesPanel and {} or (tab.GetRows() or {})
     local columns = (not usesPanel) and Resolve(tab.columns) or nil
     local offText = tab.GetOffText and tab.GetOffText()
@@ -609,8 +712,9 @@ function Report:Refresh()
     -- 1.27.0: a tab with nothing to list says what it is for instead of staying blank.
     if isEmpty and tab.about then
         columns = nil
-        rows = { { text = "|c5CC2FFWhat this tab is for|r" } }
-        for _, line in ipairs(tab.about) do rows[#rows + 1] = { text = "|cB4B0D8" .. line .. "|r" } end
+        -- 1.34.19: a tab can put its own title and lines here (the Raffle tab shows the raffle).
+        rows = { { text = "|c5CC2FF" .. (Resolve(tab.aboutTitle) or "What this tab is for") .. "|r" } }
+        for _, line in ipairs(Resolve(tab.about)) do rows[#rows + 1] = { text = "|cB4B0D8" .. line .. "|r" } end
         if offText then
             rows[#rows + 1] = { text = "|cFFA45CIt isn't running yet. Click Set up below.|r" }
         end
@@ -619,7 +723,7 @@ function Report:Refresh()
     self.header:SetHidden(columns == nil)
     self.list:ClearAnchors()
     self.list:SetAnchor(TOPLEFT, columns and self.header or self.summary, BOTTOMLEFT, 0, columns and 2 or 6)
-    self.list:SetAnchor(BOTTOMRIGHT, self.control, BOTTOMRIGHT, -16, -56)
+    self.list:SetAnchor(BOTTOMRIGHT, self.control, BOTTOMRIGHT, -16, listBottom)
     if columns then self:LayoutHeader(tab, columns) end
     ZO_ScrollList_Clear(self.list)
     local dataList = ZO_ScrollList_GetDataList(self.list)
@@ -655,11 +759,34 @@ function Report:Refresh()
         footer[#footer + 1] = { label = "Export / copy", tip = "Shows this tab as comma-separated text (CSV) you can copy into Excel, Google Sheets or Discord.",
             fn = function() self:ShowExport(self:GetExportLines(tab)) end }
     end
+    -- 1.34.20: the row always fits the window. When the buttons' widths add up to more than the
+    -- window has room for, each button shrinks to its label (plus padding), and if that's still
+    -- too wide, all of them shrink evenly (Albert: Export / copy ran past the edge on the Raffle tab).
+    local widths, total = {}, 0
+    for i, action in ipairs(footer) do
+        widths[i] = action.width or 180
+        total = total + widths[i]
+    end
+    local room = self.control:GetWidth() - 32 - FOOTER_GAP * math.max(0, #footer - 1)
+    if room > 0 and total > room then
+        total = 0
+        for i, action in ipairs(footer) do
+            local button = self.footerButtons[i]
+            button:SetText(action.label)
+            local label = button:GetLabelControl()
+            local snug = label and (label:GetTextWidth() + 20) or widths[i]
+            widths[i] = math.min(widths[i], math.max(snug, 80))
+            total = total + widths[i]
+        end
+        if total > room then
+            for i in ipairs(widths) do widths[i] = math.floor(widths[i] * room / total) end
+        end
+    end
     for i, button in ipairs(self.footerButtons) do
         local action = footer[i]
         if action then
             button:SetText(action.label)
-            button:SetWidth(action.width or 180)
+            button:SetWidth(widths[i])
             button:SetHandler("OnClicked", function(control) action.fn(control) end)
             Report.SetTip(button, action.tip)
             button:SetHidden(false)

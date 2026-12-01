@@ -1,0 +1,23 @@
+## Title: ESO Housing
+## Description: Browse the ESOHousing.com gallery and builder portfolios.
+## Author: ESO Housing
+## Version: 0.7.4
+## AddOnVersion: 704
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibMainMenu-2.0
+## SavedVariables: ESOHousingSettings
+
+ESOHousing.lua
+Locale.lua
+SampleCatalog.lua
+Presentation.lua
+Catalog.lua
+Theme.lua
+Welcome.lua
+Gallery.lua
+PhotoViewer.lua
+StoryReader.lua
+Browser.lua
+HouseMarkers.lua
+Data/CatalogSnapshot.lua
+Bindings.xml

@@ -1,4 +1,4 @@
-faFastReset = FastReset or {}
+FastReset = FastReset or {}
 FastReset.Leader = FastReset.Leader or {}
 
 function FastReset.Leader.ObserveReturn()
@@ -40,6 +40,7 @@ function FastReset.Leader.PortBack()
         return
     end
 
+    FastReset.debug('Leader: Rueckreise mit Bestaetigung angefordert.')
     FastReset.Shared.FastTravelBackToTrial()
     --FastReset.ZoneID = -1
 

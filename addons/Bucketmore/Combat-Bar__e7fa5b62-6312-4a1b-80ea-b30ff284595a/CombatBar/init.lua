@@ -57,6 +57,11 @@ CombatBar.defaultSettings =
     warnSoundHealth = "決闘の境界警告",
     warnCombatOnly = true,
 
+    -- バー切り替え音
+    swapSoundOn = false,
+    swapSoundFront = "クエスト受注",
+    swapSoundBack = "クエスト完了",
+
     externalBuffs = false,
     externalBlackListRun = false,
     externalBlackList = {},
@@ -673,6 +678,15 @@ function CombatBar.UpdateConstants(mode, vars, style)
         scaled = {},
         style = style,
     }
+
+    -- フォントはUnivers 67 / thick-outline固定(フォント変更はクラッシュの原因になるため廃止)
+    local FONT, OUTLINE = "Univers 67", "thick-outline"
+    for _, sec in ipairs({ c.duration, c.stacks, c.targets, c.ult.duration, c.ult.value, c.qs }) do
+        sec.font = FONT
+        sec.outline = OUTLINE
+    end
+    c.qs.stackFont = FONT
+    c.qs.stackOutline = OUTLINE
 
     c.hideOnNoTargetGlobal = CombatBar.GetHideOnNoTargetGlobalSetting()
     c.hideOnNoTargetList = CombatBar.GetHideOnNoTargetList()

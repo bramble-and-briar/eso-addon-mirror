@@ -1,0 +1,1 @@
+1.9.48: Bandits target health numeric value anchored at left (12+b1) with left alignment, same as Bandits player frame. Target percent remains right.

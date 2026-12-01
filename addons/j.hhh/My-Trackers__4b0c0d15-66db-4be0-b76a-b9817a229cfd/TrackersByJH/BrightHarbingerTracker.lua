@@ -313,8 +313,9 @@ local function RegisterLAM()
          setFunc=function(v)
              sv.iconSize=v
              control:SetDimensions(v,v)
-             if timerLabel then timerLabel:SetHeight(v) end
-             if groupCountLabel then groupCountLabel:SetHeight(v) end
+             if icon then icon:SetDimensions(v,v) end
+             if timerLabel then timerLabel:SetDimensions(v,v) end
+             if groupCountLabel then groupCountLabel:SetDimensions(v,v) end
              ApplyTimerSize()
              ApplyGroupCountSize()
          end,default=defaults.iconSize},

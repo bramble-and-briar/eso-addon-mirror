@@ -1,0 +1,13 @@
+## Title: SkillGuard
+## Author: Custom build with OpenAI Codex
+## Description: Timer-Sperre mit Stack- und Proc-Ausnahmen. Controller-Menue. Ingame-Test erforderlich.
+## APIVersion: 101051
+## Version: 0.1.1
+## AddOnVersion: 101
+## DependsOn: LibHarvensAddonSettings>=20008
+## SavedVariables: SkillGuardSaved
+
+Policy.lua
+Libs\SkillBlocker.lua
+Settings.lua
+Main.lua

@@ -1,5 +1,5 @@
-local MWC = MasterWritsCompanion
-MWC.Writs = {}
+local MasterWritsCompanion = MasterWritsCompanion
+MasterWritsCompanion.Writs = {}
 
 local TYPE_BY_ICON = {
   ["/esoui/art/icons/master_writ_blacksmithing.dds"] = "blacksmithing",
@@ -15,11 +15,10 @@ local TYPE_BY_ICON = {
 local FIELD = { FOOD_ITEM_ID = 10, FIRST_WRIT = 10, LAST_WRIT = 15, REWARD = 24 }
 local REWARD_PER_VOUCHER = 10000
 
--- An item link never changes, so what it says is worked out once per session (scans go over every slot of
--- every bag, again and again).
+-- Parsed once per link per session (scans go over every slot often).
 local typeByLink, parsedByLink = {}, {}
 
-function MWC.Writs.TypeOf(link)
+function MasterWritsCompanion.Writs.TypeOf(link)
   local known = typeByLink[link]
   if known == nil then
     known = GetItemLinkItemType(link) == ITEMTYPE_MASTER_WRIT and TYPE_BY_ICON[(GetItemLinkInfo(link))] or false
@@ -59,9 +58,8 @@ local function Record(link, writType, uid, bag, slot)
   }
 end
 
--- Holiday writs (Witches Festival, New Life / Deep Winter / Imperial Charity) are master writ items of their own:
--- the item to make sits where a provisioning master writ has its food, and the Witches Festival alchemy writ is
--- laid out like an alchemy master writ. Kind by item id, or by icon for an id not listed here.
+-- Holiday writs: the item sits where a provisioning writ has its food; the Witches Festival alchemy writ
+-- is laid out like an alchemy writ. Kind by item id, else by icon.
 local EVENT_BY_ITEM_ID = {
   [153482] = "witches", [153510] = "witches", [145572] = "newlife",
   [156733] = "deepwinter", [156734] = "deepwinter", [156735] = "deepwinter",
@@ -71,12 +69,12 @@ local EVENT_BY_ICON = {
   ["/esoui/art/icons/master_writ_witchesfestival.dds"] = "witches",
   ["/esoui/art/icons/master_writ-newlife.dds"] = "newlife",
 }
-MWC.Writs.EVENT_ITEM_IDS = {}
+MasterWritsCompanion.Writs.EVENT_ITEM_IDS = {}
 for itemId in pairs(EVENT_BY_ITEM_ID) do
-  table.insert(MWC.Writs.EVENT_ITEM_IDS, itemId)
+  table.insert(MasterWritsCompanion.Writs.EVENT_ITEM_IDS, itemId)
 end
 
-function MWC.Writs.EventKindOfItem(itemId)
+function MasterWritsCompanion.Writs.EventKindOfItem(itemId)
   return EVENT_BY_ITEM_ID[itemId]
 end
 
@@ -93,10 +91,9 @@ local CRAFT_BY_CRAFTING_TYPE = {
 -- Deep Winter's plain cup and bowl are wanted 3 at a time, its other plain furnishings 12.
 local DEEP_WINTER_THREE = { [120410] = true, [117943] = true }
 
--- How many of the item one holiday writ wants: not in the writ, it follows the kind and the item's quality (the
--- rules the wikis and Dolgubon's Lazy Writ Crafter go by). Alchemy wants what an alchemy master writ wants.
+-- Items one holiday writ wants: not in the writ; follows kind and item quality (wikis, Dolgubon's).
 local function EventCount(kind, itemId)
-  local link = MWC.LinkFromItemId(itemId)
+  local link = MasterWritsCompanion.LinkFromItemId(itemId)
   local magic = GetItemLinkFunctionalQuality(link) >= ITEM_FUNCTIONAL_QUALITY_MAGIC
   local itemType = GetItemLinkItemType(link)
   local food = itemType == ITEMTYPE_FOOD or itemType == ITEMTYPE_DRINK
@@ -114,7 +111,7 @@ end
 
 -- A holiday writ: { kind, craft, count } (count nil for alchemy), or nil. Worked out once per link.
 local eventByLink = {}
-function MWC.Writs.EventOf(link)
+function MasterWritsCompanion.Writs.EventOf(link)
   local known = eventByLink[link]
   if known == nil then
     known = false
@@ -126,7 +123,7 @@ function MWC.Writs.EventOf(link)
       elseif target and target > 0 then
         -- The recipe tells the station even while it isn't known.
         local craftingType = GetRecipeInfoFromItemId(target)
-        local itemType = GetItemLinkItemType(MWC.LinkFromItemId(target))
+        local itemType = GetItemLinkItemType(MasterWritsCompanion.LinkFromItemId(target))
         local craft = CRAFT_BY_CRAFTING_TYPE[craftingType]
           or ((itemType == ITEMTYPE_FOOD or itemType == ITEMTYPE_DRINK) and "provisioning" or nil)
         if craft then
@@ -139,9 +136,8 @@ function MWC.Writs.EventOf(link)
   return known or nil
 end
 
--- What a holiday writ asks for, the same whether read from the writ or from its quest: kind and item to make, or
--- kind and solvent code for alchemy.
--- A quest names the solvent by its item id, a writ by its code: both become the code.
+-- A holiday writ's task, from the writ or its quest: kind and item, or kind and solvent code for alchemy.
+-- The solvent may come as item id or code: both become the code.
 local SOLVENT_CODE_OF_ITEM = { [64501] = 199, [75365] = 239 } -- Lorkhan's Tears, Alkahest
 
 local function EventTaskKey(kind, craft, itemId, solvent)
@@ -158,8 +154,8 @@ local function EventRecord(link, event, uid, bag, slot)
   writ.eventCount = event.count
   writ.foodItemId = event.itemId
   -- Its link is kept, so its quest can still be shown once the writ is used (vouchers, alchemy effects).
-  local saved = MWC.sv.eventWritLinks or {}
-  MWC.sv.eventWritLinks = saved
+  local saved = MasterWritsCompanion.sv.eventWritLinks or {}
+  MasterWritsCompanion.sv.eventWritLinks = saved
   saved[EventTaskKey(event.kind, event.craft, event.itemId, writ.fields[1])] = link
   return writ
 end
@@ -167,8 +163,8 @@ end
 -- The kind of holiday writ that asks for this (from the holiday writs seen in the bags), or nil.
 local EVENT_KINDS = { "witches", "newlife", "deepwinter", "imperial" }
 
-function MWC.Writs.EventKindOfTask(craftType, itemId, solvent)
-  local saved = MWC.sv.eventWritLinks
+function MasterWritsCompanion.Writs.EventKindOfTask(craftType, itemId, solvent)
+  local saved = MasterWritsCompanion.sv.eventWritLinks
   if not saved then return nil end
   local craft = craftType == CRAFTING_TYPE_ALCHEMY and "alchemy" or nil
   for _, kind in ipairs(EVENT_KINDS) do
@@ -177,39 +173,36 @@ function MWC.Writs.EventKindOfTask(craftType, itemId, solvent)
   return nil
 end
 
--- The writ of a holiday quest whose writ item is gone (used to start it): from the link seen before, or for
--- food and furnishings rebuilt from the item the quest asks for. Active, with an id of its own. Nil when it
--- can't be told (an alchemy writ never seen).
-function MWC.Writs.EventQuestWrit(kind, craftType, itemId, solvent)
+-- Writ of a holiday quest whose item was used: from the saved link, or rebuilt for food and furnishings.
+-- Nil for an alchemy writ never seen.
+function MasterWritsCompanion.Writs.EventQuestWrit(kind, craftType, itemId, solvent)
   local craft = craftType == CRAFTING_TYPE_ALCHEMY and "alchemy" or nil
   local key = EventTaskKey(kind, craft, itemId, solvent)
-  local link = MWC.sv.eventWritLinks and MWC.sv.eventWritLinks[key]
+  local link = MasterWritsCompanion.sv.eventWritLinks and MasterWritsCompanion.sv.eventWritLinks[key]
   if not link and not craft and EVENT_WRIT_ITEM[kind] then
     link = string.format("|H0:item:%d:4:1:0:0:0:%d:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", EVENT_WRIT_ITEM[kind], itemId)
   end
-  local event = link and MWC.Writs.EventOf(link)
+  local event = link and MasterWritsCompanion.Writs.EventOf(link)
   if not event then return nil end
   local writ = EventRecord(link, event, "quest:" .. key)
   writ.state = "active"
   return writ
 end
 
--- Identical writs share a key (same task), but each has its own unique id.
--- Only the master writs are looked at (the bags' item type filter), not every slot. Holiday writs only with the
--- Event checkbox on.
+-- Identical writs share a key; each has its own unique id. Holiday writs only with Event on.
 local WRIT_TYPES = { [ITEMTYPE_MASTER_WRIT] = true }
 
-function MWC.Writs.Scan(bags)
+function MasterWritsCompanion.Writs.Scan(bags)
   local writs = {}
-  local events = MWC.sv.showEvent
-  for _, at in ipairs(MWC.ItemSlots(bags, WRIT_TYPES)) do
+  local events = MasterWritsCompanion.sv.showEvent
+  for _, at in ipairs(MasterWritsCompanion.ItemSlots(bags, WRIT_TYPES)) do
     local bag, slot = at[1], at[2]
     local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
-    local writType = link ~= "" and MWC.Writs.TypeOf(link)
+    local writType = link ~= "" and MasterWritsCompanion.Writs.TypeOf(link)
     if writType then
       table.insert(writs, Record(link, writType, Id64ToString(GetItemUniqueId(bag, slot)), bag, slot))
     elseif events and link ~= "" then
-      local event = MWC.Writs.EventOf(link)
+      local event = MasterWritsCompanion.Writs.EventOf(link)
       if event then
         table.insert(writs, EventRecord(link, event, Id64ToString(GetItemUniqueId(bag, slot)), bag, slot))
       end
@@ -219,7 +212,7 @@ function MWC.Writs.Scan(bags)
 end
 
 -- The same record for a writ that is no longer in any bag (used for its quest), from its saved link.
-function MWC.Writs.FromLink(link, uid)
-  local writType = MWC.Writs.TypeOf(link)
+function MasterWritsCompanion.Writs.FromLink(link, uid)
+  local writType = MasterWritsCompanion.Writs.TypeOf(link)
   return writType and Record(link, writType, uid) or nil
 end

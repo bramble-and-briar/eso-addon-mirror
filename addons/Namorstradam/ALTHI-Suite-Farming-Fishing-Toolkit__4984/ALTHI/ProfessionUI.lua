@@ -70,12 +70,12 @@ function A:CreateWindow()
         button.ring=WINDOW_MANAGER:CreateControl(nil,button,CT_TEXTURE)
         button.ring:SetAnchor(CENTER,button,CENTER,0,0); button.ring:SetDimensions(34,34)
         button.ring:SetTexture('ALTHI/art/profession_ring.dds'); button.ring:SetMouseEnabled(false)
-        button:SetHandler('OnMouseEnter',function(control) self.professionHovered=control; if ZO_Tooltips_ShowTextTooltip then self:ShowSuiteTip(control,TOP,control.tip) end end)
-        button:SetHandler('OnMouseExit',function() self.professionHovered=nil; if ZO_Tooltips_HideTextTooltip then self:HideSuiteTip() end end)
+        button:SetHandler('OnMouseEnter',function(control) self.professionHovered=control; self:ShowSuiteTip(control,TOP,control.tip) end)
+        button:SetHandler('OnMouseExit',function() self.professionHovered=nil; self:HideSuiteTip() end)
         self.professionButtons[i]=button
     end
-    self.suiteFilter:SetHandler('OnMouseEnter',function(control) if ZO_Tooltips_ShowTextTooltip then self:ShowSuiteTip(control,TOP,self:T('FILTER_LIST')) end end)
-    self.suiteFilter:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then self:HideSuiteTip() end end)
+    self.suiteFilter:SetHandler('OnMouseEnter',function(control) self:ShowSuiteTip(control,TOP,self:T('FILTER_LIST')) end)
+    self.suiteFilter:SetHandler('OnMouseExit',function() self:HideSuiteTip() end)
     self:Refresh()
 end
 local refresh=A.Refresh

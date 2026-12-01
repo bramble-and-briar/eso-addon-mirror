@@ -1971,7 +1971,8 @@ function UI:RefreshPane()
             local function addBuff(name, b, web)
                 if type(b) ~= "table" then b = { id = b } end
                 local cat, shown = PDI.Skills:ClassifyBuff(name, b.id, b.perm, rec.cls)
-                if cat ~= "hidden" and not seenB[shown] then
+                -- XP boosts are only seen while the player was friendly (not part of their build as an enemy)
+                if cat ~= "hidden" and cat ~= "xpfood" and not seenB[shown] then
                     seenB[shown] = true
                     local label = PDI.Skills:BuffUncertain(name) and (shown .. " |cFFCC66*|r") or shown
                     brows[#brows + 1] = { n = label, cat = cat, info = PDI.Skills:BuffLabel(cat) .. (web and WEB or ""), tooltipId = b.id,

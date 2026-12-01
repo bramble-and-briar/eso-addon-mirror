@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.17"
+GT.version = "1.34.25"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -265,6 +265,8 @@ function GT.RegisterSlashCommands()
             GT.Report:Show("start")
         elseif arg == "crier" then
             if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print("The Guild Crier is paused while the standalone Fury's Guild Crier addon is enabled.") end
+        elseif arg == "blacklist" then
+            GT.Report:Show("watchlist")   -- 1.34.25: the Watchlist tab is called Blacklist now
         elseif arg == "space" then
             GT.Report:Show("capacity")
         elseif arg == "bank" or arg == "hoppers" or arg == "watchlist" or arg == "members" or arg == "inactive" then
@@ -309,7 +311,7 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/gt  open the report window")
             GT.Util.Print("/gt start  open the Start here page: pick your guilds and turn features on or off")
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print("/gt bank, /gt hoppers, /gt watchlist, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
+            GT.Util.Print("/gt bank, /gt hoppers, /gt blacklist, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
             GT.Util.Print("/gt tour  start or stop the recruiting zone tour")
             GT.Util.Print("/gt congrats  put the next member anniversary congratulation in chat")
             GT.Util.Print("/gt raffle  open the Raffle tab;  /gt raffle add @name 3 (reason), /gt raffle remove @name 3 (reason)  change someone's tickets by hand;  /gt raffle rehearse  try the draw show with pretend winners")

@@ -1,6 +1,6 @@
 # ShadowStrikerr's SkyShard Pathfinder
 
-Version 0.4.46
+Version 0.4.57
 
 AI disclosure. OpenAI Codex generated and revised portions of the Lua code.
 
@@ -38,8 +38,8 @@ usable native positions on the displayed map are omitted.
 New installations and resetting the World-map pin style use ESO Default.
 Existing installations keep their saved style.
 
-The ESO Default pin style references the game's built-in textures and preserves
-their original colors. Pathfinder's six custom styles support separate
+The ESO Default pin style uses a bundled outlined crystal for uncollected
+shards and ESO's built-in icon for collected shards. Pathfinder's six custom styles support separate
 collection colors. Pathfinder map pins offer size, layer, and hover hints from
 ESO. For trail-only use, keep Show ground trail on and switch both Pathfinder
 map-pin groups off. SkyShards can continue to provide its own pins independently.
@@ -59,7 +59,9 @@ Open the quick settings popup with `/ssp`, the Quick settings button in
 Pathfinder's settings, or the Open quick settings keybind. The popup provides
 trail and minimap controls and shortcuts to full settings and keybindings.
 
-Click the square crystal beside the title to open Settings. Click the chevron at the right to minimize to the title bar or restore the list. Right-click that chevron to collapse to the standalone crystal and pause guidance. Click the standalone crystal to reopen the panel and resume guidance. Use the padlock to lock position and size. The ground-arrow button toggles SkyShard world arrows. To close the panel entirely, turn off **Show distance panel (expanded)** in Settings. Drag the collapsed crystal to move both the icon and the panel. Turn off **Show collapsed SkyShard icon** to hide it and use `/ssp panel` to resume.
+Click the square crystal beside the title to open Settings. Left-click Pause at the far right to collapse to the standalone crystal and hide SkyShard guidance and custom pins. Right-click Pause to minimize to the title bar or restore the list while guidance continues. Click the standalone crystal to reopen the panel and resume guidance. Use the padlock to lock position and size. The ground-arrow button toggles SkyShard world arrows. To close the panel entirely, turn off **Show distance panel (expanded)** in Settings. Drag the collapsed crystal to move both the icon and the panel. Paused icon alignment defaults to Right and can be changed to Left. Turn off **Show collapsed SkyShard icon** to hide it and use `/ssp panel` to resume.
+
+The flag next to Auto controls leader auto-sharing and member auto-follow. Right-click a SkyShard pin for private follow or leader sharing. The independent **Announce rally in group chat** option prepares a Party draft when the world map closes. Press Enter to send it. Both group options default to on for missing preferences.
 
 The line under the title shows the active character's SkyShard progress in the player zone. Hover over the count for the achievement name and its completed and missing clues. Filled cyan dots mark collected shards, and hollow circles mark shards still needed. Showing uncollected shards turns on their automatic trails and map pins. Hiding them with the panel button stops automatic trails and leaves the pins visible. The collected shard button controls its automatic trails and map pins together, including compatible Map Pins markers on the world map and AUI minimap. The individual trail and pin settings are also available in the AddOns menu. The chevron controls world arrows and pauses AUI minimap dots while the arrows are off. A manually followed shard can still be guided independently of the automatic filters. They use the selected world-map pin style. To guide someone to a shard you already have, show collected pins and select the shard on the world map.
 
@@ -152,9 +154,11 @@ target selection, commands, refresh timing, and transition cleanup.
 
 ## Credits
 
+- [World Boss Pathfinder 0.1.37](https://github.com/James-Anderson-Projects/ESO-Addons/commit/6af9d1720a6bb7f71ee5387dfa27fa78c39a94fe) supplied the Pause, group rally, and Party draft implementation adapted for SkyShards.
+
 - [Questbound by brianmit](https://www.esoui.com/downloads/info4893.html) was a visual reference for the trail and panel.
 - [SkyShards by AssemblerManiac, Ayantir, Garkin, and Sharlikran](https://www.esoui.com/downloads/info128-SkyShards.html) informed the settings layout.
-- [Map Pins by Hoft and art1ink](https://www.esoui.com/downloads/info1881.html) informed pin refresh behavior. Pathfinder adds an optional click action to compatible Map Pins SkyShard pins.
+- [Map Pins by Hoft and art1ink](https://www.esoui.com/downloads/info1881.html) informed pin refresh behavior and supplies the optional outlined uncollected crystal. Pathfinder adds an optional click action to compatible Map Pins SkyShard pins.
 - [AUI – Advanced UI by Sensi](https://www.esoui.com/downloads/info919-AUI-AdvancedUI.html) supplies the optional minimap. ESO supplies SkyShard positions and the ESO Default pin art at runtime.
 
 This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

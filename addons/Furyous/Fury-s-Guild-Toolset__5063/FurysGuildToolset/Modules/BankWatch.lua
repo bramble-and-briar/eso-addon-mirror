@@ -849,7 +849,7 @@ function BankWatch:CaseItems(case)
     local g = self:G(case.guildId)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
     local handled = case.status == "kicked" or case.status == "blacklisted"
-    local items = GT.Report.ContactItems(case.name)
+    local items = GT.Report.ContactItems(case.name, { noRemove = true })
     local function Add(item) items[#items + 1] = item end
     if stillMember and not handled then
         if case.mailPending then
@@ -885,7 +885,7 @@ function BankWatch:CaseItems(case)
         Add({ label = "Kick (asks first)", fn = function() self:KickCase(case, false) end })
         Add({ label = "Kick and blacklist (asks first)", fn = function() self:KickCase(case, true) end })
     elseif not handled then
-        Add({ label = "Blacklist (asks first)", fn = function() self:BlacklistCase(case) end })
+        Add({ label = "Kick and blacklist (asks first)", tip = "They are not in the guild any more, so this only adds them to the blacklist. A window asks first.", fn = function() self:BlacklistCase(case) end })
     end
     if self:IsNew(case) then
         Add({ label = "Mark seen", fn = function() case.seen = true; GT.Report:RefreshIfShown() end })

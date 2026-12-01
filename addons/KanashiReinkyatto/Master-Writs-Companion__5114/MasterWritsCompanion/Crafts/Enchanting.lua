@@ -1,6 +1,6 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
-MWC.Enchanting = {
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+MasterWritsCompanion.Enchanting = {
   ITEMS_PER_WRIT = 1,
   YIELD = 1,
   STACK_SIZE = 1,
@@ -58,16 +58,8 @@ local GLYPHS = {
   [45885] = { TADERI, "sub" },   -- Decrease Physical Harm
 }
 
-function MWC.Enchanting.GlyphIds()
-  local ids = {}
-  for id in pairs(GLYPHS) do
-    table.insert(ids, id)
-  end
-  return ids
-end
-
 -- Every rune a master writ can ask for, with its kind (for the Key items list).
-function MWC.Enchanting.WritRunes()
+function MasterWritsCompanion.Enchanting.WritRunes()
   local runes, seen = {}, {}
   local function Add(id, kind)
     if not seen[id] then
@@ -90,7 +82,7 @@ local GLYPH_ITEM_TYPES = {
 }
 local RESULT_BAGS = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }
 
-function MWC.Enchanting.IndexKey(glyphId, quality, cp)
+function MasterWritsCompanion.Enchanting.IndexKey(glyphId, quality, cp)
   return string.format("glyph:%d:%d:%d", glyphId, quality, cp)
 end
 
@@ -99,17 +91,17 @@ end
 local GOLD_QUALITY = 5
 local GOLD_ASPECT_LEVEL = 4
 
-function MWC.Enchanting.CanUseGoldAspect()
-  local level = MWC.SkillBonus("NON_COMBAT_BONUS_ENCHANTING_RARITY_LEVEL")
+function MasterWritsCompanion.Enchanting.CanUseGoldAspect()
+  local level = MasterWritsCompanion.SkillBonus("NON_COMBAT_BONUS_ENCHANTING_RARITY_LEVEL")
   return level == nil or level >= GOLD_ASPECT_LEVEL
 end
 
-function MWC.Enchanting.NeedsGoldAspect(quality)
+function MasterWritsCompanion.Enchanting.NeedsGoldAspect(quality)
   return quality == GOLD_QUALITY
 end
 
 -- What a writ asks for: the three runes and how to recognise the finished glyph. Nil plus a reason if unknown.
-function MWC.Enchanting.Recipe(writ)
+function MasterWritsCompanion.Enchanting.Recipe(writ)
   local glyphId, levelCode, quality = writ.fields[1], writ.fields[2], writ.fields[3]
   local glyph = GLYPHS[glyphId]
   if not glyph then return nil, L.PROBLEM_UNKNOWN_GLYPH end
@@ -118,18 +110,18 @@ function MWC.Enchanting.Recipe(writ)
   return {
     runes = { potency, glyph[1], aspect },
     quality = quality,
-    indexKey = MWC.Enchanting.IndexKey(glyphId, quality, cp),
+    indexKey = MasterWritsCompanion.Enchanting.IndexKey(glyphId, quality, cp),
   }
 end
 
 local keyByLink = {}
 
-function MWC.Enchanting.SlotIndexKey(bag, slot)
-  if not GLYPH_ITEM_TYPES[GetItemType(bag, slot)] or not MWC.IsMine(bag, slot) then return nil end
+function MasterWritsCompanion.Enchanting.SlotIndexKey(bag, slot)
+  if not GLYPH_ITEM_TYPES[GetItemType(bag, slot)] or not MasterWritsCompanion.IsMine(bag, slot) then return nil end
   local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
   local key = keyByLink[link]
   if not key then
-    key = MWC.Enchanting.IndexKey(GetItemLinkItemId(link), GetItemLinkFunctionalQuality(link),
+    key = MasterWritsCompanion.Enchanting.IndexKey(GetItemLinkItemId(link), GetItemLinkFunctionalQuality(link),
       GetItemLinkRequiredChampionPoints(link))
     keyByLink[link] = key
   end
@@ -137,11 +129,11 @@ function MWC.Enchanting.SlotIndexKey(bag, slot)
 end
 
 -- One pass over the bags: index key -> { bag = n, bank = n } for glyphs.
-function MWC.Enchanting.GlyphIndex()
+function MasterWritsCompanion.Enchanting.GlyphIndex()
   local index = {}
-  for _, at in ipairs(MWC.ItemSlots(RESULT_BAGS, GLYPH_ITEM_TYPES)) do
+  for _, at in ipairs(MasterWritsCompanion.ItemSlots(RESULT_BAGS, GLYPH_ITEM_TYPES)) do
     local bag, slot = at[1], at[2]
-    local key = MWC.Enchanting.SlotIndexKey(bag, slot)
+    local key = MasterWritsCompanion.Enchanting.SlotIndexKey(bag, slot)
     if key then
       local entry = index[key] or { bag = 0, bank = 0 }
       index[key] = entry
@@ -155,7 +147,7 @@ function MWC.Enchanting.GlyphIndex()
   return index
 end
 
-function MWC.Enchanting.CountResults(group)
-  local entry = MWC.Enchanting.GlyphIndex()[group.indexKey]
+function MasterWritsCompanion.Enchanting.CountResults(group)
+  local entry = MasterWritsCompanion.Enchanting.GlyphIndex()[group.indexKey]
   return entry and (entry.bag + entry.bank) or 0
 end

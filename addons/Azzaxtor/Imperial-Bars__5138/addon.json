@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Azzaxtor/Imperial-Bars__5138",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Azzaxtor",
+  "canonical_id": "esoui:5138",
+  "category_id": "21",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5138",
+  "deleted": false,
+  "directories": [
+    "ImperialBars"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5138/",
+  "fingerprint": "0bf4b9025577e62c7fbdabbbef11bce2a9070b733de6e5e25046f366990fd97d",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18973.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5138",
+  "source_url": "https://www.esoui.com/downloads/info5138-ImperialBars.html",
+  "stats": {
+    "downloads": 32,
+    "favorites": 0,
+    "monthly_downloads": 12
+  },
+  "title": "Imperial Bars",
+  "updated_at": 1796051861000,
+  "version": "1.5.3"
+}

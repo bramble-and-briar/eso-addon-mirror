@@ -1,0 +1,346 @@
+local ME = AllinOne
+local Builds = {}
+ME.Builds = Builds
+Builds.share = {}
+local Shared = Builds.share
+
+--------------------------------------------------
+-- Config
+--------------------------------------------------
+local SUBMENU_ICON   = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_skills.dds"
+local CHAT_TAG       = "Builds"
+Shared.EVENT_NAME     = ME.name .. "_Builds"
+Shared.STEP_MS        = 600
+Shared.START_WAIT_MS  = 6000
+Shared.RESULT_WAIT_MS = 8000
+Shared.GEAR_STEP_MS   = 50
+Shared.GEAR_WAIT      = { mythic = 500, swap = 500 }
+Shared.SESSION_MS     = 300
+Shared.SCREEN_MS      = 420
+Shared.PAUSE_POLL_MS  = 500
+Shared.PAUSE_LIMIT_MS = 60000
+Shared.MAX_CAST_RETRIES = 3
+Shared.RETRY_MS       = 1000
+Shared.ATTR_WAIT_S    = 10
+Shared.GIVE_UP_MS     = 30000
+Shared.CLEAN_NAME     = "Clean"
+local RADIAL_ID      = "myextrasbuilds"
+local RADIAL_NAME    = "All In One Builds"
+local RADIAL_ICON    = "EsoUI/Art/Armory/buildItem_icon.dds"
+Shared.NAME_COLOR     = "FFFFFF"
+Shared.EMPTY_COLOR    = "8C8C8C"
+
+Shared.BAR_CATEGORIES = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
+Shared.BAR_NAMES      = {
+    [HOTBAR_CATEGORY_PRIMARY] = "Front Bar",
+    [HOTBAR_CATEGORY_BACKUP]  = "Back Bar",
+}
+Shared.ATTRIBUTES     = { ATTRIBUTE_HEALTH, ATTRIBUTE_MAGICKA, ATTRIBUTE_STAMINA }
+Shared.ATTRIBUTE_NAMES = {
+    [ATTRIBUTE_HEALTH]  = "Health",
+    [ATTRIBUTE_MAGICKA] = "Magicka",
+    [ATTRIBUTE_STAMINA] = "Stamina",
+}
+
+Builds.charDefaults = {
+    buildsEnabled  = false,
+}
+
+Shared.loading = nil
+
+--------------------------------------------------
+-- Helpers
+--------------------------------------------------
+function Shared.CV()
+    return ME.charVariables
+end
+
+function Shared.IsOn()
+    local cv = Shared.CV()
+    return cv ~= nil and cv.buildsEnabled == true
+end
+
+function Shared.Say(text)
+    ME:Chat(ME:ChatPrefix(CHAT_TAG) .. text)
+end
+
+function Shared.BracketLink(link)
+    return (link:gsub("^|H0:", "|H1:", 1))
+end
+
+function Shared.Plural(count, word)
+    if count == 1 then return "1 " .. word end
+    return count .. " " .. word .. "s"
+end
+
+function Shared.List()
+    local cv = Shared.CV()
+    if not cv then return {} end
+    if type(cv.builds) ~= "table" then cv.builds = {} end
+    return cv.builds
+end
+
+function Shared.Trim(text)
+    return (tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+function Shared.FindByName(name)
+    local lower = Shared.Trim(name):lower()
+    local builds = Shared.List()
+    for i = 1, #builds do
+        if builds[i].name:lower() == lower then return builds[i], i end
+    end
+    return nil
+end
+
+function Shared.IndexOf(build)
+    local builds = Shared.List()
+    for i = 1, #builds do
+        if builds[i] == build then return i end
+    end
+    return nil
+end
+
+function Shared.SkillName(abilityId)
+    if not abilityId or abilityId == 0 then return nil end
+    local name = GetAbilityName(abilityId)
+    if not name or name == "" then return nil end
+    return ZO_CachedStrFormat("<<C:1>>", name)
+end
+
+function Shared.LineName(lineData)
+    if not lineData then return "?" end
+    return ZO_CachedStrFormat("<<C:1>>", lineData:GetName())
+end
+
+function Shared.MundusName(stone)
+    return ZO_CachedStrFormat("<<C:1>>", GetString("SI_MUNDUSSTONE", stone))
+end
+
+local function RadialLib()
+    local lib = rawget(_G, "LibRadialMenu")
+    if type(lib) == "table" and type(lib.RegisterAddon) == "function" and type(lib.RegisterEntry) == "function" then
+        return lib
+    end
+    return nil
+end
+
+local function BuildKey(build)
+    if type(build.key) ~= "string" or build.key == "" then
+        build.key = string.format("%x%04x", GetTimeStamp(), math.random(0, 65535))
+    end
+    return build.key
+end
+
+local function FindByKey(key)
+    local builds = Shared.List()
+    for i = 1, #builds do
+        if builds[i].key == key then return builds[i] end
+    end
+    return nil
+end
+
+local radialAdded = false
+
+function Builds:SyncRadial()
+    local lib = RadialLib()
+    if not lib then return end
+    if not radialAdded then
+        lib:RegisterAddon(RADIAL_ID, RADIAL_NAME)
+        radialAdded = true
+    end
+    local entries = type(lib.registeredEntries) == "table" and lib.registeredEntries[RADIAL_ID]
+    if type(entries) == "table" then
+        for key in pairs(entries) do entries[key] = nil end
+    end
+    if not Shared.IsOn() then return end
+    lib:RegisterEntry(RADIAL_ID, Shared.CLEAN_NAME, "clean", RADIAL_ICON,
+        function() Builds:Load(Builds.clean) end,
+        "Loads your " .. Shared.CLEAN_NAME .. " build.")
+    local builds = Shared.List()
+    for i = 1, #builds do
+        local build = builds[i]
+        local key = BuildKey(build)
+        lib:RegisterEntry(RADIAL_ID, build.name, key, RADIAL_ICON,
+            function()
+                local current = FindByKey(key)
+                if current then
+                    Builds:Load(current)
+                else
+                    Shared.Say("That build isn't on this character.")
+                end
+            end,
+            "Loads your " .. build.name .. " build.")
+    end
+end
+
+function Shared.RefreshPanel()
+    local panel = ME.settingsPanel
+    if panel and panel.RefreshPages then panel:RefreshPages() end
+    Builds:SyncRadial()
+end
+
+--------------------------------------------------
+-- Menu
+--------------------------------------------------
+local function IsOff() return not Shared.IsOn() end
+
+local function LoadOption(build)
+    return {
+        type       = "button",
+        name       = "Load",
+        buttonText = "Load",
+        disabled   = IsOff,
+        tooltip    = function()
+            return "Loads this build. If your champion points need a respec, make sure you have " .. Shared.RespecGold()
+                .. ". Your mundus stone can't be changed by addons, so you'll get a message if you need to visit a different one.\n\n"
+                .. Shared.BuildDetails(build)
+        end,
+        func       = function() Builds:Load(build) end,
+    }
+end
+
+local function OverviewOption(build)
+    return {
+        type       = "button",
+        name       = "Overview",
+        buttonText = "Overview",
+        disabled   = IsOff,
+        tooltip    = "Shows everything saved in this build.",
+        func       = function() Builds:ShowOverview(build) end,
+    }
+end
+
+local function BuildPage(build)
+    if build.clean then
+        return {
+            type     = "submenu",
+            name     = Shared.CLEAN_NAME,
+            disabled = IsOff,
+            tooltip  = function() return Shared.BuildDetails(build) end,
+            options  = {
+                {
+                    type       = "button",
+                    name       = "Load",
+                    buttonText = "Load",
+                    disabled   = IsOff,
+                    tooltip    = function() return Shared.BuildDetails(build) end,
+                    func       = function() Builds:Load(build) end,
+                },
+                OverviewOption(build),
+            },
+        }
+    end
+    return {
+        type     = "submenu",
+        name     = function() return build.name end,
+        disabled = IsOff,
+        tooltip  = function() return Shared.BuildDetails(build) end,
+        options  = {
+            LoadOption(build),
+            {
+                type       = "button",
+                name       = "Save",
+                buttonText = "Save",
+                disabled   = IsOff,
+                confirm    = function() return "Replace " .. build.name .. " with your current setup?" end,
+                tooltip    = "Replaces this build with your current setup. Your stats are saved too, including any buffs, debuffs and food you have, so save out of combat with your usual food on.",
+                func       = function() Builds:Overwrite(build) end,
+            },
+            {
+                type     = "editbox",
+                name     = "Rename",
+                disabled = IsOff,
+                tooltip  = "Changes the name of this build.",
+                getFunc  = function() return build.name end,
+                setFunc  = function(val) Builds:Rename(build, val) end,
+            },
+            {
+                type       = "button",
+                name       = "Delete",
+                buttonText = "Delete",
+                disabled   = IsOff,
+                confirm    = function() return "Delete " .. build.name .. "? This can't be undone." end,
+                tooltip    = "Deletes this build.",
+                func       = function() Builds:Delete(build) end,
+            },
+            OverviewOption(build),
+            {
+                type       = "button",
+                name       = "Share",
+                buttonText = "Share",
+                disabled   = IsOff,
+                tooltip    = "Shares this build with everyone in your group who has All In One. They'll find it in Builds → Shared Builds.",
+                func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
+            },
+        },
+    }
+end
+
+function Builds:PageOptions()
+    local options = {
+        {
+            type    = "toggle",
+            name    = "Enabled",
+            preset  = "YES_NO",
+            default = Builds.charDefaults.buildsEnabled,
+            tooltip = "Lets you save and load builds.",
+            getFunc = function() return Shared.IsOn() end,
+            setFunc = function(val)
+                Shared.CV().buildsEnabled = val
+                Shared.RefreshPanel()
+            end,
+        },
+        {
+            type     = "editbox",
+            name     = "Save New Build",
+            disabled = IsOff,
+            tooltip  = "Saves your current setup as a new build. Your stats are saved too, including any buffs, debuffs and food you have, so save out of combat with your usual food on.",
+            getFunc  = function() return "" end,
+            setFunc  = function(val) Builds:SaveNew(val) end,
+        },
+        { type = "header", name = "Builds" },
+    }
+    options[#options + 1] = BuildPage(Builds.clean)
+    local builds = Shared.List()
+    for i = 1, #builds do
+        options[#options + 1] = BuildPage(builds[i])
+    end
+    if ME.SharedBuilds then options[#options + 1] = ME.SharedBuilds:MenuOption() end
+    return options
+end
+
+function Builds:GetOptions()
+    if not self.submenu then
+        self.submenu = {
+            type    = "submenu",
+            name    = "Builds",
+            icon    = SUBMENU_ICON,
+            tooltip = function()
+                return "Saves your skills, bars, attributes, champion points, gear and quickslots as builds you can load again, as many as you want. "
+                    .. "You can also share builds with people in your group, and see the ones they share with you in Shared Builds.\n\n"
+                    .. ME.SAVED_CHARACTER_TIP
+            end,
+            options = function() return Builds:PageOptions() end,
+        }
+    end
+    return { self.submenu }
+end
+
+--------------------------------------------------
+-- Lifecycle
+--------------------------------------------------
+function Builds:Init()
+    self.clean = Shared.CleanBuild()
+    self:SyncRadial()
+end
+
+function Builds:OnPlayerActivated()
+    self:SyncRadial()
+end
+
+function Builds:OnReset()
+    local cv = Shared.CV()
+    if not cv then return end
+    for key, value in pairs(self.charDefaults) do cv[key] = value end
+end

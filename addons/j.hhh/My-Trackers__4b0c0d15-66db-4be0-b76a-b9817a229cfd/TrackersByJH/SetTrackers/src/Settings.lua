@@ -165,12 +165,7 @@ end
 local function SetSize(setKey, size)
   local context = JHSetTrackers.Controls[setKey]
   if context ~= nil then
-    local set = JHSetTrackers.Data.Sets[setKey]
-    if set and (set.id == 147462 or set.id == 193411) then -- pearls and esoteric
-      JHSetTrackers.UI.UpdateBarConstraints(setKey)
-    else
-      context:SetScale(size / scaleBase)
-    end
+    JHSetTrackers.UI.ApplySize(setKey, size)
 
     -- Keep the saved TOPLEFT anchor authoritative. Scaling must never rewrite
     -- position. This mirrors the Landslide move/size behaviour across reloads.
@@ -227,7 +222,8 @@ local function UpdateTimerPosition(setKey)
     local set   = JHSetTrackers.Data.Sets[setKey]
 
     l:ClearAnchors()
-    l:SetAnchor(CENTER, c, CENTER, x, JHSetTrackers.UI.FormatTimerY(y))
+    local ratio = JHSetTrackers.UI.GetSavedScaleForControl(setKey) / scaleBase
+    l:SetAnchor(CENTER, c, CENTER, x*ratio, JHSetTrackers.UI.FormatTimerY(y)*ratio)
 
     if not JHSetTrackers.hideInMenu then
       if set.id == 147462 or set.id == 193411 then -- pearls and esoteric

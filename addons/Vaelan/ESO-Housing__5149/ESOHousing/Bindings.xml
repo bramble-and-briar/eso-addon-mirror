@@ -1,0 +1,32 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="ESO Housing">
+            <Action name="ESOHOUSING_TOGGLE_BROWSER">
+                <Down>ESOHousing:Toggle()</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <Layer name="ESOHousingNavigation" allowFallthrough="true">
+        <Category name="ESO Housing">
+            <Action name="ESOHOUSING_NAV_LEFT"><Down>ESOHousing:Navigate(KEY_LEFTARROW)</Down></Action>
+            <Action name="ESOHOUSING_NAV_RIGHT"><Down>ESOHousing:Navigate(KEY_RIGHTARROW)</Down></Action>
+            <Action name="ESOHOUSING_NAV_UP"><Down>ESOHousing:Navigate(KEY_UPARROW)</Down></Action>
+            <Action name="ESOHOUSING_NAV_DOWN"><Down>ESOHousing:Navigate(KEY_DOWNARROW)</Down></Action>
+            <Action name="ESOHOUSING_NAV_PREV"><Down>ESOHousing:Navigate(KEY_PAGEUP)</Down></Action>
+            <Action name="ESOHOUSING_NAV_NEXT"><Down>ESOHousing:Navigate(KEY_PAGEDOWN)</Down></Action>
+            <Action name="ESOHOUSING_NAV_SELECT"><Down>ESOHousing:Navigate(KEY_ENTER)</Down></Action>
+            <Action name="ESOHOUSING_NAV_BACK"><Down>ESOHousing:Navigate(KEY_ESCAPE)</Down></Action>
+            <Action name="ESOHOUSING_NAV_SEARCH"><Down>ESOHousing:Navigate(KEY_F, true)</Down></Action>
+            <Action name="ESOHOUSING_NAV_TAB"><Down>ESOHousing:Navigate(KEY_TAB)</Down></Action>
+            <Action name="ESOHOUSING_NAV_FAVORITE"><Down>ESOHousing:Navigate(KEY_F)</Down></Action>
+            <Action name="ESOHOUSING_NAV_STORY"><Down>ESOHousing:Navigate(KEY_R)</Down></Action>
+        </Category>
+    </Layer>
+    <Layer name="ESOHousingEntrance" allowFallthrough="true">
+        <Category name="ESO Housing">
+            <Action name="ESOHOUSING_INTERACT_MARKER" inheritsBindFrom="GAME_CAMERA_INTERACT" hideAction="true">
+                <Down>return ESOHousing.markers and ESOHousing.markers:Interact()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

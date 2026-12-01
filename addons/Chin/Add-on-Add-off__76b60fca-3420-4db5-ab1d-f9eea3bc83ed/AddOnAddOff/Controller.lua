@@ -1,7 +1,7 @@
 local A = AddOnAddOff
 local C = { generation = 0 }
 A.Controller = C
-local COVER_FALLBACK, COVER_PICTURE_WAIT, COVER_FADE, RELOAD_SAFETY = 1000, 300, 500, 3000
+local COVER_FALLBACK, COVER_PICTURE_WAIT, COVER_FADE, COVER_FADE_IN, RELOAD_SAFETY = 1000, 300, 500, 300, 8000
 function C.Safe()
     if not IsUnitInCombat or not IsUnitDeadOrReincarnating then return false end
     if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then return false end
@@ -40,6 +40,14 @@ function C.CancelReload()
     A.engine:CancelSwitch()
     if A.UI then A.UI.Uncover() end
 end
+function C.Load(profileName)
+    C.arrivalZone = A.Content.Snapshot().zone
+    C.arrivalProfile = profileName
+    local result = A.engine:Load(profileName)
+    if result == "switching" then return end
+    local text = result == "loaded" and "Already loaded" or "Not now"
+    if ZO_Alert and UI_ALERT_CATEGORY_ALERT then ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, text) end
+end
 function C.Recover()
     C.generation = C.generation + 1
     if A.UI then A.UI.ToGame() end
@@ -47,6 +55,14 @@ function C.Recover()
 end
 function C.Init()
     local manager = GetAddOnManager()
+    local runtime = A.store.runtime
+    local exitFade = runtime.phase == "reload_requested" and runtime.exitFade
+    runtime.exitFade = nil
+    if type(exitFade) ~= "table" or type(exitFade.at) ~= "number"
+        or GetTimeStamp() < exitFade.at or GetTimeStamp() - exitFade.at > 120 then exitFade = nil end
+    if exitFade then
+        A.UI.Cover(exitFade.art, { fallback = COVER_FALLBACK, pictureWait = COVER_PICTURE_WAIT, fade = COVER_FADE })
+    end
     local env = {
         inventory = function()
             local inventory = A.Discovery.Read(manager)
@@ -61,11 +77,17 @@ function C.Init()
         reload = function()
             local token = {}
             C.reloadToken = token
-            local function go() if C.reloadToken == token then C.reloadToken = nil; ReloadUI() end end
             local art = C.arrivalZone and A.store.account.loadingArt[C.arrivalZone]
-            A.UI.Cover(art, A.PickLine(C.arrivalProfile),
-                { fallback = COVER_FALLBACK, pictureWait = COVER_PICTURE_WAIT, fade = COVER_FADE, done = go })
-            zo_callLater(go, RELOAD_SAFETY)
+            local function go()
+                if C.reloadToken ~= token then return end
+                C.reloadToken = nil
+                A.store.runtime.exitFade = {art = art, zone = C.arrivalZone, at = GetTimeStamp()}
+                ReloadUI()
+            end
+            A.UI.Cover(nil, { fallback = COVER_FALLBACK, fadeIn = COVER_FADE_IN, done = go })
+            zo_callLater(function()
+                if C.reloadToken == token then C.CancelReload() end
+            end, RELOAD_SAFETY)
         end,
         uncover = function() if A.UI then A.UI.Uncover() end end,
         notify = A.Diagnostics.Notify,
@@ -90,14 +112,15 @@ function C.Init()
         C.Evaluate()
     end)
     register(EVENT_PREPARE_FOR_JUMP, function(_, _, _, texture)
+        A.UI.Uncover()
         C.CancelReload()
         if type(texture) == "string" and texture ~= "" then
             C.jumpArt = texture
-            if A.UI then A.UI.PrepareCover(texture) end
         end
     end)
     register(EVENT_JUMP_FAILED, function() C.jumpArt = nil end)
     register(EVENT_PLAYER_DEACTIVATED, function()
+        A.UI.Uncover()
         C.CancelReload()
         C.generation = C.generation + 1
         A.engine:Deactivate()

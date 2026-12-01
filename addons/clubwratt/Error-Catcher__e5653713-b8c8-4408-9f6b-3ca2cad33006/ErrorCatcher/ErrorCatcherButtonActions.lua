@@ -85,6 +85,7 @@ end
 function ButtonActions.OnDialogShow(name, _data, _textParams, isGamepad)
     local state = ErrorCatcher.state
     state.counters.dialogs = state.counters.dialogs + 1
+    ErrorCatcher.SessionActions.Note("dialog " .. tostring(name))
     local frames = StackHere()
     -- The trace holds the wrappers placed after this add-on's own hook; one placed before sits inside it and
     -- is known only from the trust read at file scope.

@@ -33,8 +33,8 @@ L.CONTACT = {
 
 L.MY_ADDONS = {
     {
-        name        = "MyExtras",
-        title       = "|cD65AD6MyExtras|r",
+        name        = "AllinOne",
+        title       = "|cD65AD6All In One|r",
         description = "Extra features in one place, like your action bar, trackers, gear tools, trial timer and more.",
     },
     {

@@ -18,6 +18,7 @@ local flushing  = false
 local callbacks = {}
 local queue     = {}
 local order     = {}
+local stream    = {}
 
 local function Clean(value)
     value = tonumber(value) or 0
@@ -30,6 +31,7 @@ end
 local function Clear()
     queue = {}
     order = {}
+    stream = {}
 end
 
 local function StopFlush()
@@ -44,11 +46,25 @@ local function Flush()
         StopFlush()
         return
     end
-    if #order == 0 then
+    if #order == 0 and #stream == 0 then
         StopFlush()
         return
     end
     if GetGroupAddOnDataBroadcastCooldownRemainingMS() > 0 then return end
+    if #stream > 0 and (#order == 0 or stream.turn) then
+        stream.turn = false
+        local entry = stream[1]
+        local result = BroadcastAddOnDataToGroup(authKey, HEADER * 256 + entry.id,
+            entry[1], entry[2], entry[3], entry[4], entry[5], entry[6], entry[7])
+        if result == GROUP_ADD_ON_DATA_BROADCAST_RESULT_INVALID_GROUP then
+            Clear()
+        elseif result ~= GROUP_ADD_ON_DATA_BROADCAST_RESULT_ON_COOLDOWN then
+            table.remove(stream, 1)
+        end
+        if #order == 0 and #stream == 0 then StopFlush() end
+        return
+    end
+    stream.turn = true
     local id = table.remove(order, 1)
     local values = queue[id]
     queue[id] = nil
@@ -62,7 +78,7 @@ local function Flush()
             Clear()
         end
     end
-    if #order == 0 then StopFlush() end
+    if #order == 0 and #stream == 0 then StopFlush() end
 end
 
 local function StartFlush()
@@ -130,4 +146,21 @@ function L:SendGroupMessage(id, ...)
     queue[id] = values
     StartFlush()
     return true
+end
+
+function L:SendGroupMessageInOrder(id, ...)
+    if not authKey or not IsUnitGrouped("player") then return false end
+    id = math.floor(tonumber(id) or 0)
+    if id < 1 or id > MAX_ID then return false end
+    local entry = { id = id }
+    for i = 1, MAX_VALUES do
+        entry[i] = Clean((select(i, ...)))
+    end
+    stream[#stream + 1] = entry
+    StartFlush()
+    return true
+end
+
+function L:GetGroupMessagesWaiting()
+    return #stream + #order
 end

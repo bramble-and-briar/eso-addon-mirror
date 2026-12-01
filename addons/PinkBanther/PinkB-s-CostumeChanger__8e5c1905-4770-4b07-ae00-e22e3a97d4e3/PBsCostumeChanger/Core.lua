@@ -8,15 +8,16 @@
 -- WHAT A REGISTERED COSTUME IS
 -- ---------------------------------------------------------------------------------------
 --
--- { kind = "collectible", id = 1234 }                      a costume of the Collections screen. It belongs to the
---                                                          account; its name and icon are asked from the game.
+-- { kind = "collectible", id = 1234 }                      a costume of the Collections screen, or a single look (hair,
+--                                                          markings, hat ...: A.LOOKS). It belongs to the account; its
+--                                                          name, icon and kind are asked from the game.
 -- { kind = "item", uid = "4611...", itemId = 55262,        an item that goes into the costume slot (EQUIP_SLOT_COSTUME:
 --   name = "...", icon = "..." }                           tabards and disguises). `uid` is the item's own id, so the
 --                                                          same tabard is found again wherever it lies in the bag; the
 --                                                          kind of item is the fallback. Name and icon are kept
 --                                                          because the item may be out of the bag.
 --
--- Either may carry `looks`, what else the character wore when the costume was registered (the "otherLooks" option):
+-- A costume of either sort (not a single look) may carry `looks`, what else the character wore when the costume was registered (the "otherLooks" option):
 --   looks = { ["<character id>"] = { HAIR = 2345, HAT = 0, ... } }     0: nothing of that kind was worn
 -- It is kept per character, because hair and markings are a character's own: another character that chooses the same
 -- entry of the account's list gets the costume only, until it stores its own looks with the panel's button.
@@ -31,7 +32,7 @@ local S = PBS_COSTUME_CHANGER_STRINGS
 A.baseTitle = "PB’s Costume Changer"
 A.chatName = "PB’s Costume Changer"
 A.author = "PinkBanther"
-A.version = "0.3.0"
+A.version = "0.4.0"
 A.PAGE_SIZE = 8 -- what the client builds for one wheel page (ACTION_BAR_UTILITY_BAR_SIZE)
 A.MIN_SLOTS = 8
 A.MAX_SLOTS = 24
@@ -399,7 +400,7 @@ function A:Register(costume)
 		end
 	end
 	list[free] = costume
-	if self.sv.otherLooks then
+	if self.sv.otherLooks and not self:LookKind(costume) then
 		self:StoreLooks(costume)
 	end
 	return free
@@ -529,14 +530,14 @@ function A:FindItem(entry, items)
 	return nil
 end
 
--- "worn", "changed" (the costume is worn, but not with the looks kept with it), "ready", "locked" (a collectible the account does not have) or "missing" (an item that is not there).
+-- "worn", "changed" (the costume is worn, but not with the looks kept with it), "ready", "locked" (a collectible the account does not have), "unfit" (a look this character cannot use) or "missing" (an item that is not there).
 function A:EntryState(entry, items)
 	if entry.kind == "collectible" then
 		if not IsCollectibleUnlocked(entry.id) then
 			return "locked"
 		end
 		if not IsCollectibleActive(entry.id, GAMEPLAY_ACTOR_CATEGORY_PLAYER) then
-			return "ready"
+			return self:LookKind(entry) and not self:CanUseLook(entry.id) and "unfit" or "ready"
 		end
 	else
 		local bag = self:FindItem(entry, items)
@@ -575,20 +576,32 @@ function A:ResolveConstants()
 	end
 end
 
--- The costume entry for a collectible, or nil when it is not one that can be registered.
+-- Which look an entry is when it is a single look ("HAIR"), or nil for a costume.
+function A:LookKind(entry)
+	if entry.kind == "collectible" then
+		local category = GetCollectibleCategoryType(entry.id)
+		for name, value in pairs(self.lookCategory) do
+			if value == category then
+				return name
+			end
+		end
+	end
+	return nil
+end
+
+-- The entry for a collectible (a costume or a single look), or nil when it is not one that can be registered.
 function A:CollectibleCostume(id)
 	if type(id) ~= "number" or id <= 0 then
 		return nil
 	end
-	if GetCollectibleCategoryType(id) ~= COLLECTIBLE_CATEGORY_TYPE_COSTUME then
-		-- 0.1.0 could put hats, hair ... on the wheel as entries of their own: those can still be taken off
-		local costume = { kind = "collectible", id = id }
-		return self:IndexOf(costume) and costume or nil
-	end
-	if not IsCollectibleUnlocked(id) then
+	local entry = CleanEntry({ kind = "collectible", id = id })
+	if not entry or not IsCollectibleUnlocked(id) then
 		return nil
 	end
-	return CleanEntry({ kind = "collectible", id = id })
+	if GetCollectibleCategoryType(id) ~= COLLECTIBLE_CATEGORY_TYPE_COSTUME and not self:LookKind(entry) then
+		return nil
+	end
+	return entry
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -616,9 +629,11 @@ function A:StoreLooks(entry)
 	return set
 end
 
--- The looks that go on with an entry: this character's, while the option is on. Else nil.
+-- The looks that go on with an entry: this character's, while the option is on. Else nil. A single look has none (up to 0.3.0
+-- the panel could store some with it).
 function A:LooksOf(entry)
-	return self.sv.otherLooks and entry.looks and entry.looks[Character()] or nil
+	local looks = self.sv.otherLooks and entry.looks and entry.looks[Character()]
+	return looks and not self:LookKind(entry) and looks or nil
 end
 
 -- How many things of a set are worn (the rest of it is "nothing of that kind").

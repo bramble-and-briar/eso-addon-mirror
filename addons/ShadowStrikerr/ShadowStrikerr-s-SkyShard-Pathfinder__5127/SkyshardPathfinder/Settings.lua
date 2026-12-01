@@ -10,7 +10,7 @@ local mapDropdown = "SkyshardPathfinderMapStyleDropdown"
 local function createPreview(dropdown, offset)
     local preview = WINDOW_MANAGER:CreateControl(nil, dropdown, CT_TEXTURE)
     preview:SetDimensions(36, 36)
-    preview:SetAnchor(RIGHT, dropdown.combobox, LEFT, offset, 0)
+    preview:SetAnchor(CENTER, dropdown.combobox, LEFT, offset - 18, 0)
     preview:SetDrawLayer(DL_OVERLAY)
     return preview
 end
@@ -84,7 +84,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
         name = "SkyShard Pathfinder",
         displayName = "SkyShard Pathfinder",
         author = "ShadowStrikerr",
-        version = "0.4.46",
+        version = "0.4.57",
         website = "https://www.esoui.com/downloads/fileinfo.php?id=5127",
         registerForRefresh = true,
     })
@@ -101,10 +101,12 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
     end
     local function updateMapPreviews()
         if not uncollectedPreview then return end
-        local texture, r, g, b = addon.GetMapPinAppearance(settings, false)
+        local texture, r, g, b, scale = addon.GetMapPinAppearance(settings, false)
+        uncollectedPreview:SetDimensions(36 * scale, 36 * scale)
         uncollectedPreview:SetTexture(texture)
         uncollectedPreview:SetColor(r, g, b, 1)
-        texture, r, g, b = addon.GetMapPinAppearance(settings, true)
+        texture, r, g, b, scale = addon.GetMapPinAppearance(settings, true)
+        collectedPreview:SetDimensions(36 * scale, 36 * scale)
         collectedPreview:SetTexture(texture)
         collectedPreview:SetColor(r, g, b, 1)
     end
@@ -222,6 +224,28 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
                 settings.hideCollapsedInCombat = value
                 addon.RefreshResumeIcon()
             end,
+        },
+        {
+            type = "dropdown", name = "Paused icon alignment",
+            choices = { "Left", "Right" }, choicesValues = { "left", "right" }, default = "right",
+            getFunc = function() return settings.collapsedIconAlignment end,
+            setFunc = function(value)
+                settings.collapsedIconAlignment = value
+                addon.RefreshResumeIcon()
+            end,
+        },
+        { type = "header", name = "Group rally" },
+        {
+            type = "checkbox", name = "Auto-share and follow group rally", default = true,
+            tooltip = "As leader, share the selected SkyShard on left-click. As a member, follow recognized SkyShard rallies.",
+            getFunc = function() return settings.autoFollowGroupRally end,
+            setFunc = addon.SetAutoFollowGroupRally,
+        },
+        {
+            type = "checkbox", name = "Announce rally in group chat", default = true,
+            tooltip = "Prepare a Party chat draft when the map closes. Press Enter to send.",
+            getFunc = function() return settings.announceRallyInPartyChat end,
+            setFunc = function(value) settings.announceRallyInPartyChat = value end,
         },
         { type = "header", name = "Shortcuts and chat" },
         {
@@ -380,7 +404,7 @@ function addon.RegisterIconSettings(settings, selectStyle, updateTrail)
             end,
         },
         mapSlider("Map pin size", "pinSize", 20, 70, "Adjust the size of Pathfinder pins."),
-        mapSlider("Map pin layer", "pinLayer", 10, 200, "Higher layers draw above more map symbols."),
+        mapSlider("Map pin layer", "pinLayer", 10, 200, "Higher layers put SkyShard pins in front of overlapping map markers."),
         colorPicker("Uncollected map pin color", settings, "uncollectedColor", mapAppearanceChanged, usesNativeIcons),
         colorPicker("Collected map pin color", settings, "collectedColor", mapAppearanceChanged, usesNativeIcons),
         {

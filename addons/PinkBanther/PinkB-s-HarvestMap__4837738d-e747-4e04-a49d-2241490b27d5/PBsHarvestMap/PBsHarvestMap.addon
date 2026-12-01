@@ -1,0 +1,61 @@
+## Title: |cFF69B4PB's HarvestMap|r 0.3.0
+## Author: |cFF69B4PinkBanther|r
+## Description: Remembers where you harvested something and where you came upon chests, Thieves Troves, heavy sacks and the like, and shows those places, and the resources the game itself reveals near you, on the minimap and as markers in the world. Written to be light on a console.
+## Version: 0.3.0
+## AddOnVersion: 14
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibHarvensAddonSettings>=20106 PBsMiniMap
+## SavedVariables: PBsHarvestMap_Data
+
+lang/strings.lua
+lang/$(language).lua
+Core.lua
+Store.lua
+Detect.lua
+Live.lua
+Track.lua
+Near.lua
+MapLayer.lua
+World.lua
+Check.lua
+Settings.lua
+Main.lua
+assets/map01.dds
+assets/map02.dds
+assets/map03.dds
+assets/map04.dds
+assets/map05.dds
+assets/map06.dds
+assets/map07.dds
+assets/map08.dds
+assets/map09.dds
+assets/map10.dds
+assets/map11.dds
+assets/map12.dds
+assets/map13.dds
+assets/map14.dds
+assets/map15.dds
+assets/map16.dds
+assets/map17.dds
+assets/map18.dds
+assets/pin01.dds
+assets/pin02.dds
+assets/pin03.dds
+assets/pin04.dds
+assets/pin05.dds
+assets/pin06.dds
+assets/pin07.dds
+assets/pin08.dds
+assets/pin09.dds
+assets/pin10.dds
+assets/pin11.dds
+assets/pin12.dds
+assets/pin13.dds
+assets/pin14.dds
+assets/pin15.dds
+assets/pin16.dds
+assets/pin17.dds
+assets/pin18.dds
+assets/live.dds
+
+## This Add-On is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls© and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

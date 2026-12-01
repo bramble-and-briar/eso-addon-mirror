@@ -1,0 +1,42 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/adilmf/Ramaladni---Class-Mastery-Werewolf-Buff-Debuff-Tracker__5022",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "adilmf",
+  "canonical_id": "esoui:5022",
+  "category_id": "22",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5022",
+  "deleted": false,
+  "directories": [
+    "Ramaladni_buff_debuff_tracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5022/",
+  "fingerprint": "a4b769d61d2ad44b7781f46a5e8ad14d81eb71687e07aa8ea7606a85d456dacd",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18307.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18840.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18839.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19023.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19024.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5022",
+  "source_url": "https://www.esoui.com/downloads/info5022-Ramaladni-ClassMasteryWerewolfBuffDebuffTracker.html",
+  "stats": {
+    "downloads": 140,
+    "favorites": 1,
+    "monthly_downloads": 128
+  },
+  "title": "Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker",
+  "updated_at": 1796154906000,
+  "version": "v1.0.4-Stable"
+}

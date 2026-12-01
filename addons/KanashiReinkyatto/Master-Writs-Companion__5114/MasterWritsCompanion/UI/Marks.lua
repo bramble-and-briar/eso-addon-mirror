@@ -1,6 +1,6 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
-MWC.Marks = {}
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+MasterWritsCompanion.Marks = {}
 
 local SKIP_MARK = "MasterWritsCompanion_SkipMark"
 local READY_MARK = "MasterWritsCompanion_ReadyMark"
@@ -28,13 +28,13 @@ local function WritUid(bag, slot)
   local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
   if link == "" then return nil end
   -- Holiday writs only while the Event checkbox shows them.
-  if not MWC.Writs.TypeOf(link) and not (MWC.sv.showEvent and MWC.Writs.EventOf(link)) then return nil end
+  if not MasterWritsCompanion.Writs.TypeOf(link) and not (MasterWritsCompanion.sv.showEvent and MasterWritsCompanion.Writs.EventOf(link)) then return nil end
   return Id64ToString(GetItemUniqueId(bag, slot))
 end
 
-function MWC.Marks.IsExcludedSlot(bag, slot)
+function MasterWritsCompanion.Marks.IsExcludedSlot(bag, slot)
   local uid = WritUid(bag, slot)
-  return uid ~= nil and MWC.Session.IsExcluded(uid)
+  return uid ~= nil and MasterWritsCompanion.Session.IsExcluded(uid)
 end
 
 local function IsReadySlot(bag, slot)
@@ -47,18 +47,18 @@ end
 local function ComputeReady()
   local buckets = {}
   local potionIndex, glyphIndex, gearIndex
-  local scanned, inBags, writs = MWC.Writs.Scan(ALL_BAGS), {}, {}
+  local scanned, inBags, writs = MasterWritsCompanion.Writs.Scan(ALL_BAGS), {}, {}
   for _, writ in ipairs(scanned) do
     inBags[writ.uid] = true
   end
-  for _, writ in ipairs(MWC.Journal.Writs()) do
+  for _, writ in ipairs(MasterWritsCompanion.Journal.Writs()) do
     if writ.state == "active" and not inBags[writ.uid] then
       table.insert(writs, writ)
     end
   end
   -- A holiday quest claims its items first too.
-  if MWC.sv.showEvent then
-    for _, writ in ipairs(MWC.Journal.EventQuestWrits()) do
+  if MasterWritsCompanion.sv.showEvent then
+    for _, writ in ipairs(MasterWritsCompanion.Journal.EventQuestWrits()) do
       table.insert(writs, writ)
     end
   end
@@ -66,43 +66,42 @@ local function ComputeReady()
     table.insert(writs, writ)
   end
   for _, writ in ipairs(writs) do
-    if not MWC.Session.IsExcluded(writ.uid) then
+    if not MasterWritsCompanion.Session.IsExcluded(writ.uid) then
       local key, count, perWrit
       if writ.foodItemId then
         key = "food:" .. writ.foodItemId
-        count = function() return (MWC.Plan.CountItem(writ.foodItemId)) end
-        perWrit = writ.eventCount or MWC.Plan.ITEMS_PER_PROVISIONING_WRIT
+        count = function() return (MasterWritsCompanion.Plan.CountItem(writ.foodItemId)) end
+        perWrit = writ.eventCount or MasterWritsCompanion.Plan.ITEMS_PER_PROVISIONING_WRIT
       elseif writ.type == "alchemy" then
-        potionIndex = potionIndex or MWC.Alchemy.PotionIndex()
-        local indexKey = MWC.Alchemy.IndexKey(MWC.Alchemy.IsPoison(writ.fields[1]), MWC.Alchemy.EffectKeyOf(writ),
-          MWC.Alchemy.ExpectedName(writ, potionIndex))
+        potionIndex = potionIndex or MasterWritsCompanion.Alchemy.PotionIndex()
+        local indexKey = MasterWritsCompanion.Alchemy.IndexKey(MasterWritsCompanion.Alchemy.IsPoison(writ.fields[1]), MasterWritsCompanion.Alchemy.EffectKeyOf(writ))
         key = "alchemy:" .. indexKey
         count = function()
-          potionIndex = potionIndex or MWC.Alchemy.PotionIndex()
+          potionIndex = potionIndex or MasterWritsCompanion.Alchemy.PotionIndex()
           local entry = potionIndex[indexKey]
           return entry and (entry.bag + entry.bank) or 0
         end
-        perWrit = MWC.Alchemy.ITEMS_PER_WRIT
+        perWrit = MasterWritsCompanion.Alchemy.ITEMS_PER_WRIT
       elseif writ.type == "enchanting" then
-        local spec = MWC.Enchanting.Recipe(writ)
+        local spec = MasterWritsCompanion.Enchanting.Recipe(writ)
         if spec then
           key = "enchanting:" .. spec.indexKey
           count = function()
-            glyphIndex = glyphIndex or MWC.Enchanting.GlyphIndex()
+            glyphIndex = glyphIndex or MasterWritsCompanion.Enchanting.GlyphIndex()
             local entry = glyphIndex[spec.indexKey]
             return entry and (entry.bag + entry.bank) or 0
           end
-          perWrit = MWC.Enchanting.ITEMS_PER_WRIT
+          perWrit = MasterWritsCompanion.Enchanting.ITEMS_PER_WRIT
         end
       else
-        local indexKey = MWC.Gear.WritKey(writ)
+        local indexKey = MasterWritsCompanion.Gear.WritKey(writ)
         key = indexKey
         count = function()
-          gearIndex = gearIndex or MWC.Gear.Index()
+          gearIndex = gearIndex or MasterWritsCompanion.Gear.Index()
           local entry = gearIndex[indexKey]
           return entry and (entry.bag + entry.bank) or 0
         end
-        perWrit = MWC.Gear.ITEMS_PER_WRIT
+        perWrit = MasterWritsCompanion.Gear.ITEMS_PER_WRIT
       end
       if key then
         local bucket = buckets[key] or { writs = {}, count = count, perWrit = perWrit }
@@ -148,21 +147,21 @@ local function UpdateRowMarks(control, data)
   local button = control:GetNamedChild("Button")
   if not button then return end
   local bag, slot = data and data.bagId, data and data.slotIndex
-  local skip = MWC.Marks.IsExcludedSlot(bag, slot)
+  local skip = MasterWritsCompanion.Marks.IsExcludedSlot(bag, slot)
   local ready = not skip and IsReadySlot(bag, slot)
   SetMark(button, SKIP_MARK, skip, SKIP_TEXTURE, MARK_SIZE, CENTER, 1, 0.15, 0.15)
   SetMark(button, READY_MARK, ready, READY_TEXTURE, MARK_SIZE, CENTER, 0.3, 1, 0.3)
 end
 
-function MWC.Marks.Refresh()
-  MWC.Timed("bag marks", ComputeReady)
+function MasterWritsCompanion.Marks.Refresh()
+  MasterWritsCompanion.Timed("bag marks", ComputeReady)
   for _, list in ipairs(hookedLists) do
     ZO_ScrollList_RefreshVisible(list)
   end
 end
 
 
-function MWC.Marks.Init()
+function MasterWritsCompanion.Marks.Init()
   for _, name in ipairs(HOOKED_LISTS) do
     local list = _G[name]
     local dataType = list and ZO_ScrollList_GetDataTypeTable(list, 1)
@@ -173,16 +172,14 @@ function MWC.Marks.Init()
   end
 
   ZO_PostHook(ItemTooltip, "SetBagItem", function(tooltip, bag, slot)
-    if MWC.Marks.IsExcludedSlot(bag, slot) then
+    if MasterWritsCompanion.Marks.IsExcludedSlot(bag, slot) then
       tooltip:AddLine(L.TOOLTIP_PREFIX .. L.MARK_SKIP, "ZoFontGameBold", 1, 0.3, 0.3)
     elseif IsReadySlot(bag, slot) then
       tooltip:AddLine(L.TOOLTIP_PREFIX .. L.MARK_READY, "ZoFontGameBold", 0.3, 1, 0.3)
     end
   end)
 
-  -- Not recomputed on every bag change (that scanned all three bags each time and made banking and trading
-  -- stutter): only at load, when the addon's window opens, and after the addon changed something (crafting,
-  -- banking, opening, starting and turning in quests, queueing). Marks follow the writ, not the slot, so moving
-  -- items doesn't put them on the wrong one.
-  MWC.Timed("bag marks", ComputeReady)
+  -- Recomputed only at load, when the window opens, and after the addon changed something (not on every bag
+  -- change). Marks follow the writ, not the slot.
+  MasterWritsCompanion.Timed("bag marks", ComputeReady)
 end

@@ -3,7 +3,7 @@
 ## APIVersion: 101049 101050 101051
 ## Author: |cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r
 ## Version: 1.0
-## SavedVariables: SugasTestZone_SV SugasTestZoneBBTCadence_SV
+## SavedVariables: SugasTestZone_SV SugasTestZonePrivateWrits_SV
 ## OptionalDependsOn: LibHarvensAddonSettings LibCombatSkills
 
 ; DISCLAIMER:
@@ -25,10 +25,6 @@ STZ_Core/STZ_Main.lua
 
 Bindings.xml
 
-Projects/BBTC_Config.lua
-Projects/BBTC_State.lua
-Projects/BBTC_HUD.lua
-Projects/BBTC_Tracker.lua
-Projects/BBTC_Menu.lua
 
+Projects/PW_Crafting.lua
 Projects/STZ_ProjectSlot.lua

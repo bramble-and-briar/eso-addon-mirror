@@ -538,6 +538,7 @@ local function kind(link, itemType, specializedType)
     if itemType == ITEMTYPE_CONTAINER or itemType == ITEMTYPE_CONTAINER_CURRENCY then
         return 'container'
     end
+    if itemType == ITEMTYPE_FURNISHING then return 'furnishing' end
     return 'other'
 end
 

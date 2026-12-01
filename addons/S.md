@@ -85,9 +85,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Shadowfen's Default Guild Bank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Shadowfen-s-Default-Guild-Bank__2929) | Shadowfen | PC / Mac | 1.25 |
 | [ShadowStrikerr's Crown Crate Codex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-Crown-Crate-Codex__5023) | ShadowStrikerr | PC / Mac | 0.12.7 |
 | [ShadowStrikerr's MountSwap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-MountSwap__5025) | ShadowStrikerr | PC / Mac | 0.8.13 |
-| [ShadowStrikerr's SkyShard Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-SkyShard-Pathfinder__5127) | ShadowStrikerr | PC / Mac | 0.4.46 |
-| [ShadowStrikerr's WayShrine Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-WayShrine-Pathfinder__5129) | ShadowStrikerr | PC / Mac | 0.1.6 |
-| [ShadowStrikerr’s World Boss Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-World-Boss-Pathfinder__5137) | ShadowStrikerr | PC / Mac | 0.1.25 |
+| [ShadowStrikerr's SkyShard Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-SkyShard-Pathfinder__5127) | ShadowStrikerr | PC / Mac | 0.4.57 |
+| [ShadowStrikerr's WayShrine Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-WayShrine-Pathfinder__5129) | ShadowStrikerr | PC / Mac | 0.1.16 |
+| [ShadowStrikerr’s World Boss Pathfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowStrikerr/ShadowStrikerr-s-World-Boss-Pathfinder__5137) | ShadowStrikerr | PC / Mac | 0.1.48 |
 | [Shai-hulud Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manukikon/Shai-hulud-Guild-Hall__2550) | manukikon | PC / Mac | 1.0.0 |
 | [Shalk Tracker (Warden Subterranean Assault Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/Shalk-Tracker-Warden-Subterranean-Assault-Tracker__2897) | ownedbynico | PC / Mac | 1.0 |
 | [ShardVolley Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Matt_Eweroun/ShardVolley-Alert__4866) | Matt_Eweroun | PC / Mac | 1.0 |
@@ -195,6 +195,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Skill Styles Icon Pack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/Skill-Styles-Icon-Pack__4178) | wicked_prophet | PC / Mac | 2.0.1 |
 | [Skillbound - Skills & Build Presets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Skillbound---Skills-Build-Presets__4911) | brianmit | PC / Mac | 1.0.3 |
 | [SkillExp](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awamani/SkillExp__4445) | awamani | PC / Mac | 1.1.1 |
+| [SkillGuard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/SkillGuard__abec17f8-0e68-4a16-b614-88d42b8d4081) | FiNk3F13 | Console | — |
 | [SkillTags](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeiKyoma/SkillTags__4446) | HeiKyoma | PC / Mac | 1.2 |
 | [Skull Issue - A Venom Skull tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CameraBeardThePirate/Skull-Issue---A-Venom-Skull-tracker__5026) | CameraBeardThePirate | PC / Mac | 1.2.0 |
 | [Skylike Dialog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptTatsu/Skylike-Dialog__1852) | CaptTatsu | PC / Mac | 1.5 |

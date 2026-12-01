@@ -187,7 +187,7 @@ end
 -- anchored to the map window so it follows wherever the minimap is put.
 local zoneTitle
 local lastTitleFontSize
-local lastTitleText, lastTitleWidth, lastTitleHeight
+local lastTitleText, lastTitleWidth, lastTitleHeight, lastTitleLift
 
 function addon:EnsureZoneTitle()
 	if zoneTitle or not ZO_WorldMap then
@@ -261,6 +261,14 @@ function addon:UpdateZoneTitle()
 		lastTitleFontSize = size
 		local face = ZO_IsConsoleOrGameCoreUI() and "$(GAMEPAD_BOLD_FONT)" or "$(BOLD_FONT)"
 		control:SetFont(string.format("%s|%d|soft-shadow-thick", face, size))
+	end
+
+	-- A style whose frame rises above the window (parchment) moves the name up with it.
+	local lift = self.zoneTitleLift or 4
+	if lastTitleLift ~= lift then
+		lastTitleLift = lift
+		control:ClearAnchors()
+		control:SetAnchor(BOTTOM, ZO_WorldMap, TOP, 0, -lift)
 	end
 
 	-- Size it explicitly. A label with no dimensions can end up zero-width, in which case the
@@ -541,6 +549,8 @@ function addon:FormatLitePlayerPinDiagnostic()
 		s.hasTexture and string.format("texture hidden=%s alpha=%.2f layer=%d level=%d texture=%s",
 			tostring(s.texHidden), s.texAlpha, s.texLayer, s.texLevel, tostring(s.texFile)) or "texture missing",
 		self.FormatCompassState and self:FormatCompassState(s) or "compass not loaded",
+		-- Absent (and so no line) unless that style has been used this session.
+		self.FormatParchmentState and self:FormatParchmentState() or nil,
 	}
 end
 
@@ -1649,7 +1659,7 @@ function addon:Initialize()
 
 		local wantHidden = false
 		if not self.dormant and (self.initLevel or 0) < 3 and account.enableMap then
-			wantHidden = not account.showBorder or account.mapStyle == "compass"
+			wantHidden = not account.showBorder or account.mapStyle ~= "square"
 		end
 
 		if ZO_WorldMapMapFrame:IsHidden() ~= wantHidden then
@@ -3131,6 +3141,9 @@ local function InitMemoryWatchdog()
 		addon:UpdatePendingCentre()
 		if addon.PollCompassTexture then
 			addon:PollCompassTexture()
+		end
+		if addon.PollParchmentTextures then
+			addon:PollParchmentTextures()
 		end
 
 		-- Checked here rather than on the 100ms follow tick: this is the fastest thing running,

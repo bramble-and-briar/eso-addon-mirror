@@ -44,6 +44,16 @@ local function ShouldCapture()
     return settings.enabled == true
 end
 
+-- A line saved in pieces is rare and worth knowing of: it goes to LibConsoleLogger's buffer (never chat)
+-- when that library is installed, which is the author's own debugging set-up.
+local function NoteLongLine(message, pieces)
+    local library = rawget(_G, "LibConsoleLogger")
+    if not library or not library.For then
+        return
+    end
+    library:For(ChatLogPreserver.name):Buffer(ChatLogPreserver.Utils.LongLineNote(message, pieces))
+end
+
 local function AppendHistory(message, category)
     local savedVars = GetSavedVars()
     local settings = GetSettings()
@@ -55,17 +65,20 @@ local function AppendHistory(message, category)
         savedVars.history = {}
     end
 
-    savedVars.history[#savedVars.history + 1] = {
-        message = message,
-        category = category,
-    }
+    local entry = ChatLogPreserver.Utils.SavedEntry(message, category)
+    savedVars.history[#savedVars.history + 1] = entry
 
     ChatLogPreserver.Utils.TrimHistory(savedVars.history, settings.maxEntries or 0)
     NotifyLogDialog(savedVars.history)
+    -- Last, so the history is whole whatever the library does with the note.
+    if entry.parts then
+        NoteLongLine(message, #entry.parts)
+    end
 end
 
 local function OnFormattedChatMessage(message, category)
-    if not message or not category then
+    -- Both are saved: the game sends text and a numbered category, and anything else stays out.
+    if type(message) ~= "string" or type(category) ~= "number" then
         return
     end
     if not ShouldCapture() then
@@ -122,7 +135,7 @@ local function RestoreHistoryInternal(attempt)
     state.isRestoring = true
     for i = 1, #history do
         local entry = history[i]
-        ReprintFormattedMessage(entry.message, entry.category)
+        ReprintFormattedMessage(ChatLogPreserver.Utils.MessageOf(entry), entry.category)
     end
     state.isRestoring = false
     state.didRestore = true

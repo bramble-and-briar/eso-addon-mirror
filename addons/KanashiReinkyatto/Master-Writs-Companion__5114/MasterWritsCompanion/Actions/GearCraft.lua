@@ -1,13 +1,12 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
 -- Crafting blacksmithing, clothing, woodworking and jewelry writ items at a set station or a consolidated
 -- station: one item at a time, then improved step by step to the writ's quality with a sure (100%) chance.
 -- Every item is checked against the writ before crafting (result preview) and after (the finished item).
-MWC.GearCraft = {}
+MasterWritsCompanion.GearCraft = {}
 
-local EVENT_NS = MWC.name .. "GearCraft"
--- No fixed pauses: the next step starts as soon as the game is done (polled every POLL_MS), and gives up
--- after SETTLE_LIMIT_MS.
+local EVENT_NS = MasterWritsCompanion.name .. "GearCraft"
+-- The next step starts as soon as the game is done (polled every POLL_MS), up to SETTLE_LIMIT_MS.
 local POLL_MS, SETTLE_LIMIT_MS = 50, 4000
 local MAX_BOOSTERS = 20
 local WRIT_TYPE_BY_STATION = {
@@ -20,11 +19,11 @@ local WRIT_TYPE_BY_STATION = {
 -- Only exists while crafting; nothing here is persisted.
 local run = nil
 
-function MWC.GearCraft.StationWritType()
+function MasterWritsCompanion.GearCraft.StationWritType()
   return WRIT_TYPE_BY_STATION[GetCraftingInteractionType()]
 end
 
-function MWC.GearCraft.Stop(fmt, ...)
+function MasterWritsCompanion.GearCraft.Stop(fmt, ...)
   if not run then return end
   run = nil
   EVENT_MANAGER:UnregisterForEvent(EVENT_NS, EVENT_CRAFT_COMPLETED)
@@ -32,8 +31,8 @@ function MWC.GearCraft.Stop(fmt, ...)
   EVENT_MANAGER:UnregisterForEvent(EVENT_NS, EVENT_END_CRAFTING_STATION_INTERACT)
   EVENT_MANAGER:UnregisterForEvent(EVENT_NS, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
   local message = fmt and string.format(fmt, ...)
-  MWC.Activity.End(message)
-  MWC.Activity.Notify(message)
+  MasterWritsCompanion.Activity.End(message)
+  MasterWritsCompanion.Activity.Notify(message)
 end
 
 local function IsConsolidatedStation()
@@ -49,7 +48,7 @@ local function ConsolidatedIndex(setId)
 end
 
 local function Log(fmt, ...)
-  MWC.Log("Gear: " .. fmt, ...)
+  MasterWritsCompanion.Log("Gear: " .. fmt, ...)
 end
 
 -- Makes the writ's set craftable here. Returns nil or the reason it can't be.
@@ -75,16 +74,16 @@ end
 
 -- Why the game refuses the craft: the first missing thing we can name.
 local function MissingReason(group, fields, pattern, materialIndex, quantity)
-  if fields[6] > 0 and MWC.Gear.IsStyleKnown(fields[6], fields[1]) == false then return L.PROBLEM_STYLE_UNKNOWN_PIECE end
-  if MWC.Gear.TraitResearch(fields) == false then return L.PROBLEM_TRAIT_UNKNOWN end
+  if fields[6] > 0 and MasterWritsCompanion.Gear.IsStyleKnown(fields[6], fields[1]) == false then return L.PROBLEM_STYLE_UNKNOWN_PIECE end
+  if MasterWritsCompanion.Gear.TraitResearch(fields) == false then return L.PROBLEM_TRAIT_UNKNOWN end
   local materialLink = GetSmithingPatternMaterialItemLink(pattern, materialIndex, LINK_STYLE_BRACKETS)
   if materialLink and materialLink ~= "" and Owned(materialLink) < quantity then
-    return string.format(L.PROBLEM_NOT_ENOUGH_IN_BAG, MWC.ItemName(materialLink))
+    return string.format(L.PROBLEM_NOT_ENOUGH_IN_BAG, MasterWritsCompanion.ItemName(materialLink))
   end
-  local traitStone = MWC.KeyItems.TraitStone(fields[5])
-  if traitStone and Owned(traitStone) < 1 then return string.format(L.PROBLEM_NONE_IN_BAG, MWC.ItemName(traitStone)) end
-  local styleMaterial = group.mimic and MWC.LinkFromItemId(MWC.Gear.MIMIC_STONE_ID) or MWC.KeyItems.StyleMaterial(fields[6])
-  if styleMaterial and Owned(styleMaterial) < 1 then return string.format(L.PROBLEM_NONE_IN_BAG, MWC.ItemName(styleMaterial)) end
+  local traitStone = MasterWritsCompanion.KeyItems.TraitStone(fields[5])
+  if traitStone and Owned(traitStone) < 1 then return string.format(L.PROBLEM_NONE_IN_BAG, MasterWritsCompanion.ItemName(traitStone)) end
+  local styleMaterial = group.mimic and MasterWritsCompanion.LinkFromItemId(MasterWritsCompanion.Gear.MIMIC_STONE_ID) or MasterWritsCompanion.KeyItems.StyleMaterial(fields[6])
+  if styleMaterial and Owned(styleMaterial) < 1 then return string.format(L.PROBLEM_NONE_IN_BAG, MasterWritsCompanion.ItemName(styleMaterial)) end
   return L.PROBLEM_GAME_REFUSES
 end
 
@@ -95,10 +94,10 @@ local function Prepare(group)
   if problem then return nil, problem end
   local pattern, materialIndex, setItemId = GetSmithingPatternInfoForItemSet(fields[1], fields[4], fields[2])
   if not pattern or not materialIndex then return nil, L.PROBLEM_NO_PATTERN end
-  MWC.Gear.RememberItemKind(setItemId, MWC.Gear.WritKind(fields))
+  MasterWritsCompanion.Gear.RememberItemKind(setItemId, MasterWritsCompanion.Gear.WritKind(fields))
   -- The set's trait requirement is known here only: remember it for planning, and stop at it.
   local _, _, _, _, traitsRequired, traitsKnown = GetSmithingPatternInfo(pattern)
-  MWC.Gear.RememberSetTraits(fields[4], traitsRequired)
+  MasterWritsCompanion.Gear.RememberSetTraits(fields[4], traitsRequired)
   if traitsRequired and traitsKnown and traitsKnown < traitsRequired then
     return nil, string.format(L.PROBLEM_SET_TRAITS, traitsRequired, traitsKnown)
   end
@@ -111,11 +110,11 @@ local function Prepare(group)
   end
   -- The preview must be exactly the writ's item at the crafted (lowest) quality.
   local preview = GetSmithingPatternResultLink(craft[1], craft[2], craft[3], craft[4], craft[5], LINK_STYLE_BRACKETS)
-  local expected = MWC.Gear.IndexKey(MWC.Gear.WritKind(fields), fields[4], fields[5], fields[6], 0)
-  if preview == "" or MWC.Gear.LinkKey(preview, 0) ~= expected
-      or GetItemLinkRequiredChampionPoints(preview) ~= MWC.Gear.REQUIRED_CP then
-    Log("Preview %s: key %s, CP %d; expected %s, CP %d", preview, preview ~= "" and MWC.Gear.LinkKey(preview, 0) or "-",
-      preview ~= "" and GetItemLinkRequiredChampionPoints(preview) or 0, expected, MWC.Gear.REQUIRED_CP)
+  local expected = MasterWritsCompanion.Gear.IndexKey(MasterWritsCompanion.Gear.WritKind(fields), fields[4], fields[5], fields[6], 0)
+  if preview == "" or MasterWritsCompanion.Gear.LinkKey(preview, 0) ~= expected
+      or GetItemLinkRequiredChampionPoints(preview) ~= MasterWritsCompanion.Gear.REQUIRED_CP then
+    Log("Preview %s: key %s, CP %d; expected %s, CP %d", preview, preview ~= "" and MasterWritsCompanion.Gear.LinkKey(preview, 0) or "-",
+      preview ~= "" and GetItemLinkRequiredChampionPoints(preview) or 0, expected, MasterWritsCompanion.Gear.REQUIRED_CP)
     return nil, string.format(L.PROBLEM_WRONG_ITEM, preview ~= "" and preview or L.PROBLEM_NOTHING), true
   end
   return { craft = craft, preview = preview }
@@ -124,11 +123,11 @@ end
 -- Unique ids of the backpack items that could be this group's item, before crafting it.
 local function MatchingIds(group)
   local ids = {}
-  local wanted = MWC.Gear.IndexKey(MWC.Gear.WritKind(group.writs[1].fields), group.writs[1].fields[4],
+  local wanted = MasterWritsCompanion.Gear.IndexKey(MasterWritsCompanion.Gear.WritKind(group.writs[1].fields), group.writs[1].fields[4],
     group.writs[1].fields[5], group.writs[1].fields[6], 0)
   for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
     local link = GetItemLink(BAG_BACKPACK, slot, LINK_STYLE_DEFAULT)
-    if link ~= "" and MWC.Gear.IsWritGrade(link) and MWC.Gear.LinkKey(link, 0) == wanted then
+    if link ~= "" and MasterWritsCompanion.Gear.IsWritGrade(link) and MasterWritsCompanion.Gear.LinkKey(link, 0) == wanted then
       ids[Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot))] = slot
     end
   end
@@ -143,31 +142,21 @@ local function FindById(id)
   end
 end
 
--- An item of this group crafted earlier but not improved to the writ's quality (crafting was interrupted between
--- the craft and the last improvement): finishing it saves a new craft. Never taken: items the writ wouldn't take
--- (crafted by another character), locked items, and items that already are the finished item of another writ.
+-- An item of this group crafted earlier but not fully improved is finished instead of crafting a new one
+-- (never another character's, a locked one, or another writ's finished item).
 local function FindUnfinished(group, readyKeys)
   local fields = group.writs[1].fields
-  local wanted = MWC.Gear.IndexKey(MWC.Gear.WritKind(fields), fields[4], fields[5], fields[6], 0)
+  local wanted = MasterWritsCompanion.Gear.IndexKey(MasterWritsCompanion.Gear.WritKind(fields), fields[4], fields[5], fields[6], 0)
   for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
     local link = GetItemLink(BAG_BACKPACK, slot, LINK_STYLE_DEFAULT)
-    if link ~= "" and MWC.Gear.IsWritGrade(link) and MWC.Gear.LinkKey(link, 0) == wanted
+    if link ~= "" and MasterWritsCompanion.Gear.IsWritGrade(link) and MasterWritsCompanion.Gear.LinkKey(link, 0) == wanted
         and GetItemFunctionalQuality(BAG_BACKPACK, slot) < fields[3]
-        and not readyKeys[MWC.Gear.LinkKey(link)]
+        and not readyKeys[MasterWritsCompanion.Gear.LinkKey(link)]
         and not IsItemPlayerLocked(BAG_BACKPACK, slot)
-        and MWC.Gear.IsMine(BAG_BACKPACK, slot) then
+        and MasterWritsCompanion.Gear.IsMine(BAG_BACKPACK, slot) then
       return Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot)), link
     end
   end
-end
-
--- Crafting order: item name A-Z, as for recipes (Craft.lua), the same order as the list sorted by its name
--- column, so the writs can be watched getting done one after another. Equal names go by set, style and trait
--- (MWC.WritOrder), then the key.
-local function CraftOrder(a, b)
-  local before = MWC.WritOrder(a, b)
-  if before ~= nil then return before end
-  return a.key < b.key
 end
 
 local NextStep
@@ -185,19 +174,19 @@ local function FinishItem()
   local current = run.current
   local slot = FindById(current.id)
   local link = slot and GetItemLink(BAG_BACKPACK, slot, LINK_STYLE_BRACKETS)
-  if not slot or MWC.Gear.SlotIndexKey(BAG_BACKPACK, slot) ~= current.group.indexKey then
+  if not slot or MasterWritsCompanion.Gear.SlotIndexKey(BAG_BACKPACK, slot) ~= current.group.indexKey then
     Log("Finished %s: key %s, expected %s", link or "(not found)",
-      slot and tostring(MWC.Gear.SlotIndexKey(BAG_BACKPACK, slot)) or "-", current.group.indexKey)
+      slot and tostring(MasterWritsCompanion.Gear.SlotIndexKey(BAG_BACKPACK, slot)) or "-", current.group.indexKey)
     SkipCurrent(string.format(L.PROBLEM_FINISHED_MISMATCH, link or L.PROBLEM_NOT_FOUND))
     return
   end
   run.current = nil
   run.made[current.group.key] = (run.made[current.group.key] or 0) + 1
   run.done = run.done + 1
-  MWC.Activity.Progress(run.done)
+  MasterWritsCompanion.Activity.Progress(run.done)
   NextStep()
   -- After the next craft is sent: the row shows the item as made (visible rows only, cheap).
-  MWC.UI.CountMade(current.group.key, 1)
+  MasterWritsCompanion.UI.CountMade(current.group.key, 1)
 end
 
 -- One quality step with as many boosters as a sure step takes, or the finish when the writ's quality is reached.
@@ -235,7 +224,7 @@ local function Improve()
   end
   current.phase = "improve"
   current.qualityBefore, current.waited = quality, 0
-  MWC.Activity.Progress(run.done, string.format(L.IMPROVING_ITEM, current.group.name, quality, quality + 1))
+  MasterWritsCompanion.Activity.Progress(run.done, string.format(L.IMPROVING_ITEM, current.group.name, quality, quality + 1))
   ImproveSmithingItem(BAG_BACKPACK, slot, boosters)
 end
 
@@ -267,8 +256,8 @@ end
 
 NextStep = function()
   if not run then return end
-  if MWC.GearCraft.StationWritType() ~= run.writType then
-    MWC.GearCraft.Stop(L.STATION_CLOSED)
+  if MasterWritsCompanion.GearCraft.StationWritType() ~= run.writType then
+    MasterWritsCompanion.GearCraft.Stop(L.STATION_CLOSED)
     return
   end
 
@@ -289,7 +278,7 @@ NextStep = function()
         return
       end
       if GetNumBagFreeSlots(BAG_BACKPACK) == 0 then
-        MWC.GearCraft.Stop(L.BAG_FULL_CRAFT)
+        MasterWritsCompanion.GearCraft.Stop(L.BAG_FULL_CRAFT)
         return
       end
       local job, reason = Prepare(group)
@@ -298,8 +287,8 @@ NextStep = function()
       else
         local fields = group.writs[1].fields
         run.current = { group = group, phase = "craft", before = MatchingIds(group),
-          wanted = MWC.Gear.IndexKey(MWC.Gear.WritKind(fields), fields[4], fields[5], fields[6], 0) }
-        MWC.Activity.Progress(run.done, string.format(L.CRAFTING_ITEM, group.name))
+          wanted = MasterWritsCompanion.Gear.IndexKey(MasterWritsCompanion.Gear.WritKind(fields), fields[4], fields[5], fields[6], 0) }
+        MasterWritsCompanion.Activity.Progress(run.done, string.format(L.CRAFTING_ITEM, group.name))
         CraftSmithingItem(unpack(job.craft))
         return
       end
@@ -311,11 +300,11 @@ NextStep = function()
     table.insert(skipped, text)
   end
   if #skipped > 0 then
-    MWC.Activity.Succeed(true)
-    MWC.GearCraft.Stop(L.DONE_SKIPPED, table.concat(skipped, "; "))
+    MasterWritsCompanion.Activity.Succeed(true)
+    MasterWritsCompanion.GearCraft.Stop(L.DONE_SKIPPED, table.concat(skipped, "; "))
   else
-    MWC.Activity.Succeed()
-    MWC.GearCraft.Stop(L.DONE_ALL_ITEMS_CRAFTED)
+    MasterWritsCompanion.Activity.Succeed()
+    MasterWritsCompanion.GearCraft.Stop(L.DONE_ALL_ITEMS_CRAFTED)
   end
 end
 
@@ -350,13 +339,12 @@ local function OnCraftCompleted(_, craftSkill)
   end
 end
 
--- The crafted item, as soon as it lands in the bag (saves searching the bag for it).
--- Registered for new items in the backpack only (see Start).
+-- The crafted item as it lands in the backpack (new items only, see Start).
 local function OnSlotUpdate(_, _, slot)
   local current = run and run.current
   if not (current and current.phase == "craft") or current.newId then return end
   local link = GetItemLink(BAG_BACKPACK, slot, LINK_STYLE_DEFAULT)
-  if MWC.Gear.IsWritGrade(link) and MWC.Gear.LinkKey(link, 0) == current.wanted then
+  if MasterWritsCompanion.Gear.IsWritGrade(link) and MasterWritsCompanion.Gear.LinkKey(link, 0) == current.wanted then
     current.newId = Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot))
   end
 end
@@ -364,17 +352,17 @@ end
 local function OnCraftFailed(_, result)
   Log("Craft failed: result %s, current %s, phase %s", tostring(result),
     run and run.current and run.current.group.name or "-", run and run.current and run.current.phase or "-")
-  MWC.GearCraft.Stop(L.CRAFTING_FAILED, GetString("SI_TRADESKILLRESULT", result))
+  MasterWritsCompanion.GearCraft.Stop(L.CRAFTING_FAILED, GetString("SI_TRADESKILLRESULT", result))
 end
 
 local function OnStationClosed()
-  MWC.GearCraft.Stop(L.STATION_CLOSED)
+  MasterWritsCompanion.GearCraft.Stop(L.STATION_CLOSED)
 end
 
 -- Hard cap per writ group for a run: never more items than the queued writs still need.
 local function Limits(writType)
   local limit, total, groups, readyKeys = {}, 0, {}, {}
-  for _, group in ipairs(MWC.Plan.Build().groups) do
+  for _, group in ipairs(MasterWritsCompanion.Plan.Build().groups) do
     table.insert(groups, group)
     if group.indexKey then readyKeys[group.indexKey] = true end
     if group.type == writType and not group.problem and not group.event then
@@ -387,32 +375,32 @@ local function Limits(writType)
 end
 
 -- Whether this gear station has gear of queued writs to make (after its holiday furnishings, Craft.lua).
-function MWC.GearCraft.HasWork()
-  local writType = MWC.GearCraft.StationWritType()
+function MasterWritsCompanion.GearCraft.HasWork()
+  local writType = MasterWritsCompanion.GearCraft.StationWritType()
   return writType ~= nil and select(2, Limits(writType)) > 0
 end
 
 -- carried: skipped notes of the holiday furnishings made just before at this station, reported with the gear's.
-function MWC.GearCraft.Start(carried)
+function MasterWritsCompanion.GearCraft.Start(carried)
   if run then
-    MWC.Print(L.ALREADY_CRAFTING)
+    MasterWritsCompanion.Print(L.ALREADY_CRAFTING)
     return
   end
-  local writType = MWC.GearCraft.StationWritType()
+  local writType = MasterWritsCompanion.GearCraft.StationWritType()
   if not writType then return end
 
   -- The plan is built once here: what is made is counted in run.made, so it isn't rebuilt before every item.
   local limit, total, groups, readyKeys = Limits(writType)
   if total == 0 then
-    MWC.Print(L.NOTHING_TO_CRAFT)
+    MasterWritsCompanion.Print(L.NOTHING_TO_CRAFT)
     return
   end
   Log("Start at %s: %d items, consolidated %s, active set %s, %d tempers for a sure gold step", writType, total,
     tostring(IsConsolidatedStation()),
     IsConsolidatedStation() and tostring(GetActiveConsolidatedSmithingItemSetId()) or "-",
-    MWC.Gear.BoostersForStep(writType, 4))
-  if not MWC.Activity.Begin(L.ACTIVITY_CRAFTING, total,
-      function() MWC.GearCraft.Stop(L.CRAFTING_STOPPED) end, true) then return end
+    MasterWritsCompanion.Gear.BoostersForStep(writType, 4))
+  if not MasterWritsCompanion.Activity.Begin(L.ACTIVITY_CRAFTING, total,
+      function() MasterWritsCompanion.GearCraft.Stop(L.CRAFTING_STOPPED) end, true) then return end
   run = {
     writType = writType, craftType = GetCraftingInteractionType(), limit = limit, made = {}, skipped = {},
     done = 0, groups = groups, readyKeys = readyKeys,
@@ -420,7 +408,7 @@ function MWC.GearCraft.Start(carried)
   for i, text in ipairs(carried or {}) do
     run.skipped["carried:" .. i] = text
   end
-  table.sort(groups, CraftOrder)
+  table.sort(groups, MasterWritsCompanion.CraftOrder)
   EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_CRAFT_COMPLETED, OnCraftCompleted)
   EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_CRAFT_FAILED, OnCraftFailed)
   EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_END_CRAFTING_STATION_INTERACT, OnStationClosed)

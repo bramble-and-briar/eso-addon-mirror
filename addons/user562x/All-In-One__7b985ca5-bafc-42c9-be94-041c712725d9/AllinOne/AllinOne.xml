@@ -1,0 +1,136 @@
+<GuiXml>
+    <Controls>
+
+        <Control name="AllinOne_TrackerBox" virtual="true" mouseEnabled="false" hidden="true">
+            <Dimensions x="78" y="78"/>
+            <Controls>
+
+                <Backdrop name="$(parent)Frame" centerColor="FF000000" edgeColor="FF000000" tier="LOW" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="78" y="78"/>
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+
+                <Cooldown name="$(parent)Radial" radialCooldownClockwise="true" fillColor="33ff33" tier="LOW" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="74" y="74"/>
+                </Cooldown>
+
+                <Backdrop name="$(parent)Inner" centerColor="FF111111" edgeColor="FF111111" tier="MEDIUM" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64"/>
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+
+                <Texture name="$(parent)Icon" tier="MEDIUM" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64"/>
+                </Texture>
+
+                <Label name="$(parent)Number" font="EsoUI/Common/Fonts/univers67.otf|32|outline" verticalAlignment="BOTTOM" horizontalAlignment="CENTER" tier="MEDIUM" level="3">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64"/>
+                </Label>
+
+            </Controls>
+        </Control>
+
+
+        <Control name="AllinOne_LeaderArrow" virtual="true" space="WORLD">
+            <Dimensions x="100" y="100"/>
+            <Controls>
+                <Control name="$(parent)Div">
+                    <Controls>
+                        <Texture name="$(parent)Chevron" textureFile="EsoUI/Art/MapPins/UI-WorldMapPlayerPip.dds">
+                            <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                            <Dimensions x="100" y="100"/>
+                        </Texture>
+                        <Control name="$(parent)Div">
+                            <Controls>
+                                <Label name="$(parent)Text" font="$(GAMEPAD_BOLD_FONT)|$(GP_20)|thick-outline" horizontalAlignment="CENTER" verticalAlignment="CENTER" scale="1.25">
+                                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetY="15"/>
+                                    <Dimensions x="200" y="100"/>
+                                </Label>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </Control>
+
+
+        <Control name="AllinOne_BuffsDebuffsEffectBox" virtual="true" mouseEnabled="false" hidden="true">
+            <Dimensions x="78" y="78"/>
+            <Controls>
+
+                <Backdrop name="$(parent)Frame" centerColor="FF000000" edgeColor="FF000000" tier="LOW" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="78" y="78"/>
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+
+                <Cooldown name="$(parent)Radial" radialCooldownClockwise="true" fillColor="33ff33" tier="LOW" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="74" y="74"/>
+                </Cooldown>
+
+                <Backdrop name="$(parent)Inner" centerColor="FF111111" edgeColor="FF111111" tier="MEDIUM" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64"/>
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+
+                <Texture name="$(parent)Icon" tier="MEDIUM" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64"/>
+                </Texture>
+
+                <Label name="$(parent)Number" font="EsoUI/Common/Fonts/univers67.otf|32|outline" verticalAlignment="BOTTOM" horizontalAlignment="CENTER" tier="MEDIUM" level="3">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64"/>
+                </Label>
+
+                <Label name="$(parent)Name" font="EsoUI/Common/Fonts/univers67.otf|31|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="LEFT" tier="MEDIUM" level="3">
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="8"/>
+                    <Dimensions x="320"/>
+                </Label>
+
+            </Controls>
+        </Control>
+
+        <Control name="AllinOne_AutoConsumeRow" virtual="true" mouseEnabled="false" hidden="true">
+            <Dimensions x="54" y="54"/>
+            <Controls>
+
+                <Backdrop name="$(parent)Frame" centerColor="FF000000" edgeColor="FF000000" tier="LOW" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="54" y="54"/>
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+
+                <Cooldown name="$(parent)Radial" radialCooldownClockwise="true" fillColor="33ff33" tier="LOW" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="50" y="50"/>
+                </Cooldown>
+
+                <Backdrop name="$(parent)Inner" centerColor="FF111111" edgeColor="FF111111" tier="MEDIUM" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="40" y="40"/>
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+
+                <Texture name="$(parent)Icon" tier="MEDIUM" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="40" y="40"/>
+                </Texture>
+
+                <Label name="$(parent)Timer" font="EsoUI/Common/Fonts/univers67.otf|12|soft-shadow-thick" verticalAlignment="BOTTOM" horizontalAlignment="CENTER" tier="MEDIUM" level="3">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="40" y="40"/>
+                </Label>
+
+            </Controls>
+        </Control>
+
+    </Controls>
+</GuiXml>

@@ -23,6 +23,7 @@ local twoHanders = {
 }
 
 local defaults = {
+    enabled = true,
     left = 600,
     top = 600,
     iconSize = 72,
@@ -85,6 +86,7 @@ end
 function AT:RefreshVisibility()
     if not self.control then return end
     if self.isGamepadMoveModeActive then self.control:SetHidden(false); return end
+    if not self.sv.enabled then self.control:SetHidden(true); return end
     local wrongEquipment = self.sv.onlyWhenFivePieces and not self.hasFivePieces
     local inMenu = not self:IsHudVisible()
     local outOfCombat = self.sv.onlyInCombat and not IsUnitInCombat("player")
@@ -128,6 +130,7 @@ end
 function AT:ApplySettings()
     if not self.control then return end
     self.control:SetDimensions(self.sv.iconSize, self.sv.iconSize)
+    self.icon:SetDimensions(self.sv.iconSize, self.sv.iconSize)
     self.control:SetMovable(false)
     self.control:SetMouseEnabled(false)
     self.label:ClearAnchors()
@@ -188,6 +191,7 @@ function AT:UpdateUI()
 end
 
 function AT.OnCombatEvent(_, result, _, _, _, _, sourceName, sourceType, _, _, _, _, _, _, _, _, abilityId)
+    if not AT.sv or not AT.sv.enabled then return end
     if abilityId ~= AT.abilityId then return end
     if sourceType ~= COMBAT_UNIT_TYPE_PLAYER then return end
     -- The proc event can arrive in several successful result forms; refresh the timer on any matching player event.
@@ -249,6 +253,9 @@ function AT:CreateMenu()
             type = "description",
             text = "Positioning: use /atmove or the Move Mode button, move with the left stick, then toggle it again to save.",
         },
+        { type="checkbox", name="Enable tracker", default=true, width="full",
+          getFunc=function() return self.sv.enabled end,
+          setFunc=function(v) self.sv.enabled=v; if not v then self.procEnd=0 end; self:UpdateUI(); self:RefreshVisibility() end },
         {
             type = "checkbox",
             name = "Only show when 5x Alkosh is active",

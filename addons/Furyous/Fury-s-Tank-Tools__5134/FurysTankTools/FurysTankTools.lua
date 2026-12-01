@@ -16,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "1.0.7"
+TT.version = "1.0.12"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -42,6 +42,7 @@ local defaults = {
     meterWatchBar = false,     -- also call regen stopped when the bar isn't filling
     meterHide = {},            -- lines turned off one by one (key = true), inside the parts that are on
     meterCombatOnly = false,   -- hide the meter outside combat
+    meterTankOnly = false,     -- show the meter only while your group role is Tank
     meterBg = true,            -- dark background behind the meter
     meterScale = 100,
     meterX = 0, meterY = 200,  -- offset from the middle of the screen
@@ -59,6 +60,8 @@ local defaults = {
     miniHide = {},             -- mini box lines turned off one by one (key = true)
     miniDebuffs = false,       -- debuff uptimes on your target in the mini box
     miniCombatOnly = false,    -- hide it outside combat
+    miniBossOnly = false,      -- with miniCombatOnly: only in boss fights
+    miniTankOnly = false,      -- show it only while your group role is Tank
     miniMissed = false,        -- the missed-blocks line in the mini box
 
     -- After a fight (for the meter and the mini box when they show only in combat)
@@ -89,9 +92,94 @@ local defaults = {
 }
 
 local sv
+-- The saved file's main table: the settings every character shares. A character that picked
+-- "This character only" has its own copy in shared.charSettings[character id], and sv is that
+-- copy; otherwise sv is this table.
+local shared
 
 function TT.SV()
     return sv
+end
+
+------------------------------------------------------------------------------
+-- All characters or this character only. The choice is made per character. A change reloads the
+-- UI (after a confirm pop-up), so every part of the addon picks up the other settings.
+------------------------------------------------------------------------------
+-- Keys that are not settings: the per-character copies themselves, the saved-file version, and
+-- "moving" (never saved on purpose).
+local NOT_COPIED = { charSettings = true, version = true, dataVersion = true, moving = true }
+
+local function DeepCopy(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for key, inner in pairs(value) do copy[key] = DeepCopy(inner) end
+    return copy
+end
+
+-- A copy of every setting in `source` (places, switches, saved fights, everything).
+local function CopySettings(source)
+    local copy = {}
+    for key, value in pairs(source) do
+        if not NOT_COPIED[key] then copy[key] = DeepCopy(value) end
+    end
+    return copy
+end
+
+function TT.IsPerCharacter()
+    return sv ~= shared
+end
+
+local function RefreshSettingsPanel()
+    CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", TT.settingsPanel)
+end
+
+-- perChar true: this character gets its own copy, starting from the shared settings.
+-- perChar false: this character goes back to the shared settings; its own copy is removed.
+function TT.SetPerCharacter(perChar)
+    if perChar == nil or perChar == TT.IsPerCharacter() then
+        RefreshSettingsPanel()
+        return
+    end
+    local id = GetCurrentCharacterId()
+    if perChar then
+        TT.Theme.Confirm("This character only",
+            "This character gets its own Tank Tools settings. They start as a copy of the settings all your characters share now (places, switches and saved fights), and changes here won't touch your other characters.\n\nThe UI reloads to switch.",
+            "Switch and reload",
+            function()
+                shared.charSettings = shared.charSettings or {}
+                shared.charSettings[id] = CopySettings(shared)
+                ReloadUI("ingame")
+            end,
+            RefreshSettingsPanel)
+    else
+        TT.Theme.Confirm("All characters",
+            "This character goes back to the settings all your characters share. Its own settings (places, switches and saved fights) are removed. To keep them for every character, cancel and use \"Copy to all characters\" first.\n\nThe UI reloads to switch.",
+            "Switch and reload",
+            function()
+                if shared.charSettings then
+                    shared.charSettings[id] = nil
+                    if next(shared.charSettings) == nil then shared.charSettings = nil end
+                end
+                ReloadUI("ingame")
+            end,
+            RefreshSettingsPanel)
+    end
+end
+
+-- This character's own settings become the shared settings too. Characters on the shared
+-- settings get them at their next login or reload; characters with their own keep theirs.
+function TT.CopyToAllCharacters()
+    if not TT.IsPerCharacter() then return end
+    TT.Theme.Confirm("Copy to all characters",
+        "Your characters that use the shared settings get this character's settings (places, switches and saved fights) at their next login or reload. Their current shared settings are replaced. Characters with their own settings keep theirs, and this character keeps its own.",
+        "Copy",
+        function()
+            for key in pairs(shared) do
+                if not NOT_COPIED[key] and sv[key] == nil then shared[key] = nil end
+            end
+            for key, value in pairs(CopySettings(sv)) do shared[key] = value end
+            TT.Msg("Copied. Your characters on the shared settings get these at their next login or reload.")
+        end)
 end
 
 function TT.Msg(text)
@@ -196,7 +284,10 @@ end
 -- Start here: the one window of this addon. Its title carries the version and its gear opens
 -- the settings.
 ------------------------------------------------------------------------------
-local START_INTRO = "Tools for tanks. Everything starts turned off: the addon does nothing until you turn a feature on in the settings (the gear at the top right of this page). Type /ftank for the tank page."
+local START_INTRO = "Tools for tanks. Everything starts turned off: the addon does nothing until you turn a feature on in the settings (the gear at the top right of this page). Type /ftank for the tank page. New here? The Video tutorial button at the top shows how everything works."
+
+-- 1.0.12: the intro video, opened from the Video tutorial button in this page's title row.
+local VIDEO_URL = "https://youtube.com/live/JoKIYP2f_t8"
 
 local START_SECTIONS = {
     { title = "1. Turn on what you want",
@@ -204,6 +295,7 @@ local START_SECTIONS = {
           "Click the gear at the top right, or open Settings > Addons > Fury's Tank Tools.",
           "Each feature has its own switch, and each switch has a hover tip that says what it does.",
           "To place the crosshair icon, the meter and the taunt list, turn on \"Move them\" in the settings (or type /ftank move), drag them, then turn it off again.",
+          "Settings are shared by all your characters at first. Under \"Characters\" at the top of the settings you can give one character its own settings instead; it starts with a copy of the shared ones.",
       } },
     { title = "2. Crosshair warning",
       lines = {
@@ -238,7 +330,7 @@ local START_SECTIONS = {
           "A small box of its own with live numbers about the fight you are in (the meter shows your stats; this box shows the fight): how long the fight has gone on, taunt uptime (all the mobs you taunted together), how much of the fight you held block, your average health, stamina and magicka (and how long each was under 25%), damage taken and healing in (this fight, and per second over the last 5 seconds), what the damage would have been with only your resistances (no block, Protection, champion stars or shields) and how much your active mitigation saved, damage your shields soaked up, how many enemy hits you blocked of all the hits on you, and the biggest hit.",
           "Two optional lines: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; from anyone in your group) and missed blocks.",
           "The numbers start over when a new fight starts, and the last fight's numbers stay until then. Hover a line for what it means.",
-          "Turn it on under Mini box in the settings; place it with Move them. Under \"Mini box lines\" you can turn each line on or off.",
+          "Turn it on under Mini box in the settings; place it with Move them. Under \"Mini box lines\" you can turn each line on or off. It can show only in combat (or only in boss fights), or only while your group role is Tank.",
           "When the meter or the mini box shows only in combat, \"After a fight\" in the settings can keep them up for a few minutes after the fight, or until you close them with the small X above them (press the mouse-cursor key to click it), /ftank close or its key. A new fight always brings them back.",
       } },
     { title = "6. Missed blocks",
@@ -288,8 +380,18 @@ function TT.ShowStart()
         startReady = true
         T.SetTitle(win, TT.title, TT.version)
         local gear = T.Gear(win, win:GetNamedChild("Close"), TT.OpenSettings, "Settings: turn features on and off (also /ftank settings)")
+        -- 1.0.12: Video tutorial, right after the title and its version (where Start here sits
+        -- in other windows), so the title bar icons start past it.
+        local video = WINDOW_MANAGER:CreateControlFromVirtual("FurysTankTools_StartHereVideo", win, "ZO_DefaultButton")
+        video:SetDimensions(130, 28)
+        video:SetAnchor(LEFT, win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
+        video:SetDrawLayer(DL_CONTROLS)
+        video:SetDrawLevel(1)
+        video:SetText("Video tutorial")
+        video:SetHandler("OnClicked", function() RequestOpenUnsafeURL(VIDEO_URL) end)
+        T.Tip(video, "Opens the video tutorial on YouTube in your web browser. The game asks first.")
         -- The other Fury addons, one click each, in the title bar (Theme.lua).
-        T.TitleIcons(win, gear)
+        T.TitleIcons(win, gear, video)
     end
 end
 
@@ -367,7 +469,12 @@ local function OnAddOnLoaded(_, name)
     if name ~= TT.name then return end
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_ADD_ON_LOADED)
 
-    sv = TT.Theme.SavedVars("FurysTankTools_SV")
+    shared = TT.Theme.SavedVars("FurysTankTools_SV")
+    sv = shared
+    -- A character that picked "This character only" uses its own copy. Nobody has one until
+    -- they pick it, so existing settings stay exactly as they were.
+    local own = shared.charSettings and shared.charSettings[GetCurrentCharacterId()]
+    if own then sv = own end
     for key, value in pairs(defaults) do
         if sv[key] == nil then sv[key] = value end
     end

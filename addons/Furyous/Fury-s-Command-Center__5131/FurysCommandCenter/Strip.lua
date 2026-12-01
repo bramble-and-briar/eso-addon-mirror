@@ -1,7 +1,9 @@
 -- The strip: a small bar you can drag anywhere, as a row or a column.
---   [grip] [Command Center] [one button per Fury addon] | [one tile per thing worth knowing]
--- Left-click opens, right-click gives a menu, the hover text says what each one is. Tiles show a
--- number; a tile with nothing to show goes dim (or away, if the player asked). Hidden in combat.
+--   [grip] [Command Center] | [each Fury addon, by name: its tiles, or a plain button if none show]
+-- A tile is also its addon's launcher: left-click opens the addon at what the tile counts,
+-- right-click opens the addon's settings, Shift+click gives a menu. Plain buttons work the same.
+-- Tiles show a number; a tile with nothing to show goes dim (or away, if the player asked).
+-- Hidden in combat.
 
 local CC = FurysCommandCenter
 local T = CC.Theme
@@ -12,6 +14,7 @@ local DIVIDER = 7
 local COUNT_EVERY = 3000   -- ms between counts while the strip shows
 local FALLBACK_GLYPH = "EsoUI/Art/MainMenu/menuBar_collections_up.dds"
 local LEVEL_COLOR = { bad = T.BAD, warn = T.WARN, good = T.GOOD }
+local VIOLET = "|c" .. T.VIOLET:ToHex()   -- the addon's name at the top of a hover text
 
 local strip, grip, divider, fragment
 local buttons = {}     -- key -> button control, made once and reused
@@ -110,19 +113,33 @@ local function HomeButton()
         if mouse == MOUSE_BUTTON_INDEX_RIGHT then HomeMenu(self) else CC.ToggleView() end
     end)
     button:SetHandler("OnMouseEnter", function(self)
-        ShowTip(self, "Fury's Command Center\nLeft-click: open it. Right-click: the strip's options.\nDrag the violet line to move the strip.")
+        ShowTip(self, VIOLET .. "Fury's Command Center|r\nLeft-click: open it. Right-click: the strip's options.\nDrag the violet line to move the strip.")
     end)
     button:SetHandler("OnMouseExit", HideTip)
     return button
 end
 
+-- What a click does on an addon's icon (a tile or a plain button): Shift+click (either button)
+-- gives the menu, right-click opens the addon's settings (the menu when it has none), left-click
+-- opens.
+local function ClickHint(entry)
+    if entry and entry.settings then return "Left-click: open. Right-click: settings. Shift+click: more." end
+    return "Left-click: open. Right-click or Shift+click: more."
+end
+
 local function AddonButton(entry)
     local button = Button("addon:" .. entry.name, entry.glyph or FALLBACK_GLYPH)
     button:SetHandler("OnClicked", function(self, mouse)
-        if mouse == MOUSE_BUTTON_INDEX_RIGHT then AddonMenu(self, entry) else entry.open() end
+        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and not entry.settings) then
+            AddonMenu(self, entry)
+        elseif mouse == MOUSE_BUTTON_INDEX_RIGHT then
+            entry.settings()
+        else
+            entry.open()
+        end
     end)
     button:SetHandler("OnMouseEnter", function(self)
-        ShowTip(self, entry.name .. "\nLeft-click: open. Right-click: more.")
+        ShowTip(self, VIOLET .. entry.name .. "|r\n" .. ClickHint(entry))
     end)
     button:SetHandler("OnMouseExit", HideTip)
     return button
@@ -134,15 +151,24 @@ local function TileButton(tile)
     local button = Button("tile:" .. tile.id, glyph)
     button.furyTile = tile
     button:SetHandler("OnClicked", function(self, mouse)
-        if mouse == MOUSE_BUTTON_INDEX_RIGHT then TileMenu(self, tile) else CC.OpenTile(tile) end
+        local owner = CC.addons[tile.addon]
+        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and not (owner and owner.settings)) then
+            TileMenu(self, tile)
+        elseif mouse == MOUSE_BUTTON_INDEX_RIGHT then
+            owner.settings()
+        else
+            CC.OpenTile(tile)
+        end
     end)
     button:SetHandler("OnMouseEnter", function(self)
+        -- the addon's name and the clicks on top, so a long tip can't bury them
         local n = CC.CountOf(tile)
-        local lines = { tile.name .. ": " .. n }
+        local lines = {}
+        if entry then lines[#lines + 1] = VIOLET .. entry.name .. "|r" end
+        lines[#lines + 1] = T.VERSION_COLOR .. ClickHint(entry) .. "|r"
+        lines[#lines + 1] = tile.name .. ": " .. n
         local tip = CC.TileTip(tile)
         if tip and tip ~= "" then lines[#lines + 1] = tip end
-        if entry then lines[#lines + 1] = T.VERSION_COLOR .. entry.name .. "|r" end
-        lines[#lines + 1] = "Left-click: open. Right-click: more."
         ShowTip(self, table.concat(lines, "\n"))
     end)
     button:SetHandler("OnMouseExit", HideTip)
@@ -224,18 +250,17 @@ Layout = function()
     shownList = {}
 
     shownList[1] = HomeButton()
-    if CC.saved.launchers then
-        for _, entry in ipairs(CC.AddonList()) do
-            if CC.LauncherOn(entry) then shownList[#shownList + 1] = AddonButton(entry) end
-        end
-    end
-    local firstTile = #shownList + 1
-    for _, tile in ipairs(CC.TileList()) do
-        if CC.TileOn(tile) and CC.addons[tile.addon] then
-            if not CC.saved.quiet or CC.CountOf(tile) > 0 then
+    local firstTile = 2
+    -- each addon by name: its tiles on the strip, which are its way in, or else its plain button
+    for _, entry in ipairs(CC.AddonList()) do
+        local any = false
+        for _, tile in ipairs(CC.TileList(entry.name)) do
+            if CC.TileOn(tile) and (not CC.saved.quiet or CC.CountOf(tile) > 0) then
                 shownList[#shownList + 1] = TileButton(tile)
+                any = true
             end
         end
+        if not any and CC.LauncherOn(entry) then shownList[#shownList + 1] = AddonButton(entry) end
     end
     local hasTiles = #shownList >= firstTile
 

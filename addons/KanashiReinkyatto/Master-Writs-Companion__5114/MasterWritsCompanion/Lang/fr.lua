@@ -1,18 +1,16 @@
-local MWC = MasterWritsCompanion
+local MasterWritsCompanion = MasterWritsCompanion
 -- MasterWrits Companion: French. Loaded after Lang/en.lua: anything not set here stays English.
 -- Machine-made first draft: corrections are welcome (ESOUI comments). Keep every %s, %d and %% in order.
-local L = MWC.L
+local L = MasterWritsCompanion.L
 L.IMPERIAL_NPC = "Selvari Abello"
 
--- Game texts the addon recognises ---------------------------------------------------------------------------
+-- Game texts the addon recognises
 -- "Fabriquez une hache en cuprite; Qualité : Épique; ..." -> "hache en cuprite"
 L.GEAR_NAME_PATTERN = "Fabriquez %S+ (.-)[;\n]"
 -- The game writes "avec" also as "d’avec" ("une puissance du essence d’avec les propriétés...").
 L.ALCHEMY_NAME_PATTERN = "Fabriquez %S+ (.-) %S*avec "
-L.IMPORT_FILLER_WORDS = "consommer pour débuter la quête fabriquez un une des avec les propriétés suivantes qualité trait ensemble style et progression"
-L.POISON_WORD = "poison"
 
--- Common ------------------------------------------------------------------------------------------------------
+-- Common
 L.BINDING_TOGGLE = "Afficher/masquer la fenêtre"
 
 L.CRAFT = {
@@ -57,7 +55,6 @@ L.PROBLEM_ONLY_KEPT_REAGENTS = "seuls des matériaux conservés le permettent"
 L.PROBLEM_NO_EXACT_POTION = "aucun réactif ne donne exactement cette potion"
 L.PROBLEM_UNKNOWN_GLYPH = "glyphe inconnu"
 L.PROBLEM_UNKNOWN_GLYPH_LEVEL = "niveau ou qualité du glyphe inconnu"
-L.PROBLEM_NO_PREVIEW = "l'atelier n'affiche aucun aperçu"
 L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT = "vos réactifs ne donnent pas %s sans les matériaux conservés"
 L.PROBLEM_WRONG_GLYPH = "l'atelier fabriquerait %s, pas le glyphe de la commande"
 L.PROBLEM_SET_NOT_AVAILABLE = "ensemble indisponible à cet atelier"
@@ -80,14 +77,14 @@ L.PROBLEM_NOT_ENOUGH = "pas assez de %s : %d requis, %d possédés"
 L.PROBLEM_ITEM_NOT_IN_BAG = "l'objet fabriqué est introuvable dans le sac"
 L.PROBLEM_IMPROVEMENT_NOT_SHOWN = "l'amélioration n'apparaît pas sur l'objet"
 
--- Operations --------------------------------------------------------------------------------------------------
+-- Operations
 L.ACTIVITY_CRAFTING = "Fabrication"
 L.ACTIVITY_MOVING = "Transfert"
 L.ACTIVITY_OPENING = "Ouverture"
 L.ACTIVITY_STARTING_QUESTS = "Lancement des quêtes"
 L.ALREADY_RUNNING = "%s est encore en cours. Arrêtez-le d'abord."
 
--- Crafting ----------------------------------------------------------------------------------------------------
+-- Crafting
 L.IN_BAG_OR_CRAFT_BAG = "%s (sac ou sac d'artisanat)"
 L.MORE_CRAFTS = "%s (%d de plus)"
 L.STOPPED_RUN_LIMIT = "Arrêt à la limite de la série. Reste à fabriquer : %s. Relancez Fabriquer."
@@ -109,7 +106,7 @@ L.OPEN_STATION_FIRST = "Ouvrez d'abord un atelier d'artisanat."
 L.NOTHING_TO_CRAFT = "Rien à fabriquer ici."
 L.CRAFTING_STOPPED = "Fabrication arrêtée."
 
--- Bank --------------------------------------------------------------------------------------------------------
+-- Bank
 L.MOVED_WRITS = "%d commandes transférées"
 L.MOVED_ITEMS = " et %d objets en %d piles"
 L.MOVED_SUMMARY = "%s. Places libres du sac : %d → %d."
@@ -131,7 +128,7 @@ L.NO_MARKED_IN_BAG = "Aucune commande ignorée dans le sac."
 L.NO_RECIPE_ITEMS_IN_BAG = "Aucune commande ni objet fabriqué de ces recettes dans le sac."
 L.NO_LEFTOVERS = "Aucun objet fabriqué en trop dans le sac."
 
--- Sealed writs ------------------------------------------------------------------------------------------------
+-- Sealed writs
 L.OPENED_COUNT = "%s %d ouvertes."
 L.DONE = "Terminé."
 L.BAG_IS_FULL = "Le sac est plein."
@@ -143,7 +140,7 @@ L.CANT_OPEN_NOW = "Impossible d'ouvrir des conteneurs maintenant : quittez le co
 L.NOTHING_TO_OPEN = "Rien à ouvrir : rien de sélectionné, aucune commande scellée dans le sac ou aucune place libre."
 L.OPENING_STOPPED = "Ouverture arrêtée."
 
--- Turning in --------------------------------------------------------------------------------------------------
+-- Turning in
 L.DOLGUBON_CONFLICT = "Dolgubon's Lazy Writ Crafter (son acceptation / rendu automatique)"
 L.TURN_OFF = "Désactivez : %s."
 L.OPEN_ITS_SETTINGS = "[Ouvrir ses réglages]"
@@ -161,7 +158,7 @@ L.STOPPED = "Arrêté."
 L.NO_HANDIN_OPTION = "Aucune option de rendu reconnue. Choisissez-la vous-même."
 L.UNKNOWN_MEDIATOR = "Si c'est le médiateur des maîtres artisans, rendez-lui une commande vous-même : la Livraison auto fonctionnera ensuite avec ce PNJ."
 
--- Main window -------------------------------------------------------------------------------------------------
+-- Main window
 L.CHECK_BAG = "Sac"
 L.CHECK_BANK = "Banque"
 L.CHECK_SKIPPED = "Ignorées"
@@ -221,7 +218,6 @@ L.SEALED_SUMMARY = "%d à ouvrir  ·  %d dans le sac  ·  %d en banque  ·  %s"
 L.TOOLTIP_SET = "Ensemble : "
 L.TOOLTIP_STYLE = "Style : "
 L.TOOLTIP_TRAIT = "Trait : "
-L.TOOLTIP_ALCHEMY_UNCHECKED = "les réactifs pour ce nom ne sont pas encore vérifiés : ouvrez un atelier d'alchimie et la liste des matériaux sera confirmée"
 L.TOOLTIP_SPENDS_KEPT = "utilise du conservé : "
 L.STATE_ACTIVE = "quête active : rendez-la au médiateur des maîtres artisans"
 L.STATE_COMPLETED = "rendue pendant cette session"
@@ -236,7 +232,7 @@ L.BAR_READY_TURNED = "Prêtes %d + rendues %d / %d"
 L.BAR_READY = "Prêtes %d / %d  ·  %d%%"
 L.BAR_CLICK_DISMISS = " (cliquez pour masquer)"
 
-L.TTC_MISSING = "TTC introuvable : pas de prix."
+L.PRICE_MISSING = "Aucun addon de prix (%s) : pas de prix." -- the price addons' short names
 L.KEPT = "Conservé"
 L.MATERIALS_COST = "%s %s po  ·  tous les matériaux %s po"
 L.MATERIALS_MISSING = "  ·  %d manquants"
@@ -245,7 +241,8 @@ L.COLUMN_CRAFT = "Artisanat"
 L.COLUMN_MATERIAL = "Matériau"
 L.COLUMN_NEED = "Requis"
 L.COLUMN_HAVE = "Possédé"
-L.COLUMN_TTC_PRICE = "Prix TTC"
+L.COLUMN_PRICE = "Prix"
+L.COLUMN_PRICE_OF = "Prix %s"
 L.COLUMN_TOTAL = "Total"
 L.COLUMN_USED_TOTAL = "Utilisé / total"
 L.COLUMN_LEFT = "Restant"
@@ -310,7 +307,7 @@ L.STEP_EVENT_DELIVER = "Quête festive prête (%s) : rendez-la à une caisse de 
 L.STEP_EVENT_DELIVER_IMPERIAL = "Quête festive prête (%s) : rendez-la à %s (tente de la Nouvelle vie, au sud de Vendeaume)."
 L.STEP_EVENT_CRAFT = "Quête festive active (%s) : fabriquez d'abord son objet."
 L.STEP_EVENT_READY_AUTO = "Commande festive prête : %s, sa quête se lance ensuite."
-L.STEP_EVENT_READY = "Commande festive prête : %s. Utilisez-la, ou activez la Livraison auto."
+L.STEP_EVENT_READY = "Commande festive prête : %s. Appuyez sur Lancer quêtes, ou activez la Livraison auto."
 L.SHORT_EVENT_STARTING = "Lancement"
 L.SHORT_EVENT_DELIVER = "Caisse de commandes"
 L.SHORT_EVENT_CRAFT = "Fabriquer l'objet"
@@ -325,11 +322,23 @@ L.SHORT_CRAFT_REST = "Fabriquer le reste"
 L.SHORT_ALL_TURNED_IN = "Tout rendu"
 
 L.FEEDBACK = "Avis"
-L.FEEDBACK_MAIL = "Écrire aux auteurs (courrier en jeu)"
-L.FEEDBACK_ESOUI = "Commentaires sur ESOUI"
+
+-- Settings window.
+L.SETTINGS = "Paramètres"
+L.SETTINGS_PRICE = "Source des prix"
+L.SETTINGS_PRICE_HINT = "Les prix des matériaux, les coûts et l'or par assignat viennent de cet addon."
+L.SETTINGS_PRICE_NONE = "Aucun addon de prix installé"
+L.SETTINGS_PRICE_SUPPORTED = "Pris en charge : %s." -- the price addons' names
+L.SETTINGS_FEEDBACK_HINT = "Idées, suggestions et rapports de bugs bienvenus : écrivez-nous en jeu (serveur EU) ou laissez un commentaire sur ESOUI."
+L.SETTINGS_PRICE_AUTO = "Auto"
+L.SETTINGS_PRICE_AUTO_OF = "Auto : %s" -- the addon Auto uses
+L.SETTINGS_PRICE_AUTO_HINT = "Auto prend le premier installé dans cet ordre : %s." -- the order: "TTC > ESO-Hub > ..."
+L.BUTTON_FEEDBACK_MAIL = "Écrire en jeu"
+L.BUTTON_FEEDBACK_ESOUI = "Ouvrir sur ESOUI"
+L.FEEDBACK_MAIL_EU_ONLY = "Le courrier en jeu ne nous parvient que sur le serveur EU."
 
 L.KEEP_HINT = "Les commandes avec des matériaux cochés sont surlignées et non fabriquées. Toutes les retirer : Retirer conservés."
-L.KEEP_HEADER = { On = "Actif", Name = "Objet", Detail = "Trait/Style", Kind = "Type", QualityText = "Qualité", Price = "Prix TTC" }
+L.KEEP_HEADER = { On = "Actif", Name = "Objet", Detail = "Trait/Style", Kind = "Type", QualityText = "Qualité", Price = "Prix" }
 
 L.SKILL_NOT_MAXED = " [compétence pas au max]"
 L.IMPROVEMENT_NOT_MAXED = " [amélioration pas au max]"

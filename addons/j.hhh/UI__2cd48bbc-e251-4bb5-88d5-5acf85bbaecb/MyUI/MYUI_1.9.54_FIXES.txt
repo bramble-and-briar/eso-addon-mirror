@@ -1,0 +1,1 @@
+1.9.54: Refresh Bandits targetframe on reticleover death-state changes while ESO still exposes that corpse as reticleover. Show DEAD instead of ONE HITTER upon death; no lingering after-target frame. All other behavior remains from 1.9.53.

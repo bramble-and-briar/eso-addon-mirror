@@ -1,7 +1,7 @@
 -- Lethal PVP Insights - automatic encounter log capture
 --
 -- Gear and skill bars of group members are written to Encounter.log (PLAYER_INFO lines) when
--- combat starts. The addon cannot read the log, so it *predicts* when it has enough:
+-- combat starts. Each member is captured once per game day. The addon cannot read the log, so it *predicts* when it has enough:
 --   1. You're grouped in a PvP area and some online members have no gear data -> log ON.
 --   2. Each time you enter combat while it's on, every member who still needs data and is in
 --      group support range counts as "covered" (their PLAYER_INFO was written).
@@ -56,7 +56,7 @@ local function count(t) local n = 0; for _ in pairs(t) do n = n + 1 end; return 
 -- Who still needs data
 ---------------------------------------------------------------------------
 function LA:NeedsData(acct)
-    if not acct or PDI.Import:Has(acct) then return false end
+    if not acct or PDI.Import:HasToday(acct) then return false end
     local t = coverage()[acct]
     return not (t and PDI.Now() - t < COVERAGE_RETRY_SEC)
 end
@@ -461,7 +461,7 @@ function LA:Init()
     PDI.sv.logCoverage = PDI.sv.logCoverage or {}
     -- forget coverage for players whose data has been imported, and stale entries
     for acct, t in pairs(coverage()) do
-        if PDI.Import:Has(acct) or PDI.Now() - t > COVERAGE_RETRY_SEC then coverage()[acct] = nil end
+        if PDI.Import:HasToday(acct) or PDI.Now() - t > COVERAGE_RETRY_SEC then coverage()[acct] = nil end
     end
     if settings().autoLog == "always" then settings().autoLog = "auto" end
     -- LPI's own capture still running after /reloadui: take it back, so it is switched off as planned.
@@ -483,7 +483,7 @@ function LA:Init()
     if ESO_Dialogs then
         ESO_Dialogs["PVPDI_ENCOUNTER_LOG"] = {
             title = { text = "Lethal PVP Insights" },
-            mainText = { text = "You're grouped and <<1>> member(s) have no gear or skill-bar data yet.\n\n" ..
+            mainText = { text = "You're grouped and <<1>> member(s) have no gear or skill-bar data from today yet.\n\n" ..
                 "Turn on the encounter log until their gear has been captured?" },
             buttons = {
                 { text = "Turn on", callback = function() LA:Enable("auto") end },

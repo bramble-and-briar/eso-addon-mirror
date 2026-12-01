@@ -234,18 +234,19 @@ function A:Initialize()
     end
     for i,bag in ipairs({BAG_BACKPACK,BAG_BANK,BAG_SUBSCRIBER_BANK}) do
         local name='ALTHarvestItemsSurveyBag'..i
-        EVENT_MANAGER:RegisterForEvent(name,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function(_,changedBag,slot)
+        local bankBag=bag~=BAG_BACKPACK
+        EVENT_MANAGER:RegisterForEvent(name,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function(_,_,slot)
             if slot~=nil then
-                local previous=self.surveyBagSlots and self.surveyBagSlots[changedBag] and self.surveyBagSlots[changedBag][slot]
+                local previous=self.surveyBagSlots and self.surveyBagSlots[bag] and self.surveyBagSlots[bag][slot]
                 if not previous then
-                    local link=GetItemLink(changedBag,slot); local id=GetItemLinkItemId(link)
+                    local link=GetItemLink(bag,slot); local id=GetItemLinkItemId(link)
                     local report=false
                     for _,spec in ipairs(specs) do if id==spec.closed then report=true; break end end
                     if not report then local _,special=GetItemLinkItemType(link); report=special==SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT end
                     if not report then return end
                 end
             end
-            if changedBag~=BAG_BACKPACK and bankOpen() then self:UpdateSurveyStock() else self:QueueSurveyScan() end
+            if bankBag and bankOpen() then self:UpdateSurveyStock() else self:QueueSurveyScan() end
         end)
         EVENT_MANAGER:AddFilterForEvent(name,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,bag)
     end

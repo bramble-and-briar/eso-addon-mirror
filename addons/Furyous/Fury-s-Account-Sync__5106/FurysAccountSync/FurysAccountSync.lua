@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "1.0.0",
+    version     = "1.0.1",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -1195,6 +1195,9 @@ local function OnFirstActivation()
             AS.Msg("Type /fas to see the setup steps. Nothing is copied until you say so.")
         end
     end
+
+    -- Accounts that copied before 1.0.1: remember what they copied (once).
+    AS.SeedCopies()
 
     -- This login is the UI reload that followed a copy or an undo: say how it went.
     local reloaded = rec.reloaded

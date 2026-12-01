@@ -1,5 +1,13 @@
 # LiveBuffUptime2 - Konsolenfassung mit eingebauter LibCombat
 
+2.4.18: Zwei globale Einstellungen fuer Skill-Schaden (wirksam ab dem naechsten Kampf):
+- Skill-Schaden berechnen: deaktiviert eigene Skill-Aggregate; Buffs/Debuffs bleiben aktiv.
+- Skill-Schaden nur fuer Bosse: speichert nur Skill-Schaden an von ESO/LibCombat
+  erkannten Bossen; die Sammelansicht heisst Alle Bosse. Keine Einstufung anhand
+  von Lebenspunkten. Boss-Erkennung erfolgt vor dem abschliessenden Filter, damit
+  fruehe Treffer erhalten bleiben. Zeitfenster und CMX-Berechnung bleiben gleich.
+Bestehende Berichte bleiben unveraendert. LibCombat bleibt fuer Uptime aktiv.
+
 2.4.17: Eingebaute LibCombat auf Version 89 aktualisiert, gleicher Kern wie
 SimpleGroupDPS 2.0.8 (Upstream 80817e6), unter eigener Kennung. LibCombat liefert
 Schaden, Heilung, Effekte, Kampfstart und Abschluss. LiveBuffUptime2 verarbeitet

@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Azzaxtor/Imperial-Price__5143",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Azzaxtor",
+  "canonical_id": "esoui:5143",
+  "category_id": "94",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5143",
+  "deleted": false,
+  "directories": [
+    "ImperialPrice"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5143/",
+  "fingerprint": "b9ac081ef69af0449538262fcc48606dfb4535e5e7506f603d6154ad778a7d54",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18978.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5143",
+  "source_url": "https://www.esoui.com/downloads/info5143-ImperialPrice.html",
+  "stats": {
+    "downloads": 18,
+    "favorites": 0,
+    "monthly_downloads": 10
+  },
+  "title": "Imperial Price",
+  "updated_at": 1796052509000,
+  "version": "1.0.0"
+}

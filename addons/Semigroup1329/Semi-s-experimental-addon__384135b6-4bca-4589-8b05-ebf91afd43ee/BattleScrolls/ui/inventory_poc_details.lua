@@ -19,8 +19,9 @@ details.REASONS = {
     valuablePlan = BATTLESCROLLS_IPOC_REASON_VALUABLE_PLAN, duplicate = BATTLESCROLLS_IPOC_REASON_DUPLICATE,
     sale = BATTLESCROLLS_IPOC_REASON_SALE,
     collection = BATTLESCROLLS_IPOC_REASON_COLLECTION, crafted = BATTLESCROLLS_IPOC_REASON_CRAFTED,
-    -- ESO's own "Cannot Sell" label, localized by the game.
+    -- ESO's own "Cannot Sell" and "Furnishing" labels, localized by the game.
     unsellable = _G['SI_ITEMSELLINFORMATION' .. ITEM_SELL_INFORMATION_CANNOT_SELL],
+    furnishing = _G['SI_ITEMTYPE' .. ITEMTYPE_FURNISHING],
 }
 
 ---@param lines string[]

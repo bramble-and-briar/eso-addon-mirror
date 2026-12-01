@@ -606,6 +606,12 @@ local function splitListing(search, quantity, reserved)
     end):Timeout(5000)
 end
 
+-- FIXME: Let the policy answer "would this item wait for a guild price if it had
+-- none?" instead of listing kinds here. This list has to name every policy branch
+-- that takes a cheap action when the price is missing (unpriced gear goes to
+-- deconstruction or a merchant), or a quoted item is never searched again and never
+-- relisted. Furnishings briefly needed an entry here when unpriced ones were kept.
+
 ---A new visit rechecks previously quoted stock, including discounted leftovers.
 ---@param item InventoryPocItem
 ---@return InventoryPocDecision

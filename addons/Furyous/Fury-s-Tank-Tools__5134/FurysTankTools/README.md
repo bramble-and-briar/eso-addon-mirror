@@ -4,6 +4,8 @@ This addon's code was written with the assistance of an AI coding assistant (Cla
 
 Requires: LibAddonMenu-2.0. In Minion, search for LibAddonMenu-2.0 (Minion 3 does not install libraries for you).
 
+**Video tutorial:** new to Tank Tools? See how everything works in my video. [Watch it on YouTube](https://youtube.com/live/JoKIYP2f_t8).
+
 Tools for tanks. Everything starts turned off.
 
 - Tank page: your mitigation with the gear you wear now, not blocking and blocking, what a 100,000 hit becomes, the caps (33,100 resistance, 90% block), effective health, block sustain, your defensive buffs, the debuffs on your last target, a summary of your last fight, and a gear compare.
@@ -15,6 +17,7 @@ Tools for tanks. Everything starts turned off.
 - Missed blocks: counts the big hits you took without blocking in a fight. You pick what counts as big, as a % of your max health.
 - Taunt list: one row per mob you taunted, with time left, taunt counter and immunity, and an optional sound (your pick of the game's sounds) when a taunt has 5 seconds left.
 - Tank meter: physical and spell resistance against the cap, block mitigation and cost, and stamina and magicka regen with a red "Stopped" when a regen is at 0.
+- Settings for all your characters or one: each character can use the shared settings or its own (starting as a copy of the shared ones).
 
 Type /ftank in game for the tank page, /ftank start for the Start here page.
 

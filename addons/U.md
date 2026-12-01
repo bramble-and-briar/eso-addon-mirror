@@ -11,6 +11,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [UESP Patreon Character Saver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Uesp/UESP-Patreon-Character-Saver__3190) | Uesp | PC / Mac | 0.11 |
 | [uespLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Uesp/uespLog__1257) | Uesp | PC / Mac | 3.31 |
 | [Uhryel's Ring of the Pale Order Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irniben/Uhryel-s-Ring-of-the-Pale-Order-Reminder__3255) | Irniben | PC / Mac | 1.1.0 |
+| [UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/UI__2cd48bbc-e251-4bb5-88d5-5acf85bbaecb) | j.hhh | Console | — |
 | [UI Tweaks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/UI-Tweaks__4524) | atharti | PC / Mac | 2.7 |
 | [UL LootLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ulceratio/UL-LootLog__2606) | Ulceratio | PC / Mac | 0.1.1 |
 | [Ultibomb](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ghostbane/Ultibomb__2163) | ghostbane | PC / Mac | 0.7.5 |

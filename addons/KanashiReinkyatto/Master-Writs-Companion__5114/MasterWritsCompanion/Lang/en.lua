@@ -1,13 +1,13 @@
-local MWC = MasterWritsCompanion
+local MasterWritsCompanion = MasterWritsCompanion
 -- MasterWrits Companion: English texts, and the default for every other client language.
 --
 -- Translating: copy this file to Lang/<language>.lua (de, fr, ru, es, jp, zh: the game's own language codes),
--- start it with "local L = MWC.L" instead of "local L = {}", drop the last line (MWC.L = L), and set only the
+-- start it with "local L = MasterWritsCompanion.L" instead of "local L = {}", drop the last line (MasterWritsCompanion.L = L), and set only the
 -- texts you translate, as L.KEY = "...". Anything left out stays English.
 -- %s, %d and %%: keep every one of them, in the same order. "\n" is a line break.
 local L = {}
 
--- Game texts the addon recognises (not shown) ------------------------------------------------------------
+-- Game texts the addon recognises (not shown)
 -- These must match the game's own texts in this client language. Most things are recognised by numbers, not
 -- texts; these are the few exceptions, and each has a fallback that works without them.
 
@@ -17,25 +17,14 @@ L.MEDIATORS = { "Rolis Hlaalu" }
 -- Imperial charity writs are handed in to this NPC, not at a writ crate (shown in the Next step).
 L.IMPERIAL_NPC = "Selvari Abello"
 
--- Charity holiday writ quests: how their names start, and a word telling the holiday (the default is New Life).
--- Fallback without them: any holiday quest is recognised by its data once its writ was seen in the bag.
-L.CHARITY_QUEST = {
-  prefix = "A Charitable Contribution",
-  kinds = { deepwinter = "Deep Winter", imperial = "Imperial" },
-  default = "newlife",
-}
 
 -- The item a writ asks for, read from the writ's text, for the list (a Lua pattern, one capture). Without a
 -- match, the text in the first parentheses, or else the task line (after a "Consume to start quest:" line) is shown.
 L.GEAR_NAME_PATTERN = "Craft an? (.-);"
 L.ALCHEMY_NAME_PATTERN = "Craft an? (.-) with"
 
--- Importing a quest started by hand compares its text with the writs' texts. Words that say nothing about the
--- task are left out, and the word that tells a poison from a potion.
-L.IMPORT_FILLER_WORDS = "consume to start quest craft a an with the following traits trait properties property quality set style progress and of"
-L.POISON_WORD = "poison"
 
--- Common ----------------------------------------------------------------------------------------------------
+-- Common
 L.BINDING_TOGGLE = "Toggle window"
 L.TOOLTIP_PREFIX = "MasterWrits: "
 
@@ -85,7 +74,6 @@ L.PROBLEM_ONLY_KEPT_REAGENTS = "only reagents from Keep materials make it"
 L.PROBLEM_NO_EXACT_POTION = "no reagents make exactly this potion"
 L.PROBLEM_UNKNOWN_GLYPH = "unknown glyph"
 L.PROBLEM_UNKNOWN_GLYPH_LEVEL = "unknown glyph level or quality"
-L.PROBLEM_NO_PREVIEW = "the station shows no result preview"
 L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT = "no reagents you have make %s without using Keep materials"
 L.PROBLEM_WRONG_GLYPH = "the station would make %s, not the writ's glyph"
 L.PROBLEM_SET_NOT_AVAILABLE = "set not available at this station"
@@ -108,14 +96,14 @@ L.PROBLEM_NOT_ENOUGH = "not enough %s: %d needed, %d owned"
 L.PROBLEM_ITEM_NOT_IN_BAG = "the crafted item was not found in the bag"
 L.PROBLEM_IMPROVEMENT_NOT_SHOWN = "the improvement didn't show on the item"
 
--- Operations (progress bar labels) ----------------------------------------------------------------------------
+-- Operations (progress bar labels)
 L.ACTIVITY_CRAFTING = "Crafting"
 L.ACTIVITY_MOVING = "Moving"
 L.ACTIVITY_OPENING = "Opening"
 L.ACTIVITY_STARTING_QUESTS = "Starting quests"
 L.ALREADY_RUNNING = "%s is still running. Stop it first."
 
--- Crafting ----------------------------------------------------------------------------------------------------
+-- Crafting
 L.IN_BAG_OR_CRAFT_BAG = "%s (bag or craft bag)"
 L.MORE_CRAFTS = "%s (%d more)"
 L.STOPPED_RUN_LIMIT = "Stopped at the run's limit. Still to craft: %s. Craft again."
@@ -138,7 +126,7 @@ L.OPEN_STATION_FIRST = "Open a crafting station first."
 L.NOTHING_TO_CRAFT = "Nothing to craft here."
 L.CRAFTING_STOPPED = "Crafting stopped."
 
--- Bank ----------------------------------------------------------------------------------------------------------
+-- Bank
 L.MOVED_WRITS = "Moved %d writs"
 L.MOVED_ITEMS = " and %d items in %d stacks"
 L.MOVED_SUMMARY = "%s. Bag free slots: %d → %d."
@@ -160,7 +148,7 @@ L.NO_MARKED_IN_BAG = "No skipped writs in the bag."
 L.NO_RECIPE_ITEMS_IN_BAG = "No writs or crafted items of these recipes in the bag."
 L.NO_LEFTOVERS = "No leftover crafted items in the bag."
 
--- Sealed writs ----------------------------------------------------------------------------------------------------
+-- Sealed writs
 L.OPENED_COUNT = "%s Opened %d."
 L.DONE = "Done."
 L.BAG_IS_FULL = "Bag is full."
@@ -172,7 +160,7 @@ L.CANT_OPEN_NOW = "Can't open containers right now: leave combat, close the loot
 L.NOTHING_TO_OPEN = "Nothing to open: nothing selected, no sealed writs in the bag or no free slots."
 L.OPENING_STOPPED = "Opening stopped."
 
--- Turning in ------------------------------------------------------------------------------------------------------
+-- Turning in
 L.DOLGUBON_CONFLICT = "Dolgubon's Lazy Writ Crafter (its auto accept / turn in writs)"
 L.DOLGUBON_PATH = "Settings > Addons > Lazy Writ Crafter > Timesavers > Automatic complete"
 L.TURN_OFF = "Turn off: %s."
@@ -191,7 +179,7 @@ L.STOPPED = "Stopped."
 L.NO_HANDIN_OPTION = "No hand-in option recognized. Pick it yourself."
 L.UNKNOWN_MEDIATOR = "If this is the Mastercraft Mediator, hand in one writ here yourself: Autodelivery then works with this NPC."
 
--- Main window --------------------------------------------------------------------------------------------------
+-- Main window
 L.CHECK_BAG = "Bag"
 L.CHECK_BANK = "Bank"
 L.CHECK_SKIPPED = "Skipped"
@@ -253,7 +241,6 @@ L.SEALED_SUMMARY = "%d to open  ·  %d in bag  ·  %d in bank  ·  %s"
 L.TOOLTIP_SET = "Set: "
 L.TOOLTIP_STYLE = "Style: "
 L.TOOLTIP_TRAIT = "Trait: "
-L.TOOLTIP_ALCHEMY_UNCHECKED = "the reagents for this name aren't checked yet: open an alchemy station and the materials list will be confirmed"
 L.TOOLTIP_SPENDS_KEPT = "spends kept "
 L.STATE_ACTIVE = "quest active: hand it in at the Mastercraft Mediator"
 L.STATE_COMPLETED = "turned in this session"
@@ -270,7 +257,7 @@ L.BAR_READY = "Ready %d / %d  ·  %d%%"
 L.BAR_CLICK_DISMISS = " (click to dismiss)"
 
 -- Materials Used and Session totals.
-L.TTC_MISSING = "TTC not found: no prices."
+L.PRICE_MISSING = "No price addon (%s): no prices." -- the price addons' short names
 L.KEPT = "Kept"
 L.MATERIALS_COST = "%s %s g  ·  all materials %s g"
 L.MATERIALS_MISSING = "  ·  %d missing"
@@ -279,7 +266,8 @@ L.COLUMN_CRAFT = "Craft"
 L.COLUMN_MATERIAL = "Material"
 L.COLUMN_NEED = "Need"
 L.COLUMN_HAVE = "Have"
-L.COLUMN_TTC_PRICE = "TTC price"
+L.COLUMN_PRICE = "Price"
+L.COLUMN_PRICE_OF = "%s price"
 L.COLUMN_TOTAL = "Total"
 L.COLUMN_USED_TOTAL = "Used / total"
 L.COLUMN_LEFT = "Left"
@@ -347,7 +335,7 @@ L.STEP_EVENT_DELIVER = "Holiday quest ready (%s): hand it in at a writ crate (wh
 L.STEP_EVENT_DELIVER_IMPERIAL = "Holiday quest ready (%s): hand it in to %s (New Life Festival tent, south of Windhelm)."
 L.STEP_EVENT_CRAFT = "Holiday quest active (%s): craft its item first."
 L.STEP_EVENT_READY_AUTO = "Holiday writ ready: %s, its quest starts next."
-L.STEP_EVENT_READY = "Holiday writ ready: %s. Use it, or turn on Autodelivery."
+L.STEP_EVENT_READY = "Holiday writ ready: %s. Press Start quests, or turn on Autodelivery."
 -- The same in two words, on the progress bar.
 L.SHORT_EVENT_STARTING = "Starting quest"
 L.SHORT_EVENT_DELIVER = "Writ crate"
@@ -363,12 +351,24 @@ L.SHORT_CRAFT_REST = "Craft the rest"
 L.SHORT_ALL_TURNED_IN = "All turned in"
 
 L.FEEDBACK = "Feedback"
-L.FEEDBACK_MAIL = "Mail the authors (in game)"
-L.FEEDBACK_ESOUI = "Comments on ESOUI"
+
+-- Settings window.
+L.SETTINGS = "Settings"
+L.SETTINGS_PRICE = "Price source"
+L.SETTINGS_PRICE_HINT = "Material prices, costs and gold per voucher come from this addon."
+L.SETTINGS_PRICE_NONE = "No price addon installed"
+L.SETTINGS_PRICE_SUPPORTED = "Supported: %s." -- the price addons' names
+L.SETTINGS_FEEDBACK_HINT = "Ideas, suggestions and bug reports are welcome: mail us in game (EU server) or leave a comment on ESOUI."
+L.SETTINGS_PRICE_AUTO = "Auto"
+L.SETTINGS_PRICE_AUTO_OF = "Auto: %s" -- the addon Auto uses
+L.SETTINGS_PRICE_AUTO_HINT = "Auto uses the first installed of: %s." -- the order: "TTC > ESO-Hub > ..."
+L.BUTTON_FEEDBACK_MAIL = "Write in game"
+L.BUTTON_FEEDBACK_ESOUI = "Open on ESOUI"
+L.FEEDBACK_MAIL_EU_ONLY = "In-game mail reaches us only on the EU server."
 
 -- Keep materials window.
 L.KEEP_HINT = "Writs needing checked materials are highlighted and not crafted. To dequeue them all: Deselect kept."
-L.KEEP_HEADER = { On = "On", Name = "Item", Detail = "Trait/Style", Kind = "Kind", QualityText = "Quality", Price = "TTC price" }
+L.KEEP_HEADER = { On = "On", Name = "Item", Detail = "Trait/Style", Kind = "Kind", QualityText = "Quality", Price = "Price" }
 
 -- /mwc report and the bag line.
 L.SKILL_NOT_MAXED = " [skill not maxed]"
@@ -388,4 +388,4 @@ L.LOG_INFO = "Log: %d lines, saved in SavedVariables/MasterWritsCompanion.lua af
 L.LOG_CLEARED = "Log cleared."
 L.COMMANDS = "Commands: /mwc (window), /mwc report, /mwc craft, /mwc stop, /mwc log, /mwc log clear"
 
-MWC.L = L
+MasterWritsCompanion.L = L

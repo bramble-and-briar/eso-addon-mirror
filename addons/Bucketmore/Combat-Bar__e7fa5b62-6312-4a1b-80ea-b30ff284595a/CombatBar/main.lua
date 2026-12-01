@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.0.8"
+local VERSION = "3.1.0"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()
@@ -5990,8 +5990,17 @@ end
 
 local function OnActiveWeaponPairChanged(eventCode, activeWeaponPair)
     if activeWeaponPair ~= currentWeaponPair then
+        local previousPair = currentWeaponPair
         CombatBar.ChanneledAbilityEnd()
         currentWeaponPair = activeWeaponPair
+        -- バー切り替え音(実際に表裏が切り替わったときだけ鳴らす)
+        if SV.swapSoundOn and previousPair ~= nil then
+            if activeWeaponPair == ACTIVE_WEAPON_PAIR_MAIN then
+                CombatBar.PlayResourceWarning(SV.swapSoundFront)
+            elseif activeWeaponPair == ACTIVE_WEAPON_PAIR_BACKUP then
+                CombatBar.PlayResourceWarning(SV.swapSoundBack)
+            end
+        end
     end
 end
 

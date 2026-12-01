@@ -25,7 +25,7 @@ ZO_CreateStringId("SI_ITEMSAVERLITE_SAVE", "Save")
 ZO_CreateStringId("SI_ITEMSAVERLITE_UNSAVE", "Unsave")
 ZO_CreateStringId("SI_BINDING_NAME_ITEMSAVERLITE_TOGGLE", "Toggle Save")
 
-function ItemSaver_ToggleItemSave(bagId, slotIndex)
+function ItemSaverLite.ToggleSave(bagId, slotIndex)
 	if not bagId then
 		local target = WINDOW_MANAGER:GetMouseOverControl()
 		while target and target ~= GuiRoot do

@@ -27,7 +27,7 @@ local dragOffsetX, dragOffsetY
 local resizing
 local defaultPanelWidth, minPanelWidth, maxPanelWidth = 580, 440, 1000
 local dragEvent = "SkyshardPathfinderPanelDrag"
-local skyshardIconTexture = "EsoUI/Art/MapPins/skyshard_seen.dds"
+local skyshardIconTexture = "/esoui/art/mappins/skyshard_complete.dds"
 local textures = {
     chevron = "SkyshardPathfinder/Chevron.dds",
     arrowhead = "SkyshardPathfinder/Arrowhead.dds",
@@ -185,7 +185,7 @@ local function createPanelButton(name, text, width, offset, description, onClick
             local fill = WINDOW_MANAGER:CreateControl(nil, button, CT_TEXTURE)
             fill:SetTexture("/esoui/art/dye/gamepad/dye_circle.dds")
             fill:SetDimensions(size, size)
-            fill:SetAnchor(CENTER, button, CENTER)
+            fill:SetAnchor(LEFT, button, LEFT, (round - size) / 2, 0)
             fill:SetMouseEnabled(false)
             fill:SetDrawLayer(DL_BACKGROUND)
             fill:SetDrawLevel(index)
@@ -229,20 +229,20 @@ function addon.ShowResumeIcon(show, settings)
     local position = settings.distancePanelPosition
     if show and not resumeWindow then
         resumeWindow = WINDOW_MANAGER:CreateTopLevelWindow("SkyshardPathfinderPaused")
-        resumeWindow:SetDimensions(40, 40)
+        resumeWindow:SetDimensions(54, 54)
         resumeWindow:SetDrawTier(DT_MEDIUM)
         resumeWindow:SetClampedToScreen(true)
         local moved
-        resumeButton = createPanelButton("SkyshardPathfinderResume", "", 36, -2,
+        resumeButton = createPanelButton("SkyshardPathfinderResume", "", 50, -2,
             function()
-                return settings.panelLocked and "Click to reopen the distance panel. Position locked."
-                    or "Click to reopen the distance panel. Drag to move it."
+                return settings.panelLocked and "Paused. Click to resume Pathfinder and reopen the panel. Position locked."
+                    or "Paused. Click to resume Pathfinder and reopen the panel. Drag to move it."
             end, function()
             if not moved then addon.SetCollapsed(false) end
-        end, resumeWindow, 36)
+        end, resumeWindow, 42)
         resumeButton:ClearAnchors()
         resumeButton:SetAnchor(TOPLEFT, resumeWindow, TOPLEFT, 2, 2)
-        resumeButton:SetDimensions(36, 36)
+        resumeButton:SetDimensions(50, 42)
         resumeButton:SetHandler("OnMouseDown", function(_, button)
             if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
             clearPanelTooltip(resumeButton)
@@ -251,6 +251,13 @@ function addon.ShowResumeIcon(show, settings)
             local startX, startY = GetUIMousePosition()
             local left = resumeWindow:GetLeft() - GuiRoot:GetLeft()
             local top = resumeWindow:GetTop() - GuiRoot:GetTop()
+            local panelLeft = distanceWindow and distanceWindow:GetLeft() - GuiRoot:GetLeft() or position.x
+            local panelTop = distanceWindow and distanceWindow:GetTop() - GuiRoot:GetTop() or position.y or 135
+            if not panelLeft then
+                local scale = math.max(1, (settings.panelTextSize or 18) / 18)
+                local width = math.max(math.ceil(minPanelWidth * scale), position.width or defaultPanelWidth)
+                panelLeft = GuiRoot:GetWidth() / 2 - 35 - width
+            end
             resumeWindow:SetHandler("OnUpdate", function()
                 local x, y = GetUIMousePosition()
                 local dx, dy = x - startX, y - startY
@@ -264,8 +271,8 @@ function addon.ShowResumeIcon(show, settings)
                 resumeWindow:SetHandler("OnUpdate", nil)
                 EVENT_MANAGER:UnregisterForEvent(resumeDragEvent, EVENT_GLOBAL_MOUSE_UP)
                 if moved then
-                    position.x = resumeWindow:GetLeft() - GuiRoot:GetLeft()
-                    position.y = resumeWindow:GetTop() - GuiRoot:GetTop()
+                    position.x = panelLeft + resumeWindow:GetLeft() - GuiRoot:GetLeft() - left
+                    position.y = panelTop + resumeWindow:GetTop() - GuiRoot:GetTop() - top
                     if distanceWindow then
                         distanceWindow:ClearAnchors()
                         distanceWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.x, position.y)
@@ -274,12 +281,26 @@ function addon.ShowResumeIcon(show, settings)
             end)
         end)
         local icon = WINDOW_MANAGER:CreateControl(nil, resumeButton, CT_TEXTURE)
-        icon:SetDimensions(28, 28)
-        icon:SetAnchor(LEFT, resumeButton, LEFT, 4, 0)
+        icon:SetDimensions(46, 46)
+        icon:SetAnchor(LEFT, resumeButton, LEFT, -2, 0)
         icon:SetDrawLayer(DL_OVERLAY)
         icon:SetTexture(skyshardIconTexture)
+        icon:SetDrawLayer(DL_OVERLAY)
         icon:SetColor(.48, .9, .93, 1)
         icon:SetMouseEnabled(false)
+        for level, size in ipairs({18, 15}) do
+            local badge = WINDOW_MANAGER:CreateControl(nil, resumeButton, CT_TEXTURE)
+            badge:SetTexture("/esoui/art/dye/gamepad/dye_circle.dds")
+            badge:SetDimensions(size, size)
+            badge:SetAnchor(CENTER, icon, CENTER, 17, 17)
+            badge:SetMouseEnabled(false)
+            badge:SetDrawLayer(DL_OVERLAY)
+            badge:SetDrawLevel(level)
+            if level == 1 then badge:SetColor(.48, .9, .93, 1)
+            else badge:SetColor(.04, .09, .14, 1) end
+        end
+        createIconBar(resumeButton, LEFT, 2, 7, 36, 17):SetDrawLevel(3)
+        createIconBar(resumeButton, LEFT, 2, 7, 40, 17):SetDrawLevel(3)
         resumeName = WINDOW_MANAGER:CreateControl(nil, resumeButton, CT_LABEL)
         resumeName:SetFont("ZoFontGameOutline")
         resumeName:SetText("|c7be6edSkyShard Pathfinder|r")
@@ -293,14 +314,20 @@ function addon.ShowResumeIcon(show, settings)
     if show then
         local logoOnly = settings.collapsedLogoOnly ~= false
         resumeName:SetHidden(logoOnly)
-        resumeWindow:SetWidth(logoOnly and 40 or 215)
-        resumeButton:SetWidth(logoOnly and 36 or 211)
+        resumeWindow:SetWidth(logoOnly and 54 or 221)
+        resumeButton:SetWidth(logoOnly and 50 or 217)
         resumeWindow:ClearAnchors()
-        if position.x and position.y then
-            resumeWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.x, position.y)
-        else
-            resumeWindow:SetAnchor(TOPRIGHT, GuiRoot, TOP, -35, 135)
+        local scale = math.max(1, (settings.panelTextSize or 18) / 18)
+        local panelSize = math.max(math.ceil(minPanelWidth * scale), position.width or defaultPanelWidth)
+        local panelRight = distanceWindow and (distanceWindow:GetLeft() + (distanceWindow:GetWidth() or panelSize)) - GuiRoot:GetLeft()
+            or (position.x and position.x + panelSize or GuiRoot:GetWidth() / 2 - 35)
+        local panelTop = distanceWindow and distanceWindow:GetTop() - GuiRoot:GetTop() or position.y or 135
+        local x = panelRight - 6 - math.ceil(28 * scale) / 2 - (logoOnly and 23 or 201)
+        if settings.collapsedIconAlignment == "left" then
+            x = distanceWindow and distanceWindow:GetLeft() - GuiRoot:GetLeft() or panelRight - panelSize
         end
+        local y = panelTop + 4 + (math.ceil(33 * scale) - 7) / 2 - 23
+        resumeWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
     end
     if not show then
         clearPanelTooltip(resumeButton)
@@ -507,7 +534,7 @@ local function showDistances(lines, settings, hasTarget)
         settingsButton:ClearAnchors()
         settingsButton:SetAnchor(TOPLEFT, header, TOPLEFT, 3, 4)
         local headingIcon = WINDOW_MANAGER:CreateControl("SkyshardPathfinderHeadingIcon", settingsButton, CT_TEXTURE)
-        headingIcon:SetDimensions(23, 23)
+        headingIcon:SetDimensions(34, 34)
         headingIcon:SetAnchor(CENTER, settingsButton, CENTER)
         headingIcon:SetDrawLayer(DL_OVERLAY)
         headingIcon:SetTexture(skyshardIconTexture)
@@ -595,26 +622,34 @@ local function showDistances(lines, settings, hasTarget)
             "Auto", 50, 0, "Clear the selected SkyShard and resume automatic guidance.",
             function() addon.ClearSelectedShard() end)
         autoButton:SetEnabled(false)
+        local rallyButton = createPanelButton("SkyshardPathfinderAutoFollowRally", "", 28, 0,
+            function()
+                if settings.autoFollowGroupRally then return "Turn off group auto-share and auto-follow." end
+                return "Turn on group auto-share and auto-follow."
+            end,
+            function()
+                addon.SetAutoFollowGroupRally(not settings.autoFollowGroupRally)
+                updatePanelControls()
+            end)
+        local rallyPole = createIconBar(rallyButton, CENTER, 2, 16, -5, 0)
+        local rallyFlag = createIconBar(rallyButton, CENTER, 10, 7, 0, -4)
+        headingLabel:SetAnchor(RIGHT, rallyButton, LEFT, -5, 0)
         local minimizeButton = createPanelButton("SkyshardPathfinderMinimize", "", 28, 0,
             function()
-                local action = settings.panelMinimized and "Restore the distance panel." or "Minimize to the title bar."
-                return action .. " Right-click to collapse to the crystal and pause guidance."
+                local alternate = settings.panelMinimized and "Right-click to restore the distance panel."
+                    or "Right-click to minimize to the title bar and keep guidance running."
+                return "Pause Pathfinder. Click the crystal to resume. " .. alternate
             end,
             function(mouseButton)
                 if mouseButton == MOUSE_BUTTON_INDEX_RIGHT then
-                    addon.SetCollapsed(true)
-                else
                     settings.panelMinimized = not settings.panelMinimized
+                else
+                    addon.SetCollapsed(true)
                 end
             end)
         minimizeButton:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
-        local minimizeIcon = WINDOW_MANAGER:CreateControl(nil, minimizeButton, CT_TEXTURE)
-        minimizeIcon:SetTexture(textures.chevron)
-        minimizeIcon:SetDimensions(16, 16)
-        minimizeIcon:SetAnchor(CENTER, minimizeButton, CENTER)
-        minimizeIcon:SetDrawLayer(DL_OVERLAY)
-        minimizeIcon:SetMouseEnabled(false)
-        minimizeIcon:SetColor(.48, .9, .93, 1)
+        createIconBar(minimizeButton, CENTER, 3, 13, -3, 0)
+        createIconBar(minimizeButton, CENTER, 3, 13, 3, 0)
         local lockButton = createPanelButton("SkyshardPathfinderLock", "", 28, 0,
             function() return settings.panelLocked and "Position locked. Click to unlock." or "Position unlocked. Click to lock." end,
             function()
@@ -684,25 +719,26 @@ local function showDistances(lines, settings, hasTarget)
         end
         panelButtons = {
             {minimizeButton, 28}, {lockButton, 28}, {navButton, 30},
-            {mapButtons[1].button, 28}, {mapButtons[2].button, 28}, {autoButton, 50},
+            {mapButtons[1].button, 28}, {mapButtons[2].button, 28}, {autoButton, 50}, {rallyButton, 28},
         }
-        local lastLocked, lastMinimized, lastNav
+        local lastLocked, lastRally, lastNav
         updatePanelControls = function()
             for _, entry in ipairs(mapButtons) do
-                local path, r, g, b = addon.GetMapPinAppearance(settings, entry.collected)
+                local path, r, g, b, scale = addon.GetMapPinAppearance(settings, entry.collected)
                 local pins, routes = settings[entry.key], settings[entry.routeKey]
                 local alpha = routes and 1 or .38
                 if pins ~= routes and (entry.collected or routes) then alpha = .68 end
                 local style = entry.style
                 if not style or path ~= style[1] or r ~= style[2] or g ~= style[3]
-                    or b ~= style[4] or alpha ~= style[5] then
+                    or b ~= style[4] or alpha ~= style[5] or scale ~= style[6] then
+                    entry.icon:SetDimensions(23 * scale, 23 * scale)
                     entry.icon:SetTexture(path)
                     entry.icon:SetColor(r, g, b, alpha)
-                    entry.style = { path, r, g, b, alpha }
+                    entry.style = { path, r, g, b, alpha, scale }
                 end
             end
             local locked = settings.panelLocked == true
-            local minimized = settings.panelMinimized == true
+            local rallyEnabled = settings.autoFollowGroupRally == true
             local nav = settings.showWorldArrows ~= false
             if locked ~= lastLocked then
                 shackle:ClearAnchors()
@@ -711,9 +747,12 @@ local function showDistances(lines, settings, hasTarget)
                 if locked then stopPanelDrag() end
                 lastLocked = locked
             end
-            if minimized ~= lastMinimized then
-                minimizeIcon:SetTextureRotation(minimized and math.pi or 0, .5, .5)
-                lastMinimized = minimized
+            if rallyEnabled ~= lastRally then
+                local r, g, b = .53, .58, .61
+                if rallyEnabled then r, g, b = .30, .90, .47 end
+                rallyPole:SetCenterColor(r, g, b, 1)
+                rallyFlag:SetCenterColor(r, g, b, 1)
+                lastRally = rallyEnabled
             end
             if nav ~= lastNav then
                 if nav then navIcon:SetColor(.48, .9, .93, 1)

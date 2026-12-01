@@ -184,7 +184,7 @@ function CMA:CustomItemRuleAdd(customRuleName, customRuleItemId, customRuleActio
     -- serialize the table
     self.db.serializedCustomItemRules = self:serializeCustomItemRuleTable(self.customItemRuleTable)
     -- update the dropdown choices
-    CustomRulesDropdownControl:UpdateChoices(self.customItemRuleDropdownNames, self.customItemRuleDropdownValues)
+    -- CustomRulesDropdownControl:UpdateChoices(self.customItemRuleDropdownNames, self.customItemRuleDropdownValues)
     
     -- if it was successful clear the fields
     return "", "", ""
@@ -208,7 +208,7 @@ function CMA:CustomItemRuleRemove(customRuleItemId, CustomRulesDropdownControl)
         -- serialize the table
         self.db.serializedCustomItemRules = self:serializeCustomItemRuleTable(self.customItemRuleTable)
         -- update the dropdown choices
-        CustomRulesDropdownControl:UpdateChoices(self.customItemRuleDropdownNames, self.customItemRuleDropdownValues)
+        -- CustomRulesDropdownControl:UpdateChoices(self.customItemRuleDropdownNames, self.customItemRuleDropdownValues)
     else
         self:SendChatMessage("Failed to remove custom rule: " .. tostring(customRuleItemId))
     end
@@ -231,4 +231,21 @@ end
 
 function CMA:CustomItemRuleReloadUI()
     ReloadUI()
+end
+
+function CMA:InventoryRemoveTrashMarkings(bag)
+    -- iterate through the bag and get the items
+    local slot = ZO_GetNextBagSlotIndex(bag)
+    while slot do
+        if HasItemInSlot(bag, slot) then
+            if IsItemJunk(bag, slot) then
+                SetItemIsJunk(bag, slot, false)
+            end
+        end
+        -- go on with the next slot, if available
+        slot = ZO_GetNextBagSlotIndex(bag, slot)
+    end
+    self.junkedItems = {}
+    self.junkedIds = {}
+    self:SendChatMessage("Removed trash markings of items in the inventory bag...")
 end

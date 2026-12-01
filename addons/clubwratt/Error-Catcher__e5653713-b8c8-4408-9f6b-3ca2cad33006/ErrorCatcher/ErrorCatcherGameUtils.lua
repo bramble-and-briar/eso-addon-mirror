@@ -145,6 +145,17 @@ function GameUtils.SecureHookGlobal(name, label, fn)
     return GameUtils.SecureHook(_G, name, label, fn)
 end
 
+---Whether the game protects a global function: such a call is left alone, never followed.
+---@param name string
+---@return boolean
+function GameUtils.IsProtected(name)
+    if type(IsProtectedFunction) ~= "function" then
+        return false
+    end
+    local ok, protected = pcall(IsProtectedFunction, name)
+    return ok and protected == true
+end
+
 ---The add-on memory pool every add-on shares, in MB.
 ---@return number|nil used, number|nil capacity
 function GameUtils.Pool()
@@ -211,6 +222,12 @@ end
 ---@return string
 function GameUtils.CharacterName()
     return PlainName(GameUtils.Read("GetUnitName", "player")) or "?"
+end
+
+---Who or what the player is talking to or using; "?" outside an interaction.
+---@return string
+function GameUtils.InteractName()
+    return PlainName(GameUtils.Read("GetUnitName", "interact")) or "?"
 end
 
 ---@return string|nil

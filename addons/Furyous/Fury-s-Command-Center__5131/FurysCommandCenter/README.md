@@ -4,7 +4,7 @@
 
 One place for all of **Fury's addons** in The Elder Scrolls Online.
 
-- **The strip.** A small bar you can drag anywhere, as a row or a column: one button per Fury addon you have, and tiles with a number on them for the things that need you. Icons only; hover one to see what it is. Left-click opens, right-click gives a menu (open, that addon's settings, take it off the strip, the strip's options). It hides in combat.
+- **The strip.** A small bar you can drag anywhere, as a row or a column: your Fury addons A to Z, each one as its tiles (a number for the things that need you) or, when it has no tile on the strip, a plain button. Icons only; hover one to see what it is. Left-click opens the addon right where the tile points, right-click opens that addon's settings, Shift+click gives a menu (the tile's extra choices, take it off the strip, the strip's options). It hides in combat.
 - **The Command Center window** (`/fury`). A card for each Fury addon you have, status first: one line per thing it watches with its number in color ("2 pending applications", "1 new bank alert", "4 writs open on 2 characters"), "All clear" or "N need you" at the top, and small Open and Settings links. Then the Fury addons you don't have yet, each with a button to its ESOUI page.
 - **Settings tab.** The strip's options, and a box for every button and tile: on the strip or not.
 
@@ -35,8 +35,7 @@ FurysCommandCenter:RegisterAddon({
     open = function() ... end,               -- opens your main window
     settings = function() ... end,           -- opens your settings (optional)
     about = "One line on what it does.",     -- shown on your card (optional)
-    order = 100,                             -- lower comes first (optional)
-})
+})                                           -- (addons are sorted by name; an old `order` is ignored)
 
 FurysCommandCenter:RegisterTile({
     id = "MyAddon.pending",                  -- unique: "<AddonFolder>.<what>"
@@ -46,9 +45,10 @@ FurysCommandCenter:RegisterTile({
     essential = true,                        -- on at install; otherwise it starts turned off
     count = function() return 3, "bad" end,  -- number (0: nothing to do, the tile dims) and
                                              -- level: "bad", "warn" (default) or "good"
-    open = function() ... end,               -- on left-click (default: your open)
+    open = function() ... end,               -- on left-click: open the view the tile is about
+                                             -- (default: your open). Right-click opens your settings.
     line = function() return "3 pending things" end, -- the words on your card (optional)
-    menu = function() return { { "Open guild A", fnA } } end, -- extra right-click choices (optional)
+    menu = function() return { { "Open guild A", fnA } } end, -- extra Shift+click menu choices (optional)
     tip = "What the number means.",          -- text or function (optional)
     order = 10,                              -- among your tiles (optional)
 })

@@ -1,0 +1,1 @@
+<Bindings><Layer name="SI_KEYBINDINGS_LAYER_GENERAL"><Category name="SI_KEYBINDINGS_CATEGORY_USER_INTERFACE"><Action name="COMBAT_INTEL_SETTINGS"><Down>CombatIntel_OpenSettings()</Down></Action></Category></Layer></Bindings>

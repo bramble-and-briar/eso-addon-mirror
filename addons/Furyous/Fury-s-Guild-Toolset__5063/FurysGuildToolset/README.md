@@ -39,9 +39,10 @@
 ### The report window
 
 - `/gt` opens it; `/gt bank`, `/gt members`, `/gt raffle` and so on open a tab directly (see Commands).
-- The tabs are grouped by job: the top row is your people and your trader (Members, Inactive, Recruit, Events, Raffle, Trader, Member sales), the bottom row is the bank and the Crier (Bank alerts, Bank space, Bank hoppers, Watchlist, Auto, History, Crier).
+- The tabs are grouped by job: the top row is your people and your trader (Members, Inactive, Recruit, Events, Raffle, Trader, Member sales), the bottom row is the bank and the Crier (Bank alerts, Bank space, Bank hoppers, Blacklist, Auto, History, Crier).
 - A tab whose feature is turned off has a dimmed name. Open it for what it does and a **Set up** button that takes you to the **Start here** page.
 - **Right-click any row** for what you can do with it: whisper, mail, set rank, kick, dismiss and more. The line at the top of each tab reminds you.
+- On every tab, a member's right-click menu ends with **Kick** and **Kick and blacklist** when they are in your guild, you are allowed to remove members and their rank is below yours. Someone who already left still gets **Kick and blacklist**: it just blacklists them. Both ask first. If they are in more than one of your guilds, each guild gets its own line.
 - To copy someone's @name, right-click their row > **Copy @name**. The name shows up selected in a small window; press Ctrl+C.
 - Right-click a member's row > **Travel to @name** jumps to them (like the game's Travel to Player), and **Visit @name's Primary Residence** takes you to their main house. Hover a menu option to see what it does.
 - **Hover** over any button, tab, column header or row for a short tip or the full details.
@@ -184,21 +185,31 @@ Spot people who join, empty the bank and leave.
 ### Use it
 
 - The **Bank hoppers** tab (`/gt hoppers`) lists people who joined and left within your time limit. Right-click to blacklist, watch, whisper, mail or dismiss them.
-- The **Watchlist** (`/gt watchlist`) is shared by all your guilds and alerts you when a known hopper joins any of them.
+- The **Blacklist** tab (`/gt blacklist`, called Watchlist before 1.34.25) lists everyone on your guilds' blacklists with their blacklist notes, plus your own watchlist, which is shared by all your guilds. You get an alert when anyone on it joins one of your guilds. Click a column header to sort, and right-click someone to add them to your watchlist, whisper, mail, kick or blacklist them in another guild.
 
 ## History
 
-A searchable log of your guild banks and rosters.
+The guild history of all your guilds in one place, laid out like the game's own guild history, with search, dates and the put back matching added.
 
 ### Turn it on
 
-- Turn on **History log and export > Keep a history log** (main settings page). Events are kept 90 days to start with (up to 20,000).
+- Turn on **History log and export > Keep a history log** (main settings page). Roster, bank item and bank gold events are kept 90 days to start with (up to 20,000).
 
 ### Use it
 
-- `/gt history`: bank items, bank gold and roster events (joins, leaves, kicks, promotions, demotions, blacklist changes) for all your guilds.
-- Filter by type, time and guild, search by name or item, or see totals per member.
-- **Show: Bank items** marks every withdrawal as returned whole, returned partly or not returned, so you can see who took what and what came back.
+- `/gt history` opens it. The row at the bottom, just above the buttons, has the game's categories, in the game's order: **Roster, Bank items, Bank gold, Trader, Unlocks, Customization, Alliance War**, plus **All**.
+- The buttons below them pick:
+  - **Type**: the game's own subcategories (Deposits, Withdrawals, Hired trader) and finer ones, like Joined, Kicked, Promotions and demotions, Kicks and blacklist, or **Withdrawals not put back**.
+  - **When**: today, the last 24 hours, 7, 30 or 90 days, everything kept, or **Pick dates...** for exact dates on a calendar.
+  - **Guild**: one guild or all of them at once.
+  - **View**: **Events** (one row each), **Taken / put back** (bank items summed up per member and item: taken, put back, kept), **By member**, **By day** or **By seller** (Trader).
+  - **Quick views**: one click for common questions, like "Withdrawals not put back (7 days)", "Joined (7 days)" or "Trader bids and hires".
+- Each category shows its own columns, like the game: **Trader** shows seller, buyer, item, price and tax (and **View: By seller** totals them per seller); **Unlocks**, **Customization** and **Alliance War** show the game's own words. **View** only offers what fits the category.
+- The search box finds a member, the member it was done to, an item, a rank or a trader.
+- Click a column header to sort. Right-click a row to whisper or mail them, see all their history, add them to the watchlist, open Bank alerts, or kick them.
+- **Bank items** matches every withdrawal with what the same member put back within the guild's put back time: "returned after 4m", "returned 3 of 5" or "not returned".
+- The top line always says what you are looking at and how far back the log goes. **Export / copy** gives you exactly the rows shown.
+- Roster, bank items and bank gold deposits and withdrawals come from the Toolset's own log, so they go back further than the game keeps them. **Trader**, **Unlocks**, **Customization**, **Alliance War** and hired trader bids and heraldry are read from LibHistoire's saved history when you open them and are not copied into your saved file (trader sales alone can be thousands a week). If LibHistoire hasn't downloaded a category for a guild yet, the top line says so; **More > Reload from LibHistoire** reads it again.
 - The log is saved as one line per event, so even a full log keeps your saved file small. If you update from a version before 1.28.0, your log is moved over at your first login, every event is checked, and the old copy stays as a backup for 7 days (**History log and export > Remove old log backup** removes it sooner).
 
 ### When LibHistoire leaves a hole
@@ -209,7 +220,7 @@ LibHistoire sometimes throws away its saved place at login and starts again from
 - At login the Toolset looks for silences in bank item history far longer than usual for that guild (guilds you get alerts from, the last 30 days).
 - It waits until LibHistoire has nothing left to download, then asks the server for just that window, one window every few minutes and at most six a session. LibHistoire stays in charge of everything else.
 - The waits and limits are sliders under the checkbox, each with a tip: how long after login it starts (2 minutes), the shortest silence that counts as a hole (12 hours), how far back it looks (30 days), the wait between requests (4 minutes), the most holes per session (6), and how long LibHistoire may sit unchanged before it counts as stuck (15 minutes).
-- Events it finds that the log doesn't have yet go into the History log and bank alerts. They never trigger auto-demote or a mail, because they can be days old.
+- Events it finds that the log doesn't have yet go into the History log and bank alerts, marked **filled** on the History tab. They never trigger auto-demote or a mail, because they can be days old. **More > Holes** on the History tab shows the list.
 - `/gt holes` (or **Show holes found**) lists every hole found: when, how long, how many events were added, and whether anything was really missing. Select all and Ctrl+C to share it.
 
 ## Bank space
@@ -241,7 +252,7 @@ Weekly trader results, and what each member sold.
 ### Member sales tab
 
 - `/gt sales`: what each member sold in the guild store and the tax it earned, for one week or all stored weeks.
-- Right-click to whisper, mail (sellers get a filled-in congratulations note) or shout them out in guild chat. **Post top ten** puts the top sellers in the guild chat box.
+- Right-click to whisper, mail (sellers get a filled-in congratulations note), shout them out in guild chat, or kick them. **Post top ten** puts the top sellers in the guild chat box.
 
 ## Guild Crier
 
@@ -311,7 +322,7 @@ Sell raffle tickets for gold and draw the winners. Works without a guild too, fo
 
 - Open the **Raffle** settings page (or the button under Raffle in `/gtsettings`) and turn on **Turn on the raffle**; reload when asked.
 - Pick the raffle guild (or "(no guild)" for mail only), and whether **guild bank deposits**, **mailed gold** or both buy tickets.
-- List the prizes, one per line: the first goes to the winner of draw 1, and so on. Set the ticket price, winners, one win per person, an optional limit per person, the start time and how many hours sales run.
+- List the prizes, one per line: the first goes to the winner of draw 1, and so on. Set the ticket price, winners, one win per person, an optional limit per person, and when sales start and end: **Pick start date and time** and **Pick end date and time** open a calendar where you click a day and set the time.
 
 ### Run it
 

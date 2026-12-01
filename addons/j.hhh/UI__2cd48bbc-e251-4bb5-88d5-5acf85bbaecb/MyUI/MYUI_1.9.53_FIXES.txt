@@ -1,0 +1,7 @@
+MyUI 1.9.53 (Gamepad)
+- Frame Settings (13): native nested General / Attribute Colors / Group Roles sections.
+- Alternative Groupframes (16): retain nested entries; correct console fallback grouping.
+- Player Frames (3): existing Curved and Advanced sections remain at the bottom with their headings; console fallback keeps them inside parent page.
+- Bandits Targetframe: HP value and percentage share identical font, line height, and vertical alignment.
+- Target @name/name plate: same vertical center offset as the class icon.
+- ONE HITTER: only living 1/1 HP targets; DEAD only while the body is currently targeted by ESO. No trailing death display or timer.

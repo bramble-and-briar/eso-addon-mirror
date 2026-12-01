@@ -16,6 +16,7 @@ local enemyEffects, activeEnemyEffects = {}, {}
 local selectedZone, listZone, selectionIndices = nil, nil, {}
 local encounterTargets, encounterLocation, encounterBoss = {}, nil, nil
 local encounterSkills, encounterSkillCount, encounterDamage, encounterSkillDuration = {}, 0, 0, nil
+local encounterSkillsEnabled, encounterBossesOnly = true, false
 local nativeDamage = { buffer = {}, count = 0, index = 0 }
 local skillEncounterClock, encounterGroupDamageDuration
 local categories = { "buffs", "debuffs", "skills" }
@@ -149,6 +150,9 @@ local function encounterLabel(report)
 end
 
 function Reports.BeginEncounter(now, running, playerKey)
+    -- Freeze collection options for the whole fight, including delayed summaries.
+    encounterSkillsEnabled = not saved or saved.skillDamageEnabled ~= false
+    encounterBossesOnly = saved and saved.skillBossesOnly == true or false
     encounterTargets, encounterBoss = {}, nil
     encounterSkills, encounterSkillCount, encounterDamage, encounterSkillDuration = {}, 0, 0, nil
     encounterGroupDamageDuration=nil
@@ -369,6 +373,7 @@ function Reports.RecordDamage(sourceType, targetType, targetId, targetName, dama
         or (COMBAT_UNIT_TYPE_PLAYER_PET ~= nil and targetType == COMBAT_UNIT_TYPE_PLAYER_PET)
         or (COMBAT_UNIT_TYPE_GROUP_PET ~= nil and targetType == COMBAT_UNIT_TYPE_GROUP_PET) then return end
     if type(damage) ~= "number" or damage <= 0 or damage ~= damage or damage == math.huge then return end
+    if not encounterSkillsEnabled then metadataOnly = true end
     if not metadataOnly then
     local skillId = type(abilityId) == "number" and abilityId > 0 and abilityId or 0
     local skill = encounterSkills[skillId]
@@ -446,6 +451,7 @@ local function addNativeDamage(snapshot, event)
 end
 
 function Reports.RecordNativeDamage(time, sourceType, targetType, targetId, targetName, damage, abilityId, abilityName, result)
+    if (nativeDamage.active and nativeDamage.active.disabled) or (not nativeDamage.active and saved and saved.skillDamageEnabled == false) then return end
     if sourceType ~= COMBAT_UNIT_TYPE_PLAYER and (COMBAT_UNIT_TYPE_PLAYER_PET == nil or sourceType ~= COMBAT_UNIT_TYPE_PLAYER_PET) then return end
     if targetType == COMBAT_UNIT_TYPE_PLAYER or (COMBAT_UNIT_TYPE_GROUP ~= nil and targetType == COMBAT_UNIT_TYPE_GROUP)
         or (COMBAT_UNIT_TYPE_PLAYER_PET ~= nil and targetType == COMBAT_UNIT_TYPE_PLAYER_PET)
@@ -467,14 +473,14 @@ end
 
 function Reports.BeginNativeDamage(time, continuation, preserveActive)
     if (continuation or preserveActive) and nativeDamage.active then return end
-    local snapshot = { skills = {}, targets = {}, total = 0, skillCount = 0, targetCount = 0, starts = time, ends = time }
+    local snapshot = { skills = {}, targets = {}, total = 0, skillCount = 0, targetCount = 0, starts = time, ends = time, disabled = saved and saved.skillDamageEnabled == false }
     local now = GetFrameTimeSeconds and GetFrameTimeSeconds() or time
     snapshot.clockStartMS = GetGameTimeMilliseconds and GetGameTimeMilliseconds() + (time - now) * 1000 or time * 1000
     snapshot.clockEndMS = snapshot.clockStartMS
     nativeDamage.active = snapshot
     for index = 1, nativeDamage.count do
         local event = nativeDamage.buffer[(nativeDamage.index - nativeDamage.count + index - 1) % 200 + 1]
-        if event.time >= time - 1 and event.time <= time then addNativeDamage(snapshot, event) end
+        if not snapshot.disabled and event.time >= time - 1 and event.time <= time then addNativeDamage(snapshot, event) end
     end
     nativeDamage.buffer, nativeDamage.count, nativeDamage.index = {}, 0, 0
 end
@@ -548,7 +554,7 @@ end
 
 function Reports.SkillDamageSummary(duration, units, snapshot, groupDuration)
     encounterGroupDamageDuration=groupDuration
-    if snapshot then
+    if snapshot and encounterSkillsEnabled then
         -- Replace partial live counters with v2's complete per-ID aggregates.
         -- Never add the snapshot on top of the same already-counted hits.
         encounterSkills, encounterSkillCount, encounterDamage = {}, 0, snapshot.total
@@ -589,6 +595,28 @@ function Reports.SkillDamageSummary(duration, units, snapshot, groupDuration)
 end
 
 local function attachEncounter(report, trackers, receiptWindow)
+    report.skillDamageEnabled, report.skillBossesOnly = encounterSkillsEnabled, encounterBossesOnly
+    -- Classify after the final library summary: opening hits may arrive before
+    -- boss tags/names. Keep enemy metadata for debuff calculations regardless.
+    if encounterBossesOnly then
+        encounterSkills, encounterSkillCount, encounterDamage = {}, 0, 0
+        for _, target in pairs(encounterTargets) do
+            if target.isBoss or encounterBossNames[target.name] == true then
+                encounterDamage = encounterDamage + target.damage
+                for id, data in pairs(target.skills or {}) do
+                    local row = encounterSkills[id]
+                    if not row then
+                        row = { id=id, name=data.name, damage=0, hits=0 }
+                        encounterSkills[id] = row
+                    end
+                    row.damage, row.hits = row.damage + data.damage, row.hits + data.hits
+                    if data.statHits then row.statHits = (row.statHits or 0) + data.statHits end
+                    if data.criticalHits then row.criticalHits = (row.criticalHits or 0) + data.criticalHits end
+                    if data.maxHit then row.maxHit = math.max(row.maxHit or 0, data.maxHit) end
+                end
+            end
+        end
+    end
     report.skills, report.ownDamage, report.skillDamageRecorded = {}, encounterDamage, true
     report.skillDamageDuration = encounterSkillDuration
     report.groupDamageDuration = encounterGroupDamageDuration
@@ -612,7 +640,8 @@ local function attachEncounter(report, trackers, receiptWindow)
     local targetSkillCount,targetDamageTotal=0,0
     for key, target in pairs(encounterTargets) do
         local skills = {}
-        for id, data in pairs(target.skills or {}) do
+        local includeSkills = encounterSkillsEnabled and (not encounterBossesOnly or target.isBoss or encounterBossNames[target.name] == true)
+        for id, data in pairs(includeSkills and target.skills or {}) do
             if targetSkillCount<1024 then
             skills[#skills+1] = { id=id, name=data.name and data.name~="" and zo_strformat("<<1>>",data.name)
                 or (GetAbilityName and zo_strformat("<<1>>",GetAbilityName(id))) or tostring(id), damage=data.damage,hits=data.hits,
@@ -620,9 +649,10 @@ local function attachEncounter(report, trackers, receiptWindow)
             targetSkillCount=targetSkillCount+1
             else report.skillTargetsTruncated=true end
         end
-        targetDamageTotal=targetDamageTotal+target.damage
+        local damage = includeSkills and target.damage or 0
+        targetDamageTotal=targetDamageTotal+damage
         if #skills>0 then report.skillTargetsRecorded=true end
-        report.enemies[#report.enemies + 1] = { id = target.id, key=key, name = target.name or (L("Gegner ") .. tostring(target.id or key)), damage = target.damage,
+        report.enemies[#report.enemies + 1] = { id = target.id, key=key, name = target.name or (L("Gegner ") .. tostring(target.id or key)), damage = damage,
             skills=skills, duration=target.duration or (target.starts and target.ends and math.max(1,target.ends-target.starts)),
             isBoss=target.isBoss or encounterBossNames[target.name]==true }
     end
@@ -795,7 +825,7 @@ end
 
 function Reports.SkillTargets(report)
     local duration=report and (report.skillDamageDuration or math.max(0,(report.ended or 0)-(report.started or 0))) or 0
-    local targets={{key="all",name=L("Alle Ziele"),damage=report and report.ownDamage or 0,duration=duration}}
+    local targets={{key="all",name=L(report and report.skillBossesOnly and "Alle Bosse" or "Alle Ziele"),damage=report and report.ownDamage or 0,duration=duration}}
     local names={}
     for _,target in ipairs(report and report.enemies or {}) do
         if target.damage>0 and #(target.skills or {})>0 then names[target.name]=(names[target.name] or 0)+1 end
@@ -1138,10 +1168,10 @@ local function renderOverview(report)
     end
     local singleTarget=skills and target and target.key~="all"
     local footerDamage=singleTarget and targetDamage or totalDamage
-    controls.total:SetText(report and not legacy and (skills and (L(singleTarget and "Schaden" or "Gesamtschaden").."  "..decimal(footerDamage,"%.0f"))
+    controls.total:SetText(report and not legacy and (skills and (L(singleTarget and "Schaden" or (report.skillBossesOnly and "Boss-Schaden" or "Gesamtschaden")).."  "..decimal(footerDamage,"%.0f"))
         or categoryName(category).."  "..#rows) or "")
     local footerDuration=singleTarget and target.duration or (report and report.skillDamageDuration or duration)
-    controls.times:SetText(skills and report and not legacy and (L(singleTarget and (target.isBoss and "Boss-DPS" or "DPS") or "Gesamt-DPS").."  "..decimal(footerDuration > 0 and footerDamage/footerDuration or 0,"%.0f")) or "")
+    controls.times:SetText(skills and report and not legacy and (L(singleTarget and (target.isBoss and "Boss-DPS" or "DPS") or (report.skillBossesOnly and "Boss-DPS" or "Gesamt-DPS")).."  "..decimal(footerDuration > 0 and footerDamage/footerDuration or 0,"%.0f")) or "")
     controls.page:SetText(listMode == "buffs" and (string.format(L("Seite %d / 3"),categoryIndex())
         .. (not skills and pages>1 and string.format("\n%d / %d",page,pages) or "")) or "")
     local scrollable = skills and listMode == "buffs" and #rows > ROWS

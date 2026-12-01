@@ -1498,7 +1498,79 @@ local function UpdateCustomPinPositions()
     end
 end
 
+-- White circle outline around area pins (pins with a radius), like the vanilla map
+local AREA_OUTLINE_SMALL_DIAMETER = 32 -- below this diameter (px) use area_ring32.dds
+local AREA_OUTLINE_MEDIUM_DIAMETER = 64 -- below this (and >= small) use area_ring64.dds, above use area_ring.dds
+local AREA_OUTLINE_INSET = 0 -- raise if the ring sits outside the visible coloured disc (texture padding)
+
+local AreaOutlines = {} -- [pin] = outline
+
+-- Pins are vanilla pool controls shared with the world map: only draw our ring while the pin lives under a FyrMM container
+local function IsPinInMiniMap(pin)
+    local parent = pin:GetParent()
+    if parent == nil then return false end
+    local name = parent:GetName()
+    return name ~= nil and string.sub(name, 1, 7) == "Fyr_MM_"
+end
+
+-- Safety net: hide any outline whose pin is no longer a live area pin (released, reused, hidden, no radius...)
+local function SweepAreaOutlines()
+    for pin, outline in pairs(AreaOutlines) do
+        if not outline:IsHidden() then
+            local alive = pin.radius and pin.radius > 0 and not pin.borderInformation
+                and not pin:IsHidden() and PinsList[pin:GetName()] == pin and IsPinInMiniMap(pin)
+            if not alive then
+                outline:SetHidden(true)
+            end
+        end
+    end
+end
+
+local function GetAreaRingTexture(diameter)
+    if diameter < AREA_OUTLINE_SMALL_DIAMETER then
+        return "MiniMap/Textures/area_ring32.dds"
+    elseif diameter < AREA_OUTLINE_MEDIUM_DIAMETER then
+        return "MiniMap/Textures/area_ring64.dds"
+    end
+    return "MiniMap/Textures/area_ring.dds"
+end
+
+local function UpdateAreaOutline(pin)
+    local isArea = pin.radius and pin.radius > 0 and not pin.borderInformation and IsPinInMiniMap(pin)
+    local outline = pin.areaOutline
+
+    if not isArea then
+        if outline and not outline:IsHidden() then
+            outline:SetHidden(true)
+        end
+        return
+    end
+
+    if outline == nil then
+        outline = WINDOW_MANAGER:CreateControl(pin:GetName() .. "_AreaOutline", pin, CT_TEXTURE)
+        outline:SetMouseEnabled(false)
+        outline:SetColor(1, 1, 1, 1)
+        outline:SetAnchor(TOPLEFT, pin, TOPLEFT, AREA_OUTLINE_INSET, AREA_OUTLINE_INSET)
+        outline:SetAnchor(BOTTOMRIGHT, pin, BOTTOMRIGHT, -AREA_OUTLINE_INSET, -AREA_OUTLINE_INSET)
+        pin.areaOutline = outline
+        AreaOutlines[pin] = outline
+    end
+
+    local ringTex = GetAreaRingTexture(pin:GetWidth())
+    if outline.ringTex ~= ringTex then
+        outline:SetTexture(ringTex)
+        outline.ringTex = ringTex
+    end
+
+    outline:SetDrawLayer(pin:GetDrawLayer())
+    outline:SetDrawLevel(pin:GetDrawLevel() + 1)
+    if outline:IsHidden() then
+        outline:SetHidden(false)
+    end
+end
+
 local function RescalePinPositions()
+    SweepAreaOutlines()
     if Fyr_MM:IsHidden() or not CurrentMap.needRescale then
         return
     end
@@ -1534,10 +1606,15 @@ local function RescalePinPositions()
 				end
 			end
 		elseif v.radius and v.radius > 0 then -- resize area pin in case of zoom
+      if v.radius < 0.005 then -- avoid too small area pins
+          v.radius =  0.005
+      end
 			local size = mHeight * v.radius * 2
 			v:SetDimensions(size, size)
 		end
 	
+		UpdateAreaOutline(v)
+
 	  if v.isForwardCampPreview then -- forward camp preview pin
 			if FyrMM.Visible and FORWARD_CAMP_PREVIEW and FORWARD_CAMP_PREVIEW.forwardCampSlotted and (CurrentMap.MapId == 16 or CurrentMap.MapId == 2847) then
     		   v.nX = CurrentMap.PlayerNX 

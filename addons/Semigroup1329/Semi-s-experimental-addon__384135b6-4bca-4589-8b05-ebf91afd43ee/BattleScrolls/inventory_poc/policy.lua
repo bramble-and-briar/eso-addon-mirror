@@ -2,9 +2,9 @@ if not SemisPlaygroundCheckAccess() then return end
 
 BattleScrolls = BattleScrolls or {}
 
----@alias InventoryPocKind 'other'|'gear'|'companion'|'glyph'|'treasure'|'junk'|'food'|'poison'|'potion'|'script'|'motif'|'recipe'|'plan'|'collectible'|'fragment'|'container'|'soulGem'|'map'|'survey'|'writ'|'sealedContainer'|'sealedLead'
+---@alias InventoryPocKind 'other'|'gear'|'companion'|'glyph'|'treasure'|'junk'|'food'|'poison'|'potion'|'script'|'motif'|'recipe'|'plan'|'furnishing'|'collectible'|'fragment'|'container'|'soulGem'|'map'|'survey'|'writ'|'sealedContainer'|'sealedLead'
 ---@alias InventoryPocAction 'keep'|'defer'|'sell'|'deconstruct'|'bank'|'learn'|'list'|'destroy'|'open'|'bind'|'equip'
----@alias InventoryPocReason 'reserved'|'stolen'|'crown'|'junk'|'glyph'|'material'|'gear'|'knowledge'|'price'|'companion'|'container'|'supplies'|'unassigned'|'learn'|'valuablePlan'|'duplicate'|'sale'|'collection'|'unsellable'|'crafted'
+---@alias InventoryPocReason 'reserved'|'stolen'|'crown'|'junk'|'glyph'|'material'|'gear'|'knowledge'|'price'|'companion'|'container'|'supplies'|'unassigned'|'learn'|'valuablePlan'|'duplicate'|'sale'|'collection'|'unsellable'|'crafted'|'furnishing'
 
 ---@class InventoryPocItem: InventoryPocVariant
 ---@field bag number
@@ -280,6 +280,14 @@ local function classify(item)
             return decision(item.isCrafter and 'learn' or 'bank', 'learn')
         end
         return sellDuplicate(item, 'sell')
+    end
+    if item.kind == 'furnishing' then
+        -- Bound furnishings stay for the player's own vault trip.
+        if not item.tradeable then return decision('keep', 'furnishing') end
+        -- Unpriced ones wait for the next guild store search.
+        if item.priceLoading or not policy.validPrice(item.marketUnit) then return decision('defer', 'price') end
+        if policy.listingQuantity(item) > 0 then return decision('list', 'sale') end
+        return decision('sell', 'junk')
     end
     if item.kind == 'companion' then
         if item.companionAvailable ~= nil then

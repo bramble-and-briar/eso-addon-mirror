@@ -132,8 +132,8 @@ local function observeBossEncounter()
     end
 end
 
-local function recordBossKill(_, result, _, _, _, _, _, _, targetName)
-    if not active or result ~= ACTION_RESULT_DIED_XP or not targetName or targetName == "" then return end
+local function recordBossKill(_, _, _, _, _, _, _, _, targetName)
+    if not active or not targetName or targetName == "" then return end
     local name = zo_strformat("<<1>>", targetName)
     local boss = readBossLocation()
     if boss and readBossUnits()[name] then
@@ -327,7 +327,9 @@ local function useAutomaticTrail()
 end
 
 function addon.SetCollapsed(collapsed)
+    local changed = settings.collapsed ~= collapsed
     settings.collapsed = collapsed
+    if changed then addon.RefreshMapPins(settings) end
     if not collapsed then
         settings.showDistancePanel = true
         settings.panelMinimized = false
@@ -345,7 +347,10 @@ function addon.FollowBoss(id, defeated, zone, fromRally)
     selectedBossId, selectedBossZone, selectedWasDefeated = id, zone, defeated
     addon.InvalidateMapTooltip()
     settings.autoTrail = true
-    settings.collapsed = false
+    if settings.collapsed then
+        settings.collapsed = false
+        addon.RefreshMapPins(settings)
+    end
     if settings.announceTargets ~= false then
         local bossName = addon.GetBossName(id, zone)
         local place = GetZoneNameByIndex(GetZoneIndex(zone))
@@ -412,8 +417,7 @@ end
 
 
 local function preparePartyRally(message)
-    if (WORLD_MAP_SCENE and WORLD_MAP_SCENE:IsShowing())
-        or (GAMEPAD_WORLD_MAP_SCENE and GAMEPAD_WORLD_MAP_SCENE:IsShowing()) then
+    if WORLD_MAP_SCENE:IsShowing() or GAMEPAD_WORLD_MAP_SCENE:IsShowing() then
         pendingPartyRally = message
         say("Close the world map to open the Party draft.")
     else
@@ -693,6 +697,7 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
         collapsed = false,
         showCollapsedIcon = true,
         collapsedLogoOnly = true,
+        collapsedIconAlignment = "right",
         hideCollapsedInCombat = false,
         panelLocked = false,
         panelMinimized = false,
@@ -732,8 +737,8 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
     end
     addon.RegisterMapPins(settings)
     addon.RegisterIconSettings(settings, selectIcon, useAutomaticTrail)
-    if WORLD_MAP_SCENE then WORLD_MAP_SCENE:RegisterCallback("StateChange", onRallyMapSceneChanged) end
-    if GAMEPAD_WORLD_MAP_SCENE then GAMEPAD_WORLD_MAP_SCENE:RegisterCallback("StateChange", onRallyMapSceneChanged) end
+    WORLD_MAP_SCENE:RegisterCallback("StateChange", onRallyMapSceneChanged)
+    GAMEPAD_WORLD_MAP_SCENE:RegisterCallback("StateChange", onRallyMapSceneChanged)
     CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
         candidates = nil
         addon.UpdateMapPinVisibility(settings)
@@ -741,6 +746,7 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
     end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function()
         active = true
+        if addon.RegisterDestinationBossTooltips then addon.RegisterDestinationBossTooltips(settings) end
         addon.UpdateMapPinVisibility(settings)
         addon.RefreshMapPins(settings)
         refreshGroupRallyWatcher()
@@ -759,9 +765,7 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
         and BOSS_RANK_ITERATION_BEGIN and BOSS_RANK_ITERATION_END then
         EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, recordBossKill)
         EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DIED_XP)
-        if EVENT_BOSSES_CHANGED then
-            EVENT_MANAGER:RegisterForEvent(name, EVENT_BOSSES_CHANGED, observeBossEncounter)
-        end
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_BOSSES_CHANGED, observeBossEncounter)
     end
 end)
 

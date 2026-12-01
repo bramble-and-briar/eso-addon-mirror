@@ -1,4 +1,4 @@
-ALTHI Suite 2.2.0 – Quick start
+ALTHI Suite 2.2.1 – Quick start
 
 1. Set up
 

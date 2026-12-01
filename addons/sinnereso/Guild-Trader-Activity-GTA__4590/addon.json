@@ -18,10 +18,11 @@
     "GTA"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4590/",
-  "fingerprint": "8dd43316ceeee1ac69589d04e9710c3a04424ae81532b0f9ecf170d219663963",
+  "fingerprint": "63fa7ecead7d3b3a8c36e8590b354f1243f0ac7550fc5e73caba7ee71775bdcb",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18289.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18119.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw18989.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18990.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18991.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +30,11 @@
   "source_id": "4590",
   "source_url": "https://www.esoui.com/downloads/info4590-GuildTraderActivityGTA.html",
   "stats": {
-    "downloads": 1975,
+    "downloads": 2013,
     "favorites": 2,
-    "monthly_downloads": 616
+    "monthly_downloads": 629
   },
   "title": "Guild Trader Activity (GTA)",
-  "updated_at": 1795910571000,
-  "version": "2026.11.28"
+  "updated_at": 1796157157000,
+  "version": "2026.12.01"
 }

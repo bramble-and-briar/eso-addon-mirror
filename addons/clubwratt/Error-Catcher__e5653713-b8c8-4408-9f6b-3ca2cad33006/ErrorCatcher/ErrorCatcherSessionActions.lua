@@ -11,14 +11,17 @@ local SessionActions = {}
 local Log = ErrorCatcher.LogUtils
 local GameUtils = ErrorCatcher.GameUtils
 local SessionUtils = ErrorCatcher.SessionUtils
+local TrailUtils = ErrorCatcher.TrailUtils
 local MemoryUtils = ErrorCatcher.MemoryUtils
 local ScanUtils = ErrorCatcher.ScanUtils
 
 local EVENT_NAMESPACE = ErrorCatcher.name .. "_Session"
 -- The saved variables asked to be written first: the record, and the log itself.
 local SAVE_FIRST = { ErrorCatcher.name, "LibConsoleLogger" }
--- A priority save is asked for at most this often.
+-- A priority save is asked for at most this often: every reading asks, so this is how often it is made.
 local SAVE_REQUEST_SECONDS = 60
+-- A moment worth saving at once (an arrival, a merchant opening) asks again this soon after the last request.
+local URGENT_SAVE_SECONDS = 10
 -- A save data write that takes this long is a line.
 local SLOW_SAVE_SECONDS = 5
 -- A logout or reload asked for longer ago than this did not happen.
@@ -38,6 +41,15 @@ end
 ---@return number seconds Since this UI load began
 local function Age()
     return math.max(0, math.floor(GameUtils.GameClock() - ErrorCatcher.state.memory.startClock))
+end
+SessionActions.Age = Age
+
+---Mark the record changed now: whatever the game writes next carries this moment as its last.
+---@param record ErrorCatcherSessionRecord
+---@return number wall
+local function Touch(record)
+    record.wall, record.gameClock, record.age = GameUtils.WallNow(), GameUtils.GameClock(), Age()
+    return record.wall
 end
 
 ---@param title string
@@ -64,6 +76,9 @@ function SessionActions.Record(sample)
     if not record.high or sample.used > record.high then
         record.high = sample.used
     end
+    if sample.heap and (not record.heapHigh or sample.heap > record.heapHigh) then
+        record.heapHigh = sample.heap
+    end
     -- A logout or reload that was asked for ends the UI load within seconds; one still here after this long
     -- was called off, and what ends the UI load later is something else.
     if record.logoutWall and sample.wall - record.logoutWall > ASKED_SECONDS then
@@ -74,9 +89,42 @@ function SessionActions.Record(sample)
     end
 end
 
----Ask the game to write the record and the log first at its next save. Whether a console saves outside a
----loading screen at all shows after a crash: the record then says when it was last saved.
-function SessionActions.RequestSave()
+---Put a few words on the record's trail: the last things done, which the UI load after reads back. The same
+---words twice running are one entry. No line is written.
+---@param what string
+function SessionActions.Note(what)
+    local record = Record()
+    if not record then
+        return
+    end
+    local session = ErrorCatcher.state.session
+    if what == session.lastNote then
+        return
+    end
+    session.lastNote = what
+    if type(record.trail) ~= "table" then
+        record.trail = {}
+    end
+    Touch(record)
+    TrailUtils.Push(record.trail, TrailUtils.Entry(record.age, what), TrailUtils.MAX_ENTRIES)
+end
+
+---Keep a count of the UI's controls in the record, with the first of the UI load beside it.
+---@param total number
+function SessionActions.Controls(total)
+    local record = Record()
+    if record then
+        record.controls = total
+        record.controlsFirst = record.controlsFirst or total
+    end
+end
+
+---Ask the game to write the record and the log first at its next save. Every reading asks, memory line or
+---not (2026-11-30, console: 22 quiet minutes in a house wrote no memory line, no save was asked for, and the
+---crash that ended them left nothing of them). When the console then saves is the game's own matter: the
+---record counts the requests and the save data writes, and the UI load after words how they stood.
+---@param urgent boolean|nil A moment worth saving at once: asked again sooner after the last request
+function SessionActions.RequestSave(urgent)
     local state = ErrorCatcher.state
     local session = state.session
     local sv = state.savedVars
@@ -84,7 +132,8 @@ function SessionActions.RequestSave()
         return
     end
     local clock = GameUtils.GameClock()
-    if session.saveAskedAt and clock - session.saveAskedAt < SAVE_REQUEST_SECONDS then
+    local wait = urgent == true and URGENT_SAVE_SECONDS or SAVE_REQUEST_SECONDS
+    if session.saveAskedAt and clock - session.saveAskedAt < wait then
         return
     end
     session.saveAskedAt = clock
@@ -108,6 +157,11 @@ function SessionActions.RequestSave()
     end
     sv.prioritySaveTrying = nil
     if asked then
+        local record = Record()
+        if record then
+            record.asks = (record.asks or 0) + 1
+            record.askWall = GameUtils.WallNow()
+        end
         Log.Once("save:asked", "priority save asked for %s, again at most every %d s (/ec save off stops it)",
             table.concat(SAVE_FIRST, " and "), SAVE_REQUEST_SECONDS)
     else
@@ -128,14 +182,46 @@ function SessionActions.SetPrioritySave(enabled)
     end
 end
 
+---Put the crash a record tells of on the list the saved variables keep, and say where the list stands.
+---@param sv ErrorCatcherSavedVars
+---@param record ErrorCatcherSessionRecord
+---@param now ErrorCatcherMoment
+local function NoteCrash(sv, record, now)
+    if type(sv.crashes) ~= "table" then
+        sv.crashes = {}
+    end
+    sv.crashCount = math.max(type(sv.crashCount) == "number" and sv.crashCount or 0, #sv.crashes) + 1
+    local entry = SessionUtils.CrashEntry(record, now, sv.crashCount)
+    SessionUtils.AddCrash(sv.crashes, entry, SessionUtils.MAX_CRASHES)
+    Log.Line("crash #%d on record: between that save and the game starting again lay %s (it started again at %s)",
+        entry.number, SessionUtils.Span(entry.window), GameUtils.WallClock(now.wall - now.gameClock))
+    Log.Line("%s", SessionUtils.CrashSummary(sv.crashes, sv.crashCount, GameUtils.WallClock))
+end
+
+---The crashes on record as lines: the sum, then each, the newest first.
+---@return string[]
+function SessionActions.DescribeCrashes()
+    local sv = ErrorCatcher.state.savedVars
+    local crashes = type(sv.crashes) == "table" and sv.crashes or {}
+    local lines = { SessionUtils.CrashSummary(crashes, type(sv.crashCount) == "number" and sv.crashCount or 0, GameUtils.WallClock) }
+    for index = #crashes, 1, -1 do
+        lines[#lines + 1] = SessionUtils.CrashLine(crashes[index], GameUtils.WallClock)
+    end
+    return lines
+end
+
 ---At this add-on's own load event, once its saved variables are attached: word the record the UI load before
 ---left, then begin this one's.
 function SessionActions.Start()
     local state = ErrorCatcher.state
     local sv = state.savedVars
     local now = { wall = GameUtils.WallNow(), gameClock = GameUtils.GameClock() }
-    for _, line in ipairs(SessionUtils.Previous(sv.session, now, GameUtils.WallClock)) do
+    local lines, crashed = SessionUtils.Previous(sv.session, now, GameUtils.WallClock)
+    for _, line in ipairs(lines) do
         Log.Line("%s", line)
+    end
+    if crashed then
+        NoteCrash(sv, sv.session, now)
     end
     local number = (type(sv.loadCount) == "number" and sv.loadCount or 0) + 1
     sv.loadCount = number
@@ -166,12 +252,16 @@ local function OnActivated()
         record.wall, record.gameClock = record.activatedWall, GameUtils.GameClock()
         record.zone = GameUtils.ZoneName()
         record.character = GameUtils.CharacterName()
+        SessionActions.Note("arrived in " .. record.zone)
     end
+    -- Asked at once: a save soon after an arrival tells a crash in the loading screen from one after it.
+    SessionActions.RequestSave(true)
 end
 
 local function OnDeactivated()
     local record = Record()
     if record then
+        SessionActions.Note("left " .. GameUtils.ZoneName())
         record.deactivatedWall = GameUtils.WallNow()
         record.wall, record.gameClock, record.age = record.deactivatedWall, GameUtils.GameClock(), Age()
     end
@@ -203,6 +293,10 @@ local function OnSaveStart()
     local record = Record()
     if record then
         record.savesStarted = (record.savesStarted or 0) + 1
+        record.writeWall = Touch(record)
+        if record.askWall and record.writeWall - record.askWall <= SessionUtils.AFTER_ASK_SECONDS then
+            record.savesAfterAsk = (record.savesAfterAsk or 0) + 1
+        end
     end
     Log.Once("save:first", "save data: the first write of this UI load began %d s after it (the console's autosave; counted from here on)", Age())
 end

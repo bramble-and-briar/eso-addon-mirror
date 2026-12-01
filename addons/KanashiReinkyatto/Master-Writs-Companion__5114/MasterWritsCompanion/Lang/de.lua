@@ -1,17 +1,15 @@
-local MWC = MasterWritsCompanion
+local MasterWritsCompanion = MasterWritsCompanion
 -- MasterWrits Companion: German. Loaded after Lang/en.lua: anything not set here stays English.
 -- Machine-made first draft: corrections are welcome (ESOUI comments). Keep every %s, %d and %% in order.
-local L = MWC.L
+local L = MasterWritsCompanion.L
 L.IMPERIAL_NPC = "Selvari Abello"
 
--- Game texts the addon recognises ---------------------------------------------------------------------------
+-- Game texts the addon recognises
 -- "Stellt einen Platinkette mit bestimmten Eigenschaften her." -> "Platinkette"
 L.GEAR_NAME_PATTERN = "Stellt %S+ (.-) mit "
 L.ALCHEMY_NAME_PATTERN = "Stellt %S+ (.-) mit "
-L.IMPORT_FILLER_WORDS = "verbrauchen um eine einen ein quest zu beginnen stellt mit bestimmten folgenden eigenschaften her set eigenschaft qualität stil und fortschritt"
-L.POISON_WORD = "gift"
 
--- Common ------------------------------------------------------------------------------------------------------
+-- Common
 L.BINDING_TOGGLE = "Fenster ein/aus"
 
 L.CRAFT = {
@@ -56,7 +54,6 @@ L.PROBLEM_ONLY_KEPT_REAGENTS = "nur aus behaltenen Materialien möglich"
 L.PROBLEM_NO_EXACT_POTION = "keine Reagenzien ergeben genau diesen Trank"
 L.PROBLEM_UNKNOWN_GLYPH = "unbekannte Glyphe"
 L.PROBLEM_UNKNOWN_GLYPH_LEVEL = "unbekannte Stufe oder Qualität der Glyphe"
-L.PROBLEM_NO_PREVIEW = "die Station zeigt keine Vorschau"
 L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT = "deine Reagenzien ergeben %s nicht ohne behaltene Materialien"
 L.PROBLEM_WRONG_GLYPH = "die Station würde %s herstellen, nicht die Glyphe des Schriebs"
 L.PROBLEM_SET_NOT_AVAILABLE = "Set an dieser Station nicht verfügbar"
@@ -79,14 +76,14 @@ L.PROBLEM_NOT_ENOUGH = "nicht genug %s: %d nötig, %d vorhanden"
 L.PROBLEM_ITEM_NOT_IN_BAG = "der hergestellte Gegenstand ist nicht im Inventar"
 L.PROBLEM_IMPROVEMENT_NOT_SHOWN = "die Aufwertung ist am Gegenstand nicht sichtbar"
 
--- Operations --------------------------------------------------------------------------------------------------
+-- Operations
 L.ACTIVITY_CRAFTING = "Herstellen"
 L.ACTIVITY_MOVING = "Verschieben"
 L.ACTIVITY_OPENING = "Öffnen"
 L.ACTIVITY_STARTING_QUESTS = "Quests starten"
 L.ALREADY_RUNNING = "%s läuft noch. Zuerst anhalten."
 
--- Crafting ----------------------------------------------------------------------------------------------------
+-- Crafting
 L.IN_BAG_OR_CRAFT_BAG = "%s (Inventar oder Handwerksbeutel)"
 L.MORE_CRAFTS = "%s (%d weitere)"
 L.STOPPED_RUN_LIMIT = "Am Limit des Durchlaufs angehalten. Noch herzustellen: %s. Erneut herstellen."
@@ -108,7 +105,7 @@ L.OPEN_STATION_FIRST = "Zuerst eine Handwerksstation öffnen."
 L.NOTHING_TO_CRAFT = "Hier gibt es nichts herzustellen."
 L.CRAFTING_STOPPED = "Herstellung angehalten."
 
--- Bank --------------------------------------------------------------------------------------------------------
+-- Bank
 L.MOVED_WRITS = "%d Schriebe verschoben"
 L.MOVED_ITEMS = " und %d Gegenstände in %d Stapeln"
 L.MOVED_SUMMARY = "%s. Freie Inventarplätze: %d → %d."
@@ -130,7 +127,7 @@ L.NO_MARKED_IN_BAG = "Keine übersprungenen Schriebe im Inventar."
 L.NO_RECIPE_ITEMS_IN_BAG = "Keine Schriebe oder hergestellten Gegenstände dieser Rezepte im Inventar."
 L.NO_LEFTOVERS = "Keine übrigen hergestellten Gegenstände im Inventar."
 
--- Sealed writs ------------------------------------------------------------------------------------------------
+-- Sealed writs
 L.OPENED_COUNT = "%s %d geöffnet."
 L.DONE = "Fertig."
 L.BAG_IS_FULL = "Inventar ist voll."
@@ -142,7 +139,7 @@ L.CANT_OPEN_NOW = "Behälter können gerade nicht geöffnet werden: Kampf verlas
 L.NOTHING_TO_OPEN = "Nichts zu öffnen: nichts ausgewählt, keine versiegelten Schriebe im Inventar oder keine freien Plätze."
 L.OPENING_STOPPED = "Öffnen angehalten."
 
--- Turning in --------------------------------------------------------------------------------------------------
+-- Turning in
 L.DOLGUBON_CONFLICT = "Dolgubon's Lazy Writ Crafter (sein automatisches Annehmen / Abgeben)"
 L.TURN_OFF = "Ausschalten: %s."
 L.OPEN_ITS_SETTINGS = "[Seine Einstellungen öffnen]"
@@ -160,7 +157,7 @@ L.STOPPED = "Angehalten."
 L.NO_HANDIN_OPTION = "Keine Abgabeoption erkannt. Selbst auswählen."
 L.UNKNOWN_MEDIATOR = "Falls dies der Meisterhandwerksvermittler ist, gib hier einen Schrieb selbst ab: danach funktioniert die Autoabgabe mit diesem NPC."
 
--- Main window -------------------------------------------------------------------------------------------------
+-- Main window
 L.CHECK_BAG = "Inventar"
 L.CHECK_BANK = "Bank"
 L.CHECK_SKIPPED = "Übersprungen"
@@ -220,7 +217,6 @@ L.SEALED_SUMMARY = "%d zu öffnen  ·  %d im Inventar  ·  %d in der Bank  ·  %
 L.TOOLTIP_SET = "Set: "
 L.TOOLTIP_STYLE = "Stil: "
 L.TOOLTIP_TRAIT = "Eigenschaft: "
-L.TOOLTIP_ALCHEMY_UNCHECKED = "die Reagenzien für diesen Namen sind noch nicht geprüft: öffne einen Alchemietisch, dann wird die Materialliste bestätigt"
 L.TOOLTIP_SPENDS_KEPT = "verbraucht Behaltenes: "
 L.STATE_ACTIVE = "Quest aktiv: beim Meisterhandwerksvermittler abgeben"
 L.STATE_COMPLETED = "in dieser Sitzung abgegeben"
@@ -235,7 +231,7 @@ L.BAR_READY_TURNED = "Fertig %d + abgegeben %d / %d"
 L.BAR_READY = "Fertig %d / %d  ·  %d%%"
 L.BAR_CLICK_DISMISS = " (klicken zum Ausblenden)"
 
-L.TTC_MISSING = "TTC nicht gefunden: keine Preise."
+L.PRICE_MISSING = "Kein Preis-Addon (%s): keine Preise." -- the price addons' short names
 L.KEPT = "Behalten"
 L.MATERIALS_COST = "%s %s G  ·  alle Materialien %s G"
 L.MATERIALS_MISSING = "  ·  %d fehlen"
@@ -244,7 +240,8 @@ L.COLUMN_CRAFT = "Handwerk"
 L.COLUMN_MATERIAL = "Material"
 L.COLUMN_NEED = "Bedarf"
 L.COLUMN_HAVE = "Vorrat"
-L.COLUMN_TTC_PRICE = "TTC-Preis"
+L.COLUMN_PRICE = "Preis"
+L.COLUMN_PRICE_OF = "%s-Preis"
 L.COLUMN_TOTAL = "Summe"
 L.COLUMN_USED_TOTAL = "Verbraucht / gesamt"
 L.COLUMN_LEFT = "Übrig"
@@ -309,7 +306,7 @@ L.STEP_EVENT_DELIVER = "Feiertagsquest bereit (%s): an einer Schriebkiste abgebe
 L.STEP_EVENT_DELIVER_IMPERIAL = "Feiertagsquest bereit (%s): bei %s abgeben (Zelt des Neujahrsfests südlich von Windhelm)."
 L.STEP_EVENT_CRAFT = "Feiertagsquest aktiv (%s): zuerst ihren Gegenstand herstellen."
 L.STEP_EVENT_READY_AUTO = "Feiertagsschrieb fertig: %s, seine Quest startet als Nächstes."
-L.STEP_EVENT_READY = "Feiertagsschrieb fertig: %s. Benutze ihn oder schalte die Autoabgabe ein."
+L.STEP_EVENT_READY = "Feiertagsschrieb fertig: %s. Drücke Quests starten oder schalte die Autoabgabe ein."
 L.SHORT_EVENT_STARTING = "Quest startet"
 L.SHORT_EVENT_DELIVER = "Schriebkiste"
 L.SHORT_EVENT_CRAFT = "Gegenstand herstellen"
@@ -324,11 +321,23 @@ L.SHORT_CRAFT_REST = "Rest herstellen"
 L.SHORT_ALL_TURNED_IN = "Alles abgegeben"
 
 L.FEEDBACK = "Feedback"
-L.FEEDBACK_MAIL = "Den Autoren schreiben (Ingame-Post)"
-L.FEEDBACK_ESOUI = "Kommentare auf ESOUI"
+
+-- Settings window.
+L.SETTINGS = "Einstellungen"
+L.SETTINGS_PRICE = "Preisquelle"
+L.SETTINGS_PRICE_HINT = "Materialpreise, Kosten und Gold pro Schein kommen von diesem Addon."
+L.SETTINGS_PRICE_NONE = "Kein Preis-Addon installiert"
+L.SETTINGS_PRICE_SUPPORTED = "Unterstützt: %s." -- the price addons' names
+L.SETTINGS_FEEDBACK_HINT = "Ideen, Vorschläge und Fehlerberichte sind willkommen: schreib uns im Spiel (EU-Server) oder kommentiere auf ESOUI."
+L.SETTINGS_PRICE_AUTO = "Auto"
+L.SETTINGS_PRICE_AUTO_OF = "Auto: %s" -- the addon Auto uses
+L.SETTINGS_PRICE_AUTO_HINT = "Auto nimmt das erste installierte in dieser Reihenfolge: %s." -- the order: "TTC > ESO-Hub > ..."
+L.BUTTON_FEEDBACK_MAIL = "Im Spiel schreiben"
+L.BUTTON_FEEDBACK_ESOUI = "Auf ESOUI öffnen"
+L.FEEDBACK_MAIL_EU_ONLY = "Ingame-Post erreicht uns nur auf dem EU-Server."
 
 L.KEEP_HINT = "Schriebe mit markierten Materialien werden hervorgehoben und nicht hergestellt. Alle abwählen: Behaltene abwählen."
-L.KEEP_HEADER = { On = "An", Name = "Gegenstand", Detail = "Eig./Stil", Kind = "Art", QualityText = "Qualität", Price = "TTC-Preis" }
+L.KEEP_HEADER = { On = "An", Name = "Gegenstand", Detail = "Eig./Stil", Kind = "Art", QualityText = "Qualität", Price = "Preis" }
 
 L.SKILL_NOT_MAXED = " [Fähigkeit nicht maximal]"
 L.IMPROVEMENT_NOT_MAXED = " [Aufwertung nicht maximal]"

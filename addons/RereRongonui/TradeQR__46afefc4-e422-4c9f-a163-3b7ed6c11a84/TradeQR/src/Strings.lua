@@ -16,6 +16,7 @@ local strings = {
     TRADEQR_LABEL_WEEK_FROM = "Dal",
     TRADEQR_LABEL_WEEK_TO = "Al",
     TRADEQR_HINT = "Inquadra il QR code con il telefono, poi premi \"Registrata\".",
+    TRADEQR_HINT_LOCKED = "Pulsanti attivi tra <<1>> s...",
     TRADEQR_KEYBIND_DONE = "Registrata",
     TRADEQR_KEYBIND_SKIP = "Salta",
     TRADEQR_KEYBIND_LATER = "Più tardi",
@@ -23,6 +24,8 @@ local strings = {
     TRADEQR_CHAT_NOTHING_PENDING = "TradeQR: niente da registrare.",
     TRADEQR_CHAT_QR_ERROR = "TradeQR: impossibile generare il QR code (<<1>>).",
     TRADEQR_CHAT_NO_TRADER = "TradeQR: la gilda <<1>> non ha un venditore questa settimana.",
+    TRADEQR_CHAT_RESTORED = "TradeQR: <<1>> QR rimessi in coda.",
+    TRADEQR_CHAT_NOTHING_TO_RESTORE = "TradeQR: nessun QR registrato da ripristinare.",
     TRADEQR_CHAT_SCAN_STARTED = "TradeQR: controllo vendite avviato, riprova /tradeqr diag tra un minuto.",
     -- "/tradeqr diag" lines (string.format placeholders).
     TRADEQR_DIAG_HEADER = "TradeQR diag: account %s, gilde %d, in coda %d, id visti %d, finestra %d ore",

@@ -1519,6 +1519,8 @@ end -- UpdRowModeDailyWrit end
 function WPamA:InitTTL(ttl, m)
   if m == 25 then
     for i = 1, 3 do ttl[i] = 0 end
+  elseif (m == 50) or (m == 53) then
+    for i = 3, 8 do ttl[i] = 0 end
   elseif type(self.Inventory.InvtItemModes[m]) == "number" then
     local n = #self.Inventory.InvtItem
     for i = 1, n do ttl[i] = 0 end
@@ -1545,12 +1547,13 @@ function WPamA:UpdRowTTL(ttl, m)
       local t1 = ""
       local t2 = ""
       local ic = false
-      if m == 25 then
-        if j <= 3 then
-          t1 = nvl( BankVal(bc,j), 0 )
-          t2 = nvl( ttl[j], 0 ) + t1
-        end
-      elseif m == 21 and map[j] == 0 and type(ttl[j]) == "table" then
+      if (m == 25) and (j <= 3) then
+        t1 = nvl( BankVal(bc,j), 0 )
+        t2 = nvl( ttl[j], 0 ) + t1
+      elseif (m == 53) and (j == 6) then
+        t1 = nvl( b[ map[j] ], 0 ) + nvl( b[15], 0 )
+        t2 = nvl( ttl[j], 0 ) + t1
+      elseif (m == 21) and (map[j] == 0) and type(ttl[j]) == "table" then
         local x = ttl[j]
         t1 = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT) -- transmute seeds
         x.nL = x.nL + t1
@@ -1787,6 +1790,8 @@ function WPamA:UpdWindowModeChar()
           self:UpdRowMode21(v, r, ttl)
         elseif m == 50 then -- must be before UpdRowModeItmCur
           self:UpdRowModeAvAXPBuffs(v, r, ttl, TS)
+        elseif m == 53 then -- must be before UpdRowModeItmCur
+          self:UpdRowModePvEXPBuffs(v, r, ttl, TS)
         elseif type(self.Inventory.InvtItemModes[m]) == "number" then
           self:UpdRowModeItmCur(v, r, ttl, m)
         elseif m == 4 or m == 5 or m == 12 or m == 24 then
@@ -2261,12 +2266,17 @@ function WPamA:UpdBankItems(need_item)
     v.BankCnt.Total = GetBagSize(BAG_BANK)
     v.BankCnt.InUse = GetNumBagUsedSlots(BAG_BANK)
     if IsESOPlusSubscriber() then
-      v.BankCnt.Total  = v.BankCnt.Total  + GetBagSize(BAG_SUBSCRIBER_BANK)
+      v.BankCnt.Total = v.BankCnt.Total + GetBagSize(BAG_SUBSCRIBER_BANK)
       v.BankCnt.InUse = v.BankCnt.InUse + GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
     end
     if need_item then
       v.Bank = {}
-      self:UpdInvtItemsInternal(v.Bank, {BAG_BANK,BAG_SUBSCRIBER_BANK})
+      self:UpdInvtItemsInternal(v.Bank, {BAG_BANK, BAG_SUBSCRIBER_BANK})
+      --= special for Luminous Ink in Craft Bag =--
+      local InvtInkIndex = 44
+      local Ink = self.Inventory.GetInvtItemCount(BAG_VIRTUAL, InvtInkIndex)
+      if Ink > 0 then v.Bank[InvtInkIndex] = (v.Bank[InvtInkIndex] or 0) + Ink end
+      --= ------------------------------------- =--
     end
   end
 end
@@ -2606,6 +2616,13 @@ function WPamA:InitCharsList(SV)
       if v.Favors[j] == nil then v.Favors[j] = {} end
     end
 --
+    if v.Rumors == nil then v.Rumors = {} end
+    for j = 1, #self.Rumors.Types do
+      if v.Rumors[i] == nil then v.Rumors[i] = {} end
+      if v.Rumors[i].Act == nil then v.Rumors[i].Act = {} end
+      if v.Rumors[i].Compl == nil then v.Rumors[i].Compl = {} end
+    end
+--
     if v.RidingSkills == nil then v.RidingSkills = {[1] = 0, [2] = 0, [3] = 0, [4] = nil}
       -- 1 = Speed, 2 = Stamina, 3 = Capacity, 4 = TimeWhenNextTrainReady
     end
@@ -2663,8 +2680,8 @@ function WPamA:InitCharsList(SV)
     end
 --
     if v.EndlessDungeons == nil then v.EndlessDungeons = {} end
---    for j = 1, #self.EndlessDungeons.Dungeons do
---      local edID = self.EndlessDungeons.Dungeons[j].IID
+    -- for j = 1, #self.EndlessDungeons.Dungeons do
+    --   local edID = self.EndlessDungeons.Dungeons[j].IID
     local id = self.EndlessDungeons.Iterators.I[ DEFAULT_ENDLESS_DUNGEON_ID ]
     if v.EndlessDungeons[id] == nil then
       v.EndlessDungeons[id] = {}
@@ -2672,7 +2689,7 @@ function WPamA:InitCharsList(SV)
       v.EndlessDungeons[id][ ENDLESS_DUNGEON_GROUP_TYPE_SOLO ] = self.EndlessDungeons.DefStat or {}
       v.EndlessDungeons[id][ ENDLESS_DUNGEON_GROUP_TYPE_DUO  ] = self.EndlessDungeons.DefStat or {}
     end
---    end
+    -- end
 ------------
   end
 end -- InitCharsList end
@@ -3080,6 +3097,14 @@ function WPamA:Initialize()
       for j = 1, #self.Favors.QuestIDs do
         local name = GetMailListName(j)
         msg(zo_strformat("<<1>>: <<2>> / <<3>>", name, favors[j].Unlock or "none", favors[j].Total or "none"))
+      end
+    elseif cmd == "rumors" then
+      local rumors = self.CurChar.Rumors
+      local R = self.Rumors.Types
+      msg(zo_strformat("-= <<1>> =-", self.Rumors.Title)) -- "Rumors"
+      for i = 1, #R do
+        local rum = rumors[i]
+        msg(zo_strformat("<<1>>: <<2>> / <<3>>", R[i].N, #rum.Compl, #rum.Compl + #rum.Act))
       end
     ---
     end
@@ -4469,6 +4494,52 @@ function WPamA.OnRidingSkillImpr(eventCode, ridingSkillType, previous, current, 
   local m = WPamA.SV_Main.ShowMode
   if (m == 13) or (m == 25) then WPamA:UpdWindowInfo() end
 end
+
+function WPamA.OnRumorEventsCalled(eventCode, rumorId)
+--[[ EVENT_RUMORS_UPDATED(number eventCode)
+     EVENT_RUMOR_COMPLETED(number eventCode, integer rumorId)
+     EVENT_RUMOR_UPDATED(number eventCode, integer rumorId) --]]
+  if type(rumorId) ~= "number" then rumorId = 0 end
+  local tinsert = table.insert
+  local CCR = WPamA.CurChar.Rumors
+  local R = WPamA.Rumors.Types
+  local RM = RUMOR_MANAGER
+  local list = {}
+--
+  for i = 1, #R do
+    if not CCR[i] then CCR[i] = {} end
+    --- Active rumors ---
+    CCR[i].Act = {}
+    list = RM:GetActiveRumorListForRumorType( R[i].T )
+    for index, data in ipairs(list) do
+      if data then
+        tinsert( CCR[i].Act, data:GetId() )
+      end
+    end
+    --- Completed rumors ---
+    CCR[i].Compl = {}
+    list = RM:GetCompletedRumorListForRumorType( R[i].T )
+    for index, data in ipairs(list) do
+      if data then
+        tinsert( CCR[i].Compl, data:GetId() )
+      end
+    end
+  end -- all rumor types
+  --[[
+  if event == EVENT_RUMORS_UPDATED then
+    d("-= RUMORS UPDATED =-")
+  elseif event == EVENT_RUMOR_COMPLETED then
+    d("-= RUMOR COMPLETED [" .. rumorId .. "] =-")
+    d(GetRumorDisplayName(rumorId))
+  elseif event == EVENT_RUMOR_UPDATED then
+    d("-= RUMOR UPDATED [" .. rumorId .. "] =-")
+    d(GetRumorDisplayName(rumorId))
+  end
+  --]]
+--
+  local m = WPamA.SV_Main.ShowMode
+  --if m == ?? then WPamA:UpdWindowInfo() end --!!
+end -- OnRumorEventsCalled end
 --
 -- Section 8: Register addon and events
 --
@@ -4558,6 +4629,10 @@ function WPamA.OnAddOnLoaded(event, addonName)
 --
     EM:RegisterForEvent(WN, EVENT_EFFECT_CHANGED, WPamA.OnEffectChanged)
     EM:AddFilterForEvent(WN, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+--
+    EM:RegisterForEvent(WN, EVENT_RUMORS_UPDATED, WPamA.OnRumorEventsCalled)
+    --EM:RegisterForEvent(WN, EVENT_RUMOR_UPDATED, WPamA.OnRumorEventsCalled)
+    EM:RegisterForEvent(WN, EVENT_RUMOR_COMPLETED, WPamA.OnRumorEventsCalled)
 --
     WN = WPamA.Name .. "COMP" -- for companion events
     EM:RegisterForEvent(WN, EVENT_COMPANION_ACTIVATED, WPamA.OnCompanionActivated)

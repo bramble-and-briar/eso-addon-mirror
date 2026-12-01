@@ -1214,7 +1214,7 @@ function JHSetTrackers.Tracking.EnableTrackingForSet(setKey, enabled)
           buffRemaining = set.endTime - nowMs
         end
       end
-      if cooldownRemaining > 0 or buffRemaining > 0 then
+      if JHSetTrackers.character[set.procType][setKey] ~= false and (cooldownRemaining > 0 or buffRemaining > 0) then
         set.ps5HideAfterActive = true
         set.ps5HideAfterCooldown = cooldownRemaining > 0 and true or nil
         local control = JHSetTrackers.Controls[setKey]
@@ -1226,6 +1226,33 @@ function JHSetTrackers.Tracking.EnableTrackingForSet(setKey, enabled)
       end
     else
       JHSetTrackers:Trace(2, "Set already disabled for: <<1>>", setKey)
+    end
+  end
+end
+
+-- Manual preference is independent of equipment state.
+function JHSetTrackers.Tracking.SetManualEnabled(key, enabled)
+  local set = JHSetTrackers.Data.Sets[key]
+  if not set then return end
+  JHSetTrackers.character[set.procType][key] = enabled
+  if enabled then
+    JHSetTrackers.Tracking.EnableTrackingForSet(key, LibEquipmentBonus:IsSetEquipped(key))
+  else
+    JHSetTrackers.Tracking.EnableTrackingForSet(key, false)
+    EM:UnregisterForUpdate(JHSetTrackers.name .. key .. "Count")
+    EM:UnregisterForUpdate(JHSetTrackers.name .. "Status" .. key)
+    set.ps5HideAfterActive = nil
+    set.ps5HideAfterCooldown = nil
+    set.onCooldown = false
+    set.endTime = 0
+    set.cdEnd = 0
+    set.timeOfProc = 0
+    local c = JHSetTrackers.Controls[key]
+    if c then
+      c.isUpdating = false
+      if c.label then c.label:SetText("") end
+      if c.stacks then c.stacks:SetText("") end
+      c:SetHidden(true)
     end
   end
 end

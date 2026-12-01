@@ -1,0 +1,6 @@
+MyUI 1.9.55 - focused changes based on 1.9.54
+
+- Reticle handling: accept a dead, currently named reticleover corpse even if ESO reports DoesUnitExist=false. No cached target, no delayed display. The client must still expose corpse name and dead state; corpses with no reticleover data cannot be shown.
+- Dead corpses always render zero health bar fill; special DEAD label overrides ONE HITTER.
+- Frame Settings (13): keep its three existing nested categories inside the main menu; flatten gradient color pairs into two color picker rows, avoiding a fourth LibGamepad submenu level. Existing color setters/getters are preserved.
+- No other Targetframe/Playerframe sizing changes.

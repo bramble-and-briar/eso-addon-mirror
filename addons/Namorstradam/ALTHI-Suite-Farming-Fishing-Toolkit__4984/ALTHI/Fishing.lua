@@ -311,8 +311,7 @@ function A:InventoryOpen()
 end
 function A:FilletViewAllowed(inventoryBound)
     if inventoryBound then return self:InventoryOpen() end
-    if SCENE_MANAGER and SCENE_MANAGER.IsShowingBaseScene then return SCENE_MANAGER:IsShowingBaseScene() end
-    return not self:InventoryOpen()
+    return SCENE_MANAGER:IsShowingBaseScene()
 end
 function A:ToggleFilleting()
     if self.filletQueue then self:StopFilleting(); return end
@@ -433,9 +432,9 @@ function A:CreateWindow()
         card.rate=self:Label(card,'ZoFontGame'); card.rate:SetAnchor(TOPLEFT,card,TOPLEFT,0,24)
         card.rate:SetAnchor(TOPRIGHT,card,TOPRIGHT,0,24); card.rate:SetHeight(24)
         card:SetHandler('OnMouseEnter',function(control)
-            if ZO_Tooltips_ShowTextTooltip then ZO_Tooltips_ShowTextTooltip(control,TOP,L(key)) end
+            ZO_Tooltips_ShowTextTooltip(control,TOP,L(key))
         end)
-        card:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end end)
+        card:SetHandler('OnMouseExit',function() ZO_Tooltips_HideTextTooltip() end)
         self.fishingCards[index]=card
     end
     self.fishingLines={}
@@ -546,34 +545,32 @@ function A:Initialize()
         buttons={{text=L('RESET'),callback=function() self:ResetFishingTotals() end},{text=L('CANCEL')}},
     })
     -- Observe inventory results; never replace or prehook the protected UseItem API.
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
-        for _,bag in ipairs({BAG_BACKPACK,BAG_VIRTUAL}) do
-            local namespace='ALTHIFilletBag'..bag
-            EVENT_MANAGER:RegisterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function()
-                if self.filletObservation then self.filletChangedAt=self.Now(); return end
-                local previous=self.filletPrevious
-                if previous and self.Now()-previous.at<=1 and self:InventoryOpen() and
-                   not (self.transferUntil and self.Now()<self.transferUntil) and not self.fishingActive then
-                    local current=self:ProcessingSnapshot()
-                    for _,entry in ipairs(previous.slots) do
-                        if (current.counts[entry.id] or 0)<(previous.counts[entry.id] or 0) then
-                            self.filletObservation=previous; self.filletChangedAt=self.Now(); break
-                        end
+    for _,bag in ipairs({BAG_BACKPACK,BAG_VIRTUAL}) do
+        local namespace='ALTHIFilletBag'..bag
+        EVENT_MANAGER:RegisterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function()
+            if self.filletObservation then self.filletChangedAt=self.Now(); return end
+            local previous=self.filletPrevious
+            if previous and self.Now()-previous.at<=1 and self:InventoryOpen() and
+               not (self.transferUntil and self.Now()<self.transferUntil) and not self.fishingActive then
+                local current=self:ProcessingSnapshot()
+                for _,entry in ipairs(previous.slots) do
+                    if (current.counts[entry.id] or 0)<(previous.counts[entry.id] or 0) then
+                        self.filletObservation=previous; self.filletChangedAt=self.Now(); break
                     end
                 end
-            end)
-            EVENT_MANAGER:AddFilterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-                REGISTER_FILTER_BAG_ID,bag,REGISTER_FILTER_INVENTORY_UPDATE_REASON,INVENTORY_UPDATE_REASON_DEFAULT)
-        end
+            end
+        end)
+        EVENT_MANAGER:AddFilterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+            REGISTER_FILTER_BAG_ID,bag,REGISTER_FILTER_INVENTORY_UPDATE_REASON,INVENTORY_UPDATE_REASON_DEFAULT)
     end
     EVENT_MANAGER:RegisterForEvent('ALTHIFishingLifecycle',EVENT_PLAYER_DEACTIVATED,function()
         self.fishingActive=false; self.fishingAt=nil; self.fishingEvidence=nil
         self.filletObservation=nil; self.filletPrevious=nil; self:StopFilleting()
     end)
-    if EVENT_CRAFT_STARTED then EVENT_MANAGER:RegisterForEvent('ALTHIFillet',EVENT_CRAFT_STARTED,function()
+    EVENT_MANAGER:RegisterForEvent('ALTHIFillet',EVENT_CRAFT_STARTED,function()
         if GetCraftingInteractionType and CRAFTING_TYPE_PROVISIONING and GetCraftingInteractionType()==CRAFTING_TYPE_PROVISIONING then self:BeginFilletObservation() end
-    end) end
-    if EVENT_CRAFT_COMPLETED then EVENT_MANAGER:RegisterForEvent('ALTHIFillet',EVENT_CRAFT_COMPLETED,function() if self.filletObservation then self.filletChangedAt=self.Now() end end) end
+    end)
+    EVENT_MANAGER:RegisterForEvent('ALTHIFillet',EVENT_CRAFT_COMPLETED,function() if self.filletObservation then self.filletChangedAt=self.Now() end end)
     for _,id in ipairs({42861,42862,42863,42864,42865,42866,42867,42868,133561,133562,42873,42874,42875,42876,43757,139011,140443,33753,64222}) do
         if GetItemLinkName(self.Link(id))~='' then self:ObserveCatch(self.Link(id)) end
     end

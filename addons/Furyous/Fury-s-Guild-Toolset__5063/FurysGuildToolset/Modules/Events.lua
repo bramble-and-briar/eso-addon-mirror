@@ -1413,6 +1413,10 @@ function Events:MenuItems(info, state)
     if info.how == "picked" then
         items[#items + 1] = { label = "Forget the account for " .. info.person.base, fn = function() self:SetAccount(info.person, "") end }
     end
+    -- 1.34.24 (Albert): Kick and Kick and blacklist, worked out when the menu opens.
+    if account and account ~= GetDisplayName() then
+        items[#items + 1] = { expand = function() return GT.Report.RemoveItems(account) end }
+    end
     return items
 end
 

@@ -1,7 +1,7 @@
 ## Title: The PURE HATE Rush of Agony Beam
 ## Author: Community console adaptation; JH / g4rr3t equipment logic, ExoY94 LibSetDetection
-## Version: 1.2.3-selfbeam-toggle
-## AddOnVersion: 3
+## Version: 1.2.4-transit-fix
+## AddOnVersion: 4
 ## APIVersion: 101050 101051
 ## Description: The PURE HATE Rush of Agony Beam - PvP-only set beam. Requires LibGroupBroadcast for group visibility.
 ## SavedVariables: RushAgonyBeamSavedVariables LibSetDetectionSavedVariables

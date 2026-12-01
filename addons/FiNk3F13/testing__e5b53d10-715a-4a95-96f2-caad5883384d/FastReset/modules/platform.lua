@@ -33,14 +33,15 @@ function P.Cancel(request)
     EVENT_MANAGER:UnregisterForUpdate(FastReset.name.."ConfirmWait")
     if request.cancel then request.cancel() end
 end
-function P.Confirm(title,text,accept,cancel)
+function P.IsPending() return pending~=nil end
+function P.Confirm(title,text,accept,cancel,waitDuration)
     if pending then
         d('[FastReset] Eine Bestaetigung wartet bereits.')
         return false
     end
     local request={title=title,text=text,accept=accept,cancel=cancel,zone=GetUnitZoneIndex('player'),leader=GetGroupLeaderUnitTag()}
     pending=request
-    local deadline=GetGameTimeMilliseconds()+5000
+    local deadline=GetGameTimeMilliseconds()+(waitDuration or 5000)
     local function showWhenReady()
         if pending~=request then return end
         if request.zone~=GetUnitZoneIndex('player') or request.leader~=GetGroupLeaderUnitTag() then
@@ -72,10 +73,23 @@ function P.Status()
     local _,target=FastReset.util.getUltimateTarget()
     d('[FastReset '..FastReset.version..'] '..(sv.enabled and 'AN' or 'AUS')
         ..' | Todesgrenze '..tostring(FastReset.Share.MAXDEATHCOUNT.VALUE)
-        ..' | Ulti-Haus '..(sv.autoPortToUltiHouseEnabled and 'AN' or 'AUS'))
+        ..' | Ulti-Haus '..(sv.autoPortToUltiHouseEnabled and 'AN' or 'AUS')
+        ..' | Schnell '..(sv.speedyMode and 'AN' or 'AUS')
+        ..' | Rolle '..(IsUnitGroupLeader('player') and 'Leader' or 'Mitglied')
+        ..' | Direktreise '..(type(FastTravelToNode)=='function' and 'verfuegbar' or 'nicht verfuegbar'))
     d('[FastReset] Ulti '..tostring(current)..' | Ziel '..tostring(target or 'unbekannt')
         ..' | Maximum '..tostring(maximum)..' | Faehigkeitskosten '..tostring(cost)
-        ..' | Maximum auffuellen '..(sv.autoPortToUltiHouseWithMaxUltimate and 'AN' or 'AUS'))
+        ..' | Bis 400 auffuellen '..(sv.autoPortToUltiHouseWithMaxUltimate and 'AN' or 'AUS'))
+    local phase,reason=FastReset.ResetQueue.GetStatus()
+    d('[FastReset] Reset: '..phase..' '..reason)
+    d('[FastReset] Rueckreise: '..(FastReset.Shared.needUltiPreperation and 'Ulti-Vorbereitung laeuft' or (FastReset.Member.returnState or 'nicht gestartet'))
+        ..' | Instanz '..tostring(FastReset.ZoneID)..' | Reset bestaetigt '..tostring(FastReset.Share.RESETREADY.VALUE==1))
+    if CanPlayerChangeGroupDifficulty then
+        local allowed,reason=CanPlayerChangeGroupDifficulty()
+        if not allowed then
+            d('[FastReset] ESO sperrt den Schwierigkeitswechsel: '..tostring(GetString('SI_GROUPDIFFICULTYCHANGEREASON',reason)))
+        end
+    end
 end
 
 function P.RegisterRadial()

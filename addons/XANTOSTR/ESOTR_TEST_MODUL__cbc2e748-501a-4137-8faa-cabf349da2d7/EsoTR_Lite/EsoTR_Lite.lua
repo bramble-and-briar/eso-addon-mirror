@@ -36,7 +36,7 @@
 
 local ADDON_NAME = "EsoTR_Lite"
 EsoTR_Lite = {}
-EsoTR_Lite.Version = "1.0.5"
+EsoTR_Lite.Version = "1.0.6"
 
 -- Session bazlı mesaj kontrol bayrakları
 local sessionLanguageMessageShown = false

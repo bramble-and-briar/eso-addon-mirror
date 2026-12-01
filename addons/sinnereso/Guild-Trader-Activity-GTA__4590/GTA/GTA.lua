@@ -1,7 +1,7 @@
 GuildTraderActivity = {
 	name = "GTA",
 	author = "@sinnereso",
-	version = "2026.11.28",
+	version = "2026.12.01",
 	svName = "GTAVars",
 	svVersion = 1,
 }
@@ -11,15 +11,14 @@ local CATEGORY = GUILD_HISTORY_EVENT_CATEGORY_TRADER
 local SELECTED_GUILD_LIST
 local SELECTED_GUILD_ID
 local SELECTED_GUILD_DATA
-local SELECTED_GUILD_IS_CURRENT
+local IS_CURRENT_WEEK
 local SELECTED_PLAYER_LIST
 local SELECTED_USER_DISPLAY_NAME
-local LINKED_INDICATOR
 --local LINKED_IMAGE = "|t18:18:/esoui/art/buttons/checkbox_checked.dds|t "--radiobuttondown --checkbox_checked_disabled --featuredot_active --art/tooltips/greenarrow
 --local UNLINKED_IMAGE = "|t18:18:/esoui/art/buttons/checkbox_unchecked.dds|t "--radiobuttonup --checkbox_unchecked_disabled --featuredot_inactive
 local LINKED_IMAGE = "|t18:18:/esoui/art/tooltips/arrow_up.dds|t"
 local UNLINKED_IMAGE = "|t18:18:/esoui/art/tooltips/arrow_down.dds|t"
---/script local resetStamp, prevStamp = GetLastKioskResetNEW() df(string.lower(tostring(os.date("%I %p %a %b %d", prevStamp))))
+--/script local lastReset, prevReset = GetLastKioskResetNEW() df(string.lower(tostring(os.date("%I %p %a %b %d", prevReset))))
 local function GetLastKioskResetOLD()
 	local utcReset = {["NA Megaserver"] = 19, ["EU Megaserver"] = 14, ["PTS"] = 19,}
 	local now = os.time()
@@ -35,38 +34,37 @@ local function GetLastKioskResetOLD()
 	t.hour = (utcReset[GetWorldName()] + offset)
 	if daysToSubtract == 0 and (utc_table.hour + offset) < t.hour then daysToSubtract = 7 end
 	t.day = t.day - daysToSubtract
-	local resetStamp = os.time({year = t.year, month = t.month, day = t.day, hour = t.hour, min = 0, sec = 0})
-	local prevStamp = (resetStamp - 604800)
-	--df("Last Reset: " .. tostring(os.date("%Y-%m-%d %H:%M:%S", resetStamp)) .. ", Stamp: " .. tostring(resetStamp) .. ", Timezone: (" .. tostring(offset) .. ")")
-	return resetStamp, prevStamp
+	local lastReset = os.time({year = t.year, month = t.month, day = t.day, hour = t.hour, min = 0, sec = 0})
+	local prevReset = (lastReset - 604800)
+	--df("Last Reset: " .. tostring(os.date("%Y-%m-%d %H:%M:%S", lastReset)) .. ", Stamp: " .. tostring(lastReset) .. ", Timezone: (" .. tostring(offset) .. ")")
+	return lastReset, prevReset
 end
---/script local resetStamp, prevStamp = GetLastKioskResetNEW() df(string.lower(tostring(os.date("%I %p %a %b %d", prevStamp))))
---local resetTime = tostring(os.date("%Y-%m-%d %I:%M:%S %p", resetStamp))
---local prevresetTime = tostring(os.date("%Y-%m-%d %I:%M:%S %p", prevStamp))
+--/script local lastReset, prevReset = GetLastKioskResetNEW() df(string.lower(tostring(os.date("%I %p %a %b %d", prevReset))))
+--local resetTime = tostring(os.date("%Y-%m-%d %I:%M:%S %p", lastReset))
+--local prevresetTime = tostring(os.date("%Y-%m-%d %I:%M:%S %p", prevReset))
 local function GetLastKioskReset()
 	local ONE_WEEK = 604800
 	local despawn, bidend, respawn = GetGuildKioskCycleTimes()
-	local resetStamp = (bidend - ONE_WEEK)
-	if (GetTimeStamp() - resetStamp) > ONE_WEEK then
-		resetStamp = resetStamp + ONE_WEEK
+	local lastReset = (bidend - ONE_WEEK)
+	if (GetTimeStamp() - lastReset) > ONE_WEEK then
+		lastReset = lastReset + ONE_WEEK
 	end
-	local prevStamp = (resetStamp - ONE_WEEK)
-	return resetStamp, prevStamp
+	local prevReset = (lastReset - ONE_WEEK)
+	return lastReset, prevReset
 end
 
 local function GuildTraderHistoryTrim(isSlash)
-	local nowStamp = GetTimeStamp()
-	local monthStamp = nowStamp - 2592000
-	local resetStamp, prevStamp = GetLastKioskReset()
-	if GTA.savedVars.cacheTrim and GTA.savedVars.lastReset ~= resetStamp or isSlash then
-		GTA.savedVars.lastReset = resetStamp
+	local lastReset, prevReset = GetLastKioskReset()
+	local THIRTY_DAY = 2592000
+	if GTA.savedVars.cacheTrim and GTA.savedVars.lastReset ~= lastReset or isSlash then
+		GTA.savedVars.lastReset = lastReset
 		for i = 1, GetNumGuilds() do
 			local guildId = GetGuildId(i)
 			local guildName = GetGuildName(guildId)
-			local newestIndex, oldestIndex = GetGuildHistoryEventIndicesForTimeRange(guildId, CATEGORY, prevStamp, monthStamp)
+			local newestIndex, oldestIndex = GetGuildHistoryEventIndicesForTimeRange(guildId, CATEGORY, prevReset, THIRTY_DAY)
 			local targetTime = GetGuildHistoryEventTimestamp(guildId, CATEGORY, newestIndex)
-			if targetTime < prevStamp and targetTime > monthStamp then
-				ClearGuildHistoryCache(guildId, CATEGORY, nowStamp - targetTime)
+			if targetTime < prevReset then
+				ClearGuildHistoryCache(guildId, CATEGORY, GetTimeStamp() - targetTime)
 			end
 			if isSlash then df(guildName .. " - Newest: " .. tostring(os.date("%c", targetTime))) end
 		end
@@ -104,7 +102,7 @@ local function IsGuildHistoryGaplessBetween(guildId, category, oldestTimeS, newe
 	--"There is an uncached gap between the present and your target time range."--false
 end
 ---------------------------------------------
---------- PERSONAL VIEW LAYOUT ROWS --
+--------- MAIN VIEW LAYOUT ROWS --
 ---------------------------------------------
 local function LayoutNameRow(ctrl, data, scrollList)
 	ctrl:SetFont("ZoFontBookPaper")
@@ -125,8 +123,11 @@ local function LayoutNameRow(ctrl, data, scrollList)
 	ctrl:SetHandler("OnMouseUp", function(self, button, upInside)
 		if button == 1 and upInside then
 			PlaySound("Click")
+			SELECTED_GUILD_DATA = data
+			SELECTED_GUILD_ID = GetGuildId(data.index)
+			IS_CURRENT_WEEK = true
 			zo_callLater(function()
-				GTA.CreateGuildMemberList(data, true)
+				GTA.CreateGuildMemberList(SELECTED_GUILD_DATA, true)
 				EVENT_MANAGER:RegisterForEvent("GTA", EVENT_GUILD_MEMBER_ADDED, GTA.UpdateForGuildDataChange)
 				EVENT_MANAGER:RegisterForEvent("GTA", EVENT_GUILD_MEMBER_REMOVED, GTA.UpdateForGuildDataChange)
 				EVENT_MANAGER:RegisterForEvent("GTA", EVENT_GUILD_MEMBER_RANK_CHANGED, GTA.UpdateForGuildDataChange)
@@ -199,8 +200,11 @@ local function LayoutPreviousNameRow(ctrl, data, scrollList)
 	ctrl:SetHandler("OnMouseUp", function(self, button, upInside)
 		if button == 1 and upInside then
 			PlaySound("Click")
+			SELECTED_GUILD_DATA = data
+			SELECTED_GUILD_ID = GetGuildId(data.index)
+			IS_CURRENT_WEEK = false
 			zo_callLater(function()
-				GTA.CreateGuildMemberList(data, false)
+				GTA.CreateGuildMemberList(SELECTED_GUILD_DATA, false)
 				EVENT_MANAGER:RegisterForEvent("GTA", EVENT_GUILD_MEMBER_ADDED, GTA.UpdateForGuildDataChange)
 				EVENT_MANAGER:RegisterForEvent("GTA", EVENT_GUILD_MEMBER_REMOVED, GTA.UpdateForGuildDataChange)
 				EVENT_MANAGER:RegisterForEvent("GTA", EVENT_GUILD_MEMBER_RANK_CHANGED, GTA.UpdateForGuildDataChange)
@@ -254,15 +258,17 @@ local function LayoutPreviousActivityRow(ctrl, data, scrollList)
 	ctrl:SetText(tostring(ZO_LocalizeDecimalNumber(data.activity)))
 end
 ---------------------------------------------
-------------- MAIN WINDOW --
+------------- MAIN VIEW WINDOW --
 ---------------------------------------------
 -- Trader Activity Scroll Window --
 local GTAMain = WINDOW_MANAGER:CreateTopLevelWindow("Guild Trader Activity")
 GTAMain:SetAnchor(CENTER, GuiRoot, CENTER, 0, -120)
-GTAMain:SetDimensions(900, 600)
+GTAMain:SetDimensions(900, 600)--1024, 640
 local GTABackground = WINDOW_MANAGER:CreateControl("GTABg", GTAMain, CT_TEXTURE)
-GTABackground:SetAnchorFill(GTAMain)
 GTABackground:SetTexture("GTA/scroll.dds")
+--GTABackground:SetDimensions(900, 600)
+--GTABackground:SetAnchor(CENTER, GTAMain, CENTER, 0, 0)
+GTABackground:SetAnchorFill(GTAMain)
 local GTA_SCENE = ZO_Scene:New("GTA", SCENE_MANAGER)
 local GTAFragment = ZO_FadeSceneFragment:New(GTAMain)
 GTA_SCENE:AddFragment(GTAFragment)
@@ -282,51 +288,15 @@ GTASig:SetFont(string.format("%s|%d", "$(HANDWRITTEN_FONT)", 14), FONT_STYLE_SOF
 GTASig:SetColor(0.1, 0.1, 0.1, 0.9)
 GTASig:SetText("By: sinnereso")
 local GTADisclaimer = WINDOW_MANAGER:CreateControl("GTADisclaimer", GTAMain, CT_LABEL)
-GTADisclaimer:SetAnchor(BOTTOM, GTAMain, BOTTOM, 0, -36)
+GTADisclaimer:SetAnchor(BOTTOM, GTAMain, BOTTOM, 0, -40)
 GTADisclaimer:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 GTADisclaimer:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 GTADisclaimer:SetFont(string.format("%s|%d", "$(HANDWRITTEN_FONT)", 16), FONT_STYLE_SOFT_SHADOW_THIN)
 GTADisclaimer:SetColor(0.1, 0.1, 0.1, 0.9)
 GTADisclaimer:SetText("")
---ShowAllButton
-local GTAShowAllBox = WINDOW_MANAGER:CreateControlFromVirtual("GTAShowAllBox", GTAMain, "ZO_CheckButton")
-GTAShowAllBox:SetAnchor(LEFT, GTADisclaimer, RIGHT, 20, -14)
-ZO_CheckButton_SetLabelText(GTAShowAllBox, "Show All Guilds")
-local GTAShowAllLabel = GTAShowAllBox.label
-GTAShowAllLabel:ClearAnchors()
---GTAShowAllLabel:SetAnchor(RIGHT, GTAShowAllBox, LEFT, -5, 4)
-GTAShowAllLabel:SetAnchor(LEFT, GTAShowAllBox, RIGHT, 5, 2)
-GTAShowAllLabel:SetFont(string.format("%s|%d", "$(HANDWRITTEN_FONT)", 16), FONT_STYLE_SOFT_SHADOW_THIN)
-GTAShowAllLabel:SetColor(0.1, 0.1, 0.1, 0.9)
-GTAShowAllLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
---GTAShowAllLabel:SetText("Show All")
-GTAShowAllBox:SetHandler("OnMouseEnter", function(self)
-	GTAShowAllBoxLabel:SetColor(0.1, 0.1, 0.1, 0.9)
-	--InitializeTooltip(InformationTooltip, self, BOTTOM, 0, 0)
-	--SetTooltipText(InformationTooltip, "SHOW ALL GUILDS")
-end)
-GTAShowAllBox:SetHandler("OnMouseExit", function(self)
-	GTAShowAllBoxLabel:SetColor(0.1, 0.1, 0.1, 0.9)
-	--ClearTooltip(InformationTooltip)
-end)
-GTAShowAllBoxLabel:SetHandler("OnMouseEnter", function(self)
-	GTAShowAllBoxLabel:SetColor(0.1, 0.1, 0.1, 0.9)
-	--InitializeTooltip(InformationTooltip, self, BOTTOM, 0, 0)
-	--SetTooltipText(InformationTooltip, "SHOW ALL GUILDS")
-end)
-GTAShowAllBoxLabel:SetHandler("OnMouseExit", function(self)
-	GTAShowAllBoxLabel:SetColor(0.1, 0.1, 0.1, 0.9)
-	--ClearTooltip(InformationTooltip)
-end)
-local function OnShowAllBoxToggled(GTAShowAllBox, checkedState)
-	GTA.savedVars.showAll = checkedState
-	GTAShowAllBoxLabel:SetColor(0.1, 0.1, 0.1, 0.9)
-	GTA.Refresh()
-end
-ZO_CheckButton_SetToggleFunction(GTAShowAllBox, OnShowAllBoxToggled)
 --CacheTrimButton
 local GTACacheTrimBox = WINDOW_MANAGER:CreateControlFromVirtual("GTACacheTrimBox", GTAMain, "ZO_CheckButton")
-GTACacheTrimBox:SetAnchor(LEFT, GTADisclaimer, RIGHT, 20, 7)
+GTACacheTrimBox:SetAnchor(LEFT, GTADisclaimer, RIGHT, 26, -2)
 ZO_CheckButton_SetLabelText(GTACacheTrimBox, "Auto Cache Trim")
 local GTACacheTrimBoxLabel = GTACacheTrimBox.label
 GTACacheTrimBoxLabel:ClearAnchors()
@@ -380,29 +350,29 @@ GTACloseButton:SetHandler("OnMouseUp", function(self, button, upInside)
 	end
 end)
 ---------------------------------------------
---------- PERSONAL VIEW CONTROLS --
+--------- MAIN VIEW CONTROLS --
 ---------------------------------------------
---local GTAPersonalView = WINDOW_MANAGER:CreateTopLevelWindow("GTAPersonalView")
-local GTAPersonalView = WINDOW_MANAGER:CreateControl("GTAPersonalView", GTAMain, CT_CONTROL)
-GTAPersonalView:SetAnchor(CENTER, GTAMain, CENTER, -2, -10)
-GTAPersonalView:SetParent(GTAMain)
-GTAPersonalView:SetDimensions(766, 374)
---local GTAPersonalViewBackground = WINDOW_MANAGER:CreateControl("testBackground", GTAPersonalView, CT_BACKDROP)
---GTAPersonalViewBackground:SetAnchorFill(GTAPersonalView)
+--local GTAMainView = WINDOW_MANAGER:CreateTopLevelWindow("GTAMainView")
+local GTAMainView = WINDOW_MANAGER:CreateControl("GTAMainView", GTAMain, CT_CONTROL)
+GTAMainView:SetAnchor(CENTER, GTAMain, CENTER, -2, -10)
+GTAMainView:SetParent(GTAMain)
+GTAMainView:SetDimensions(766, 374)
+--local GTAMainViewBackground = WINDOW_MANAGER:CreateControl("testBackground", GTAMainView, CT_BACKDROP)
+--GTAMainViewBackground:SetAnchorFill(GTAMainView)
 -- CURRENT SECTION --
 --CurrentLabel
-local GTACurrentLabel = WINDOW_MANAGER:CreateControl("GTACurrentLabel", GTAPersonalView, CT_LABEL)
-GTACurrentLabel:SetAnchor(TOP, GTAPersonalView, TOP, 0, -4)
+local GTACurrentLabel = WINDOW_MANAGER:CreateControl("GTACurrentLabel", GTAMainView, CT_LABEL)
+GTACurrentLabel:SetAnchor(TOP, GTAMainView, TOP, 0, -4)
 GTACurrentLabel:SetFont(string.format("%s|%d", "$(HANDWRITTEN_FONT)", 26), FONT_STYLE_SOFT_SHADOW_THIN)
 GTACurrentLabel:SetColor(0.1, 0.1, 0.1, 0.8)
 GTACurrentLabel:SetText("~ Current Week ~")
 --CurrentNameList
-local GTANameList = WINDOW_MANAGER:CreateControlFromVirtual("GTANameList", GTAPersonalView, "ZO_ScrollList")
+local GTANameList = WINDOW_MANAGER:CreateControlFromVirtual("GTANameList", GTAMainView, "ZO_ScrollList")
 local scrollListHeight = 104
 GTANameList:SetDimensions(380, scrollListHeight)--350
-GTANameList:SetAnchor(TOPLEFT, GTAPersonalView, TOPLEFT, 0, 58)
+GTANameList:SetAnchor(TOPLEFT, GTAMainView, TOPLEFT, 0, 58)
 ZO_ScrollList_AddDataType(GTANameList, 1, "ZO_SelectableLabel", 20, LayoutNameRow)
-local GTANameLabel = WINDOW_MANAGER:CreateControl("GTANameLabel", GTAPersonalView, CT_LABEL)
+local GTANameLabel = WINDOW_MANAGER:CreateControl("GTANameLabel", GTAMainView, CT_LABEL)
 GTANameLabel:SetAnchor(BOTTOMLEFT, GTANameList, TOPLEFT, 17, 0)-- 0, 0)-->> Adjusted for LINKED indicator
 GTANameLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
 GTANameLabel:SetFont("ZoFontGameMedium")
@@ -426,11 +396,11 @@ GTANameLabel:SetHandler("OnMouseExit", function(self)
 	ClearTooltip(InformationTooltip)
 end)
 --CurrentsalesList
-local GTASalesList = WINDOW_MANAGER:CreateControlFromVirtual("GTASalesList", GTAPersonalView, "ZO_ScrollList")
+local GTASalesList = WINDOW_MANAGER:CreateControlFromVirtual("GTASalesList", GTAMainView, "ZO_ScrollList")
 GTASalesList:SetDimensions(130, scrollListHeight)--140
 GTASalesList:SetAnchor(LEFT, GTANameList, RIGHT, 4, 0)
 ZO_ScrollList_AddDataType(GTASalesList, 1, "ZO_SelectableLabel", 20, LayoutSalesRow)
-local GTASalesLabel = WINDOW_MANAGER:CreateControl("GTASalesLabel", GTAPersonalView, CT_LABEL)
+local GTASalesLabel = WINDOW_MANAGER:CreateControl("GTASalesLabel", GTAMainView, CT_LABEL)
 GTASalesLabel:SetAnchor(BOTTOMRIGHT, GTASalesList, TOPRIGHT, -16, 0)
 GTASalesLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTASalesLabel:SetFont("ZoFontGameMedium")
@@ -454,11 +424,11 @@ GTASalesLabel:SetHandler("OnMouseExit", function(self)
 	ClearTooltip(InformationTooltip)
 end)
 --CurrentpurchaseList
-local GTAPurchaseList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPurchaseList", GTAPersonalView, "ZO_ScrollList")
+local GTAPurchaseList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPurchaseList", GTAMainView, "ZO_ScrollList")
 GTAPurchaseList:SetDimensions(130, scrollListHeight)--140
 GTAPurchaseList:SetAnchor(LEFT, GTASalesList, RIGHT, 4, 0)
 ZO_ScrollList_AddDataType(GTAPurchaseList, 1, "ZO_SelectableLabel", 20, LayoutPurchaseRow)
-local GTAPurchaseLabel = WINDOW_MANAGER:CreateControl("GTAPurchaseLabel", GTAPersonalView, CT_LABEL)
+local GTAPurchaseLabel = WINDOW_MANAGER:CreateControl("GTAPurchaseLabel", GTAMainView, CT_LABEL)
 GTAPurchaseLabel:SetAnchor(BOTTOMRIGHT, GTAPurchaseList, TOPRIGHT, -16, 0)
 GTAPurchaseLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTAPurchaseLabel:SetFont("ZoFontGameMedium")
@@ -482,11 +452,11 @@ GTAPurchaseLabel:SetHandler("OnMouseExit", function(self)
 	ClearTooltip(InformationTooltip)
 end)
 --CurrentactivityList
-local GTAActivityList = WINDOW_MANAGER:CreateControlFromVirtual("GTAActivityList", GTAPersonalView, "ZO_ScrollList")
+local GTAActivityList = WINDOW_MANAGER:CreateControlFromVirtual("GTAActivityList", GTAMainView, "ZO_ScrollList")
 GTAActivityList:SetDimensions(130, scrollListHeight)--140
 GTAActivityList:SetAnchor(LEFT, GTAPurchaseList, RIGHT, 4, 0)
 ZO_ScrollList_AddDataType(GTAActivityList, 1, "ZO_SelectableLabel", 20, LayoutActivityRow)
-local GTAActivityLabel = WINDOW_MANAGER:CreateControl("GTAActivityLabel", GTAPersonalView, CT_LABEL)
+local GTAActivityLabel = WINDOW_MANAGER:CreateControl("GTAActivityLabel", GTAMainView, CT_LABEL)
 GTAActivityLabel:SetAnchor(BOTTOMRIGHT, GTAActivityList, TOPRIGHT, -16, 0)
 GTAActivityLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTAActivityLabel:SetFont("ZoFontGameMedium")
@@ -510,35 +480,35 @@ GTAActivityLabel:SetHandler("OnMouseExit", function(self)
 	ClearTooltip(InformationTooltip)
 end)
 --CurrentTotalSales
-local GTATotalCurrentSalesLabel = WINDOW_MANAGER:CreateControl("GTATotalCurrentSalesLabel", GTAPersonalView, CT_LABEL)
+local GTATotalCurrentSalesLabel = WINDOW_MANAGER:CreateControl("GTATotalCurrentSalesLabel", GTAMainView, CT_LABEL)
 GTATotalCurrentSalesLabel:SetAnchor(TOPRIGHT, GTASalesList, BOTTOMRIGHT, -16, 0)
 GTATotalCurrentSalesLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTATotalCurrentSalesLabel:SetFont("ZoFontBookPaper")
 GTATotalCurrentSalesLabel:SetColor(0.1, 0.1, 0.1, 0.9)
 GTATotalCurrentSalesLabel:SetText("")
 --CurrentTotalPurchases
-local GTATotalCurrentPurchasesLabel = WINDOW_MANAGER:CreateControl("GTATotalCurrentPurchasesLabel", GTAPersonalView, CT_LABEL)
+local GTATotalCurrentPurchasesLabel = WINDOW_MANAGER:CreateControl("GTATotalCurrentPurchasesLabel", GTAMainView, CT_LABEL)
 GTATotalCurrentPurchasesLabel:SetAnchor(TOPRIGHT, GTAPurchaseList, BOTTOMRIGHT, -16, 0)
 GTATotalCurrentPurchasesLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTATotalCurrentPurchasesLabel:SetFont("ZoFontBookPaper")
 GTATotalCurrentPurchasesLabel:SetColor(0.1, 0.1, 0.1, 0.9)
 GTATotalCurrentPurchasesLabel:SetText("")
 --CurrentTotalActivity
-local GTATotalCurrentActivityLabel = WINDOW_MANAGER:CreateControl("GTATotalCurrentActivityLabel", GTAPersonalView, CT_LABEL)
+local GTATotalCurrentActivityLabel = WINDOW_MANAGER:CreateControl("GTATotalCurrentActivityLabel", GTAMainView, CT_LABEL)
 GTATotalCurrentActivityLabel:SetAnchor(TOPRIGHT, GTAActivityList, BOTTOMRIGHT, -16, 0)
 GTATotalCurrentActivityLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTATotalCurrentActivityLabel:SetFont("ZoFontBookPaper")
 GTATotalCurrentActivityLabel:SetColor(0.1, 0.1, 0.1, 0.9)
 GTATotalCurrentActivityLabel:SetText("")
 --Divider
-local GTADivider = WINDOW_MANAGER:CreateControl("GTADivider", GTAPersonalView, CT_TEXTURE)
-GTADivider:SetAnchor(CENTER, GTAPersonalView, CENTER, 0, 14)
+local GTADivider = WINDOW_MANAGER:CreateControl("GTADivider", GTAMainView, CT_TEXTURE)
+GTADivider:SetAnchor(CENTER, GTAMainView, CENTER, 0, 14)
 GTADivider:SetDimensions(780, 6)
 GTADivider:SetTexture("/esoui/art/miscellaneous/horizontaldivider.dds")
 GTADivider:SetAlpha(0.5)
 -- PREVIOUS SECTION --
 --Previouslabel
-local GTAPreviousLabel = WINDOW_MANAGER:CreateControl("GTAPreviousLabel", GTAPersonalView, CT_LABEL)
+local GTAPreviousLabel = WINDOW_MANAGER:CreateControl("GTAPreviousLabel", GTAMainView, CT_LABEL)
 GTAPreviousLabel:SetAnchor(TOP, GTADivider, BOTTOM, 0, 4)
 GTAPreviousLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 GTAPreviousLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -546,41 +516,41 @@ GTAPreviousLabel:SetFont(string.format("%s|%d", "$(HANDWRITTEN_FONT)", 26), FONT
 GTAPreviousLabel:SetColor(0.1, 0.1, 0.1, 0.8)
 GTAPreviousLabel:SetText("~ Previous Week ~")
 --PreviousNameList
-local GTAPreviousNameList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousNameList", GTAPersonalView, "ZO_ScrollList")
+local GTAPreviousNameList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousNameList", GTAMainView, "ZO_ScrollList")
 GTAPreviousNameList:SetDimensions(380, scrollListHeight)--350
-GTAPreviousNameList:SetAnchor(BOTTOMLEFT, GTAPersonalView, BOTTOMLEFT, 0, -24)
+GTAPreviousNameList:SetAnchor(BOTTOMLEFT, GTAMainView, BOTTOMLEFT, 0, -24)
 ZO_ScrollList_AddDataType(GTAPreviousNameList, 2, "ZO_SelectableLabel", 20, LayoutPreviousNameRow)
 --PreviousSalesList
-local GTAPreviousSalesList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousSalesList", GTAPersonalView, "ZO_ScrollList")
+local GTAPreviousSalesList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousSalesList", GTAMainView, "ZO_ScrollList")
 GTAPreviousSalesList:SetDimensions(130, scrollListHeight)--140
 GTAPreviousSalesList:SetAnchor(LEFT, GTAPreviousNameList, RIGHT, 4, 0)
 ZO_ScrollList_AddDataType(GTAPreviousSalesList, 2, "ZO_SelectableLabel", 20, LayoutPreviousSalesRow)
 --PreviousPurchaseList
-local GTAPreviousPurchaseList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousPurchaseList", GTAPersonalView, "ZO_ScrollList")
+local GTAPreviousPurchaseList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousPurchaseList", GTAMainView, "ZO_ScrollList")
 GTAPreviousPurchaseList:SetDimensions(130, scrollListHeight)--140
 GTAPreviousPurchaseList:SetAnchor(LEFT, GTAPreviousSalesList, RIGHT, 4, 0)
 ZO_ScrollList_AddDataType(GTAPreviousPurchaseList, 2, "ZO_SelectableLabel", 20, LayoutPreviousPurchaseRow)
 --PreviousActivityList
-local GTAPreviousActivityList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousActivityList", GTAPersonalView, "ZO_ScrollList")
+local GTAPreviousActivityList = WINDOW_MANAGER:CreateControlFromVirtual("GTAPreviousActivityList", GTAMainView, "ZO_ScrollList")
 GTAPreviousActivityList:SetDimensions(130, scrollListHeight)--140
 GTAPreviousActivityList:SetAnchor(LEFT, GTAPreviousPurchaseList, RIGHT, 4, 0)
 ZO_ScrollList_AddDataType(GTAPreviousActivityList, 2, "ZO_SelectableLabel", 20, LayoutPreviousActivityRow)
 --PreviousTotalSales
-local GTATotalPreviousSalesLabel = WINDOW_MANAGER:CreateControl("GTATotalPreviousSalesLabel", GTAPersonalView, CT_LABEL)
+local GTATotalPreviousSalesLabel = WINDOW_MANAGER:CreateControl("GTATotalPreviousSalesLabel", GTAMainView, CT_LABEL)
 GTATotalPreviousSalesLabel:SetAnchor(TOPRIGHT, GTAPreviousSalesList, BOTTOMRIGHT, -16, 0)
 GTATotalPreviousSalesLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTATotalPreviousSalesLabel:SetFont("ZoFontBookPaper")
 GTATotalPreviousSalesLabel:SetColor(0.1, 0.1, 0.1, 0.9)
 GTATotalPreviousSalesLabel:SetText("")
 --PreviousTotalPurchases
-local GTATotalPreviousPurchaseLabel = WINDOW_MANAGER:CreateControl("GTATotalPreviousPurchaseLabel", GTAPersonalView, CT_LABEL)
+local GTATotalPreviousPurchaseLabel = WINDOW_MANAGER:CreateControl("GTATotalPreviousPurchaseLabel", GTAMainView, CT_LABEL)
 GTATotalPreviousPurchaseLabel:SetAnchor(TOPRIGHT, GTAPreviousPurchaseList, BOTTOMRIGHT, -16, 0)
 GTATotalPreviousPurchaseLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTATotalPreviousPurchaseLabel:SetFont("ZoFontBookPaper")
 GTATotalPreviousPurchaseLabel:SetColor(0.1, 0.1, 0.1, 0.9)
 GTATotalPreviousPurchaseLabel:SetText("")
 --PreviousTotalActivity
-local GTATotalPreviousActivityLabel = WINDOW_MANAGER:CreateControl("GTATotalPreviousActivityLabel", GTAPersonalView, CT_LABEL)
+local GTATotalPreviousActivityLabel = WINDOW_MANAGER:CreateControl("GTATotalPreviousActivityLabel", GTAMainView, CT_LABEL)
 GTATotalPreviousActivityLabel:SetAnchor(TOPRIGHT, GTAPreviousActivityList, BOTTOMRIGHT, -16, 0)
 GTATotalPreviousActivityLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
 GTATotalPreviousActivityLabel:SetFont("ZoFontBookPaper")
@@ -623,7 +593,7 @@ GTASelectedGuildBackArrow:SetHandler("OnMouseUp", function(self, button, upInsid
 		EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_GUILD_MEMBER_RANK_CHANGED)
 		EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_GUILD_MEMBER_NOTE_CHANGED)
 		GTASelectedGuildView:SetHidden(true)
-		GTAPersonalView:SetHidden(false)
+		GTAMainView:SetHidden(false)
 	end
 end)
 local GTASelectedGuildInvite = WINDOW_MANAGER:CreateControl("GTASelectedGuildInvite", GTASelectedGuildView, CT_BUTTON)
@@ -881,7 +851,7 @@ local function postGuildListCallback(ctrl)
 			PlaySound("Click")
 			SELECTED_USER_DISPLAY_NAME = ctrl.dataEntry.data[2]
 			zo_callLater(function()
-				GTA.CreatePlayerDetailList(SELECTED_GUILD_DATA, SELECTED_GUILD_IS_CURRENT)
+				GTA.CreatePlayerDetailList(SELECTED_GUILD_DATA, IS_CURRENT_WEEK)
 				EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_GUILD_MEMBER_ADDED)
 				EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_GUILD_MEMBER_REMOVED)
 				EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_GUILD_MEMBER_RANK_CHANGED)
@@ -1007,13 +977,17 @@ GTASelectedPlayerBackArrow:SetHandler("OnMouseUp", function(self, button, upInsi
 end)
 local ItemCell = Label(salesStyle)
 local ItemHeader = Label(combine(salesStyle, headerStyle))
+local PriceCell = Label(salesStyle, function(ctrl, value) ctrl:SetText(ZO_LocalizeDecimalNumber(value)) end)
+local PriceHeader = Label(combine(salesStyle, headerStyle))
+local TimeCell = Label(salesStyle, function(ctrl, value) ctrl:SetText(os.date("%b %d %H:%M", value)) end)
+local TimeHeader = Label(combine(salesStyle, headerStyle))
 -- total 750
 local playerDetailColumns = {
-	Column('Item',		276,	0,		LeftAlignedCell, 'ITEM LINK |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',	LeftAlignedHeader,		SORTABLE),
+	Column('Item',		280,	0,		LeftAlignedCell, 'ITEM LINK |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',	LeftAlignedHeader,		SORTABLE),
 	Column('Buyer',		160,	14,		LeftAlignedCell, 'BUYER |t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t',		LeftAlignedHeader,		SORTABLE),
 	Column('Quant',		56,		0,		ItemCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t Qty',				ItemHeader,				SORTABLE),
-	Column('Price',		110,	0,		ItemCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t PRICE',				ItemHeader,				SORTABLE),
-	Column('Time',		134,	0,		ItemCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t SALE TIME',			ItemHeader,				SORTABLE),
+	Column('Price',		110,	0,		PriceCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t PRICE',				PriceHeader,			SORTABLE),
+	Column('Time',		130,	0,		TimeCell, '|t20:20:/esoui/art/buttons/scrollbox_downarrow_up.dds|t SALE TIME',			TimeHeader,				SORTABLE),
 }
 local function postPlayerListCallback(ctrl)
 	ctrl:SetHandler('OnMouseEnter', function(ctrl)
@@ -1045,7 +1019,8 @@ local function postPlayerListCallback(ctrl)
 			end
 			AddMenuItem("Link in Chat", function()
 				--PlaySound("Click")
-				ZO_LinkHandler_InsertLink(ctrl.dataEntry.data[1])
+				local chatLink = ctrl.dataEntry.data[1]:gsub("|H0", "|H1")
+				ZO_LinkHandler_InsertLink(chatLink)
 			end)
 			ShowMenu(ctrl)
 		end
@@ -1064,110 +1039,92 @@ GTAPlayerListControl:SetAnchor(TOP, GTASelectedPlayerLabel, BOTTOM, 0, -14)
 ---------------------------------------------
 --GTAMain:SetTopmost()
 GTAMain:SetHidden(true)
-GTAPersonalView:SetHidden(false)
+GTAMainView:SetHidden(false)
 GTASelectedGuildView:SetHidden(true)
 GTASelectedPlayerView:SetHidden(true)
 ---------------------------------------------
 --------- POPULATE VIEW FUNCTIONS --
 ---------------------------------------------
 local function CreateMainGuildList()
+	local CURR_INDICATOR
+	local PREV_INDICATOR
 	local currWeek = {}
 	local prevWeek = {}
-	local currCounter = 0
-	local guildTotal = 0
-	local sales = 0
-	local purchases = 0
-	local allSales = 0
-	local allPurchases = 0
-	local allActivity = 0
-	local prevCounter = 0
-	local prevGuildTotal = 0
-	local prevSales = 0
-	local prevPurchases = 0
-	local prevAllSales = 0
-	local prevAllPurchases = 0
-	local prevAllActivity = 0
+	local totals = {
+		sales = 0,
+		purchases = 0,
+		prevsales = 0,
+		prevpurch = 0
+	}
 	local numGuilds = GetNumGuilds()
 	if numGuilds > 0 then
 		local myName = UndecorateDisplayName(GetUnitDisplayName("player"))
-		local resetStamp, prevStamp = GetLastKioskReset()
+		local lastReset, prevReset = GetLastKioskReset()
 		local nowStamp = GetTimeStamp()
 		for i = 1, numGuilds do
 			local guildId = GetGuildId(i)
 			local guildName = GetGuildName(guildId)
+			if LH:IsCategoryLinked(guildId, CATEGORY) and IsGuildHistoryGaplessBetween(guildId, CATEGORY, lastReset, nowStamp) then
+				CURR_INDICATOR = LINKED_IMAGE
+			else
+				CURR_INDICATOR = UNLINKED_IMAGE
+			end
+			if IsGuildHistoryGaplessBetween(guildId, CATEGORY, prevReset, lastReset) then
+				PREV_INDICATOR = LINKED_IMAGE
+			else
+				PREV_INDICATOR = UNLINKED_IMAGE
+			end
+			currWeek[i] = {index = i, id = guildId, name = (CURR_INDICATOR .. guildName), total = 0, sales = 0, purchases = 0, activity = 0}
+			prevWeek[i] = {index = i, id = guildId, name = (PREV_INDICATOR .. guildName), total = 0, sales = 0, purchases = 0, activity = 0}
 			for x = 1, GetNumGuildHistoryEvents(guildId, CATEGORY) do
 				local param1, eventStamp, param3, param4, sellerName, buyerName, itemLink, itemQuantity, itemPrice, itemTax = GetGuildHistoryTraderEventInfo(guildId, x)
-				if eventStamp > resetStamp then
-					guildTotal = (guildTotal + itemPrice)
-					if buyerName == myName then purchases = (purchases + itemPrice) allPurchases = (allPurchases + itemPrice) allActivity = (allActivity + itemPrice) end
-					if sellerName == myName then sales = (sales + itemPrice) allSales = (allSales + itemPrice) allActivity = (allActivity + itemPrice) end
-				elseif eventStamp > prevStamp and eventStamp < resetStamp then
-					prevGuildTotal = (prevGuildTotal + itemPrice)
-					if buyerName == myName then prevPurchases = (prevPurchases + itemPrice) prevAllPurchases = (prevAllPurchases + itemPrice) prevAllActivity = (prevAllActivity + itemPrice) end
-					if sellerName == myName then prevSales = (prevSales + itemPrice) prevAllSales = (prevAllSales + itemPrice) prevAllActivity = (prevAllActivity + itemPrice) end
+				if eventStamp > lastReset then
+					currWeek[i].total = currWeek[i].total + itemPrice
+					if buyerName == myName then
+						currWeek[i].purchases = currWeek[i].purchases + itemPrice
+					elseif sellerName == myName then
+						currWeek[i].sales = currWeek[i].sales + itemPrice
+					end
+				elseif eventStamp > prevReset and eventStamp < lastReset then
+					prevWeek[i].total = prevWeek[i].total + itemPrice
+					if buyerName == myName then
+						prevWeek[i].purchases = prevWeek[i].purchases + itemPrice
+					elseif sellerName == myName then
+						prevWeek[i].sales = prevWeek[i].sales + itemPrice
+					end
 				end
+				
 			end
-			if guildTotal ~= 0 or GTA.savedVars.showAll then
-				local isComplete = IsGuildHistoryGaplessBetween(guildId, CATEGORY, resetStamp, nowStamp)
-				if LH:IsCategoryLinked(guildId, CATEGORY) and isComplete then LINKED_INDICATOR = LINKED_IMAGE else LINKED_INDICATOR = UNLINKED_IMAGE end
-				currCounter = currCounter + 1
-				currWeek[currCounter] = {
-					index = i,
-					id = guildId,
-					name = (LINKED_INDICATOR .. guildName),
-					total = guildTotal,
-					sales = sales,
-					purchases = purchases,
-					activity = sales + purchases,
-				}
-			end
-			if prevGuildTotal ~= 0 or GTA.savedVars.showAll then
-				local isComplete = IsGuildHistoryGaplessBetween(guildId, CATEGORY, prevStamp, resetStamp)
-				if isComplete then LINKED_INDICATOR = LINKED_IMAGE else LINKED_INDICATOR = UNLINKED_IMAGE end
-				prevCounter = prevCounter + 1
-				prevWeek[prevCounter] = {
-					index = i,
-					id = guildId,
-					name = (LINKED_INDICATOR .. guildName),
-					total = prevGuildTotal,
-					sales = prevSales,
-					purchases = prevPurchases,
-					activity = prevSales + prevPurchases,
-				}
-			end
-			guildTotal = 0
-			sales = 0
-			purchases = 0
-			prevGuildTotal = 0
-			prevSales = 0
-			prevPurchases = 0
+			currWeek[i].activity = currWeek[i].purchases + currWeek[i].sales
+			prevWeek[i].activity = prevWeek[i].purchases + prevWeek[i].sales
+			totals.purchases = totals.purchases + currWeek[i].purchases
+			totals.sales = totals.sales + currWeek[i].sales
+			totals.prevpurch = totals.prevpurch + prevWeek[i].purchases
+			totals.prevsales = totals.prevsales + prevWeek[i].sales
 		end
-		GTATotalCurrentSalesLabel:SetText("TOTAL   -->   " .. tostring(ZO_LocalizeDecimalNumber(allSales)))
-		GTATotalCurrentPurchasesLabel:SetText(tostring(ZO_LocalizeDecimalNumber(allPurchases)))
-		GTATotalCurrentActivityLabel:SetText(tostring(ZO_LocalizeDecimalNumber(allActivity)))
-		GTATotalPreviousSalesLabel:SetText("TOTAL   -->   " .. tostring(ZO_LocalizeDecimalNumber(prevAllSales)))
-		GTATotalPreviousPurchaseLabel:SetText(tostring(ZO_LocalizeDecimalNumber(prevAllPurchases)))
-		GTATotalPreviousActivityLabel:SetText(tostring(ZO_LocalizeDecimalNumber(prevAllActivity)))
-		GTADisclaimer:SetText(("Based on cached data after " .. string.lower(tostring(os.date("%I %p %a %b %d", prevStamp)))))
+		GTATotalCurrentSalesLabel:SetText("TOTAL   -->   " .. tostring(ZO_LocalizeDecimalNumber(totals.sales)))
+		GTATotalCurrentPurchasesLabel:SetText(tostring(ZO_LocalizeDecimalNumber(totals.purchases)))
+		GTATotalCurrentActivityLabel:SetText(tostring(ZO_LocalizeDecimalNumber(totals.sales + totals.purchases)))
+		GTATotalPreviousSalesLabel:SetText("TOTAL   -->   " .. tostring(ZO_LocalizeDecimalNumber(totals.prevsales)))
+		GTATotalPreviousPurchaseLabel:SetText(tostring(ZO_LocalizeDecimalNumber(totals.prevpurch)))
+		GTATotalPreviousActivityLabel:SetText(tostring(ZO_LocalizeDecimalNumber(totals.prevsales + totals.prevpurch)))
+		GTADisclaimer:SetText(("Based on cached data after " .. string.lower(tostring(os.date("%I %p %a %b %d", prevReset)))))
 		return currWeek, prevWeek
 	end
 end
 
 function GTA.CreateGuildMemberList(data, isCurrent)
-	local resetStamp, prevStamp = GetLastKioskReset()
+	GUILD_ROSTER_MANAGER:SetGuildId(SELECTED_GUILD_ID)
+	local lastReset, prevReset = GetLastKioskReset()
 	local guildId = GetGuildId(data.index)
 	local guildName = data.name
-	SELECTED_GUILD_ID = guildId
-	SELECTED_GUILD_DATA = data
-	SELECTED_GUILD_IS_CURRENT = isCurrent
-	GUILD_ROSTER_MANAGER:SetGuildId(SELECTED_GUILD_ID)
 	local buyers = {}
 	local sellers = {}
 	local salesData = {}
 	if isCurrent then
 		for eventIndex = 1, GetNumGuildHistoryEvents(guildId, CATEGORY) do
 			local param1, eventStamp, param3, param4, sellerName, buyerName, itemLink, itemQuantity, itemPrice, itemTax = GetGuildHistoryTraderEventInfo(guildId, eventIndex)
-			if eventStamp > resetStamp then
+			if eventStamp > lastReset then
 				if not buyers[buyerName] then buyers[buyerName] = 0 end
 				buyers[buyerName] = buyers[buyerName] + itemPrice
 				if not sellers[sellerName] then sellers[sellerName] = 0 end
@@ -1177,7 +1134,7 @@ function GTA.CreateGuildMemberList(data, isCurrent)
 	else
 		for eventIndex = 1, GetNumGuildHistoryEvents(guildId, CATEGORY) do
 			local param1, eventStamp, param3, param4, sellerName, buyerName, itemLink, itemQuantity, itemPrice, itemTax = GetGuildHistoryTraderEventInfo(guildId, eventIndex)
-			if eventStamp > prevStamp and eventStamp < resetStamp then
+			if eventStamp > prevReset and eventStamp < lastReset then
 				if not buyers[buyerName] then buyers[buyerName] = 0 end
 				buyers[buyerName] = buyers[buyerName] + itemPrice
 				if not sellers[sellerName] then sellers[sellerName] = 0 end
@@ -1202,7 +1159,7 @@ function GTA.CreateGuildMemberList(data, isCurrent)
 	if isCurrent then
 		SELECTED_GUILD_LIST:Update(1, salesData)
 		GTASelectedGuildLabel:SetText("~ " .. string.gsub(guildName, "|t.-|t", "") .. " (Current Week) ~")
-		GTAPersonalView:SetHidden(true)
+		GTAMainView:SetHidden(true)
 		GTASelectedGuildView:SetHidden(false)
 		if DoesPlayerHaveGuildPermission(SELECTED_GUILD_ID, GUILD_PERMISSION_INVITE) then
 			GTASelectedGuildInvite:SetHidden(false)
@@ -1212,7 +1169,7 @@ function GTA.CreateGuildMemberList(data, isCurrent)
 	else
 		SELECTED_GUILD_LIST:Update(1, salesData)
 		GTASelectedGuildLabel:SetText("~ " .. string.gsub(guildName, "|t.-|t", "") .. " (Previous Week) ~")
-		GTAPersonalView:SetHidden(true)
+		GTAMainView:SetHidden(true)
 		GTASelectedGuildView:SetHidden(false)
 		if DoesPlayerHaveGuildPermission(SELECTED_GUILD_ID, GUILD_PERMISSION_INVITE) then
 			GTASelectedGuildInvite:SetHidden(false)
@@ -1223,21 +1180,21 @@ function GTA.CreateGuildMemberList(data, isCurrent)
 end
 
 function GTA.CreatePlayerDetailList(data, isCurrent)
-	local resetStamp, prevStamp = GetLastKioskReset()
+	local lastReset, prevReset = GetLastKioskReset()
 	local modBuyer
 	local undecorName = UndecorateDisplayName(SELECTED_USER_DISPLAY_NAME)
 	local salesData = {}
-	if SELECTED_GUILD_IS_CURRENT then
+	if IS_CURRENT_WEEK then
 		for eventIndex = 1, GetNumGuildHistoryEvents(SELECTED_GUILD_ID, CATEGORY) do
 			local param1, eventStamp, param3, param4, sellerName, buyerName, itemLink, itemQuantity, itemPrice, itemTax = GetGuildHistoryTraderEventInfo(SELECTED_GUILD_ID, eventIndex)
-			if eventStamp > resetStamp and (sellerName == undecorName or buyerName == undecorName) then
+			if eventStamp > lastReset and (sellerName == undecorName or buyerName == undecorName) then
 				if buyerName == undecorName then modBuyer = "~ purchase ~" else modBuyer = DecorateDisplayName(buyerName) end
 				salesData[#salesData+1] = {
 					itemLink,
 					modBuyer,
 					itemQuantity,
-					ZO_LocalizeDecimalNumber(itemPrice),
-					tostring(os.date("%d %b %H:%M", eventStamp)),
+					itemPrice,
+					eventStamp,
 				} 
 			end
 		end
@@ -1248,14 +1205,14 @@ function GTA.CreatePlayerDetailList(data, isCurrent)
 	else
 		for eventIndex = 1, GetNumGuildHistoryEvents(SELECTED_GUILD_ID, CATEGORY) do
 			local param1, eventStamp, param3, param4, sellerName, buyerName, itemLink, itemQuantity, itemPrice, itemTax = GetGuildHistoryTraderEventInfo(SELECTED_GUILD_ID, eventIndex)
-			if eventStamp > prevStamp and eventStamp < resetStamp and (sellerName == undecorName or buyerName == undecorName) then
+			if eventStamp > prevReset and eventStamp < lastReset and (sellerName == undecorName or buyerName == undecorName) then
 				if buyerName == undecorName then modBuyer = "~ purchase ~" else modBuyer = DecorateDisplayName(buyerName) end
 				salesData[#salesData+1] = {
 					itemLink,
 					modBuyer,
 					itemQuantity,
-					ZO_LocalizeDecimalNumber(itemPrice),
-					tostring(os.date("%d %b %H:%M", eventStamp)),
+					itemPrice,
+					eventStamp,
 				}
 			end
 		end
@@ -1295,7 +1252,7 @@ function GTA.Refresh()
 end
 
 function GTA.UpdateForGuildDataChange()
-	GTA.CreateGuildMemberList(SELECTED_GUILD_DATA, SELECTED_GUILD_IS_CURRENT)
+	GTA.CreateGuildMemberList(SELECTED_GUILD_DATA, IS_CURRENT_WEEK)
 end
 
 local function OnSceneStateChanged(oldState, newState)
@@ -1319,12 +1276,10 @@ function GTA.Toggle(justReturn)
 		GuildTraderHistoryTrim()
 		SCENE_MANAGER:Hide("GTA")
 	else
-		ZO_CheckButton_SetCheckState(GTAShowAllBox, GTA.savedVars.showAll)
-		ZO_CheckButton_SetCheckState(GTAShowAllBox, GTA.savedVars.showAll)
 		ZO_CheckButton_SetCheckState(GTACacheTrimBox, GTA.savedVars.cacheTrim)
 		GTASelectedPlayerView:SetHidden(true)
 		GTASelectedGuildView:SetHidden(true)
-		GTAPersonalView:SetHidden(false)
+		GTAMainView:SetHidden(false)
 		GTA.Refresh()
 		SCENE_MANAGER:Show("GTA")
 	end
@@ -1348,28 +1303,27 @@ local function AddOnLoaded(eventCode, addOnName)
 		LibHistoire_Settings.markGapsInHistory = false
 		--SetSetting(SETTING_TYPE_USER_INTERFACE, UI_SETTING_GUILD_HISTORY_CACHE_MAX_NUMBER_OF_DAYS_TRADER, "15")
 		LH:OnReady(function(lib)
-			local resetStamp, prevStamp = GetLastKioskReset()
+			local lastReset, prevReset = GetLastKioskReset()
 			for i = 1, GetNumGuilds() do
 				local guildId = GetGuildId(i)
-				local processor = lib:CreateGuildHistoryProcessor(guildId, CATEGORY, "GTA")
-				processor:SetAfterEventTime(prevStamp)
-				--processor:SetBeforeEventTime(GetTimeStamp())
-				processor:SetEventCallback(function(event) end)
-				--processor:SetNextEventCallback(function(event) end)
-				--processor:SetMissedEventCallback(function(event) end)
-				processor:SetStopOnLastCachedEvent(false)
-				processor:Start()
+				local proc = lib:CreateGuildHistoryProcessor(guildId, CATEGORY, "GTA")
+				proc:SetAfterEventTime(prevReset)
+				--proc:SetBeforeEventTime(GetTimeStamp())
+				proc:SetEventCallback(function(event) end)
+				--proc:SetNextEventCallback(function(event) end)
+				--proc:SetMissedEventCallback(function(event) end)
+				proc:SetStopOnLastCachedEvent(false)
+				proc:Start()
 			end
 		end)
 	end
 	local defAcctVars = {
 		activitySorting = "name",
 		lastReset = 0,
-		showAll = false,
 		cacheTrim = false,
 	}
 	GTA.savedVars = ZO_SavedVars:NewAccountWide( GTA.svName, GTA.svVersion, nil, defAcctVars )
-	--GTA.savedVars.pvpLastReset = nil--<< SAVE
+	GTA.savedVars.showAll = nil--<< SAVE
 	GTA_SCENE:RegisterCallback("StateChange", OnSceneStateChanged)
 	EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_ADD_ON_LOADED)
 end

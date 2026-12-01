@@ -15,8 +15,8 @@ function A:MailLink(control)
     if not control then return end
     control:SetMouseEnabled(control:GetText()~='')
     control:SetHandler('OnMouseUp',function(_,button) if button==MOUSE_BUTTON_INDEX_LEFT then self:OpenNativeMail() end end)
-    control:SetHandler('OnMouseEnter',function(c) if ZO_Tooltips_ShowTextTooltip then self:ShowSuiteTip(c,TOP,self:T('OPEN_NATIVE_MAIL')) end end)
-    control:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then self:HideSuiteTip() end end)
+    control:SetHandler('OnMouseEnter',function(c) self:ShowSuiteTip(c,TOP,self:T('OPEN_NATIVE_MAIL')) end)
+    control:SetHandler('OnMouseExit',function() self:HideSuiteTip() end)
 end
 local refresh=A.Refresh
 function A:Refresh()

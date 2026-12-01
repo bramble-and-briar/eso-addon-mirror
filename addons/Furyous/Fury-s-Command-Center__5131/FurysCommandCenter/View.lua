@@ -221,14 +221,8 @@ local function LayoutAddons()
     local child = bodyAddons:GetNamedChild("ScrollChild")
     for _, card in pairs(cards) do card:SetHidden(true) end
     local list = {}
+    -- A to Z by name, the same order as the strip
     for _, entry in ipairs(CC.AddonList()) do list[#list + 1] = AddonCard(entry) end
-    -- the addons that report something first, in their own order
-    local withTiles, without = {}, {}
-    for _, card in ipairs(list) do
-        if card.furyHasTiles then withTiles[#withTiles + 1] = card else without[#without + 1] = card end
-    end
-    list = withTiles
-    for _, card in ipairs(without) do list[#list + 1] = card end
 
     -- the Fury addons not installed yet (only the public ones; More from Fury)
     local more = {}
@@ -287,7 +281,7 @@ local OPTIONS = {
     { "locked", "Lock the strip in place", "With this on, the strip can't be dragged. Off: drag its violet line to move it." },
     { "combat", "Hide the strip in combat", "With this on, the strip is hidden while you are in combat and comes back afterwards." },
     { "always", "Show the strip without the cursor too", "With this on, the strip stays on screen while you play. Off: it shows only while your cursor is out, which is when you can click it." },
-    { "launchers", "A button for each Fury addon", "With this on, the strip starts with one button per Fury addon (left-click opens it, right-click gives its settings). Turn single ones off below." },
+    { "launchers", "A button for addons with no tile showing", "A Fury addon with a tile on the strip is opened from its tiles (left-click opens it at what the tile counts, right-click opens its settings). With this on, an addon with no tile on the strip gets a plain button instead, which works the same. Turn single ones off below." },
     { "quiet", "Hide tiles with nothing to show", "With this on, a tile whose number is 0 leaves the strip until it has something. Off: it stays, dimmed." },
 }
 
@@ -349,8 +343,8 @@ local function LayoutSettings()
 
     for _, entry in ipairs(CC.AddonList()) do
         Put(Section("addon:" .. entry.name, child, entry.name), 0, 34)
-        Put(Check("launch:" .. entry.name, child, "Its button on the strip",
-            "Shows a button for " .. entry.name .. " on the strip (when \"A button for each Fury addon\" is on).",
+        Put(Check("launch:" .. entry.name, child, "Its button when no tile shows",
+            "Shows a plain button for " .. entry.name .. " on the strip while none of its tiles is on it (when \"A button for addons with no tile showing\" is on). Its tiles open it too.",
             function() return CC.saved.hiddenAddons[entry.name] ~= true end,
             function(on) CC.SetLauncherOn(entry, on) end), 4, 28)
         for _, tile in ipairs(CC.TileList(entry.name)) do

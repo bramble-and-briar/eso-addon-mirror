@@ -365,8 +365,6 @@ function U.Open()
     SCENE_MANAGER:Push("AddOnAddOffScene")
 end
 local ART_W, ART_H = 1680, 1050
-local SPIN_PER_MS = -math.pi * 2 * 0.01 * 60 / 1000
-local FADE_IN = 200
 local MUNGE = "EsoUI/Art/Screens_App/Gamepad/MungeBar_Loading-1024x256.dds"
 local function texture(parent, file)
     local control = WINDOW_MANAGER:CreateControl(nil, parent, CT_TEXTURE)
@@ -399,88 +397,74 @@ local function buildCover()
     bottom:SetAnchor(BOTTOMRIGHT, cover, BOTTOMRIGHT, 0, 40)
     bottom:SetHeight(256)
     bottom:SetTextureCoords(1, 0, -0.01, 1)
-    local line = WINDOW_MANAGER:CreateControl(nil, cover, CT_LABEL)
-    line:SetFont("ZoFontGamepad42")
-    line:SetColor(1, 1, 1, 1)
-    line:SetWidth(1280)
-    if line.SetHorizontalAlignment and TEXT_ALIGN_CENTER then line:SetHorizontalAlignment(TEXT_ALIGN_CENTER) end
-    line:SetAnchor(BOTTOM, bottom, TOP, 0, 0)
-    local band = texture(cover, "EsoUI/Art/Screens_App/Gamepad/gp_Loading_Text_Background-1024x256.dds")
-    band:SetAnchor(TOPLEFT, line, TOPLEFT, -300, -100)
-    band:SetAnchor(BOTTOMRIGHT, line, BOTTOMRIGHT, 300, 100)
-    local sign = WINDOW_MANAGER:CreateControl(nil, cover, CT_LABEL)
-    sign:SetFont("ZoFontGamepad61")
-    sign:SetColor(0.77, 0.76, 0.62, 1)
-    sign:SetAnchor(BOTTOM, line, TOP, 0, -5)
-    sign:SetText("ADD-ON, ADD-OFF")
-    line:SetDrawLevel(2); sign:SetDrawLevel(2); band:SetDrawLevel(1)
-    local spinner = texture(cover, "EsoUI/Art/LoadScreen/Gamepad/load_ouroboros.dds")
-    spinner:SetDimensions(128, 128)
-    spinner:SetAnchor(BOTTOM, cover, BOTTOM, 0, -60)
     cover:SetHandler("OnUpdate", function()
         local now = GetFrameTimeMilliseconds()
-        spinner:SetTextureRotation(((now - U.coverShownAt) * SPIN_PER_MS) % (math.pi * 2))
-        local ready = pictureReady()
         local plan = U.coverPlan
-        if plan and not U.coverFadeAt then
-            local gameScreenGone = (GetGuiHidden and GetGuiHidden("app")) or now >= plan.fallback
-            if gameScreenGone then
-                plan.goneAt = plan.goneAt or now
-                if ready or now >= plan.goneAt + plan.pictureWait then
-                    if not ready then art:SetHidden(true) end
-                    U.coverFadeAt = now
-                    U.HideHud()
-                end
+        if not plan or plan.stale then
+            U.Uncover()
+            return
+        end
+        local gameScreenGone = (GetGuiHidden and GetGuiHidden("app"))
+            or (not GetGuiHidden and now >= plan.fallback and IsGameCameraActive and IsGameCameraActive())
+        if (plan.done and now - U.coverShownAt >= 8000) or (plan.goneAt and now - plan.goneAt >= 3000)
+            or now - U.coverShownAt >= 60000 then
+            U.Uncover()
+            return
+        end
+        if plan.done then
+            local alpha = math.min(1, (now - plan.inFrom) / plan.fadeIn)
+            cover:SetAlpha(alpha)
+            if alpha >= 1 and gameScreenGone then
+                local done = plan.done
+                U.coverPlan = { stale = true }
+                done()
+            end
+            return
+        end
+        if not U.coverFadeAt and gameScreenGone then
+            plan.goneAt = plan.goneAt or now
+            local ready = pictureReady()
+            if ready or now >= plan.goneAt + plan.pictureWait then
+                if not ready then art:SetHidden(true) end
+                U.coverFadeAt = now
             end
         end
-        local alpha = math.min(1, (now - U.coverShownAt) / FADE_IN)
+        local alpha = 1
         if U.coverFadeAt then
-            local out = 1 - (now - U.coverFadeAt) / plan.fade
-            alpha = math.min(alpha, out)
-            if out <= 0 then
-                cover:SetAlpha(0)
-                U.Uncover(true)
-                if plan.done then plan.done() end
+            alpha = 1 - (now - U.coverFadeAt) / plan.fade
+            if alpha <= 0 then
+                U.Uncover()
                 return
             end
         end
-        cover:SetAlpha(math.max(0, alpha))
+        cover:SetAlpha(alpha)
     end)
-    U.cover, U.coverFill, U.coverArt, U.coverLine, U.coverSign = cover, fill, art, line, sign
+    U.cover, U.coverFill, U.coverArt, U.coverMunge = cover, fill, art, { top, bottom }
 end
-function U.PrepareCover(file)
-    if not WINDOW_MANAGER or not GuiRoot or not file then return end
-    if not U.cover then buildCover() end
-    U.coverArt:SetTexture(file)
-end
-function U.Cover(file, line, plan)
+function U.Cover(file, plan)
     if not WINDOW_MANAGER or not GuiRoot then return end
+    local switching = plan.done ~= nil
+    local screenUp = not (GetGuiHidden and GetGuiHidden("app"))
+    if not switching and not screenUp then return end
     if not U.cover then buildCover() end
     local w, h = GuiRoot:GetWidth(), GuiRoot:GetHeight()
     if ART_W / ART_H > w / h then U.coverArt:SetDimensions(ART_W * h / ART_H, h)
     else U.coverArt:SetDimensions(w, ART_H * w / ART_W) end
     if file and U.coverArt:GetTextureFileName() ~= file then U.coverArt:SetTexture(file) end
     U.coverArt:SetHidden(not file)
-    U.coverFill:SetHidden(true)
-    if GetGuiHidden and not GetGuiHidden("app") then U.HideHud() end
-    U.coverLine:SetText(line or "")
+    for _, munge in ipairs(U.coverMunge) do munge:SetHidden(not file) end
+    U.coverFill:SetHidden(false)
     local now = GetFrameTimeMilliseconds()
+    local fadeIn = plan.fadeIn or 300
     U.coverShownAt, U.coverFadeAt = now, nil
-    U.coverPlan = plan and { fallback = now + plan.fallback, pictureWait = plan.pictureWait, fade = plan.fade, done = plan.done }
-    U.cover:SetAlpha(0)
+    U.coverPlan = { fallback = now + plan.fallback, pictureWait = plan.pictureWait, fade = plan.fade,
+        done = plan.done, fadeIn = fadeIn, inFrom = screenUp and now - fadeIn or now }
+    U.cover:SetAlpha(screenUp and 1 or 0)
     U.cover:SetHidden(false)
 end
-function U.HideHud()
-    if not SCENE_MANAGER or not ZO_Scene then return end
-    if not U.blankScene then U.blankScene = ZO_Scene:New("AddOnAddOffBlank", SCENE_MANAGER) end
-    SCENE_MANAGER:Show("AddOnAddOffBlank")
-end
-function U.Uncover(keepHud)
+function U.Uncover()
     if U.cover then U.cover:SetHidden(true) end
     U.coverFadeAt, U.coverPlan = nil, nil
-    if not keepHud and U.blankScene and SCENE_MANAGER and SCENE_MANAGER:IsShowing("AddOnAddOffBlank") then
-        SCENE_MANAGER:Show("hud")
-    end
 end
 function U.Close()
     U.menu, U.history = nil, {}
@@ -498,14 +482,23 @@ function U.Init()
         U.panel = lib:AddAddon("Add-on, Add-off", { allowDefaults = false })
         U.panel:AddSetting({ type = lib.ST_BUTTON, label = "Profiles", buttonText = "Open", clickHandler = U.Open,
             tooltip = "Choose the add-ons for each activity." })
-        U.panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Enabled", default = true,
-            tooltip = "Off: never switch add-ons.",
+        U.panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Automatic", default = true,
+            tooltip = "Switches add-ons on arrival. Loading takes longer: it reloads the UI.",
             getFunction = function() return A.store:Config().automatic end,
             setFunction = function(value)
                 A.store:Config().automatic = value
                 A.store:Config().revision = A.store:Config().revision + 1
                 if value then A.engine:Resume() end
             end })
+        local items = {}
+        for _, name in ipairs(A.profiles) do items[#items + 1] = { name = name, data = name } end
+        U.pick = nil
+        local function pick() U.pick = U.pick or A.engine:Current() or A.profiles[1]; return U.pick end
+        U.panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Profile", items = items,
+            getFunction = pick, setFunction = function(_, name) U.pick = name end })
+        U.panel:AddSetting({ type = lib.ST_BUTTON, label = "Load",
+            buttonText = function() return "Load " .. pick() end,
+            clickHandler = function() A.Controller.Load(pick()) end })
         U.panel:AddSetting({ type = lib.ST_BUTTON, label = "Recovery", buttonText = "Restore",
             clickHandler = A.Controller.Recover, tooltip = "Restore the last working add-ons and turn this off." })
     else

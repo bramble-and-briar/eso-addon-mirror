@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Azzaxtor/Imperial-Skill-Timer__5141",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Azzaxtor",
+  "canonical_id": "esoui:5141",
+  "category_id": "112",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5141",
+  "deleted": false,
+  "directories": [
+    "ImperialSkillTimer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5141/",
+  "fingerprint": "394380bf93b767880e1d0a3195cbaed0e24857e60b27284b79202ef500b88feb",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18976.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5141",
+  "source_url": "https://www.esoui.com/downloads/info5141-ImperialSkillTimer.html",
+  "stats": {
+    "downloads": 15,
+    "favorites": 0,
+    "monthly_downloads": 10
+  },
+  "title": "Imperial Skill Timer",
+  "updated_at": 1796052267000,
+  "version": "1.2.6"
+}

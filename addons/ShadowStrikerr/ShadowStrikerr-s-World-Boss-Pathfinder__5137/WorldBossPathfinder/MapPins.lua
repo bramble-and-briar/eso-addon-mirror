@@ -10,11 +10,7 @@ local styles = { ESO = true, Chevron = true, Arrowhead = true, Shard = true,
     RingedDiamond = true, BeaconCrystal = true, DelveMarker = true }
 
 function addon.InvalidateMapTooltip()
-    if WORLD_MAP_MANAGER and WORLD_MAP_MANAGER.MarkPinTooltipDirty then
-        WORLD_MAP_MANAGER:MarkPinTooltipDirty()
-    elseif manager and manager.InvalidateTooltip then
-        manager:InvalidateTooltip()
-    end
+    WORLD_MAP_MANAGER:MarkPinTooltipDirty()
 end
 
 function addon.GetMapPinAppearance(settings, defeated)
@@ -75,14 +71,18 @@ function addon.UpdateMapPinVisibility(settings)
 end
 
 local function layoutPins(pinManager, group, settings)
+    if settings.collapsed then return end
     local zoneIndex = GetCurrentMapZoneIndex()
     if not zoneIndex or zoneIndex <= 0 or not addon.IsOverlandBossMap() then return end
     addon.VisitZoneBosses(GetZoneId(zoneIndex), function(id, defeated, ordinal, zone, bossName, poi)
         local complete = defeated or (settings.useESOCompletionForGuidance
             and addon.IsBossCompleteInESO(zone, id, ordinal, poi))
         if (complete == true) ~= (group.defeated == true) then return end
-        if settings.mapIcon == "ESO" and poi and GetZoneIndex(zone) == zoneIndex
-            and pinManager.FindPin and pinManager:FindPin("poi", zoneIndex, poi) then return end
+        if settings.mapIcon == "ESO" and poi and GetZoneIndex(zone) == zoneIndex then
+            if pinManager.FindPin and pinManager:FindPin("poi", zoneIndex, poi) then return end
+            local _, _, _, texture, shown = GetPOIMapInfo(zoneIndex, poi)
+            if shown and type(texture) == "string" and texture:lower():match("poi_groupboss_") then return end
+        end
         local x, y = addon.GetBossMapPosition(zone, id)
         if x then
             pinManager:CreatePin(group.id, { id = id, zone = zone, name = bossName, defeated = defeated,
@@ -91,14 +91,66 @@ local function layoutPins(pinManager, group, settings)
     end)
 end
 
+local function findBossAtCursor(mapX, mapY, width, height, radius)
+    if not addon.IsOverlandBossMap() or not mapX or not mapY then return end
+    local zoneIndex = GetCurrentMapZoneIndex()
+    if not zoneIndex or zoneIndex <= 0 then return end
+    local nearestId, nearestZone, nearestDefeated, nearestX, nearestY, nearestOrdinal, nearestPOI
+    local nearestDistance = radius ^ 2
+    addon.VisitZoneBosses(GetZoneId(zoneIndex), function(id, defeated, ordinal, zone, _, poi)
+        local function compare(x, y)
+            if not x or not y or x <= 0 or x >= 1 or y <= 0 or y >= 1 then return end
+            local distance = ((x - mapX) * width)^2 + ((y - mapY) * height)^2
+            if distance < nearestDistance then
+                nearestId, nearestZone, nearestDefeated = id, zone, defeated
+                nearestDistance, nearestX, nearestY = distance, x, y
+                nearestOrdinal, nearestPOI = ordinal, poi
+            end
+        end
+        compare(addon.GetBossMapPosition(zone, id))
+        if poi and GetZoneIndex(zone) == zoneIndex then
+            local x, y, _, _, shown = GetPOIMapInfo(zoneIndex, poi)
+            if shown then compare(x, y) end
+        end
+    end)
+    return nearestId, nearestZone, nearestDefeated, nearestX, nearestY, nearestOrdinal, nearestPOI
+end
+
+local destinationPinTypes = {}
+
+local function getBossTagAtPin(pin)
+    if not pin.GetNormalizedPosition then return end
+    local x, y = pin:GetNormalizedPosition()
+    local id, zone, defeated, _, _, ordinal, poi = findBossAtCursor(x, y, 1000, 1000, 1)
+    if id then
+        return { id = id, zone = zone, defeated = defeated, ordinal = ordinal, poi = poi,
+            name = addon.GetBossName(id, zone) }
+    end
+end
+
 local function getTargetTag(pin)
     local pinType, tag = pin:GetPinTypeAndTag()
     if pinType == groups[1].id or pinType == groups[2].id then return tag end
+    if destinationPinTypes[pinType] then
+        if type(tag) == "table" and POITYPE_GROUPBOSS
+            and tag.poiTypeName == GetString(POITYPE_GROUPBOSS) then
+            return getBossTagAtPin(pin)
+        end
+        return
+    end
     if pin.IsPOI and pin:IsPOI() then
         local zoneIndex, poi = pin:GetPOIZoneIndex(), pin:GetPOIIndex()
         if zoneIndex and zoneIndex > 0 and poi and poi > 0 then
             return addon.GetBossForPOI(zoneIndex, poi)
         end
+    end
+end
+
+local function selectBoss(id, defeated, zone, x, y)
+    if addon.IsFollowingBoss(id, zone) then
+        addon.ClearSelectedBoss()
+    else
+        addon.SelectBossFromMap(id, defeated, zone, x, y)
     end
 end
 
@@ -112,13 +164,9 @@ local followAction = {
     callback = function(pin)
         local tag = getTargetTag(pin)
         if not tag then return end
-        if addon.IsFollowingBoss(tag.id, tag.zone) then
-            addon.ClearSelectedBoss()
-        else
-            local x, y
-            if pin.GetNormalizedPosition then x, y = pin:GetNormalizedPosition() end
-            addon.SelectBossFromMap(tag.id, tag.defeated, tag.zone, x, y)
-        end
+        local x, y
+        if pin.GetNormalizedPosition then x, y = pin:GetNormalizedPosition() end
+        selectBoss(tag.id, tag.defeated, tag.zone, x, y)
     end,
 }
 
@@ -200,30 +248,24 @@ local rallyAction = {
     callback = function() addon.FollowGroupRally() end,
 }
 
-local function openCharacterProgressMenu(mapX, mapY, width, height)
-    if not addon.IsOverlandBossMap() or not (ClearMenu and AddMenuItem and ShowMenu) then return end
-    local zoneIndex = GetCurrentMapZoneIndex()
-    if not zoneIndex or zoneIndex <= 0 then return end
-    local nearestId, nearestZone, nearestDistance = nil, nil, 12^2
-    addon.VisitZoneBosses(GetZoneId(zoneIndex), function(id, _, _, zone)
-        local x, y = addon.GetBossMapPosition(zone, id)
-        if not x then return end
-        local distance = ((x - mapX) * width)^2 + ((y - mapY) * height)^2
-        if distance < nearestDistance then
-            nearestId, nearestZone, nearestDistance = id, zone, distance
-        end
-    end)
+local function openCharacterProgressMenu(tag, mapX, mapY, width, height)
+    if not (ClearMenu and AddMenuItem and ShowMenu) then return end
+    local nearestId, nearestZone, defeated
+    if tag then
+        nearestId, nearestZone, defeated = tag.id, tag.zone, tag.defeated
+    else
+        nearestId, nearestZone, defeated = findBossAtCursor(mapX, mapY, width, height, 12)
+    end
     if not nearestId then return end
 
     ClearMenu()
-    local defeated = addon.IsBossDefeated(nearestId, nearestZone)
     local action = defeated and "Undo defeat on this character" or "Mark defeated on this character"
     AddMenuItem(action, function() addon.ToggleBossDefeatFromMap(nearestId, nearestZone) end)
     ShowMenu()
     return true
 end
 
-local function registerWorldMapClick()
+local function registerWorldMapClick(settings)
     if not ZO_WorldMap_MouseUp or not manager.GetCurrentMouseOverPins then return end
     ZO_PreHook(_G, "ZO_WorldMap_MouseUp", function(_, button, upInside)
         if (button ~= MOUSE_BUTTON_INDEX_LEFT and button ~= MOUSE_BUTTON_INDEX_RIGHT)
@@ -232,21 +274,28 @@ local function registerWorldMapClick()
         local mouseX, mouseY = GetUIMousePosition()
         local mapX, mapY = NormalizeMousePositionToControl(ZO_WorldMapContainer)
         local width, height = ZO_WorldMapContainer:GetDimensions()
-        if button == MOUSE_BUTTON_INDEX_RIGHT then
-            return openCharacterProgressMenu(mapX, mapY, width, height)
-        end
-        local closest, closestDistance
+        local closest, closestTag, closestDistance
         for pin, hovered in pairs(manager:GetCurrentMouseOverPins()) do
-            if hovered and pin:MouseIsOver(mouseX, mouseY) and followAction.show(pin) then
+            local tag = hovered and pin:MouseIsOver(mouseX, mouseY) and getTargetTag(pin)
+            if tag then
                 local x, y = pin:GetNormalizedPosition()
                 local distance = ((x - mapX) * width)^2 + ((y - mapY) * height)^2
                 if not closestDistance or distance < closestDistance then
-                    closest, closestDistance = pin, distance
+                    closest, closestTag, closestDistance = pin, tag, distance
                 end
             end
         end
+        if button == MOUSE_BUTTON_INDEX_RIGHT then
+            return openCharacterProgressMenu(closestTag, mapX, mapY, width, height)
+        end
         if closest then
             followAction.callback(closest)
+            return true
+        end
+        if settings.collapsed or settings.arrowsOnly then return end
+        local id, zone, defeated, x, y = findBossAtCursor(mapX, mapY, width, height, 8)
+        if id then
+            selectBoss(id, defeated, zone, x, y)
             return true
         end
     end)
@@ -271,16 +320,20 @@ local function addBossTooltip(tooltip, tag, settings)
     end
 end
 
-local function registerNativeTooltip(pinType, settings)
+local tooltipWrappers = {}
+local function registerNativeTooltip(pinType, settings, destinationPin)
     local creators = ZO_MapPin.TOOLTIP_CREATORS
     local original = creators and creators[pinType]
-    if not original or original.tooltip ~= ZO_MAP_TOOLTIP_MODE.INFORMATION or not original.creator then return end
+    if not original or original == tooltipWrappers[pinType]
+        or original.tooltip ~= ZO_MAP_TOOLTIP_MODE.INFORMATION or not original.creator then return end
 
     local layout = {}
     for key, value in pairs(original) do layout[key] = value end
     local function getNativeBoss(pin)
         if IsInGamepadPreferredMode() or settings.arrowsOnly or settings.mapIcon ~= "ESO" then return end
-        return getTargetTag(pin)
+        local tag = getTargetTag(pin)
+        if tag or destinationPin then return tag end
+        return getBossTagAtPin(pin)
     end
     local function hasOriginalTooltip(pin)
         return not original.hasTooltip or original.hasTooltip(pin)
@@ -290,13 +343,31 @@ local function registerNativeTooltip(pinType, settings)
     end
     layout.creator = function(pin, ...)
         local tag = getNativeBoss(pin)
-        if hasOriginalTooltip(pin) then original.creator(pin, ...) end
-        if tag then
-            local tooltip = ZO_WorldMap_GetTooltipForMode(ZO_MAP_TOOLTIP_MODE.INFORMATION)
-            if tooltip and tooltip.AddLine then addBossTooltip(tooltip, tag, settings) end
+        if not tag then
+            if hasOriginalTooltip(pin) then original.creator(pin, ...) end
+            return
+        end
+        if destinationPin and hasOriginalTooltip(pin) then original.creator(pin, ...) end
+        local tooltip = ZO_WorldMap_GetTooltipForMode(ZO_MAP_TOOLTIP_MODE.INFORMATION)
+        if tooltip and tooltip.AddLine then
+            if not destinationPin then tooltip:AddLine(tag.name, "ZoFontGameOutline", 1, 1, 1) end
+            addBossTooltip(tooltip, tag, settings)
         end
     end
+    tooltipWrappers[pinType] = layout
     creators[pinType] = layout
+end
+
+function addon.RegisterDestinationBossTooltips(settings)
+    local types = Destinations and Destinations.PIN_TYPES
+    if not types then return end
+    for _, key in ipairs({ "UNKNOWN", "FAKEKNOWN" }) do
+        local pinType = types[key] and _G[types[key]]
+        if pinType then
+            destinationPinTypes[pinType] = true
+            registerNativeTooltip(pinType, settings, true)
+        end
+    end
 end
 
 local function registerGroup(group, settings)
@@ -340,12 +411,16 @@ function addon.RegisterMapPins(settings)
     manager = ZO_WorldMap_GetPinManager()
     if not manager then return end
     for _, group in ipairs(groups) do registerGroup(group, settings) end
-    registerWorldMapClick()
+    registerWorldMapClick(settings)
     local handlers = ZO_MapPin and ZO_MapPin.PIN_CLICK_HANDLERS
     local right = handlers and handlers[MOUSE_BUTTON_INDEX_RIGHT]
+    local nativeTypes = {}
+    for pinType in pairs(ZO_MapPin.POI_PIN_TYPES or {}) do nativeTypes[pinType] = true end
+    if MAP_PIN_TYPE_POI_SUGGESTED then nativeTypes[MAP_PIN_TYPE_POI_SUGGESTED] = true end
+    if MAP_PIN_TYPE_POI_UNSEEN then nativeTypes[MAP_PIN_TYPE_POI_UNSEEN] = true end
+    for pinType in pairs(nativeTypes) do registerNativeTooltip(pinType, settings) end
     if right then
         for pinType in pairs(ZO_MapPin.POI_PIN_TYPES or {}) do
-            registerNativeTooltip(pinType, settings)
             local existing = right[pinType]
             local actions = { bossMenuAction(existing) }
             for _, action in ipairs(existing or {}) do actions[#actions + 1] = action end

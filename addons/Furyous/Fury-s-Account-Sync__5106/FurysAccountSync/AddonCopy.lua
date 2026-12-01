@@ -42,6 +42,88 @@ local function Same(a, b, depth)
     return true
 end
 
+------------------------------------------------------------------------------
+-- What was copied already (1.0.1)
+------------------------------------------------------------------------------
+-- Some addons change their own settings a little every time they load: HarvestMap turns its pin
+-- colors into color objects and works out pin sizes, and the game moves the chat window to fit
+-- the screen. Right after a copy those parts no longer match the main's, although nothing on the
+-- main changed. Before 1.0.1 that showed as "1 part differs" again and again, and every Apply
+-- copied the same thing and asked for another UI reload. Now a fingerprint of what was copied is
+-- kept per account: a part is listed again only when the main's own settings changed since.
+local function Fingerprint(value, keep)
+    local parts = {}
+    local function walk(v, depth)
+        local t = type(v)
+        if t ~= "table" then
+            parts[#parts + 1] = t:sub(1, 1) .. tostring(v)
+            return
+        end
+        if depth > 60 then return end
+        local keys = {}
+        for k in pairs(v) do
+            if not (depth == 0 and keep and keep[k]) then keys[#keys + 1] = k end
+        end
+        table.sort(keys, function(a, b)
+            local ta, tb = type(a), type(b)
+            if ta ~= tb then return ta < tb end
+            if ta == "number" or ta == "string" then return a < b end
+            return tostring(a) < tostring(b)
+        end)
+        parts[#parts + 1] = "{"
+        for _, k in ipairs(keys) do
+            parts[#parts + 1] = tostring(k) .. "="
+            walk(v[k], depth + 1)
+        end
+        parts[#parts + 1] = "}"
+    end
+    walk(value, 0)
+    local text = table.concat(parts, ",")
+    -- a short checksum, so the saved file stays small
+    local h1, h2 = 0, #text
+    for i = 1, #text do
+        local b = text:byte(i)
+        h1 = (h1 * 31 + b) % 2147483629
+        h2 = (h2 * 37 + b + i) % 2147483587
+    end
+    return string.format("%d:%x:%x", #text, h1, h2)
+end
+
+local function CopiedRecord()
+    local rec = AS.AccountRecord()
+    if type(rec.copied) ~= "table" then rec.copied = {} end
+    return rec.copied
+end
+
+-- True when exactly these settings of the main were copied to this account before.
+local function AlreadyCopied(key, value, keep)
+    local copied = CopiedRecord()[key]
+    return copied ~= nil and copied == Fingerprint(value, keep)
+end
+
+local function RememberCopy(key, value, keep)
+    CopiedRecord()[key] = Fingerprint(value, keep)
+end
+
+-- Forgets the copies of one addon (name) or of everything (nil), after an undo.
+function AS.ForgetCopies(name)
+    local copied = CopiedRecord()
+    if not name then
+        AS.AccountRecord().copied = {}
+        return
+    end
+    for key in pairs(copied) do
+        if key:sub(1, #name + 1) == name .. "/" then copied[key] = nil end
+    end
+end
+
+local function AddonKey(name, profile) return name .. "/" .. tostring(profile) end
+
+local function LayoutKey(part)
+    if part.wide then return "layout/" .. WIDE .. "/" .. part.key end
+    return "layout/" .. tostring(GetCurrentCharacterId()) .. "/" .. part.key
+end
+
 -- How many top-level parts of the main's settings differ from this account's, leaving out the
 -- parts that are kept.
 local function DiffParts(mainWide, myWide, keep)
@@ -111,7 +193,7 @@ function AS.AddonPlan()
             local _, mainNode, myNode = HarvestNodes(name, main, me)
             if mainNode then
                 local parts = DiffParts(mainNode, myNode, keep)
-                if parts > 0 then
+                if parts > 0 and not AlreadyCopied(AddonKey(name, "account"), mainNode, keep) then
                     list[#list + 1] = { name = name, profile = "account", parts = parts, added = (myNode == nil) }
                 end
             end
@@ -122,7 +204,7 @@ function AS.AddonPlan()
                     if mainWide then
                         local myWide = WideOf(profile, me)
                         local parts = DiffParts(mainWide, myWide, keep)
-                        if parts > 0 then
+                        if parts > 0 and not AlreadyCopied(AddonKey(name, profileKey), mainWide, keep) then
                             list[#list + 1] = { name = name, profile = profileKey, parts = parts, added = (myWide == nil) }
                         end
                     end
@@ -172,6 +254,7 @@ function AS.CopyAddons(list, undo)
             if mainNode then
                 -- a new table, for the same reason as below
                 accounts[BareName(me)] = Copy(mainNode)
+                RememberCopy(AddonKey(e.name, e.profile), mainNode, {})
                 if not have[e.name .. "/" .. tostring(e.profile)] then
                     undo.items[#undo.items + 1] = { name = e.name, profile = e.profile, old = myNode or false, harvest = true }
                 end
@@ -203,6 +286,7 @@ function AS.CopyAddons(list, undo)
             -- A new table, not a change to the old one: the running addon keeps writing to the old
             -- one until the reload, and that must not land on top of the copy.
             mine[WIDE] = new
+            RememberCopy(AddonKey(e.name, e.profile), mainWide, keep)
             if not have[e.name .. "/" .. tostring(e.profile)] then
                 undo.items[#undo.items + 1] = { name = e.name, profile = e.profile, old = stash, madeNode = madeNode or nil }
             end
@@ -245,7 +329,8 @@ function AS.LayoutPlan()
     local list = {}
     for _, part in ipairs(LAYOUT_PARTS) do
         local from, to = LayoutNodes(part)
-        if from and to and type(from[part.key]) == "table" and not Same(from[part.key], to[part.key]) then
+        if from and to and type(from[part.key]) == "table" and not Same(from[part.key], to[part.key])
+            and not AlreadyCopied(LayoutKey(part), from[part.key]) then
             list[#list + 1] = part
         end
     end
@@ -265,10 +350,48 @@ function AS.CopyLayout(list, undo)
             end
             if old[part.key] == nil then old[part.key] = to[part.key] or false end
             to[part.key] = Copy(from[part.key])
+            RememberCopy(LayoutKey(part), from[part.key])
             n = n + 1
         end
     end
     return n
+end
+
+-- Accounts that copied before 1.0.1 have no fingerprints yet. Once per account: what still shows as
+-- different although this account already copied it from the current snapshot (it has an undo
+-- record for it) counts as copied, so it doesn't ask for one more needless copy and reload.
+function AS.SeedCopies()
+    local sv = AS.SV()
+    local snap = sv.snapshot
+    if not snap or not sv.main or sv.main == GetDisplayName() then return end
+    local rec = AS.AccountRecord()
+    if rec.copiedSeeded or (rec.addonsAt or 0) < (snap.time or 0) then return end
+    rec.copiedSeeded = true
+    local undo = AS.SV().undo[GetDisplayName()]
+    if type(undo) ~= "table" then return end
+    local had = {}
+    for _, item in ipairs(undo.items or {}) do had[AddonKey(item.name, item.profile)] = true end
+    local main = sv.main
+    for _, e in ipairs(AS.AddonPlan()) do
+        local key = AddonKey(e.name, e.profile)
+        if had[key] then
+            local _, keep = AS.CopyRule(e.name)
+            if IsHarvest(e.name) then
+                local _, mainNode = HarvestNodes(e.name, main, GetDisplayName())
+                if mainNode then RememberCopy(key, mainNode, {}) end
+            else
+                local root = _G[e.name]
+                local profile = type(root) == "table" and root[e.profile]
+                local mainWide = type(profile) == "table" and WideOf(profile, main)
+                if mainWide then RememberCopy(key, mainWide, keep) end
+            end
+        end
+    end
+    for _, part in ipairs(AS.LayoutPlan()) do
+        local from, _, undoKey = LayoutNodes(part)
+        local old = undo.layouts and undo.layouts[undoKey]
+        if from and type(old) == "table" and old[part.key] ~= nil then RememberCopy(LayoutKey(part), from[part.key]) end
+    end
 end
 
 ------------------------------------------------------------------------------
@@ -347,6 +470,7 @@ function AS.UndoOneAddon(name)
         end
     end
     undo.items = rest
+    AS.ForgetCopies(name)
     if #rest == 0 and next(undo.layouts or {}) == nil then sv.undo[me] = nil end
     AS.SetPicked(name, false)
     return n
@@ -373,6 +497,7 @@ function AS.UndoAddons()
         end
     end
     sv.undo[me] = nil
+    AS.ForgetCopies()
     return n
 end
 

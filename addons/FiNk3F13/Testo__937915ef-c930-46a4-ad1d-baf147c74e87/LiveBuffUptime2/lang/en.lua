@@ -1,4 +1,10 @@
 LiveBuffUptime2English = {
+    ["Skill-Schaden berechnen"] = "Calculate skill damage",
+    ["Erfasst eigenen Skill-Schaden und DPS ab dem naechsten Kampf. Buffs und Debuffs werden weiter erfasst."] = "Records your own skill damage and DPS from the next fight. Buffs and debuffs continue to be recorded.",
+    ["Skill-Schaden nur fuer Bosse"] = "Bosses only for skill damage",
+    ["Ab dem naechsten Kampf enthalten die Skill-Werte nur von ESO oder LibCombat erkannte Bosse. Adds werden ausgeschlossen. Buffs und Debuffs bleiben unveraendert."] = "From the next fight, skill values include only bosses recognized by ESO or LibCombat. Adds are excluded. Buffs and debuffs remain unchanged.",
+    ["Alle Bosse"] = "All Bosses",
+    ["Boss-Schaden"] = "Boss Damage",
     ["Krits/Treffer"]="Crits/Hits",
     ["Krit-%"]="Crits",
     ["Ø"]="Avg",

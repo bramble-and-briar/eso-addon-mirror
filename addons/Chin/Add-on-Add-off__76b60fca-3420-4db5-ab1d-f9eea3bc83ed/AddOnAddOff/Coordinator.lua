@@ -57,8 +57,9 @@ function K:Switch(inventory, plan)
     if not self.env.apply(inventory, plan) then self:Stop(); return false end
     state.phase = "reload_requested"
     if not pcall(self.env.reload) then self:Stop(); return false end
+    local expected = state.expected
     self.env.watchdog(function()
-        if state.phase == "reload_requested" then self:Stop() end
+        if state.phase == "reload_requested" and state.expected == expected then self:Stop() end
     end)
     return true
 end
@@ -86,6 +87,26 @@ function K:Evaluate(profileName)
         return false
     end
     return self:Switch(inventory, plan)
+end
+function K:Load(profileName)
+    local state = self.state
+    if state.phase == "reload_requested" or state.phase == "applying" then return "busy" end
+    local inventory = self:Inventory()
+    if not inventory then return "busy" end
+    local plan = self:Plan(profileName, inventory)
+    if not plan then return "busy" end
+    if A.SameSet(plan.enabled, inventory.enabled) and A.SameSet(plan.enabled, self.loaded or {}) then return "loaded" end
+    if not self.active or not self.env.safe() then return "unsafe" end
+    state.phase = "idle"
+    return self:Switch(inventory, plan) and "switching" or "busy"
+end
+function K:Current()
+    local inventory = self.env.inventory()
+    if not inventory then return nil end
+    for _, profileName in ipairs(A.profiles) do
+        local plan = self:Plan(profileName, inventory)
+        if plan and A.SameSet(plan.enabled, self.loaded or inventory.enabled) then return profileName end
+    end
 end
 function K:Recover()
     local target = self.state.lastGood or self.state.previous

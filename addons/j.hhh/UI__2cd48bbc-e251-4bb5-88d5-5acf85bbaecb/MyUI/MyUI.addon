@@ -1,0 +1,93 @@
+## Title: My UI
+## Description: My UI - LAM-only settings interface.
+## Author: Satuve, j.hhh
+## Version: 1.9.57
+## APIVersion: 101050 101051
+## SavedVariables: SATUVE_XBOX_UI_VARS SATUVE_XBOX_UI_REPORTS SATUVE_XBOX_UI_CP_CHAR OffBalanceTrackerVariables AltBossBarSavedVariables AltGroupFramesSavedVariables AutoInteractVars BASV AutoRecharge_SavedVariables AutoClaimTomePointsSavedVariables
+## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts
+
+; My UI is a modified adaptation of Bandits User Interface.
+;
+; Permission is hereby granted, free of charge, to any person obtaining a copy
+; of this software and associated documentation files (the "Software"), to deal
+; in the Software without restriction, including without limitation the rights
+; to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+; copies of the Software, and to permit persons to whom the Software is
+; furnished to do so, subject to the following conditions:
+;
+; The above copyright notice and this permission notice shall be included in
+; all copies or substantial portions of the Software.
+;
+; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+SXUI_Compatibility.lua
+BUI_Vars.lua
+BUI_Controls.lua
+BUI_Combat.lua
+BUI_Events.lua
+BUI_Frames.lua
+BUI_Curved.lua
+BUI_Menu.lua
+SXUI_GamepadOptions.xml
+SXUI_LAMBridge.lua
+MyUI_ExternalSections.lua
+SXUI_GamepadQuickNav.lua
+MyUI_AltBossBar.lua
+MyUI_AltBossBar.xml
+BUI_Settings.lua
+BUI_Player.lua
+BUI_Statistics.lua
+BUI_Statistics_Gamepad.lua
+BUI_Regrouper.lua
+BUI_Reticle.lua
+BUI_Buffs.lua
+proctemplate.xml
+BUI_Actions.lua
+BUI_MiniMap.lua
+BUI_StatShare.lua
+BUI_OnScreen.lua
+BUI_Log.lua
+BUI_Themes.lua
+MyUI_CompassWidth.lua
+BUI_HealerHelper.lua
+BUI_Automation.lua
+BUI_Panel.lua
+BUI_CustomBar.lua
+BUI_Meters.lua
+BUI_Markers.lua
+SXUI_ChampionPriority.lua
+MyUI_ChatLayout.lua
+SXUI_FrameEditor.lua
+MyUI_ImprovedAttributeBars.lua
+MyUI_AttributeWidth.lua
+MyUI_NPCInteraction.lua
+MyUI_AlternativeAttributes.lua
+MyUI_AlternativeAttributes.xml
+OBT_Global.lua
+OBT_Menu.lua
+OBT_Display.lua
+OBT_Functions.lua
+OBT_Initialize.lua
+AltGroupFrames.lua
+AltGroupFramesSettings.lua
+AltGroupFramesBuffs.lua
+AltGroupFrames.xml
+MyUI_Embed_AutoInteract_lang.lua
+MyUI_Embed_AutoInteract_AutoInteract.lua
+MyUI_Embed_AutoInteract_Settings.lua
+MyUI_Embed_BindAll_BindAll.lua
+MyUI_Embed_BindAll_BindAllMenu.lua
+MyUI_Embed_Recharge_i18n_en.lua
+MyUI_Embed_Recharge_i18n_de.lua
+MyUI_Embed_Recharge_AutoRecharge.lua
+MyUI_Embed_Recharge_Bag.lua
+MyUI_Embed_Recharge_Charge.lua
+MyUI_Embed_Recharge_Repair.lua
+MyUI_Embed_Recharge_SettingsMenu.lua
+MyUI_Embed_AutoClaimTomePoints_AutoClaimTomePoints.lua
+BUI_Initialize.lua
+
+lang\en.lua
+lang\$(language).lua
+
+bindings.xml

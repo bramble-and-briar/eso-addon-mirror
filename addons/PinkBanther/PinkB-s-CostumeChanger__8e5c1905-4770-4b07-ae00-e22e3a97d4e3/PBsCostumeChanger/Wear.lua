@@ -56,8 +56,9 @@ end
 
 function A:UseCostumeCollectible(entry, name)
 	local id, player = entry.id, GAMEPLAY_ACTOR_CATEGORY_PLAYER
-	if not IsCollectibleUnlocked(id) then
-		return false, string.format(S.locked, name)
+	local state = self:EntryState(entry)
+	if state == "locked" or state == "unfit" then
+		return false, string.format(S[state], name)
 	end
 	if IsCollectibleActive(id, player) then
 		if not self.sv.takeOff then
@@ -317,6 +318,36 @@ function A:StartLooks(name, looks, costume, restore)
 	Work()
 end
 
+-- Wear (or take off) a single look. While a list of looks is being worked off, it becomes part of that list: the rest of
+-- the list goes on, and what the list had for that kind is dropped.
+function A:UseLook(entry, name, kind)
+	local active = IsCollectibleActive(entry.id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+	local target = active and self.sv.takeOff and 0 or entry.id
+	if not job then
+		local done, what = self:UseCostumeCollectible(entry, name)
+		if done then
+			self:LookChosen(kind, target)
+		end
+		return done, what
+	end
+	if not IsCollectibleUnlocked(entry.id) then
+		return false, string.format(S.locked, name)
+	elseif target ~= 0 and not self:CanUseLook(entry.id) then
+		return false, string.format(S.unfit, name)
+	end
+	local steps = job.steps
+	for i = #steps, job.sent and job.at + 1 or job.at, -1 do
+		if steps[i].name == kind then
+			table.remove(steps, i)
+		end
+	end
+	steps[#steps + 1] = { name = kind, id = target }
+	if job.restore then
+		self:LookChosen(kind, target)
+	end
+	return true, "added to the looks being changed"
+end
+
 -- Wear (or take off) entry `index`. `source` is for the status line.
 function A:Wear(index, source)
 	local entry = self:Entry(index)
@@ -329,7 +360,10 @@ function A:Wear(index, source)
 	local state = looks and self:EntryState(entry)
 	local done, what
 	self:BeforeWear()
-	if state == "changed" or (state == "ready" and entry.kind == "collectible") then
+	local kind = self:LookKind(entry)
+	if kind then
+		done, what = self:UseLook(entry, name, kind)
+	elseif state == "changed" or (state == "ready" and entry.kind == "collectible") then
 		-- "changed": the costume is on and stays, only its looks are put on
 		done, what = true, "asked, with looks"
 		self:MarkDressed()

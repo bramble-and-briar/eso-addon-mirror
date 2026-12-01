@@ -127,6 +127,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PinkB's FurnitureEditor(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-FurnitureEditor-Beta__c2c3621e-0b20-4fae-9195-05862d266eef) | PinkBanther | Console | — |
 | [PinkB's GammaAdjuster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-GammaAdjuster__612f9579-3c45-4ab4-84e0-6989fb59bd19) | PinkBanther | Console | — |
 | [PinkB's GammaAdjuster(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-GammaAdjuster-Beta__07ad2fa8-6b34-4021-bcb1-886119449ac1) | PinkBanther | Console | — |
+| [PinkB's HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HarvestMap__4837738d-e747-4e04-a49d-2241490b27d5) | PinkBanther | Console | — |
 | [PinkB's HpsChecker for AD Stalkers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HpsChecker-for-AD-Stalkers__8012442a-7f50-4f29-b7aa-04dad2dc9e8b) | PinkBanther | Console | — |
 | [PinkB's HudManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HudManager__9f445510-52db-43d8-bb0a-c6e497fce454) | PinkBanther | Console | — |
 | [PinkB's HudManager(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HudManager-Beta__d761d228-adae-40b7-8320-6e4504e2d2ec) | PinkBanther | Console | — |

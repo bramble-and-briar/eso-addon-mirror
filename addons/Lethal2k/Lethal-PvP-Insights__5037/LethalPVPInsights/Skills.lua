@@ -400,6 +400,9 @@ local FIXED_CAT = {
     ["medium armor evasion"] = "hidden",        -- always on while wearing medium armor (not a skill or a choice)
     ["elemental susceptibility"] = "skill",     -- Destruction Staff (seen as Burning + Chilled + Concussion at once)
     ["way of fire"] = "set",
+    ["star venom"] = "set", ["snake in the stars"] = "set",     -- proc of the Snake in the Stars set
+    ["shattering rocks"] = "skill",             -- Dragonknight (Petrify morph): its damage counts
+    ["warding burst"] = "hidden",               -- a scribed ward on the caster, no damage on you
 }
 for k, v in pairs(FIXED_CAT) do NAME_CAT[k] = v; BUFF_NAME_CAT[k] = v end
 
@@ -447,6 +450,8 @@ local BUFF_UNCERTAIN = {
     -- cast by another player too (a group member's buff, or the synergy of another player's ultimate)
     ["chakram of destiny"] = true, ["summon charged atronach"] = true, ["gibbering shelter"] = true,
     ["living trellis"] = true, ["defensive bond"] = true,
+    -- Champion Point effects other players give you too
+    ["enlivening overflow"] = true,
 }
 -- cast on you by other players too: only listed for a player when it's on their captured skill bars
 local NEEDS_BARS = { ["gibbering shelter"] = true }
@@ -456,7 +461,7 @@ end
 -- proc sets that buff or heal other players too (Grand Rejuvenation, Combat Physician): only listed for a player when the set
 -- is in their captured gear (group build), never guessed from a buff or effect seen on them
 local NEEDS_GEAR = { ["grand rejuvenation"] = true, ["combat physician"] = true, ["robes of transmutation"] = true,
-    ["powerful assault"] = true }
+    ["powerful assault"] = true, ["snake in the stars"] = true, ["star venom"] = true }
 Skills.NEEDS_GEAR = NEEDS_GEAR
 -- morphs of one skill: a player has only one, so when the self-only morph is seen the group one came from
 -- someone else (Resolving Vigor heals only you; Echoing Vigor also heals group members)
@@ -475,6 +480,7 @@ local BUFF_RENAME = {
     ["aetheric light"] = "Aetheric Lancer",
     ["black gemsplitter"] = "Black Gem Monstrosity",
     ["eagle's mark"] = "Aerie's Cry",
+    ["star venom"] = "Snake in the Stars",
 }
 
 -- Status effects applied by weapon enchants / element damage (ids and names)

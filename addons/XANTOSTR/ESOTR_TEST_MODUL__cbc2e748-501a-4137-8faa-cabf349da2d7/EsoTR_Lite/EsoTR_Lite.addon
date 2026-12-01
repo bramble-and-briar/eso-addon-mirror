@@ -1,8 +1,6 @@
-## =========================================
-## TÜRKÇE HARF DÖNÜŞÜMÜ ##
-modules/UppercaseFix.lua## Title: Eso|cE30A17TR|r_Lite
+## Title: Eso|cE30A17TR|r_Lite
 ## APIVersion: 101049 101050 101051
-## Version: 1.0.5
+## Version: 1.0.6
 ## Author: |c18A7EA@XANTOS-TR|r
 ## Description: |cFFFFFFESO|r|cFF0000TR|r için hazırlanmış resmi olmayan Türkçe çeviri eklentisi. Ayar menüsünün çalışması için |c18A7EALibAddonMenu-2.0|r ve |c18A7EALibHarvensAddonSettings|r gereklidir.
 ## SavedVariables: EsoTR_Lite_SavedVars
@@ -18,8 +16,9 @@ modules/UppercaseFix.lua## Title: Eso|cE30A17TR|r_Lite
 EsoTR_Lite.lua
 
 ## =========================================
-## TÜRKÇE HARF DÖNÜŞÜMÜ ##
-modules/UppercaseFix.lua
+##     TEKNİK ÇÖZÜMLER İÇİN MODÜLLER  1   ##
+## =========================================
+modules/TurkishCaseFix.lua
 ## =========================================
 ## KİTAP VB. YAZI SORUNLARI İÇİN MODÜLLER ##
 ## =========================================
@@ -27,13 +26,13 @@ modules/BookFontHook.lua
 modules/MapFontFix.lua
 modules/EsoTR_Lite_FontBackup.xml
 ## =========================================
-##     TEKNİK ÇÖZÜMLER İÇİN MODÜLLER      ##
+##     TEKNİK ÇÖZÜMLER İÇİN MODÜLLER  2   ##
 ## =========================================
 modules/EsoTR_Lite_LanguageToggle.lua
 ## =======================================
 ## YAZI TİPİ ÇEŞİTLERİ (.slug uzantılı) ##
 ## =======================================
-fonts/Handwritten_bold_tr.slug
+fonts/Handwritten_Bold_tr.slug
 fonts/ProseAntique_Regular_tr.slug
 fonts/univers55.slug
 fonts/univers57.slug

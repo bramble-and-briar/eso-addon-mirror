@@ -1,0 +1,41 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Tukijaaliwa/Guild-Weekly-Report__5147",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Tukijaaliwa",
+  "canonical_id": "esoui:5147",
+  "category_id": "95",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5147",
+  "deleted": false,
+  "directories": [
+    "GuildWeeklyReport"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5147/",
+  "fingerprint": "04a777ed7d2fb985eb0d7270f086a402e0c7c565c2077c24665f642bb9be2d67",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18981.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18982.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18983.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18984.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5147",
+  "source_url": "https://www.esoui.com/downloads/info5147-GuildWeeklyReport.html",
+  "stats": {
+    "downloads": 10,
+    "favorites": 0,
+    "monthly_downloads": 7
+  },
+  "title": "Guild Weekly Report",
+  "updated_at": 1796138595000,
+  "version": "1.1.0"
+}

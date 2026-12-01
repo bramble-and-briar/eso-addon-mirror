@@ -8,8 +8,8 @@
   "category_id": "20",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4984",
@@ -18,7 +18,7 @@
     "ALTHI"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4984/",
-  "fingerprint": "6e63cf6f12b091559683cd821f01e07c21faf566ad7be2fa6d2a4846c21ac311",
+  "fingerprint": "dac185b80735089b44f34c6dc24547a6d1df51787d6a6da53e2558c0a124a853",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18899.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18901.jpg",
@@ -37,11 +37,11 @@
   "source_id": "4984",
   "source_url": "https://www.esoui.com/downloads/info4984-ALTHISuiteFarmingFishingToolkit127907127807.html",
   "stats": {
-    "downloads": 117,
+    "downloads": 161,
     "favorites": 1,
-    "monthly_downloads": 76
+    "monthly_downloads": 94
   },
   "title": "ALTHI Suite \u2013 Farming & Fishing Toolkit &#127907;&#127807;",
-  "updated_at": 1795889845000,
-  "version": "2.2.0"
+  "updated_at": 1796058420000,
+  "version": "2.2.1"
 }

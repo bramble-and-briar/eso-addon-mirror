@@ -133,10 +133,8 @@ Add({883,1187,4570,23265,23266,23267,23268,64500,64501},"SOLVENT_PROFICIENCY",8,
 Add({75357,75358,75359,75360,75361,75362,75363,75364,75365},"SOLVENT_PROFICIENCY",8,true)
 function A:MaterialRank(id)
  if tiers[id] then return tiers[id] end
- if type(GetItemLinkRefinedMaterialItemLink)=="function" then
-  local ok,link=pcall(GetItemLinkRefinedMaterialItemLink,self.Link(id),LINK_STYLE_DEFAULT)
-  if ok and type(link)=="string" and link~="" then return tiers[GetItemLinkItemId(link)] end
- end
+ local link=GetItemLinkRefinedMaterialItemLink(self.Link(id),LINK_STYLE_DEFAULT)
+ if link~="" then return tiers[GetItemLinkItemId(link)] end
 end
 function A:MaterialTier(id)
  local entry=self:MaterialRank(id); return entry and entry.tier

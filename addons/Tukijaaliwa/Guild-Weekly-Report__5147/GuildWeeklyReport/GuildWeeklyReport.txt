@@ -1,0 +1,23 @@
+## Title: Guild Weekly Report
+## Author: gboeer
+## Version: 1.1.0
+## AddOnVersion: 110
+## APIVersion: 101051 101052
+## Description: Weekly statistics for trading guilds (sales, tax, donations, trader cost and bids, guild bank value) and a generator for the weekly guild message.
+## SavedVariables: GuildWeeklyReport_SV
+## DependsOn: LibGuildWeekStats>=110 LibAddonMenu-2.0>=43
+
+lang/en.lua
+lang/$(language).lua
+Strings.lua
+Format.lua
+Main.lua
+Window.lua
+BidWindow.lua
+Export.lua
+Settings.lua
+bindings.xml
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls(R) and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved

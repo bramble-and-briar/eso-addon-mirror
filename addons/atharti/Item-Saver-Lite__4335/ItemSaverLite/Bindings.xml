@@ -3,7 +3,7 @@
 		<Category name="|cFFD700Item Saver Lite|r">
 			<Action name="ITEMSAVERLITE_TOGGLE">
 				<Down>
-					ItemSaver_ToggleItemSave()
+					ItemSaverLite.ToggleSave()
 				</Down>
 			</Action>
 		</Category>

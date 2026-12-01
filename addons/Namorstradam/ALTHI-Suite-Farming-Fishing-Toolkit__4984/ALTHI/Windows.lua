@@ -4,7 +4,7 @@ function A:RegisterDialog(window)
     if self.dialogs[window] then return end
     window:SetHidden(true)
     self.dialogs[window]=true
-    if SCENE_MANAGER and SCENE_MANAGER.RegisterTopLevel then SCENE_MANAGER:RegisterTopLevel(window,false) end
+    SCENE_MANAGER:RegisterTopLevel(window,false)
 end
 function A:TopDialog()
     local top
@@ -59,7 +59,7 @@ function A:ShowDialog(window)
     if window:IsHidden() then window.althiParent=parent~=window and parent or nil end
     self.dialogOrder=(self.dialogOrder or 0)+1; window.althiOrder=self.dialogOrder
     self:InstallDialogEscape()
-    if SCENE_MANAGER and SCENE_MANAGER.ShowTopLevel then SCENE_MANAGER:ShowTopLevel(window) end
+    SCENE_MANAGER:ShowTopLevel(window)
     self:Front(window)
     self:RefreshDialogActionLayer()
 end
@@ -70,8 +70,7 @@ function A:CloseDialog(window)
     for child in pairs(self.dialogs or {}) do
         if child~=window and child.althiParent==window and not child:IsHidden() then self:CloseDialog(child) end
     end
-    if SCENE_MANAGER and SCENE_MANAGER.HideTopLevel then SCENE_MANAGER:HideTopLevel(window)
-    else window:SetHidden(true) end
+    SCENE_MANAGER:HideTopLevel(window)
     window.althiParent=nil
     window.althiClosing=nil
     self:RefreshDialogActionLayer()

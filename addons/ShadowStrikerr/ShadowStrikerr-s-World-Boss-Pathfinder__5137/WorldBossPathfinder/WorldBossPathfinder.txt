@@ -1,10 +1,10 @@
 ## Title: ShadowStrikerr's World Boss Pathfinder
 ## Description: Guidance to overland world boss locations, zone achievement progress, and AUI minimap dots.
 ## Author: ShadowStrikerr
-## Version: 0.1.25
+## Version: 0.1.48
 ## APIVersion: 101051
 ## SavedVariables: WorldBossPathfinderSavedVariables
-## OptionalDependsOn: LibAddonMenu-2.0 AUI
+## OptionalDependsOn: LibAddonMenu-2.0 AUI Destinations
 
 Navigation.lua
 WalkedPaths.lua

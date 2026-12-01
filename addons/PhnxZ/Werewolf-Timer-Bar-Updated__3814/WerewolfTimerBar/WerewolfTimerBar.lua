@@ -4,7 +4,7 @@
 WerewolfTimerBar = {}
 local WWTB = WerewolfTimerBar
 WWTB.Name = "WerewolfTimerBar"
-WWTB.Version = 4.07
+WWTB.Version = 4.08
 WWTB.Default = 
 	{
 		BarOffsetX = 0,
@@ -69,6 +69,9 @@ WWTB.Default =
 		RoarIconSize = 48,
 		RoarRoles = "All",
 		RoarBorder = false,
+		RoarRing = false,
+		RoarRingColor = {1, 0.6, 0.1, 0.2},
+		RoarRingCombatOnly = false,
 		RoarBorderThickness = 3,
 		RoarBorderColor = {0.25, 0.85, 0.4, 0.85},
 		FeedingFrenzyPriority = false,
@@ -1743,6 +1746,72 @@ function WWTB.SetupRoarUI()
 	roarLastCount = nil
 end
 
+-- Roar radius ring on the ground, centred on the player --
+-- One ring texture (ring.dds) in a 3D render space, laid flat and sized in metres. --
+-- It is only moved when the player moves, and only while the ring is showing. --
+-- In its own block, as the main chunk is close to Lua's limit of 200 local variables --
+do
+	local RING_TEXTURE = "WerewolfTimerBar/assets/ring.dds"
+	local RING_LIFT = 5 -- Just above the ground, in centimetres --
+	local RING_UPDATE_NAME = WWTB.Name .. "_RoarRing"
+	local RING_UPDATE_MS = 16
+	local ringRoot, ring
+	local ringShown = false
+	local ringX, ringY, ringZ
+
+	local function CreateRoarRing()
+		ringRoot = WINDOW_MANAGER:CreateTopLevelWindow(WWTB.Name .. "RoarRingRoot")
+		ringRoot:SetDrawLayer(DL_BACKGROUND)
+		ringRoot:SetDrawTier(DT_LOW)
+		ringRoot:SetDrawLevel(0)
+		ringRoot:SetHidden(false)
+		-- Shown in the HUD, hidden in menus --
+		local fragment = ZO_SimpleSceneFragment:New(ringRoot)
+		HUD_SCENE:AddFragment(fragment)
+		HUD_UI_SCENE:AddFragment(fragment)
+		ring = WINDOW_MANAGER:CreateControl(WWTB.Name .. "RoarRing", ringRoot, CT_TEXTURE)
+		ring:SetTexture(RING_TEXTURE)
+		ring:Create3DRenderSpace()
+		-- Sizes in a render space are in metres: the ring runs from edge to edge of the texture --
+		ring:Set3DLocalDimensions(ROAR_RANGE_CM / 100 * 2, ROAR_RANGE_CM / 100 * 2)
+		ring:Set3DRenderSpaceUsesDepthBuffer(false)
+		-- Pitch, yaw, roll: flat on the ground --
+		ring:Set3DRenderSpaceOrientation(-math.pi / 2, 0, 0)
+		ring:SetHidden(true)
+	end
+
+	function WWTB.ApplyRoarRingStyle()
+		if not ring then return end
+		ring:SetColor(unpack(WWTB.SV.RoarRingColor))
+	end
+
+	local function UpdateRoarRing()
+		local _, x, y, z = GetUnitRawWorldPosition("player")
+		if not x then return end
+		if x == ringX and y == ringY and z == ringZ then return end -- Nothing moved --
+		ringX, ringY, ringZ = x, y, z
+		ring:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(x, y + RING_LIFT, z))
+	end
+
+	function WWTB.SetRoarRingShown(show)
+		if show == ringShown then return end
+		ringShown = show
+		if show then
+			if not ring then
+				CreateRoarRing()
+			end
+			WWTB.ApplyRoarRingStyle()
+			ringX, ringY, ringZ = nil, nil, nil
+			UpdateRoarRing()
+			ring:SetHidden(false)
+			EVENT_MANAGER:RegisterForUpdate(RING_UPDATE_NAME, RING_UPDATE_MS, UpdateRoarRing)
+		else
+			EVENT_MANAGER:UnregisterForUpdate(RING_UPDATE_NAME)
+			if ring then ring:SetHidden(true) end
+		end
+	end
+end
+
 function WWTB.RefreshRoar()
 	if not roarWindow then return end
 	local shown = showUI or (WWTB.SV.RoarEnabled and roarSlotted and not buffTimersSuppressed
@@ -1786,6 +1855,10 @@ function WWTB.RefreshRoar()
 		roarWindow:SetHidden(not shown)
 		WWTB.PlacePreviewWindows()
 	end
+	-- The ground ring can be limited to combat --
+	local ringWanted = WWTB.SV.RoarRing and not showUI and shown
+		and (not WWTB.SV.RoarRingCombatOnly or IsUnitInCombat("player"))
+	WWTB.SetRoarRingShown(ringWanted and true or false)
 	-- Only poll while the icon is visible --
 	if shown and not roarRunning then
 		roarRunning = true
@@ -2690,7 +2763,7 @@ function WWTB.SetupSettingsWindow()
 				},
 				{
 					type = "checkbox",
-					name = "Always Show Frenzy & Courage In Combat",
+					name = "Show Frenzy & Courage In Combat",
 					width = "half",
 					tooltip = "Keep the Feeding Frenzy and Major Courage timers visible while you are in combat, even when the effect is not running. Outside combat they only show while running. The Prowl timer is not affected. Not needed when Always Show Buff Timers is on",
 					default = WWTB.Default.BuffsShowInCombat,
@@ -2858,7 +2931,7 @@ function WWTB.SetupSettingsWindow()
 				{
 					type = "checkbox",
 					name = "Hide Insatiable Hunger In Active Combat",
-					width = "half",
+					width = "full",
 					tooltip = "Hide the Insatiable Hunger synergy prompt while you are dealing damage, so it can not be used by accident. It is offered again once you stop attacking for the time below, even if you are still in combat",
 					default = WWTB.Default.IHHideInCombat,
 					getFunc = function() return WWTB.SV.IHHideInCombat end,
@@ -2870,7 +2943,7 @@ function WWTB.SetupSettingsWindow()
 				{
 					type = "slider",
 					name = "Active Combat Timeout (ms)",
-					width = "half",
+					width = "full",
 					tooltip = "How long after you last dealt damage the Insatiable Hunger synergy is offered again",
 					min = 500,
 					max = 5000,
@@ -2890,7 +2963,7 @@ function WWTB.SetupSettingsWindow()
 			controls = {
 				{
 					type = "description",
-					text = "A separate icon, moved in the base game 'Edit HUD' interface. The number is group members with Major Courage / group members in Roar range (you included). Only members who are online and within group range, not dimmed on the default group frame, are counted. The clock wipe counts down your own Major Courage. Shown only while Ferocious Roar is on your action bar, you are in a group and in werewolf form."
+					text = "A separate icon, moved in the base game 'Edit HUD' interface. The number is group members with Major Courage / group members in Roar range (you included). Only members who are online and within group range, not dimmed on the default group frame, are counted. The clock wipe counts down your own Major Courage. The ring option draws the Roar radius on the ground around you. Shown only while Ferocious Roar is on your action bar, you are in a group and in werewolf form."
 				},
 				{
 					type = "checkbox",
@@ -3026,6 +3099,49 @@ function WWTB.SetupSettingsWindow()
 						WWTB.SV.RoarFontSize = newValue
 						WWTB.SetupRoarUI(); WWTB.RefreshRoar()
 					end
+				},
+				{
+					type = "divider",
+					width = "full",
+				},
+				{
+					type = "checkbox",
+					name = "Roar Radius Ring Enabled",
+					tooltip = "Draw a ring on the ground around you showing the range of Ferocious Roar. Shown at the same times as the Group Tracking icon",
+					width = "half",
+					default = WWTB.Default.RoarRing,
+					disabled = function() return not WWTB.SV.RoarEnabled end,
+					getFunc = function() return WWTB.SV.RoarRing end,
+					setFunc = function(value)
+						WWTB.SV.RoarRing = value
+						WWTB.RefreshRoar()
+					end
+				},
+				{
+					type = "checkbox",
+					name = "Ring Only In Combat",
+					tooltip = "Only draw the ring while you are in combat",
+					width = "half",
+					default = WWTB.Default.RoarRingCombatOnly,
+					disabled = function() return not WWTB.SV.RoarEnabled or not WWTB.SV.RoarRing end,
+					getFunc = function() return WWTB.SV.RoarRingCombatOnly end,
+					setFunc = function(value)
+						WWTB.SV.RoarRingCombatOnly = value
+						WWTB.RefreshRoar()
+					end
+				},
+				{
+					type = "colorpicker",
+					name = "Ring Color",
+					tooltip = "Changes the color and opacity of the Roar radius ring",
+					width = "half",
+					default = ZO_ColorDef:New(unpack(WWTB.Default.RoarRingColor)),
+					disabled = function() return not WWTB.SV.RoarEnabled or not WWTB.SV.RoarRing end,
+					getFunc = function() return unpack(WWTB.SV.RoarRingColor) end,
+					setFunc = function(r, g, b, a)
+						WWTB.SV.RoarRingColor = {r, g, b, a}
+						WWTB.ApplyRoarRingStyle()
+					end,
 				},
 			},
 		},

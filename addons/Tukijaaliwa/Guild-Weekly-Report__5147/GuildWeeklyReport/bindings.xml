@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Guild Weekly Report">
+            <Action name="GUILDWEEKLYREPORT_TOGGLE">
+                <Down>GuildWeeklyReport.ToggleWindow()</Down>
+            </Action>
+            <Action name="GUILDWEEKLYREPORT_BIDS">
+                <Down>GuildWeeklyReport.ToggleBidWindow()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

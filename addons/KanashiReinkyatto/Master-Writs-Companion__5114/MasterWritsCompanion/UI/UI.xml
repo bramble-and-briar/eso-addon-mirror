@@ -322,6 +322,107 @@
       </Controls>
     </TopLevelControl>
 
+    <!-- Settings: the price source and feedback. Opened by the gear next to the main window's title. -->
+    <TopLevelControl name="MasterWritsCompanion_SettingsWindow" tier="HIGH" layer="OVERLAY" level="2" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+      <Dimensions x="460" y="420" />
+      <Anchor point="CENTER" offsetY="-40" />
+      <OnMoveStop>MasterWritsCompanion.Settings.SavePosition()</OnMoveStop>
+      <Controls>
+        <Texture name="$(parent)Solid">
+          <Anchor point="TOPLEFT" offsetX="6" offsetY="6" />
+          <Anchor point="BOTTOMRIGHT" offsetX="-6" offsetY="-6" />
+        </Texture>
+        <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
+          <AnchorFill />
+        </Backdrop>
+        <Label name="$(parent)Title" font="ZoFontWinH2" text="MasterWrits Companion">
+          <Anchor point="TOPLEFT" offsetX="16" offsetY="12" />
+        </Label>
+        <Button name="$(parent)Close" inherits="ZO_CloseButton">
+          <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+          <OnClicked>MasterWritsCompanion.Settings.Toggle()</OnClicked>
+        </Button>
+        <Label name="$(parent)Subtitle" font="ZoFontWinH4" color="C5A56B">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="2" />
+        </Label>
+        <Label name="$(parent)Version" font="ZoFontGameSmall" color="999999">
+          <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Subtitle" relativePoint="BOTTOMRIGHT" offsetX="10" offsetY="-2" />
+        </Label>
+        <Texture name="$(parent)Divider" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds">
+          <Dimensions y="4" />
+          <Anchor point="TOPLEFT" offsetX="8" offsetY="78" />
+          <Anchor point="TOPRIGHT" offsetX="-8" offsetY="78" />
+        </Texture>
+
+        <Label name="$(parent)PriceTitle" font="ZoFontWinH4" color="D4B477">
+          <Anchor point="TOPLEFT" offsetX="18" offsetY="92" />
+        </Label>
+        <Label name="$(parent)PriceHint" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="424" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceTitle" relativePoint="BOTTOMLEFT" offsetY="2" />
+        </Label>
+        <!-- A drop-down: the chosen price addon; click lists the installed ones. -->
+        <Control name="$(parent)PriceSource" mouseEnabled="true">
+          <Dimensions x="300" y="30" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceHint" relativePoint="BOTTOMLEFT" offsetY="8" />
+          <OnMouseUp>if upInside then MasterWritsCompanion.Settings.ShowPriceSourceMenu(self) end</OnMouseUp>
+          <OnMouseEnter>MasterWritsCompanion.Settings.OnPriceSourceEnter(self)</OnMouseEnter>
+          <OnMouseExit>MasterWritsCompanion.Settings.OnPriceSourceExit(self)</OnMouseExit>
+          <Controls>
+            <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
+              <AnchorFill />
+            </Backdrop>
+            <Texture name="$(parent)Highlight" hidden="true">
+              <Anchor point="TOPLEFT" offsetX="4" offsetY="4" />
+              <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-4" />
+            </Texture>
+            <Label name="$(parent)Text" font="ZoFontGame" verticalAlignment="CENTER" wrapMode="ELLIPSIS" maxLineCount="1">
+              <Anchor point="TOPLEFT" offsetX="10" />
+              <Anchor point="BOTTOMRIGHT" offsetX="-30" />
+            </Label>
+            <Texture name="$(parent)Arrow" textureFile="EsoUI/Art/Buttons/scrollbox_downArrow_up.dds">
+              <Dimensions x="16" y="16" />
+              <Anchor point="RIGHT" offsetX="-8" />
+            </Texture>
+          </Controls>
+        </Control>
+        <!-- What Auto means: the order the price addons are tried in. -->
+        <Label name="$(parent)PriceAuto" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="424" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceSource" relativePoint="BOTTOMLEFT" offsetY="6" />
+        </Label>
+        <Texture name="$(parent)Divider2" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds">
+          <Dimensions x="444" y="4" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceAuto" relativePoint="BOTTOMLEFT" offsetX="-10" offsetY="12" />
+        </Texture>
+
+        <Label name="$(parent)FeedbackTitle" font="ZoFontWinH4" color="D4B477">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)Divider2" relativePoint="BOTTOMLEFT" offsetX="10" offsetY="14" />
+        </Label>
+        <Texture name="$(parent)FeedbackIcon" textureFile="EsoUI/Art/Mail/mail_tabIcon_compose_up.dds">
+          <Dimensions x="32" y="32" />
+          <Anchor point="LEFT" relativeTo="$(parent)FeedbackTitle" relativePoint="RIGHT" offsetX="4" />
+        </Texture>
+        <Label name="$(parent)FeedbackHint" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="424" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)FeedbackTitle" relativePoint="BOTTOMLEFT" offsetY="2" />
+        </Label>
+        <!-- In-game mail reaches the authors only on their server: elsewhere the button is off and says why. -->
+        <Button name="$(parent)FeedbackMail" inherits="ZO_DefaultButton">
+          <Dimensions x="208" y="36" />
+          <Anchor point="BOTTOMLEFT" offsetX="18" offsetY="-18" />
+          <OnClicked>MasterWritsCompanion.Settings.MailAuthors()</OnClicked>
+          <OnMouseEnter>MasterWritsCompanion.Settings.OnMailEnter(self)</OnMouseEnter>
+          <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
+        </Button>
+        <Button name="$(parent)FeedbackESOUI" inherits="ZO_DefaultButton">
+          <Dimensions x="208" y="36" />
+          <Anchor point="BOTTOMRIGHT" offsetX="-18" offsetY="-18" />
+          <OnClicked>MasterWritsCompanion.Settings.OpenESOUI()</OnClicked>
+        </Button>
+      </Controls>
+    </TopLevelControl>
+
     <TopLevelControl name="MasterWritsCompanion_Window" tier="HIGH" layer="OVERLAY" level="1" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" resizeHandleSize="8">
       <Dimensions x="1100" y="720" />
       <Anchor point="CENTER" />
@@ -346,18 +447,18 @@
           <OnClicked>MasterWritsCompanion.UI.Hide()</OnClicked>
         </Button>
 
-        <Button name="$(parent)Feedback">
-          <Dimensions x="40" y="40" />
-          <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="4" />
-          <Textures normal="EsoUI/Art/Mail/mail_tabIcon_compose_up.dds" pressed="EsoUI/Art/Mail/mail_tabIcon_compose_down.dds"
-            mouseOver="EsoUI/Art/Mail/mail_tabIcon_compose_over.dds" />
-          <OnClicked>MasterWritsCompanion.UI.ShowFeedbackMenu(self)</OnClicked>
-          <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, BOTTOM, MasterWritsCompanion.L.FEEDBACK)</OnMouseEnter>
+        <Button name="$(parent)Settings">
+          <Dimensions x="36" y="36" />
+          <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="6" />
+          <Textures normal="EsoUI/Art/ChatWindow/chat_options_up.dds" pressed="EsoUI/Art/ChatWindow/chat_options_down.dds"
+            mouseOver="EsoUI/Art/ChatWindow/chat_options_over.dds" />
+          <OnClicked>MasterWritsCompanion.Settings.Toggle()</OnClicked>
+          <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, BOTTOM, MasterWritsCompanion.L.SETTINGS)</OnMouseEnter>
           <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
         </Button>
         <Button name="$(parent)KeyItems" inherits="ZO_DefaultButton">
           <Dimensions x="160" />
-          <Anchor point="LEFT" relativeTo="$(parent)Feedback" relativePoint="RIGHT" offsetX="4" />
+          <Anchor point="LEFT" relativeTo="$(parent)Settings" relativePoint="RIGHT" offsetX="6" />
           <OnClicked>MasterWritsCompanion.KeyWindow.Toggle()</OnClicked>
         </Button>
         <Button name="$(parent)DeselectUnprofitable" inherits="ZO_DefaultButton" hidden="true">
@@ -506,7 +607,7 @@
                 <Button name="$(parent)Start" inherits="ZO_DefaultButton">
                   <Dimensions x="190" />
                   <Anchor point="TOP" relativeTo="$(parent)Withdraw" relativePoint="BOTTOM" offsetY="6" />
-                  <OnClicked>MasterWritsCompanion.TurnIn.StartQuests()</OnClicked>
+                  <OnClicked>MasterWritsCompanion.TurnIn.StartQuests(true)</OnClicked>
                   <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, LEFT, MasterWritsCompanion.L.START_TOOLTIP)</OnMouseEnter>
                   <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
                 </Button>

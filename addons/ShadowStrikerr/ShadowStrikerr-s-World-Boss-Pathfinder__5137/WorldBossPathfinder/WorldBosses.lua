@@ -62,19 +62,30 @@ local function storyZone(zone)
     return mapped and mapped > 0 and mapped or zone
 end
 
-local function isCompletedBossPin(texture, pinType)
-    return (MAP_PIN_TYPE_POI_COMPLETE ~= nil and pinType == MAP_PIN_TYPE_POI_COMPLETE)
-        or (type(texture) == "string" and texture:lower():match("poi_groupboss_complete%.dds$") ~= nil)
+local function getBossPinCompletion(texture, pinType)
+    if type(texture) == "string" then
+        local path = texture:lower()
+        if path:match("poi_groupboss_incomplete%.dds$") then return false end
+        if path:match("poi_groupboss_complete%.dds$") then return true end
+    end
+    if MAP_PIN_TYPE_POI_COMPLETE ~= nil and pinType == MAP_PIN_TYPE_POI_COMPLETE then
+        return true
+    end
+end
+
+local function getNativeBossCompletion(zone, poi)
+    if poi and poi > 0 then
+        local _, _, pinType, texture = GetPOIMapInfo(GetZoneIndex(zone), poi)
+        return getBossPinCompletion(texture, pinType)
+    end
 end
 
 function addon.IsBossCompleteInESO(zone, id, index, poi)
+    local nativeComplete = getNativeBossCompletion(zone, poi)
+    if nativeComplete ~= nil then return nativeComplete end
     if id > 0 and GetPOIPinIcon then
-        local texture, pinType = GetPOIPinIcon(id, false)
-        if isCompletedBossPin(texture, pinType) then return true end
-    end
-    if poi and poi > 0 then
-        local _, _, pinType, texture = GetPOIMapInfo(GetZoneIndex(zone), poi)
-        if isCompletedBossPin(texture, pinType) then return true end
+        local complete = getBossPinCompletion(GetPOIPinIcon(id, false))
+        if complete ~= nil then return complete end
     end
     return index ~= nil and IsZoneStoryActivityComplete(storyZone(zone), bossType, index, 0) == true
 end
@@ -233,6 +244,38 @@ local function progressRow(name, complete)
         .. name:gsub("[\r\n]+", " ") .. "|r"
 end
 
+local necromBossLocations = {
+    Chainsmasher = "Clamorclap Bowl",
+    ["Nightmare Ender"] = "Nightmare Den",
+}
+local necromBossAchievementIds
+local function getNecromBossAchievementIds()
+    if necromBossAchievementIds then return necromBossAchievementIds end
+    if not (GetNumAchievementCategories and GetAchievementCategoryInfo and GetAchievementSubCategoryInfo
+        and GetAchievementId) then return {} end
+    -- Telvanni Peninsula may have no Zone Guide associations for these separate journal entries.
+    necromBossAchievementIds = {}
+    for category = 1, GetNumAchievementCategories() do
+        local name, subcategories = GetAchievementCategoryInfo(category)
+        if name == "Necrom" then
+            for subcategory = 1, subcategories do
+                local _, count = GetAchievementSubCategoryInfo(category, subcategory)
+                for index = 1, count do
+                    local id = GetAchievementId(category, subcategory, index)
+                    if id and id > 0 then
+                        local title = GetAchievementName(id)
+                        if necromBossLocations[title] then
+                            necromBossAchievementIds[#necromBossAchievementIds + 1] = id
+                        end
+                    end
+                end
+            end
+            break
+        end
+    end
+    return necromBossAchievementIds
+end
+
 function addon.GetPlayerZoneProgress(useESOCompletion)
     local zone = bossZone(GetZoneId(GetUnitZoneIndex("player")))
     if not zone then return end
@@ -245,48 +288,60 @@ function addon.GetPlayerZoneProgress(useESOCompletion)
     progressZone, progressCharacter, progressUsesESO, progressExpires = zone, character, useESOCompletion, now + 750
     progressText, progressTooltip = nil, nil
 
-    local defeated, esoComplete, guidanceComplete = 0, 0, 0
-    local rows, esoRows = {}, {}
-    addon.VisitZoneBosses(zone, function(id, complete, index, sourceZone, name, poi)
-        local inESO = addon.IsBossCompleteInESO(sourceZone, id, index, poi)
-        if complete then defeated = defeated + 1 end
-        if inESO then esoComplete = esoComplete + 1 end
-        if complete or (useESOCompletion and inESO) then guidanceComplete = guidanceComplete + 1 end
+    local defeated, totalComplete = 0, 0
+    local rows = {}
+    addon.VisitZoneBosses(zone, function(_, recorded, _, sourceZone, name, poi)
+        if recorded then defeated = defeated + 1 end
+        -- The journal and Zone Guide can include account credit. The native POI shows this character's map status.
+        local complete = recorded or getNativeBossCompletion(sourceZone, poi) == true
+        if complete then totalComplete = totalComplete + 1 end
         rows[#rows + 1] = progressRow(name, complete)
-        esoRows[#esoRows + 1] = progressRow(name, inESO)
     end)
     if #rows == 0 then return end
     local name = zo_strformat("<<1>>", GetZoneNameByIndex(GetZoneIndex(zone)))
-    local count = string.format("%d/%d World Bosses complete", guidanceComplete, #rows)
+    local count = useESOCompletion and string.format("%d/%d World Bosses complete", totalComplete, #rows)
+        or string.format("%d/%d World Bosses recorded", defeated, #rows)
     progressText = name .. "  |c7be6ed" .. count .. "|r"
 
     local sections = {
-        string.format("ESO completion (%d/%d)\n%s", esoComplete, #rows, table.concat(esoRows, "\n")),
-        string.format("Pathfinder character records (%d/%d)\n%s", defeated, #rows, table.concat(rows, "\n")),
+        string.format("|c7BE6EDThis character (%d/%d)|r\n%s", totalComplete, #rows, table.concat(rows, "\n")),
     }
-    local achievements = {}
-    local seen = {}
-    local story = storyZone(zone)
-    for index = 1, GetNumAssociatedAchievementsForZoneCompletionType(story, bossType) do
-        local id = GetAssociatedAchievementIdForZoneCompletionType(story, bossType, index)
+    local achievements, seen = {}, {}
+    local earnedAchievements = 0
+    local function addAchievement(id, includeCriteria)
         if id and id > 0 and not seen[id] then
             seen[id] = true
             local criteria = {}
-            for criterion = 1, GetAchievementNumCriteria(id) do
+            for criterion = 1, includeCriteria and GetAchievementNumCriteria(id) or 0 do
                 local label, earned, required = GetAchievementCriterion(id, criterion)
                 if label and label ~= "" and required and required > 0 then
                     criteria[#criteria + 1] = progressRow(label, earned >= required)
                 end
             end
-            local heading = progressRow(GetAchievementName(id), IsAchievementComplete(id))
+            local complete = IsAchievementComplete(id)
+            if complete then earnedAchievements = earnedAchievements + 1 end
+            local title = GetAchievementName(id)
+            local location = not includeCriteria and necromBossLocations[title]
+            if location then title = title .. " — " .. location end
+            local heading = progressRow(title, complete)
             achievements[#achievements + 1] = #criteria > 0 and heading .. "\n" .. table.concat(criteria, "\n") or heading
         end
     end
+    if zone == 1414 then
+        for _, id in ipairs(getNecromBossAchievementIds()) do addAchievement(id, false) end
+    end
+    local story = storyZone(zone)
+    local hasBossAchievements = #achievements > 0
+    if not hasBossAchievements then
+        for index = 1, GetNumAssociatedAchievementsForZoneCompletionType(story, bossType) do
+            addAchievement(GetAssociatedAchievementIdForZoneCompletionType(story, bossType, index), true)
+        end
+    end
     if #achievements > 0 then
-        sections[#sections + 1] = "ESO achievements (account)\n" .. table.concat(achievements, "\n\n")
+        sections[#sections + 1] = string.format("|cA6E3B5ESO account achievements (%d/%d)|r\n%s",
+            earnedAchievements, #achievements, table.concat(achievements, hasBossAchievements and "\n" or "\n\n"))
     end
     sections[#sections + 1] = progressRow("Complete", true) .. "   " .. progressRow("No record", false)
-        .. string.format("   %d/%d ESO   %d/%d character", esoComplete, #rows, defeated, #rows)
     progressTooltip = table.concat(sections, "\n\n")
     return progressText, progressTooltip
 end

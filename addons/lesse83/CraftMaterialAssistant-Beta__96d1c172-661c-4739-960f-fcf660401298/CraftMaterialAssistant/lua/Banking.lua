@@ -107,8 +107,8 @@ end
 
 -- moves the next single item from the itemsToMove list
 function CMA:MoveNextItem()
-    -- prevent overlapping requests
-    if self.processingMove then return end
+    -- prevent overlapping requests and check that bank was not closed
+    if self.processingMove or not self.isCurrentlyProcessing then return end
     -- if no items left to move -> finished
     if #self.itemsToMove == 0 then
         -- unregister from the move event
@@ -152,6 +152,7 @@ end
 
 -- at the start of the banking operation, initialize all tables
 function CMA:InitializeTables()
+    self.isCurrentlyProcessing = true
     self.movedItems = {}
     self.junkedItems = {}
     self.ignoredItems = {}
@@ -170,38 +171,50 @@ function CMA:cleanupTables()
     self.itemsToMove = nil
     self.cachedBankSlots = nil
     self.failedItemMoveAttempts = nil
+    self.isCurrentlyProcessing = false
 end
 
 function CMA:StartBankingProcess()
     EVENT_MANAGER:UnregisterForUpdate(self.initialTimeoutName)
     if not IsBankOpen() then return end
-
+    
     self:InitializeTables()
 
     -- iterate the bag and check each item individually
     local totalSlots = GetBagSize(self.sourceBag)
     for slotIndex = 0, totalSlots do
         if HasItemInSlot(self.sourceBag, slotIndex) then
-            local action = self:DetermineItemAction(self.sourceBag, slotIndex)
             local itemLink = GetItemLink(self.sourceBag, slotIndex)
+            local itemQuality = GetItemLinkFunctionalQuality(itemLink)
             local stackCount = GetSlotStackSize(self.sourceBag, slotIndex)
             local uniqueId = self:GetUniqueIdString(self.sourceBag, slotIndex)
-            if action == "bank" then
-                -- if it was marked junk previously, unmark it
-                if IsItemJunk(self.sourceBag, slotIndex) then
-                    SetItemIsJunk(self.sourceBag, slotIndex, false)
-                end
-                -- add item to be moved to the bank
-                table.insert(self.itemsToMove, uniqueId)
-            elseif action == "junk" then
-                if self.db.markAsTrashIfNotBanked then
-                    if not IsItemJunk(self.sourceBag, slotIndex) then
-                        SetItemIsJunk(self.sourceBag, slotIndex, true)
-                        table.insert(self.junkedItems, itemLink .. " (" .. stackCount .. ")")
-                        table.insert(self.junkedIds, uniqueId)
+            local isLocked = IsItemPlayerLocked(self.sourceBag, slotIndex)
+            -- only bank / move / sell items if its not locked
+            if not isLocked then
+                local action = self:DetermineItemAction(self.sourceBag, slotIndex)
+
+                if action == "bank" then
+                    -- if it was marked junk previously, unmark it
+                    if IsItemJunk(self.sourceBag, slotIndex) then
+                        SetItemIsJunk(self.sourceBag, slotIndex, false)
                     end
-                else
-                    table.insert(self.ignoredItems, itemLink .. " (" .. stackCount .. ")")
+                    -- add item to be moved to the bank
+                    table.insert(self.itemsToMove, uniqueId)
+                elseif action == "junk" then
+                    if self.db.markAsTrashIfNotBanked then
+                        if not IsItemJunk(self.sourceBag, slotIndex) then
+                            -- prevent selling of gold items
+                            if itemQuality > ITEM_DISPLAY_QUALITY_ARTIFACT then
+                                self:SendChatMessage("Prevented selling of " .. itemLink .. ". Was marked to sell but not selling 'Gold' quality items.")
+                            else
+                                SetItemIsJunk(self.sourceBag, slotIndex, true)
+                                table.insert(self.junkedItems, itemLink .. " (" .. stackCount .. ")")
+                                table.insert(self.junkedIds, uniqueId)
+                            end
+                        end
+                    else
+                        table.insert(self.ignoredItems, itemLink .. " (" .. stackCount .. ")")
+                    end
                 end
             end
         end
@@ -232,5 +245,10 @@ function CMA:OnBankOpen(eventCode, bag)
 end
 
 function CMA:OnBankClosed(event, bankBag)
+    -- check if it was finished before closing
+    if self.isCurrentlyProcessing then
+        -- was not finished, print results and stop processing
+        self:printResultsToChat()
+    end    
     EVENT_MANAGER:UnregisterForEvent(self.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 end

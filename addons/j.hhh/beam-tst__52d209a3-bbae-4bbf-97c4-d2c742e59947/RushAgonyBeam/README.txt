@@ -23,3 +23,5 @@ PS5 geometry fix 1.2.1:
 Version 1.2.2: Helligkeitsregler 20-200 Prozent. Ueber 100 Prozent wird eine zweite deckungsgleiche Leuchtschicht eingeblendet. Beam-Geometrie und Breitenregler unveraendert.
 
 Version 1.2.3: Option Eigenen Beam anzeigen (Standard: Ein). Nur lokale Darstellung, der Set-Status wird davon nicht geaendert. Andere Spieler benoetigen LibGroupBroadcast/LibSetDetection fuer die Erkennung.
+
+Version 1.2.4: Transit fix. Rebuilds parent and child 3D render spaces after world activation, linked-world/zone changes or large same-zone position jumps (over 200 m between frames). Defers rendering until valid player coordinates and retries once after 750 ms. PS5 runtime validation required.

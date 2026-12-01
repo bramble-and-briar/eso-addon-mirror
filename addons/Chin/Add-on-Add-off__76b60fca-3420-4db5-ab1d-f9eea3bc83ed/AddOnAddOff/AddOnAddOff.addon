@@ -4,13 +4,13 @@
 ## Title: Add-on, Add-off
 ## Author: -Chin
 ## Description: Switches add-ons for World, PvE and PvP.
-## Version: 0.1.29
-## AddOnVersion: 29
+## Version: 0.1.37
+## AddOnVersion: 37
 ## APIVersion: 101050
 ## DependsOn: LibHarvensAddonSettings
+## OptionalDependsOn: LibNotification
 ## SavedVariables: AddOnAddOffSavedVariables
 Namespace.lua
-Lines.lua
 Discovery.lua
 Resolver.lua
 Profiles.lua
@@ -23,4 +23,5 @@ MatrixModel.lua
 Metrics.lua
 Controller.lua
 GamepadUI.lua
+Notice.lua
 Bootstrap.lua

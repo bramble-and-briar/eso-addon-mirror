@@ -1,0 +1,9 @@
+## Title: |cC9A55AImperial Bars|r - Health, Magicka, Stamina
+## Description: Imperial health, magicka and stamina bars in the game's layout, with a medallion and exact numbers, plus a coloured target bar (neutral, friendly, hostile). Command: /ibars
+## Author: ImperialBars
+## Version: 1.5.3
+## AddOnVersion: 11
+## APIVersion: 101051 101052
+## SavedVariables: ImperialBars_SV
+
+ImperialBars.lua

@@ -21,9 +21,9 @@ function A:OpacityControl(parent,key)
     end)
     slider:SetHandler('OnMouseEnter',function(control)
         group.hovered=true
-        if ZO_Tooltips_ShowTextTooltip then self:ShowSuiteTip(control,TOP,self:T('BACKGROUND')..': '..math.floor(alpha(self.db.ui[key])*100+0.5)..'%') end
+        self:ShowSuiteTip(control,TOP,self:T('BACKGROUND')..': '..math.floor(alpha(self.db.ui[key])*100+0.5)..'%')
     end)
-    slider:SetHandler('OnMouseExit',function() group.hovered=nil; if ZO_Tooltips_HideTextTooltip then self:HideSuiteTip() end end)
+    slider:SetHandler('OnMouseExit',function() group.hovered=nil; self:HideSuiteTip() end)
     group.slider=slider
     local addon=self
     function group:Sync(value)

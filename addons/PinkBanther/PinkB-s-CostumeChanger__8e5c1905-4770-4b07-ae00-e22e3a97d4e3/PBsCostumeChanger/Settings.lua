@@ -5,7 +5,7 @@
 
 local A, S = PBS_COSTUME_CHANGER, PBS_COSTUME_CHANGER_STRINGS
 
-local STATE_TEXT = { worn = S.worn, changed = S.changed, ready = S.ready, locked = S.stateLocked, missing = S.stateMissing }
+local STATE_TEXT = { worn = S.worn, changed = S.changed, ready = S.ready, locked = S.stateLocked, missing = S.stateMissing, unfit = S.stateUnfit }
 
 -- The entries at a glance: the group of PAGE_SIZE that holds the entry the panel works on (24 lines would not fit a row).
 function A:OverviewText()
@@ -55,6 +55,8 @@ function A:UpdateLooks()
 		self:Note(string.format(S.slotUnused, self.sv.slot))
 	elseif not self.sv.otherLooks then
 		self:Note(S.looksOff)
+	elseif self:LookKind(entry) then
+		self:Note(string.format(S.looksSingle, self:EntryName(entry)))
 	else
 		self:Note(string.format(S.looksStored, self:EntryName(entry), self:CountLooks(self:StoreLooks(entry))))
 	end

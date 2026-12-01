@@ -1053,7 +1053,7 @@ local function createTile(self,index)
     -- a tile costs nothing per frame unless one of them is running.
     tile.widget=true
     tile.goldLoop=u.texture(p,u.path.."goldloop.dds",78,78,-15,-15,5)
-    tile.goldLoop:SetTextureCoords(0,1/8,0,1/4); tile.goldLoop:SetHidden(true)
+    tile.goldLoop:SetTextureCoords(0,1/16,0,1/8); tile.goldLoop:SetHidden(true)
     tile.goldLoopSize=78
     tile.goldSnap=u.texture(p,u.path.."goldsnap.dds",78,78,0,0,6)
     tile.goldSnap:SetDrawLayer(DL_OVERLAY or DL_CONTROLS)

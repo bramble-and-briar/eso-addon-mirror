@@ -1,3 +1,4 @@
+-- pcall boundaries isolate optional LibHistoire callbacks/processors; failed jobs remain incomplete.
 -- Optional LibHistoire v2 processing. History enriches attribution, never the cash ledger.
 local A=ALTHarvestItems
 local function stamp() return GetTimeStamp and GetTimeStamp() or 0 end

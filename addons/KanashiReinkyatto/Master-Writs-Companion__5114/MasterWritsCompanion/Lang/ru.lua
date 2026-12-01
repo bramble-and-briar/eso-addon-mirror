@@ -1,18 +1,16 @@
-local MWC = MasterWritsCompanion
+local MasterWritsCompanion = MasterWritsCompanion
 -- MasterWrits Companion: Russian. Loaded after Lang/en.lua: anything not set here stays English.
 -- Corrections are welcome (ESOUI comments): keep every %s, %d and %% in the same order.
-local L = MWC.L
+local L = MasterWritsCompanion.L
 L.IMPERIAL_NPC = "Сельвари Абелло" -- not checked in game: the addon learns the real name at the first hand-in
 
--- Game texts the addon recognises ---------------------------------------------------------------------------
+-- Game texts the addon recognises
 -- "... на создание предмета (платиновое ожерелье) со следующими характеристиками:" -> "платиновое ожерелье"
 L.GEAR_NAME_PATTERN = "%(([^()\n]+)%)"
 L.ALCHEMY_NAME_PATTERN = "%(([^()\n]+)%)"
 L.MEDIATORS = { "Ролис Хлаалу", "Rolis Hlaalu" }
-L.IMPORT_FILLER_WORDS = "используйте чтобы принять заказ на создание предмета со следующими характеристиками качество особенность набор стиль и прогресс изготовьте"
-L.POISON_WORD = "яд"
 
--- Common ------------------------------------------------------------------------------------------------------
+-- Common
 L.BINDING_TOGGLE = "Показать/скрыть окно"
 
 L.CRAFT = {
@@ -57,7 +55,6 @@ L.PROBLEM_ONLY_KEPT_REAGENTS = "получается только из защи�
 L.PROBLEM_NO_EXACT_POTION = "никакие реагенты не дают именно это зелье"
 L.PROBLEM_UNKNOWN_GLYPH = "неизвестный глиф"
 L.PROBLEM_UNKNOWN_GLYPH_LEVEL = "неизвестный уровень или качество глифа"
-L.PROBLEM_NO_PREVIEW = "станок не показывает результат"
 L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT = "ваши реагенты не дают %s без защищённых материалов"
 L.PROBLEM_WRONG_GLYPH = "станок сделал бы %s, а не глиф из заказа"
 L.PROBLEM_SET_NOT_AVAILABLE = "набор недоступен на этом станке"
@@ -80,14 +77,14 @@ L.PROBLEM_NOT_ENOUGH = "не хватает %s: нужно %d, есть %d"
 L.PROBLEM_ITEM_NOT_IN_BAG = "созданный предмет не найден в сумке"
 L.PROBLEM_IMPROVEMENT_NOT_SHOWN = "улучшение не отобразилось на предмете"
 
--- Operations --------------------------------------------------------------------------------------------------
+-- Operations
 L.ACTIVITY_CRAFTING = "Создание"
 L.ACTIVITY_MOVING = "Перенос"
 L.ACTIVITY_OPENING = "Открытие"
 L.ACTIVITY_STARTING_QUESTS = "Взятие заданий"
 L.ALREADY_RUNNING = "%s ещё идёт. Сначала остановите."
 
--- Crafting ----------------------------------------------------------------------------------------------------
+-- Crafting
 L.IN_BAG_OR_CRAFT_BAG = "%s (сумка или ремесленная сумка)"
 L.MORE_CRAFTS = "%s (ещё %d)"
 L.STOPPED_RUN_LIMIT = "Остановлено на лимите запуска. Осталось создать: %s. Нажмите Создать ещё раз."
@@ -109,7 +106,7 @@ L.OPEN_STATION_FIRST = "Сначала откройте ремесленный �
 L.NOTHING_TO_CRAFT = "Здесь нечего создавать."
 L.CRAFTING_STOPPED = "Создание остановлено."
 
--- Bank --------------------------------------------------------------------------------------------------------
+-- Bank
 L.MOVED_WRITS = "Перенесено заказов: %d"
 L.MOVED_ITEMS = " и предметов: %d в %d стопках"
 L.MOVED_SUMMARY = "%s. Свободно в сумке: %d → %d."
@@ -131,7 +128,7 @@ L.NO_MARKED_IN_BAG = "В сумке нет пропущенных заказов
 L.NO_RECIPE_ITEMS_IN_BAG = "В сумке нет заказов или созданных предметов этих рецептов."
 L.NO_LEFTOVERS = "В сумке нет лишних созданных предметов."
 
--- Sealed writs ------------------------------------------------------------------------------------------------
+-- Sealed writs
 L.OPENED_COUNT = "%s Открыто: %d."
 L.DONE = "Готово."
 L.BAG_IS_FULL = "Сумка полна."
@@ -143,7 +140,7 @@ L.CANT_OPEN_NOW = "Сейчас нельзя открывать контейне
 L.NOTHING_TO_OPEN = "Нечего открывать: ничего не выбрано, в сумке нет запечатанных заказов или нет свободного места."
 L.OPENING_STOPPED = "Открытие остановлено."
 
--- Turning in --------------------------------------------------------------------------------------------------
+-- Turning in
 L.DOLGUBON_CONFLICT = "Dolgubon's Lazy Writ Crafter (его автопринятие / сдача заказов)"
 L.TURN_OFF = "Отключите: %s."
 L.OPEN_ITS_SETTINGS = "[Открыть его настройки]"
@@ -161,7 +158,7 @@ L.STOPPED = "Остановлено."
 L.NO_HANDIN_OPTION = "Вариант сдачи не распознан. Выберите его сами."
 L.UNKNOWN_MEDIATOR = "Если это посредник мастеров, сдайте ему один заказ сами: после этого Автосдача будет работать с ним."
 
--- Main window -------------------------------------------------------------------------------------------------
+-- Main window
 L.CHECK_BAG = "Сумка"
 L.CHECK_BANK = "Банк"
 L.CHECK_SKIPPED = "Пропуск"
@@ -221,7 +218,6 @@ L.SEALED_SUMMARY = "открыть: %d  ·  в сумке: %d  ·  в банке
 L.TOOLTIP_SET = "Набор: "
 L.TOOLTIP_STYLE = "Стиль: "
 L.TOOLTIP_TRAIT = "Особенность: "
-L.TOOLTIP_ALCHEMY_UNCHECKED = "реагенты для этого названия ещё не проверены: откройте алхимический стол, и список материалов подтвердится"
 L.TOOLTIP_SPENDS_KEPT = "тратит защищённое: "
 L.STATE_ACTIVE = "задание активно: сдайте его посреднику мастеров"
 L.STATE_COMPLETED = "сдано в этой сессии"
@@ -236,7 +232,7 @@ L.BAR_READY_TURNED = "Готово %d + сдано %d / %d"
 L.BAR_READY = "Готово %d / %d  ·  %d%%"
 L.BAR_CLICK_DISMISS = " (нажмите, чтобы скрыть)"
 
-L.TTC_MISSING = "TTC не найден: цен нет."
+L.PRICE_MISSING = "Нет аддона цен (%s): цен нет." -- the price addons' short names
 L.KEPT = "Защищено"
 L.MATERIALS_COST = "%s %s з  ·  все материалы %s з"
 L.MATERIALS_MISSING = "  ·  не хватает: %d"
@@ -245,7 +241,8 @@ L.COLUMN_CRAFT = "Ремесло"
 L.COLUMN_MATERIAL = "Материал"
 L.COLUMN_NEED = "Нужно"
 L.COLUMN_HAVE = "Есть"
-L.COLUMN_TTC_PRICE = "Цена TTC"
+L.COLUMN_PRICE = "Цена"
+L.COLUMN_PRICE_OF = "Цена %s"
 L.COLUMN_TOTAL = "Итого"
 L.COLUMN_USED_TOTAL = "Потрачено / всего"
 L.COLUMN_LEFT = "Осталось"
@@ -310,7 +307,7 @@ L.STEP_EVENT_DELIVER = "Праздничное задание готово (%s):
 L.STEP_EVENT_DELIVER_IMPERIAL = "Праздничное задание готово (%s): сдайте его NPC %s (шатёр праздника Новой жизни к югу от Виндхельма)."
 L.STEP_EVENT_CRAFT = "Праздничное задание активно (%s): сначала создайте предмет."
 L.STEP_EVENT_READY_AUTO = "Праздничный заказ готов: %s, следующим берётся его задание."
-L.STEP_EVENT_READY = "Праздничный заказ готов: %s. Используйте его или включите Автосдачу."
+L.STEP_EVENT_READY = "Праздничный заказ готов: %s. Нажмите «Взять задания» или включите Автосдачу."
 L.SHORT_EVENT_STARTING = "Берётся задание"
 L.SHORT_EVENT_DELIVER = "Ящик заказов"
 L.SHORT_EVENT_CRAFT = "Создать предмет"
@@ -325,11 +322,23 @@ L.SHORT_CRAFT_REST = "Создать остальное"
 L.SHORT_ALL_TURNED_IN = "Всё сдано"
 
 L.FEEDBACK = "Отзыв"
-L.FEEDBACK_MAIL = "Написать авторам (почта в игре)"
-L.FEEDBACK_ESOUI = "Комментарии на ESOUI"
+
+-- Settings window.
+L.SETTINGS = "Настройки"
+L.SETTINGS_PRICE = "Источник цен"
+L.SETTINGS_PRICE_HINT = "Отсюда берутся цены материалов, затраты и золото за расписку."
+L.SETTINGS_PRICE_NONE = "Аддон цен не установлен"
+L.SETTINGS_PRICE_SUPPORTED = "Поддерживаются: %s." -- the price addons' names
+L.SETTINGS_FEEDBACK_HINT = "Идеи, предложения и сообщения об ошибках: напишите нам в игре (сервер EU) или оставьте комментарий на ESOUI."
+L.SETTINGS_PRICE_AUTO = "Авто"
+L.SETTINGS_PRICE_AUTO_OF = "Авто: %s" -- the addon Auto uses
+L.SETTINGS_PRICE_AUTO_HINT = "Авто берёт первый установленный по порядку: %s." -- the order: "TTC > ESO-Hub > ..."
+L.BUTTON_FEEDBACK_MAIL = "Написать в игре"
+L.BUTTON_FEEDBACK_ESOUI = "Открыть на ESOUI"
+L.FEEDBACK_MAIL_EU_ONLY = "Почта в игре доходит до нас только на сервере EU."
 
 L.KEEP_HINT = "Заказы с отмеченными материалами подсвечиваются и не создаются. Убрать их все: «Исключить защищённые»."
-L.KEEP_HEADER = { On = "Вкл", Name = "Предмет", Detail = "Особ./Стиль", Kind = "Вид", QualityText = "Качество", Price = "Цена TTC" }
+L.KEEP_HEADER = { On = "Вкл", Name = "Предмет", Detail = "Особ./Стиль", Kind = "Вид", QualityText = "Качество", Price = "Цена" }
 
 L.SKILL_NOT_MAXED = " [навык не на максимуме]"
 L.IMPROVEMENT_NOT_MAXED = " [навык улучшения не на максимуме]"

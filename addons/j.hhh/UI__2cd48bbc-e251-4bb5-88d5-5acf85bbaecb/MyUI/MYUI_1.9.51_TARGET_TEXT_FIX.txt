@@ -1,0 +1,8 @@
+1.9.51 Targetframe-only changes:
+- Target frame name (@name included) and title / rank / profession use independent TargetFontSize setting (8–24).
+- Health number and percent labels have height equal to target health bar, centered vertically.
+- Remove hardcoded red edge for MONSTER_DIFFICULTY_DEADLY (boss/guard); use configured frame border color.
+- Dead target: hide normal HP/percent and show DEAD centered.
+- Exactly 1/1 living target: hide normal HP/percent and show ONE HITTER centered.
+- Shield/trauma refresh no longer overwrites target special states.
+- Keeps all existing Move UI / Alternative Bossbar / player attribute settings unchanged.

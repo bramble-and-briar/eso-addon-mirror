@@ -162,10 +162,10 @@ function A:Initialize()
         SecurePostHook(_G,'AddItemToDeconstructMessage',function(bag,slot,n) self:AddRefiningObservation(bag,slot,n) end)
     end
     local ns='ALTHarvestItemsRefining'
-    if EVENT_CRAFT_STARTED then EVENT_MANAGER:RegisterForEvent(ns,EVENT_CRAFT_STARTED,function(_,skill) self:StartRefiningObservation(skill) end) end
-    if EVENT_CRAFT_COMPLETED then EVENT_MANAGER:RegisterForEvent(ns,EVENT_CRAFT_COMPLETED,function(_,skill) self:CompleteRefiningObservation(skill) end) end
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_CRAFT_STARTED,function(_,skill) self:StartRefiningObservation(skill) end)
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_CRAFT_COMPLETED,function(_,skill) self:CompleteRefiningObservation(skill) end)
     local function clear() self.refiningPending=nil; self.refiningBuild=nil end
-    if EVENT_CRAFT_FAILED then EVENT_MANAGER:RegisterForEvent(ns,EVENT_CRAFT_FAILED,clear) end
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_CRAFT_FAILED,clear)
     EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_DEACTIVATED,function()
         clear(); self.refiningEpoch=(self.refiningEpoch or 0)+1
     end)

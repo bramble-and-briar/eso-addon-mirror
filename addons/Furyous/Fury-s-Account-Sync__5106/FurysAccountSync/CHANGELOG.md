@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- **No more endless "1 part differs".** Some addons change their own settings a little every time they load: HarvestMap turns its pin colors into color objects and works out pin sizes, AutoCategory updates its own details, and the game fits the chat window to your screen. Right after a copy, those showed up as different again, so Apply copied the same thing again and asked for another UI reload. Each extra reload with a lot of addon data can take long enough that the server drops you. Now the addon remembers what it copied and lists an addon or window part again only when the main's own settings changed since. Accounts that already copied are remembered the first time they log in with this version.
+
 ## 1.0.0
 - **Version 1.0.0.** The version number now starts at 1. Nothing about how the addon works changed.
 - **More from Fury** now lists Fury's Tank Tools.

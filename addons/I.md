@@ -9,7 +9,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [I Summon Thee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/I-Summon-Thee__1582) | manavortex | PC / Mac | 0.3b |
 | [I Would Like Auto Run on Console](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/I-Would-Like-Auto-Run-on-Console__47d6c0f1-6f87-46d0-b1a3-3b896b0e2d56) | Vixen_Hunny | Console | — |
 | [I'm Calling U - Don't miss notification and chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/I-m-Calling-U---Don-t-miss-notification-and-chat__3147) | tdenc | PC / Mac | 0.6.0 |
-| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 1 |
+| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 2 |
 | [IAH Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/IAH-Test__2e7370ba-81d3-4bb3-8b0b-2bff4a943421) | Gamer_sa22 | Console | — |
 | [IC The Next Boss (Imperial City Spawn Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/IC-The-Next-Boss-Imperial-City-Spawn-Tracker__2552) | ownedbynico | PC / Mac | 1.3.0 |
 | [Iconoxe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/grovex_fr/Iconoxe__3623) | grovex_fr | PC / Mac | 4600 |
@@ -32,11 +32,19 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Immersive Rumors](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fadosch/Immersive-Rumors__4901) | Fadosch | PC / Mac | 1.0.1 |
 | [immersiveMusic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Edricson/immersiveMusic__4948) | Edricson | PC / Mac | 2.0.1 |
 | [Immersives Reiten](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Immersives-Reiten__4843) | Torfason | PC / Mac | 2.0.0 |
+| [Imperial Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Bars__5138) | Azzaxtor | PC / Mac | 1.5.3 |
+| [Imperial Boss Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Boss-Timer__5140) | Azzaxtor | PC / Mac | 1.1.1 |
+| [Imperial Chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Chat__5142) | Azzaxtor | PC / Mac | 1.0.0 |
 | [Imperial City Boss Timers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ParanoidGaming/Imperial-City-Boss-Timers__6684c311-afc5-48de-8ced-f86edbe863f1) | ParanoidGaming | Console | — |
 | [Imperial City Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Imperial-City-Helper__3306) | kawamonkey | PC / Mac | 1.1.1 |
 | [Imperial City Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/Imperial-City-Hunter__2320) | Drako-Ei | PC / Mac | 1.4 |
 | [Imperial City Next Boss](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/laurj787/Imperial-City-Next-Boss__3641) | laurj787 | PC / Mac | 1.4 |
 | [Imperial City Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/quentinlamamy/Imperial-City-Tracker__1467) | quentinlamamy | PC / Mac | 1.0 |
+| [Imperial Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Group-Frames__5144) | Azzaxtor | PC / Mac | 1.0.0 |
+| [Imperial Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Minimap__5139) | Azzaxtor | PC / Mac | 1.4.2 |
+| [Imperial Price](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Price__5143) | Azzaxtor | PC / Mac | 1.0.0 |
+| [Imperial Settings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Settings__5145) | Azzaxtor | PC / Mac | 1.0.0 |
+| [Imperial Skill Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Skill-Timer__5141) | Azzaxtor | PC / Mac | 1.2.6 |
 | [ImperialCartographer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/ImperialCartographer__4112) | imPDA | PC / Mac | v22 |
 | [Imperialization](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Randactyl/Imperialization__550) | Randactyl | PC / Mac | 2.5.1.0 |
 | [Impified UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/Impified-UI__4141) | imPDA | PC / Mac | 2 |
@@ -133,7 +141,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Item Finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Item-Finder__1541) | Rhyono | PC / Mac | 1.31 |
 | [Item Finder (PTS)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Item-Finder-PTS__1980) | Rhyono | PC / Mac | 1.31 |
 | [Item Quality as Text](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cavalier07/Item-Quality-as-Text__745) | Cavalier07 | PC / Mac | 1.3.0 |
-| [Item Saver Lite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Item-Saver-Lite__4335) | atharti | PC / Mac | 2.7 |
+| [Item Saver Lite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Item-Saver-Lite__4335) | atharti | PC / Mac | 2.8 |
 | [Item Scripting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Amerlite/Item-Scripting__2089) | Amerlite | PC / Mac | 2.3 |
 | [Item Set Browser](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Item-Set-Browser__1480) | code65536 | PC / Mac | 4.7.3 |
 | [Item Set Collection Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/Item-Set-Collection-Tracker__2816) | zelenin | PC / Mac | 0.4.1 |

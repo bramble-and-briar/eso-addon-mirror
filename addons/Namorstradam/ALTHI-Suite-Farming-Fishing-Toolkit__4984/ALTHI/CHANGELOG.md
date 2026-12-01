@@ -1,8 +1,17 @@
-# ALTHI Suite 2.2.0
+# ALTHI Suite 2.2.1
 
 AI disclosure: OpenAI ChatGPT/Codex assisted programming, documentation, translations and custom arrow artwork; Roman directs development and performs ESO playtests.
 
-Changes since 2.0.0:
+Maintenance changes since 2.2.0 (2026-11-30):
+
+- Corrected optional dependency declarations: library names without unsupported version comparisons. Optional integrations still check their required APIs at runtime.
+- Compressed all six bundled textures as DXT5 with transparency, including the wood and stone arrows.
+- Removed unnecessary existence checks for the reviewed native ESO functions, events and scene objects.
+- Reused the native inventory bag filter instead of checking the same bag again in the survey callback.
+- Reviewed protected calls: retained intentional optional-provider/LibHistoire boundaries and drawing cleanup; native item value/material-link failures now propagate normally.
+- SavedVariables version remains 1; no reset or new dependency.
+
+Features introduced in 2.2.0:
 
 - Resource and survey map pins with compact combined tooltips, separate map filters and profession visibility.
 - Compact material origin/price information in keyboard inventory and item tooltips; corrected jewelry seam/Ochre recognition.

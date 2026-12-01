@@ -113,6 +113,12 @@ function Import:Snapshot(acct, idx)
 end
 
 function Import:Has(acct) return acct ~= nil and self.builds[acct] ~= nil end
+-- gear & bars captured during the current game day (builds change from day to day, and the website shows
+-- a player's build per game day - so a member captured on an earlier day is captured again)
+function Import:HasToday(acct)
+    local b = acct and self.builds[acct]
+    return b ~= nil and (b.last or 0) > 0 and PDI.DateKey(b.last) == PDI.DateKey(PDI.Now())
+end
 
 function Import:Mundus(snap)
     local list = {}

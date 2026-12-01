@@ -94,7 +94,50 @@ function HopperWatch:OnMemberAdded(guildId, displayName)
     local watch = self:GetWatch(displayName)
     if watch then
         U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. Note: <<3>>", displayName, U.GuildName(guildId), watch.reason))
+        return
     end
+    -- 1.34.25 (Albert): people on another of your guilds' blacklists count as watched too.
+    local bans = self:GetBlacklistedIn(displayName, guildId)
+    if #bans > 0 then
+        U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. On the <<3>> blacklist: <<4>>", displayName, U.GuildName(guildId),
+            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or "no note"))
+    end
+end
+
+-- Everyone on the blacklists of your guilds (1.34.25, Albert: the Blacklist tab lists them
+-- with their notes). [lowercase name] = { name, bans = { { guildId, note }, ... } }.
+-- Read once per redraw of the window. Guilds whose blacklist you can't see add nobody.
+function HopperWatch:GetBlacklists()
+    return GT.Report:Cached("hoppers:blacklists", function()
+        local people = {}
+        for _, guildId in ipairs(U.GetGuildIds()) do
+            for i = 1, GetNumGuildBlacklistEntries(guildId) do
+                local accountName, note = GetGuildBlacklistInfoAt(guildId, i)
+                if accountName and accountName ~= "" then
+                    local key = zo_strlower(accountName)
+                    local person = people[key]
+                    if not person then
+                        person = { name = accountName, bans = {} }
+                        people[key] = person
+                    end
+                    person.bans[#person.bans + 1] = { guildId = guildId, note = note or "" }
+                end
+            end
+        end
+        return people
+    end)
+end
+
+-- The blacklists they are on, leaving out exceptGuildId.
+function HopperWatch:GetBlacklistedIn(name, exceptGuildId)
+    local list = {}
+    local person = self:GetBlacklists()[zo_strlower(name)]
+    if person then
+        for _, ban in ipairs(person.bans) do
+            if ban.guildId ~= exceptGuildId then list[#list + 1] = ban end
+        end
+    end
+    return list
 end
 
 -- History -------------------------------------------------------------------
@@ -104,7 +147,7 @@ function HopperWatch:RecordJoin(guildId, name, ts, isLive)
     joins[guildId] = joins[guildId] or {}
     if (joins[guildId][name] or 0) < ts then joins[guildId][name] = ts end
     -- Live joins are announced by EVENT_GUILD_MEMBER_ADDED; collect the ones we missed while offline.
-    if not isLive and not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and self:GetWatch(name) then
+    if not isLive and not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and (self:GetWatch(name) or #self:GetBlacklistedIn(name, guildId) > 0) then
         self.returnedWhileAway[#self.returnedWhileAway + 1] = { guildId = guildId, name = name }
     end
 end
@@ -247,8 +290,13 @@ function HopperWatch:GetRecordRow(record)
 
     local actions = {}
     if record.status ~= "blacklisted" and inGuild then
-        actions[#actions + 1] = { label = "Blacklist (asks first)", tip = "Adds them to that guild's blacklist. Asks first, and can mail them the reason.", fn = function()
-            A.ConfirmBlacklist(record.guildId, record.name, self:BlacklistNote(record), function() self:MarkBlacklisted(record) end)
+        actions[#actions + 1] = { label = "Kick and blacklist (asks first)", tip = "Kicks them if they are back in that guild, and adds them to its blacklist. Asks first, and can mail them the reason.", fn = function()
+            local mark = function() self:MarkBlacklisted(record) end
+            if U.IsMember(record.guildId, record.name) then
+                A.Kick(record.guildId, record.name, true, self:BlacklistNote(record), mark)
+            else
+                A.ConfirmBlacklist(record.guildId, record.name, self:BlacklistNote(record), mark)
+            end
         end }
     end
     if self:GetWatch(record.name) then
@@ -264,7 +312,7 @@ function HopperWatch:GetRecordRow(record)
             GT.Report:RefreshIfShown()
         end }
     end
-    for _, item in ipairs(GT.Report.ContactItems(record.name)) do actions[#actions + 1] = item end
+    for _, item in ipairs(GT.Report.ContactItems(record.name, { noRemove = true })) do actions[#actions + 1] = item end
     return GT.Report.AddMenu({
         text = text,
         tooltip = string.format("%s\nJoined %s\nLeft %s", record.name, U.FormatDate(record.joinTs), U.FormatDate(record.leaveTs)),
@@ -302,32 +350,97 @@ function HopperWatch:HoppersTabExportLines()
     return lines
 end
 
+-- The Blacklist tab (1.34.25, was Watchlist): your own watchlist plus everyone on your guilds' blacklists,
+-- one row per person. entry = { name, watch = watchlist entry or nil, bans = { { guildId, note } } }
+function HopperWatch:GetWatchEntries()
+    return GT.Report:Cached("hoppers:watchentries", function()
+        local byKey = {}
+        local list = {}
+        for key, watch in pairs(self.sv.watchlist) do
+            local entry = { name = watch.name, watch = watch, bans = {} }
+            byKey[key] = entry
+            list[#list + 1] = entry
+        end
+        for key, person in pairs(self:GetBlacklists()) do
+            local entry = byKey[key]
+            if not entry then
+                entry = { name = person.name, bans = {} }
+                byKey[key] = entry
+                list[#list + 1] = entry
+            end
+            entry.bans = person.bans
+        end
+        local sort = self.watchSort or { key = "added", desc = true }
+        local function Value(e)
+            if sort.key == "name" then return zo_strlower(e.name)
+            elseif sort.key == "why" then return zo_strlower(e.watch and e.watch.reason or "")
+            elseif sort.key == "blacklist" then return zo_strlower(self:BanText(e, true))
+            end
+            return e.watch and e.watch.ts or 0
+        end
+        table.sort(list, function(x, y)
+            local a, b = Value(x), Value(y)
+            if a ~= b then
+                if sort.desc then return a > b end
+                return a < b
+            end
+            return zo_strlower(x.name) < zo_strlower(y.name)
+        end)
+        return list
+    end)
+end
+
+-- "nUber: hopper, took 40 stacks; Alpha: spam". plain = without colors.
+function HopperWatch:BanText(entry, plain)
+    local parts = {}
+    for _, ban in ipairs(entry.bans) do
+        local guild = U.GuildName(ban.guildId)
+        local note = ban.note ~= "" and ban.note or "no note"
+        parts[#parts + 1] = plain and (guild .. ": " .. note) or ("|cFF6B86" .. guild .. ":|r " .. note)
+    end
+    return table.concat(parts, plain and "; " or "  ")
+end
+
 function HopperWatch:WatchlistTabExportLines()
-    local lines = { "Member\tReason\tAdded" }
-    for _, entry in ipairs(self:GetSortedWatchlist()) do
-        lines[#lines + 1] = table.concat({ entry.name, ((entry.reason or ""):gsub("[\t\n]", " ")), U.FormatDate(entry.ts) }, "\t")
+    local lines = { "Member\tWatchlist reason\tAdded to watchlist\tBlacklisted in\tBlacklist notes" }
+    for _, e in ipairs(self:GetWatchEntries()) do
+        local guilds = {}
+        for _, ban in ipairs(e.bans) do guilds[#guilds + 1] = U.GuildName(ban.guildId) end
+        lines[#lines + 1] = table.concat({ e.name, ((e.watch and e.watch.reason or ""):gsub("[\t\n]", " ")),
+            e.watch and U.FormatDate(e.watch.ts) or "", table.concat(guilds, ", "), (self:BanText(e, true):gsub("[\t\n]", " ")) }, "\t")
     end
     return lines
 end
 
+HopperWatch.watchColumns = {
+    { title = "Member", width = 180, sort = "name" },
+    { title = "Watchlist reason", width = 220, sort = "why", tip = "Why you put them on your watchlist. Empty: they are only on a guild blacklist." },
+    { title = "Blacklist notes", width = 380, sort = "blacklist", tip = "The guilds whose blacklist they are on, each with its blacklist note. Read from the game's own guild blacklists; a guild only shows if you are allowed to see its blacklist." },
+    { title = "Added", width = 110, sort = "added", tip = "When you put them on your watchlist." },
+}
+
 function HopperWatch:WatchlistTabRows()
     local rows = {}
-    for _, entry in ipairs(self:GetSortedWatchlist()) do
+    for _, e in ipairs(self:GetWatchEntries()) do
+        local name = e.name
         local actions = {}
-        for _, guildId in ipairs(U.GetGuildIds()) do
-            if U.IsMember(guildId, entry.name) then
-                local gid = guildId
-                actions[#actions + 1] = { label = "Kick and blacklist (asks first)", tip = "Kicks them and adds them to the guild blacklist. Asks first, and can mail them the reason.", fn = function()
-                    A.Kick(gid, entry.name, true, "Watchlist: " .. (entry.reason or ""))
-                end }
-                break
-            end
+        if e.watch then
+            actions[#actions + 1] = { label = "Remove from watchlist", tip = "Takes them off your watchlist. They stay on any guild blacklist (and on this tab while they are).", fn = function() self:RemoveWatch(name) end }
+        else
+            actions[#actions + 1] = { label = "Add to the watchlist", tip = "Adds them to your own watchlist too, with their blacklist note as the reason.", fn = function()
+                self:AddWatch(name, self:BanText(e, true))
+            end }
         end
-        actions[#actions + 1] = { label = "Remove from watchlist", tip = "Takes them off your watchlist.", fn = function() self:RemoveWatch(entry.name) end }
-        for _, item in ipairs(GT.Report.ContactItems(entry.name)) do actions[#actions + 1] = item end
+        local note = e.watch and ("Watchlist: " .. (e.watch.reason or "")) or nil
+        for _, item in ipairs(GT.Report.ContactItems(name, { note = note })) do actions[#actions + 1] = item end
+        local tip = {}
+        if e.watch then tip[#tip + 1] = "On your watchlist since " .. U.FormatDate(e.watch.ts) .. ": " .. (e.watch.reason or "") end
+        for _, ban in ipairs(e.bans) do
+            tip[#tip + 1] = string.format("Blacklisted in %s: %s", U.GuildName(ban.guildId), ban.note ~= "" and ban.note or "no note")
+        end
         rows[#rows + 1] = GT.Report.AddMenu({
-            text = zo_strformat("<<1>>  |cB4B0D8<<2>>|r", entry.name, entry.reason or ""),
-            tooltip = "Added " .. U.FormatDate(entry.ts),
+            cells = { name, "|cB4B0D8" .. (e.watch and e.watch.reason or "") .. "|r", self:BanText(e), e.watch and U.FormatDate(e.watch.ts) or "" },
+            tooltip = table.concat(tip, "\n"),
         }, actions)
     end
     return rows
@@ -343,7 +456,12 @@ function HopperWatch:HoppersTabSummary()
 end
 
 function HopperWatch:WatchlistTabSummary()
-    return "Account-wide. You get an alert when anyone here joins one of your guilds."
+    local watched, banned = 0, 0
+    for _, e in ipairs(self:GetWatchEntries()) do
+        if e.watch then watched = watched + 1 end
+        if #e.bans > 0 then banned = banned + 1 end
+    end
+    return string.format("Everyone on your guilds' blacklists (%d), with their notes, plus your own account-wide watchlist (%d). You get an alert when anyone here joins one of your guilds.", banned, watched)
 end
 
 function HopperWatch:RegisterTabs()
@@ -384,14 +502,26 @@ function HopperWatch:RegisterTabs()
 
     GT.Report:RegisterTab({
         id = "watchlist",
-        tip = "Known hoppers. You get an alert when one joins any of your guilds.",
-        title = function() return string.format("Watchlist (%d)", U.Count(self.sv.watchlist)) end,
+        -- 1.34.25 (Albert): called Blacklist now; it lists your guilds' blacklists and your watchlist.
+        tip = "Everyone on your guilds' blacklists, with their notes, plus your own watchlist. You get an alert when one joins any of your guilds.",
+        title = function() return string.format("Blacklist (%d)", #self:GetWatchEntries()) end,
         about = {
-            "Your own list of accounts to keep an eye on, shared by all your guilds.",
+            "Your own list of accounts to keep an eye on, shared by all your guilds, plus everyone on your guilds' blacklists with their blacklist notes.",
             "Add someone from the Bank hoppers tab: right-click them and pick Watch.",
             "To be told when one of them joins, turn on Bank hoppers, then \"Alert when a watchlisted person joins\" for that guild on the Guild rules settings page.",
         },
-        emptyText = "Your watchlist is empty.",
+        emptyText = "Your watchlist and your guilds' blacklists are empty.",
+        columns = HopperWatch.watchColumns,
+        sortKey = function()
+            local sort = self.watchSort or { key = "added", desc = true }
+            return sort.key, sort.desc
+        end,
+        OnSort = function(key)
+            local sort = self.watchSort or { key = "added", desc = true }
+            if sort.key == key then sort.desc = not sort.desc else sort = { key = key, desc = key == "added" } end
+            self.watchSort = sort
+            GT.Report:RefreshIfShown()
+        end,
         GetSummary = function() return self:WatchlistTabSummary() end,
         GetExportLines = function() return self:WatchlistTabExportLines() end,
         GetRows = function() return self:WatchlistTabRows() end,

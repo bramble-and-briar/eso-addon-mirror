@@ -268,107 +268,82 @@ local function careerPlaystyle(p)
     return role
 end
 
--- TME Ranked: independent local rating. Existing ESOFP scoring is unchanged.
--- Rating is a model of this installation's observations, not ESO matchmaking MMR.
-local function rankedAverage(p)
-    if not p or (p.games or 0)<1 then return nil end
-    return (p.total or 0)/p.games
-end
-local function rankedSeed(avg)
-    return math.max(400,math.min(2600,math.floor(1200+35*(avg or 0)+0.5)))
-end
-local function rankedLossMultiplier(rating,games)
-    local extra=0
-    if rating>=2500 then extra=2.50
-    elseif rating>=2200 then extra=1.75
-    elseif rating>=1900 then extra=1.25
-    elseif rating>=1600 then extra=0.85
-    elseif rating>=1300 then extra=0.50
-    elseif rating>=1000 then extra=0.25 end
-    games=math.max(0,games or 0)
-    if games>=150 then return 1 end
-    return 1+extra*math.exp(-games/30)
-end
-local function rankedExpected(p, enemy, ally)
-    local base=rankedAverage(p) or 0
-    local enemyFP,allyFP=0,0
-    local en,an=0,0
-    for _,v in ipairs(enemy or {}) do if type(v)=="number" then enemyFP=enemyFP+v;en=en+1 end end
-    for _,v in ipairs(ally or {}) do if type(v)=="number" then allyFP=allyFP+v;an=an+1 end end
-    -- Unknown lobby members are not assigned artificial ratings.
-    -- With no observations, own average remains the expectation.
-    if en==0 and an==0 then return base end
-    local adjustment=0
-    if en>0 then adjustment=adjustment+0.30*(enemyFP/en-base) end
-    if an>0 then adjustment=adjustment-0.15*(allyFP/an-base) end
-    return math.max(0,base+adjustment)
-end
-local function rankedChange(fp,expected,won,enemyRating,ownRating,careerGames)
-    local gap=(fp-expected)/math.max(8,math.abs(expected))
-    local performance=math.max(-20,math.min(20,15*gap))
-    local result=won==true and 14 or won==false and -14*rankedLossMultiplier(ownRating,careerGames) or 0
-    local strength=enemyRating and math.max(-8,math.min(8,(enemyRating-ownRating)/90)) or 0
-    local delta=result+performance+(won==true and strength or won==false and strength*0.6 or 0)
-    delta=math.max(-70,math.min(35,delta))
-    return delta>=0 and math.floor(delta+0.5) or math.ceil(delta-0.5)
-end
-local function rankedPrepareRows(rows)
-    local baseline={}
-    for _,r in ipairs(rows) do
-        local name=tostring(r.name or "")
-        local p=saved and saved.players and saved.players[name]
-        baseline[name]={avg=rankedAverage(p),rating=p and p.ranked and p.ranked.rating or nil,player=p}
-    end
-    local updates={}
-    for _,r in ipairs(rows) do
-        local own=baseline[tostring(r.name or "")]
-        local allies,enemies,enemyRatings={},{},{}
-        for _,other in ipairs(rows) do
-            if other~=r then
-                local b=baseline[tostring(other.name or "")]
-                if other.team==r.team then if b.avg then allies[#allies+1]=b.avg end
-                else
-                    if b.avg then enemies[#enemies+1]=b.avg end
-                    if b.rating then enemyRatings[#enemyRatings+1]=b.rating end
-                end
+-- BG Rating 2.0: identical inputs and modifiers to the production Worker.
+-- Preserve the existing ESOFP and MVP definitions used by the website.
+local function rankedBreakdown(p)
+    local games=tonumber(p and p.games) or 0
+    if games<5 or type(p.total)~="number" then return nil end
+    local function clamp(n,lo,hi) return math.max(lo,math.min(hi,n)) end
+    -- QR totals have six decimal places; the Worker rounds the average to two.
+    local total=p.total
+    total=(total>=0 and math.floor(total*1e6+0.5) or math.ceil(total*1e6-0.5))/1e6
+    local avg=total/games
+    avg=(avg>=0 and math.floor(avg*100+0.5) or math.ceil(avg*100-0.5))/100
+    local base=math.max(0,avg*100)
+    local experience=1+(games-5)*0.001
+    local wins,losses,kdN,kdK,kdD=0,0,0,0,0
+    for _,g in ipairs(p.gameLog or {}) do
+        if type(g)=="table" then
+            if g.won==true then wins=wins+1 elseif g.won==false then losses=losses+1 end
+            if type(g.kills)=="number" and type(g.deaths)=="number" then
+                kdN=kdN+1;kdK=kdK+g.kills;kdD=kdD+g.deaths
             end
         end
-        -- Filter absent averages; Lua arrays cannot hold nil holes.
-        local function known(t)
-            local v={}
-            for _,n in pairs(t) do if type(n)=="number" then v[#v+1]=n end end
-            return v
-        end
-        local p=own.player
-        local avg=own.avg or r.fp or 0
-        local expected=rankedExpected(p or {games=1,total=avg},known(enemies),known(allies))
-        local rating=own.rating or ((p and (p.games or 0)>0) and rankedSeed(avg) or 1500)
-        local enemyRating=nil
-        if #enemyRatings>0 then
-            local sum=0
-            for _,n in ipairs(enemyRatings) do sum=sum+n end
-            enemyRating=sum/#enemyRatings
-        end
-        updates[tostring(r.name or "")]={expected=expected,before=rating,
-            delta=rankedChange(r.fp,expected,r.won,enemyRating,rating,p and p.games or 0),
-            lobby=enemyRating}
     end
-    return updates
+    local winRate=wins+losses>0 and wins/(wins+losses) or 0.5
+    local winModifier=clamp((winRate-0.5)*0.20,-0.10,0.10)
+    local kd=kdN>0 and (kdD>0 and kdK/kdD or kdK>0 and 3 or 1) or 1
+    local kdModifier=clamp((kd-1)*0.025,-0.05,0.05)
+    local mvpModifier=clamp((p.mvps or 0)/games/0.50,0,1)*0.20
+    local best=p.best or 0
+    best=(best>=0 and math.floor(best*1e6+0.5) or math.ceil(best*1e6-0.5))/1e6
+    local bestModifier=clamp(best/60,0,1)*0.05
+    local modifier=1+winModifier+kdModifier+mvpModifier+bestModifier
+    return {base=base,experience=experience,winModifier=winModifier,kdModifier=kdModifier,
+        mvpModifier=mvpModifier,bestModifier=bestModifier,rating=math.max(0,math.floor(base*experience*modifier+0.5))}
+end
+local function bgRatingTier(r)
+    if r==nil then return "UNRANKED"
+    elseif r>=3500 then return "GRANDMASTER"
+    elseif r>=3000 then return "MASTER"
+    elseif r>=2500 then return "DIAMOND"
+    elseif r>=2000 then return "PLATINUM"
+    elseif r>=1500 then return "GOLD"
+    elseif r>=1000 then return "SILVER" end
+    return "BRONZE"
+end
+local function rankedRefresh(p,afterMatch)
+    local old=p.ranked or {}
+    local b=rankedBreakdown(p)
+    local rating=b and b.rating or nil
+    local same=old.version=="2.0-beta12"
+    local rank=same and old or {version="2.0-beta12",legacy=old}
+    local before=same and old.rating or nil
+    rank.rating=rating;rank.breakdown=b;rank.played=p.games or 0
+    if rating~=nil then rank.peak=math.max(rank.peak or rating,rating) else rank.peak=nil end
+    if afterMatch then
+        rank.lastDelta=before~=nil and rating~=nil and rating-before or nil
+        rank.justQualified=before==nil and rating~=nil
+    elseif not same then rank.lastDelta=nil;rank.justQualified=false end
+    p.ranked=rank
 end
 local function rankedBootstrap()
     if not saved or type(saved.players)~="table" then return end
     for _,p in pairs(saved.players) do
-        if not p.ranked then
-            local avg=rankedAverage(p)
-            if avg then
-                local seed=rankedSeed(avg)
-                -- Legacy data includes every recorded season. Never invent missing lobby data.
-                p.ranked={rating=seed,peak=seed,seed=seed,played=p.games or 0,
-                    initializedFromHistory=true,historyBase=p.games or 0,
-                    lastDelta=0}
-            end
-        end
+        if type(p)=="table" then rankedRefresh(p,false) end
     end
+end
+local function rankedLine(p)
+    local r=p and p.ranked or {}
+    if r.rating==nil then return string.format("BG RATING  UNRANKED  (%d/5 GAMES)",p and p.games or 0) end
+    local last=r.justQualified and "PLACED" or r.lastDelta~=nil and string.format("LAST %+d",r.lastDelta) or "LAST --"
+    return string.format("BG RATING  %d  %s  |  %s  |  PEAK %d",r.rating,bgRatingTier(r.rating),last,r.peak or r.rating)
+end
+local function rankedDetails(p)
+    local b=p and p.ranked and p.ranked.breakdown
+    if not b then return "Five games required for rating.", "" end
+    return string.format("BASE %.0f   EXP %+0.2f%%   MVP %+0.2f%%",b.base,(b.experience-1)*100,b.mvpModifier*100),
+        string.format("WIN/LOSS %+0.2f%%   K/D %+0.2f%%   BEST %+0.2f%%",b.winModifier*100,b.kdModifier*100,b.bestModifier*100)
 end
 local function archivePlayers()
     if not saved or archivedMatch or #teamRows == 0 then return end
@@ -383,8 +358,6 @@ local function archivePlayers()
         local t = tostring(r.team or "?")
         if allComplete and (not teamMVPs[t] or r.fp > teamMVPs[t].fp) then teamMVPs[t] = r end
     end
-    rankedBootstrap()
-    local rankedUpdates=rankedPrepareRows(teamRows)
     local encountered = {}
     for _, r in ipairs(teamRows) do
         -- One record per player per match, regardless of which side they played on.
@@ -393,18 +366,6 @@ local function archivePlayers()
         if key ~= "" and not encountered[key] then
         encountered[key] = true
         local p = saved.players[key] or {games=0,total=0,best=nil,mvps=0,teamMvps=0}
-        local ru=rankedUpdates[key]
-        if ru then
-            local rank=p.ranked or {rating=ru.before,peak=ru.before,seed=ru.before,
-                played=p.games or 0,historyBase=p.games or 0}
-            rank.rating=math.max(0,rank.rating+ru.delta)
-            rank.peak=math.max(rank.peak or rank.rating,rank.rating)
-            rank.lastDelta=ru.delta
-            rank.lastExpected=ru.expected
-            rank.lastLobbyRating=ru.lobby
-            rank.played=(rank.played or 0)+1
-            p.ranked=rank
-        end
         -- Match-index based last-seen tracking, independent of wall-clock accuracy.
         p.lastSeenMatchId=saved.nextMatchId or 1
         p.lastSeenAt=type(GetTimeStamp)=="function" and GetTimeStamp() or nil
@@ -430,9 +391,6 @@ local function archivePlayers()
             damage=r.damage,healing=r.healing,medalScore=r.medalScore,
             objectives=r.objectives,team=r.team,won=r.won,complete=r.complete==true,
             archetype=playstyle(r),grade=r.grade,
-            rankedDelta=ru and ru.delta or nil,
-            rankedExpected=ru and ru.expected or nil,
-            rankedLobby=ru and ru.lobby or nil,
         }
         p.lastStats = {
             fp=r.fp, kills=r.kills, assists=r.assists, deaths=r.deaths,
@@ -450,9 +408,14 @@ local function archivePlayers()
         end
         p.extendedGames=(p.extendedGames or 0)+1
         p.archetype=careerPlaystyle(p)
-        p.mvps = p.mvps + ((mvp == r) and 1 or 0)
+        p.mvps = (p.mvps or 0) + ((mvp == r) and 1 or 0)
         p.provisionalGames = (p.provisionalGames or 0) + (r.complete and 0 or 1)
-        p.teamMvps = p.teamMvps + ((teamMVPs[tostring(r.team or "?")] == r) and 1 or 0)
+        p.teamMvps = (p.teamMvps or 0) + ((teamMVPs[tostring(r.team or "?")] == r) and 1 or 0)
+        rankedRefresh(p,true)
+        local log=p.gameLog[#p.gameLog]
+        log.rankedDelta=p.ranked.lastDelta
+        log.rankedRating=p.ranked.rating
+        log.rankedVersion=p.ranked.version
         saved.players[key] = p
         end
     end
@@ -558,7 +521,7 @@ local function sortedHistory()
         for name,p in pairs(saved.players) do
             if type(p)=="table" and (p.games or 0)>0 then
                 peers[#peers+1]={name=displayName(name,80),avg=(p.total or 0)/p.games,
-                    games=p.games,mvps=p.mvps or 0,provisional=p.provisionalGames or 0}
+                    games=p.games,mvps=p.mvps or 0,provisional=p.provisionalGames or 0,rating=p.ranked and p.ranked.rating}
             end
         end
     end
@@ -705,6 +668,9 @@ local function profilePanelLines()
     }
     if profileTab==1 then
         lines[#lines+1]="[ CAREER ]       GAME LOG       RECORDS"
+        lines[#lines+1]=rankedLine(p)
+        local b1,b2=rankedDetails(p)
+        lines[#lines+1]=b1;lines[#lines+1]=b2
         lines[#lines+1]=string.format("TOTAL FANTASY POINTS  %.1f      MVP AWARDS  %d",(p.total or 0),p.mvps or 0)
         local n=p.extendedGames or 0;local t=p.totals or {}
         if n>0 then
@@ -837,11 +803,9 @@ local function careerHomeLines()
     local a=seasonStats(p,current)
     local lines={
         "CAREER HOME","",
-        string.format("BG RATING   %d    %s%d LAST    PEAK %d",
-            (p.ranked or {}).rating or rankedSeed(games>0 and total/games or 0),
-            ((p.ranked or {}).lastDelta or 0)>=0 and "+" or "",
-            (p.ranked or {}).lastDelta or 0,
-            (p.ranked or {}).peak or rankedSeed(games>0 and total/games or 0)),
+        rankedLine(p),
+        (rankedDetails(p)),
+        select(2,rankedDetails(p)),
         string.format("CAREER  %d GAMES     %.1f FP/G     %.1f TOTAL FP",games,games>0 and total/games or 0,total),
         string.format("BEST %.1f FP     MVP AWARDS %d     %s",p.best or 0,p.mvps or 0,careerPlaystyle(p)),
         string.format("BG RECORD  %d W  /  %d L",all.wins,all.losses),"",
@@ -901,9 +865,7 @@ local function panelLines()
     local mine=ownCareer()
     local myRating=mine and mine.ranked and mine.ranked.rating
     local lines={
-        string.format("BG RATING   %s     %s",
-            myRating and tostring(myRating) or "--",
-            mine and mine.ranked and string.format("LAST %+d",mine.ranked.lastDelta or 0) or "NO HISTORY"),
+        rankedLine(mine),
         string.format("YOUR SCORE   %s FP        CAREER   %s FP/G        %d GAMES",
             s and string.format("%.1f",s.partial) or "--",
             avg and string.format("%.1f",avg) or "--",saved and saved.games or 0),
@@ -917,12 +879,12 @@ local function panelLines()
         local pages=math.max(1,math.ceil(#peers/perPage))
         historyPage=math.min(math.max(1,historyPage),pages)
         lines[#lines+1]=string.format("SCOUTING REPORT  /  %d PLAYERS  /  PAGE %d OF %d",#peers,historyPage,pages)
-        lines[#lines+1]="RANK   FP/G   GAMES   MVP    PLAYER"
+        lines[#lines+1]="FP RANK   BGR    FP/G   GAMES   MVP    PLAYER"
         lines[#lines+1]="--------------------------------------------------------"
         lines[#lines+1]="L1 / R1 SELECT PLAYER     X OPEN PROFILE"
         for i=(historyPage-1)*perPage+1,math.min(historyPage*perPage,#peers) do
             local p=peers[i]
-            lines[#lines+1]=string.format("%s%3d   %5.1f     %3d    %3d    %s%s",i==selectedPlayerIndex and ">" or " ",i,p.avg,p.games,p.mvps,
+            lines[#lines+1]=string.format("%s%3d   %5s   %5.1f   %3d   %3d   %s%s",i==selectedPlayerIndex and ">" or " ",i,p.rating~=nil and tostring(p.rating) or "--",p.avg,p.games,p.mvps,
                 displayName(p.name,25),p.provisional>0 and " *" or "")
         end
         if #peers==0 then lines[#lines+1]="No scouting records yet" end
@@ -2054,8 +2016,20 @@ local function confirmScoutCleanup()
     refreshPanel()
 end
 
+local function openQRExport(mode,limit)
+    if not saved then message("Saved history unavailable") return end
+    local ok,n=guardedCall("GetUnitName","player")
+    local good,err=BGRQR.open(saved,ok and cleanPlayerName(n) or "",mode,limit)
+    if not good then message(err) end
+end
 local function handleCommand(input)
     local cmd = input and input:match("^%s*(%S+)") or ""
+    if cmd == "qr" then openQRExport("summary") return end
+    if cmd == "qrfull" then openQRExport("full") return end
+    if cmd == "qrnext" then BGRQR.step(1) return end
+    if cmd == "qrprev" then BGRQR.step(-1) return end
+    if cmd == "qrclose" then BGRQR.close() return end
+    if cmd == "qrurl" then local u=input:match("^%s*%S+%s+(https://[%w%.%-]+)/?%s*$");if u and saved then saved.bgrSubmitURL=u;message("Submission URL saved") elseif saved and not input:match("^%s*%S+%s+%S") then saved.bgrSubmitURL=BGRQR.DEFAULT_URL;message("Default submission URL saved") else message("Use /esof qrurl https://your-worker.workers.dev") end;return end
     if cmd == "menu" then togglePanel() return end
     if cmd == "close" or cmd == "hide" then
         if panel then panel:SetHidden(true) end
@@ -2130,7 +2104,7 @@ local function registerSettingsMenu()
     local ok, err = pcall(function()
         lam:RegisterAddonPanel("ESOFantasySettings", {
             type = "panel", name = "Battle Ground Rating", displayName = "Battle Ground Rating",
-            author = "Trash Man Enterprises", version = "4.0.9 Lite",
+            author = "Trash Man Enterprises", version = "5.0.0 Lite",
             registerForRefresh = true,
         })
         lam:RegisterOptionControls("ESOFantasySettings", {
@@ -2140,6 +2114,10 @@ local function registerSettingsMenu()
                     if panel then panel:SetHidden(true) end
                     updateShoulderBindings(false)
                 end,width="full"},
+            {type="header",name="ONLINE LEADERBOARD"},
+            {type="button",name="SYNC LEADERBOARD (ONE QR)",func=function() openQRExport("summary",2953) end,width="full"},
+            {type="button",name="EXPORT ENTIRE DATABASE (ONE QR)",func=function() openQRExport("full",2953) end,width="full"},
+            {type="button",name="CLOSE QR",func=BGRQR.close,width="full"},
             {type="header",name="PARTY CHAT REPORTS"},
             {type="description",text="To Use Stud Alert / Opps Report, first prepare the report, then press the Playstation button + Start, and then hit send - You can also bind the 'prepare report' to RadialMenu if you'd like!"},
             {type="button",name="PREPARE STUD ALERT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() sendStudAlertDraft() end,width="full"},
@@ -2305,21 +2283,10 @@ end
 -- Only a presentation overlay; never modifies queue controls or chat input.
 local bgQueueOverlay, bgQueueLabel, bgQueueSub, bgQueueDivision
 local bgQueueScene
-local function bgRatingTier(rating)
-    if rating>=2500 then return "GRANDMASTER"
-    elseif rating>=2200 then return "MASTER"
-    elseif rating>=1900 then return "DIAMOND"
-    elseif rating>=1600 then return "PLATINUM"
-    elseif rating>=1300 then return "GOLD"
-    elseif rating>=1000 then return "SILVER"
-    end
-    return "BRONZE"
-end
 local function bgQueueRefresh()
     if not bgQueueOverlay then return end
     local p=ownCareer()
-    local avg=p and rankedAverage(p)
-    local rating=p and p.ranked and p.ranked.rating or (avg and rankedSeed(avg)) or 1500
+    local rating=p and p.ranked and p.ranked.rating
     bgQueueLabel:SetText(rating and string.format("BG Rating  %d",rating) or "BG Rating  Unranked")
     local wins,losses=0,0
     if p then
@@ -2424,7 +2391,7 @@ local function onLoaded(eventCode, addonName)
     if addonName ~= "ESOFantasy" then return end
     EVENT_MANAGER:UnregisterForEvent("ESOFantasy", EVENT_ADD_ON_LOADED)
     SLASH_COMMANDS["/esof"] = handleCommand
-    message("4.0.9 Lite loaded. Use /esof menu.")
+    message("5.0.0 Lite loaded. Use /esof menu.")
     local function safeInit(label, fn)
         local ok, err = pcall(fn)
         if not ok then message(label .. " unavailable: " .. tostring(err)) end

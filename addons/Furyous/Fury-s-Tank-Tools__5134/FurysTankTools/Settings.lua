@@ -73,6 +73,7 @@ function TT.InitSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     })
+    TT.settingsPanel = panel
 
     local soundNames, soundKeys = TT.TauntSoundChoices()
     local function GetSound() return TT.SV().tauntSound end
@@ -96,6 +97,24 @@ function TT.InitSettings()
         { type = "button", name = "Start here",
           tooltip = "Opens the Start here page (/ftank start): what each feature does and how to use it.",
           func = TT.ShowStart },
+
+        { type = "header", name = "Characters" },
+        { type = "dropdown", name = "Settings for",
+          tooltip = "All characters: this character uses the settings your characters share (how it has always worked). This character only: this character gets its own settings, starting as a copy of the shared ones, so changes here don't touch your other characters. Each character picks for itself. Switching asks first, then reloads the UI.",
+          choices = { "All characters", "This character only" }, choicesValues = { "all", "char" },
+          getFunc = function()
+              if TT.IsPerCharacter() then return "char" end
+              return "all"
+          end,
+          setFunc = function(value)
+              if value == "char" then TT.SetPerCharacter(true)
+              elseif value == "all" then TT.SetPerCharacter(false)
+              else TT.SetPerCharacter(nil) end
+          end },
+        { type = "button", name = "Copy to all characters",
+          tooltip = "Only when this character has its own settings: copies them (places, switches and saved fights) to the shared settings, so your characters on the shared settings get them at their next login or reload. Characters with their own settings keep theirs. Asks first.",
+          func = TT.CopyToAllCharacters,
+          disabled = function() return not TT.IsPerCharacter() end },
 
         { type = "header", name = "Place on screen" },
         { type = "checkbox", name = "Move them",
@@ -145,6 +164,8 @@ function TT.InitSettings()
             "The meter also shows while your inventory is open, so you see the numbers change as you swap gear. Starts turned off.", TT.RefreshMeter),
         Switch("meterCombatOnly", "Only in combat",
             "Hides the meter outside combat. Starts turned off.", TT.RefreshMeter),
+        Switch("meterTankOnly", "Only when my group role is Tank",
+            "Shows the meter only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMeter),
         Switch("meterBg", "Dark background",
             "A dark box behind the numbers so they are easy to read.", TT.RefreshMeter, true),
         Slider("meterScale", "Size (%)", "How big the meter is.", 60, 200, 5, TT.RefreshMeter, 100),
@@ -156,6 +177,14 @@ function TT.InitSettings()
             "Adds how much of the fight Major Breach, Minor Breach, Minor Vulnerability and Off Balance were on your target (the boss, or the enemy under your crosshair), from anyone in your group. Starts turned off.", TT.RefreshMini),
         Switch("miniCombatOnly", "Mini box only in combat",
             "Hides the mini box outside combat. Starts turned off.", TT.RefreshMini),
+        { type = "checkbox", name = "    ... only in boss fights",
+          tooltip = "With \"Mini box only in combat\" on: the mini box pops up only in a boss fight, that is while the game shows a boss health bar at the top of the screen. Trash fights leave it hidden. Starts turned off.",
+          getFunc = function() return TT.SV().miniBossOnly end,
+          setFunc = function(value) TT.SV().miniBossOnly = value; TT.RefreshMini() end,
+          default = false,
+          disabled = function() return not TT.SV().miniCombatOnly end },
+        Switch("miniTankOnly", "Mini box only when my group role is Tank",
+            "Shows the mini box only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMini),
         Switch("miniMissed", "Missed blocks in the mini box",
             "Adds the missed-blocks line to the mini box: the big hits you took without blocking in this fight. What counts as big is set under Missed blocks below. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMini() end),
         { type = "submenu", name = "Mini box lines",

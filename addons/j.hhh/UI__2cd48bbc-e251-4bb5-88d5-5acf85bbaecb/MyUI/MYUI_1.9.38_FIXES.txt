@@ -1,0 +1,6 @@
+MyUI 1.9.38
+- Restored the entire native target-frame/bossbar implementation from MyUI 1.9.34 (unchanged).
+- Restored native attribute-width editor functionality in gamepad and keyboard from the first user-supplied MyUI version.
+- Native resource fills retain their pre-resize inset rather than being forced to full container width; width slider remains 250–370.
+- Removed BUI_PlayerFrame from the Move UI selection list; does not disable the frame itself.
+- All other files are retained from 1.9.34.

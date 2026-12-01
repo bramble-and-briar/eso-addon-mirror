@@ -1,0 +1,4 @@
+MyUI 1.9.41
+- BUI_PlayerFrame restored to Move UI editor.
+- Target frames remain excluded from Move UI; Alternative Bossbar positioning unchanged.
+- Basegame player attribute width logic and target frame layout unchanged from 1.9.40.

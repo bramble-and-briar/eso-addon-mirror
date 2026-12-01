@@ -1,0 +1,1 @@
+1.9.42: Targetframe entries (BUI and native ESO) restored to Move UI. Playerframes still in Move UI. Alternative Bossbar position logic unchanged; may overwrite manual anchor changes.

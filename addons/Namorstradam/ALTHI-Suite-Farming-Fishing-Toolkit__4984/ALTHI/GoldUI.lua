@@ -203,13 +203,11 @@ function A:CreateWindow()
     end)
     self.goldExpand:SetAnchor(TOPLEFT,panel,TOPLEFT,0,38)
     self.goldInfo=self:MenuButton(panel,'?',30,function(control)
-        if ZO_Tooltips_ShowTextTooltip then
-            local text=table.concat({L('GOLD_LAST_KNOWN'),L('GOLD_TRANSFER_NOTE'),L('GOLD_ESTIMATE_NOTE'),L('GOLD_LIVE_SCOPE'),L('GOLD_MAIL_HELP'),L('GOLD_TRADE_HELP'),L('GOLD_POST_HELP'),L('GOLD_INCOME_HELP')},'\n\n')
-            ZO_Tooltips_ShowTextTooltip(control,TOP,text)
-        end
+        local text=table.concat({L('GOLD_LAST_KNOWN'),L('GOLD_TRANSFER_NOTE'),L('GOLD_ESTIMATE_NOTE'),L('GOLD_LIVE_SCOPE'),L('GOLD_MAIL_HELP'),L('GOLD_TRADE_HELP'),L('GOLD_POST_HELP'),L('GOLD_INCOME_HELP')},'\n\n')
+        ZO_Tooltips_ShowTextTooltip(control,TOP,text)
     end)
     self.goldInfo:SetAnchor(TOPRIGHT,panel,TOPRIGHT,0,38)
-    self.goldInfo:SetHandler('OnMouseExit',function() if ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end end)
+    self.goldInfo:SetHandler('OnMouseExit',function() ZO_Tooltips_HideTextTooltip() end)
     self.goldLines={}
     self.goldValues={}
     self.goldHero=WINDOW_MANAGER:CreateControl(nil,panel,CT_CONTROL)

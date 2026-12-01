@@ -313,14 +313,7 @@ function CombatBar.SanitizeFonts(sv, defaults)
 end
 
 local function FormatOverlayFont(fontName, size, outline)
-    local path = CB_Fonts[fontName]
-    if not path and LMP and fontName and fontName ~= "" then
-        path = LMP:Fetch(LMP.MediaType.FONT, fontName)
-        if path then
-            CB_Fonts[fontName] = path
-        end
-    end
-    return (path or CB_Fonts["Univers 67"]) .. "|" .. size .. "|" .. outline
+    return CB_Fonts["Univers 67"] .. "|" .. size .. "|thick-outline"
 end
 
 function CombatBar.EnsureUserUIPresets()
@@ -2817,7 +2810,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
         type = "panel",
         name = "CombatBar",
         displayName = "CombatBar",
-        author = "Bucketmore\n|cFFFF00ベース:|r Fancy Action Bar+ v2.19.9 (@nogetrandom, @andy.s, @Incanus, @dack_janiels)",
+        author = "Bucketmore",
         version = string.format("|c00FF00%s|r", CombatBar.GetVersion()),
         registerForRefresh = true,
         -- registerForDefaults = true
@@ -4232,26 +4225,8 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 controls = {}
             })
 
-        table.insert(optionsTable[tableIndex].controls,
-            {
-                type = "submenu",
-                name = "|cFFFACD情報|r",
-                controls =
-                {
-                    {
-                        type = "description",
-                        text = CombatBar.strings.subTimerDesc,
-                        width = "full",
-                    },
-                },
-            })
-
         -- ============[	Gamepad UI	]=========================
-        table.insert(optionsTable[tableIndex].controls,
-            {
-                type = "submenu",
-                name = "|cFFFACDゲームパッドUI|r",
-                controls =
+        for _, ctl in ipairs(
                 {
 
                     -- ============[	Gamepad Duration	]===================
@@ -4260,26 +4235,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         name = "|cFFFACDタイマー設定|r",
                         controls =
                         {
-                            {
-                                type = "dropdown",
-                                name = "タイマーフォント",
-                                scrollable = true,
-                                tooltip = "タイマーに使用するフォントを選択します。",
-                                choices = CombatBar.GetFonts(),
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.fontNameGP
-                                end,
-                                setFunc = function (value)
-                                    SV.fontNameGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.duration.font = value
-                                        CombatBar.ApplyTimerFont()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.fontNameGP,
-                            },
                             {
                                 type = "slider",
                                 name = "タイマーフォントサイズ",
@@ -4298,25 +4253,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 width = "half",
                                 default = defaults.fontSizeGP,
-                            },
-                            {
-                                type = "dropdown",
-                                name = "フォントスタイル",
-                                tooltip = "タイマーフォントの縁取り効果を選択します。",
-                                choices = { "normal", "outline", "shadow", "soft-shadow-thick", "soft-shadow-thin", "thick-outline" },
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.fontTypeGP
-                                end,
-                                setFunc = function (value)
-                                    SV.fontTypeGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.duration.outline = value
-                                        CombatBar.ApplyTimerFont()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.fontTypeGP,
                             },
                             {
                                 type = "slider",
@@ -4403,26 +4339,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         controls =
                         {
                             {
-                                type = "dropdown",
-                                name = "スタックフォント",
-                                scrollable = true,
-                                tooltip = "スキルのスタック数に使用するフォントを選択します。",
-                                choices = CombatBar.GetFonts(),
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.fontNameStackGP
-                                end,
-                                setFunc = function (value)
-                                    SV.fontNameStackGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.stacks.font = value
-                                        CombatBar.ApplyStackFont()
-                                    end
-                                end,
-                                default = defaults.fontNameStackGP,
-                                width = "half",
-                            },
-                            {
                                 type = "slider",
                                 name = "スタックフォントサイズ",
                                 min = 10,
@@ -4440,25 +4356,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 default = defaults.fontSizeStackGP,
                                 width = "half",
-                            },
-                            {
-                                type = "dropdown",
-                                name = "スタックフォントスタイル",
-                                tooltip = "スタックフォントの縁取り効果を選択します。",
-                                choices = { "normal", "outline", "shadow", "soft-shadow-thick", "soft-shadow-thin", "thick-outline" },
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.fontTypeStackGP
-                                end,
-                                setFunc = function (value)
-                                    SV.fontTypeStackGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.stacks.outline = value
-                                        CombatBar.ApplyStackFont()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.fontTypeStackGP,
                             },
                             {
                                 type = "slider",
@@ -4542,26 +4439,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             },
                             { type = "description", text = "", width = "full" },
                             {
-                                type = "dropdown",
-                                name = "ULTタイマーのフォント",
-                                scrollable = true,
-                                tooltip = "タイマーに使用するフォントを選択します。",
-                                choices = CombatBar.GetFonts(),
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.ultNameGP
-                                end,
-                                setFunc = function (value)
-                                    SV.ultNameGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.ult.duration.font = value
-                                        CombatBar.ApplyUltFont(true)
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.ultNameGP,
-                            },
-                            {
                                 type = "slider",
                                 name = "ULTタイマーのフォントサイズ",
                                 min = 10,
@@ -4579,25 +4456,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 width = "half",
                                 default = defaults.ultSizeGP,
-                            },
-                            {
-                                type = "dropdown",
-                                name = "ULTタイマーのフォントスタイル",
-                                tooltip = "タイマーフォントの縁取り効果を選択します。",
-                                choices = { "normal", "outline", "shadow", "soft-shadow-thick", "soft-shadow-thin", "thick-outline" },
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.ultTypeGP
-                                end,
-                                setFunc = function (value)
-                                    SV.ultTypeGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.ult.duration.outline = value
-                                        CombatBar.ApplyUltFont(true)
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.ultTypeGP,
                             },
                             {
                                 type = "colorpicker",
@@ -4694,26 +4552,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 width = "half",
                             },
                             {
-                                type = "dropdown",
-                                name = "ULT数値のフォント",
-                                scrollable = true,
-                                tooltip = "数値に使用するフォントを選択します。",
-                                choices = CombatBar.GetFonts(),
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.ultValueNameGP
-                                end,
-                                setFunc = function (value)
-                                    SV.ultValueNameGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.ult.value.font = value
-                                    end
-                                    CombatBar.ApplyUltValueFont()
-                                end,
-                                width = "half",
-                                default = defaults.ultValueNameGP,
-                            },
-                            {
                                 type = "slider",
                                 name = "ULT数値のフォントサイズ",
                                 min = 10,
@@ -4731,25 +4569,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 width = "half",
                                 default = defaults.ultValueSizeGP,
-                            },
-                            {
-                                type = "dropdown",
-                                name = "ULT数値のフォントスタイル",
-                                tooltip = "数値フォントの縁取り効果を選択します。",
-                                choices = { "normal", "outline", "shadow", "soft-shadow-thick", "soft-shadow-thin", "thick-outline" },
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.ultValueTypeGP
-                                end,
-                                setFunc = function (value)
-                                    SV.ultValueTypeGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.ult.value.outline = value
-                                        CombatBar.ApplyUltValueFont()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.ultValueTypeGP,
                             },
                             {
                                 type = "slider",
@@ -5008,27 +4827,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             { type = "description", text = "", width = "full",
                             },
                             {
-                                type = "dropdown",
-                                name = "クイックスロットのタイマーフォント",
-                                scrollable = true,
-                                tooltip = "タイマーに使用するフォントを選択します。",
-                                choices = CombatBar.GetFonts(),
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.qsNameGP
-                                end,
-                                setFunc = function (value)
-                                    SV.qsNameGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.qs.font = value
-                                        CombatBar.ApplyQuickSlotFont()
-                                        CombatBar.DisplayQuickSlotLabelChanges()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.qsNameGP,
-                            },
-                            {
                                 type = "slider",
                                 name = "クイックスロットのタイマーフォントサイズ",
                                 min = 10,
@@ -5047,26 +4845,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 width = "half",
                                 default = defaults.qsSizeGP,
-                            },
-                            {
-                                type = "dropdown",
-                                name = "クイックスロットのタイマーフォントスタイル",
-                                tooltip = "タイマーフォントの縁取り効果を選択します。",
-                                choices = { "normal", "outline", "shadow", "soft-shadow-thick", "soft-shadow-thin", "thick-outline" },
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.qsTypeGP
-                                end,
-                                setFunc = function (value)
-                                    SV.qsTypeGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.qs.outline = value
-                                        CombatBar.ApplyQuickSlotFont()
-                                        CombatBar.DisplayQuickSlotLabelChanges()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.qsTypeGP,
                             },
                             {
                                 type = "colorpicker",
@@ -5134,26 +4912,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             },
                             { type = "divider" },
                             {
-                                type = "dropdown",
-                                name = "クイックスロットのスタックフォント",
-                                scrollable = true,
-                                tooltip = "スタック数に使用するフォントを選択します。",
-                                choices = CombatBar.GetFonts(),
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.qsStackNameGP
-                                end,
-                                setFunc = function (value)
-                                    SV.qsStackNameGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.qs.stackFont = value
-                                        CombatBar.ApplyQuickSlotFont()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.qsStackNameGP,
-                            },
-                            {
                                 type = "slider",
                                 name = "クイックスロットのスタックフォントサイズ",
                                 min = 10,
@@ -5174,26 +4932,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.qsStackSizeGP,
                             },
                             {
-                                type = "dropdown",
-                                name = "クイックスロットのスタックフォントスタイル",
-                                tooltip = "スタック数フォントの縁取り効果を選択します。",
-                                choices = { "normal", "outline", "shadow", "soft-shadow-thick", "soft-shadow-thin", "thick-outline" },
-                                sort = "name-up",
-                                getFunc = function ()
-                                    return SV.qsStackTypeGP
-                                end,
-                                setFunc = function (value)
-                                    SV.qsStackTypeGP = value
-                                    if CombatBar.style == 2 then
-                                        CombatBar.constants.qs.stackOutline = value
-                                        CombatBar.ApplyQuickSlotFont()
-                                        CombatBar.DisplayQuickSlotLabelChanges()
-                                    end
-                                end,
-                                width = "half",
-                                default = defaults.qsStackTypeGP,
-                            },
-                            {
                                 type = "colorpicker",
                                 name = "クイックスロットのスタックの色",
                                 default = ZO_ColorDef:New(unpack(defaults.qsStackColorGP)),
@@ -5212,8 +4950,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             },
                         },
                     },
-                },
-            })
+                }) do table.insert(optionsTable[tableIndex].controls, ctl) end
         table.insert(optionsTable[tableIndex].controls, { type = "divider" })
 
         -- ============[	Expiration Settings	]=================
@@ -5596,233 +5333,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         },
                     },
 
-                    {
-                        type = "submenu",
-                        name = "|cFFFACD追跡する効果|r",
-                        controls =
-                        {
-
-                            {
-                                type = "submenu",
-                                name = "情報",
-                                controls =
-                                {
-
-                                    {
-                                        type = "description",
-                                        title = "",
-                                        text = "特定のスキルのタイマーが追跡する効果を変更できます。\n別の効果を追跡するには、スキルIDと新しい効果IDを入力して、確定を押してください。",
-                                        width = "full",
-                                    },
-                                },
-                            },
-
-                            { type = "divider" },
-
-                            {
-                                type = "dropdown",
-                                scrollable = 20,
-                                name = "保存済みの変更",
-                                tooltip = "変更したスキルを簡単に探せます。",
-                                choices = GetChangedSkills(),
-                                getFunc = function ()
-                                    return GetSelectedChangedSkill()
-                                end,
-                                setFunc = function (value)
-                                    SetChangedSkillToEdit(value)
-                                end,
-                                default = 1,
-                                reference = "Saved_Changes_Dropdown",
-                                width = "half",
-                            },
-
-                            { type = "description", text = "", width = "half" },
-
-                            {
-                                type = "editbox",
-                                name = "スキルID",
-                                tooltip = "編集したいスキルのIDを入力します。",
-                                -- default = '',
-                                getFunc = function ()
-                                    return GetSkillToEditID()
-                                end,
-                                setFunc = function (value)
-                                    SetSkillToEditID(value)
-                                end,
-                                reference = "SkillToEditID_Editbox",
-                                isMultiline = false,
-                                isExtraWide = false,
-                                width = "half",
-                            },
-                            {
-                                type = "description",
-                                title = "選択中のスキル:",
-                                text = function ()
-                                    return GetSkillToEditName()
-                                end,
-                                width = "half",
-                                reference = "SkillToEditTitle",
-                            },
-                            {
-                                type = "dropdown",
-                                name = "変更の種類",
-                                tooltip = "スキルに適用する変更の種類を選択します。",
-                                choices = GetSkillChangeOptions(),
-                                getFunc = function ()
-                                    return GetSkillChangeType()
-                                end,
-                                setFunc = function (value)
-                                    SetSkillChangeType(value)
-                                end,
-                                width = "half",
-                                reference = "Change_Type_Dropdown",
-                                default = 0,
-                            },
-
-                            { type = "description", text = "", width = "half" },
-
-                            {
-                                type = "editbox",
-                                name = "新しい効果ID",
-                                tooltip = "選択したスキルから追跡したい効果のIDを入力します。",
-                                -- default = '',
-                                getFunc = function ()
-                                    return GetEffectToTrackID()
-                                end,
-                                setFunc = function (value)
-                                    SetEffectToTrackID(value)
-                                end,
-                                reference = "EffectToTrackID_Editbox",
-                                isMultiline = false,
-                                isExtraWide = false,
-                                width = "half",
-                            },
-                            {
-                                type = "description",
-                                title = "選択中の効果:",
-                                text = function ()
-                                    return GetEffectToTrackName()
-                                end,
-                                width = "half",
-                                reference = "EffectToTrackTitle",
-                            },
-
-                            {
-                                type = "button",
-                                name = "変更を確定",
-                                width = "full",
-                                func = function ()
-                                    ValidateSkillChange()
-                                end,
-                                disabled = function ()
-                                    return IsChangePossible()
-                                end,
-                            },
-                            -- {	type = 'checkbox', 			name = 'Only Update Used Skill',
-                            --   tooltip = 'Only update the timer for the button used to cast the effect.',
-                            --   getFunc = function() return GetUpdateUsedButtonOnly() end,
-                            --   setFunc = function(value) GetUpdateUsedButtonOnly(skillToEditID, value) end,
-                            --   disabled = function() return skillToEditID == 0 or not IsValidId(skillToEditID) end,
-                            --   width = 'half'
-                            -- }
-
-                            { type = "divider" },
-
-                            {
-                                type = "submenu",
-                                name = "スキル設定プロファイル",
-                                controls =
-                                {
-
-                                    {
-                                        type = "description",
-                                        title = "",
-                                        text = "スキル追跡の変更をまとめて適用できる、複数のプロファイルを設定できます。",
-                                        width = "full",
-                                    },
-                                    {
-                                        type = "dropdown",
-                                        scrollable = 20,
-                                        name = "現在のプロファイル",
-                                        tooltip = "現在有効にするスキル設定の組み合わせを選択します。",
-                                        choices = GetAbilityConfigProfileChoices(),
-                                        getFunc = function ()
-                                            return GetSelectedAbilityConfigProfileName()
-                                        end,
-                                        setFunc = function (value)
-                                            SelectAbilityConfigProfileByName(value)
-                                        end,
-                                        default = 1,
-                                        reference = "Ability_Config_Profile_Dropdown",
-                                        width = "half",
-                                    },
-
-                                    {
-                                        type = "editbox",
-                                        name = "選択中のプロファイル名",
-                                        tooltip = "現在選択中のスキル設定プロファイルの名前を変更します。",
-                                        getFunc = function ()
-                                            return GetSelectedAbilityConfigProfileName()
-                                        end,
-                                        setFunc = function (value)
-                                            CombatBar.SetSelectedAbilityConfigProfileName(value)
-                                        end,
-                                        reference = "Selected_Ability_Config_Profile_Editbox",
-                                        isMultiline = false,
-                                        isExtraWide = false,
-                                        width = "half",
-                                    },
-
-                                    {
-                                        type = "editbox",
-                                        name = "新しいプロファイル名",
-                                        tooltip = "スキル設定の変更用に新しいプロファイルを作成します。",
-                                        getFunc = function ()
-                                            return CombatBar.GetNewAbilityConfigProfileName()
-                                        end,
-                                        setFunc = function (value)
-                                            CombatBar.SetNewAbilityConfigProfileName(value)
-                                        end,
-                                        reference = "New_Ability_Config_Profile_Editbox",
-                                        isMultiline = false,
-                                        isExtraWide = false,
-                                        width = "half",
-                                    },
-
-                                    {
-                                        type = "button",
-                                        name = "新しいプロファイルを作成",
-                                        width = "half",
-                                        func = function ()
-                                            CreateAbilityConfigProfileFromMenu()
-                                        end,
-                                        disabled = function ()
-                                            return CombatBar.IsCreateAbilityConfigProfileDisabled()
-                                        end,
-                                    },
-
-                                    {
-                                        type = "button",
-                                        name = "選択中のプロファイルを複製",
-                                        width = "half",
-                                        func = function ()
-                                            CombatBar.DuplicateSelectedAbilityConfigProfile()
-                                        end,
-                                    },
-
-                                    {
-                                        type = "button",
-                                        name = "選択中のプロファイルを削除",
-                                        width = "half",
-                                        warning = "選択中のスキル設定プロファイルを削除します。最後の1つの場合は、空の初期プロファイルが再作成されます。",
-                                        func = function ()
-                                            CombatBar.DeleteSelectedAbilityConfigProfile()
-                                        end,
-                                    },
-                                },
-                            },
-                        },
-                    },
                     -- { type = 'divider' },
 
                     -- ==============[  Effect Widgets  ]==============
@@ -6525,6 +6035,59 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         getFunc = function () return SV.warnCombatOnly end,
                         setFunc = function (value) SV.warnCombatOnly = value or false end,
                         width = "full",
+                    },
+                    { type = "divider" },
+                    {
+                        type = "description",
+                        title = "[ |cffdf80バー切り替え音|r ]",
+                        text = "スキルの表バー・裏バーを切り替えたときに音を鳴らします。表に切り替えたときと裏に切り替えたときで、別の音を選べます。",
+                        width = "full",
+                    },
+                    {
+                        type = "checkbox",
+                        name = "バー切り替え音を鳴らす",
+                        default = defaults.swapSoundOn,
+                        getFunc = function () return SV.swapSoundOn end,
+                        setFunc = function (value) SV.swapSoundOn = value or false end,
+                        width = "full",
+                    },
+                    {
+                        type = "dropdown",
+                        name = "表バーに切り替えた音",
+                        tooltip = "ゲーム内蔵の音から選びます。選ぶと音が鳴ります。",
+                        choices = CombatBar.GetWarnSoundNames(),
+                        default = defaults.swapSoundFront,
+                        getFunc = function () return SV.swapSoundFront end,
+                        setFunc = function (value)
+                            SV.swapSoundFront = value
+                            CombatBar.PlayResourceWarning(value)
+                        end,
+                        width = "half",
+                    },
+                    {
+                        type = "button",
+                        name = "テスト再生",
+                        func = function () CombatBar.PlayResourceWarning(SV.swapSoundFront) end,
+                        width = "half",
+                    },
+                    {
+                        type = "dropdown",
+                        name = "裏バーに切り替えた音",
+                        tooltip = "ゲーム内蔵の音から選びます。選ぶと音が鳴ります。",
+                        choices = CombatBar.GetWarnSoundNames(),
+                        default = defaults.swapSoundBack,
+                        getFunc = function () return SV.swapSoundBack end,
+                        setFunc = function (value)
+                            SV.swapSoundBack = value
+                            CombatBar.PlayResourceWarning(value)
+                        end,
+                        width = "half",
+                    },
+                    {
+                        type = "button",
+                        name = "テスト再生",
+                        func = function () CombatBar.PlayResourceWarning(SV.swapSoundBack) end,
+                        width = "half",
                     },
                     { type = "divider" },
 

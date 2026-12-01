@@ -407,6 +407,10 @@ function WPamA:UpdateActiveTimedEffects(buffID, buffEndTime)
     SaveActiveTimedEffect(buffID, buffEndTime)
     return
   end
+  ---
+  CCTE.AvA  = { Index = 0, EndTS = 0, SecUE = 0 }
+  CCTE.PvE  = { Index = 0, EndTS = 0, SecUE = 0 }
+  CCTE.Stat = { Index = 0, EndTS = 0, SecUE = 0 }
   for i = 1, GetNumBuffs("player") do
     local BuffInfoArray = { GetUnitBuffInfo("player", i) }
     local buffName, buffSlot = BuffInfoArray[1], BuffInfoArray[4]
@@ -419,7 +423,7 @@ function WPamA:UpdateActiveTimedEffects(buffID, buffEndTime)
   end -- for NumBuffs
   ---
   local m = self.SV_Main.ShowMode
-  if m == 50 then self:UpdWindowInfo() end
+  if (m == 50) or (m == 53) then WPamA:UpdWindowInfo() end
 end -- UpdateActiveTimedEffects
 
 function WPamA.OnEffectChanged(event, changeType, effectSlot, effectName, ...)
@@ -432,7 +436,7 @@ function WPamA.OnEffectChanged(event, changeType, effectSlot, effectName, ...)
   local abilityId = select(12, ...)
   local Iter = WPamA.TimedEffects.Iterators
 --  local isTrackedAbility = Iter.A[abilityId] or Iter.P[abilityId] or Iter.S[abilityId] or false
-  local isTrackedAbility = Iter.A[abilityId] or false
+  local isTrackedAbility = Iter.A[abilityId] or Iter.P[abilityId] or false
   if not isTrackedAbility then return end
   local endTime = select(3, ...)
   WPamA:UpdateActiveTimedEffects(abilityId, endTime)
@@ -476,5 +480,5 @@ function WPamA.OnEffectChanged(event, changeType, effectSlot, effectName, ...)
   end
   ---
   local m = WPamA.SV_Main.ShowMode
-  if m == 50 then WPamA:UpdWindowInfo() end
+  if (m == 50) or (m == 53) then WPamA:UpdWindowInfo() end
 end -- OnEffectChanged end

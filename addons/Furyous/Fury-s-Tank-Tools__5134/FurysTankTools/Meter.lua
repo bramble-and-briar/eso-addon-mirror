@@ -142,9 +142,11 @@ local function Update()
         RegenRow("stamina", "Stamina regen", STAT_STAMINA_REGEN_COMBAT, POWERTYPE_STAMINA, now)
         RegenRow("magicka", "Magicka regen", STAT_MAGICKA_REGEN_COMBAT, POWERTYPE_MAGICKA, now)
     end
-    local hide = sv.meterCombatOnly and not sv.moving and not IsUnitInCombat("player") and not TT.BoxesHeld()
+    local roleOk = not sv.meterTankOnly or TT.IsTankRole()
+    local hide = not sv.moving and (not roleOk
+        or (sv.meterCombatOnly and not IsUnitInCombat("player") and not TT.BoxesHeld()))
     box:SetHidden(hide or #order == 0)
-    closeX:SetHidden(not (sv.meterCombatOnly and TT.CloseXShown()))
+    closeX:SetHidden(not (roleOk and sv.meterCombatOnly and TT.CloseXShown()))
 end
 
 -- Every line, with the part switch it belongs to, for the per-line switches in the settings.

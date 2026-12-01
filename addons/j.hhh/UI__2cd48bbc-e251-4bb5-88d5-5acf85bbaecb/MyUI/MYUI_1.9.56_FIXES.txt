@@ -1,0 +1,5 @@
+MyUI 1.9.56 - Frame Settings (menu 13)
+- Five original bar-color entries are direct nested menus under 13: Health, Magicka, Stamina, Shield and Trauma.
+- Each retains both original color picker callbacks (first/second gradient color).
+- Other Frame Settings items and headers are retained at their original level.
+- No changes to targetframe logic, other menus, or player attributes.

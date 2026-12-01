@@ -27,6 +27,7 @@ FastReset.Share = {
         SIZE = 1,
         VALUE = 0
     },
+    RESETREADY = { VALUE = 0 },
 
     DeathCountDelay = 10000,
 }
@@ -35,7 +36,10 @@ FastReset.Share = {
 function FastReset.Share:TransmitData(now)
     local data = {}
     data.maxDeathCount = FastReset.Share.MAXDEATHCOUNT.VALUE
-    data.deathCount = FastReset.Share.DEATHCOUNT.VALUE
+    -- Death limits are at most 48. Reserve the unused high bit of the existing
+    -- 7-bit counter for reset completion; keep protocol 35's wire layout intact.
+    data.deathCount = (FastReset.Share.DEATHCOUNT.VALUE % 64)
+        + (FastReset.Share.RESETREADY.VALUE==1 and 64 or 0)
     data.exitInstance = FastReset.Share.EXITINSTANCE.VALUE == 1
     data.inNewTrial = FastReset.Share.INNEWTRIAL.VALUE == 1
 
@@ -63,7 +67,8 @@ local function messageHandler(unitTag, data)
     end
 
     FastReset.Share.MAXDEATHCOUNT.VALUE = data.maxDeathCount
-    FastReset.Share.DEATHCOUNT.VALUE = data.deathCount
+    FastReset.Share.DEATHCOUNT.VALUE = data.deathCount % 64
+    FastReset.Share.RESETREADY.VALUE = data.deathCount>=64 and 1 or 0
     FastReset.Share.INNEWTRIAL.VALUE = (data.inNewTrial == true or data.inNewTrial == 1) and 1 or 0
 
     if (data.exitInstance == true or data.exitInstance == 1) and not IsUnitGroupLeader("player")

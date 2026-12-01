@@ -8,8 +8,8 @@
 ## Title: Werewolf Timer Bar
 ## Author: PhnxZ
 ## Description: Timer bar for tracking werewolf transformation.
-## Version: 4.07
-## AddOnVersion: 407
+## Version: 4.08
+## AddOnVersion: 408
 ## APIVersion: 101051 101052
 ## DependsOn: LibSavedVars>=60101 LibAddonMenu-2.0>=43
 ## SavedVariables: WerewolfTimerBarVars_Account WerewolfTimerBarVars_Characters

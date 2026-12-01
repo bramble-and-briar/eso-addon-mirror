@@ -103,7 +103,10 @@ local function MakeRow(screen, descriptor)
 		name = function()
 			local costume = Target(screen)
 			local at = costume and A:IndexOf(costume)
-			return at and string.format(S.keyRemove, at) or A.sv.otherLooks and S.keyAddLooks or S.keyAdd
+			if at then
+				return string.format(S.keyRemove, at)
+			end
+			return costume and A.sv.otherLooks and not A:LookKind(costume) and S.keyAddLooks or S.keyAdd
 		end,
 		-- a hidden button's key is not handled, so this is also what keeps the button off everything else
 		visible = function()

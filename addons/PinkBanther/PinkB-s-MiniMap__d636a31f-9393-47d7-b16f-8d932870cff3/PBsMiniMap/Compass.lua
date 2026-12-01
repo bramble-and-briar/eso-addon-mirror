@@ -42,6 +42,7 @@ local function TextureRoots()
     end
     return roots
 end
+addon.StyleTextureRoots = TextureRoots
 
 function addon:ApplyCompassTexture(frame, rootIndex)
     self.compassRoots = self.compassRoots or TextureRoots()
@@ -118,16 +119,19 @@ end
 -- clip never touched it: the map came up correctly round with a black square around it.
 -- Nothing in the client's Lua refers to it, so it is simply the backing the map is drawn on.
 --
--- Hidden while the circle is up and put back exactly as it was afterwards -- the standard map
--- wants it, and so does the rectangular style.
+-- Hidden while the circle or the parchment is up and put back exactly as it was afterwards --
+-- the standard map wants it, and so does the rectangular style.
+--
+-- Its own flag, not IsHidden: that one is also true while the whole map window is hidden, and
+-- remembering that as "how it was" put the backing back hidden -- on the standard map too.
 local function SetBlackOutHidden(self, hidden)
     local blackOut = ZO_WorldMapMapBlackOut
     if not blackOut then return end
     if hidden then
         if self.compassBlackOutWas == nil then
-            self.compassBlackOutWas = blackOut:IsHidden()
+            self.compassBlackOutWas = blackOut:IsControlHidden()
         end
-        if not blackOut:IsHidden() then
+        if not blackOut:IsControlHidden() then
             blackOut:SetHidden(true)
         end
     elseif self.compassBlackOutWas ~= nil then
@@ -144,16 +148,17 @@ function addon:ApplyLiteMapStyle()
         and not self.IsWorldMapInFront()
         and not self.IsWorldMapShownElsewhere()
     local circular = active and self.account.mapStyle == "compass"
+    local parchment = active and self.account.mapStyle == "parchment"
+    if self.ApplyParchmentStyle then self:ApplyParchmentStyle(parchment) end
+    SetBlackOutHidden(self, circular or parchment)
     if not circular then
         if self.compassClipApplied then
             scroll:ClearCircularClip()
             self.compassClipApplied = false
         end
         if self.compassFrame then self.compassFrame:SetHidden(true) end
-        SetBlackOutHidden(self, false)
         return
     end
-    SetBlackOutHidden(self, true)
 
     if not self.compassFrame then
         local frame = WINDOW_MANAGER:CreateControl("PBsMiniMapCompassFrame", ZO_WorldMap, CT_TEXTURE)

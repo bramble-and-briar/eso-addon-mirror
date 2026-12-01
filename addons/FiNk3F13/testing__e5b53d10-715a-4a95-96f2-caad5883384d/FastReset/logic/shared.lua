@@ -9,11 +9,15 @@ local function leaderIdentity(tag)
     return name and name~='' and name or tag
 end
 local knownLeader
+local knownLeaderRole
 local previousInstanceZone
 local wasGrouped
 
 
 function FastReset.Shared.DisableAllListeners()
+    FastReset.Member.returnState='kein aktiver Rueckreiseauftrag'
+    FastReset.Member.manualReturn=false
+    FastReset.Share.RESETREADY.VALUE=0
     FastReset.Member.exitRequested=false
     FastReset.Shared.generation=(FastReset.Shared.generation or 0)+1
     EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "UltiHouseTravel")
@@ -103,13 +107,25 @@ function FastReset.Shared.PortToUltiHouse(automatic)
     end
 end
 
-function FastReset.Shared.FastTravelBackToTrial()
+function FastReset.Shared.FastTravelBackToTrial(automatic,alreadyConfirmed)
     local info=FastReset.global.ZoneInfo[FastReset.ZoneID]
     if not info then FastReset.debug('Raid-Reiseziel unbekannt. Bitte manuell zum Raid oder Gruppenleiter reisen.'); return false end
     local nodeIndex = info.nodeIndex
     local _, name = GetFastTravelNodeInfo(nodeIndex)
 
+    if automatic==true then
+        if type(FastTravelToNode)=='function' then
+            FastTravelToNode(nodeIndex)
+            return true
+        end
+        if not alreadyConfirmed then
+            d('[FastReset] Automatische Rueckreise nicht verfuegbar: ESO stellt die direkte Instanzreise nicht bereit. Bitte manuell reisen. Keine automatische Bestaetigung eingeblendet.')
+            return false
+        end
+    end
+
     ZO_Dialogs_ShowPlatformDialog("RECALL_CONFIRM", {nodeIndex = nodeIndex}, {mainTextParams = {FastReset.util.filterName(name)}})
+    return true
 end
 
 local function startUltiCheck()
@@ -121,7 +137,7 @@ local function startUltiCheck()
         end
         local current,needed=FastReset.util.getUltimateTarget()
         if needed and current >= needed then
-            local mode=FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate and 'Maximum erreicht' or 'Faehigkeit bereit'
+            local mode=FastReset.savedVariables.autoPortToUltiHouseWithMaxUltimate and 'Ulti-Ziel erreicht' or 'Faehigkeit bereit'
             FastReset.debug('Ulti '..tostring(current)..' / '..tostring(needed)..' - '..mode..'. Rueckreise bereit.')
             EVENT_MANAGER:UnregisterForUpdate(FastReset.name .. "UltiRecharge")
             FastReset.Shared.needUltiPreperation = false
@@ -259,6 +275,7 @@ local function onTrialStart(_, trialName, _)
 
     FastReset.Share.EXITINSTANCE.VALUE = 0
     FastReset.Share.INNEWTRIAL.VALUE = leaderReturned and 1 or 0
+    FastReset.Share.RESETREADY.VALUE = leaderReturned and 1 or 0
     FastReset.Share.DEATHCOUNT.VALUE = 0
 
     if IsUnitGroupLeader("player") then
@@ -273,23 +290,29 @@ end
 
 local function leaderUpdate(_, leaderTag)
     if not IsUnitGrouped('player') then return end
-    local identity=leaderIdentity(leaderTag)
-    if identity and identity==knownLeader then return end
+    local isLeader=IsUnitGroupLeader('player')
+    local identity=isLeader and leaderIdentity('player') or leaderIdentity(leaderTag)
+    if identity and identity==knownLeader and knownLeaderRole==isLeader then return end
     knownLeader=identity
-    FastReset.ResetQueue.CancelPending()
+    knownLeaderRole=isLeader
+    -- The old leader must stop every phase, including an in-flight difficulty
+    -- change; it must never restore a mode after leadership moved elsewhere.
+    FastReset.ResetQueue.CancelForGroupChange()
     FastReset.Shared.DisableAllListeners()
     FastReset.Leader.returnZone=nil
     FastReset.Share.INNEWTRIAL.VALUE=0
     if FastReset.savedVariables.saveLastPosition then FastReset.trackLastZone(true) end
     FastReset.debug("leader changed")
 
-    if not IsUnitGroupLeader('player') then
+    if not isLeader then
         EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "DeathDetection", EVENT_UNIT_DEATH_STATE_CHANGED)
         FastReset.Leader.StopSharingData()
         return
     end
 
-    if IsUnitInDungeon("player") then
+    if IsPlayerInRaid() or IsUnitInDungeon("player") then
+        FastReset.ZoneID=GetZoneId(GetUnitZoneIndex('player'))
+        FastReset.Share.DEATHCOUNT.VALUE=0
         FastReset.Leader.StartDeathdetection()
     end
 
@@ -306,13 +329,21 @@ local function groupMemberLeftUpdate()
         FastReset.Leader.returnZone=nil
         FastReset.ZoneID=-1
         FastReset.Share.INNEWTRIAL.VALUE=0
+        FastReset.Share.RESETREADY.VALUE=0
         FastReset.Share.DEATHCOUNT.VALUE=0
         FastReset.Leader.deadPlayers={}
         knownLeader=nil
+        knownLeaderRole=false
         previousInstanceZone=nil
         FastReset.debug('Gruppe verlassen. FastReset bleibt AN und wartet auf die naechste Gruppe.')
     elseif not wasGrouped then
         FastReset.enable()
+    else
+        local isLeader=IsUnitGroupLeader('player')
+        local identity=isLeader and leaderIdentity('player') or leaderIdentity()
+        if knownLeaderRole~=isLeader or (identity and identity~=knownLeader) then
+            leaderUpdate(nil,GetGroupLeaderUnitTag())
+        end
     end
 end
 
@@ -345,7 +376,8 @@ end
 function FastReset.enable()
     wasGrouped=IsUnitGrouped('player')
     previousInstanceZone=nil
-    knownLeader=leaderIdentity()
+    knownLeaderRole=IsUnitGroupLeader('player')
+    knownLeader=knownLeaderRole and leaderIdentity('player') or leaderIdentity()
     FastReset.Leader.returnZone=nil
     EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "RaidStarted", EVENT_RAID_TRIAL_STARTED)
     FastReset.Shared.DisableAllListeners()

@@ -1,8 +1,7 @@
-local MWC = MasterWritsCompanion
-local L = MWC.L
--- Keep materials: the materials, traits and styles the user does not want to spend; writs that would spend
--- them are marked orange. The choice is stored per account, forever (not part of the writ session).
-MWC.KeyItems = {}
+local MasterWritsCompanion = MasterWritsCompanion
+local L = MasterWritsCompanion.L
+-- Keep materials: materials, traits and styles not to spend. Stored per account.
+MasterWritsCompanion.KeyItems = {}
 
 -- Never-touched items are kept only if listed here: Hakeijo, Perfect Roe, Red Lichen.
 local DEFAULT_KEPT = { [68342] = true, [64222] = true, [225210] = true }
@@ -16,22 +15,22 @@ local TRAIT_CATEGORIES = {
 local STYLED_CRAFTS = { blacksmithing = true, clothier = true, woodworking = true }
 local MAX_TRAIT_TYPE = 40
 
-function MWC.KeyItems.ItemKey(itemId)
+function MasterWritsCompanion.KeyItems.ItemKey(itemId)
   return "item:" .. itemId
 end
 
-function MWC.KeyItems.IsEnabled(key)
-  local choice = MWC.sv.keepItems[key]
+function MasterWritsCompanion.KeyItems.IsEnabled(key)
+  local choice = MasterWritsCompanion.sv.keepItems[key]
   if choice ~= nil then return choice end
   return DEFAULT_KEPT[tonumber(key:match("^item:(%d+)$"))] == true
 end
 
-function MWC.KeyItems.SetEnabled(key, enabled)
-  MWC.sv.keepItems[key] = enabled
+function MasterWritsCompanion.KeyItems.SetEnabled(key, enabled)
+  MasterWritsCompanion.sv.keepItems[key] = enabled
 end
 
 -- The trait stone link and the trait name. Trait item indices are trait types shifted by one.
-function MWC.KeyItems.TraitStone(traitType)
+function MasterWritsCompanion.KeyItems.TraitStone(traitType)
   if not traitType or traitType == 0 then return nil end
   local link = GetSmithingTraitItemLink(traitType + 1, LINK_STYLE_DEFAULT)
   if not link or link == "" then return nil end
@@ -39,7 +38,7 @@ function MWC.KeyItems.TraitStone(traitType)
 end
 
 -- The style material link and the style name; nil for styles without a material.
-function MWC.KeyItems.StyleMaterial(styleId)
+function MasterWritsCompanion.KeyItems.StyleMaterial(styleId)
   if not styleId or styleId == 0 then return nil end
   local link = GetItemStyleMaterialLink(styleId, LINK_STYLE_DEFAULT)
   if not link or link == "" then return nil end
@@ -47,11 +46,11 @@ function MWC.KeyItems.StyleMaterial(styleId)
 end
 
 local function ItemEntry(itemId, kind, link, detail)
-  link = link or MWC.LinkFromItemId(itemId)
+  link = link or MasterWritsCompanion.LinkFromItemId(itemId)
   return {
-    key = MWC.KeyItems.ItemKey(itemId), itemId = itemId, link = link, kind = kind,
-    name = MWC.ItemName(link), detail = detail or "", quality = GetItemLinkFunctionalQuality(link),
-    price = MWC.Price.Of(link),
+    key = MasterWritsCompanion.KeyItems.ItemKey(itemId), itemId = itemId, link = link, kind = kind,
+    name = MasterWritsCompanion.ItemName(link), detail = detail or "", quality = GetItemLinkFunctionalQuality(link),
+    price = MasterWritsCompanion.Price.Of(link),
   }
 end
 
@@ -63,7 +62,7 @@ local function Traits(craft)
   local entries, seen = {}, {}
   for traitType = 1, MAX_TRAIT_TYPE do
     if wanted[GetItemTraitTypeCategory(traitType)] then
-      local link, traitName = MWC.KeyItems.TraitStone(traitType)
+      local link, traitName = MasterWritsCompanion.KeyItems.TraitStone(traitType)
       local itemId = link and GetItemLinkItemId(link)
       if itemId and itemId ~= 0 and not seen[itemId] then
         seen[itemId] = true
@@ -78,7 +77,7 @@ local function Styles()
   local entries, seen = {}, {}
   for index = 1, GetNumValidItemStyles() do
     local styleId = GetValidItemStyleId(index)
-    local link, styleName = MWC.KeyItems.StyleMaterial(styleId)
+    local link, styleName = MasterWritsCompanion.KeyItems.StyleMaterial(styleId)
     local itemId = link and GetItemLinkItemId(link)
     if itemId and not seen[itemId] then
       seen[itemId] = true
@@ -88,8 +87,7 @@ local function Styles()
   return entries
 end
 
--- Food and drink recipes only: furnishing recipes share the same lists but use other materials.
--- The game lists ingredients only for known recipes.
+-- Food and drink recipes only (furnishings use other materials). Ingredients are listed only for known recipes.
 local FOOD_TYPES = { [ITEMTYPE_FOOD] = true, [ITEMTYPE_DRINK] = true }
 
 local function ProvisioningIngredients()
@@ -115,45 +113,45 @@ local function ProvisioningIngredients()
 end
 
 -- Everything that can matter for one craft's writs.
-function MWC.KeyItems.Catalog(craft)
+function MasterWritsCompanion.KeyItems.Catalog(craft)
   local entries = {}
   if craft == "alchemy" then
-    for _, id in ipairs(MWC.Alchemy.ReagentIds()) do
+    for _, id in ipairs(MasterWritsCompanion.Alchemy.ReagentIds()) do
       table.insert(entries, ItemEntry(id, "Reagent"))
     end
     for _, id in ipairs(ALCHEMY_SOLVENTS) do
       table.insert(entries, ItemEntry(id, "Solvent"))
     end
   elseif craft == "enchanting" then
-    for _, rune in ipairs(MWC.Enchanting.WritRunes()) do
+    for _, rune in ipairs(MasterWritsCompanion.Enchanting.WritRunes()) do
       table.insert(entries, ItemEntry(rune.itemId, rune.kind))
     end
   elseif craft == "provisioning" then
     entries = ProvisioningIngredients()
   else
     entries = {}
-    for _, material in ipairs(MWC.Gear.CatalogMaterials(craft)) do
+    for _, material in ipairs(MasterWritsCompanion.Gear.CatalogMaterials(craft)) do
       table.insert(entries, ItemEntry(material.itemId, material.kind))
     end
     for _, entry in ipairs(Traits(craft)) do
       table.insert(entries, entry)
     end
     if STYLED_CRAFTS[craft] then
-      table.insert(entries, ItemEntry(MWC.Gear.MIMIC_STONE_ID, "Style"))
+      table.insert(entries, ItemEntry(MasterWritsCompanion.Gear.MIMIC_STONE_ID, "Style"))
       for _, entry in ipairs(Styles()) do
         table.insert(entries, entry)
       end
     end
   end
   for _, entry in ipairs(entries) do
-    entry.enabled = MWC.KeyItems.IsEnabled(entry.key)
+    entry.enabled = MasterWritsCompanion.KeyItems.IsEnabled(entry.key)
   end
   return entries
 end
 
--- Key items window -----------------------------------------------------------
+-- Key items window
 
-MWC.KeyWindow = {}
+MasterWritsCompanion.KeyWindow = {}
 
 local ROW_TYPE, ROW_HEIGHT = 1, 28
 local GOLD = { 0.77, 0.76, 0.62, 1 }
@@ -184,7 +182,7 @@ local tabControls = {}
 
 -- Checked first, then the best quality, then by name, unless a column was clicked.
 local function SortEntries(entries)
-  local sort = MWC.sv.keySort
+  local sort = MasterWritsCompanion.sv.keySort
   local value = sort and SORT_VALUES[sort.column]
   local byName = SORT_VALUES.Name
   table.sort(entries, function(a, b)
@@ -204,8 +202,10 @@ end
 
 local function ApplyHeaderTitles()
   local header = window:GetNamedChild("Header")
-  local sort = MWC.sv.keySort
+  local sort = MasterWritsCompanion.sv.keySort
   for column, text in pairs(HEADER_TITLES) do
+    -- The price column is named after the price source chosen in Settings.
+    if column == "Price" then text = MasterWritsCompanion.Price.ColumnTitle() end
     local arrow = sort and sort.column == column and (" " .. SORT_ARROW[sort.desc]) or ""
     header:GetNamedChild(column):SetText(text .. arrow)
   end
@@ -213,8 +213,8 @@ end
 
 -- Keeping an item changes only the writs of the crafts that use it; one no craft can be told for refreshes all.
 local function RefreshFor(entry)
-  local crafts = MWC.Plan.CraftsOfItem(entry.link)
-  MWC.UI.Refresh(#crafts > 0 and crafts or nil)
+  local crafts = MasterWritsCompanion.Plan.CraftsOfItem(entry.link)
+  MasterWritsCompanion.UI.Refresh(#crafts > 0 and crafts or nil)
 end
 
 local function SetupRow(row, entry)
@@ -231,9 +231,9 @@ local function SetupRow(row, entry)
   row:GetNamedChild("Price"):SetText(entry.price and ZO_CommaDelimitNumber(zo_round(entry.price)) or "—")
 end
 
-function MWC.KeyWindow.Refresh()
+function MasterWritsCompanion.KeyWindow.Refresh()
   if window:IsHidden() then return end
-  local entries = MWC.KeyItems.Catalog(MWC.sv.keyTab)
+  local entries = MasterWritsCompanion.KeyItems.Catalog(MasterWritsCompanion.sv.keyTab)
   SortEntries(entries)
   ZO_ScrollList_Clear(list)
   local dataList = ZO_ScrollList_GetDataList(list)
@@ -243,79 +243,79 @@ function MWC.KeyWindow.Refresh()
   ZO_ScrollList_Commit(list)
 
   for i, tab in ipairs(TABS) do
-    local selected = tab.type == MWC.sv.keyTab
+    local selected = tab.type == MasterWritsCompanion.sv.keyTab
     tabControls[i]:GetNamedChild("Icon"):SetTexture(string.format(TAB_ICON_PATH, tab.icon, selected and "down" or "up"))
     tabControls[i]:GetNamedChild("Underline"):SetHidden(not selected)
   end
   ApplyHeaderTitles()
 end
 
-function MWC.KeyWindow.SelectTab(tabType)
-  MWC.sv.keyTab = tabType
-  MWC.KeyWindow.Refresh()
+function MasterWritsCompanion.KeyWindow.SelectTab(tabType)
+  MasterWritsCompanion.sv.keyTab = tabType
+  MasterWritsCompanion.KeyWindow.Refresh()
 end
 
-function MWC.KeyWindow.OnRowEnter(row)
+function MasterWritsCompanion.KeyWindow.OnRowEnter(row)
   if not row.entry then return end
   row:GetNamedChild("Highlight"):SetHidden(false)
-  MWC.UI.ShowItemTooltip(row, row.entry.link)
+  MasterWritsCompanion.UI.ShowItemTooltip(row, row.entry.link)
 end
 
-function MWC.KeyWindow.OnRowExit(row)
+function MasterWritsCompanion.KeyWindow.OnRowExit(row)
   row:GetNamedChild("Highlight"):SetHidden(true)
   ClearTooltip(ItemTooltip)
 end
 
 -- Left click toggles the item; right click links it in chat (hovering already shows its tooltip).
-function MWC.KeyWindow.OnRowClicked(row, button)
+function MasterWritsCompanion.KeyWindow.OnRowClicked(row, button)
   local entry = row.entry
   if not entry then return end
   if button == MOUSE_BUTTON_INDEX_RIGHT then
-    MWC.LinkInChat(entry.link)
+    MasterWritsCompanion.LinkInChat(entry.link)
   else
     entry.enabled = not entry.enabled
-    MWC.KeyItems.SetEnabled(entry.key, entry.enabled)
+    MasterWritsCompanion.KeyItems.SetEnabled(entry.key, entry.enabled)
     SetupRow(row, entry)
     RefreshFor(entry)
   end
 end
 
-function MWC.KeyWindow.Show()
+function MasterWritsCompanion.KeyWindow.Show()
   window:SetHidden(false)
   window:BringWindowToTop()
-  MWC.KeyWindow.Refresh()
+  MasterWritsCompanion.KeyWindow.Refresh()
 end
 
-function MWC.KeyWindow.Hide()
+function MasterWritsCompanion.KeyWindow.Hide()
   window:SetHidden(true)
   ClearTooltip(ItemTooltip)
 end
 
-function MWC.KeyWindow.Toggle()
+function MasterWritsCompanion.KeyWindow.Toggle()
   if window:IsHidden() then
-    MWC.KeyWindow.Show()
+    MasterWritsCompanion.KeyWindow.Show()
   else
-    MWC.KeyWindow.Hide()
+    MasterWritsCompanion.KeyWindow.Hide()
   end
 end
 
-function MWC.KeyWindow.SavePosition()
-  MWC.sv.keyLeft = window:GetLeft()
-  MWC.sv.keyTop = window:GetTop()
+function MasterWritsCompanion.KeyWindow.SavePosition()
+  MasterWritsCompanion.sv.keyLeft = window:GetLeft()
+  MasterWritsCompanion.sv.keyTop = window:GetTop()
 end
 
 local function SortBy(column, reset)
   if reset then
-    MWC.sv.keySort = nil
-  elseif MWC.sv.keySort and MWC.sv.keySort.column == column then
-    MWC.sv.keySort.desc = not MWC.sv.keySort.desc
+    MasterWritsCompanion.sv.keySort = nil
+  elseif MasterWritsCompanion.sv.keySort and MasterWritsCompanion.sv.keySort.column == column then
+    MasterWritsCompanion.sv.keySort.desc = not MasterWritsCompanion.sv.keySort.desc
   else
-    MWC.sv.keySort = { column = column, desc = not TEXT_COLUMNS[column] }
+    MasterWritsCompanion.sv.keySort = { column = column, desc = not TEXT_COLUMNS[column] }
   end
-  MWC.KeyWindow.Refresh()
+  MasterWritsCompanion.KeyWindow.Refresh()
 end
 
-function MWC.KeyWindow.Init()
+function MasterWritsCompanion.KeyWindow.Init()
   window = MasterWritsCompanion_KeyWindow
   list = window:GetNamedChild("List")
   window:GetNamedChild("Solid"):SetColor(0, 0, 0, 0.85)
@@ -326,7 +326,7 @@ function MWC.KeyWindow.Init()
       row:GetNamedChild("Highlight"):SetColor(GOLD[1], GOLD[2], GOLD[3], 0.15)
       ZO_CheckButton_SetToggleFunction(row:GetNamedChild("Check"), function(_, checked)
         local entry = row.entry
-        MWC.KeyItems.SetEnabled(entry.key, checked)
+        MasterWritsCompanion.KeyItems.SetEnabled(entry.key, checked)
         entry.enabled = checked
         SetupRow(row, entry)
         RefreshFor(entry)
@@ -367,8 +367,8 @@ function MWC.KeyWindow.Init()
     previous = control
   end
 
-  if MWC.sv.keyLeft then
+  if MasterWritsCompanion.sv.keyLeft then
     window:ClearAnchors()
-    window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, MWC.sv.keyLeft, MWC.sv.keyTop)
+    window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, MasterWritsCompanion.sv.keyLeft, MasterWritsCompanion.sv.keyTop)
   end
 end

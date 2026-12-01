@@ -17,5 +17,7 @@ local function Loaded(_, name)
     A.Profiles.Reconcile(store:Config(), inventory)
     A.Controller.Init()
     A.UI.Init()
+    local shown, problem = pcall(A.Notice.Init)
+    if not shown then A.Diagnostics.Notify("Add-on, Add-off: notice failed: " .. tostring(problem)) end
 end
 EVENT_MANAGER:RegisterForEvent(A.name, EVENT_ADD_ON_LOADED, Loaded)

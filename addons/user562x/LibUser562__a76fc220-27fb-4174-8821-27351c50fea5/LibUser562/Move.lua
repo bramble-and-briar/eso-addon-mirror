@@ -19,6 +19,10 @@ local PLACE_FRAGMENTS = {
     "UNIT_FRAMES_FRAGMENT",
 }
 
+local HUD_SCENES      = { "HUD_SCENE", "HUD_UI_SCENE" }
+local SKIP_FRAGMENTS  = { "HOUSING_HUD_FRAGMENT", "KEYBIND_STRIP_GAMEPAD_FRAGMENT", "KEYBIND_STRIP_FADE_FRAGMENT" }
+local SKIP_CLASSES    = { "ZO_ActionLayerFragment" }
+
 local active = nil
 local saved  = false
 local scene  = nil
@@ -206,6 +210,35 @@ local function OnHidden()
     if type(spec.onHide) == "function" then spec.onHide(wasSaved) end
 end
 
+local function ShouldCopy(fragment)
+    if type(fragment) ~= "table" then return false end
+    for i = 1, #SKIP_FRAGMENTS do
+        if rawget(_G, SKIP_FRAGMENTS[i]) == fragment then return false end
+    end
+    if type(fragment.IsInstanceOf) == "function" then
+        for i = 1, #SKIP_CLASSES do
+            local class = rawget(_G, SKIP_CLASSES[i])
+            if class and fragment:IsInstanceOf(class) then return false end
+        end
+    end
+    return true
+end
+
+local function AddHudFragments(target)
+    for i = 1, #HUD_SCENES do
+        local hud = rawget(_G, HUD_SCENES[i])
+        local fragments = hud and hud.GetFragments and hud:GetFragments()
+        if type(fragments) == "table" then
+            for j = 1, #fragments do
+                local fragment = fragments[j]
+                if ShouldCopy(fragment) and not target:HasFragment(fragment) then
+                    pcall(target.AddTemporaryFragment, target, fragment)
+                end
+            end
+        end
+    end
+end
+
 local function Scene()
     if scene then return scene end
     scene = ZO_Scene:New(MOVE_SCENE, SCENE_MANAGER)
@@ -233,7 +266,7 @@ function L:StartMove(spec)
     active = spec
     saved = false
     state = {}
-    Scene()
+    AddHudFragments(Scene())
     SCENE_MANAGER:Push(MOVE_SCENE)
     return true
 end

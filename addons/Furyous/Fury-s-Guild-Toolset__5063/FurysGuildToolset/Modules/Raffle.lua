@@ -346,6 +346,9 @@ end
 
 function Raffle:EndTime(r)
     if r.endedAt then return r.endedAt end
+    -- 1.34.18: an end picked on the calendar. Raffles set up before then (and any raffle whose
+    -- end was never picked) still end r.hours after the start.
+    if r.endAt then return r.endAt end
     local start = self:StartTime(r)
     return start and (start + r.hours * 3600) or nil
 end
@@ -412,7 +415,9 @@ function Raffle:Tick()
         local status = self:Status(r)
         local last = self.lastStatus[r.id]
         if last and last ~= status then
-            if status == "selling" then
+            if status == "selling" and last == "closed" then
+                U.Print("%s ticket sales are open again, until %s.", self:Tag(r), NiceDate(self:EndTime(r)))
+            elseif status == "selling" then
                 U.Print("%s ticket sales have started.", self:Tag(r))
             elseif status == "closed" then
                 U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)))
@@ -999,6 +1004,10 @@ end
 function Raffle:StartNow(r)
     if not self:HasSource(r) then
         U.Print("Choose how tickets are bought in the raffle settings first: pick a guild for bank deposits, or turn on mailed gold.")
+        return
+    end
+    if r.endAt and r.endAt <= GetTimeStamp() then
+        U.Alert(string.format("The end you picked for %s (%s) has already passed. Pick a new end in the raffle settings first.", self:Name(r), NiceDate(r.endAt)))
         return
     end
     r.startText = ""
@@ -1762,7 +1771,7 @@ function Raffle:RowTooltip(r, b)
 end
 
 function Raffle:RowMenu(r, b)
-    local items = GT.Report.ContactItems(b.who)
+    local items = GT.Report.ContactItems(b.who, { guildId = r.guildId })
     for _, res in ipairs(self:WinsOf(r, b.who)) do
         if not res.void then
             items[#items + 1] = { label = "Mail prize to " .. b.who, fn = function() self:MailWinner(r, res) end }
@@ -2018,16 +2027,65 @@ function Raffle:TabFooter()
     return footer
 end
 
+-- 1.34.19 (Albert): before anyone buys a ticket, the Raffle tab shows the raffle itself (when
+-- sales run, prizes, price, how to buy, winners) instead of only saying what the tab is for.
+local ABOUT = {
+    "Runs a guild raffle: members buy tickets with gold put in a guild bank or mailed to you, and you draw the winners.",
+    "Set the prize, the ticket price and the sale times on the Raffle settings page. Ticket buyers are listed here as their gold arrives.",
+}
+
+function Raffle:AboutTitle()
+    if not self.sv.enabled or self.view ~= "raffle" then return nil end
+    local r = self:Cur()
+    return string.format("%s (%s)", self:Name(r), self:StatusShort(r))
+end
+
+function Raffle:AboutLines()
+    if not self.sv.enabled or self.view ~= "raffle" then return ABOUT end
+    local r = self:Cur()
+    local status = self:Status(r)
+    local lines = {}
+    local start = self:StartTime(r)
+    if start then
+        lines[#lines + 1] = string.format("Sales: %s to %s (your local time).", NiceDate(start), NiceDate(self:EndTime(r)))
+    else
+        lines[#lines + 1] = "Sales start: not set. Sales end: " .. self:EndText(r)
+    end
+    local prizes = self:Prizes(r)
+    if #prizes > 0 then
+        lines[#lines + 1] = "Prizes:"
+        for i, prize in ipairs(prizes) do lines[#lines + 1] = string.format("    %d. %s", i, prize) end
+    else
+        lines[#lines + 1] = "Prizes: none listed yet."
+    end
+    local ways = self:Ways(r)
+    if #ways > 0 then
+        lines[#lines + 1] = string.format("Tickets: %s each. To buy, %s.", U.FormatGold(r.price), table.concat(ways, " or "))
+    else
+        lines[#lines + 1] = string.format("Tickets: %s each. Nobody can buy yet: pick a raffle guild for bank deposits, or turn on mailed gold, in Raffle settings.", U.FormatGold(r.price))
+    end
+    lines[#lines + 1] = "Winners: " .. self:Rules(r)
+    if status == "setup" then
+        lines[#lines + 1] = "|cFFC857Not started. Click Start sales now below, or set a start time in Raffle settings.|r"
+    elseif status == "scheduled" then
+        lines[#lines + 1] = "|cFFC857Sales haven't started yet. Buyers show up here as their gold arrives once they do.|r"
+    elseif status == "selling" then
+        lines[#lines + 1] = "|c5EE6A0Sales are open. No tickets sold yet; buyers show up here as their gold arrives.|r"
+    elseif status == "closed" then
+        lines[#lines + 1] = "Sales ended with no tickets sold."
+    end
+    lines[#lines + 1] = "Change any of this in Raffle settings (New / other raffles > Raffle settings)."
+    return lines
+end
+
 function Raffle:RegisterTab()
     GT.Report:RegisterTab({
         id = "raffle",
         title = function() return self:TabTitle() end,
         tip = "Raffle tickets bought with gold deposited into a guild bank or mailed to you, and the winners draw.",
         GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "The raffle") end,
-        about = {
-            "Runs a guild raffle: members buy tickets with gold put in a guild bank or mailed to you, and you draw the winners.",
-            "Set the prize, the ticket price and the sale times on the Raffle settings page. Ticket buyers are listed here as their gold arrives.",
-        },
+        about = function() return self:AboutLines() end,
+        aboutTitle = function() return self:AboutTitle() end,
         emptyText = "No tickets yet.",
         GetSummary = function() return self:TabSummary() end,
         GetRows = function() return self:TabRows() end,
@@ -2102,6 +2160,85 @@ function Raffle:SetStartText(r, text)
     r.startedAt = nil
     r.endedAt = nil
     self:SetValue(r, "startText", text)
+    local start = Raffle.ParseTime(text)
+    if start and r.endAt and start >= r.endAt then
+        U.Alert(string.format("%s now starts after its picked end (%s). Pick a new end in the raffle settings.", self:Name(r), NiceDate(r.endAt)))
+    end
+end
+
+-- 1.34.18 (Albert): the start and end are picked on a calendar (Core/DatePicker.lua).
+local function RoundUp(ts, step)
+    return math.ceil(ts / step) * step
+end
+
+function Raffle:RefreshSettings()
+    if self.panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", self.panel) end
+end
+
+function Raffle:PickStart(r)
+    if r.draw then return end
+    GT.DatePicker:Open({
+        title = "When ticket sales start",
+        what = "Sales start",
+        value = self:StartTime(r) or RoundUp(GetTimeStamp(), 900),
+        check = function(ts)
+            if r.endAt and ts >= r.endAt then return string.format("That's after sales end (%s). Pick the end first, or an earlier start.", NiceDate(r.endAt)) end
+        end,
+        okText = "Set start",
+        okTip = "Sales start at this date and time, your local time. A start in the past counts deposits and mails since then.",
+        onPick = function(ts)
+            self:SetStartText(r, os.date("%Y-%m-%d %H:%M", ts))
+            U.Print("%s ticket sales start %s.", self:Tag(r), NiceDate(ts))
+            self:RefreshSettings()
+        end,
+    })
+end
+
+function Raffle:PickEnd(r)
+    if r.draw then return end
+    local start = self:StartTime(r)
+    local now = GetTimeStamp()
+    GT.DatePicker:Open({
+        title = "When ticket sales end",
+        what = "Sales end",
+        value = self:EndTime(r) or RoundUp(math.max(now, start or 0) + r.hours * 3600, 900),
+        min = math.max(now, start or 0),
+        check = function(ts)
+            if ts <= GetTimeStamp() then return "That time has already passed. Pick a later one." end
+            if start and ts <= start then return string.format("That's before sales start (%s). Pick a later time.", NiceDate(start)) end
+        end,
+        okText = "Set end",
+        okTip = "Ticket sales end at this date and time, your local time. You can change it again while sales run.",
+        onPick = function(ts) self:SetEnd(r, ts) end,
+    })
+end
+
+function Raffle:SetEnd(r, ts)
+    if r.draw then return end
+    r.endedAt = nil
+    r.endAt = ts
+    self:Dirty()
+    GT.Report:RefreshIfShown()
+    U.Print("%s ticket sales end %s.", self:Tag(r), NiceDate(ts))
+    self:PrintWarnings(r)
+    self:RefreshSettings()
+end
+
+-- The "Sales end" line in the raffle settings.
+function Raffle:EndText(r)
+    if r.draw then
+        local finish = self:EndTime(r)
+        return finish and (NiceDate(finish) .. ". The winners are drawn.") or "The winners are drawn."
+    end
+    if r.endedAt then
+        return string.format("Ended early, %s. Pick a new end to open sales again.", NiceDate(r.endedAt))
+    end
+    if r.endAt then return NiceDate(r.endAt) .. " (your local time)" end
+    local start = self:StartTime(r)
+    if start then
+        return string.format("%s (%d hours after the start). Pick a date and time to change it.", NiceDate(start + r.hours * 3600), r.hours)
+    end
+    return string.format("%d hours after sales start. Pick a date and time to set it.", r.hours)
 end
 
 function Raffle:SetPrice(r, text)
@@ -2173,10 +2310,13 @@ function Raffle:SettingsControls()
           getFunc = function() return R().oneWin end, setFunc = function(v) self:SetValue(R(), "oneWin", v) end, disabled = Locked },
         { type = "slider", name = "Most tickets per person (0 = no limit)", min = 0, max = 1000, step = 1, tooltip = "Gold over the limit shows as Not used.",
           getFunc = function() return R().maxTickets end, setFunc = function(v) self:SetValue(R(), "maxTickets", v) end, disabled = Locked },
-        { type = "editbox", name = "Start (YYYY-MM-DD HH:MM)", tooltip = "When sales start, in your local time, for example 2026-11-23 20:00 (8:00 pm works too). Leave it empty and click Start sales now in the Raffle tab instead. A start in the past counts deposits since then.",
+        { type = "editbox", name = "Start (YYYY-MM-DD HH:MM)", tooltip = "When sales start, in your local time, for example 2026-11-23 20:00 (8:00 pm works too). Leave it empty and click Start sales now in the Raffle tab instead. A start in the past counts deposits since then. Pick start date and time below fills it in from a calendar.",
           getFunc = function() return R().startText end, setFunc = function(v) self:SetStartText(R(), v) end, disabled = Locked },
-        { type = "slider", name = "Sale length (hours)", min = 1, max = 336, step = 1, tooltip = "How long ticket sales run from the start. You can make it longer or shorter while sales run.",
-          getFunc = function() return R().hours end, setFunc = function(v) R().endedAt = nil; self:SetValue(R(), "hours", v) end, disabled = Locked },
+        { type = "button", name = "Pick start date and time", tooltip = "Opens a calendar: click a day, set the hour and minutes, then Set start. It fills in the Start box above.",
+          func = function() self:PickStart(R()) end, disabled = Locked },
+        { type = "description", title = "Sales end", text = function() return self:EndText(R()) end },
+        { type = "button", name = "Pick end date and time", tooltip = "Opens a calendar: click a day, set the hour and minutes, then Set end. You can move the end earlier or later while sales run.",
+          func = function() self:PickEnd(R()) end, disabled = Locked },
     }
 end
 

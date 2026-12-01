@@ -1,7 +1,7 @@
 local addon = SkyshardPathfinder
 
 local achievementsByZone
-local sharedAchievementZones = { [1414] = 1413 } -- Telvanni Peninsula shares Necrom Skyshard Hunter with Apocrypha.
+local sharedShardZones = { [1414] = 1413 } -- Telvanni Peninsula shares Necrom Skyshard Hunter with Apocrypha.
 local progressZone, progressText, progressTooltip, progressExpires
 local collectedMarker = zo_iconFormat("SkyshardPathfinder/ProgressCollected.dds", 13, 13)
 local neededMarker = zo_iconFormat("SkyshardPathfinder/ProgressNeeded.dds", 13, 13)
@@ -100,7 +100,7 @@ function addon.GetPlayerZoneProgress()
     local zone = playerZone
     if not achievementsByZone then indexAchievements() end
     if not achievementsByZone[zone] then
-        local sharedZone = sharedAchievementZones[zone]
+        local sharedZone = sharedShardZones[zone]
         local parent = parentZone(zone)
         if sharedZone and (achievementsByZone[sharedZone] or GetNumSkyshardsInZone(zone) == 0) then
             zone = sharedZone
@@ -108,7 +108,7 @@ function addon.GetPlayerZoneProgress()
             zone = parent
         end
     end
-    local displayZone = sharedAchievementZones[playerZone] == zone and playerZone or zone
+    local displayZone = sharedShardZones[playerZone] == zone and playerZone or zone
     local now = GetFrameTimeMilliseconds()
     if displayZone == progressZone and now < progressExpires then return progressText, progressTooltip end
     progressZone, progressExpires = displayZone, now + 750
@@ -154,7 +154,12 @@ end
 
 function addon.VisitZoneShards(zone, visit)
     if not zone or zone <= 0 then return end
-    zone = parentZone(zone)
+    local sharedZone = sharedShardZones[zone]
+    if sharedZone then
+        if GetNumSkyshardsInZone(zone) == 0 then zone = sharedZone end
+    else
+        zone = parentZone(zone)
+    end
     for index = 1, GetNumSkyshardsInZone(zone) do
         local id = GetZoneSkyshardId(zone, index)
         if id and id > 0 then

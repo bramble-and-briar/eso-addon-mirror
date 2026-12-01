@@ -18,16 +18,17 @@
     "WorldBossPathfinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5137/",
-  "fingerprint": "f33d1da2aafbb86a51f645817b96c853779712e30691315120bf6a92e811e13c",
+  "fingerprint": "92ce87e4a0441e8e57a663e82e089fea343d15ba57f66a6774fc50e87ace0200",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18955.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18964.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18985.png",
     "https://cdn-eso.mmoui.com/preview/pvw18957.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18958.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18959.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18960.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18961.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18962.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw18986.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18987.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18988.png"
   ],
   "platform": "pc",
   "published": true,
@@ -35,11 +36,11 @@
   "source_id": "5137",
   "source_url": "https://www.esoui.com/downloads/info5137-ShadowStrikerrsWorldBossPathfinder.html",
   "stats": {
-    "downloads": 3,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 27,
+    "favorites": 1,
+    "monthly_downloads": 13
   },
   "title": "ShadowStrikerr\u2019s World Boss Pathfinder",
-  "updated_at": 1796005080000,
-  "version": "0.1.25"
+  "updated_at": 1796090034000,
+  "version": "0.1.48"
 }

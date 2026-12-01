@@ -1,7 +1,7 @@
 TrackersByJH = TrackersByJH or {}
 local TBJH = TrackersByJH
 TBJH.name = "TrackersByJH"
-TBJH.version = "1.1.7"
+TBJH.version = "1.1.12"
 TBJH.menus = TBJH.menus or {}
 
 function TrackersByJH_RegisterMenu(name, controls)
@@ -9,6 +9,7 @@ function TrackersByJH_RegisterMenu(name, controls)
 end
 
 local SET_TRACKERS = {
+    { menu="Turning Tide Tracker", key="Turning Tide" },
     { menu="Arkasis Tracker", key="Arkasis's Genius" },
     { menu="Sul-Xan Tracker", key="Sul-Xan's Torment" },
     { menu="Null Arca Tracker", key="Slivers of the Null Arca" },
@@ -42,17 +43,27 @@ local SET_TRACKERS = {
 local function SetTrackerControls(key)
     return {
         { type="description", text="Tracker visibility follows its equipment/proc type. For 5-piece sets, front and back weapon bars are evaluated separately. Active buffs/cooldowns remain visible until they finish." },
+        { type="checkbox", name="Enable tracker",
+          getFunc=function()
+              local set=JHSetTrackers.Data.Sets[key]
+              return JHSetTrackers.character[set.procType][key] ~= false
+          end,
+          setFunc=function(v)
+              JHSetTrackers.ConsoleMove.Stop()
+              JHSetTrackers.Tracking.SetManualEnabled(key, v)
+          end, default=true, width="full" },
         { type="slider", name="Tracker size", min=32, max=300, step=2,
           getFunc=function()
               local p=JHSetTrackers and JHSetTrackers.preferences and JHSetTrackers.preferences.sets[key]
-              return (p and p.size) or 64
+              return p and JHSetTrackers.UI.GetSavedScaleForControl(key) or 64
           end,
           setFunc=function(v)
               local p=JHSetTrackers and JHSetTrackers.preferences and JHSetTrackers.preferences.sets[key]
               if not p then return end
               p.global.size=false; p.size=v
-              local c=WINDOW_MANAGER:GetControlByName(key .. "_Container")
-              if c then c:SetScale(v/64) end
+              JHSetTrackers.UI.ApplySize(key, v)
+              local am=GetAddOnManager and GetAddOnManager()
+              if am and am.RequestAddOnSavedVariablesPrioritySave then am:RequestAddOnSavedVariablesPrioritySave("TrackersByJH") end
           end,
           default=64, width="full" },
         { type="slider", name="Gamepad move speed", min=100, max=1000, step=25,

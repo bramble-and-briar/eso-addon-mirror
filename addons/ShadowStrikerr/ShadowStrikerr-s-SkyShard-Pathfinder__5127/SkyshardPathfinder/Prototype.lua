@@ -6,6 +6,8 @@ local collectedCount
 local confirmationUntil
 local candidates, candidateZone, candidateMap
 local selectedShardId, selectedWasCollected
+local selectedRallyMap, sharedRally, pendingPartyRally
+local queueGroupRallyUpdate
 local trackedShard
 local confirmationTarget
 local active = false
@@ -70,7 +72,7 @@ local function collectUpdate()
     end
     if selectedShardId and not selectedWasCollected
         and addon.GetShardCollectionStatus(selectedShardId) then
-        selectedShardId = nil
+        selectedShardId, selectedRallyMap = nil, nil
         addon.InvalidateMapTooltip()
     end
 end
@@ -240,11 +242,16 @@ end
 local function useAutomaticTrail()
     clear()
     addon.RefreshResumeIcon()
-    if active and settings.autoTrail and not settings.collapsed then startTrail() end
+    if active and settings.autoTrail and not settings.collapsed then
+        startTrail()
+        queueGroupRallyUpdate()
+    end
 end
 
 function addon.SetCollapsed(collapsed)
     settings.collapsed = collapsed
+    if collapsed then pendingPartyRally = nil end
+    addon.UpdateMapPinVisibility(settings)
     if not collapsed then
         settings.showDistancePanel = true
         settings.panelMinimized = false
@@ -256,12 +263,16 @@ function addon.IsFollowingShard(id)
     return selectedShardId ~= nil and selectedShardId == id
 end
 
-function addon.FollowShard(id, collected, entrance, zoneIndex)
+function addon.FollowShard(id, collected, entrance, zoneIndex, fromRally)
+    selectedRallyMap = fromRally and GetCurrentMapId() or nil
     if selectedShardId == id and settings.autoTrail and not settings.collapsed then return end
     selectedShardId, selectedWasCollected = id, collected
     addon.InvalidateMapTooltip()
     settings.autoTrail = true
-    settings.collapsed = false
+    if settings.collapsed then
+        settings.collapsed = false
+        addon.UpdateMapPinVisibility(settings)
+    end
     if settings.announceTargets ~= false then
         local hint = GetSkyshardHint(id)
         hint = hint and hint ~= "" and hint:gsub("[\r\n]+", " ") or ("SkyShard " .. id)
@@ -271,11 +282,248 @@ function addon.FollowShard(id, collected, entrance, zoneIndex)
     useAutomaticTrail()
 end
 
-function addon.ClearSelectedShard()
-    if not selectedShardId then return end
-    selectedShardId, selectedWasCollected = nil, nil
+local function clearLocalShard()
+    selectedShardId, selectedWasCollected, selectedRallyMap = nil, nil, nil
     addon.InvalidateMapTooltip()
     useAutomaticTrail()
+end
+
+function addon.ClearSelectedShard()
+    local marker = sharedRally
+    sharedRally, pendingPartyRally = nil, nil
+    if marker and IsUnitGrouped("player") and IsUnitGroupLeader("player")
+        and marker.map == GetCurrentMapId() and RemoveRallyPoint then
+        local x, y = GetMapRallyPoint()
+        if x and y and (x - marker.x)^2 + (y - marker.y)^2 < .0002^2 then
+            RemoveRallyPoint()
+        end
+    end
+    settings.autoTrail = true
+    clearLocalShard()
+end
+
+local function canShareShard()
+    return not settings.collapsed and IsUnitGrouped and IsUnitGrouped("player") and IsUnitGroupLeader("player")
+end
+
+local function validRallyPosition(x, y)
+    return x and y and x > 0 and x < 1 and y > 0 and y < 1
+end
+
+-- Keep the rally near the shard while distinguishing it from a rally at a native POI.
+local function shardRallyPosition(id, entrances)
+    local entrance = entrances[id]
+    local x, y
+    if entrance then
+        x, y = entrance.x, entrance.y
+    else
+        x, y = addon.GetShardMapPosition(id, addon.GetCurrentDelveShard())
+    end
+    if validRallyPosition(x, y) then
+        return x, y + (y < .995 and .0025 or -.0025)
+    end
+end
+
+local function getShardAtRally(zone, x, y)
+    local zoneIndex = GetCurrentMapZoneIndex()
+    local entrances = addon.GetShardEntrances(zoneIndex)
+    local match, collected, ambiguous
+    local seen = {}
+    local function check(id, complete)
+        if seen[id] then return end
+        seen[id] = true
+        local u, v = shardRallyPosition(id, entrances)
+        if u and (u - x)^2 + (v - y)^2 < .001^2 then
+            if match then ambiguous = true end
+            match, collected = id, complete
+        end
+    end
+    addon.VisitZoneShards(zone, check)
+    for id in pairs(entrances) do check(id, addon.GetShardCollectionStatus(id)) end
+    local interior = addon.GetCurrentDelveShard()
+    if interior then check(interior, addon.GetShardCollectionStatus(interior)) end
+    for id in pairs(addon.GetCompatibleDelvePins() or {}) do
+        check(id, addon.GetShardCollectionStatus(id))
+    end
+    if not ambiguous then return match, collected, entrances[match] end
+end
+
+local function draftPartyRally(message)
+    local chat = ZO_GetChatSystem and ZO_GetChatSystem()
+    if not StartChatInput or not CHAT_CHANNEL_PARTY or not chat or not chat.IsTextEntryOpen then
+        say("Party chat input is unavailable.")
+        return
+    end
+    if chat:IsTextEntryOpen() then
+        say("Party announcement skipped. A chat draft is already open.")
+        return
+    end
+    StartChatInput("[SkyShard Pathfinder] " .. message, CHAT_CHANNEL_PARTY)
+    if chat:IsTextEntryOpen() then
+        say("Party draft ready. Press Enter to send.")
+    else
+        say("ESO did not open the Party chat input.")
+    end
+end
+
+
+local function preparePartyRally(message)
+    if WORLD_MAP_SCENE:IsShowing() or GAMEPAD_WORLD_MAP_SCENE:IsShowing() then
+        pendingPartyRally = message
+        say("Close the world map to open the Party draft.")
+    else
+        draftPartyRally(message)
+    end
+end
+
+local function onRallyMapSceneChanged(_, state)
+    if state ~= SCENE_HIDDEN or not pendingPartyRally then return end
+    local message = pendingPartyRally
+    pendingPartyRally = nil
+    if active and not settings.collapsed and settings.announceRallyInPartyChat and IsUnitGrouped("player") and IsUnitGroupLeader("player") then
+        draftPartyRally(message)
+    end
+end
+
+function addon.CanShareShard(id)
+    local index = GetCurrentMapZoneIndex()
+    return id and index and index > 0 and canShareShard()
+        and shardRallyPosition(id, addon.GetShardEntrances(index)) ~= nil
+end
+
+function addon.ShareShard(id, collected, entrance, zoneIndex)
+    if not addon.CanShareShard(id) then return false end
+    local x, y = shardRallyPosition(id, addon.GetShardEntrances(zoneIndex))
+    PingMap(MAP_PIN_TYPE_RALLY_POINT, MAP_TYPE_LOCATION_CENTERED, x, y)
+    sharedRally = { id = id, map = GetCurrentMapId(), x = x, y = y }
+    pendingPartyRally = nil
+    addon.FollowShard(id, collected, entrance, zoneIndex)
+    local hint = GetSkyshardHint(id)
+    local destination = entrance and entrance.name or (hint and hint ~= "" and hint or ("SkyShard " .. id))
+    destination = destination:gsub("[%c]+", " "):gsub("%.$", "")
+    local message = "Group rally point set for " .. destination .. "."
+    say(message)
+    if settings.announceRallyInPartyChat then preparePartyRally(message) end
+    return true
+end
+
+function addon.SelectShardFromMap(id, collected, entrance, zoneIndex)
+    if addon.IsFollowingShard(id) then
+        -- A leader can share a private selection after enabling the rally flag.
+        if settings.autoFollowGroupRally and not (sharedRally and sharedRally.id == id)
+            and addon.ShareShard(id, collected, entrance, zoneIndex) then return end
+        addon.ClearSelectedShard()
+        return
+    end
+    if settings.autoFollowGroupRally and IsUnitGrouped and IsUnitGrouped("player") then
+        if addon.ShareShard(id, collected, entrance, zoneIndex) then return end
+        if IsUnitGroupLeader("player") then
+            say("Could not place a rally for this SkyShard on the displayed map.")
+        else
+            say("Only the group leader can share a SkyShard rally. Following privately.")
+        end
+    end
+    addon.FollowShard(id, collected, entrance, zoneIndex)
+end
+
+local rallyUpdateName = name .. "AutoFollowRally"
+local rallyMap, rallyX, rallyY, lastRallyId
+local rallyRemoved
+local pendingRallyPosition
+
+local function resetRallyObservation()
+    rallyMap, rallyX, rallyY, lastRallyId = nil, nil, nil, nil
+    pendingRallyPosition = nil
+end
+
+local function updateGroupRally()
+    if settings.collapsed or not settings.autoTrail then return end
+    local removed = rallyRemoved
+    rallyRemoved = false
+    if not IsUnitGrouped("player") or IsUnitGroupLeader("player") then
+        resetRallyObservation()
+        if selectedRallyMap then clearLocalShard() end
+        return
+    end
+
+    local zone = addon.GetPlayerMapZone()
+    if not zone then
+        if removed and selectedRallyMap then
+            resetRallyObservation()
+            clearLocalShard()
+        end
+        return
+    end
+
+    local map = GetCurrentMapId()
+    local x, y = GetMapRallyPoint()
+    local ping = pendingRallyPosition
+    pendingRallyPosition = nil
+    if removed then
+        x, y = nil, nil
+    elseif ping and ping.map == map then
+        -- The ping can arrive before ESO exposes the new marker through the getter.
+        x, y = ping.x, ping.y
+    end
+    if not validRallyPosition(x, y) then
+        if selectedRallyMap and (removed or map == selectedRallyMap) then clearLocalShard() end
+        resetRallyObservation()
+        return
+    end
+    if map == rallyMap and x == rallyX and y == rallyY then return end
+    rallyMap, rallyX, rallyY = map, x, y
+    local id, collected, entrance = getShardAtRally(zone, x, y)
+    if id == lastRallyId then return end
+    lastRallyId = id
+    if id then
+        addon.FollowShard(id, collected, entrance, GetCurrentMapZoneIndex(), true)
+    elseif selectedRallyMap == map then
+        clearLocalShard()
+    end
+end
+
+local rallyUpdatePending = false
+
+queueGroupRallyUpdate = function()
+    if rallyUpdatePending or not active or settings.collapsed or not settings.autoFollowGroupRally
+        or not IsUnitGrouped then return end
+    rallyUpdatePending = true
+    zo_callLater(function()
+        if active and settings.autoFollowGroupRally then updateGroupRally() end
+        rallyUpdatePending = false
+    end, 0)
+end
+
+local function onRallyPing(_, event, pinType, _, x, y)
+    if pinType ~= MAP_PIN_TYPE_RALLY_POINT then return end
+    rallyRemoved = event == PING_EVENT_REMOVED
+    pendingRallyPosition = nil
+    if not rallyRemoved and validRallyPosition(x, y) and addon.GetPlayerMapZone() then
+        pendingRallyPosition = { map = GetCurrentMapId(), x = x, y = y }
+    end
+    queueGroupRallyUpdate()
+end
+
+local function refreshGroupRallyWatcher()
+    resetRallyObservation()
+    if not EVENT_MAP_PING then return end
+    if active and settings.autoFollowGroupRally then
+        EVENT_MANAGER:RegisterForEvent(rallyUpdateName, EVENT_MAP_PING, onRallyPing)
+        EVENT_MANAGER:RegisterForEvent(rallyUpdateName, EVENT_GROUP_UPDATE, queueGroupRallyUpdate)
+        EVENT_MANAGER:RegisterForEvent(rallyUpdateName, EVENT_LEADER_UPDATE, queueGroupRallyUpdate)
+        queueGroupRallyUpdate()
+    else
+        EVENT_MANAGER:UnregisterForEvent(rallyUpdateName, EVENT_MAP_PING)
+        EVENT_MANAGER:UnregisterForEvent(rallyUpdateName, EVENT_GROUP_UPDATE)
+        EVENT_MANAGER:UnregisterForEvent(rallyUpdateName, EVENT_LEADER_UPDATE)
+    end
+end
+
+function addon.SetAutoFollowGroupRally(enabled)
+    if settings.autoFollowGroupRally == enabled then return end
+    settings.autoFollowGroupRally = enabled
+    addon.InvalidateMapTooltip()
+    refreshGroupRallyWatcher()
 end
 
 local function reportShards()
@@ -336,15 +584,12 @@ local function handleSlashCommand(command)
     elseif command == "reset" then
         addon.ClearSelectedShard()
     elseif command == "clear" then
-        selectedShardId, selectedWasCollected = nil, nil
+        selectedShardId, selectedWasCollected, selectedRallyMap = nil, nil, nil
         addon.InvalidateMapTooltip()
         clear()
         say("Trail cleared. Use " .. prefix .. " auto to resume automatic guidance.")
     elseif command == "auto" then
-        selectedShardId, selectedWasCollected = nil, nil
-        addon.InvalidateMapTooltip()
-        settings.autoTrail = true
-        useAutomaticTrail()
+        addon.ClearSelectedShard()
     elseif command == "mark" then
         if type(WorldPositionToGuiRender3DPosition) ~= "function" then
             say("3D render-space conversion is unavailable on this client.")
@@ -427,6 +672,9 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
         announceTargets = true,
         showDistancePanel = true,
         collapsed = false,
+        collapsedIconAlignment = "right",
+        autoFollowGroupRally = true,
+        announceRallyInPartyChat = true,
         showCollapsedIcon = true,
         collapsedLogoOnly = true,
         hideCollapsedInCombat = false,
@@ -465,18 +713,24 @@ EVENT_MANAGER:RegisterForEvent(name, EVENT_ADD_ON_LOADED, function(_, loadedAddo
     end
     addon.RegisterMapPins(settings)
     addon.RegisterIconSettings(settings, selectIcon, useAutomaticTrail)
+    WORLD_MAP_SCENE:RegisterCallback("StateChange", onRallyMapSceneChanged)
+    GAMEPAD_WORLD_MAP_SCENE:RegisterCallback("StateChange", onRallyMapSceneChanged)
     CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
         candidates = nil
         addon.UpdateMapPinVisibility(settings)
+        queueGroupRallyUpdate()
     end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function()
         active = true
+        refreshGroupRallyWatcher()
         addon.RegisterCompatiblePinClicks()
         addon.UpdateMapPinVisibility(settings)
         useAutomaticTrail()
     end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEACTIVATED, function()
         active = false
+        pendingPartyRally = nil
+        refreshGroupRallyWatcher()
         addon.CloseQuickSettings()
         useAutomaticTrail()
     end)

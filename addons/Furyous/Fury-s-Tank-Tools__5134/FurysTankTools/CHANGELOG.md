@@ -1,5 +1,20 @@
 # Fury's Tank Tools changelog
 
+## 1.0.12
+- Video tutorial: the Start here page (/ftank start) has a new Video tutorial button at the top that opens the intro video on YouTube (the game asks first). The README and the ESOUI page link it too.
+
+## 1.0.11
+- Mini box: under "Mini box only in combat", a new switch "... only in boss fights" makes the mini box pop up only in a boss fight (while the game shows a boss health bar). Trash fights leave it hidden. Starts turned off.
+
+## 1.0.10
+- Tank meter: a new switch, "Only when my group role is Tank", shows the meter only while your group finder role is Tank. Starts turned off.
+
+## 1.0.9
+- Mini box: a new switch, "Mini box only when my group role is Tank", shows the mini box only while your group finder role is Tank. Starts turned off.
+
+## 1.0.8
+- Settings for: a new choice at the top of the settings. "All characters" (how it has always worked) or "This character only", which gives this character its own settings, starting as a copy of the shared ones (places, switches and saved fights). Each character picks for itself, and switching asks first, then reloads the UI. "Copy to all characters" hands one character's own settings to the characters on the shared settings. Your settings don't change until you pick.
+
 ## 1.0.7 (released 2026-11-30)
 - After a fight: when the meter or the mini box shows only in combat, a new setting can keep them up after the fight, for 1 to 10 minutes or until you close them. Close them with the small X above each box, /ftank close, or a new key under Controls > Keybindings. A new fight always brings them back. It starts as "Hide right away", so nothing changes until you pick another choice.
 

@@ -1,4 +1,4 @@
-AddOnAddOff = { name = "AddOnAddOff", version = "0.1.29", profiles = { "World", "PvE", "PvP" } }
+AddOnAddOff = { name = "AddOnAddOff", version = "0.1.37", profiles = { "World", "PvE", "PvP" } }
 local A = AddOnAddOff
 function A.Copy(value)
     if type(value) ~= "table" then return value end

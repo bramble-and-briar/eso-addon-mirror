@@ -206,7 +206,9 @@ local DESC_MAX, DESC_STEP = 4000, 150
 function Share:CacheDescriptions()
     local sv = PDI.sv
     local api = GetAPIVersion and GetAPIVersion() or 0
+    -- v = 2: set texts are checked against the set id (1.11.6; older caches could hold another set's text)
     if type(sv.descs) ~= "table" or sv.descs.api ~= api then sv.descs = { api = api, a = {}, s = {} } end
+    if sv.descs.v ~= 2 then sv.descs.s = {}; sv.descs.v = 2 end
     local D = sv.descs
     local abil, sets = {}, {}
     local function addA(id) id = tonumber(id); if id and id > 0 and D.a[id] == nil then abil[id] = true end end
@@ -247,10 +249,25 @@ function Share:CacheDescriptions()
         local n = 0
         while j <= #todoS and n < DESC_STEP do
             local sid, item = todoS[j][1], todoS[j][2]
-            local link = PDI.Import.ItemLink(item)
             local lines = {}
-            local ok, hasSet, _, numBonuses = pcall(GetItemLinkSetInfo, link, false)
-            if ok and hasSet then
+            -- the bonuses of exactly this set: the item's own link when it is of that set, otherwise
+            -- a piece from the game's set collection (an item id alone can point to another set)
+            local function setLink(link)
+                local ok, hasSet, _, numBonuses, _, _, linkSet = pcall(GetItemLinkSetInfo, link, false)
+                if ok and hasSet and tonumber(linkSet) == sid then return link, numBonuses end
+            end
+            local link, numBonuses = setLink(PDI.Import.ItemLink(item))
+            if not link and GetNumItemSetCollectionPieces and GetItemSetCollectionPieceInfo and GetItemSetCollectionPieceItemLink then
+                local okN, pieces = pcall(GetNumItemSetCollectionPieces, sid)
+                if okN and (pieces or 0) > 0 then
+                    local okP, pieceId = pcall(GetItemSetCollectionPieceInfo, sid, 1)
+                    if okP and pieceId then
+                        local okL, l = pcall(GetItemSetCollectionPieceItemLink, pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
+                        if okL and l then link, numBonuses = setLink(l) end
+                    end
+                end
+            end
+            if link then
                 for b = 1, numBonuses or 0 do
                     local ok2, _, desc = pcall(GetItemLinkSetBonusInfo, link, false, b)
                     if ok2 and type(desc) == "string" and desc ~= "" then lines[#lines + 1] = zo_strformat("<<1>>", desc) end

@@ -5,11 +5,11 @@ local panel, compact, quick, resume, tooltipOwner, drag, quickCursor
 local viewport, content, track, thumb, grip, frame, arrowButton, lockButton, minimizeButton
 local lockShackle, shackleEnd, progress, autoIcon, undiscoveredIcon
 local includesDiscovered
-local arrowIcon, minimizeIcon
+local arrowIcon, rallyPole, rallyFlag, autoButton
 local rows, lines = {}, {}
 local scrollRange, thumbTravel, offset = 0, 0, 0
 local layoutKey, layoutRows
-local headerHeight, panelHeight, minWidth, minHeight = 36, 180, 410, 86
+local headerHeight, panelHeight, minWidth, minHeight = 36, 180, 442, 86
 local listTop = 57
 local progressZone, progressText, progressTooltip, nextProgressScan
 local checklist, checklistText
@@ -53,6 +53,7 @@ local function buttonBackdrop(control)
     fill:SetEdgeColor(.35, .51, .60, 1)
     fill:SetEdgeTexture(nil, 1, 1, 1)
     fill:SetMouseEnabled(false)
+    return fill
 end
 
 local function action(parent, text, tip, x, width, callback)
@@ -100,10 +101,15 @@ local function stopDrag()
     drag = nil
 end
 
+local function compactOffset()
+    return addon.settings.pausedIconAlignment == "Left" and 0 or panel:GetWidth() - compact:GetWidth()
+end
+
 local function align(other, control)
     other:ClearAnchors()
     other:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT,
-        control:GetLeft() - GuiRoot:GetLeft(), control:GetTop() - GuiRoot:GetTop())
+        control:GetLeft() - GuiRoot:GetLeft() + (other == compact and compactOffset() or -compactOffset()),
+        control:GetTop() - GuiRoot:GetTop())
 end
 
 local function draggable(handle, control, position, resize, click, companion)
@@ -141,7 +147,7 @@ local function draggable(handle, control, position, resize, click, companion)
             if released ~= MOUSE_BUTTON_INDEX_LEFT then return end
             stopDrag()
             if moved and not resize then
-                position.x = control:GetLeft() - GuiRoot:GetLeft()
+                position.x = control:GetLeft() - GuiRoot:GetLeft() - (control == compact and compactOffset() or 0)
                 position.y = control:GetTop() - GuiRoot:GetTop()
                 if companion then align(companion, control) end
             elseif not moved and click and MouseIsOver(handle) then
@@ -170,8 +176,7 @@ local function icon(parent, tip, callback)
     art:SetTexture("EsoUI/Art/Icons/poi/poi_wayshrine_complete.dds")
     art:SetColor(123 / 255, 230 / 255, 237 / 255, 1)
     art:SetMouseEnabled(false)
-    buttonBackdrop(control)
-    return control
+    return control, art, buttonBackdrop(control)
 end
 
 local function scrollTo(value)
@@ -260,12 +265,40 @@ local function createPanel(settings)
     panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT,
         math.max(0, math.min(settings.panel.x or x, GuiRoot:GetWidth() - panel:GetWidth())),
         math.max(0, math.min(settings.panel.y or 135, GuiRoot:GetHeight() - panel:GetHeight())))
-    compact = window("Compact", { x = settings.panel.x, y = settings.panel.y }, x, 135, 40, 34)
+    local compactFrame
+    compact, compactFrame = window("Compact", { x = settings.panel.x, y = settings.panel.y }, x, 135, 54, 54)
+    compactFrame:SetHidden(true)
     align(compact, panel)
     icon(panel, "Open WayShrine Pathfinder settings.", function()
         if addon.OpenSettings then addon.OpenSettings() else addon.ToggleQuickSettings() end
     end)
-    local expand = icon(compact, "Click to reopen and resume. Drag to move this icon.", function() end)
+    local expand, art, square = icon(compact, "Paused. Click to resume. Drag to move when unlocked.", function() end)
+    square:SetHidden(true)
+    expand:SetDimensions(50, 48)
+    if art then art:SetDimensions(34, 34) end
+    local function badge(size, level, r, g, b, x, y)
+        local texture = manager:CreateControl(nil, expand, CT_TEXTURE)
+        texture:SetTexture("/esoui/art/dye/gamepad/dye_circle.dds")
+        texture:SetDimensions(size, size)
+        texture:SetAnchor(CENTER, expand, CENTER, x, y)
+        texture:SetDrawLayer(DL_OVERLAY)
+        texture:SetDrawLevel(level)
+        texture:SetColor(r, g, b, 1)
+        texture:SetMouseEnabled(false)
+    end
+    badge(49, 0, .38, .82, .86, 0, 0)
+    badge(45, 1, .07, .15, .20, 0, 0)
+    badge(18, 3, .48, .9, .93, 13, 15)
+    badge(15, 4, .04, .09, .14, 13, 15)
+    for _, x in ipairs({10, 15}) do
+        local bar = manager:CreateControl(nil, expand, CT_BACKDROP)
+        bar:SetDimensions(2, 8)
+        bar:SetAnchor(CENTER, expand, CENTER, x, 15)
+        bar:SetCenterColor(.48, .9, .93, 1)
+        bar:SetDrawLayer(DL_OVERLAY)
+        bar:SetDrawLevel(5)
+        bar:SetMouseEnabled(false)
+    end
     expand:SetHandler("OnMouseUp", function(_, button, inside)
         if settings.panelLocked and button == MOUSE_BUTTON_INDEX_LEFT and inside then
             addon.SetCollapsed(false)
@@ -285,22 +318,19 @@ local function createPanel(settings)
         return button
     end
     minimizeButton = headerButton("", function()
-        local actionText = settings.panelMinimized and "Restore the destination list."
-            or "Minimize to the title bar. Guidance continues."
-        return actionText .. " Right-click to collapse to the compact icon and pause guidance."
+        local alternate = settings.panelMinimized and "Right-click to restore the distance panel."
+            or "Right-click to minimize to the title bar and keep guidance running."
+        return "Pause Pathfinder. Click the wayshrine icon to resume. " .. alternate
     end, -4, 28, function() end)
-    local clickMinimize = function()
-        stopDrag()
-        settings.panelMinimized = not settings.panelMinimized
-        addon.RefreshPanel()
-    end
     minimizeButton:SetHandler("OnMouseUp", function(_, button, inside)
         if not inside then return end
         clearTip(minimizeButton)
-        if button == MOUSE_BUTTON_INDEX_RIGHT then
+        if button == MOUSE_BUTTON_INDEX_LEFT then
             addon.SetCollapsed(true)
-        elseif button == MOUSE_BUTTON_INDEX_LEFT then
-            clickMinimize()
+        elseif button == MOUSE_BUTTON_INDEX_RIGHT then
+            stopDrag()
+            settings.panelMinimized = not settings.panelMinimized
+            addon.RefreshPanel()
         end
     end)
     lockButton = headerButton("", function()
@@ -351,7 +381,9 @@ local function createPanel(settings)
         art:SetMouseEnabled(false)
         return art
     end
-    arrowIcon, minimizeIcon = chevron(arrowButton), chevron(minimizeButton)
+    arrowIcon = chevron(arrowButton)
+    iconBar(minimizeButton, CENTER, 3, 13, -3, 0)
+    iconBar(minimizeButton, CENTER, 3, 13, 3, 0)
     local function discoveryButton(key, labelText, texture, right)
         local button = headerButton("", function()
             local actionText = settings[key] and "Hide" or "Show"
@@ -372,8 +404,9 @@ local function createPanel(settings)
     end
     autoIcon = discoveryButton("autoWayshrines", "discovered",
         "EsoUI/Art/Icons/poi/poi_wayshrine_complete.dds", -99)
-    headerButton("Auto", "Clear your personal waypoint and resume automatic guidance using the discovery filters.",
+    autoButton = headerButton("Auto", "Clear your personal waypoint and resume automatic guidance using the discovery filters.",
         -161, 48, addon.UseAutoWayshrines)
+    autoButton:SetFont("ZoFontGame")
 
     viewport = manager:CreateControl(namespace .. "Scroll", panel, CT_SCROLL)
     viewport:SetAnchor(TOPLEFT, panel, TOPLEFT, 10, listTop)
@@ -439,6 +472,15 @@ local function createPanel(settings)
     includesDiscovered = label(panel, "|cf5d179Includes discovered|r")
     includesDiscovered:SetAnchor(TOPLEFT, panel, TOPLEFT, 10, 55)
     includesDiscovered:SetMouseEnabled(false)
+    local rallyButton = headerButton("", function()
+        return settings.autoFollowGroupRally and "Turn off group auto-share and auto-follow."
+            or "Turn on group auto-share and auto-follow."
+    end, -212, 28, function()
+        settings.autoFollowGroupRally = not settings.autoFollowGroupRally
+        addon.RefreshPanel()
+    end)
+    rallyPole = iconBar(rallyButton, CENTER, 2, 16, -5, 0)
+    rallyFlag = iconBar(rallyButton, CENTER, 10, 7, 0, -4)
 end
 
 local function zoneProgress()
@@ -532,11 +574,12 @@ end
 function addon.DrawPanel(settings, status, distance, destinationName, autoMode, trails)
     if not panel and not settings.showPanel and not (settings.collapsed and settings.showCompact) then return end
     if not panel then createPanel(settings) end
-    if settings.collapsed and not panel:IsHidden() then
+    if settings.collapsed and drag ~= compact then
         align(compact, panel)
     end
     setVisible(panel, settings.showPanel and not settings.collapsed)
-    setVisible(compact, settings.showCompact and settings.collapsed)
+    local combatHidden = settings.hideCollapsedInCombat and IsUnitInCombat and IsUnitInCombat("player")
+    setVisible(compact, settings.showCompact and settings.collapsed and not combatHidden)
     if not panel:IsHidden() then
         local minimized = settings.panelMinimized
         frame:SetCenterColor(.025, .055, .075, settings.panelOpacity / 100)
@@ -546,10 +589,20 @@ function addon.DrawPanel(settings, status, distance, destinationName, autoMode, 
         lockShackle:SetAnchor(CENTER, lockButton, CENTER, settings.panelLocked and 0 or 2,
             settings.panelLocked and -3 or -5)
         shackleEnd:SetHeight(settings.panelLocked and 7 or 4)
+        if autoMode then
+            autoButton:SetColor(.66, .73, .80, 1)
+        else
+            autoButton:SetColor(1, 1, 1, 1)
+        end
         autoIcon:SetColor(.48, .90, .93, settings.autoWayshrines and 1 or .38)
         undiscoveredIcon:SetColor(.48, .90, .93, settings.autoUndiscoveredWayshrines and 1 or .38)
-        minimizeIcon:SetColor(.48, .90, .93, 1)
-        minimizeIcon:SetTextureRotation(minimized and math.pi or 0, .5, .5)
+        if settings.autoFollowGroupRally then
+            rallyPole:SetCenterColor(.36, .87, .43, 1)
+            rallyFlag:SetCenterColor(.36, .87, .43, 1)
+        else
+            rallyPole:SetCenterColor(.62, .65, .68, 1)
+            rallyFlag:SetCenterColor(.62, .65, .68, 1)
+        end
         setVisible(viewport, not minimized)
         setVisible(progress, not minimized)
         setVisible(grip, not minimized and not settings.panelLocked)

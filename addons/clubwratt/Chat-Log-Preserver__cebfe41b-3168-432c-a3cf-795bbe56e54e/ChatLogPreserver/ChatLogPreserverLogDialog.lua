@@ -150,7 +150,7 @@ function ChatLogPreserverLogDialog:CacheHistorySignature(history, maxLines)
     local count = history and #history or 0
     local lastEntry = count > 0 and history[count] or nil
     self.lastHistoryCount = count
-    self.lastHistoryMessage = lastEntry and lastEntry.message or nil
+    self.lastHistoryMessage = lastEntry and ChatLogPreserver.Utils.MessageOf(lastEntry) or nil
     self.lastHistoryCategory = lastEntry and lastEntry.category or nil
     self.lastHistoryMaxLines = maxLines
 end
@@ -161,7 +161,7 @@ function ChatLogPreserverLogDialog:HasHistoryChanged(history, maxLines)
     if self.lastHistoryCount ~= count then
         return true
     end
-    if self.lastHistoryMessage ~= (lastEntry and lastEntry.message or nil) then
+    if self.lastHistoryMessage ~= (lastEntry and ChatLogPreserver.Utils.MessageOf(lastEntry) or nil) then
         return true
     end
     if self.lastHistoryCategory ~= (lastEntry and lastEntry.category or nil) then

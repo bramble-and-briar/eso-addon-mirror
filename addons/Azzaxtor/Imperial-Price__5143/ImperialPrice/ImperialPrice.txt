@@ -1,0 +1,10 @@
+## Title: |cC9A55AImperial Price|r
+## Description: When you list an item at a guild trader, it fills in the "golden middle" price from Tamriel Trade Centre data. Command: /ipc
+## Author: ImperialPrice
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## SavedVariables: ImperialPrice_SV
+## OptionalDependsOn: TamrielTradeCentre
+
+ImperialPrice.lua

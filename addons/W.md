@@ -21,7 +21,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Wayfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Wayfinder__4678) | KanashiReinkyatto | PC / Mac | 1.2.1 |
 | [Wayshrine Blocker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Infinite_1st/Wayshrine-Blocker__4745) | Infinite_1st | PC / Mac | 1.1 |
 | [Wayshrine Tab Selector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kulturnilpferd/Wayshrine-Tab-Selector__2294) | Kulturnilpferd | PC / Mac | 1.3 |
-| [WayshrineArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/WayshrineArrow__5100) | cudddel | PC / Mac | 0.1.0 |
+| [WayshrineArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/WayshrineArrow__5100) | cudddel | PC / Mac | 0.2.1 |
 | [wd's pings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wdiscute/wd-s-pings__4000) | wdiscute | PC / Mac | 1.23 |
 | [Wealth Evaluator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Wealth-Evaluator__1559) | Rhyono | PC / Mac | 1.53 |
 | [Weapon & Spell Power Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bronson/Weapon-Spell-Power-Tracker__1444) | bronson | PC / Mac | 2.7 |
@@ -36,7 +36,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Well Eater](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/esorochinskiy/Well-Eater__3378) | esorochinskiy | PC / Mac | 1.2.0 |
 | [Werewolf Rave](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Erickson9610/Werewolf-Rave__4739) | Erickson9610 | PC / Mac | 1.3.9 |
 | [Werewolf Timer Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/maximoz/Werewolf-Timer-Bar__2911) | maximoz | PC / Mac | 2.6 |
-| [Werewolf Timer Bar Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhnxZ/Werewolf-Timer-Bar-Updated__3814) | PhnxZ | PC / Mac | 4.07 |
+| [Werewolf Timer Bar Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhnxZ/Werewolf-Timer-Bar-Updated__3814) | PhnxZ | PC / Mac | 4.08 |
 | [Werewolf Timer Icon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/maximoz/Werewolf-Timer-Icon__2912) | maximoz | PC / Mac | 2.6 |
 | [Werewolf Trackers and QOL](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Grizzly_Khan/Werewolf-Trackers-and-QOL__4698) | Grizzly_Khan | PC / Mac | 1.1.1 |
 | [WerewolfHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/im_rookie/WerewolfHelper__3832) | im_rookie | PC / Mac | 1.1 |
@@ -88,7 +88,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [World Map Wayshrines Controller](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ErianKalil/World-Map-Wayshrines-Controller__2381) | ErianKalil | PC / Mac | 1.9 |
 | [World Map Wayshrines Controller Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Simon_111/World-Map-Wayshrines-Controller-Updated__3889) | Simon_111 | PC / Mac | 1.9.1 |
 | [World of Warcraft Chat Colors](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Faustus/World-of-Warcraft-Chat-Colors__631) | Faustus | PC / Mac | 1.2.2 |
-| [WPamA (What Pledges at my Alts)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/WPamA-What-Pledges-at-my-Alts__1190) | ForgottenLight | PC / Mac | 2.6.8 |
+| [WPamA (What Pledges at my Alts)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/WPamA-What-Pledges-at-my-Alts__1190) | ForgottenLight | PC / Mac | 2.6.9 |
 | [Wretched Vitality Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Wretched-Vitality-Tracker__af0511e3-aa4e-4d26-8665-e486da04c1cd) | codeWarrior82 | Console | — |
 | [Writ Folio Inspector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/nayim/Writ-Folio-Inspector__5039) | nayim | PC / Mac | 1.0.0 |
 | [Writ Style Price](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bulton-fr/Writ-Style-Price__2818) | bulton-fr | PC / Mac | 1.0.0 |

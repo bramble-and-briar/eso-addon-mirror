@@ -30,7 +30,7 @@ function ZeraUI.RegisterSettings(A)
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.1.91",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.1.93",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
@@ -286,6 +286,7 @@ function ZeraUI.RegisterSettings(A)
                 header("Gold border"),
                 toggle("Gold loop near expiration","expiryLoop"),
                 slider("Gold loop warning (seconds)","loopSeconds",.5,10,.5),
+                slider("Gold loop after expiration (seconds)","loopAfterSeconds",0,10,.5),
                 toggle("Gold loop at stack threshold","stackLoop"),
                 slider("Gold loop stack threshold","loopStacks",1,10,1),
                 toggle("Gold loop on inactive bar","loopInactive"),
@@ -583,7 +584,7 @@ function ZeraUI.RegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.1.91  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.1.93  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 
@@ -627,7 +628,7 @@ function ZeraUI.RegisterSettings(A)
     local NEEDS={
         darkenResource={"showUnavailable"},darkenCorpse={"showUnavailable"},darkenTarget={"showUnavailable"},
         pressFlash={"animations"},expiryGlow={"animations"},expiryLoop={"animations"},
-        loopSeconds={"animations","expiryLoop"},stackLoop={"animations"},loopStacks={"animations","stackLoop"},
+        loopSeconds={"animations","expiryLoop"},loopAfterSeconds={"animations","expiryLoop"},stackLoop={"animations"},loopStacks={"animations","stackLoop"},
         togglePulse={"toggleGlow"},procPulse={"procHighlight"},
         castShowGCD={"showGCD"},castShowChannels={"showGCD"},castChannelDirection={"showGCD","castShowChannels"},castShowHardcasts={"showGCD"},
         nwWarning={"showNothingWasted"},nwWarnSeconds={"showNothingWasted","nwWarning"},
@@ -685,6 +686,7 @@ Last warning (seconds)	At or below this remaining time, skill timers use the fin
 Show decimals below (seconds)	Show tenths on ordinary skill timers at or below this threshold. 0 disables ordinary timer decimals. Passive badges always use whole seconds.	Normal yetenek sürelerinde bu eşikte ondalık gösterir. 0 normal sayaçların ondalığını kapatır. Pasif rozetleri her zaman tam saniyedir.
 Gold cast / synergy animations	Master switch for the addon's gold cast, expiry and loop effects. Disabling it removes those visual alerts.	Eklentinin altın cast, bitiş ve döngü efektleri için ana anahtardır. Kapatınca bu görsel uyarılar kaybolur.
 Gold loop warning (seconds)	Start the repeating gold border when a skill has at most this many seconds remaining.	Bir yeteneğin kalan süresi bu değere indiğinde tekrarlayan altın çerçeveyi başlatır.
+Gold loop after expiration (seconds)	Keep the repeating gold border spinning for this many seconds after a skill expires (0 turns it off immediately).	Bir yeteneğin süresi bittikten sonra tekrarlayan altın çerçevenin bu kadar saniye daha dönmeye devam etmesini sağlar (0 hemen kapatır).
 Gold loop stack threshold	Start the gold stack warning at this stack count unless the skill has its own override.	Yetenek için ayrı eşik yoksa altın stack uyarısını bu sayıda başlatır.
 Gold loop on inactive bar	Allow the repeating gold warning on the inactive weapon bar as well as the active one.	Tekrarlayan altın uyarıyı aktif çubukla birlikte pasif silah çubuğunda da gösterir.
 Show inactive ultimate	Shows the other weapon bar's ultimate meter beside the active one.	Aktif ultimate yanında diğer silah çubuğunun ultimate göstergesini de açar.

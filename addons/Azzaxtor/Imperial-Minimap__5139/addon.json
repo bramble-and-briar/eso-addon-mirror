@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Azzaxtor/Imperial-Minimap__5139",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Azzaxtor",
+  "canonical_id": "esoui:5139",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5139",
+  "deleted": false,
+  "directories": [
+    "ImperialMinimap"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5139/",
+  "fingerprint": "407363190db840c899f661db022675f6e4064676de4c26829efad617f2c4554a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18974.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5139",
+  "source_url": "https://www.esoui.com/downloads/info5139-ImperialMinimap.html",
+  "stats": {
+    "downloads": 33,
+    "favorites": 0,
+    "monthly_downloads": 26
+  },
+  "title": "Imperial Minimap",
+  "updated_at": 1796052125000,
+  "version": "1.4.2"
+}

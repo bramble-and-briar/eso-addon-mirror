@@ -1,0 +1,1 @@
+Version 1.9.50: Added a third Bandits Targetframe HP fill direction (Left edge to right) using a right-anchored statusbar. Existing modes, fonts, size, player frames and bossbar untouched.

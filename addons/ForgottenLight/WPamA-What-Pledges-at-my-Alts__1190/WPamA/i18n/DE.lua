@@ -163,6 +163,7 @@ WPamA.i18n = {
                W=28, S=true, A=GetString(SI_CUSTOMER_SERVICE_OVERVIEW)}, -- Overview
         [5] = {N=GetIcon(69,28), NC=GetIcon(69,28,true),
                W=28, S=true, A=GetString(SI_CHARGE_WEAPON_TITLE)}, -- Charge Weapon
+        [6] = {N="XP Bonus", W=71},
       },
     },
   },
@@ -188,6 +189,13 @@ WPamA.i18n = {
 --------
     [51] = {
       HdT = { [1] = GetMailListName(1), [2] = GetMailListName(2), [3] = GetMailListName(3) }
+    },
+--------
+    [53] = {
+      HdT = {
+        [1] = GetString(SI_CAMPAIGN_OVERVIEW_CATEGORY_BONUSES), -- Bonuses
+        [2] = GetString(SI_STAT_GAMEPAD_TIME_REMAINING):gsub(":", "") -- time remaining
+      },
     },
 --------
   }, -- ModeSettings

@@ -18,14 +18,17 @@
     "HomeTourFinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5136/",
-  "fingerprint": "4d7a0b3cefea0ec5413e7d2836e4c4749a3accc3b6af64a1a2c8032658a8789e",
+  "fingerprint": "e1a9b9928acca1a4cadc1ef684da0cff3d63a59aa717a157fa5637830b2d2bf4",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18941.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19028.png",
     "https://cdn-eso.mmoui.com/preview/pvw18942.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18941.png",
     "https://cdn-eso.mmoui.com/preview/pvw18943.png",
     "https://cdn-eso.mmoui.com/preview/pvw18944.png",
     "https://cdn-eso.mmoui.com/preview/pvw18945.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18946.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18946.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19025.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19027.png"
   ],
   "platform": "pc",
   "published": true,
@@ -33,11 +36,11 @@
   "source_id": "5136",
   "source_url": "https://www.esoui.com/downloads/info5136-HousersCompendium.html",
   "stats": {
-    "downloads": 21,
+    "downloads": 39,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 24
   },
   "title": "Houser's Compendium",
-  "updated_at": 1795999409000,
-  "version": "1.0.0"
+  "updated_at": 1796159158000,
+  "version": "1.1.1"
 }

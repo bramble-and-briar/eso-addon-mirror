@@ -1,0 +1,25 @@
+MY UI - RECOVERY SAFE 1.9.28 (PS5 / Konsole)
+==============================================
+
+WICHTIG: Zum sicheren Wiederherstellen nach einem Spiel-Absturz.
+
+1. Im ESO Add-on-Browser pruefen: Ist My UI installiert und AKTIVIERT?
+2. Falls My UI DEAKTIVIERT ist, erst aktivieren und mit der vorhandenen Version testen.
+3. Falls My UI fehlt oder weiter nicht laedt, vorherige Fassung durch dieses ZIP ersetzen.
+4. Nach Installation ESO vollstaendig neu starten.
+5. HUD und LAM-Einstellungen testen, aber den Verschiebemodus NICHT benutzen.
+6. Im Chat /myuidebug eingeben und Screenshot der Ausgabe schicken.
+
+Aenderungen:
+- Gleiche technische Add-on-ID MyUI, gleicher Anzeigename My UI.
+- Keine Aenderung und keine Loeschung von SATUVE_XBOX_UI_VARS SavedVariables.
+- LAM-Fix der zuletzt getesteten Version erhalten.
+- Experimenteller SXUI_FrameEditor komplett aus dem Lade-Manifest entfernt.
+- Move-Frames-Einstieg an der zentralen Stelle gesperrt, LAM-Button deaktiviert.
+- Restliches HUD und Menue unveraendert.
+
+ACHTUNG: ZIP wurde statisch und mit Lua-Syntaxtest geprueft, aber NICHT auf
+PlayStation getestet. Wenn das Add-on im Browser nicht aktiviert ist, kann auch
+kein Debugger aus diesem Add-on im Spiel laufen.
+
+Bei erneutem PS5-Absturz Add-on deaktivieren und vor weiteren Tests stoppen.

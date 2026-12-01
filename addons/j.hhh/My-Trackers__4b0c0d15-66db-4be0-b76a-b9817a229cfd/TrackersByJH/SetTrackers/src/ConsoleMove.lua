@@ -4,14 +4,18 @@ local EM = EVENT_MANAGER
 local function Target() return JHSetTrackers.ConsoleTarget end
 local function C() return WINDOW_MANAGER:GetControlByName(Target() .. "_Container") end
 local function EnsureControl()
-  local key=Target(); local c=C(); if c then return c end
+  local key=Target(); local c=C()
   local s=JHSetTrackers.Data.Sets[key]; if not s then return nil end
-  JHSetTrackers.ConsoleMove.preview = not s.enabled
-  if JHSetTrackers.ConsoleMove.preview then s.enabled=true end
   JHSetTrackers.ConsoleMove.previousShow=JHSetTrackers.UI.showIcons
-  JHSetTrackers.UI.showIcons=true
-  JHSetTrackers.UI.Draw(key)
-  c=C(); if c then c:SetHidden(false) end
+  JHSetTrackers.ConsoleMove.preview=not s.enabled
+  if not c then
+    local wasEnabled=s.enabled
+    s.enabled=true
+    JHSetTrackers.UI.Draw(key)
+    s.enabled=wasEnabled
+    c=C()
+  end
+  if c then c:SetHidden(false) end
   return c
 end
 local function Save()
@@ -25,6 +29,7 @@ local last=0
 local function Update()
   if not JHSetTrackers.ConsoleMove.active then return end
   local c=C(); if not c then return end
+  c:SetHidden(false)
   local x=GetGamepadLeftStickX and GetGamepadLeftStickX(true) or 0
   local y=GetGamepadLeftStickY and GetGamepadLeftStickY(true) or 0
   if math.abs(x)<0.18 then x=0 end; if math.abs(y)<0.18 then y=0 end
@@ -41,8 +46,9 @@ local function Stop()
   EM:UnregisterForUpdate(JHSetTrackers.name.."ConsoleMove")
   JHSetTrackers.ConsoleMove.active=false; last=0; Save()
   local s=JHSetTrackers.Data.Sets[Target()]; local c=C()
-  if JHSetTrackers.ConsoleMove.preview and s then s.enabled=false; if c then c:SetHidden(true) end end
-  JHSetTrackers.UI.showIcons=JHSetTrackers.ConsoleMove.previousShow
+  if c and s then
+    c:SetHidden(not (JHSetTrackers.UI.showIcons and (s.enabled or s.ps5HideAfterActive)))
+  end
   JHSetTrackers.ConsoleMove.preview=false
   d("[Trackers by JH] Move mode OFF - position saved")
 end

@@ -332,6 +332,16 @@ function TT.MiniTips()
     return tips
 end
 
+-- Boss fights: a fight counts as a boss fight while the game shows a boss health bar at the top
+-- of the screen (any of the boss units). sawBoss remembers it for "After a fight".
+local sawBoss = false
+local function BossUp()
+    for index = 1, MAX_BOSSES do
+        if DoesUnitExist("boss" .. index) then return true end
+    end
+    return false
+end
+
 -- The rows that show (mini box).
 local function Update()
     local sv = TT.SV()
@@ -344,10 +354,21 @@ local function Update()
             Set(line.key, text, line.color)
         end
     end
-    local hide = not sv.moving and (not sv.miniOn
-        or (sv.miniCombatOnly and not IsUnitInCombat("player") and not TT.BoxesHeld()))
+    local roleOk = not sv.miniTankOnly or TT.IsTankRole()
+    local inCombat = IsUnitInCombat("player")
+    local fightOk = inCombat or TT.BoxesHeld()
+    if sv.miniCombatOnly and sv.miniBossOnly then
+        if inCombat then
+            if BossUp() then sawBoss = true end
+            fightOk = sawBoss
+        else
+            fightOk = sawBoss and TT.BoxesHeld()
+        end
+    end
+    local hide = not sv.moving and (not sv.miniOn or not roleOk
+        or (sv.miniCombatOnly and not fightOk))
     box:SetHidden(hide)
-    closeX:SetHidden(not (sv.miniOn and sv.miniCombatOnly and TT.CloseXShown()))
+    closeX:SetHidden(not (sv.miniOn and roleOk and sv.miniCombatOnly and TT.CloseXShown()))
     -- Safety: if the lines showing don't match what the box was sized for, size it again.
     local visible = 0
     for _, row in pairs(rows) do
@@ -368,7 +389,8 @@ local function StopLoop()
     EVENT_MANAGER:UnregisterForUpdate(NAME)
 end
 
-local function OnCombat()
+local function OnCombat(_, inCombat)
+    if inCombat then sawBoss = false end
     TT.RefreshMini()
 end
 

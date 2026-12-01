@@ -35,6 +35,8 @@
 ---@field loadCount number|nil UI loads on record
 ---@field enabled ErrorCatcherEnabledRecord|nil The add-ons enabled on the UI load before
 ---@field loadOrder ErrorCatcherLoadOrder|nil The load order of the UI load before
+---@field crashes ErrorCatcherCrash[]|nil The last crashes on record, oldest first
+---@field crashCount number|nil Crashes counted, kept or not
 ---@field prioritySave boolean|nil false when "/ec save off" stopped the priority saves
 ---@field prioritySaveTrying boolean|nil Set while the priority save call is made; left set by a call that never returned
 
@@ -64,6 +66,62 @@
 ---@field reloadWall number|nil When ReloadUI was called
 ---@field savesStarted number Save data writes begun
 ---@field savesCompleted number
+---@field heapHigh number|nil Highest Lua heap reading
+---@field asks number|nil Priority save requests made
+---@field askWall number|nil When the last was made
+---@field writeWall number|nil When the last save data write began
+---@field savesAfterAsk number|nil Save data writes that began soon after a request
+---@field trail string[]|nil The last things done, oldest first ("1249 s scene gamepad_store")
+---@field controls number|nil The UI's controls at the last count
+---@field controlsFirst number|nil And at the first count of the UI load
+
+---@class ErrorCatcherCrash One crash, as the record of the UI load it ended told of it
+---@field number number Its place in the count
+---@field wall number The record's last save
+---@field character string
+---@field kind string Where that save was made: "loading" | "zone" | "before" | "reload"
+---@field where string The same in words
+---@field age number Seconds into its UI load
+---@field window number Seconds between that save and the game starting again
+---@field used number|nil Add-on pool, MB
+---@field heap number|nil Lua heap, MB
+---@field load number|nil The UI load's number
+---@field trail string[] The end of the record's trail
+
+---@class ErrorCatcherStoreVisit One visit to a merchant
+---@field kind string "store" | "fence"
+---@field name string Who the merchant is
+---@field openedAt number The game's clock
+---@field calls ErrorCatcherStoreCall[]
+---@field traced number Calls whose caller was read off the stack
+---@field sells number Sell receipts
+---@field buys number Buy receipts
+---@field pool number|nil Add-on pool at the opening, MB
+---@field heap number|nil
+---@field written boolean Its lines are written (visits per UI load are capped)
+
+---@class ErrorCatcherStore
+---@field visit ErrorCatcherStoreVisit|nil The visit under way
+---@field visits number Visits this UI load
+
+---@class ErrorCatcherControlCount A count of the UI's controls that was written
+---@field total number
+---@field age number Seconds since the UI load began
+---@field counts table<string, number> Controls by top-level window
+
+---@class ErrorCatcherControls The count of the UI's controls, under way or not
+---@field running boolean
+---@field force boolean Asked for by hand: written whatever it says
+---@field frames number Frames the count under way has taken
+---@field total number
+---@field written ErrorCatcherControlCount|nil The last count written
+---@field root any GuiRoot, while a count runs
+---@field topCount number|nil Top-level windows
+---@field next number|nil The next top-level window to count
+---@field stack any[]|nil Controls still to count under the window under way
+---@field counts table<string, number>|nil
+---@field window string|nil The top-level window under way
+---@field windowCount number|nil
 
 ---@class ErrorCatcherEnabledRecord
 ---@field character string
@@ -121,6 +179,7 @@
 
 ---@class ErrorCatcherSession
 ---@field record ErrorCatcherSessionRecord|nil This UI load's record, the table the saved variables hold
+---@field lastNote string|nil The words last put on the trail
 ---@field saveAskedAt number|nil The game's clock at the last priority save request
 ---@field saveCallFailed boolean
 ---@field saveStartedAt number|nil The game's clock when a save data write began that has not completed
@@ -174,6 +233,8 @@
 ---@field load ErrorCatcherLoad
 ---@field memory ErrorCatcherMemory
 ---@field session ErrorCatcherSession
+---@field controls ErrorCatcherControls
+---@field store ErrorCatcherStore
 ---@field wrappedBeforeLoad table<string, boolean> Followed game functions that read untrusted before this add-on hooked them
 ---@field hookersByFn table<string, string[]> Add-ons seen hooking a function, by the function's bare name
 ---@field lastDialogShow ErrorCatcherDialogShow|nil

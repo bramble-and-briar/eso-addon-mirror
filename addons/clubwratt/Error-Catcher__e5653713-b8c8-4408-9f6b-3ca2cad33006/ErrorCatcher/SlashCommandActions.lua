@@ -3,7 +3,7 @@ local SlashCommandActions = {}
 
 local Log = ErrorCatcher.LogUtils
 
-local USAGE = "/ec status | mem (memory now) | order (the load order) | scan (list every untrusted game function again) | save on|off (priority saves) | export"
+local USAGE = "/ec status | mem (memory now) | crashes (the crashes on record) | controls (count the UI's controls now) | order (the load order) | scan (list every untrusted game function again) | save on|off (priority saves) | export"
 
 local function PrintStatus()
     local state = ErrorCatcher.state
@@ -37,6 +37,12 @@ function SlashCommandActions.HandleCommand(args)
         PrintStatus()
     elseif command == "mem" or command == "memory" then
         PrintMemory()
+    elseif command == "crashes" then
+        for _, line in ipairs(ErrorCatcher.SessionActions.DescribeCrashes()) do
+            Log.Chat("%s", line)
+        end
+    elseif command == "controls" then
+        Log.Chat(ErrorCatcher.ControlActions.Begin(true) and "count started; the result is in the log" or "a count is already running, or the game gives no controls to count")
     elseif command == "order" then
         for _, line in ipairs(ErrorCatcher.LoadActions.DescribeOrder()) do
             Log.Chat("%s", line)

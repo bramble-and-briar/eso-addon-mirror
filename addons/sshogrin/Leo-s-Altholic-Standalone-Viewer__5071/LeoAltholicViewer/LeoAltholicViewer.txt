@@ -6,7 +6,7 @@
 
 ## Title: Leo's Altholic Viewer
 ## APIVersion: 101051 101052
-## Version: 1.2.2
+## Version: 1.2.3
 ## Author: |c2046e5sshogrin|r
 ## DependsOn: LeoAltholic
 ## OptionalDependsOn: ShosBuildExporter

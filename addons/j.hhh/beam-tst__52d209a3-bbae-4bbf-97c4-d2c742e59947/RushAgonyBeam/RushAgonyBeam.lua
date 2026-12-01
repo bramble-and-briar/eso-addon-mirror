@@ -22,7 +22,11 @@ local nextSettingsRefresh = 0
 local remoteSetId
 local groupActive = {}
 local lastGroupScan = 0
-local validPvPWorld = false
+local worldInactive = false
+local renderResetPending = false
+local renderRetryAt = nil
+local frameDriver
+local lastPlayerZone, lastPlayerX, lastPlayerY, lastPlayerZ
 
 local function InPvPWorld()
     if type(IsPlayerInAvAWorld) == "function" and IsPlayerInAvAWorld() then return true end
@@ -203,27 +207,45 @@ local function RefreshGroupSets()
     lastGroupScan = GetFrameTimeMilliseconds()
 end
 
-local function RefreshWorld()
-    pvp = InPvPWorld()
-    if not pvp then HideAll() end
-    for _, item in pairs(liveBeams) do
-        -- On zone switches 3D render spaces can become invalid.
-        item.tex:SetHidden(true)
-        if item.glow then item.glow:SetHidden(true) end
-        item.shown = false
+-- Rebuild the entire render hierarchy, not just its child textures.
+local function ResetRenderSpaces()
+    for tag, item in pairs(liveBeams) do
+        HideOne(tag)
+        item.win:SetHidden(true)
         item.tex:Destroy3DRenderSpace()
+        if item.glow then item.glow:Destroy3DRenderSpace() end
+        item.win:Destroy3DRenderSpace()
+        item.win:Create3DRenderSpace()
         item.tex:Create3DRenderSpace()
         item.tex:Set3DRenderSpaceOrientation(0,0,0)
         SetColor(item.tex)
         if item.glow then
-            item.glow:Destroy3DRenderSpace()
             item.glow:Create3DRenderSpace()
             item.glow:Set3DRenderSpaceOrientation(0,0,0)
             SetColor(item.glow)
         end
+        item.win:SetHidden(false)
     end
-    AB.RefreshOwnSet()
-    RefreshGroupSets()
+end
+
+local function RequestWorldRefresh()
+    renderResetPending = true
+    -- One additional reset after the engine has had time to settle.
+    renderRetryAt = nil
+    nextPvPCheck, nextSetScan, nextGroupCheck = 0, 0, 0
+    HideAll()
+end
+
+local function OnWorldActivated()
+    worldInactive = false
+    lastPlayerZone, lastPlayerX, lastPlayerY, lastPlayerZ = nil, nil, nil, nil
+    RequestWorldRefresh()
+    if frameDriver then frameDriver:SetHidden(false) end
+end
+
+local function OnWorldDeactivated()
+    worldInactive = true
+    RequestWorldRefresh()
 end
 
 local function Menu()
@@ -233,7 +255,7 @@ local function Menu()
     LAM:RegisterAddonPanel(name, {
         type="panel", name="The PURE HATE Rush of Agony Beam",
         displayName="The PURE HATE Rush of Agony Beam", author="Community console adaptation",
-        version="1.2.3", registerForRefresh=true, registerForDefaults=true,
+        version="1.2.4", registerForRefresh=true, registerForDefaults=true,
     })
     LAM:RegisterOptionControls(name, {
         {type="description",text="The PURE HATE Rush of Agony Beam\n\nPvP only: Cyrodiil, Imperial City (including the Sewers), and Battlegrounds. Your own 5-piece set bonus is detected using JH's original LibEquipmentBonus logic. Group member detection uses LibSetDetection 5.0 and requires LibGroupBroadcast on every player's console. Without LibGroupBroadcast, other players' beams cannot be displayed."},
@@ -269,18 +291,43 @@ local function Menu()
 end
 
 local function OnFrame()
+    if worldInactive then return end
     local now = GetFrameTimeMilliseconds()
     if now >= nextPvPCheck then
         nextPvPCheck = now + 250
         local current = InPvPWorld()
         if pvp ~= current then
             pvp = current
-            if not pvp then HideAll() end
+            if not pvp then HideAll() else RequestWorldRefresh() end
         end
     end
     if not pvp or not AB.sv or not AB.sv.enabled then
         HideAll()
         return
+    end
+    -- Same-zone transit can move the player without EVENT_ZONE_CHANGED.
+    local zone, x, y, z = GetUnitRawWorldPosition("player")
+    if not zone or zone == 0 or not x or not y or not z
+        or (x == 0 and y == 0 and z == 0) then
+        HideAll()
+        renderResetPending = true
+        renderRetryAt = nil
+        return
+    end
+    if lastPlayerX then
+        local dx, dy, dz = x-lastPlayerX, y-lastPlayerY, z-lastPlayerZ
+        if zone ~= lastPlayerZone or dx*dx + dy*dy + dz*dz > 20000*20000 then
+            RequestWorldRefresh()
+        end
+    end
+    lastPlayerZone, lastPlayerX, lastPlayerY, lastPlayerZ = zone, x, y, z
+    if renderResetPending then
+        ResetRenderSpaces()
+        renderResetPending = false
+        renderRetryAt = now + 750
+    elseif renderRetryAt and now >= renderRetryAt then
+        ResetRenderSpaces()
+        renderRetryAt = nil
     end
     if now >= nextSetScan then
         nextSetScan = now + 1000
@@ -330,24 +377,27 @@ local function OnLoaded(_,addonName)
         LibSetDetection.RegisterEvent(C.event_data_update,NAME.."GroupRefresh",
             function() RefreshGroupSets() end,C.unit_type_group)
     end
-    EVENT_MANAGER:RegisterForEvent(NAME.."Activate", EVENT_PLAYER_ACTIVATED, function() RefreshWorld() end)
+    EVENT_MANAGER:RegisterForEvent(NAME.."Activate", EVENT_PLAYER_ACTIVATED, OnWorldActivated)
+    if EVENT_PLAYER_DEACTIVATED then
+        EVENT_MANAGER:RegisterForEvent(NAME.."Deactivate", EVENT_PLAYER_DEACTIVATED, OnWorldDeactivated)
+    end
     if EVENT_LINKED_WORLD_POSITION_CHANGED then
         EVENT_MANAGER:RegisterForEvent(NAME.."Location",EVENT_LINKED_WORLD_POSITION_CHANGED,
-            function() zo_callLater(RefreshWorld,200) end)
+            RequestWorldRefresh)
     end
     if EVENT_ZONE_CHANGED then
         EVENT_MANAGER:RegisterForEvent(NAME.."Zone",EVENT_ZONE_CHANGED,
-            function() zo_callLater(RefreshWorld,200) end)
+            RequestWorldRefresh)
     end
     if EVENT_GROUP_UPDATE then
         EVENT_MANAGER:RegisterForEvent(NAME.."Group",EVENT_GROUP_UPDATE,RefreshGroupSets)
     end
     -- 3D origin is updated every rendered frame, NOT on a delayed 100ms timer.
-    local driver=WINDOW_MANAGER:CreateTopLevelWindow("RushAgonyBeamFrameDriver")
-    driver:SetHidden(false)
-    driver:SetDimensions(1,1)
-    driver:SetHandler("OnUpdate",OnFrame)
-    RefreshWorld()
+    frameDriver=WINDOW_MANAGER:CreateTopLevelWindow("RushAgonyBeamFrameDriver")
+    frameDriver:SetHidden(false)
+    frameDriver:SetDimensions(1,1)
+    frameDriver:SetHandler("OnUpdate",OnFrame)
+    OnWorldActivated()
     if not LibGroupBroadcast and CHAT_SYSTEM then
         CHAT_SYSTEM:AddMessage("[Rush Agony Beam] LibSetDetection is included. LibGroupBroadcast is also required to display beams on other players.")
     end

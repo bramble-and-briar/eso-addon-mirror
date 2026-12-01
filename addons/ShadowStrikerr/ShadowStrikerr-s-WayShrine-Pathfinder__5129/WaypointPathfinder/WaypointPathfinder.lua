@@ -10,6 +10,8 @@ local status = "Waiting for player"
 local settings
 local mapTooltipsRegistered
 local hoveredWayshrine
+local sharedRally, memberRally, observedRally, pendingPartyRally
+local explicitPlacement, pendingRallySelection
 local trailColors = {
     near = { 1, 219 / 255, 112 / 255 },
     middle = { 1, 149 / 255, 78 / 255 },
@@ -135,6 +137,23 @@ local function updateWaypointOutline(show)
     waypointOutline:SetHidden(false)
 end
 
+local function wayshrineOnMap(node)
+    if not node or (GetFastTravelNodeHouseId(node) or 0) ~= 0 then return end
+    local known, label, u, v, _, _, kind, shown, locked = GetFastTravelNodeInfo(node)
+    if known and (kind ~= POI_TYPE_WAYSHRINE or locked) then return end
+    if not shown or not inside(u, v) or kind ~= POI_TYPE_WAYSHRINE then
+        local zone, poi = GetFastTravelNodePOIIndicies(node)
+        if not (zone and zone > 0 and poi and poi > 0 and GetPOIMapInfo) then return end
+        if kind ~= POI_TYPE_WAYSHRINE and GetPOIType(zone, poi) ~= POI_TYPE_WAYSHRINE then return end
+        local poiU, poiV, _, _, onMap = GetPOIMapInfo(zone, poi)
+        u, v, shown = poiU, poiV, onMap
+    end
+    if shown and inside(u, v) and label and label ~= "" then
+        return { map = GetCurrentMapId(), u = u, v = v, node = node,
+            name = zo_strformat(SI_TOOLTIP_UNIT_NAME, label) }
+    end
+end
+
 local function wayshrineNodeFromPin(pin)
     if pin:IsFastTravelWayShrine() then
         local node = pin:GetFastTravelNodeIndex()
@@ -145,6 +164,21 @@ local function wayshrineNodeFromPin(pin)
             local nodeZone, nodePOI = GetFastTravelNodePOIIndicies(node)
             if nodeZone == zone and nodePOI == poi then return node end
         end
+    end
+    if Destinations and pin.GetPinTypeAndTag then
+        local _, tag = pin:GetPinTypeAndTag()
+        if type(tag) ~= "table" or not tag.newFormat or tag.destinationsPinType ~= 33
+            or not tag.objectiveName or tag.objectiveName == "" then return end
+        local match
+        for node = 1, GetNumFastTravelNodes() do
+            local _, label = GetFastTravelNodeInfo(node)
+            if label and zo_strformat(SI_WORLD_MAP_LOCATION_NAME, label) == tag.objectiveName
+                and wayshrineOnMap(node) then
+                if match then return end
+                match = node
+            end
+        end
+        return match
     end
 end
 
@@ -169,21 +203,17 @@ hoveredWayshrine = function()
     return node
 end
 
-function addon.TargetHoveredWayshrine()
-    local node, ambiguous = hoveredWayshrine()
-    if ambiguous then d("[WayShrine Pathfinder] Wayshrines overlap here. Zoom in and try again.") end
-    if not node then return end
-    local _, _, u, v, _, _, kind, shown = GetFastTravelNodeInfo(node)
-    if shown and kind == POI_TYPE_WAYSHRINE and inside(u, v) then
-        PingMap(MAP_PIN_TYPE_PLAYER_WAYPOINT, MAP_TYPE_LOCATION_CENTERED, u, v)
-    end
-end
-
 local function readPlacedWayshrine(u, v)
     if not inside(u, v) then return end
     local node = hoveredWayshrine()
     if not node then return end
-    local mouseU, mouseV = NormalizeMousePositionToControl(ZO_WorldMapContainer)
+    local mouseU, mouseV
+    if NormalizePreferredMousePositionToMap then
+        mouseU, mouseV = NormalizePreferredMousePositionToMap()
+    else
+        mouseU, mouseV = NormalizeMousePositionToControl(ZO_WorldMapContainer)
+    end
+    if not inside(mouseU, mouseV) then return end
     local dx = (u - mouseU) * ZO_WorldMapContainer:GetWidth()
     local dy = (v - mouseV) * ZO_WorldMapContainer:GetHeight()
     if dx * dx + dy * dy > 12 ^ 2 then return end
@@ -233,6 +263,156 @@ end
 local function resetTarget()
     target, arrived = nil, nil
     clearRoute()
+end
+
+local function grouped()
+    return IsUnitGrouped and IsUnitGrouped("player")
+end
+
+local function canShare()
+    return grouped() and IsUnitGroupLeader("player")
+end
+
+local function matchingRally(rally, u, v)
+    return rally and inside(u, v) and (rally.u - u)^2 + (rally.v - v)^2 <= .00015^2
+end
+
+local function clearSharedRally()
+    pendingRallySelection = nil
+    local marker = sharedRally
+    sharedRally, pendingPartyRally = nil, nil
+    if marker and canShare() and RemoveRallyPoint and marker.map == GetCurrentMapId()
+        and matchingRally(marker, GetMapRallyPoint()) then
+        RemoveRallyPoint()
+    end
+end
+
+local function draftPartyRally()
+    local message = pendingPartyRally
+    pendingPartyRally = nil
+    if not message or not active or not settings.announceRallyInPartyChat or not canShare() then return end
+    local chat = ZO_GetChatSystem and ZO_GetChatSystem()
+    if not (StartChatInput and CHAT_CHANNEL_PARTY and chat and chat.IsTextEntryOpen) then return end
+    if chat:IsTextEntryOpen() then
+        d("[WayShrine Pathfinder] Party announcement skipped. A chat draft is already open.")
+        return
+    end
+    StartChatInput(message, CHAT_CHANNEL_PARTY)
+end
+
+local function shareWayshrine(shrine)
+    if not canShare() or not MAP_PIN_TYPE_RALLY_POINT or not GetMapRallyPoint then return end
+    if sharedRally and sharedRally.map == shrine.map and sharedRally.node == shrine.node
+        and matchingRally(sharedRally, GetMapRallyPoint()) then
+        addon.UseAutoWayshrines()
+        return
+    end
+    sharedRally = shrine
+    pendingPartyRally = nil
+    PingMap(MAP_PIN_TYPE_RALLY_POINT, MAP_TYPE_LOCATION_CENTERED, shrine.u, shrine.v)
+    if settings.announceRallyInPartyChat then
+        pendingPartyRally = "[WayShrine Pathfinder] Group rally point set for " .. shrine.name .. "."
+        if not ZO_WorldMap_IsWorldMapShowing() then draftPartyRally() end
+    end
+end
+
+local function queueWayshrineRally(shrine)
+    pendingRallySelection = shrine
+    local function send()
+        if pendingRallySelection ~= shrine then return end
+        pendingRallySelection = nil
+        if active and GetCurrentMapId() == shrine.map then shareWayshrine(shrine) end
+    end
+    if zo_callLater then zo_callLater(send, 0) else send() end
+end
+
+local function selectWayshrine(node, share)
+    local shrine = wayshrineOnMap(node)
+    if not shrine then return end
+    explicitPlacement = { shrine = shrine, share = share }
+    PingMap(MAP_PIN_TYPE_PLAYER_WAYPOINT, MAP_TYPE_LOCATION_CENTERED, shrine.u, shrine.v)
+end
+
+function addon.TargetHoveredWayshrine()
+    local node, ambiguous = hoveredWayshrine()
+    if ambiguous then d("[WayShrine Pathfinder] Wayshrines overlap here. Zoom in and try again.") end
+    if node then selectWayshrine(node, settings.autoFollowGroupRally) end
+end
+
+local function registerRallyMenu()
+    local handlers = ZO_MapPin.PIN_CLICK_HANDLERS
+    local right = handlers and handlers[MOUSE_BUTTON_INDEX_RIGHT]
+    if not right then return end
+    local function eligible(pin)
+        local node = wayshrineNodeFromPin(pin)
+        return node and wayshrineOnMap(node)
+    end
+    for _, pinType in ipairs({ MAP_PIN_TYPE_FAST_TRAVEL_WAYSHRINE, MAP_PIN_TYPE_FAST_TRAVEL_WAYSHRINE_CURRENT_LOC,
+        MAP_PIN_TYPE_POI_SEEN, MAP_PIN_TYPE_POI_COMPLETE }) do
+        local actions = {}
+        for _, action in ipairs(right[pinType] or {}) do actions[#actions + 1] = action end
+        actions[#actions + 1] = {
+            name = "Follow wayshrine privately", show = eligible,
+            callback = function(pin) selectWayshrine(wayshrineNodeFromPin(pin), false) end,
+        }
+        actions[#actions + 1] = {
+            name = "Rally group here", show = function(pin) return canShare() and eligible(pin) end,
+            callback = function(pin) if canShare() then selectWayshrine(wayshrineNodeFromPin(pin), true) end end,
+        }
+        right[pinType] = actions
+    end
+end
+
+local function readMemberRallyPosition()
+    local u, v = GetMapRallyPoint()
+    if inside(u, v) then return u, v end
+    local pin = ZO_WorldMap_GetPinManager():FindPin("pings", MAP_PIN_TYPE_RALLY_POINT)
+    if pin and pin.GetNormalizedPosition then return pin:GetNormalizedPosition() end
+end
+
+local function matchMemberWayshrine(node, u, v)
+    local shrine = wayshrineOnMap(node)
+    if shrine and (shrine.u - u)^2 + (shrine.v - v)^2 <= .0005^2 then return shrine end
+
+    -- The leader may have rallied to the POI pin while the recipient sees
+    -- the fast-travel pin. Check both positions without changing what we send.
+    if not GetPOIMapInfo or (GetFastTravelNodeHouseId(node) or 0) ~= 0 then return end
+    local _, label, _, _, _, _, kind = GetFastTravelNodeInfo(node)
+    local zone, poi = GetFastTravelNodePOIIndicies(node)
+    if not (label and label ~= "" and zone and zone > 0 and poi and poi > 0) then return end
+    if kind ~= POI_TYPE_WAYSHRINE and GetPOIType(zone, poi) ~= POI_TYPE_WAYSHRINE then return end
+    local poiU, poiV, _, _, onMap = GetPOIMapInfo(zone, poi)
+    if onMap and inside(poiU, poiV) and (poiU - u)^2 + (poiV - v)^2 <= .0005^2 then
+        return { map = GetCurrentMapId(), u = poiU, v = poiV, node = node,
+            name = zo_strformat(SI_TOOLTIP_UNIT_NAME, label) }
+    end
+end
+
+local function updateGroupRally(map)
+    if not settings.autoFollowGroupRally or not grouped() or canShare() then
+        memberRally, observedRally = nil, nil
+        return
+    end
+    if settings.collapsed or settings.paused or not GetMapRallyPoint then return end
+    local u, v = readMemberRallyPosition()
+    if not inside(u, v) then
+        if memberRally and memberRally.map == map then memberRally = nil end
+        observedRally = nil
+        return
+    end
+    if observedRally and observedRally.map == map and observedRally.u == u and observedRally.v == v then return end
+    observedRally = { map = map, u = u, v = v }
+    memberRally = nil
+    for node = 1, GetNumFastTravelNodes() do
+        local shrine = matchMemberWayshrine(node, u, v)
+        if shrine then
+            if memberRally then
+                memberRally = nil
+                return
+            end
+            memberRally = shrine
+        end
+    end
 end
 
 local function readPlayer()
@@ -295,7 +475,7 @@ local function getWayshrineName(player, waypoint)
     return match, node
 end
 
-local function display(message, distance, trails, player, seconds, autoMode)
+local function display(message, distance, trails, player, seconds, autoMode, destinationName)
     status = message
     addon.DrawGround(settings.groundTrail and trails or nil, settings)
     if trails and settings.groundTrail then
@@ -303,7 +483,7 @@ local function display(message, distance, trails, player, seconds, autoMode)
     else
         addon.HideMinimapTrail()
     end
-    addon.DrawPanel(settings, message, distance, distance and target and target.name, autoMode, trails)
+    addon.DrawPanel(settings, message, distance, destinationName or (distance and target and target.name), autoMode, trails)
 end
 
 local function showAutomaticWayshrines(player, seconds)
@@ -416,11 +596,14 @@ local function update()
         end
     end
 
-    if placementMap and placementMap ~= player.map then
+    updateGroupRally(player.map)
+    local rally = memberRally and memberRally.map == player.map and memberRally
+    if placementMap and placementMap ~= player.map and not rally then
         resetTarget()
         return display("Waypoint is on another map")
     end
     local u, v = GetMapPlayerWaypoint()
+    if rally then u, v = rally.u, rally.v end
     if not inside(u, v) then
         if placedWayshrine and placedWayshrine.map == player.map then rememberWayshrine(nil) end
         resetTarget()
@@ -429,7 +612,7 @@ local function update()
         end
         return display(u == 0 and v == 0 and "No waypoint on this map" or "Waypoint coordinates unavailable")
     end
-    if placedWayshrine and placedWayshrine.map == player.map and (math.abs(u - placedWayshrine.u) > .00001
+    if not rally and placedWayshrine and placedWayshrine.map == player.map and (math.abs(u - placedWayshrine.u) > .00001
         or math.abs(v - placedWayshrine.v) > .00001) then
         rememberWayshrine(nil)
     end
@@ -440,12 +623,18 @@ local function update()
     end
 
     local resolved = resolve(player, u, v)
+    if not resolved and rally and GetMapType() == MAPTYPE_ZONE and GetNormalizedWorldPosition then
+        resolved = resolveProjection(player, u, v, GetNormalizedWorldPosition)
+    end
     if not resolved then
         clearRoute()
+        if rally then return display("Rally coordinates unavailable", nil, nil, nil, nil, nil, rally.name) end
         return display("Waypoint coordinates unavailable")
     end
     if not target then
-        if placedWayshrine and placedWayshrine.map == player.map then
+        if rally then
+            resolved.name, resolved.wayshrineNode = rally.name, rally.node
+        elseif placedWayshrine and placedWayshrine.map == player.map then
             resolved.name, resolved.wayshrineNode = placedWayshrine.name, placedWayshrine.node
         else
             resolved.name, resolved.wayshrineNode = getWayshrineName(player, resolved)
@@ -488,6 +677,13 @@ function addon.SetMinimapTrail(enabled)
 end
 
 function addon.UseAutoWayshrines()
+    clearSharedRally()
+    if memberRally then
+        memberRally = nil
+        resetTarget()
+        addon.Refresh()
+        return
+    end
     if not settings.autoWayshrines and not settings.autoUndiscoveredWayshrines then
         settings.autoWayshrines = true
     end
@@ -505,7 +701,10 @@ end
 
 function addon.SetCollapsed(collapsed)
     settings.collapsed = collapsed
-    if not collapsed then settings.paused = false end
+    if not collapsed then
+        settings.paused, settings.panelMinimized = false, false
+        settings.showPanel = true
+    end
     addon.Refresh()
 end
 
@@ -560,6 +759,8 @@ local function onLoaded(_, loaded)
         panelTextSize = 18, panelLocked = false, panelMinimized = false,
         panelFrame = true, panelOpacity = 94, distanceUnits = "imperial",
         groundBrightness = 0, groundOpacity = 100,
+        autoFollowGroupRally = true, announceRallyInPartyChat = true, pausedIconAlignment = "Right",
+        hideCollapsedInCombat = false,
         groundColors = trailColors,
     })
     addon.settings = settings
@@ -573,13 +774,32 @@ local function onLoaded(_, loaded)
         end
     end
     addon.RegisterSettings()
+    local function onMapSceneStateChange(_, state)
+        if state == SCENE_HIDDEN then draftPartyRally() end
+    end
+    WORLD_MAP_SCENE:RegisterCallback("StateChange", onMapSceneStateChange)
+    GAMEPAD_WORLD_MAP_SCENE:RegisterCallback("StateChange", onMapSceneStateChange)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_MAP_PING, function(_, change, pinType, _, u, v, localOwner)
         if pinType ~= MAP_PIN_TYPE_PLAYER_WAYPOINT or not localOwner then return end
+        pendingRallySelection = nil
+        if change == PING_EVENT_REMOVED and sharedRally and placedWayshrine
+            and sharedRally.node == placedWayshrine.node then clearSharedRally() end
         placementMap = change == PING_EVENT_ADDED and ZO_WorldMap_IsWorldMapShowing() and GetCurrentMapId() or nil
-        rememberWayshrine(placementMap and readPlacedWayshrine(u, v) or nil)
+        local selection = change == PING_EVENT_ADDED and explicitPlacement
+        if change == PING_EVENT_ADDED then explicitPlacement = nil end
+        if selection and (selection.shrine.map ~= placementMap or not matchingRally(selection.shrine, u, v)) then
+            selection = nil
+        end
+        local shrine = placementMap and (selection and selection.shrine or readPlacedWayshrine(u, v))
+        rememberWayshrine(shrine)
+        memberRally = nil
         resetTarget()
         addon.HideGround()
         addon.HideMinimapTrail()
+        if shrine and ((selection and selection.share) or (not selection and settings.autoFollowGroupRally)) then
+            local exact = wayshrineOnMap(shrine.node)
+            if exact then queueWayshrineRally(exact) end
+        end
     end)
     CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
         autoMap = nil
@@ -590,6 +810,7 @@ local function onLoaded(_, loaded)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function()
         if not mapTooltipsRegistered then
             registerMapTooltips()
+            registerRallyMenu()
             mapTooltipsRegistered = true
         end
         active = true
@@ -600,6 +821,7 @@ local function onLoaded(_, loaded)
     end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEACTIVATED, function()
         active = false
+        pendingPartyRally, memberRally, observedRally, pendingRallySelection = nil, nil, nil, nil
         EVENT_MANAGER:UnregisterForUpdate(name)
         update()
     end)

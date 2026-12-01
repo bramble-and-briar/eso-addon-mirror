@@ -1,0 +1,6 @@
+MyUI 1.9.49 – Bandits target HP fill direction
+- New TargetHealthFillMode dropdown in Bandits Target Frame settings.
+- Mode 1: both outer edges shrink toward center.
+- Mode 2 (default): right edge shrinks toward left as HP decreases.
+- HP text remains left, percentage remains right, target font scaling and height unchanged.
+- No changes to the native ESO target frame or Alternative Bossbar positioning.

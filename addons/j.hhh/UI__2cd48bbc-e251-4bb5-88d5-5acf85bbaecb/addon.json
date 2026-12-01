@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j.hhh/UI__2cd48bbc-e251-4bb5-88d5-5acf85bbaecb",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j.hhh",
+  "canonical_id": "bethesda:2cd48bbc-e251-4bb5-88d5-5acf85bbaecb",
+  "content_id": "2cd48bbc-e251-4bb5-88d5-5acf85bbaecb",
+  "deleted": false,
+  "fingerprint": "9bce89237387f4f69410a329a45dba8145bc75b3a830417da1660a2aa9b3a31f",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "2cd48bbc-e251-4bb5-88d5-5acf85bbaecb",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/2cd48bbc-e251-4bb5-88d5-5acf85bbaecb",
+  "title": "UI"
+}

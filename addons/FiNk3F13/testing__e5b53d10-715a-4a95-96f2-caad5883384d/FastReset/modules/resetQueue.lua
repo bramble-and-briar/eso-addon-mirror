@@ -10,15 +10,33 @@ local function inside()
         or (IsPlayerInRaidStagingArea and IsPlayerInRaidStagingArea())
 end
 local function stop(ok,message)
+    Q.lastMessage=message
     state=nil
     EVENT_MANAGER:UnregisterForUpdate('FastResetDifficulty')
     EVENT_MANAGER:UnregisterForUpdate('FastResetExitWatchdog')
     Q.ready=ok
+    if FastReset.Share.RESETREADY then
+        FastReset.Share.RESETREADY.VALUE=ok and 1 or 0
+        if ok and FastReset.savedVariables.enabled and IsUnitGroupLeader('player') and IsUnitGrouped('player') then
+            FastReset.Leader.StartSharingData()
+        end
+    end
     if message then d('[FastReset] '..message) end
+end
+local function waitFor(reason)
+    if state.waitReason~=reason then
+        state.waitReason=reason
+        FastReset.debug('Reset wartet: '..reason)
+    end
+end
+function Q.GetStatus()
+    if state then return state.phase,state.waitReason or '' end
+    return Q.ready and 'abgeschlossen' or (Q.ready==false and 'nicht abgeschlossen' or 'nicht gestartet'),Q.lastMessage or ''
 end
 function Q.Prepare()
     if state then return end
     Q.ready=false
+    FastReset.Share.RESETREADY.VALUE=0
     state={phase='leaving',original=IsGroupUsingVeteranDifficulty(),started=now(),expires=now()+60000}
     Q.originalDifficulty=state.original
     lastObserved=state.original
@@ -54,13 +72,15 @@ function Q.CancelForGroupChange()
 end
 local function requestDifficulty(value)
     expectedChange={value=value,expires=now()+5000}
+    FastReset.debug('Reset fordert Schwierigkeit '..(value and 'Veteran' or 'Normal')..' an.')
     SetVeteranDifficulty(value)
 end
 
 function Q.OnDifficultyChanged()
     if not FastReset.savedVariables.enabled or not IsUnitGrouped('player') or not IsUnitGroupLeader('player') then return end
     local current=IsGroupUsingVeteranDifficulty()
-    if expectedChange and current==expectedChange.value and now()<=expectedChange.expires then
+    local automaticPhase=state and (state.phase=='flipping' or state.phase=='restoring')
+    if expectedChange and current==expectedChange.value and (automaticPhase or now()<=expectedChange.expires) then
         lastObserved=current
         return
     end
@@ -80,6 +100,8 @@ function Q.OnDifficultyChanged()
     end
     state={phase='manual',original=original,settleAt=now()+2000,expires=now()+30000}
     Q.ready=false
+    FastReset.Share.RESETREADY.VALUE=0
+    FastReset.Share:TransmitData(true)
     d('[FastReset] Zusaetzlicher Schwierigkeitswechsel erkannt. Automatisches Umschalten pausiert; bitte urspruengliche Schwierigkeit wieder einstellen.')
     EVENT_MANAGER:RegisterForUpdate('FastResetDifficulty',250,function()
         if not state then return end
@@ -112,15 +134,29 @@ function Q.Start()
         if not IsUnitGroupLeader('player') or not IsUnitGrouped('player') then
             stop(false,'Lead/Gruppe geaendert. Schwierigkeit vor dem naechsten Versuch pruefen.'); return
         end
-        if now()>state.expires then stop(false,'Reset nicht bestaetigt. Schwierigkeit und Instanz bitte manuell pruefen.'); return end
+        if now()>state.expires then stop(false,'Reset nicht bestaetigt: '..(state.waitReason or state.phase)..'. Schwierigkeit und Instanz bitte pruefen.'); return end
         local current=IsGroupUsingVeteranDifficulty()
         if state.phase=='waiting' then
-            if inside() or IsAnyGroupMemberInDungeon() or IsUnitInCombat('player') then return end
-            if IsGroupModificationAvailable and not IsGroupModificationAvailable() then return end
+            if inside() then waitFor('Leader noch in Instanz/Stagingbereich'); return end
+            if IsAnyGroupMemberInDungeon() then waitFor('ESO meldet noch ein Gruppenmitglied in einer Instanz'); return end
+            if IsUnitInCombat('player') then waitFor('Leader noch im Kampf'); return end
+            if CanPlayerChangeGroupDifficulty then
+                local allowed,reason=CanPlayerChangeGroupDifficulty()
+                if not allowed then
+                    local text=reason~=nil and GetString('SI_GROUPDIFFICULTYCHANGEREASON',reason) or 'kein Sperrgrund geliefert'
+                    waitFor('ESO-Sperre: '..tostring(text)); return
+                end
+            end
+            state.waitReason=nil
             state.phase='flipping'; state.restoreAt=now()+1000; state.expires=now()+12000
             requestDifficulty(not state.original)
         elseif state.phase=='flipping' then
-            if current~=state.original then state.sawChange=true end
+            if current~=state.original then
+                state.sawChange=true
+                lastObserved=current
+            end
+            -- Do not overwrite an unacknowledged flip on a slow server.
+            if not state.sawChange then return end
             if now()<state.restoreAt then return end
             state.phase='restoring'; state.retryAt=now()+2000
             requestDifficulty(state.original)

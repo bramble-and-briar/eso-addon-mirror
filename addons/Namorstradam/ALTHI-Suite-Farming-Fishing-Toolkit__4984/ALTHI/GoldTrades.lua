@@ -1,3 +1,4 @@
+-- pcall boundaries isolate optional LibHistoire callbacks/processors; failed jobs remain incomplete.
 -- Account-level sales are independent of cash collection and character wallets.
 local A=ALTHarvestItems
 local function stamp() return GetTimeStamp and GetTimeStamp() or 0 end
@@ -136,17 +137,15 @@ function A:Initialize()
         local authoritative=event~=EVENT_PLAYER_ACTIVATED
         EVENT_MANAGER:RegisterForEvent('ALTHIGoldPost',event,function() self:GoldInvalidateInbox(authoritative) end)
     end
-    if EVENT_MAIL_WITH_ATTACHMENTS_AVAILABLE then
-        EVENT_MANAGER:RegisterForEvent('ALTHIGoldPost',EVENT_MAIL_WITH_ATTACHMENTS_AVAILABLE,function(_,hasAttachments)
-            self.goldPostAttachments=hasAttachments==true; self.goldPostAttachmentsAt=hasAttachments and self.Now() or nil
-            self:GoldInvalidateInbox()
+    EVENT_MANAGER:RegisterForEvent('ALTHIGoldPost',EVENT_MAIL_WITH_ATTACHMENTS_AVAILABLE,function(_,hasAttachments)
+        self.goldPostAttachments=hasAttachments==true; self.goldPostAttachmentsAt=hasAttachments and self.Now() or nil
+        self:GoldInvalidateInbox()
+        EVENT_MANAGER:UnregisterForUpdate('ALTHIGoldPostHintExpiry')
+        if hasAttachments then EVENT_MANAGER:RegisterForUpdate('ALTHIGoldPostHintExpiry',10000,function()
             EVENT_MANAGER:UnregisterForUpdate('ALTHIGoldPostHintExpiry')
-            if hasAttachments then EVENT_MANAGER:RegisterForUpdate('ALTHIGoldPostHintExpiry',10000,function()
-                EVENT_MANAGER:UnregisterForUpdate('ALTHIGoldPostHintExpiry')
-                self.goldPostAttachments=nil; self.goldPostAttachmentsAt=nil; self:GoldInvalidateInbox()
-            end) end
-        end)
-    end
+            self.goldPostAttachments=nil; self.goldPostAttachmentsAt=nil; self:GoldInvalidateInbox()
+        end) end
+    end)
     EVENT_MANAGER:RegisterForEvent('ALTHIGoldTrades',EVENT_PLAYER_DEACTIVATED,function()
         self:GoldStopTrades(); self.goldPostAt=nil; self.goldPostMoney=nil; self.goldPostHeaders=nil
         self.goldPostAttachments=nil; self.goldPostAttachmentsAt=nil; self.goldPostReconcile=nil

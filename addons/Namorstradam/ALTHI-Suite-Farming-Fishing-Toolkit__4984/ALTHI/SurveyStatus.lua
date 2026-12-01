@@ -58,6 +58,7 @@ local draw=A.DrawSurveyList
 function A:DrawSurveyList()
     if self.surveyDrawing then return end -- Native dimension resolution may re-enter OnRect callbacks.
     self.surveyDrawing=true
+    -- Always clear the reentry lock, then propagate the original draw error.
     local ok,err=pcall(draw,self); self.surveyDrawing=nil
     if not ok then error(err,0) end
     if self.surveyWindow.key=='selected' then self.surveyWindow.title:SetText(self:GoldText(self:T('SURVEY_OVERVIEW'))) end

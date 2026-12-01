@@ -17,7 +17,8 @@
 ---@field LogDialog? ChatLogPreserverLogDialog
 
 ---@class ChatLogPreserverSavedMessage
----@field message string
+---@field message string|nil the chat line, when it is short enough to save as one string
+---@field parts string[]|nil the chat line in pieces, when it is not (ChatLogPreserverUtils.MessageOf joins them)
 ---@field category number
 
 ---@class ChatLogPreserverSettingsData
@@ -41,6 +42,11 @@
 ---@class ChatLogPreserverUtils
 ---@field BuildHistoryText fun(history: ChatLogPreserverSavedMessage[]|nil, maxLines: number|nil, newestFirst: boolean|nil): string
 ---@field TrimHistory fun(history: ChatLogPreserverSavedMessage[]|nil, maxEntries: number)
+---@field MAX_SAVED_STRING_BYTES number
+---@field Pieces fun(text: string, maxBytes: number): string[]
+---@field SavedEntry fun(message: string, category: number): ChatLogPreserverSavedMessage
+---@field MessageOf fun(entry: ChatLogPreserverSavedMessage): string
+---@field LongLineNote fun(message: string, pieces: number): string
 
 ---@class ChatLogPreserverActions
 ---@field OnAddonLoaded fun()

@@ -112,6 +112,8 @@ local function Tick()
     if reason then
         Write(reason, sample)
     end
+    -- Asked with every reading, line or not; the request limits itself to one a minute.
+    SessionActions.RequestSave()
 end
 
 ---The game's low memory notice arrives as a Lua error without a trace.

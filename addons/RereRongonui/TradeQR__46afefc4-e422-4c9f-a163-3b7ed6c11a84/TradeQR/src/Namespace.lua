@@ -25,9 +25,18 @@ TradeQR = {
         seenRetentionSeconds = 30 * 24 * 60 * 60,
         -- "Later" button: how long the screen stays quiet.
         snoozeSeconds = 15 * 60,
+        -- The screen opens by itself only after the character has been still (and not busy) this long.
+        idleSecondsBeforeAutoShow = 5,
+        -- The screen ignores every button for this long after opening, so a button pressed for the game
+        -- right when it appears does nothing (and the player has time to notice it).
+        inputLockSeconds = 3,
+        -- How many records marked as done are kept for "/tradeqr ripristina".
+        recentlyDoneMax = 30,
 
         pendingSales = {},
         seenEventIds = {},
+        -- Last records marked as done, newest last (for "/tradeqr ripristina").
+        recentlyDone = {},
         -- Last sequence number used to build listing ids.
         listingSequence = 0,
     },
@@ -35,5 +44,9 @@ TradeQR = {
     pollIntervalMs = 5 * 60 * 1000,
     -- An unfinished (queued) history request is recreated only after this long.
     maxRequestAgeSeconds = 30 * 60,
-    autoShowCheckIntervalMs = 15 * 1000,
+    autoShowCheckIntervalMs = 1000,
+    -- How often the activity tracker samples movement, mount, combat, interactions.
+    activityCheckIntervalMs = 500,
+    -- How often the locked screen refreshes its countdown.
+    inputLockTickMs = 200,
 }

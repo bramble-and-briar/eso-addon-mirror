@@ -78,18 +78,29 @@ function ScanUtils.SortedUnique(names)
     return unique
 end
 
----A short fingerprint of the lines, to tell one UI load's result from the last.
----@param lines string[]
----@return string
-function ScanUtils.Digest(lines)
-    local hash = 5381
-    for _, line in ipairs(lines) do
-        for index = 1, #line do
-            hash = (hash * 33 + string.byte(line, index)) % 2147483647
-        end
-        hash = (hash * 33 + 10) % 2147483647
+---The names one list has and the other has not. An entry that is no name is passed over.
+---@param previous any A list of names; anything else reads as none
+---@param current string[]
+---@return string[] came In current, not in previous; sorted
+---@return string[] went In previous, not in current; sorted
+function ScanUtils.Diff(previous, current)
+    local was, is = {}, {}
+    for _, name in ipairs(type(previous) == "table" and previous or {}) do
+        if type(name) == "string" then was[name] = true end
     end
-    return string.format("%d:%d", #lines, hash)
+    for _, name in ipairs(current) do
+        if type(name) == "string" then is[name] = true end
+    end
+    local came, went = {}, {}
+    for name in pairs(is) do
+        if not was[name] then came[#came + 1] = name end
+    end
+    for name in pairs(was) do
+        if not is[name] then went[#went + 1] = name end
+    end
+    table.sort(came)
+    table.sort(went)
+    return came, went
 end
 
 ErrorCatcher.ScanUtils = ScanUtils

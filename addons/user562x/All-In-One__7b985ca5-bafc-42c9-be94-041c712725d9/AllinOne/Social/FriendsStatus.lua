@@ -574,6 +574,7 @@ function FS:GetOptions()
                     .. ME:SavedTip(scope, "friends")
             end,
             options = {
+                ME:CharacterOption(scope, "friends", function() FS:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Enabled",
@@ -587,7 +588,6 @@ function FS:GetOptions()
                         FS:Refresh()
                     end,
                 },
-                ME:CharacterOption(scope, "friends", function() FS:Refresh() end),
                 {
                     type     = "dropdown",
                     name     = "Show",

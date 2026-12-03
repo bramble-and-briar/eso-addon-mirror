@@ -5,7 +5,7 @@
 -- Features so far:
 --   SelectAll.lua  a Select all button on the deconstruct screens
 --   Fishing.lua    a bite alert, the right bait for each fishing hole, bag warning, rare fish
---   Alerts.lua     the shared sound-and-flash alert, and the queue alert
+--   Alerts.lua     the shared sound-and-flash alert, the queue alert and accepting the ready check
 --   Locks.lua      lock or unlock everything the character is wearing
 --   Dungeons.lua   Dungeon Finder in A to Z order, DLC dungeons in gold
 --   CombatLog.lua  the game's combat log on in the places you pick, off when you leave
@@ -25,7 +25,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "1.0.1"
+QOL.version = "1.0.3"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -55,6 +55,8 @@ local defaults = {
     -- Queue alert
     queueAlert = false,        -- sound and flash when a group finder queue is ready
     queueSound = "DUEL_START",
+    queueAccept = false,       -- accept the ready check by itself
+    queueAcceptDelay = 3,      -- seconds to wait first, so you can decline it yourself
 
     -- Lock what I'm wearing
     lockButtons = false,       -- show the two buttons on the inventory screen
@@ -207,8 +209,9 @@ local START_SECTIONS = {
       } },
     { title = "7. Queue alert",
       lines = {
-          "When the dungeon finder, a battleground queue or any other group finder queue asks if you are ready, the same sound and flash as the bite alert tell you, for longer. You still accept it yourself.",
+          "When the dungeon finder, a battleground queue or any other group finder queue asks if you are ready, the same sound and flash as the bite alert tell you, for longer. You still accept it yourself, unless Accept the ready check is on.",
           "It has its own sound choice and a button to try it.",
+          "Accept the ready check (its own switch): when the queue pops, it is accepted for you after a short wait (3 seconds unless you change it). Decline it in that time to stay out. It waits while you are in combat, and a chat line says when it accepted.",
       } },
     { title = "8. Lock what I'm wearing",
       lines = {
@@ -399,6 +402,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitSelectAll()
     QOL.InitFishing()
     QOL.RefreshQueueAlert()
+    QOL.RefreshQueueAccept()
     QOL.InitLocks()
     QOL.InitDungeons()
     QOL.InitCombatLog()

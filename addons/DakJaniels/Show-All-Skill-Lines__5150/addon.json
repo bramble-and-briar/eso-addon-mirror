@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/DakJaniels/Show-All-Skill-Lines__5150",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "DakJaniels",
+  "canonical_id": "esoui:5150",
+  "category_id": "109",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5150",
+  "deleted": false,
+  "directories": [
+    "ShowAllSkillLines"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5150/",
+  "fingerprint": "ead572736ad4f264548660ed8b6048d06b67f8bfd25f34cf1d226ff24acef3a4",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19029.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19030.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19031.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19032.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19033.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5150",
+  "source_url": "https://www.esoui.com/downloads/info5150-ShowAllSkillLines.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "Show All Skill Lines",
+  "updated_at": 1796240275000,
+  "version": "1.0.0"
+}

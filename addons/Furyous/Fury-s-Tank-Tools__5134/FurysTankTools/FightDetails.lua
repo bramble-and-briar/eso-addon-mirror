@@ -1,5 +1,5 @@
 -- Fury's Tank Tools - fight details for the tank page
--- Everything about a fight that goes deeper than the mini box, shown under Your last fight on
+-- Everything about a fight that goes deeper than the Battle Box, shown under Your last fight on
 -- the tank page and kept with saved fights:
 --   hits on you: normal / critical / blocked / shielded / damage over time, by attack and by enemy
 --   the big hits, your deaths and what hit you last, who healed you

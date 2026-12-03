@@ -112,6 +112,8 @@ function ButtonActions.OnSceneShow(_manager, sceneName)
     if #addons == 0 and #wrapped == 0 then
         return
     end
+    -- In a pcall of its own: the line below does not hang on it.
+    pcall(ErrorCatcher.LedgerActions.ShownBy, sceneName, addons)
     local key = string.format("scene %s shown from add-on code | addons on stack: %s | wrapped by a hook: %s",
         tostring(sceneName), TraceUtils.ListOrNone(addons), TraceUtils.ListOrNone(wrapped))
     if Log.Seen(key) then

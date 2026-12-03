@@ -145,7 +145,7 @@ local function IsCurrentRunShape(run)
                 or run.runtimeVersion == "0.5.32" or run.runtimeVersion == "0.5.33"
                 or run.runtimeVersion == "0.5.34"))
         or ((DS.VERSION == "0.5.36" or DS.VERSION == "0.5.37"
-                or DS.VERSION == "0.5.38")
+                or DS.VERSION == "0.5.38" or DS.VERSION == "0.5.39")
             and (run.runtimeVersion == "0.5.18" or run.runtimeVersion == "0.5.19"
                 or run.runtimeVersion == "0.5.20" or run.runtimeVersion == "0.5.21"
                 or run.runtimeVersion == "0.5.22" or run.runtimeVersion == "0.5.23"
@@ -156,7 +156,8 @@ local function IsCurrentRunShape(run)
                 or run.runtimeVersion == "0.5.32" or run.runtimeVersion == "0.5.33"
                 or run.runtimeVersion == "0.5.34" or run.runtimeVersion == "0.5.35"
                 or run.runtimeVersion == "0.5.36"
-                or run.runtimeVersion == "0.5.37"))
+                or run.runtimeVersion == "0.5.37"
+                or run.runtimeVersion == "0.5.38"))
         )
     if type(run) ~= "table" or run.finalized
         or (run.runtimeVersion ~= DS.VERSION and not compatibleEarlierRun) then
@@ -275,6 +276,39 @@ function DS:InitializeScoreHistoryState()
     end
 end
 
+-- Local speed and RTB records are retained beyond the 50-run history window.
+-- On upgrade, seed them from the finalized runs still available to the client.
+function DS:InitializeLocalRecordState()
+    if not self.saved then return end
+    local speedCandidates = {}
+    local raceCandidates = {}
+    for _, bySize in pairs(self.saved.speedRecordsByParty or {}) do
+        for _, settlement in pairs(type(bySize) == "table" and bySize or {}) do
+            speedCandidates[#speedCandidates + 1] = settlement
+        end
+    end
+    for _, settlement in pairs(self.saved.raceRecordsByParty or {}) do
+        raceCandidates[#raceCandidates + 1] = settlement
+    end
+    self.saved.speedRecordsByParty = {}
+    self.saved.raceRecordsByParty = {}
+    for _, bySize in pairs(self.saved.highScoresByParty or {}) do
+        for _, settlement in pairs(type(bySize) == "table" and bySize or {}) do
+            speedCandidates[#speedCandidates + 1] = settlement
+        end
+    end
+    for _, settlement in ipairs(self.saved.history or {}) do
+        speedCandidates[#speedCandidates + 1] = settlement
+        raceCandidates[#raceCandidates + 1] = settlement
+    end
+    for _, settlement in ipairs(speedCandidates) do
+        self:PreserveSpeedRecord(settlement)
+    end
+    for _, settlement in ipairs(raceCandidates) do
+        self:PreserveRaceRecord(settlement)
+    end
+end
+
 local function LegacyOpenSettlementMatchesRun(settlement, run)
     return type(settlement) == "table"
         and settlement.scoreSessionOpen == true
@@ -313,6 +347,20 @@ function DS:InitializeRunIdentityState()
                     highestRunId = math.max(highestRunId, NormalizeRunId(settlement.runId) or 0)
                 end
             end
+        end
+    end
+    for _, bySize in pairs(self.saved.speedRecordsByParty or {}) do
+        if type(bySize) == "table" then
+            for _, settlement in pairs(bySize) do
+                if type(settlement) == "table" then
+                    highestRunId = math.max(highestRunId, NormalizeRunId(settlement.runId) or 0)
+                end
+            end
+        end
+    end
+    for _, settlement in pairs(self.saved.raceRecordsByParty or {}) do
+        if type(settlement) == "table" then
+            highestRunId = math.max(highestRunId, NormalizeRunId(settlement.runId) or 0)
         end
     end
     for _, snapshot in ipairs(self.saved.betaRunSnapshots or {}) do
@@ -605,6 +653,59 @@ function DS:PreserveHighScore(settlement)
     end
 
     return partyImproved or overallImproved
+end
+
+function DS:PreserveSpeedRecord(settlement)
+    if not self.saved or type(settlement) ~= "table"
+        or settlement.scoreSessionOpen ~= false
+        or settlement.runOutcome ~= "completed"
+        or settlement.competitiveEligible ~= true
+        or settlement.integrityStatus ~= "full" then
+        return false
+    end
+    local zoneId = tonumber(settlement.zoneId)
+    local groupSize = tonumber(settlement.runGroupSize)
+    local elapsedMs = tonumber(settlement.elapsedMs)
+    if not zoneId or not Data.ZONES[zoneId]
+        or not groupSize or groupSize ~= math.floor(groupSize)
+        or groupSize < 1 or groupSize > 4
+        or not elapsedMs or elapsedMs <= 0 then
+        return false
+    end
+    self.saved.speedRecordsByParty = self.saved.speedRecordsByParty or {}
+    local bySize = self.saved.speedRecordsByParty[zoneId] or {}
+    self.saved.speedRecordsByParty[zoneId] = bySize
+    local current = bySize[groupSize]
+    if current and elapsedMs >= (tonumber(current.elapsedMs) or math.huge) then
+        return false
+    end
+    bySize[groupSize] = DeepCopy(settlement)
+    return true
+end
+
+function DS:PreserveRaceRecord(settlement)
+    if not self.saved or type(settlement) ~= "table"
+        or settlement.scoreSessionOpen ~= false
+        or settlement.publicationRaceToBottomRequested ~= true
+        or settlement.raceToBottomEligible ~= true then
+        return false
+    end
+    local zoneId = tonumber(settlement.zoneId)
+    local groupSize = tonumber(settlement.runGroupSize)
+    local score = tonumber(settlement.raceToBottomScore)
+    if not zoneId or not Data.ZONES[zoneId]
+        or not groupSize or groupSize ~= math.floor(groupSize)
+        or groupSize < 1 or groupSize > 4 or not score then
+        return false
+    end
+    -- RTB is dungeon ambivalent: one lowest local score per party division.
+    self.saved.raceRecordsByParty = self.saved.raceRecordsByParty or {}
+    local current = self.saved.raceRecordsByParty[groupSize]
+    if current and score >= (tonumber(current.raceToBottomScore) or math.huge) then
+        return false
+    end
+    self.saved.raceRecordsByParty[groupSize] = DeepCopy(settlement)
+    return true
 end
 
 function DS:GetCurrentZoneInfo()
@@ -2514,6 +2615,8 @@ function DS:FinalizeRun(reason)
 
     local newHighScore = self.run.completionAchieved
         and self:PreserveHighScore(settlement) or false
+    self:PreserveSpeedRecord(settlement)
+    self:PreserveRaceRecord(settlement)
 
     History:OnRunFinalized()
     if not self.run.completionNotified then

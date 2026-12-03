@@ -1,22 +1,33 @@
 # Fury's Tank Tools changelog
 
+## 1.0.15
+- Taunt list: a new switch, "Flash blue when my taunt is taken" (Tank Tools settings > Taunt list). When another tank taunts a mob off you, its row flashes blue and says Taken instead of flashing red and saying Lost. A taunt that runs out or that a mechanic removes still flashes red. Starts turned off.
+
+## 1.0.14
+- The mini box is now called the Battle Box, everywhere: settings, Start here, tooltips, chat lines and the key name. Only the name changed: your settings, places and saved fights stay as they are.
+
+## 1.0.13
+- Settings page tidied up: every feature now has its own box that opens and closes (click its name), the same as Fury's Quality of Life. Inside each box, what it shows comes first, then when it shows, then how it looks.
+- Tank meter and Battle Box: the line switches now sit right under the part they belong to (for example Physical resist line and Spell resist line under Resistances) instead of in a separate "Meter lines" or "Battle Box lines" list.
+- Only the layout changed: every setting keeps its value, nothing works differently.
+
 ## 1.0.12
 - Video tutorial: the Start here page (/ftank start) has a new Video tutorial button at the top that opens the intro video on YouTube (the game asks first). The README and the ESOUI page link it too.
 
 ## 1.0.11
-- Mini box: under "Mini box only in combat", a new switch "... only in boss fights" makes the mini box pop up only in a boss fight (while the game shows a boss health bar). Trash fights leave it hidden. Starts turned off.
+- Battle Box: under "Battle Box only in combat", a new switch "... only in boss fights" makes the Battle Box pop up only in a boss fight (while the game shows a boss health bar). Trash fights leave it hidden. Starts turned off.
 
 ## 1.0.10
 - Tank meter: a new switch, "Only when my group role is Tank", shows the meter only while your group finder role is Tank. Starts turned off.
 
 ## 1.0.9
-- Mini box: a new switch, "Mini box only when my group role is Tank", shows the mini box only while your group finder role is Tank. Starts turned off.
+- Battle Box: a new switch, "Battle Box only when my group role is Tank", shows the Battle Box only while your group finder role is Tank. Starts turned off.
 
 ## 1.0.8
 - Settings for: a new choice at the top of the settings. "All characters" (how it has always worked) or "This character only", which gives this character its own settings, starting as a copy of the shared ones (places, switches and saved fights). Each character picks for itself, and switching asks first, then reloads the UI. "Copy to all characters" hands one character's own settings to the characters on the shared settings. Your settings don't change until you pick.
 
 ## 1.0.7 (released 2026-11-30)
-- After a fight: when the meter or the mini box shows only in combat, a new setting can keep them up after the fight, for 1 to 10 minutes or until you close them. Close them with the small X above each box, /ftank close, or a new key under Controls > Keybindings. A new fight always brings them back. It starts as "Hide right away", so nothing changes until you pick another choice.
+- After a fight: when the meter or the Battle Box shows only in combat, a new setting can keep them up after the fight, for 1 to 10 minutes or until you close them. Close them with the small X above each box, /ftank close, or a new key under Controls > Keybindings. A new fight always brings them back. It starts as "Hide right away", so nothing changes until you pick another choice.
 
 ## 1.0.6 (released 2026-11-30)
 - Everything from the 0.4.11 to 1.0.5 test builds below is in this release.
@@ -63,30 +74,30 @@ Fixes found by comparing a fight with ESO Logs:
 - New saving fights (idea from Combat Metrics by Solinur): under Your last fight on the tank page, Save keeps the fight for good (up to 50, until you delete them); Older and Newer step through your fights, each with the boss, zone, date, length and every number; Delete removes one (asks first). Options, all starting turned off: "Hold my last boss fight" (the next boss fight takes its place) and "Keep my last fights" (how many, boss fights only or all, shortest fight). "Delete all fights" in the settings.
 
 ## 0.4.19 (test build, not released)
-- Mini box: the last line was cut off. The box now sizes itself to the real height of its lines, at every size, and sizes itself again if the lines showing change.
+- Battle Box: the last line was cut off. The box now sizes itself to the real height of its lines, at every size, and sizes itself again if the lines showing change.
 
 ## 0.4.18 (test build, not released)
-- Tank page: "Your last fight" now shows every fight number (fight time, taunt and block uptime, average health/stamina/magicka, damage taken, if base only, healing, shielded, hits blocked, biggest hit, debuff uptimes, missed blocks with the last ones), also the ones turned off or hidden in the mini box and the meter. With "Track fights for the page" on, these are kept even with the mini box off.
+- Tank page: "Your last fight" now shows every fight number (fight time, taunt and block uptime, average health/stamina/magicka, damage taken, if base only, healing, shielded, hits blocked, biggest hit, debuff uptimes, missed blocks with the last ones), also the ones turned off or hidden in the Battle Box and the meter. With "Track fights for the page" on, these are kept even with the Battle Box off.
 
 ## 0.4.17 (test build, not released)
-- Mini box: new "If base only" line: what the damage you took this fight would have been with only your resistances (no block, Major/Minor Protection, defensive champion stars or damage shields), and how much your active mitigation saved.
-- Settings: "Meter lines" and "Mini box lines" let you turn each line of the two boxes on or off. Every line stays as it was until you turn it off.
+- Battle Box: new "If base only" line: what the damage you took this fight would have been with only your resistances (no block, Major/Minor Protection, defensive champion stars or damage shields), and how much your active mitigation saved.
+- Settings: "Meter lines" and "Battle Box lines" let you turn each line of the two boxes on or off. Every line stays as it was until you turn it off.
 
 ## 0.4.16 (test build, not released)
-- Mini box: new Health, Stamina and Magicka lines: your average level this fight (% of max; green 60% or more, yellow 35% or more, red under) and how long it was under 25%.
+- Battle Box: new Health, Stamina and Magicka lines: your average level this fight (% of max; green 60% or more, yellow 35% or more, red under) and how long it was under 25%.
 
 ## 0.4.15 (test build, not released)
-- Mini box now shows live fight numbers instead of the mitigation numbers (those stay on the meter and the tank page): fight time, taunt uptime (all the mobs you taunted together), block uptime, damage taken and healing in (this fight, and per second over the last 5 seconds), shielded, hits blocked of all enemy hits, and biggest hit. New optional line: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance). Starts over each fight.
+- Battle Box now shows live fight numbers instead of the mitigation numbers (those stay on the meter and the tank page): fight time, taunt uptime (all the mobs you taunted together), block uptime, damage taken and healing in (this fight, and per second over the last 5 seconds), shielded, hits blocked of all enemy hits, and biggest hit. New optional line: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance). Starts over each fight.
 - Tank page: a taunted mob's taunt uptime now stops counting when it dies (it went on until the fight ended).
 
 ## 0.4.14 (test build, not released)
 - Tank page: new "Only track fights when my role is Tank" under Track fights for the page: fights are tracked only while your group finder role is Tank. Starts turned off.
 
 ## 0.4.13 (test build, not released)
-- New missed blocks: a line on the meter and/or the mini box that counts the big hits you took without blocking in this fight, with the damage of the last one, red for 2 seconds after each miss. Hover it for the last 5. You pick what counts as big as a % of your max health (30% at first), worked out when each fight starts and fixed for the fight; no list of boss attacks to keep up. Hits while holding block (unblockable) and damage over time don't count. Also in "Your last fight" on the tank page. /ftank missdebug prints each big hit. Starts turned off.
+- New missed blocks: a line on the meter and/or the Battle Box that counts the big hits you took without blocking in this fight, with the damage of the last one, red for 2 seconds after each miss. Hover it for the last 5. You pick what counts as big as a % of your max health (30% at first), worked out when each fight starts and fixed for the fight; no list of boss attacks to keep up. Hits while holding block (unblockable) and damage over time don't count. Also in "Your last fight" on the tank page. /ftank missdebug prints each big hit. Starts turned off.
 
 ## 0.4.12 (test build, not released)
-- New mini box: a small box of its own with only the mitigation numbers (physical and spell damage stopped, and the 100k hit, not blocking / blocking). Its own switch, "only in combat" and size; moves with Move them. Starts turned off.
+- New Battle Box: a small box of its own with only the mitigation numbers (physical and spell damage stopped, and the 100k hit, not blocking / blocking). Its own switch, "only in combat" and size; moves with Move them. Starts turned off.
 - "More from Fury" now lists Fury's Tank Tools in the other Fury addons (shared look, LIB 20).
 
 ## 0.4.11 (test build, not released)

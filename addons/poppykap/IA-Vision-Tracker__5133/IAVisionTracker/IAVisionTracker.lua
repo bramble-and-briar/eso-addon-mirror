@@ -16,6 +16,8 @@ local cells = {}      -- list of { id=, icon=, count=, name= }
 local scanning = false
 local leftDown = false                  -- left mouse button state, from the window's mouse events
 local trackedVerses = {}                -- verses seen via the game's buff-change callback
+local partner, sortedIds = {}, {}      -- duo partner's shared data / catalog ids in a fixed order
+local PICON, MAX_PARTNER = 30, 18
 
 ---------------------------------------------------------------- saved data
 local function SV()
@@ -189,6 +191,30 @@ function IAVT.TimeText()
     return ms and FormatTime(ms) or "--:--"
 end
 
+local function PartnerInGroup()
+    if not partner.name then return false end
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and GetUnitDisplayName(tag) == partner.name then return true end
+    end
+    return false
+end
+
+-- Identifies the current run, so partner data left over from an OLD run is thrown away
+local function CurrentRunKey()
+    local v = GetEndlessDungeonStartTimeMilliseconds()
+    if v and v > 0 then return v end
+    return nil
+end
+
+local function ValidatePartner()
+    local key = CurrentRunKey()
+    if partner.runKey and key and partner.runKey ~= key then
+        partner = {}
+        SV().partner = partner
+    end
+end
+
 function IAVT.Refresh()
     if not win or win:IsHidden() then return end
     local sv = SV()
@@ -304,9 +330,84 @@ function IAVT.Refresh()
         win.empty:SetHidden(true)
     end
 
-    win.hover:SetWidth(width - 44)
+    -- ---------- duo partner panel (to the right of the list) ----------
+    -- Partner data is kept until a NEW run starts, so it survives them being kicked / relogging.
+    ValidatePartner()
+    local PW = 190
+    local showPartner = sv.duo ~= false and partner.name and partner.visions
+    local totalW = width
+    if showPartner then
+        local px, py = width + 8, 10
+        totalW = px + PW
+        local offline = not PartnerInGroup()
+
+        win.pHeader:SetHidden(false)
+        win.pHeader:SetWidth(PW - 8)
+        win.pHeader:SetText("Partner: " .. partner.name .. (offline and "  (offline)" or "")
+            .. (partner.mismatch and "\n(different vision list: /iascan)" or ""))
+        win.pHeader:ClearAnchors()
+        win.pHeader:SetAnchor(TOPLEFT, win, TOPLEFT, px, py)
+        py = py + math.max(win.pHeader:GetTextHeight(), 20) + 4
+
+        for i, row in ipairs(win.pverses) do
+            local id = partner.verses and partner.verses[i]
+            if id then
+                row.icon:SetTexture(GetAbilityIcon(id))
+                row.icon:SetHidden(false)
+                row.icon:ClearAnchors()
+                row.icon:SetAnchor(TOPLEFT, win, TOPLEFT, px, py)
+                row.label:SetText("Verse: " .. GetAbilityName(id))
+                row.label:SetWidth(PW - 8 - VICON - 6)
+                row.label:SetHidden(false)
+                py = py + VICON + 4
+            else
+                row.icon:SetHidden(true)
+                row.label:SetHidden(true)
+            end
+        end
+
+        local ids = {}
+        for id in pairs(partner.visions) do ids[#ids + 1] = id end
+        table.sort(ids)
+        local perRow = math.max(1, math.floor((PW - 8) / (PICON + PAD)))
+        for i, pc in ipairs(win.picons) do
+            local id = ids[i]
+            if id then
+                local info = sv.catalog[tostring(id)]
+                local stacks = partner.visions[id]
+                local col, row = (i - 1) % perRow, math.floor((i - 1) / perRow)
+                pc.icon:SetTexture(info and info.icon or "/esoui/art/icons/icon_missing.dds")
+                pc.icon:SetHidden(false)
+                pc.icon:ClearAnchors()
+                pc.icon:SetAnchor(TOPLEFT, win, TOPLEFT, px + col * (PICON + PAD), py + row * (PICON + PAD))
+                pc.count:SetText(stacks > 1 and ("x" .. stacks) or "")
+                pc.name = info and info.name or "?"
+                pc.catTitle = "Partner"
+                pc.stacks = stacks
+            else
+                pc.icon:SetHidden(true)
+            end
+        end
+        if #ids > 0 then
+            win.pEmpty:SetHidden(true)
+            py = py + math.ceil(#ids / perRow) * (PICON + PAD)
+        else
+            win.pEmpty:SetHidden(false)
+            win.pEmpty:ClearAnchors()
+            win.pEmpty:SetAnchor(TOPLEFT, win, TOPLEFT, px, py)
+            py = py + 22
+        end
+        height = math.max(height, py)
+    else
+        win.pHeader:SetHidden(true)
+        win.pEmpty:SetHidden(true)
+        for _, row in ipairs(win.pverses) do row.icon:SetHidden(true); row.label:SetHidden(true) end
+        for _, pc in ipairs(win.picons) do pc.icon:SetHidden(true) end
+    end
+
+    win.hover:SetWidth(totalW - 44)
     for _, row in ipairs(win.verses) do row.label:SetWidth(width - 12 - VICON - 6) end
-    win:SetWidth(width)
+    win:SetWidth(totalW)
     win:SetHeight(height + 6 + 34)   -- 34 = footer line that shows the hovered vision's name
     IAVT.UpdateTimer()
 end
@@ -341,6 +442,117 @@ end
 function IAVT.UpdateVisibility()
     if not win or SV().auto == false then return end
     SetActive(RunIsActive())
+end
+
+---------------------------------------------------------------- duo sharing (LibGroupBroadcast)
+-- Optional: only active when the LibGroupBroadcast library is installed.
+-- Handler "IAVisionTracker", protocol "IAVTShare", id 270 (block 270-279 reserved on the ESOUI wiki:
+-- https://wiki.esoui.com/LibGroupBroadcast_IDs). 271-279 are kept free for future protocols.
+local PROTOCOL_ID = 270
+local MAX_SENT_VISIONS, MAX_SENT_VERSES = 15, 2    -- keeps the one message under the 32 byte limit
+local protocol
+local pendingSend = false
+
+-- Both players must number the visions the same way, so we sort the ids.
+function IAVT.BuildIndex()
+    sortedIds = {}
+    for idStr in pairs(SV().catalog) do sortedIds[#sortedIds + 1] = tonumber(idStr) end
+    table.sort(sortedIds)
+end
+
+-- Returns true if the sender is a real partner (not ourselves)
+local function TouchPartner(unitTag)
+    local name = GetUnitDisplayName(unitTag)
+    if not name or name == "" or name == GetDisplayName() then return false end
+    ValidatePartner()
+    if partner.name ~= name then
+        partner = { name = name }
+        SV().partner = partner          -- saved with your settings, so it survives /reloadui
+    end
+    partner.unitTag = unitTag
+    partner.runKey = CurrentRunKey() or partner.runKey
+    return true
+end
+
+local function OnPartnerData(unitTag, data)
+    if not TouchPartner(unitTag) then return end
+
+    partner.mismatch = (data.catalog ~= math.min(#sortedIds, 255))
+
+    -- Visions never disappear during a run, so only ever add or raise. This also stops a
+    -- half-loaded partner (just logged back in) from wiping what we already know.
+    partner.visions = partner.visions or {}
+    for _, e in ipairs(data.entries or {}) do
+        local idx, stacks = math.floor(e / 8), e % 8
+        local id = sortedIds[idx]
+        if id then partner.visions[id] = math.max(partner.visions[id] or 0, stacks) end
+    end
+
+    local verses = {}
+    for _, id in ipairs(data.abilities or {}) do
+        if id > 0 then verses[#verses + 1] = id end
+    end
+    -- an empty list while we already have one is most likely a partner who is still loading in
+    if #verses > 0 or not (partner.verses and #partner.verses > 0) then partner.verses = verses end
+
+    IAVT.Refresh()
+end
+
+local function SetupBroadcast()
+    local LGB = LibGroupBroadcast       -- optional dependency: nil when the library is not installed
+    if not LGB then return end
+    -- The library is optional, so a problem on its side must never stop the rest of the addon.
+    local ok, err = pcall(function()
+        local handler = LGB:RegisterHandler(ADDON)
+        handler:SetDisplayName("IA Vision Tracker")
+        handler:SetDescription("Shares your Infinite Archive visions and verse with your duo partner.")
+
+        protocol = handler:DeclareProtocol(PROTOCOL_ID, "IAVTShare")
+        protocol:AddField(LGB.CreateNumericField("catalog", { minValue = 0, maxValue = 255 }))
+        protocol:AddField(LGB.CreateArrayField(
+            LGB.CreateNumericField("entries", { minValue = 0, maxValue = 2047 }),
+            { maxLength = MAX_SENT_VISIONS }))
+        protocol:AddField(LGB.CreateArrayField(
+            LGB.CreateNumericField("abilities", { minValue = 0, maxValue = 524287 }),
+            { maxLength = MAX_SENT_VERSES }))
+        protocol:OnData(OnPartnerData)
+        protocol:Finalize({ replaceQueuedMessages = true })
+    end)
+    if not ok then
+        IAVT.lgbError = tostring(err)
+        protocol = nil
+    end
+end
+
+local function SendNow()
+    pendingSend = false
+    if not protocol or SV().duo == false then return end
+    if not (IsUnitGrouped("player") and GetGroupSize() >= 2) then return end
+    if not RunIsActive() then return end
+
+    local entries = {}
+    for idx, id in ipairs(sortedIds) do
+        if idx > 255 then break end
+        local n = GetStacks(id)
+        if n > 0 then
+            entries[#entries + 1] = idx * 8 + math.min(n, 7)
+            if #entries >= MAX_SENT_VISIONS then break end
+        end
+    end
+
+    local verses, ids = GetActiveVerses(), {}
+    for i = 1, math.min(#verses, MAX_SENT_VERSES) do
+        if verses[i] <= 524287 then ids[#ids + 1] = verses[i] end
+    end
+
+    protocol:Send({ catalog = math.min(#sortedIds, 255), entries = entries, abilities = ids })
+end
+
+-- Called whenever something changes; waits a moment so several changes go out as one message
+function IAVT.QueueBroadcast()
+    if pendingSend or not protocol then return end
+    pendingSend = true
+    zo_callLater(SendNow, 1500)
 end
 
 local function BuildWindow()
@@ -407,6 +619,43 @@ local function BuildWindow()
         g:SetMouseEnabled(false)
         g:SetAnchor(side == "left" and BOTTOMLEFT or BOTTOMRIGHT, win, side == "left" and BOTTOMLEFT or BOTTOMRIGHT, 0, 0)
         win.grips[side] = g
+    end
+
+    -- duo partner controls (pools, positioned in Refresh)
+    win.pHeader = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+    win.pHeader:SetFont("ZoFontGameBold")
+    win.pHeader:SetMouseEnabled(false)
+    win.pHeader:SetHidden(true)
+    win.pEmpty = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+    win.pEmpty:SetFont("ZoFontGameSmall")
+    win.pEmpty:SetText("No visions yet")
+    win.pEmpty:SetMouseEnabled(false)
+    win.pEmpty:SetHidden(true)
+    win.pverses = {}
+    for i = 1, 2 do
+        local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
+        icon:SetDimensions(VICON, VICON)
+        icon:SetHidden(true)
+        local label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+        label:SetFont("ZoFontGameSmall")
+        label:SetDimensions(120, VICON)
+        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        label:SetMouseEnabled(false)
+        label:SetAnchor(LEFT, icon, RIGHT, 6, 0)
+        label:SetHidden(true)
+        win.pverses[i] = { icon = icon, label = label }
+    end
+    win.picons = {}
+    for i = 1, MAX_PARTNER do
+        local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
+        icon:SetDimensions(PICON, PICON)
+        icon:SetHidden(true)
+        local count = WINDOW_MANAGER:CreateControl(nil, icon, CT_LABEL)
+        count:SetFont("ZoFontGameBold")
+        count:SetMouseEnabled(false)
+        count:SetAnchor(BOTTOMRIGHT, icon, BOTTOMRIGHT, 0, 0)
+        win.picons[i] = { icon = icon, count = count }
     end
 
     win.verseHeader = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
@@ -515,6 +764,17 @@ local function PollHover()
                 end
             end
             if found then break end
+        end
+        if not found then
+            for _, pc in ipairs(win.picons) do
+                local ic = pc.icon
+                if not ic:IsHidden() and pc.name then
+                    if mx >= ic:GetLeft() and mx <= ic:GetRight() and my >= ic:GetTop() and my <= ic:GetBottom() then
+                        found = pc
+                        break
+                    end
+                end
+            end
         end
     end
     if found ~= hovered then
@@ -661,6 +921,7 @@ function IAVT.StartScan()
                 return
             end
             sv.catalog = found
+            IAVT.BuildIndex()
             d(string.format("[IAVisionTracker] Scan done: %d visions found.", n))
             if not built then
                 BuildWindow()
@@ -737,6 +998,26 @@ SLASH_COMMANDS["/iascale"] = function(arg)
     d(string.format("[IAVisionTracker] Window scale: %.2f", SV().scale))
 end
 
+-- /iaduo [on|off|clear] : share with / show your duo partner, and show status
+SLASH_COMMANDS["/iaduo"] = function(arg)
+    local sv = SV()
+    if arg == "on" then
+        sv.duo = true
+    elseif arg == "off" then
+        sv.duo = false
+    elseif arg == "clear" then
+        partner = {}
+        sv.partner = partner
+        d("[IAVisionTracker] Partner data cleared.")
+    end
+    d(string.format("[IAVisionTracker] Duo sharing: %s | LibGroupBroadcast: %s | partner: %s",
+        (sv.duo ~= false) and "ON" or "OFF",
+        LibGroupBroadcast and (protocol and "ready" or "found, but setup failed") or "NOT installed",
+        partner.name or "none seen yet"))
+    if IAVT.lgbError then d("[IAVisionTracker] setup error: " .. IAVT.lgbError) end
+    IAVT.Refresh()
+end
+
 SLASH_COMMANDS["/iascan"] = IAVT.StartScan
 
 SLASH_COMMANDS["/iaclear"] = function()
@@ -767,20 +1048,28 @@ local function HookBuffCallback()
             trackedVerses[abilityId] = (type(stacks) == "number" and stacks > 0) and stacks or nil
         end
         IAVT.Refresh()
+        IAVT.QueueBroadcast()
     end)
 end
 
 EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, name)
     if name ~= ADDON then return end
     EVENT_MANAGER:UnregisterForEvent(ADDON, EVENT_ADD_ON_LOADED)
-    SV()                        -- creates this server's saved data (and migrates older saves)
+    local sv = SV()             -- creates this server's saved data (and migrates older saves)
+    partner = sv.partner or {}
+    sv.partner = partner
+    IAVT.BuildIndex()
     BuildWindow()
     HookBuffCallback()
-    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, IAVT.Refresh)
+    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, function()
+        IAVT.Refresh()
+        IAVT.QueueBroadcast()
+    end)
     local function Later() zo_callLater(IAVT.UpdateVisibility, 500) end
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_STARTED, function()
         trackedVerses = {}
         Later()
+        IAVT.QueueBroadcast()
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_INITIALIZED, Later)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_COMPLETED, Later)
@@ -789,14 +1078,18 @@ EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, name)
     EVENT_MANAGER:RegisterForUpdate(ADDON .. "Hover", 50, PollHover)
     EVENT_MANAGER:RegisterForUpdate(ADDON .. "Resize", 30, PollResize)
     EVENT_MANAGER:RegisterForUpdate(ADDON .. "Timer", 1000, IAVT.UpdateTimer)
+    EVENT_MANAGER:RegisterForUpdate(ADDON .. "Share", 15000, IAVT.QueueBroadcast)
 
     local announced = false
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_PLAYER_ACTIVATED, function()
         if not announced then
             announced = true
-            d("[IAVisionTracker] v0.22 loaded. Commands: /iavt  /iamode  /ialayout  /ianames  /iascale  /iaauto  /iascan  /iastatus  /iaclear")
+            d("[IAVisionTracker] v0.23 loaded. Commands: /iavt  /iamode  /ialayout  /ianames  /iascale  /iaauto  /iaduo  /iascan  /iastatus  /iaclear")
             if next(SV().catalog) == nil then IAVT.StartScan() end
         end
         zo_callLater(IAVT.UpdateVisibility, 500)
+        IAVT.QueueBroadcast()
     end)
+
+    SetupBroadcast()            -- last, so nothing above depends on the optional library
 end)

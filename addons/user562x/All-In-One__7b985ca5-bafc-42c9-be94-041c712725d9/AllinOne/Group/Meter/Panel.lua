@@ -201,8 +201,12 @@ end
 
 local SORT_KEYS = { dps = "dps", hps = "raw" }
 
+function Shared.InPvP()
+    return IsPlayerInAvAWorld() or IsActiveWorldBattleground()
+end
+
 function Shared.ShareText(share)
-    if not share or share <= 0 or share >= 99.5 or not Shared.SV().meterShare then return "" end
+    if not share or share <= 0 or share >= 99.5 or not Shared.SV().meterShare or Shared.InPvP() then return "" end
     return " (" .. zo_round(share) .. "%)"
 end
 
@@ -355,6 +359,7 @@ function MT:ShouldShow()
     local sv = Shared.SV()
     if not sv.meterShow then return false end
     if not (LibUser562:IsHudShowing() or ME.placing == true) then return false end
+    if sv.meterHidePvP and Shared.InPvP() and ME.placing ~= true then return false end
     return (Shared.fight.active and Shared.fight.hit) or Shared.lingering
 end
 

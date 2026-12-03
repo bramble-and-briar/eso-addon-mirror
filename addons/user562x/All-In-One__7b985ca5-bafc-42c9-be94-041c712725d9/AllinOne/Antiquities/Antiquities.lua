@@ -279,19 +279,19 @@ function AR:SettingOptions()
             options = {
                 {
                     type    = "toggle",
+                    name    = "Character Settings",
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    getFunc = function() return AR:UsesCharacterSettings("reminder") end,
+                    setFunc = function(val) AR:SetUseCharacterSettings(val) end,
+                },
+                {
+                    type    = "toggle",
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.antiquityEnabled,
                     tooltip = "Shows a pop-up when your leads are about to expire.",
                     getFunc = function() return Shared.SV().antiquityEnabled end,
                     setFunc = function(val) AR:SetEnabled(val) end,
-                },
-                {
-                    type    = "toggle",
-                    name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
-                    getFunc = function() return AR:UsesCharacterSettings("reminder") end,
-                    setFunc = function(val) AR:SetUseCharacterSettings(val) end,
                 },
                 {
                     type       = "button",

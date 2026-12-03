@@ -1,16 +1,16 @@
 {
-  "archive_path": "addons/Lykeion/Collectible-Hover-Preview__aca5aa45-ead0-493d-96f4-34c83ddcb236",
+  "archive_path": "addons/Lykeion/Hover-Preview__aca5aa45-ead0-493d-96f4-34c83ddcb236",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
   "archived": true,
   "author": "Lykeion+",
   "canonical_id": "bethesda:aca5aa45-ead0-493d-96f4-34c83ddcb236",
   "content_id": "aca5aa45-ead0-493d-96f4-34c83ddcb236",
   "deleted": false,
-  "fingerprint": "83997df49657d05a1d7071c57bbe773402393135071ff61dc592f981e0e230ea",
+  "fingerprint": "ca1705445a877c94c85e7eef70cce7e3ed58a452b93c7c47cc54afff54cd0080",
   "platform": "console",
   "published": true,
   "source": "bethesda",
   "source_id": "aca5aa45-ead0-493d-96f4-34c83ddcb236",
   "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/aca5aa45-ead0-493d-96f4-34c83ddcb236",
-  "title": "Collectible Hover Preview"
+  "title": "Hover Preview"
 }

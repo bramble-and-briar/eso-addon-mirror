@@ -28,14 +28,14 @@ local START = {
         "Every account on this PC shares this addon's saved file. Log in on the account the others should look like, type /fas and press Make this account the main.",
     } },
     { title = "2. Take a snapshot", lines = {
-        "Press Take snapshot on the main (or turn on Take a snapshot automatically in the settings). The window tells you when something changed since the last one.",
+        "Press Take snapshot on the main (or turn on Take a snapshot automatically in Account Sync settings > Main account). The window tells you when something changed since the last one.",
     } },
     { title = "3. Copy it to your other accounts", lines = {
         "Log in on another account and type /fas. Show changes lists exactly what will change; Apply to this character copies it.",
         "The game keeps settings, keybinds and chat colors per character, so each character copies once. Click At login until it says Ask me or Automatic to have that happen by itself.",
     } },
     { title = "4. Builds", lines = {
-        "Turn on Character builds in the settings to save a character's skill bars, champion stars, quickslots and gear as a build, and load it onto any character on any account. Anything a character can't use is skipped.",
+        "Turn on Character builds in Account Sync settings > Character builds to save a character's skill bars, champion stars, quickslots and gear as a build, and load it onto any character on any account. Anything a character can't use is skipped.",
     } },
     { title = "5. If something goes wrong", lines = {
         "Copying addon settings can break an addon. Undo addon copies puts this account's own addon settings back, and /fas undo NAME does it for one addon.",

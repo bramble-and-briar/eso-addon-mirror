@@ -1,6 +1,7 @@
 -- Mouse-only interactive HUD layout and appearance editor.
 -- All edit controls are created lazily on first BeginEdit() and hidden on exit
 -- so normal gameplay pays zero CPU or mouse-hit cost.
+local ZeraUI = ZeraUI
 local translate=ZeraUI.Translate
 function ZeraUI.AttachEditor(A,UI)
     local WM=WINDOW_MANAGER

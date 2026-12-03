@@ -1,7 +1,8 @@
 -- ErrorCatcherMemoryUtils.lua: when a memory reading is worth a line, and wording it (pure)
 --
--- The pool is every add-on's memory together; the game warns at 70% of its capacity and disables add-ons at
--- the capacity. Garbage makes it rise and fall by megabytes within seconds, so a line is written on a new
+-- The pool is every add-on's memory together; the game warns at 70% of the capacity it gives and disables
+-- the add-ons at 90% of it (2026-12-01, console, the pool read every frame: three UI loads ended at 89.6,
+-- 89.9 and 90.6 of 100 MB). Garbage makes it rise and fall by megabytes within seconds, so a line is written on a new
 -- high, not on every change, and each line carries the range of the last minute.
 local MemoryUtils = {}
 
@@ -128,6 +129,39 @@ function MemoryUtils.ByAddon(entries, minMB)
         names[index] = string.format("%s %s", entry.name, Signed(entry.delta))
     end
     return names, restCount, restMB
+end
+
+---What the add-ons loaded after this one added, as lines: the ones that gained a megabyte or more by name,
+---then the sum over all of them.
+---@param entries ErrorCatcherLoadCost[] In load order
+---@param minMB number A smaller change is counted, not named
+---@param byHeap boolean The figure per add-on is the Lua heap's
+---@param maxChars number
+---@return string[] lines None when no add-on loaded after this one
+function MemoryUtils.ByAddonLines(entries, minMB, byHeap, maxChars)
+    local lines = {}
+    if #entries == 0 then
+        return lines
+    end
+    local names, restCount, restMB = MemoryUtils.ByAddon(entries, minMB)
+    if #names > 0 then
+        local title = string.format("%s by add-on loaded after this one, MB (gained between the load event before and its own)",
+            byHeap and "Lua heap" or "add-on pool")
+        for _, line in ipairs(ErrorCatcher.ScanUtils.Pack(title, names, maxChars)) do
+            lines[#lines + 1] = line
+        end
+        if restCount > 0 then
+            lines[#lines + 1] = string.format("by add-on loaded after this one: %d more under %.1f MB each, %s MB together",
+                restCount, minMB, Signed(restMB))
+        end
+    end
+    local heap, pool = 0, 0
+    for _, entry in ipairs(entries) do
+        heap, pool = heap + (entry.heap or 0), pool + entry.pool
+    end
+    lines[#lines + 1] = string.format("over the %d add-ons loaded after this one: Lua heap %s MB, add-on pool figure %s MB",
+        #entries, Signed(heap), Signed(pool))
+    return lines
 end
 
 ---The add-ons whose saved variables take the most room on disk, largest first, as names for a listing.

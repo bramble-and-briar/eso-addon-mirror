@@ -272,7 +272,7 @@ end
 -- Preserve the existing ESOFP and MVP definitions used by the website.
 local function rankedBreakdown(p)
     local games=tonumber(p and p.games) or 0
-    if games<5 or type(p.total)~="number" then return nil end
+    if games<3 or type(p.total)~="number" then return nil end
     local function clamp(n,lo,hi) return math.max(lo,math.min(hi,n)) end
     -- QR totals have six decimal places; the Worker rounds the average to two.
     local total=p.total
@@ -280,7 +280,7 @@ local function rankedBreakdown(p)
     local avg=total/games
     avg=(avg>=0 and math.floor(avg*100+0.5) or math.ceil(avg*100-0.5))/100
     local base=math.max(0,avg*100)
-    local experience=1+(games-5)*0.001
+    local experience=1+math.max(0,games-5)*0.001
     local wins,losses,kdN,kdK,kdD=0,0,0,0,0
     for _,g in ipairs(p.gameLog or {}) do
         if type(g)=="table" then
@@ -335,13 +335,13 @@ local function rankedBootstrap()
 end
 local function rankedLine(p)
     local r=p and p.ranked or {}
-    if r.rating==nil then return string.format("BG RATING  UNRANKED  (%d/5 GAMES)",p and p.games or 0) end
+    if r.rating==nil then return string.format("BG RATING  UNRANKED  (%d/3 GAMES)",p and p.games or 0) end
     local last=r.justQualified and "PLACED" or r.lastDelta~=nil and string.format("LAST %+d",r.lastDelta) or "LAST --"
     return string.format("BG RATING  %d  %s  |  %s  |  PEAK %d",r.rating,bgRatingTier(r.rating),last,r.peak or r.rating)
 end
 local function rankedDetails(p)
     local b=p and p.ranked and p.ranked.breakdown
-    if not b then return "Five games required for rating.", "" end
+    if not b then return "Three games required for rating.", "" end
     return string.format("BASE %.0f   EXP %+0.2f%%   MVP %+0.2f%%",b.base,(b.experience-1)*100,b.mvpModifier*100),
         string.format("WIN/LOSS %+0.2f%%   K/D %+0.2f%%   BEST %+0.2f%%",b.winModifier*100,b.kdModifier*100,b.bestModifier*100)
 end
@@ -1152,11 +1152,19 @@ local function registerRadialMenu()
     if type(lib) ~= "table" or type(lib.RegisterAddon) ~= "function"
         or type(lib.RegisterEntry) ~= "function" then return false end
     local ok, err = pcall(function()
-        lib:RegisterAddon("ESOFantasy", "ESO Fantasy")
-        lib:RegisterEntry("ESOFantasy", "Open Fantasy Dashboard", "dashboard",
+        lib:RegisterAddon("ESOFantasy", "BG Rating")
+        lib:RegisterEntry("ESOFantasy", "Open BG Rating Dashboard", "dashboard",
             "/esoui/art/icons/achievement_battlegrounds_001.dds",
             function() togglePanel() end,
-            "Open or close ESO Fantasy's match leaderboard and player history.")
+            "Open or close BG Rating's match leaderboard and player history.")
+        lib:RegisterEntry("ESOFantasy", "View Global Leaderboard", "online_view",
+            "/esoui/art/icons/achievement_battlegrounds_001.dds",
+            function() local ok,err=BGRQR.viewOnline(saved);if not ok then message(err) end end,
+            "Open public rankings without submitting data.")
+        lib:RegisterEntry("ESOFantasy", "Sync Database Online", "online_sync",
+            "/esoui/art/icons/achievement_battlegrounds_001.dds",
+            function() local ok,n=guardedCall("GetUnitName","player");local good,err=BGRQR.syncOnline(saved,ok and cleanPlayerName(n) or "");if err then message(err) end end,
+            "Prepare qualified profiles, then select again to open submission.")
         lib:RegisterEntry("ESOFantasy", "Open Player History", "history",
             "/esoui/art/icons/achievement_battlegrounds_001.dds",
             function() openDashboard("HISTORY") end,
@@ -1168,11 +1176,11 @@ local function registerRadialMenu()
                 function() openDashboard(target); scoutingPage=1;refreshPanel() end,
                 "Open the "..target.." scouting report.")
         end
-        lib:RegisterEntry("ESOFantasy", "Previous Fantasy Page", "previous",
+        lib:RegisterEntry("ESOFantasy", "Previous BG Rating Page", "previous",
             "/esoui/art/buttons/large_leftarrow_up.dds",
             function() openDashboard(); pageBy(-1) end,
             "Go to the previous page of the currently selected fantasy view.")
-        lib:RegisterEntry("ESOFantasy", "Next Fantasy Page", "next",
+        lib:RegisterEntry("ESOFantasy", "Next BG Rating Page", "next",
             "/esoui/art/buttons/large_rightarrow_up.dds",
             function() openDashboard(); pageBy(1) end,
             "Go to the next page of the currently selected fantasy view.")
@@ -1199,7 +1207,7 @@ local function registerRadialMenu()
     end)
     if ok then
         radialRegistered = true
-        message("LibRadialMenu entry registered: Open Fantasy Dashboard")
+        message("LibRadialMenu entry registered: Open BG Rating Dashboard")
     else
         message("LibRadialMenu registration unavailable: " .. tostring(err))
     end
@@ -1399,124 +1407,6 @@ local function applyTeamHudSetting(key,value)
         saved.teamHud[key]=value
     end
     positionTeamHud(); updateTeamHud()
-end
-
--- v1.9.6: Character fantasy profile, shown only outside Battlegrounds.
--- Old matches contain FP aggregates but not full box scores. Do not invent missing data.
-local profileHud, profileHudText
-local profileSettings={enabled=true,x=40,y=90,scale=90}
-local archetypeDescriptions={
-    ["HEALER"]="Sustains the squad with standout healing output.",
-    ["OBJECTIVE ACE"]="Makes the objective the center of every match.",
-    ["FRONTLINER"]="Defensive engagement and pressure absorption (pending telemetry).",
-    ["SLAYER"]="Turns offensive pressure into eliminations.",
-    ["PLAYMAKER"]="Creates scoring opportunities for teammates.",
-    ["DAMAGE DEALER"]="Wins fights through sustained damage.",
-    ["ALL-ROUNDER"]="Contributes across multiple fantasy categories.",
-}
-local function ownCharacterRecord()
-    if not saved or type(saved.players)~="table" then return nil end
-    local ok,name=guardedCall("GetUnitName","player")
-    if not ok or type(name)~="string" then return nil end
-    local target=cleanPlayerName(name)
-    if saved.players[target] then return saved.players[target] end
-    for key,p in pairs(saved.players) do
-        if cleanPlayerName(key)==target then return p end
-    end
-    return nil
-end
--- v1.9.9: full-width horizontal broadcast strip. Four dedicated text regions
--- prevent the long wrapped lines of the previous vertical profile panel.
-local profileCells={}
-local function profileContent()
-    local ok,name=guardedCall("GetUnitName","player")
-    name=ok and cleanPlayerName(name) or "YOUR CHARACTER"
-    local p=ownCharacterRecord()
-    local games=p and (p.games or 0) or 0
-    local avg=games>0 and (p.total or 0)/games or nil
-    local role=careerPlaystyle(p)
-    local desc=archetypeDescriptions[role] or "Play more matches to reveal your style."
-    local h=p and p.highs or {}
-    local t=p and p.totals or {}
-    local n=p and (p.extendedGames or 0) or 0
-    local last=p and p.lastStats
-    local lastFP=last and string.format("%.1f",last.fp or 0) or (p and p.last and string.format("%.1f",p.last) or "--")
-    local lastKAD=last and string.format("%s / %s / %s",compact(last.kills),compact(last.assists),compact(last.deaths)) or "-- / -- / --"
-    return {
-        "|cF1C86A TME Network|r\n|cFFFFFF "..displayName(name,23).."|r\n|c62D5EA "..role.."|r\n|cAFC6DB "..desc.."|r",
-        string.format("|cF1C86A CAREER|r\n|cFFFFFF %d G  |  %s FP/G|r\n|cD6E0F0 %s TOTAL FP|r\n|cD6E0F0 BEST %s  |  MVP %d|r",games,avg and string.format("%.1f",avg) or "--",p and string.format("%.1f",p.total or 0) or "--",p and p.best and string.format("%.1f",p.best) or "--",p and (p.mvps or 0) or 0),
-        string.format("|cF1C86A ALL-TIME HIGHS|r\n|cFFFFFF K %s  A %s  D %s|r\n|cD6E0F0 DMG %s  HEAL %s|r\n|cAFC6DB AVG K %.1f A %.1f D %.1f|r",h.kills and compact(h.kills) or "--",h.assists and compact(h.assists) or "--",h.deaths and compact(h.deaths) or "--",h.damage and compact(h.damage) or "--",h.healing and compact(h.healing) or "--",n>0 and (t.kills or 0)/n or 0,n>0 and (t.assists or 0)/n or 0,n>0 and (t.deaths or 0)/n or 0),
-        string.format("|cF1C86A LAST GAME|r\n|cFFFFFF %s FP  |  K/A/D %s|r\n|cD6E0F0 DMG %s  HEAL %s|r\n|cAFC6DB %s|r",lastFP,lastKAD,last and compact(last.damage) or "--",last and compact(last.healing) or "--",p and p.lastArchetype or "Style unavailable"),
-    }
-end
-local function positionProfileHud()
-    if not profileHud then return end
-    local scale=math.max(60,math.min(150,profileSettings.scale))/100
-    profileHud:SetScale(scale)
-    -- Screen-relative placement. Never let the bar disappear off-screen.
-    local screenW=GuiRoot:GetWidth()
-    local screenH=GuiRoot:GetHeight()
-    local maxX=math.max(0,screenW-profileHud:GetWidth()*scale)
-    local maxY=math.max(0,screenH-profileHud:GetHeight()*scale)
-    profileHud:ClearAnchors()
-    profileHud:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,
-        math.max(0,math.min(maxX,profileSettings.x)),
-        math.max(0,math.min(maxY,profileSettings.y)))
-end
-local function makeProfileHud()
-    if profileHud then return true end
-    if not WINDOW_MANAGER then return false end
-    local ok,err=pcall(function()
-        local w=WINDOW_MANAGER:CreateTopLevelWindow("ESOFantasyCharacterProfileHUD")
-        w:SetDimensions(1260,158);w:SetClampedToScreen(true);w:SetMouseEnabled(false);w:SetHidden(true)
-        local bg=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileBG",w,CT_BACKDROP)
-        bg:SetAnchorFill(w);bg:SetCenterColor(0.015,0.028,0.048,0.90);bg:SetEdgeColor(0.20,0.65,0.90,0.95)
-        local accent=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileAccent",w,CT_TEXTURE)
-        accent:SetAnchor(TOPLEFT,w,TOPLEFT,0,0);accent:SetDimensions(1260,3);accent:SetColor(0.20,0.65,0.90,0.95)
-        local widths={345,225,325,310};local x=24
-        for i=1,4 do
-            local t=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileColumn"..i,w,CT_LABEL)
-            t:SetAnchor(TOPLEFT,w,TOPLEFT,x+9,35);t:SetDimensions(widths[i]-24,108)
-            t:SetFont("$(BOLD_FONT)|16|soft-shadow-thick")
-            t:SetVerticalAlignment(TEXT_ALIGN_TOP);t:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-            t:SetColor(1,1,1,1);profileCells[i]=t
-            x=x+widths[i]
-            if i<4 then
-                local separator=WINDOW_MANAGER:CreateControl("ESOFantasyCharacterProfileDivider"..i,w,CT_TEXTURE)
-                separator:SetAnchor(TOPLEFT,w,TOPLEFT,x-9,16)
-                separator:SetDimensions(2,120);separator:SetColor(0.28,0.37,0.47,0.7)
-            end
-        end
-        profileHud=w;positionProfileHud()
-    end)
-    if not ok then message("Profile HUD creation failed: "..tostring(err));return false end
-    return true
-end
-local function updateProfileHud()
-    if hudPreviewPlacement then
-        if makeProfileHud() then
-            local columns=profileContent()
-            for i=1,4 do setTextIfChanged(profileCells[i],columns[i]) end
-            profileHud:SetHidden(false)
-        end
-        return
-    end
-    if not profileSettings.enabled or isBattlegroundActive() then
-        if profileHud then profileHud:SetHidden(true) end
-        return
-    end
-    if not makeProfileHud() then return end
-    local columns=profileContent()
-    for i=1,4 do setTextIfChanged(profileCells[i],columns[i]) end
-    profileHud:SetHidden(false)
-end
-local function applyProfileSetting(key,value)
-    profileSettings[key]=value
-    if saved then
-        saved.profileHud=saved.profileHud or {}
-        saved.profileHud[key]=value
-    end
-    positionProfileHud(); updateProfileHud()
 end
 
 -- Reticle scouting: non-invasive visual mark. Native raid marker mutation is
@@ -1905,7 +1795,6 @@ local function setHudPreviewPlacement(enabled)
     hudPreviewPlacement=enabled==true
     updateHud()
     updateTeamHud()
-    updateProfileHud()
     updateScoutingHud()
     message("HUD placement preview "..(hudPreviewPlacement and "ON. Adjust positions in addon settings." or "OFF."))
 end
@@ -2022,8 +1911,37 @@ local function openQRExport(mode,limit)
     local good,err=BGRQR.open(saved,ok and cleanPlayerName(n) or "",mode,limit)
     if not good then message(err) end
 end
+local function viewOnlineLeaderboard()
+    local ok,err=BGRQR.viewOnline(saved)
+    if not ok then message(err) end
+end
+local function syncOnlineLeaderboard()
+    local ok,n=guardedCall("GetUnitName","player")
+    local good,err=BGRQR.syncOnline(saved,ok and cleanPlayerName(n) or "")
+    if err then message(err) end
+end
+local setupRegistered=false
+local function showFirstSetup()
+    local instructions="BG Rating automatically records Battlegrounds.\n\n1. Open Start > Add-ons > BG Rating. Preview HUD placement, adjust the three HUDs, then turn preview off.\n2. Play Battlegrounds. Players qualify after 3 games.\n3. Select Sync Database Online twice, confirm the browser launch, then Upload. Return and select Confirm Upload / Next Part, repeating until done.\n4. View Global Leaderboard opens rankings without uploading. QR backup is optional.\n\nLibRadialMenu shortcuts can be assigned if installed. No account needed."
+    local function finish() if saved then saved.bgrSetupComplete=true end end
+    local ok,err=pcall(function()
+        if not setupRegistered then
+            ZO_Dialogs_RegisterCustomDialog("BGR_FIRST_SETUP",{
+                gamepadInfo={dialogType=GAMEPAD_DIALOGS.BASIC},
+                title={text="WELCOME TO BG RATING"},mainText={text=instructions},
+                buttons={{keybind="DIALOG_PRIMARY",text="FINISH",callback=finish},{keybind="DIALOG_NEGATIVE",text="LATER"}},
+            })
+            setupRegistered=true
+        end
+        ZO_Dialogs_ShowGamepadDialog("BGR_FIRST_SETUP")
+    end)
+    if not ok then message(instructions);message("Setup help is also available from Add-ons. Native dialog unavailable.") end
+end
 local function handleCommand(input)
     local cmd = input and input:match("^%s*(%S+)") or ""
+    if cmd == "setup" then showFirstSetup();return end
+    if cmd == "online" then viewOnlineLeaderboard() return end
+    if cmd == "sync" then syncOnlineLeaderboard() return end
     if cmd == "qr" then openQRExport("summary") return end
     if cmd == "qrfull" then openQRExport("full") return end
     if cmd == "qrnext" then BGRQR.step(1) return end
@@ -2104,24 +2022,22 @@ local function registerSettingsMenu()
     local ok, err = pcall(function()
         lam:RegisterAddonPanel("ESOFantasySettings", {
             type = "panel", name = "Battle Ground Rating", displayName = "Battle Ground Rating",
-            author = "Trash Man Enterprises", version = "5.0.0 Lite",
+            author = "Trash Man Enterprises", version = "5.1.3 Lite",
             registerForRefresh = true,
         })
         lam:RegisterOptionControls("ESOFantasySettings", {
-            {type="header",name="BG RATING"},
-            {type="button",name="CLOSE DASHBOARD",tooltip="Immediately hides the fantasy dashboard overlay.",
-                func=function()
-                    if panel then panel:SetHidden(true) end
-                    updateShoulderBindings(false)
-                end,width="full"},
-            {type="header",name="ONLINE LEADERBOARD"},
-            {type="button",name="SYNC LEADERBOARD (ONE QR)",func=function() openQRExport("summary",2953) end,width="full"},
-            {type="button",name="EXPORT ENTIRE DATABASE (ONE QR)",func=function() openQRExport("full",2953) end,width="full"},
-            {type="button",name="CLOSE QR",func=BGRQR.close,width="full"},
-            {type="header",name="PARTY CHAT REPORTS"},
-            {type="description",text="To Use Stud Alert / Opps Report, first prepare the report, then press the Playstation button + Start, and then hit send - You can also bind the 'prepare report' to RadialMenu if you'd like!"},
-            {type="button",name="PREPARE STUD ALERT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() sendStudAlertDraft() end,width="full"},
-            {type="button",name="PREPARE OPPS REPORT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() prepareOppsReport() end,width="full"},
+            {type="header",name="GET STARTED"},
+            {type="button",name="FIRST TIME SETUP / HELP",func=function()showFirstSetup()end,width="full"},
+            {type="header",name="COMMUNITY LEADERBOARD"},
+            {type="button",name="VIEW GLOBAL LEADERBOARD",func=viewOnlineLeaderboard,width="full"},
+            {type="button",name="SYNC DATABASE ONLINE",func=syncOnlineLeaderboard,width="full"},
+            {type="button",name="CONFIRM UPLOAD / NEXT PART",func=BGRQR.confirmOnline,width="full"},
+            {type="button",name="CHECK SYNC STATUS",func=function()
+                local text=BGRQR.onlineStatus();message(text)
+                if type(ZO_Alert)=="function" then pcall(ZO_Alert,UI_ALERT_CATEGORY_ALERT,nil,text) end
+            end,width="full"},
+            {type="description",text="Select Sync to prepare, then again to open. Upload on the site, return to ESO and select Confirm Upload / Next Part. Repeat until finished. Sync retries the current part."},
+            {type="header",name="CAREER & SCOUTING"},
             {type="button",name="CAREER HOME",tooltip="Your character's career, scouting identity, trends and BG record.",
                 func=function() openDashboard("CAREER") end,width="full"},
             {type="button",name="SEASONS",tooltip="18-game seasons, available match logs and season stories.",
@@ -2133,37 +2049,8 @@ local function registerSettingsMenu()
             {type="button",name="OPEN SELECTED PLAYER PROFILE",
                 tooltip="Use after highlighting a player in the Scouting list.",
                 func=function() confirmSelection() end,width="full"},
-            {type="submenu",name="CAREER & PLAYER NAVIGATION",controls={
-                {type="button",name="Previous season",func=function()careerSeasonPage=math.max(1,careerSeasonPage-1);openDashboard("SEASONS")end,width="half"},
-                {type="button",name="Next season",func=function()careerSeasonPage=careerSeasonPage+1;openDashboard("SEASONS")end,width="half"},
-                {type="button",name="Previous player / game",func=function()navigateSelection(-1)end,width="half"},
-                {type="button",name="Next player / game",func=function()navigateSelection(1)end,width="half"},
-                {type="button",name="Previous profile tab",func=function()if viewMode=="PLAYER" then profileTab=math.max(1,profileTab-1);refreshPanel()end end,width="half"},
-                {type="button",name="Next profile tab",func=function()if viewMode=="PLAYER" then profileTab=math.min(3,profileTab+1);refreshPanel()end end,width="half"},
-                {type="button",name="Back to player list",func=function()backSelection()end,width="full"},
-                {type="button",name="Previous list page",func=function()if viewMode=="HISTORY" then historyPage=math.max(1,historyPage-1)else scoreboardPage=math.max(1,scoreboardPage-1)end;refreshPanel()end,width="half"},
-                {type="button",name="Next list page",func=function()if viewMode=="HISTORY" then historyPage=historyPage+1 else scoreboardPage=scoreboardPage+1 end;refreshPanel()end,width="half"},
-            }},
-            {type="button",name="Preview HUD placement (all four HUDs)",func=function()setHudPreviewPlacement(not hudPreviewPlacement)end,width="full"},
-            {type="submenu",name="SCOUT DATABASE CLEANUP",controls={
-                {type="description",text="Manual cleanup of one-game player profiles. Unknown last-seen records and your own character are protected."},
-                {type="slider",name="Inactive for this many Battlegrounds",min=1,max=100,step=1,
-                    getFunc=function()return cleanupThreshold end,
-                    setFunc=function(v)cleanupThreshold=v;cleanupPending=nil end},
-                {type="button",name="PREVIEW ELIGIBLE PROFILES",
-                    func=function()previewScoutCleanup()end,width="full"},
-                {type="button",name="CONFIRM CLEANUP (DELETE PREVIEWED PROFILES)",
-                    func=function()confirmScoutCleanup()end,width="full"},
-            }},
-            {type="submenu",name="SCOUTING SETTINGS",controls={
-                {type="checkbox",name="Show STUD + OPPS scouting HUD",getFunc=function()return scoutingHudSettings.enabled end,setFunc=function(v)applyScoutingHudSetting("enabled",v)end},
-                {type="checkbox",name="Auto-hide scouting HUD in combat",getFunc=function()return scoutingHudSettings.hideInCombat end,setFunc=function(v)applyScoutingHudSetting("hideInCombat",v)end},
-                {type="slider",name="Scouting HUD horizontal",min=0,max=4000,step=10,getFunc=function()return scoutingHudSettings.x end,setFunc=function(v)applyScoutingHudSetting("x",v)end},
-                {type="slider",name="Scouting HUD vertical",min=0,max=2500,step=10,getFunc=function()return scoutingHudSettings.y end,setFunc=function(v)applyScoutingHudSetting("y",v)end},
-                {type="slider",name="Scouting HUD scale",min=65,max=160,step=5,getFunc=function()return scoutingHudSettings.scale end,setFunc=function(v)applyScoutingHudSetting("scale",v)end},
-                {type="checkbox",name="Known-player reticle card",getFunc=function()return saved and saved.scoutReticleEnabled end,setFunc=function(v)if saved then saved.scoutReticleEnabled=v end end},
-                {type="button",name="Advanced scouting intelligence",func=function()openDashboard("SCOUT")end,width="full"},
-            }},
+            {type="header",name="HUD & CONTROLS"},
+            {type="button",name="Preview / finish HUD placement (three HUDs)",func=function()setHudPreviewPlacement(not hudPreviewPlacement)end,width="full"},
             {type="submenu",name="LIVE HUD SETTINGS",controls={
                 {type="checkbox",name="Show Live HUD",getFunc=function()return hudSettings.enabled end,setFunc=function(v)applyHudSetting("enabled",v)end},
                 {type="checkbox",name="Auto-hide Live HUD in combat",getFunc=function()return hudSettings.hideInCombat end,setFunc=function(v)applyHudSetting("hideInCombat",v)end},
@@ -2175,12 +2062,56 @@ local function registerSettingsMenu()
                 {type="slider",name="Team Snapshot vertical",min=0,max=900,step=10,getFunc=function()return teamHudSettings.y end,setFunc=function(v)applyTeamHudSetting("y",v)end},
                 {type="slider",name="Team Snapshot scale",min=60,max=150,step=5,getFunc=function()return teamHudSettings.scale end,setFunc=function(v)applyTeamHudSetting("scale",v)end},
             }},
-            {type="submenu",name="CHARACTER STRIP SETTINGS",controls={
-                {type="checkbox",name="Show Career Strip outside BGs",getFunc=function()return profileSettings.enabled end,setFunc=function(v)applyProfileSetting("enabled",v)end},
-                {type="slider",name="Career Strip horizontal",min=0,max=4000,step=10,getFunc=function()return profileSettings.x end,setFunc=function(v)applyProfileSetting("x",v)end},
-                {type="slider",name="Career Strip vertical",min=0,max=2500,step=10,getFunc=function()return profileSettings.y end,setFunc=function(v)applyProfileSetting("y",v)end},
-                {type="slider",name="Career Strip scale",min=60,max=150,step=5,getFunc=function()return profileSettings.scale end,setFunc=function(v)applyProfileSetting("scale",v)end},
+            {type="submenu",name="SCOUTING SETTINGS",controls={
+                {type="checkbox",name="Show STUD + OPPS scouting HUD",getFunc=function()return scoutingHudSettings.enabled end,setFunc=function(v)applyScoutingHudSetting("enabled",v)end},
+                {type="checkbox",name="Auto-hide scouting HUD in combat",getFunc=function()return scoutingHudSettings.hideInCombat end,setFunc=function(v)applyScoutingHudSetting("hideInCombat",v)end},
+                {type="slider",name="Scouting HUD horizontal",min=0,max=4000,step=10,getFunc=function()return scoutingHudSettings.x end,setFunc=function(v)applyScoutingHudSetting("x",v)end},
+                {type="slider",name="Scouting HUD vertical",min=0,max=2500,step=10,getFunc=function()return scoutingHudSettings.y end,setFunc=function(v)applyScoutingHudSetting("y",v)end},
+                {type="slider",name="Scouting HUD scale",min=65,max=160,step=5,getFunc=function()return scoutingHudSettings.scale end,setFunc=function(v)applyScoutingHudSetting("scale",v)end},
+                {type="checkbox",name="Known-player reticle card",getFunc=function()return saved and saved.scoutReticleEnabled end,setFunc=function(v)if saved then saved.scoutReticleEnabled=v end end},
+                {type="button",name="Advanced scouting intelligence",func=function()openDashboard("SCOUT")end,width="full"},
             }},
+            {type="submenu",name="CAREER & PLAYER NAVIGATION",controls={
+                {type="button",name="Previous season",func=function()careerSeasonPage=math.max(1,careerSeasonPage-1);openDashboard("SEASONS")end,width="half"},
+                {type="button",name="Next season",func=function()careerSeasonPage=careerSeasonPage+1;openDashboard("SEASONS")end,width="half"},
+                {type="button",name="Previous player / game",func=function()navigateSelection(-1)end,width="half"},
+                {type="button",name="Next player / game",func=function()navigateSelection(1)end,width="half"},
+                {type="button",name="Previous profile tab",func=function()if viewMode=="PLAYER" then profileTab=math.max(1,profileTab-1);refreshPanel()end end,width="half"},
+                {type="button",name="Next profile tab",func=function()if viewMode=="PLAYER" then profileTab=math.min(3,profileTab+1);refreshPanel()end end,width="half"},
+                {type="button",name="Back to player list",func=function()backSelection()end,width="full"},
+                {type="button",name="Previous list page",func=function()if viewMode=="HISTORY" then historyPage=math.max(1,historyPage-1)else scoreboardPage=math.max(1,scoreboardPage-1)end;refreshPanel()end,width="half"},
+                {type="button",name="Next list page",func=function()if viewMode=="HISTORY" then historyPage=historyPage+1 else scoreboardPage=scoreboardPage+1 end;refreshPanel()end,width="half"},
+            }},
+            {type="submenu",name="PARTY CHAT REPORTS",controls={
+            {type="description",text="To Use Stud Alert / Opps Report, first prepare the report, then press the Playstation button + Start, and then hit send - You can also bind the 'prepare report' to RadialMenu if you'd like!"},
+            {type="button",name="PREPARE STUD ALERT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() sendStudAlertDraft() end,width="full"},
+            {type="button",name="PREPARE OPPS REPORT",tooltip="Prepare the report. Use the matching LibRadialMenu action to open an editable Party chat draft.",func=function() prepareOppsReport() end,width="full"},
+            }},
+            {type="submenu",name="QR BACKUP & EXPORT",controls={
+            {type="button",name="SYNC LEADERBOARD (ONE QR)",func=function() openQRExport("summary",2953) end,width="full"},
+            {type="button",name="EXPORT ENTIRE DATABASE (ONE QR)",func=function() openQRExport("full",2953) end,width="full"},
+            {type="button",name="CLOSE QR",func=BGRQR.close,width="full"},
+            }},
+            {type="submenu",name="ONLINE SYNC SETTINGS",controls={
+                {type="description",text="If the browser fails to open a part, lower the URL limit and prepare a fresh export. Already uploaded profiles are safe to retry."},
+                {type="slider",name="Maximum URL characters",min=512,max=4000,step=128,getFunc=function()return saved and saved.bgrPartURLLimit or 1800 end,setFunc=function(v)if saved then saved.bgrPartURLLimit=v;BGRQR.resetOnline() end end},
+                {type="button",name="PREPARE FRESH EXPORT",func=BGRQR.resetOnline,width="full"},
+            }},
+            {type="submenu",name="SCOUT DATABASE CLEANUP",controls={
+                {type="description",text="Manual cleanup of one-game player profiles. Unknown last-seen records and your own character are protected."},
+                {type="slider",name="Inactive for this many Battlegrounds",min=1,max=100,step=1,
+                    getFunc=function()return cleanupThreshold end,
+                    setFunc=function(v)cleanupThreshold=v;cleanupPending=nil end},
+                {type="button",name="PREVIEW ELIGIBLE PROFILES",
+                    func=function()previewScoutCleanup()end,width="full"},
+                {type="button",name="CONFIRM CLEANUP (DELETE PREVIEWED PROFILES)",
+                    func=function()confirmScoutCleanup()end,width="full"},
+            }},
+            {type="button",name="CLOSE DASHBOARD",tooltip="Immediately hides the fantasy dashboard overlay.",
+                func=function()
+                    if panel then panel:SetHidden(true) end
+                    updateShoulderBindings(false)
+                end,width="full"},
             {type="button",name="Refresh live statistics",func=function()updateLiveStats();refreshPanel()end,width="full"},
         })
     end)
@@ -2391,7 +2322,7 @@ local function onLoaded(eventCode, addonName)
     if addonName ~= "ESOFantasy" then return end
     EVENT_MANAGER:UnregisterForEvent("ESOFantasy", EVENT_ADD_ON_LOADED)
     SLASH_COMMANDS["/esof"] = handleCommand
-    message("5.0.0 Lite loaded. Use /esof menu.")
+    message("5.1.3 Lite loaded. Use /esof menu.")
     local function safeInit(label, fn)
         local ok, err = pcall(fn)
         if not ok then message(label .. " unavailable: " .. tostring(err)) end
@@ -2411,11 +2342,6 @@ local function onLoaded(eventCode, addonName)
         if ZO_SavedVars and type(ZO_SavedVars.NewAccountWide) == "function" then
             saved = ZO_SavedVars:NewAccountWide("ESOFantasySaved", 2, nil, {games=0,total=0,best=0})
             rankedBootstrap()
-            if type(saved.profileHud)=="table" then
-                for _,key in ipairs({"enabled","hideInCombat","x","y","scale"}) do
-                    if saved.profileHud[key] ~= nil then profileSettings[key]=saved.profileHud[key] end
-                end
-            end
             if type(saved.scoutingHud)=="table" then
                 for _,key in ipairs({"enabled","x","y","scale"}) do
                     if saved.scoutingHud[key]~=nil then scoutingHudSettings[key]=saved.scoutingHud[key] end
@@ -2431,6 +2357,15 @@ local function onLoaded(eventCode, addonName)
                     if saved.hud[key] ~= nil then hudSettings[key]=saved.hud[key] end
                 end
             end
+        end
+    end)
+    safeInit("First time setup",function()
+        if saved and not saved.bgrSetupComplete then
+            EVENT_MANAGER:RegisterForEvent("BGRFirstSetup",EVENT_PLAYER_ACTIVATED,function()
+                if isBattlegroundActive() then return end
+                EVENT_MANAGER:UnregisterForEvent("BGRFirstSetup",EVENT_PLAYER_ACTIVATED)
+                zo_callLater(function()if saved and not saved.bgrSetupComplete and not isBattlegroundActive() then showFirstSetup() end end,2500)
+            end)
         end
     end)
     safeInit("BG queue rating overlay", installBGQueueOverlay)
@@ -2457,7 +2392,6 @@ local function onLoaded(eventCode, addonName)
             updateHud()
             updateTeamHud()
             updateScoutingHud()
-            updateProfileHud()
             updateReticleScout()
         end)
     end)
@@ -2505,7 +2439,6 @@ EVENT_MANAGER:RegisterForUpdate("ESOFantasyTME_MenuVisibility", 100, function()
     local blocked,addon=tmeMenuContext()
     tmeMenuSuppress(hud,blocked and not hudPreviewPlacement)
     tmeMenuSuppress(teamHud,blocked and not hudPreviewPlacement)
-    tmeMenuSuppress(profileHud,blocked and not hudPreviewPlacement)
     tmeMenuSuppress(scoutingHud,blocked and not hudPreviewPlacement)
     tmeMenuSuppress(reticleHud,blocked)
     tmeMenuSuppress(panel,blocked and not addon)

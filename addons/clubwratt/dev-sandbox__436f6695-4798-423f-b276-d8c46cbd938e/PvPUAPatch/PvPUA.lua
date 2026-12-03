@@ -1,7 +1,7 @@
 PvPUAPatch = PvPUAPatch or {} -- build.sh: private global, coexists with the unpatched PvPUA
 local PvPUA = PvPUAPatch
 PvPUA.name = "PvPUAPatch" -- build.sh: must match the addon folder (EVENT_ADD_ON_LOADED)
-PvPUA.version = "5.15.0" -- Patch: build.sh writes VERSION here; only used in the debug log
+PvPUA.version = "5.22.0" -- Patch: build.sh writes VERSION here; only used in the debug log
 
 --------------------------------------------------
 -- Config
@@ -140,7 +140,7 @@ PvPUA.constants.iconChoices = {
     { name = "EP Shield",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ep_shield.dds" },
 }
 
-PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]] }
+PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossTimers = true, icBossEventRespawn = false --[[ patch: IC boss timers ]] }
 
 PvPUA.capChoices = {
     { name = "All", value = 0  },
@@ -1410,6 +1410,8 @@ local function DLogChange(key, value, fmt, ...)
     DL.last[key] = value
     DLog(fmt, ...)
 end
+
+PvPUA.DLog, PvPUA.DLogChange = DLog, DLogChange -- patch: the debug log, for PvPUA_ICBosses.lua
 
 function PvPUA:DebugLogClear()
     local lib = DLLib()
@@ -3523,7 +3525,9 @@ function PvPUA:UpdateEntries(itemsOfInterest)
         end
 
         local underAttackFor = item.underAttackFor
-        control.underAttackFor:SetText(FormatUnderAttackTime(underAttackFor / 1000))
+        -- Patch: a district row kept on the list in Imperial City with nothing happening there has no timer.
+        local quietDistrict = item.interestingSince == nil and item.keepType == KEEPTYPE_IMPERIAL_CITY_DISTRICT
+        control.underAttackFor:SetText(quietDistrict and "" or FormatUnderAttackTime(underAttackFor / 1000))
         local tr, tg, tb = GetTimerColor()
         control.underAttackFor:SetColor(tr, tg, tb, 1)
         if control.kills then
@@ -3976,8 +3980,15 @@ function PvPUA:CyroUpdateLoop()
         if #itemsOfInterest > 1 then
             table.sort(itemsOfInterest, SortItemsOfInterest)
         end
+        -- Patch: in Imperial City the list is every district, in a fixed order (PvPUA_ICBosses.lua).
+        local okRows, rows = pcall(self.ICBossesRows, self, itemsOfInterest)
+        if okRows and rows ~= nil then itemsOfInterest = rows end
+        if not okRows then DLogChange("icbRowsError", tostring(rows), "ICB rows error: %s", tostring(rows)) end
         self:OnUiUpdate(itemsOfInterest)
         self:ApplyListVisibility()
+        -- Patch: Imperial City boss rings (PvPUA_ICBosses.lua). Last, so a fault there leaves the list whole.
+        local okBosses, errBosses = pcall(self.ICBossesTick, self)
+        if not okBosses then DLogChange("icbTickError", tostring(errBosses), "ICB tick error: %s", tostring(errBosses)) end
     end
 end
 
@@ -4179,6 +4190,7 @@ function PvPUA:ZoneCheck()
         self.controls.infoAPText:SetHidden(true)
         self.controls.infoKD:SetHidden(true)
     end
+    self:ICBossesZone(self.initializedItems == true and self.initializedZone == "IC") -- patch: IC boss rings
     PvPUA:UpdateHUDScenes()
 end
 
@@ -4431,7 +4443,7 @@ function PvPUA:CreateSettings()
         menuIcon        = PVPUA_ADDON_ICON,
         title           = PVPUA_MENU_TITLE_COLORED,
         author          = PVPUA_TOOLTIP_AUTHOR_COLORED,
-        version         = "5.15.0",
+        version         = "5.22.0",
         previewControls = function() return PvPUA:SettingsPreviewControls() end,
         textSize        = function() return PvPUA.savedVariables.settingsFontSize end,
         windowOpacity   = function() return PvPUA.savedVariables.settingsOpacity end,

@@ -20,13 +20,51 @@ function Settings:AddPage(id, title, controls, withDefaults)
         registerForRefresh = true,
         registerForDefaults = withDefaults,
     })
-    LAM:RegisterOptionControls(name, controls)
+    LAM:RegisterOptionControls(name, self:Boxes(controls))   -- 1.34.32: in boxes
     return panel
+end
+
+-- 1.34.32: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
+-- closed at first), the same look as every Fury addon. Each header starts a box that holds the
+-- controls under it, up to the next header; a header with sub = true stays inside the box as a
+-- small heading. A section that already is a box stays one, and a header with no controls under
+-- it stays a plain heading. What comes before the first header stays open. Only where the
+-- controls sit changes: the saved settings stay the same.
+local BOX_TIP = "Click to open or close this box."
+
+function Settings:Boxes(options)
+    local boxed, box, header = {}, nil, nil
+    local function Close()
+        if box and #box.controls == 0 then boxed[#boxed] = header end
+        box = nil
+    end
+    for _, option in ipairs(options) do
+        if option.type == "header" and not option.sub then
+            Close()
+            header = option
+            box = { type = "submenu", name = option.name, controls = {},
+                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
+            boxed[#boxed + 1] = box
+        elseif option.type == "submenu" then
+            Close()
+            if not option.tooltip then
+                option.tooltip = option.name:find("|", 1, true) and BOX_TIP or ("Click to show or hide the " .. option.name .. " settings.")
+            end
+            boxed[#boxed + 1] = option
+        elseif box then
+            box.controls[#box.controls + 1] = option
+        else
+            boxed[#boxed + 1] = option
+        end
+    end
+    Close()
+    return boxed
 end
 
 -- A section on the main page that points to a page of its own.
 function Settings:AddPointer(options, title, text, open)
-    options[#options + 1] = { type = "submenu", name = title, controls = {
+    options[#options + 1] = { type = "submenu", name = title,
+      tooltip = "Click to show or hide the " .. title .. " box. Its settings are on a page of their own.", controls = {
         { type = "description", text = text },
         { type = "button", name = "Open " .. title .. " settings", width = "half",
           tooltip = "Opens the " .. title .. " settings page.", func = open },
@@ -42,7 +80,7 @@ end
 
 -- One checkbox per guild for the global "Guilds to get alerts from" setting.
 function Settings:AppendAlertGuildToggles(controls)
-    controls[#controls + 1] = { type = "header", name = "Guilds to get alerts from" }
+    controls[#controls + 1] = { type = "header", name = "Guilds to get alerts from", tip = "Which of your guilds the alerts watch." }
     controls[#controls + 1] = { type = "description",
         text = "Bank alerts, hopper alerts, watchlist alerts, inactivity, bank space and auto-demote only happen in the guilds ticked here. The History tab still logs every guild. Each ticked guild gets its own Rules section further down (after a reload)." }
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -82,7 +120,7 @@ function Settings:AppendGuildRules(options)
         if GT:IsAlertGuild(guildId) then monitored[#monitored + 1] = guildId end
     end
     if #monitored == 0 then
-        options[#options + 1] = { type = "description", text = "Tick at least one guild under Guilds to get alerts from (on the main Fury's Guild Toolset settings page), then reload, to set its rules here." }
+        options[#options + 1] = { type = "description", text = "Tick at least one guild in the Guilds to get alerts from box (on the main Fury's Guild Toolset settings page), then reload, to set its rules here." }
         return
     end
     options[#options + 1] = { type = "description",
@@ -121,7 +159,8 @@ function Settings:AppendGuildRules(options)
             local module = GT:GetModule(id)
             module:BuildGuildSettings(controls, gid)
         end
-        options[#options + 1] = { type = "submenu", name = "Rules for " .. U.GuildName(gid), controls = controls }
+        options[#options + 1] = { type = "submenu", name = "Rules for " .. U.GuildName(gid), controls = controls,
+            tooltip = "Click to show or hide the rules for " .. U.GuildName(gid) .. ": bank limits, who to ignore, mail texts, auto-demote, inactivity, hoppers and bank space." }
     end
 end
 
@@ -141,12 +180,16 @@ function Settings:Build()
     self.panel = LAM:RegisterAddonPanel("FurysGuildToolset_Settings", panelData)
 
     local options = {
-        { type = "description", text = "Type /gt to open the report window. Its Start here button (next to the window title) sets up your guilds and features in one place; the pages here have the details. Alerts appear in chat and on screen while you play, and a summary appears at login." },
+        { type = "description", text = "Type /gt to open the report window. Its Start here button (next to the window title) sets up your guilds and features in one place; the pages here have the details. Alerts appear in chat and on screen while you play, and a summary appears at login. Each feature below sits in its own box: click a box to open it." },
+        { type = "button", name = "Start here",
+          tooltip = "Opens the Start here page of the report window (/gt start): pick your guilds and turn features on or off in one place.",
+          func = function() GT.Report:Show("start") end },
+        { type = "header", name = "First scan and rescan", tip = "How far back the first scan reads, and rebuilding the alerts." },
         { type = "slider", name = "First run: look back (days)", min = 1, max = 365, step = 1,
           tooltip = "How far back to scan the first time a guild is checked (up to what LibHistoire has saved). Later logins pick up where the last session stopped, so changing it only affects guilds the toolset has not read yet. The Members tab always reads all saved roster history.",
           getFunc = function() return GT.sv.firstRunLookbackDays end, setFunc = function(v) GT.sv.firstRunLookbackDays = v end, default = 30 },
         { type = "button", name = "Rescan alerts", width = "half",
-          tooltip = "Rebuilds bank alerts and the hopper report from the History log using the settings below. No reload needed. Use it after changing thresholds or ignored ranks.",
+          tooltip = "Rebuilds bank alerts and the hopper report from the History log using your current settings. No reload needed. Use it after changing thresholds or ignored ranks.",
           func = function() GT:Rescan() end },
     }
     self:AppendAlertGuildToggles(options)
@@ -156,11 +199,12 @@ function Settings:Build()
     local rules = {}
     self:AppendGuildRules(rules)
     self.rulesPanel = self:AddPage("Rules", "Guild rules", rules, true)
-    options[#options + 1] = { type = "header", name = "Rules for each guild" }
+    options[#options + 1] = { type = "header", name = "Rules for each guild", tip = "Each guild's own rules are on the Guild rules page; the button here opens it." }
     options[#options + 1] = { type = "description", text = "Each guild's bank limits, ignored ranks, mail texts, auto-demote, inactivity limits, hopper and bank space settings are on their own page: \"Fury's Guild Toolset - Guild rules\" in the Add-Ons list." }
     options[#options + 1] = { type = "button", name = "Open Guild rules settings", width = "half",
         tooltip = "Opens the Guild rules settings page.", func = function() self:OpenRules() end }
-    GT.Theme.MoreOptions(options)   -- 1.31.2: the other Fury addons, at the very end
+    options = self:Boxes(options)   -- 1.34.32: each feature in its own box
+    GT.Theme.MoreOptions(options)   -- 1.31.2: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysGuildToolset_Settings", options)
 end
 

@@ -252,35 +252,31 @@ function Holiday.DumpInventory()
       parser = parser and parser:ParseItemLink(item_link)
       if parser and parser.class == WritWorthy.Alchemy.Parser.class then
         found_count = found_count + 1
-        d(
-          string.format(
-            "WritWorthy holiday: writ %d -> %s %s + %s + %s crafts=%d",
-            writ_item_id,
-            parser.is_poison and "poison" or "potion",
-            parser.effects[1].name,
-            parser.effects[2].name,
-            parser.effects[3].name,
-            parser:GetRequiredCraftCt()
-          )
+        WritWorthy.AddSystemMessage(
+          "WritWorthy holiday: writ %d -> %s %s + %s + %s crafts=%d",
+          writ_item_id,
+          parser.is_poison and "poison" or "potion",
+          parser.effects[1].name,
+          parser.effects[2].name,
+          parser.effects[3].name,
+          parser:GetRequiredCraftCt()
         )
       elseif parser then
         found_count = found_count + 1
-        d(
-          string.format(
-            "WritWorthy holiday: writ %d -> %d %s station=%d recipe=%d/%d needed=%d owned=%d crafts=%d",
-            parser.writ_item_id,
-            parser.requested_item_id,
-            parser.requested_item_name,
-            parser.crafting_type,
-            parser.recipe_list_index,
-            parser.recipe_index,
-            parser.needed_count,
-            parser.owned_count,
-            parser.times_to_craft
-          )
+        WritWorthy.AddSystemMessage(
+          "WritWorthy holiday: writ %d -> %d %s station=%d recipe=%d/%d needed=%d owned=%d crafts=%d",
+          parser.writ_item_id,
+          parser.requested_item_id,
+          parser.requested_item_name,
+          parser.crafting_type,
+          parser.recipe_list_index,
+          parser.recipe_index,
+          parser.needed_count,
+          parser.owned_count,
+          parser.times_to_craft
         )
       end
     end
   end
-  d(string.format("WritWorthy holiday: %d writs", found_count))
+  WritWorthy.AddSystemMessage("WritWorthy holiday: %d writs", found_count)
 end

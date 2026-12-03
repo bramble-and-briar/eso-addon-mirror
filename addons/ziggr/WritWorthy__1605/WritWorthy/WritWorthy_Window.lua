@@ -478,8 +478,21 @@ function WritWorthyInventoryList_Cell_OnMouseExit(cell_control)
   ZO_Tooltips_HideTextTooltip()
 end
 
-function WritWorthyInventoryList_Cell_OnMouseDown(cell_control)
+function WritWorthyInventoryList_Cell_OnMouseDown(cell_control, button)
   if not (cell_control and cell_control.inventory_data and cell_control.inventory_data.item_link) then
+    return
+  end
+  if button == MOUSE_BUTTON_INDEX_RIGHT and WritWorthy.IsMatListContextEnabled() then
+    local item_link = cell_control.inventory_data.item_link
+    local unique_id = cell_control.inventory_data.unique_id
+    ClearMenu()
+    AddMenuItem(
+      WritWorthy.Str("menu_print_mats"),
+      function()
+        WritWorthy.DumpWritMats(item_link, unique_id)
+      end
+    )
+    ShowMenu(cell_control)
     return
   end
   -- Inject this item's unique_id so that our
@@ -689,6 +702,22 @@ function WritWorthyInventoryList:IsCompleted(inventory_data)
     WritWorthyInventoryList.STATE_COMPLETED
 end
 
+-- Total material cost for the whole writ.
+-- If the user chose a Crown Mimic Stone, price that stone instead of the style material.
+function WritWorthyInventoryList:GetMatGold(inventory_data)
+  if not (inventory_data and inventory_data.parser) then
+    return
+  end
+  local mat_list = inventory_data.parser:ToMatList()
+  if not mat_list then
+    return
+  end
+  if self:IsUseMimic(inventory_data) then
+    mat_list = WritWorthy.MatRow.SubstituteMimicStone(mat_list) or mat_list
+  end
+  return WritWorthy.MatRow.ListTotal(mat_list)
+end
+
 -- Material cost per voucher for the whole writ, the same figure that the
 -- "Max gold per voucher" filter compares against.
 -- Returns -1 if the cost is unknown or the writ pays no vouchers, so that
@@ -701,7 +730,7 @@ function WritWorthyInventoryList:GetGoldPerVoucher(inventory_data)
   if not (voucher_ct and 0 < voucher_ct) then
     return -1
   end
-  local mat_gold = WritWorthy.MatRow.ListTotal(inventory_data.parser:ToMatList())
+  local mat_gold = self:GetMatGold(inventory_data)
   if not mat_gold then
     return -1
   end
@@ -928,7 +957,13 @@ function WritWorthyInventoryList_MimicToggled(cell_control, checked)
   )
   local unique_id = cell_control.inventory_data.unique_id
   WritWorthyInventoryList.SaveChariableMimic(unique_id, checked)
-  WritWorthyInventoryList.singleton:Requeue(cell_control.inventory_data)
+  local singleton = WritWorthyInventoryList.singleton
+  local inventory_data = cell_control.inventory_data
+  singleton:Requeue(inventory_data)
+  -- Mimic stone replaces the style material: re-price this writ.
+  inventory_data.ui_gold_per_voucher = singleton:GetGoldPerVoucher(inventory_data)
+  singleton:PopulateUIFields(inventory_data)
+  singleton:UpdateUISoon(inventory_data)
   Log:EndEvent()
 end
 
@@ -1366,7 +1401,7 @@ function WritWorthyInventoryList:GetLLC()
     end
   elseif not llcInteraction then
     Log:StartNewEvent()
-    d("WritWorthy: Unable to load LibLazyCrafting")
+    WritWorthy.AddSystemMessage("WritWorthy: Unable to load LibLazyCrafting")
     Log:Add("Unable to load LibLazyCrafting")
   end
   -- if      libLazyCrafting
@@ -1465,10 +1500,11 @@ local function HaveMaterials(mat_list)
           tostring(mat.required_ct) .. " <=? " .. tostring(have_ct) .. "  " .. tostring(item_link)
       )
       if have_ct < mat.required_ct then
-        d(
-          "WritWorthy: insufficient materials: " ..
-            tostring(item_link) ..
-            ": require " .. tostring(mat.required_ct) .. "  have " .. tostring(have_ct)
+        WritWorthy.AddSystemMessage(
+          "WritWorthy: insufficient materials: %s: require %s  have %s",
+          tostring(item_link),
+          tostring(mat.required_ct),
+          tostring(have_ct)
         )
         return false
       end
@@ -1624,9 +1660,9 @@ function WritWorthyInventoryList:Enqueue(inventory_data)
   -- Avoid enqueing the same writ twice: If we already
   -- enqueued this specific writ, do nothing.
   if self:IsQueued(inventory_data) then
-    d(
-      "WritWorthy bug: Already enqueued. UI incorrectly showed item as" ..
-        " not enqueued. Sealed writ unique_id:" .. tostring(unique_id)
+    WritWorthy.AddSystemMessage(
+      "WritWorthy bug: Already enqueued. UI incorrectly showed item as not enqueued. Sealed writ unique_id:%s",
+      tostring(unique_id)
     )
     return
   end
@@ -1654,7 +1690,7 @@ function WritWorthyInventoryList.EnqueueLLC(unique_id, inventory_data)
     -- "Enqueue" checkbox enabled, or this row
     -- should have stored its LibLazyCrafting data
     -- in its inventory_data slots before calling us.
-    d("WritWorthy bug: cannot enqueue, lacks LibLazyCrafting values:")
+    WritWorthy.AddSystemMessage("WritWorthy bug: cannot enqueue, lacks LibLazyCrafting values:")
     Log:Add("WritWorthy:Enqueue() Cannot enqueue, lacks LibLazyCrafting values:")
     for k, v in pairs(inventory_data) do
       Log:Add("i_d k:" .. tostring(k) .. "  v:" .. tostring(v))
@@ -1681,14 +1717,14 @@ function WritWorthyInventoryList.EnqueueLLC(unique_id, inventory_data)
 end
 
 local function grey(msg)
-  d("|ceeeeee" .. msg .. "|r")
+  WritWorthy.AddSystemMessage("|ceeeeee%s|r", msg)
 end
 
 -- A required LibLazyCrafting function is missing?
 -- Maybe due to some old or incombatible LLC version?
 function WritWorthyInventoryList:LLC_Missing(llc_func)
   local LLC = WritWorthyInventoryList:GetLLC()
-  d("WritWorthy: LibLazyCrafting function missing:" .. tostring(llc_func))
+  WritWorthy.AddSystemMessage("WritWorthy: LibLazyCrafting function missing:%s", tostring(llc_func))
   grey("WritWorthy version:" .. WritWorthy.version)
   grey("LibLazyCrafting version:" .. tostring(LLC.version))
   if self.LibLazyCrafting_lib and self.LibLazyCrafting_lib.widgets then
@@ -1829,8 +1865,7 @@ function WritWorthyInventoryList:UpdateSummaryAndQButtons()
         local voucher_ct = WritWorthy.ToVoucherCount(inventory_data.item_link)
         total_queued_voucher_ct = total_queued_voucher_ct + voucher_ct
         total_queued_writ_ct = total_queued_writ_ct + 1
-        local mat_list = inventory_data.parser:ToMatList()
-        local mat_gold = WritWorthy.MatRow.ListTotal(mat_list) or 0
+        local mat_gold = self:GetMatGold(inventory_data) or 0
         total_queued_mat_gold = total_queued_mat_gold + mat_gold
         can_dequeue_any = true
       elseif inventory_data.ui_can_queue and not inventory_data.ui_is_queued then
@@ -1839,8 +1874,7 @@ function WritWorthyInventoryList:UpdateSummaryAndQButtons()
         local voucher_ct = WritWorthy.ToVoucherCount(inventory_data.item_link)
         total_completed_voucher_ct = total_completed_voucher_ct + voucher_ct
         total_completed_writ_ct = total_completed_writ_ct + 1
-        local mat_list = inventory_data.parser:ToMatList()
-        local mat_gold = WritWorthy.MatRow.ListTotal(mat_list) or 0
+        local mat_gold = self:GetMatGold(inventory_data) or 0
         total_completed_mat_gold = total_completed_mat_gold + mat_gold
       end
     end

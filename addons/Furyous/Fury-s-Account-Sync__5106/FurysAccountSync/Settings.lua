@@ -8,6 +8,30 @@ local function ModeChoices()
     return { "Off", "Ask me when I log in", "Automatically when I log in" }, { "off", "ask", "auto" }
 end
 
+-- 1.0.2: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
+-- closed at first), the same look as every Fury addon. Each header starts a box that holds the
+-- controls under it, up to the next header. A section that already is a box (Which addons) stays
+-- one. What comes before the first header stays open. Only where the controls sit changes: the
+-- saved settings stay the same.
+local function Boxes(options)
+    local boxed, box = {}, nil
+    for _, option in ipairs(options) do
+        if option.type == "header" and not option.sub then
+            box = { type = "submenu", name = option.name, controls = {},
+                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
+            boxed[#boxed + 1] = box
+        elseif option.type == "submenu" then
+            boxed[#boxed + 1] = option
+            box = nil
+        elseif box then
+            box.controls[#box.controls + 1] = option
+        else
+            boxed[#boxed + 1] = option
+        end
+    end
+    return boxed
+end
+
 function AS.InitSettings()
     local LAM = LibAddonMenu2
     local sv = AS.SV()
@@ -28,8 +52,11 @@ function AS.InitSettings()
         { type = "description",
           text = "Make your other accounts on this PC match your main one. Every account on the same PC shares this addon's " ..
                  "saved file, so the main takes a snapshot and the others copy it. Everything here starts turned off. " ..
-                 "The /fas window walks you through the first setup." },
-        { type = "button", name = "Open the window",
+                 "The /fas window walks you through the first setup. Each part below sits in its own box: click a box to open it." },
+        { type = "button", name = "Start here", width = "half",
+          tooltip = "Opens the Start here page (/fas start): how it works, in one page.",
+          func = function() AS.ShowStart() end },
+        { type = "button", name = "Open the window", width = "half",
           tooltip = "Opens the Fury's Account Sync window (/fas), which shows the setup steps and what would change.",
           func = function() AS.OpenWindow() end },
         { type = "description",
@@ -41,7 +68,7 @@ function AS.InitSettings()
               return ""
           end },
 
-        { type = "header", name = "Main account" },
+        { type = "header", name = "Main account", tip = "Which account the others copy, its snapshots and the same keybinds on all its characters." },
         { type = "description",
           text = function()
               if not sv.main then return "No main account chosen yet. Log in on the account the others should look like and press the button." end
@@ -78,7 +105,7 @@ function AS.InitSettings()
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not sv.snapshot end,
           func = function() AS.CopyKeysHere() end },
 
-        { type = "header", name = "This account" },
+        { type = "header", name = "This account", tip = "Whether this account copies the main's setup when you log in." },
         { type = "description",
           text = function()
               if not sv.main then return "Greyed out until a main account is chosen above." end
@@ -95,7 +122,7 @@ function AS.InitSettings()
               AS.RefreshWindow()
           end },
 
-        { type = "header", name = "What to copy" },
+        { type = "header", name = "What to copy", tip = "Game settings pages, keybinds, chat look, addon settings and window layout." },
         { type = "description",
           text = "Graphics and sound are already the same for every account on this PC, so they aren't listed." },
     }
@@ -159,9 +186,10 @@ function AS.InitSettings()
     end
     controls[#controls + 1] = {
         type = "submenu", name = "Which addons",
-        tooltip = "Pick the addons whose settings are copied, one at a time. Starts with a small well-known set.",
+        tooltip = "Click to show or hide the Which addons settings. Pick the addons whose settings are copied, one at a time. Starts with a small well-known set.",
         controls = pickBoxes,
     }
+    controls[#controls + 1] = { type = "header", name = "Undo addon copies", tip = "Put back the addon settings this account had before it copied, for one addon or all of them." }
     controls[#controls + 1] = {
         type = "description",
         text = function()
@@ -176,7 +204,14 @@ function AS.InitSettings()
         getFunc = function() return "" end,
         setFunc = function(text) if zo_strtrim(text) ~= "" then AS.UndoOne(text) end end,
     }
-    controls[#controls + 1] = { type = "header", name = "Addons that aren't on the list" }
+    controls[#controls + 1] = {
+        type = "button", name = "Undo addon copies",
+        tooltip = "Puts back the addon settings and window layout this account had before it first copied the main's, then reloads the UI after a pop-up that lets you cancel. They are kept for a month after that first copy.",
+        warning = "Asks first, then reloads the UI.",
+        disabled = function() return AS.UndoInfo() == nil end,
+        func = function() AS.Undo() end,
+    }
+    controls[#controls + 1] = { type = "header", name = "Addons that aren't on the list", tip = "Copy an addon this addon doesn't know, by its saved-data name." }
     controls[#controls + 1] = {
         type = "description",
         text = function()
@@ -218,15 +253,8 @@ function AS.InitSettings()
         disabled = function() return next(sv.extra) == nil end,
         func = function() ZO_ClearTable(sv.extra); AS.Msg("Your added addons are removed from the copy list."); AS.RefreshWindow() end,
     }
-    controls[#controls + 1] = {
-        type = "button", name = "Undo addon copies",
-        tooltip = "Puts back the addon settings and window layout this account had before it first copied the main's, then reloads the UI after a pop-up that lets you cancel. They are kept for a month after that first copy.",
-        warning = "Asks first, then reloads the UI.",
-        disabled = function() return AS.UndoInfo() == nil end,
-        func = function() AS.Undo() end,
-    }
 
-    controls[#controls + 1] = { type = "header", name = "Character builds" }
+    controls[#controls + 1] = { type = "header", name = "Character builds", tip = "Save a character's skill bars, champion stars, quickslots and gear, and load them onto any character." }
     controls[#controls + 1] = {
         type = "checkbox", name = "Character builds",
         tooltip = "Adds a builds section to the /fas window: save a character's skill bars, champion stars, quickslots and gear, then load them onto any character on any account. What doesn't fit is skipped.",
@@ -266,13 +294,13 @@ function AS.InitSettings()
         setFunc = function(v) sv.buildParts.gear = v; AS.RefreshWindow() end,
     }
 
-    controls[#controls + 1] = { type = "header", name = "If something goes wrong" }
+    controls[#controls + 1] = { type = "header", name = "If something goes wrong", tip = "A report line to paste into your comment on ESOUI." }
     controls[#controls + 1] = {
         type = "button", name = "Make a report line",
         tooltip = "Opens the window with one line of text to copy: the addon version, what is ticked, which addons were copied and how the last copy went. Paste it into your comment on ESOUI with what went wrong. It holds no account or character names.",
         func = function() AS.ShowReportBox() end,
     }
-    controls[#controls + 1] = { type = "header", name = "Windows tool" }
+    controls[#controls + 1] = { type = "header", name = "Windows tool", tip = "Copy addon settings with the game closed, with a backup first." }
     controls[#controls + 1] = {
         type = "description",
         text = "A separate Windows tool copies addon settings with the game closed. Use it for addons that aren't turned on " ..
@@ -285,7 +313,8 @@ function AS.InitSettings()
         func = function() RequestOpenUnsafeURL(AS.toolUrl) end,
     }
 
-    AS.Theme.MoreOptions(controls)   -- 0.5.3: the other Fury addons, at the very end
+    controls = Boxes(controls)   -- 1.0.2: each part in its own box
+    AS.Theme.MoreOptions(controls)   -- 0.5.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysAccountSync_Settings", controls)
 end
 

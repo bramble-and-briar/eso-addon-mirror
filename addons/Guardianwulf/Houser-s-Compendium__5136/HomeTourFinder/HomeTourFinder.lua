@@ -5,10 +5,10 @@
 -- Data lives in SavedVariables\HomeTourFinder.lua (catalog per megaserver; collections shared).
 -- Rules learned the hard way: never iterate _G (ZOS private functions throw).
 
-HomeTourFinder = {}
+HomeTourFinder = HomeTourFinder or {}   -- the awards file (loaded first) may have created it
 local HTF = HomeTourFinder
 local NAME = "HomeTourFinder"
-local VERSION = "1.1.1"
+local VERSION = "1.2.0"
 local GOLD = ZO_ColorDef:New("C8A050")
 local LISTING_TYPES = { 0, 1, 2 } -- 0 recommended, 1 browse, 2 favorite (confirmed in-game)
 local FAVORITE_TYPE = 2
@@ -35,11 +35,7 @@ local function msg(text)
 end
 
 local function alert(text)
-    if ZO_Alert then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, text)
-    else
-        msg(text)
-    end
+    ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, text)
 end
 
 local function safe(fn, ...)
@@ -306,11 +302,71 @@ local function decorateTile(tile, data)
             s.tex:SetHidden(true)
         end
     end
+    pcall(HTF.DecorateTileStatus, tile, data, used, size)
+end
+
+-- 1.2.0: your visit dot (red = visited, green = reworked since) or the skip arrow, to the left of the
+-- friend/guild markers; skipped tiles are dimmed (never removed). Unvisited tiles get no dot, to keep Browse clean.
+function HTF.DecorateTileStatus(tile, data, used, size)
+    local control = tile.control
+    local o = data and data.GetOwnerDisplayName and data:GetOwnerDisplayName()
+    local c = data and data.GetCollectibleId and data:GetCollectibleId()
+    local mine = o and normOwner(o) == normOwner(GetDisplayName())
+    local skipped = (o and c and not mine and HTF.AnySkipped(CURRENT_WORLD)) and HTF.IsSkipped(CURRENT_WORLD, o, c) or false
+    local st = (o and c and not mine and HTF.VisitStatus) and HTF.VisitStatus(CURRENT_WORLD, o, c) or "never"
+    local dot = control.htfDot
+    if (skipped or st ~= "never") and not dot then
+        dot = WINDOW_MANAGER:CreateControl(control:GetName() .. "HTFDot", control, CT_TEXTURE)
+        dot:SetDrawLevel(12)
+        control.htfDot = dot
+    end
+    if dot then
+        if skipped or st ~= "never" then
+            local inRow = math.min(3, used or 0)
+            -- the skip arrow is drawn on the tile, so it fades with it: make it big and bright to still read at 40%
+            local ds = skipped and 40 or 20
+            dot:SetDimensions(ds, ds)
+            dot:ClearAnchors()
+            dot:SetAnchor(TOPRIGHT, control, TOPRIGHT, -10 - inRow * ((size or TILE_MARK_SIZE) + 2), 46 + math.floor(((size or TILE_MARK_SIZE) - ds) / 2))
+            if skipped then
+                dot:SetTexture(HTF.SkipIcon())
+                dot:SetColor(1, 0.9, 0.6, 1)
+            else
+                dot:SetTexture("EsoUI/Art/Buttons/radioButtonDown.dds")
+                if st == "changed" then dot:SetColor(0.25, 0.82, 0.38, 1) else dot:SetColor(0.88, 0.25, 0.25, 1) end
+            end
+            dot:SetHidden(false)
+        else
+            dot:SetHidden(true)
+        end
+    end
+    -- dim skipped tiles; only undo a dim we made ourselves, so the game's own fades are left alone
+    if skipped then
+        control:SetAlpha(0.4)
+        control.htfDimmed = true
+    elseif control.htfDimmed then
+        control:SetAlpha(1)
+        control.htfDimmed = nil
+    end
 end
 
 local function tileTooltipExtra(tile)
-    if not markersOn() or not tile or not tile.listingData or not tile:IsMousedOver() then return end
-    local lines = rosterTooltipLines(tile.listingData:GetOwnerDisplayName())
+    if not tile or not tile.listingData or not tile:IsMousedOver() then return end
+    local d = tile.listingData
+    local o = d:GetOwnerDisplayName()
+    local c = d.GetCollectibleId and d:GetCollectibleId()
+    local lines = {}
+    -- 1.2.1: the build's full title first - the tile itself cuts long titles off
+    local title = d.GetNickname and d:GetNickname() or ""
+    if title ~= "" then lines[#lines + 1] = '|cFFFFFF"' .. title .. '"|r' end
+    if c and o and normOwner(o) ~= normOwner(GetDisplayName()) and HTF.VisitTooltipLines then
+        for _, l in ipairs(HTF.VisitTooltipLines(CURRENT_WORLD, o, c)) do
+            if l ~= "Not visited yet" then lines[#lines + 1] = l end
+        end
+    end
+    if markersOn() then
+        for _, l in ipairs(rosterTooltipLines(o)) do lines[#lines + 1] = l end
+    end
     for _, l in ipairs(lines) do
         InformationTooltip:AddLine(l, "", 1, 1, 1)
     end
@@ -337,6 +393,8 @@ local function hookTiles()
                 AddMenuItem("Add to My Collections...", function()
                     zo_callLater(function() HTF.PickFolderAndAdd(anchor, { o = o, c = c, w = CURRENT_WORLD, n = n }) end, 50)
                 end)
+                local tile = self
+                HTF.AddSkipMenuItem(CURRENT_WORLD, o, c, n, function() pcall(decorateTile, tile, tile.listingData) end)
                 ShowMenu(anchor)
             end)
         end)
@@ -481,13 +539,78 @@ local function awardSlot(w, o, c)
     return byId or byName
 end
 
+------------------------------------------------------------------------
+-- 1.2.0: "Hosted by" - which guild(s) ran a contest. Plain text, so Discord-only guilds
+-- (e.g. The Real Endgame) work as well as in-game ones. Stored per contest name:
+--   root.contestHosts["secret realm"] = "DDA"
+-- Built-in defaults below; anything you set yourself wins.
+------------------------------------------------------------------------
+HTF.DEFAULT_HOSTS = {
+    { pattern = "houseborn", host = "DDA & The Real Endgame" },
+}
+-- "dda, the real endgame" / "DDA + TRE" / "DDA & TRE" -> "DDA & The Real Endgame"-style tidy list
+function HTF.NormalizeHost(text)
+    local parts = {}
+    for part in (tostring(text or "") .. ","):gmatch("([^,&+/]+)[,&+/]") do
+        part = zo_strtrim(part):gsub("%s+", " ")
+        if part ~= "" and part:lower() ~= "and" then parts[#parts + 1] = part end
+    end
+    return table.concat(parts, " & ")
+end
+function HTF.HostFor(contestName)
+    if not contestName or contestName == "" then return nil end
+    local k = string.lower(contestName)
+    local h = root and root.contestHosts and root.contestHosts[k]
+    if h ~= nil then return h ~= "" and h or nil end
+    for _, d in ipairs(HTF.DEFAULT_HOSTS) do
+        if k:find(d.pattern, 1, true) then return d.host end
+    end
+    return nil
+end
+function HTF.SetHost(contestName, text)
+    root.contestHosts = root.contestHosts or {}
+    root.contestHosts[string.lower(contestName)] = HTF.NormalizeHost(text)   -- "" = deliberately none
+    if root.contestHosts[string.lower(contestName)] ~= "" then
+        root.recentHosts = root.recentHosts or {}
+        local h = root.contestHosts[string.lower(contestName)]
+        for i = #root.recentHosts, 1, -1 do if root.recentHosts[i] == h then table.remove(root.recentHosts, i) end end
+        table.insert(root.recentHosts, 1, h)
+        while #root.recentHosts > 8 do table.remove(root.recentHosts) end
+    end
+end
+-- an in-game guild matching a host name, by full name or by its initials ("Divine Design Alliance" = "DDA")
+function HTF.GuildForHost(part)
+    local p = string.lower(zo_strtrim(part or ""))
+    if p == "" then return nil end
+    if not roster.built then pcall(HomeTourFinder.RebuildRoster) end
+    for gi, nm in pairs(roster.names or {}) do
+        local full = string.lower(nm or "")
+        local initials = full:gsub("(%w)%w*", "%1"):gsub("[^%w]", "")
+        if full ~= "" and (p == full or p == initials) then return gi end
+    end
+    return nil
+end
+-- the host with each in-game guild tinted in its chat colour
+function HTF.HostMarkup(host)
+    if not host or host == "" then return "" end
+    local out = {}
+    for part in (host .. " & "):gmatch("(.-)%s&%s") do
+        local gi = HTF.GuildForHost(part)
+        local c = gi and roster.colors[gi]
+        out[#out + 1] = c and string.format("|c%s%s|r", c.hex, part) or part
+    end
+    return table.concat(out, " & ")
+end
+
 -- award lines for an owner + house collectible on a server (nil if none)
 local function awardsFor(w, o, c)
     local slot = awardSlot(w, o, c)
     if not slot then return nil end
     local out = {}
     for i, a in ipairs(slot.list) do
-        out[i] = string.format("|c%s%s|r  %s", TIERS[a.tier].col, TIERS[a.tier].label, a.text)
+        local host = HTF.HostFor(a.contest)
+        out[i] = string.format("|c%s%s|r  %s%s", TIERS[a.tier].col, TIERS[a.tier].label,
+            host and (HTF.HostMarkup(host) .. " - ") or "", a.text)
     end
     return out
 end
@@ -592,20 +715,160 @@ local function visitStatus(w, o, c)
     return "same", 0
 end
 
-local function statusDot(w, o, c)
-    return DOTS[(visitStatus(w, o, c))] or DOTS.same
+HTF.VisitStatus = visitStatus
+HTF.VisitInfo = visitInfo
+
+------------------------------------------------------------------------
+-- private skip list (1.2.0): homes you don't want turning up in your searches.
+-- Kept ONLY in your own SavedVariables (root.skipped) - never in copy text, shared lists,
+-- exports or anything sent to anyone. Wording stays neutral: "skip", nothing else.
+--   root.skipped[world]["@owner|collectibleId"] = { t = when, fc = item count when skipped, n = title }
+--   Second chance: if the home's item count goes UP after you skipped it, the skip lifts by itself
+--   and root.skipLifted[world][key] = { t = when, d = items added } feeds a friendly tooltip line.
+------------------------------------------------------------------------
+-- 1.2.0: saved homes with a photo link get a small picture icon in FRONT of the name
+-- (the old "[photo]" tag after the name was cut off on long names). Real furnishing icons, so they exist in game.
+HTF.PHOTO_ICONS = {
+    "/esoui/art/icons/housing_sum_inc_paintingwood005.dds",            -- Painting of Summerset Coast, Refined
+    "/esoui/art/icons/housing_sum_inc_paintingwood003.dds",            -- Painting of High Elf Tower, Refined
+    "/esoui/art/icons/housing_bre_inc_painting_elegant007.dds",        -- Painting of Jungle, Sturdy
+    "/esoui/art/icons/housing_uni_inc_housingpaintingbalfoyen001.dds", -- Painting: Arrival at Bal Foyen
+}
+function HTF.PhotoIcon()
+    local i = root and root.photoIcon or 1
+    return HTF.PHOTO_ICONS[i] or HTF.PHOTO_ICONS[1]
+end
+function HTF.HasPhoto(h) return h and h.photo and h.photo ~= "" end
+function HTF.PhotoMarkup(h)
+    if not HTF.HasPhoto(h) then return "" end
+    return string.format("|t18:18:%s|t ", HTF.PhotoIcon())
 end
 
+HTF.SKIP_ICONS = {
+    "EsoUI/Art/Inventory/inventory_tabIcon_bow_up.dds",
+    "EsoUI/Art/Icons/ability_bow_001.dds",
+    "EsoUI/Art/Miscellaneous/indicator_arrow.dds",
+}
+HTF.SKIP_HEX = "D0A060"
+function HTF.SkipIcon()
+    local i = root and root.skipIcon or 1
+    return HTF.SKIP_ICONS[i] or HTF.SKIP_ICONS[1]
+end
+function HTF.SkipKey(o, c) return normOwner(o) .. "|" .. tostring(c) end
+function HTF.SkipTable(w, make)
+    if not root then return nil end
+    if make then
+        root.skipped = root.skipped or {}
+        root.skipped[w] = root.skipped[w] or {}
+    end
+    return root.skipped and root.skipped[w]
+end
+function HTF.AnySkipped(w)
+    local t = HTF.SkipTable(w or CURRENT_WORLD)
+    return t ~= nil and next(t) ~= nil
+end
+
+-- the skip record, or nil. Lifts the skip (second chance) when the item count has gone up.
+function HTF.SkipInfo(w, o, c)
+    local t = HTF.SkipTable(w)
+    if not t or not o or not c then return nil end
+    local k = HTF.SkipKey(o, c)
+    local s = t[k]
+    if not s then return nil end
+    if w == CURRENT_WORLD and sv then
+        local e = sv.catalog[keyFor(o, c)]
+        if e and e.f then
+            if not s.fc then
+                s.fc = e.f
+            elseif e.f > s.fc then
+                t[k] = nil
+                root.skipLifted = root.skipLifted or {}
+                root.skipLifted[w] = root.skipLifted[w] or {}
+                root.skipLifted[w][k] = { t = GetTimeStamp(), d = e.f - s.fc }
+                local title = (e.n and e.n ~= "") and ('"' .. e.n .. '" by ') or ""
+                msg(string.format("a home you skipped, %s%s, has added %d items since - it's back in your searches.", title, o, e.f - s.fc))
+                return nil
+            end
+        end
+    end
+    return s
+end
+
+function HTF.IsSkipped(w, o, c) return HTF.SkipInfo(w, o, c) ~= nil end
+
+function HTF.SkipHome(w, o, c, title)
+    if not o or not c then return end
+    if normOwner(o) == normOwner(GetDisplayName()) then alert("That's your own home - nothing to skip.") return end
+    local e = (w == CURRENT_WORLD and sv) and sv.catalog[keyFor(o, c)] or nil
+    local t = HTF.SkipTable(w, true)
+    local k = HTF.SkipKey(o, c)
+    t[k] = { t = GetTimeStamp(), fc = e and e.f or nil, n = (title and title ~= "") and title or (e and e.n) or nil }
+    if root.skipLifted and root.skipLifted[w] then root.skipLifted[w][k] = nil end
+    msg(string.format("skipped %s - only you can see this. It's hidden from Name Search (type !skipped to see your list); right-click > Unskip to undo.", o))
+    HTF.RefreshAfterSkip()
+end
+
+function HTF.UnskipHome(w, o, c)
+    local t = HTF.SkipTable(w)
+    local k = HTF.SkipKey(o, c)
+    if not t or not t[k] then msg("that home isn't on your skip list.") return end
+    t[k] = nil
+    msg(string.format("%s is back in your searches.", o))
+    HTF.RefreshAfterSkip()
+end
+
+function HTF.RefreshAfterSkip()
+    pcall(function() if HTF.RefreshSearch then HTF.RefreshSearch() end end)
+    pcall(function() if HTF.RefreshCollections then HTF.RefreshCollections() end end)
+    pcall(function() if HTF.RefreshAwards then HTF.RefreshAwards() end end)
+end
+
+-- one menu line that skips or unskips, for every right-click menu
+function HTF.AddSkipMenuItem(w, o, c, title, after)
+    if not o or not c or normOwner(o) == normOwner(GetDisplayName()) then return end
+    if HTF.IsSkipped(w, o, c) then
+        AddMenuItem("Unskip (back in my searches)", function() HTF.UnskipHome(w, o, c); if after then after() end end)
+    else
+        AddMenuItem("Skip this home (private)", function() HTF.SkipHome(w, o, c, title); if after then after() end end)
+    end
+end
+
+function HTF.SkippedCount(w)
+    local n = 0
+    for _ in pairs(HTF.SkipTable(w or CURRENT_WORLD) or {}) do n = n + 1 end
+    return n
+end
+
+local function statusDot(w, o, c)
+    if HTF.AnySkipped(w) and HTF.IsSkipped(w, o, c) then
+        return string.format("|c%s|t16:16:%s:inheritcolor|t|r ", HTF.SKIP_HEX, HTF.SkipIcon())
+    end
+    return DOTS[(visitStatus(w, o, c))] or DOTS.same
+end
+HTF.StatusDot = statusDot
+
 local function visitTooltipLines(w, o, c)
+    local lines = {}
+    local s = HTF.SkipInfo(w, o, c)
+    if s then
+        local ds = safe(GetDateStringFromTimestamp, s.t) or ""
+        lines[#lines + 1] = string.format("|c%sSkipped (only you can see this)%s - right-click to unskip|r", HTF.SKIP_HEX, ds ~= "" and (", " .. ds) or "")
+    else
+        local lifted = root and root.skipLifted and root.skipLifted[w] and root.skipLifted[w][HTF.SkipKey(o, c)]
+        if lifted then
+            lines[#lines + 1] = string.format("Reworked since you skipped it (+%d items) - back in your searches", lifted.d or 0)
+        end
+    end
     local v = visitInfo(w, o, c)
-    if not v then return { "Not visited yet" } end
-    local lines = { visitLine(v) }
+    if not v then lines[#lines + 1] = "Not visited yet" return lines end
+    lines[#lines + 1] = visitLine(v)
     local st, diff = visitStatus(w, o, c)
     if st == "changed" then
         lines[#lines + 1] = string.format("Reworked since your last visit (%s%d items) - worth another look!", diff >= 0 and "+" or "", diff)
     end
     return lines
 end
+HTF.VisitTooltipLines = visitTooltipLines
 
 local function showAwardsTooltip(row, list, extraLines)
     local lines = {}
@@ -712,10 +975,10 @@ local function processSearchResults()
     elseif scan and freshBrowse then
         scan.added = scan.added + added
         scan.token = scan.token + 1            -- cancels this search's timeout
-        if scan.i % 10 == 0 or added > 0 then
+        if scan.i % 10 == 0 then
             msg(string.format("%s %d/%d: +%d new (%d known).", scan.label, scan.i, #scan.items, added, countTable(sv.catalog)))
         end
-        zo_callLater(function() HTF.ScanNext() end, 300)
+        zo_callLater(function() HTF.ScanNext() end, HTF.ScanDelay())
     elseif added > 0 then
         msg(string.format("added %d new homes to the catalog (%d known).", added, countTable(sv.catalog)))
     end
@@ -911,6 +1174,15 @@ local function allHouseIds()
     return ids
 end
 
+-- pace between scan searches: normal waits 0.3 s after each answer, gentle waits 3 s
+function HTF.Gentle() return root.pace == "gentle" end
+function HTF.ScanDelay() return HTF.Gentle() and 3000 or 300 end
+function HTF.SetPace(p)
+    root.pace = (p == "gentle") and "gentle" or nil
+    msg(HTF.Gentle() and "scans now run at a gentle pace (about 3 seconds between searches)."
+        or "scans now run at the normal pace (as fast as the game's search allows).")
+end
+
 local function busy()
     if check then msg("a Check Listings run is in progress - try again when it finishes.") return true end
     if grow then msg("the catalog is growing right now - try again when it finishes.") return true end
@@ -939,7 +1211,8 @@ local function startScan(kind, label, items, resumeAt)
         saved = { name = f:GetDisplayName() or "", tags = copyList(f:GetTags()),
                   houseIds = copyList(f:GetHouseIds()), cats = copyList(f:GetHouseCategoryTypes()) },
     }
-    msg(string.format("%s: %d search(es) to go. It runs in the background - keep playing; the game's search cooldown sets the pace.", label, #items - scan.i))
+    msg(string.format("%s: %d search(es) to go, at a %s pace. It runs in the background - keep playing. Stop any time from Grow Catalog... or with /htf stop%s.",
+        label, #items - scan.i, HTF.Gentle() and "gentle" or "normal", kind == "deep" and " (Deep Grow picks up where it left off)" or ""))
     HTF.ScanNext()
 end
 
@@ -972,7 +1245,7 @@ function HTF.ScanNext()
     if not scan or scan.token ~= tok then return end
     if not ok then
         scan.skipped = scan.skipped + 1
-        zo_callLater(function() HTF.ScanNext() end, 300)
+        zo_callLater(function() HTF.ScanNext() end, HTF.ScanDelay())
         return
     end
     zo_callLater(function()
@@ -1128,7 +1401,17 @@ end
 -- build's details in the note, and optionally a gold tip in the attachment box.
 -- The addon never sends anything itself - you check it and press Send.
 ------------------------------------------------------------------------
-HTF.TIP_AMOUNTS = { 5000, 25000, 100000 }
+-- named tiers (bakery only, no alcohol themes). `a` = gold, `gift` = what the mail says you sent.
+HTF.SWEETROLL_TIERS = {
+    { label = "A sweetroll",                  a = 0,      gift = "a sweetroll" },
+    { label = "A Sweetroll, Extra Frosting",  a = 5000,   gift = "a Sweetroll, Extra Frosting" },
+    { label = "A Baker's Dozen Sweetrolls",   a = 13000,  gift = "a Baker's Dozen Sweetrolls" },
+    { label = "The Jarl's Sweetroll Platter", a = 100000, gift = "the Jarl's Sweetroll Platter" },
+}
+function HTF.TierFor(amount)
+    for _, t in ipairs(HTF.SWEETROLL_TIERS) do if t.a == (amount or 0) then return t end end
+    return nil
+end
 
 function HTF.GoldText(n)
     local s = tostring(n)
@@ -1153,7 +1436,10 @@ function HTF.SendThanks(o, c, title, w, amount)
     end
     local house = houseNameFor(c)
     local me = GetDisplayName() or "Someone"
-    local subject = me .. " has sent you a sweetroll!"
+    local tier = HTF.TierFor(amount)
+    local gift = tier and tier.gift or (amount and amount > 0 and "sweetrolls" or "a sweetroll")
+    local subject = me .. " has sent you " .. gift .. "!"
+    if #subject > 60 then subject = me .. " has sent you sweetrolls!" end
     if #subject > 60 then subject = subject:sub(1, 57) .. "..." end
     local build
     if title and title ~= "" then
@@ -1161,8 +1447,8 @@ function HTF.SendThanks(o, c, title, w, amount)
     else
         build = "your " .. (house ~= "" and house or "home")
     end
-    local body = string.format("Hi %s,\n\nHere's a sweetroll for %s on Home Tours. I visited and loved it - thank you for sharing it!\n\n- %s",
-        o, build, me)
+    local body = string.format("Hi %s,\n\nHere's %s for %s on Home Tours. I visited and loved it - thank you for sharing it!\n\n- %s",
+        o, gift, build, me)
     if amount and amount > 0 then
         local have = (GetCurrencyAmount and GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER)) or 0
         if amount > have then
@@ -1176,21 +1462,17 @@ function HTF.SendThanks(o, c, title, w, amount)
     -- after the game has set up the window (its own setup clears the body and any gold)
     local function fill()
         pcall(function()
-            if MAIL_SEND.body then MAIL_SEND.body:SetText(body) end
+            MAIL_SEND.body:SetText(body)
             if amount and amount > 0 then
-                if MAIL_SEND.SetSendMoneyMode then MAIL_SEND:SetSendMoneyMode(true) end
+                MAIL_SEND:SetSendMoneyMode(true)
                 QueueMoneyAttachment(amount)
-                if MAIL_SEND.UpdateMoneyAttachment then MAIL_SEND:UpdateMoneyAttachment() end
+                MAIL_SEND:UpdateMoneyAttachment()
             end
         end)
     end
-    if SCENE_MANAGER and SCENE_MANAGER.CallWhen then
-        SCENE_MANAGER:CallWhen("mailSend", SCENE_SHOWN, function() zo_callLater(fill, 100) end)
-    else
-        zo_callLater(fill, 500)
-    end
+    SCENE_MANAGER:CallWhen("mailSend", SCENE_SHOWN, function() zo_callLater(fill, 100) end)
     msg(amount and amount > 0
-        and string.format("your sweetroll for %s is ready with a %s gold tip - check it and press Send.", o, HTF.GoldText(amount))
+        and string.format("%s for %s is ready with %s gold - check it and press Send.", gift:gsub("^%l", string.upper), o, HTF.GoldText(amount))
         or string.format("your sweetroll for %s is ready - add a tip if you like, then press Send.", o))
     -- got real sweetrolls? suggest tucking one in (a whole stack can't be split by the addon)
     pcall(function()
@@ -1208,9 +1490,9 @@ end
 function HTF.ShowThanksMenu(anchor, o, c, title, w)
     zo_callLater(function()
         ClearMenu()
-        AddMenuItem("A sweetroll (thank-you note)", function() HTF.SendThanks(o, c, title, w, 0) end)
-        for _, a in ipairs(HTF.TIP_AMOUNTS) do
-            AddMenuItem(string.format("A sweetroll + %s gold tip", HTF.GoldText(a)), function() HTF.SendThanks(o, c, title, w, a) end)
+        for _, t in ipairs(HTF.SWEETROLL_TIERS) do
+            local text = t.a > 0 and string.format("%s (%s gold)", t.label, HTF.GoldText(t.a)) or (t.label .. " (thank-you note)")
+            AddMenuItem(text, function() HTF.SendThanks(o, c, title, w, t.a) end)
         end
         ShowMenu(anchor)
     end, 50)
@@ -1359,7 +1641,82 @@ local function currentHouse()
     local c = safe(GetCollectibleIdForHouse, houseId)
     if owner == "" or not c then return nil end
     local known = sv.catalog[keyFor(owner, c)]
-    return { o = owner, c = c, w = CURRENT_WORLD, n = known and known.n or "" }
+    local n = known and known.n or ""
+    if n == "" then
+        -- Your own homes aren't in the catalog (search skips them), so ask the game:
+        -- the Home Tours listing nickname, else the house's collectible nickname.
+        if safe(IsCurrentHouseListed) then n = safe(GetCurrentHouseTourListingNickname) or "" end
+        if n == "" and owner == GetDisplayName() then n = safe(GetCollectibleNickname, c) or "" end
+    end
+    return { o = owner, c = c, w = CURRENT_WORLD, n = n }
+end
+
+------------------------------------------------------------------------
+-- 1.2.0: "Send a sweetroll" on the F5 housing bar when visiting someone's home,
+-- next to the game's own Favorite/Recommend. F5 mode only lets housing keys through, so the key
+-- is our own action in the housing editor layer (Bindings.xml) - players bind it once in Controls.
+------------------------------------------------------------------------
+if type(ZO_CreateStringId) == "function" then
+    pcall(ZO_CreateStringId, "SI_BINDING_NAME_HTF_SEND_SWEETROLL", "Send a sweetroll (while visiting a home)")
+end
+HTF.KEYBIND_SWEETROLL = "HTF_SEND_SWEETROLL"
+
+-- the home you're standing in, if it's someone else's
+function HTF.VisitedHome()
+    local home = currentHouse()
+    if not home or normOwner(home.o) == normOwner(GetDisplayName()) then return nil end
+    return home
+end
+
+-- the bound key, or nil when the player hasn't set one yet
+function HTF.SweetrollKeyBound()
+    local ok, layer, cat, action = pcall(GetActionIndicesFromName, HTF.KEYBIND_SWEETROLL)
+    if not ok or not layer then return nil end
+    local ok2, key = pcall(GetActionBindingInfo, layer, cat, action, 1)
+    return ok2 and key and key ~= 0 and key ~= KEY_INVALID and key or nil
+end
+
+-- pressed (key or button): leave F5 like the game's own Favorite/Recommend does, then the tier menu
+function HTF.HousingSweetroll()
+    local home = HTF.VisitedHome()
+    if not home then return end
+    pcall(HousingEditorRequestModeChange, HOUSING_EDITOR_MODE_DISABLED)
+    zo_callLater(function()
+        local ok = pcall(function()
+            SCENE_MANAGER:SetInUIMode(true)
+            HTF.ShowThanksMenu(GuiRoot, home.o, home.c, home.n, CURRENT_WORLD)
+        end)
+        if not ok then HTF.SendThanks(home.o, home.c, home.n, CURRENT_WORLD, 0) end
+    end, 200)
+end
+
+function HTF.InitHousingSweetroll()
+    local hud = HOUSING_EDITOR_SHARED
+    if not hud or HTF.housingSweetrollReady then return false end
+    local desc = {
+        name = "Send a sweetroll",
+        keybind = HTF.KEYBIND_SWEETROLL,
+        visible = function() return HTF.VisitedHome() ~= nil end,
+        callback = function() HTF.HousingSweetroll() end,
+        order = 25,   -- right after Favorite/Recommend (20)
+    }
+    local added = 0
+    for _, key in ipairs({ "selectionModeKeybindStripDescriptor", "selectionModeNoTargetKeybindStripDescriptor" }) do
+        local group = hud[key]
+        if type(group) == "table" then table.insert(group, desc); added = added + 1 end
+    end
+    HTF.housingSweetrollReady = added > 0
+    -- one-time tip the first time you press F5 in someone else's home without a key bound
+    if EVENT_HOUSING_EDITOR_MODE_CHANGED then
+        EVENT_MANAGER:RegisterForEvent(NAME .. "HousingSweetroll", EVENT_HOUSING_EDITOR_MODE_CHANGED, function(_, oldMode, newMode)
+            if newMode ~= HOUSING_EDITOR_MODE_SELECTION or root.sweetrollKeyTipShown then return end
+            if HTF.VisitedHome() and not HTF.SweetrollKeyBound() then
+                root.sweetrollKeyTipShown = true
+                msg("tip: you can send this builder a sweetroll right from this bar - set a key for \"Send a sweetroll\" in Controls > Keybindings > Houser's Compendium (J works well - EHT uses Y).")
+            end
+        end)
+    end
+    return HTF.housingSweetrollReady
 end
 
 function HTF.AddCurrentHouse(anchorControl, folderId)
@@ -1529,8 +1886,31 @@ local function fillRow(row, name, house, owner, count, depth, dim, strike, fullW
     row:GetNamedChild("Count"):SetColor(unpack(c))
 end
 
+-- tooltip header: the full build name (row text can get cut off), then builder and house
+-- open a saved photo link: the game asks "leave the game to open this?" first.
+-- Only web links (http/https) are opened.
+function HTF.OpenPhoto(url)
+    url = zo_strtrim(url or "")
+    if not url:lower():match("^https?://") then
+        alert("That photo link doesn't start with http:// or https:// - edit it with Change photo link...")
+        return
+    end
+    if type(RequestOpenUnsafeURL) == "function" then
+        RequestOpenUnsafeURL(url)
+    else
+        HTF.ShowTextList(function() return "Photo link - Ctrl+C, then paste into your browser", url, nil end)
+    end
+end
+
+function HTF.TitleLine(o, c, n)
+    local house = houseNameFor(c) or ""
+    local who = (o or "") .. (house ~= "" and (", " .. house) or "")
+    if n and n ~= "" then return string.format('|cFFFFFF"%s"|r\n%s', n, who) end
+    return who
+end
+
 local function showHomeTooltip(row, home)
-    local lines = {}
+    local lines = { HTF.TitleLine(home.o, home.c, home.n) }
     for _, t in ipairs(awardsFor(home.w or CURRENT_WORLD, home.o, home.c) or {}) do
         lines[#lines + 1] = t
     end
@@ -1545,7 +1925,7 @@ local function showHomeTooltip(row, home)
     end
     for _, l in ipairs(rosterTooltipLines(home.o)) do lines[#lines + 1] = l end
     if home.hl and home.hl ~= "" then lines[#lines + 1] = "|cC8A050Highlight:|r " .. home.hl end
-    if home.photo and home.photo ~= "" then lines[#lines + 1] = "|cC8A050[photo]|r link saved - right-click > Copy photo link" end
+    if home.photo and home.photo ~= "" then lines[#lines + 1] = HTF.PhotoMarkup(home) .. "|cC8A050Photo link saved|r - right-click > Open photo in browser" end
     if home.note and home.note ~= "" then lines[#lines + 1] = home.note end
     if #lines > 0 then
         InitializeTooltip(InformationTooltip, row, RIGHT, -10, 0, LEFT)
@@ -1565,6 +1945,21 @@ local function serverLabel(w)
     return sw
 end
 
+-- 1.2.0: plain-text award lines for Copy info (no colour codes, so they paste cleanly into stream overlays)
+function HTF.AwardTextLines(w, o, c)
+    local out = {}
+    local slot = (o and c) and awardSlot(w or CURRENT_WORLD, o, c)
+    if slot then
+        for _, a in ipairs(slot.list) do
+            -- "Secret Realm, Challenge, 1st place - "Title" (imported)" -> "Secret Realm, Challenge, 1st place"
+            local t = tostring(a.text or ""):gsub("%s*%(imported%)%s*$", ""):gsub('%s*%-%s*"[^"]*"%s*$', "")
+            local host = HTF.HostFor(a.contest)
+            out[#out + 1] = host and (host .. " - " .. t) or t
+        end
+    end
+    return out
+end
+
 -- returns the title line and the travel command (separate: ESO chat takes one line)
 local function streamText(o, c, n, w)
     local house = houseNameFor(c)
@@ -1572,10 +1967,13 @@ local function streamText(o, c, n, w)
     local line1
     if root and root.copyOneLine then
         line1 = string.format("%s%s - %s (%s)", title, o or "", house, serverLabel(w))
+        local aw = HTF.AwardTextLines(w, o, c)
+        if #aw > 0 then line1 = line1 .. " - " .. table.concat(aw, "; ") end
     else
         -- stacked, one piece of info per line (judge's preference for stream overlays)
         line1 = string.format("Builder: %s\nHouse: %s\nServer: %s", o or "", house, serverLabel(w))
         if n and n ~= "" then line1 = line1 .. "\nTitle: " .. n end
+        for _, a in ipairs(HTF.AwardTextLines(w, o, c)) do line1 = line1 .. "\nAward: " .. a end
     end
     local houseId = safe(GetCollectibleReferenceId, c)
     local line2 = ""
@@ -1598,10 +1996,8 @@ end
 -- mouse cursor on (as if you'd pressed your cursor key) - also when opened from chat with
 -- /htf copy. Closing one gives the camera back if nothing else needs the cursor.
 local function registerPopup(win)
-    if SCENE_MANAGER and SCENE_MANAGER.RegisterTopLevel then
-        SCENE_MANAGER:RegisterTopLevel(win, false)
-        win.htfManaged = true
-    end
+    SCENE_MANAGER:RegisterTopLevel(win, false)
+    win.htfManaged = true
 end
 
 local function showPopup(win)
@@ -1609,9 +2005,7 @@ local function showPopup(win)
         SCENE_MANAGER:ShowTopLevel(win)
     else
         win:SetHidden(false)
-        if SCENE_MANAGER and SCENE_MANAGER.IsInUIMode and not SCENE_MANAGER:IsInUIMode() then
-            pcall(function() SCENE_MANAGER:SetInUIMode(true) end)
-        end
+        if not SCENE_MANAGER:IsInUIMode() then SCENE_MANAGER:SetInUIMode(true) end
     end
 end
 
@@ -1798,11 +2192,9 @@ end
 local function searchRowSetup(row, data)
     local e = data.entry
     local shown = (e.n and e.n ~= "") and e.n or ("(" .. houseNameFor(e.c) .. ")")
-    shown = awardIcon(CURRENT_WORLD, e.o, e.c) .. shown
-    shown = statusDot(CURRENT_WORLD, e.o, e.c) .. shown
+    -- markers go in front of the name, so long names that end in "..." can't hide them
+    shown = statusDot(CURRENT_WORLD, e.o, e.c) .. awardIcon(CURRENT_WORLD, e.o, e.c) .. rosterMarkup(e.o, 16) .. shown
     shown = shown .. badges(e)
-    local marks = rosterMarkup(e.o, 16)
-    if marks ~= "" then shown = shown .. "  " .. marks end
     fillRow(row, shown, houseNameFor(e.c), e.o, e.f, 0, false)
     row.data = data
     if not row.htfSearchInit then
@@ -1812,7 +2204,9 @@ local function searchRowSetup(row, data)
             local en = self.data.entry
             local extra = visitTooltipLines(CURRENT_WORLD, en.o, en.c)
             for _, l in ipairs(rosterTooltipLines(en.o)) do extra[#extra + 1] = l end
-            showAwardsTooltip(self, awardsFor(CURRENT_WORLD, en.o, en.c), extra)
+            local aw = { HTF.TitleLine(en.o, en.c, en.n) }
+            for _, t in ipairs(awardsFor(CURRENT_WORLD, en.o, en.c) or {}) do aw[#aw + 1] = t end
+            showAwardsTooltip(self, aw, extra)
         end)
         row:SetHandler("OnMouseExit", function(self)
             ZO_ScrollList_MouseExit(searchList, self)
@@ -1846,6 +2240,7 @@ local function searchRowSetup(row, data)
                         clearMyAwards(CURRENT_WORLD, entry.o, entry.c); HTF.RefreshSearch(); HTF.RefreshCollections()
                     end)
                 end
+                HTF.AddSkipMenuItem(CURRENT_WORLD, entry.o, entry.c, entry.n)
                 ShowMenu(self)
             end
         end)
@@ -1893,7 +2288,7 @@ function HTF.RefreshSearch()
     if not searchList or not searchStatus then return end
     local query = string.lower(searchEdit and searchEdit:GetText() or "")
     local words, onlyAwards, onlyNew, onlyUpdated, onlyVisited, onlyUnvisited, onlyRevisit = {}, false, false, false, false, false, false
-    local maxTier, contestWord, onlyFriends, onlyGuild
+    local maxTier, contestWord, onlyFriends, onlyGuild, onlySkipped
     for w in query:gmatch("%S+") do
         if w == "!award" or w == "!awards" or w == "!winner" or w == "!winners" then
             onlyAwards = true
@@ -1915,6 +2310,8 @@ function HTF.RefreshSearch()
             onlyRevisit = true
         elseif w == "!friend" or w == "!friends" then
             onlyFriends = true
+        elseif w == "!skipped" or w == "!skip" then
+            onlySkipped = true
         elseif w == "!guild" or w == "!guilds" then
             onlyGuild = 0
         elseif w:match("^!guild[1-5]$") then
@@ -1927,6 +2324,9 @@ function HTF.RefreshSearch()
     -- Search the builder's listing name only; words starting with @ search the owner.
     -- Listings the builder never named are left out (nothing to search on).
     local results, named, unnamed = {}, 0, 0
+    -- private skip list: skipped homes are hidden unless you ask for them with !skipped
+    local skipT = HTF.AnySkipped(CURRENT_WORLD) and HTF.SkipTable(CURRENT_WORLD) or nil
+    local hiddenSkipped = 0
     for _, e in ipairs(sortedCatalog()) do
         -- trimmed + lowercased name/owner, worked out once per entry and kept while the name is unchanged
         local tc = textCache[e]
@@ -1937,7 +2337,13 @@ function HTF.RefreshSearch()
         end
         local nick = tc[2]
         local awarded = awardSlot(CURRENT_WORLD, e.o, e.c) ~= nil
-        if nick == "" and not awarded then
+        local skipped = false
+        if skipT and skipT[HTF.SkipKey(e.o, e.c)] then skipped = HTF.IsSkipped(CURRENT_WORLD, e.o, e.c) end
+        if onlySkipped and not skipped then
+            if nick ~= "" then named = named + 1 end
+        elseif skipped and not onlySkipped then
+            hiddenSkipped = hiddenSkipped + 1
+        elseif nick == "" and not awarded and not onlySkipped then
             unnamed = unnamed + 1
         elseif (onlyAwards and not awarded)
             or (maxTier and (bestTier(CURRENT_WORLD, e.o, e.c) or 99) > maxTier)
@@ -1969,7 +2375,8 @@ function HTF.RefreshSearch()
     if next(sv.catalog) == nil then
         searchStatus:SetText("No builds yet - open Browse Homes, or press Grow Catalog")
     else
-        searchStatus:SetText(string.format("%d match  /  %d builds", #results, named))
+        searchStatus:SetText(string.format("%d match  /  %d builds%s", #results, named,
+            hiddenSkipped > 0 and string.format("  (%d skipped - !skipped)", hiddenSkipped) or ""))
     end
 end
 
@@ -2001,6 +2408,8 @@ function HTF.ShowGrowMenu(anchor)
             AddMenuItem(string.format("Scan guild %d: %s%s%s", gi, c and ("|c" .. c.hex) or "", nm, c and "|r" or ""), function() HTF.ScanGuild(gi) end)
         end
     end
+    AddMenuItem(HTF.Gentle() and "Pace: gentle - switch to normal" or "Pace: normal - switch to gentle",
+        function() HTF.SetPace(HTF.Gentle() and "normal" or "gentle") end)
     AddMenuItem("Clean up: not seen in 3 months...", function() HTF.ShowCleanupChoice(3) end)
     AddMenuItem("Clean up: not seen in 6 months...", function() HTF.ShowCleanupChoice(6) end)
     AddMenuItem("Clean up: not seen in 12 months...", function() HTF.ShowCleanupChoice(12) end)
@@ -2068,7 +2477,7 @@ local function buildSearchPanel()
     growBtn:SetAnchor(LEFT, copyBtn, RIGHT, 10, 0)
 
     local hint = makeLabel("HTF_SearchHint", searchPanel,
-        "Dots: empty = not visited, red = visited, green = reworked. Houses = your guilds, person = friend. Search: @owner !award !gold !podium !houseborn !new !updated !visited !unvisited !revisit !friends !guild !guild2",
+        "Dots: empty = not visited, red = visited, green = reworked. Houses = your guilds, person = friend. Search: @owner !award !gold !podium !houseborn !new !updated !visited !unvisited !revisit !friends !guild !guild2 !skipped",
         "ZoFontGameSmall", 0, 0)
     hint:ClearAnchors()
     hint:SetAnchor(BOTTOMLEFT, searchPanel, BOTTOMLEFT, 0, -2)
@@ -2133,17 +2542,13 @@ local function collRowSetup(row, data)
     else
         local h = data.home
         local nick = homeName(h)
-        nick = awardIcon(h.w or CURRENT_WORLD, h.o, h.c) .. nick
-        nick = statusDot(h.w or CURRENT_WORLD, h.o, h.c) .. nick
+        nick = statusDot(h.w or CURRENT_WORLD, h.o, h.c) .. awardIcon(h.w or CURRENT_WORLD, h.o, h.c) .. rosterMarkup(h.o, 16) .. HTF.PhotoMarkup(h) .. nick
         if isHere(h) then
             local e = sv.catalog[keyFor(h.o, h.c)]
             if e and isUpdated(e) then nick = nick .. badges({ f = e.f, pf = e.pf, fu = e.fu }) end
         end
         if h.hl and h.hl ~= "" then nick = nick .. "  |c999999(highlight)|r" end
-        if h.photo and h.photo ~= "" then nick = nick .. "  |c999999[photo]|r" end
         if h.note and h.note ~= "" then nick = nick .. "  |c999999(note)|r" end
-        local marks = rosterMarkup(h.o, 16)
-        if marks ~= "" then nick = nick .. "  " .. marks end
         fillRow(row, nick, houseNameFor(h.c), h.o, shortWorld(h.w or CURRENT_WORLD), data.depth, not isHere(h), h.unlisted)
     end
     if not row.htfCollInit then
@@ -2247,6 +2652,7 @@ function homeRowMenu(row)
         end)
     end)
     if h.photo then
+        AddMenuItem("Open photo in browser", function() HTF.OpenPhoto(h.photo) end)
         AddMenuItem("Copy photo link", function()
             HTF.ShowTextList(function() return "Photo link - Ctrl+C, then paste into your browser", h.photo, nil end)
         end)
@@ -2286,6 +2692,7 @@ function homeRowMenu(row)
         col.folders[folderId].homes[key] = nil
         HTF.RefreshCollections()
     end)
+    HTF.AddSkipMenuItem(h.w or CURRENT_WORLD, h.o, h.c, h.n)
     ShowMenu(row)
 end
 
@@ -2293,25 +2700,49 @@ function HTF.RefreshCollections()
     if not collList then return end
     ZO_ScrollList_Clear(collList)
     local dataList = ZO_ScrollList_GetDataList(collList)
+    -- Photos only (idea board): just the homes with a photo link, in their folders, every folder open
+    local photosOnly = HTF.photosOnly
+    local function hasPhotoBelow(id)
+        for _, h in pairs(col.folders[id].homes) do if HTF.HasPhoto(h) then return true end end
+        for _, cid in ipairs(childFolders(id)) do if hasPhotoBelow(cid) then return true end end
+        return false
+    end
     local function walk(parentId, depth)
         for _, id in ipairs(childFolders(parentId)) do
+          if not photosOnly or hasPhotoBelow(id) then
             dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { kind = "folder", id = id, depth = depth })
             local f = col.folders[id]
-            if f.open then
+            if f.open or photosOnly then
                 walk(id, depth + 1)
                 local homes = {}
-                for key, h in pairs(f.homes) do homes[#homes + 1] = { key = key, h = h } end
+                for key, h in pairs(f.homes) do
+                    if not photosOnly or HTF.HasPhoto(h) then homes[#homes + 1] = { key = key, h = h } end
+                end
                 table.sort(homes, function(a, b) return sortKey(homeName(a.h)) < sortKey(homeName(b.h)) end)
                 for _, item in ipairs(homes) do
                     dataList[#dataList + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE,
                         { kind = "home", folderId = id, key = item.key, home = item.h, depth = depth + 1 })
                 end
             end
+          end
         end
     end
     walk(0, 0)
     ZO_ScrollList_Commit(collList)
     if HTF.collEmpty then HTF.collEmpty:SetHidden(next(col.folders) ~= nil) end
+end
+
+function HTF.TogglePhotosOnly(on)
+    if on == nil then on = not HTF.photosOnly end
+    HTF.photosOnly = on and true or nil
+    if HTF.photosBtn then HTF.photosBtn:SetText(HTF.photosOnly and "Show all" or "Photos only") end
+    HTF.RefreshCollections()
+    if HTF.photosOnly then
+        local n = 0
+        for _, f in pairs(col.folders) do for _, h in pairs(f.homes) do if HTF.HasPhoto(h) then n = n + 1 end end end
+        msg(n == 0 and "no saved homes have a photo link yet - right-click a saved home > Add photo link..."
+            or string.format("showing only the %d saved home%s with a photo - right-click > Open photo in browser. Press Show all to go back.", n, n == 1 and "" or "s"))
+    end
 end
 
 local function buildCollectionsPanel()
@@ -2336,6 +2767,9 @@ local function buildCollectionsPanel()
     import:SetAnchor(LEFT, addHere, RIGHT, 10, 0)
     local checkBtn = makeButton("HTF_CollCheck", collPanel, "Check Listings", 145, function() HTF.CheckCollections() end)
     checkBtn:SetAnchor(LEFT, import, RIGHT, 10, 0)
+    HTF.photosBtn = makeButton("HTF_CollPhotos", collPanel, "Photos only", 110, function() HTF.TogglePhotosOnly() end)
+    -- on the title row, next to "My Collections": the button row is already as wide as the visible panel
+    HTF.photosBtn:SetAnchor(LEFT, collPanel:GetNamedChild("Title"), RIGHT, 30, 2)
 
     HTF.checkStatus = makeLabel("HTF_CollCheckStatus", collPanel, "", "ZoFontGameSmall", 0, 0)
     HTF.checkStatus:ClearAnchors()
@@ -2564,12 +2998,20 @@ local function awardRowMenu(row)
             AddMenuItem("Add to collection...", function()
                 zo_callLater(function() showFolderPicker(row, function(id) addHomeToFolder(id, winnerAsHome(e)) end) end, 50)
             end)
+            HTF.AddSkipMenuItem(e.w, e.o, c, e.t)
         else
             AddMenuItem("(no house number for this entry - can't visit)", function() end)
         end
     elseif d.kind == "contest" then
         local ct = d.ct
         AddMenuItem("Copy contest list (for posts)", function() HTF.ShowTextList(function() return contestListText(ct) end) end)
+        AddMenuItem((HTF.HostFor(ct.name) and "Change" or "Set") .. " host guild(s)...", function()
+            askText("Hosted By", "Guild(s) that ran \"" .. ct.name .. "\", e.g. DDA, The Real Endgame (leave empty for none):",
+                HTF.HostFor(ct.name) or "", function(txt)
+                HTF.SetHost(ct.name, txt)
+                HTF.BuildAwardIndex(); HTF.RefreshAwards(); HTF.RefreshSearch(); HTF.RefreshCollections()
+            end)
+        end)
         if ct.imported then
             AddMenuItem("Rename...", function()
                 askText("Rename Contest", "New name for \"" .. ct.name .. "\":", ct.name, function(txt)
@@ -2586,6 +3028,10 @@ local function awardRowMenu(row)
                     else
                         old.name = txt
                         root.importedAwards[newKey] = old
+                    end
+                    -- the host travels with the new name
+                    if root.contestHosts and root.contestHosts[string.lower(ct.name)] and not (root.contestHosts[newKey]) then
+                        root.contestHosts[newKey] = root.contestHosts[string.lower(ct.name)]
                     end
                     root.awardOpen = root.awardOpen or {}
                     root.awardOpen["c|" .. txt] = true
@@ -2608,7 +3054,10 @@ local function awardRowSetup(row, data)
     row.data = data
     if data.kind == "contest" then
         local tag = data.ct.imported and "  |c999999(imported)|r" or ""
-        fillRow(row, arrow(awardGroupOpen(data.key)) .. data.ct.name .. "  |c999999(" .. data.ct.n .. ")|r" .. tag, "", "", nil, 0, false, false, true)
+        local host = HTF.HostFor(data.ct.name)
+        local hostTxt = host and ("  |cB0B0B0- hosted by|r " .. HTF.HostMarkup(host)) or ""
+        -- count and tag first, host last: on long names only the end of the host gets trimmed
+        fillRow(row, arrow(awardGroupOpen(data.key)) .. data.ct.name .. "  |c999999(" .. data.ct.n .. ")|r" .. tag .. hostTxt, "", "", nil, 0, false, false, true)
         row:GetNamedChild("Name"):SetColor(GOLD:UnpackRGBA())
     elseif data.kind == "group" then
         fillRow(row, arrow(awardGroupOpen(data.key)) .. data.name .. "  |c999999(" .. data.n .. ")|r", "", "", nil, 1, false, false, true)
@@ -2621,6 +3070,8 @@ local function awardRowSetup(row, data)
         local place = e.r and ordinal(e.r) or e.m
         local name = icon .. "|c" .. t.col .. place .. "|r " .. ((e.t and e.t ~= "") and e.t or "(untitled)")
         local c = winnerC(e)
+        -- markers in front, as in the other lists: status dot, friend/guild markers, then the ribbon
+        if e.w == CURRENT_WORLD then name = rosterMarkup(e.o, 16) .. name end
         if c then name = statusDot(e.w, e.o, c):gsub(" $", "") .. name end
         fillRow(row, name, winnerHouse(e), e.o, shortWorld(e.w), 1, e.w ~= CURRENT_WORLD, false)
         local g = awardCols()
@@ -2636,12 +3087,27 @@ local function awardRowSetup(row, data)
         row:SetHandler("OnMouseEnter", function(self)
             ZO_ScrollList_MouseEnter(awardList, self)
             local d = self.data
+            if d.kind == "contest" then
+                -- full contest name and every host, one per line (long multi-guild lists get trimmed on the row)
+                local lines = { d.ct.name .. string.format("  (%d winner%s)", d.ct.n, d.ct.n == 1 and "" or "s") }
+                local host = HTF.HostFor(d.ct.name)
+                if host then
+                    -- one block (the tooltip puts a blank line between entries)
+                    local block = { "Hosted by:" }
+                    for part in (host .. " & "):gmatch("(.-)%s&%s") do block[#block + 1] = "   " .. HTF.HostMarkup(part) end
+                    lines[#lines + 1] = table.concat(block, "\n")
+                else
+                    lines[#lines + 1] = "No host set - right-click > Set host guild(s)..."
+                end
+                showAwardsTooltip(self, nil, lines)
+            end
             if d.kind == "winner" then
                 local c = winnerC(d.e)
                 local e = d.e
                 local head = string.format('%s - "%s"\n%s, %s', e.r and (ordinal(e.r) .. " place") or e.m, e.t or "", e.o, winnerHouse(e))
                 local lines = { head }
                 if c then for _, l in ipairs(visitTooltipLines(e.w, e.o, c)) do lines[#lines + 1] = l end end
+                if e.w == CURRENT_WORLD then for _, l in ipairs(rosterTooltipLines(e.o)) do lines[#lines + 1] = l end end
                 if d.e.w ~= CURRENT_WORLD then lines[#lines + 1] = "On the " .. shortWorld(d.e.w) .. " server - log in there to visit." end
                 if not c then lines[#lines + 1] = "No house number known for this entry." end
                 showAwardsTooltip(self, nil, lines)
@@ -2723,6 +3189,119 @@ function HTF.ParseResults(text)
     return list
 end
 
+------------------------------------------------------------------------
+-- 1.2.0: winner ANNOUNCEMENT posts (no /script lines), e.g.
+--   🥇 @Trasse "Dagothwave"
+--   🥈 Tied - @nooientjie "Surprise Awakening" and @Wynsday Mourning "Unit 13"
+--   ❄️ @Guardianwulf "A little fixer-upper" - Unique/Inspirational   (under "Special Categories")
+-- Houses are looked up in your catalog by build title (Discord names aren't always ESO @names).
+------------------------------------------------------------------------
+local MEDALS = { ["\240\159\165\135"] = 1, ["\240\159\165\136"] = 2, ["\240\159\165\137"] = 3,
+                 [":first_place:"] = 1, [":second_place:"] = 2, [":third_place:"] = 3 }
+function HTF.NormTitle(t)
+    t = string.lower(zo_strtrim(tostring(t or ""))):gsub("[\128-\255]", ""):gsub("^the%s+", "")
+    return (t:gsub("[^%w]", ""))
+end
+local function normName(o)   -- "@Wynsday Mourning" -> "wynsdaymourning"
+    return (string.lower(tostring(o or "")):gsub("[^%w_%.%-]", ""))
+end
+-- your own homes aren't in the catalog: match their nicknames instead
+local function findOwnByTitle(nt)
+    for id = 1, 400 do
+        local c = safe(GetCollectibleIdForHouse, id)
+        if c and c ~= 0 and (safe(IsCollectibleUnlocked, c) ~= false) then
+            local nick = safe(GetCollectibleNickname, c)
+            if nick and nick ~= "" and HTF.NormTitle(nick) == nt then return id end
+        end
+    end
+    return nil
+end
+-- -> ESO @owner, house id (or nil, nil)
+function HTF.FindByTitle(title, ownerHint, byTitle)
+    local nt = HTF.NormTitle(title)
+    local hint = normName(ownerHint)
+    local me = normName(GetDisplayName())
+    if hint ~= "" and hint == me then
+        local id = findOwnByTitle(nt)
+        if id then return GetDisplayName(), id end
+    end
+    local cands = (byTitle and byTitle[nt]) or {}
+    local pick
+    if #cands == 1 then pick = cands[1]
+    else
+        for _, e in ipairs(cands) do if normName(e.o) == hint then pick = e break end end
+    end
+    if not pick and hint ~= "" then
+        -- title differs from the listing name: fall back to the builder's only listing
+        local only, count = nil, 0
+        for _, e in pairs(sv.catalog) do
+            if normName(e.o) == hint then only = e; count = count + 1; if count > 1 then break end end
+        end
+        if count == 1 then pick = only end
+    end
+    if pick then return pick.o, safe(GetCollectibleReferenceId, pick.c) end
+    return nil, nil
+end
+function HTF.TitleIndex()
+    local idx = {}
+    for _, e in pairs(sv.catalog) do
+        local nt = HTF.NormTitle(e.n)
+        if nt ~= "" then idx[nt] = idx[nt] or {}; table.insert(idx[nt], e) end
+    end
+    return idx
+end
+
+-- returns list (same shape as ParseResults) and the entries whose house wasn't found
+function HTF.ParseAnnouncement(text)
+    local list, missing = {}, {}
+    local special, cat, lastPlace = false, nil, 0
+    local byTitle = HTF.TitleIndex()
+    for raw in (text .. "\n"):gmatch("([^\n]*)\n") do
+        local line = zo_strtrim(raw)
+        local lower = line:lower()
+        local entries = {}
+        -- every  @name ... "Title"  pair on the line (a tie has two)
+        for who, title in line:gmatch('(@[^"\226]-)%s*["\226\128\156]+([^"\226]+)["\226\128\157]+') do
+            entries[#entries + 1] = { who = zo_strtrim(who), title = zo_strtrim(title) }
+        end
+        if #entries == 0 then
+            if line ~= "" and not line:find("@", 1, true) and #line < 60 then
+                -- a section heading: "Favourites", "Special Categories", "Honourable Mentions"...
+                special = (lower:find("special") or lower:find("categor") or lower:find("mention")) and true or false
+                local h = cleanHeading(line)
+                cat = (not special and h ~= "") and h or nil
+                lastPlace = 0
+            end
+        else
+            local place
+            for k, r in pairs(MEDALS) do if line:find(k, 1, true) then place = r end end
+            if not place then place = tonumber(line:match("^%D-(%d+)[snrt][tdh]")) end
+            -- ESO's edit box drops emoji, so medals are often gone: count lines instead.
+            -- Everyone on one line ("Tied - @a "x" and @b "y"") shares that line's place.
+            if not place and not special then place = lastPlace + 1 end
+            -- category text after the last title: '"Hall of Souls" - Most Serene Sanctuary'
+            local after = line:match('["\226\128\157]%s*[%-\226\128\147:]+%s*([^"\226]+)$')
+            after = after and zo_strtrim(after) or nil
+            for _, en in ipairs(entries) do
+                -- "@CrimsonPhoenix2018 (@onyxorb)": the name in brackets is the ESO one
+                local hint = en.who:match("%((@[^%)]+)%)") or en.who:gsub("%b()", "")
+                local o, id = HTF.FindByTitle(en.title, hint, byTitle)
+                local a = { o = o or zo_strtrim(hint), id = id, w = CURRENT_WORLD, t = en.title }
+                if special or (after and after ~= "" and not place) then
+                    a.m = (after and after ~= "") and after or "Special Mention"
+                else
+                    a.r = place or (lastPlace + 1)
+                    a.cat = cat
+                end
+                if a.r then lastPlace = math.max(lastPlace, a.r) end
+                list[#list + 1] = a
+                if not id then missing[#missing + 1] = string.format('"%s" (%s)', en.title, a.o) end
+            end
+        end
+    end
+    return list, missing
+end
+
 -- Read a shared folder list (from Copy folder list) back into homes.
 -- Returns listName (from the first line, if present) and a list of
 -- { o, id, w, t, hl, photo, path = { "Sub", "SubSub" } }.
@@ -2788,11 +3367,20 @@ local function buildImportWindow()
     nbg:SetDimensions(400, 28)
     importName = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportName", nbg, "ZO_DefaultEditForBackdrop")
     importName:SetMaxInputChars(80)
+    -- 1.2.0: Hosted by (contest mode only)
+    HTF.importHostLabel = makeLabel("HTF_ImportHostLabel", importWin, "Hosted by (guilds, comma-separated, e.g. DDA, The Real Endgame):", "ZoFontGameSmall", 14, 94)
+    HTF.importHostBG = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportHostBG", importWin, "ZO_EditBackdrop")
+    HTF.importHostBG:SetAnchor(TOPLEFT, importWin, TOPLEFT, 14, 114)
+    HTF.importHostBG:SetDimensions(400, 28)
+    HTF.importHost = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportHost", HTF.importHostBG, "ZO_DefaultEditForBackdrop")
+    HTF.importHost:SetMaxInputChars(80)
+    HTF.importHostPick = makeButton("HTF_ImportHostPick", importWin, "Pick...", 90, function(self) HTF.ShowHostPicker(self) end)
+    HTF.importHostPick:SetAnchor(LEFT, HTF.importHostBG, RIGHT, 10, 0)
     importHint = makeLabel("HTF_ImportHint", importWin,
         "Paste one results post below (Ctrl+V). Several threads? Import each with the same contest name - they add up.",
-        "ZoFontGameSmall", 14, 96)
+        "ZoFontGameSmall", 14, 150)
     local ebg = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportEditBG", importWin, "ZO_EditBackdrop")
-    ebg:SetAnchor(TOPLEFT, importWin, TOPLEFT, 14, 120)
+    ebg:SetAnchor(TOPLEFT, importWin, TOPLEFT, 14, 174)
     ebg:SetAnchor(BOTTOMRIGHT, importWin, BOTTOMRIGHT, -14, -50)
     importEdit = WINDOW_MANAGER:CreateControlFromVirtual("HTF_ImportEdit", ebg, "ZO_DefaultEditMultiLineForBackdrop")
     importEdit:SetMaxInputChars(30000)
@@ -2804,6 +3392,28 @@ local function buildImportWindow()
     registerPopup(importWin)
 end
 
+function HTF.SetHostBoxShown(on)
+    for _, c in ipairs({ HTF.importHostLabel, HTF.importHostBG, HTF.importHostPick }) do if c then c:SetHidden(not on) end end
+end
+-- Pick...: your in-game guilds plus hosts you've typed before; picking adds it to the box
+function HTF.ShowHostPicker(anchor)
+    ClearMenu()
+    local seen = {}
+    local function add(name)
+        if not name or name == "" or seen[name:lower()] then return end
+        seen[name:lower()] = true
+        AddMenuItem(name, function()
+            local cur = zo_strtrim(HTF.importHost:GetText() or "")
+            HTF.importHost:SetText(HTF.NormalizeHost(cur == "" and name or (cur .. ", " .. name)))
+        end)
+    end
+    for _, h in ipairs(root.recentHosts or {}) do add(h) end
+    if not roster.built then pcall(HomeTourFinder.RebuildRoster) end
+    for gi = 1, 5 do add(roster.names and roster.names[gi]) end
+    add("The Real Endgame")
+    ShowMenu(anchor)
+end
+
 -- mode "contest" (default) or "list" (a shared folder list from Discord)
 function HTF.ShowImport(mode)
     if not importWin then buildImportWindow() end
@@ -2813,11 +3423,14 @@ function HTF.ShowImport(mode)
         importNameLabel:SetText("Folder name (leave empty to use the list's own name):")
         importHint:SetText("Paste a list made with \"Copy folder list\" below (Ctrl+V). Long list in several posts? Import each into the same folder name - they add up.")
         importName:SetText("")
+        HTF.SetHostBoxShown(false)
     else
         importTitle:SetText("Import contest results")
         importNameLabel:SetText("Contest name (e.g. \"DDA Monthly March 2027\"):")
         importHint:SetText("Paste one results post below (Ctrl+V). Several threads? Import each with the same contest name - they add up.")
         importName:SetText(HTF.lastImportName or "")
+        HTF.SetHostBoxShown(true)
+        HTF.importHost:SetText(HTF.HostFor(HTF.lastImportName) or "")
     end
     importEdit:SetText("")
     showPopup(importWin)
@@ -2881,8 +3494,13 @@ function HTF.DoImport()
     if name == "" then alert("Give the contest a name first.") return end
     HTF.lastImportName = name
     local list = HTF.ParseResults(importEdit:GetText() or "")
+    local missing = {}
     if #list == 0 then
-        alert("No winners found - the post needs /script JumpToSpecificHouse(\"@name\", number) lines.")
+        -- no /script lines: read it as a winner announcement, finding houses by build title
+        list, missing = HTF.ParseAnnouncement(importEdit:GetText() or "")
+    end
+    if #list == 0 then
+        alert("No winners found - paste a results post with /script JumpToSpecificHouse lines, or an announcement with @name \"Build title\" lines.")
         return
     end
     root.importedAwards = root.importedAwards or {}
@@ -2892,16 +3510,27 @@ function HTF.DoImport()
     if contest then
         -- add to the contest (one thread at a time), skipping repeats
         -- same winner again: refresh their details (fixes e.g. a wrong server); new winners are added
+        -- same entry = same build title + placing (so a re-import can fill in houses found since),
+        -- or same owner + house + placing when there's no title
+        local function entryKey(a)
+            local nt = HTF.NormTitle(a.t)
+            if nt ~= "" then return "t:" .. nt .. "|" .. tostring(a.m or a.r) end
+            return normOwner(a.o) .. "|" .. tostring(a.id) .. "|" .. tostring(a.m or a.r)
+        end
         local at = {}
-        for i, a in ipairs(contest.list) do at[normOwner(a.o) .. "|" .. tostring(a.id) .. "|" .. tostring(a.m or a.r)] = i end
+        for i, a in ipairs(contest.list) do at[entryKey(a)] = i end
         for _, a in ipairs(list) do
-            local k = normOwner(a.o) .. "|" .. tostring(a.id) .. "|" .. tostring(a.m or a.r)
+            local k = entryKey(a)
             if at[k] then contest.list[at[k]] = a; skipped = skipped + 1
             else contest.list[#contest.list + 1] = a; at[k] = #contest.list; added = added + 1 end
         end
     else
         root.importedAwards[key] = { name = name, list = list, added = GetTimeStamp() }
         added = #list
+    end
+    if HTF.importHost then
+        local h = zo_strtrim(HTF.importHost:GetText() or "")
+        if h ~= "" or HTF.HostFor(name) then HTF.SetHost(name, h) end
     end
     root.awardOpen = root.awardOpen or {}
     root.awardOpen["c|" .. name] = true
@@ -2911,6 +3540,10 @@ function HTF.DoImport()
     local total = #root.importedAwards[key].list
     msg(string.format("imported %d winners for \"%s\"%s (%d in total).", added, name,
         skipped > 0 and string.format(", %d updated", skipped) or "", total))
+    if #missing > 0 then
+        msg(string.format("couldn't find the house for %d: %s. They're listed without a house - Grow Catalog, then re-import the same post to fill them in (or right-click a home > Add award...).",
+            #missing, table.concat(missing, ", ")))
+    end
 end
 
 local function buildAwardPanel()
@@ -3062,11 +3695,12 @@ end
 -- /htf new shows it again.
 ------------------------------------------------------------------------
 HTF.WHATS_NEW = {
-    "|cFFD24ANew:|r |cFFFFFFDeep Grow|r - Name Search > Grow Catalog... searches every house type and adds tens of thousands of homes.",
-    "|cFFD24ANew:|r your |cFFFFFFfriends' and guildmates' homes|r are marked on the Home Tours tiles (guild number in your guild chat colour).",
-    "|cFFD24ANew:|r right-click any home to |cFFFFFFSend a sweetroll|r to the builder - tip optional.",
-    "|cFFD24ANew:|r |cFFFFFFshare a folder|r on Discord (right-click it > Copy folder list); friends import it via My Collections > Import...",
-    "Also: highlights + photo links on saved homes, Scan friends / guild, Clean Up, and /htf copy now shows the cursor.",
+    "|cFFD24ANew:|r |cFFFFFFSkip this home (private)|r - right-click any home to keep it out of your searches. Only you can see it; type !skipped to see your list, right-click > Unskip to undo.",
+    "|cFFD24ANew:|r |cFFFFFFvisit dots on the game's own Home Tours tiles|r - red = visited, green = reworked since your visit.",
+    "|cFFD24ANew:|r |cFFFFFFphoto icon|r on saved homes with a photo link, and a |cFFFFFFPhotos only|r button in My Collections to browse them as an idea board.",
+    "|cFFD24ANew:|r Contest Winners: |cFFFFFFHosted by|r guild(s), friend/guild markers, and |cFFFFFFImport Results|r now reads plain winner announcements too.",
+    "|cFFD24ANew:|r |cFFFFFFSend a sweetroll on the F5 housing bar|r while visiting - set its key in Controls > Keybindings > Houser's Compendium.",
+    "Also: sweetroll tiers (Extra Frosting, Baker's Dozen, Jarl's Platter), gentle scan pace (/htf pace), Open photo in browser, award lines in Copy info.",
 }
 
 function HTF.ShowWhatsNew(fresh)
@@ -3176,7 +3810,7 @@ local function onLoaded(_, addonName)
     sv = root.worlds[CURRENT_WORLD]
     sv.catalog = sv.catalog or {}
 
-    HTF.awardsData = HomeTourFinder_Awards or {}
+    HTF.awardsData = HTF.Awards or {}
     HTF.BuildAwardIndex()
     -- remember whether this is a first install or an update (for the What's new message)
     if root.version == nil and next(sv.catalog) == nil and next(col.folders) == nil then
@@ -3205,14 +3839,13 @@ local function onLoaded(_, addonName)
     buildAwardPanel()
     HTF.ApplyLayout(720)
 
-    if EVENT_HOUSE_TOURS_SEARCH_COMPLETE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_HOUSE_TOURS_SEARCH_COMPLETE, onSearchComplete)
-    end
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_HOUSE_TOURS_SEARCH_COMPLETE, onSearchComplete)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Activated", EVENT_PLAYER_ACTIVATED, onPlayerActivated)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Visit", EVENT_PLAYER_ACTIVATED, function() pcall(recordVisit) end)
 
     -- friends / guildmates markers
     pcall(hookTiles)
+    pcall(HTF.InitHousingSweetroll)
     for i, ev in ipairs({ EVENT_FRIEND_ADDED, EVENT_FRIEND_REMOVED, EVENT_GUILD_MEMBER_ADDED, EVENT_GUILD_MEMBER_REMOVED,
                          EVENT_GUILD_SELF_JOINED_GUILD, EVENT_GUILD_SELF_LEFT_GUILD }) do
         if ev then EVENT_MANAGER:RegisterForEvent(NAME .. "Roster" .. i, ev, scheduleRoster) end
@@ -3245,9 +3878,52 @@ local function slash(arg)
         HTF.ShowWhatsNew(false)
     elseif arg == "stop" then
         HTF.StopScan()
+    elseif arg:match("^pace") then
+        local p = arg:match("^pace%s+(%a+)")
+        if p == "gentle" or p == "normal" then HTF.SetPace(p)
+        else msg(string.format("scan pace is %s. Use /htf pace gentle or /htf pace normal.", HTF.Gentle() and "gentle" or "normal")) end
     elseif arg:match("^clean") then
         local months = tonumber(arg:match("(%d+)")) or 6
         HTF.ShowCleanupChoice(months)
+    elseif arg == "skip" or arg == "unskip" then
+        local home = currentHouse()
+        if not home then
+            alert("Go inside someone's home first - /htf " .. arg .. " works on the house you're in.")
+        elseif arg == "skip" then
+            HTF.SkipHome(CURRENT_WORLD, home.o, home.c, home.n)
+        else
+            HTF.UnskipHome(CURRENT_WORLD, home.o, home.c)
+        end
+    elseif arg == "skipped" or arg == "skiplist" then
+        local n = HTF.SkippedCount(CURRENT_WORLD)
+        msg(string.format("%d home%s on your private skip list. Showing them in Name Search - right-click one to unskip.", n, n == 1 and "" or "s"))
+        open("search")
+        if searchEdit then searchEdit:SetText("!skipped"); HTF.RefreshSearch() end
+    elseif arg == "photos" then
+        open("collections"); HTF.TogglePhotosOnly()
+    elseif arg == "photoicons" then
+        for i, tex in ipairs(HTF.PHOTO_ICONS) do
+            msg(string.format("photo icon %d: |t32:32:%s|t%s", i, tex, (root.photoIcon or 1) == i and "  <- current" or ""))
+        end
+        msg(string.format("pick one with /htf photoicon 1 to %d.", #HTF.PHOTO_ICONS))
+    elseif arg:match("^photoicon%s*%d$") then
+        local i = tonumber(arg:match("(%d)$"))
+        if HTF.PHOTO_ICONS[i] then root.photoIcon = i; msg("photo icon set to " .. i .. "."); HTF.RefreshCollections()
+        else msg(string.format("there are %d photo icons - /htf photoicons shows them.", #HTF.PHOTO_ICONS)) end
+    elseif arg == "skipicons" then
+        for i, tex in ipairs(HTF.SKIP_ICONS) do
+            msg(string.format("skip icon %d: |c%s|t32:32:%s:inheritcolor|t|r%s", i, HTF.SKIP_HEX, tex, (root.skipIcon or 1) == i and "  <- current" or ""))
+        end
+        msg(string.format("pick one with /htf skipicon 1 to %d (a blank one means that picture isn't in the game).", #HTF.SKIP_ICONS))
+    elseif arg:match("^skipicon%s*%d$") then
+        local i = tonumber(arg:match("(%d)$"))
+        if HTF.SKIP_ICONS[i] then
+            root.skipIcon = i
+            msg("skip icon set to " .. i .. ".")
+            HTF.RefreshAfterSkip()
+        else
+            msg(string.format("there are %d skip icons - /htf skipicons shows them.", #HTF.SKIP_ICONS))
+        end
     elseif arg == "markers" then
         root.markersOff = not root.markersOff
         msg(root.markersOff and "friend/guild markers are off." or "friend/guild markers are on.")

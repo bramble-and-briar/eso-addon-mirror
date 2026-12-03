@@ -1,6 +1,7 @@
 -- Skill tracking window. Flat panels in the Zera palette: pick a skill, see
 -- in plain words what its timers show, optionally set your own, and find
 -- effect IDs by casting. Built on first open; nothing runs in normal play.
+local ZeraUI = ZeraUI
 local translate=ZeraUI.Translate
 function ZeraUI.AttachStudio(A)
     local WM=WINDOW_MANAGER
@@ -662,13 +663,13 @@ function ZeraUI.AttachStudio(A)
             local probe=WM:CreateControl(nil,GuiRoot,CT_LABEL)
             probe:SetFont("$(BOLD_FONT)|20")
             local base=probe.GetFont and probe:GetFont()
-            local ok=pcall(probe.SetFont,probe,RAJ_SEMI.."|20")
+            probe:SetFont(RAJ_SEMI.."|20")
             local measured=false
-            if ok and probe.GetStringWidth then
-                local okw,width=pcall(probe.GetStringWidth,probe,"0123456789")
-                measured=okw and type(width)=="number" and width>0
+            if probe.GetStringWidth then
+                local width=probe:GetStringWidth("0123456789")
+                measured=type(width)=="number" and width>0
             end
-            useRajdhani=ok and measured and not (base and probe.GetFont and probe:GetFont()==base) or false
+            useRajdhani=measured and not (base and probe.GetFont and probe:GetFont()==base) or false
             probe:SetHidden(true)
         end
     end

@@ -2,6 +2,10 @@
 -- nouvelle chaîne qui n'aurait pas encore été traduite ici.
 
 local strings = {
+    SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS = "Détails du record de vitesse",
+    SI_DUNGEON_SCORES_RACE_RECORD_DETAILS = "Détails du record Race to the Bottom",
+    SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS = "(<<1>> records)",
+    SI_DUNGEON_SCORES_NO_LOCAL_RECORDS = "Aucun record personnel dans cette catégorie pour le moment.",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_DELIVERED = "Publication : acceptée par le serveur (au dernier chargement de l'interface)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_REJECTED = "Publication : refusée ; ce nom d'équipe appartient à un autre groupe (au dernier chargement)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_RETRYING = "Publication : échec de l'envoi ; le compagnon réessaiera (au dernier chargement)",

@@ -28,6 +28,8 @@ QOL.CREDITS = {
       url = "https://www.esoui.com/downloads/info3217-AutoBind.html" },
     { name = "Advanced Game Settings", by = "@code65536", what = "hidden game settings",
       url = "https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html" },
+    { name = "Bandits User Interface", by = "secretrob and Hoft", what = "accept the ready check",
+      url = "https://www.esoui.com/downloads/info1643-BanditsUserInterface.html" },
 }
 
 -- "Name by authors: what we took" lines.

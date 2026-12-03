@@ -571,6 +571,7 @@ function Loot:PageOption()
                 .. ME:SavedTip(scope, "loot")
         end,
         options = {
+            ME:CharacterOption(scope, "loot", function() Loot:Refresh() end),
             {
                 type    = "toggle",
                 name    = "Enabled",
@@ -586,7 +587,6 @@ function Loot:PageOption()
                     Loot:Refresh()
                 end,
             },
-            ME:CharacterOption(scope, "loot", function() Loot:Refresh() end),
             {
                 type     = "checklist",
                 name     = "Show",

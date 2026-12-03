@@ -1,4 +1,4 @@
-Houser's Compendium 1.1.1
+Houser's Compendium 1.2.0
 by @Guardianwulf (with Claude)
 
 Adds three pages under Home Tours in the Group & Activity Finder:
@@ -11,20 +11,27 @@ Adds three pages under Home Tours in the Group & Activity Finder:
                    Check Listings for unlisted homes.
   Contest Winners  Ribboned housing contest results. Includes Houseborn 2025 and 2026, the yearly
                    community housing championship hosted by Divine Design Alliance and The Real Endgame.
-                   Import Results reads any contest's results post that has /script JumpToSpecificHouse lines.
+                   Import Results reads a contest's results post with /script JumpToSpecificHouse lines,
+                   or a plain winner announcement (@name "Build title" lines) - houses are then found
+                   by build title in your catalog. Each contest can show who hosted it (Hosted by).
 
 Friends and guildmates (new in 1.1.0):
   On the game's own Recommended / Browse / Favorites tiles, and in Name Search and My Collections:
   a small house in each shared guild's chat colour with the guild number on it, and a person
-  silhouette for friends. Hover a tile to see which guilds. /htf markers turns them off and on.
+  silhouette for friends. Hover a tile to see the full build title and which guilds. /htf markers turns them off and on.
 
 Send a sweetroll (new in 1.1.0):
   Loved a build? Right-click it - on the game's own Home Tours tiles, or in Name Search, My Collections
   or Contest Winners - > Send a sweetroll, or
   /htf sweetroll in the house you're in. The game's mail opens to the builder: "@You has sent you a
-  sweetroll!", with the build's name and house in the note, plus an optional gold tip (5,000 / 25,000 /
-  100,000, or /htf sweetroll 10000). You check it and press Send - the addon never sends anything itself.
+  sweetroll!", with the build's name and house in the note. Pick a tier: a sweetroll (just the note),
+  A Sweetroll, Extra Frosting (5,000 gold), A Baker's Dozen Sweetrolls (13,000) or The Jarl's Sweetroll
+  Platter (100,000) - or /htf sweetroll 10000 for your own amount. You check it and press Send - the addon never sends anything itself.
   Got real Sweetrolls in your bag? Drag one in to send the genuine article.
+  No key needed for any of that - right-click a home on the Favorite Homes, Browse or Recommended tiles.
+  On the F5 housing bar (new in 1.2.0): "Send a sweetroll" sits next to Favorite/Recommend when
+  you're visiting. Set its key once in Controls > Keybindings > Houser's Compendium. J works well
+  (EHT uses Y in that mode, and plain S is walk backwards).
 
 Sharing a folder (new in 1.1.0):
   Right-click a folder > Copy folder list, paste it into Discord. Friends with the addon use
@@ -32,7 +39,18 @@ Sharing a folder (new in 1.1.0):
   links come across. Your private notes don't. Long lists can go in several posts - import each into
   the same folder name and they add up.
 
+Skip this home (new in 1.2.0, private):
+  Right-click a home (anywhere, including the game's own tiles) > Skip this home. It leaves your Name
+  Search results, gets a small bow icon, and its tile is dimmed - only you can see this, it's never
+  shared. If the home grows later, the skip lifts by itself. Type !skipped to see your list;
+  right-click > Unskip to undo.
+
+Photos as an idea board (new in 1.2.0):
+  Saved homes with a photo link get a painting icon. My Collections > Photos only shows just those,
+  so you can browse the cobbles you saved. Right-click > Open photo in browser.
+
 Visit dots:  grey ring = not visited, red = visited, green = reworked since your visit.
+             Also on the game's own Home Tours tiles (visited and reworked only).
              (Counted from the day you install - ESO keeps no history of earlier visits.)
 Ribbons:     gold 1st, silver 2nd, bronze 3rd, blue other places, purple special mentions.
 
@@ -50,13 +68,19 @@ Slash commands:
   /htf scan friends   Add your friends' listed homes
   /htf scan guild 2   Add guild 2's listed homes (1 to 5)
   /htf stop           Stop a running Deep Grow or scan
+  /htf pace gentle    Slower, gentler Deep Grow / scans (/htf pace normal to go back)
+  /htf skip           Skip the house you're in (private); /htf unskip to undo
+  /htf skipped        Show your skipped homes in Name Search
+  /htf skipicons      Preview the skip icons; /htf skipicon 2 to switch
+  /htf photos         My Collections: Photos only on/off
+  /htf photoicons     Preview the photo icons; /htf photoicon 2 to switch
   /htf clean 6        Clean up homes not seen listed for 6 months (asks first)
   /htf new            Show the What's new message again
   /htf markers        Friend / guild markers on or off
   /htf icons          Preview the marker icons; /htf icon 2 to switch
 
 Search shortcuts: @name !award !gold !podium !houseborn !new !updated !visited !unvisited !revisit
-                  !friends !guild !guild1 ... !guild5
+                  !friends !guild !guild1 ... !guild5 !skipped
 
 Your own growing database:
   The game only ever shows a random batch of ~900 Home Tours listings. Houser's Compendium keeps every

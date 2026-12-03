@@ -29,8 +29,8 @@ local mobs = {}              -- unitId -> { name, endMs, lenMs, lostAt, stacks, 
 local running = false
 local debugOn = false     -- /ftank tauntdebug
 
--- Fight summary for the tank page (Page.lua) and the mini box, kept only while "Track fights for
--- the page" or the mini box is on.
+-- Fight summary for the tank page (Page.lua) and the Battle Box, kept only while "Track fights for
+-- the page" or the Battle Box is on.
 -- One entry per mob you taunted in the fight: when you first taunted it, how long your taunt was
 -- up, how often it dropped early and how often the mob went immune.
 local fight = { startMs = 0, endMs = nil, taunts = 0, mobs = {} }
@@ -116,7 +116,7 @@ end
 
 -- All the mobs you taunted this fight together: how much of the time from your first taunt on
 -- each until it died (or the fight ended) it was taunted by you. nil before the first taunt.
--- Read by the mini box.
+-- Read by the Battle Box.
 function TT.TauntUptime(now)
     local up, span = 0, 0
     local stop = fight.endMs or now
@@ -208,6 +208,9 @@ local function OnCounter(_, changeType, _, _, _, _, _, stackCount, _, _, _, _, _
         mob.stacks = 0
         mob.counterFadedAt = Now()
     else
+        -- 1.0.15: the counter going up while your taunt is still on means someone else taunted
+        -- it (one tank adds only one). Kept to tell a stolen taunt from one that just ran out.
+        if stackCount > mob.stacks then mob.counterUpAt = Now() end
         mob.stacks = stackCount
         mob.counterFadedAt = nil
     end
@@ -355,6 +358,8 @@ local function Sorted(now)
                 if entry then entry.dead = true; entry.deadMs = entry.deadMs or fadedAt or now end
             else
                 mob.lostAt = now
+                -- 1.0.15: taken by another taunt: the counter went up close to when yours ended.
+                mob.stolen = mob.counterUpAt ~= nil and math.abs(mob.counterUpAt - fadedAt) <= DEATH_WAIT
                 local entry = fight.mobs[unitId]
                 if entry then entry.losses = entry.losses + 1 end
             end
@@ -469,9 +474,12 @@ local function Update()
             local left = (mob.immuneEnd - now) / 1000
             ShowRow(index, mob.name, string.format("Immune %ds", zo_ceil(left)), 1, T.EDGE, T.BLUE)
         elseif mob.lostAt then
-            -- Flash: the red bar pulses on and off.
+            -- Flash: the red bar pulses on and off. 1.0.15: blue and "Taken" when another taunt
+            -- took it (with "Flash blue when my taunt is taken" on).
             local on = math.floor((now - mob.lostAt) / 250) % 2 == 0
-            ShowRow(index, mob.name, stacks .. "Lost", 1, on and T.BAD or T.STRIPE, on and T.TEXT or T.BAD)
+            local color, word = T.BAD, "Lost"
+            if mob.stolen and sv.tauntStolenBlue then color, word = T.BLUE, "Taken" end
+            ShowRow(index, mob.name, stacks .. word, 1, on and color or T.STRIPE, on and T.TEXT or color)
         else
             local left = math.max(mob.endMs - now, 0)
             local fraction = mob.lenMs > 0 and left / mob.lenMs or 0

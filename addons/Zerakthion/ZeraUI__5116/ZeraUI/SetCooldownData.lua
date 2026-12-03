@@ -2,6 +2,7 @@
 -- tracker/UI below are independent Zera UI implementations.
 -- Durations and cooldowns are milliseconds. Perfected variants resolve to
 -- their canonical unperfected ID via ESO's native GetItemSetUnperfectedSetId.
+local ZeraUI = ZeraUI
 ZeraUI.SetCatalog={passive={
     [346]=true, -- Jorvuld's Guidance: tracked internally as +40% duration modifier, no separate tile
     [270]=true, -- Slimecraw
@@ -138,6 +139,7 @@ ZeraUI.SetCatalog={passive={
     ["warrior's fury"]={ids={76950},effect=true,stacks=true,duration=5000},
     ["winter's respite"]={ids={135659},results={"ACTION_RESULT_EFFECT_GAINED"},cd=10000,duration=10000,icon="/esoui/art/icons/ability_mage_013.dds"},
     ["aetheric lancer"]={ids={224089},effect=true,stacks=true,duration=5000,icon="/esoui/art/icons/u42_dun1_death_challenge.dds"},
+    ["anthelmir's construct"]={ids={215119,215153},results={"ACTION_RESULT_DAMAGE","ACTION_RESULT_CRITICAL_DAMAGE","ACTION_RESULT_BLOCKED_DAMAGE","ACTION_RESULT_DAMAGE_SHIELDED","ACTION_RESULT_EFFECT_GAINED","ACTION_RESULT_EFFECT_GAINED_DURATION"},cd=10000,duration=5000,cdReduce=215236,cdReduceMs=5000},
     ["archdruid devyric"]={ids={176813},results={"ACTION_RESULT_EFFECT_GAINED"},cd=15000,duration=7000,icon="/esoui/art/icons/gear_terrorbear_head_a.dds"},
     ["balorgh"]={ids={111505},results={"ACTION_RESULT_EFFECT_GAINED"},duration=12000,icon="/esoui/art/icons/gear_undaunted_werewolfbehemoth_head_a.dds"},
     ["baron thirsk"]={ids={167739},results={"ACTION_RESULT_EFFECT_GAINED"},cd=25000,duration=6000,icon="/esoui/art/icons/gear_undgrievoustwilightv2_head_a.dds"},
@@ -242,7 +244,7 @@ ZeraUI.SetCatalog={passive={
     [636]="baron thirsk",[646]="whorl of the depths",[647]="coral riptide",[649]="pillager's profit",
     [655]="dov-rha sabatons",[657]="sea-serpent's coil",[666]="archdruid devyric",[667]="euphotic gatekeeper",
     [683]="roksa the warped",[688]="snake in the stars",[692]="esoteric environment greaves",[702]="ansuul's torment",
-    [703]="test of resolve",[726]="soulcleaver",[730]="cinders of anthelmir",[736]="tarnished nightmare",
+    [703]="test of resolve",[726]="soulcleaver",[730]="cinders of anthelmir",[734]="anthelmir's construct",[736]="tarnished nightmare",
     [758]="macabre vintage",[759]="ayleid refuge",[763]="tharriker's strike",[764]="highland sentinel",
     [767]="slivers of the null arca",[780]="aetheric lancer",[794]="vandorallen's resonance",[795]="jerensi's bladestorm",
     [796]="lucilla's windshield",[798]="heroic unity",[799]="fledgling's nest",[800]="noxious boulder",

@@ -10,6 +10,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Easy PTE](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lydra/Easy-PTE__4209) | lydra | PC / Mac | 1.1 |
 | [Easy Quick Slots](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jar-Ek/Easy-Quick-Slots__71) | Jar-Ek | PC / Mac | 1.1 |
 | [Easy Stalking - Encounterlog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/muh/Easy-Stalking---Encounterlog__2332) | muh | PC / Mac | 1.4.6 |
+| [Easy Writs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Easy-Writs__e70d154c-5225-4f3c-b69e-c6ae1c0d5b84) | SugaComa | Console | — |
 | [EasyAddonSetting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PUYO/EasyAddonSetting__5036) | PUYO | PC / Mac | 2.14.1 |
 | [EasyCombatTextToggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/carpenteer/EasyCombatTextToggle__2197) | carpenteer | PC / Mac | 1.0.3 |
 | [EasyGrassToggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/carpenteer/EasyGrassToggle__1631) | carpenteer | PC / Mac | 1.0.8 |

@@ -3222,6 +3222,7 @@ function Events:SettingsControls()
         { type = "description", text = "Copy a sign-up sheet in Discord (a sesh post, or any guild's own sheet) and paste it into the Events tab (/gt events > Paste sign-ups). Copy template there gives you a blank sheet to post, and Discord time turns a date and time into a time code that shows in each reader's own time zone. The tab shows each sign-up next to who is in your group, and lets you whisper, invite or mail the missing people, advertise the open slots in your guilds, and create a Group Finder listing. Nothing is sent without a click or Enter from you." },
         { type = "checkbox", name = "Turn on Events", tooltip = "Shows the Events tab and keeps it up to date while people join your group or log in.",
           getFunc = function() return sv.enabled end, setFunc = function(v) self:SetEnabled(v) end, default = false },
+        { type = "header", name = "Whisper and mail texts", tip = "What right-click > Whisper and Mail put in for you." },
         { type = "description", title = "Texts", text = "You can use {name} (their Discord name), {event} (the event title), {time} (how long until it starts, like \"3d 4h 30m from now\", so it's right in every time zone), {date} (the time as the post shows it), {need} (open slots, like \"1 tank, 2 DPS\": sign-up slots nobody took before the group forms, what the group is missing after), {cp} (\" (CP 160+)\" when the post has a CP requirement), {code} (your invite code) and {me} (your @account)." },
         { type = "editbox", name = "Whisper", tooltip = "Goes in the chat box when you right-click a sign-up > Whisper. You press Enter.",
           getFunc = function() return sv.whisperText end, setFunc = function(v) sv.whisperText = v end, default = Events.defaults.whisperText },
@@ -3229,6 +3230,7 @@ function Events:SettingsControls()
           getFunc = function() return sv.mailSubject end, setFunc = function(v) sv.mailSubject = v end, default = Events.defaults.mailSubject },
         { type = "editbox", name = "Mail text", isMultiline = true, tooltip = "For right-click > Mail.",
           getFunc = function() return sv.mailText end, setFunc = function(v) sv.mailText = v end, default = Events.defaults.mailText },
+        { type = "header", name = "Guild ads and invite by code", tip = "When the group forms, the two guild ads, invite by code and kicking offline members." },
         { type = "slider", name = "Group forms (minutes before start)", min = 0, max = 60, step = 5,
           tooltip = "Before this, ads ask people to sign up for the slots nobody has taken. From this time on, ads ask for replacements to join now, and no-shows count as open slots. Read from the time on the sign-up sheet.",
           getFunc = function() return sv.formUpMinutes or 15 end, setFunc = function(v) sv.formUpMinutes = v; self.cache = nil end, default = Events.defaults.formUpMinutes },
@@ -3248,14 +3250,14 @@ function Events:SettingsControls()
           getFunc = function() return sv.inviteCode or Events.defaults.inviteCode end, setFunc = function(v) sv.inviteCode = zo_strtrim(v) end, default = Events.defaults.inviteCode },
         { type = "editbox", name = "Guild ad for replacements", tooltip = "Once the group forms: Advertise in guilds puts this in each ticked guild's chat box. {need} is what your group is missing now, no-shows included. While Invite by code is off, the part with {code} is left out (\"Type {code} into guild chat or whisper {me}.\" becomes \"Whisper {me}.\"). Up to 350 characters.",
           getFunc = function() return sv.adText end, setFunc = function(v) sv.adText = v end, default = Events.defaults.adText },
-        { type = "header", name = "Guilds to advertise in" },
+        { type = "header", name = "Guilds to advertise in", tip = "The guilds Advertise in guilds puts the ad in." },
     }
     for _, guildId in ipairs(U.GetGuildIds()) do
         local gid = guildId
         controls[#controls + 1] = { type = "checkbox", name = U.GuildName(gid), tooltip = "Advertise in guilds puts the ad in this guild's chat box.",
             getFunc = function() return sv.adGuilds[gid] == true end, setFunc = function(v) sv.adGuilds[gid] = v or nil end, default = false }
     end
-    controls[#controls + 1] = { type = "header", name = "Discord names" }
+    controls[#controls + 1] = { type = "header", name = "Discord names", tip = "The Discord names you matched to accounts." }
     controls[#controls + 1] = { type = "button", name = "Forget all matched accounts", width = "half", isDangerous = true,
         tooltip = "Forgets every account you picked for a Discord name with right-click > Set account. Matches by name still work. Asks first.",
         warning = "Forgets every Discord name to account match you set.",

@@ -28,6 +28,8 @@ local SLOW_SAVE_SECONDS = 5
 local ASKED_SECONDS = 45
 local MAX_SLOW_SAVE_LINES = 10
 local MAX_SAVE_ERROR_LINES = 10
+-- Lines for the game's add-on installer per UI load; past it its changes go to the trail only.
+local MAX_INSTALL_LINES = 8
 local MAX_LINE_CHARS = 220
 -- Add-ons named for their saved variables on disk.
 local MAX_DISK_NAMES = 8
@@ -74,7 +76,7 @@ function SessionActions.Record(sample)
     record.pinsActive, record.pinsBuilt = sample.pinsActive, sample.pinsBuilt
     record.zone = sample.zone
     if not record.high or sample.used > record.high then
-        record.high = sample.used
+        record.high, record.highAge = sample.used, sample.age
     end
     if sample.heap and (not record.heapHigh or sample.heap > record.heapHigh) then
         record.heapHigh = sample.heap
@@ -157,13 +159,12 @@ function SessionActions.RequestSave(urgent)
     end
     sv.prioritySaveTrying = nil
     if asked then
+        -- No line: the record counts the requests, and the UI load after words them.
         local record = Record()
         if record then
             record.asks = (record.asks or 0) + 1
             record.askWall = GameUtils.WallNow()
         end
-        Log.Once("save:asked", "priority save asked for %s, again at most every %d s (/ec save off stops it)",
-            table.concat(SAVE_FIRST, " and "), SAVE_REQUEST_SECONDS)
     else
         session.saveCallFailed = true
         Log.Once("save:failed", "priority save: the game has no such call here")
@@ -220,6 +221,8 @@ function SessionActions.Start()
     for _, line in ipairs(lines) do
         Log.Line("%s", line)
     end
+    -- Read off the record before this UI load's takes its place: RunMemory words the run with it.
+    state.session.arrival = SessionUtils.Arrival(sv.session, now)
     if crashed then
         NoteCrash(sv, sv.session, now)
     end
@@ -241,6 +244,22 @@ function SessionActions.Start()
     state.session.record = record
     Log.Line("this UI load: #%d on record, %s, %s (game clock %.1f s)", number, record.character,
         GameUtils.WallClock(now.wall), now.gameClock)
+end
+
+---Take this UI load into the record of the run of the game, and word its memory against the run's first UI
+---load. At this add-on's load event, once the pool was read there.
+---@param pool number The add-on pool at this add-on's load event, MB
+---@param file number|nil The pool when this add-on's files ran
+---@param heap number|nil The Lua heap at this add-on's load event
+function SessionActions.RunMemory(pool, file, heap)
+    local state = ErrorCatcher.state
+    local record, arrival = Record(), state.session.arrival
+    if not record or not arrival then
+        return
+    end
+    local run, line = SessionUtils.RunStep(state.savedVars.run, arrival, { load = record.loadNumber, pool = pool, file = file, heap = heap })
+    state.savedVars.run = run
+    Log.Line("%s", line)
 end
 
 -- ------------------------------------------------------------------ how a UI load ends
@@ -298,7 +317,6 @@ local function OnSaveStart()
             record.savesAfterAsk = (record.savesAfterAsk or 0) + 1
         end
     end
-    Log.Once("save:first", "save data: the first write of this UI load began %d s after it (the console's autosave; counted from here on)", Age())
 end
 
 local function OnSaveComplete()
@@ -421,6 +439,19 @@ function SessionActions.ReadAddOns()
             names[index] = name
         end
         sv.enabled = { character = character, names = names }
+        -- The run's first UI load keeps how many were enabled; a later one whose number differs says so,
+        -- since its memory figures then differ for that reason too.
+        local run, record = sv.run, Record()
+        if type(run) == "table" and type(run.first) == "table" then
+            if record and run.first.load == record.loadNumber then
+                run.first.enabled = #enabled
+            else
+                local line = SessionUtils.RunEnabledLine(run.first, #enabled)
+                if line then
+                    Log.Line("%s", line)
+                end
+            end
+        end
     end
 
     -- From here in the order of what matters most: a call the game refuses outright ends the step.
@@ -496,8 +527,22 @@ function SessionActions.Register(note)
         OnSaveLoadError(errorType, note)
     end)
     On("EVENT_CONSOLE_ADD_ONS_MEMORY_LIMIT_REACHED", "Session.OnMemoryLimit", function()
+        SessionActions.Note("ADD-ON MEMORY LIMIT REACHED")
         Log.Line("the game says add-ons ran out of their memory: it disables them now, %d s after UI load", Age())
         note("add-on memory limit reached")
+    end)
+    -- The console installs add-on updates on its own. Whether it says so here while the player is in the
+    -- world is what these lines are for: the trail keeps the last of them for the UI load after.
+    On("EVENT_MOD_INSTALL_STATE_CHANGED", "Session.OnInstallState", function(_event, installState)
+        local name = SessionUtils.InstallStateName(installState, _G)
+        SessionActions.Note("add-on installer: " .. name)
+        local session = ErrorCatcher.state.session
+        session.installLines = session.installLines + 1
+        if session.installLines <= MAX_INSTALL_LINES then
+            Log.Line("the game's add-on installer says an add-on is now: %s, %d s after UI load%s", name, Age(),
+                session.installLines == MAX_INSTALL_LINES and " (further changes go to the trail only)" or "")
+        end
+        SessionActions.RequestSave(true)
     end)
     On("EVENT_CONSOLE_ADD_ONS_SAVED_VARIABLES_LIMIT_REACHED", "Session.OnSavedVariablesLimit", function()
         Log.Line("the game says saved variables failed to save for lack of disk space, %d s after UI load", Age())
@@ -508,10 +553,12 @@ function SessionActions.Register(note)
         end
     end)
     On("EVENT_ADDONS_DISABLED_STATE_CHANGED", "Session.OnDisabledState", function(_event, forceDisabled)
+        SessionActions.Note("add-ons force-disabled=" .. tostring(forceDisabled))
         Log.Once("disabled:" .. tostring(forceDisabled), "the game changed whether add-ons are disabled: force-disabled=%s, %d s after UI load",
             tostring(forceDisabled), Age())
     end)
     On("EVENT_CONSOLE_ADDONS_DISABLED_STATE_CHANGED", "Session.OnConsoleDisabledState", function(_event, disabled)
+        SessionActions.Note("console add-ons disabled=" .. tostring(disabled))
         Log.Once("consoleDisabled:" .. tostring(disabled), "the game changed whether console add-ons are disabled: disabled=%s, %d s after UI load",
             tostring(disabled), Age())
     end)

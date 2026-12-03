@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "1.0.1",
+    version     = "1.0.2",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -348,7 +348,7 @@ end
 -- A snapshot you take with the button makes the character you're on the main character.
 function AS.TakeSnapshot(quiet, auto)
     if not AS.IsMain() then
-        if not quiet then AS.Msg("Only the main account takes snapshots. Make this account the main in the settings first.") end
+        if not quiet then AS.Msg("Only the main account takes snapshots. Make this account the main first (Account Sync settings > Main account).") end
         return false
     end
     if auto and not AS.IsMainChar() then return false end
@@ -630,7 +630,7 @@ local function ReloadSoon(rec, auto)
     -- Set before asking, so the report also shows after a /reloadui you type later.
     rec.reloaded = auto and "auto" or "manual"
     AskReload("Fury's Account Sync",
-        "The main account's addon settings are copied. They load after a UI reload (a few seconds). Check your addons afterwards: a copy can break one, and \"Undo addon copies\" in the settings puts back what this account had.\n\nReload now? With Cancel they load at your next /reloadui or login. Until then the addons keep their old settings, and changes you make to those addon settings now are not kept.",
+        "The main account's addon settings are copied. They load after a UI reload (a few seconds). Check your addons afterwards: a copy can break one, and Account Sync settings > Undo addon copies puts back what this account had.\n\nReload now? With Cancel they load at your next /reloadui or login. Until then the addons keep their old settings, and changes you make to those addon settings now are not kept.",
         "Reload now",
         function() ReloadUI("ingame") end,
         function() AS.Msg("The copied addon settings load at your next /reloadui or login.") end)
@@ -1138,14 +1138,14 @@ function AS.PreviewText()
     if #plan.addons > 0 then
         add("|cFF6B86Warning: copying addon settings can break an addon.|r " .. C_WARN .. "Some addons keep things that belong " ..
             "to one account or one character in with their settings. Check your addons after the reload. If one misbehaves, " ..
-            "\"Undo addon copies\" in the settings puts back what this account had.|r")
+            "Account Sync settings > Undo addon copies puts back what this account had.|r")
     end
     if ReloadCount(plan) > 0 then
         add(C_WARN .. "Copying addon settings or window layout ends with a UI reload.|r " .. C_MUTED ..
-            "What this account had before can be put back for a month with \"Undo addon copies\" in the settings.|r")
+            "What this account had before can be put back for a month with Account Sync settings > Undo addon copies.|r")
     end
     if not SV.what.addons then
-        add(C_MUTED .. "Addon settings aren't copied yet. Tick \"Addon settings\" in the settings (gear button) to include them.|r")
+        add(C_MUTED .. "Addon settings aren't copied yet. Tick \"Addon settings\" in Account Sync settings > What to copy (gear button) to include them.|r")
     else
         add(C_MUTED .. "Addon settings are copied for addons that are turned on for this account and on this addon's list. " ..
             "The Windows tool covers the rest with the game closed.|r")
@@ -1155,7 +1155,7 @@ function AS.PreviewText()
         end
         if unticked > 0 then
             add(C_MUTED .. string.format("%d more %s on the list and running here, but not ticked. Only a small, well-known set is ticked " ..
-                "to begin with. Tick more, one at a time, under \"Which addons\" in the settings.|r", unticked,
+                "to begin with. Tick more, one at a time, in Account Sync settings > Which addons.|r", unticked,
                 unticked == 1 and "addon is" or "addons are"))
         end
         local skipped = {}
@@ -1168,8 +1168,8 @@ function AS.PreviewText()
                 #skipped == 1 and "addon isn't" or "addons aren't"))
             add("  " .. C_TEXT .. table.concat(skipped, ", ") .. "|r")
             add(C_MUTED .. "These are saved-data names. This addon doesn't know which parts of them are settings and which are " ..
-                "data, so it leaves them alone. To copy one anyway, add its name under \"Addons that aren't on the list\" " ..
-                "in the settings, or use the Windows tool.|r")
+                "data, so it leaves them alone. To copy one anyway, add its name in Account Sync settings > " ..
+                "Addons that aren't on the list, or use the Windows tool.|r")
         end
     end
     return table.concat(lines, "\n")
@@ -1203,7 +1203,7 @@ local function OnFirstActivation()
     local reloaded = rec.reloaded
     rec.reloaded = nil
     if reloaded == "undoone" then
-        AS.Msg("That addon has its own settings back and is unticked. Tick it again under \"Which addons\" in the settings if you want to try once more.")
+        AS.Msg("That addon has its own settings back and is unticked. Tick it again in Account Sync settings > Which addons if you want to try once more.")
         return
     elseif reloaded == "undo" then
         AS.Msg("This account's own addon settings and window layout are back. Untick \"Addon settings\" in " ..

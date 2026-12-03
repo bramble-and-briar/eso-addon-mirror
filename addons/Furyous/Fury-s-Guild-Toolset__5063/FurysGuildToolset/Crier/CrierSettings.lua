@@ -518,10 +518,11 @@ local function BuildOptions()
 
     -- General
     local gNames, gValues = GuildChoices()
-    o[#o + 1] = { type = "header", name = "General" }
+    o[#o + 1] = { type = "header", name = "General", tip = "Which guild the messages go to, and the menu window." }
     o[#o + 1] = {
         type = "dropdown",
         name = "Post guild messages to",
+        tooltip = "The guild whose chat gets the guild messages when you click one in the menu.",
         choices = gNames,
         choicesValues = gValues,
         getFunc = function() return GC.sv.guild end,
@@ -530,6 +531,7 @@ local function BuildOptions()
     o[#o + 1] = {
         type = "checkbox",
         name = "Close the menu after clicking a message",
+        tooltip = "On: the menu closes when you click a message. Off: it stays open, so you can pick another.",
         getFunc = function() return GC.sv.closeOnClick end,
         setFunc = function(v) GC.sv.closeOnClick = v end,
     }
@@ -548,7 +550,7 @@ local function BuildOptions()
     }
 
     -- Rotation
-    o[#o + 1] = { type = "header", name = "Rotation reminder" }
+    o[#o + 1] = { type = "header", name = "Rotation reminder", tip = "A reminder now and then to post the next message of your rotation." }
     o[#o + 1] = {
         type = "slider",
         name = "Remind me every (minutes)",
@@ -575,7 +577,7 @@ local function BuildOptions()
 
     -- Messages
     local cats = GC.Categories()
-    o[#o + 1] = { type = "header", name = "Messages" }
+    o[#o + 1] = { type = "header", name = "Messages" }   -- 1.34.32: stays a heading; each section below is a box
     for _, cat in ipairs(cats) do
         o[#o + 1] = SectionSubmenu(cat)
     end
@@ -659,7 +661,7 @@ function GC.InitSettings()
             website = GT.website,
             registerForRefresh = true,
         })
-        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", BuildOptions())
+        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(BuildOptions()))   -- 1.34.32: in boxes
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", HookLiveBoxes)
     end
     Register()  -- the toolset calls InitSettings once you're in the world, so guild names are ready

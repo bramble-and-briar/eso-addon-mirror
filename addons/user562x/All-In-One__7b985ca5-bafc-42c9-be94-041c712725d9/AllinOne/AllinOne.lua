@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "16.2"
+AllinOne.version = "17.6"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -25,10 +25,10 @@ LibUser562:MakeAddon(AllinOne)
 
 local SOCIAL_MENU  = "Social"
 local HUD_MENU     = "HUD"
-local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity" }
+local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Games" }
 local HUD_ORDER    = { "Trackers", "BuffsDebuffs", "Streamer" }
 local SOCIAL_ORDER = { "FriendsStatus", "ChatTravel", "TitleLoop", "GuildLoop" }
-local NESTED       = { "Performance", "Meter", "GroupFrames", "GroupShare", "AutoConsume" }
+local NESTED       = { "Performance", "Meter", "GroupFrames", "GroupShare", "AutoConsume", "FlappyAlliance" }
 
 local ICON_SETTINGS = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_settings.dds"
 local ICON_MENU     = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_misc.dds"
@@ -312,6 +312,7 @@ function AllinOne:CreateSettings()
     local sv = self.savedVariables
     self.settingsPanel = lib:RegisterSettings({
         name            = "AllinOne",
+        chooseToggles   = { ["Enabled"] = true, ["Character Settings"] = true },
         placement       = "main",
         menuAfter       = "SOCIAL",
         menuTitle       = AccentTitle,

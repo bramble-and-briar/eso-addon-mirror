@@ -3,6 +3,7 @@
 -- per effect and target type, and linked to the skill you cast just before
 -- it. Casting the same skill a few times shows which effects really belong
 -- to it ("seen after 3 of 3 casts").
+local ZeraUI = ZeraUI
 local F={}
 ZeraUI.Finder=F
 F.__index=F
@@ -23,7 +24,7 @@ function F.New()
     return setmetatable({results={},byKey={},casts={},castOrder={},active=false,ignored=0,listeners={}},F)
 end
 function F:OnChange(fn) self.listeners[#self.listeners+1]=fn end
-function F:Notify() for _,fn in ipairs(self.listeners) do pcall(fn) end end
+function F:Notify() for _,fn in ipairs(self.listeners) do if type(fn)=="function" then fn() end end end
 function F:Clear()
     self.results={}; self.byKey={}; self.casts={}; self.castOrder={}; self.ignored=0; self.lastCast=nil
     self.status=nil; self:Notify()

@@ -163,24 +163,7 @@ end
 -- Scene Handling
 --------------------------------------------------
 function VerticalBuffsDebuffs:InitializeSceneHiding()
-
-    local function OnSceneStateChange(oldState, newState)
-        if newState == SCENE_SHOWING then
-            VerticalBuffsDebuffs.buffPanel:SetHidden(true)
-            VerticalBuffsDebuffs.debuffPanel:SetHidden(true)
-        elseif newState == SCENE_HIDDEN then
-            VerticalBuffsDebuffs:RefreshDisplay()
-        end
-    end
-
-    if SCENE_MANAGER:GetScene("worldMap") then
-        SCENE_MANAGER:GetScene("worldMap"):RegisterCallback("StateChange", OnSceneStateChange)
-    end
-
-    if SCENE_MANAGER:GetScene("gameMenuInGame") then
-        SCENE_MANAGER:GetScene("gameMenuInGame"):RegisterCallback("StateChange", OnSceneStateChange)
-    end
-
+    LibUser562:WatchHud(function() VerticalBuffsDebuffs:RefreshDisplay() end)
 end
 
 --------------------------------------------------

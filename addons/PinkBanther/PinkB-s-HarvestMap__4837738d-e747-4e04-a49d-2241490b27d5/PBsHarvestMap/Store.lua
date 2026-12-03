@@ -28,7 +28,7 @@ for i = 1, 64 do
 end
 
 -- The zone the player is in, unpacked. One table for the session; `n` nodes are valid.
-A.zone = { id = nil, n = 0, t = {}, x = {}, y = {}, z = {}, at = {}, fixed = {} }
+A.zone = { id = nil, n = 0, t = {}, x = {}, y = {}, z = {}, at = {}, fixed = {}, got = {} }
 
 local function Word(text, i)
 	local a, b, c, d = byte(text, i, i + 3)
@@ -60,11 +60,11 @@ local function Checksum(text)
 	return hash
 end
 
-local parts, fixedParts, offsets = {}, {}, {}
+local parts, fixedParts, gotParts, offsets = {}, {}, {}, {}
 local function WriteChunk(chunks, zone, chunk)
 	local first = (chunk - 1) * PER_CHUNK + 1
 	local last = math.min(zone.n, chunk * PER_CHUNK)
-	local count, fixed = 0, 0
+	local count, fixed, got = 0, 0, 0
 	local hasOffsets = false
 	for i = first, last do
 		local x1, x2, x3, x4, dx = Digits(floor(zone.x[i]+0.5))
@@ -77,6 +77,10 @@ local function WriteChunk(chunks, zone, chunk)
 		if zone.fixed[i] then
 			fixed = fixed + 1
 			fixedParts[fixed] = parts[count]
+		end
+		if zone.got[i] then
+			got = got + 1
+			gotParts[got] = parts[count]
 		end
 	end
 	chunks[chunk] = count > 0 and table.concat(parts, "", 1, count) or nil
@@ -93,6 +97,13 @@ local function WriteChunk(chunks, zone, chunk)
 		chunks.fixed[chunk] = table.concat(fixedParts, "", 1, fixed)
 	elseif type(chunks.fixed) == "table" then
 		chunks.fixed[chunk] = nil
+	end
+	-- what the player found by doing something there (0.4.0); a gathered kind without it may be a guess of 0.2.0 to 0.3.0
+	if got > 0 then
+		if type(chunks.got) ~= "table" then chunks.got = {} end
+		chunks.got[chunk] = table.concat(gotParts, "", 1, got)
+	elseif type(chunks.got) == "table" then
+		chunks.got[chunk] = nil
 	end
 end
 
@@ -139,7 +150,7 @@ function A:LoadZone(id)
 	zone.id, zone.n = id, 0
 	for i = #zone.t, 1, -1 do
 		zone.t[i], zone.x[i], zone.y[i], zone.z[i] = nil, nil, nil, nil
-		zone.fixed[i] = nil
+		zone.fixed[i], zone.got[i] = nil, nil
 	end
 	for i in pairs(zone.at) do
 		zone.at[i] = nil
@@ -155,14 +166,18 @@ function A:LoadZone(id)
 				if type(xy) ~= "string" or #xy * RECORD ~= 2 * #text or detail[1] ~= Checksum(text) then
 					xy = nil
 				end
-				local keys = type(chunks.fixed) == "table" and chunks.fixed[c]
-				local fixed
-				if type(keys) == "string" then
-					fixed = {}
-					for k = 1, math.min(#keys, PER_CHUNK*RECORD) - RECORD + 1, RECORD do
-						fixed[keys:sub(k, k+RECORD-1)] = true
+				local function Keys(set)
+					local keys = type(set) == "table" and set[c]
+					local found
+					if type(keys) == "string" then
+						found = {}
+						for k = 1, math.min(#keys, PER_CHUNK*RECORD) - RECORD + 1, RECORD do
+							found[keys:sub(k, k+RECORD-1)] = true
+						end
 					end
+					return found
 				end
+				local fixed, got = Keys(chunks.fixed), Keys(chunks.got)
 				if #text % RECORD ~= 0 or (c < #chunks and #text ~= RECORD * PER_CHUNK) then
 					damaged = true
 				end
@@ -179,6 +194,7 @@ function A:LoadZone(id)
 						local n = zone.n + 1
 						zone.n = n
 						zone.fixed[n] = fixed and fixed[text:sub(i, i+RECORD-1)]
+						zone.got[n] = got and got[text:sub(i, i+RECORD-1)]
 						zone.t[n], zone.x[n], zone.y[n], zone.z[n] = kind, x, y, z
 					else
 						damaged = true
@@ -275,6 +291,7 @@ function A:AddNode(kind, x, y, z, now, exact, nearFixed)
 		self.diag.recorded = self.diag.recorded + 1
 	end
 	if exact then zone.fixed[i] = true end
+	if not self.guessing then zone.got[i] = true end
 	if now then
 		zone.at[i] = now
 	end
@@ -324,8 +341,8 @@ function A:RemoveNode(i)
 		return false
 	end
 	zone.t[i], zone.x[i], zone.y[i], zone.z[i], zone.at[i] = zone.t[n], zone.x[n], zone.y[n], zone.z[n], zone.at[n]
-	zone.fixed[i] = zone.fixed[n]
-	zone.fixed[n] = nil
+	zone.fixed[i], zone.got[i] = zone.fixed[n], zone.got[n]
+	zone.fixed[n], zone.got[n] = nil, nil
 	zone.t[n], zone.x[n], zone.y[n], zone.z[n], zone.at[n] = nil, nil, nil, nil, nil
 	zone.n = n - 1
 	if i < n then

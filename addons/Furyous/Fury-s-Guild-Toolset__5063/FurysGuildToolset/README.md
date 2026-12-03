@@ -20,7 +20,7 @@
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
-**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.17.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.17.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
+**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.33.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.33.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
 **Contents:** [Getting started](#getting-started) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
 
@@ -57,6 +57,7 @@
 - **Fury's Guild Toolset** (main page): guilds to get alerts from, bank alerts, members, hoppers, history, automatic actions, bank space and trader week totals. It has a button that opens each of the other pages.
 - **- Guild rules:** a **Rules for (guild)** section for each ticked guild.
 - **- Recruiting**, **- Raffle**, **- Events** and **- Crier:** everything for those features.
+- On every page each feature sits in its own box: click a box to open or close it. The Start here button sits at the top of the main page, and More from Fury stays open at the bottom.
 
 ### Commands
 
@@ -276,7 +277,7 @@ Advertise in zones, invite, and welcome new members. Every part is off until you
 
 ### Set it up
 
-- Open the **Recruiting** settings page (or the button under Recruiting in `/gtsettings`).
+- Open the **Recruiting** settings page (or the button in the Recruiting box of Guild Toolset settings, `/gtsettings`).
 - Pick the guild you recruit for, write up to five zone ads for each guild (`{guild}` becomes the guild's name), and turn on the parts you want.
 
 ### Saved ads
@@ -320,7 +321,7 @@ Sell raffle tickets for gold and draw the winners. Works without a guild too, fo
 
 ### Set it up
 
-- Open the **Raffle** settings page (or the button under Raffle in `/gtsettings`) and turn on **Turn on the raffle**; reload when asked.
+- Open the **Raffle** settings page (or the button in the Raffle box of Guild Toolset settings, `/gtsettings`) and turn on **Turn on the raffle**; reload when asked.
 - Pick the raffle guild (or "(no guild)" for mail only), and whether **guild bank deposits**, **mailed gold** or both buy tickets.
 - List the prizes, one per line: the first goes to the winner of draw 1, and so on. Set the ticket price, winners, one win per person, an optional limit per person, and when sales start and end: **Pick start date and time** and **Pick end date and time** open a calendar where you click a day and set the time.
 
@@ -355,7 +356,7 @@ See who signed up for a guild event in Discord and who actually showed up, then 
 
 ### Turn it on
 
-- Open the **Events** settings page (or the button under Events in `/gtsettings`) and tick **Turn on Events**.
+- Open the **Events** settings page (or the button in the Events box of Guild Toolset settings, `/gtsettings`) and tick **Turn on Events**.
 - Under **Guilds to advertise in**, tick the guilds that should get your ads for open slots.
 - **Group forms (minutes before start)** is when your group starts forming (15 minutes before the start time by default). Before then, ads ask people to sign up. From then on, they ask for replacements.
 - Turn **Invite by code** on and set your **Invite code** if people who type the code in guild chat should get a group invite (see Fill the empty slots). The top of the Events tab shows the status button (**Invite by code: ON**, **OFF** or **FULL**): click it to turn Invite by code on or off. Next to it, **Options** opens the **Invite by code** window: **Turn on** / **Turn off**, the **Code** box, and, with no event pasted, the **IA (2)**, **Group (4)** and **Trial (12)** buttons that turn it on until your group has that many. **Dynamic group** fills the group (to a pasted event's size, or 12), then pauses (the button says **FULL**) and starts listening again by itself when a spot opens, until you turn it off. A size button fills the group to that size and then stops (Invite by code turns off). **Turn on** with an event pasted fills the event's group and then turns off; with no event pasted it works as a Dynamic group. Either way it turns off when you leave or disband the group. Invite by code always starts turned off when you log in or reload.

@@ -404,6 +404,20 @@ function PvPUA:AppearanceMenu()
           default = PvPUA.defaults.showKillTally,
           getFunc = function() return self.savedVariables.showKillTally ~= false end,
           setFunc = function(v) self.savedVariables.showKillTally = v == true end },
+        -- Patch: Imperial City boss rings (PvPUA_ICBosses.lua).
+        { type = "toggle", name = "IC Boss Timers",
+          tooltip = "In Imperial City, keeps all six districts on the list, clockwise from Memorial, and adds a hexagon to each row: its white side shows where the district lies (yellow for the district you are in), and the ring inside it is the district's boss. Blue: you saw the boss alive; the ring is full while it is in view and drains over 15 minutes after you last saw it. Green: you saw the kill; the ring drains over the 15 minutes until the boss is back. Orange: you found the body without seeing the kill; it drains over 15 minutes from then, the latest the boss can be back. Red: the boss is due; the ring fills over the next 15 minutes and stays full. Rings are kept per campaign and survive a reload or a crash. A ring that has run out is dropped when you come back to Imperial City.",
+          default = PvPUA.defaults.icBossTimers,
+          getFunc = function() return self.savedVariables.icBossTimers ~= false end,
+          setFunc = function(v)
+              self.savedVariables.icBossTimers = v == true
+              self:ICBossesApply()
+          end },
+        { type = "toggle", name = "IC Boss Event Respawn",
+          tooltip = "Imperial City bosses come back 15 minutes after a kill, and 7 and a half minutes during PvP events. Turn this on for the length of an event. Running rings follow the change.",
+          default = PvPUA.defaults.icBossEventRespawn,
+          getFunc = function() return self.savedVariables.icBossEventRespawn == true end,
+          setFunc = function(v) self.savedVariables.icBossEventRespawn = v == true end },
         { type = "dropdown", name = "Rank Display",
           choices = { "AP Progress Bar", "Veterancy Progress Bar" },
           sampleBar = function() return self:RankDisplayBar() end,

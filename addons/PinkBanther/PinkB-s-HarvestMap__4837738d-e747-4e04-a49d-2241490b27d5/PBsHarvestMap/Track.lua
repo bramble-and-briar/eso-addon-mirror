@@ -26,6 +26,7 @@ local HUBER = 2
 local HEIGHT_CM, HEIGHT_PART = 200, 0.2 -- how far the height may be from the ground's: more, the farther off the place was passed
 local HEIGHT_KNOWN = 120
 local SURE_CM, SURE_OBS, BASE_CM, BASE_PART = 60, 4, 400, 0.12 -- a place is precise from here on
+local STEADY_CM = 100 -- two fits in a row this near agree (A.LiveSettled)
 local GATE, RELINK, LOST = 3, 2.2, 3
 local JUMP_CM, JUMP_PART, JUMP_MS = 200, 0.03, 350 -- a pin does not move in the world: farther than this between two ticks is another one
 local SPOILT, STRIKES = 2.2, 3
@@ -337,6 +338,13 @@ local function Fit(self, q, py)
 		end
 	end
 	q.sigma = max(5, sigma)
+	-- HarvestMap takes a place only once three estimates in a row agree; so does A.LiveSettled
+	if q.fitX and (q.x - q.fitX) ^ 2 + (q.z - q.fitZ) ^ 2 <= STEADY_CM * STEADY_CM then
+		q.steady = (q.steady or 0) + 1
+	else
+		q.steady = 0
+	end
+	q.fitX, q.fitZ = q.x, q.z
 	-- how far apart the readings were taken
 	local base, nearest = 0, 1e9
 	local origin = MODELS[t.model][1] and 4 or 1
@@ -360,6 +368,7 @@ local function Fit(self, q, py)
 		if q.strikes >= STRIKES then
 			q.strikes, q.obs, q.fixY, q.rangeFix, q.solved, q.sigma, q.no = 0, {}, nil, nil, false, 150, 0
 			q.doubt = q.name ~= nil -- whose name is it?
+			q.steady, q.fitX, q.firm = 0, nil, nil
 		end
 	else
 		q.strikes = 0
@@ -849,6 +858,10 @@ function A:TrackTick(now, zone, x, y, z, heading, turn, n, kids, rels, levels, s
 						q.drawnX, q.drawnY, q.drawnZ = q.x, q.y, q.z
 						self:LiveChanged()
 					end
+					if A.LiveSettled(q) ~= (q.settled or false) then
+						q.settled = A.LiveSettled(q)
+						self:LiveChanged()
+					end
 				end
 			end
 		end
@@ -901,6 +914,10 @@ function A:TrackTick(now, zone, x, y, z, heading, turn, n, kids, rels, levels, s
 				Fit(self, q, y)
 				if abs(q.x - q.drawnX) > 10 or abs(q.y - q.drawnY) > 20 or abs(q.z - q.drawnZ) > 10 then
 					q.drawnX, q.drawnY, q.drawnZ = q.x, q.y, q.z
+					self:LiveChanged()
+				end
+				if A.LiveSettled(q) ~= (q.settled or false) then
+					q.settled = A.LiveSettled(q)
 					self:LiveChanged()
 				end
 			end

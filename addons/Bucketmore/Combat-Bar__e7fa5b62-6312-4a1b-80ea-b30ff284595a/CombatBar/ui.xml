@@ -32,6 +32,20 @@
                   relativeTo="ActionButton3"
                   offsetX="5" />
         </Texture>
+        <Texture name="$(parent)Chara"
+                 textureFile="CombatBar/texture/CharaSheet.dds"
+                 hidden="true">
+          <Dimensions x="128"
+                      y="128" />
+          <TextureCoords left="0"
+                         right="0.5"
+                         top="0"
+                         bottom="1" />
+          <Anchor point="RIGHT"
+                  relativePoint="LEFT"
+                  relativeTo="ActionButton3"
+                  offsetX="5" />
+        </Texture>
         <Texture name="$(parent)FakeQS"
                  textureFile="esoui/art/buttons/large_rightarrow_up.dds"
                  hidden="true">

@@ -7,7 +7,11 @@
 -- Ribbon colour: 1st gold, 2nd silver, 3rd bronze, 4th and below blue, special mention purple.
 -- Sources: official results posted by the contest hosts.
 
-HomeTourFinder_Awards = {
+-- One global table for the whole addon (ESOUI best practice): this file loads first, so it creates it.
+HomeTourFinder = HomeTourFinder or {}
+local HTF = HomeTourFinder
+
+HTF.Awards = {
     -- Houseborn 2026 (DDA & The Real Endgame). From the official Discord results posts (Nov 2026).
     -- id = house number from each post's JumpToSpecificHouse line (matched before the house name).
     { o = "@Leanelle", h = "Merryvine Estate", id = 110, w = "NA Megaserver", a = "Houseborn 2026", cat = "Challenge", r = 1, t = "Autumn in London" },

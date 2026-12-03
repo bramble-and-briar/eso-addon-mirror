@@ -1,8 +1,8 @@
 ## Title: Battle Ground Rating
 ## Description: BG Rating ladder, live statistics, scouting and career tracking (Lite)
 ## Author: Trash Man Enterprises
-## Version: 5.0.0 Lite
-## AddOnVersion: 36.0.0
+## Version: 5.1.3 Lite
+## AddOnVersion: 40.0.0
 ## APIVersion: 2.5.3.0
 ## SavedVariables: ESOFantasySaved
 BGRQR.lua

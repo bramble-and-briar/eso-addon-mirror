@@ -1,4 +1,5 @@
 -- Zera UI: synergy prompt tracking, cooldown-confirmed dismissal, fade and flash transitions.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachSynergy(A,UI)
     local EM=EVENT_MANAGER
     local ADDON=UI.addon
@@ -60,14 +61,12 @@ function ZeraUI.AttachSynergy(A,UI)
         -- SHARED_INFORMATION_AREA) and approved prompt name (SYNERGY.lastSynergyName),
         -- keeping ZeraUI aligned with Loot/Tutorial/Wheel suppression and synergy
         -- blockers (e.g. BSC's Advanced Synergy) with zero addon dependency.
-        if SYNERGY then
-            local vis=nativeVisible
-            if vis==nil then vis=SYNERGY.IsVisible and SYNERGY:IsVisible() or false end
-            if not vis then return nil end
-            local approved=SYNERGY.lastSynergyName
-            if not approved or approved=="" then return nil end
-            if approved~=name and approved~=formatted then return nil,nil,nil,true end
-        end
+        local vis=nativeVisible
+        if vis==nil then vis=SYNERGY.IsVisible and SYNERGY:IsVisible() or false end
+        if not vis then return nil end
+        local approved=SYNERGY.lastSynergyName
+        if not approved or approved=="" then return nil end
+        if approved~=name and approved~=formatted then return nil,nil,nil,true end
         return name,icon,formatted
     end
 

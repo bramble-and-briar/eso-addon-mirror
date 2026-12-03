@@ -12,6 +12,7 @@
 -- 124..188); the dodge fatigue / mount arc runs concentric further out on
 -- the upper stamina (rows 12..100), its badge just under it. Every piece is
 -- a full-frame texture; fills are cropped by row.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachCurvedBars(A,UI)
     local core=ZeraUI.AttributeCore
     local numStr=ZeraUI.NumStr

@@ -85,10 +85,10 @@ end
 function Profiler.Start()
   Profiler.enabled = true
   WritWorthy.savedVariables.profiler_stats = Profiler.stats
-  d("Profiler enabled")
+  WritWorthy.AddSystemMessage("Profiler enabled")
 end
 
 function Profiler.Stop()
   Profiler.enabled = false
-  d("Profiler disabled")
+  WritWorthy.AddSystemMessage("Profiler disabled")
 end

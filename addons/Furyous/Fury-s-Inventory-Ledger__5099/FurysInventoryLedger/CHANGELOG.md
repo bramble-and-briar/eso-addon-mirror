@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.5
+- **Settings page in boxes:** each feature now sits in its own box that opens and closes (Copy window, Item tooltips, Scanning, Export to Excel, and Fury's Command Center when it is installed), the same look as every Fury addon. A new Start here button and Open the summary stay at the top, More from Fury stays open at the bottom. Nothing else changes: every setting keeps its value.
+
 ## 1.8.4
 - **More from Fury** now lists Fury's Tank Tools.
 

@@ -232,7 +232,9 @@ function Gear:UpdateVisibility()
     if not self.panel then return end
     local onHud = LibUser562:IsHudShowing()
     local hasLines = #Shared.lines > 0 or Shared.SV().gearTitle == true
-    local show = self.preview or self.moving or (Shared.SV().gearShow and (onHud or ME.placing) and hasLines)
+    local inPvP = IsPlayerInAvAWorld() or IsActiveWorldBattleground()
+    local hiddenHere = Shared.SV().gearHidePvP == true and inPvP and not ME.placing
+    local show = self.preview or self.moving or (Shared.SV().gearShow and (onHud or ME.placing) and hasLines and not hiddenHere)
     self.panel:SetHidden(not show)
 end
 

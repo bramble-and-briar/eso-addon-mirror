@@ -2,6 +2,10 @@
 -- новых строк, которые ещё не переведены здесь.
 
 local strings = {
+    SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS = "Подробности рекорда скорости",
+    SI_DUNGEON_SCORES_RACE_RECORD_DETAILS = "Подробности рекорда Race to the Bottom",
+    SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS = "(<<1>> рекордов)",
+    SI_DUNGEON_SCORES_NO_LOCAL_RECORDS = "В этой категории пока нет личных рекордов.",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_DELIVERED = "Публикация: сервер принял запись (при последней загрузке интерфейса)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_REJECTED = "Публикация: отклонена; имя команды занято другим составом (при последней загрузке)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_RETRYING = "Публикация: ошибка отправки; программа-помощник повторит попытку (при последней загрузке)",

@@ -7,7 +7,7 @@ DS.Util = DS.Util or {}
 local Util = DS.Util
 
 DS.NAME = "DungeonScores"
-DS.VERSION = "0.5.38"
+DS.VERSION = "0.5.39"
 DS.SV_NAME = "DungeonScoresSavedVariables"
 DS.SV_VERSION = 3
 DS.MAX_BOSS_TAGS = 20 -- simultaneous boss unit-tag scan ceiling, not a dungeon boss-count assumption
@@ -74,6 +74,8 @@ DS.DEFAULTS = {
     history = {},
     highScores = {},
     highScoresByParty = {},
+    speedRecordsByParty = {},
+    raceRecordsByParty = {},
     activeRun = nil,
     nextRunId = 0,
     frozenSessionZoneId = nil,
@@ -707,6 +709,15 @@ local function ApplyToSettlementViews(owner, settlement, apply)
             end
         end
     end
+    for _, bySize in pairs(owner.saved and owner.saved.speedRecordsByParty or {}) do
+        if type(bySize) == "table" then
+            for _, partySettlement in pairs(bySize) do
+                if SameSettlementRun(partySettlement, settlement) then
+                    apply(partySettlement)
+                end
+            end
+        end
+    end
 end
 
 -- Changing publication targets after one queue request is intentional: each
@@ -724,6 +735,11 @@ function DS:SetPublicationRaceToBottomRequested(settlement, requested)
     ApplyToSettlementViews(self, settlement, function(target)
         target.publicationRaceToBottomRequested = requested == true
     end)
+    -- The local RTB best records the run's first opt-in. Turning the
+    -- publication switch off later does not erase that achieved best.
+    if requested == true and type(self.PreserveRaceRecord) == "function" then
+        self:PreserveRaceRecord(settlement)
+    end
     return true
 end
 

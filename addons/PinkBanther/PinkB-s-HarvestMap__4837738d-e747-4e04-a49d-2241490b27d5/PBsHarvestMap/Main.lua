@@ -168,8 +168,8 @@ function A:Status()
 	local m, w, near, zone = self.map, self.world, self.near, self.zone
 	local zones, nodes = self:Totals()
 	self:Say("%s  zone %s: %d nodes (all: %d in %d zones)", self.title, tostring(zone.id), zone.n, nodes, zones)
-	self:Say("near: %d (found %d within %d m), looks %d, recorded %d, merged %d, last loot passed over: %s", near.n, near.found or 0,
-		math.floor(near.radius / 100), self.diag.scans, self.diag.recorded, self.diag.merged, tostring(self.diag.ignored))
+	self:Say("near: %d (found %d within %d m; old guesses kept out until the compass shows them %d), looks %d, recorded %d, merged %d, last loot passed over: %s",
+		near.n, near.found or 0, math.floor(near.radius / 100), near.doubtful or 0, self.diag.scans, self.diag.recorded, self.diag.merged, tostring(self.diag.ignored))
 	self:Say("last prompt: %s%s", tostring(self.prompt.name), self.prompt.kind and " (" .. S["type" .. self.prompt.kind] .. ")" or "")
 	self:Say("minimap: %s; icons inside %d of %d; placements %d", tostring(m.why), m.inside, m.used, self.diag.placements)
 	self:Say("map %s: scale %s (%s), normalised position read as %s", tostring(m.mapId), m.s and string.format("%.4g/m", m.s * 100) or "?",

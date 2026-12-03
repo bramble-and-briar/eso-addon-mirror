@@ -1,7 +1,7 @@
 ## Title: HUD Move UI
 ## Author: FiNk3--F13--
-## Version: 1.1.0-test
-## AddOnVersion: 10100
+## Version: 1.1.1-test
+## AddOnVersion: 10101
 ## APIVersion: 101051 101052
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: HUDMoveUISavedVariables

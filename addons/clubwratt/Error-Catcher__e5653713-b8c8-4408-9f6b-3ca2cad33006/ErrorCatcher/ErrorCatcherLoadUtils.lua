@@ -139,4 +139,29 @@ function LoadUtils.FilesFirstLine(tested, early)
         tested, early, verdict)
 end
 
+---The installed add-ons whose version number differs from the one kept before, and the ones that came or
+---went, as names for a listing. The number is the manifest's AddOnVersion; an add-on without one reads 0.
+---@param previous table<string, number> The versions kept on the UI load before, by add-on name
+---@param current table<string, number>
+---@return string[] changed Sorted: "AddOn 500 -> 600", "AddOn (installed since, 3)", "AddOn (gone)"
+function LoadUtils.VersionDiff(previous, current)
+    local changed = {}
+    for name, version in pairs(current) do
+        local before = previous[name]
+        if before == nil then
+            changed[#changed + 1] = string.format("%s (installed since, %s)", name, tostring(version))
+        elseif type(before) == "number" and before ~= version then
+            -- A kept value that is no number says nothing of the version then, and is passed over.
+            changed[#changed + 1] = string.format("%s %s -> %s", name, tostring(before), tostring(version))
+        end
+    end
+    for name, before in pairs(previous) do
+        if type(name) == "string" and type(before) == "number" and current[name] == nil then
+            changed[#changed + 1] = name .. " (gone)"
+        end
+    end
+    table.sort(changed)
+    return changed
+end
+
 ErrorCatcher.LoadUtils = LoadUtils

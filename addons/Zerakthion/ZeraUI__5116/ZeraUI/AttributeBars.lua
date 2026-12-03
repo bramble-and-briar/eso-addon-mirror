@@ -1,6 +1,7 @@
 -- Default Attribute Bar adapter: arranges ESO's own resource controls and
 -- visualizer modules while shared geometry, formatting, scene routing, and
 -- HUD Editor guards live in AttributeCore.lua.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachAttributes(A,UI)
     local core=ZeraUI.AttributeCore
     local entries={
@@ -20,7 +21,8 @@ function ZeraUI.AttachAttributes(A,UI)
     end
     local function post(obj,name,fn)
         if obj and type(obj[name])=="function" and type(SecurePostHook)=="function" then
-            return pcall(SecurePostHook,obj,name,fn)
+            SecurePostHook(obj,name,fn)
+            return true
         end
     end
     local function pre(obj,name,fn)

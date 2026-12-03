@@ -95,10 +95,36 @@ local function WriteListing(lines)
     end
 end
 
----Word the result, with the hooks seen while add-ons loaded; in full when it differs from the last UI load.
+---Names and hooks kept from one scan for the next to be compared with.
+local MAX_KEPT = 600
+
+---@param lines string[]
+---@param title string
+---@param names string[]
+local function AddPacked(lines, title, names)
+    for _, line in ipairs(ScanUtils.Pack(title, names, MAX_LINE_CHARS)) do
+        lines[#lines + 1] = line
+    end
+end
+
+---@param names string[]
+---@return string[] kept A list of its own, capped
+local function Kept(names)
+    local kept = {}
+    for index = 1, math.min(#names, MAX_KEPT) do
+        kept[index] = names[index]
+    end
+    return kept
+end
+
+---Word the result, with the hooks seen while add-ons loaded. The listing runs to dozens of lines and reads
+---the same on most UI loads, in a log that holds a few hundred: it is written in full on the first scan on
+---record and for "/ec scan"; every other scan writes what differs from the scan before, whichever character
+---that was on.
 ---@param scan ErrorCatcherScan
 local function Finish(scan)
     local state = ErrorCatcher.state
+    local sv = state.savedVars
     local functions = ScanUtils.SortedUnique(scan.functions)
     local members = ScanUtils.SortedUnique(scan.members)
     local byAddon, addons = ErrorCatcher.HookActions.Summarize()
@@ -107,28 +133,33 @@ local function Finish(scan)
     for _, name in ipairs(functions) do untrusted[#untrusted + 1] = name end
     for _, name in ipairs(members) do untrusted[#untrusted + 1] = name end
 
-    local lines = ScanUtils.Pack("untrusted game functions", functions, MAX_LINE_CHARS)
-    for _, line in ipairs(ScanUtils.Pack("untrusted members of game tables", members, MAX_LINE_CHARS)) do
-        lines[#lines + 1] = line
+    local listing = ScanUtils.Pack("untrusted game functions", functions, MAX_LINE_CHARS)
+    AddPacked(listing, "untrusted members of game tables", members)
+    -- The names the scan before found, read before LoadActions puts this scan's in their place. A scan cut
+    -- short, or one that cannot ask about trust, has no full list of names to compare.
+    local namesKnown = scan.globalsRead and state.trustApi
+    local came, went = {}, {}
+    if namesKnown then
+        came, went = ScanUtils.Diff(sv.watchNames, untrusted)
     end
     -- The load order, and when each of the names above was wrapped; a scan cut short has no full list of
     -- names, so it leaves the ones to follow as they were.
     if scan.globalsRead or not state.trustApi then
         for _, line in ipairs(ErrorCatcher.LoadActions.Finish(untrusted)) do
-            lines[#lines + 1] = line
+            listing[#listing + 1] = line
         end
     end
-    local hookCount = 0
+    local hookNames = {}
     for _, addon in ipairs(addons) do
         local hooks = ScanUtils.SortedUnique(byAddon[addon])
-        hookCount = hookCount + #hooks
-        for _, line in ipairs(ScanUtils.Pack("hooks by " .. addon, hooks, MAX_LINE_CHARS)) do
-            lines[#lines + 1] = line
+        for _, hook in ipairs(hooks) do
+            hookNames[#hookNames + 1] = addon .. ": " .. hook
         end
+        AddPacked(listing, "hooks by " .. addon, hooks)
     end
 
     local totals = string.format("%d untrusted game functions, %d untrusted members of game tables, %d hooks by %d add-ons loaded after this one%s",
-        #functions, #members, hookCount, #addons, scan.globalsRead and "" or " (the globals were not read to the end)")
+        #functions, #members, #hookNames, #addons, scan.globalsRead and "" or " (the globals were not read to the end)")
     -- The pool over the scan holds whatever else ran in those frames; the scan's own share is the Lua heap's
     -- growth inside its own steps, this one included up to here.
     local poolNow, heapNow = GameUtils.Pool(), GameUtils.HeapMB()
@@ -138,21 +169,41 @@ local function Finish(scan)
     if heapNow and scan.stepHeap then
         totals = totals .. string.format(", of which the scan's own steps grew the Lua heap by %.1f MB", scan.ownMB + heapNow - scan.stepHeap)
     end
-    -- Characters differ in their add-ons, so each has its own last listing to compare with.
-    local digest = ScanUtils.Digest(lines)
-    local digests = state.savedVars.scanDigests
-    if type(digests) ~= "table" then
-        digests = {}
-        state.savedVars.scanDigests = digests
-    end
-    local character = GameUtils.CharacterId() or "account"
-    if digest == digests[character] and not scan.force then
-        Log.Line("scan: %s; the same as this character's last UI load (/ec scan lists them)", totals)
-    else
+
+    if scan.force or type(sv.scanHooks) ~= "table" then
         Log.Line("scan: %s", totals)
-        WriteListing(lines)
-        digests[character] = digest
+        WriteListing(listing)
+    else
+        local changes = {}
+        AddPacked(changes, "untrusted now, not on the last scan", came)
+        AddPacked(changes, "untrusted on the last scan, not now", went)
+        -- A name first seen on the scan before was not followed then: this UI load followed it, and says when
+        -- it was wrapped.
+        local wanted = {}
+        for _, name in ipairs(type(sv.scanNew) == "table" and sv.scanNew or {}) do
+            wanted[name] = true
+        end
+        for _, line in ipairs(ErrorCatcher.LoadActions.MomentsOf(wanted)) do
+            changes[#changes + 1] = line
+        end
+        local hooksCame, hooksWent = ScanUtils.Diff(sv.scanHooks, hookNames)
+        AddPacked(changes, "hooks placed now, not on the last scan", hooksCame)
+        AddPacked(changes, "hooks placed on the last scan, not now", hooksWent)
+        if #changes == 0 then
+            Log.Line("scan: %s; the same as the last scan (/ec scan lists everything)", totals)
+        else
+            Log.Line("scan: %s; it differs from the last scan as the lines after this one say (/ec scan lists everything)", totals)
+            WriteListing(changes)
+        end
     end
+    -- What the next scan is compared with. A scan asked for by hand leaves the new names as the UI load's own
+    -- scan found them: they wait for the next UI load to say when they were wrapped.
+    sv.scanHooks = Kept(hookNames)
+    if namesKnown and not scan.force then
+        sv.scanNew = Kept(came)
+    end
+    -- 0.5.0 kept a digest of the listing per character here.
+    sv.scanDigests = nil
     scan.running, scan.done = false, true
     scan.tables, scan.tableNames = {}, {}
 end

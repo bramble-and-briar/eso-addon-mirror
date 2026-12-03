@@ -358,6 +358,7 @@ function PF:GetOptions()
                 return "Shows your FPS, ping and Lua memory on screen.\n\n" .. ME:SavedTip(scope, "perf")
             end,
             options = {
+                ME:CharacterOption(scope, "perf", function() PF:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Enabled",
@@ -370,7 +371,6 @@ function PF:GetOptions()
                         PF:Refresh()
                     end,
                 },
-                ME:CharacterOption(scope, "perf", function() PF:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Preview",

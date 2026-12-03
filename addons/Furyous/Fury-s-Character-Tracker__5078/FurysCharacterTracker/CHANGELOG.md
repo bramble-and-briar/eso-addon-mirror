@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.6
+- **Settings page in boxes:** each feature now sits in its own box that opens and closes (Alerts while you play, Board, Windows Tools), the same look as every Fury addon. Start here and Open the board stay at the top, More from Fury stays open at the bottom. The export and the offline viewer are inside the Windows Tools box. Nothing else changes: every setting keeps its value.
+
 ## 1.9.5
 - **Research tab:** the bottom row under Slots no longer says "0/20" when every character has finished all research. It now counts only the characters that still have traits to learn, and shows a dash when none do.
 - **Wallet & CP tab:** the Total row no longer shows "0/20" under the Champion Point trees. Champion Points are shared by the account, so those cells are left blank.

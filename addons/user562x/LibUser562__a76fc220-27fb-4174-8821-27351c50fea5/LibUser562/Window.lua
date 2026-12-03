@@ -228,6 +228,22 @@ local function ToggleText(opt, value)
     return GetString(value and SI_CHECK_BUTTON_ON or SI_CHECK_BUTTON_OFF)
 end
 
+local function ToggleChoices(opt)
+    return {
+        { name = ToggleText(opt, true),  value = true  },
+        { name = ToggleText(opt, false), value = false },
+    }
+end
+
+local CHOOSE_TOGGLES = { ["Enabled"] = true, ["Character Settings"] = true }
+
+local function IsChooseToggle(opt)
+    if type(opt) ~= "table" or opt.type ~= "toggle" then return false end
+    local names = S.panel and S.panel.menu and S.panel.menu.chooseToggles
+    if names == nil then names = CHOOSE_TOGGLES end
+    return type(names) == "table" and names[ResolveText(opt.name)] == true
+end
+
 local function ChecklistText(opt)
     local set = SelectedSet(opt)
     local names = {}
@@ -849,6 +865,7 @@ function S.Adjust(delta, steps)
         if value ~= current then S.SetOptionThrottled(opt, value) end
 
     elseif kind == "toggle" then
+        if IsChooseToggle(opt) then return end
         local want = delta > 0
         if (GetValue(opt) == true) ~= want then
             S.SetOption(opt, want)
@@ -1073,7 +1090,7 @@ local function SettingRowSetup(control, data, selected, reselectingDuringRebuild
         end
     end
 
-    local showArrows = focused and HORIZONTAL[kind] and not disabled
+    local showArrows = focused and HORIZONTAL[kind] and not disabled and not IsChooseToggle(opt)
     parts.left:SetHidden(not showArrows)
     parts.right:SetHidden(not showArrows)
 
@@ -1404,16 +1421,28 @@ local function ShowItemTip(itemLink, header)
     return true
 end
 
+local CHECKLIST_DETAILS_MAX = 12
+
 local function ChecklistDetails(opt)
     local set = SelectedSet(opt)
     local choices = GetChoices(opt)
-    local text = ""
+    local long = #choices > CHECKLIST_DETAILS_MAX
+    local lines = {}
     for i = 1, #choices do
-        local icon = set[ChoiceValue(choices[i])] and CHECKED_ICON or UNCHECKED_ICON
-        local line = zo_iconTextFormat(icon, 28, 28, ChoiceName(choices[i]))
-        if i == 1 then text = line else text = text .. "\n" .. line end
+        local checked = set[ChoiceValue(choices[i])] == true
+        if not long or checked then
+            lines[#lines + 1] = zo_iconTextFormat(checked and CHECKED_ICON or UNCHECKED_ICON, 28, 28, ChoiceName(choices[i]))
+        end
     end
-    return text
+    if long then
+        if #lines == 0 then return "Nothing picked." end
+        if #lines > CHECKLIST_DETAILS_MAX then
+            local more = #lines - (CHECKLIST_DETAILS_MAX - 1)
+            for i = #lines, CHECKLIST_DETAILS_MAX, -1 do lines[i] = nil end
+            lines[#lines + 1] = "+ " .. more .. " more"
+        end
+    end
+    return table.concat(lines, "\n")
 end
 
 local function ShowSampleIcon(preview, texture, size, alpha, r, g, b)
@@ -1837,7 +1866,10 @@ function S.PrimaryName()
     if S.pane == PANE_CATEGORIES then return GetString(SI_GAMEPAD_SELECT_OPTION) end
     local opt = S.SelectedOption()
     if not opt then return "" end
-    if opt.type == "toggle" then return GetString(SI_GAMEPAD_TOGGLE_OPTION) end
+    if opt.type == "toggle" then
+        if IsChooseToggle(opt) then return GetString(SI_GAMEPAD_SELECT_OPTION) end
+        return GetString(SI_GAMEPAD_TOGGLE_OPTION)
+    end
     if opt.type == "button" then return ResolveText(opt.buttonText or opt.name) end
     if opt.type == "stylecolor" then return "Edit Color" end
     return GetString(SI_GAMEPAD_SELECT_OPTION)
@@ -1859,6 +1891,10 @@ function S.OnPrimary()
     local kind = opt.type
 
     if kind == "toggle" then
+        if IsChooseToggle(opt) then
+            ZO_Dialogs_ShowGamepadDialog(SELECT_DIALOG, { libOption = opt, title = ResolveText(opt.name) })
+            return
+        end
         PlaySound(SOUNDS.DEFAULT_CLICK)
         S.SetOption(opt, not (GetValue(opt) == true))
     elseif kind == "button" then
@@ -2308,8 +2344,14 @@ local function RegisterSelectDialog()
         title = { text = DialogTitle },
         setup = function(dialog)
             local opt = dialog.data and dialog.data.libOption
-            local choices = GetChoices(opt)
-            local currentIndex = FindChoiceIndex(opt, GetValue(opt))
+            local isToggle = type(opt) == "table" and opt.type == "toggle"
+            local choices = isToggle and ToggleChoices(opt) or GetChoices(opt)
+            local currentIndex
+            if isToggle then
+                currentIndex = (GetValue(opt) == true) and 1 or 2
+            else
+                currentIndex = FindChoiceIndex(opt, GetValue(opt))
+            end
             local list = {}
             for i = 1, #choices do
                 local choice = choices[i]

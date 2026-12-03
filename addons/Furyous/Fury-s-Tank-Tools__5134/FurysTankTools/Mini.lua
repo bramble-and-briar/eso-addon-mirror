@@ -1,4 +1,4 @@
--- Fury's Tank Tools - mini box (live fight numbers)
+-- Fury's Tank Tools - Battle Box (live fight numbers)
 -- A small box of its own with what is happening in the fight right now. None of it is the same as
 -- the meter: the meter shows your stats, this box shows the fight.
 --   Fight         how long this fight has gone on (grey once it is over)
@@ -222,7 +222,7 @@ local function Set(key, text, color)
 end
 
 -- One sample every half second while the fight goes on: block, resources, and your block and
--- damage reduction numbers for "If base only". Runs while the mini box or "Track fights for the
+-- damage reduction numbers for "If base only". Runs while the Battle Box or "Track fights for the
 -- page" is on, even with the box hidden, so the tank page always has every number.
 local function Sample()
     if not TT.FightTracking() then return end
@@ -250,7 +250,7 @@ local function Uptime(share)
 end
 
 -- Every line of the fight, whatever is switched off: { key, label, tip, text, color }, in the
--- box's order. Used by the mini box and by "Your last fight" on the tank page.
+-- box's order. Used by the Battle Box and by "Your last fight" on the tank page.
 function TT.LiveLines(now)
     local T = TT.Theme
     local v = {}
@@ -342,7 +342,7 @@ local function BossUp()
     return false
 end
 
--- The rows that show (mini box).
+-- The rows that show (Battle Box).
 local function Update()
     local sv = TT.SV()
     local now = GetFrameTimeMilliseconds()
@@ -458,7 +458,7 @@ function TT.RefreshMini()
     Update()
 end
 
--- The mini box switch also starts the fight bookkeeping in the taunt list and the tank page.
+-- The Battle Box switch also starts the fight bookkeeping in the taunt list and the tank page.
 function TT.RefreshMiniAll()
     TT.RefreshTaunts()
     TT.RefreshPageTracking()

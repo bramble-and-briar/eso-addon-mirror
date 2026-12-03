@@ -4,7 +4,7 @@ ZO_CreateStringId("SI_BINDING_NAME_DUNGEON_BUDDY_OPEN_BOSS_DRAFT", "Dungeon Budd
 ZO_CreateStringId("SI_BINDING_NAME_DUNGEON_BUDDY_PREPARE_BOSS_REPORT", "Dungeon Buddy: Prepare Boss Report (Radial)")
 -- Dungeon Buddy (integrated v0.3)
 -- Separate from Battle Ground Rating. Conservative event attribution.
-local DR = {name="DungeonRating", version="2.0.1"}
+local DR = {name="DungeonRating", version="4.0.2"}
 local EM = EVENT_MANAGER
 local function now() return GetFrameTimeSeconds and GetFrameTimeSeconds() or 0 end
 local function bool(v) return v==true end
@@ -26,7 +26,7 @@ end
 local function clamp(x,a,b) return math.max(a,math.min(b,x)) end
 local function fmt(n) return string.format("%.0f",n or 0) end
 local function clock(t) t=math.max(0,math.floor(t)); return string.format("%02d:%02d",math.floor(t/60),t%60) end
-local defaults={learnedBuffs={},ultimateEffectIds={},observedAbilities={},settings={showHUD=true,showWorldHUD=true,showRollingEffects=false,showRefreshHighlights=true,showPace=true,showTrend=true,manualRole="AUTO",difficultyLabels=true,showBossHUD=true,autoReport=true,showPlayerCard=true,previewWindows=false,windowLayout={rollingBuff={x=100,y=420,scale=100},rollingDebuff={x=1350,y=420,scale=100},world={x=200,y=180,scale=100},live={x=200,y=180,scale=100},boss={x=720,y=180,scale=100},report={x=350,y=190,scale=100},career={x=330,y=150,scale=100},playerCard={x=220,y=90,scale=100}}},history={},players={},records={},ratings={HEAL=0,DPS=0,TANK=0},runs=0}
+local defaults={learnedBuffs={},ultimateEffectIds={},observedAbilities={},settings={hardModeScoring=false,showHUD=true,showWorldHUD=true,showRollingEffects=false,showRefreshHighlights=true,showPace=true,showTrend=true,manualRole="AUTO",difficultyLabels=true,showBossHUD=true,autoReport=true,showPlayerCard=true,previewWindows=false,windowLayout={rollingBuff={x=100,y=420,scale=100},rollingDebuff={x=1350,y=420,scale=100},world={x=200,y=180,scale=100},live={x=200,y=180,scale=100},boss={x=720,y=180,scale=100},report={x=350,y=190,scale=100},career={x=330,y=150,scale=100},playerCard={x=220,y=90,scale=100}}},history={},players={},records={},ratings={HEAL=0,DPS=0,TANK=0},runs=0}
 local S,run,hud,bossHUD,reportHUD,menu,playerCard
 local worldHUD
 local rollingPanels={}
@@ -60,7 +60,7 @@ local function difficulty()
   else
     vet=safe(IsUnitUsingVeteranDifficulty,"player")
   end
-  local mode=vet and "Veteran" or "Normal"
+  local mode=vet and ((S and S.settings.hardModeScoring) and "Veteran HM" or "Veteran") or "Normal"
   local tier=entry and ((mode=="Normal" and math.min(2,entry.tier)) or entry.tier)
   return tier and ("Tier "..tier.."/5") or "Unranked",mode,z
 end
@@ -95,6 +95,10 @@ local supportRegistry={
   ["Master Architect"]="buff",["War Machine"]="buff",
   ["Aegis of Galenwe"]="buff",["Kinras's Wrath"]="buff",
 }
+local buffTargets={ ["Major Resolve"]=100,["Minor Resolve"]=95,["Minor Courage"]=100,["Minor Brutality"]=100,["Minor Savagery"]=100,["Minor Berserk"]=95,["Major Slayer"]=90,["Powerful Assault"]=90,["Major Berserk"]=90,["Exploitation"]=85,["Minor Toughness"]=100,["Minor Protection"]=75,["Major Protection"]=90,["Minor Endurance"]=100,["Major Heroism"]=95,["Frost Safeguard"]=60,["Bright Harbinger"]=45,["Calculated Defense"]=100,["Enlivening Overflow"]=100,["Major Vitality"]=30 }
+local debuffTargets={ ["Major Breach"]=100,["Minor Breach"]=100,["Crusher"]=100,["Minor Vulnerability"]=100,["Minor Maim"]=100,["Minor Brittle"]=90,["Major Vulnerability"]=80,["Roar of Alkosh"]=90 }
+for n in pairs(buffTargets) do supportRegistry[n]="buff" end
+for n in pairs(debuffTargets) do supportRegistry[n]="debuff" end
 local ultimateNames={
   ["The Unblinking Eye"]=true,["Gibbering Shield"]=true,["Vitalizing Glyphic"]=true,
   ["Dragonknight Standard"]=true,["Dragon Leap"]=true,["Magma Armor"]=true,
@@ -140,10 +144,10 @@ local function trackDuration(abilityId,kind,duration,name,sourceUltimate)
   if not run or not run.combatStart or not abilityId or not kind then return end
   duration=tonumber(duration)
   if not duration or duration<=0 or duration>600 then return end
-  if kind~="buff" and kind~="debuff" and kind~="dot" then return end
+  if kind~="buff" and kind~="debuff" and kind~="dot" and kind~="taunt" then return end
   if sourceUltimate or isUltimateAbility(abilityId) then return end
   local bucket=run.durationCoverage[kind]
-  local key=tostring(abilityId)
+  local key=name or tostring(abilityId)
   local t=now()
   durationCoverageFlush(t)
   local e=bucket[key] or {covered=0,observed=true,name=name or key}
@@ -153,7 +157,7 @@ local function trackDuration(abilityId,kind,duration,name,sourceUltimate)
   run.durationObserved=run.durationObserved or {}
   run.durationObserved[key]={kind=kind,duration=duration,name=name or key}
 end
-local function roleUptime(kind)
+local function roleUptime(kind,normalized)
   if not run then return nil end
   local total=combatDuration()
   if total<=0 then return nil end
@@ -166,7 +170,8 @@ local function roleUptime(kind)
       if run.combatStart and e.lastAccounted then
         covered=covered+math.max(0,math.min(now(),e.expires or 0)-e.lastAccounted)
       end
-      sum=sum+math.min(total,covered)
+      local target=normalized and ((kind=="buff" and buffTargets[e.name]) or (kind=="debuff" and debuffTargets[e.name])) or 100
+      sum=sum+math.min(total,covered*100/(target or 100))
       n=n+1
     end
   end
@@ -196,8 +201,8 @@ local function closeUptimeSegment(entry)
   end
 end
 local function targetGrade(p)
-  if not p then return "UNAVAILABLE" end
-  if p>=95 then return "LEGENDARY" elseif p>=90 then return "ELITE" elseif p>=85 then return "GREAT" elseif p>=80 then return "GOOD" elseif p>=70 then return "AVERAGE" elseif p>=60 then return "SUBPAR" end
+  if p==nil then return "UNAVAILABLE" end
+  if p>=100 then return "NUCLEAR" elseif p>=85 then return "LEGENDARY" elseif p>=70 then return "ELITE" elseif p>=55 then return "GREAT" elseif p>=40 then return "GOOD" elseif p>=25 then return "AVERAGE" elseif p>=15 then return "SUBPAR" end
   return "BAD"
 end
 local buffGrade
@@ -210,34 +215,49 @@ local function roleMetricLines(h)
   if h.role=="DPS" then return line("BUFF UPTIME",h.buffUptime).."\n"..line("DEBUFF UPTIME",h.debuffUptime).."\n"..line("DoT UPTIME",h.dotUptime).."\n"..line("TIME ON TARGET (EST.)",h.timeOnTarget) end
   return "ROLE UPTIME: N/A"
 end
-buffGrade=function(p)
-  if not p then return "UNAVAILABLE" end
-  if p<20 then return "BAD" elseif p<35 then return "SUBPAR" elseif p<50 then return "AVERAGE"
-  elseif p<65 then return "GOOD" elseif p<80 then return "GREAT" elseif p<92 then return "ELITE" end
-  return "LEGENDARY"
-end
+buffGrade=targetGrade
 local function scoreParts()
-  if not run then return {buff=0,healing=0,damage=0,utility=0,penalty=0,total=0} end
-  local t=math.max(1,combatDuration());local dps=run.damage/t;local hps=run.heal/t
-  local buff=0;local healing=0;local damage=0;local utility=0
+  local empty={buff=0,healing=0,damage=0,utility=0,penalty=0,total=0}
+  if not run or combatDuration()<=0 or run.role=="UNKNOWN" then return empty end
+  local t=math.max(1,combatDuration()); local dps=run.damage/t; local hps=run.heal/t
+  local function points(value,target,weight) return 45*weight*clamp((value or 0)/target,0,1) end
+  local mode=run.mode
+  local dpsTarget=mode=="Veteran HM" and 76500 or mode=="Veteran" and 61200 or 38250
+  local healTarget=mode=="Veteran HM" and 37500 or mode=="Veteran" and 30000 or 18750
+  local buff,healing,damage,utility=0,0,0,0
+  local interrupts=(run.interrupts or 0)*60/t
+  local control,defense,debuff,dot,target=0,0,0,0,0
   if run.role=="HEAL" then
-    buff=(buffUptime() or 0)*0.25
-    healing=clamp(hps/500,0,12)
-    damage=clamp(dps/850,0,6)
-    utility=clamp(run.interrupts*1.5+(run.shield or 0)/t/700,0,5)+(run.ultimatePoints or 0)
+    buff=points(roleUptime("buff",true),100,0.50)
+    healing=points(hps,healTarget,0.40)
+    damage=points(dps,10000,0.10*2/3)
+    debuff=points(roleUptime("debuff",true),100,0.10/3); utility=debuff
   elseif run.role=="TANK" then
-    buff=(debuffUptime() or 0)*0.18
-    utility=clamp(run.blocked/t/100+run.taunts*1.5+run.interrupts*2+run.ccEvents,0,16)
-    damage=clamp(dps/700,0,8)
-    healing=clamp(hps/700,0,4)
-  else
-    buff=(dotUptime() or 0)*0.06+(targetUptime() or 0)*0.09
-    damage=clamp(dps/1800,0,24)
-    healing=clamp(hps/1200,0,3)
-    utility=clamp(run.interrupts*2+run.ccEvents,0,6)
+    buff=points(roleUptime("buff",true),100,0.10)
+    debuff=points(roleUptime("debuff",true),100,0.30)
+    -- Explicit taunt effect coverage is an estimate, not verified enemy lifetime.
+    control=points(roleUptime("taunt"),100,0.50)
+    -- No validated defensive opportunity denominator: leave unscored.
+    utility=control+debuff+defense
+  elseif run.role=="DPS" then
+    dot=points(dotUptime(),100,0.15); target=points(targetUptime(),100,0.15)
+    buff=dot+target
+    damage=points(dps,dpsTarget,0.60)
+    utility=points(interrupts,2,0.10)
   end
-  local penalty=run.deaths*5
-  return {buff=buff,healing=healing,damage=damage,utility=utility,penalty=penalty,total=math.max(0,buff+healing+damage+utility-penalty)}
+  local penalty=(run.deaths or 0)*5
+  local base=buff+healing+damage+utility
+  local ultimate=run.ultimatePoints or 0
+  return {buff=buff,healing=healing,damage=damage,utility=utility,penalty=penalty,base=base,ultimate=ultimate,control=control,debuff=debuff,defense=defense,dot=dot,target=target,dpsTarget=dpsTarget,healTarget=healTarget,total=math.max(0,base+ultimate-penalty)}
+end
+local function parseLine(h)
+  if h.scoringVersion~="3.2.0" and h.scoringVersion~="3.2.1" then return "Legacy scoring version" end
+  local p=h.scoreParts or {}
+  local line=string.format("Fixed benchmark: %.1f / 45 | Ultimate +%.2f",p.base or 0,p.ultimate or 0)
+  if h.role=="TANK" then line=line..string.format("\nTaunt estimate %.1f/22.5 | Debuffs %.1f/13.5 | Defense N/A",p.control or 0,p.debuff or 0) end
+  if h.role=="DPS" then line=line..string.format("\nDPS target %d | DoT %.1f | Target %.1f",p.dpsTarget or 0,p.dot or 0,p.target or 0) end
+  if h.role=="HEAL" then line=line..string.format("\nHPS target %d | Debuffs %.1f",p.healTarget or 0,p.debuff or 0) end
+  return line
 end
 local function score() return scoreParts().total end
 local function makeLabel(parent,y,size,color,width)
@@ -332,14 +352,7 @@ local function ensureHUD()
   hud.targetDetail=makeLabel(hud,370,14,{.7,.85,1},520)
   hud.timers=makeLabel(hud,400,14,{.7,.85,1},520); hud.timers:SetDimensions(520,100)
   enableWindowDrag(hud,"live");applyWindowLayout(hud,"live")
-  bossHUD=makePanel("DungeonRatingBossIntelligenceHUD",560,245,720,180)
-  bossHUD.header=makeLabel(bossHUD,12,18,{0.98,0.82,0.46})
-  bossHUD.name=makeLabel(bossHUD,45,17,{1,1,1})
-  bossHUD.mechanic=makeLabel(bossHUD,81,15,{1,0.68,0.45},530)
-  bossHUD.mechanic:SetDimensions(530,100)
-  bossHUD.response=makeLabel(bossHUD,181,14,{0.76,0.86,1},530)
-  bossHUD.source=makeLabel(bossHUD,215,12,{0.65,0.75,0.85})
-  enableWindowDrag(bossHUD,"boss");applyWindowLayout(bossHUD,"boss")
+
 end
 -- Compact persistent out-of-dungeon card. All values come from saved character runs.
 local function ensurePlayerCard()
@@ -687,16 +700,14 @@ local function updateHUD()
   hud.header:SetText("DUNGEON BUDDY  |  "..run.role)
   hud.diff:SetText(mode.."  |  "..run.zone.."  |  "..tier)
   hud.timer:SetText("RUN TIME  "..clock(run.activeSeconds))
-  hud.fight:SetText(string.format("%s  DPS %s/s   |   HPS %s/s",run.combatStart and "FIGHT" or "LAST FIGHT",fmt(fightD/elapsed),fmt(fightH/elapsed)))
-  hud.overall:SetText("DUNGEON COMBAT AVG  DPS "..fmt(run.damage/math.max(1,ct)).."/s   |   HPS "..fmt(run.heal/math.max(1,ct)).."/s")
+  hud.fight:SetText(string.format("%s  DPS %s/s   |   RAW HPS %s/s",run.combatStart and "FIGHT" or "LAST FIGHT",fmt(fightD/elapsed),fmt(fightH/elapsed)))
+  hud.overall:SetText("DUNGEON COMBAT AVG  DPS "..fmt(run.damage/math.max(1,ct)).."/s   |   RAW HPS "..fmt(run.heal/math.max(1,ct)).."/s")
   hud.damage:SetText("TOTAL DAMAGE  "..fmt(run.damage))
   hud.healing:SetText("TOTAL HEALING  "..fmt(run.heal))
   hud.score:SetText(string.format("SCORE  %.1f  |  %s",sc,grade(sc)))
-  local best=S.records[run.key];local pace="GOOD PACE"
-  if best and run.checkpoint and best.checkpoints and best.checkpoints[run.checkpoint] then
-    local delta=math.floor(run.activeSeconds-best.checkpoints[run.checkpoint]);pace=delta<=0 and "GOOD PACE" or "BEHIND PB PACE"
-  else pace="PACE NOT YET COMPARABLE" end
-  hud.pace:SetText(S.settings.showPace and pace or "")
+  local colors={BAD={1,.25,.25},SUBPAR={.56,.56,.56},AVERAGE={1,1,1},GOOD={.12,1,0},GREAT={0,.44,1},ELITE={.64,.21,.93},LEGENDARY={1,.5,0}}
+  hud.score:SetColor(unpack(colors[grade(sc)]))
+  hud.pace:SetText("")
   local pct=buffUptime()
   local metric=run.role=="HEAL" and "BUFF UPTIME" or run.role=="TANK" and "DEBUFF UPTIME" or "DoT UPTIME"
   local value=run.role=="HEAL" and pct or run.role=="TANK" and debuffUptime() or dotUptime()
@@ -705,21 +716,8 @@ local function updateHUD()
   hud.role2:SetText(run.role=="DPS" and ("TIME ON TARGET (EST.)  "..(target and string.format("%.1f%%  |  %s",target,targetGrade(target)) or "N/A")) or "")
   local covered=target and ct*target/100 or 0
   hud.targetDetail:SetText(run.role=="DPS" and string.format("Active %.1fs / %.1fs | Downtime %.1fs",covered,ct,math.max(0,ct-covered)) or "")
-  local lines={}
-  for _,kind in ipairs({"buff","debuff"}) do
-    local entries={}
-    for _,e in pairs(run.durationCoverage[kind]) do
-      local remaining=(e.expires or 0)-now()
-      if remaining>0 then entries[#entries+1]={name=e.name,remaining=remaining} end
-    end
-    table.sort(entries,function(a,b) return a.remaining<b.remaining end)
-    local parts={}; for i=1,math.min(3,#entries) do parts[#parts+1]=string.format("%s %.0fs",entries[i].name,entries[i].remaining) end
-    lines[#lines+1]=kind:upper()..": "..(#parts>0 and table.concat(parts," | ") or "None active")
-  end
-  hud.timers:SetText(table.concat(lines,"\n"))
-  local timerY=run.role=="DPS" and 400 or 340
-  hud.timers:ClearAnchors();hud.timers:SetAnchor(TOPLEFT,hud,TOPLEFT,14,timerY)
-  fitBody(hud,hud.timers,timerY,360,12)
+  hud.timers:SetText("")
+  hud:SetHeight(run.role=="DPS" and 405 or 350)
   hud:SetHidden(not (S.settings.showHUD or S.settings.previewWindows))
   if bossHUD then
     local boss=run.activeBoss
@@ -772,7 +770,7 @@ local function begin()
   if not (safe(IsUnitInDungeon,"player") or safe(IsUnitInGroupDungeon,"player") or safe(IsInDungeon)) then return end
   lastBossReportContext=nil; pendingBossReport=nil
   local tier,mode,z=difficulty()
-  run={started=now(),activeSeconds=1,combatSeconds=0,combatStart=nil,fightDamage=0,fightHeal=0,lastFightDamage=0,lastFightHeal=0,lastFightSeconds=0,damage=0,heal=0,shield=0,damageTaken=0,blocked=0,shieldEvents=0,interrupts=0,taunts=0,ccEvents=0,groupDeaths=0,healAbsorbed=0,healEffective=0,uptime={buff={},debuff={},dot={}},durationCoverage={buff={},debuff={},dot={}},recentCasts={},durationObserved={},targetSeconds=0,lastTargetHit=nil,buffSeconds=0,buffActive={},buffKeys={},buffCoverageSeconds=0,buffCoverageActive=false,buffCoverageObserved=false,buffCoverageLast=nil,ultimateUses=0,ultimateSupportUses=0,ultimatePoints=0,ultimateSupportPending=false,deaths=0,events=0,ownEvents=0,damageEvents=0,healEvents=0,role=S.settings.manualRole~="AUTO" and S.settings.manualRole or role(),zone=zone(),zoneId=z,mode=mode,abilities={},key=tostring(z or zone())..":"..mode,group=groupSnapshot(),lastScore=0,checkpoint=0,checkpoints={},bossKills=0,bosses={},activeBoss=nil,encounters={}}
+  run={started=now(),activeSeconds=1,combatSeconds=0,combatStart=nil,fightDamage=0,fightHeal=0,lastFightDamage=0,lastFightHeal=0,lastFightSeconds=0,damage=0,heal=0,shield=0,damageTaken=0,blocked=0,shieldEvents=0,interrupts=0,taunts=0,ccEvents=0,groupDeaths=0,healAbsorbed=0,healEffective=0,overheal=0,healingOverflowObserved=false,uptime={buff={},debuff={},dot={}},durationCoverage={buff={},debuff={},dot={},taunt={}},recentCasts={},durationObserved={},targetSeconds=0,lastTargetHit=nil,buffSeconds=0,buffActive={},buffKeys={},buffCoverageSeconds=0,buffCoverageActive=false,buffCoverageObserved=false,buffCoverageLast=nil,ultimateUses=0,ultimateSupportUses=0,ultimatePoints=0,ultimateSupportPending=false,deaths=0,events=0,ownEvents=0,damageEvents=0,healEvents=0,role=S.settings.manualRole~="AUTO" and S.settings.manualRole or role(),zone=zone(),zoneId=z,mode=mode,abilities={},key=tostring(z or zone())..":"..mode,group=groupSnapshot(),lastScore=0,checkpoint=0,checkpoints={},bossKills=0,bosses={},activeBoss=nil,encounters={}}
   run.goldStart=goldSnapshot()
   ensureHUD()
   if safe(IsUnitInCombat,"player") then state(nil,true) end
@@ -783,10 +781,12 @@ local function finish()
   if not run then return end
   run.activeSeconds=math.max(1,now()-run.started)
   if run.combatStart then state(nil,false) end
-  local parts=scoreParts();local ct=combatDuration();local result={id=tostring(safe(GetTimeStamp) or 0)..":"..tostring(S.runs+1),scoringVersion="0.3.4",character=safe(GetUnitName,"player"),combatSeconds=ct,overallDPS=run.damage/math.max(1,ct),overallHPS=run.heal/math.max(1,ct),rawHealing=run.heal,ultimateUses=run.ultimateUses,ultimateSupportUses=run.ultimateSupportUses,ultimatePoints=run.ultimatePoints,effectiveHealingAvailable=(run.healEffective or 0)>0,buffUptime=buffUptime(),debuffUptime=debuffUptime(),dotUptime=dotUptime(),timeOnTarget=targetUptime(),scoreParts=parts,zone=run.zone,mode=run.mode or "Unknown",role=run.role,seconds=run.activeSeconds,score=score(),damage=run.damage,heal=run.heal,damageTaken=run.damageTaken,blocked=run.blocked,taunts=run.taunts,healEffective=run.healEffective,healAbsorbed=run.healAbsorbed,groupDeaths=run.groupDeaths,interrupts=run.interrupts,ccEvents=run.ccEvents,buffSeconds=run.buffSeconds,deaths=run.deaths,date=safe(GetTimeStamp) or 0,group=run.group,abilities=run.abilities,completionVerified=run.completionVerified==true,events=run.events,ownEvents=run.ownEvents,damageEvents=run.damageEvents,healEvents=run.healEvents,bossKills=run.bossKills,bosses=run.bosses,encounters=run.encounters,grade=grade(score())}
+  local parts=scoreParts();local ct=combatDuration();local result={id=tostring(safe(GetTimeStamp) or 0)..":"..tostring(S.runs+1),scoringVersion="3.2.1",character=safe(GetUnitName,"player"),combatSeconds=ct,overallDPS=run.damage/math.max(1,ct),overallHPS=run.heal/math.max(1,ct),rawHealing=run.heal,ultimateUses=run.ultimateUses,ultimateSupportUses=run.ultimateSupportUses,ultimatePoints=run.ultimatePoints,effectiveHealingAvailable=true,overheal=run.overheal or 0,healingOverflowObserved=run.healingOverflowObserved==true,rawHealingVerified=run.healingOverflowObserved==true,buffUptime=buffUptime(),debuffUptime=debuffUptime(),dotUptime=dotUptime(),timeOnTarget=targetUptime(),scoreParts=parts,zone=run.zone,mode=run.mode or "Unknown",role=run.role,seconds=run.activeSeconds,score=score(),damage=run.damage,heal=run.heal,damageTaken=run.damageTaken,blocked=run.blocked,taunts=run.taunts,healEffective=run.healEffective,healAbsorbed=run.healAbsorbed,groupDeaths=run.groupDeaths,interrupts=run.interrupts,ccEvents=run.ccEvents,buffSeconds=run.buffSeconds,deaths=run.deaths,date=safe(GetTimeStamp) or 0,group=run.group,abilities=run.abilities,completionVerified=run.completionVerified==true,events=run.events,ownEvents=run.ownEvents,damageEvents=run.damageEvents,healEvents=run.healEvents,bossKills=run.bossKills,bosses=run.bosses,encounters=run.encounters,grade=grade(score())}
+
+  result.player=player(); result.zoneId=run.zoneId; result.class=safe(GetUnitClass,"player"); result.coverage=run.durationCoverage; result.normalizedBuff=roleUptime("buff",true); result.normalizedDebuff=roleUptime("debuff",true); result.tauntUptime=roleUptime("taunt"); result.targetSeconds=run.targetSeconds
   result.goldEarned,result.goldSource=goldEarned(run.goldStart)
   -- Personal records are scoped to character, dungeon, difficulty and role.
-  local recordKey=table.concat({result.character or "Unknown",result.zone or "Unknown",result.mode or "Unknown",result.role or "UNKNOWN"},"|")
+  local recordKey=table.concat({result.character or "Unknown",result.zone or "Unknown",result.mode or "Unknown",result.role or "UNKNOWN",result.scoringVersion},"|")
   S.personalBests=S.personalBests or {}
   local previous=S.personalBests[recordKey]
   if result.completionVerified then
@@ -803,7 +803,7 @@ local function finish()
     S.personalBests[recordKey]=entry
   end
   table.insert(S.history,result)
-  if #S.history>500 then table.remove(S.history,1) end
+  -- Preserve historical runs for export.
   local best=S.records[run.key]
   -- Do not claim a personal-best clear without a verified completion event.
   if result.completionVerified and (not best or run.activeSeconds<best.seconds) then S.records[run.key]={seconds=run.activeSeconds,checkpoints=run.checkpoints} end
@@ -861,8 +861,8 @@ local function bossDeath(tag)
     if run.activeBoss==b then run.activeBoss=nil end
   end
 end
-local function combat(_,result,isError,abilityName,abilityGraphic,abilityAction,sourceName,sourceType,targetName,targetType,hitValue,powerType,damageType,log,sourceUnitId,targetUnitId,abilityId)
-  if not run then return end
+local function combat(_,result,isError,abilityName,abilityGraphic,abilityAction,sourceName,sourceType,targetName,targetType,hitValue,powerType,damageType,log,sourceUnitId,targetUnitId,abilityId,overflow)
+  if not run or not run.combatStart or isError then return end
   local me=player()
   -- Combat sourceType is more reliable than display-name equality for the local player.
   -- Keep name matching as a fallback for clients with incomplete source types.
@@ -872,10 +872,15 @@ local function combat(_,result,isError,abilityName,abilityGraphic,abilityAction,
   if sourceIsMe then run.ownEvents=(run.ownEvents or 0)+1 end
   local amount=math.max(0,tonumber(hitValue) or 0)
   if sourceIsMe then
-    if result==ACTION_RESULT_TAUNTED then run.taunts=run.taunts+1 end
+    if ACTION_RESULT_TAUNTED and result==ACTION_RESULT_TAUNTED then run.taunts=run.taunts+1 end
     if result==ACTION_RESULT_DAMAGE or result==ACTION_RESULT_CRITICAL_DAMAGE or result==ACTION_RESULT_DOT_TICK or result==ACTION_RESULT_DOT_TICK_CRITICAL then run.damage=run.damage+amount;run.fightDamage=run.fightDamage+amount;run.damageEvents=(run.damageEvents or 0)+1 end
     if result==ACTION_RESULT_HEAL or result==ACTION_RESULT_CRITICAL_HEAL or result==ACTION_RESULT_HOT_TICK or result==ACTION_RESULT_HOT_TICK_CRITICAL then
-      run.heal=run.heal+amount;run.fightHeal=run.fightHeal+amount;run.healEffective=run.healEffective+amount;run.healEvents=(run.healEvents or 0)+1
+      local excess=math.max(0,tonumber(overflow) or 0)
+      local raw=amount+excess
+      run.healEffective=run.healEffective+amount
+      run.overheal=(run.overheal or 0)+excess
+      if type(overflow)=="number" then run.healingOverflowObserved=true end
+      run.heal=run.heal+raw;run.fightHeal=run.fightHeal+raw;run.healEvents=(run.healEvents or 0)+1
     end
     -- Direct damage/healing is not evidence of a maintained timed buff.
     -- Duration entries are learned from effect observations, not guessed here.
@@ -917,14 +922,13 @@ end
 local function effect(_,changeType,effectSlot,effectName,unitTag,beginTime,endTime,stackCount,iconName,buffType,effectType,abilityType,statusEffectType,unitName,unitId,abilityId,sourceType)
   if not run or not run.combatStart or not abilityId then return end
   if changeType~=EFFECT_RESULT_GAINED and changeType~=EFFECT_RESULT_UPDATED then return end
-  local isGroup=unitTag and (unitTag=="player" or unitTag:match("^group%d+$"))
+  local isGroup=unitTag and unitTag:match("^group%d+$")
   local isEnemy=unitTag and (unitTag:match("^boss%d+$") or unitTag=="reticleover")
-  local kind
-  if isGroup and buffType==BUFF_EFFECT_TYPE_BUFF then kind="buff"
-  elseif isEnemy and buffType==BUFF_EFFECT_TYPE_DEBUFF then kind="debuff" end
   local registered=supportRegistry[effectName or ""]
-  if registered=="buff" or registered=="debuff" then kind=registered end
-  if registered=="instant" or registered=="passive" then return end
+  local kind
+  if isGroup and registered=="buff" then kind="buff"
+  elseif isEnemy and registered=="debuff" then kind="debuff"
+  elseif isEnemy and effectName=="Taunt" then kind="taunt" end
   if not kind then return end
   -- Ultimates may apply ordinary named effects; associate observed effects
   -- with recent ultimate casts and exclude them from uptime requirements.
@@ -936,19 +940,6 @@ local function effect(_,changeType,effectSlot,effectName,unitTag,beginTime,endTi
   local key=tostring(abilityId)
   local cast=run.recentCasts[key]
   local attributed=(sourceType==COMBAT_UNIT_TYPE_PLAYER or sourceType==COMBAT_UNIT_TYPE_PLAYER_PET)
-    or (cast and now()-cast.at<=2.5)
-  -- ESO frequently uses a distinct effect ID. Correlate a very recent
-  -- locally cast ability by its name, without accepting arbitrary group buffs.
-  if not attributed then
-    for castId,info in pairs(run.recentCasts) do
-      if now()-info.at<=1.25 then
-        local castName=safe(GetAbilityName,tonumber(castId))
-        if castName and effectName and castName:lower()==effectName:lower() then
-          attributed=true;break
-        end
-      end
-    end
-  end
   if not attributed then return end
   if cast and cast.ultimate then return end
   local duration=tonumber(endTime) and tonumber(beginTime) and (endTime-beginTime) or nil
@@ -1012,13 +1003,10 @@ local function abilityUsed(_,slotId)
   -- the effect or combat events have established it; never infer from icon.
   local known=run.durationObserved[key]
   local learned=S.learnedBuffs and S.learnedBuffs[characterKey()] and S.learnedBuffs[characterKey()][key]
-  if known then trackDuration(abilityId,known.kind,known.duration,known.name)
-  elseif learned and tonumber(learned.duration) and learned.duration>0 then
-    trackDuration(abilityId,learned.kind or "buff",learned.duration,learned.name)
-  end
+  -- Scoring requires observed attributed effects, not inferred cast durations.
 end
 local function ultimateUsed(_,slotId)
-  if not run or not run.combatStart or run.role~="HEAL" then return end
+  if not run or not run.combatStart then return end
   if tonumber(slotId)~=(tonumber(ACTION_BAR_ULTIMATE_SLOT_INDEX) or 8) then return end
   local t=now()
   if t-ultimateLastAt<1.5 then return end
@@ -1043,8 +1031,7 @@ local function tick()
   end
   if run then bossChanged() end
   updateHUD()
-  updatePlayerCard()
-  updateWorld()
+
 end
 local function activityCompleted()
   -- ESO's native center-screen announcement uses this exact event.
@@ -1121,7 +1108,7 @@ local function openMenu()
       local h=S.history[menu.historyIndex or #S.history]
       if not h then content="No saved runs yet" else
         local t=math.max(1,h.combatSeconds or 0)
-        content=string.format("%s  |  %s  |  %s\nScore %.1f (%s)  |  %s\nDuration %s  |  Combat %s\nOverall DPS %s  |  Overall HPS %s\nTotal damage %s\nTotal healing %s\n%s\nDeaths %d  |  Boss kills %d\nVerified clear: %s\nScoring version: %s",tostring(h.zone),tostring(h.mode),tostring(h.role),h.score or 0,tostring(h.grade),tostring(h.character or "Character"),clock(h.seconds or 0),clock(h.combatSeconds or 0),fmt(h.overallDPS or (h.damage or 0)/t),fmt(h.overallHPS or (h.heal or 0)/t),fmt(h.damage),fmt(h.rawHealing or h.heal),roleMetricLines(h),h.deaths or 0,h.bossKills or 0,h.completionVerified and "YES" or "NO",tostring(h.scoringVersion or "legacy")).."\n"..goldLine(h)
+        content=string.format("%s  |  %s  |  %s\nScore %.1f (%s)  |  %s\nDuration %s  |  Combat %s\nOverall DPS %s  |  Overall raw HPS %s\nTotal damage %s\nTotal healing %s\n%s\nDeaths %d  |  Boss kills %d\nVerified clear: %s\nScoring version: %s",tostring(h.zone),tostring(h.mode),tostring(h.role),h.score or 0,tostring(h.grade),tostring(h.character or "Character"),clock(h.seconds or 0),clock(h.combatSeconds or 0),fmt(h.overallDPS or (h.damage or 0)/t),fmt(h.overallHPS or (h.heal or 0)/t),fmt(h.damage),fmt(h.rawHealing or h.heal),roleMetricLines(h),h.deaths or 0,h.bossKills or 0,h.completionVerified and "YES" or "NO",tostring(h.scoringVersion or "legacy")).."\n"..parseLine(h).."\n"..goldLine(h)
       end
     elseif page=="ENCOUNTERS" then
       local h=S.history[menu.historyIndex or #S.history]
@@ -1275,9 +1262,9 @@ openReport=function(h)
   end
   reportHUD.title:SetText("DUNGEON BUDDY  |  PERFORMANCE REPORT")
   local p=h.scoreParts or {}
-  reportHUD.body:SetText(string.format("%s  |  %s  |  %s\nFINAL SCORE  %.1f  |  %s\nRun %s  |  Combat %s\n\nDamage %s  |  Overall DPS %s\nTotal healing %s  |  Overall HPS %s\n%s\nDeaths: %d  |  Boss kills: %d\n\nRole uptime %.1f  Healing %.1f  Damage %.1f  Utility %.1f  Death penalty -%.1f\n\nCircle: close",tostring(h.zone),tostring(h.mode),tostring(h.role),h.score or 0,tostring(h.grade),clock(h.seconds or 0),clock(h.combatSeconds or 0),fmt(h.damage),fmt(h.overallDPS),fmt(h.rawHealing or h.heal),fmt(h.overallHPS),roleMetricLines(h)..(h.role=="HEAL" and string.format("\nUltimate Score: +%.2f",h.ultimatePoints or 0) or ""),h.deaths or 0,h.bossKills or 0,p.buff or 0,p.healing or 0,p.damage or 0,p.utility or 0,p.penalty or 0))
+  reportHUD.body:SetText(string.format("%s  |  %s  |  %s\nFINAL SCORE  %.1f  |  %s\nRun %s  |  Combat %s\n\nDamage %s  |  Overall DPS %s\nTotal healing %s  |  Overall raw HPS %s\n%s\nDeaths: %d  |  Boss kills: %d\n\nRole uptime %.1f  Healing %.1f  Damage %.1f  Utility %.1f  Death penalty -%.1f\n\nCircle: close",tostring(h.zone),tostring(h.mode),tostring(h.role),h.score or 0,tostring(h.grade),clock(h.seconds or 0),clock(h.combatSeconds or 0),fmt(h.damage),fmt(h.overallDPS),fmt(h.rawHealing or h.heal),fmt(h.overallHPS),roleMetricLines(h)..(h.role=="HEAL" and string.format("\nUltimate Score: +%.2f",h.ultimatePoints or 0) or ""),h.deaths or 0,h.bossKills or 0,p.buff or 0,p.healing or 0,p.damage or 0,p.utility or 0,p.penalty or 0))
 
-  reportHUD.body:SetText(reportHUD.body:GetText().."\n"..goldLine(h))
+  reportHUD.body:SetText(reportHUD.body:GetText().."\n"..parseLine(h).."\n"..goldLine(h))
   fitBody(reportHUD,reportHUD.body,62,180,14)
   reportHUD:SetHidden(false)
   if KEYBIND_STRIP then KEYBIND_STRIP:AddKeybindButtonGroup(reportHUD.bindings) end
@@ -1400,16 +1387,60 @@ end
 -- ESO does not expose a documented general-purpose registration API for an
 -- arbitrary third-party panel inside the native Add-Ons settings list.
 -- This deliberately does not mutate protected gamepad settings internals.
-function DungeonBuddy_ToggleMenu()
-  if S then openMenu() end
-end
+function DungeonBuddy_ToggleMenu() DungeonBuddy_OpenSettings() end
 function DungeonBuddy_OpenSettings()
-  if not S then return end
-  if menu and not menu:IsHidden() then closeMenu() end
-  openMenu()
-  if menu then menu.index=1;menu.refresh() end
+  if LibAddonMenu2 and LibAddonMenu2.OpenToPanel and _G.DungeonBuddyOptionsPanel then LibAddonMenu2:OpenToPanel(_G.DungeonBuddyOptionsPanel) else say("Open Add-Ons > Dungeon Buddy") end
 end
-
+local function jsonEncode(v)
+  local t=type(v)
+  if t=="number" then return (v==v and math.abs(v)<math.huge) and tostring(v) or "null" end
+  if t=="boolean" then return tostring(v) end
+  if t=="string" then return '"'..v:gsub('[%z\1-\31\\"]',function(c) return string.format("\\u%04x",string.byte(c)) end)..'"' end
+  if t~="table" then return "null" end
+  local out={}; for k,x in pairs(v) do if type(k)=="string" or type(k)=="number" then out[#out+1]=jsonEncode(tostring(k))..":"..jsonEncode(x) end end
+  table.sort(out); return "{"..table.concat(out,",").."}"
+end
+local function db64(raw)
+  local alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+  local out={}; local acc,bits=0,0
+  for i=1,#raw do
+    acc=acc*256+raw:byte(i); bits=bits+8
+    while bits>=6 do bits=bits-6; local n=math.floor(acc/2^bits); out[#out+1]=alphabet:sub(n+1,n+1); acc=acc%2^bits end
+  end
+  if bits>0 then local n=acc*2^(6-bits); out[#out+1]=alphabet:sub(n+1,n+1) end
+  return table.concat(out)
+end
+local function transportKey(s)
+  local a,b=0,0
+  for i=1,#s do local c=s:byte(i); a=(a*31+c)%2147483647; b=(b*131+c)%2147483629 end
+  return string.format("%08x%08x",a,b)
+end
+function DungeonBuddy_Sync()
+  if not S or #S.history==0 then say("No saved runs to export."); return end
+  local eligible={}
+  for i=#S.history,1,-1 do if S.history[i].completionVerified then eligible[#eligible+1]=S.history[i] end end
+  if #eligible==0 then say("No completed runs to export. History preserved."); return end
+  S.syncTransport=S.syncTransport or {index=1,part=1}
+  local st=S.syncTransport
+  if st.index>#eligible then st.index=1; st.part=1 end
+  local h=eligible[st.index]; local r={}
+  for k,v in pairs(h) do if k~="group" then r[k]=v end end
+  r.player=r.player or player()
+  local encoded=db64(jsonEncode({version=4,runs={run=r}}))
+  local key=transportKey(encoded)
+  if st.key~=key then st.part=1; st.key=key end
+  local size=6500; local count=math.ceil(#encoded/size)
+  if count>128 then say("Run exceeds multipart safety limit. History preserved."); return end
+  local part=st.part or 1
+  local payload="DB4."..encoded
+  if count>1 then payload="DB4P."..key.."."..part.."."..count.."."..encoded:sub((part-1)*size+1,part*size) end
+  if type(RequestOpenUnsafeURL)~="function" then say("Browser API unavailable."); return end
+  local ok=pcall(RequestOpenUnsafeURL,"https://dungeon-buddy-logs.contact-thetrashman.workers.dev/sync#"..payload)
+  if not ok then say("Browser launch failed. History preserved."); return end
+  say(string.format("%s: packet %d/%d. Publish in browser before syncing again.",h.zone or "Run",part,count))
+  if part<count then st.part=part+1 else st.index=st.index+1; st.part=1; st.key=nil end
+end
+function DungeonBuddy_RestartSync() if S then S.syncTransport={index=1,part=1} end; say("Export restarted from newest completed run. History preserved.") end
 -- ESO Add-Ons Settings integration through LibAddonMenu-2.0.
 -- Career Profile is a first-class button on the Dungeon Buddy settings panel.
 local settingsRegistered=false
@@ -1438,7 +1469,7 @@ local function setWindowPreview(enabled)
       hud.damage:SetText("TOTAL DAMAGE  125000")
       hud.healing:SetText("TOTAL HEALING  950000")
       hud.score:SetText("SCORE  28.5  |  GREAT")
-      hud.pace:SetText("PACE PREVIEW")
+      hud.pace:SetText(""); hud.score:SetColor(0,.44,1)
       hud.buff:SetText("BUFF UPTIME  85.0%  |  ELITE")
       hud.role2:SetText("")
     end
@@ -1463,7 +1494,6 @@ local function setWindowPreview(enabled)
     if not enabled and KEYBIND_STRIP and reportHUD.bindings then KEYBIND_STRIP:RemoveKeybindButtonGroup(reportHUD.bindings) end
   end
   if menu and not menu:IsHidden() then applyWindowLayout(menu,"career") end
-  updatePlayerCard()
 end
 local function registerAddonSettings()
   if settingsRegistered or not S then return end
@@ -1476,21 +1506,12 @@ local function registerAddonSettings()
       author="Trash Man Enterprises", version=DR.version,
       registerForRefresh=true, registerForDefaults=true,
     })
-    local actions={
-      {type="button",name="Prepare Boss Report",tooltip="Prepare an editable Party chat report from the current or most recently detected boss mechanics. Nothing is sent automatically.",func=prepareBossReport,width="full"},
-       {type="button",name="Open Prepared Boss Report",tooltip="Open the prepared boss mechanics in editable Party chat. You must press Send yourself.",func=openBossReportDraft,width="full"},
-       {type="button",name="Close End-of-Run Report",tooltip="Dismiss the current report without affecting saved history.",func=closeReport,width="full"},
-      {type="button",name="Open Career Profile",tooltip="Open career statistics, records, and dungeon run history.",func=openCareerFromSettings,width="full"},
-      {type="button",name="Open Dungeon Buddy Settings",tooltip="Open the controller-friendly Dungeon Buddy settings window.",func=function()
-        if menu and not menu:IsHidden() then closeMenu() end
-        openMenu()
-        if menu and menu.items then
-          for i,page in ipairs(menu.items) do if page=="SETTINGS" then menu.index=i;break end end
-          if menu.refresh then menu.refresh() end
-        end
-      end,width="full"},
+    local options={
+      {type="button",name="Sync Database Online",func=function() DungeonBuddy_Sync() end,width="full"},
+      {type="button",name="Restart Export",func=DungeonBuddy_RestartSync,width="full"},
+      {type="button",name="Close All Menus",func=function() S.settings.previewWindows=false; closeMenu(); closeReport(); if hud then hud:SetHidden(true) end end,width="full"},
+      {type="dropdown",name="Role",choices={"AUTO","DPS","HEAL","TANK"},getFunc=function() return S.settings.manualRole end,setFunc=function(v) S.settings.manualRole=v end,width="full"},
     }
-    local options={actions[4]}
     local function section(name,controls)
       options[#options+1]={type="submenu",name=name,controls=controls}
     end
@@ -1505,15 +1526,13 @@ local function registerAddonSettings()
     end
       return controls
     end
-    section("Combat HUDs",toggles({{"showHUD","Dungeon combat meter"},{"showWorldHUD","World combat meter"},{"showPlayerCard","Out-of-dungeon player card"},{"showBossHUD","Boss intelligence"}}))
-    section("Rolling Effects & Refresh Alerts",toggles({{"showRollingEffects","Rolling buff / debuff text"},{"showRefreshHighlights","Action bar refresh highlights"}}))
-    section("Performance & Reports",toggles({{"showPace","Performance pace"},{"showTrend","Score trend"},{"autoReport","Automatic end-of-run report"}}))
+    section("Performance",toggles({{"showHUD","Live HUD"},{"hardModeScoring","Veteran hard-mode benchmark (next run)"},{"autoReport","Automatic end-of-run report"}}))
     options[#options+1]={type="header",name="HUD placement"}
-    local preview={type="checkbox",name="Preview HUD windows",tooltip="Show Live HUD, Boss Intelligence and End-of-Run report while arranging windows. Drag windows with a mouse or use the position sliders.",getFunc=function() return S.settings.previewWindows==true end,setFunc=setWindowPreview,default=false,width="full"}
+    local preview={type="checkbox",name="Preview HUD windows",tooltip="Show Live HUD and End-of-Run report while arranging windows. Drag windows with a mouse or use the position sliders.",getFunc=function() return S.settings.previewWindows==true end,setFunc=setWindowPreview,default=false,width="full"}
     options[#options+1]=preview
     local layouts={}
     local windowNames={rollingBuff="Rolling Buffs (left)",rollingDebuff="Rolling Debuffs (right)",world="World Combat HUD",live="Live HUD",boss="Boss Intelligence",report="End-of-Run HUD",career="Career Profile",playerCard="Out-of-Dungeon Player Card"}
-    local windowOrder={"rollingBuff","rollingDebuff","world","live","boss","report","career","playerCard"}
+    local windowOrder={"live","report"}
     for _,key in ipairs(windowOrder) do
       local title=windowNames[key]
       local controls={}
@@ -1525,7 +1544,7 @@ local function registerAddonSettings()
       layouts[key]=controls
     end
     for _,key in ipairs(windowOrder) do section(windowNames[key].." layout",layouts[key]) end
-    section("Report Tools & Advanced",{actions[1],actions[2],actions[3],actions[5]})
+
     lam:RegisterOptionControls(panelId,options)
   end)
   if ok then settingsRegistered=true else say("Dungeon Buddy settings registration error: "..tostring(err)) end
@@ -1549,27 +1568,28 @@ end
 local function initialized(_,addon)
   if addon~=DR.name then return end
   S=ZO_SavedVars:NewAccountWide("DungeonRatingSaved",1,nil,defaults)
+  for _,k in ipairs({"showWorldHUD","showRollingEffects","showRefreshHighlights","showPace","showTrend","showBossHUD","showPlayerCard"}) do S.settings[k]=false end
   S.settings.windowLayout=S.settings.windowLayout or {}
   for key,layout in pairs(defaults.settings.windowLayout) do
     S.settings.windowLayout[key]=S.settings.windowLayout[key] or {x=layout.x,y=layout.y,scale=layout.scale}
   end
-  SLASH_COMMANDS["/dr"]=command
-  EM:RegisterForEvent(DR.name.."Combat",EVENT_COMBAT_EVENT,function(...) combat(...);worldCombat(...) end)
+  SLASH_COMMANDS["/dr"]=function() DungeonBuddy_OpenSettings() end
+  EM:RegisterForEvent(DR.name.."Combat",EVENT_COMBAT_EVENT,function(...) combat(...) end)
   if EVENT_ACTIVITY_FINDER_ACTIVITY_COMPLETE then
     EM:RegisterForEvent(DR.name.."Complete",EVENT_ACTIVITY_FINDER_ACTIVITY_COMPLETE,activityCompleted)
   end
   if EVENT_PLAYER_ACTIVATED then
     EM:RegisterForEvent(DR.name.."Activated",EVENT_PLAYER_ACTIVATED,function() tick() end)
   end
-  EM:RegisterForEvent(DR.name.."State",EVENT_PLAYER_COMBAT_STATE,function(...) state(...);worldState(...) end)
-  if EVENT_ACTION_SLOT_ABILITY_USED then EM:RegisterForEvent(DR.name.."Ultimates",EVENT_ACTION_SLOT_ABILITY_USED,function(...) abilityUsed(...);ultimateUsed(...);rollingCast(...) end) end
+  EM:RegisterForEvent(DR.name.."State",EVENT_PLAYER_COMBAT_STATE,function(...) state(...) end)
+  if EVENT_ACTION_SLOT_ABILITY_USED then EM:RegisterForEvent(DR.name.."Ultimates",EVENT_ACTION_SLOT_ABILITY_USED,function(...) abilityUsed(...);ultimateUsed(...) end) end
   if EVENT_BOSSES_CHANGED then EM:RegisterForEvent(DR.name.."Bosses",EVENT_BOSSES_CHANGED,bossChanged) end
-  if EVENT_EFFECT_CHANGED then EM:RegisterForEvent(DR.name.."Effects",EVENT_EFFECT_CHANGED,function(...) effect(...);worldEffect(...);rollingEffect(...) end) end
+  if EVENT_EFFECT_CHANGED then EM:RegisterForEvent(DR.name.."Effects",EVENT_EFFECT_CHANGED,function(...) effect(...) end) end
   if EVENT_UNIT_DEATH_STATE_CHANGED then EM:RegisterForEvent(DR.name.."Dead",EVENT_UNIT_DEATH_STATE_CHANGED,dead) end
   EM:RegisterForUpdate(DR.name.."Tick",1000,tick)
-  EM:RegisterForUpdate(DR.name.."RollingEffects",100,updateRolling)
-  registerRadialMenu(); EM:RegisterForUpdate(DR.name.."RadialRetry",2500,function() if registerRadialMenu() then EM:UnregisterForUpdate(DR.name.."RadialRetry") end end)
-  ensureHUD(); ensurePlayerCard(); updatePlayerCard(); registerAddonSettings(); EM:RegisterForUpdate(DR.name.."SettingsRetry",2000,function() if settingsRegistered then EM:UnregisterForUpdate(DR.name.."SettingsRetry") else registerAddonSettings() end end); say("v2.0.5 loaded. Career Profile is available in Add-Ons > Dungeon Buddy when LibAddonMenu-2.0 is installed.")
+
+
+  ensureHUD(); registerAddonSettings(); EM:RegisterForUpdate(DR.name.."SettingsRetry",2000,function() if settingsRegistered then EM:UnregisterForUpdate(DR.name.."SettingsRetry") else registerAddonSettings() end end); say("v4.0.0 loaded. Sync from Add-Ons > Dungeon Buddy.")
 end
 EM:RegisterForEvent(DR.name.."Init",EVENT_ADD_ON_LOADED,initialized)
 

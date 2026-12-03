@@ -65,7 +65,9 @@ If you carry both baits for that water, the one you have the most of is used. Wi
 
 ## Queue alert
 
-When the dungeon finder, a battleground queue or another group finder queue asks if you are ready, a sound and "Your queue is ready!" across the screen tell you. You still accept it yourself. It has its own sound choice and a button to try it. Starts turned off.
+When the dungeon finder, a battleground queue or another group finder queue asks if you are ready, a sound and "Your queue is ready!" across the screen tell you. You still accept it yourself, unless Accept the ready check is on. It has its own sound choice and a button to try it. Starts turned off.
+
+**Accept the ready check** (its own switch): when the queue pops, it is accepted for you after a short wait, 3 seconds unless you change it (0 to 10). Decline it in that time to stay out. It waits while you are in combat, and a chat line says when it accepted. Works with or without the alert. Starts turned off. If you use Bandits User Interface, untick its "Auto confirm" box (on the queue timer while you are queued) so only one of them accepts.
 
 ## Lock what I'm wearing
 
@@ -166,5 +168,6 @@ All free on ESOUI and in Minion.
   - [Armory Style Manager](https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html) by @CyberOnEso, @Dekakaruk and loosej (armory style, saved-look icons and build lock)
   - [AutoBind](https://www.esoui.com/downloads/info3217-AutoBind.html) by ShinyBones (bind for the Set Collection)
   - [Advanced Game Settings](https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html) by @code65536 (hidden game settings)
+  - [Bandits User Interface](https://www.esoui.com/downloads/info1643-BanditsUserInterface.html) by secretrob and Hoft (accept the ready check)
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.

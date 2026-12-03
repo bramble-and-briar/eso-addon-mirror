@@ -2,6 +2,7 @@
 -- ability-specific observations override native duration; common Major/Minor
 -- buffs, set procs, ambiguous scribing affixes and channels are excluded.
 ZeraUI=ZeraUI or {}
+local ZeraUI = ZeraUI
 local R={duration={},stacks={},singleTarget={}}
 ZeraUI.SkillRules=R
 -- Persistent placed areas own one cast timer, not a timer for each victim.

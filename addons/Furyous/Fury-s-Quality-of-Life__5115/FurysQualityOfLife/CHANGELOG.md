@@ -1,5 +1,13 @@
 # Fury's Quality of Life changelog
 
+## 1.0.3
+- **Credits:** Bandits User Interface by secretrob and Hoft, whose "Auto confirm" box does the same as Accept the ready check.
+- **Accept the ready check:** its tip says to untick Bandits User Interface's "Auto confirm" box if you use it, so only one of them accepts.
+
+## 1.0.2
+- **New: Accept the ready check** (Quality of Life settings > Queue alert). When a dungeon finder, battleground or other group finder queue asks if you are ready, it is accepted for you after a short wait (3 seconds, 0 to 10 in the settings), so you can still decline it yourself. It waits while you are in combat, and a chat line says when it accepted. Starts turned off.
+- **Settings:** the page is shorter: each feature's settings now sit in their own box that opens and closes. Click a feature's name to open it. No setting changes.
+
 ## 1.0.1
 - **ESOUI rules:** removed checks that asked whether the game's own windows (action bar, armory, Dungeon Finder, group list, leaderboards, emperor list) exist before using them. They always exist, and ESOUI's addon checker flags such checks. Nothing you see changes.
 

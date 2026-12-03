@@ -78,7 +78,7 @@
     "SimpleDPS"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2849/",
-  "fingerprint": "bb63e017321c156e2f757eadb56ab4c73521b49593ca765e2598aa3d1e3370c6",
+  "fingerprint": "3eaf0d69146f39ac992e3bfeb3ac2cafc361e8ddf2e57fc3be048da8fe5e766f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw9660.png",
     "https://cdn-eso.mmoui.com/preview/pvw9657.png",
@@ -93,11 +93,11 @@
   "source_id": "2849",
   "source_url": "https://www.esoui.com/downloads/info2849-SimpleDPSMeter.html",
   "stats": {
-    "downloads": 94076,
+    "downloads": 94890,
     "favorites": 38,
-    "monthly_downloads": 741
+    "monthly_downloads": 1482
   },
   "title": "SimpleDPS Meter",
-  "updated_at": 1795539828000,
-  "version": "4.1.101052+1"
+  "updated_at": 1796251971000,
+  "version": "4.3.101052"
 }

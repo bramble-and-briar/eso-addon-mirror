@@ -109,6 +109,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__3527) | sshogrin | PC / Mac | 1.1.7 |
 | [Shopkeeper (Improved, Fixed and Updated)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dopiate/Shopkeeper-Improved-Fixed-and-Updated__864) | dopiate | PC / Mac | 1.0 (dOpiate Fix).7b |
 | [Shopping List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gravvy/Shopping-List__4775) | Gravvy | PC / Mac | 0.19.4 |
+| [Show All Skill Lines](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Show-All-Skill-Lines__5150) | DakJaniels | PC / Mac | 1.0.0 |
 | [Show CP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Show-CP__e6bacf32-d124-4c92-bc87-b477e7611861) | BMGxSancho | Console | — |
 | [Show Equips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/Show-Equips__7d3a20ff-160a-4988-b8d0-991681394db8) | Shienar | Console | — |
 | [Show Global Cooldown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iiJonno/Show-Global-Cooldown__3035) | iiJonno | PC / Mac | 2.0.1 |
@@ -168,7 +169,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SimpleDailyCraft](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MelanAster/SimpleDailyCraft__3844) | MelanAster | PC / Mac | 0.93 |
 | [SimpleDailyCraft 0.97 (0.96 + New Alchemy Regs)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/SimpleDailyCraft-0.97-0.96-New-Alchemy-Regs__4945) | sinnereso | PC / Mac | 0.97 |
 | [SimpleDailyCraft 0.97 — U51 FIX](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VotMyID/SimpleDailyCraft-0.97-U51-FIX__4898) | VotMyID | PC / Mac | 0.97 |
-| [SimpleDPS Meter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AndrewRossProjects/SimpleDPS-Meter__2849) | AndrewRossProjects | PC / Mac | 4.1.101052+1 |
+| [SimpleDPS Meter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AndrewRossProjects/SimpleDPS-Meter__2849) | AndrewRossProjects | PC / Mac | 4.3.101052 |
 | [SimpleGroupDPS](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/SimpleGroupDPS__31353ae2-3899-477e-935e-69f9756c9d60) | FiNk3F13 | Console | — |
 | [SimpleGroupDPS2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/SimpleGroupDPS2__7a5d051d-6b7c-4117-8748-0b3ec7a3c234) | FiNk3F13 | Console | — |
 | [SimpleHelmetToggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeanGrey/SimpleHelmetToggle__374) | DeanGrey | PC / Mac | 0.4d |

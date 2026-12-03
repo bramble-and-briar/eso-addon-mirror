@@ -4111,6 +4111,66 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 width = "half",
             },
             { type = "divider" },
+            {
+                type = "description",
+                title = "[ |cffdf80矢印のキャラ画像|r ]",
+                text = "矢印の代わりに、表バーはジャンプ・裏バーは座り込みのキャラ画像を表示します。大きさと位置は、スライダーを動かすとその場で変わります。設定画面を開いたまま、上の「アクションバーの表示切替」でバーを出すと位置を確認できます。",
+                width = "full",
+            },
+            {
+                type = "checkbox",
+                name = "矢印をキャラ画像にする",
+                tooltip = "オフにすると、元の矢印に戻ります。「矢印を表示」がオンで、標準の武器切替表示を使わないときに有効です。",
+                default = defaults.useCharaArrow,
+                getFunc = function () return SV.useCharaArrow end,
+                setFunc = function (value)
+                    SV.useCharaArrow = value or false
+                    CombatBar.RefreshAdjacentSlots()
+                end,
+                width = "full",
+            },
+            {
+                type = "slider",
+                name = "キャラの大きさ",
+                min = 48, max = 256, step = 2,
+                default = defaults.charaSize,
+                disabled = function () return not SV.useCharaArrow end,
+                getFunc = function () return SV.charaSize end,
+                setFunc = function (value)
+                    SV.charaSize = value
+                    CombatBar.UpdateCharaArrow()
+                end,
+                width = "full",
+            },
+            {
+                type = "slider",
+                name = "キャラの位置(左右)",
+                tooltip = "プラスで右、マイナスで左に動きます。",
+                min = -300, max = 300, step = 2,
+                default = defaults.charaOffsetX,
+                disabled = function () return not SV.useCharaArrow end,
+                getFunc = function () return SV.charaOffsetX end,
+                setFunc = function (value)
+                    SV.charaOffsetX = value
+                    CombatBar.UpdateCharaArrow()
+                end,
+                width = "full",
+            },
+            {
+                type = "slider",
+                name = "キャラの位置(上下)",
+                tooltip = "プラスで下、マイナスで上に動きます。",
+                min = -300, max = 300, step = 2,
+                default = defaults.charaOffsetY,
+                disabled = function () return not SV.useCharaArrow end,
+                getFunc = function () return SV.charaOffsetY end,
+                setFunc = function (value)
+                    SV.charaOffsetY = value
+                    CombatBar.UpdateCharaArrow()
+                end,
+                width = "full",
+            },
+            { type = "divider" },
 
             -- =============[  Quickslot Position  ]==================
             -- =============[  Miscellaneous  ]=================

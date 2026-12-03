@@ -2,6 +2,7 @@
 -- flat, and Curved arcs): reachable-max calculation, value formatting/cache
 -- keys, anchor snapshot/restore, single visual-event subscription, shared
 -- update-rate gate, and pausing ESO's hidden attribute bars and warners.
+local ZeraUI = ZeraUI
 local core={}
 ZeraUI.AttributeCore=core
 local unpack=unpack or table.unpack
@@ -303,7 +304,7 @@ local function redrawShield()
         if isA(m,ZO_UnitVisualizer_PowerShieldModule) and m.UpdateValue and m.attributeInfo and m.attributeBarControls then
             for attribute,info in pairs(m.attributeInfo) do
                 local bar=m.attributeBarControls[attribute]
-                if bar then pcall(m.UpdateValue,m,bar,info) end
+                if bar then m:UpdateValue(bar,info) end
             end
         end
     end

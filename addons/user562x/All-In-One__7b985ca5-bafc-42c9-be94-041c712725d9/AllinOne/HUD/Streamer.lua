@@ -336,18 +336,18 @@ function Streamer:GetOptions()
             options = {
                 {
                     type    = "toggle",
+                    name    = "Character Settings",
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    getFunc = function() return Streamer:UsesCharacterSettings() end,
+                    setFunc = function(val) Streamer:SetUseCharacterSettings(val) end,
+                },
+                {
+                    type    = "toggle",
                     name    = "Show Message",
                     preset  = "YES_NO",
                     tooltip = "Puts your message on screen. It turns itself off when your Duration runs out.",
                     getFunc = function() return Streamer.active end,
                     setFunc = function(val) Streamer:SetActive(val) end,
-                },
-                {
-                    type    = "toggle",
-                    name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
-                    getFunc = function() return Streamer:UsesCharacterSettings() end,
-                    setFunc = function(val) Streamer:SetUseCharacterSettings(val) end,
                 },
                 {
                     type    = "toggle",

@@ -19,7 +19,7 @@
     "DungeonScoresRecords"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5005/",
-  "fingerprint": "3ccdd1705290a448f92da17df51c92a9c402c1719f4bb5411c817a431d4c270b",
+  "fingerprint": "17b1dc08abea8e50fa8a189551a0bd2d3ad4272b5d6a7dc3f2348cfa41597a78",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18209.png",
     "https://cdn-eso.mmoui.com/preview/pvw18212.png",
@@ -33,11 +33,11 @@
   "source_id": "5005",
   "source_url": "https://www.esoui.com/downloads/info5005-DungeonScores.html",
   "stats": {
-    "downloads": 92,
+    "downloads": 168,
     "favorites": 1,
-    "monthly_downloads": 85
+    "monthly_downloads": 98
   },
   "title": "Dungeon Scores",
-  "updated_at": 1794516113000,
-  "version": "0.5.38"
+  "updated_at": 1796263925000,
+  "version": "0.5.39"
 }

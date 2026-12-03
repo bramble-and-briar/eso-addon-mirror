@@ -54,40 +54,72 @@ local function rebuildRoster()
   for _,v in ipairs({n,display or '',safe(GetRawUnitName,tag) or ''}) do local z=clean(v);if z~='' then if byname[z] and byname[z]~=k then byname[z]=false elseif byname[z]~=false then byname[z]=k end end end
  end
  add('player',true)
- for i=1,math.min(12,safe(GetGroupSize) or 0) do add(safe(GetGroupUnitTagByIndex,i) or 'group'..i,false) end
+ for i=1,(safe(GetGroupSize) or 0) do add(safe(GetGroupUnitTagByIndex,i) or 'group'..i,false) end
  for k in pairs(sharedClues) do if not roster[k] then sharedClues[k]=nil end end
  for k in pairs(sharedUlt) do if not roster[k] then sharedUlt[k]=nil end end
  for k,v in pairs(previous) do if not roster[k] or roster[k].tag~=v.tag then sharedSets={};lastSetPoll=-100;break end end
- if session then session.current={};for k,v in pairs(roster) do session.players[k]=v;session.current[k]=true end;for k in pairs(session.shared or {}) do if not roster[k] and not session.stop then session.shared[k]=nil end end end
+ if session then session.dirty=true;session.current={};for k,v in pairs(roster) do session.players[k]=v;session.current[k]=true end;for k in pairs(session.shared or {}) do if not roster[k] and not session.stop then session.shared[k]=nil end end end
  lastRoster=now()
 end
 local function reset()
  session=E.new(now());B.new(session);session.gameStart=safe(GetGameTimeMilliseconds);tracks={};aliases={};ids={};clues={};ultimates={};owners={};serial=0;rebuildRoster()
 end
 local all
-local function ensure() if active() and (not session or session.stop) then reset();if all then all(now()) end end return session and not session.stop end
+local function ensure() if not session or (active() and session.stop) then reset();if active() and all then all(now()) end end;return session end
 -- Encounter-local registry: IDs are identities, never passed to unit-tag APIs.
 local LIMIT,CACHE_LIMIT=128,512
 local function validId(id) return type(id)=='number' and id>0 end
 local function party(typ) return own(typ) or same(typ,COMBAT_UNIT_TYPE_GROUP) end
-local function npc(typ) return same(typ,COMBAT_UNIT_TYPE_NONE) end
+local function count(k,n)
+ local q=session.telemetry or {};session.telemetry=q;q[k]=(q[k] or 0)+(n or 1)
+end
+local function bindPlayer(id,k)
+ if not validId(id) or not k or not roster[k] then return end
+ local q=session.playerIds or {};session.playerIds=q
+ if q[id] and q[id]~=k then q[id]=false elseif q[id]~=false then q[id]=k;E.resolveSource(session,id,k) end
+end
+local function sourcePlayer(name,typ,id)
+ if own(typ) then bindPlayer(id,'SELF');return 'SELF' end
+ local n=clean(name);local k=byname[n]
+ if not k and n~='' then
+  -- A unique partial character/account name is usable evidence, not a rejection.
+  local found;for alias,p in pairs(byname) do if p and (alias:find(n,1,true) or n:find(alias,1,true)) then if found and found~=p then found=false;break end;found=p end end;k=found
+ end
+ if k then bindPlayer(id,k);return k end
+ local bound=validId(id) and session.playerIds and session.playerIds[id];if bound and roster[bound] then return bound end
+end
+local function npc(typ) return not party(typ) end
+-- Bounded raw encounter telemetry, retained even when no ownership can be established.
+local function remember(kind,t,id,source,st,sid,target,tt,tid,result,amount,details)
+ local q=session.raw or {next=1,rows={},overwrites=0};session.raw=q
+ if q.rows[q.next] then q.overwrites=q.overwrites+1 end
+ local types=q.types or {};q.types=types;local bucket=kind..':'..tostring(st or '?');types[bucket]=(types[bucket] or 0)+1
+ q.rows[q.next]={kind=kind,t=t,ability=id,source=source,sourceType=st,sourceId=sid,target=target,targetType=tt,targetId=tid,result=result,amount=amount,details=details}
+ q.next=q.next%4096+1
+end
+local function hostile(name,typ,id)
+ if party(typ) or byname[clean(name)] or (validId(id) and session.playerIds and session.playerIds[id]) then return false end
+ local e=validId(id) and session.intel and session.intel.byId[id]
+ if e and (clean(name)=='' or e.name==clean(name)) then return true end
+ for _,x in pairs(tracks) do if x.name==clean(name) then return true end end
+ return same(typ,COMBAT_UNIT_TYPE_NONE)
+end
 local function intel()
  if not session.intel then session.intel={byId={},slots={},tomb={},tombCount=0,serial=0,discovered=0,recovered=0,gaps=0,deaths=0,resets=0,correlations=0,explicit=0,evicted=0,marked=0,cacheHits=0} end
  return session.intel
 end
 local function discover(id,name,t,reason,ability)
  if not validId(id) then return end
- local n=clean(name);if n=='' then return end
+ local n=clean(name);if n=='' then n='unknown:'..tostring(id) end
  local q=intel();if q.tomb[id] then return end
  local e=q.byId[id]
- if e then if e.name~=n or e.dead then return end;e.last=t;e.lastAbility=ability or e.lastAbility;if reason=='outgoing' then e.targetAt=t elseif reason=='incoming' then e.lastCast=ability or e.lastCast;e.lastCastAt=t end;return e end
- if q.saturated then return end
+ if e then if e.dead then return end;if e.name:match('^unknown:') and not n:match('^unknown:') then e.name=n end;e.last=t;e.lastAbility=ability or e.lastAbility;if reason=='outgoing' then e.targetAt=t elseif reason=='incoming' then e.lastCast=ability or e.lastCast;e.lastCastAt=t end;return e end
  local slot
  if #q.slots<LIMIT then slot=#q.slots+1 else
   local best
   for i,v in ipairs(q.slots) do if not v.live and (not best or (v.dead and not best.dead) or (v.dead==best.dead and ((not v.marker and best.marker) or ((not v.marker)==(not best.marker) and v.last<best.last)))) then best=v;slot=i end end
   if not slot then return end
-  if q.tombCount>=256 then q.saturated=true;return end
+  if q.tombCount>=256 then q.tomb={};q.tombCount=0 end
   q.tomb[best.id]=true;q.tombCount=q.tombCount+1;q.byId[best.id]=nil;ids[best.id]=nil;q.evicted=q.evicted+1
  end
  q.serial=q.serial+1;e={id=id,name=n,first=t,last=t,reason=reason,lastAbility=ability,own=0,key='I'..q.serial,dead=false,effects={},effectCount=0,targetAt=reason=='outgoing' and t or nil}
@@ -112,7 +144,7 @@ local function cacheHealth(e,tag,m)
  r.min=math.min(r.min or m,m);r.max=math.max(r.max or m,m);r.last=m;r.stamp=safe(GetTimeStamp) or 0;e.catalogKey=k
 end
 local function recover(e,h,m,t,kind)
- if not e.checkH or not e.checkT or e.dead or e.resetSuspect or e.checkM~=m or t-e.checkT>45 then return false end
+ if not e.checkH or not e.checkT or e.dead or e.resetSuspect or e.checkM~=m then return false end
  if e.immuneAt and e.lastFade and e.immuneAt>=e.checkT and e.lastFade>=e.checkT and math.abs(e.lastFade-e.immuneAt)<=2 then intel().resets=intel().resets+1;return false end
  local delta=e.checkH-h
  if delta<=0 then if delta<0 then intel().resets=intel().resets+1 end;return end
@@ -143,10 +175,10 @@ local function bind(x,e,t,explicit)
  cacheHealth(e,x.tag,x.m);return true
 end
 local function correlation(x,t)
- if x.entry or not x.anchorT or t-x.anchorT<.10 or t-x.anchorT>.35 then return end
+ if x.entry then return end
  local q=intel();local candidate,count=nil,0
  -- A same-name second live/discovered enemy makes timestamp-only identity unsafe.
- for _,e in ipairs(q.slots) do if not e.dead and e.name==x.name then count=count+1;if e.targetAt and math.abs(x.anchorT-e.targetAt)<=.10 and not e.live then candidate=e end end end
+ for _,e in ipairs(q.slots) do if not e.dead and e.name==x.name then count=count+1;if not e.live then candidate=e end end end
  for _,other in pairs(tracks) do if other~=x and other.name==x.name then return end end
  if count==1 and candidate then bind(x,candidate,t,false) end
 end
@@ -163,7 +195,7 @@ local function sample(tag,h,m,t)
  if type(h)~='number' or type(m)~='number' or m<=0 or h<0 or h>m then retire(tag);return end
  local n=clean(safe(GetUnitName,tag));if n=='' then retire(tag);return end
  local x=tracks[tag]
- if not x or x.name~=n or x.m~=m or t-x.lastSeen>1.25 then retire(tag);x=newTrack(tag,n,h,m,t) end
+ if not x or x.name~=n or x.m~=m then retire(tag);x=newTrack(tag,n,h,m,t) end
  x.lastSeen=t
  if x.entry and x.entry.dead then return x end
  if h>x.h then
@@ -186,15 +218,16 @@ local function sample(tag,h,m,t)
 end
 local enemyDeath
 all=function(t)
- local q=intel();for _,e in ipairs(q.slots) do if not e.live and e.checkT and t-e.checkT>45 then e.checkH=nil;e.checkT=nil;e.resetSuspect=true end end
+ local q=intel()
  for i=1,6 do local tag='boss'..i;if enemy(tag) then sample(tag,nil,nil,t) else retire(tag) end end
  if enemy('reticleover') then sample('reticleover',nil,nil,t) else retire('reticleover') end
- for _,e in ipairs(q.slots) do if e.pendingDeath and t-e.pendingDeath>=.35 then enemyDeath(e,t) end end
+ for _,e in ipairs(q.slots) do if e.pendingDeath then enemyDeath(e,t) end end
 end
 local function getTrack(tag) return tracks[aliases[tag] or tag] end
 local function findTarget(n,id)
  n=clean(n);local e=validId(id) and intel().byId[id]
- if e and e.name==n then
+ if e and (e.name==n or n=='') then
+  n=e.name
   if not e.live and not e.dead then
    for _,x in pairs(tracks) do if x.name==n and not x.entry then correlation(x,now()) end end
   end
@@ -228,36 +261,48 @@ local function trackEffect(e,id,change,t)
   if e.effects[id] then e.effects[id]=nil;e.effectCount=math.max(0,e.effectCount-1) end
   if e.effectCount==0 then e.lastFade=t end
  elseif same(change,EFFECT_RESULT_GAINED) or same(change,EFFECT_RESULT_UPDATED) or same(change,EFFECT_RESULT_FULL_REFRESH) then
-  if not e.effects[id] and e.effectCount<32 then e.effects[id]=true;e.effectCount=e.effectCount+1 end
+  if not e.effects[id] then e.effects[id]=true;e.effectCount=e.effectCount+1 end
  end
 end
 local function rule(name,id) return A[clean(name)] or (id and A[clean(safe(GetAbilityName,id))]) end
-local function who(r,t)
- if not r then return {} end
- local direct={}
- for p,c in pairs(clues) do if p~='SELF' and roster[p] and c.f==r.f and t-c.t>=0 and t-c.t<=1.1 then direct[#direct+1]=p end end
- if #direct>0 then return direct end
- local candidates={}
- for k,v in pairs(roster) do
-  local known=sharedClues[k];local matches=r.class and ((known and known.classes and known.classes[r.class]) or (not (known and known.classes) and v.class==r.class))
-  if k~='SELF' and matches then candidates[#candidates+1]=k end
- end
- if #candidates>0 then return candidates end
- if sharedSets and sharedSets[r.f] then
-  for k,v in pairs(roster) do if k~='SELF' and sharedSets[r.f][v.tag] then candidates[#candidates+1]=k end end
- end
- if #candidates>0 then return candidates end
- local seen=owners[r.f];if seen and seen~=false and roster[seen] and seen~='SELF' then return {seen} end
- return candidates
+local function dynamicRule(name,id,duration,result)
+ local f=validId(id) and tostring(id) or clean(name)
+ if f=='' then f='result:'..tostring(result or '?') end
+ return {f='ability:'..f,kind=duration and duration>0 and 'dot' or 'pulse',d=duration and math.abs(duration) or 0}
 end
-local function activate(p,key,r,t,beg,ending,strong,uncertain)
- if not p or p=='SELF' or not roster[p] or not r then return end
+local function who(r,t,recipient)
+ local out={};local ownership=session.abilityOwners and session.abilityOwners[r.f] or {}
+ for k,v in pairs(roster) do if k~='SELF' then
+  local w=0;local known=sharedClues[k];local c=clues[k]
+  if r.class and (v.class==r.class or (known and known.classes and known.classes[r.class])) then w=w+1 end
+  if c and c.f==r.f then w=w+1/(1+math.abs(t-c.t)) end
+  if sharedSets[r.f] and sharedSets[r.f][v.tag] then w=w+1 end
+  local abilityName=r.name and clean(r.name) or '';if abilityName~='' then for setName,tags in pairs(sharedSets) do if type(setName)=='string' and (setName:find(abilityName,1,true) or abilityName:find(setName,1,true)) and tags[v.tag] then w=w+1 end end end
+  if ownership[k] then w=w+ownership[k] end
+  if recipient==k then w=w+1 end
+  out[#out+1]={p=k,w=w}
+ end end
+ -- No candidate exclusion: class, ownership, recipient and proc clues change weight only.
+ local total=0;for _,v in ipairs(out) do total=total+v.w end
+ if total==0 then for _,v in ipairs(out) do v.w=1 end;count('anonymousPool')
+ else for _,v in ipairs(out) do v.w=v.w+.1 end;count('informativePool') end
+ return out
+end
+local function activate(p,key,r,t,beg,ending,strong,uncertain,weight)
+ if not p or not r then return end
+ local a=type(beg)=='number' and beg or t
+ local b=type(ending)=='number' and ending or (t+(r.d or 0))
  session.signalCount=(session.signalCount or 0)+1
- -- No target means the cast could have hit any currently observed enemy, so weight it less.
- local a,b=t,t+r.d
- if r.kind=='delay' then a=t+math.max(0,r.d-.35);b=t+r.d+.55 end
- if type(beg)=='number' and type(ending)=='number' and ending>beg and ending-beg<=60 and math.abs(beg-t)<3 and r.kind~='pulse' then a=math.max(t-.25,beg);b=ending;if r.kind=='delay' then a=math.max(a,b-.55);b=b+.55 end end
- E.signal(session,p,key,r.f,a,b,r.kind=='delay' and 'pulse' or r.kind,(strong and 1.5 or 1)*(key and 1 or .45),uncertain)
+ E.signal(session,p,key,r.f,a,b,r.kind,(weight or 1)*(strong and 2 or 1),uncertain)
+end
+local function owner(p,r)
+ if not p then return end
+ session.abilityOwners=session.abilityOwners or {};local q=session.abilityOwners[r.f] or {};session.abilityOwners[r.f]=q;q[p]=(q[p] or 0)+1
+end
+local function feed(r,key,t,named,recipient,beg,ending)
+ if named then owner(named,r);activate(named,key,r,t,beg,ending,true,false);return end
+ local list=who(r,t,recipient);local total=0;for _,x in ipairs(list) do total=total+x.w end
+ for _,x in ipairs(list) do activate(x.p,key,r,t,beg,ending,false,true,x.w/math.max(1,total)) end
 end
 local function sharedKey(tag)
  if not tag or safe(AreUnitsEqual,tag,'player')==true or safe(IsUnitOnline,tag)==false then return nil end
@@ -267,121 +312,100 @@ local function sharedInit()
  if not S or not S.shared then return end
  B.attach({
  reset=function(tag,stamp) local p=sharedKey(tag);if S.shared and p and session and not session.stop and (not session.gameStart or stamp>=session.gameStart) then local r=session.shared[p];if r and stamp>(r.stamp or 0) then session.shared[p]=nil end end end,
- dps=function(tag,data) local p=sharedKey(tag);if S.shared and p and session and not session.stop and active() then B.ingest(session,p,data,now()) end end,
+ dps=function(tag,data) local p=sharedKey(tag);if S.shared and p and session and not session.stop and active() then count('sharedDps');B.ingest(session,p,data,now()) end end,
  hps=function(tag,h,oh,stamp) local p=sharedKey(tag);if S.shared and p and session and not session.stop and active() then session.sharedHealing=session.sharedHealing or {};if (not session.gameStart or stamp>=session.gameStart) then session.sharedHealing[p]={hps=h,overheal=oh,stamp=stamp,t=now()} end end end,
  ult=function(tag,data,stamp)
   local p=sharedKey(tag);if not p then return end
   local old=sharedUlt[p];if old and stamp<=old.stamp then return end;sharedUlt[p]={v=data.ultValue,stamp=stamp}
-  if S.shared and session and not session.stop and active() and old and stamp>old.stamp and stamp-old.stamp<=8000 and old.v-data.ultValue>=50 then
-   -- A shared drop plus one unambiguous registered ultimate is a timing clue only.
-   local a=rule(nil,data.ult1ID);local b=rule(nil,data.ult2ID)
-   local drop=old.v-data.ultValue;local ca=tonumber(data.ult1Cost);local cb=tonumber(data.ult2Cost)
-   if a and (not ca or ca<=0 or math.abs(ca-drop)>30) then a=nil end
-   if b and (not cb or cb<=0 or math.abs(cb-drop)>30) then b=nil end
-   local r=(a and not b and a) or (b and not a and b) or (a and b and a.f==b.f and a)
-   if r then clues[p]={f=r.f,t=now()};session.sharedUltClues=(session.sharedUltClues or 0)+1 end
+  if S.shared and session and old and old.v~=data.ultValue then
+   local t=now();local drop=math.abs(old.v-data.ultValue)
+   for _,pair in ipairs({{data.ult1ID,data.ult1Cost},{data.ult2ID,data.ult2Cost}}) do
+    local id,cost=pair[1],tonumber(pair[2]) or drop
+    local r=rule(nil,id) or dynamicRule(safe(GetAbilityName,id),id)
+    activate(p,nil,r,t,nil,nil,false,true,1/(1+math.abs(cost-drop)))
+   end
+   session.sharedUltClues=(session.sharedUltClues or 0)+1
   end
  end,
  lines=function(tag,data,stamp) local p=sharedKey(tag);if p and S.shared then local c=B.classNames(data);if c then sharedClues[p]={classes=c,stamp=stamp} end end end
  })
 end
-local damages,starts,heals={},{ },{}
-for _,n in ipairs({"ACTION_RESULT_HEAL","ACTION_RESULT_CRITICAL_HEAL","ACTION_RESULT_HOT_TICK","ACTION_RESULT_HOT_TICK_CRITICAL"}) do if _G[n] then heals[_G[n]]=true end end
-for _,n in ipairs({'ACTION_RESULT_DAMAGE','ACTION_RESULT_CRITICAL_DAMAGE','ACTION_RESULT_DOT_TICK','ACTION_RESULT_DOT_TICK_CRITICAL','ACTION_RESULT_BLOCKED_DAMAGE','ACTION_RESULT_PRECISE_DAMAGE','ACTION_RESULT_WRECKING_DAMAGE'}) do if _G[n] then damages[_G[n]]=true end end
-for _,n in ipairs({'ACTION_RESULT_BEGIN','ACTION_RESULT_BEGIN_CHANNEL','ACTION_RESULT_EFFECT_GAINED','ACTION_RESULT_EFFECT_GAINED_DURATION'}) do if _G[n] then starts[_G[n]]=true end end
+-- Read only known public combat-result constants. Enumerating _G on console
+-- can touch protected APIs even when their values are never called.
+-- This classifies amounts, not event intake; unknown results remain evidence.
+local damages,heals={},{}
+local function registerResults(out,...)
+ for i=1,select('#',...) do
+  local v=select(i,...)
+  if type(v)=='number' then out[v]=true end
+ end
+end
+registerResults(damages,
+ ACTION_RESULT_DAMAGE,ACTION_RESULT_CRITICAL_DAMAGE,
+ ACTION_RESULT_DOT_TICK,ACTION_RESULT_DOT_TICK_CRITICAL,
+ ACTION_RESULT_BLOCKED_DAMAGE,ACTION_RESULT_PRECISE_DAMAGE,
+ ACTION_RESULT_WRECKING_DAMAGE,ACTION_RESULT_DAMAGE_SHIELDED,
+ ACTION_RESULT_FALL_DAMAGE,ACTION_RESULT_KILLING_BLOW)
+registerResults(heals,
+ ACTION_RESULT_HEAL,ACTION_RESULT_CRITICAL_HEAL,
+ ACTION_RESULT_HOT_TICK,ACTION_RESULT_HOT_TICK_CRITICAL,
+ ACTION_RESULT_HEAL_ABSORBED)
 local function combat(_,res,err,name,graphic,action,source,st,target,tt,hit,power,dt,log,sid,tid,id,overflow)
- if err or not ensure() then return end
- local t=now()
- local hostileTarget=npc(tt);local hostileSource=npc(st)
+ ensure();local t=now();count('combat');if err then count('errorFlag') end
+ remember('combat',t,id,source,st,sid,target,tt,tid,res,hit,{name=name,error=err,action=action,power=power,damageType=dt,overflow=overflow})
+ if same(st,COMBAT_UNIT_TYPE_GROUP) then count('groupCombat') elseif same(st,COMBAT_UNIT_TYPE_OTHER) then count('otherCombat') end
+ local named=sourcePlayer(source,st,sid);local recipient=sourcePlayer(target,tt,tid)
+ if named and named~='SELF' then count('namedSource');if not same(st,COMBAT_UNIT_TYPE_GROUP) then count('alternateSource') end end
+ local known=rule(name,id);local r=known or dynamicRule(name,id,nil,res);if not known then count('dynamic') end;r.name=name or safe(GetAbilityName,id)
+ local e;if not recipient and validId(tid) then e=discover(tid,target,t,'outgoing',id) end
+ if not named and validId(sid) then discover(sid,source,t,'incoming',id) end
+ local key=findTarget(target,tid) or (e and e.key)
+ local amount=tonumber(hit) or 0
  local death=same(res,ACTION_RESULT_DIED) or same(res,ACTION_RESULT_DIED_XP) or same(res,ACTION_RESULT_KILLING_BLOW)
- local e
- if party(st) and hostileTarget and (damages[res] or starts[res] or death or same(res,ACTION_RESULT_IMMUNE)) then
-  e=discover(tid,target,t,'outgoing',id)
-  if e and own(st) and damages[res] and type(hit)=='number' and hit>0 then e.own=e.own+hit end
-  if e and e.checkT and e.gapEvidence and same(st,COMBAT_UNIT_TYPE_GROUP) and damages[res] and type(hit)=='number' and hit>0 then local p=byname[clean(source)];if p and p~='SELF' then e.gapEvidence[p]=(e.gapEvidence[p] or 0)+hit end end
-  if e and same(res,ACTION_RESULT_IMMUNE) then e.immuneAt=t end
+ if death and e and not e.dead then e.pendingDeath=e.pendingDeath or t end
+ if e and same(res,ACTION_RESULT_IMMUNE) then e.immuneAt=t end
+ if heals[res] and named and amount>0 then
+  session.healing=session.healing or {};session.healing[named]=(session.healing[named] or 0)+math.max(0,amount-math.max(0,tonumber(overflow) or 0));session.healSeen=session.healSeen or {};session.healSeen[named]=true
  end
- if hostileSource and party(tt) and (damages[res] or starts[res]) then discover(sid,source,t,'incoming',id) end
- if death then
-  local q=intel();local dead=validId(tid) and q.byId[tid]
-  if dead and dead.name==clean(target) and (hostileTarget or not party(tt)) and not dead.dead then dead.pendingDeath=dead.pendingDeath or t end
- end
- if heals[res] then
-  local k=own(st) and 'SELF' or (same(st,COMBAT_UNIT_TYPE_GROUP) and byname[clean(source)])
-  if k and roster[k] and type(hit)=='number' and hit>0 then
-   session.healing=session.healing or {};session.healing[k]=(session.healing[k] or 0)+math.max(0,hit-math.max(0,tonumber(overflow) or 0))
-   session.healSeen=session.healSeen or {};session.healSeen[k]=true
+ -- Unknown positive result types are retained as signals, not asserted as measured damage.
+ if damages[res] and amount>0 then
+  if named=='SELF' then if e then e.own=e.own+amount end;E.hit(session,t,key,amount)
+  elseif named then
+   E.namedHit(session,named,key,t,amount);if not key then count('namedNoTarget') elseif e and e.checkT and not e.live then count('namedGap') else count('namedLive') end
+  elseif validId(sid) then E.unresolvedHit(session,sid,key,t,amount);count('unresolvedDamage')
   end
-  return
  end
- if not own(tt) and not same(tt,COMBAT_UNIT_TYPE_GROUP) and damages[res] and own(st) then
-  local key=findTarget(target,tid);if not key then B.invalidate(session) end;E.hit(session,t,key,hit);return
- end
- if not same(st,COMBAT_UNIT_TYPE_GROUP) then return end
- session.groupEvents=(session.groupEvents or 0)+1
- if not hostileTarget then return end
- local named=byname[clean(source)];if named=='SELF' then named=nil end
- local key=e and e.key or findTarget(target,tid)
- if named and damages[res] and type(hit)=='number' and hit>0 then
-  if not (e and e.checkT and not e.live) then E.namedHit(session,named,key,t,hit) end
- end
- local r=rule(name,id)
- if not r and named and (damages[res] or starts[res]) then
-  local family=type(id)=='number' and id>0 and tostring(id) or clean(name)
-  if family~='' then r={f='ability:'..family,kind='pulse',d=.20} end
- end
- if not r then return end
- if named then if owners[r.f] and owners[r.f]~=named then owners[r.f]=false elseif owners[r.f]~=false then owners[r.f]=named end end
- local candidates=named and {named} or who(r,t)
- if starts[res] then for _,p in ipairs(candidates) do activate(p,key,r,t,nil,nil,named~=nil,#candidates>1) end
- elseif damages[res] then
-  -- Separate tick family avoids refreshing a persistent DoT/channel interval.
-  local periodic=same(res,ACTION_RESULT_DOT_TICK) or same(res,ACTION_RESULT_DOT_TICK_CRITICAL)
-  local pulse={f=r.f..(periodic and ':tick' or ':hit'),kind='pulse',d=.15}
-  for _,p in ipairs(candidates) do activate(p,key,pulse,t-.05,nil,nil,named~=nil,#candidates>1) end
- end
+ -- Every source participates in evidence; SELF is retained separately and never credited to teammates.
+ if named~='SELF' then session.groupEvents=(session.groupEvents or 0)+1 end
+ count('recognizedCombat');count('combatCandidate');feed(r,key,t,named,recipient)
 end
 local function effect(_,change,slot,name,tag,beg,ending,stack,icon,buffType,effectType,abilityType,status,unitName,unitId,id,sourceType)
- if not ensure() then return end
- tag=type(tag)=='string' and tag or ''
- local t=now();local r=rule(name,id)
- -- Observe group self-proc consumption, but only use it when a matching ability signal arrives.
- local ptag;for k,v in pairs(roster) do if v.tag==tag and not v.self then ptag=k;break end end
+ ensure();tag=type(tag)=='string' and tag or '';local t=now()
+ remember('effect',t,id,nil,sourceType,nil,unitName,tag,unitId,change,stack,{name=name,beginTime=beg,endTime=ending,effectType=effectType,buffType=buffType,abilityType=abilityType,status=status});count('effects')
+ if same(sourceType,COMBAT_UNIT_TYPE_GROUP) then count('groupEffects') end
+ local ptag;for k,v in pairs(roster) do if v.tag==tag then ptag=k;break end end
+ ptag=ptag or sourcePlayer(unitName,nil,unitId)
+ if ptag then bindPlayer(unitId,ptag) end
+ local r=rule(name,id) or dynamicRule(name,id,type(beg)=='number' and type(ending)=='number' and ending-beg or nil,change);r.name=name or safe(GetAbilityName,id)
  if ptag then
-  local n=clean(name);local f=n:find('crux',1,true) and 'fatecarver' or ((n:find('merciless resolve',1,true) or n:find('grim focus',1,true) or n:find('relentless focus',1,true)) and 'spectral' or (n:find('crystal fragments',1,true) and 'fragments' or nil))
-  if f then
-   session.proc=session.proc or {};local k=ptag..'|'..f;local old=session.proc[k];local v=same(change,EFFECT_RESULT_FADED) and 0 or tonumber(stack) or 0
-   if old and old>v and (f~='fatecarver' or old>=3) then clues[ptag]={f=f,t=t} end;session.proc[k]=v
-  end
+  session.proc=session.proc or {};local k=ptag..'|'..r.f;local old=session.proc[k];local v=tonumber(stack) or 0
+  if old~=nil and old~=v then clues[ptag]={f=r.f,t=t};count('procClues') end;session.proc[k]=v
+  -- Every roster-targeted effect, regardless of name, change type or source enum.
+  activate(ptag,nil,r,t,beg,ending,true,true);count('selfAura')
  end
  local x=getTrack(tag);local entry
- if (tag=='reticleover' or tag:match('^boss%d+$')) and enemy(tag) then
-  if not x then x=sample(tag,nil,nil,t) end
-  if x and validId(unitId) and clean(unitName)==x.name then
-   local e=discover(unitId,unitName,t,'effect',id);if e then bind(x,e,t,true);trackEffect(e,id,change,t);entry=e end
-  end
- elseif validId(unitId) then
-  local e=intel().byId[unitId]
-  if not e and (tag=='' or tag=='none') and party(sourceType) and same(effectType,BUFF_EFFECT_TYPE_DEBUFF) and same(change,EFFECT_RESULT_GAINED) and clean(unitName)~='' and not byname[clean(unitName)] then e=discover(unitId,unitName,t,'debuff',id) end
-  if e and e.name==clean(unitName) and not e.dead then trackEffect(e,id,change,t);entry=e end
+ if not ptag and validId(unitId) then
+  entry=discover(unitId,unitName,t,'effect',id);if entry then trackEffect(entry,id,change,t) end
  end
- if not r then return end
- if entry or (x and (tag=='reticleover' or tag:match('^boss%d+$'))) then
-  local key=entry and entry.key or x.key
-  if not same(sourceType,COMBAT_UNIT_TYPE_GROUP) then return end
-  local candidates=who(r,t)
-  if same(change,EFFECT_RESULT_FADED) then for _,p in ipairs(candidates) do E.fade(session,p,key,r.f,t) end
-  elseif same(change,EFFECT_RESULT_GAINED) or same(change,EFFECT_RESULT_UPDATED) or same(change,EFFECT_RESULT_FULL_REFRESH) then for _,p in ipairs(candidates) do activate(p,key,r,t,beg,ending,false,#candidates>1) end end
- elseif tag:match('^group%d+$') and r.f=='fatecarver' then
-  -- A player-specific channel effect is stronger than a generic buff received from an ally.
-  local p;for k,v in pairs(roster) do if v.tag==tag and not v.self then p=k;break end end
-  if same(change,EFFECT_RESULT_FADED) and p then E.fade(session,p,nil,r.f,t)
-  elseif same(change,EFFECT_RESULT_GAINED) then activate(p,nil,r,t,beg,ending,true) end
- end
+ if not x and (tag=='reticleover' or tag:match('^boss%d+$')) and enemy(tag) and not session.stop then x=sample(tag,nil,nil,t) end
+ if x and entry then if entry.name:match('^unknown:') then entry.name=x.name end;bind(x,entry,t,true) end
+ -- No source classification, ability catalog, debuff type or effect-result whitelist.
+ if not ptag then feed(r,entry and entry.key or (x and x.key),t,nil,ptag,beg,ending) end
+ count('effectCandidate');if not same(sourceType,COMBAT_UNIT_TYPE_GROUP) then count('alternateEffect') end
 end
 local function power(_,tag,index,typ,h,m)
- if not session or session.stop or type(tag)~='string' then return end
- if ULT and typ==ULT and tag:match('^group%d+$') then local old=ultimates[tag];ultimates[tag]=h;if type(old)=='number' and type(h)=='number' and old-h>=50 then session.ultimateDrops=(session.ultimateDrops or 0)+1 end;return end
+ if not session or type(tag)~='string' then return end
+ if ULT and typ==ULT and tag:match('^group%d+$') then local old=ultimates[tag];ultimates[tag]=h;if type(old)=='number' and type(h)=='number' and old~=h then session.ultimateDrops=(session.ultimateDrops or 0)+1;for k,v in pairs(roster) do if v.tag==tag and k~='SELF' then activate(k,nil,dynamicRule('ultimate change'),now(),nil,nil,false,true) end end end;return end
  if not HEALTH or typ~=HEALTH then return end
  if tag=='reticleover' or tag:match('^boss[1-6]$') then sample(tag,h,m,now()) end
 end
@@ -452,7 +476,8 @@ local function render()
   else
    rows[1]={name='You',v=session.own/denom,exact=true,class=(session.players and session.players.SELF and session.players.SELF.class) or (roster.SELF and roster.SELF.class),self=true}
    local est=session.est
-   if S.shared then est=B.reconcile(session,now()) end
+   -- Direct named damage is never scaled down by the old HP-only shared constraint.
+   -- Sender-reported rows still override local estimates below.
    for k,p in pairs(session.players) do if k~='SELF' then
     local r=S.shared and B.fresh(session,k,now());rows[#rows+1]={name=p.name,v=r and r.rate or (est[k] or 0)/denom,missing=not r and est[k]==nil,class=p.class,self=false}
    end end
@@ -502,15 +527,15 @@ local function openAbout()
 end
 function CombatIntel_OpenSettings() openMenu() end
 local function command(arg)
- arg=clean(arg);if arg=='' or arg=='settings' then openMenu() elseif arg=='about' or arg=='disclaimer' then openAbout() elseif arg=='reset' then session=nil;tracks={};aliases={};ids={};if active() then reset() end;render() elseif arg=='show' or arg=='hide' then S.show=arg=='show';render() elseif arg=='shared' then msg('Shared stats '..(S.shared and 'ON' or 'OFF')..' | LGCS '..(B.attached() and 'connected' or 'not connected')..' | LibSetDetection '..(LibSetDetection and 'present' or 'absent')) elseif arg=='intel' then local q=session and intel();if q then msg('Enemies '..q.discovered..' | active slots '..#q.slots..' | explicit '..q.explicit..' | correlated '..q.correlations..' | gaps '..q.gaps..' | recovered HP '..fmt(q.recovered)..' | deaths '..q.deaths..' | resets '..q.resets..' | marked '..q.marked..' | cache hits '..q.cacheHits..' | evicted '..q.evicted) else msg('No encounter yet') end elseif arg=='attribution' or arg=='attrib' then if session then local a=session.attribution;local total=(a.named or 0)+(a.ability or 0)+(a.historical or 0)+(a.fallback or 0);local function pct(v) return string.format('%.1f%%',100*(v or 0)/math.max(1,total)) end;msg('Local allocation | named '..pct(a.named)..' | ability '..pct(a.ability)..' | historical '..pct(a.historical)..' | fallback '..pct(a.fallback)..' | budget '..fmt(total)..' | archive overwrites '..session.historyDropped);for k,p in pairs(session.players) do if k~='SELF' then local v=session.byMethod[k] or {};local r=S.shared and B.fresh(session,k,now());msg(p.name..' | '..(r and 'shared displayed' or 'local displayed')..' | named '..fmt(v.named or 0)..' | ability '..fmt(v.ability or 0)..' | historical '..fmt(v.historical or 0)..' | fallback '..fmt(v.fallback or 0)) end end else msg('No encounter yet') end elseif arg=='status' then msg(session and ('HP loss '..fmt(session.observed)..' | matched personal '..fmt(session.matched)..' | fallback estimate '..fmt(session.fallback or 0)..' | windows '..session.windows..' | group events '..(session.groupEvents or 0)..' | signals '..(session.signalCount or 0)..' | ultimate drops '..(session.ultimateDrops or 0)..' | shared ult clues '..(session.sharedUltClues or 0)) or 'No encounter yet') else local k,v=arg:match('^(%a+)%s+(%d+)$');if v and (k=='x' or k=='y' or k=='scale') then pos(k,tonumber(v)) else msg('/ci | reset | show | hide | status | intel | attrib | x N | y N | scale N | shared | about') end end
+ arg=clean(arg);if arg=='' or arg=='settings' then openMenu() elseif arg=='about' or arg=='disclaimer' then openAbout() elseif arg=='reset' then session=nil;tracks={};aliases={};ids={};if active() then reset() end;render() elseif arg=='show' or arg=='hide' then S.show=arg=='show';render() elseif arg=='shared' then msg('Shared stats '..(S.shared and 'ON' or 'OFF')..' | LGCS '..(B.attached() and 'connected' or 'not connected')..' | LibSetDetection '..(LibSetDetection and 'present' or 'absent')) elseif arg=='intel' then local q=session and intel();if q then msg('Enemies '..q.discovered..' | active slots '..#q.slots..' | explicit '..q.explicit..' | correlated '..q.correlations..' | gaps '..q.gaps..' | recovered HP '..fmt(q.recovered)..' | deaths '..q.deaths..' | resets '..q.resets..' | marked '..q.marked..' | cache hits '..q.cacheHits..' | evicted '..q.evicted) else msg('No encounter yet') end elseif arg=='telemetry' or arg=='raw' then if session then local q=session.telemetry or {};local function c(k)return tostring(q[k] or 0)end;msg('v0.2.6 | combat '..c('combat')..' group '..c('groupCombat')..' other '..c('otherCombat')..' named '..c('namedSource')..' alternate '..c('alternateSource'));msg('Group enemy '..c('groupEnemy')..' non-enemy '..c('groupNonEnemy')..' named live '..c('namedLive')..' gap '..c('namedGap')..' no target '..c('namedNoTarget'));msg('Combat recognized '..c('recognizedCombat')..' dynamic '..c('dynamic')..' unknown '..c('unknownGroupAbility')..' candidates '..c('combatCandidate')..' no candidate '..c('noCandidate'));msg('Effects '..c('effects')..' group '..c('groupEffects')..' unknown '..c('unknownGroupEffect')..' source rejected '..c('effectSourceRejected')..' candidates '..c('effectCandidate')..' no candidate '..c('noEffectCandidate'));msg('Proc clues '..c('procClues')..' self aura '..c('selfAura')..' shared DPS callbacks '..c('sharedDps')..' signals '..tostring(session.signalCount or 0));local raw=session.raw or {rows={},overwrites=0};msg('Raw retained '..#raw.rows..' overwrites '..raw.overwrites..' | unresolved source '..c('unresolvedSource')..' alternate effects '..c('alternateEffect')..' unresolved effects '..c('effectUnresolved')..' anonymous pools '..c('anonymousPool')..' informative pools '..c('informativePool'));local types={};for k,v in pairs(raw.types or {}) do types[#types+1]=k..'='..v end;table.sort(types);if #types>0 then msg('Source types '..table.concat(types,' ')) end;for k,p in pairs(session.players) do if k~='SELF' then local v=session.activity[k] or {};msg(p.name..' | signals '..tostring(v.count or 0)..' | evidence weight '..fmt(v.weight or 0)) end end else msg('No encounter yet') end elseif arg=='attribution' or arg=='attrib' then if session then E.flush(session,now(),false);local a=session.attribution;local total=(a.named or 0)+(a.ability or 0)+(a.historical or 0)+(a.fallback or 0);local function pct(v) return string.format('%.1f%%',100*(v or 0)/math.max(1,total)) end;msg('Local allocation | named '..pct(a.named)..' | ability '..pct(a.ability)..' | historical '..pct(a.historical)..' | fallback '..pct(a.fallback)..' | credited '..fmt(total)..' | archive overwrites '..session.historyDropped);msg('Revisions '..session.revisions..' | corrected allocation '..fmt(session.corrected)..' | observed HP '..fmt(session.observed));for k,p in pairs(session.players) do if k~='SELF' then local v=session.byMethod[k] or {};local r=S.shared and B.fresh(session,k,now());msg(p.name..' | '..(r and 'shared displayed' or 'local displayed')..' | named '..fmt(v.named or 0)..' | ability '..fmt(v.ability or 0)..' | historical '..fmt(v.historical or 0)..' | fallback '..fmt(v.fallback or 0)) end end else msg('No encounter yet') end elseif arg=='status' then msg(session and ('HP loss '..fmt(session.observed)..' | matched personal '..fmt(session.matched)..' | fallback estimate '..fmt(session.fallback or 0)..' | windows '..session.windows..' | group events '..(session.groupEvents or 0)..' | signals '..(session.signalCount or 0)..' | ultimate drops '..(session.ultimateDrops or 0)..' | shared ult clues '..(session.sharedUltClues or 0)) or 'No encounter yet') else local k,v=arg:match('^(%a+)%s+(%d+)$');if v and (k=='x' or k=='y' or k=='scale') then pos(k,tonumber(v)) else msg('/ci | reset | show | hide | status | intel | attrib | telemetry | x N | y N | scale N | shared | about') end end
 end
 local registered,radial=false,false
 local function menus()
- if not registered and LibAddonMenu2 then registered=pcall(function() local l=LibAddonMenu2;l:RegisterAddonPanel('CombatIntelOptions',{type='panel',name='Combat Intel',displayName='Combat Intel',author='Trash Man Enterprises',version='0.2.1'});local o={{type='button',name='Open controller settings',func=openMenu},{type='button',name='About & Responsible Use',func=openAbout},{type='checkbox',name='Show HUD',getFunc=function() return S.show end,setFunc=function(v) S.show=v;render() end},{type='checkbox',name='Keep last fight',getFunc=function() return S.keep end,setFunc=function(v) S.keep=v;render() end},{type='checkbox',name='Use shared library stats',getFunc=function() return S.shared end,setFunc=function(v) if v~=S.shared then S.shared=v;if not v then sharedClues={};sharedSets={};sharedUlt={};if session then session.shared={};session.sharedHealing={} end else sharedInit() end;render() end end}};o[#o+1]={type='dropdown',name='Meter mode',choices=modes,getFunc=function() return S.mode end,setFunc=function(v) S.mode=v;render() end};for _,a in ipairs({'x','y','scale'}) do local k=a;o[#o+1]={type='slider',name=k=='x' and 'Horizontal position' or k=='y' and 'Vertical position' or 'Scale (%)',min=k=='scale' and 50 or 0,max=k=='scale' and 200 or ((k=='x' and safe(GuiRoot.GetWidth,GuiRoot) or safe(GuiRoot.GetHeight,GuiRoot)) or 1920),step=5,getFunc=function() return S[k] end,setFunc=function(v) pos(k,v) end} end;l:RegisterOptionControls('CombatIntelOptions',o) end) end
+ if not registered and LibAddonMenu2 then registered=pcall(function() local l=LibAddonMenu2;l:RegisterAddonPanel('CombatIntelOptions',{type='panel',name='Combat Intel',displayName='Combat Intel',author='Trash Man Enterprises',version='0.2.6'});local o={{type='button',name='Open controller settings',func=openMenu},{type='button',name='About & Responsible Use',func=openAbout},{type='checkbox',name='Show HUD',getFunc=function() return S.show end,setFunc=function(v) S.show=v;render() end},{type='checkbox',name='Keep last fight',getFunc=function() return S.keep end,setFunc=function(v) S.keep=v;render() end},{type='checkbox',name='Use shared library stats',getFunc=function() return S.shared end,setFunc=function(v) if v~=S.shared then S.shared=v;if not v then sharedClues={};sharedSets={};sharedUlt={};if session then session.shared={};session.sharedHealing={} end else sharedInit() end;render() end end}};o[#o+1]={type='dropdown',name='Meter mode',choices=modes,getFunc=function() return S.mode end,setFunc=function(v) S.mode=v;render() end};for _,a in ipairs({'x','y','scale'}) do local k=a;o[#o+1]={type='slider',name=k=='x' and 'Horizontal position' or k=='y' and 'Vertical position' or 'Scale (%)',min=k=='scale' and 50 or 0,max=k=='scale' and 200 or ((k=='x' and safe(GuiRoot.GetWidth,GuiRoot) or safe(GuiRoot.GetHeight,GuiRoot)) or 1920),step=5,getFunc=function() return S[k] end,setFunc=function(v) pos(k,v) end} end;l:RegisterOptionControls('CombatIntelOptions',o) end) end
  if not radial and LibRadialMenu then radial=pcall(function() LibRadialMenu:RegisterAddon(NAME,'Combat Intel');LibRadialMenu:RegisterEntry(NAME,'SETTINGS','settings','/esoui/art/icons/achievement_dungeon_001.dds',openMenu,'Open Combat Intel settings') end) end
 end
 local function tick()
- local t=now();if S.shared and t-lastSetPoll>=3 then lastSetPoll=t;sharedInit();sharedSets=B.sets() or {};for k,p in pairs(roster) do if k~='SELF' then B.poll(p.tag) end end end;if active() then if not session or session.stop then reset() end;if t-lastRoster>=2 then rebuildRoster() end;all(t);E.flush(session,t,false) elseif session and not session.stop then state(nil,false) end
+ local t=now();if S.shared and t-lastSetPoll>=3 then lastSetPoll=t;sharedInit();sharedSets=B.sets() or {};for k,p in pairs(roster) do if k~='SELF' then B.poll(p.tag) end end end;if active() then if not session or session.stop then reset() end;if t-lastRoster>=2 then rebuildRoster() end;all(t);E.flush(session,t,false) elseif session and not session.stop then state(nil,false) elseif session then for _,e in ipairs(intel().slots) do if e.pendingDeath then enemyDeath(e,t) end end;E.flush(session,t,false) end
  if t-lastDraw>=.25 then render();lastDraw=t end
 end
 local function init(_,n)

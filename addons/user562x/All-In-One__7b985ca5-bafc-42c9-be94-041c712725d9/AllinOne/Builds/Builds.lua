@@ -13,8 +13,12 @@ Shared.EVENT_NAME     = ME.name .. "_Builds"
 Shared.STEP_MS        = 600
 Shared.START_WAIT_MS  = 6000
 Shared.RESULT_WAIT_MS = 8000
-Shared.GEAR_STEP_MS   = 50
-Shared.GEAR_WAIT      = { mythic = 500, swap = 500 }
+Shared.GEAR_STEP_MS   = 20
+Shared.QUICK_MS       = 50
+Shared.CONFIRM_MS     = 1500
+Shared.CONFIRM_POLL_MS = 50
+Shared.SHEATHE_LIMIT_MS = 2000
+Shared.GEAR_WAIT      = { mythic = 2000, swap = 500 }
 Shared.SESSION_MS     = 300
 Shared.SCREEN_MS      = 420
 Shared.PAUSE_POLL_MS  = 500
@@ -27,6 +31,7 @@ Shared.CLEAN_NAME     = "Clean"
 local RADIAL_ID      = "myextrasbuilds"
 local RADIAL_NAME    = "All In One Builds"
 local RADIAL_ICON    = "EsoUI/Art/Armory/buildItem_icon.dds"
+Shared.MAX_NUMBER     = 20
 Shared.NAME_COLOR     = "FFFFFF"
 Shared.EMPTY_COLOR    = "8C8C8C"
 
@@ -117,6 +122,35 @@ function Shared.MundusName(stone)
     return ZO_CachedStrFormat("<<C:1>>", GetString("SI_MUNDUSSTONE", stone))
 end
 
+function Shared.EnsureNumbers()
+    local builds = Shared.List()
+    local used = {}
+    for i = 1, #builds do
+        local n = builds[i].num
+        if type(n) == "number" and n >= 1 and n <= Shared.MAX_NUMBER and not used[n] then
+            used[n] = true
+        else
+            builds[i].num = nil
+        end
+    end
+    local free = 1
+    for i = 1, #builds do
+        if not builds[i].num then
+            while used[free] do free = free + 1 end
+            if free > Shared.MAX_NUMBER then return end
+            builds[i].num = free
+            used[free] = true
+        end
+    end
+end
+
+function Shared.NumberIcon(build)
+    if build.clean then return RADIAL_ICON end
+    local n = build.num
+    if type(n) ~= "number" or n < 1 or n > Shared.MAX_NUMBER then return RADIAL_ICON end
+    return "AllinOne/Textures/build" .. n .. ".dds"
+end
+
 local function RadialLib()
     local lib = rawget(_G, "LibRadialMenu")
     if type(lib) == "table" and type(lib.RegisterAddon) == "function" and type(lib.RegisterEntry) == "function" then
@@ -154,6 +188,7 @@ function Builds:SyncRadial()
         for key in pairs(entries) do entries[key] = nil end
     end
     if not Shared.IsOn() then return end
+    Shared.EnsureNumbers()
     lib:RegisterEntry(RADIAL_ID, Shared.CLEAN_NAME, "clean", RADIAL_ICON,
         function() Builds:Load(Builds.clean) end,
         "Loads your " .. Shared.CLEAN_NAME .. " build.")
@@ -161,7 +196,7 @@ function Builds:SyncRadial()
     for i = 1, #builds do
         local build = builds[i]
         local key = BuildKey(build)
-        lib:RegisterEntry(RADIAL_ID, build.name, key, RADIAL_ICON,
+        lib:RegisterEntry(RADIAL_ID, build.name, key, Shared.NumberIcon(build),
             function()
                 local current = FindByKey(key)
                 if current then
@@ -216,6 +251,7 @@ local function BuildPage(build)
         return {
             type     = "submenu",
             name     = Shared.CLEAN_NAME,
+            icon     = RADIAL_ICON,
             disabled = IsOff,
             tooltip  = function() return Shared.BuildDetails(build) end,
             options  = {
@@ -234,6 +270,7 @@ local function BuildPage(build)
     return {
         type     = "submenu",
         name     = function() return build.name end,
+        icon     = function() return Shared.NumberIcon(build) end,
         disabled = IsOff,
         tooltip  = function() return Shared.BuildDetails(build) end,
         options  = {
@@ -302,6 +339,7 @@ function Builds:PageOptions()
         { type = "header", name = "Builds" },
     }
     options[#options + 1] = BuildPage(Builds.clean)
+    Shared.EnsureNumbers()
     local builds = Shared.List()
     for i = 1, #builds do
         options[#options + 1] = BuildPage(builds[i])

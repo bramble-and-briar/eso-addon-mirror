@@ -42,6 +42,7 @@ function MT:GetOptions()
                 return "Shows your damage and healing per second during a fight.\n\n" .. ME:SavedTip(Shared.scope, "meter")
             end,
             options = {
+                ME:CharacterOption(Shared.scope, "meter", function() MT:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Enabled",
@@ -54,7 +55,6 @@ function MT:GetOptions()
                         MT:Refresh()
                     end,
                 },
-                ME:CharacterOption(Shared.scope, "meter", function() MT:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Preview",
@@ -69,6 +69,19 @@ function MT:GetOptions()
                     buttonText = "Move / Scale",
                     tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
                     func       = function() MT:StartMove() end,
+                },
+                {
+                    type     = "toggle",
+                    name     = "Hide in PvP",
+                    preset   = "YES_NO",
+                    default  = Shared.SCOPED.meterHidePvP,
+                    tooltip  = "Hides the whole meter in Cyrodiil, Imperial City and Battlegrounds.",
+                    disabled = IsOff,
+                    getFunc  = function() return Shared.SV().meterHidePvP end,
+                    setFunc  = function(val)
+                        Shared.SV().meterHidePvP = val
+                        MT:UpdateVisibility()
+                    end,
                 },
                 {
                     type     = "dropdown",
@@ -134,9 +147,10 @@ function MT:GetOptions()
                     name     = "Damage Share",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.meterShare,
-                    tooltip  = "Shows how much of your group's damage you did, after your DPS, like 45.2K DPS (28%). Only shows in a group.",
+                    tooltip  = "Shows how much of your group's damage you did, after your DPS, like 45.2K DPS (28%). Only shows in a group, and never in PvP (Cyrodiil, Imperial City and Battlegrounds).",
                     details  = "Counts the damage the game reports for everyone in your group near you, so nobody else needs an addon. "
-                            .. "Group members far away from you may not be counted.",
+                            .. "Group members far away from you may not be counted. "
+                            .. "In PvP, other groups and players hit the same enemies, so your share can't be counted right there.",
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterShare end,
                     setFunc  = function(val)

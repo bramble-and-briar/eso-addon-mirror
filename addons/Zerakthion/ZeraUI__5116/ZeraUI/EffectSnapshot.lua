@@ -1,5 +1,6 @@
 -- A read-only, tick-scoped view of the native player/reticle effect lists.
 -- All consumers retain their own filtering, clocks and gameplay state.
+local ZeraUI = ZeraUI
 local S={}
 ZeraUI.EffectSnapshot=S
 local MAX_CACHED_ROWS=256

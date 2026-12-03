@@ -50,8 +50,20 @@ local Util = WritWorthy.Util
 
 WritWorthy.GOLD_UNKNOWN = nil
 
+-- Format only when extra arguments are passed. A plain message can contain %
+-- from an item name or link, and string.format with no arguments throws.
+function WritWorthy.AddSystemMessage(messageOrFormatter, ...)
+  local formattedMessage
+  if select("#", ...) > 0 then
+    formattedMessage = string.format(messageOrFormatter or "", ...)
+  else
+    formattedMessage = messageOrFormatter or ""
+  end
+  CHAT_ROUTER:AddSystemMessage(formattedMessage)
+end
+
 function Util.Fail(msg)
-  d(msg)
+  WritWorthy.AddSystemMessage(msg)
   WritWorthy.Log:Add(msg)
   WritWorthy.Log:EndEvent()
 end
@@ -248,7 +260,7 @@ function WritWorthy.Util.RestorePos(top_level_control, saved_var_key_name)
     -- the XML somehow. Force it to crash here in this
     -- if block rather than mysteriously on the
     -- proper SetAnchor() line later.
-    d("Your XML probably did not load. Fix it.")
+    WritWorthy.AddSystemMessage("Your XML probably did not load. Fix it.")
     local _ = top_level_control.SetAnchor
   end
   top_level_control:ClearAnchors()

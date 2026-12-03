@@ -1,4 +1,5 @@
 -- Fury's Tank Tools - settings page (Settings > Addons > Fury's Tank Tools)
+-- 1.0.13: one box per feature; inside each, what it shows, then when it shows, then its look.
 
 local TT = FurysTankTools
 
@@ -25,23 +26,50 @@ local function Slider(field, name, tooltip, low, high, step, refresh, default)
 end
 
 -- One switch per line of a box: on = the line shows. Saved as a list of the lines turned off, so
--- every line shows until you turn it off.
-local function LineSwitches(lines, field, refresh, partOf, tipOf)
+-- every line shows until you turn it off. Only the lines that pick() keeps (nil: all of them).
+-- 1.0.13: the lines sit right under the switch of their part, pushed in, instead of in a box of
+-- their own, so all of a box's switches are in one place.
+local function LineSwitches(lines, field, refresh, partOf, tipOf, pick)
     local controls = {}
     for _, line in ipairs(lines) do
-        local key = line.key
-        controls[#controls + 1] = {
-            type = "checkbox", name = line.label, tooltip = tipOf(line),
-            getFunc = function() return not TT.SV()[field][key] end,
-            setFunc = function(value)
-                TT.SV()[field][key] = (not value) or nil
-                refresh()
-            end,
-            default = true,
-            disabled = function() return not partOf(line) end,
-        }
+        if not pick or pick(line) then
+            local key = line.key
+            controls[#controls + 1] = {
+                type = "checkbox", name = "      " .. line.label .. " line", tooltip = tipOf(line),
+                getFunc = function() return not TT.SV()[field][key] end,
+                setFunc = function(value)
+                    TT.SV()[field][key] = (not value) or nil
+                    refresh()
+                end,
+                default = true,
+                disabled = function() return not partOf(line) end,
+            }
+        end
     end
     return controls
+end
+
+-- 1.0.13: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
+-- closed at first), the same as Fury's Quality of Life. Inside a box the settings come in
+-- small groups, each under a sub-heading: what it shows first, then when it shows, then its look.
+local function Box(name, tip, groups)
+    local controls = {}
+    for _, group in ipairs(groups) do
+        if group.heading then
+            controls[#controls + 1] = { type = "header", name = group.heading, tooltip = group.tip }
+        end
+        for _, control in ipairs(group) do
+            controls[#controls + 1] = control
+        end
+    end
+    return { type = "submenu", name = name, controls = controls,
+             tooltip = "Click to show or hide the " .. name .. " settings. " .. tip }
+end
+
+-- Adds a list of controls to a group.
+local function Add(group, list)
+    for _, control in ipairs(list) do group[#group + 1] = control end
+    return group
 end
 
 local function GetMoving() return TT.SV().moving end
@@ -87,9 +115,57 @@ function TT.InitSettings()
         shapeKeys[index], shapeNames[index] = shape.key, shape.name
     end
 
+    -- Meter: each part's switch, then the lines of that part right under it.
+    local function MeterLines(part)
+        return LineSwitches(TT.METER_LINES, "meterHide", TT.RefreshMeter,
+            function(line) return TT.SV()[line.part] end,
+            function(line) return "Shows the " .. line.label .. " line on the meter. Greyed out while its part above is off." end,
+            function(line) return line.part == part end)
+    end
+    local function MiniLines(debuff)
+        return LineSwitches(TT.MINI_LINES, "miniHide", TT.RefreshMini,
+            function(line) return TT.SV().miniOn and (not line.debuff or TT.SV().miniDebuffs) end,
+            function(line) return type(line.tip) == "string" and ("Shows this line. " .. line.tip) or "Shows this line." end,
+            function(line) return (line.debuff or false) == debuff end)
+    end
+
+    local meterShows = { heading = "What it shows",
+        tip = "The parts of the meter. Each part has its lines right under it, so you can turn single lines off." }
+    Add(meterShows, { Switch("meterResist", "Resistances",
+        "Physical and spell resistance. The cap is 33,100 (50% less damage): white under the cap, green at it, yellow over it, red far over it (wasted stats). Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, MeterLines("meterResist"))
+    Add(meterShows, { Switch("meterExtra", "Health and crit resistance",
+        "Your maximum health and your critical resistance. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, MeterLines("meterExtra"))
+    Add(meterShows, { Switch("meterBlock", "Block",
+        "Block mitigation (how much of a hit your block stops; green at the 90% cap, red past it) and block cost. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, MeterLines("meterBlock"))
+    Add(meterShows, { Switch("meterMitigation", "Mitigation",
+        "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, MeterLines("meterMitigation"))
+    Add(meterShows, { Switch("meterMissed", "Missed blocks",
+        "Counts the big hits you took without blocking in this fight, with the damage of the last one; red for 2 seconds after each miss. What counts as big is set in Tank Tools settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMeter() end) })
+    Add(meterShows, { Switch("meterRegen", "Regen",
+        "Stamina and magicka regen in combat. A line turns red and says Stopped when that regen is 0, for example the resource you block with. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, MeterLines("meterRegen"))
+    Add(meterShows, { Switch("meterWatchBar", "      Also watch the bar",
+        "Regen also counts as stopped when that bar is not full and has not gone up for about two seconds, for example while sprinting, sneaking or rolling. Starts turned off.", TT.RefreshMeter) })
+
+    local miniShows = { heading = "What it shows",
+        tip = "The Battle Box itself and the lines it shows." }
+    Add(miniShows, { Switch("miniOn", "Show the Battle Box",
+        "A small box of its own with live numbers about the fight: fight time, taunt uptime, block uptime, average health/stamina/magicka, damage taken and healing in (total and per second), shielded, hits blocked and the biggest hit. It starts over each fight. Place it with Tank Tools settings > Place on screen > Move them. Starts turned off.", TT.RefreshMiniAll) })
+    Add(miniShows, MiniLines(false))
+    Add(miniShows, { Switch("miniMissed", "Missed blocks in the Battle Box",
+        "Adds the missed-blocks line to the Battle Box: the big hits you took without blocking in this fight. What counts as big is set in Tank Tools settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMini() end) })
+    Add(miniShows, { Switch("miniDebuffs", "Debuff uptime in the Battle Box",
+        "Adds how much of the fight Major Breach, Minor Breach, Minor Vulnerability and Off Balance were on your target (the boss, or the enemy under your crosshair), from anyone in your group. Starts turned off.", TT.RefreshMini) })
+    Add(miniShows, MiniLines(true))
+
     local options = {
         { type = "description",
           text = "Tools for tanks. Everything starts turned off: turn on what you want below. " ..
+                 "Each feature has its own box: click its name to open it. " ..
                  "The Start here page explains each feature in plain words." },
         { type = "button", name = "Tank page",
           tooltip = "Opens the tank page (/ftank): your mitigation blocking and not blocking, what a 100,000 hit becomes, the caps, buffs and more.",
@@ -98,172 +174,167 @@ function TT.InitSettings()
           tooltip = "Opens the Start here page (/ftank start): what each feature does and how to use it.",
           func = TT.ShowStart },
 
-        { type = "header", name = "Characters" },
-        { type = "dropdown", name = "Settings for",
-          tooltip = "All characters: this character uses the settings your characters share (how it has always worked). This character only: this character gets its own settings, starting as a copy of the shared ones, so changes here don't touch your other characters. Each character picks for itself. Switching asks first, then reloads the UI.",
-          choices = { "All characters", "This character only" }, choicesValues = { "all", "char" },
-          getFunc = function()
-              if TT.IsPerCharacter() then return "char" end
-              return "all"
-          end,
-          setFunc = function(value)
-              if value == "char" then TT.SetPerCharacter(true)
-              elseif value == "all" then TT.SetPerCharacter(false)
-              else TT.SetPerCharacter(nil) end
-          end },
-        { type = "button", name = "Copy to all characters",
-          tooltip = "Only when this character has its own settings: copies them (places, switches and saved fights) to the shared settings, so your characters on the shared settings get them at their next login or reload. Characters with their own settings keep theirs. Asks first.",
-          func = TT.CopyToAllCharacters,
-          disabled = function() return not TT.IsPerCharacter() end },
+        Box("Characters", "Whether this character shares its settings with your other characters.", {
+            { { type = "dropdown", name = "Settings for",
+              tooltip = "All characters: this character uses the settings your characters share (how it has always worked). This character only: this character gets its own settings, starting as a copy of the shared ones, so changes here don't touch your other characters. Each character picks for itself. Switching asks first, then reloads the UI.",
+              choices = { "All characters", "This character only" }, choicesValues = { "all", "char" },
+              getFunc = function()
+                  if TT.IsPerCharacter() then return "char" end
+                  return "all"
+              end,
+              setFunc = function(value)
+                  if value == "char" then TT.SetPerCharacter(true)
+                  elseif value == "all" then TT.SetPerCharacter(false)
+                  else TT.SetPerCharacter(nil) end
+              end },
+            { type = "button", name = "Copy to all characters",
+              tooltip = "Only when this character has its own settings: copies them (places, switches and saved fights) to the shared settings, so your characters on the shared settings get them at their next login or reload. Characters with their own settings keep theirs. Asks first.",
+              func = TT.CopyToAllCharacters,
+              disabled = function() return not TT.IsPerCharacter() end } },
+        }),
 
-        { type = "header", name = "Place on screen" },
-        { type = "checkbox", name = "Move them",
-          tooltip = "Shows the crosshair icon, the meter, the mini box and the taunt list all the time so you can drag them with the mouse (press the mouse-cursor key in game, or close the settings first). Turn it off to lock them. Also /ftank move. Always locked again after a reload.",
-          getFunc = GetMoving, setFunc = SetMoving, default = false },
-        { type = "button", name = "Reset places",
-          tooltip = "Puts the crosshair icon, the meter, the mini box and the taunt list back where they first were.",
-          func = TT.ResetPlaces },
+        Box("Place on screen", "Move the crosshair icon, the meter, the Battle Box and the taunt list.", {
+            { { type = "checkbox", name = "Move them",
+              tooltip = "Shows the crosshair icon, the meter, the Battle Box and the taunt list all the time so you can drag them with the mouse (press the mouse-cursor key in game, or close the settings first). Turn it off to lock them. Also /ftank move. Always locked again after a reload.",
+              getFunc = GetMoving, setFunc = SetMoving, default = false },
+            { type = "button", name = "Reset places",
+              tooltip = "Puts the crosshair icon, the meter, the Battle Box and the taunt list back where they first were.",
+              func = TT.ResetPlaces } },
+        }),
 
-        { type = "header", name = "Crosshair warning" },
-        Switch("crossOn", "Warn when my target isn't taunted",
-            "An icon shows near the crosshair when the enemy you are looking at is in the fight (aggroed on anyone, also a healer) but not taunted. A mob another tank has taunted counts as taunted, and a taunt-immune mob shows nothing. Starts turned off.", TT.RefreshCrosshair),
-        Switch("crossTankOnly", "Only when my group role is Tank",
-            "Shows the warning only while the role you picked in the group finder is Tank, so it stays quiet when you play damage or healer. Starts turned off.", TT.RefreshCrosshair),
-        { type = "dropdown", name = "Shape",
-          tooltip = "What the warning looks like.",
-          choices = shapeNames, choicesValues = shapeKeys,
-          getFunc = GetShape, setFunc = SetShape, default = "shield" },
-        Slider("crossSize", "Size", "How big the warning icon is.", 16, 128, 2, TT.RefreshCrosshair, 40),
-        { type = "colorpicker", name = "Color",
-          tooltip = "The color of the warning icon.",
-          getFunc = GetColor, setFunc = SetColor, default = { r = 1, g = 0.25, b = 0.3, a = 1 } },
+        Box("Crosshair warning", "An icon near the crosshair when your target isn't taunted.", {
+            { heading = "What it shows", tip = "Turn the warning on.",
+              Switch("crossOn", "Warn when my target isn't taunted",
+                "An icon shows near the crosshair when the enemy you are looking at is in the fight (aggroed on anyone, also a healer) but not taunted. A mob another tank has taunted counts as taunted, and a taunt-immune mob shows nothing. Starts turned off.", TT.RefreshCrosshair) },
+            { heading = "When it shows", tip = "Limits on when the warning can show.",
+              Switch("crossTankOnly", "Only when my group role is Tank",
+                "Shows the warning only while the role you picked in the group finder is Tank, so it stays quiet when you play damage or healer. Starts turned off.", TT.RefreshCrosshair) },
+            { heading = "Look", tip = "Shape, size and color of the warning icon.",
+              { type = "dropdown", name = "Shape",
+                tooltip = "What the warning looks like.",
+                choices = shapeNames, choicesValues = shapeKeys,
+                getFunc = GetShape, setFunc = SetShape, default = "shield" },
+              Slider("crossSize", "Size", "How big the warning icon is.", 16, 128, 2, TT.RefreshCrosshair, 40),
+              { type = "colorpicker", name = "Color",
+                tooltip = "The color of the warning icon.",
+                getFunc = GetColor, setFunc = SetColor, default = { r = 1, g = 0.25, b = 0.3, a = 1 } } },
+        }),
 
-        { type = "header", name = "Tank meter" },
-        { type = "description",
-          text = "A small box with the numbers a tank cares about. It shows as soon as one part is on." },
-        Switch("meterResist", "Resistances",
-            "Physical and spell resistance. The cap is 33,100 (50% less damage): white under the cap, green at it, yellow over it, red far over it (wasted stats). Starts turned off.", TT.RefreshMeter),
-        Switch("meterExtra", "Health and crit resistance",
-            "Your maximum health and your critical resistance. Starts turned off.", TT.RefreshMeter),
-        Switch("meterBlock", "Block",
-            "Block mitigation (how much of a hit your block stops; green at the 90% cap, red past it) and block cost. Starts turned off.", TT.RefreshMeter),
-        Switch("meterMitigation", "Mitigation",
-            "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.", TT.RefreshMeter),
-        Switch("meterMissed", "Missed blocks",
-            "Counts the big hits you took without blocking in this fight, with the damage of the last one; red for 2 seconds after each miss. What counts as big is set under Missed blocks below. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMeter() end),
-        Switch("meterRegen", "Regen",
-            "Stamina and magicka regen in combat. A line turns red and says Stopped when that regen is 0, for example the resource you block with. Starts turned off.", TT.RefreshMeter),
-        Switch("meterWatchBar", "Also watch the bar",
-            "Regen also counts as stopped when that bar is not full and has not gone up for about two seconds, for example while sprinting, sneaking or rolling. Starts turned off.", TT.RefreshMeter),
-        { type = "submenu", name = "Meter lines",
-          tooltip = "Turn single lines of the meter on or off. A line shows only when its part above is on too.",
-          controls = LineSwitches(TT.METER_LINES, "meterHide", TT.RefreshMeter,
-              function(line) return TT.SV()[line.part] end,
-              function(line) return "Shows the " .. line.label .. " line on the meter. Greyed out while its part above is off." end) },
-        Switch("meterInventory", "Show it in the inventory too",
-            "The meter also shows while your inventory is open, so you see the numbers change as you swap gear. Starts turned off.", TT.RefreshMeter),
-        Switch("meterCombatOnly", "Only in combat",
-            "Hides the meter outside combat. Starts turned off.", TT.RefreshMeter),
-        Switch("meterTankOnly", "Only when my group role is Tank",
-            "Shows the meter only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMeter),
-        Switch("meterBg", "Dark background",
-            "A dark box behind the numbers so they are easy to read.", TT.RefreshMeter, true),
-        Slider("meterScale", "Size (%)", "How big the meter is.", 60, 200, 5, TT.RefreshMeter, 100),
+        Box("Tank meter", "A small box with your resistances, block, mitigation and regen.", {
+            { { type = "description",
+                text = "A small box with the numbers a tank cares about. It shows as soon as one part is on." } },
+            meterShows,
+            { heading = "When it shows", tip = "Where and when the meter shows. Keeping it up after a fight is in Tank Tools settings > After a fight.",
+              Switch("meterInventory", "Show it in the inventory too",
+                "The meter also shows while your inventory is open, so you see the numbers change as you swap gear. Starts turned off.", TT.RefreshMeter),
+              Switch("meterCombatOnly", "Only in combat",
+                "Hides the meter outside combat. Starts turned off.", TT.RefreshMeter),
+              Switch("meterTankOnly", "Only when my group role is Tank",
+                "Shows the meter only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMeter) },
+            { heading = "Look", tip = "Background and size of the meter.",
+              Switch("meterBg", "Dark background",
+                "A dark box behind the numbers so they are easy to read.", TT.RefreshMeter, true),
+              Slider("meterScale", "Size (%)", "How big the meter is.", 60, 200, 5, TT.RefreshMeter, 100) },
+        }),
 
-        { type = "header", name = "Mini box" },
-        Switch("miniOn", "Show the mini box",
-            "A small box of its own with live numbers about the fight: fight time, taunt uptime, block uptime, average health/stamina/magicka, damage taken and healing in (total and per second), shielded, hits blocked and the biggest hit. It starts over each fight. Place it with Move them. Starts turned off.", TT.RefreshMiniAll),
-        Switch("miniDebuffs", "Debuff uptime in the mini box",
-            "Adds how much of the fight Major Breach, Minor Breach, Minor Vulnerability and Off Balance were on your target (the boss, or the enemy under your crosshair), from anyone in your group. Starts turned off.", TT.RefreshMini),
-        Switch("miniCombatOnly", "Mini box only in combat",
-            "Hides the mini box outside combat. Starts turned off.", TT.RefreshMini),
-        { type = "checkbox", name = "    ... only in boss fights",
-          tooltip = "With \"Mini box only in combat\" on: the mini box pops up only in a boss fight, that is while the game shows a boss health bar at the top of the screen. Trash fights leave it hidden. Starts turned off.",
-          getFunc = function() return TT.SV().miniBossOnly end,
-          setFunc = function(value) TT.SV().miniBossOnly = value; TT.RefreshMini() end,
-          default = false,
-          disabled = function() return not TT.SV().miniCombatOnly end },
-        Switch("miniTankOnly", "Mini box only when my group role is Tank",
-            "Shows the mini box only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMini),
-        Switch("miniMissed", "Missed blocks in the mini box",
-            "Adds the missed-blocks line to the mini box: the big hits you took without blocking in this fight. What counts as big is set under Missed blocks below. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMini() end),
-        { type = "submenu", name = "Mini box lines",
-          tooltip = "Turn single lines of the mini box on or off. The debuff lines show only with \"Debuff uptime in the mini box\" on.",
-          controls = LineSwitches(TT.MINI_LINES, "miniHide", TT.RefreshMini,
-              function(line) return TT.SV().miniOn and (not line.debuff or TT.SV().miniDebuffs) end,
-              function(line) return type(line.tip) == "string" and ("Shows this line. " .. line.tip) or "Shows this line." end) },
-        Slider("miniScale", "Mini box size (%)", "How big the mini box is.", 60, 200, 5, TT.RefreshMini, 100),
+        Box("Battle Box", "A small box with live numbers about the fight you are in.", {
+            miniShows,
+            { heading = "When it shows", tip = "When the Battle Box shows. Keeping it up after a fight is in Tank Tools settings > After a fight.",
+              Switch("miniCombatOnly", "Only in combat",
+                "Hides the Battle Box outside combat. Starts turned off.", TT.RefreshMini),
+              { type = "checkbox", name = "      ... only in boss fights",
+                tooltip = "With \"Only in combat\" on: the Battle Box pops up only in a boss fight, that is while the game shows a boss health bar at the top of the screen. Trash fights leave it hidden. Starts turned off.",
+                getFunc = function() return TT.SV().miniBossOnly end,
+                setFunc = function(value) TT.SV().miniBossOnly = value; TT.RefreshMini() end,
+                default = false,
+                disabled = function() return not TT.SV().miniCombatOnly end },
+              Switch("miniTankOnly", "Only when my group role is Tank",
+                "Shows the Battle Box only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMini) },
+            { heading = "Look", tip = "Size of the Battle Box.",
+              Slider("miniScale", "Size (%)", "How big the Battle Box is.", 60, 200, 5, TT.RefreshMini, 100) },
+        }),
 
-        { type = "header", name = "After a fight" },
-        { type = "description",
-          text = "For the meter and the mini box when they show only in combat. A new fight always brings them back." },
-        { type = "dropdown", name = "After a fight, keep the boxes up",
-          tooltip = "Hide right away: they go away when the fight ends. For a few minutes: they stay up for the minutes below, so you can read the numbers. Until I close them: they stay up until you click the small X above them (press the mouse-cursor key first), type /ftank close or press its key (Controls > Keybindings).",
-          choices = { "Hide right away", "For a few minutes", "Until I close them" },
-          choicesValues = { "hide", "minutes", "click" },
-          getFunc = function() return TT.SV().afterFight end,
-          setFunc = function(value) TT.SV().afterFight = value end, default = "hide",
-          disabled = function() return not (TT.SV().meterCombatOnly or TT.SV().miniCombatOnly) end },
-        (function()
-            local slider = Slider("afterMinutes", "Minutes to keep them up",
-            "How many minutes the boxes stay up after a fight with \"For a few minutes\". The X above them, /ftank close or its key puts them away sooner.",
-            1, 10, 1, function() end, 3)
-            slider.disabled = function() return TT.SV().afterFight ~= "minutes" end
-            return slider
-        end)(),
+        Box("After a fight", "Keep the meter and the Battle Box up for a while after a fight.", {
+            { { type = "description",
+                text = "For the meter and the Battle Box when they show only in combat. A new fight always brings them back." },
+              { type = "dropdown", name = "After a fight, keep the boxes up",
+                tooltip = "Hide right away: they go away when the fight ends. For a few minutes: they stay up for the minutes below, so you can read the numbers. Until I close them: they stay up until you click the small X above them (press the mouse-cursor key first), type /ftank close or press its key (Controls > Keybindings).",
+                choices = { "Hide right away", "For a few minutes", "Until I close them" },
+                choicesValues = { "hide", "minutes", "click" },
+                getFunc = function() return TT.SV().afterFight end,
+                setFunc = function(value) TT.SV().afterFight = value end, default = "hide",
+                disabled = function() return not (TT.SV().meterCombatOnly or TT.SV().miniCombatOnly) end },
+              (function()
+                  local slider = Slider("afterMinutes", "Minutes to keep them up",
+                  "How many minutes the boxes stay up after a fight with \"For a few minutes\". The X above them, /ftank close or its key puts them away sooner.",
+                  1, 10, 1, function() end, 3)
+                  slider.disabled = function() return TT.SV().afterFight ~= "minutes" end
+                  return slider
+              end)() },
+        }),
 
-        { type = "header", name = "Missed blocks" },
-        { type = "description",
-          text = "The game doesn't mark which attacks are heavy, so you pick the size as a share of your max health: a hit counts as a missed block when you took more than that from it while not blocking. It is worked out when a fight starts and stays the same for the whole fight. Use /ftank missdebug to see the big hits in chat." },
-        Slider("missPercent", "Big hit: more than (% of max health)",
-            "A hit counts when the damage you took from it (after your resistances) is more than this share of your max health. With 40,000 health, 30% means 12,000. Set when each fight starts, so buffs mid-fight don't change it. A change during a fight applies from the next one.",
-            5, 100, 1, TT.RefreshMissed, 30),
+        Box("Missed blocks", "What counts as a big hit for the missed-blocks lines.", {
+            { { type = "description",
+                text = "The game doesn't mark which attacks are heavy, so you pick the size as a share of your max health: a hit counts as a missed block when you took more than that from it while not blocking. It is worked out when a fight starts and stays the same for the whole fight. Turn the line on in Tank Tools settings > Tank meter or > Battle Box. Use /ftank missdebug to see the big hits in chat." },
+              Slider("missPercent", "Big hit: more than (% of max health)",
+                "A hit counts when the damage you took from it (after your resistances) is more than this share of your max health. With 40,000 health, 30% means 12,000. Set when each fight starts, so buffs mid-fight don't change it. A change during a fight applies from the next one.",
+                5, 100, 1, TT.RefreshMissed, 30) },
+        }),
 
-        { type = "header", name = "Taunt list" },
-        Switch("listOn", "Show the mobs I taunted",
-            "One row per mob you taunted: a bar with the time left on your taunt (orange in the last 5 seconds), its taunt counter, and Immune with the time when it can't be taunted. A dropped taunt flashes red for 3 seconds. Starts turned off.", TT.RefreshTaunts),
-        Switch("listPriority", "Only bosses and big adds",
-            "Leaves small trash mobs out of the list. A mob's size is read when you taunt it while looking at it, or from the boss bar. Starts turned off.", TT.RefreshTaunts),
-        Slider("listMax", "Most rows", "How many mobs the list shows at once, most urgent first.", 1, 12, 1, TT.RefreshTaunts, 6),
-        Switch("tauntSoundOn", "Sound when a taunt has 5 seconds left",
-            "Plays a sound once when one of your taunts on a living mob gets to 5 seconds left, so you can taunt it again in time. Works even when the taunt list is hidden. \"Only bosses and big adds\" applies to it too. The volume is the game's Interface sound volume (Settings > Audio). Starts turned off.", TT.RefreshTaunts),
-        { type = "dropdown", name = "Sound",
-          tooltip = "Which game sound plays. Picking one plays it so you can hear it.",
-          choices = soundNames, choicesValues = soundKeys,
-          getFunc = GetSound, setFunc = SetSound, default = TT.DEFAULT_TAUNT_SOUND,
-          disabled = function() return not TT.SV().tauntSoundOn end },
-        { type = "button", name = "Play sound",
-          tooltip = "Plays the chosen sound once, so you can hear it.",
-          func = function() TT.PlayTauntSound() end, width = "half" },
+        Box("Taunt list", "The mobs you taunted, with the time left on each taunt, and a sound before a taunt runs out.", {
+            { heading = "What it shows", tip = "Turn the list on and pick how many rows it shows.",
+              Switch("listOn", "Show the mobs I taunted",
+                "One row per mob you taunted: a bar with the time left on your taunt (orange in the last 5 seconds), its taunt counter, and Immune with the time when it can't be taunted. A dropped taunt flashes red for 3 seconds. Starts turned off.", TT.RefreshTaunts),
+              Switch("tauntStolenBlue", "Flash blue when my taunt is taken",
+                "When another tank (or anyone) taunts a mob off you, its row flashes blue and says Taken instead of flashing red and saying Lost, so you can tell a stolen taunt from one that ran out or a mechanic removed. It is read from the mob's taunt counter going up as your taunt ends. Starts turned off.", TT.RefreshTaunts),
+              Slider("listMax", "Most rows", "How many mobs the list shows at once, most urgent first.", 1, 12, 1, TT.RefreshTaunts, 6) },
+            { heading = "Which mobs", tip = "Which mobs the list and the sound care about.",
+              Switch("listPriority", "Only bosses and big adds",
+                "Leaves small trash mobs out of the list. A mob's size is read when you taunt it while looking at it, or from the boss bar. Starts turned off.", TT.RefreshTaunts) },
+            { heading = "Sound", tip = "A sound before one of your taunts runs out. Works with the list hidden too.",
+              Switch("tauntSoundOn", "Sound when a taunt has 5 seconds left",
+                "Plays a sound once when one of your taunts on a living mob gets to 5 seconds left, so you can taunt it again in time. Works even when the taunt list is hidden. \"Only bosses and big adds\" applies to it too. The volume is the game's Interface sound volume (Settings > Audio). Starts turned off.", TT.RefreshTaunts),
+              { type = "dropdown", name = "Sound",
+                tooltip = "Which game sound plays. Picking one plays it so you can hear it.",
+                choices = soundNames, choicesValues = soundKeys,
+                getFunc = GetSound, setFunc = SetSound, default = TT.DEFAULT_TAUNT_SOUND,
+                disabled = function() return not TT.SV().tauntSoundOn end },
+              { type = "button", name = "Play sound",
+                tooltip = "Plays the chosen sound once, so you can hear it.",
+                func = function() TT.PlayTauntSound() end, width = "half" } },
+        }),
 
-        { type = "header", name = "Tank page" },
-        Switch("fightOn", "Track fights for the page",
-            "Adds fight numbers to the tank page: how much of the fight your buffs and the debuffs on your target were up, and everything about your last fight: every number the mini box can show (also with the mini box off or lines turned off), missed blocks, and for each mob you taunted how much of the time your taunt was up, how often it dropped, how often it went immune. Starts turned off.",
-            function() TT.RefreshTaunts(); TT.RefreshPageTracking(); TT.RefreshMissed(); TT.RefreshMini(); TT.RefreshDetails() end),
-        { type = "description",
-          text = "Saving a fight is by hand: the Save button under Your last fight on the tank page. These keep some fights for you on their own:" },
-        Switch("holdBoss", "Hold my last boss fight",
-            "Your last boss fight (one with a boss health bar) is held for you to look at later; the next boss fight takes its place. Find it on the tank page with Older. Starts turned off.", nil, false),
-        Switch("autoOn", "Keep my last fights",
-            "Also keeps your last few fights (how many and which below); the oldest drops off when a new one comes in. Save on the tank page keeps one for good. Starts turned off.", nil, false),
-        { type = "dropdown", name = "Which fights",
-          tooltip = "Boss fights only, or all fights (fights shorter than the time below are left out, so trash pulls don't push out the rest).",
-          choices = { "Boss fights only", "All fights" }, choicesValues = { true, false },
-          getFunc = function() return TT.SV().autoBossOnly end,
-          setFunc = function(value) TT.SV().autoBossOnly = value end, default = true,
-          disabled = function() return not TT.SV().autoOn end },
-        Slider("autoMax", "How many fights", "How many of your last fights are kept.", 1, 30, 1, function() end, 10),
-        Slider("autoMinSeconds", "Shortest fight to keep (seconds)",
-            "With All fights, fights shorter than this are not kept.", 5, 120, 5, function() end, 15),
-        { type = "button", name = "Delete all fights",
-          tooltip = "Deletes every saved, held and kept fight. Asks first; it can't be undone.",
-          isDangerous = true, warning = "Deletes every saved, held and kept fight. This can't be undone.",
-          func = function() TT.DeleteAllFights() end, width = "half" },
-        Switch("fightOffPvP", "No fight tracking in PvP",
-            "Turns all fight tracking (the tank page, the mini box, saved fights) off in Cyrodil, Imperial City and battlegrounds. Starts turned off.", nil, false),
-        Switch("fightTankOnly", "Only track fights when my role is Tank",
-            "Fights are tracked for the page and the mini box only while the role you picked in the group finder is Tank. Fights you play as damage or healer are left out, so your last tank fight stays. Starts turned off.",
-            nil, false),
+        Box("Tank page and fights", "Fight numbers on the tank page, and the fights it keeps for you.", {
+            { heading = "Fight tracking", tip = "Turn fight numbers on, and when fights are tracked.",
+              Switch("fightOn", "Track fights for the page",
+                "Adds fight numbers to the tank page: how much of the fight your buffs and the debuffs on your target were up, and everything about your last fight: every number the Battle Box can show (also with the Battle Box off or lines turned off), missed blocks, and for each mob you taunted how much of the time your taunt was up, how often it dropped, how often it went immune. Starts turned off.",
+                function() TT.RefreshTaunts(); TT.RefreshPageTracking(); TT.RefreshMissed(); TT.RefreshMini(); TT.RefreshDetails() end),
+              Switch("fightTankOnly", "Only track fights when my role is Tank",
+                "Fights are tracked for the page and the Battle Box only while the role you picked in the group finder is Tank. Fights you play as damage or healer are left out, so your last tank fight stays. Starts turned off.",
+                nil, false),
+              Switch("fightOffPvP", "No fight tracking in PvP",
+                "Turns all fight tracking (the tank page, the Battle Box, saved fights) off in Cyrodil, Imperial City and battlegrounds. Starts turned off.", nil, false) },
+            { heading = "Saved fights", tip = "Fights kept for you to look at later on the tank page.",
+              { type = "description",
+                text = "Saving a fight is by hand: the Save button under Your last fight on the tank page. These keep some fights for you on their own:" },
+              Switch("holdBoss", "Hold my last boss fight",
+                "Your last boss fight (one with a boss health bar) is held for you to look at later; the next boss fight takes its place. Find it on the tank page with Older. Starts turned off.", nil, false),
+              Switch("autoOn", "Keep my last fights",
+                "Also keeps your last few fights (how many and which below); the oldest drops off when a new one comes in. Save on the tank page keeps one for good. Starts turned off.", nil, false),
+              { type = "dropdown", name = "Which fights",
+                tooltip = "Boss fights only, or all fights (fights shorter than the time below are left out, so trash pulls don't push out the rest).",
+                choices = { "Boss fights only", "All fights" }, choicesValues = { true, false },
+                getFunc = function() return TT.SV().autoBossOnly end,
+                setFunc = function(value) TT.SV().autoBossOnly = value end, default = true,
+                disabled = function() return not TT.SV().autoOn end },
+              Slider("autoMax", "How many fights", "How many of your last fights are kept.", 1, 30, 1, function() end, 10),
+              Slider("autoMinSeconds", "Shortest fight to keep (seconds)",
+                "With All fights, fights shorter than this are not kept.", 5, 120, 5, function() end, 15),
+              { type = "button", name = "Delete all fights",
+                tooltip = "Deletes every saved, held and kept fight. Asks first; it can't be undone.",
+                isDangerous = true, warning = "Deletes every saved, held and kept fight. This can't be undone.",
+                func = function() TT.DeleteAllFights() end, width = "half" } },
+        }),
     }
     TT.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysTankTools_Settings", options)

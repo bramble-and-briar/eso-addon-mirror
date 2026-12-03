@@ -32,6 +32,9 @@ local PLAIN_EVENTS = {
     { "EVENT_RESUME_FROM_SUSPEND", "the console resumed from suspend" },
 }
 
+-- The ledger's handler of a scene's state, in a guard of its own; set when the hooks are placed.
+local onScene = nil
+
 ---Who made the call under way: the add-ons on the stack, innermost first ("LibSeller < AutoInteract"), or the
 ---game. The whole chain, since the innermost alone may be a library or a wrapper another add-on put around
 ---the call.
@@ -49,8 +52,14 @@ TrailActions.Caller = Caller
 ---@param _oldState any
 ---@param newState any
 local function OnSceneState(_manager, scene, _oldState, newState)
+    if type(scene) ~= "table" then
+        return
+    end
     local shown = rawget(_G, "SCENE_SHOWN")
-    if shown == nil or newState ~= shown or type(scene) ~= "table" then
+    local isShown = shown ~= nil and newState == shown
+    -- The trail takes a scene once it is shown; the ledger follows it coming and leaving as well.
+    local ledger = ErrorCatcher.state.ledger
+    if not isShown and not (onScene and ledger.started and not ledger.arriving) then
         return
     end
     local ok, name = pcall(scene.GetName, scene)
@@ -61,13 +70,19 @@ local function OnSceneState(_manager, scene, _oldState, newState)
     if name == "hudui" then
         name = "hud"
     end
-    SessionActions.Note("scene " .. name)
+    if isShown then
+        SessionActions.Note("scene " .. name)
+    end
+    if onScene then
+        onScene(name, newState)
+    end
 end
 
 ---Follow the scene changes and the travel calls. At file scope, with the other hooks.
 ---@return string[] installed Names of the functions followed
 function TrailActions.Install()
     local installed = {}
+    onScene = GameUtils.Guard("Ledger.OnScene", ErrorCatcher.LedgerActions.OnScene)
     if GameUtils.SecureHook(rawget(_G, "ZO_SceneManager_Base"), "OnSceneStateChange", "Trail.OnSceneState", OnSceneState) then
         installed[#installed + 1] = "ZO_SceneManager_Base.OnSceneStateChange"
     end

@@ -305,6 +305,11 @@ CombatBar.defaultSettings =
     -- The default control is centered between the bars because of our bar offsets, set false to do our custom repositioning of this swap control
     centerDefaultWeaponSwap = true,
     arrowColor = { 0, 1, 0, 1 },
+    -- 矢印の代わりにキャラ画像(表バー=ジャンプ、裏バー=座り込み)を表示する
+    useCharaArrow = true,
+    charaSize = 128,
+    charaOffsetX = 0,
+    charaOffsetY = 0,
     moveQS = true,
     -- global cooldown tracker
     gcd =

@@ -139,12 +139,14 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [House Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/House-Hotkey__4185) | thisbeaurielle | PC / Mac | 1.8.3 |
 | [House ID](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Trunxrdm/House-ID__1a4c7280-2bf3-4373-b9b5-6f872886f724) | Trunxrdm | Console | — |
 | [House Preview Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/House-Preview-Hotkey__4391) | TwinLamps | PC / Mac | 1.0 |
-| [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.1.1 |
+| [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.2.0 |
 | [HouseTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/HouseTravel__2960) | ShadowMau | PC / Mac | 1.0.1 |
 | [HouseValue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumChee/HouseValue__3162) | DeDumChee | PC / Mac | 1.0.1 |
 | [Housing Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Architectura/Housing-Hub__2923) | Architectura | PC / Mac | 1776 |
 | [HousingVote](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/yodased-mods/HousingVote__f78047ed-9eb4-471b-953c-3fdab2282231) | yodased-mods | Console | — |
 | [HoustonSkillPath](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xhoustonx/HoustonSkillPath__4051) | xhoustonx | PC / Mac | 1.7 |
+| [Hover Preview](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/Hover-Preview__5112) | Lykeion | PC / Mac | 1.2 |
+| [Hover Preview](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/Hover-Preview__aca5aa45-ead0-493d-96f4-34c83ddcb236) | Lykeion+ | Console | — |
 | [How Many](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flipswitchingmonkey/How-Many__2280) | flipswitchingmonkey | PC / Mac | 1.0.9 |
 | [How Many Fish](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VisioTempus/How-Many-Fish__3861) | VisioTempus | PC / Mac | 1.4.2 |
 | [How Many Gold](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VisioTempus/How-Many-Gold__3981) | VisioTempus | PC / Mac | 1.0.1 |

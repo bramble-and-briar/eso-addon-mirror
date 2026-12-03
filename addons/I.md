@@ -9,7 +9,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [I Summon Thee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/I-Summon-Thee__1582) | manavortex | PC / Mac | 0.3b |
 | [I Would Like Auto Run on Console](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/I-Would-Like-Auto-Run-on-Console__47d6c0f1-6f87-46d0-b1a3-3b896b0e2d56) | Vixen_Hunny | Console | — |
 | [I'm Calling U - Don't miss notification and chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/I-m-Calling-U---Don-t-miss-notification-and-chat__3147) | tdenc | PC / Mac | 0.6.0 |
-| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 2 |
+| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 3 |
 | [IAH Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/IAH-Test__2e7370ba-81d3-4bb3-8b0b-2bff4a943421) | Gamer_sa22 | Console | — |
 | [IC The Next Boss (Imperial City Spawn Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/IC-The-Next-Boss-Imperial-City-Spawn-Tracker__2552) | ownedbynico | PC / Mac | 1.3.0 |
 | [Iconoxe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/grovex_fr/Iconoxe__3623) | grovex_fr | PC / Mac | 4600 |

@@ -23,12 +23,21 @@ SLASH_COMMANDS["/errorcatcher"] = SLASH_COMMANDS["/ec"]
 ---game's own trusted, or the trust lines of this log mean nothing.
 ---@param label string
 local function LogTrustProbe(label)
+    if not ErrorCatcher.state.trustApi then
+        return
+    end
     local function Trust(fn)
         return type(fn) == "function" and tostring(GameUtils.IsTrusted(fn)) or "missing"
     end
+    local own, dialog = Trust(function() end), Trust(ZO_Dialogs_ShowDialog)
+    local strip = Trust(type(ZO_KeybindStrip) == "table" and ZO_KeybindStrip.AddKeybindButtonGroup or nil)
+    local hook = Trust(ZO_PreHook)
+    -- As it should read it is the same line on every UI load, and left out.
+    if own == "false" and dialog == "true" and strip == "true" and hook == "true" then
+        return
+    end
     Log.Line("trust %s: own closure=%s ZO_Dialogs_ShowDialog=%s ZO_KeybindStrip.AddKeybindButtonGroup=%s ZO_PreHook=%s",
-        label, Trust(function() end), Trust(ZO_Dialogs_ShowDialog),
-        Trust(type(ZO_KeybindStrip) == "table" and ZO_KeybindStrip.AddKeybindButtonGroup or nil), Trust(ZO_PreHook))
+        label, own, dialog, strip, hook)
 end
 
 ---Place every hook now, while the add-ons after this one have yet to load: a hook they place is then seen.
@@ -37,6 +46,8 @@ local function InstallAtFileScope()
     ErrorCatcher.state = state
     state.trustApi = GameUtils.DetectTrustApi()
     ErrorCatcher.MemoryActions.Begin()
+    -- In a pcall of its own: a figure the game does not give leaves the hooks below their turn.
+    pcall(ErrorCatcher.FrameActions.Begin)
 
     Log.Line("v%s loading: trust check %s, stack traces %s, SecurePostHook %s",
         ErrorCatcher.version, state.trustApi and "on" or "unavailable",
@@ -59,7 +70,9 @@ local function InstallAtFileScope()
         installed[#installed + 1] = name
     end
     ErrorCatcher.ErrorActions.Register()
-    Log.Line("watching: %s", #installed > 0 and table.concat(installed, ", ") or "nothing (no hook could be placed)")
+    -- What is followed is the same on every UI load as a rule: its two lines wait for the saved variables,
+    -- which say whether the UI load before had them the same.
+    state.following[1] = "watching: " .. (#installed > 0 and table.concat(installed, ", ") or "nothing (no hook could be placed)")
     -- What is followed besides: the trail of the last things done, and the calls a merchant takes. Each in
     -- a pcall of its own: one that fails is said and leaves the hooks above, and the other, as they are.
     local also = {}
@@ -75,7 +88,7 @@ local function InstallAtFileScope()
             Log.Line("internal error in %s.Install: %s", actions, tostring(names))
         end
     end
-    Log.Line("also following: %s", #also > 0 and table.concat(also, ", ") or "nothing")
+    state.following[2] = "also following: " .. (#also > 0 and table.concat(also, ", ") or "nothing")
     LogTrustProbe("after hooks")
 end
 
@@ -89,9 +102,20 @@ local function OnAddOnLoaded()
     )
     -- The lines so far are held until the library has loaded, which as a rule comes after this add-on.
     Log.TryFlush()
+    GameUtils.Guard("Main.Following", function()
+        if Log.ChangedSinceLastLoad("following", state.following) then
+            for _, line in ipairs(state.following) do
+                Log.Line("%s", line)
+            end
+        end
+    end)()
     -- Each in a guard of its own: one that fails leaves the others their turn.
     GameUtils.Guard("Session.Start", ErrorCatcher.SessionActions.Start)()
+    -- Right after the record of the UI load before: the lines say what changed across the way it ended.
+    GameUtils.Guard("Load.ReadVersions", ErrorCatcher.LoadActions.ReadVersions)()
     GameUtils.Guard("Memory.Start", ErrorCatcher.MemoryActions.Start)()
+    GameUtils.Guard("Frame.Start", ErrorCatcher.FrameActions.Start)()
+    GameUtils.Guard("Ledger.Start", ErrorCatcher.LedgerActions.Start)()
     GameUtils.Guard("Session.Register", ErrorCatcher.SessionActions.Register)(ErrorCatcher.MemoryActions.Note)
     GameUtils.Guard("Trail.Register", ErrorCatcher.TrailActions.Register)()
     GameUtils.Guard("Store.Register", ErrorCatcher.StoreActions.Register)()
@@ -112,6 +136,8 @@ local function OnPlayerActivated()
     -- step after it for the same reason.
     zo_callLater(GameUtils.Guard("Load.WriteOrder", ErrorCatcher.LoadActions.WriteOrder), ADDON_LIST_DELAY_MS + 250)
     zo_callLater(GameUtils.Guard("Session.ReadAddOns", ErrorCatcher.SessionActions.ReadAddOns), ADDON_LIST_DELAY_MS + 500)
+    -- The frames of the arrival are summed up just ahead of the scan, whose own steps then count to no figure of theirs.
+    zo_callLater(GameUtils.Guard("Frame.WriteArrival", ErrorCatcher.FrameActions.WriteArrival), SCAN_DELAY_MS - 250)
     zo_callLater(GameUtils.Guard("Scan.Start", function()
         ErrorCatcher.ScanActions.Start(false)
     end), SCAN_DELAY_MS)
@@ -124,12 +150,14 @@ InstallAtFileScope()
 local ownLoaded = false
 local onOtherLoaded = GameUtils.Guard("Load.OnOtherLoaded", ErrorCatcher.LoadActions.OnOtherLoaded)
 local onOtherLoadedMemory = GameUtils.Guard("Memory.OnOtherLoaded", ErrorCatcher.MemoryActions.OnOtherLoaded)
+local onOtherLoadedFrame = GameUtils.Guard("Frame.OnOtherLoaded", ErrorCatcher.FrameActions.OnOtherLoaded)
 EVENT_MANAGER:RegisterForEvent(ErrorCatcher.name, EVENT_ADD_ON_LOADED, function(_eventId, addonName)
     if addonName == ErrorCatcher.name then
         ownLoaded = true
         OnAddOnLoaded()
     elseif ownLoaded then
-        -- The memory first: the check below reads the game and would count to this add-on's figure.
+        -- The time and the memory first: the check below reads the game and would count to this add-on's figure.
+        onOtherLoadedFrame(addonName)
         onOtherLoadedMemory(addonName)
         onOtherLoaded(addonName)
         -- The library's own handler of its load event runs after this one, so the held lines go out at the

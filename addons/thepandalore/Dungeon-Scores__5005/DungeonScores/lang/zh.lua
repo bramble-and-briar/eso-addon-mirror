@@ -1,6 +1,10 @@
 -- 简体中文本地化。今后新增但尚未翻译的文本将回退为英文。
 
 local strings = {
+    SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS = "竞速纪录详情",
+    SI_DUNGEON_SCORES_RACE_RECORD_DETAILS = "Race to the Bottom 纪录详情",
+    SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS = "(<<1>> 条纪录)",
+    SI_DUNGEON_SCORES_NO_LOCAL_RECORDS = "此分类尚无个人纪录。",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_DELIVERED = "发布：服务器已接受（以上次界面加载时为准）",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_REJECTED = "发布：已拒绝；队名属于其他成员名单（以上次界面加载时为准）",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_RETRYING = "发布：发送失败；伴随程序将重试（以上次界面加载时为准）",
@@ -66,8 +70,8 @@ local strings = {
     SI_DUNGEON_SCORES_SETTINGS_RESET_HUD_TOOLTIP = "将计分 HUD 移回右上角的默认位置。",
 
     SI_DUNGEON_SCORES_TAB_HISTORY = "记录历史",
-    SI_DUNGEON_SCORES_TAB_BASEGAME = "基础游戏最高分",
-    SI_DUNGEON_SCORES_TAB_DLC = "DLC 最高分",
+    SI_DUNGEON_SCORES_TAB_BASEGAME = "基础游戏纪录",
+    SI_DUNGEON_SCORES_TAB_DLC = "DLC 纪录",
     SI_DUNGEON_SCORES_TAB_BETA = "测试",
     SI_DUNGEON_SCORES_CLOSE = "X",
     SI_DUNGEON_SCORES_PREVIOUS = "上一页",

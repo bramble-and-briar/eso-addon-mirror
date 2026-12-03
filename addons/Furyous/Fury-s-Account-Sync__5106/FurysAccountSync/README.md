@@ -19,7 +19,7 @@ Every account on the same PC shares this addon's saved file. Your main account t
 setup, and your other accounts copy it when they log in.
 
 1. Log in on your main account and type `/fas`. The window lists the three setup steps and marks the next one.
-2. Press **Make this account the main**, then **Take snapshot** (or turn on **Take a snapshot automatically** in the settings).
+2. Press **Make this account the main**, then **Take snapshot** (or turn on **Take a snapshot automatically** in Account Sync settings > Main account).
 3. Log in on another account and type `/fas`. It shows exactly what will change. Press **Apply to this character**.
 4. To have later changes follow by themselves, click **At login** on that account until it says **Ask me** or **Automatic**.
 
@@ -43,14 +43,14 @@ character in with their settings. Copy with care, check your addons afterwards, 
 - The game's Settings pages: Gameplay, Camera, Interface, Nameplates, Social, Combat and Accessibility. Each page can be turned off.
 - Keybinds, including addon keybinds. An addon's keybind is copied once that addon is turned on for the account.
 - Chat colors, chat text size and how far the chat window fades.
-- **Addon settings** (starts turned off): the main's settings for every ticked addon on this addon's list that is turned on for the account. Only a small set of well-known addons is ticked to begin with; **Which addons** in the settings has a tickbox for each, so you can add them one at a time. This covers things such as options, colors and window positions. An addon's stats, logs and collected data stay as each account has them, and addons that only hold data (inventories, knowledge, guild history and the like) are never touched.
+- **Addon settings** (starts turned off): the main's settings for every ticked addon on this addon's list that is turned on for the account. Only a small set of well-known addons is ticked to begin with; **Which addons** in Account Sync settings has a tickbox for each, so you can add them one at a time. This covers things such as options, colors and window positions. An addon's stats, logs and collected data stay as each account has them, and addons that only hold data (inventories, knowledge, guild history and the like) are never touched.
 - **Chat window, meters, quest tracker and HUD** (starts turned off): where the base game's chat window, frame rate and ping meters and quest tracker sit, taken from the character the snapshot was made on, and where the HUD windows sit that you moved in the game's own HUD editor (the action bar, health bars, buffs, group frames and the like).
 
-**Same keybinds on all your characters** (starts turned off): the game keeps keybinds per character, so a key you set on one character is missing on your others. On the main account, tick "Same keybinds on all this account's characters" in the settings and every other character there takes the main character's keybinds when you log in on it, game and addon keys alike. The main character is the one you last pressed Take snapshot on; automatic snapshots only come from it. `/fas keys` copies them right away.
+**Same keybinds on all your characters** (starts turned off): the game keeps keybinds per character, so a key you set on one character is missing on your others. On the main account, tick "Same keybinds on all this account's characters" in Account Sync settings > Main account and every other character there takes the main character's keybinds when you log in on it, game and addon keys alike. The main character is the one you last pressed Take snapshot on; automatic snapshots only come from it. `/fas keys` copies them right away.
 
 **HarvestMap** is copied too: which pins show, the filters, sizes and colors. It needs "account-wide settings" turned on in HarvestMap on the main. Its gathered pin locations are not touched.
 
-An addon that isn't on the list is left alone, and the list of changes names the running ones. Under **Addons that aren't on the list** in the settings you can add one by its saved-data name. Everything it keeps for the whole account is then copied, so only add addons that hold settings.
+An addon that isn't on the list is left alone, and the list of changes names the running ones. In Account Sync settings > **Addons that aren't on the list** you can add one by its saved-data name. Everything it keeps for the whole account is then copied, so only add addons that hold settings.
 
 On the main, the window lists your other accounts and whether they have the current snapshot.
 
@@ -58,13 +58,13 @@ Graphics and sound aren't copied because every account on the same PC already sh
 
 Copying addon settings or window layout ends with a UI reload, which is what makes the addons load them. A pop-up asks first; with Cancel they load at your next reload or login. The
 main's addon settings are read from its saved data, which the game writes when the main logs out or reloads
-the UI. **Undo addon copies** in the settings (or `/fas undo`) puts back the addon settings the account had
+the UI. **Undo addon copies** in Account Sync settings (or `/fas undo`) puts back the addon settings the account had
 before it first copied, for a month. With **Automatically**, addon settings are copied once per account for each
 new snapshot.
 
 ## Character builds
 
-Turn on **Character builds** in the settings to get a builds section in `/fas`:
+Turn on **Character builds** in Account Sync settings to get a builds section in `/fas`:
 
 - **Save build** saves this character's front and back skill bars, champion point stars, quickslot wheel and worn gear under a name.
 - **Load build** puts a saved build on the character you're on, out of combat. Every account on this PC can load it.
@@ -77,7 +77,7 @@ Turn on **Character builds** in the settings to get a builds section in `/fas`:
 
 A separate Windows tool copies addon settings with the game closed. Use it for addons that aren't turned on
 for an account or aren't on this addon's list, and when you want a full backup first. Get it from
-**Get the Windows tool** in the settings, or from the link on the ESOUI page. It backs up first, shows
+**Get the Windows tool** in Account Sync settings > Windows tool, or from the link on the ESOUI page. It backs up first, shows
 exactly what will change, never copies addon data (inventories, knowledge, guild history and the like), and
 can undo.
 

@@ -525,7 +525,7 @@ function Recruit:PasteAd(skipCheck)
     if #ad > MAX_CHAT then
         U.Print("Your ad is %d characters. ESO cuts chat at %d.", #ad, MAX_CHAT)
     end
-    -- Fury's Chat Shortcuts reads pasted.zoneId and pasted.at: keep those names.
+    -- pasted.zoneId and pasted.at are read from outside this file: keep those names.
     self.pasted = { zoneId = zoneId, at = GetTimeStamp(), ad = self:AdInUse() }
     self:PutInChatBox(ad)
 end

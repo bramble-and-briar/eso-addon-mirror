@@ -81,7 +81,8 @@ local function StackAll(manager)
     local previous
     for _, trackerData in ipairs(TrackerList(manager)) do
         local control = trackerData.control
-        if control and IsActive(trackerData.owner) then
+        local skipped = ME.TrialTimer and ME.TrialTimer:HidesTrackerControl(control)
+        if control and IsActive(trackerData.owner) and not skipped then
             control:SetParent(child)
             control:ClearAnchors()
             if previous then

@@ -7,6 +7,11 @@ local SessionUtils = {}
 
 -- The two clocks may drift this far apart between two UI loads of one run of the game.
 SessionUtils.CLOCK_SLACK_SECONDS = 30
+-- A UI load that follows the record's last save by this long or more, with no logout and no reload call
+-- seen, has room for a UI load in between that this add-on was not part of: a reload asked from Lua took
+-- 9 to 20 s from the last save to the next UI load (2026-11-30, console), the game switching the add-ons
+-- off and the player switching them on again 26 s and up (2026-12-01).
+SessionUtils.BETWEEN_SECONDS = 25
 -- A save data write that begins this soon after a priority save request is counted as following it.
 SessionUtils.AFTER_ASK_SECONDS = 15
 
@@ -32,6 +37,27 @@ function SessionUtils.SaveLoadErrorName(code, globals)
         end
     end
     return "error " .. tostring(code)
+end
+
+local INSTALL_STATES = {
+    "MOD_INSTALL_STATE_INSTALLED",
+    "MOD_INSTALL_STATE_INSTALLING",
+    "MOD_INSTALL_STATE_NOT_INSTALLED",
+    "MOD_INSTALL_STATE_UNINSTALLING",
+    "MOD_INSTALL_STATE_UPDATE_AVAILABLE",
+}
+
+---The state the game's add-on installer says an add-on went to, in words.
+---@param code any
+---@param globals table
+---@return string
+function SessionUtils.InstallStateName(code, globals)
+    for _, name in ipairs(INSTALL_STATES) do
+        if code ~= nil and globals[name] == code then
+            return string.lower((string.gsub(string.sub(name, #"MOD_INSTALL_STATE_" + 1), "_", " ")))
+        end
+    end
+    return "state " .. tostring(code)
 end
 
 ---Whether a saved record can be read.
@@ -133,7 +159,13 @@ function SessionUtils.Ended(record, now)
         if record.reloadWall then
             return "a UI reload asked from Lua (/reloadui, the add-on manager or an add-on), the game kept running", false
         end
-        return "a UI reload with no logout and no reload call seen: one the game forced, or one made where this add-on cannot see", false
+        local verdict = "a UI reload with no logout and no reload call seen: one the game forced, or one made where this add-on cannot see"
+        local gap = now.wall - record.wall
+        if gap >= SessionUtils.BETWEEN_SECONDS then
+            verdict = verdict .. string.format(". %s lay between its last save and this UI load, where a reload asked from Lua takes 10 to 20 s: "
+                .. "room for a UI load with the add-ons switched off in between (the game disabling them, the player enabling them again)", Span(gap))
+        end
+        return verdict, false
     end
     if run == SessionUtils.RUN_AWAY then
         return string.format("NO LOGOUT AND NO RESTART: the game's clock ran on but stood still for %s of the %s since the last save, "
@@ -181,7 +213,8 @@ function SessionUtils.Previous(record, now, wallClock)
         local pool = string.format("add-on pool %.1f/%s MB", record.used,
             type(record.capacity) == "number" and string.format("%d", record.capacity) or "?")
         if type(record.high) == "number" and record.high > record.used + 0.05 then
-            pool = pool .. string.format(" (highest %.1f)", record.high)
+            pool = pool .. string.format(" (highest %.1f%s)", record.high,
+                type(record.highAge) == "number" and string.format(", %d s in", record.highAge) or "")
         end
         figures[#figures + 1] = pool
     end
@@ -227,12 +260,150 @@ function SessionUtils.Previous(record, now, wallClock)
     if #stood > 0 then
         lines[#lines + 1] = "that save came " .. table.concat(stood, " and ")
     end
+    local frames = ErrorCatcher.FrameUtils.RecordLine(record)
+    if frames then
+        lines[#lines + 1] = frames
+    end
+    local places = ErrorCatcher.LedgerUtils.RecordLine(record)
+    if places then
+        lines[#lines + 1] = places
+    end
     if type(record.trail) == "table" and #record.trail > 0 then
         lines[#lines + 1] = "before that save, newest first: " .. ErrorCatcher.TrailUtils.Words(record.trail, ErrorCatcher.TrailUtils.MAX_ENTRIES)
     end
     local verdict, crashed = SessionUtils.Ended(record, now)
     lines[#lines + 1] = "it ended by " .. verdict
     return lines, crashed
+end
+
+-- ------------------------------------------------------------------ the run of the game
+-- Memory the game counts to the add-ons can outlast a UI load (2026-11-30 and 12-01, console: after a UI
+-- reload the game forced, 23-27 MB stood in the pool before any add-on's file had run, and every character
+-- switch of that run started that much higher; a restart of the game gave it back). The UI load where it
+-- began leaves the log within a few logins, so the saved variables keep the run's first UI load and the one
+-- where the pool first stood above it, and every UI load words itself against them.
+
+-- The pool at a load event this far above the run's first is said, with the UI load where it began.
+SessionUtils.RUN_RISE_MB = 10
+
+---@param megabytes number
+---@return string
+local function Signed(megabytes)
+    return string.format("%s%.1f", megabytes >= 0 and "+" or "", megabytes)
+end
+
+---How the UI load that left a record ended, in a few words (Ended says it at length).
+---@param record ErrorCatcherSessionRecord
+---@param run string What SessionUtils.Run made of it
+---@return string
+local function EndedBriefly(record, run)
+    if record.logoutWall then
+        return record.logoutQuit and "a quit" or "a logout"
+    end
+    if run == SessionUtils.RUN_SAME then
+        return record.reloadWall and "a UI reload asked from Lua" or "a UI reload with no logout and no reload call seen"
+    end
+    if run == SessionUtils.RUN_AWAY then
+        return "a sleep of the console"
+    end
+    if run == SessionUtils.RUN_UNCLEAR then
+        return "a sleep or a crash"
+    end
+    return "the game starting again with no logout"
+end
+
+---What a UI load finds on arriving: whether it goes on in the run of the game the record before it was in,
+---and how that UI load ended.
+---@param record any What the saved variables held; anything but a record reads as none
+---@param now ErrorCatcherMoment
+---@return ErrorCatcherArrival
+function SessionUtils.Arrival(record, now)
+    if not SessionUtils.IsRecord(record) then
+        return { continues = false }
+    end
+    local run = SessionUtils.Run(record, now)
+    return {
+        -- Only a clock that started again ends a run; what the clocks leave open is said with the figures.
+        continues = run ~= SessionUtils.RUN_RESTARTED and run ~= SessionUtils.RUN_FRESH,
+        unclear = run == SessionUtils.RUN_UNCLEAR,
+        ended = EndedBriefly(record, run),
+        -- A reload in the same run of the game that no logout and no reload call from Lua came before.
+        forced = run == SessionUtils.RUN_SAME and not record.logoutWall and not record.reloadWall,
+        high = type(record.high) == "number" and record.high or (type(record.used) == "number" and record.used or nil),
+    }
+end
+
+---@param high number|nil The highest pool reading of the UI load before
+---@return string
+local function HighWords(high)
+    return type(high) == "number" and string.format(" (highest pool there %.1f MB)", high) or ""
+end
+
+---Take a UI load into the run's record and word its memory against the run's first.
+---@param run any The run's record in the saved variables; anything but one begins a new one
+---@param arrival ErrorCatcherArrival
+---@param figures ErrorCatcherRunLoad This UI load: its number, the pool and the Lua heap at this add-on's load event, the pool when its files ran
+---@return ErrorCatcherRun run The record to keep: the one handed in, changed, or a new one
+---@return string line
+function SessionUtils.RunStep(run, arrival, figures)
+    local first = type(run) == "table" and run.first or nil
+    if not (arrival.continues and type(first) == "table" and type(first.pool) == "number") then
+        local began = {
+            count = 1,
+            first = { load = figures.load, pool = figures.pool, file = figures.file, heap = figures.heap },
+            -- A run already under way (the first UI load on this version, or saved variables lost).
+            partial = arrival.continues or nil,
+        }
+        if began.partial then
+            return began, string.format("this run of the game: its earlier UI loads are not on record; memory at the ones to come is compared with this one (#%s, add-on pool %.1f MB at this add-on's load event)",
+                tostring(figures.load), figures.pool)
+        end
+        return began, string.format("this run of the game: its first UI load (#%s); memory at the ones to come is compared with this one (add-on pool %.1f MB at this add-on's load event)",
+            tostring(figures.load), figures.pool)
+    end
+
+    run.count = (type(run.count) == "number" and run.count or 1) + 1
+    local by = figures.pool - first.pool
+    local text = string.format("this run of the game: UI load %d %sof it; add-on pool %.1f MB at this add-on's load event, %s against %s (#%s: %.1f)",
+        run.count, run.partial and "on record " or "", figures.pool, Signed(by),
+        run.partial and "the first on record" or "its first", tostring(first.load), first.pool)
+    -- The Lua heap beside it: a pool that stands above with a heap that does not is memory no add-on holds.
+    if type(figures.heap) == "number" and type(first.heap) == "number" then
+        text = text .. ", Lua heap " .. Signed(figures.heap - first.heap)
+    end
+    if type(figures.file) == "number" and type(first.file) == "number" then
+        text = text .. string.format("; when this add-on's files ran %.1f against %.1f", figures.file, first.file)
+    end
+    local rise = type(run.rise) == "table" and run.rise or nil
+    if by >= SessionUtils.RUN_RISE_MB then
+        if rise then
+            text = text .. string.format("; first seen above it on #%s (%s), the UI load after one that ended by %s%s",
+                tostring(rise.load), Signed(type(rise.by) == "number" and rise.by or 0), tostring(rise.ended or "?"), HighWords(rise.high))
+        else
+            run.rise = { load = figures.load, by = by, ended = arrival.ended, high = arrival.high }
+            text = text .. string.format("; above it for the first time on this UI load, which follows one that ended by %s%s",
+                tostring(arrival.ended or "?"), HighWords(arrival.high))
+        end
+    elseif rise then
+        text = text .. string.format("; back from the %s first seen on #%s", Signed(type(rise.by) == "number" and rise.by or 0), tostring(rise.load))
+        run.rise = nil
+    end
+    if arrival.unclear then
+        text = text .. "; the clocks cannot say whether the game was started again before this UI load, which would make it the first of a new run"
+    end
+    return run, text
+end
+
+---The enabled add-ons against the run's first UI load, when their number differs: a line, else nil.
+---@param first any The run's first UI load
+---@param count number Add-ons enabled now
+---@return string|nil
+function SessionUtils.RunEnabledLine(first, count)
+    if type(first) ~= "table" or type(first.enabled) ~= "number" or first.enabled == count then
+        return nil
+    end
+    return string.format("this run of the game: its first UI load (#%s) had %d add-ons enabled, this one has %d, which is part of the difference in memory",
+        tostring(first.load), first.enabled, count)
 end
 
 -- ------------------------------------------------------------------ the crashes on record
@@ -346,19 +517,7 @@ end
 ---@param current string[]
 ---@return string[] added, string[] removed Sorted
 function SessionUtils.EnabledDiff(previous, current)
-    local was, is = {}, {}
-    for _, name in ipairs(previous or {}) do was[name] = true end
-    for _, name in ipairs(current) do is[name] = true end
-    local added, removed = {}, {}
-    for name in pairs(is) do
-        if not was[name] then added[#added + 1] = name end
-    end
-    for name in pairs(was) do
-        if not is[name] then removed[#removed + 1] = name end
-    end
-    table.sort(added)
-    table.sort(removed)
-    return added, removed
+    return ErrorCatcher.ScanUtils.Diff(previous, current)
 end
 
 ---The heading of the enabled add-ons, against the UI load before.

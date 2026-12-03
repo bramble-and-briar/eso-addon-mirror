@@ -78,7 +78,7 @@ function TT.IsTankRole()
     return IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") == LFG_ROLE_TANK
 end
 
--- True when fights are tracked right now (for the tank page or the mini box): one of them is on
+-- True when fights are tracked right now (for the tank page or the Battle Box): one of them is on
 -- and, with "Only track fights when my role is Tank" on, your role is Tank.
 function TT.FightTracking()
     local sv = TT.SV()

@@ -125,7 +125,6 @@ function H.StartDiscovery()
         end
         queue,seen,known,addons=nil,nil,nil,nil
         H.Refresh(); refreshMenu()
-        H.Print(H.discoveryStatus)
     end
     EVENT_MANAGER:RegisterForUpdate(JOB,30,function()
         if IsUnitInCombat("player") or H.moving then

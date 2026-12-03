@@ -87,6 +87,51 @@ function LoadActions.OnOtherLoaded(addonName)
     load.previous = name
 end
 
+---At this add-on's own load event, once the record of the UI load before was worded: the version number of
+---every installed add-on, against the ones that UI load kept. A console applies add-on updates on its own
+---(an add-on's "Ignore Updates" switch is what stops it), and the files it puts in place are loaded by the
+---next UI load, whatever brought that UI load about. So after a reload nobody asked for the lines say which
+---versions differ across it, or that none does: the first leaves an update as one thing that happened in
+---between, the second rules it out (2026-12-01, console: a version differed across such a reload, and the
+---reload was the player's own, after the game had switched the add-ons off).
+function LoadActions.ReadVersions()
+    local state = ErrorCatcher.state
+    local sv = state.savedVars
+    local manager = GameUtils.AddOnManager()
+    local count = manager and GameUtils.ManagerRead(manager, "GetNumAddOns") or nil
+    if type(count) ~= "number" then
+        return
+    end
+    local versions, read = {}, 0
+    for index = 1, math.min(count, MAX_LOADED) do
+        local name = GameUtils.ManagerRead(manager, "GetAddOnInfo", index)
+        local version = GameUtils.ManagerRead(manager, "GetAddOnVersion", index)
+        if type(name) == "string" and name ~= "" and type(version) == "number" then
+            versions[name] = version
+            read = read + 1
+        end
+    end
+    if read == 0 then
+        return
+    end
+    local before = type(sv.versions) == "table" and sv.versions or nil
+    sv.versions = versions
+    if not before then
+        return
+    end
+    local arrival = state.session.arrival
+    local forced = arrival ~= nil and arrival.forced == true
+    local changed = LoadUtils.VersionDiff(before, versions)
+    if #changed > 0 then
+        local title = forced and "add-on versions that differ across that reload" or "add-on versions that differ from the UI load before"
+        for _, line in ipairs(ScanUtils.Pack(title, changed, MAX_LINE_CHARS)) do
+            Log.Line("%s", line)
+        end
+    elseif forced then
+        Log.Line("no add-on's version number differs across that reload, so no update was loaded by it (one that kept its AddOnVersion would not show)")
+    end
+end
+
 ---Ask the game which add-ons are enabled. Run in a step of its own, so the scan does not hang on it.
 function LoadActions.ReadEnabled()
     local load = ErrorCatcher.state.load
@@ -145,14 +190,24 @@ local function OrderLines()
 end
 
 ---Write the load order, once per UI load, in a queued step after the add-on list was read; and keep it for
----the next UI load to compare with.
+---the next UI load to compare with. The lists of names are written when they differ from the UI load
+---before; as a rule they do not, and the first line says so alone.
 function LoadActions.WriteOrder()
     local state = ErrorCatcher.state
     local load = state.load
     local sv = state.savedVars
     load.previousOrder = type(sv.loadOrder) == "table" and sv.loadOrder or nil
-    for _, line in ipairs(OrderLines()) do
-        Log.Line("%s", line)
+    local lines = OrderLines()
+    local lists = {}
+    for index = 2, #lines do
+        lists[#lists + 1] = lines[index]
+    end
+    if Log.ChangedSinceLastLoad("order", lists) or not load.enabled then
+        for _, line in ipairs(lines) do
+            Log.Line("%s", line)
+        end
+    else
+        Log.Line("%s (/ec order lists them)", lines[1])
     end
     local after = {}
     for index, name in ipairs(load.after) do
@@ -171,6 +226,26 @@ end
 ---@return string[] lines
 function LoadActions.DescribeOrder()
     return OrderLines()
+end
+
+---The moments of wrapping of some names only, as lines: a scan that writes what changed says when the names
+---the scan before first saw were wrapped. After Finish, which makes the last check.
+---@param wanted table<string, boolean>
+---@return string[] lines
+function LoadActions.MomentsOf(wanted)
+    local lines = {}
+    for _, group in ipairs(ErrorCatcher.state.load.groups) do
+        local names = {}
+        for _, name in ipairs(group.names) do
+            if wanted[name] then
+                names[#names + 1] = name
+            end
+        end
+        for _, line in ipairs(ScanUtils.Pack(group.title, names, MAX_LINE_CHARS)) do
+            lines[#lines + 1] = line
+        end
+    end
+    return lines
 end
 
 ---The moments of wrapping, as lines for the scan's listing (the load order they refer to is written on

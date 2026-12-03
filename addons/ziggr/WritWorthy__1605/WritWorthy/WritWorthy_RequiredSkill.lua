@@ -213,7 +213,7 @@ function RequiredSkill:GetIndices()
     end
   end
   if not self._skill_index and self._ability_index then
-    d("WritWorthy: unable to find skill indices for name:" .. tostring(self.skill_name_list[1]))
+    WritWorthy.AddSystemMessage("WritWorthy: unable to find skill indices for name:%s", tostring(self.skill_name_list[1]))
   end
   return self._skill_index, self._ability_index
 end

@@ -187,7 +187,7 @@ end
 C.ScanGear=scanGear
 local function reset(s)
     s.activeEnd=0; s.cdEnd=0; s.stacks=0; s.activeLength=0; s.cdLength=0
-    s.unit=nil; s.effectStart=nil; s.lastProc=nil; s.markTarget=nil; s.markStart=nil; s.consumePending=nil; s.toggleTarget=nil; s.triggerEnd=nil; s.triggerLength=nil
+    s.unit=nil; s.effectStart=nil; s.lastProc=nil; s.cdReducedProc=nil; s.markTarget=nil; s.markStart=nil; s.consumePending=nil; s.toggleTarget=nil; s.triggerEnd=nil; s.triggerLength=nil
     s.value=nil; s.resourcePercent=nil; s.progress=nil; s.valueReady=nil; s.toggle=nil; s.targets=nil; s.preview=nil; s.roLastDur=nil; s.roLastText=nil; s.specialAt=nil
     s.zenApplied=nil; s.zenDots=nil; s.zenEnd=nil; s.zenCountVisible=nil
     s.ghostEnd=0; s.ghostLength=0; s.procCount=0; s.targetCDs=nil; s.phase=nil; s.wasOnCooldown=nil
@@ -676,11 +676,24 @@ function C:Watch(s)
             end,rule.toggle=="self" and REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE or REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE)
         elseif rule.effect then
             local unitTag=rule.targetStacks and "reticleover" or "player"
-            event(ability,"effect",EVENT_EFFECT_CHANGED,function(_,change,_,_,tag,beginTime,endTime,stacks,_,_,_,_,_,_,unit,id,source)
-                if id==ability and source==COMBAT_UNIT_TYPE_PLAYER then
-                    self:Effect(s,change,tag,beginTime,endTime,stacks,unit)
-                end
-            end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,REGISTER_FILTER_UNIT_TAG,unitTag)
+            if rule.targetStacks then
+                event(ability,"effect",EVENT_EFFECT_CHANGED,function(_,change,_,_,tag,beginTime,endTime,stacks,_,_,_,_,_,_,unit,id,source)
+                    if id==ability and source==COMBAT_UNIT_TYPE_PLAYER then
+                        self:Effect(s,change,tag,beginTime,endTime,stacks,unit,source)
+                    end
+                end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,REGISTER_FILTER_UNIT_TAG,unitTag)
+            elseif EVENT_EFFECT_CHANGED and REGISTER_FILTER_ABILITY_ID and REGISTER_FILTER_UNIT_TAG and COMBAT_UNIT_TYPE_PLAYER then
+                local name=PREFIX..s.id.."_effect_"..ability
+                EVENT_MANAGER:RegisterForEvent(name,EVENT_EFFECT_CHANGED,function(_,change,_,_,tag,beginTime,endTime,stacks,_,_,_,_,_,_,unit,id,source)
+                    if id~=ability then return end
+                    if source==COMBAT_UNIT_TYPE_PLAYER or (change==EFFECT_RESULT_FADED and (source==nil or source==0 or source==COMBAT_UNIT_TYPE_NONE)) then
+                        self:Effect(s,change,tag,beginTime,endTime,stacks,unit,source)
+                    end
+                end)
+                EVENT_MANAGER:AddFilterForEvent(name,EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,ability)
+                EVENT_MANAGER:AddFilterForEvent(name,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,unitTag)
+                s.events[#s.events+1]={name,EVENT_EFFECT_CHANGED}
+            end
         elseif rule.results then
             event(ability,"proc",EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,source,_,target,_,_,_,_,_,targetId,id)
                 if id~=ability or (rule.targetTracking and target~=COMBAT_UNIT_TYPE_PLAYER) or (not rule.targetTracking and source~=COMBAT_UNIT_TYPE_PLAYER) then return end
@@ -750,6 +763,42 @@ function C:Watch(s)
             end
         end,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE)
     end
+    if rule.cdReduce and rule.cdReduceMs and rule.cdReduceMs>0 then
+        local ability=rule.cdReduce
+        local function applyReduce()
+            local now=clock()
+            if not s.lastProc or s.cdReducedProc==s.lastProc or (s.cdEnd or 0)<=now then return end
+            s.cdReducedProc=s.lastProc
+            s.cdEnd=math.max(now,s.cdEnd-rule.cdReduceMs)
+            self:RequestPaint()
+        end
+        if EVENT_COMBAT_EVENT and REGISTER_FILTER_ABILITY_ID and COMBAT_UNIT_TYPE_PLAYER then
+            local name=PREFIX..s.id.."_cdred_"..ability
+            EVENT_MANAGER:RegisterForEvent(name,EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,source,_,target,_,_,_,_,_,_,id)
+                if id~=ability then return end
+                if (source==COMBAT_UNIT_TYPE_PLAYER or target==COMBAT_UNIT_TYPE_PLAYER) and
+                    (result==ACTION_RESULT_EFFECT_GAINED or result==ACTION_RESULT_EFFECT_GAINED_DURATION) then
+                    applyReduce()
+                end
+            end)
+            EVENT_MANAGER:AddFilterForEvent(name,EVENT_COMBAT_EVENT,REGISTER_FILTER_ABILITY_ID,ability)
+            if REGISTER_FILTER_IS_ERROR~=nil then
+                EVENT_MANAGER:AddFilterForEvent(name,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
+            end
+            s.events[#s.events+1]={name,EVENT_COMBAT_EVENT}
+        end
+        if EVENT_EFFECT_CHANGED and REGISTER_FILTER_ABILITY_ID and REGISTER_FILTER_UNIT_TAG then
+            local name=PREFIX..s.id.."_cdredeff_"..ability
+            EVENT_MANAGER:RegisterForEvent(name,EVENT_EFFECT_CHANGED,function(_,change,_,_,tag,_,_,_,_,_,_,_,_,_,_,id)
+                if id==ability and tag=="player" and (change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED) then
+                    applyReduce()
+                end
+            end)
+            EVENT_MANAGER:AddFilterForEvent(name,EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,ability)
+            EVENT_MANAGER:AddFilterForEvent(name,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
+            s.events[#s.events+1]={name,EVENT_EFFECT_CHANGED}
+        end
+    end
     if rule.release then
         local ability=rule.release
         event(ability,"release",EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,source,_,_,_,_,_,_,_,_,id)
@@ -814,45 +863,80 @@ function C:ResetProcCounts(noPaint)
     end
     if not noPaint then self:PaintNow() end
 end
-function C:Effect(s,change,tag,beginTime,endTime,stacks,unit)
+local function playerHasRuleBuff(ids,nowSec,requireStacks)
+    if not (GetNumBuffs and GetUnitBuffInfo) then return nil end
+    local count=GetNumBuffs("player") or 0
+    for i=1,count do
+        local _,_,finish,_,stacks,_,_,_,_,_,id,_,mine=GetUnitBuffInfo("player",i)
+        if mine==true and (not requireStacks or (stacks or 0)>0) and (type(finish)~="number" or finish==0 or finish>nowSec+.05) then
+            for j=1,#ids do if ids[j]==id then return true end end
+        end
+    end
+    return false
+end
+function C:Effect(s,change,tag,beginTime,endTime,stacks,unit,source)
     if s.rule.targetStacks then
         if tag~="reticleover" then return end
     elseif tag~="player" then return end
     local now=clock()
+    local hasBegin=type(beginTime)=="number" and beginTime>0
+    local hasPrevBegin=type(s.effectStart)=="number" and s.effectStart>0
+    local hasUnit=type(unit)=="number" and unit>0
+    local hasPrevUnit=type(s.unit)=="number" and s.unit>0
     if change==EFFECT_RESULT_FADED then
-        if s.unit and unit and s.unit~=unit then return end
-        if beginTime and s.effectStart and beginTime<s.effectStart-.05 then return end
-        -- Same start but an earlier end: the fade of the application before
-        -- an extension (e.g. Kilt stacks refreshed). Keep the current stacks.
-        if type(endTime)=="number" and endTime>0 and (s.activeEnd or 0)>0 and endTime*1000<s.activeEnd-50 and
-            (not beginTime or not s.effectStart or beginTime<=s.effectStart+.05) then return end
+        if hasPrevUnit and hasUnit and s.unit~=unit then return end
+        local live=nil
+        if not s.rule.targetStacks and source~=nil and source~=COMBAT_UNIT_TYPE_PLAYER then
+            live=playerHasRuleBuff(s.rule.ids,now/1000,s.rule.stacks)
+            if live==true then return end
+        end
+        -- Older start, or same start with an earlier end: could be a stale
+        -- pre-extension fade (e.g. Kilt stacks refreshed) OR an early stack
+        -- consumption (e.g. Gorethief Bash proc). On "player", ignore it only
+        -- when the player still has the buff active.
+        local staleStart=hasBegin and hasPrevBegin and beginTime<s.effectStart-.05
+        local staleEnd=type(endTime)=="number" and endTime>0 and (s.activeEnd or 0)>0 and endTime*1000<s.activeEnd-50 and
+            (not hasBegin or not hasPrevBegin or beginTime<=s.effectStart+.05)
+        if staleStart or staleEnd then
+            if not s.rule.targetStacks then
+                if live==nil then live=playerHasRuleBuff(s.rule.ids,now/1000,s.rule.stacks) end
+                if live~=false then return end
+            else
+                return
+            end
+        end
         local inCombat=not IsUnitInCombat or IsUnitInCombat("player")
         if s.rule.consumeStacks and (s.consumePending or (inCombat and (s.stacks or 0)>=s.rule.consumeStacks-1 and ((s.activeEnd or 0)==0 or s.activeEnd>now+150))) then
             s.cdLength=s.rule.cd; s.cdEnd=now+s.rule.cd
         end
-        s.consumePending=nil; s.activeEnd=0; s.stacks=0; s.effectStart=nil
+        s.consumePending=nil; s.activeEnd=0; s.stacks=0; s.effectStart=nil; s.unit=nil
     elseif change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED then
+        local newStacks=s.rule.stacks and math.max(0,tonumber(stacks) or 0) or 0
         -- A delayed update of an older application (earlier start, or the
         -- same start with an earlier end) must not roll stacks/time back.
-        if beginTime and s.effectStart and (not s.unit or not unit or s.unit==unit) then
+        if hasBegin and hasPrevBegin and (not hasPrevUnit or not hasUnit or s.unit==unit) then
             if beginTime<s.effectStart-.05 then return end
-            if math.abs(beginTime-s.effectStart)<=.05 and type(endTime)=="number" and (s.activeEnd or 0)>0 and endTime*1000<s.activeEnd-50 then return end
+            if math.abs(beginTime-s.effectStart)<=.05 and type(endTime)=="number" and endTime>0 and (s.activeEnd or 0)>0 and endTime*1000<s.activeEnd-50 and
+                (not s.rule.stacks or newStacks>0) then return end
         end
-        if s.rule.effectCooldownOnGain and (change==EFFECT_RESULT_GAINED or (beginTime and s.effectStart and beginTime>s.effectStart+.05)) and (s.cdEnd or 0)<=now then
+        if s.rule.effectCooldownOnGain and (change==EFFECT_RESULT_GAINED or (hasBegin and hasPrevBegin and beginTime>s.effectStart+.05)) and (s.cdEnd or 0)<=now then
             s.cdLength=s.rule.cd; s.cdEnd=now+s.rule.cd
         end
-        s.unit=unit; s.effectStart=beginTime
+        if hasUnit then s.unit=unit end
+        if hasBegin then s.effectStart=beginTime end
         local previous=s.stacks or 0
-        s.stacks=s.rule.stacks and math.max(0,tonumber(stacks) or 0) or 0
+        s.stacks=newStacks
         if s.rule.consumeStacks then
             if s.stacks>=s.rule.consumeStacks then s.consumePending=true
             elseif s.stacks==0 and (s.consumePending or previous>=s.rule.consumeStacks-1) then
                 s.cdLength=s.rule.cd; s.cdEnd=now+s.rule.cd; s.consumePending=nil
             elseif s.stacks>0 then s.consumePending=nil end
         end
-        if type(endTime)=="number" and endTime*1000>now then
+        if s.rule.stacks and s.stacks==0 and previous>0 then
+            s.activeEnd=0; s.effectStart=nil; s.unit=nil
+        elseif type(endTime)=="number" and endTime*1000>now then
             s.activeEnd=endTime*1000
-            s.activeLength=math.max(1,(endTime-(beginTime or now/1000))*1000)
+            s.activeLength=math.max(1,(endTime-(hasBegin and beginTime or now/1000))*1000)
         else s.activeEnd=0 end
     else return end
     self:RequestPaint()
@@ -1515,7 +1599,7 @@ function C:Update(now,snapshot,skipSpecial)
             if (s.activeEnd or 0)>0 and s.activeEnd<=now then
                 s.activeEnd=0
                 if s.markTarget~=nil then s.markTarget=nil; disarmMarkedDeath(self,s) end
-                if not (s.rule.opportunist or s.rule.recipients) then stacks=0; s.stacks=0 end
+                if not (s.rule.opportunist or s.rule.recipients) then stacks=0; s.stacks=0; s.effectStart=nil; s.unit=nil end
             end
             local isAvailable=available(s,activeBar)
             local dynamic=s.rule.power or s.rule.zen or s.rule.toggle

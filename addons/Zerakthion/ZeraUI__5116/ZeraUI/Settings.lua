@@ -2,6 +2,7 @@
 -- Focused on core activations, gameplay/tracking behavior, filters, performance
 -- and tools. Per-widget visual styling (sizes, fonts, spacing, colors, layout)
 -- lives in Interactive Edit Mode so both stay backed by one SavedVariables table.
+local ZeraUI = ZeraUI
 
 -- Lua 5.1/ESO uppercase does not implement Turkish dotted and dotless I.
 -- Convert the six Turkish lowercase letters explicitly, then uppercase ASCII.
@@ -30,7 +31,7 @@ function ZeraUI.RegisterSettings(A)
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.1.93",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.1.94",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
@@ -584,7 +585,7 @@ function ZeraUI.RegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.1.93  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.1.94  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 

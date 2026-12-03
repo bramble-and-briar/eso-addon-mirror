@@ -171,7 +171,7 @@ end
 -- React to a button press in the innventory screen's
 -- "WritWorthy: Accept Writ Quests" button.
 function WritWorthy_AutoQuest()
-  d("|c33FF33WritWorthy: Don't forget your XP potion/scroll!")
+  WritWorthy.AddSystemMessage("|c33FF33WritWorthy: Don't forget your XP potion/scroll!")
   WritWorthy:AutoQuest()
 end
 
@@ -195,7 +195,7 @@ function WritWorthy:AcceptFirstAcceptableWrit()
 
   local slot_id = WritWorthy.FindNextAutoQuestableWrit()
   if not slot_id or slot_id == SLOT_ID_NONE then
-    d("|cEEEEEEWritWorthy: Writs accepted. Go talk to Rolis.|r")
+    WritWorthy.AddSystemMessage("|cEEEEEEWritWorthy: Writs accepted. Go talk to Rolis.|r")
     self:EndAutoAcceptMode()
     return
   end
@@ -329,11 +329,11 @@ function WritWorthy:RolisChoose()
     local next_writ_slot_id = WritWorthy:GetNextAutoQuestableWrit()
     -- d("|cEEEEEEDone turning in writs.|r")
     if (SLOT_ID_NONE ~= next_writ_slot_id) then
-      d("|cEEEEEEOpening more writs...|r")
+      WritWorthy.AddSystemMessage("|cEEEEEEOpening more writs...|r")
       WritWorthy:AutoQuest()
     else
       WritWorthy:UnregisterRolisChatter()
-      d("|cEEEEEENo more writs.|r")
+      WritWorthy.AddSystemMessage("|cEEEEEENo more writs.|r")
     end
   else
     -- Dialog is not a Writ turn-in dialog,
@@ -387,7 +387,7 @@ function WritWorthy.RequireLibCraftText()
       WritWorthy.aq_libcrafttext_loaded = true
     else
       WritWorthy.aq_libcrafttext_loaded = false
-      d("|cFF6666WritWorthy_AutoQuest: missing LibCraftText.")
+      WritWorthy.AddSystemMessage("|cFF6666WritWorthy_AutoQuest: missing LibCraftText.")
     end
   end
   return WritWorthy.aq_libcrafttext_loaded
@@ -414,7 +414,7 @@ function WritWorthy.ScanQuestJournal()
     local quest_name = qinfo[1]
     local crafting_type_list = LibCraftText.MasterQuestNameToCraftingTypeList(quest_name)
     if qinfo[10] == QUEST_TYPE_CRAFTING and not crafting_type_list then
-      d("Unknown crafting quest:'" .. quest_name .. "'")
+      WritWorthy.AddSystemMessage("Unknown crafting quest:'%s'", quest_name)
     end
     if quest_name and crafting_type_list then
       for _, ct in ipairs(crafting_type_list) do

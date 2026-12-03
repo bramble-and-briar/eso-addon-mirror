@@ -76,7 +76,6 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [DEPRECATED: Halls of Fabrication (Veteran) Status Panel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/DEPRECATED-Halls-of-Fabrication-Veteran-Status-Panel__1751) | code65536 | PC / Mac | 1.4.3 |
 | [DEPRECATED: Lykeion's Endeavor Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Endeavor-Reminder__3514) | Lykeion | PC / Mac | 1.0.7 |
 | [DEPRECATED: Lykeion's Fabled Marker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Fabled-Marker__3766) | Lykeion | PC / Mac | 1.1.0 |
-| [DEPRECATED: Lykeion's Group Banisher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Group-Banisher__3967) | Lykeion | PC / Mac | 1.3 |
 | [DEPRECATED: Lykeion's Pillar of Nirn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Pillar-of-Nirn__3453) | Lykeion | PC / Mac | 1.1.0 |
 | [DEPRECATED: Lykeion's Siphoning Strikes Blocker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Siphoning-Strikes-Blocker__3374) | Lykeion | PC / Mac | 2.0 |
 | [Depth of Field On Dialogues Only](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Highlor3/Depth-of-Field-On-Dialogues-Only__4094) | Highlor3 | PC / Mac | 1.1.46c |
@@ -188,7 +187,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Dungeon Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomkolp/Dungeon-Helper__1956) | tomkolp | PC / Mac | 1.0.3 |
 | [Dungeon Quest Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Dungeon-Quest-Reminder__4346) | atharti | PC / Mac | 1.7 |
 | [Dungeon Queue 4 Stickerbook](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/Dungeon-Queue-4-Stickerbook__3254) | tim99 | PC / Mac | 1.2.8 |
-| [Dungeon Scores](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thepandalore/Dungeon-Scores__5005) | thepandalore | PC / Mac | 0.5.38 |
+| [Dungeon Scores](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thepandalore/Dungeon-Scores__5005) | thepandalore | PC / Mac | 0.5.39 |
 | [Dungeon Set Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DesertMorfen/Dungeon-Set-Tracker__4942) | DesertMorfen | PC / Mac | 1.2.0 |
 | [Dungeon Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Dungeon-Tracker__75746296-2f24-4d95-8fb5-1954d00fc1d6) | Eldibabalo | Console | — |
 | [Dungeon Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/Dungeon-Tracker__1552) | Phinix | PC / Mac | 1.48 |

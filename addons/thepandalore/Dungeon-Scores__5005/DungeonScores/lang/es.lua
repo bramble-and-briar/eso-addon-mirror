@@ -2,6 +2,10 @@
 -- cualquier cadena futura que todavía no esté traducida aquí.
 
 local strings = {
+    SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS = "Detalles del récord de velocidad",
+    SI_DUNGEON_SCORES_RACE_RECORD_DETAILS = "Detalles del récord de Race to the Bottom",
+    SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS = "(<<1>> récords)",
+    SI_DUNGEON_SCORES_NO_LOCAL_RECORDS = "Aún no hay récords personales en esta categoría.",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_DELIVERED = "Publicación: aceptada por el servidor (en la última carga de la interfaz)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_REJECTED = "Publicación: rechazada; el nombre del equipo pertenece a otro grupo (en la última carga)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_RETRYING = "Publicación: falló el envío; el programa complementario reintentará (en la última carga)",

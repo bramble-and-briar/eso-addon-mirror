@@ -264,7 +264,7 @@ function WritWorthy.DiscoverI18N()
     ct = ct + 1
   end
   r[WritWorthy.STR_HOW.CLIENT_SI.name] = rr
-  d(string.format("WritWorthy: discovered string_id:%d", ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered string_id:%d", ct)
 
   -- Fooddrink names
   local fd = {
@@ -289,7 +289,7 @@ function WritWorthy.DiscoverI18N()
     rr[lang][fooddrink_item_id] = WritWorthy.I18NFoodDrinkDyn(fooddrink_item_id)
     ct = ct + 1
   end
-  d(string.format("WritWorthy: discovered fooddrink:%d", ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered fooddrink:%d", ct)
 
   -- Gear names
   rr = { [lang] = {} }
@@ -300,7 +300,7 @@ function WritWorthy.DiscoverI18N()
     rr[lang][item_id] = WritWorthy.I18NGearDyn(item_id)
     ct = ct + 1
   end
-  d(string.format("WritWorthy: discovered gear:%d", ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered gear:%d", ct)
 
   -- Material names
   rr = { [lang] = {} }
@@ -311,7 +311,7 @@ function WritWorthy.DiscoverI18N()
     rr[lang][item_id] = WritWorthy.I18NMatDyn(item_id)
     ct = ct + 1
   end
-  d(string.format("WritWorthy: discovered mats:%d", ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered mats:%d", ct)
 
   -- Motif names
   rr = { [lang] = {} }
@@ -324,7 +324,7 @@ function WritWorthy.DiscoverI18N()
       ct = ct + 1
     end
   end
-  d(string.format("WritWorthy: discovered motif:%d", ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered motif:%d", ct)
 
   -- Set Names
   rr = { [lang] = {} }
@@ -337,7 +337,7 @@ function WritWorthy.DiscoverI18N()
       ct = ct + 1
     end
   end
-  d(string.format("WritWorthy: discovered set:%d", ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered set:%d", ct)
 
   -- Save results.
   WritWorthy.I18N = r

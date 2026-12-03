@@ -70,6 +70,7 @@ Shared.SCOPED = {
     meterSummary           = false,
     meterGroup             = false,
     meterShare             = true,
+    meterHidePvP           = true,
     meterFont              = "EsoUI/Common/Fonts/FTN57.otf",
     meterSize              = 22,
     meterStretch           = 100,
@@ -114,7 +115,7 @@ Shared.ticking    = false
 Shared.listening  = false
 Shared.lingering  = false
 
-Shared.fight = { active = false, hit = false, start = nil, last = nil, damage = 0, healing = 0, raw = 0, group = 0 }
+Shared.fight = { active = false, hit = false, start = nil, last = nil, damage = 0, healing = 0, raw = 0, group = 0, enemies = {}, pending = {} }
 Shared.snapshot = nil
 Shared.lingerUntil = 0
 Shared.endToken = 0
@@ -270,6 +271,7 @@ end
 
 function MT:OnPlayerActivated()
     self:Refresh()
+    self:UpdateGroupListening()
 end
 
 function MT:ResetSkipKeys()

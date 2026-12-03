@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.1.0"
+local VERSION = "3.2.0"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()
@@ -4464,6 +4464,32 @@ function CombatBar.UpdateWeaponSwapControlVisibility(lock)
             end
         end
     end
+    CombatBar.UpdateCharaArrow(lock)
+end
+
+--- 矢印の代わりのキャラ画像を更新する(表バー=左半分、裏バー=右半分)
+--- @param lock boolean|nil
+function CombatBar.UpdateCharaArrow(lock)
+    local chara = CB_ActionBarChara
+    if not chara then return end
+    if lock == nil then lock = isWeaponSwapLocked end
+
+    local useChara = SV.useCharaArrow and (not SV.useDefaultWeaponSwap) and SV.showArrow and (not lock)
+    chara:SetHidden(not useChara)
+    if not useChara then return end
+
+    -- キャラ画像を使う間は緑の矢印を隠す
+    if CB_ActionBarArrow then CB_ActionBarArrow:SetHidden(true) end
+
+    local size = SV.charaSize or 128
+    chara:SetDimensions(size, size)
+    chara:ClearAnchors()
+    chara:SetAnchor(RIGHT, ActionButton3, LEFT, 5 + (SV.charaOffsetX or 0), SV.charaOffsetY or 0)
+    if currentWeaponPair == ACTIVE_WEAPON_PAIR_BACKUP then
+        chara:SetTextureCoords(0.5, 1, 0, 1)
+    else
+        chara:SetTextureCoords(0, 0.5, 0, 1)
+    end
 end
 
 --- Chain active and backbar slot rows from weapon swap.
@@ -5993,6 +6019,7 @@ local function OnActiveWeaponPairChanged(eventCode, activeWeaponPair)
         local previousPair = currentWeaponPair
         CombatBar.ChanneledAbilityEnd()
         currentWeaponPair = activeWeaponPair
+        CombatBar.UpdateCharaArrow()
         -- バー切り替え音(実際に表裏が切り替わったときだけ鳴らす)
         if SV.swapSoundOn and previousPair ~= nil then
             if activeWeaponPair == ACTIVE_WEAPON_PAIR_MAIN then

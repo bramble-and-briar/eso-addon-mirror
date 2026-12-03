@@ -1,5 +1,6 @@
 -- Zera UI: Interactive Edit Mode live Inspector panel and widget visual schemas.
 -- Created lazily on first Edit Mode entry; hidden on exit with zero combat cost.
+local ZeraUI = ZeraUI
 local translate=ZeraUI.Translate
 function ZeraUI.AttachEditInspector(A,UI)
     local WM=WINDOW_MANAGER
@@ -612,10 +613,11 @@ function ZeraUI.AttachEditInspector(A,UI)
     local colorPickerHideHooked={}
     local function ensureColorPickerHideHook(picker)
         local control=picker and picker.control
-        if not control or colorPickerHideHooked[control] or not ZO_PostHookHandler then return end
-        colorPickerHideHooked[control]=pcall(ZO_PostHookHandler,control,"OnHide",function()
+        if not control or colorPickerHideHooked[control] or not control.GetHandler or not control.SetHandler or not ZO_PostHookHandler then return end
+        ZO_PostHookHandler(control,"OnHide",function()
             if A.SetEditColorPickerActive then A:SetEditColorPickerActive(false) end
         end)
+        colorPickerHideHooked[control]=true
     end
 
     local function bindRow(row,item)

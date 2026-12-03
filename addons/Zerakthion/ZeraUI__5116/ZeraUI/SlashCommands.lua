@@ -1,4 +1,5 @@
 -- Zera UI: slash commands (/zera, /zeraui) and custom slot tracking command helpers.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachCommands(A,UI)
     local Tracker=ZeraUI.Tracker
     local PRIMARY,BACKUP=HOTBAR_CATEGORY_PRIMARY,HOTBAR_CATEGORY_BACKUP
@@ -51,12 +52,7 @@ function ZeraUI.AttachCommands(A,UI)
 
     function A:TrackCommand(cmd,arg)
         if cmd=="track" and arg=="" then
-            if self.menuFailed then trackHelp(); return end
-            local ok,err=pcall(function() self:OpenTrackMenu() end)
-            if not ok then
-                self.menuFailed=true
-                d("Zera UI tracking menu: "..tostring(err)); trackHelp()
-            end
+            if self.OpenTrackMenu then self:OpenTrackMenu() else trackHelp() end
             return
         end
         if cmd=="ids" then

@@ -1,5 +1,5 @@
 PBS_HARVESTMAP_STRINGS = {
-	note = "Places where you harvest something, and the chests, troves, sacks and the like you come upon, are remembered and shown on the minimap and as markers in the world. Resources near you are shown before you harvest them, from what the compass tells (they are found in the direction you look). Chests and the like are recorded when you come upon them. To see the display itself, press Test and go back to the game screen.",
+	note = "Places where you harvest something, and the chests, troves, sacks and the like you come upon, are remembered and shown on the minimap and as markers in the world. Resources near you are shown before you harvest them once the compass has told their place to about a metre (they are found in the direction you look). A resource within 7 m of a place you harvested is shown at that place. Chests and the like are recorded when you come upon them. To see the display itself, press Test and go back to the game screen.",
 	enabled = "Enabled",
 	map = "Icons on the minimap",
 	world = "Markers in the world (3D)",
@@ -22,7 +22,7 @@ PBS_HARVESTMAP_STRINGS = {
 	type17 = "Fishing places",
 	type18 = "Resources whose kind is not known yet",
 	live = "Also show resources near you that you have not harvested",
-	liveRecord = "Record resources seen from near by",
+	liveRecord = "Also record estimated places (not recommended)",
 	compassIcons = "Show the resources on the compass too",
 	hideMinutes = "Hide a harvested place for (minutes, 0 = never)",
 	mapSize = "Minimap icon size",

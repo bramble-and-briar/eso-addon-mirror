@@ -1,4 +1,5 @@
 -- Fury's Quality of Life - settings page (Settings > Addons > Fury's Quality of Life)
+-- Each feature sits in its own box that opens and closes (see Boxes).
 
 local QOL = FurysQualityOfLife
 
@@ -22,6 +23,24 @@ local function SetQueueSound(value) QOL.SV().queueSound = value end
 
 local function GetQuality() return QOL.SV().maxQuality end
 local function SetQuality(value) QOL.SV().maxQuality = value end
+
+-- Puts each feature's settings in its own box that opens and closes: every header and the
+-- controls under it become one LibAddonMenu submenu. What comes before the first header stays open.
+local function Boxes(options)
+    local boxed, box = {}, nil
+    for _, option in ipairs(options) do
+        if option.type == "header" then
+            box = { type = "submenu", name = option.name, controls = {},
+                    tooltip = "Click to show or hide the " .. option.name .. " settings." }
+            boxed[#boxed + 1] = box
+        elseif box then
+            box.controls[#box.controls + 1] = option
+        else
+            boxed[#boxed + 1] = option
+        end
+    end
+    return boxed
+end
 
 function QOL.InitSettings()
     local LAM = LibAddonMenu2
@@ -104,7 +123,7 @@ function QOL.InitSettings()
 
         { type = "header", name = "Queue alert" },
         Switch("queueAlert", "Alert when a queue is ready",
-            "Plays a sound and flashes \"Your queue is ready!\" across the screen when the dungeon finder, a battleground queue or another group finder queue asks if you are ready. You still accept it yourself. Starts turned off.", QOL.RefreshQueueAlert),
+            "Plays a sound and flashes \"Your queue is ready!\" across the screen when the dungeon finder, a battleground queue or another group finder queue asks if you are ready. You still accept it yourself, unless Accept the ready check is on. Starts turned off.", QOL.RefreshQueueAlert),
         { type = "dropdown", name = "Queue alert sound",
           tooltip = "The sound the queue alert plays. Pick No sound for the flash alone.",
           choices = soundNames, choicesValues = soundKeys,
@@ -113,6 +132,15 @@ function QOL.InitSettings()
         { type = "button", name = "Try the queue alert",
           tooltip = "Plays the sound and shows the flash once. Close the settings to see the flash on the game world.",
           func = QOL.QueueAlert },
+        Switch("queueAccept", "Accept the ready check for me",
+            "When the dungeon finder, a battleground queue or another group finder queue asks if you are ready, it is accepted for you after the wait below. Decline it yourself in that time to stay out. It waits while you are in combat, and a chat line says when it accepted. Works with or without the alert. Starts turned off. If you use Bandits User Interface, untick its \"Auto confirm\" box (on the queue timer while you are queued) so only one of them accepts.", QOL.RefreshQueueAccept),
+        { type = "slider", name = "Wait before accepting",
+          tooltip = "How many seconds to wait before accepting, so you can decline it yourself first. 0 accepts at once.",
+          min = 0, max = 10, step = 1,
+          getFunc = function() return QOL.SV().queueAcceptDelay end,
+          setFunc = function(value) QOL.SV().queueAcceptDelay = value end,
+          disabled = function() return not QOL.SV().queueAccept end,
+          default = 3 },
 
         { type = "header", name = "Lock what I'm wearing" },
         { type = "description",
@@ -330,6 +358,7 @@ function QOL.InitSettings()
     }
     for _, option in ipairs(credits) do options[#options + 1] = option end
     QOL.CreditButtons(options)
+    options = Boxes(options)
     QOL.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysQualityOfLife_Settings", options)
 end

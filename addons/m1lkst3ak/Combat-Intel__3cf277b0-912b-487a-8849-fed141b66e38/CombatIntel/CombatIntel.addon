@@ -1,8 +1,8 @@
 ## Title: Combat Intel
 ## Description: Experimental DPS/HPS meter and local damage reconstruction from observed enemy health changes and ability timing.
 ## Author: Trash Man Enterprises
-## Version: 0.2.1
-## AddOnVersion: 201
+## Version: 0.2.6
+## AddOnVersion: 206
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: LibAddonMenu-2.0 LibRadialMenu LibGroupCombatStats LibSetDetection
 ## SavedVariables: CombatIntelSaved

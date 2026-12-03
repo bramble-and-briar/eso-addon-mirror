@@ -1,4 +1,5 @@
 -- Zera UI: font catalog, native font application, vertical nudge, and badge/counter fitting.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachFonts(A,UI)
     local ADDON=UI.addon
     local text=UI.text
@@ -113,11 +114,11 @@ function ZeraUI.AttachFonts(A,UI)
         local face=resolved and string.format("%s|%d|%s",resolved,roundedSize,strong and "thick-outline" or style)
         local known=type(prevalidated)=="string" and prevalidated or face and verified[face]
         if known and label.GetFont then
-            local ok,result=pcall(label.SetFont,label,face)
-            local valid=ok and result~=false and label:GetFont()==known
+            label:SetFont(face)
+            local valid=label:GetFont()==known
             if valid and not prevalidated and resolved:lower():sub(-5)==".slug" and not resolved:lower():find("^esoui/") and label.GetStringWidth then
-                local measured,width=pcall(label.GetStringWidth,label,"0123456789")
-                valid=measured and type(width)=="number" and width>0
+                local width=label:GetStringWidth("0123456789")
+                valid=type(width)=="number" and width>0
             end
             if valid then
                 label.vabFontGeneration=generation; label.vabFontPath=resolved; label.vabFontSize=size; label.vabFontStyle=style; label.vabFontOutline=compactOutline; label.vabAppliedFont=face
@@ -134,19 +135,19 @@ function ZeraUI.AttachFonts(A,UI)
         if strong then resolved=resolved or fallback end
         if resolved and (resolved~=fallback or strong) then
             local resolvedFace=face or string.format("%s|%d|thick-outline",fallback,roundedSize)
-            local ok,result=pcall(label.SetFont,label,resolvedFace)
+            label:SetFont(resolvedFace)
             local custom=resolved:lower():sub(-5)==".slug" and not resolved:lower():find("^esoui/")
             -- SetFont may silently retain the previous face, or yield zero glyph
             -- metrics. Test the resolved face without changing the visible text.
             local silentFailure=false
-            if ok and result~=false and custom then
+            if custom then
                 if label.GetFont and fallbackFace and label:GetFont()==fallbackFace then silentFailure=true end
                 if label.GetStringWidth then
-                    local measured,width=pcall(label.GetStringWidth,label,"0123456789")
-                    if not measured or type(width)~="number" or width<=0 then silentFailure=true end
+                    local width=label:GetStringWidth("0123456789")
+                    if type(width)~="number" or width<=0 then silentFailure=true end
                 end
             end
-            if not ok or result==false or silentFailure then
+            if silentFailure then
                 if not strong then label:SetFont(appliedFace); label.vabAppliedFont=appliedFace; setLabelNudge(label,0); return false end
                 appliedFace=string.format("%s|%d|thick-outline",fallback,roundedSize); label:SetFont(appliedFace)
                 resolved=nil
@@ -191,8 +192,8 @@ function ZeraUI.AttachFonts(A,UI)
     local MEASURE_CACHE_LIMIT=512
     local function rawProbeWidth(probe,value)
         probe:SetText(value)
-        local ok,width=pcall(probe.GetTextWidth,probe)
-        if ok and type(width)=="number" and width>0 then return width end
+        local width=probe:GetTextWidth()
+        if type(width)=="number" and width>0 then return width end
         return nil
     end
 
@@ -213,8 +214,8 @@ function ZeraUI.AttachFonts(A,UI)
                 if cached~=nil then return cached end
             end
             if probe.vabLastMeasureFont~=fontSpec then
-                local ok,res=pcall(probe.SetFont,probe,fontSpec)
-                if ok and res~=false then probe.vabLastMeasureFont=fontSpec end
+                probe:SetFont(fontSpec)
+                probe.vabLastMeasureFont=fontSpec
             end
             if probe.vabLastMeasureFont==fontSpec then
                 local width=rawProbeWidth(probe,value)
@@ -230,8 +231,8 @@ function ZeraUI.AttachFonts(A,UI)
             end
         end
         if label and label.GetStringWidth then
-            local ok,width=pcall(label.GetStringWidth,label,value)
-            if ok and type(width)=="number" then return width end
+            local width=label:GetStringWidth(value)
+            if type(width)=="number" then return width end
         end
         return 0
     end
@@ -326,12 +327,12 @@ function ZeraUI.AttachFonts(A,UI)
         local function probeWidth(glyphText)
             if probe.SetText and probe.GetTextWidth then
                 probe:SetText(glyphText)
-                local ok,w=pcall(probe.GetTextWidth,probe)
-                if ok and type(w)=="number" and w>0 then return w end
+                local w=probe:GetTextWidth()
+                if type(w)=="number" and w>0 then return w end
             end
             if probe.GetStringWidth then
-                local ok,w=pcall(probe.GetStringWidth,probe,glyphText)
-                if ok and type(w)=="number" then return w end
+                local w=probe:GetStringWidth(glyphText)
+                if type(w)=="number" then return w end
             end
             return 0
         end

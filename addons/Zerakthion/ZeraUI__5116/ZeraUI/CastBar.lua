@@ -1,4 +1,5 @@
 -- Zera UI: native event-driven cast bar / GCD / channel lifecycle and rendering.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachCastBar(A,UI)
     local CAST_TRACK=UI.castTrack
     local setText,paint=UI.setText,UI.paint

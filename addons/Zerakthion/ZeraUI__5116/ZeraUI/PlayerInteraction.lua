@@ -1,6 +1,7 @@
 -- Move only the existing player-to-player prompt and instance kick warning.
 -- Uses native ZO_Anchor and GetScreenRect while keeping an independent editor
 -- proxy and yielding cleanly if HUD_MANAGER already owns the native control.
+local ZeraUI = ZeraUI
 local translate=ZeraUI.Translate
 function ZeraUI.AttachPlayerInteraction(A,UI)
     local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and translate(text) or text end
@@ -267,20 +268,24 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
         else
             if not interactState.hooked and type(INTERACTION)=="table" and type(SecurePostHook)=="function" then
                 interactState.hooked=true
-                pcall(SecurePostHook,INTERACTION,"AnchorBottomBG",function()
-                    if not interactState.applied then return end
-                    local cur=A.settings
-                    local cx,cy=cur.interactWindowX or 0,cur.interactWindowY or 0
-                    if cur.enabled and (cx~=0 or cy~=0) and not (IsInGamepadPreferredMode and IsInGamepadPreferredMode()) then
-                        applyInteractBottomBg(_G.ZO_InteractWindow,A:UIUnits(cx),A:UIUnits(cy))
-                    end
-                end)
-                pcall(SecurePostHook,INTERACTION,"OnScreenResized",function()
-                    if interactState.applied then
-                        interactState.lastW,interactState.lastH=nil,nil
-                        syncInteractWindow(A)
-                    end
-                end)
+                if type(INTERACTION.AnchorBottomBG)=="function" then
+                    SecurePostHook(INTERACTION,"AnchorBottomBG",function()
+                        if not interactState.applied then return end
+                        local cur=A.settings
+                        local cx,cy=cur.interactWindowX or 0,cur.interactWindowY or 0
+                        if cur.enabled and (cx~=0 or cy~=0) and not (IsInGamepadPreferredMode and IsInGamepadPreferredMode()) then
+                            applyInteractBottomBg(_G.ZO_InteractWindow,A:UIUnits(cx),A:UIUnits(cy))
+                        end
+                    end)
+                end
+                if type(INTERACTION.OnScreenResized)=="function" then
+                    SecurePostHook(INTERACTION,"OnScreenResized",function()
+                        if interactState.applied then
+                            interactState.lastW,interactState.lastH=nil,nil
+                            syncInteractWindow(A)
+                        end
+                    end)
+                end
             end
             local dx,dy=self:UIUnits(x),self:UIUnits(y)
             local uiW,uiH

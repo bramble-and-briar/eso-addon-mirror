@@ -98,6 +98,7 @@ The gear on the summary or the copy window, Settings > Addons > Fury's Inventory
 or `/ledgersettings`: open the summary, copy window separator (tab or comma), open the copy window, rescan now,
 Prepare the Excel file, Keep the Excel file ready, Get the Windows tools, and **Show what I own on item tooltips**
 (starts turned off): one line on item tooltips such as "You own 412: Bank 200, Craft Bag 212".
+Each feature sits in its own box: click a box to open it.
 
 ## Commands
 

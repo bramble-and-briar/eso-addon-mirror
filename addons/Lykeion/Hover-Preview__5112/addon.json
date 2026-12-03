@@ -1,6 +1,6 @@
 {
   "archive_format": "zip",
-  "archive_path": "addons/Lykeion/Collectible-Hover-Preview__5112",
+  "archive_path": "addons/Lykeion/Hover-Preview__5112",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
   "archived": true,
   "author": "Lykeion",
@@ -15,22 +15,22 @@
   "content_id": "esoui:5112",
   "deleted": false,
   "directories": [
-    "CollectiblesHoverPreview"
+    "HoverPreview"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5112/",
-  "fingerprint": "51853c631a5cc778a81051722412d20e95d153ed9742c325594e0b53c64c70ef",
+  "fingerprint": "4e7bf8c5c223d44a4e3184131699ad78fcf5b8c8578362ebf5c870d796d0a0eb",
   "images": [],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "5112",
-  "source_url": "https://www.esoui.com/downloads/info5112-CollectibleHoverPreview.html",
+  "source_url": "https://www.esoui.com/downloads/info5112-HoverPreview.html",
   "stats": {
-    "downloads": 11,
+    "downloads": 40,
     "favorites": 2,
-    "monthly_downloads": 5
+    "monthly_downloads": 37
   },
-  "title": "Collectible Hover Preview",
-  "updated_at": 1795654750000,
-  "version": "1.1"
+  "title": "Hover Preview",
+  "updated_at": 1796251535000,
+  "version": "1.2"
 }

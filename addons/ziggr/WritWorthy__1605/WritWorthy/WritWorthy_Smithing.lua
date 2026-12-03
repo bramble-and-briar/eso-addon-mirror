@@ -789,7 +789,7 @@ function Smithing.Discover()
     end
   end
   WritWorthy.savedVariables.discover.writ4_smithing_set_bonus = set
-  d("WritWorthy: discovered set_ct:" .. tostring(set_ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered set_ct:%s", tostring(set_ct))
 
   -- Scan requested item id aka writ1
   -- (not ZOS itemId)
@@ -811,7 +811,7 @@ function Smithing.Discover()
     end
   end
   WritWorthy.savedVariables.discover.writ4_smithing_item = item
-  d("WritWorthy: discovered item_ct:" .. tostring(item_ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered item_ct:%s", tostring(item_ct))
 
   -- scan writ2: material
   -- We only use CP150 mats, so
@@ -830,7 +830,7 @@ function Smithing.Discover()
     end
   end
   WritWorthy.savedVariables.discover.writ2_smithing_mat = mat
-  d("WritWorthy: discovered mat_ct:" .. tostring(mat_ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered mat_ct:%s", tostring(mat_ct))
 
   -- writ5: trait
   local trait = {}
@@ -847,7 +847,7 @@ function Smithing.Discover()
     end
   end
   WritWorthy.savedVariables.discover.writ5_smithing_trait = trait
-  d("WritWorthy: discovered trait_ct:" .. tostring(trait_ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered trait_ct:%s", tostring(trait_ct))
 
   -- writ6: motif
   local motif = {}
@@ -864,7 +864,7 @@ function Smithing.Discover()
     end
   end
   WritWorthy.savedVariables.discover.writ6_smithing_motif = motif
-  d("WritWorthy: discovered motif_ct:" .. tostring(motif_ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered motif_ct:%s", tostring(motif_ct))
 
   local skill_line = {}
   local skill_line_ct = GetNumSkillLines(SKILL_TYPE_TRADESKILL)
@@ -902,7 +902,7 @@ function Smithing.Discover()
     end
   end
   WritWorthy.savedVariables.discover.skill_line = skill_line
-  d("WritWorthy: discovered ability_ct:" .. tostring(total_ability_ct))
+  WritWorthy.AddSystemMessage("WritWorthy: discovered ability_ct:%s", tostring(total_ability_ct))
 end
 
 -- Parser ====================================================================
@@ -944,7 +944,11 @@ function Parser:GetSetBonus(set_id)
   end
   -- Force set name to I18N name, in case user
   -- wants EN names on a DE client.
-  r.name = LibSets.GetSetName(set_id, WritWorthy.savedVariables.lang) or r.name
+  -- LibSets() is nil until set scanning has finished.
+  local lib_sets = WritWorthy.LibSets()
+  if lib_sets and lib_sets.GetSetName then
+    r.name = lib_sets.GetSetName(set_id, WritWorthy.savedVariables.lang) or r.name
+  end
 
   -- Remember the set_id because it's helpful elsewhere.
   if not r.set_id then

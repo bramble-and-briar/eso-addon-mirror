@@ -209,6 +209,8 @@ local function ClearWaits()
     EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "Timeout")
     EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "Later")
     EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "Pause")
+    EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "WaitFor")
+    EVENT_MANAGER:UnregisterForEvent(Shared.EVENT_NAME .. "WaitFor", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 end
 
 local function Later(ms, callback)
@@ -415,6 +417,10 @@ local function AfterSkills()
     if not state then return end
     BuySkills(state.targets, state.report)
     SetBars(state.build, state.report)
+    if not state.skillRespecDone then
+        Later(Shared.QUICK_MS, function() if Shared.loading then RunAttributes() end end)
+        return
+    end
     Later(Shared.STEP_MS, function()
         if not Shared.loading then return end
         EndRespec(INTERACTION_SKILL_RESPEC)
@@ -480,7 +486,7 @@ local function RunSkillsNow()
     if not NeedsSkillRespec(state.build, targets) then
         if SkillsMatch(targets) then
             SetBars(state.build, state.report)
-            Later(Shared.STEP_MS, function() if Shared.loading then RunAttributes() end end)
+            RunAttributes()
         else
             AfterSkills()
         end
@@ -577,7 +583,7 @@ local function RunAttributesNow()
     if not state then return end
     local build = state.build
     if AttributesMatch(build) then
-        AfterAttributes()
+        RunChampion()
         return
     end
 
@@ -589,7 +595,7 @@ local function RunAttributesNow()
             adds[i] = zo_max(0, targets[attribute] - (GetAttributeSpentPoints(attribute) or 0))
         end
         if adds[1] + adds[2] + adds[3] > 0 then PurchaseAttributes(adds[1], adds[2], adds[3]) end
-        Later(Shared.STEP_MS, AfterAttributes)
+        Later(Shared.QUICK_MS, function() if Shared.loading then RunChampion() end end)
         return
     end
 
@@ -664,7 +670,10 @@ local RunGear
 local function ChampionDone()
     EVENT_MANAGER:UnregisterForEvent(Shared.EVENT_NAME .. "ChampionResult", EVENT_CHAMPION_PURCHASE_RESULT)
     EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "Timeout")
-    Later(Shared.STEP_MS, function() if Shared.loading then RunGear() end end)
+    local state = Shared.loading
+    if not state then return end
+    state.championPending = nil
+    if not state.gearStarted then RunGear() end
 end
 
 local function RunChampionNow()
@@ -723,12 +732,6 @@ local function RunChampionNow()
 
     EVENT_MANAGER:RegisterForEvent(Shared.EVENT_NAME .. "ChampionResult", EVENT_CHAMPION_PURCHASE_RESULT, function(_, result)
         if not Shared.loading then return end
-        if result == CHAMPION_PURCHASE_IN_COMBAT then
-            EVENT_MANAGER:UnregisterForEvent(Shared.EVENT_NAME .. "ChampionResult", EVENT_CHAMPION_PURCHASE_RESULT)
-            EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "Timeout")
-            Later(Shared.RETRY_MS, function() if Shared.loading then RunChampion() end end)
-            return
-        end
         if result ~= CHAMPION_PURCHASE_SUCCESS then
             report.championError = GetString("SI_CHAMPIONPURCHASERESULT", result)
         end
@@ -739,7 +742,9 @@ local function RunChampionNow()
         report.championError = "the game didn't answer"
         ChampionDone()
     end)
+    state.championPending = true
     SendChampionPurchaseRequest()
+    RunGear()
 end
 
 --------------------------------------------------
@@ -887,12 +892,22 @@ local function GearActions(build, report)
     for _, slot in ipairs(GEAR_EQUIP_ORDER) do
         local item = gear[slot]
         if item and item.link and not SlotLocked(slot) and not SlotMatches(slot, item) then
-            if WEAPON_SLOT_SET[slot] then changesWeapons = true end
-            local wait = 0
-            if mythicOff and IsMythic(item.link) then wait = Shared.GEAR_WAIT.mythic end
-            local bagId = FindById(item.id)
-            if bagId == BAG_WORN and WEAPON_SLOT_SET[slot] then wait = zo_max(wait, Shared.GEAR_WAIT.swap) end
-            actions[#actions + 1] = { wait = wait, run = function() Equip(slot, item, report) end }
+            local bagId, bagSlot = FindById(item.id)
+            if WEAPON_SLOT_SET[slot] and bagId ~= BAG_WORN then changesWeapons = true end
+            local action = { run = function() Equip(slot, item, report) end }
+            if mythicOff and IsMythic(item.link) then
+                action.waitUntil = function()
+                    for _, other in ipairs(GEAR_EQUIP_ORDER) do
+                        local worn = GetItemLink(BAG_WORN, other)
+                        if worn ~= "" and IsMythic(worn) and WornId(other) ~= item.id then return false end
+                    end
+                    return true
+                end
+            end
+            if slot == EQUIP_SLOT_BACKUP_MAIN and bagId == BAG_WORN and bagSlot == EQUIP_SLOT_MAIN_HAND then
+                action.wait = Shared.GEAR_WAIT.swap
+            end
+            actions[#actions + 1] = action
         end
     end
     return actions, changesWeapons
@@ -907,6 +922,36 @@ local function GearFailures(build, report)
         end
     end
     return failed
+end
+
+local function WaitFor(check, limit, done)
+    local name = Shared.EVENT_NAME .. "WaitFor"
+    local started = GetFrameTimeMilliseconds()
+    local function Stop(ok)
+        EVENT_MANAGER:UnregisterForUpdate(name)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        done(ok)
+    end
+    if check() then
+        done(true)
+        return
+    end
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+        if Shared.loading and check() then Stop(true) end
+    end)
+    EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    EVENT_MANAGER:RegisterForUpdate(name, Shared.CONFIRM_POLL_MS, function()
+        if not Shared.loading then
+            EVENT_MANAGER:UnregisterForUpdate(name)
+            EVENT_MANAGER:UnregisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+            return
+        end
+        if check() then
+            Stop(true)
+        elseif GetFrameTimeMilliseconds() - started >= limit then
+            Stop(false)
+        end
+    end)
 end
 
 local RunQuickslots
@@ -924,7 +969,9 @@ local function RunActions(actions, index, done)
         Later(Shared.GEAR_STEP_MS, function() RunActions(actions, index + 1, done) end)
     end
     local function Go()
-        if (action.wait or 0) > 0 then
+        if action.waitUntil then
+            WaitFor(action.waitUntil, Shared.GEAR_WAIT.mythic, function() if Shared.loading then Step() end end)
+        elseif (action.wait or 0) > 0 then
             Later(action.wait, Step)
         else
             Step()
@@ -947,11 +994,14 @@ local function GearPass(attempt)
         RunQuickslots()
         return
     end
+    local function Confirmed()
+        return GearFailures(build, report) == 0
+    end
     local function Start()
         RunActions(actions, 1, function()
-            Later(Shared.STEP_MS, function()
+            WaitFor(Confirmed, Shared.CONFIRM_MS, function(ok)
                 if not Shared.loading then return end
-                if attempt < 2 and GearFailures(build, report) > 0 then
+                if not ok and attempt < 2 then
                     GearPass(attempt + 1)
                 else
                     report.gearFailed = GearFailures(build, report)
@@ -962,7 +1012,7 @@ local function GearPass(attempt)
     end
     if changesWeapons and ArePlayerWeaponsSheathed and not ArePlayerWeaponsSheathed() and TogglePlayerWield then
         TogglePlayerWield()
-        Later(800, Start)
+        WaitFor(ArePlayerWeaponsSheathed, Shared.SHEATHE_LIMIT_MS, function() if Shared.loading then Start() end end)
     else
         Start()
     end
@@ -970,7 +1020,8 @@ end
 
 local function RunGearNow()
     local state = Shared.loading
-    if not state then return end
+    if not state or state.gearStarted then return end
+    state.gearStarted = true
     if type(state.build.gear) ~= "table" then
         RunQuickslots()
         return
@@ -1024,7 +1075,17 @@ local function RunQuickslotsNow()
             if not ok then report.quickFailed = report.quickFailed + 1 end
         end
     end
-    Later(Shared.STEP_MS, Finish)
+    local waited = 0
+    local function FinishWhenReady()
+        local current = Shared.loading
+        if current and current.championPending and waited < Shared.RESULT_WAIT_MS then
+            waited = waited + Shared.QUICK_MS
+            Later(Shared.QUICK_MS, FinishWhenReady)
+            return
+        end
+        Finish()
+    end
+    Later(Shared.QUICK_MS, FinishWhenReady)
 end
 
 --------------------------------------------------
@@ -1039,10 +1100,13 @@ RunQuickslots = function() WhenFree(RunQuickslotsNow) end
 --------------------------------------------------
 -- Loading
 --------------------------------------------------
-local function BlockReason()
+local function BlockReason(build)
     if IsUnitInCombat("player") then return "You can't load a build in combat." end
     if IsUnitDead("player") then return "You can't load a build while dead." end
-    if IsRaidInProgress and IsRaidInProgress() then return "You can't load a build during a trial or arena run." end
+    if IsRaidInProgress and IsRaidInProgress()
+        and (NeedsSkillRespec(build, (TargetMap(build))) or NeedsAttributeRespec(build)) then
+        return "This build needs a skill or attribute respec, and that can't be done during a trial or arena run."
+    end
     if IsCurrentCampaignVengeanceRuleset and IsCurrentCampaignVengeanceRuleset() then
         return "You can't load a build in a Vengeance campaign."
     end
@@ -1052,6 +1116,7 @@ end
 local function LoadingLine(build)
     local skillRespec = NeedsSkillRespec(build, (TargetMap(build)))
     local attributeRespec = NeedsAttributeRespec(build)
+    if not skillRespec and not attributeRespec then return end
     local wait = (skillRespec and attributeRespec) and "up to 30 seconds" or "a few seconds"
     Shared.Say("Loading |c" .. Shared.NAME_COLOR .. build.name .. "|r. This can take " .. wait .. ".")
 end
@@ -1065,7 +1130,7 @@ local function Begin(build)
         goldBefore = GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) or 0,
     }
     CloseMenus()
-    Later(300, function() if Shared.loading then Builds:RunSkills() end end)
+    Later(Shared.QUICK_MS, function() if Shared.loading then Builds:RunSkills() end end)
 end
 
 
@@ -1075,7 +1140,7 @@ function Builds:Load(build)
         Shared.Say("Already loading a build.")
         return
     end
-    local reason = BlockReason()
+    local reason = BlockReason(build)
     if reason then
         Shared.Say(reason)
         return
@@ -1106,10 +1171,11 @@ function Builds:Overwrite(build)
     local index = Shared.IndexOf(build)
     if not index then return end
     local fresh = Shared.Snapshot(build.name)
-    local radialKey = build.key
+    local radialKey, number = build.key, build.num
     for key in pairs(build) do build[key] = nil end
     for key, value in pairs(fresh) do build[key] = value end
     build.key = radialKey
+    build.num = number
     Shared.CV().lastBuild = build.name
     Shared.Say("Saved |c" .. Shared.NAME_COLOR .. build.name .. "|r.")
     Shared.RefreshPanel()

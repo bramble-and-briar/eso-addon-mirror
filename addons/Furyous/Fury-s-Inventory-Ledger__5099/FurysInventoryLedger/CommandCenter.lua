@@ -52,7 +52,7 @@ CC:RegisterTile({
         return string.format("Space low: bag %d free, bank %d free", bagFree, bankFree)
     end,
     tip = function()
-        return string.format("This character's bag and your bank, when either has %d free slots or fewer (change the number in this addon's settings). Click to open the summary.", LowLimit())
+        return string.format("This character's bag and your bank, when either has %d free slots or fewer (change the number in Inventory Ledger settings > Fury's Command Center). Click to open the summary.", LowLimit())
     end,
     open = function() FIL.OpenSummary() end,
 })
@@ -116,7 +116,7 @@ CC:RegisterTile({
     end,
     tip = function()
         local low, watched = LowMaterials()
-        if watched == 0 then return "Craft bag materials you want to keep stocked. Add them in this addon's settings, one per line, like: Dreugh Wax = 20" end
+        if watched == 0 then return "Craft bag materials you want to keep stocked. Add them in Inventory Ledger settings > Fury's Command Center, one per line, like: Dreugh Wax = 20" end
         if #low == 0 then return "Every material on your watch list is at or above its amount." end
         local lines = { "Below the amount on your watch list (bag, bank and craft bag together):" }
         for i, row in ipairs(low) do
@@ -256,7 +256,7 @@ CC:RegisterTile({
 -- The settings for these tiles, on this addon's settings page (only with the Command Center).
 ------------------------------------------------------------------------------
 function FIL.CommandCenterOptions(options)
-    options[#options + 1] = { type = "header", name = "Fury's Command Center" }
+    options[#options + 1] = { type = "header", name = "Fury's Command Center", tip = "This addon's tiles on the Command Center." }
     options[#options + 1] = { type = "description",
         text = "This addon's tiles on the Command Center: bag or bank space low, materials running low, gold on all characters, and listings ending soon. Turn each one on or off in the Command Center's settings (/fury settings)." }
     options[#options + 1] = { type = "slider", name = "Space is low at this many free slots",

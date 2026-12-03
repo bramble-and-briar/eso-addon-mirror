@@ -1,105 +1,134 @@
-﻿local ADK = AntiDK2
+--[[---------------------------------------------------------------------------
+    AntiDK2 - Corrosive Armor
+
+      ┌────────────────────────────────────┐
+      │ [ic] CORROSIVE ARMOR      IN RANGE │  labels
+      │ 0:07                          3/s  │  time in cloud · tick rate
+      │ 8.4k taken · 14 ticks · next 1.2k  │  meta
+      ├━━━━━━━━━━━━━━━━━━──────────────────┤  2px until it clears
+      └────────────────────────────────────┘
+
+    "next" is LibFights' estimate of the next tick against your current
+    resistances (Models.PredictIncomingHit).
+-----------------------------------------------------------------------------]]
+
+local ADK = AntiDK2
+local Kit = ADK.UI.Kit
 local M   = {}
 ADK.UI.Corrosive = M
 
-local PANEL_W   = 480
-local PANEL_H   = 130
-local MAX_MULT  = 4      -- highest "xN" multiplier shown
-local WIN       = ADK.WINDOWS.corrosive
+local C     = ADK.COLORS
+local IDS   = ADK.IDS
+local PAD   = Kit.PAD
+local WIDTH = 300
 
-local panel, titleLbl, statusLbl, timerLbl, stackLbl
-local fadeHandle = nil
+local win, card, icon, title, status, timer, rate, rateUnit, meta, bar
+local critUntil, shown = 0, false
 
-local function SavePos()
-    local sv = ADK.savedVars
-    sv[WIN.x] = panel:GetLeft() + panel:GetWidth()  / 2 - GuiRoot:GetWidth()  / 2
-    sv[WIN.y] = panel:GetTop()  + panel:GetHeight() / 2 - GuiRoot:GetHeight() / 2
+local function Size() return ADK.PresetSize("corrosive", ADK.Get("corrosiveFontPreset")) end
+local function Height() return Size() + 66 end
+
+local function Layout()
+    card:SetDimensions(WIDTH, Height())
+    win:SetDimensions(WIDTH, Height())
+    timer:SetFont(ADK.Font(Size(), "display"))
+    rate:SetFont(ADK.Font(Size(), "display"))
 end
 
-local function CurrentFont()
-    return ADK.PresetFont(WIN.fontGroup, ADK.Get(WIN.font))
+local function SetStatus(crit)
+    status:SetText(crit and "CRITICAL" or "IN RANGE")
+    status:SetColor(ADK.RGB(crit and C.DANGER or C.WARN))
+end
+
+local function Meta(state)
+    local dot = ADK.Colorize(C.FAINT, "  ·  ")
+    local parts = { ADK.Short(state.damage) .. " taken", state.ticks .. " ticks" }
+    local avg = ADK.Feed.PredictIncoming(IDS.CORROSIVE_ARMOR, DAMAGE_TYPE_POISON)
+    if avg and avg > 0 then parts[#parts + 1] = "next " .. ADK.Short(avg) end
+    if state.source then parts[#parts + 1] = state.source end
+    meta:SetText(table.concat(parts, dot))
+end
+
+local function Tick(now)
+    if not shown then return false end
+    local st   = ADK.Trackers.corrosive
+    local fade = (tonumber(ADK.Get("corrosiveFadeDelay")) or 2.5) * 1000
+    local since = now - st.lastTick
+    timer:SetText(ADK.Clock(now - st.start))
+    rate:SetText(tostring(ADK.Trackers.CorrosiveRate()))
+    bar:SetValue(1 - since / fade)
+    if critUntil > 0 and now > critUntil then critUntil = 0; SetStatus(false) end
+    if since >= fade then M.Hide(); return false end
+end
+
+function M.OnTick(state)
+    if not card then return end
+    if not shown then
+        shown = true
+        Layout()
+        Kit.FadeIn(card, 120)
+    end
+    if state.crit then critUntil = ADK.Now() + 650; SetStatus(true)
+    elseif critUntil == 0 then SetStatus(false) end
+    Meta(state)
+    Kit.Ticker("corrosive", Tick)
+end
+
+function M.Hide(instant)
+    if not card or not shown then return end
+    shown = false
+    ADK.Trackers.EndCorrosive()
+    Kit.StopTicker("corrosive")
+    if instant then Kit.StopFade(card); card:SetHidden(true) else Kit.FadeOut(card, 220) end
+end
+
+function M.ApplyFont() if card then Layout() end end
+
+function M.Test()
+    local st, now = ADK.Trackers.corrosive, ADK.Now()
+    st.active, st.start, st.lastTick = true, now - 7000, now
+    st.ticks, st.damage, st.crit, st.source = 14, 8420, false, "Scalebreaker Vex"
+    st.window = { now - 600, now - 300, now }
+    M.OnTick(st)
 end
 
 function M.Init()
-    local c = ADK.COLORS
+    win  = Kit.Window("corrosive", WIDTH, Height())
+    card = Kit.Surface(win, WIDTH, Height())
+    card:SetAnchor(CENTER, win, CENTER, 0, 0)
+    card:SetHidden(true)
 
-    panel = WINDOW_MANAGER:CreateTopLevelWindow(WIN.control)
-    panel:SetDimensions(PANEL_W, PANEL_H)
-    panel:SetAnchor(WIN.anchor, GuiRoot, WIN.anchor, ADK.Get(WIN.x), ADK.Get(WIN.y))
-    panel:SetMovable(true)
-    panel:SetMouseEnabled(true)
-    panel:SetClampedToScreen(true)
-    panel:SetHidden(true)
-    panel:SetScale(ADK.Get(WIN.scale))
-    panel:SetHandler("OnMoveStop", SavePos)
+    icon = Kit.Icon(card, 16)
+    icon:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, PAD)
+    icon:SetIcon(ADK.Data.Icon(IDS.CORROSIVE_ARMOR))
 
-    -- No backdrop - pure text
+    title = Kit.Label(card, 11, "bold", C.MUTED)
+    title:SetAnchor(LEFT, icon, RIGHT, 8, 0)
+    title:SetText("CORROSIVE ARMOR")
 
-    -- Title: "CORROSIVE ARMOR"
-    titleLbl = ADK.UI.MakeLabel("AntiDK2CorrosiveTitle", panel, CurrentFont(), c.CORROSIVE)
-    titleLbl:SetText("CORROSIVE ARMOR")
-    titleLbl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    titleLbl:SetAnchor(TOP, panel, TOP, 0, 0)
+    status = Kit.Label(card, 11, "bold", C.WARN, TEXT_ALIGN_RIGHT)
+    status:SetAnchor(RIGHT, card, TOPRIGHT, -PAD, PAD + 8)
+    SetStatus(false)
 
-    -- Status: "IN RANGE" / "CRITICAL HIT"
-    statusLbl = ADK.UI.MakeLabel("AntiDK2CorrosiveStatus", panel, ADK.Font(26), c.WARN)
-    statusLbl:SetText("IN RANGE")
-    statusLbl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    statusLbl:SetAnchor(TOP, titleLbl, BOTTOM, 0, 2)
+    timer = Kit.Label(card, Size(), "display", C.TEXT)
+    timer:SetAnchor(TOPLEFT, icon, BOTTOMLEFT, -1, 2)
+    timer:SetText("0:00")
 
-    -- Bottom-left: elapsed timer
-    timerLbl = ADK.UI.MakeLabel("AntiDK2CorrosiveTimer", panel, ADK.Font(22), c.WHITE)
-    timerLbl:SetText("0:00")
-    timerLbl:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-    timerLbl:SetAnchor(BOTTOMLEFT, panel, BOTTOMLEFT, 0, 0)
+    -- same top line as the timer, right-aligned against the padding
+    rate = Kit.Label(card, Size(), "display", C.CORROSIVE, TEXT_ALIGN_RIGHT)
+    rate:SetAnchor(TOPRIGHT, card, TOPRIGHT, -PAD - 16, PAD + 16 + 2)
+    rate:SetText("0")
 
-    -- Bottom-right: x2 / x3 multiplier
-    stackLbl = ADK.UI.MakeLabel("AntiDK2CorrosiveStack", panel, CurrentFont(), c.PINK)
-    stackLbl:SetText("")
-    stackLbl:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    stackLbl:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, 0, 0)
+    rateUnit = Kit.Label(card, 12, "medium", C.MUTED)
+    rateUnit:SetAnchor(BOTTOMLEFT, rate, BOTTOMRIGHT, 2, -5)
+    rateUnit:SetText("/s")
+
+    meta = Kit.Label(card, 12, "medium", C.MUTED)
+    meta:SetAnchor(BOTTOMLEFT, card, BOTTOMLEFT, PAD, -PAD + 2)
+    meta:SetWidth(WIDTH - 2 * PAD)
+    meta:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+
+    bar = Kit.Bar(card, WIDTH - 2, 2, C.CORROSIVE)
+    bar:SetAnchor(BOTTOMLEFT, card, BOTTOMLEFT, 1, -1)
+    bar:ShowTrack(false)
 end
-
---- Apply a font string to the labels that follow the user's font preset.
-function M.ApplyFont(font)
-    if titleLbl then titleLbl:SetFont(font) end
-    if stackLbl then stackLbl:SetFont(font) end
-end
-
-function M.Show(hitCount, isCrit)
-    fadeHandle = ADK.CancelTimer(fadeHandle)
-
-    local c = ADK.COLORS
-    if hitCount and hitCount > 0 then
-        stackLbl:SetText(ADK.Colorize(c.PINK, "x" .. math.min(hitCount, MAX_MULT)))
-    else
-        stackLbl:SetText("")
-    end
-
-    if isCrit then
-        statusLbl:SetText(ADK.Colorize(c.DANGER, "CRITICAL HIT"))
-        statusLbl:SetColor(ADK.RGB(c.DANGER))
-    else
-        statusLbl:SetText("IN RANGE")
-        statusLbl:SetColor(ADK.RGB(c.WARN))
-    end
-
-    panel:SetHidden(false)
-
-    fadeHandle = zo_callLater(function()
-        fadeHandle = nil
-        M.Hide()
-    end, math.max(ADK.Get("corrosiveFadeDelay") * 1000, 1000))
-end
-
-function M.UpdateTimer(formatted)
-    if timerLbl then timerLbl:SetText(formatted) end
-end
-
-function M.Hide()
-    panel:SetHidden(true)
-    if timerLbl then timerLbl:SetText("0:00") end
-    if stackLbl then stackLbl:SetText("") end
-end
-
-function M.GetPanel() return panel end

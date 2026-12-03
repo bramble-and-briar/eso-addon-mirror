@@ -2,6 +2,10 @@
 -- 英語の既定値が使用されます。
 
 local strings = {
+    SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS = "スピードラン記録の詳細",
+    SI_DUNGEON_SCORES_RACE_RECORD_DETAILS = "Race to the Bottom 記録の詳細",
+    SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS = "(<<1>> 件の記録)",
+    SI_DUNGEON_SCORES_NO_LOCAL_RECORDS = "このカテゴリーにはまだ個人記録がありません。",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_DELIVERED = "公開: サーバーが受理（前回のUI読み込み時）",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_REJECTED = "公開: 拒否。このチーム名は別のメンバー構成が使用中（前回のUI読み込み時）",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_RETRYING = "公開: 送信失敗。コンパニオンが再試行します（前回のUI読み込み時）",
@@ -67,8 +71,8 @@ local strings = {
     SI_DUNGEON_SCORES_SETTINGS_RESET_HUD_TOOLTIP = "スコア HUD を右上の既定位置に戻します。",
 
     SI_DUNGEON_SCORES_TAB_HISTORY = "ラン履歴",
-    SI_DUNGEON_SCORES_TAB_BASEGAME = "ベースゲーム最高記録",
-    SI_DUNGEON_SCORES_TAB_DLC = "DLC 最高記録",
+    SI_DUNGEON_SCORES_TAB_BASEGAME = "ベースゲーム記録",
+    SI_DUNGEON_SCORES_TAB_DLC = "DLC 記録",
     SI_DUNGEON_SCORES_TAB_BETA = "ベータ",
     SI_DUNGEON_SCORES_CLOSE = "X",
     SI_DUNGEON_SCORES_PREVIOUS = "前へ",

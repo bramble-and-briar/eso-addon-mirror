@@ -4,6 +4,7 @@
 -- magicka and stamina bars are hidden and their power handler paused
 -- (AttributeCore); the small bars ESO hangs under them (mount stamina,
 -- werewolf, siege) are hung under these bars instead.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachCustomBars(A,UI)
     local core=ZeraUI.AttributeCore
     local WM=WINDOW_MANAGER

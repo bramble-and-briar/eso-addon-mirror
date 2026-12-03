@@ -1,0 +1,21 @@
+## Title: Easy Writs
+## Description: Daily crafting writ pickup, bank withdrawal, crafting and turn-in.
+## APIVersion: 101051
+## Version: 1.1.7
+## Author: |cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r
+## DependsOn: LibHarvensAddonSettings
+## SavedVariables: EasyWrits_SV
+
+; DISCLAIMER:
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls (R) and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+Crafting.lua
+MasterGear.lua
+MasterEnchanting.lua
+MasterAlchemy.lua
+MasterWrits.lua
+EasyWrits.lua

@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.25"
+GT.version = "1.34.33"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -303,7 +303,7 @@ function GT.RegisterSlashCommands()
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
                 GT.Util.Print("%s: alerts %s", GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and "|c5EE6A0on|r" or "|cFF6B86off|r")
             end
-            GT.Util.Print("Change this in /gtsettings under Guilds to get alerts from.")
+            GT.Util.Print("Change this in Guild Toolset settings > Guilds to get alerts from (/gtsettings).")
         elseif arg == "settings" then
             GT.Settings:Open()
         else

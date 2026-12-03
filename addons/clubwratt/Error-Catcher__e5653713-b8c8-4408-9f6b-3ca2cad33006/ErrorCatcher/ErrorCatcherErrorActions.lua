@@ -20,6 +20,10 @@ end
 
 ---@param errorText any
 local function Handle(errorText)
+    -- The game's notice that the add-ons' time in a frame ran out is taken whether or not a trace comes with
+    -- it; with one, the line below names what was running.
+    -- In a pcall of its own: a fault there leaves the error its line.
+    pcall(ErrorCatcher.FrameActions.OnNotice, errorText)
     local line = ErrorUtils.Describe(errorText, HookersOf)
     if not line then
         -- Text without a trace is a notice; the low memory warning is worth a memory reading.

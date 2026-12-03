@@ -98,13 +98,14 @@ function B.classNames(data)
  if not lib or type(lib.GetClassIdFromSkillLineId)~='function' then return nil end
  local classes={};local count=0
  for _,k in ipairs({'first','second','third'}) do
-  local id=data[k];if not num(id,1,1000000) then return nil end
-  local class=call(lib.GetClassIdFromSkillLineId,id)
-  local name=class and clean(call(GetClassName,GENDER_MALE or 1,class))
-  if not name or name=='' then return nil end
-  classes[name]=true;count=count+1
+  local id=data[k]
+  if num(id,1,1000000) then
+   local class=call(lib.GetClassIdFromSkillLineId,id)
+   local name=class and clean(call(GetClassName,GENDER_MALE or 1,class))
+   if name and name~='' then classes[name]=true;count=count+1 end
+  end
  end
- return count==3 and classes or nil
+ return count>0 and classes or nil
 end
 -- LibSetDetection public group-set snapshot. No guessing for incognito/absent data.
 function B.sets()
@@ -114,7 +115,8 @@ function B.sets()
  local out={}
  for id,tags in pairs(g) do if type(id)=='number' and id>1 and type(tags)=='table' then
   local name=clean(call(l.GetSetName,id,true));local f=name:find('relequen',1,true) and 'relequen' or (name:find('pillar of nirn',1,true) and 'nirn' or (name:find("z'en's redress",1,true) and 'zen'))
-  if f then out[f]=out[f] or {};for _,tag in ipairs(tags) do out[f][tag]=true end end
+  -- All exposed set names become optional fingerprints, in addition to the seed aliases.
+  for _,k in ipairs({name,f or name}) do if k~='' then out[k]=out[k] or {};for _,tag in ipairs(tags) do out[k][tag]=true end end end
  end end
  return out
 end

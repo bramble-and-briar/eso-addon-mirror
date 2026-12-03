@@ -384,6 +384,7 @@ function DS:Initialize()
     self:PurgeLegacyReferenceData()
     self:UpgradePendingStandardPublicationPayloads()
     self:InitializeScoreHistoryState()
+    self:InitializeLocalRecordState()
     self:InitializeRunIdentityState()
 
     Diagnostics:Initialize(self.saved)

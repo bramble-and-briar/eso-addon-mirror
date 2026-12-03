@@ -46,6 +46,7 @@ local MERGE_EVERY = 5 -- ticks between two looks for places that are one node
 local MERGE_RANGE_CM, MERGE_RANGE_PART = 200, 0.012
 local SOLVED_CM, GUESS_CM = 150, 300 -- how far off a worked out place may be, and a guess (and the middle's width more)
 local SHOW_SEEN = 3 -- sightings before a place is shown
+local SETTLED_SPOTS, SETTLED_CM = 3, 300 -- fits that agree, and the most it may be off by, before a place is drawn on its own
 local ARM_CM = 500 -- interaction distance; even the centre's angular error is small this close
 local STALE_MS, BLIP_MS, BLIP_SEEN = 60000, 15000, 4 -- a guess that is not seen again goes; a fleeting one sooner
 local OBS_MAX, OBS_STEP_CM = 12, 175 -- distances kept per place, and how far apart the spots are
@@ -982,8 +983,8 @@ local function Follow(self, q)
 		return
 	end
 	local i = self:NodeAt(q.recKind, q.recX, q.recY, q.recZ)
-	if not i or self.zone.fixed[i] then
-		q.recX = nil -- harvested or removed meanwhile
+	if not i or self.zone.fixed[i] or self.zone.got[i] then
+		q.recX = nil -- harvested or removed meanwhile, or found by the player: no estimate moves that
 		return
 	end
 	-- the height of a harvested one is better than any guess
@@ -1006,7 +1007,7 @@ local function Adopt(self, q)
 	local i, iD
 	for j = 1, zone.n do
 		local d = (zone.x[j] - q.x) ^ 2 + (zone.z[j] - q.z) ^ 2
-		if not zone.fixed[j] and zone.t[j] == q.kind and (abs(zone.y[j] - q.y) <= self.FLOOR_CM or (q.rangeFix and d < SAME_SPOT_CM ^ 2)) then
+		if not zone.fixed[j] and not zone.got[j] and zone.t[j] == q.kind and (abs(zone.y[j] - q.y) <= self.FLOOR_CM or (q.rangeFix and d < SAME_SPOT_CM ^ 2)) then
 			if not iD or d < iD then
 				i, iD = j, d
 			end
@@ -1033,7 +1034,7 @@ local function ClearGuesses(self, q)
 		return
 	end
 	for j = zone.n, 1, -1 do
-		if not zone.fixed[j] and zone.t[j] == q.kind and abs(zone.y[j] - q.recY) <= self.FLOOR_CM and not (abs(zone.x[j] - q.recX) < 10 and abs(zone.z[j] - q.recZ) < 10) then
+		if not zone.fixed[j] and not zone.got[j] and zone.t[j] == q.kind and abs(zone.y[j] - q.recY) <= self.FLOOR_CM and not (abs(zone.x[j] - q.recX) < 10 and abs(zone.z[j] - q.recZ) < 10) then
 			local ox, oz = zone.x[j] - q.x, zone.z[j] - q.z
 			if ox * ox + oz * oz <= NEIGHBOUR_CM * NEIGHBOUR_CM then
 				local claimed = false
@@ -1301,7 +1302,10 @@ local function Record(self, q)
 	if self.sv.liveRecord and not q.recorded and not q.doubt and q.kind ~= UNKNOWN and q.no >= RECORD_OBS and Sure(l, q) and self.zone.id == l.zone then
 		q.recorded = true
 		-- a place that is already known is the better one: only new ones are added
-		if not self:FindNode(q.kind, q.x, q.y, q.z) and self:AddNode(q.kind, q.x, q.y, q.z) then
+		self.guessing = true
+		local new = not self:FindNode(q.kind, q.x, q.y, q.z) and self:AddNode(q.kind, q.x, q.y, q.z)
+		self.guessing = nil
+		if new then
 			q.recX, q.recY, q.recZ, q.recKind, q.recOwn = q.x, q.y, q.z, q.kind, true
 			l.recorded = l.recorded + 1
 		end
@@ -1420,6 +1424,10 @@ local function Sight(self, name, cm, px, pz, x, y, z, now, side, rel, scale)
 		end
 		if not best.show and (best.solved or best.n >= SHOW_SEEN) then
 			best.show = true
+			self:LiveChanged()
+		end
+		if (A.LiveSettled(best) or false) ~= (best.settled or false) then
+			best.settled = A.LiveSettled(best)
 			self:LiveChanged()
 		end
 		if name and not best.name then
@@ -1543,7 +1551,7 @@ local function DropShadows(self, now)
 					if far2 <= SHADOW_CM * SHADOW_CM and level then
 						if q.recX and q.recOwn and self.zone.id == l.zone then
 							local k = self:NodeAt(q.recKind, q.recX, q.recY, q.recZ)
-							if k and not self.zone.fixed[k] and not (p.recX and abs(p.recX - q.recX) < 10 and abs(p.recZ - q.recZ) < 10 and abs(p.recY - q.recY) < 20) then
+							if k and not self.zone.fixed[k] and not self.zone.got[k] and not (p.recX and abs(p.recX - q.recX) < 10 and abs(p.recZ - q.recZ) < 10 and abs(p.recY - q.recY) < 20) then
 								self:RemoveNode(k)
 							end
 						end
@@ -2326,11 +2334,25 @@ function A:LiveKeep(q)
 	ClearGuesses(self, q)
 	Record(self, q)
 end
+-- Is a place worked out well enough to be drawn where nothing was found by the player? HarvestMap draws no estimate in the world
+-- at all and puts a sign on the map only after three estimates in a row agree within 3 m. Here: three fits in a row within a
+-- metre of each other, from three spots or more. Once taken it stays (Near.lua draws it where it was taken) until its readings
+-- are thrown away as those of two resources.
+function A.LiveSettled(q)
+	if q.obs then
+		if not q.firm and q.no >= SETTLED_SPOTS and q.sigma ~= nil and q.sigma <= SETTLED_CM and (q.steady or 0) >= SETTLED_SPOTS then
+			q.firm = true
+		end
+		return q.firm == true
+	end
+	return q.solved == true
+end
+
 -- It was written down as another kind than it is.
 function A:LiveUnwrite(q)
 	if q.recX and q.recOwn and q.recKind ~= q.kind and self.zone.id == self.live.zone then
 		local i = self:NodeAt(q.recKind, q.recX, q.recY, q.recZ)
-		if i and not self.zone.fixed[i] then
+		if i and not self.zone.fixed[i] and not self.zone.got[i] then
 			self:RemoveNode(i)
 		end
 		q.recX, q.recOwn, q.recorded = nil, nil, nil

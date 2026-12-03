@@ -60,6 +60,13 @@ local DEFAULTS = {
     trialTimerPosY              = -440,
     trialTimerBackground        = true,
     trialTimerBackgroundOpacity = 100,
+    trialTimerArchiveSize       = 30,
+    trialTimerArchiveStretch    = 100,
+    trialTimerArchivePosX       = 0,
+    trialTimerArchivePosY       = -440,
+    trialTimerSplit             = false,
+    trialTimerHideGameScore     = false,
+    trialTimerHideArchiveTracker = false,
 }
 DT:AddDefaults(DEFAULTS)
 
@@ -91,14 +98,22 @@ local RUN_EVENTS = {
     "EVENT_RAID_LEADERBOARD_PLAYER_DATA_CHANGED",
 }
 
-TT.preview = false
-TT.moving  = false
+TT.preview   = false
+TT.moving    = false
+TT.moveMode  = nil
+
+local HIDE_REASON = ME.name .. "_TrialTimer"
 
 local watching   = false
 local ticking    = false
 local lastText   = nil
 local run        = { final = false, duration = 0, score = 0, raidId = nil, best = nil }
 local archive    = { seenStart = nil }
+local appliedArchive  = nil
+local scoreHidden     = false
+local trackerHidden   = false
+local hooksDone       = false
+local endlessHud      = nil
 
 --------------------------------------------------
 -- Helpers
@@ -107,9 +122,8 @@ local function SV()
     return DT:Settings()
 end
 
-local function TextFont()
-    local sv = SV()
-    return string.format("%s|%d|soft-shadow-thick", sv.trialTimerFont, sv.trialTimerSize)
+local function TextFont(size)
+    return string.format("%s|%d|soft-shadow-thick", SV().trialTimerFont, size)
 end
 
 local function SampleFont()
@@ -141,6 +155,11 @@ local function Plural(count, word)
     return count .. " " .. word .. (count == 1 and "" or "s")
 end
 
+local function StagesAway(count)
+    if count == 1 then return "next" end
+    return "in " .. Plural(count, "stage")
+end
+
 local function NextBoss(info)
     local stage, cycle = info.stage or 1, info.cycle or 1
     if stage >= ARCHIVE.stages then
@@ -150,9 +169,9 @@ local function NextBoss(info)
     local toCycle = ARCHIVE.stages - stage
     local toArc = (ARCHIVE.cycles - cycle) * ARCHIVE.stages + toCycle
     if cycle >= ARCHIVE.cycles then
-        return "Arc Boss in " .. Plural(toCycle, "stage")
+        return "Arc Boss " .. StagesAway(toCycle)
     end
-    return "Cycle Boss in " .. Plural(toCycle, "stage") .. "  ·  Arc Boss in " .. Plural(toArc, "stage")
+    return "Cycle Boss " .. StagesAway(toCycle) .. "  ·  Arc Boss " .. StagesAway(toArc)
 end
 
 local function ArchiveText(info, size)
@@ -197,6 +216,10 @@ local function BuildText(info, size)
 end
 
 local function PreviewInfo()
+    if TT.moving then
+        if TT.moveMode == "archive" then return ARCHIVE.preview end
+        return PREVIEW
+    end
     local sv = SV()
     if sv.trialTimerArchive and not sv.trialTimerShow then return ARCHIVE.preview end
     return PREVIEW
@@ -308,6 +331,40 @@ local function Finish(duration, score, completed)
 end
 
 --------------------------------------------------
+-- Layout
+--------------------------------------------------
+local LAYOUT_KEYS = {
+    trial   = { x = "trialTimerPosX",        y = "trialTimerPosY",        size = "trialTimerSize",        stretch = "trialTimerStretch"        },
+    archive = { x = "trialTimerArchivePosX", y = "trialTimerArchivePosY", size = "trialTimerArchiveSize", stretch = "trialTimerArchiveStretch" },
+}
+
+local function SplitLayout(t)
+    if type(t) ~= "table" or t.trialTimerSplit == true then return end
+    if t.trialTimerPosX == nil then return end
+    local from, to = LAYOUT_KEYS.trial, LAYOUT_KEYS.archive
+    for part, key in pairs(from) do
+        if t[key] ~= nil then t[to[part]] = t[key] end
+    end
+    t.trialTimerSplit = true
+end
+
+local function UsesArchiveLayout()
+    if TT.moving then return TT.moveMode == "archive" end
+    if TT.preview then return PreviewInfo().archive == true end
+    return ShowsArchive()
+end
+
+local function LayoutKeys(isArchive)
+    if isArchive == nil then isArchive = UsesArchiveLayout() end
+    return isArchive and LAYOUT_KEYS.archive or LAYOUT_KEYS.trial
+end
+
+local function LayoutSize()
+    local keys = LayoutKeys()
+    return tonumber(SV()[keys.size]) or DEFAULTS[keys.size]
+end
+
+--------------------------------------------------
 -- Panel
 --------------------------------------------------
 function TT:CreatePanel()
@@ -338,7 +395,7 @@ function TT:ApplyBox()
     local show = sv.trialTimerBackground == true
     self.box:SetHidden(not show)
     if not show then return end
-    local size = sv.trialTimerSize or DEFAULTS.trialTimerSize
+    local size = LayoutSize()
     local padX = zo_max(4, zo_floor(size * BOX_PAD_X))
     local padY = zo_max(2, zo_floor(size * BOX_PAD_Y))
     local opacity = tonumber(sv.trialTimerBackgroundOpacity) or DEFAULTS.trialTimerBackgroundOpacity
@@ -352,9 +409,12 @@ end
 function TT:ApplyPosition()
     if not self.panel then return end
     local sv = SV()
+    local isArchive = UsesArchiveLayout()
+    local keys = LayoutKeys(isArchive)
+    appliedArchive = isArchive
     self.panel:ClearAnchors()
-    self.panel:SetAnchor(CENTER, GuiRoot, CENTER, sv.trialTimerPosX, sv.trialTimerPosY)
-    ME:ApplyStretch(self.panel, SV().trialTimerStretch)
+    self.panel:SetAnchor(CENTER, GuiRoot, CENTER, sv[keys.x] or DEFAULTS[keys.x], sv[keys.y] or DEFAULTS[keys.y])
+    ME:ApplyStretch(self.panel, sv[keys.stretch])
 end
 
 function TT:Render(force)
@@ -370,10 +430,15 @@ function TT:Render(force)
         lastText = nil
         return
     end
-    local text = BuildText(info, SV().trialTimerSize)
+    if UsesArchiveLayout() ~= appliedArchive then
+        self:ApplyPosition()
+        force = true
+    end
+    local size = LayoutSize()
+    local text = BuildText(info, size)
     if text == lastText and not force then return end
     lastText = text
-    self.label:SetFont(TextFont())
+    self.label:SetFont(TextFont(size))
     self.label:SetColor(TextColor())
     self.label:SetText(text)
     self:ApplyBox()
@@ -394,6 +459,61 @@ function TT:UpdateVisibility()
     if show then self:Render() end
     self.panel:SetHidden(not show)
     self:UpdateTicking()
+    self:ApplyGameHiding()
+end
+
+--------------------------------------------------
+-- Game Display
+--------------------------------------------------
+local function HookGameDisplays()
+    if hooksDone then return end
+    hooksDone = true
+    local endless = rawget(_G, "ZO_EndlessDungeonHUD")
+    if type(endless) == "table" and type(endless.Show) == "function" then
+        ZO_PreHook(endless, "Show", function(hud)
+            endlessHud = hud
+            if scoreHidden then return true end
+        end)
+    end
+    local loot = rawget(_G, "ZO_LootHistory_Shared")
+    if type(loot) == "table" and type(loot.AddScoreEntry) == "function" then
+        ZO_PreHook(loot, "AddScoreEntry", function()
+            if scoreHidden then return true end
+        end)
+    end
+end
+
+function TT:HidesTrackerControl(control)
+    if not trackerHidden or not control then return false end
+    local fragment = rawget(_G, "ENDLESS_DUNGEON_HUD_TRACKER_FRAGMENT")
+    return fragment ~= nil and fragment.control == control
+end
+
+function TT:ApplyGameHiding()
+    local sv = SV()
+    local hideScore = sv.trialTimerHideGameScore == true and (ShowsTrial() or ShowsArchive())
+    local hideTracker = sv.trialTimerHideArchiveTracker == true and ShowsArchive()
+    if hideScore or hideTracker then HookGameDisplays() end
+
+    if hideScore ~= scoreHidden then
+        scoreHidden = hideScore
+        local raidLife = rawget(_G, "HUD_RAID_LIFE")
+        if raidLife and raidLife.SetHiddenForReason then
+            pcall(raidLife.SetHiddenForReason, raidLife, HIDE_REASON, hideScore)
+        end
+        if hideScore and endlessHud and endlessHud.Hide then pcall(endlessHud.Hide, endlessHud) end
+    end
+
+    if hideTracker ~= trackerHidden then
+        trackerHidden = hideTracker
+        local fragment = rawget(_G, "ENDLESS_DUNGEON_HUD_TRACKER_FRAGMENT")
+        if fragment and fragment.SetHiddenForReason then
+            pcall(fragment.SetHiddenForReason, fragment, HIDE_REASON, hideTracker, DEFAULT_HUD_DURATION, DEFAULT_HUD_DURATION)
+        end
+        local manager = rawget(_G, "HUD_TRACKER_MANAGER")
+        if manager and manager.RefreshLayout then pcall(manager.RefreshLayout, manager) end
+        if ME.QuestTracker and ME.QuestTracker.Apply then ME.QuestTracker:Apply() end
+    end
 end
 
 function TT:UpdateTicking()
@@ -502,10 +622,13 @@ end
 --------------------------------------------------
 -- Move
 --------------------------------------------------
-function TT:StartMove()
+function TT:StartMove(mode)
     if self.moving then return end
     self.movePreview = self.preview
     self.moving = true
+    self.moveMode = mode == "archive" and "archive" or "trial"
+    local keys = LayoutKeys(self.moveMode == "archive")
+    self:ApplyPosition()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
         moveSpeed   = MOVE_SPEED,
@@ -517,24 +640,25 @@ function TT:StartMove()
             return -screenW / 2, screenW / 2, -screenH / 2, screenH / 2
         end,
         defaults    = {
-            x    = DEFAULTS.trialTimerPosX,
-            y    = DEFAULTS.trialTimerPosY,
-            size = DEFAULTS.trialTimerSize,
+            x       = DEFAULTS[keys.x],
+            y       = DEFAULTS[keys.y],
+            size    = DEFAULTS[keys.size],
+            stretch = DEFAULTS[keys.stretch],
         },
-        getPosition = function() return SV().trialTimerPosX, SV().trialTimerPosY end,
+        getPosition = function() return SV()[keys.x], SV()[keys.y] end,
         setPosition = function(x, y)
             local sv = SV()
-            sv.trialTimerPosX, sv.trialTimerPosY = x, y
+            sv[keys.x], sv[keys.y] = x, y
             TT:ApplyPosition()
         end,
-        getSize    = function() return SV().trialTimerSize end,
+        getSize    = function() return SV()[keys.size] end,
         setSize    = function(size)
-            SV().trialTimerSize = size
+            SV()[keys.size] = size
             TT:Render(true)
         end,
-        getStretch = function() return SV().trialTimerStretch or 100 end,
+        getStretch = function() return SV()[keys.stretch] or 100 end,
         setStretch = function(percent)
-            SV().trialTimerStretch = percent
+            SV()[keys.stretch] = percent
             ME:ApplyStretch(TT.panel, percent)
         end,
         onShow = function()
@@ -544,6 +668,7 @@ function TT:StartMove()
         end,
         onHide = function()
             TT.moving = false
+            TT.moveMode = nil
             ME:SetPlacing(false)
             if TT.movePreview then
                 TT.movePreview = false
@@ -554,7 +679,11 @@ function TT:StartMove()
             end
         end,
     })
-    if not started then self.moving = false end
+    if not started then
+        self.moving = false
+        self.moveMode = nil
+        self:ApplyPosition()
+    end
 end
 
 --------------------------------------------------
@@ -612,10 +741,19 @@ function TT:SubmenuOption()
             },
             {
                 type       = "button",
-                name       = "Move / Scale",
+                name       = "Move / Scale Trial",
                 buttonText = "Move / Scale",
-                tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
-                func       = function() TT:StartMove() end,
+                tooltip    = "Moves and scales your timer for trials. "
+                          .. "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                func       = function() TT:StartMove("trial") end,
+            },
+            {
+                type       = "button",
+                name       = "Move / Scale Archive",
+                buttonText = "Move / Scale",
+                tooltip    = "Moves and scales your timer for the Infinite Archive, separately from your trial timer. "
+                          .. "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                func       = function() TT:StartMove("archive") end,
             },
             {
                 type     = "checklist",
@@ -649,6 +787,34 @@ function TT:SubmenuOption()
                         sv[key] = set[value] == true
                     end
                     TT:Render(true)
+                end,
+            },
+            {
+                type     = "toggle",
+                name     = "Hide Game's Score",
+                preset   = "YES_NO",
+                default  = DEFAULTS.trialTimerHideGameScore,
+                tooltip  = "Hides the game's own lives and score that pop up in the bottom left, and the score in your loot log, "
+                        .. "while your timer is showing. Your timer already shows them.",
+                disabled = IsOff,
+                getFunc  = function() return SV().trialTimerHideGameScore end,
+                setFunc  = function(val)
+                    SV().trialTimerHideGameScore = val
+                    TT:ApplyGameHiding()
+                end,
+            },
+            {
+                type     = "toggle",
+                name     = "Hide Archive Tracker",
+                preset   = "YES_NO",
+                default  = DEFAULTS.trialTimerHideArchiveTracker,
+                tooltip  = "Hides the game's Infinite Archive section under your quest tracker, with your Arc, Cycle and Stage, "
+                        .. "while your Infinite Archive timer is showing. Your timer already shows them. Your quests still show.",
+                disabled = function() return not SV().trialTimerArchive end,
+                getFunc  = function() return SV().trialTimerHideArchiveTracker end,
+                setFunc  = function(val)
+                    SV().trialTimerHideArchiveTracker = val
+                    TT:ApplyGameHiding()
                 end,
             },
             {
@@ -731,6 +897,8 @@ end
 -- Lifecycle
 --------------------------------------------------
 function TT:Init()
+    SplitLayout(ME.savedVariables)
+    SplitLayout(type(ME.charVariables) == "table" and ME.charVariables.dungeonsCharSettings or nil)
     self:CreatePanel()
     self:RegisterScenes()
     self:Refresh()

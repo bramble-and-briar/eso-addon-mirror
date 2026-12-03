@@ -1,4 +1,4 @@
-Dungeon Scores 0.5.38 (PC beta)
+Dungeon Scores 0.5.39 (PC beta)
 ================================
 
 INSTALL
@@ -19,6 +19,11 @@ completion while keeping scoring open. /ds finalize (or /ds finish) attempts
 completion capture and closes the score. /ds reset discards the active run.
 /ds report opens the BETA support tab. Browser, Freeze, and Finalize keybinds
 are under ESO Controls > Dungeon Scores.
+Basegame Records and DLC Records show only established local bests: highest
+score and fastest completed run per dungeon and party size, plus the lowest
+Race to the Bottom score per party size across all dungeons. A run joins the
+local Race to the Bottom record list after you opt it in. Turning its switch
+off later does not erase an achieved local best.
 
 The addon never uploads a run automatically. Publication requires selecting
 a finalized score and pressing Send selected score. Give every listed team

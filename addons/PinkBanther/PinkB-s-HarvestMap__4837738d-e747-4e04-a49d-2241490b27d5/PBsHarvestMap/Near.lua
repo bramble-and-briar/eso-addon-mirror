@@ -10,7 +10,13 @@ local BUCKETS = 64
 local LIVE_MS = 1000
 local STORED_CM = 300 -- how far off a recorded place may be (a live one carries its own figure)
 local FIXED_CM = 50
-local KNOWN_CM = 450 -- a live place this near to a recorded one is the same; farther while it is a guess
+-- How HarvestMap does it (0.4.0): what the player took or opened is drawn where it was written down, and a resource the compass
+-- shows within 7 m of such a place is that place: nothing else is drawn for it. A resource that is known only from the compass is
+-- drawn once it has been worked out to a metre, and then stays put. Places written down from the compass by 0.2.0 to 0.3.0 may be
+-- guesses: they are drawn only while the compass shows a resource there.
+local SNAP_CM = 700
+local CONFIRM_CM = 300 -- a guess written down before 0.4.0 is confirmed by a resource on the compass this near
+local DRIFT_CM = 30 -- a place drawn from the compass moves only when its estimate has moved this far
 
 A.near = {
 	n = 0, t = {}, x = {}, y = {}, z = {}, e = {}, -- sorted, nearest first
@@ -28,7 +34,21 @@ local function Closer(a, b)
 	return da < db
 end
 
-local sources, observed, matched = {}, {}, {} -- live observations and their nearest stored records
+local sources, observed, matched, offs, trust = {}, {}, {}, {}, {} -- live observations and their nearest stored records
+
+-- Known from the player's own doing: taken, opened, measured on the spot, or a kind the compass does not show.
+local function Trusted(data, i)
+	local t = data.t[i]
+	return (t > A.WATER and t ~= A.UNKNOWN) or (data.got and data.got[i]) or (data.fixed and data.fixed[i]) or false
+end
+
+-- Where a place known from the compass is drawn: where it was first worked out, until the estimate has moved on by DRIFT_CM.
+local function Drawn(q)
+	if not q.dispX or (q.x - q.dispX) ^ 2 + (q.z - q.dispZ) ^ 2 > DRIFT_CM * DRIFT_CM or math.abs(q.y - q.dispY) > DRIFT_CM then
+		q.dispX, q.dispY, q.dispZ = q.x, q.y, q.z
+	end
+	return q.dispX, q.dispY, q.dispZ
+end
 local function SameKind(a, b)
 	return a == b or (a == A.UNKNOWN and b <= A.WATER) or (b == A.UNKNOWN and a <= A.WATER)
 end
@@ -140,7 +160,7 @@ function A:Scan(zone, x, z, reach, now)
 		show[kind] = sv[self.TYPE_KEYS[kind]]
 	end
 	local nx, nz, nt, at = data.x, data.z, data.t, data.at
-	local count = 0
+	local count, doubtful = 0, 0
 	for i = 1, data.n do
 		local dx, dz = nx[i] - x, nz[i] - z
 		local d = dx * dx + dz * dz
@@ -157,6 +177,7 @@ function A:Scan(zone, x, z, reach, now)
 					count = count + 1
 					index[count] = i
 					dist[i] = d
+					trust[i] = self.test ~= nil or Trusted(data, i)
 				end
 			end
 		end
@@ -175,26 +196,38 @@ function A:Scan(zone, x, z, reach, now)
 			close[recorded] = index[c]
 		end
 	end
+	-- the doubtful ones leave the list: they come back only with a resource on the compass
+	local kept = 0
+	for c = 1, count do
+		local i = index[c]
+		if trust[i] then
+			kept = kept + 1
+			index[kept] = i
+		end
+	end
+	doubtful, count = count - kept, kept
 	local places = not self.test and self.live.zone == zone and self.live.places or nil
 	if places then
+		local snap2 = SNAP_CM * SNAP_CM
 		for j = 1, #places do
 			local q = places[j]
 			matched[j] = nil
 			local dx, dz = q.x - x, q.z - z
 			local d = dx * dx + dz * dz
 			if d <= r2 and q.show and show[q.kind] then
+				local confirm = math.max(CONFIRM_CM, math.min(SNAP_CM, q.err or SNAP_CM))
+				confirm = confirm * confirm
 				local known, nearest
-				local reach = q.solved and KNOWN_CM or math.min(700, KNOWN_CM + q.err)
-				reach = reach * reach
 				for c = 1, recorded do
 					local i = close[c]
-					local onSpot = q.obs and q.sigma and q.sigma < 200 and not ((q.fixY or q.best <= 800) and data.fixed and data.fixed[i]) and (nx[i] - q.x) ^ 2 + (nz[i] - q.z) ^ 2 <= (100 + q.sigma) ^ 2
-					if SameKind(nt[i], q.kind) and (onSpot or math.abs(data.y[i] - q.y) <= self.FLOOR_CM
-						or (q.recX and math.abs(nx[i] - q.recX) < 10 and math.abs(nz[i] - q.recZ) < 10 and math.abs(data.y[i] - q.recY) < 20)) then
-						local ex, ez = nx[i] - q.x, nz[i] - q.z
-						local off = ex * ex + ez * ez
-						local limit = data.fixed and data.fixed[i] and (q.raySigma or q.rangeFix) and A.PRECISE_CM^2 or reach
-						if off <= limit and (not nearest or off < nearest) then
+					local own = q.recX and math.abs(nx[i] - q.recX) < 10 and math.abs(nz[i] - q.recZ) < 10 and math.abs(data.y[i] - q.recY) < 20
+					if SameKind(nt[i], q.kind) and (own or math.abs(data.y[i] - (q.fixY or q.y)) <= self.FLOOR_CM) then -- not on another floor
+						local off = 0 -- the one it wrote down itself
+						if not own then
+							local ex, ez = nx[i] - q.x, nz[i] - q.z
+							off = ex * ex + ez * ez
+						end
+						if off <= (trust[i] and snap2 or confirm) and (not nearest or off < nearest) then
 							known, nearest = i, off
 						end
 					end
@@ -203,15 +236,23 @@ function A:Scan(zone, x, z, reach, now)
 				dist[base + j] = d
 				if known then
 					local other = observed[known]
-					if not other or nearest < (nx[known] - other.x) ^ 2 + (nz[known] - other.z) ^ 2 then
-						observed[known] = q
+					if not other or nearest < offs[known] then
+						observed[known], offs[known] = q, nearest
 					end
 				end
 			end
 		end
+		for c = 1, recorded do -- a doubtful record that the compass confirms
+			local i = close[c]
+			if not trust[i] and observed[i] then
+				count = count + 1
+				index[count] = i
+			end
+		end
 		for j = 1, #places do
 			local i = matched[j]
-			if i == false or (i and SeenApart(places[j], observed[i])) then
+			local q = places[j]
+			if (i == false or (i and SeenApart(q, observed[i]))) and A.LiveSettled(q) then
 				count = count + 1
 				index[count] = base + j
 			end
@@ -232,8 +273,9 @@ function A:Scan(zone, x, z, reach, now)
 			local q = observed[i]
 			sources[k] = q
 			local fixed = data.fixed and data.fixed[i]
-			if not fixed and q and q.solved and (q.raySigma or q.rangeFix) then
-				near.t[k], near.x[k], near.y[k], near.z[k] = nt[i], q.x, q.fixY or data.y[i], q.z
+			if not trust[i] and q and A.LiveSettled(q) then -- a guess of old, now known better from the compass
+				local dx, dy, dz = Drawn(q)
+				near.t[k], near.x[k], near.y[k], near.z[k] = nt[i], dx, q.fixY or dy, dz
 				near.e[k] = q.err
 			else
 				near.t[k], near.x[k], near.y[k], near.z[k] = nt[i], nx[i], data.y[i], nz[i]
@@ -243,11 +285,12 @@ function A:Scan(zone, x, z, reach, now)
 			local q = places[i - base]
 			sources[k] = q
 			near.e[k] = q.err
-			near.t[k], near.x[k], near.y[k], near.z[k] = q.kind, q.x, q.y, q.z
+			local dx, dy, dz = Drawn(q)
+			near.t[k], near.x[k], near.y[k], near.z[k] = q.kind, dx, dy, dz
 		end
 	end
 	n = self.test and n or Thicken(near, n)
-	near.n, near.found = n, found
+	near.n, near.found, near.doubtful = n, found, doubtful
 	near.zone, near.cx, near.cz, near.radius = zone, x, z, radius
 	near.expires, near.stale, near.liveStale, near.scannedAt = expires, false, false, now
 	near.version = near.version + 1

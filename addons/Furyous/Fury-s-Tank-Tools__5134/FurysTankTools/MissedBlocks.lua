@@ -2,7 +2,7 @@
 -- Counts the big hits you took without blocking. The game has no "heavy attack" flag, and a list
 -- of boss abilities would need upkeep, so a hit counts as big when the damage you took is more
 -- than a share of your max health picked in the settings. That number is worked out once when a
--- fight starts (from your max health then) and stays the same for the whole fight. Shown as a line on the meter and/or the mini box (with a
+-- fight starts (from your max health then) and stays the same for the whole fight. Shown as a line on the meter and/or the Battle Box (with a
 -- short red flash on each miss), and in "Your last fight" on the tank page. Written from scratch.
 --
 -- A hit counts as missed when the game reports it as full damage (not blocked) on you, from an
@@ -81,7 +81,7 @@ local function OnCombatState(_, inCombat)
     if inCombat then Reset() end
 end
 
--- True while the meter or the mini box shows the line, or fights are tracked for the tank page.
+-- True while the meter or the Battle Box shows the line, or fights are tracked for the tank page.
 function TT.MissedTracking()
     local sv = TT.SV()
     return sv.meterMissed or (sv.miniOn and sv.miniMissed) or sv.fightOn
@@ -113,7 +113,7 @@ function TT.RefreshMissed()
     end
 end
 
--- The line's text and color, for the meter and the mini box. `short` leaves out "last".
+-- The line's text and color, for the meter and the Battle Box. `short` leaves out "last".
 function TT.MissedLine(short)
     local T = TT.Theme
     if miss.count == 0 then return "0", T.GOOD end

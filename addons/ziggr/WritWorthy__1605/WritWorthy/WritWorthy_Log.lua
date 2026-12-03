@@ -166,13 +166,13 @@ end
 
 function WritWorthy.LogOne(color, ...)
   if WritWorthy.log_to_chat then
-    d("|c" .. color .. WritWorthy.name .. ": " .. string.format(...) .. "|r")
+    WritWorthy.AddSystemMessage("|c%s%s: %s|r", color, WritWorthy.name, string.format(...))
   end
 end
 
 function WritWorthy.LogOneWarnError(color, ...)
   if WritWorthy.log_to_chat or WritWorthy.log_to_chat_warn_error then
-    d("|c" .. color .. WritWorthy.name .. ": " .. string.format(...) .. "|r")
+    WritWorthy.AddSystemMessage("|c%s%s: %s|r", color, WritWorthy.name, string.format(...))
   end
 end
 

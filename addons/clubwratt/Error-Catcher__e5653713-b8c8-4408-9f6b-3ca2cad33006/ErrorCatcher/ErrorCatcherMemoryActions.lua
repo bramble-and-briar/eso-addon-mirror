@@ -13,7 +13,6 @@ local MemoryActions = {}
 local Log = ErrorCatcher.LogUtils
 local GameUtils = ErrorCatcher.GameUtils
 local MemoryUtils = ErrorCatcher.MemoryUtils
-local ScanUtils = ErrorCatcher.ScanUtils
 local SessionActions = ErrorCatcher.SessionActions
 
 local UPDATE_NAME = ErrorCatcher.name .. "_Memory"
@@ -23,9 +22,14 @@ local SAMPLE_MS = 5000
 local MAX_LINES = 120
 -- Add-ons recorded as loading after this one.
 local MAX_LOADED = 400
--- A smaller change at an add-on's load event is counted, not named.
-local MIN_ADDON_MB = 0.1
+-- A smaller change at an add-on's load event is counted, not named: every add-on's files run before the
+-- first load event (the "files before events check"), so a figure per load event holds saved variables and a
+-- load handler, and under a megabyte it is the collector's noise.
+local MIN_ADDON_MB = 1
 local MAX_LINE_CHARS = 220
+
+-- The ledger's handler of a reading, in a guard of its own; set at this add-on's load event.
+local onReading = nil
 
 ---Read the game. The one sample table is filled again each time.
 ---@return ErrorCatcherMemorySample|nil sample nil when the game gives no pool figure
@@ -114,6 +118,10 @@ local function Tick()
     end
     -- Asked with every reading, line or not; the request limits itself to one a minute.
     SessionActions.RequestSave()
+    -- Last, and guarded: where the pool changed, which a reading neither waits for nor fails with.
+    if onReading then
+        onReading(sample)
+    end
 end
 
 ---The game's low memory notice arrives as a Lua error without a trace.
@@ -128,6 +136,8 @@ function MemoryActions.OnNotice(text)
     if not noticed[used] then
         noticed[used] = true
         MemoryActions.Note(string.format("the game's low memory warning at %d/%d MB", used, capacity or 0))
+        -- Where the pool went to get here, while the log still holds the lines of the way.
+        GameUtils.Guard("Ledger.WriteListing", ErrorCatcher.LedgerActions.WriteListing)(string.format("written at the game's low memory warning at %d MB", used))
     end
     return true
 end
@@ -144,25 +154,9 @@ end
 ---What each add-on loaded after this one added, as lines; once, when the world is entered.
 local function WriteByAddon()
     local memory = ErrorCatcher.state.memory
-    if #memory.byAddon == 0 then
-        return
-    end
-    local names, restCount, restMB = MemoryUtils.ByAddon(memory.byAddon, MIN_ADDON_MB)
-    local title = string.format("%s by add-on loaded after this one, MB (gained between the load event before and its own)",
-        memory.byHeap and "Lua heap" or "add-on pool")
-    for _, line in ipairs(ScanUtils.Pack(title, names, MAX_LINE_CHARS)) do
+    for _, line in ipairs(MemoryUtils.ByAddonLines(memory.byAddon, MIN_ADDON_MB, memory.byHeap, MAX_LINE_CHARS)) do
         Log.Line("%s", line)
     end
-    if restCount > 0 then
-        Log.Line("by add-on loaded after this one: %d more under %.1f MB each, %s%.1f MB together",
-            restCount, MIN_ADDON_MB, restMB >= 0 and "+" or "", restMB)
-    end
-    local heap, pool = 0, 0
-    for _, entry in ipairs(memory.byAddon) do
-        heap, pool = heap + (entry.heap or 0), pool + entry.pool
-    end
-    Log.Line("over the %d add-ons loaded after this one: Lua heap %s%.1f MB, add-on pool figure %s%.1f MB",
-        #memory.byAddon, heap >= 0 and "+" or "", heap, pool >= 0 and "+" or "", pool)
 end
 
 local function OnActivated()
@@ -171,6 +165,8 @@ local function OnActivated()
         memory.worldSeen = true
         WriteByAddon()
         MemoryActions.Note("world entered")
+        -- The time the add-ons took over the same load events, beside their memory.
+        GameUtils.Guard("Frame.WriteLoad", ErrorCatcher.FrameActions.WriteLoad)()
     else
         MemoryActions.Note("zone change")
     end
@@ -189,10 +185,13 @@ function MemoryActions.Start()
         sample.capacity and string.format("%d", sample.capacity) or "?", sample.used,
         sample.heap and string.format("; Lua heap %s -> %.1f MB over the same (the game's own UI included)",
             memory.heapAtFileScope and string.format("%.1f", memory.heapAtFileScope) or "?", sample.heap) or "")
+    -- In a guard of its own: the readings that follow do not hang on it.
+    GameUtils.Guard("Session.RunMemory", SessionActions.RunMemory)(sample.used, memory.atFileScope, sample.heap)
     Mark("load", sample)
     memory.loadPool, memory.loadHeap = sample.used, sample.heap
     memory.byHeap = memory.loadHeap ~= nil
 
+    onReading = GameUtils.Guard("Ledger.OnReading", ErrorCatcher.LedgerActions.OnReading)
     EVENT_MANAGER:RegisterForUpdate(UPDATE_NAME, SAMPLE_MS, GameUtils.Guard("Memory.Tick", Tick))
     EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_PLAYER_ACTIVATED, GameUtils.Guard("Memory.OnActivated", OnActivated))
 end

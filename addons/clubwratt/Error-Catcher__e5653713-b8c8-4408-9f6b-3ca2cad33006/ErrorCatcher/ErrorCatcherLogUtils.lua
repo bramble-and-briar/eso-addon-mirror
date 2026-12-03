@@ -112,6 +112,48 @@ function LogUtils.Once(key, fmt, ...)
     return true
 end
 
+---A short fingerprint of some lines, to tell them from the ones written before.
+---@param lines string[]
+---@return string
+function LogUtils.Digest(lines)
+    local hash = 5381
+    for _, line in ipairs(lines) do
+        for index = 1, #line do
+            hash = (hash * 33 + string.byte(line, index)) % 2147483647
+        end
+        hash = (hash * 33 + 10) % 2147483647
+    end
+    return string.format("%d:%d", #lines, hash)
+end
+
+---Whether lines differ from the ones last kept under a key; their digest then takes that place.
+---@param digests table<string, string>
+---@param key string
+---@param lines string[]
+---@return boolean changed
+function LogUtils.Changed(digests, key, lines)
+    local digest = LogUtils.Digest(lines)
+    if digests[key] == digest then
+        return false
+    end
+    digests[key] = digest
+    return true
+end
+
+---Whether lines differ from the ones the UI load before had under a key. The log holds a few hundred lines,
+---so a listing that reads the same on every UI load is written when it changes and stands for the loads
+---after it. Asked once the saved variables are attached.
+---@param key string
+---@param lines string[]
+---@return boolean changed
+function LogUtils.ChangedSinceLastLoad(key, lines)
+    local sv = ErrorCatcher.state.savedVars
+    if type(sv.lineDigests) ~= "table" then
+        sv.lineDigests = {}
+    end
+    return LogUtils.Changed(sv.lineDigests, key, lines)
+end
+
 ---Push the buffered log to the LibConsoleLogger receiver.
 function LogUtils.Export()
     if not (LibConsoleLogger and LibConsoleLogger.Export) then

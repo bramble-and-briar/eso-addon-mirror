@@ -29,8 +29,12 @@
 ---@field stepHeap number|nil The Lua heap when the step under way began
 
 ---@class ErrorCatcherSavedVars
----@field scanDigests table<string, string> Digest of the last scan listed in full, by character id
 ---@field watchNames string[] The untrusted names of the last scan, followed on the next UI load
+---@field scanHooks string[]|nil The hooks of the last scan ("AddOn: ZO_PreHook X"); nil until a scan has run on this version
+---@field scanNew string[]|nil The names the last scan found that the one before had not: the next UI load says when they were wrapped
+---@field lineDigests table<string, string> Digest of a listing as last written, by its key: it is written again when it differs
+---@field run ErrorCatcherRun|nil The run of the game this UI load is in
+---@field versions table<string, number>|nil The AddOnVersion of every installed add-on on the UI load before, by add-on name
 ---@field session ErrorCatcherSessionRecord|nil The record of the UI load that last saved
 ---@field loadCount number|nil UI loads on record
 ---@field enabled ErrorCatcherEnabledRecord|nil The add-ons enabled on the UI load before
@@ -44,6 +48,32 @@
 ---@field wall number Wall clock, seconds
 ---@field gameClock number Seconds since the game started
 
+---@class ErrorCatcherArrival What a UI load finds of the one before
+---@field continues boolean It goes on in the same run of the game
+---@field unclear boolean|nil The clocks cannot say whether the game was started again in between
+---@field ended string|nil How the UI load before ended, in a few words
+---@field forced boolean|nil It ended by a UI reload in the same run of the game that no logout and no reload call from Lua came before
+---@field high number|nil The highest pool reading of the UI load before, MB
+
+---@class ErrorCatcherRunLoad One UI load's memory as it began
+---@field load number Its number on record
+---@field pool number The add-on pool at this add-on's load event, MB
+---@field file number|nil The pool when this add-on's files ran
+---@field heap number|nil The Lua heap at this add-on's load event
+---@field enabled number|nil Add-ons enabled (kept for the run's first)
+
+---@class ErrorCatcherRunRise The UI load where the pool first stood above the run's first
+---@field load number
+---@field by number MB above the run's first
+---@field ended string|nil How the UI load before it ended
+---@field high number|nil The highest pool reading of the UI load before it
+
+---@class ErrorCatcherRun One run of the game, from its start to its next
+---@field count number UI loads in it so far
+---@field first ErrorCatcherRunLoad Its first UI load: what the later ones are compared with
+---@field partial boolean|nil The run was under way when the record began: first is the first on record
+---@field rise ErrorCatcherRunRise|nil Set while the pool at a UI load's start stands above the run's first
+
 ---@class ErrorCatcherSessionRecord One UI load as it stood at its last save
 ---@field loadNumber number
 ---@field version string
@@ -56,6 +86,7 @@
 ---@field used number|nil Add-on pool, MB
 ---@field capacity number|nil
 ---@field high number|nil Highest pool reading
+---@field highAge number|nil Seconds into the UI load it was read
 ---@field heap number|nil Lua heap, MB
 ---@field pinsActive number|nil
 ---@field pinsBuilt number|nil
@@ -74,6 +105,16 @@
 ---@field trail string[]|nil The last things done, oldest first ("1249 s scene gamepad_store")
 ---@field controls number|nil The UI's controls at the last count
 ---@field controlsFirst number|nil And at the first count of the UI load
+---@field frameBudget number|nil What the game allows the add-ons of one frame, ms
+---@field frameHigh number|nil The add-ons' longest frame, ms
+---@field frameHighAge number|nil Seconds into the UI load it came
+---@field frameSum number|nil The add-ons' time over the frames counted, ms (as of the last zone left, long frame or notice)
+---@field frameCount number|nil Frames counted
+---@field frameSlow number|nil Of those, the ones in which the add-ons took FrameUtils.SLOW_MS or more
+---@field frameLimit number|nil Times the game said the add-ons' time in a frame ran out
+---@field frameKeptAge number|nil Seconds into the UI load the sums were last taken
+---@field frameLoad number|nil The frame this add-on's load event came in, ms
+---@field places table<string, ErrorCatcherLedgerPlace>|nil What the pool did by scene: the ledger's own entries
 
 ---@class ErrorCatcherCrash One crash, as the record of the UI load it ended told of it
 ---@field number number Its place in the count
@@ -177,8 +218,74 @@
 ---@field lines number Memory lines written this UI load
 ---@field noticed table<number, boolean> Low memory warnings already written, by their figure
 
+---@class ErrorCatcherFrameStats The add-ons' time over the frames of a UI load
+---@field count number Frames counted
+---@field sum number Their add-on time, ms
+---@field high number The longest, ms
+---@field highAge number Seconds into the UI load it came
+---@field slow number Frames of FrameUtils.SLOW_MS or more
+
+---@class ErrorCatcherLoadTime What the frame under way gained at one add-on's load event
+---@field name string
+---@field ms number
+
+---@class ErrorCatcherFrameState
+---@field budget number|nil What the game allows the add-ons of one frame, ms; nil where it allows any
+---@field atFileScope number|nil The time used of the frame under way when this add-on's files ran, ms
+---@field atLoad number|nil And at its load event
+---@field lastLoad number|nil And at the last load event seen
+---@field readLast function|nil The game's reading of the frame before; nil when it gives none
+---@field readPool function|nil The game's reading of the add-on pool, asked every frame while the arrival lasts
+---@field lineFloor number A frame below this is no line, ms
+---@field loadFrameRead boolean The first reading was taken
+---@field loadFrame number|nil The frame this add-on's load event came in, ms: the first reading, kept apart from the frames of play
+---@field loadFrameOwed boolean The line for the load was written before that reading came, which then gets a line of its own
+---@field byAddon ErrorCatcherLoadTime[]
+---@field stats ErrorCatcherFrameStats
+---@field lines number Frame lines written this UI load
+---@field written number The longest frame a line was written for, ms
+---@field limit number Times the game said the add-ons' time ran out
+---@field loadWritten boolean
+---@field arrivalWritten boolean
+
+---@class ErrorCatcherLedgerPlace What the pool did while one scene was up; saved with the record, so its keys are short
+---@field mb number The add-on pool's change, MB
+---@field heap number The Lua heap's change over the same, MB
+---@field s number Seconds
+---@field n number Visits
+---@field by string|nil The add-ons that showed it from add-on code, as first seen
+
+---@class ErrorCatcherLedgerMark What the last line for a stretch said
+---@field pool number|nil nil until the first arrival of the UI load is over
+---@field heap number|nil
+---@field clock number The game's clock
+---@field hooks number Hook calls by add-ons counted by then
+---@field dialogs number
+---@field errors number
+---@field pins number Map pin controls built by then
+
+---@class ErrorCatcherLedger Where the add-on pool changed, by scene
+---@field started boolean The game gives a pool figure and the stretches are followed
+---@field place string|nil The scene of the stretch under way; nil between one leaving and the next showing
+---@field lastPlace string|nil The scene a visit was last counted for
+---@field spanPool number|nil The pool when the stretch under way began
+---@field spanHeap number|nil
+---@field spanClock number|nil
+---@field arriving boolean Between leaving a zone and the end of the arrival in the next
+---@field activatedClock number|nil The game's clock when the world was entered, while arriving
+---@field places table<string, ErrorCatcherLedgerPlace> This UI load; the record holds the same table
+---@field window table<string, ErrorCatcherLedgerPlace> Since the last line for a stretch
+---@field counts number[] How often each counted event came since that line
+---@field labels string[] The words of each counted event, by the same index
+---@field mark ErrorCatcherLedgerMark
+---@field lines number Lines for a stretch written this UI load
+---@field listings number Listings of every scene written
+---@field listedPool number|nil The pool at the last listing
+---@field shownBy table<string, string> The add-ons that showed a scene from add-on code, by scene
+
 ---@class ErrorCatcherSession
 ---@field record ErrorCatcherSessionRecord|nil This UI load's record, the table the saved variables hold
+---@field arrival ErrorCatcherArrival|nil What this UI load found of the one before
 ---@field lastNote string|nil The words last put on the trail
 ---@field saveAskedAt number|nil The game's clock at the last priority save request
 ---@field saveCallFailed boolean
@@ -186,6 +293,7 @@
 ---@field slowSaves number
 ---@field saveErrors number
 ---@field forceDisabled string The force-disabled add-ons last written, joined
+---@field installLines number Lines written for the game's add-on installer
 
 ---@class ErrorCatcherWrapGroup Functions first seen untrusted at one moment of the load
 ---@field title string
@@ -222,6 +330,7 @@
 ---@class ErrorCatcherState
 ---@field savedVars ErrorCatcherSavedVars
 ---@field trustApi boolean IsTrustedFunction can be called
+---@field following string[] The two lines that say what is followed, held until the saved variables say whether they changed
 ---@field checkedCallbacks table<function, boolean> Button callbacks already judged (weak keys)
 ---@field poolConfirmed boolean A dialog button was seen trusted this UI load
 ---@field loggedKeys table<string, boolean> Lines written once this UI load
@@ -232,6 +341,8 @@
 ---@field scan ErrorCatcherScan
 ---@field load ErrorCatcherLoad
 ---@field memory ErrorCatcherMemory
+---@field frame ErrorCatcherFrameState
+---@field ledger ErrorCatcherLedger
 ---@field session ErrorCatcherSession
 ---@field controls ErrorCatcherControls
 ---@field store ErrorCatcherStore

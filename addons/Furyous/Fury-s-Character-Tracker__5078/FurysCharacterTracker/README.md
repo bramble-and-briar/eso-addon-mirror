@@ -138,7 +138,7 @@ alerts together.
 
 The gear at the top of the board, Settings > Addons > Fury's Character Tracker, or `/fct settings`: the
 alert switches, the login summary, open the board at login, reset window positions, show removed
-characters, the Windows Tools and the export.
+characters, the Windows Tools and the export. Each feature sits in its own box: click a box to open it.
 
 ## Windows Tools (optional, separate download)
 

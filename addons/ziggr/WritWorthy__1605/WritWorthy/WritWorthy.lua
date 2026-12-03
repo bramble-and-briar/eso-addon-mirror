@@ -53,12 +53,14 @@ local WW = WritWorthy
 local LAM2 = LibAddonMenu2
 
 WritWorthy.name = "WritWorthy"
-WritWorthy.version = "7.6.3"
+WritWorthy.version = "7.6.5"
 WritWorthy.savedVarVersion = 1
 
 WritWorthy.default = {
   -- UI topleft, used by WritWorthyInventoryList.
-  position = { 50, 50 }
+  position = { 50, 50 },
+  -- Right-click "print materials to chat". On until the user clears the box.
+  enable_mat_list_context = true
 }
 -- Default savedChariables: per-character saved data.
 -- Initially just data about that character's inventory.
@@ -201,7 +203,7 @@ local function tt_money(label, count, suffix)
 end
 
 -- Return the text we should add to a tooltip.
-function WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct)
+function WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct, use_mimic)
   -- No vouchers? No per-voucher cost.
   if (not voucher_ct) or (voucher_ct < 1) then
     return nil
@@ -218,6 +220,9 @@ function WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct)
   local mat_gold = nil
 
   if mat_list then
+    if use_mimic then
+      mat_list = WritWorthy.MatRow.SubstituteMimicStone(mat_list) or mat_list
+    end
     mat_gold = WritWorthy.MatRow.ListTotal(mat_list)
     if mat_gold then
       total_gold = total_gold + mat_gold
@@ -325,6 +330,90 @@ function WritWorthy.MatHaveCtTooltipText(mat_list)
   return table.concat(elements, "\n")
 end
 
+-- Print one writ's material list and prices to chat, headed by the writ's link
+--
+-- unique_id (optional): for writs in bags, can carry a "use mimic stone" choice.
+-- purchase_gold (optional): guild store price, added to the total.
+function WritWorthy.DumpWritMats(item_link, unique_id, purchase_gold)
+  if GetItemLinkItemType(item_link) ~= ITEMTYPE_MASTER_WRIT then
+    return
+  end
+  local mat_list, _, parser = WritWorthy.ToMatKnowList(item_link)
+  WritWorthy.AddSystemMessage("WritWorthy: %s", tostring(item_link))
+  if not (parser and mat_list) then
+    WritWorthy.AddSystemMessage("  %s", tostring((parser and parser.mat_list_fail_reason) or WW.Str("err_could_not_parse")))
+    return
+  end
+  local use_mimic = false
+  if unique_id and WritWorthyInventoryList then
+    use_mimic = WritWorthyInventoryList:IsUseMimic({ unique_id = unique_id })
+  end
+  local voucher_ct = WritWorthy.ToVoucherCount(item_link)
+  local mat_gold = WritWorthy.MatRow.ListDump(mat_list, use_mimic, voucher_ct)
+  if purchase_gold and mat_gold then
+    local total = mat_gold + purchase_gold
+    local line = string.format("+ %sg purchase = %sg", Util.ToMoney(purchase_gold), Util.ToMoney(total))
+    if voucher_ct and 0 < voucher_ct then
+      line = line .. string.format(" · %sg/voucher", Util.ToMoney(total / voucher_ct))
+    end
+    WritWorthy.AddSystemMessage(line)
+  end
+end
+
+-- Return item_link, unique_id, purchase_gold for the item under a right-clicked inventory slot.
+-- Bag/bank slots have a unique_id; guild store slots have a purchase_gold instead.
+local function context_menu_item(inventorySlot)
+  local slot_type = ZO_InventorySlot_GetType(inventorySlot)
+  if slot_type == SLOT_TYPE_TRADING_HOUSE_ITEM_RESULT then
+    local index = ZO_Inventory_GetSlotIndex(inventorySlot)
+    local _, _, _, _, _, _, purchase_gold = GetTradingHouseSearchResultItemInfo(index)
+    return GetTradingHouseSearchResultItemLink(index), nil, purchase_gold
+  elseif slot_type == SLOT_TYPE_TRADING_HOUSE_ITEM_LISTING then
+    local index = ZO_Inventory_GetSlotIndex(inventorySlot)
+    return GetTradingHouseListingItemLink(index)
+  end
+  local bag_id, slot_index = ZO_Inventory_GetBagAndIndex(inventorySlot)
+  if bag_id and slot_index then
+    return GetItemLink(bag_id, slot_index), WritWorthy.UniqueID(bag_id, slot_index)
+  end
+end
+
+-- Right-click "Print materials to chat" on master writs in bags/bank and the guild store.
+-- Requires LibCustomMenu. The settings checkbox can turn the entry off without a reload.
+function WritWorthy.AddInventoryContextMenu()
+  local menu = LibCustomMenu
+  if not menu then
+    return
+  end
+  menu:RegisterContextMenu(
+    function(inventorySlot, slotActions)
+      local item_link, unique_id, purchase_gold = context_menu_item(inventorySlot)
+      if not (item_link and ITEMTYPE_MASTER_WRIT == GetItemLinkItemType(item_link)) then
+        return
+      end
+      if not WritWorthy.IsMatListContextEnabled() then
+        return
+      end
+      AddCustomMenuItem(
+        WW.Str("menu_print_mats"),
+        function()
+          WritWorthy.DumpWritMats(item_link, unique_id, purchase_gold)
+        end,
+        MENU_ADD_OPTION_LABEL
+      )
+    end,
+    menu.CATEGORY_LATE
+  )
+end
+
+function WritWorthy.IsMatListContextEnabled()
+  local saved_variables = WritWorthy.savedVariables
+  if not saved_variables then
+    return true
+  end
+  return saved_variables.enable_mat_list_context ~= false
+end
+
 local function can_dump_matlist(enable, parser)
   if enable == WW.Str("lam_mat_list_all") then
     return true
@@ -352,8 +441,19 @@ function WritWorthy.TooltipInsertOurText(control, item_link, purchase_gold, uniq
   if not parser then
     return
   end
+  if not unique_id and control then
+    unique_id = control.WritWorthy_UniqueId
+  end
+  local use_mimic = false
+  if unique_id and WritWorthyInventoryList then
+    use_mimic = WritWorthyInventoryList:IsUseMimic({ unique_id = unique_id })
+  end
   local voucher_ct = WritWorthy.ToVoucherCount(item_link)
-  local mat_text = WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct)
+  local priced_mat_list = mat_list
+  if use_mimic then
+    priced_mat_list = WritWorthy.MatRow.SubstituteMimicStone(mat_list) or mat_list
+  end
+  local mat_text = WritWorthy.MatTooltipText(priced_mat_list, purchase_gold, voucher_ct, use_mimic)
   if not mat_text then
     return
   end
@@ -365,7 +465,7 @@ function WritWorthy.TooltipInsertOurText(control, item_link, purchase_gold, uniq
     WritWorthy.MatRow.ListDump(mat_list)
     --WritWorthy.KnowDump(know_list)
   end
-  local mat_have_text = WritWorthy.MatHaveCtTooltipText(mat_list)
+  local mat_have_text = WritWorthy.MatHaveCtTooltipText(priced_mat_list)
   if mat_have_text then
     control:AddLine(mat_have_text, style)
   end
@@ -415,7 +515,7 @@ function WritWorthy.KnowDump(know_list)
   end
   local elements = {}
   for i, know in ipairs(know_list) do
-    d(know:DebugText())
+    WritWorthy.AddSystemMessage(know:DebugText())
   end
   return table.concat(elements, "\n")
 end
@@ -597,6 +697,18 @@ function WritWorthy:CreateSettingsWindow()
     end,
     setFunc = function(e)
       self.savedVariables.enable_mat_list_chat = e
+    end
+  }
+
+  optionsData[#optionsData + 1] = {
+    type = "checkbox",
+    name = WW.Str("lam_mat_context_title"),
+    tooltip = WW.Str("lam_mat_context_desc"),
+    getFunc = function()
+      return self.savedVariables.enable_mat_list_context ~= false
+    end,
+    setFunc = function(e)
+      self.savedVariables.enable_mat_list_context = e
     end
   }
 
@@ -805,11 +917,11 @@ end
 function WritWorthy.SlashCommand(arg1)
   arg1 = arg1:lower() -- Normalize input to lowercase
   if arg1 == WW.Str("slash_discover"):lower() then
-    d("|c999999WritWorthy: " .. WW.Str("status_discover") .. "|r")
+    WritWorthy.AddSystemMessage("|c999999WritWorthy: %s|r", WW.Str("status_discover"))
     WritWorthy.Smithing.Discover()
     WritWorthy.DiscoverI18N()
   elseif arg1 == WW.Str("slash_forget"):lower() then
-    d("|c999999WritWorthy: " .. WW.Str("status_forget") .. "|r")
+    WritWorthy.AddSystemMessage("|c999999WritWorthy: %s|r", WW.Str("status_forget"))
     WritWorthy.Forget()
   elseif arg1 == WW.Str("slash_port"):lower() then
     WritWorthy.Port()
@@ -821,12 +933,10 @@ function WritWorthy.SlashCommand(arg1)
       local vc = WritWorthy.ToVoucherCount(mw.item_link)
       voucher_ct = voucher_ct + vc
     end
-    d(
-      string.format(
-        "|c999999WritWorthy: " .. WW.Str("count_writs_vouchers") .. "|r",
-        mw_ct,
-        Util.ToMoney(voucher_ct)
-      )
+    WritWorthy.AddSystemMessage(
+      "|c999999WritWorthy: " .. WW.Str("count_writs_vouchers") .. "|r",
+      mw_ct,
+      Util.ToMoney(voucher_ct)
     )
   elseif arg1 == WW.Str("slash_auto"):lower() then
     if WritWorthy_AutoQuest then
@@ -957,6 +1067,7 @@ function WritWorthy:Initialize()
   ZO_CreateStringId("SI_BINDING_NAME_WritWorthyUI_ToggleUI", WW.Str("keybind_writworthy"))
 
   WritWorthy.TooltipInterceptInstall()
+  WritWorthy.AddInventoryContextMenu()
   self:CreateSettingsWindow()
 
   WritWorthy.InventoryList = WritWorthyInventoryList:New()

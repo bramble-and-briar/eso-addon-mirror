@@ -20,7 +20,7 @@ PBS_HARVESTMAP = {
 	name = "PBsHarvestMap",
 	baseTitle = "PB’s HarvestMap",
 	author = "PinkBanther",
-	version = "0.3.0",
+	version = "0.4.0",
 	slash = "/pbhm",
 	longSlash = "/pbharvestmap",
 	loaded = {}, -- a file marks itself here on its last line
@@ -48,7 +48,7 @@ PBS_HARVESTMAP = {
 		type17 = true, -- fishing places
 		type18 = true, -- resources near by whose kind is not known yet
 		live = true, -- resources near by that nobody has harvested yet, from the compass (Live.lua)
-		liveRecord = true, -- ... are recorded when they were seen from near by
+		liveRecord = false, -- ... are recorded when they were seen from near by
 		compassIcons = true, -- ... have a pin on the compass
 		mapSize = 20, -- pixels
 		mapOpacity = 100, -- percent
@@ -171,6 +171,12 @@ function A:Sanitize()
 			end
 		end
 		sv.rev = 6
+	end
+	-- 0.4.0, as HarvestMap does it: only what the player took or opened is written down. Writing down estimates made bad ones
+	-- last for ever. What was written down before is drawn only while the compass shows a resource there (see Near.lua).
+	if sv.rev < 7 then
+		sv.liveRecord = false
+		sv.rev = 7
 	end
 	if type(sv.scale) ~= "table" then
 		sv.scale = {}

@@ -2276,6 +2276,7 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = false, requiresReload = true },
         { type = "checkbox", name = "Chat line when someone buys tickets", tooltip = "Prints a line in your chat when a bank deposit during the sale buys tickets. Counted mails always get a line, since you are at your mailbox then. Only you see it.",
           getFunc = function() return sv.buyNotice end, setFunc = function(v) sv.buyNotice = v end, default = false },
+        { type = "header", name = "Draw show", tip = "The countdown, spinning names and sounds when you draw the winners." },
         { type = "checkbox", name = "Draw show", tooltip = "When you draw the winners, a window counts down, spins through the buyers' names and reveals each winner with a sound, one winner at a time. Great on stream. The winners are drawn the moment you click Draw winners, as before; the show only reveals them. Replay it with Replay draw show on the Raffle tab.",
           getFunc = function() return sv.show end, setFunc = function(v) sv.show = v end, default = false },
         { type = "slider", name = "Draw show: countdown (seconds)", min = 0, max = 10, step = 1, tooltip = "Countdown before each winner. 0 = no countdown.",
@@ -2286,6 +2287,7 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.showSound end, setFunc = function(v) sv.showSound = v end, default = true, disabled = function() return not sv.show end },
         { type = "button", name = "Rehearse draw show", tooltip = "Plays the draw show with pretend winners, so you can try it before going live (also /gt raffle rehearse). Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
           func = function() self:RehearseShow(self:Cur()) end },
+        { type = "header", name = "Prizes, price and sale times", tip = "The raffle you are setting up: its guild, prizes, ticket price and when sales start and end." },
         { type = "description", title = "Setting up", text = function()
             local r = R()
             return string.format("%s (%s)%s", self:Name(r), self:StatusShort(r), self:Multi() and string.format(", raffle %d of %d. Switch with New / other raffles on the Raffle tab.", self:IndexOf(r), #sv.raffles) or "")

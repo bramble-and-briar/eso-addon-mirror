@@ -37,6 +37,7 @@ Gear.charDefaults = {
 Gear.defaults = {
     gearShow          = false,
     gearTitle         = true,
+    gearHidePvP       = true,
     gearFont          = "EsoUI/Common/Fonts/FTN57.otf",
     gearSize          = 24,
     gearStretch       = 100,
@@ -285,6 +286,13 @@ function Gear:SettingOptions()
     local equippedSets = {
         {
             type    = "toggle",
+            name    = "Character Settings",
+            tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+            getFunc = function() return Gear:UsesCharacterSettings() end,
+            setFunc = function(val) Gear:SetUseCharacterSettings(val) end,
+        },
+        {
+            type    = "toggle",
             name    = "Enabled",
             preset  = "YES_NO",
             default = defaults.gearShow,
@@ -295,13 +303,6 @@ function Gear:SettingOptions()
                 if not val and Gear.preview then Gear:SetPreview(false) end
                 Gear:UpdateVisibility()
             end,
-        },
-        {
-            type    = "toggle",
-            name    = "Character Settings",
-            tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
-            getFunc = function() return Gear:UsesCharacterSettings() end,
-            setFunc = function(val) Gear:SetUseCharacterSettings(val) end,
         },
         {
             type     = "toggle",
@@ -319,6 +320,19 @@ function Gear:SettingOptions()
             tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
             disabled   = IsOff,
             func       = function() Gear:StartMove() end,
+        },
+        {
+            type     = "toggle",
+            name     = "Hide in PvP",
+            preset   = "YES_NO",
+            default  = defaults.gearHidePvP,
+            tooltip  = "Hides your equipped sets in Cyrodiil, Imperial City and Battlegrounds.",
+            disabled = IsOff,
+            getFunc  = function() return Shared.SV().gearHidePvP end,
+            setFunc  = function(val)
+                Shared.SV().gearHidePvP = val
+                Gear:UpdateVisibility()
+            end,
         },
         {
             type     = "submenu",

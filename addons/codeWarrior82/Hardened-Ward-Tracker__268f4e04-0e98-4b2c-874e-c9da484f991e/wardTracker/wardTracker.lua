@@ -17,9 +17,9 @@ local boundArmamentsID = 203447
 local hasStacks = false
 local crystalWeaponID = 46331
 local hasCrystalStacks = false
+local crystalFragID = 46327
 
---Crystal Weaver 143744
---Crystal Weapon 46331
+--
 
 wardTracker = {}
 
@@ -59,14 +59,10 @@ local function WardCheck(eventCode, changeType, effectSlot, effectName, unitTag,
 	elseif changeType == changeGone then
 		if name == "Hardened Ward" then
 			ward1 = false
-			zo_callLater(function()
-				if not ward1 then if isLibAvailable() --[[and wardTracker.savedVariables.notify]] then LibNotify.notifyForAddonPlease(appName, abilityID, "Hardened Ward ended!!") end end
-			end, 50)
+			--todo "Hardened Ward ended!!"
 		elseif name == "Warding Contingency" then
 			ward2 = false
-			zo_callLater(function()
-				if not ward2 then if isLibAvailable() --[[and wardTracker.savedVariables.notify]] then LibNotify.notifyForAddonPlease(appName, abilityID, "Warding Contingency ended!!") end end
-			end, 50)
+			--todo "Warding Contingency ended!!"
 		end
 		if debug then printMessage("WardCheck, changeGone: " .. name) end
 
@@ -134,13 +130,13 @@ local function crystalNotify(eventCode, changeType, effectSlot, effectName, unit
     if abilityID ~= crystalWeaponID then return end
 
     if changeType == 2 then
-		--clear message
+		--display message
 		if isInCombat then
 			wardTrackAddonTextCrystal:SetHidden(false)
 		end
 		hasStacks = false
     elseif changeType == 1 then
-		--display message
+		--clear message
 		wardTrackAddonTextCrystal:SetHidden(true)
 		hasStacks = true
     end
@@ -169,6 +165,23 @@ local function boundNotify(eventCode, changeType, effectSlot, effectName, unitTa
     end
 end
 
+--whenever crystal frag proc is ready
+local function fragNotify(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, 
+    effectType, abilityType, statusEffectType, unitName, unitID, abilityID)
+
+	if unitTag ~= "player" then return end
+    if abilityID ~= crystalFragID then return end
+
+    if changeType == 2 then
+		--clear message
+		wardTrackAddonTextFrag:SetHidden(true)
+		hasStacks = false
+    elseif changeType == 1 then
+		--display message
+		wardTrackAddonTextFrag:SetHidden(false)
+    end
+end
+
 --when player is in and out of combat
 local function OnPlayerCombatState(event, inCombat)
 	if inCombat ~= isInCombat then
@@ -179,6 +192,7 @@ local function OnPlayerCombatState(event, inCombat)
             wardTrackAddonText:SetHidden(true)
 			wardTrackAddonTextBound:SetHidden(true)
 			wardTrackAddonTextCrystal:SetHidden(true)
+			wardTrackAddonTextFrag:SetHidden(true)
         end
 	end
 end
@@ -194,6 +208,8 @@ local function registerAlerts()
     EVENT_MANAGER:AddFilterForEvent("baEvent", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, boundArmamentsID)
 	EVENT_MANAGER:RegisterForEvent("cwEvent", EVENT_EFFECT_CHANGED, crystalNotify)
     EVENT_MANAGER:AddFilterForEvent("cwEvent", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, crystalWeaponID)
+	EVENT_MANAGER:RegisterForEvent("cfEvent", EVENT_EFFECT_CHANGED, fragNotify)
+    EVENT_MANAGER:AddFilterForEvent("cfEvent", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, crystalFragID)
 end
 
 --unregister for notifications about shields
@@ -264,16 +280,22 @@ local function onAddOnLoadedWard(event, name)
     wardTrackAddonText:SetHidden(true)
 
 	wardTrackAddonTextBound:SetMovable(true)
-    wardTrackAddonTextBoundIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_61)|soft-shadow-thick")
+    wardTrackAddonTextBoundIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
     wardTrackAddonTextBoundIcon:SetText("Bound Armaments")
     --wardTrackAddonTextBoundIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonTextBound:SetHidden(true)
 
 	wardTrackAddonTextCrystal:SetMovable(true)
-    wardTrackAddonTextCrystalIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_61)|soft-shadow-thick")
+    wardTrackAddonTextCrystalIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
     wardTrackAddonTextCrystalIcon:SetText("Crystal Weapon")
     --wardTrackAddonTextCrystalIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonTextCrystal:SetHidden(true)
+
+	wardTrackAddonTextFrag:SetMovable(true)
+    wardTrackAddonTextFragIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
+    wardTrackAddonTextFragIcon:SetText("Crystal Frag")
+    --wardTrackAddonTextCrystalIcon:SetColor(255, 0, 0, 255)
+    wardTrackAddonTextFrag:SetHidden(true)
 
     --register for combat alerts
     registerAlerts()

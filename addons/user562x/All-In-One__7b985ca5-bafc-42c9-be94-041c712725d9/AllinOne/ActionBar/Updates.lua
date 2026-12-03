@@ -300,10 +300,17 @@ function AB:UpdateUltimate(nowMs)
         end
     end
 
+    local showPercent = Shared.SV().actionBarUltNumber == "Percent"
     if ring.mini.used then
         SetUltimateFill(ring.mini, UltimatePercent(current, backCost), true)
+        if showPercent then
+            local over = (backCost and backCost > 0) and (current / backCost) or 1
+            Shared.SetLabel(ring.mini.value, Shared.PercentText(zo_floor(over * 100)))
+        end
+        ring.mini.value:SetHidden(not showPercent)
     else
         Shared.SetReady(ring.mini, false)
+        ring.mini.value:SetHidden(true)
     end
 
     if not ring.used then
@@ -316,7 +323,7 @@ function AB:UpdateUltimate(nowMs)
     local pct = UltimatePercent(current, cost)
     SetUltimateFill(ring, pct)
 
-    if Shared.SV().actionBarUltNumber == "Percent" then
+    if showPercent then
         local over = pct
         if cost and cost > 0 then over = current / cost end
         Shared.SetLabel(ring.value, Shared.PercentText(zo_floor(over * 100)))

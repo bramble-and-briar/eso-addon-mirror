@@ -71,10 +71,16 @@ CC:RegisterTile({
         if total == 0 then return "No pending applications" end
         return string.format("%d pending %s (%s)", total, Plural(total, "application", "applications"), PerGuild(counts))
     end,
-    tip = "Players waiting for an answer to their application to one of your guilds. Click to open the game's Applications page for the guild with the most, where you accept or decline them. Right-click to pick another guild.",
+    tip = "Players waiting for an answer to their application to one of your guilds. Click to open the game's Applications page for the guild with the most, where you accept or decline them; with none waiting, a click opens Fury's Guild Toolset. Shift+click to pick another guild.",
     open = function()
-        local guildId = BestGuild()
-        if guildId then OpenApplications(guildId) else GT.Report:Show("recruit") end
+        -- with applications waiting, the game's Applications page; with none, this addon's window
+        local total = Applications()
+        local guildId = total > 0 and BestGuild()
+        if guildId then
+            OpenApplications(guildId)
+        else
+            GT.Report:Show()
+        end
     end,
     menu = function()
         local items = {}

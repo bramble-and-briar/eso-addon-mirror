@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- **Settings page in boxes:** each part now sits in its own box that opens and closes (Main account, This account, What to copy, Which addons, Undo addon copies, Addons that aren't on the list, Character builds, If something goes wrong, Windows tool), the same look as every Fury addon. A new Start here button and Open the window stay at the top, More from Fury stays open at the bottom. Undo addon copies now has a box of its own. Chat lines and pop-ups that point to a setting name its box. Nothing else changes: every setting keeps its value.
+
 ## 1.0.1
 - **No more endless "1 part differs".** Some addons change their own settings a little every time they load: HarvestMap turns its pin colors into color objects and works out pin sizes, AutoCategory updates its own details, and the game fits the chat window to your screen. Right after a copy, those showed up as different again, so Apply copied the same thing again and asked for another UI reload. Each extra reload with a lot of addon data can take long enough that the server drops you. Now the addon remembers what it copied and lists an addon or window part again only when the main's own settings changed since. Accounts that already copied are remembered the first time they log in with this version.
 

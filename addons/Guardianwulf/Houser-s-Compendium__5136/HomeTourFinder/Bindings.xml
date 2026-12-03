@@ -1,0 +1,10 @@
+<Bindings>
+    <!-- F5 (housing editor) mode only lets housing keys through, so the sweetroll key lives in that layer -->
+    <Layer name="SI_KEYBINDINGS_LAYER_HOUSING_EDITOR">
+        <Category name="Houser's Compendium">
+            <Action name="HTF_SEND_SWEETROLL">
+                <Down>HomeTourFinder.HousingSweetroll()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

@@ -2,6 +2,10 @@
 -- that has not yet been translated here.
 
 local strings = {
+    SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS = "Speedrun-Rekorddetails",
+    SI_DUNGEON_SCORES_RACE_RECORD_DETAILS = "Race-to-the-Bottom-Rekorddetails",
+    SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS = "(<<1>> Rekorde)",
+    SI_DUNGEON_SCORES_NO_LOCAL_RECORDS = "In dieser Kategorie gibt es noch keine persönlichen Rekorde.",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_DELIVERED = "Veröffentlichung: vom Server angenommen (beim letzten Laden der UI)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_REJECTED = "Veröffentlichung: abgelehnt; Teamname gehört zu einer anderen Gruppe (beim letzten Laden der UI)",
     SI_DUNGEON_SCORES_DETAIL_PUBLICATION_RETRYING = "Veröffentlichung: Übertragung fehlgeschlagen; Begleitprogramm versucht es erneut (beim letzten Laden der UI)",
@@ -82,8 +86,8 @@ local strings = {
     SI_DUNGEON_SCORES_SETTINGS_RESET_HUD_TOOLTIP = "Verschiebt das Wertungs-HUD zurück an seine Standardposition oben rechts.",
 
     SI_DUNGEON_SCORES_TAB_HISTORY = "Durchlaufverlauf",
-    SI_DUNGEON_SCORES_TAB_BASEGAME = "Grundspiel-Bestwerte",
-    SI_DUNGEON_SCORES_TAB_DLC = "DLC-Bestwerte",
+    SI_DUNGEON_SCORES_TAB_BASEGAME = "Grundspiel-Rekorde",
+    SI_DUNGEON_SCORES_TAB_DLC = "DLC-Rekorde",
     SI_DUNGEON_SCORES_TAB_BETA = "BETA",
     SI_DUNGEON_SCORES_CLOSE = "X",
     SI_DUNGEON_SCORES_PREVIOUS = "Zurück",
@@ -101,8 +105,8 @@ local strings = {
     SI_DUNGEON_SCORES_RUN_SUPPORT = "Durchlaufdiagnose",
     SI_DUNGEON_SCORES_COMPLETED_RUNS = "Abgeschlossene Durchläufe",
     SI_DUNGEON_SCORES_RUN_DETAILS = "Durchlaufdetails",
-    SI_DUNGEON_SCORES_BASEGAME_PERSONAL_BESTS = "Persönliche Bestwerte der Grundspielverliese",
-    SI_DUNGEON_SCORES_DLC_PERSONAL_BESTS = "Persönliche Bestwerte der DLC-Verliese",
+    SI_DUNGEON_SCORES_BASEGAME_PERSONAL_BESTS = "Persönliche Rekorde der Grundspielverliese",
+    SI_DUNGEON_SCORES_DLC_PERSONAL_BESTS = "Persönliche Rekorde der DLC-Verliese",
     SI_DUNGEON_SCORES_HIGH_SCORE_DETAILS = "Highscore-Details",
 
     SI_DUNGEON_SCORES_HISTORY_ROW = "<<1>>  |  <<2>>  |  <<3>> Pkt.  |  <<4>>",

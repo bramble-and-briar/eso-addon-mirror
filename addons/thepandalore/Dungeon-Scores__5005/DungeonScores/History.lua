@@ -161,6 +161,7 @@ function History:Initialize(savedVariables)
     self.selectedIndex = nil
     self.selectedZoneId = nil
     self.selectedPartySize = nil
+    self.selectedRecordKind = nil
     self.selectedBetaIndex = nil
     self.selectedTeamIndex = nil
     self.selectedGuildDirectoryIndex = nil
@@ -215,27 +216,55 @@ end
 
 function History:GetHighScoreRows(tabKey)
     local rows = {}
+    local function AddRecord(zoneId, partySize, recordKind, settlement)
+        if type(settlement) ~= "table" then return end
+        local zoneName = GetZoneDisplayName(zoneId)
+        rows[#rows + 1] = {
+            zoneId = tonumber(zoneId),
+            partySize = partySize,
+            recordKind = recordKind,
+            zoneBaseName = zoneName,
+            zoneName = string.format("%s (%s)", zoneName, PARTY_SIZE_NAMES[partySize]),
+            settlement = settlement,
+        }
+    end
     for zoneId in pairs(Data.ZONES or {}) do
         local isBaseGame = self:IsBaseGameZone(zoneId)
         if (tabKey == TAB_BASEGAME and isBaseGame) or (tabKey == TAB_DLC and not isBaseGame) then
-            local zoneName = GetZoneDisplayName(zoneId)
+            local bySize = self.saved and self.saved.speedRecordsByParty
+                and self.saved.speedRecordsByParty[zoneId] or nil
             for partySize = 1, 4 do
-                rows[#rows + 1] = {
-                    zoneId = tonumber(zoneId),
-                    partySize = partySize,
-                    zoneBaseName = zoneName,
-                    zoneName = string.format("%s (%s)", zoneName, PARTY_SIZE_NAMES[partySize]),
-                    settlement = self:GetHighScore(zoneId, partySize),
-                }
+                AddRecord(zoneId, partySize, "high", self:GetHighScore(zoneId, partySize))
+                AddRecord(zoneId, partySize, "speed",
+                    type(bySize) == "table" and (bySize[partySize] or bySize[tostring(partySize)]) or nil)
+            end
+        end
+    end
+    -- Race to the Bottom has one dungeon-ambivalent best per party division.
+    -- Show it under the dungeon in which that particular best was achieved.
+    for partySize = 1, 4 do
+        local race = self.saved and self.saved.raceRecordsByParty
+            and (self.saved.raceRecordsByParty[partySize]
+                or self.saved.raceRecordsByParty[tostring(partySize)]) or nil
+        local zoneId = race and tonumber(race.zoneId)
+        if zoneId and Data.ZONES[zoneId] then
+            local isBaseGame = self:IsBaseGameZone(zoneId)
+            if (tabKey == TAB_BASEGAME and isBaseGame)
+                or (tabKey == TAB_DLC and not isBaseGame) then
+                AddRecord(zoneId, partySize, "race", race)
             end
         end
     end
 
+    local recordOrder = { high = 1, speed = 2, race = 3 }
     table.sort(rows, function(a, b)
         local left = string.lower(a.zoneBaseName or "")
         local right = string.lower(b.zoneBaseName or "")
         if left == right then
             if a.zoneId == b.zoneId then
+                if a.partySize == b.partySize then
+                    return recordOrder[a.recordKind] < recordOrder[b.recordKind]
+                end
                 return a.partySize < b.partySize
             end
             return (a.zoneId or 0) < (b.zoneId or 0)
@@ -461,14 +490,14 @@ function History:CreateWindow()
         end
         self.selectedZoneId = selectedData.zoneId
         self.selectedPartySize = selectedData.partySize
+        self.selectedRecordKind = selectedData.recordKind
+        self.detailHeader:SetText(GetString(selectedData.recordKind == "speed"
+            and SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS
+            or selectedData.recordKind == "race"
+                and SI_DUNGEON_SCORES_RACE_RECORD_DETAILS
+                or SI_DUNGEON_SCORES_HIGH_SCORE_DETAILS))
         self.pendingDeleteIndex = nil
-        if selectedData.settlement then
-            self:ShowSettlementDetails(selectedData.settlement, true)
-        else
-            self:ClearDetails(FormatString(
-                SI_DUNGEON_SCORES_NO_PRESERVED_HIGH_SCORE,
-                selectedData.zoneName))
-        end
+        self:ShowSettlementDetails(selectedData.settlement, true, selectedData.recordKind)
     end
 
     ZO_ScrollList_AddDataType(highScoreList, HIGH_SCORE_DATA_TYPE, "ZO_SelectableLabel", 34, HighScoreRowSetup)
@@ -1115,6 +1144,7 @@ function History:SetTab(tabKey)
     else
         self.selectedZoneId = nil
         self.selectedPartySize = nil
+        self.selectedRecordKind = nil
     end
     self:Refresh()
 end
@@ -1157,16 +1187,16 @@ end
 
 function History:FormatHighScoreRow(entry)
     local settlement = entry and entry.settlement or nil
-    if not settlement then
-        return FormatString(
-            SI_DUNGEON_SCORES_HIGH_SCORE_ROW_EMPTY,
-            entry and entry.zoneName or GetString(SI_DUNGEON_SCORES_UNKNOWN_DUNGEON))
-    end
+    if not settlement then return "" end
+    local kind = entry.recordKind
+    local label = kind == "speed" and GetString(SI_DUNGEON_SCORES_RECORD_SPEED_SHORT)
+        or kind == "race" and GetString(SI_DUNGEON_SCORES_RECORD_RACE_SHORT)
+        or GetString(SI_DUNGEON_SCORES_RECORD_HIGH_SHORT)
+    local value = kind == "speed" and FormatDurationMs(settlement.elapsedMs)
+        or NumberText(kind == "race" and settlement.raceToBottomScore
+            or settlement.finalScore)
     return FormatString(
-        SI_DUNGEON_SCORES_HIGH_SCORE_ROW,
-        entry.zoneName,
-        NumberText(settlement.finalScore),
-        FormatDurationMs(settlement.elapsedMs))
+        SI_DUNGEON_SCORES_RECORD_ROW, entry.zoneName, label, value)
 end
 
 local function PaceText(settlement)
@@ -1220,7 +1250,7 @@ local function RecordSnapshotAgeText()
     return FormatString(SI_DUNGEON_SCORES_RECORD_SNAPSHOT_AGE, ageText)
 end
 
-function History:FormatDetails(settlement, highScoreView)
+function History:FormatDetails(settlement, highScoreView, recordKind)
     if not settlement then
         return GetString(SI_DUNGEON_SCORES_SELECT_RUN)
     end
@@ -1316,7 +1346,7 @@ function History:FormatDetails(settlement, highScoreView)
                     NumberText(highScore.finalScore),
                     suffix)
             end
-        else
+        elseif recordKind == "high" then
             details[3] = details[3] .. GetString(SI_DUNGEON_SCORES_PERSONAL_BEST_APPEND)
         end
     end
@@ -1520,7 +1550,7 @@ function History:ClearDetails(message)
     self:RefreshPublishButton()
 end
 
-function History:ShowSettlementDetails(settlement, highScoreView)
+function History:ShowSettlementDetails(settlement, highScoreView, recordKind)
     if not settlement then
         self:ClearDetails("")
         return
@@ -1528,7 +1558,7 @@ function History:ShowSettlementDetails(settlement, highScoreView)
     self.selectedSettlement = settlement
     self.componentHeader:SetText(GetString(SI_DUNGEON_SCORES_SCORE_COMPONENTS))
     self.groupHeader:SetText(GetString(SI_DUNGEON_SCORES_GROUP_MEMBERS))
-    self.detailLabel:SetText(self:FormatDetails(settlement, highScoreView))
+    self.detailLabel:SetText(self:FormatDetails(settlement, highScoreView, recordKind))
     local componentRows = self:GetComponentRows(settlement)
     for i, label in ipairs(self.componentLabels or {}) do
         label:SetText(componentRows[i] or "")
@@ -1652,7 +1682,8 @@ function History:RefreshPublishButton()
         settlement.publicationRaceToBottomRequested == true
             and SI_DUNGEON_SCORES_RACE_TO_BOTTOM_ON
             or SI_DUNGEON_SCORES_RACE_TO_BOTTOM_OFF))
-    self.raceButton:SetEnabled(settlement.scoreSessionOpen == false
+    self.raceButton:SetEnabled(self.activeTab == TAB_HISTORY
+        and settlement.scoreSessionOpen == false
         and (tonumber(settlement.raceToBottomScore) ~= nil
             or settlement.publicationRaceToBottomRequested == true))
     local matchingTeams = DS.Util.GetMatchingPublicationTeams(
@@ -2563,19 +2594,17 @@ function History:RefreshHighScores(tabKey)
     self:SetTeamEditorVisible(false)
     local entries = self:GetHighScoreRows(tabKey)
     local total = #entries
-    local scored = 0
-    for _, entry in ipairs(entries) do
-        if entry.settlement then
-            scored = scored + 1
-        end
-    end
-
     local basegame = tabKey == TAB_BASEGAME
-    self.countLabel:SetText(FormatString(SI_DUNGEON_SCORES_COUNT_SCORED, scored, total))
+    self.countLabel:SetText(FormatString(SI_DUNGEON_SCORES_COUNT_LOCAL_RECORDS, total))
     self.listHeader:SetText(basegame
         and GetString(SI_DUNGEON_SCORES_BASEGAME_PERSONAL_BESTS)
         or GetString(SI_DUNGEON_SCORES_DLC_PERSONAL_BESTS))
-    self.detailHeader:SetText(GetString(SI_DUNGEON_SCORES_HIGH_SCORE_DETAILS))
+    local detailStringId = self.selectedRecordKind == "speed"
+        and SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS
+        or self.selectedRecordKind == "race"
+            and SI_DUNGEON_SCORES_RACE_RECORD_DETAILS
+            or SI_DUNGEON_SCORES_HIGH_SCORE_DETAILS
+    self.detailHeader:SetText(GetString(detailStringId))
     self.componentHeader:SetText(GetString(SI_DUNGEON_SCORES_SCORE_COMPONENTS))
     self.groupHeader:SetText(GetString(SI_DUNGEON_SCORES_GROUP_MEMBERS))
     self.pageLabel:SetHidden(true)
@@ -2605,7 +2634,8 @@ function History:RefreshHighScores(tabKey)
         entry.sortIndex = index
         scrollData[#scrollData + 1] = ZO_ScrollList_CreateDataEntry(HIGH_SCORE_DATA_TYPE, entry)
         if entry.zoneId == self.selectedZoneId
-            and entry.partySize == self.selectedPartySize then
+            and entry.partySize == self.selectedPartySize
+            and entry.recordKind == self.selectedRecordKind then
             selectedEntry = entry
         end
     end
@@ -2613,7 +2643,9 @@ function History:RefreshHighScores(tabKey)
 
     if total == 0 then
         self.selectedZoneId = nil
-        self:ClearDetails(GetString(SI_DUNGEON_SCORES_NO_CONFIGURED_DUNGEONS))
+        self.selectedPartySize = nil
+        self.selectedRecordKind = nil
+        self:ClearDetails(GetString(SI_DUNGEON_SCORES_NO_LOCAL_RECORDS))
         return
     end
 
@@ -2621,19 +2653,19 @@ function History:RefreshHighScores(tabKey)
         selectedEntry = entries[1]
         self.selectedZoneId = selectedEntry.zoneId
         self.selectedPartySize = selectedEntry.partySize
+        self.selectedRecordKind = selectedEntry.recordKind
     end
 
     ZO_ScrollList_SelectData(self.highScoreList, selectedEntry, nil, true)
     ZO_ScrollList_RefreshVisible(self.highScoreList)
     ZO_ScrollList_ScrollDataIntoView(self.highScoreList, selectedEntry.sortIndex)
 
-    if selectedEntry.settlement then
-        self:ShowSettlementDetails(selectedEntry.settlement, true)
-    else
-        self:ClearDetails(FormatString(
-            SI_DUNGEON_SCORES_NO_PRESERVED_HIGH_SCORE,
-            selectedEntry.zoneName))
-    end
+    self.detailHeader:SetText(GetString(selectedEntry.recordKind == "speed"
+        and SI_DUNGEON_SCORES_SPEED_RECORD_DETAILS
+        or selectedEntry.recordKind == "race"
+            and SI_DUNGEON_SCORES_RACE_RECORD_DETAILS
+            or SI_DUNGEON_SCORES_HIGH_SCORE_DETAILS))
+    self:ShowSettlementDetails(selectedEntry.settlement, true, selectedEntry.recordKind)
 end
 
 function History:Refresh()
@@ -2674,6 +2706,8 @@ function History:Show()
         self.selectedGuildDirectoryIndex = #guilds > 0 and 1 or nil
     else
         self.selectedZoneId = nil
+        self.selectedPartySize = nil
+        self.selectedRecordKind = nil
     end
     self:Refresh()
     self.window:SetHidden(false)
@@ -2721,6 +2755,8 @@ function History:OnRunFinalized()
             self.selectedBetaIndex = #snapshots > 0 and #snapshots or nil
         else
             self.selectedZoneId = nil
+            self.selectedPartySize = nil
+            self.selectedRecordKind = nil
         end
         self:Refresh()
     end

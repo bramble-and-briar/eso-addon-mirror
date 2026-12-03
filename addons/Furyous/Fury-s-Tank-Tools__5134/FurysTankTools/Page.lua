@@ -251,7 +251,7 @@ local function Taken(kind, s, blocking)
 end
 
 -- What is left of a hit after your active mitigation only (not resistance), per kind: after
--- damage reduction (Protection and champion stars) and after block. For the mini box's
+-- damage reduction (Protection and champion stars) and after block. For the Battle Box's
 -- "If base only" line, which divides the damage you took by these to get back to resistance only.
 function TT.ActiveLeft()
     local s = Read()
@@ -917,7 +917,7 @@ local function Stamp(snap, info)
     return snap
 end
 
--- Called by the mini box code once a fight is over (Mini.lua). info: boss, zone, durationMs.
+-- Called by the Battle Box code once a fight is over (Mini.lua). info: boss, zone, durationMs.
 -- Holds the last boss fight, and keeps the last fights when that is on. Saving for good is
 -- only by hand (the Save button).
 function TT.FightEnded(info)
@@ -1037,7 +1037,7 @@ local function DrawFight(sv, now)
         DrawSnapshot(snap, tips)
         return
     end
-    Section("Your last fight", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the mini box and the meter. Hover a line for what it means. Save keeps it; Older shows your saved and held fights.")
+    Section("Your last fight", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the Battle Box and the meter. Hover a line for what it means. Save keeps it; Older shows your saved and held fights.")
     if not sv.fightOn then
         PlaceFightButtons(#list > 0, nil, false)
         Note("Turn on \"Track fights for the page\" in the settings to see this." .. (#list > 0 and " Older shows your saved fights." or ""))
@@ -1168,7 +1168,7 @@ local function Sample()
 end
 
 -- Debuff counts on your target in the current (or last) fight and how many reads there were.
--- Read by the mini box.
+-- Read by the Battle Box.
 function TT.DebuffUptime()
     return uptime.debuffs, uptime.targetSamples
 end

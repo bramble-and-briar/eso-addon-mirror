@@ -45,7 +45,7 @@ local WHEEL_RADIUS    = 170
 local WHEEL_TEXT      = { w = SKILL_NAME_W, h = 66, font = 18, lines = 3, drop = 54 }
 local WHEEL_BASE      = 2 * (WHEEL_RADIUS + zo_max(WHEEL_BOX, WHEEL_TEXT.w) / 2)
 local GEAR_TEXT       = {
-    width = 500 - 30 - 10,
+    width = zo_floor((500 - 30 - 10) * 0.88),
     short = {
         { "Maximum ", "Max " },
         { "Magicka", "Mag" },
@@ -581,15 +581,26 @@ end
 
 function GEAR_TEXT.Build(label, link)
     local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(link))
-    local colored = GetItemQualityColor(GetItemLinkDisplayQuality(link)):Colorize(name)
+    local color = GetItemQualityColor(GetItemLinkDisplayQuality(link))
     local enchant = GEAR_TEXT.Enchant(link)
+    local note = GearNote(link, enchant)
     if enchant then
         for level = 0, #GEAR_TEXT.short do
-            local text = colored .. GearNote(link, GEAR_TEXT.Short(enchant, level))
-            if Shared.TextWidth(label, text) <= GEAR_TEXT.width then return text end
+            note = GearNote(link, GEAR_TEXT.Short(enchant, level))
+            if Shared.TextWidth(label, color:Colorize(name) .. note) <= GEAR_TEXT.width then
+                return color:Colorize(name) .. note
+            end
         end
+    elseif Shared.TextWidth(label, color:Colorize(name) .. note) <= GEAR_TEXT.width then
+        return color:Colorize(name) .. note
     end
-    return colored .. GearNote(link)
+    local cut = name
+    while #cut > 4 do
+        cut = cut:sub(1, -2):gsub("%s+$", "")
+        local text = color:Colorize(cut .. "...") .. note
+        if Shared.TextWidth(label, text) <= GEAR_TEXT.width then return text end
+    end
+    return color:Colorize(cut .. "...") .. note
 end
 
 local function EmptyRow(row, text, icon)

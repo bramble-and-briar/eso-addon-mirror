@@ -1,4 +1,5 @@
 -- Zera UI: default settings, SavedVariables bootstrap, and versioned migrations.
+local ZeraUI = ZeraUI
 function ZeraUI.AttachDefaults(A,UI)
     local boundedSize=UI.boundedSize
     local APPEARANCE={

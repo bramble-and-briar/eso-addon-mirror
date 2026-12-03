@@ -243,7 +243,6 @@ end
 local function AddCharacterOption(submenu, group)
     if not submenu or type(submenu.options) ~= "table" then return submenu end
     local position = 1
-    if submenu.options[1] and submenu.options[1].name == "Enabled" then position = 2 end
     table.insert(submenu.options, position, DT:CharacterOption(group))
     local description = submenu.tooltip
     submenu.tooltip = function()

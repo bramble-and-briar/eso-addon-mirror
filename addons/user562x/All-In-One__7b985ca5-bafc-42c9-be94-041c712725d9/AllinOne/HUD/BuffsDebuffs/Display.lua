@@ -376,8 +376,9 @@ function VerticalBuffsDebuffs:RefreshDisplay()
     local buffVisible,   buffHeight   = self:RenderBoxes(Shared.buffBoxes,   buffsToShow,   false)
     local debuffVisible, debuffHeight = self:RenderBoxes(Shared.debuffBoxes, debuffsToShow, true)
 
-    local showBuffs   = self.savedVariables.showBuffs   or sampleBuffs
-    local showDebuffs = self.savedVariables.showDebuffs or sampleDebuffs
+    local onHud       = LibUser562:IsHudShowing()
+    local showBuffs   = (self.savedVariables.showBuffs   and onHud) or sampleBuffs
+    local showDebuffs = (self.savedVariables.showDebuffs and onHud) or sampleDebuffs
 
     self.buffPanel:SetHidden(not showBuffs or buffVisible == 0)
     if showBuffs and buffVisible > 0 then

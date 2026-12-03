@@ -22,7 +22,7 @@
     "FurysAccountSync"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5106/",
-  "fingerprint": "b8334ea0cb504a5c20336f9db0e1769fbb1d485d298bd791e04d897aadf4f4ce",
+  "fingerprint": "7bac99d0a761382dea432ce867b710b48e2a0a843866ed0b9a53dfa2ead81662",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18771.png",
     "https://cdn-eso.mmoui.com/preview/pvw18770.png"
@@ -33,11 +33,11 @@
   "source_id": "5106",
   "source_url": "https://www.esoui.com/downloads/info5106-FurysAccountSync.html",
   "stats": {
-    "downloads": 149,
-    "favorites": 1,
-    "monthly_downloads": 116
+    "downloads": 166,
+    "favorites": 2,
+    "monthly_downloads": 166
   },
   "title": "Fury's Account Sync",
-  "updated_at": 1796101063000,
-  "version": "1.0.1"
+  "updated_at": 1796182884000,
+  "version": "1.0.2"
 }

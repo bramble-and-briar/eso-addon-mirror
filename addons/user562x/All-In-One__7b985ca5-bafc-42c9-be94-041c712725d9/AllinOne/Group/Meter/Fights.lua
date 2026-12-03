@@ -15,6 +15,8 @@ function MT:StartFight()
     Shared.fight.healing = 0
     Shared.fight.raw     = 0
     Shared.fight.group   = 0
+    Shared.fight.enemies = {}
+    Shared.fight.pending = {}
     self:UpdateVisibility()
 end
 
@@ -93,7 +95,18 @@ function MT:WaitAndMaybeEnd()
     zo_callLater(Check, Shared.END_CHECK_MS)
 end
 
-local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targetType, hitValue, _, _, _, _, _, _, overflow)
+local function MarkEnemy(unitId)
+    local fight = Shared.fight
+    if not unitId or unitId == 0 or fight.enemies[unitId] then return end
+    fight.enemies[unitId] = true
+    local waiting = fight.pending[unitId]
+    if waiting then
+        fight.group = fight.group + waiting
+        fight.pending[unitId] = nil
+    end
+end
+
+local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targetType, hitValue, _, _, _, _, targetUnitId, _, overflow)
     hitValue = hitValue or 0
     overflow = overflow or 0
     if isError or hitValue + overflow <= 0 then return end
@@ -109,6 +122,7 @@ local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targ
     Shared.fight.last = Shared.Now()
     if damage then
         Shared.fight.damage = Shared.fight.damage + hitValue
+        MarkEnemy(targetUnitId)
     else
         Shared.fight.healing = Shared.fight.healing + hitValue
         Shared.fight.raw = Shared.fight.raw + hitValue + overflow
@@ -121,11 +135,17 @@ local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targ
     end
 end
 
-local function OnGroupCombat(_, result, isError, _, _, _, _, _, _, targetType, hitValue)
-    if isError or not Shared.fight.active or not Shared.DAMAGE_RESULTS[result] then return end
-    if Shared.OWN_UNITS[targetType] or targetType == COMBAT_UNIT_TYPE_GROUP then return end
+local function OnGroupCombat(_, result, isError, _, _, _, _, sourceType, _, targetType, hitValue, _, _, _, _, targetUnitId)
+    local fight = Shared.fight
+    if isError or not fight.active or not Shared.DAMAGE_RESULTS[result] then return end
     hitValue = hitValue or 0
-    if hitValue > 0 then Shared.fight.group = Shared.fight.group + hitValue end
+    if hitValue <= 0 or not targetUnitId or targetUnitId == 0 then return end
+    if Shared.OWN_UNITS[sourceType] or Shared.OWN_UNITS[targetType] or targetType == COMBAT_UNIT_TYPE_GROUP then return end
+    if fight.enemies[targetUnitId] then
+        fight.group = fight.group + hitValue
+    else
+        fight.pending[targetUnitId] = (fight.pending[targetUnitId] or 0) + hitValue
+    end
 end
 
 local function OnCombatState(_, inCombat)
@@ -174,16 +194,20 @@ function MT:UpdateListening()
 end
 
 function MT:UpdateGroupListening()
-    local want = Shared.listening and Shared.SV().meterShare == true and IsUnitGrouped("player")
+    local want = Shared.listening and Shared.SV().meterShare == true and IsUnitGrouped("player") and not Shared.InPvP()
     if want == self.groupListening then return end
     self.groupListening = want
-    local name = Shared.EVENT_NAME .. "CombatGroup"
-    if want then
-        EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnGroupCombat)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
-            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_GROUP,
-            REGISTER_FILTER_IS_ERROR, false)
-    else
-        EVENT_MANAGER:UnregisterForEvent(name, EVENT_COMBAT_EVENT)
+    local index = 0
+    for result in pairs(Shared.DAMAGE_RESULTS) do
+        index = index + 1
+        local name = Shared.EVENT_NAME .. "CombatGroup" .. index
+        if want then
+            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnGroupCombat)
+            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
+                REGISTER_FILTER_COMBAT_RESULT, result,
+                REGISTER_FILTER_IS_ERROR, false)
+        else
+            EVENT_MANAGER:UnregisterForEvent(name, EVENT_COMBAT_EVENT)
+        end
     end
 end

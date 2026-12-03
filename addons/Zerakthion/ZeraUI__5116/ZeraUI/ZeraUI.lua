@@ -1,4 +1,5 @@
 -- Zera UI: PC keyboard combat HUD.
+local ZeraUI = ZeraUI
 local ADDON = "ZeraUI"
 local Tracker = ZeraUI.Tracker
 local A = { slots = {}, nativeAlpha = {}, nativeAlphaWatch = {}, nativeAlphaCount = 0, nativeWatchCount = 0, animated = {}, animCount = 0, procSlots={}, procCount = 0, loopSlots={}, loopCount = 0, loopExits={}, loopExitCount = 0, pressAnims={}, pressCount = 0, togglePulses={}, togglePulseCount = 0, iconTransitions={}, iconTransCount = 0, fillSlots={}, fillCount = 0, lastSynergy = nil, hotkeys = {}, hudVisualGen = 0 }
@@ -22,8 +23,7 @@ local WM, EM = WINDOW_MANAGER, EVENT_MANAGER
 local PATH = ADDON .. "/textures/"
 local SIZE, PITCH, GAP = 64, 66, 2
 local INSET, INNER = 4, 56
-local CAST_WIDTH, CAST_HEIGHT, CAST_LEFT = 328, 31, 30
-local CAST_TRACK = CAST_WIDTH-CAST_LEFT-2
+local CAST = { w = 328, h = 31, left = 30, track = 296 }
 -- Exhausting Fatecarver morph aliases for preserving its existing skill-icon
 -- decimal countdown mirror (channel duration itself comes natively from
 -- ACTION_RESULT_BEGIN hitValue).
@@ -70,7 +70,7 @@ end
 -- Opened windows go in front of the HUD, which shares their draw tier;
 -- otherwise the newest window only comes forward after a click.
 function A.RaiseWindow(w)
-    if w and w.BringWindowToTop then pcall(w.BringWindowToTop,w) end
+    if w and w.BringWindowToTop then w:BringWindowToTop() end
 end
 -- The HUD can be shown after a window opened (ESO enters UI mode a moment
 -- later); keep any open Zera UI window in front of it.
@@ -78,7 +78,7 @@ function A:RaiseOpenWindows()
     local w=rawget(_G,"ZeraUISkillTracking")
     if w and w.IsHidden and not w:IsHidden() then A.RaiseWindow(w) end
 end
-if ZO_CreateStringId then ZO_CreateStringId("SI_BINDING_NAME_ZERA_UI_SETTINGS","Open Zera UI settings") end
+ZO_CreateStringId("SI_BINDING_NAME_ZERA_UI_SETTINGS","Open Zera UI settings")
 local function clamp(x) return math.max(0, math.min(1, x or 0)) end
 local function boundedSize(value,default,minSize,maxSize)
     local n=tonumber(value)
@@ -453,11 +453,9 @@ local function circleIconPieces(parent,iconSize)
         local function refresh(control)
             clip(control,control:GetLeft(),control:GetTop(),control:GetRight(),control:GetBottom())
         end
-        if pcall(icon.SetCircularClip,icon,0,0,1) then
-            icon:SetHandler("OnRectChanged",clip)
-            icon:SetHandler("OnEffectivelyShown",refresh)
-            refresh(icon)
-        end
+        icon:SetHandler("OnRectChanged",clip)
+        icon:SetHandler("OnEffectivelyShown",refresh)
+        refresh(icon)
     end
     return {icon}
 end
@@ -835,7 +833,7 @@ function A:HideNative()
     -- because ZO_HUDFadeSceneFragment:Hide(0) immediately drives ZO_ActionBar1
     -- alpha to 0 and would otherwise poison A.nativeAlpha with 0 on restore.
     changeNative(ZO_ActionBar1,true,false)
-    if ZO_ActionBar1 and ZO_ActionBar1.GetNamedChild then
+    if ZO_ActionBar1 then
         for _,name in ipairs({"KeybindBG","WeaponSwap","Quickslot"}) do
             changeNative(ZO_ActionBar1:GetNamedChild(name),true,false)
         end
@@ -3979,17 +3977,17 @@ function A:Build()
     self.secondaryCost=text(self.ultGroup,15,48,22,99,64,15)
     self.secondaryCost:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     self.secondary.value:SetHidden(true); self.secondary.sub:SetHidden(true)
-    self.cast=panel(self.root,CAST_WIDTH,CAST_HEIGHT,111,0)
+    self.cast=panel(self.root,CAST.w,CAST.h,111,0)
     -- Solid rectangular geometry avoids stretched rounded texture corners.
-    texture(self.cast,PATH .. "castbase.dds",CAST_WIDTH,CAST_HEIGHT,0,0,0)
-    texture(self.cast,PATH .. "casttrack.dds",CAST_TRACK,CAST_HEIGHT-4,CAST_LEFT,2,1)
+    texture(self.cast,PATH .. "castbase.dds",CAST.w,CAST.h,0,0,0)
+    texture(self.cast,PATH .. "casttrack.dds",CAST.track,CAST.h-4,CAST.left,2,1)
     self.castIcon=texture(self.cast,nil,27,27,2,2,3)
-    self.castFill=texture(self.cast,PATH .. "goldfill.dds",1,CAST_HEIGHT-4,CAST_LEFT,2,2)
+    self.castFill=texture(self.cast,PATH .. "goldfill.dds",1,CAST.h-4,CAST.left,2,2)
     self.castFillHidden=false
-    self.castName=text(self.cast,15,226,CAST_HEIGHT-4,37,0,15)
+    self.castName=text(self.cast,15,226,CAST.h-4,37,0,15)
     self.castName:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     self.castName:ClearAnchors(); self.castName:SetAnchor(LEFT,self.cast,LEFT,37,0)
-    self.castTime=text(self.cast,15,49,CAST_HEIGHT-4,270,0,15)
+    self.castTime=text(self.cast,15,49,CAST.h-4,270,0,15)
     self.castTime:SetHorizontalAlignment(TEXT_ALIGN_RIGHT or TEXT_ALIGN_CENTER)
     self.castTime:ClearAnchors(); self.castTime:SetAnchor(RIGHT,self.cast,RIGHT,-9,0)
     self.cast:SetHidden(true); self.castShown=false
@@ -4138,7 +4136,7 @@ function A:PositionElements()
     local clear=self:ArrowLayout(s,left,top,width)
     reposition(self.quick.container,self.root,left-95+clear.quickX,top+(span-80)/2+s.quickY)
     reposition(self.ultGroup,self.root,left+width+17+clear.ultX,top+(span-82)/2+s.ultY)
-    reposition(self.cast,self.root,left+width/2-CAST_WIDTH*s.castScale/2+s.castX,top-55+s.castY)
+    reposition(self.cast,self.root,left+width/2-CAST.w*s.castScale/2+s.castX,top-55+s.castY)
     reposition(self.synergy.container,self.root,left+width/2-100*s.synergyScale+s.synergyX,top+span+12+s.synergyY)
     local px,py,pw,ph=self:PassiveTimerLayout(s,left,top,width)
     self.passiveTimer:SetDimensions(pw,ph)
@@ -4265,7 +4263,7 @@ function A:ApplyLayout()
         paint(m.glow,s.glowColor); paint(m.wave,s.glowColor); paint(m.burst,s.glowColor)
     end
     self.cast:SetScale(s.castScale)
-    reposition(self.cast,self.root,left+width/2-CAST_WIDTH*s.castScale/2+s.castX,top-55+s.castY)
+    reposition(self.cast,self.root,left+width/2-CAST.w*s.castScale/2+s.castX,top-55+s.castY)
     -- Keep the global font choice, but never embolden the cast foreground.
     -- At small sizes extra white copies crowd the counters and black outline.
     local castStyle=s.fontStyle=="thick-outline" and "outline" or s.fontStyle
@@ -4353,7 +4351,7 @@ function A:UpdatePreview()
     meterAura(self.quick,true,q[1],q[2],q[3],.9)
     local showCast=not not self.settings.showGCD
     self.cast:SetHidden(not showCast); self.castShown=showCast
-    self.castFillHidden=false; self.castFill:SetHidden(false); self.castFill:SetWidth(CAST_TRACK*.7)
+    self.castFillHidden=false; self.castFill:SetHidden(false); self.castFill:SetWidth(CAST.track*.7)
     paint(self.castFill,self.settings.castColor); self.castTint=nil
     setText(self.castName,"Echoing Vigor"); setText(self.castTime,"0.3")
     self.synergy.container:SetHidden(not self.settings.showSynergy); self.synergy.container:SetAlpha(self.settings.synergyOpacity); self.synergy.visual:SetScale(1); self.synergy.visualScale=1; setText(self.synergy.name,"Conduit")
@@ -4440,10 +4438,10 @@ function A:ApplyScopedVisual(scope)
 end
 function A:EnsureSettings()
     if self.settingsRegistered then return end
-    local ok,registered,problem=pcall(ZeraUI.RegisterSettings,self)
-    if not ok or not registered then
+    local registered,problem=ZeraUI.RegisterSettings(self)
+    if not registered then
         if not self.settingsErrorShown then
-            d("Zera UI settings unavailable: "..tostring(ok and problem or registered))
+            d("Zera UI settings unavailable: "..tostring(problem))
             self.settingsErrorShown=true
         end
     else self.settingsErrorShown=false end
@@ -4608,13 +4606,9 @@ function A:SyncRuntimeEvents()
                     end
                 end
             end)
-            if EVENT_ACTION_SLOT_EFFECTS_CLEARED then
-                reg(EVENT_ACTION_SLOT_EFFECTS_CLEARED,function() self:InvalidateNativeTimers() end)
-            end
-            if EVENT_ULTIMATE_ABILITY_COST_CHANGED then
-                self.costEvents=true
-                reg(EVENT_ULTIMATE_ABILITY_COST_CHANGED,function() self.costDirty=true end)
-            end
+            reg(EVENT_ACTION_SLOT_EFFECTS_CLEARED,function() self:InvalidateNativeTimers() end)
+            self.costEvents=true
+            reg(EVENT_ULTIMATE_ABILITY_COST_CHANGED,function() self.costDirty=true end)
             do
                 self.wornGearEvents=true
                 local ns=ADDON.."WornGear"
@@ -4642,52 +4636,50 @@ function A:SyncRuntimeEvents()
                     self.tracker:RefreshGroupNames(); self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover"); self:RefreshSynergy()
                 end
             end)
-            if EVENT_UNIT_DEATH_STATE_CHANGED and REGISTER_FILTER_UNIT_TAG then EM:AddFilterForEvent(ADDON,EVENT_UNIT_DEATH_STATE_CHANGED,REGISTER_FILTER_UNIT_TAG,"player") end
+            EM:AddFilterForEvent(ADDON,EVENT_UNIT_DEATH_STATE_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
             reg(EVENT_WEREWOLF_STATE_CHANGED,function() self:WerewolfStateChanged() end)
-            if EVENT_POWER_UPDATE and REGISTER_FILTER_UNIT_TAG then
-                self.powerEvents=true
-                if REGISTER_FILTER_POWER_TYPE then
-                    local function regPower(suffix,powerType,fn)
-                        if not powerType then return end
-                        local ns=ADDON..suffix
-                        EM:RegisterForEvent(ns,EVENT_POWER_UPDATE,fn)
-                        EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
-                        EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_POWER_TYPE,powerType)
-                    end
-                    regPower("PowerUlt",COMBAT_MECHANIC_FLAGS_ULTIMATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
-                        if tag~="player" then return end
-                        self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
-                        local now=GetFrameTimeMilliseconds()
+            self.powerEvents=true
+            if REGISTER_FILTER_POWER_TYPE then
+                local function regPower(suffix,powerType,fn)
+                    if not powerType then return end
+                    local ns=ADDON..suffix
+                    EM:RegisterForEvent(ns,EVENT_POWER_UPDATE,fn)
+                    EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
+                    EM:AddFilterForEvent(ns,EVENT_POWER_UPDATE,REGISTER_FILTER_POWER_TYPE,powerType)
+                end
+                regPower("PowerUlt",COMBAT_MECHANIC_FLAGS_ULTIMATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
+                    if tag~="player" then return end
+                    self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                    local now=GetFrameTimeMilliseconds()
+                    self.ultPower=value; self.ultMax=maxValue and maxValue>0 and maxValue or self.ultMax or 500; self.powerAt=now
+                end)
+                local function onCorePool(_,tag,_,powerType,value,maxValue,effectiveMax)
+                    if tag~="player" then return end
+                    self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                    local now=GetFrameTimeMilliseconds()
+                    self:RememberPower(powerType,value,now)
+                    self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
+                end
+                regPower("PowerH",COMBAT_MECHANIC_FLAGS_HEALTH,onCorePool)
+                regPower("PowerM",COMBAT_MECHANIC_FLAGS_MAGICKA,onCorePool)
+                regPower("PowerS",COMBAT_MECHANIC_FLAGS_STAMINA,onCorePool)
+            else
+                reg(EVENT_POWER_UPDATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
+                    if tag~="player" then return end
+                    self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
+                    local now=GetFrameTimeMilliseconds()
+                    if powerType==COMBAT_MECHANIC_FLAGS_ULTIMATE then
                         self.ultPower=value; self.ultMax=maxValue and maxValue>0 and maxValue or self.ultMax or 500; self.powerAt=now
-                    end)
-                    local function onCorePool(_,tag,_,powerType,value,maxValue,effectiveMax)
-                        if tag~="player" then return end
-                        self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
-                        local now=GetFrameTimeMilliseconds()
+                    elseif powerType==COMBAT_MECHANIC_FLAGS_WEREWOLF then
+                        self:ObserveFury(value,now)
+                    elseif powerType==COMBAT_MECHANIC_FLAGS_MAGICKA or powerType==COMBAT_MECHANIC_FLAGS_STAMINA or powerType==COMBAT_MECHANIC_FLAGS_HEALTH then
                         self:RememberPower(powerType,value,now)
                         self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
+                    elseif powerType==COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
+                        self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
                     end
-                    regPower("PowerH",COMBAT_MECHANIC_FLAGS_HEALTH,onCorePool)
-                    regPower("PowerM",COMBAT_MECHANIC_FLAGS_MAGICKA,onCorePool)
-                    regPower("PowerS",COMBAT_MECHANIC_FLAGS_STAMINA,onCorePool)
-                else
-                    reg(EVENT_POWER_UPDATE,function(_,tag,_,powerType,value,maxValue,effectiveMax)
-                        if tag~="player" then return end
-                        self.setCooldowns:OnPower(powerType,value,maxValue,effectiveMax)
-                        local now=GetFrameTimeMilliseconds()
-                        if powerType==COMBAT_MECHANIC_FLAGS_ULTIMATE then
-                            self.ultPower=value; self.ultMax=maxValue and maxValue>0 and maxValue or self.ultMax or 500; self.powerAt=now
-                        elseif powerType==COMBAT_MECHANIC_FLAGS_WEREWOLF then
-                            self:ObserveFury(value,now)
-                        elseif powerType==COMBAT_MECHANIC_FLAGS_MAGICKA or powerType==COMBAT_MECHANIC_FLAGS_STAMINA or powerType==COMBAT_MECHANIC_FLAGS_HEALTH then
-                            self:RememberPower(powerType,value,now)
-                            self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
-                        elseif powerType==COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
-                            self:UpdateAttributePower(powerType,value,maxValue,effectiveMax)
-                        end
-                    end)
-                    EM:AddFilterForEvent(ADDON,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
-                end
+                end)
+                EM:AddFilterForEvent(ADDON,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
             end
         else
             self.cooldownEvents=false; self.costEvents=false; self.wornGearEvents=false; self.powerEvents=false
@@ -4773,11 +4765,9 @@ function A:SyncRuntimeEvents()
     if wantQuick~=(self.quickEventsActive==true) then
         self.quickEventsActive=wantQuick
         if wantQuick then
-            if EVENT_INVENTORY_SINGLE_SLOT_UPDATE and REGISTER_FILTER_BAG_ID and BAG_BACKPACK then
-                self.inventoryEvents=true
-                reg(EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function() self.quickDirty=true end)
-                EM:AddFilterForEvent(ADDON,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
-            end
+            self.inventoryEvents=true
+            reg(EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function() self.quickDirty=true end)
+            EM:AddFilterForEvent(ADDON,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
             reg(EVENT_ACTIVE_QUICKSLOT_CHANGED,function() self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding() end)
             reg(EVENT_PERSONALITY_CHANGED,function() self.quickDirty=true; self:RefreshQuickslotBinding() end)
             if wasInit and wasActive then self.quickDirty=true; self.quickCooldownDirty=true; self:RefreshQuickslotBinding() end
@@ -4815,11 +4805,9 @@ function A:SyncRuntimeEvents()
             EM:AddFilterForEvent(intNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_INTERRUPT)
             EM:AddFilterForEvent(intNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
             EM:AddFilterForEvent(intNs,EVENT_COMBAT_EVENT,REGISTER_FILTER_IS_ERROR,false)
-            if EVENT_PLAYER_STUNNED_STATE_CHANGED then
-                reg(EVENT_PLAYER_STUNNED_STATE_CHANGED,function(_,stunned)
-                    if stunned and self.castMode and self.castMode~="gcd" then self:CancelCastKeepGcd() end
-                end)
-            end
+            reg(EVENT_PLAYER_STUNNED_STATE_CHANGED,function(_,stunned)
+                if stunned and self.castMode and self.castMode~="gcd" then self:CancelCastKeepGcd() end
+            end)
         else
             EM:UnregisterForEvent(beginNs,EVENT_COMBAT_EVENT)
             EM:UnregisterForEvent(intNs,EVENT_COMBAT_EVENT)
@@ -4829,14 +4817,12 @@ function A:SyncRuntimeEvents()
     local wantWeaponLock=active and self.settings.showGCD and self.settings.castShowHardcasts~=false and true or false
     if wantWeaponLock~=(self.weaponLockEventsActive==true) then
         self.weaponLockEventsActive=wantWeaponLock
-        if EVENT_WEAPON_PAIR_LOCK_CHANGED then
-            if wantWeaponLock then
-                self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
-                reg(EVENT_WEAPON_PAIR_LOCK_CHANGED,function(_,locked) self:OnWeaponPairLockChanged(locked) end)
-            else
-                self.weaponPairLocked=false
-                unreg(EVENT_WEAPON_PAIR_LOCK_CHANGED)
-            end
+        if wantWeaponLock then
+            self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
+            reg(EVENT_WEAPON_PAIR_LOCK_CHANGED,function(_,locked) self:OnWeaponPairLockChanged(locked) end)
+        else
+            self.weaponPairLocked=false
+            unreg(EVENT_WEAPON_PAIR_LOCK_CHANGED)
         end
     end
     self.runtimeEventsInit=true
@@ -4858,7 +4844,7 @@ function A:Initialize()
     ZeraUI.AttachDefaults(self,{boundedSize=boundedSize})
     ZeraUI.AttachFonts(self,{addon=ADDON,text=text})
     ZeraUI.AttachSynergy(self,{addon=ADDON,flash=flash,clearFlash=clearFlash,setText=setText,clamp=clamp})
-    ZeraUI.AttachCastBar(self,{castTrack=CAST_TRACK,setText=setText,paint=paint})
+    ZeraUI.AttachCastBar(self,{castTrack=CAST.track,setText=setText,paint=paint})
     ZeraUI.AttachCommands(self,{flash=flash,clearFlash=clearFlash})
     self:LoadAndMigrateSettings()
     self.tracker=Tracker.New(self.settings.tracking,self.settings.procRules)
@@ -4896,7 +4882,7 @@ function A:Initialize()
     -- Optional AbilityIconsFramework bridge: when AIF is absent, this single
     -- startup type check is the only code that ever executes (zero overhead).
     if type(AbilityIconsFramework)=="table" and type(AbilityIconsFramework.UpdateAllSlots)=="function" and type(SecurePostHook)=="function" then
-        pcall(SecurePostHook,AbilityIconsFramework,"UpdateAllSlots",function() self:RefreshExternalIcons() end)
+        SecurePostHook(AbilityIconsFramework,"UpdateAllSlots",function() self:RefreshExternalIcons() end)
     end
     local function register(ev,fn) if ev then EM:RegisterForEvent(ADDON,ev,fn) end end
     -- Resync HUD canvas scale on settled screen-resize events. No per-frame scale reads.
@@ -4924,13 +4910,11 @@ function A:Initialize()
         -- Never replace or intercept a protected combat input function.
         SecurePostHook(_G,"ZO_ActionBar_OnActionButtonDown",function(slot) self:PressedSlot(slot) end)
     end
-    if ZO_COLLECTIBLE_DATA_MANAGER and ZO_COLLECTIBLE_DATA_MANAGER.RegisterCallback then
-        ZO_COLLECTIBLE_DATA_MANAGER:RegisterCallback("OnCollectionUpdated",function()
-            if self.runtimeEventsActive and self.settings.showQuickslot~=false then
-                self.quickDirty=true; self:RefreshQuickslotBinding()
-            end
-        end)
-    end
+    ZO_COLLECTIBLE_DATA_MANAGER:RegisterCallback("OnCollectionUpdated",function()
+        if self.runtimeEventsActive and self.settings.showQuickslot~=false then
+            self.quickDirty=true; self:RefreshQuickslotBinding()
+        end
+    end)
     register(EVENT_ARMORY_BUILD_OPERATION_STARTED,function(_,operation,index) self:ArmoryStarted(operation,index) end)
     register(EVENT_ARMORY_BUILD_RESTORE_RESPONSE,function(_,result,index) self:ArmoryResponse(result,index) end)
     register(EVENT_GAMEPAD_PREFERRED_MODE_CHANGED,function() self:GamepadModeChanged() end)

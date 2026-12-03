@@ -10,6 +10,7 @@ ESO_UA_GoA.defaults = {
 	Enable	= true,
 	welcomeHidden = false,
 	autoApplied = false,
+	enHintHidden = false,
 	anchor	= {BOTTOMRIGHT, BOTTOMRIGHT, 0, 7},
 	Flags = {
 		["en"]	= true,
@@ -17,6 +18,14 @@ ESO_UA_GoA.defaults = {
 	}
 }
 ESO_UA_GoA.settings = ESO_UA_GoA.defaults
+
+-- Блокуємо старе повідомлення «Ukrainian Scrolls Online» (ADDON_DIALOG) - замість нього показуємо наше
+ZO_PreHook("ZO_Dialogs_ShowDialog", function(name)
+	if name == "ADDON_DIALOG" then return true end
+end)
+ZO_PreHook("ZO_Dialogs_ShowPlatformDialog", function(name)
+	if name == "ADDON_DIALOG" then return true end
+end)
 
 function ESO_UA_GoA.ChangeLanguage(lang)
 	if lang ~= GetCVar("language.2") then
@@ -199,9 +208,35 @@ function ESO_UA_GoA.CloseWelcome()
 	SCENE_MANAGER:SetInUIMode(false)
 end
 
+ESO_UA_GoA.hintText = "Гру зараз запущено англійською.\n\nЩоб увімкнути український переклад, натисніть «Увімкнути українську» - гра перезавантажить інтерфейс.\n\nПізніше мову можна змінити прапорцями в правому нижньому куті екрана (відкрийте меню кнопкою ESC).\n\nGuards of Amber\nЗа український Тамріель!"
+
+function ESO_UA_GoA.ShowEnglishHint()
+	if not ESO_UA_GoA.hintRegistered then
+		ZO_Dialogs_RegisterCustomDialog("ESO_UA_GOA_HINT", {
+			gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
+			canQueue = true,
+			title = { text = "GoA_ESO_UA" },
+			mainText = { text = ESO_UA_GoA.hintText },
+			buttons = {
+				{ text = "Увімкнути українську", keybind = "DIALOG_PRIMARY", callback = function()
+					ESO_UA_GoA.ChangeLanguage("ua")
+					zo_callLater(function() ReloadUI("ingame") end, 500)
+				end },
+				{ text = "Не показувати", keybind = "DIALOG_NEGATIVE", callback = function() ESO_UA_GoA.settings.enHintHidden = true end },
+			},
+		})
+		ESO_UA_GoA.hintRegistered = true
+	end
+	ZO_Dialogs_ShowPlatformDialog("ESO_UA_GOA_HINT")
+end
+
 function ESO_UA_GoA.OnPlayerActivated()
 	EVENT_MANAGER:UnregisterForEvent(ESO_UA_GoA.name .. "_Welcome", EVENT_PLAYER_ACTIVATED)
-	if not ESO_UA_GoA.settings.welcomeHidden then
+	if GetCVar("language.2") ~= "ua" then
+		if not ESO_UA_GoA.settings.enHintHidden then
+			zo_callLater(ESO_UA_GoA.ShowEnglishHint, 3000)
+		end
+	elseif not ESO_UA_GoA.settings.welcomeHidden then
 		zo_callLater(ESO_UA_GoA.ShowWelcome, 3000)
 	end
 end

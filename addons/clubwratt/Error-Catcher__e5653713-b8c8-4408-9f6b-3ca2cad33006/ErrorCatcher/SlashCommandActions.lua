@@ -3,7 +3,7 @@ local SlashCommandActions = {}
 
 local Log = ErrorCatcher.LogUtils
 
-local USAGE = "/ec status | mem (memory now) | crashes (the crashes on record) | controls (count the UI's controls now) | order (the load order) | scan (list every untrusted game function again) | save on|off (priority saves) | export"
+local USAGE = "/ec status | mem (memory, add-on time and the pool by scene now) | crashes (the crashes on record) | controls (count the UI's controls now) | order (the load order) | scan (list every untrusted game function again) | save on|off (priority saves) | export"
 
 local function PrintStatus()
     local state = ErrorCatcher.state
@@ -16,6 +16,14 @@ end
 
 local function PrintMemory()
     Log.Chat("%s", ErrorCatcher.MemoryActions.Describe("/ec mem") or "the game gives no add-on pool figure here")
+    local frames = ErrorCatcher.FrameActions.Describe()
+    if frames then
+        Log.Chat("%s", frames)
+    end
+    local scenes = ErrorCatcher.LedgerActions.Describe()
+    if scenes then
+        Log.Chat("%s", scenes)
+    end
     Log.Chat("%s; priority saves %s", ErrorCatcher.SessionActions.SaveCounts(),
         ErrorCatcher.state.savedVars.prioritySave == false and "off" or "on")
 end

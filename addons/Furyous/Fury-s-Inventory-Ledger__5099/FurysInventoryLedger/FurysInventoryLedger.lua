@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "1.8.4"
+FIL.version = "1.8.5"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -858,6 +858,26 @@ function FIL.SetAutoExport(value)
     if value then dirty = true; exportDirty = true end
 end
 
+-- 1.8.5: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
+-- closed at first), the same look as every Fury addon. Each header starts a box that holds the
+-- controls under it, up to the next header. What comes before the first header stays open.
+-- Only where the controls sit changes: the saved settings stay the same.
+local function Boxes(options)
+    local boxed, box = {}, nil
+    for _, option in ipairs(options) do
+        if option.type == "header" and not option.sub then
+            box = { type = "submenu", name = option.name, controls = {},
+                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
+            boxed[#boxed + 1] = box
+        elseif box then
+            box.controls[#box.controls + 1] = option
+        else
+            boxed[#boxed + 1] = option
+        end
+    end
+    return boxed
+end
+
 local function BuildSettings()
     local LAM = LibAddonMenu2
     settingsPanel = LAM:RegisterAddonPanel("FurysInventoryLedgerSettings", {
@@ -870,14 +890,17 @@ local function BuildSettings()
         slashCommand = "/ledgersettings",
     })
     local options = {
-        { type = "header", name = "Summary" },
-        { type = "button", name = "Open the summary",
+        { type = "description",
+          text = "The summary shows totals by item type, quality and location, currencies with changes since yesterday and the last 7 days, your most-owned items and every character. /ledger opens it. " ..
+                 "Everything starts turned off. Each feature below sits in its own box: click a box to open it." },
+        { type = "button", name = "Start here", width = "half",
+          tooltip = "Opens the Start here page (/ledger start): how the ledger works, in one page.",
+          func = function() FIL.ShowStart() end },
+        { type = "button", name = "Open the summary", width = "half",
           tooltip = "Opens the summary window. /ledger does the same, and you can bind a key under Controls > Addon Keybinds.",
           func = function() FIL.OpenSummary() end },
-        { type = "description",
-          text = "Totals by item type, quality and location, currencies with changes since yesterday and the last 7 days, your most-owned items and every character. /ledger opens it." },
 
-        { type = "header", name = "Copy window" },
+        { type = "header", name = "Copy window", tip = "The whole list as text to paste into Excel." },
         { type = "dropdown", name = "Separator",
           tooltip = "How columns are separated in the in-game copy window. Tab pastes straight into Excel columns; comma makes CSV.",
           choices = { "Tab", "Comma" }, choicesValues = { "tab", "comma" },
@@ -887,13 +910,13 @@ local function BuildSettings()
           tooltip = "Opens the whole list as text you can copy and paste into Excel. /ledger copy does the same.",
           func = function() FIL.OpenWindow() end },
 
-        { type = "header", name = "Item tooltips" },
+        { type = "header", name = "Item tooltips", tip = "How many of an item you own, on its tooltip." },
         { type = "checkbox", name = "Show what I own on item tooltips",
           tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read. Starts turned off.",
           getFunc = function() return SV.settings.tooltip end,
           setFunc = function(value) SV.settings.tooltip = value end },
 
-        { type = "header", name = "Scanning" },
+        { type = "header", name = "Scanning", tip = "Reading this character and your storage again." },
         { type = "button", name = "Rescan now",
           tooltip = "Reads this character, the bank, the craft bag and any house storage that can be read right now.",
           func = function()
@@ -904,7 +927,7 @@ local function BuildSettings()
           text = "The addon reads the character you are on. Log in once on each character to add it. Open each storage coffer and the Furniture Vault once, and visit each house you own. " ..
                  "The summary lists what is still to read. /ledger forget <name> drops a deleted character." },
 
-        { type = "header", name = "Export to Excel (Windows)" },
+        { type = "header", name = "Export to Excel (Windows)", tip = "One spreadsheet file with every item, made with the separate Windows tools." },
         { type = "description",
           text = "For one spreadsheet file with every item: click Prepare the Excel file, then run ExportToExcel.cmd from the Windows tools. " ..
                  "The tools run outside the game, so ESOUI's rules keep them out of the addon download: they're a separate free zip. Unzip it into any folder." },
@@ -921,7 +944,8 @@ local function BuildSettings()
     }
     -- 1.8.3: the Command Center tiles' settings, when the Command Center is installed (CommandCenter.lua)
     if FIL.CommandCenterOptions then FIL.CommandCenterOptions(options) end
-    FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end
+    options = Boxes(options)   -- 1.8.5: each feature in its own box
+    FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysInventoryLedgerSettings", options)
 end
 

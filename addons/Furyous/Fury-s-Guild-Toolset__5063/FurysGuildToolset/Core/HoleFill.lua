@@ -294,7 +294,7 @@ end
 
 -- One line on what the hole filler is doing right now, for /gt holes.
 function HoleFill:StateText()
-    if not self:IsOn() then return "Fill holes LibHistoire leaves is turned off (/gtsettings > History log and export)." end
+    if not self:IsOn() then return "Fill holes LibHistoire leaves is turned off (Guild Toolset settings > History log and export box)." end
     if self.busy then return "Fetching a hole from the server now." end
     if not self.checked then
         return string.format("It starts looking %d %s after login.", Setting("holeFillStartMinutes"),

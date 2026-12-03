@@ -1,0 +1,300 @@
+--[[---------------------------------------------------------------------------
+    AntiDK2 - Trackers
+    All mechanic state lives here. Feed.lua calls in with normalised events,
+    the UI modules read state back. No event registration in this file.
+
+    enemies[name] = {
+        name, firstSeen, lastSeen, damage, hits, lastAbility, abilityDamage{},
+        whip, whipAt, whipsEmpowered, lash, lashAt, lashes,
+        wings, wingsAt, rocks, fossilize, standard, corrosiveMs, killedMe
+    }
+-----------------------------------------------------------------------------]]
+
+local ADK = AntiDK2
+local T   = ADK.Trackers
+local IDS = ADK.IDS
+
+local WHIP_MAX, WHIP_DECAY_MS = 3, 12000
+local LASH_MAX, LASH_DECAY_MS = 5, 15000
+T.WHIP_MAX, T.LASH_MAX = WHIP_MAX, LASH_MAX
+T.WING_STAGGER_MS = 4000
+
+local enemies    = {}     -- DKs seen this fight
+local incoming   = {}     -- [name] = { damage, hits } for every source this fight
+local lastDKName = nil    -- most recent DK that hit you (for self-reported effects)
+local fightId    = nil
+
+-- Corrosive Armor state
+local corrosive = { active = false, start = 0, lastTick = 0, ticks = 0, damage = 0, window = {}, crit = false, source = nil }
+T.corrosive = corrosive
+
+local function Radar()  return ADK.UI.Radar end
+
+-- ── Enemy book-keeping ───────────────────────────────────────────────────────
+local function Enemy(name)
+    if not name or name == "" or ADK.IsPlayerName(name) then return nil end
+    local e = enemies[name]
+    if not e then
+        local seen = incoming[name]
+        e = {
+            name = name, firstSeen = ADK.Now(), lastSeen = ADK.Now(),
+            damage = seen and seen.damage or 0, hits = seen and seen.hits or 0,
+            abilityDamage = {}, lastAbility = nil,
+            whip = 0, whipAt = 0, whipsEmpowered = 0,
+            lash = 0, lashAt = 0, lashes = 0,
+            wings = 0, wingsAt = 0,
+            rocks = 0, fossilize = 0, standard = 0, corrosiveMs = 0, killedMe = false,
+        }
+        enemies[name] = e
+    end
+    return e
+end
+
+local function Touch(e, abilityId)
+    e.lastSeen = ADK.Now()
+    if abilityId then e.lastAbility = abilityId end
+    lastDKName = e.name
+    if Radar() then Radar().MarkDirty() end
+end
+
+function T.GetEnemies() return enemies end
+
+--- Enemies still on the radar, sorted by damage dealt to you.
+function T.GetActiveEnemies()
+    local now, timeout = ADK.Now(), ADK.Get("radarTimeout") * 1000
+    local list = {}
+    for _, e in pairs(enemies) do
+        if e.whip > 0 and now - e.whipAt > WHIP_DECAY_MS then e.whip = 0 end
+        if e.lash > 0 and now - e.lashAt > LASH_DECAY_MS then e.lash = 0 end
+        if now - e.lastSeen <= timeout then list[#list + 1] = e end
+    end
+    table.sort(list, function(a, b)
+        if a.damage ~= b.damage then return a.damage > b.damage end
+        return a.lastSeen > b.lastSeen
+    end)
+    return list
+end
+
+-- ── Incoming damage (every source, so DK damage before detection counts) ─────
+function T.OnIncomingDamage(sourceName, abilityId, hit, isDK)
+    if not sourceName or sourceName == "" then return end
+    local s = incoming[sourceName]
+    if not s then s = { damage = 0, hits = 0 }; incoming[sourceName] = s end
+    s.damage, s.hits = s.damage + hit, s.hits + 1
+
+    local e = enemies[sourceName]
+    if not e and isDK then e = Enemy(sourceName) end
+    if not e then return end
+    e.damage, e.hits = s.damage, s.hits
+    if isDK then
+        e.abilityDamage[abilityId] = (e.abilityDamage[abilityId] or 0) + hit
+    end
+    Touch(e, isDK and abilityId or nil)
+end
+
+-- ── Mechanics ────────────────────────────────────────────────────────────────
+function T.OnCorrosiveTick(sourceName, hit, isCrit)
+    if not ADK.Get("trackCorrosive") then return end
+    local now = ADK.Now()
+    if not corrosive.active then
+        corrosive.active, corrosive.start = true, now
+        corrosive.ticks, corrosive.damage, corrosive.window = 0, 0, {}
+    end
+    corrosive.lastTick = now
+    corrosive.ticks    = corrosive.ticks + 1
+    corrosive.damage   = corrosive.damage + (hit or 0)
+    corrosive.crit     = isCrit
+    corrosive.source   = (sourceName ~= "" and sourceName) or corrosive.source
+    local w = corrosive.window
+    w[#w + 1] = now
+    while w[1] and now - w[1] > 1000 do table.remove(w, 1) end
+
+    local e = Enemy(corrosive.source)
+    if e then Touch(e, IDS.CORROSIVE_ARMOR) end
+    if ADK.UI.Corrosive then ADK.UI.Corrosive.OnTick(corrosive) end
+end
+
+--- ticks in the last second (the old "xN" multiplier)
+function T.CorrosiveRate()
+    local now, w = ADK.Now(), corrosive.window
+    while w[1] and now - w[1] > 1000 do table.remove(w, 1) end
+    return #w
+end
+
+--- called by the Corrosive card when it fades out
+function T.EndCorrosive()
+    if corrosive.active then
+        local e = corrosive.source and enemies[corrosive.source]
+        if e then e.corrosiveMs = e.corrosiveMs + (corrosive.lastTick - corrosive.start) end
+    end
+    corrosive.active = false
+end
+
+function T.OnWingBuffet(sourceName)
+    if not ADK.Get("trackWings") then return end
+    -- The stagger is often self-reported (you as source); credit the last DK.
+    local name = (sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or lastDKName
+    local e = Enemy(name or "Unknown DK")
+    if not e then return end
+    e.wings, e.wingsAt = e.wings + 1, ADK.Now()
+    Touch(e, IDS.WING_BUFFET)
+end
+
+function T.SetWhipStacks(sourceName, stacks)
+    if not ADK.Get("trackMoltenWhip") then return end
+    local e = Enemy(sourceName)
+    if not e then return end
+    e.whip, e.whipAt = zo_clamp(stacks, 0, WHIP_MAX), ADK.Now()
+    Touch(e, nil)
+end
+
+function T.AddWhipStack(sourceName)
+    local e = enemies[sourceName]
+    T.SetWhipStacks(sourceName, (e and e.whip or 0) + 1)
+end
+
+function T.OnMoltenWhipHit(sourceName)
+    local e = enemies[sourceName]
+    if not e then return end
+    if e.whip >= WHIP_MAX then e.whipsEmpowered = e.whipsEmpowered + 1 end
+    e.whip = 0
+    Touch(e, IDS.MOLTEN_ATTACK)
+end
+
+function T.SetLashStacks(sourceName, stacks)
+    if not ADK.Get("trackPowerLash") then return end
+    local e = Enemy(sourceName)
+    if not e then return end
+    e.lash, e.lashAt = zo_clamp(stacks, 0, LASH_MAX), ADK.Now()
+    Touch(e, nil)
+end
+
+function T.OnPowerLashHit(sourceName)
+    if not ADK.Get("trackPowerLash") then return end
+    local e = enemies[sourceName]
+    if not e then return end
+    e.lashes = e.lashes + 1
+    if e.lash > 0 then e.lash, e.lashAt = e.lash - 1, ADK.Now() end
+    Touch(e, IDS.POWER_LASH)
+end
+
+local ALERTS = {
+    [IDS.SHATTERING_ROCKS]  = { key = "trackShatteringRocks",  field = "rocks",     roll = true  },
+    [IDS.FOSSILIZE]         = { key = "trackFossilize",        field = "fossilize", roll = true  },
+    [IDS.SHIFTING_STANDARD] = { key = "trackShiftingStandard", field = "standard",  roll = false },
+}
+
+function T.OnDangerAbility(abilityId, sourceName)
+    local a = ALERTS[abilityId]
+    if not a or not ADK.Get(a.key) then return end
+    local e = Enemy(sourceName)
+    if e then
+        e[a.field] = e[a.field] + 1
+        Touch(e, abilityId)
+    end
+    if ADK.UI.Alerts then
+        ADK.UI.Alerts.Show({ abilityId = abilityId, source = e and e.name or nil, roll = a.roll })
+    end
+end
+T.ALERT_IDS = ALERTS
+
+-- ── Death / fight lifecycle ──────────────────────────────────────────────────
+local function TopAbility(e)
+    local best, bestDmg = nil, 0
+    for id, dmg in pairs(e.abilityDamage) do
+        if dmg > bestDmg then best, bestDmg = id, dmg end
+    end
+    return best, bestDmg
+end
+T.TopAbility = TopAbility
+
+--- recap: LibFights death recap rows ({ abilityId, abilityName, hit, source, ... })
+function T.OnPlayerDeath(recap)
+    local killer
+    if type(recap) == "table" then
+        for i = #recap, 1, -1 do
+            local r = recap[i]
+            if (r.hit or 0) > 0 and r.source and r.source ~= "" and not ADK.IsPlayerName(r.source) then
+                killer = r.source
+                break
+            end
+        end
+    end
+    local e = killer and enemies[killer]
+    if e then e.killedMe = true end
+
+    if ADK.Get("trackDeathRecap") and ADK.UI.Recap and e then
+        ADK.UI.Recap.Show(e, recap)
+        ADK.PlaySound("death")
+    end
+
+    -- stacks and timers mean nothing once you are dead
+    for _, en in pairs(enemies) do en.whip, en.lash = 0, 0 end
+    corrosive.active = false
+    if ADK.UI.Corrosive then ADK.UI.Corrosive.Hide(true) end
+    if ADK.UI.Alerts then ADK.UI.Alerts.Clear() end
+    if Radar() then Radar().MarkDirty() end
+end
+
+function T.OnFightStarted(id)
+    fightId = id
+end
+
+function T.OnFightEnded(id)
+    local zone = zo_strformat("<<C:1>>", GetUnitZone("player"))
+    local rows, now = {}, GetTimeStamp()
+    for _, e in pairs(enemies) do
+        local top = TopAbility(e)
+        rows[#rows + 1] = {
+            at = now, zone = zone, enemy = e.name, damage = math.floor(e.damage), hits = e.hits,
+            top_ability = top and ADK.Data.Name(top) or nil,
+            wings = e.wings, whips_empowered = e.whipsEmpowered, lashes = e.lashes,
+            corrosive_ms = e.corrosiveMs, rocks = e.rocks, fossilize = e.fossilize,
+            standard = e.standard, killed_me = e.killedMe, fight_id = id or fightId,
+        }
+    end
+    ADK.Data.SaveEncounters(rows)
+    T.Reset(true)
+end
+
+--- keepVisible: leave the radar up until its rows time out naturally
+function T.Reset(keepVisible)
+    if not keepVisible then enemies = {} else
+        -- carry the DKs over with fresh counters so the radar doesn't blink
+        local carry = {}
+        local now, timeout = ADK.Now(), ADK.Get("radarTimeout") * 1000
+        for name, e in pairs(enemies) do
+            if now - e.lastSeen <= timeout then
+                carry[name] = {
+                    name = name, firstSeen = now, lastSeen = e.lastSeen, damage = 0, hits = 0,
+                    abilityDamage = {}, lastAbility = e.lastAbility,
+                    whip = e.whip, whipAt = e.whipAt, whipsEmpowered = 0,
+                    lash = e.lash, lashAt = e.lashAt, lashes = 0, wings = 0, wingsAt = e.wingsAt,
+                    rocks = 0, fossilize = 0, standard = 0, corrosiveMs = 0, killedMe = false,
+                }
+            end
+        end
+        enemies = carry
+    end
+    incoming = {}
+    if Radar() then Radar().MarkDirty() end
+end
+
+-- ── Test data ────────────────────────────────────────────────────────────────
+function T.InjectTestData()
+    local now = ADK.Now()
+    local function fake(name, dmg, hits, whip, lash, wings, last)
+        enemies[name] = {
+            name = name, firstSeen = now, lastSeen = now, damage = dmg, hits = hits,
+            abilityDamage = { [last] = dmg * 0.6 }, lastAbility = last,
+            whip = whip, whipAt = now, whipsEmpowered = 1, lash = lash, lashAt = now, lashes = 2,
+            wings = wings, wingsAt = wings > 0 and now or 0,
+            rocks = 1, fossilize = 0, standard = 0, corrosiveMs = 0, killedMe = false,
+        }
+    end
+    fake("Scalebreaker Vex", 48210, 31, 3, 2, 2, IDS.MOLTEN_ATTACK)
+    fake("Ash-in-the-Wind",  21877, 18, 1, 5, 0, IDS.POWER_LASH)
+    fake("Dovah Doe",         6420,  7, 0, 0, 1, IDS.SHATTERING_ROCKS)
+    lastDKName = "Scalebreaker Vex"
+    if Radar() then Radar().MarkDirty() end
+end

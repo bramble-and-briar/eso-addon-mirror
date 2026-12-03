@@ -133,6 +133,7 @@ function GF:GetOptions()
                 return "Your own group frames with health, shields, ultimates, magicka and stamina.\n\n" .. ME:SavedTip(Shared.scope, "groupFrames")
             end,
             options = {
+                ME:CharacterOption(Shared.scope, "groupFrames", function() GF:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Enabled",
@@ -153,7 +154,6 @@ function GF:GetOptions()
                         GF:Refresh()
                     end,
                 },
-                ME:CharacterOption(Shared.scope, "groupFrames", function() GF:Refresh() end),
                 {
                     type    = "toggle",
                     name    = "Preview",

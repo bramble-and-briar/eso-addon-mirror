@@ -26,19 +26,19 @@ function AB:GetOptions()
             options = {
                 {
                     type    = "toggle",
+                    name    = "Character Settings",
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    getFunc = function() return AB:UsesCharacterSettings() end,
+                    setFunc = function(val) AB:SetUseCharacterSettings(val) end,
+                },
+                {
+                    type    = "toggle",
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.actionBarEnabled,
                     tooltip = "Replaces the game's action bar with both of your bars at once.",
                     getFunc = function() return Shared.SV().actionBarEnabled end,
                     setFunc = function(val) AB:SetEnabled(val) end,
-                },
-                {
-                    type    = "toggle",
-                    name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
-                    getFunc = function() return AB:UsesCharacterSettings() end,
-                    setFunc = function(val) AB:SetUseCharacterSettings(val) end,
                 },
                 {
                     type     = "toggle",
@@ -164,9 +164,11 @@ function AB:GetOptions()
                             default  = defaults.actionBarUltNumber,
                             details  = function()
                                 if Shared.SV().actionBarUltNumber == "Percent" then
-                                    return "Shows your ultimate as a percentage of its cost. Goes past 100% when you have more than enough, like 150%."
+                                    return "Shows your ultimate as a percentage of its cost. Goes past 100% when you have more than enough, like 150%.\n\n"
+                                        .. "The small ring shows your other bar's ultimate % too, since each ultimate costs a different amount."
                                 end
-                                return "Shows your ultimate points."
+                                return "Shows your ultimate points.\n\n"
+                                    .. "The small ring has no number, since both bars share the same points."
                             end,
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarUltNumber end,

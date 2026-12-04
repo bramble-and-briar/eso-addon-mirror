@@ -38,6 +38,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [MaliBuu Lantern Keeper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MaliBuuGaming/MaliBuu-Lantern-Keeper__555cab61-7b0a-41ba-8fe9-4c8df0f82ed3) | MaliBuuGaming | Console | — |
 | [MANA Antiquarian](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Antiquarian__5120) | Beardborn | PC / Mac | 1.0.2 |
 | [MANA Bank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Bank__5117) | Beardborn | PC / Mac | 1.0.2 |
+| [MANA Deals](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Deals__5158) | Beardborn | PC / Mac | 1.1.0 |
 | [MANA Junk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Junk__5121) | Beardborn | PC / Mac | 1.0.2 |
 | [MANA Recycling](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Recycling__5122) | Beardborn | PC / Mac | 1.0.3 |
 | [Mansu's HouseBookmarks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KarimAG/Mansu-s-HouseBookmarks__4909) | KarimAG | PC / Mac | 1.0.0 |
@@ -60,7 +61,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Marcus' Guild Management Tool (Poukav CLI)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marcus-Brody/Marcus-Guild-Management-Tool-Poukav-CLI__3484) | Marcus Brody | PC / Mac | 1.9.2 |
 | [Mark My Spot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Smaxx/Mark-My-Spot__3369) | Smaxx | PC / Mac | 1.0.1 |
 | [Mark Of The Afflicted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/WidgetInteractive/Mark-Of-The-Afflicted__1707) | WidgetInteractive | PC / Mac | 1.2.1 |
-| [Mark Trial Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BadKeni/Mark-Trial-Helper__5102) | BadKeni | PC / Mac | 2.4.1 |
+| [Mark Trial Helper (Dungeon Search, Auto-Markers & PvE QoL)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BadKeni/Mark-Trial-Helper-Dungeon-Search-Auto-Markers-PvE-QoL__5102) | BadKeni | PC / Mac | 2.4.1 |
 | [Marker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/akamatsu02/Marker__3684) | akamatsu02 | PC / Mac | 3.16 |
 | [MarkPledges](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/MarkPledges__2261) | KLISK | PC / Mac | 1.0.5 |
 | [Martial Knowledge Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Skvysh/Martial-Knowledge-Tracker__2680) | Skvysh | PC / Mac | 1.7.1 |
@@ -125,7 +126,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Mini Clock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hatsune681/Mini-Clock__1197) | hatsune681 | PC / Mac | 7.101035 |
 | [Mini Map Coordinate Block(PTS)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/snichols7778/Mini-Map-Coordinate-Block-PTS__5045) | snichols7778 | PC / Mac | 1.03 |
 | [MiniBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LumpyLemon/MiniBars__3121) | LumpyLemon | PC / Mac | 0.3 |
-| [MiniMap by Fyrakin \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/MiniMap-by-Fyrakin-Masteroshi430-s-branch__3384) | Masteroshi430 | PC / Mac | 2026.11.30 |
+| [MiniMap by Fyrakin \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/MiniMap-by-Fyrakin-Masteroshi430-s-branch__3384) | Masteroshi430 | PC / Mac | 2026.12.03 |
 | [MiniMap Map API refences](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fyrakin/MiniMap-Map-API-refences__1131) | Fyrakin | PC / Mac | 1.0 |
 | [MiniMap_jpFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/MiniMap_jpFix__1397) | 2ch | PC / Mac | 3.00.1 |
 | [MiniStats – Post-Combat Summary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PossEU/MiniStats-Post-Combat-Summary__4222) | PossEU | PC / Mac | 0.1.0 |

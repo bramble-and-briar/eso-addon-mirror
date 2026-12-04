@@ -1,55 +1,13 @@
-ALTHI Suite 2.2.1 – Quick start
+ALTHI Suite 2.2.2 — Quick start
 
-1. Set up
+REQUIRED: install/enable LibCustomMenu (7.3.0 or later) separately, e.g. through Minion. Replace the ALTHI addon folder, keep SavedVariables, then /reloadui. Do not install private and public ALTHI editions simultaneously.
 
-/althi opens the overview, /althi settings the settings and /althi catalog the material filters. First choose what you want to track. Custom prices and optional price sources are in settings.
+1. Choose your language on first use. New installations can optionally import available own sales for the last 30 days using LibHistoire; Later leaves the import button under Gold settings. Import does not change wallets or retrospectively confirm prices.
+2. Open /althi settings. Seven collapsible groups organize General, Prices, Fishing, Lifetime statistics, Gold, Cartography/personal markers and Field diary. General opens original ESO keybindings. Use ESO's cursor-mode key to interact with the overview.
+3. Inventory prices: white NPC stack total, then one trade total/source. Manual prices, AGS own offers, confirmed own sales and external estimates are distinguished. Guild trader toggles fee basis for trade estimates only. Sort by ALTHI/NPC price, then use Value for direction. Right-click “ALTHI price to chat” inserts a draft; you send it yourself.
+4. Gather and use Pause/Resume as needed. For personal area rates, enable Field diary recording; the diary opens via book icon or settings. The clock auto-pauses after a minute without a validated find. Surveys are separate from ordinary area yields.
+5. Survey overview: select professions, use Open all for unidentified reports. Automatic capture records six recognized survey nodes and becomes ready for the next report. Expand/collapse its panel independently; discard affects only the pending sample. Turn Automatic off for manual Start/finish capture. Merchant tooltips compare your personal average/min/max with the offer. Fees follow the same Guild trader switch.
+6. With optional LibMapPins, choose resource/survey master filters and six profession filters. Gold-edged badges indicate recorded survey locations. The marker build-menu icon selects personal signs/arrows; they do not detect resources. Configure opacity/shadow under Cartography. World markers stay hidden in dungeons.
+7. Fishing: optional bait/bite alerts are under Fishing. Casting/reeling are manual. Start filleting explicitly with its button/keybinding. Refining and Live balance are observations/estimates, not guarantees of sales or future yields.
 
-No mandatory libraries: LibAddonMenu adds ESO's addon settings panel; LibMapPins enables map pins. TTC, AGS, ATT, Master Merchant and LibHistoire are separate optional integrations. Standalone settings work without LibAddonMenu.
-
-2. Three independent activities
-
-Gathering session: What did I collect during this run, and what is its estimated value?
-Diary recording: Where has my ordinary farming been most productive?
-Survey capture: What material value came from this one survey?
-
-Their controls are separate. A running gathering session does not automatically mean diary recording is on.
-
-3. Record an ordinary farming run
-
-- Start/resume the gathering session if paused.
-- Switch Recording on in the header, or use /althi farm on.
-- Gather normally. The recording clock is on the right of the session clocks, including minimized view.
-- The first minute without a confirmed find is counted; recording then automatically pauses. Another validated farming find resumes it. Explicit Off stays off.
-- Before surveys, switch recording off with the header or /althi farm off. The gathering session can continue.
-
-Open the field diary with the book icon or /althi diary. It shows measured materials and up to three areas. Orange means provisional; green means at least 30 measured minutes and 10 gathering interactions in that area, not guaranteed statistical accuracy. Stored observations continue across days. The small current-round clock starts fresh after off/on or reload.
-
-4. Value one survey
-
-In ESO Controls → ALTHI, assign a free key to Start / finish survey. Alternatively use /althi surveyvalue.
-
-Press before the first harvest: the control starts at 0/6. The first recognized survey node determines the profession. Harvest all six nodes; several materials from one node still count once. Ordinary resources collected between survey nodes do not enter this value. Press the same key again to save. Start the next survey only after confirming this one. Discard abandons the pending capture; an unconfirmed capture does not survive reload.
-
-/althi surveystats prints category counts, total and average in chat. Unidentified envelopes and opened maps share their profession mean/minimum/maximum in tooltips. A concrete trader offer also shows estimated profit before fees:
-
-Average material value minus actual offer price per report.
-
-Example: 12,000 gold material value minus 7,000 purchase cost = 5,000 estimated surplus. This is not gold already earned from sales. Prices are saved at completion; missing-price partial results are marked and excluded from the average.
-
-5. Personal arrows and map pins
-
-Assign optional keys for adding, removing, rotating, aligning and toggling arrows in Controls → ALTHI. Look in the intended direction when placing one. Choose Stone, Wood or Random and opacity in settings; Random is assigned once per new marker. /althi way shows commands. These are personal flat wayfinding markers outside dungeons, not automatic character movement.
-
-Separate map filters toggle resource and survey pins. Disabled professions are also hidden for ALTHI pins. Map pins require the optional LibMapPins library.
-
-6. Try the Live balance
-
-Open ALTHI Gold → Live balance and start it. Import expense lets you assign an already recorded expense as an investment. While running, it tracks new recorded expenses and the estimated value of selected gathered materials. Start/pause it separately. Estimated break-even means material value has covered expenses, not that the items have sold. Actual currency accounting remains separate.
-
-7. Fishing, refining and help
-
-The fishing view contains catches, bait, filleting results and Perfect Roe. Optional visual/audio bite alerts draw attention to a bite; casting and reeling remain manual. Filleting is player-started. The refining view observes processing; session yield avoids counting consumed inputs again alongside their outputs.
-
-Use Close or X for the diary; Escape is unreliable in some situations. /althi home restores the main overview. For issues, provide /althi version, language, exact steps and any error.
-
-Keep SavedVariables when updating. To back them up, close ESO and copy the file rather than moving it. More details, limits and credits are in README.md, KNOWN_ISSUES.md and AUTHORS.md.
+Keep SavedVariables during updates. For a backup close ESO and COPY the file; do not move/delete it. Report /althi version, exact steps, language and errors. See README.md, KNOWN_ISSUES.md and AUTHORS.md for details.

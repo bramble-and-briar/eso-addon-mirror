@@ -7,7 +7,23 @@ LeoAltholic.ToolbarUI = LeoAltholic.ToolbarUI or {}
 
 LeoAltholic.name = "LeoAltholic"
 LeoAltholic.displayName = "Leo's Altholic"
-LeoAltholic.version = "1.9.10"
+
+local function GetFormattedAddOnVersion(addonName)
+    local addOnManager = GetAddOnManager()
+    for i = 1, addOnManager:GetNumAddOns() do
+        local name = addOnManager:GetAddOnInfo(i)
+        if name == addonName then
+            local rawVer = addOnManager:GetAddOnVersion(i) or 0
+            local major = math.floor(rawVer / 10000)
+            local minor = math.floor((rawVer % 10000) / 100)
+            local patch = rawVer % 100
+            return string.format("%d.%d.%d", major, minor, patch)
+        end
+    end
+    return "0.0.0"
+end
+
+LeoAltholic.version = GetFormattedAddOnVersion(LeoAltholic.name)
 LeoAltholic.chatPrefix = "|c39B027" .. LeoAltholic.name .. "|r: "
 
 LeoAltholic.TAB_BIO = "Bio"
@@ -78,3 +94,30 @@ LeoAltholic.color = {
         orange = {1,0.8,0,1},
     }
 }
+
+function LeoAltholic.ClampWindowToScreen(control)
+    if not control then return end
+
+    control:SetClampedToScreen(true)
+    control:SetClampedToScreenInsets(0, 0, 0, 0)
+
+    local screenW, screenH = GuiRoot:GetDimensions()
+    local winW, winH = control:GetDimensions()
+    local left = control:GetLeft()
+    local top = control:GetTop()
+
+    if not left or not top then return left, top end
+
+    local maxLeft = math.max(0, screenW - winW)
+    local maxTop = math.max(0, screenH - winH)
+
+    local clampedLeft = math.min(math.max(0, left), maxLeft)
+    local clampedTop = math.min(math.max(0, top), maxTop)
+
+    if math.abs(clampedLeft - left) > 0.5 or math.abs(clampedTop - top) > 0.5 then
+        control:ClearAnchors()
+        control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, clampedLeft, clampedTop)
+    end
+
+    return clampedLeft, clampedTop
+end

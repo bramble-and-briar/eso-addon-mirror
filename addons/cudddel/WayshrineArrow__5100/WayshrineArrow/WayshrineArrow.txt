@@ -1,7 +1,7 @@
 ## Title: WayshrineArrow
 ## Author: cudddel
-## Version: 0.2.1
-## AddOnVersion: 3
+## Version: 0.3.0
+## AddOnVersion: 5
 ## APIVersion: 101051 101052
 ## Description: A movable 3D HUD arrow that points in a straight line to the nearest known or unknown wayshrine of the current map. Optionally shows the name, status and distance. Hidden in delves, dungeons, arenas and trials.
 ## SavedVariables: WayshrineArrow_Saved

@@ -327,14 +327,14 @@ end
 function A:UpdateWindowVisibility()
     if not self.window then return end
     local inMenu=false
-    if self.db.options.hideInMenus~=false and SCENE_MANAGER and SCENE_MANAGER.IsShowingBaseScene then
+    if SCENE_MANAGER and SCENE_MANAGER.IsShowingBaseScene then
         inMenu=not SCENE_MANAGER:IsShowingBaseScene()
     end
     self.menuSuppressed=inMenu
     self.window:SetHidden(self.db.hidden or inMenu)
 end
 function A:SetMenuHiding(value)
-    self.db.options.hideInMenus=value==true
+    self.db.options.hideInMenus=true
     self:UpdateWindowVisibility()
     if self.mainSettings then self:RefreshMainSettings() end
 end

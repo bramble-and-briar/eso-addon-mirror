@@ -84,6 +84,37 @@ function TravelWheelSettingsUtils.CampaignDestination(campaign)
     }
 end
 
+local GROUP_MARK = " (group)"
+
+---Bring campaign entries saved by 0.16.0 to their present shape. That one
+---version kept on the entry whether it queues the group, with a mark at the
+---end of its name; solo or group is asked at the press again, so the entry
+---loses both and keeps its id.
+---@param destinations TravelWheelDestination[] Changed in place
+---@return integer changed
+function TravelWheelSettingsUtils.MigrateGroupEntries(destinations)
+    ---@param name string
+    ---@return string
+    local function Unmarked(name)
+        if string.sub(name, -#GROUP_MARK) == GROUP_MARK then
+            return string.sub(name, 1, #name - #GROUP_MARK)
+        end
+        return name
+    end
+    local changed = 0
+    for _, destination in ipairs(destinations) do
+        if destination.kind == "campaign" and destination.group ~= nil then
+            destination.group = nil
+            if destination.name == destination.defaultName then
+                destination.name = Unmarked(destination.name)
+            end
+            destination.defaultName = Unmarked(destination.defaultName)
+            changed = changed + 1
+        end
+    end
+    return changed
+end
+
 TravelWheelSettingsUtils.BATTLEGROUNDS_NAME = "Queue: Battlegrounds"
 
 ---The name a battleground entry starts with: the queues it joins, or

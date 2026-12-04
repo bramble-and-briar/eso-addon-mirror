@@ -50,7 +50,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Kill Sound](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BullsFuzz/Kill-Sound__4254) | BullsFuzz | PC / Mac | 1.5.2 |
 | [Killz - PvP stats right on screen and much more!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toirealach/Killz---PvP-stats-right-on-screen-and-much-more__3572) | Toirealach | PC / Mac | 1.10.7 |
 | [KillZaeler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Blippi/KillZaeler__4543) | Blippi | PC / Mac | 1.7.0 |
-| [Kindler Beggar Liar Thief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Kindler-Beggar-Liar-Thief__4321) | sshogrin | PC / Mac | 1.2 |
+| [Kindler Beggar Liar Thief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Kindler-Beggar-Liar-Thief__4321) | sshogrin | PC / Mac | 1.2.1 |
 | [KInfo - Inventory INFO \[GERMAN / ENGLISH\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KostiK/KInfo---Inventory-INFO-GERMAN-ENGLISH__1489) | KostiK | PC / Mac | 1.4.5 |
 | [Kinras Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Kinras-Tracker__3229) | helixanon | PC / Mac | v0 |
 | [KMailMaterials](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/KMailMaterials__4934) | Konten | PC / Mac | 2.0.0 |

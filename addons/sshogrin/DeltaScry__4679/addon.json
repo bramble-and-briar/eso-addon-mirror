@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/sshogrin/DeltaScry__4679",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "sshogrin",
   "canonical_id": "esoui:4679",
   "category_id": "159",
   "compatibility": [
     {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4679",
@@ -17,7 +18,7 @@
     "DeltaScry"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4679/",
-  "fingerprint": "8b5c46da5a0a10f7c1a8ab2adb765d15945929d03f705a50130230b10165e844",
+  "fingerprint": "bb6ccfd3ce5a4326a5f8ecaaa9669d74ebc4d16c4219ca1b94732d62315f919b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16556.png",
     "https://cdn-eso.mmoui.com/preview/pvw16555.png",
@@ -31,11 +32,11 @@
   "source_id": "4679",
   "source_url": "https://www.esoui.com/downloads/info4679-DeltaScry.html",
   "stats": {
-    "downloads": 70,
-    "favorites": 1,
-    "monthly_downloads": 68
+    "downloads": 187,
+    "favorites": 2,
+    "monthly_downloads": 24
   },
   "title": "DeltaScry",
-  "updated_at": 1783121801000,
-  "version": "1.0.0"
+  "updated_at": 1796331046000,
+  "version": "1.1.0"
 }

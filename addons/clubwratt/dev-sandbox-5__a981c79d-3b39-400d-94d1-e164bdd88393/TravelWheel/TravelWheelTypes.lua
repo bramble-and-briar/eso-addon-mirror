@@ -56,6 +56,11 @@
 ---@field cost integer Recall fee in gold
 ---@field gold integer Gold carried
 
+---@class TravelWheelGroupFacts What decides whether a campaign press has solo or group to ask
+---@field grouped boolean The player is in a group
+---@field leader boolean The player leads that group
+---@field refusal string|nil The game's reason it would refuse a group queue now; nil when it would take one
+
 ---@alias TravelWheelQueueKind "campaign"|"battleground"|"dungeon"
 
 ---@class TravelWheelSavedVars

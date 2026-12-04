@@ -102,13 +102,18 @@ function A:InitializeMaterialInfo()
     if self.materialInfoHooks or not ZO_PostHook or not ZO_PreHook then return end
     local function install(tooltip,method,link)
         if not tooltip or type(tooltip[method])~='function' then return end
-        ZO_PreHook(tooltip,method,function(control) control.althiMaterialInfoId=nil; return false end)
+        ZO_PreHook(tooltip,method,function(control)
+            control.althiMaterialInfoId=nil;control.althiSaleInfoKey=nil;return false
+        end)
         -- Native TooltipControls are userdata; SecurePostHook's table overload
         -- cannot accept them. ESO's Lua helper supports their method access.
         ZO_PostHook(tooltip,method,function(control,...)
             local itemLink=link(...)
             local id=itemLink and GetItemLinkItemId(itemLink)
-            if id and id>0 then self:AppendMaterialInfo(control,id) end
+            if id and id>0 then
+                self:AppendMaterialInfo(control,id)
+                self:AppendInventorySaleInfo(control,itemLink)
+            end
         end)
     end
     install(ItemTooltip,'SetBagItem',function(bag,slot) return GetItemLink(bag,slot,LINK_STYLE_DEFAULT) end)

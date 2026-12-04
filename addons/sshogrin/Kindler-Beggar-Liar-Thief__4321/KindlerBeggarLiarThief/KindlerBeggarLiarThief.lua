@@ -8,9 +8,27 @@
 -- Crime Pays
 
 if not KBLT then KBLT = {} end
-KBLT.name = "Kindler Beggar Liar Thief"
+
+local ADDON_NAME = "KindlerBeggarLiarThief"
+
+-- Read ## AddOnVersion (e.g., 10000) and split into "1.0.0"
+local function GetFormattedAddOnVersion()
+    local addOnManager = GetAddOnManager()
+    for i = 1, addOnManager:GetNumAddOns() do
+        local name = addOnManager:GetAddOnInfo(i)
+        if name == ADDON_NAME then
+            local rawVersion = addOnManager:GetAddOnVersion(i) or 0
+            local major = math.floor(rawVersion / 10000)
+            local minor = math.floor((rawVersion % 10000) / 100)
+            local patch = rawVersion % 100
+            return string.format("%d.%d.%d", major, minor, patch)
+        end
+    end
+    return "0.0.0"
+end
+KBLT.name = ADDON_NAME
 KBLT.author = "katkat42 |c2046e5sshogrin|r"
-KBLT.version = "1.2"
+KBLT.version = GetFormattedAddOnVersion()
 KBLT.variableVersion = 2
 
 KBLT.data = {}

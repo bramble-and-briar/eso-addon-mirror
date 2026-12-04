@@ -18,7 +18,7 @@ function A:GoldChoosePeriod(control)
     ClearMenu()
     for i,key in ipairs(keys) do
         local index=i
-        AddMenuItem(self:T(key),function() self.db.ui.goldPeriod=index; self.goldOffset=0; self:QueueRefresh() end)
+        AddCustomMenuItem(self:T(key),function() self.db.ui.goldPeriod=index; self.goldOffset=0; self:QueueRefresh() end)
     end
     ShowMenu(control)
 end

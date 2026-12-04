@@ -1,5 +1,5 @@
--- TravelWheelTravelUtils.lua: Pure decisions about a wayshrine trip and a
--- battleground queue.
+-- TravelWheelTravelUtils.lua: Pure decisions about a wayshrine trip, a
+-- campaign queue and a battleground queue.
 
 local TravelWheelTravelUtils = {}
 
@@ -20,6 +20,43 @@ function TravelWheelTravelUtils.NodeBlock(facts)
         return string.format("the trip costs %d gold and you carry %d", facts.cost, facts.gold)
     end
     return nil
+end
+
+---Whether the player can queue the group for a campaign, which is when a
+---press has solo or group to ask. Only the leader can, and only when the
+---game would take a group queue; anyone else can only queue alone, so that
+---press has nothing to ask.
+---@param facts TravelWheelGroupFacts
+---@return boolean canQueueGroup
+---@return string|nil reason Why a player in a group can only queue alone
+function TravelWheelTravelUtils.CanQueueGroup(facts)
+    if not facts.grouped then
+        return false, nil
+    end
+    if not facts.leader then
+        return false, "only the group leader can queue the group"
+    end
+    if facts.refusal then
+        return false, facts.refusal
+    end
+    return true, nil
+end
+
+---What a campaign entry says on screen as its request goes out.
+---@param campaignName string
+---@param grouped boolean
+---@param asGroup boolean
+---@param reason string|nil Why a player in a group can only queue alone
+---@return string
+function TravelWheelTravelUtils.CampaignQueueMessage(campaignName, grouped, asGroup, reason)
+    if asGroup then
+        return "queueing your group for " .. campaignName
+    end
+    if not grouped then
+        return "queueing for " .. campaignName
+    end
+    local message = "queueing solo for " .. campaignName
+    return reason and (message .. ": " .. reason) or message
 end
 
 ---Whether a queue is ticked for an entry: every queue is, until the player

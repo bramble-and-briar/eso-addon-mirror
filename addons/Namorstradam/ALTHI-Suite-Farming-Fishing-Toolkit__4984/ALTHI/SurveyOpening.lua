@@ -79,13 +79,8 @@ function A:StartSurveyOpening(all)
     self:EnsureSurveyTicker(); self:RefreshSurveyOpening()
 end
 function A:RefreshSurveyOpening()
-    local w=self.surveyWindow; if not w or not w.open then return end
+    local w=self.surveyWindow; if not w or not w.openAll then return end
     local slot,_,remaining=self:FindSurveyEnvelope(w.key)
-    local suffix=''
-    if slot and remaining>0 then suffix=string.format(' (%.1f s)',remaining/1000)
-    elseif self.surveyOpening then suffix=' ('..self:T('SURVEY_WAITING')..')' end
-    w.open:SetText(self:T('SURVEY_OPEN_ONE')..suffix)
-    w.open:SetEnabled(slot~=nil and remaining==0 and not self.surveyOpening and not self.surveyBatch)
     if w.openAll then
         w.openAll:SetText(self:T(self.surveyBatch and 'SURVEY_STOP_BATCH' or 'SURVEY_OPEN_ALL'))
         w.openAll:SetEnabled(self.surveyBatch~=nil or (slot~=nil and not self.surveyOpening and GetItemUseType~=nil))

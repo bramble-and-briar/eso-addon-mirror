@@ -30,6 +30,14 @@
     背景バーより実装がシンプルになり、視認性の問題も原理的に起こらない。
 --]]
 
+-- v2.6.0 変更点(UI①②のみ。UI③Condition・UI④Proc CDの見た目は変更していない):
+--   ・残り時間による文字の拡大・「!!!」・太い縁取りへの切替を廃止し、文字サイズ・書式を固定した。
+--   ・各行の背面に半透明の暗い帯(行ごとに1枚)を追加。緊急度は帯の色味(黄→橙→赤)と
+--     秒数・残り時間バーの色で表す。効果名の文字色はBUFF=緑/DEBUFF=赤の役割色のまま。
+--   ・タイトルを小さく薄くした。長い効果名は(強)(弱)の語尾を残して省略する(FitName。
+--     Label:GetTextWidthが使える場合のみ。未検証)。
+--   ・行の高さは、拡大の余裕が不要になったためUI①②に限り縮めた(帯の内側に文字とバーを収める)。
+
 PvPTargetInfo = PvPTargetInfo or {}
 local PTI = PvPTargetInfo
 PTI.UI = PTI.UI or {}
@@ -86,7 +94,10 @@ function PTI.UI.RowFont(key)
 end
 
 function PTI.UI.TitleFont(key)
-    return string.format("$(BOLD_FONT)|%d|%s", PTI.UI.GetFontSize(key) + 4, FontStyle(key))
+    -- v2.6.0: UI①②のタイトルは行の文字より小さくする(情報の主役は行)。UI③④は従来通り+4。
+    local size = PTI.UI.GetFontSize(key) + 4
+    if key == "buff" or key == "debuff" then size = zo_max(12, PTI.UI.GetFontSize(key) - 2) end
+    return string.format("$(BOLD_FONT)|%d|%s", size, FontStyle(key))
 end
 
 -- 縁取りの色を薄い黒にする(SetStyleColorがPS5で使えるかは未検証。無ければ何もしない)
@@ -99,10 +110,26 @@ local ROW_BAR_HEIGHT = 3
 local ROW_BAR_GAP = 4
 local ROW_WIDTH = 260 -- containerのSetDimensionsと合わせてある(バーの全幅の基準)
 
+-- v2.6.0: UI①②の行(帯)の内側余白。帯の上下に1pxの隙間を空けて隣の行と区別する。
+local ROW_PAD_X = 4
+local ROW_PAD_Y = 2
+local BAND_GAP = 1
+local BAR_INSET_BOTTOM = 2
+local BAR_WIDTH = ROW_WIDTH - ROW_PAD_X * 2
+
+local function IsBandKey(key) return key == "buff" or key == "debuff" end
+
+-- 行の文字の左右・上の余白(UI①②のみ帯の内側に収める。UI③④は従来通り0)
+local function RowPad(key)
+    if IsBandKey(key) then return ROW_PAD_X, ROW_PAD_Y end
+    return 0, 0
+end
+
 function PTI.UI.RowHeight(key)
-    -- 重要バフ/デバフは残り時間が短くなるほど文字が大きくなる(最大+6px)ため、
-    -- 行の高さにも余裕を持たせて隣の行と重ならないようにする。
+    -- v2.6.0: UI①②は残り時間による文字拡大を廃止したので、拡大用の余裕(+6px)は不要になった。
+    -- UI③④は従来通り(+14)。
     local base = PTI.UI.GetFontSize(key) + 14
+    if IsBandKey(key) then base = PTI.UI.GetFontSize(key) + 8 end
     if key == "cd" then
         -- v2.1.0: UI④は「表示間隔」設定(rowGap)を行の高さに加える
         local sv = PTI.sv and PTI.sv.cdUI
@@ -134,11 +161,14 @@ local BASE_COLORS = {
     debuff = { 0.95, 0.35, 0.35, 1 }, -- 赤系(DEBUFF)
 }
 
+-- v2.6.0: 文字の拡大(sizeDelta)・太い縁取り(outline)・「!!!」(prefix)は廃止した(全段階で0/false/空)。
+-- color は秒数と残り時間バーの色。bandTint は行の背面の帯の色味(nilは通常の黒)。
+-- 効果名の文字色は段階に関わらず役割色(BASE_COLORS)のまま(RenderEntries側で指定)。
 local IMPORTANT_TIERS = {
-    { maxSeconds = 1,         color = { 1, 0.15, 0.15, 1 }, sizeDelta = 6, outline = true,  prefix = "!!! " }, -- 残り1秒以下: 最大強調
-    { maxSeconds = 3,         color = { 1, 0.45, 0.10, 1 }, sizeDelta = 4, outline = true,  prefix = "!! " },  -- 残り2〜3秒: オレンジ+強調
-    { maxSeconds = 5,         color = { 1, 0.92, 0.25, 1 }, sizeDelta = 2, outline = false, prefix = "! " },   -- 残り4〜5秒: 黄色(アンバー)
-    { maxSeconds = math.huge, color = nil,                  sizeDelta = 0, outline = false, prefix = "" },     -- 残り6秒以上・不明(永続等): BASE_COLORS[key]を使う
+    { maxSeconds = 1,         color = { 1, 0.15, 0.15, 1 }, sizeDelta = 0, outline = false, prefix = "", bandTint = { 0.70, 0.05, 0.05 } }, -- 残り1秒以下: 赤
+    { maxSeconds = 3,         color = { 1, 0.45, 0.10, 1 }, sizeDelta = 0, outline = false, prefix = "", bandTint = { 0.65, 0.28, 0.00 } }, -- 残り2〜3秒: オレンジ
+    { maxSeconds = 5,         color = { 1, 0.92, 0.25, 1 }, sizeDelta = 0, outline = false, prefix = "", bandTint = { 0.55, 0.45, 0.00 } }, -- 残り4〜5秒: 黄色(アンバー)
+    { maxSeconds = math.huge, color = nil,                  sizeDelta = 0, outline = false, prefix = "", bandTint = nil },                   -- 残り6秒以上・不明(永続等): BASE_COLORS[key]を使う
 }
 
 -- displaySecondsがnil(残り時間不明・永続系)の場合は「6秒以上」と同じ扱いにする。
@@ -149,7 +179,7 @@ function PTI.UI.GetImportantTier(key, displaySeconds)
         if s <= tier.maxSeconds then
             if tier.color then return tier end
             local base = BASE_COLORS[key] or { 0.75, 0.75, 0.8, 1 }
-            return { maxSeconds = tier.maxSeconds, color = base, sizeDelta = tier.sizeDelta, outline = tier.outline, prefix = tier.prefix }
+            return { maxSeconds = tier.maxSeconds, color = base, sizeDelta = tier.sizeDelta, outline = tier.outline, prefix = tier.prefix, bandTint = tier.bandTint }
         end
     end
     return IMPORTANT_TIERS[#IMPORTANT_TIERS]
@@ -180,7 +210,8 @@ function PTI.UI.CreateWindow(key)
     titleLabel:SetFont(PTI.UI.TitleFont(key))
     titleLabel:SetAnchor(TOPLEFT, win, TOPLEFT, 4, 0)
     local tc = TITLE_COLORS[key] or { 1, 1, 1 }
-    titleLabel:SetColor(tc[1], tc[2], tc[3], 1)
+    -- v2.6.0: UI①②のタイトルは少し薄くする(UI③④は従来通り不透明)
+    titleLabel:SetColor(tc[1], tc[2], tc[3], IsBandKey(key) and 0.75 or 1)
     titleLabel:SetText(WINDOW_TITLES[key])
     if key == "cd" then PTI.UI.ApplyOutline(titleLabel) end
 
@@ -211,32 +242,50 @@ function PTI.UI.AcquireRow(key, index)
     local row = rowPool[index]
     if not row then
         local rowHeight = PTI.UI.RowHeight(key)
+        local padX, padY = RowPad(key)
+
+        -- v2.6.0: UI①②だけ、行の背面に半透明の帯を敷く(ラベルより先に作って背面に置く)。
+        local band = nil
+        if IsBandKey(key) then
+            band = WM:CreateControl("PTI_RowBand_" .. key .. index, entry.container, CT_TEXTURE)
+            band:SetTexture("EsoUI/Art/Miscellaneous/blank.dds")
+            band:SetColor(0, 0, 0, 0.45)
+            band:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, (index - 1) * rowHeight + BAND_GAP)
+            band:SetDimensions(ROW_WIDTH, rowHeight - BAND_GAP * 2)
+            if band.SetDrawLevel then band:SetDrawLevel(0) end
+        end
+
         local nameLabel = WM:CreateControl("PTI_RowName_" .. key .. index, entry.container, CT_LABEL)
         nameLabel:SetFont(PTI.UI.RowFont(key))
-        nameLabel:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, (index - 1) * rowHeight)
+        nameLabel:SetAnchor(TOPLEFT, entry.container, TOPLEFT, padX, (index - 1) * rowHeight + padY)
+        if nameLabel.SetDrawLevel then nameLabel:SetDrawLevel(1) end
 
         local timeLabel = WM:CreateControl("PTI_RowTime_" .. key .. index, entry.container, CT_LABEL)
         timeLabel:SetFont(PTI.UI.RowFont(key))
-        timeLabel:SetAnchor(TOPRIGHT, entry.container, TOPRIGHT, 0, (index - 1) * rowHeight)
+        timeLabel:SetAnchor(TOPRIGHT, entry.container, TOPRIGHT, -padX, (index - 1) * rowHeight + padY)
+        if timeLabel.SetDrawLevel then timeLabel:SetDrawLevel(1) end
 
-        row = { nameLabel = nameLabel, timeLabel = timeLabel }
+        row = { nameLabel = nameLabel, timeLabel = timeLabel, band = band }
 
         -- v1.4.9で追加: UI①(buff)・UI②(debuff)だけ、行の下端に残り時間バーを敷く。
         -- UI③(proc)は残り時間の概念を扱わないため生成しない。
-        if key == "buff" or key == "debuff" then
-            local barY = index * rowHeight - ROW_BAR_HEIGHT
+        -- v2.6.0: バーは帯の内側(左右に余白、下端から少し上)に収める。
+        if IsBandKey(key) then
+            local barY = index * rowHeight - ROW_BAR_HEIGHT - BAR_INSET_BOTTOM
             local barBG = WM:CreateControl("PTI_RowBarBG_" .. key .. index, entry.container, CT_TEXTURE)
             barBG:SetTexture("EsoUI/Art/Miscellaneous/blank.dds")
             barBG:SetColor(1, 1, 1, 0.12)
             barBG:SetHeight(ROW_BAR_HEIGHT)
-            barBG:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, barY)
-            barBG:SetWidth(ROW_WIDTH)
+            barBG:SetAnchor(TOPLEFT, entry.container, TOPLEFT, ROW_PAD_X, barY)
+            barBG:SetWidth(BAR_WIDTH)
+            if barBG.SetDrawLevel then barBG:SetDrawLevel(2) end
 
             local barFill = WM:CreateControl("PTI_RowBarFill_" .. key .. index, entry.container, CT_TEXTURE)
             barFill:SetTexture("EsoUI/Art/Miscellaneous/blank.dds")
             barFill:SetHeight(ROW_BAR_HEIGHT)
-            barFill:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, barY)
-            barFill:SetWidth(ROW_WIDTH)
+            barFill:SetAnchor(TOPLEFT, entry.container, TOPLEFT, ROW_PAD_X, barY)
+            barFill:SetWidth(BAR_WIDTH)
+            if barFill.SetDrawLevel then barFill:SetDrawLevel(3) end
 
             row.barBG = barBG
             row.barFill = barFill
@@ -246,6 +295,7 @@ function PTI.UI.AcquireRow(key, index)
     end
     row.nameLabel:SetHidden(false)
     row.timeLabel:SetHidden(false)
+    if row.band then row.band:SetHidden(false) end
     if row.barBG then row.barBG:SetHidden(false) end
     if row.barFill then row.barFill:SetHidden(false) end
     return row
@@ -257,6 +307,7 @@ function PTI.UI.ReleaseUnusedRows(key, fromIndex)
     for i = fromIndex, #rowPool do
         rowPool[i].nameLabel:SetHidden(true)
         rowPool[i].timeLabel:SetHidden(true)
+        if rowPool[i].band then rowPool[i].band:SetHidden(true) end
         if rowPool[i].barBG then rowPool[i].barBG:SetHidden(true) end
         if rowPool[i].barFill then rowPool[i].barFill:SetHidden(true) end
     end
@@ -274,8 +325,112 @@ function PTI.UI.SetRowBar(row, percent, color)
     if percent < 0 then percent = 0 elseif percent > 1 then percent = 1 end
     row.barBG:SetHidden(false)
     row.barFill:SetHidden(false)
-    row.barFill:SetWidth(zo_max(1, ROW_WIDTH * percent))
+    row.barFill:SetWidth(zo_max(1, BAR_WIDTH * percent))
     row.barFill:SetColor(color[1], color[2], color[3], 1)
+end
+
+-- v2.6.0: 行の背面の帯の色を設定する(UI①②のみ。bandが無い行では何もしない)。
+-- tint=nilなら通常の黒。緊急色味(tintあり)のときは、濃さ設定が低くても色が分かるよう
+-- 不透明度の下限(URGENT_BAND_MIN_ALPHA)を設ける。色・不透明度は呼び出しのたびに毎回設定する。
+local URGENT_BAND_MIN_ALPHA = 0.35
+function PTI.UI.SetRowBand(row, tint, opacity)
+    if not row.band then return end
+    local a = opacity or 0.45
+    if tint then
+        row.band:SetColor(tint[1], tint[2], tint[3], zo_max(a, URGENT_BAND_MIN_ALPHA))
+    else
+        row.band:SetColor(0, 0, 0, a)
+    end
+end
+
+-- v2.6.0: 行の背面の濃さ(0.2〜0.7)と残り時間バー表示の設定値を読む。未設定は既定値。
+function PTI.UI.GetBandOpacity(key)
+    local sv = SVFor(key)
+    local v = sv and sv.bandOpacity
+    if type(v) ~= "number" then return 0.45 end
+    if v < 0.2 then return 0.2 elseif v > 0.7 then return 0.7 end
+    return v
+end
+
+function PTI.UI.IsBarEnabled(key)
+    local sv = SVFor(key)
+    return not (sv and sv.showBar == false)
+end
+
+--------------------------------------------------------------------------
+-- v2.6.0: 長い効果名の省略(FitName)
+--
+-- 名前の領域(行幅 - 左右の余白 - 秒数の幅 - 隙間)に収まらないとき、名前の中間を".."で
+-- 省略する。日本語版の語尾「(強)」「(弱)」と、末尾に付く「 x2」「 (終了)」等(tail)は必ず残す。
+-- 幅の測定にはLabel:GetTextWidthを使う。このAPIが無い/数値を返さない場合は省略せず、
+-- 従来どおり全文を表示する(PS5実機での可否は未検証)。
+-- 同じ入力(名前・文字サイズ・領域幅・秒数の幅)なら前回の結果を再利用し、毎回測り直さない。
+--------------------------------------------------------------------------
+local KEEP_SUFFIXES = { "(強)", "(弱)", "（強）", "（弱）" }
+local NAME_TIME_GAP = 8
+
+-- UTF-8文字の先頭バイト位置の配列を返す(Lua 5.1互換。継続バイト128〜191は先頭にしない)
+local function Utf8Starts(str)
+    local starts = {}
+    for i = 1, #str do
+        local b = string.byte(str, i)
+        if b < 128 or b >= 192 then starts[#starts + 1] = i end
+    end
+    return starts
+end
+
+local function SplitKeepSuffix(name)
+    for _, suf in ipairs(KEEP_SUFFIXES) do
+        if #name > #suf and string.sub(name, -#suf) == suf then
+            return string.sub(name, 1, #name - #suf), suf
+        end
+    end
+    return name, ""
+end
+
+-- row.nameLabelに表示する名前を決めてSetTextする。tailは名前の後ろに必ず残す文字列(スタック数・残像表示)。
+function PTI.UI.SetFittedName(row, key, name, tail)
+    tail = tail or ""
+    local full = name .. tail
+    local label, timeLabel = row.nameLabel, row.timeLabel
+    if not (label.GetTextWidth and timeLabel.GetTextWidth) then
+        label:SetText(full)
+        return
+    end
+
+    local timeW = timeLabel:GetTextWidth()
+    if type(timeW) ~= "number" then label:SetText(full) return end
+    local availW = ROW_WIDTH - ROW_PAD_X * 2 - timeW - NAME_TIME_GAP
+
+    local fitKey = full .. "|" .. tostring(PTI.UI.GetFontSize(key)) .. "|" .. tostring(zo_floor and zo_floor(availW) or math.floor(availW))
+    if row.fitKey == fitKey then
+        label:SetText(row.fitText)
+        return
+    end
+
+    label:SetText(full)
+    local w = label:GetTextWidth()
+    local out = full
+    if type(w) == "number" and w > availW then
+        local base, suffix = SplitKeepSuffix(name)
+        local starts = Utf8Starts(base)
+        local n = #starts
+        local function build(keep)
+            local cut = (keep >= n) and #base or (starts[keep + 1] - 1)
+            return string.sub(base, 1, cut) .. ".." .. suffix .. tail
+        end
+        -- 収まる最大の文字数を二分探索(最小1文字は残す)
+        local lo, hi, best = 1, n - 1, 1
+        while lo <= hi do
+            local mid = math.floor((lo + hi) / 2)
+            label:SetText(build(mid))
+            local mw = label:GetTextWidth()
+            if type(mw) == "number" and mw <= availW then best = mid lo = mid + 1 else hi = mid - 1 end
+        end
+        out = build(best)
+    end
+    row.fitKey, row.fitText = fitKey, out
+    label:SetText(out)
 end
 
 -- 文字サイズ変更時、既存の行の位置・フォントを新しいサイズに合わせて更新する
@@ -283,21 +438,28 @@ function PTI.UI.RefreshRowLayout(key)
     local entry = PTI.UI.windows[key]
     if not entry then return end
     local rowHeight = PTI.UI.RowHeight(key)
+    local padX, padY = RowPad(key)
     entry.titleLabel:SetFont(PTI.UI.TitleFont(key))
     for i, row in ipairs(entry.rowPool) do
         row.nameLabel:SetFont(PTI.UI.RowFont(key))
         row.timeLabel:SetFont(PTI.UI.RowFont(key))
+        row.fitKey = nil -- 文字サイズが変わったので省略結果の再利用を無効にする
         row.nameLabel:ClearAnchors()
-        row.nameLabel:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, (i - 1) * rowHeight)
+        row.nameLabel:SetAnchor(TOPLEFT, entry.container, TOPLEFT, padX, (i - 1) * rowHeight + padY)
         row.timeLabel:ClearAnchors()
-        row.timeLabel:SetAnchor(TOPRIGHT, entry.container, TOPRIGHT, 0, (i - 1) * rowHeight)
+        row.timeLabel:SetAnchor(TOPRIGHT, entry.container, TOPRIGHT, -padX, (i - 1) * rowHeight + padY)
 
+        if row.band then
+            row.band:ClearAnchors()
+            row.band:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, (i - 1) * rowHeight + BAND_GAP)
+            row.band:SetDimensions(ROW_WIDTH, rowHeight - BAND_GAP * 2)
+        end
         if row.barBG and row.barFill then
-            local barY = i * rowHeight - ROW_BAR_HEIGHT
+            local barY = i * rowHeight - ROW_BAR_HEIGHT - BAR_INSET_BOTTOM
             row.barBG:ClearAnchors()
-            row.barBG:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, barY)
+            row.barBG:SetAnchor(TOPLEFT, entry.container, TOPLEFT, ROW_PAD_X, barY)
             row.barFill:ClearAnchors()
-            row.barFill:SetAnchor(TOPLEFT, entry.container, TOPLEFT, 0, barY)
+            row.barFill:SetAnchor(TOPLEFT, entry.container, TOPLEFT, ROW_PAD_X, barY)
         end
     end
 end

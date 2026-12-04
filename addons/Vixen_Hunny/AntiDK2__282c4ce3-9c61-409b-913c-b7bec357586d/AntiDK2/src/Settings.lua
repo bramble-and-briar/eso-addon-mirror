@@ -131,6 +131,7 @@ function M.Init()
         Checkbox("trackWings",            "Wing Buffet",       "Counts buffets per DK and highlights the stagger window."),
         Checkbox("trackMoltenWhip",       "Molten Whip stacks","Seething Fury stacks on the DK you target; EMPOWERED at 3."),
         Checkbox("trackPowerLash",        "Power Lash",        "Flame Lash empowerment on the DK you target, counted down as they lash you."),
+        Checkbox("trackPetrify",          "Petrify",           "AVOID, then ROLL NOW. Matched by name, so every rank counts."),
         Checkbox("trackShatteringRocks",  "Shattering Rocks",  "AVOID, then ROLL NOW."),
         Checkbox("trackFossilize",        "Fossilize",         "AVOID, then ROLL NOW."),
         Checkbox("trackShiftingStandard", "Shifting Standard", "AVOID."),

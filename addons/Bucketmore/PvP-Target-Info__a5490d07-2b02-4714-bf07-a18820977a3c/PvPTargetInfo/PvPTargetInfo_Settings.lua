@@ -181,6 +181,26 @@ local function BuildPanelControls(controls, key, svKey, defaultPos)
         setFunc = function(value) PTI.sv[svKey].maxRows = value end,
         width = "full",
     })
+    -- v2.6.0: UI①②(buff/debuff)だけの見た目設定。値は各パネルのsvに独立して保存する。
+    -- 設定画面を開いている間の実HUDサンプル表示(v2.5.1)に、0.1秒周期の描画で即座に反映される。
+    if key == "buff" or key == "debuff" then
+        table.insert(controls, {
+            type = "slider",
+            name = "背景の濃さ (%)",
+            tooltip = "各行の背面の暗い帯の濃さです。残り時間が少ない行の色味は、薄くしても見えるよう下限があります。",
+            min = 20, max = 70, step = 5,
+            getFunc = function() return zo_round(PTI.UI.GetBandOpacity(key) * 100) end,
+            setFunc = function(value) PTI.sv[svKey].bandOpacity = value / 100 end,
+            width = "full",
+        })
+        table.insert(controls, {
+            type = "checkbox",
+            name = "残り時間バーを表示",
+            tooltip = "各行の下の残り時間バーです。画面が混み合うときはOFFにできます。",
+            getFunc = function() return PTI.UI.IsBarEnabled(key) end,
+            setFunc = function(value) PTI.sv[svKey].showBar = value and true or false end,
+        })
+    end
     table.insert(controls, {
         type = "button",
         name = "位置・大きさをリセット",

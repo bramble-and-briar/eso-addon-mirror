@@ -1,4 +1,4 @@
-local VERSION = "1.1.7"
+local VERSION = "1.1.8"
 local KEY = "EasyWrits"
 local offering = false
 local enabled = {}
@@ -141,6 +141,8 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
         local options = {
             { "pickup", "Collect daily writs" },
             { "withdraw", "Withdraw finished writ items" },
+            { "hirelingMail", "Collect hireling materials", false,
+                "Collects crafting hireling attachments when you open Mail. Leaves the messages in your inbox." },
             { "craft", "Craft daily writs at all stations" },
             { "turnin", "Place goods and complete daily writs" },
 
@@ -175,6 +177,7 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
         })
         local search, craftIssued
         local character = ZO_SavedVars:NewCharacterIdSettings("EasyWrits_SV", 1, nil, { prepared = {} })
+        EasyWritsInstallHirelingMail(enabled)
         EasyWritsMaster:Install(enabled, character.prepared, function() return search or craftIssued end)
         SLASH_COMMANDS["/easywrits"] = function(argument)
             if argument == "trace" then
@@ -193,7 +196,7 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
         end
 
         local stationVisit = 0
-        local function CraftNext(craft, visit)
+        local function CraftNext(craft, visit, finishedCraft)
             if visit ~= stationVisit or not enabled.craft or craftIssued or search or EasyWritsMaster.batch
                 or GetCraftingInteractionType() ~= craft then return end
             local step = QUEST_MAIN_STEP_INDEX
@@ -236,7 +239,7 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
                         end
                     end
                 end
-                if hadMissing then Say("No available recipe or materials matched the remaining daily writ requirements.") end
+                return hadMissing
             end)
             search = worker
             local function ContinueSearch()
@@ -251,6 +254,12 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
                     if not ok then
                         Say("Crafting stopped: " .. tostring(message))
                         craftIssued = nil
+                    elseif message then
+                        Say("No available recipe or materials matched the remaining daily writ requirements.")
+                    elseif finishedCraft and not craftIssued and not EasyWritsMaster.batch
+                        and not EasyWritsMaster.scan and not EasyWritsMaster.page
+                        and visit == stationVisit and GetInteractionType() == INTERACTION_CRAFT then
+                        EndInteraction(INTERACTION_CRAFT)
                     end
                 else
                     zo_callLater(ContinueSearch, 20)
@@ -297,7 +306,7 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
                     issued.quest, QUEST_MAIN_STEP_INDEX, issued.condition)
                 if GetJournalQuestIsComplete(issued.quest) or complete or current > issued.before then
                     craftIssued = nil
-                    CraftNext(craft, visit)
+                    CraftNext(craft, visit, true)
                 elseif attempt < 6 then
                     zo_callLater(function() CheckProgress(attempt + 1) end, 200)
                 else

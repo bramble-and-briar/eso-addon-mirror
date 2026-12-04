@@ -18,7 +18,7 @@
     "ALTHI"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4984/",
-  "fingerprint": "dac185b80735089b44f34c6dc24547a6d1df51787d6a6da53e2558c0a124a853",
+  "fingerprint": "dd9d9a2c7eeaede4d784cb0a771f194094b6fa4b552d684582e40aaa16ed5e6b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18899.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18901.jpg",
@@ -37,11 +37,11 @@
   "source_id": "4984",
   "source_url": "https://www.esoui.com/downloads/info4984-ALTHISuiteFarmingFishingToolkit127907127807.html",
   "stats": {
-    "downloads": 161,
+    "downloads": 177,
     "favorites": 1,
-    "monthly_downloads": 94
+    "monthly_downloads": 119
   },
   "title": "ALTHI Suite \u2013 Farming & Fishing Toolkit &#127907;&#127807;",
-  "updated_at": 1796058420000,
-  "version": "2.2.1"
+  "updated_at": 1796320754000,
+  "version": "2.2.2"
 }

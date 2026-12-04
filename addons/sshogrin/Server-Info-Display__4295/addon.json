@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/sshogrin/Server-Info-Display__4295",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "sshogrin",
   "canonical_id": "esoui:4295",
   "category_id": "109",
   "compatibility": [
     {
-      "name": "Seasons of the Worm Cult Pt2",
-      "version": "11.2.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4295",
@@ -17,7 +18,7 @@
     "ServerInfoDisplay"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4295/",
-  "fingerprint": "2712c858f1c400e17eb3074d90c451e9ace437398abd0d0b9e802e38b56c9723",
+  "fingerprint": "9aa851085b71c66b00e4ae534f1c5df7afbd08937f4ee408f4d3e448eb9e3c10",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14758.png",
     "https://cdn-eso.mmoui.com/preview/pvw14759.png",
@@ -36,11 +37,11 @@
   "source_id": "4295",
   "source_url": "https://www.esoui.com/downloads/info4295-ServerInfoDisplay.html",
   "stats": {
-    "downloads": 394,
-    "favorites": 0,
-    "monthly_downloads": 15
+    "downloads": 448,
+    "favorites": 1,
+    "monthly_downloads": 27
   },
   "title": "Server Info Display",
-  "updated_at": 1764351232000,
-  "version": "1.21"
+  "updated_at": 1796332864000,
+  "version": "1.2.2"
 }

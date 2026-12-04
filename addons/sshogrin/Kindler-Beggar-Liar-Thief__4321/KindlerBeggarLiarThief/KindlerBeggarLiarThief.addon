@@ -1,9 +1,9 @@
 ## Title: Kindler Beggar Liar Thief
 ## Author: katkat42 |c2046e5sshogrin|r
-## Version: 1.2
-## APIVersion: 101048 101048
-## AddonVersion: 102000
-## DependsOn: LibAddonMenu-2.0>=41
+## Version: 1.2.1
+## APIVersion: 101051 101052
+## AddonVersion: 102001
+## DependsOn: LibAddonMenu-2.0>=43
 ## SavedVariables: KindlerBeggarLiarThief
 
 KBLTStrings.lua

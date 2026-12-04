@@ -44,8 +44,11 @@
             → ④クリティカル関連 → ⑤機動力・CC耐性 → ⑥その他の戦闘系
       デバフ: ①防御低下・被ダメージ増加 → ②回復阻害 → ③攻撃力・与ダメージ低下
               → ④CC・行動阻害 → ⑤強力なDoT → ⑥その他の戦闘系
-      ただし残り時間がURGENT_REMAINING_THRESHOLD秒以下のものは、カテゴリに
-      関わらず最優先で上位表示する(消える寸前の効果を見逃さないため)。
+      (v2.5.2で変更: 「残り時間がURGENT_REMAINING_THRESHOLD秒以下のものを
+      カテゴリに関わらず最優先で上位表示」する仕様と、同カテゴリ内の
+      「残り時間が短い順」は廃止した。行が動き続けて視線が安定しないため。
+      現在は「カテゴリ順位 → 初回検知順(古い順) → AbilityId昇順」で固定し、
+      残り時間では並べ替えない。詳細はSortEntriesを参照。)
       分類は効果名のキーワード一致で行うため、ゲーム内表示言語が英語以外の
       場合はBUFF_CATEGORY_ORDER/DEBUFF_CATEGORY_ORDERのキーワードを
       書き換える必要がある(自動検知キーワードと同様の考え方)。
@@ -273,8 +276,8 @@ local DEBUFF_CATEGORY_ORDER = {
 local DEBUFF_CC_RANK = 4    -- ④ CC・行動阻害(statusEffectTypeで判定)
 local DEBUFF_OTHER_RANK = 6 -- ⑥ その他の戦闘系(上記に該当しない重要デバフ)
 
--- 残り時間がこの秒数以下になったら、カテゴリ順位に関わらず上位表示する。
--- UI①・UI②の強調色ティア(黄色以上、残り5秒以内)と揃えてある。
+-- v2.5.2: 並び替えでは使わなくなった(緊急枠の最上位化を廃止)。宣言だけ残している。
+-- UI①・UI②の強調色ティア(黄色以上、残り5秒以内)とは無関係に独立している。
 local URGENT_REMAINING_THRESHOLD = 5
 
 local function LookupCategoryRank(order, name)
@@ -474,6 +477,49 @@ local targetEffects = effectsA -- スキャンごとにA/Bを交互に使い、�
 -- (ghostUntil=残像の表示期限ゲーム時刻, ghostLabel="終了"/"消失")。
 local ghostEffects = {}
 local lastScanTargetKey = nil
+
+-- v2.5.2: 表示順の安定化用。同一カテゴリ内を「初回検知順(古い順)」で並べるための記憶。
+--   firstSeenById[abilityId] = 初回検知時刻(GetGameTimeSeconds、スキャン1回につき1値を共有)
+--   goneAtById[abilityId]    = 有効なスキャンで初めて「不在」を観測した時刻(再検出で消去)
+-- 敵が変わった/対象外に移った/BUFF・DEBUFFパネルが両方OFFのときだけ全消去する。
+-- カーソルが何も指していない間は有効なスキャンが走らないため、不在時間に数えない。
+local firstSeenById = {}
+local goneAtById = {}
+local ORDER_PRUNE_MARGIN = 0.5 -- 残像の最後の1フレームまで順序が飛ばないための余白(秒)
+
+local function ResetOrderMemory()
+    ZO_ClearTable(firstSeenById)
+    ZO_ClearTable(goneAtById)
+end
+
+-- 有効なスキャンの終わりに呼ぶ。targetEffectsは今回のスキャン結果で確定済みであること。
+--   ・今回あるID: firstSeen未記録なら記録。不在から linger 秒を超えて戻った場合は新規扱い
+--     (firstSeenを更新)。linger以内に戻った場合は元のfirstSeenを維持。goneAtは必ず消去。
+--   ・今回ないID: goneAt未記録なら記録。linger+余白を超えて不在ならfirstSeen/goneAtを両方消去。
+local function UpdateOrderMemory(scanNow, linger)
+    for abilityId in pairs(targetEffects) do
+        local goneAt = goneAtById[abilityId]
+        if firstSeenById[abilityId] == nil then
+            firstSeenById[abilityId] = scanNow
+        elseif goneAt ~= nil and (scanNow - goneAt) > linger then
+            firstSeenById[abilityId] = scanNow
+        end
+        goneAtById[abilityId] = nil
+    end
+
+    local pruneAfter = linger + ORDER_PRUNE_MARGIN
+    for abilityId in pairs(firstSeenById) do
+        if targetEffects[abilityId] == nil then
+            local goneAt = goneAtById[abilityId]
+            if goneAt == nil then
+                goneAtById[abilityId] = scanNow
+            elseif (scanNow - goneAt) > pruneAfter then
+                firstSeenById[abilityId] = nil -- 既存キーへのnil代入はpairs走査中でも安全
+                goneAtById[abilityId] = nil
+            end
+        end
+    end
+end
 local GHOST_NATURAL_END_MARGIN = 0.5 -- endTimeまでこの秒数以内に消えた場合は自然終了とみなす
 local DEFAULT_LINGER_SECONDS = 2.0
 
@@ -705,6 +751,7 @@ local function RescanCurrentTargetEffects(suppressGhosts)
     local debuffOn = IsKindScanNeeded("debuff")
     if not buffOn and not debuffOn then
         ZO_ClearTable(ghostEffects)
+        ResetOrderMemory()
         lastScanTargetKey = nil
         lastScanDebugSignature = "none"
         return
@@ -715,6 +762,7 @@ local function RescanCurrentTargetEffects(suppressGhosts)
         -- 敵の残像も即座に破棄する(カーソルが何も指していない場合は従来通り保持)。
         if DoesUnitExist("reticleover") then
             ZO_ClearTable(ghostEffects)
+            ResetOrderMemory()
             lastScanTargetKey = nil
         end
         if lastScanDebugSignature ~= "none" then
@@ -730,8 +778,14 @@ local function RescanCurrentTargetEffects(suppressGhosts)
     local sameTarget = (targetKey == lastScanTargetKey)
     if not sameTarget then
         ZO_ClearTable(ghostEffects)
+        ResetOrderMemory()
         lastScanTargetKey = targetKey
     end
+
+    -- v2.5.2: 初回検知時刻の基準。スキャン1回につき1度だけ取得し、全効果で共有する
+    -- (同時に見つかった効果は完全に同値になり、AbilityId昇順のタイブレークが確実に効く)。
+    -- 効果のendTime等と同じGetGameTimeSeconds()系列なので、経過時間の比較にそのまま使える。
+    local scanNow = GetGameTimeSeconds()
 
     local numBuffs = 0
     if buffOn or debuffOn then
@@ -750,6 +804,9 @@ local function RescanCurrentTargetEffects(suppressGhosts)
             end
         end
     end
+
+    -- v2.5.2: 表示順の記憶(firstSeenById/goneAtById)を今回のスキャン結果で更新する。
+    UpdateOrderMemory(scanNow, GetLingerSeconds())
 
     -- 残像の更新。再び有効になった効果の残像は消し、直前まで有効だったのに
     -- 今回のスキャンから消えた効果だけを新たに残像にする。
@@ -799,6 +856,7 @@ local function BuildEntryArrays()
             endTime = e.endTime,
             duration = e.duration,
             categoryRank = e.categoryRank,
+            firstSeen = firstSeenById[abilityId], -- v2.5.2: 並び順用(有効・残像とも同じ記憶を参照)
             ghostUntil = e.ghostUntil,
             ghostLabel = e.ghostLabel,
         }
@@ -819,43 +877,24 @@ local function BuildEntryArrays()
     return buffEntries, debuffEntries
 end
 
--- 表示順のルール:
---   1. 残り時間がURGENT_REMAINING_THRESHOLD秒以下の「緊急」枠は、カテゴリに
---      関わらず最優先で上位に来る。緊急枠同士は残り時間が短い順。
---   2. 緊急枠でないものは、カテゴリ順位(categoryRank、小さいほど上位)の順。
---   3. 同じカテゴリ内では、残り時間が短いものほど先。残り時間不明
---      (永続等)は一番後ろに回す。
+-- 表示順のルール(v2.5.2で変更。視線の安定を優先し、残り時間では並べ替えない):
+--   0. 残像(消えた効果)は、現在有効な効果より必ず下に並べる。
+--   1. カテゴリ順位(categoryRank、小さいほど上位。修正改定4の分類はそのまま)。
+--   2. 同一カテゴリ内は初回検知順(firstSeen、古いほど上位)。
+--   3. 同時検知(firstSeenが同値)の場合はAbilityId昇順。
+-- 残り5秒以下でも行は移動しない。緊急度の表現は表示側(UI)の役割で、並び順には使わない。
+-- 有効な効果同士・残像同士とも同じ規則で並べる。firstSeen未記録(nil)は最後尾扱い。
 local function SortEntries(entries)
-    local now = GetGameTimeSeconds()
     table.sort(entries, function(a, b)
-        -- v2.0.4: 残像(消えた効果)は、現在有効な効果より必ず下に並べる。
         local ga, gb = (a.ghostUntil ~= nil), (b.ghostUntil ~= nil)
         if ga ~= gb then
             return gb
         end
-        if ga then
-            local ka, kb = a.categoryRank or math.huge, b.categoryRank or math.huge
-            if ka ~= kb then return ka < kb end
-            return (a.abilityId or 0) < (b.abilityId or 0)
-        end
-        local ra = a.endTime and (a.endTime - now) or math.huge
-        local rb = b.endTime and (b.endTime - now) or math.huge
-        local aUrgent = ra <= URGENT_REMAINING_THRESHOLD
-        local bUrgent = rb <= URGENT_REMAINING_THRESHOLD
-
-        if aUrgent ~= bUrgent then
-            return aUrgent
-        end
-        if aUrgent then
-            -- 緊急枠同士: 残り時間が短い順
-            return ra < rb
-        end
-        -- 通常枠: カテゴリ順位 → 残り時間の順
         local rankA, rankB = a.categoryRank or math.huge, b.categoryRank or math.huge
-        if rankA ~= rankB then
-            return rankA < rankB
-        end
-        return ra < rb
+        if rankA ~= rankB then return rankA < rankB end
+        local fa, fb = a.firstSeen or math.huge, b.firstSeen or math.huge
+        if fa ~= fb then return fa < fb end
+        return (a.abilityId or 0) < (b.abilityId or 0)
     end)
 end
 
@@ -875,6 +914,12 @@ local function RenderEntries(key, entries)
 
     local linger = PTI.sv.lingerDuration
     if type(linger) ~= "number" then linger = DEFAULT_LINGER_SECONDS end
+
+    -- v2.6.0: 行の背面の帯の濃さ・残り時間バーの表示は、UI①②それぞれの設定を毎回読む
+    -- (設定画面のスライダー操作が0.1秒周期のこの描画で即座に実HUDへ反映される)。
+    local bandOpacity = PTI.UI.GetBandOpacity(key)
+    local barEnabled = PTI.UI.IsBarEnabled(key)
+    local roleColor = PTI.UI.GetImportantTier(key, nil).color
 
     for _, entry in ipairs(entries) do
         if index >= maxRows then break end
@@ -911,35 +956,41 @@ local function RenderEntries(key, entries)
                 row.nameLabel:SetText(entry.name)
                 row.timeLabel:SetFont(PTI.UI.RowFont(key))
                 row.timeLabel:SetText("")
+                PTI.UI.SetRowBand(row, nil, bandOpacity)
                 PTI.UI.SetRowBar(row, nil) -- 案内行には残り時間バーを出さない
             elseif isGhost then
                 -- 残像: 灰色・通常フォント・残り時間なし・バーなし。名前の後ろにも
                 -- 「(終了)」「(消失)」を付け、現在有効な効果と見分けられるようにする。
                 row.nameLabel:SetFont(PTI.UI.RowFont(key))
-                row.nameLabel:SetText(string.format("%s (%s)", entry.name, ghostLabel))
-                row.nameLabel:SetColor(0.5, 0.5, 0.52, 1)
                 row.timeLabel:SetFont(PTI.UI.RowFont(key))
                 row.timeLabel:SetColor(0.5, 0.5, 0.52, 1)
                 row.timeLabel:SetText(ghostLabel)
+                -- 名前の測定は秒数ラベルの文字を決めた後に行う(省略後も「 (終了)」等は残す)
+                PTI.UI.SetFittedName(row, key, entry.name, string.format(" (%s)", ghostLabel))
+                row.nameLabel:SetColor(0.5, 0.5, 0.52, 1)
+                PTI.UI.SetRowBand(row, nil, bandOpacity) -- 残像は中立の帯(緊急色味なし)
                 PTI.UI.SetRowBar(row, nil)
             else
                 local remaining = entry.endTime and (entry.endTime - now) or nil
                 local displaySeconds = remaining and zo_ceil(remaining) or nil
                 local tier = PTI.UI.GetImportantTier(key, displaySeconds)
+                -- v2.6.0: 文字サイズ・書式は固定(tier.sizeDelta/outlineは常に0/false)。
+                -- 効果名は役割色のまま。緊急度は帯の色味と、秒数・バーの色で表す。
                 local font = PTI.UI.BuildTierFont(key, tier.sizeDelta, tier.outline)
 
-                local displayName = tier.prefix .. entry.name
+                local stackText = ""
                 if type(entry.stackCount) == "number" and entry.stackCount > 1 then
-                    displayName = string.format("%s x%d", displayName, entry.stackCount)
+                    stackText = string.format(" x%d", entry.stackCount)
                 end
-
-                row.nameLabel:SetFont(font)
-                row.nameLabel:SetText(displayName)
-                row.nameLabel:SetColor(tier.color[1], tier.color[2], tier.color[3], tier.color[4])
 
                 row.timeLabel:SetFont(font)
                 row.timeLabel:SetColor(tier.color[1], tier.color[2], tier.color[3], tier.color[4])
                 row.timeLabel:SetText(displaySeconds and (displaySeconds .. "s") or "")
+
+                row.nameLabel:SetFont(font)
+                PTI.UI.SetFittedName(row, key, tier.prefix .. entry.name, stackText)
+                row.nameLabel:SetColor(roleColor[1], roleColor[2], roleColor[3], roleColor[4])
+                PTI.UI.SetRowBand(row, tier.bandTint, bandOpacity)
 
                 -- v1.4.9で追加: 下部の残り時間バー。durationが分かる効果は
                 -- 「remaining / duration」の比率で減っていく。durationが
@@ -949,7 +1000,11 @@ local function RenderEntries(key, entries)
                 if remaining and entry.duration and entry.duration > 0 then
                     percent = remaining / entry.duration
                 end
-                PTI.UI.SetRowBar(row, percent, tier.color)
+                if barEnabled then
+                    PTI.UI.SetRowBar(row, percent, tier.color)
+                else
+                    PTI.UI.SetRowBar(row, nil)
+                end
             end
         end
     end
@@ -1064,7 +1119,8 @@ local function OnUpdate()
     end
 
     buffWin.titleLabel:SetText((cachedTargetName ~= "---") and ("BUFF: " .. cachedTargetName) or "BUFF")
-    debuffWin.titleLabel:SetText((cachedTargetName ~= "---") and ("DEBUFF: " .. cachedTargetName) or "DEBUFF")
+    -- v2.6.0: 対象名はBUFF側のタイトルだけに出し、DEBUFF側は「DEBUFF」のみ(重複表示をなくす)
+    debuffWin.titleLabel:SetText("DEBUFF")
 
     local buffCount = RenderEntries("buff", cachedBuffEntries)
     if buffCount == 0 and IsKindScanNeeded("buff") and PTI.sv.detectionMode ~= "all" and not PTI.sv.autoDetect.enabled and PTI.Target.IsWatchListEmpty("buff") then

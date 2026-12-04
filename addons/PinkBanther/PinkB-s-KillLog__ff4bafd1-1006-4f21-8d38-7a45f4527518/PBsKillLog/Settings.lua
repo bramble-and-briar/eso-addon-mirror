@@ -117,7 +117,6 @@ function ADDON.InitializeSettings()
     -- opened and after the records are cleared. They sit in one run of the list, so the run can be
     -- taken out and a new one put in its place. Every row can be selected, which is what lets the
     -- d-pad scroll a long list.
-    local MAX_DAY_ROWS = 30
     local scope = "all"
     local dynamicStart = #settings.settings + 1
     local dynamicCount = 0
@@ -125,6 +124,8 @@ function ADDON.InitializeSettings()
     local function BuildRecordRows()
         local records = ADDON.records
         scope = "all"
+        -- A day may have passed since anything was recorded: drop what has grown too old.
+        records:Prune()
 
         local rows = {}
         local function Row(text)
@@ -148,7 +149,7 @@ function ADDON.InitializeSettings()
         rows[#rows + 1] = {
             type = Library.ST_DROPDOWN,
             label = L("RANKING_PERIOD"),
-            tooltip = L("RANKING_PERIOD_TIP"),
+            tooltip = string.format(L("RANKING_PERIOD_TIP"), records.RETENTION_DAYS),
             items = periodItems,
             default = periodItems[1].name,
             -- "Reset to defaults" must not pop the ranking window up.
@@ -176,17 +177,15 @@ function ADDON.InitializeSettings()
         if #days == 0 then
             Row(L("NO_RECORDS"))
         end
-        for index = 1, math.min(#days, MAX_DAY_ROWS) do
-            Row(records:DayLine(days[index]))
+        for _, day in ipairs(days) do
+            Row(records:DayLine(day))
         end
-        if #days > MAX_DAY_ROWS then
-            Row(string.format(L("MORE_DAYS"), #days - MAX_DAY_ROWS))
-        end
+        Row(string.format(L("RETENTION_NOTE"), records.RETENTION_DAYS))
 
         rows[#rows + 1] = { type = Library.ST_SECTION, label = L("SECTION_ABILITIES") }
-        local items = { { name = L("SCOPE_ALL"), data = "all" } }
-        for index = 1, math.min(#days, MAX_DAY_ROWS) do
-            items[#items + 1] = { name = records:DayLine(days[index]), data = days[index] }
+        local items = { { name = records:ScopeText("all"), data = "all" } }
+        for _, day in ipairs(days) do
+            items[#items + 1] = { name = records:DayLine(day), data = day }
         end
         rows[#rows + 1] = {
             type = Library.ST_DROPDOWN,

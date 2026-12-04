@@ -12,6 +12,7 @@ local db
 local SV_NAME = "InsatiableHungerBlocker_SV"
 local defaults = {
     timeout = 2000,
+    bypassThreshold = 0,
     pounceConfirm = true,
     ultimateConfirm = true,
     confirmTimeout = 500,
@@ -81,6 +82,11 @@ local function RestoreIHSynergyrInfo()
     end
 end
 
+local function IsIHBypassActive()
+    return db.bypassThreshold > 0 and IsUnitInCombat("player") and
+        GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE) < db.bypassThreshold
+end
+
 local function CombatIdleCheck()
     local now = GetGameTimeMilliseconds()
     local positivelyActive = IsPositivelyActive()
@@ -89,11 +95,17 @@ local function CombatIdleCheck()
     end
     wasPositivelyActive = positivelyActive
 
-    local isActivating = (now - lastActiveTime) < db.timeout
+    local isActivating = (now - lastActiveTime) < db.timeout and not IsIHBypassActive()
 
     if isCombatActive ~= isActivating then
         isCombatActive = isActivating
         RestoreIHSynergyrInfo()
+    end
+end
+
+local function OnUltimatePowerUpdate()
+    if db.timeout > 0 then
+        CombatIdleCheck()
     end
 end
 
@@ -112,10 +124,16 @@ local function SetIdleTrackingEnabled(enabled)
             OnSoulGemResurrectionStart)
         EVENT_MANAGER:RegisterForEvent(addonName, EVENT_END_SOUL_GEM_RESURRECTION,
             OnSoulGemResurrectionEnd)
+        EVENT_MANAGER:RegisterForEvent(addonName .. "_Ultimate", EVENT_POWER_UPDATE,
+            OnUltimatePowerUpdate)
+        EVENT_MANAGER:AddFilterForEvent(addonName .. "_Ultimate", EVENT_POWER_UPDATE,
+            REGISTER_FILTER_UNIT_TAG, "player",
+            REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE)
     else
         EVENT_MANAGER:UnregisterForEvent(addonName, EVENT_COMBAT_EVENT)
         EVENT_MANAGER:UnregisterForEvent(addonName, EVENT_START_SOUL_GEM_RESURRECTION)
         EVENT_MANAGER:UnregisterForEvent(addonName, EVENT_END_SOUL_GEM_RESURRECTION)
+        EVENT_MANAGER:UnregisterForEvent(addonName .. "_Ultimate", EVENT_POWER_UPDATE)
     end
 end
 
@@ -137,7 +155,8 @@ local function OnCombatStateChange(_, inCombat)
         if wasPositivelyActive then
             lastActiveTime = GetGameTimeMilliseconds()
         end
-        isCombatActive = db.timeout > 0 and (GetGameTimeMilliseconds() - lastActiveTime) < db.timeout
+        isCombatActive = db.timeout > 0 and not IsIHBypassActive() and
+            (GetGameTimeMilliseconds() - lastActiveTime) < db.timeout
         RestoreIHSynergyrInfo()
         if db.timeout > 0 then
             EVENT_MANAGER:RegisterForUpdate(addonName, db.timeout / 2, CombatIdleCheck)
@@ -936,7 +955,7 @@ local function OnPlayerInit()
     SetIdleTrackingEnabled(db.timeout > 0)
 
     ZO_PreHook(SYNERGY, "OnSynergyAbilityChanged", function()
-        if ShouldHideIHSynergy() and isCombatActive then
+        if ShouldHideIHSynergy() and isCombatActive and not IsIHBypassActive() then
             SHARED_INFORMATION_AREA:SetHidden(SYNERGY, true)
             return true
         end
@@ -1061,7 +1080,7 @@ local function CreateMenu()
         name = "Lykeion's Aware Wolf",
         displayName = "|c2e5c8cL|r|c365f87y|r|c3f6282k|r|c47657de|r|c4f6778i|r|c586a74o|r|c606d6fn|r|c68706a'|r|c717365s|r|c797660 |r|c81785bA|r|c897b56w|r|c927e51a|r|c9a814cr|r|ca28447e|r|cab8743 |r|cb3893eW|r|cbb8c39o|r|cc48f34l|r|ccc922ff|r",
         author = "|c215895Lykeion|r",
-        version = "|ccc922f2.7|r",
+        version = "|ccc922f2.8|r",
         slashCommand = "/law",
         registerForRefresh = true,
         registerForDefaults = true,
@@ -1104,6 +1123,24 @@ local function CreateMenu()
             end,
             setFunc = function(value)
                 SetIHTimeout(value)
+            end,
+        },
+        {
+            type = "slider",
+            name = GetString(LAW_TIMEOUT_BYPASS),
+            tooltip = LocalizeAbilityString(LAW_TIMEOUT_BYPASS_TOOLTIP, GetAbilityName(INSATIABLE_HUNGER_ABILITY_ID)),
+            min = 0,
+            max = 300,
+            step = 50,
+            default = defaults.bypassThreshold,
+            getFunc = function()
+                return db.bypassThreshold
+            end,
+            setFunc = function(value)
+                db.bypassThreshold = value
+            end,
+            disabled = function()
+                return db.timeout == 0
             end,
         },
         {

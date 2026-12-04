@@ -1,3 +1,7 @@
+local FyrMM = FyrMM
+local ZO_CreateStringId = ZO_CreateStringId
+local zo_iconTextFormatNoSpace = zo_iconTextFormatNoSpace
+
 FyrMM.Fonts = {
 				["Arial Narrow"] = "MiniMap/Fonts/arialn.slug",
 				["Consola"] = "MiniMap/Fonts/consola.slug",
@@ -22,8 +26,6 @@ ZO_CreateStringId("SI_MM_SETTING_ZYGOR_TOOLTIP", "This setting is only for Commu
 ZO_CreateStringId("SI_MM_SETTING_COMPASSOPTIONS", "Compass & Mini Compass Options")
 ZO_CreateStringId("SI_MM_SETTING_COMPASS", "Hide Compass")
 ZO_CreateStringId("SI_MM_SETTING_COMPASS_TOOLTIP", "Hide the default UI's compass")
-ZO_CreateStringId("SI_MM_SETTING_COMPASS_IN_AVA_ZONE_ONLY", "Only Show Compass in AvA Zones")
-ZO_CreateStringId("SI_MM_SETTING_COMPASS_IN_AVA_ZONE_ONLY_TOOLTIP", "Compass will be only displayed in Cyrodiil & Imperial City")
 ZO_CreateStringId("SI_MM_SETTING_COMPASS_IN_AVA_ZONE_ONLY", "Only Show Compass in AvA Zones")
 ZO_CreateStringId("SI_MM_SETTING_COMPASS_IN_AVA_ZONE_ONLY_TOOLTIP", "Compass will be only displayed in Cyrodiil & Imperial City")
 ZO_CreateStringId("SI_MM_SETTING_MINI_COMPASS", "Mini Compass")

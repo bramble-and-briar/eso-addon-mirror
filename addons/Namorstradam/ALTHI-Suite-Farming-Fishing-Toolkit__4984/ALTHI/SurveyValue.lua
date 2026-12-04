@@ -48,6 +48,11 @@ function A:SurveyValueSummary(craft)
     if result.valued>0 then result.average=result.total/result.valued end
     return result
 end
+function A:SurveyPanelSummary(craft)
+    local s=self:SurveyValueSummary(craft)
+    return string.format(self:T('SV_PANEL_SUMMARY'),s.count,s.valued,
+        s.average and self.Gold(self:DisplayMaterialValue(s.average)) or '—',s.low and self.Gold(self:DisplayMaterialValue(s.low)) or '—',s.high and self.Gold(self:DisplayMaterialValue(s.high)) or '—')..' · '..self:PriceFeeLabel()
+end
 function A:RefreshSurveyValueEntry(entry)
     local run=self.surveyValueRun
     if not run or entry.run~=run then return end
@@ -72,8 +77,6 @@ function A:ObserveSurveyValue(attempt,id,count)
     if not run or attempt==run.initialAttempt or attempt.at<run.started then return end
     if self.refiningPending or self.filletObservation or self.fishingActive
         or self.recentItemUseUntil and self.Now()<self.recentItemUseUntil then return end
-    if self.refiningPending or self.filletObservation or self.fishingActive
-        or self.recentItemUseUntil and self.Now()<self.recentItemUseUntil then return end
     if GetWorldName()~=run.world then return end
     local entry=attempt.surveyValueObservation
     if not entry or entry.run~=run then
@@ -85,40 +88,7 @@ function A:ObserveSurveyValue(attempt,id,count)
     self:RefreshSurveyValueEntry(entry)
 end
 function A:RefreshSurveyValueWindow()
-    local w=self.surveyValueWindow
-    if not w then
-        w=WINDOW_MANAGER:CreateTopLevelWindow('ALTHarvestItemsSurveyValue'); self.surveyValueWindow=w
-        w:SetDimensions(420,190); w:SetAnchor(CENTER,GuiRoot,CENTER,0,180)
-        w:SetDrawTier(DT_HIGH)
-        w:SetMovable(true); w:SetMouseEnabled(true); w:SetClampedToScreen(true)
-        local bg=WINDOW_MANAGER:CreateControl(nil,w,CT_BACKDROP); bg:SetAnchorFill(w)
-        bg:SetDrawLayer(DL_BACKGROUND)
-        bg:SetCenterColor(0.04,0.035,0.02,0.9); bg:SetEdgeTexture('',1,1,1); bg:SetEdgeColor(0.55,0.45,0.25,1)
-        bg:SetMouseEnabled(false)
-        w:SetHandler('OnMouseDown',function(control,button) if button==MOUSE_BUTTON_INDEX_LEFT then control:StartMoving() end end)
-        w:SetHandler('OnMouseUp',function(control) control:StopMovingOrResizing() end)
-        local function label(y,h,font)
-            local l=self:Label(w,font); l:SetAnchor(TOPLEFT,w,TOPLEFT,12,y); l:SetDimensions(396,h); return l
-        end
-        w.title=label(8,28,'ZoFontWinH3'); w.progress=label(39,26,'ZoFontGame')
-        w.value=label(68,28,'ZoFontGame'); w.note=label(99,48,'ZoFontGameSmall'); w.note:SetMaxLineCount(3)
-        w.action=self:Button(w,self:T('SV_BIND'),260,function() self:ToggleSurveyValue() end)
-        w.action:SetAnchor(BOTTOMLEFT,w,BOTTOMLEFT,10,-10)
-        w.cancel=self:Button(w,self:T('SV_CANCEL'),130,function()
-            self.surveyValueRun=nil; w:SetHidden(true)
-        end); w.cancel:SetAnchor(BOTTOMRIGHT,w,BOTTOMRIGHT,-10,-10)
-    end
-    w:SetHidden(false); w.title:SetText(self:T('SV_TITLE'))
-    local run=self.surveyValueRun
-    if run then
-        local value,missing=self:SurveyValueTotals(run.items)
-        w.progress:SetText((run.category and self:T(crafts[run.category]) or self:T('SV_UNKNOWN'))..' · '..#run.nodes..'/6')
-        w.value:SetText(string.format(self:T('SV_VALUE'),value)..' '..self.coin)
-        w.note:SetText(missing>0 and string.format(self:T('SV_MISSING'),missing) or self:T('SV_HELP'))
-        w.action:SetText(self:T('SV_BIND')); w.cancel:SetText(self:T('SV_CANCEL'))
-    else
-        w.action:SetText(self:T('SV_START')); w.cancel:SetText(self:T('DIARY_CLOSE'))
-    end
+    return self:RefreshSurveyCaptureDisplay()
 end
 function A:ToggleSurveyValue()
     local run=self.surveyValueRun
@@ -133,14 +103,14 @@ function A:ToggleSurveyValue()
     local value,missing,prices,sources=self:SurveyValueTotals(run.items)
     local history=self:SurveyValueHistory(); history[run.category]=history[run.category] or {}
     history[run.category][#history[run.category]+1]={at=GetTimeStamp(),value=value,complete=missing==0,
-        missing=missing,items=self.Copy(run.items),prices=prices,sources=sources,nodes=6}
+        missing=missing,items=self.Copy(run.items),prices=prices,sources=sources,nodes=6,automatic=run.automatic==true}
+    self.surveyValueLastResult={category=run.category,value=value,missing=missing}
     self.surveyValueRun=nil
-    local summary=self:SurveyValueSummary(run.category)
     self:RefreshSurveyValueWindow()
     local w=self.surveyValueWindow
     w.progress:SetText(self:T(crafts[run.category])..' · '..self:T('SV_SAVED'))
-    w.value:SetText(string.format(self:T('SV_VALUE'),value)..' '..self.coin)
-    w.note:SetText(string.format(self:T('SV_SUMMARY'),summary.count,summary.valued,summary.total,summary.average or 0))
+    w.value:SetText(string.format(self:T('SV_VALUE'),self:DisplayMaterialValue(value))..' '..self.coin..' · '..self:PriceFeeLabel())
+    w.note:SetText(self:SurveyPanelSummary(run.category))
     if missing>0 then self:Say(string.format(self:T('SV_MISSING'),missing)) end
 end
 local stock=A.UpdateSurveyStock

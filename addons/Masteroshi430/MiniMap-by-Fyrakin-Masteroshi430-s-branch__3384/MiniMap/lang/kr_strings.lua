@@ -1,3 +1,7 @@
+local FyrMM = FyrMM
+local ZO_CreateStringId = ZO_CreateStringId
+local zo_iconTextFormatNoSpace = zo_iconTextFormatNoSpace
+
 FyrMM.Fonts = {
 				["Arial Narrow"] = "MiniMap/Fonts/arialn.slug",
 				["Consola"] = "MiniMap/Fonts/consola.slug",
@@ -139,8 +143,8 @@ ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT", "Zone Name Font")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT_TOOLTIP", "Choose Font for Zone name display")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE", "Zone Name Size")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE_TOOLTIP", "Choose font size for Zone Name")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE", "Zone Name Font Style")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE_TOOLTIP", "Choose Font Style for Zone name display")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE", "Zone Name Font Style")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE_TOOLTIP", "Choose Font Style for Zone name display")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO", "Force Area Only in Cyrodiil")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO_TOOLTIP", "Force Area Only in Cyrodiil & Imperial City")
 ZO_CreateStringId("SI_MM_SETTING_ZOOMLABEL", "Hide Zoom level")
@@ -276,8 +280,8 @@ ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR", "TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR_TOOLTIP", "Define color for TANK Pin")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR", "Dead TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR_TOOLTIP", "Define color for TANK Pin to be used when they are dead")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "Speed Units")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "Select measurement units for speed")
+ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Speed Units")
+ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Select measurement units for speed")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS", "Show Group Labels")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS_TOOLTIP", "This setting enables group member index labels over pins")
 ZO_CreateStringId("SI_MM_SETTING_CHUNKSIZE", "Pin update portion")
@@ -296,5 +300,3 @@ ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "Speed Display Font Style")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "Choose Font Style for Speed Display")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION", "Speed Display Location")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION_TOOLTIP", "Choose location for Speed display")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Speed Units")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Select measurement units for speed")

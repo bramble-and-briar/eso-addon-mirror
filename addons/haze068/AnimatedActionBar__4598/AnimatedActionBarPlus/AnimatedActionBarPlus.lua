@@ -20,7 +20,7 @@ local AAB_COLORS = {
     trace    = "9a7fd6",  -- violett für /aab track
 }
 
-local ADDON_VERSION = "2.4.0"
+local ADDON_VERSION = "2.5.0"
 
 -- werte dürfen auch negativ sein, die engine mag das aber nicht überall.
 -- deshalb erst beim benutzen abfangen
@@ -531,6 +531,29 @@ local defaults = {
 
     stopGlowOnPress      = true,
 
+    -- vanilla proc-glow umfärben (aus = original gold)
+    vanillaProcGlowTint  = false,
+    vanillaProcGlowColor = { 0.2, 0.6, 1.0, 1.0 },
+
+    -- off balance: proc bereit + gegner off balance -> extra auffällig
+    obEnabled            = true,
+    obSource             = "target",   -- "target" = nur dein ziel, "any" = irgendein gegner
+    obShine              = true,
+    obShineColor         = { 0.027, 0.0, 1.0, 1.0 },   -- #0700FF
+    obShineSpeedMS       = 150,        -- dauer eines glanz-durchlaufs
+    obShineIntervalMS    = 0,          -- abstand zwischen zwei durchläufen
+    obShineAdditive      = false,      -- aus = farbe exakt, an = additiv
+    obBorder             = true,       -- lauflicht um den rahmen
+    obBorderColor        = { 1.0, 0.851, 0.251, 1.0 }, -- #FFD940
+    obBorderSpeedMS      = 800,        -- eine runde
+    obBorderPadding      = 8,
+    obGlow               = true,
+    obGlowColor          = { 1.0, 0.675, 0.0, 1.0 },   -- #FFAC00
+    obGlowPulseMS        = 100,
+    obGlowPadding        = 12,
+    obBounce             = true,
+    obLearnedIds         = {},
+
     -- quickslot (q)
     quickslotBounceEnabled = true,
     quickslotReadyEnabled  = true,
@@ -538,7 +561,6 @@ local defaults = {
     -- performance-kram, alles standardmäßig aus. ändert nur wie effizient das
     -- intern läuft, nicht die optik. für große kämpfe (trials, cyro) gedacht
     perfEffectIdFilter   = false,
-    perfSlotLookupMap    = false,
     perfCombatOnly       = false,
     perfSlowRainbow      = false,
     perfSingleStyleHook  = false,
@@ -592,6 +614,7 @@ local InvalidateAnimTimelines
 local TrackExpireOnCast
 local RebuildSlotLookup
 local RefreshEffectRegistration
+local UpdateOBSlot
 
 local function BounceEnabledFor(slotNum)
     if IsUltSlot(slotNum) then return sv.ultBounceEnabled end
@@ -1130,6 +1153,20 @@ end
 
 local suppressedProcGlows = {}
 
+-- der engine-glow ist eine goldene textur. einfach einfärben würde ihn nur
+-- abdunkeln, also erst entsättigen und dann die farbe drüberlegen
+local function TintEngineGlow(glow)
+    if not glow or not glow.SetColor then return end
+    if sv.vanillaProcGlow and sv.vanillaProcGlowTint then
+        local c = sv.vanillaProcGlowColor
+        if glow.SetDesaturation then glow:SetDesaturation(1) end
+        glow:SetColor(c[1], c[2], c[3], Alpha01(c[4] or 1))
+    else
+        if glow.SetDesaturation then glow:SetDesaturation(0) end
+        glow:SetColor(1, 1, 1, 1)
+    end
+end
+
 local function ApplyProcGlowSuppression(slotNum)
     local btn = GetActionSlotControl(slotNum)
     if not btn or not btn.slot then return end
@@ -1140,6 +1177,7 @@ local function ApplyProcGlowSuppression(slotNum)
         -- vollständig wiederherstellen geht ohne reload nicht, weil die
         -- originaltextur weg ist. state trotzdem freigeben.
         suppressedProcGlows[slotNum] = nil
+        TintEngineGlow(engineGlow)
     else
         if engineGlow.SetTexture then engineGlow:SetTexture("") end
         engineGlow:SetAlpha(0)
@@ -1189,7 +1227,7 @@ local function PlayProcBounce(slotNum, btn)
     if btn and btn.PlayAbilityUsedBounce then btn:PlayAbilityUsedBounce() end
 end
 
-local function UpdateProcState(slotNum, btn)
+local function UpdateProcStateRaw(slotNum, btn)
     local key = ProcKey(slotNum)
 
     if not IsSlotProcd(slotNum) then
@@ -1231,6 +1269,358 @@ local function ResolveEventSlot(a, b)
         return b
     end
     return a
+end
+
+-- jede proc-änderung zieht den off-balance-zustand des slots mit
+local function UpdateProcState(slotNum, btn)
+    UpdateProcStateRaw(slotNum, btn)
+    if UpdateOBSlot then UpdateOBSlot(slotNum) end
+end
+
+-- off balance
+-- proc bereit + gegner off balance -> glanz + kräftiger rahmen auf dem slot.
+-- erkennung per name (lokalisiert) und bekannten ids. ids, die über den namen
+-- gefunden werden, merken wir uns, damit der "jeder gegner"-modus sie filtern kann.
+
+local OB_BASE_IDS   = { [62988] = true }
+local OB_NS         = "AABPlus_OB"
+local OB_SHINE_TICK = "AABPlus_OBShine"
+local OB_FRAMES     = 16
+
+local obIds        = {}
+local obNames      = {}
+local obNameCache  = {}
+local obTargetEnd  = 0
+local obAnyUnits   = {}
+local obActive     = false
+local obRegistered = {}
+local obCheckGen   = 0
+local obVis        = {}
+
+local function OBNorm(n)
+    if not n or n == "" then return "" end
+    local c = obNameCache[n]
+    if not c then
+        c = zo_strformat("<<1>>", n):lower():gsub("[%s%-]", "")
+        obNameCache[n] = c
+    end
+    return c
+end
+
+local function BuildOBLookup()
+    ZO_ClearTable(obIds)
+    ZO_ClearTable(obNames)
+    for id in pairs(OB_BASE_IDS) do obIds[id] = true end
+    for id in pairs(sv.obLearnedIds or {}) do obIds[tonumber(id) or id] = true end
+    for id in pairs(OB_BASE_IDS) do
+        local nm = OBNorm(GetAbilityName(id))
+        if nm ~= "" then obNames[nm] = true end
+    end
+    local nm = OBNorm(GetString(SI_AAB_OB_EFFECT_NAME))
+    if nm ~= "" then obNames[nm] = true end
+end
+
+local RegisterOBAnyId
+
+local function IsOBEffect(abilityId, effectName)
+    if obIds[abilityId] then return true end
+    if not obNames[OBNorm(effectName)] then return false end
+    -- neue id über den namen gefunden: merken und ab jetzt direkt filtern
+    obIds[abilityId] = true
+    sv.obLearnedIds[tostring(abilityId)] = true
+    if RegisterOBAnyId then RegisterOBAnyId(abilityId) end
+    return true
+end
+
+local function ComputeOBActive()
+    local now = GetFrameTimeSeconds()
+    local nextEnd
+    if obTargetEnd > now then
+        nextEnd = obTargetEnd
+    end
+    if sv.obSource == "any" then
+        for unitId, endTime in pairs(obAnyUnits) do
+            if endTime > now then
+                if not nextEnd or endTime < nextEnd then nextEnd = endTime end
+            else
+                obAnyUnits[unitId] = nil
+            end
+        end
+    end
+    return nextEnd ~= nil, nextEnd
+end
+
+local OB_BORDER_FRAMES = 32
+
+local function OBShineFramerate()
+    return math.max(1, OB_FRAMES / (SafeMS(sv.obShineSpeedMS, 450) / 1000))
+end
+
+local function OBBorderFramerate()
+    return math.max(1, OB_BORDER_FRAMES / (SafeMS(sv.obBorderSpeedMS, 800) / 1000))
+end
+
+-- ein satz overlays (rahmen-glow, lauflicht, glanz) an einem beliebigen parent.
+-- wird für die echten slots und für die studio-vorschau benutzt
+local function CreateOBVis(name, parent)
+    local v = {}
+    v.glow = WM:CreateControlFromVirtual(name .. "Glow", parent, "AABPlus_GlowTemplate")
+    v.glow:SetDrawLevel(6)
+    v.glow:SetBlendMode(TEX_BLEND_MODE_ADD)
+    v.glowTL = ANIMATION_MANAGER:CreateTimeline()
+    v.glowTL:InsertAnimation(ANIMATION_ALPHA, v.glow)
+    v.glowTL:SetPlaybackType(ANIMATION_PLAYBACK_PING_PONG, LOOP_INDEFINITELY)
+
+    v.border = WM:CreateControlFromVirtual(name .. "Border", parent, "AABPlus_OBBorderTemplate")
+    v.borderTL = ANIMATION_MANAGER:CreateTimelineFromVirtual("AABPlus_OBBorderAnim", v.border)
+    v.borderTL:SetPlaybackType(ANIMATION_PLAYBACK_LOOP, LOOP_INDEFINITELY)
+
+    v.shine = WM:CreateControlFromVirtual(name .. "Shine", parent, "AABPlus_OBShineTemplate")
+    v.shineTL = ANIMATION_MANAGER:CreateTimelineFromVirtual("AABPlus_OBShineAnim", v.shine)
+    v.parent = parent
+    return v
+end
+
+local function ReparentOBVis(v, parent)
+    if v.parent == parent then return end
+    v.glow:SetParent(parent)
+    v.border:SetParent(parent)
+    v.shine:SetParent(parent)
+    v.parent = parent
+end
+
+local function PlayOBShine(v)
+    if not v or not v.on or not sv.obShine then return end
+    local a = v.shineTL:GetAnimation(1)
+    if a and a.SetFramerate then a:SetFramerate(OBShineFramerate()) end
+    v.shine:SetHidden(false)
+    v.shineTL:PlayFromStart()
+end
+
+local function HideOBVis(v)
+    if not v or not v.on then return end
+    v.on = false
+    v.glowTL:Stop()
+    v.glow:SetAlpha(0)
+    v.borderTL:Stop()
+    v.border:SetHidden(true)
+    v.shineTL:Stop()
+    v.shine:SetHidden(true)
+end
+
+-- k = skalierung der abstände (vorschau ist größer als die echte leiste)
+local function ShowOBVis(v, k)
+    k = k or 1
+    local parent = v.parent
+    v.on = true
+
+    if sv.obGlow then
+        local c = sv.obGlowColor
+        local maxA = Alpha01(c[4] or 1)
+        AnchorGlow(v.glow, parent, (tonumber(sv.obGlowPadding) or 18) * k)
+        v.glow:SetColor(c[1], c[2], c[3], 1)
+        v.glow:SetAlpha(maxA)
+        local a = v.glowTL:GetAnimation(1)
+        a:SetAlphaValues(maxA, maxA * 0.45)
+        a:SetDuration(SafeMS(sv.obGlowPulseMS, 300))
+        a:SetEasingFunction(ZO_EaseOutQuadratic)
+        v.glowTL:PlayFromStart()
+    else
+        v.glow:SetAlpha(0)
+    end
+
+    if sv.obBorder then
+        local c = sv.obBorderColor
+        local pad = (tonumber(sv.obBorderPadding) or 6) * k
+        v.border:ClearAnchors()
+        v.border:SetAnchor(TOPLEFT,     parent, TOPLEFT,     -pad, -pad)
+        v.border:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT,  pad,  pad)
+        v.border:SetColor(c[1], c[2], c[3], Alpha01(c[4] or 1))
+        local a = v.borderTL:GetAnimation(1)
+        if a and a.SetFramerate then a:SetFramerate(OBBorderFramerate()) end
+        v.border:SetHidden(false)
+        v.borderTL:PlayFromStart()
+    else
+        v.border:SetHidden(true)
+    end
+
+    if sv.obShine then
+        local c = sv.obShineColor
+        -- additiv ist heller, aber auf hellen icons geht die farbe verloren
+        v.shine:SetBlendMode(sv.obShineAdditive and TEX_BLEND_MODE_ADD or TEX_BLEND_MODE_ALPHA)
+        v.shine:ClearAnchors()
+        v.shine:SetAnchorFill(parent)
+        v.shine:SetColor(c[1], c[2], c[3], Alpha01(c[4] or 1))
+        PlayOBShine(v)
+    else
+        v.shine:SetHidden(true)
+    end
+end
+
+local obPreview
+
+local function OBShineTick()
+    for _, v in pairs(obVis) do
+        if v.on then PlayOBShine(v) end
+    end
+    if obPreview and obPreview.on then PlayOBShine(obPreview) end
+end
+
+local function SyncOBShineTimer()
+    EM:UnregisterForUpdate(OB_SHINE_TICK)
+    if not sv.obShine then return end
+    local any = obPreview and obPreview.on
+    if not any then
+        for _, v in pairs(obVis) do
+            if v.on then any = true; break end
+        end
+    end
+    if any then
+        EM:RegisterForUpdate(OB_SHINE_TICK,
+            SafeInterval(SafeMS(sv.obShineSpeedMS, 450) + SafeMS(sv.obShineIntervalMS, 900), 1350),
+            OBShineTick)
+    end
+end
+
+local function HideOB(slotNum)
+    HideOBVis(obVis[slotNum])
+end
+
+local function ShowOB(slotNum)
+    local btn  = GetActionSlotControl(slotNum)
+    local flip = GetFlipCard(btn)
+    if not flip then return end
+    local v = obVis[slotNum]
+    if not v then
+        v = CreateOBVis("AABPlus_OB" .. slotNum .. "_", flip)
+        obVis[slotNum] = v
+    end
+    -- nach ui-umbau kann der flipcard ein anderer sein
+    ReparentOBVis(v, flip)
+    ShowOBVis(v, 1)
+
+    if sv.obBounce and btn and btn.PlayAbilityUsedBounce then btn:PlayAbilityUsedBounce() end
+end
+
+-- studio-vorschau: dieselben overlays auf dem vorschau-slot
+local function ShowOBPreview(parent, k)
+    if not sv.obEnabled or not parent then
+        if obPreview then HideOBVis(obPreview) end
+        SyncOBShineTimer()
+        return
+    end
+    if not obPreview then obPreview = CreateOBVis("AABPlus_OBPreview_", parent) end
+    ReparentOBVis(obPreview, parent)
+    HideOBVis(obPreview)
+    ShowOBVis(obPreview, k)
+    SyncOBShineTimer()
+end
+
+local function HideOBPreview()
+    if obPreview then HideOBVis(obPreview) end
+    SyncOBShineTimer()
+end
+
+UpdateOBSlot = function(slotNum)
+    if not IsProcSlot(slotNum) then return end
+    local want = sv.obEnabled and obActive and procState[ProcKey(slotNum)] and true or false
+    local v = obVis[slotNum]
+    local on = v and v.on or false
+    if want == on then return end
+    if want then ShowOB(slotNum) else HideOB(slotNum) end
+    SyncOBShineTimer()
+end
+
+local function RefreshOffBalance()
+    local active, nextEnd = ComputeOBActive()
+    obActive = active and sv.obEnabled or false
+    for slotNum = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX do
+        UpdateOBSlot(slotNum)
+    end
+    -- off balance endet ohne event (dauer abgelaufen), also selbst nachschauen
+    obCheckGen = obCheckGen + 1
+    if nextEnd then
+        local gen = obCheckGen
+        local ms = math.max(50, (nextEnd - GetFrameTimeSeconds()) * 1000 + 30)
+        zo_callLater(function() if gen == obCheckGen then RefreshOffBalance() end end, ms)
+    end
+end
+
+local function ScanTargetOB()
+    obTargetEnd = 0
+    if DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") then
+        for i = 1, GetNumBuffs("reticleover") do
+            local name, _, endTime, _, _, _, _, _, _, _, abilityId = GetUnitBuffInfo("reticleover", i)
+            if IsOBEffect(abilityId, name) and endTime and endTime > obTargetEnd then
+                obTargetEnd = endTime
+            end
+        end
+    end
+    RefreshOffBalance()
+end
+
+local function OnOBTargetEffect(_, changeType, _, effectName, _, _, endTime, _, _, _, _, _, _, _, _, abilityId)
+    if not IsOBEffect(abilityId, effectName) then return end
+    if changeType == EFFECT_RESULT_FADED then
+        obTargetEnd = 0
+    else
+        obTargetEnd = endTime or 0
+    end
+    RefreshOffBalance()
+end
+
+local function OnOBAnyEffect(_, changeType, _, _, _, _, endTime, _, _, _, _, _, _, _, unitId)
+    if not unitId or unitId == 0 then return end
+    if changeType == EFFECT_RESULT_FADED then
+        obAnyUnits[unitId] = nil
+    else
+        obAnyUnits[unitId] = endTime or 0
+    end
+    RefreshOffBalance()
+end
+
+RegisterOBAnyId = function(id)
+    if sv.obSource ~= "any" or obRegistered[id] then return end
+    local ns = OB_NS .. "Any" .. id
+    EM:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, OnOBAnyEffect)
+    EM:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, id)
+    obRegistered[id] = ns
+end
+
+local function UnregisterOffBalance()
+    EM:UnregisterForEvent(OB_NS .. "Target", EVENT_EFFECT_CHANGED)
+    EM:UnregisterForEvent(OB_NS .. "Reticle", EVENT_RETICLE_TARGET_CHANGED)
+    EM:UnregisterForEvent(OB_NS .. "Zone", EVENT_PLAYER_ACTIVATED)
+    for _, ns in pairs(obRegistered) do
+        EM:UnregisterForEvent(ns, EVENT_EFFECT_CHANGED)
+    end
+    ZO_ClearTable(obRegistered)
+end
+
+-- nach einstellungsänderung komplett neu aufsetzen
+local function ApplyOffBalance()
+    UnregisterOffBalance()
+    obTargetEnd = 0
+    ZO_ClearTable(obAnyUnits)
+    for slotNum in pairs(obVis) do HideOB(slotNum) end
+    obActive = false
+    SyncOBShineTimer()
+    if not sv.obEnabled then return end
+
+    BuildOBLookup()
+    -- nur effekte auf dem aktuellen ziel, das hält die event-last klein
+    EM:RegisterForEvent(OB_NS .. "Target", EVENT_EFFECT_CHANGED, OnOBTargetEffect)
+    EM:AddFilterForEvent(OB_NS .. "Target", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    EM:RegisterForEvent(OB_NS .. "Reticle", EVENT_RETICLE_TARGET_CHANGED, ScanTargetOB)
+    EM:RegisterForEvent(OB_NS .. "Zone", EVENT_PLAYER_ACTIVATED, function()
+        obTargetEnd = 0
+        ZO_ClearTable(obAnyUnits)
+        RefreshOffBalance()
+    end)
+    if sv.obSource == "any" then
+        for id in pairs(obIds) do RegisterOBAnyId(id) end
+    end
+    ScanTargetOB()
 end
 
 local function RefreshAllProcs()
@@ -1312,6 +1702,8 @@ local function InstallActivationHighlightHook()
                 glow:SetAlpha(0)
                 if glow.SetHidden then glow:SetHidden(true) end
             end
+        elseif sv.vanillaProcGlowTint then
+            TintEngineGlow(self.activationHighlight or self.slot:GetNamedChild("Glow"))
         end
 
         -- proc-pulse gleich im selben frame, kein event-roundtrip nötig
@@ -2073,7 +2465,15 @@ local function OnPowerUpdate(_, unitTag, powerIndex, powerType)
     CheckUltimateReady()
 end
 
+local lastSlotsUpdateFrame = -1
+
 local function OnSlotsUpdated()
+    -- FULL_UPDATE und ACTIVE_HOTBAR_UPDATED kommen beim swap gern im selben frame,
+    -- die zweite runde wäre reine doppelarbeit
+    local frame = GetFrameTimeMilliseconds()
+    if frame == lastSlotsUpdateFrame then return end
+    lastSlotsUpdateFrame = frame
+
     HideUltBorder()
     SuppressVanillaUltGlow()
     if sv.ultGpFrameEnabled then
@@ -2096,7 +2496,6 @@ local function OnSlotsUpdated()
                 SetCtrlBorderProgress(GetUltPct())
             end
         end, 60)
-        if sv.perfSlotLookupMap and RebuildSlotLookup then RebuildSlotLookup() end
         if sv.perfEffectIdFilter and RefreshEffectRegistration then RefreshEffectRegistration() end
         StopAllPulses()
         zo_callLater(function() RefreshAllProcs() end, 50)
@@ -2104,8 +2503,7 @@ local function OnSlotsUpdated()
     end
     CheckUltimateReady()
 
-    -- lookup-map und id-filter an die neuen slots anpassen (falls aktiv)
-    if sv.perfSlotLookupMap and RebuildSlotLookup then RebuildSlotLookup() end
+    -- id-filter an die neuen slots anpassen (falls aktiv), die lookup-map markiert sich selbst
     if sv.perfEffectIdFilter and RefreshEffectRegistration then RefreshEffectRegistration() end
 
     StopAllPulses()
@@ -2187,9 +2585,17 @@ local function ResolveExpireStyle()
 end
 
 -- gender-suffixe (^f etc.) rauswerfen, sonst matcht der name nie
+-- zo_strformat ist teuer, namen wiederholen sich ständig. leeren beim zonenwechsel
+local cleanNameCache = {}
+
 local function CleanAbilityName(n)
     if not n or n == "" then return "" end
-    return zo_strformat("<<1>>", n)
+    local c = cleanNameCache[n]
+    if not c then
+        c = zo_strformat("<<1>>", n)
+        cleanNameCache[n] = c
+    end
+    return c
 end
 
 local function OtherHotbar(cat)
@@ -2202,17 +2608,28 @@ end
 
 -- lookup-map, damit wir nicht bei jedem effekt-event alle slots durchlaufen.
 -- id -> {slot, hotbar}, name -> {slot, hotbar}
-local slotById   = {}
-local slotByName = {}
+local slotById    = {}
+local slotByName  = {}
+local slotMapDirty = true
+
+-- map ist immer an. slot-events setzen nur das flag, gebaut wird erst beim
+-- nächsten lookup - so kostet ein proc-spam auf der bar praktisch nichts
+local function MarkSlotLookupDirty()
+    slotMapDirty = true
+end
 
 RebuildSlotLookup = function()
     slotById   = {}
     slotByName = {}
-    for _, hotbar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+    -- aktive bar zuerst -> gewinnt bei doppelt geslotteten skills
+    local active = GetActiveHotbarCategory()
+    if active ~= HOTBAR_CATEGORY_PRIMARY and active ~= HOTBAR_CATEGORY_BACKUP then
+        active = HOTBAR_CATEGORY_PRIMARY
+    end
+    for _, hotbar in ipairs({ active, OtherHotbar(active) }) do
         for slotNum = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX do
             local slotId = GetSlotBoundId(slotNum, hotbar)
             if slotId and slotId > 0 then
-                -- aktive bar zuerst -> gewinnt bei doppelt geslotteten skills
                 if not slotById[slotId] then
                     slotById[slotId] = { slot = slotNum, hotbar = hotbar }
                 end
@@ -2223,41 +2640,17 @@ RebuildSlotLookup = function()
             end
         end
     end
+    slotMapDirty = false
 end
 
-local function FindSlotOnBar(abilityId, effectName, hotbar)
-    local wantName = CleanAbilityName(effectName)
-    local nameMatch = nil
-    for slotNum = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX do
-        local slotId = GetSlotBoundId(slotNum, hotbar)
-        if slotId and slotId > 0 then
-            if slotId == abilityId then return slotNum end
-            if not nameMatch and wantName ~= ""
-                and CleanAbilityName(GetAbilityName(slotId)) == wantName then
-                nameMatch = slotNum
-            end
-        end
-    end
-    return nameMatch
-end
-
--- sucht über beide bars, aktive zuerst. gibt slotNum + hotbar zurück
+-- erst per ability-id, dann per name. gibt slotNum + hotbar zurück
 local function FindSlotForAbility(abilityId, effectName)
-    if sv.perfSlotLookupMap then
-        local hit = slotById[abilityId]
-        if hit then return hit.slot, hit.hotbar end
-        local nm = CleanAbilityName(effectName)
-        hit = nm ~= "" and slotByName[nm] or nil
-        if hit then return hit.slot, hit.hotbar end
-        return nil, nil
-    end
-
-    local active = GetActiveHotbarCategory()
-    local slot = FindSlotOnBar(abilityId, effectName, active)
-    if slot then return slot, active end
-    local other = OtherHotbar(active)
-    slot = FindSlotOnBar(abilityId, effectName, other)
-    if slot then return slot, other end
+    if slotMapDirty then RebuildSlotLookup() end
+    local hit = slotById[abilityId]
+    if hit then return hit.slot, hit.hotbar end
+    local nm = CleanAbilityName(effectName)
+    hit = nm ~= "" and slotByName[nm] or nil
+    if hit then return hit.slot, hit.hotbar end
     return nil, nil
 end
 
@@ -2334,7 +2727,7 @@ local function FireExpireAnim(key, gen)
         target, cat = FindSlotForAbility(rec.abilityId, rec.name)
     end
     if not target then return end
-    ETrace("FEUER %s (id %d) slot=%d", zo_strformat("<<1>>", rec.name), rec.abilityId, target)
+    ETrace("FEUER %s (id %d) slot=%d", CleanAbilityName(rec.name), rec.abilityId, target)
     local scale = ResolveExpireScale(rec.abilityId, rec.durMS)
     PlaySlotAnimation(target, ResolveExpireStyle(), cat, "expire", scale)
     PlayExpireGlow(target, cat or GetActiveHotbarCategory())
@@ -2565,7 +2958,26 @@ local function RegisterEvents()
         EM:RegisterForEvent(ADDON_NAME .. "KbLook", EVENT_ACTIVE_COMPANION_STATE_CHANGED, function() KbLook.Queue(100) end)
     end
 
+    -- slot-lookup: nur als veraltet markieren, gebaut wird beim nächsten effekt
+    local ns = ADDON_NAME .. "SlotMap"
+    EM:RegisterForEvent(ns, EVENT_ACTION_SLOT_UPDATED,       MarkSlotLookupDirty)
+    EM:RegisterForEvent(ns, EVENT_ACTION_SLOTS_FULL_UPDATE,  MarkSlotLookupDirty)
+    EM:RegisterForEvent(ns, EVENT_ACTIVE_HOTBAR_UPDATED,     MarkSlotLookupDirty)
+    EM:RegisterForEvent(ns, EVENT_ABILITY_LIST_CHANGED,      MarkSlotLookupDirty)
+    -- skill umgeslottet bzw. armory-wechsel
+    if EVENT_HOTBAR_SLOT_UPDATED then
+        EM:RegisterForEvent(ns, EVENT_HOTBAR_SLOT_UPDATED, MarkSlotLookupDirty)
+    end
+    if EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED then
+        EM:RegisterForEvent(ns, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, MarkSlotLookupDirty)
+    end
+    EM:RegisterForEvent(ns, EVENT_PLAYER_ACTIVATED, function()
+        MarkSlotLookupDirty()
+        ZO_ClearTable(cleanNameCache)
+    end)
+
     RefreshEffectRegistration()
+    ApplyOffBalance()
     -- nach zonenwechsel alte einträge wegwerfen, sonst matcht irgendwann
     -- ein längst toter effekt
     EM:RegisterForEvent(ADDON_NAME .. "Expire", EVENT_PLAYER_ACTIVATED, ClearTrackedEffects)
@@ -2998,6 +3410,7 @@ end
 local function BuildMenu()
     local LAM = LibAddonMenu2
     if not LAM then return end
+    local function obOff() return not sv.obEnabled end
 
     local lamPanel = LAM:RegisterAddonPanel(ADDON_NAME .. "Panel", {
         type                = "panel",
@@ -3132,7 +3545,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_BOUNCE_GROW),
                     tooltip = GetString(SI_AAB_BOUNCE_GROW_TT),
                     min = 1.0, max = 1.5, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.growScale end,
                     setFunc = function(v) sv.growScale = v; InvalidateAnimTimelines() end,
                     default = defaults.growScale,
@@ -3143,7 +3556,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_BOUNCE_SHRINK),
                     tooltip = GetString(SI_AAB_BOUNCE_SHRINK_TT),
                     min = 0.5, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.shrinkScale end,
                     setFunc = function(v) sv.shrinkScale = v; InvalidateAnimTimelines() end,
                     default = defaults.shrinkScale,
@@ -3154,7 +3567,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_BOUNCE_RESET),
                     tooltip = GetString(SI_AAB_BOUNCE_RESET_TT),
                     min = 50, max = 500, step = 10,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.frameResetTimeMS end,
                     setFunc = function(v) sv.frameResetTimeMS = v; InvalidateAnimTimelines() end,
                     default = defaults.frameResetTimeMS,
@@ -3192,7 +3605,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_EXPIRE_STRENGTH),
                     tooltip = GetString(SI_AAB_EXPIRE_STRENGTH_TT),
                     min = 0.5, max = 2.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.expireStrength end,
                     setFunc = function(v) sv.expireStrength = v; InvalidateAnimTimelines() end,
                     default = defaults.expireStrength,
@@ -3235,7 +3648,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_EXPIRE_SCALE_REF),
                     tooltip = GetString(SI_AAB_EXPIRE_SCALE_REF_TT),
                     min = 2000, max = 30000, step = 500,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.expireScaleRefMS end,
                     setFunc = function(v) sv.expireScaleRefMS = v; InvalidateAnimTimelines() end,
                     default = defaults.expireScaleRefMS,
@@ -3246,7 +3659,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_EXPIRE_SCALE_MIN),
                     tooltip = GetString(SI_AAB_EXPIRE_SCALE_MIN_TT),
                     min = 0.3, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.expireScaleMin end,
                     setFunc = function(v) sv.expireScaleMin = v; InvalidateAnimTimelines() end,
                     default = defaults.expireScaleMin,
@@ -3257,7 +3670,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_EXPIRE_SCALE_MAX),
                     tooltip = GetString(SI_AAB_EXPIRE_SCALE_MAX_TT),
                     min = 1.0, max = 3.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.expireScaleMax end,
                     setFunc = function(v) sv.expireScaleMax = v; InvalidateAnimTimelines() end,
                     default = defaults.expireScaleMax,
@@ -3337,7 +3750,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_GLOW_DURATION),
                     tooltip = GetString(SI_AAB_GLOW_DURATION_TT),
                     min = 100, max = 2000, step = 50,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.glowDurationMS end,
                     setFunc = function(v) sv.glowDurationMS = v end,
                     default = defaults.glowDurationMS,
@@ -3348,7 +3761,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_GLOW_PADDING),
                     tooltip = GetString(SI_AAB_GLOW_PADDING_TT),
                     min = 0, max = 24, step = 1,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.glowPadding end,
                     setFunc = function(v) sv.glowPadding = v end,
                     default = defaults.glowPadding,
@@ -3359,7 +3772,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_GLOW_INTENSITY),
                     tooltip = GetString(SI_AAB_GLOW_INTENSITY_TT),
                     min = 1.0, max = 2.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.glowIntensity end,
                     setFunc = function(v) sv.glowIntensity = v end,
                     default = defaults.glowIntensity,
@@ -3401,6 +3814,27 @@ local function BuildMenu()
                 },
                 {
                     type    = "checkbox",
+                    name    = GetString(SI_AAB_PROC_VANILLA_TINT),
+                    tooltip = GetString(SI_AAB_PROC_VANILLA_TINT_TT),
+                    getFunc = function() return sv.vanillaProcGlowTint end,
+                    setFunc = function(v) sv.vanillaProcGlowTint = v; RefreshProcGlowSuppression() end,
+                    default = defaults.vanillaProcGlowTint,
+                    disabled = function() return not sv.vanillaProcGlow end,
+                },
+                {
+                    type    = "colorpicker",
+                    name    = GetString(SI_AAB_PROC_VANILLA_COLOR),
+                    tooltip = GetString(SI_AAB_PROC_VANILLA_COLOR_TT),
+                    getFunc = function() local c = sv.vanillaProcGlowColor; return c[1], c[2], c[3], c[4] end,
+                    setFunc = function(r, g, b, a) sv.vanillaProcGlowColor = { r, g, b, a or 1 }; RefreshProcGlowSuppression() end,
+                    default = {
+                        r = defaults.vanillaProcGlowColor[1], g = defaults.vanillaProcGlowColor[2],
+                        b = defaults.vanillaProcGlowColor[3], a = defaults.vanillaProcGlowColor[4],
+                    },
+                    disabled = function() return not sv.vanillaProcGlow or not sv.vanillaProcGlowTint end,
+                },
+                {
+                    type    = "checkbox",
                     name    = GetString(SI_AAB_PULSE_STOP_ON_PRESS),
                     tooltip = GetString(SI_AAB_PULSE_STOP_ON_PRESS_TT),
                     getFunc = function() return sv.stopGlowOnPress end,
@@ -3424,9 +3858,9 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_PULSE_SMOOTH_DUR),
                     tooltip = GetString(SI_AAB_PULSE_SMOOTH_DUR_TT),
                     min = 200, max = 2000, step = 50,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.pulseDurationMS end,
-                    setFunc = function(v) sv.pulseDurationMS = v end,
+                    setFunc = function(v) sv.pulseDurationMS = v; RestartActivePulses() end,
                     default = defaults.pulseDurationMS,
                     disabled = function() return not sv.pulseEnabled or sv.pulseMode ~= "smooth" end,
                 },
@@ -3435,9 +3869,9 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_PULSE_BLINK_INT),
                     tooltip = GetString(SI_AAB_PULSE_BLINK_INT_TT),
                     min = 80, max = 800, step = 10,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.blinkIntervalMS end,
-                    setFunc = function(v) sv.blinkIntervalMS = v end,
+                    setFunc = function(v) sv.blinkIntervalMS = v; RestartActivePulses() end,
                     default = defaults.blinkIntervalMS,
                     disabled = function() return not sv.pulseEnabled or sv.pulseMode ~= "blink" end,
                 },
@@ -3446,9 +3880,9 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_PULSE_STROBE_INT),
                     tooltip = GetString(SI_AAB_PULSE_STROBE_INT_TT),
                     min = 30, max = 200, step = 5,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.strobeIntervalMS end,
-                    setFunc = function(v) sv.strobeIntervalMS = v end,
+                    setFunc = function(v) sv.strobeIntervalMS = v; RestartActivePulses() end,
                     default = defaults.strobeIntervalMS,
                     disabled = function() return not sv.pulseEnabled or sv.pulseMode ~= "strobe" end,
                 },
@@ -3457,9 +3891,9 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_PULSE_MIN_ALPHA),
                     tooltip = GetString(SI_AAB_PULSE_MIN_ALPHA_TT),
                     min = 0.0, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.pulseMinAlpha end,
-                    setFunc = function(v) sv.pulseMinAlpha = v end,
+                    setFunc = function(v) sv.pulseMinAlpha = v; RestartActivePulses() end,
                     default = defaults.pulseMinAlpha,
                     disabled = function() return not sv.pulseEnabled end,
                 },
@@ -3468,9 +3902,9 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_PULSE_MAX_ALPHA),
                     tooltip = GetString(SI_AAB_PULSE_MAX_ALPHA_TT),
                     min = 0.0, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.pulseMaxAlpha end,
-                    setFunc = function(v) sv.pulseMaxAlpha = v end,
+                    setFunc = function(v) sv.pulseMaxAlpha = v; RestartActivePulses() end,
                     default = defaults.pulseMaxAlpha,
                     disabled = function() return not sv.pulseEnabled end,
                 },
@@ -3494,6 +3928,179 @@ local function BuildMenu()
                         b = defaults.colorCycleSecondary[3], a = defaults.colorCycleSecondary[4],
                     },
                     disabled = function() return not sv.pulseEnabled or not sv.colorCycleEnabled end,
+                },
+                { type = "header", name = GetString(SI_AAB_OB_HEADER) },
+                {
+                    type    = "checkbox",
+                    name    = GetString(SI_AAB_OB_ENABLE),
+                    tooltip = GetString(SI_AAB_OB_ENABLE_TT),
+                    getFunc = function() return sv.obEnabled end,
+                    setFunc = function(v) sv.obEnabled = v; ApplyOffBalance() end,
+                    default = defaults.obEnabled,
+                },
+                {
+                    type    = "dropdown",
+                    name    = GetString(SI_AAB_OB_SOURCE),
+                    tooltip = GetString(SI_AAB_OB_SOURCE_TT),
+                    choices       = { GetString(SI_AAB_OB_SOURCE_TARGET), GetString(SI_AAB_OB_SOURCE_ANY) },
+                    choicesValues = { "target", "any" },
+                    getFunc = function() return sv.obSource end,
+                    setFunc = function(v) sv.obSource = v; ApplyOffBalance() end,
+                    default = defaults.obSource,
+                    disabled = obOff,
+                },
+                {
+                    type    = "checkbox",
+                    name    = GetString(SI_AAB_OB_SHINE),
+                    tooltip = GetString(SI_AAB_OB_SHINE_TT),
+                    getFunc = function() return sv.obShine end,
+                    setFunc = function(v) sv.obShine = v; ApplyOffBalance() end,
+                    default = defaults.obShine,
+                    disabled = obOff,
+                },
+                {
+                    type    = "colorpicker",
+                    name    = GetString(SI_AAB_OB_SHINE_COLOR),
+                    tooltip = GetString(SI_AAB_OB_SHINE_COLOR_TT),
+                    getFunc = function() local c = sv.obShineColor; return c[1], c[2], c[3], c[4] end,
+                    setFunc = function(r, g, b, a) sv.obShineColor = { r, g, b, a or 1 }; ApplyOffBalance() end,
+                    default = {
+                        r = defaults.obShineColor[1], g = defaults.obShineColor[2],
+                        b = defaults.obShineColor[3], a = defaults.obShineColor[4],
+                    },
+                    disabled = function() return obOff() or not sv.obShine end,
+                },
+                {
+                    type    = "checkbox",
+                    name    = GetString(SI_AAB_OB_SHINE_ADD),
+                    tooltip = GetString(SI_AAB_OB_SHINE_ADD_TT),
+                    getFunc = function() return sv.obShineAdditive end,
+                    setFunc = function(v) sv.obShineAdditive = v; ApplyOffBalance() end,
+                    default = defaults.obShineAdditive,
+                    disabled = function() return obOff() or not sv.obShine end,
+                },
+                {
+                    type    = "slider",
+                    clampInput = false,
+                    name    = GetString(SI_AAB_OB_SHINE_SPEED),
+                    tooltip = GetString(SI_AAB_OB_SHINE_SPEED_TT),
+                    min = 150, max = 1500, step = 25,
+                    decimals = 0,
+                    getFunc = function() return sv.obShineSpeedMS end,
+                    setFunc = function(v) sv.obShineSpeedMS = v; ApplyOffBalance() end,
+                    default = defaults.obShineSpeedMS,
+                    disabled = function() return obOff() or not sv.obShine end,
+                },
+                {
+                    type    = "slider",
+                    clampInput = false,
+                    name    = GetString(SI_AAB_OB_SHINE_INTERVAL),
+                    tooltip = GetString(SI_AAB_OB_SHINE_INTERVAL_TT),
+                    min = 0, max = 3000, step = 50,
+                    decimals = 0,
+                    getFunc = function() return sv.obShineIntervalMS end,
+                    setFunc = function(v) sv.obShineIntervalMS = v; ApplyOffBalance() end,
+                    default = defaults.obShineIntervalMS,
+                    disabled = function() return obOff() or not sv.obShine end,
+                },
+                {
+                    type    = "checkbox",
+                    name    = GetString(SI_AAB_OB_BORDER),
+                    tooltip = GetString(SI_AAB_OB_BORDER_TT),
+                    getFunc = function() return sv.obBorder end,
+                    setFunc = function(v) sv.obBorder = v; ApplyOffBalance() end,
+                    default = defaults.obBorder,
+                    disabled = obOff,
+                },
+                {
+                    type    = "colorpicker",
+                    name    = GetString(SI_AAB_OB_BORDER_COLOR),
+                    tooltip = GetString(SI_AAB_OB_BORDER_COLOR_TT),
+                    getFunc = function() local c = sv.obBorderColor; return c[1], c[2], c[3], c[4] end,
+                    setFunc = function(r, g, b, a) sv.obBorderColor = { r, g, b, a or 1 }; ApplyOffBalance() end,
+                    default = {
+                        r = defaults.obBorderColor[1], g = defaults.obBorderColor[2],
+                        b = defaults.obBorderColor[3], a = defaults.obBorderColor[4],
+                    },
+                    disabled = function() return obOff() or not sv.obBorder end,
+                },
+                {
+                    type    = "slider",
+                    clampInput = false,
+                    name    = GetString(SI_AAB_OB_BORDER_SPEED),
+                    tooltip = GetString(SI_AAB_OB_BORDER_SPEED_TT),
+                    min = 200, max = 3000, step = 50,
+                    decimals = 0,
+                    getFunc = function() return sv.obBorderSpeedMS end,
+                    setFunc = function(v) sv.obBorderSpeedMS = v; ApplyOffBalance() end,
+                    default = defaults.obBorderSpeedMS,
+                    disabled = function() return obOff() or not sv.obBorder end,
+                },
+                {
+                    type    = "slider",
+                    clampInput = false,
+                    name    = GetString(SI_AAB_OB_BORDER_PADDING),
+                    tooltip = GetString(SI_AAB_OB_BORDER_PADDING_TT),
+                    min = -10, max = 30, step = 1,
+                    decimals = 0,
+                    getFunc = function() return sv.obBorderPadding end,
+                    setFunc = function(v) sv.obBorderPadding = v; ApplyOffBalance() end,
+                    default = defaults.obBorderPadding,
+                    disabled = function() return obOff() or not sv.obBorder end,
+                },
+                {
+                    type    = "checkbox",
+                    name    = GetString(SI_AAB_OB_GLOW),
+                    tooltip = GetString(SI_AAB_OB_GLOW_TT),
+                    getFunc = function() return sv.obGlow end,
+                    setFunc = function(v) sv.obGlow = v; ApplyOffBalance() end,
+                    default = defaults.obGlow,
+                    disabled = obOff,
+                },
+                {
+                    type    = "colorpicker",
+                    name    = GetString(SI_AAB_OB_GLOW_COLOR),
+                    tooltip = GetString(SI_AAB_OB_GLOW_COLOR_TT),
+                    getFunc = function() local c = sv.obGlowColor; return c[1], c[2], c[3], c[4] end,
+                    setFunc = function(r, g, b, a) sv.obGlowColor = { r, g, b, a or 1 }; ApplyOffBalance() end,
+                    default = {
+                        r = defaults.obGlowColor[1], g = defaults.obGlowColor[2],
+                        b = defaults.obGlowColor[3], a = defaults.obGlowColor[4],
+                    },
+                    disabled = function() return obOff() or not sv.obGlow end,
+                },
+                {
+                    type    = "slider",
+                    clampInput = false,
+                    name    = GetString(SI_AAB_OB_GLOW_PULSE),
+                    tooltip = GetString(SI_AAB_OB_GLOW_PULSE_TT),
+                    min = 100, max = 1500, step = 25,
+                    decimals = 0,
+                    getFunc = function() return sv.obGlowPulseMS end,
+                    setFunc = function(v) sv.obGlowPulseMS = v; ApplyOffBalance() end,
+                    default = defaults.obGlowPulseMS,
+                    disabled = function() return obOff() or not sv.obGlow end,
+                },
+                {
+                    type    = "slider",
+                    clampInput = false,
+                    name    = GetString(SI_AAB_OB_GLOW_PADDING),
+                    tooltip = GetString(SI_AAB_OB_GLOW_PADDING_TT),
+                    min = -10, max = 40, step = 1,
+                    decimals = 0,
+                    getFunc = function() return sv.obGlowPadding end,
+                    setFunc = function(v) sv.obGlowPadding = v; ApplyOffBalance() end,
+                    default = defaults.obGlowPadding,
+                    disabled = function() return obOff() or not sv.obGlow end,
+                },
+                {
+                    type    = "checkbox",
+                    name    = GetString(SI_AAB_OB_BOUNCE),
+                    tooltip = GetString(SI_AAB_OB_BOUNCE_TT),
+                    getFunc = function() return sv.obBounce end,
+                    setFunc = function(v) sv.obBounce = v; ApplyOffBalance() end,
+                    default = defaults.obBounce,
+                    disabled = obOff,
                 },
             },
         },
@@ -3537,7 +4144,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_GLOW_DURATION),
                     tooltip = GetString(SI_AAB_ULT_GLOW_DURATION_TT),
                     min = 100, max = 3000, step = 50,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.ultGlowDurationMS end,
                     setFunc = function(v) sv.ultGlowDurationMS = v end,
                     default = defaults.ultGlowDurationMS,
@@ -3548,7 +4155,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_GLOW_PADDING),
                     tooltip = GetString(SI_AAB_ULT_GLOW_PADDING_TT),
                     min = 0, max = 40, step = 1,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.ultGlowPadding end,
                     setFunc = function(v) sv.ultGlowPadding = v end,
                     default = defaults.ultGlowPadding,
@@ -3559,7 +4166,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_GLOW_INTENSITY),
                     tooltip = GetString(SI_AAB_ULT_GLOW_INTENSITY_TT),
                     min = 1.0, max = 2.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.ultGlowIntensity end,
                     setFunc = function(v) sv.ultGlowIntensity = v end,
                     default = defaults.ultGlowIntensity,
@@ -3691,6 +4298,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_ULTCTRL_THICKNESS),
                     tooltip = GetString(SI_AAB_ULTCTRL_THICKNESS_TT),
                     min     = 1, max = 10, step = 1,
@@ -3701,6 +4309,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_ULTCTRL_CORNER),
                     tooltip = GetString(SI_AAB_ULTCTRL_CORNER_TT),
                     min     = 10, max = 50, step = 5,
@@ -3711,6 +4320,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_ULTCTRL_PADDING),
                     tooltip = GetString(SI_AAB_ULTCTRL_PADDING_TT),
                     min     = 0, max = 12, step = 1,
@@ -3778,6 +4388,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_ULTCTRL_GLOWINT),
                     tooltip = GetString(SI_AAB_ULTCTRL_GLOWINT_TT),
                     min     = 0.1, max = 1.0, step = 0.05,
@@ -3788,6 +4399,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_UI_ULTCTRL_SPREAD),
                     tooltip = GetString(SI_AAB_UI_ULTCTRL_SPREAD_TT),
                     min     = 0, max = 10, step = 1,
@@ -3798,6 +4410,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_UI_ULTCTRL_PULSEMS),
                     tooltip = GetString(SI_AAB_UI_ULTCTRL_PULSEMS_TT),
                     min     = 100, max = 2000, step = 10,
@@ -3809,6 +4422,7 @@ local function BuildMenu()
                 },
                 {
                     type    = "slider",
+                    clampInput = false,
                     name    = GetString(SI_AAB_UI_ULTCTRL_POLL),
                     tooltip = GetString(SI_AAB_UI_ULTCTRL_POLL_TT),
                     min     = 30, max = 1000, step = 10,
@@ -3894,7 +4508,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_BLINK_INT),
                     tooltip = GetString(SI_AAB_ULT_BLINK_INT_TT),
                     min = 80, max = 800, step = 10,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.ultReadyBlinkIntMS end,
                     setFunc = function(v)
                         sv.ultReadyBlinkIntMS = v
@@ -3935,7 +4549,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_RAINBOW_SAT),
                     tooltip = GetString(SI_AAB_ULT_RAINBOW_SAT_TT),
                     min = 0.0, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.ultRainbowSaturation end,
                     setFunc = function(v)
                         sv.ultRainbowSaturation = v
@@ -3949,7 +4563,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_RAINBOW_LIGHT),
                     tooltip = GetString(SI_AAB_ULT_RAINBOW_LIGHT_TT),
                     min = 0.0, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.ultRainbowLightness end,
                     setFunc = function(v)
                         sv.ultRainbowLightness = v
@@ -3963,7 +4577,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_PULSE_DUR),
                     tooltip = GetString(SI_AAB_ULT_PULSE_DUR_TT),
                     min = 80, max = 2000, step = 20,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.ultReadyPulseDurMS end,
                     setFunc = function(v)
                         sv.ultReadyPulseDurMS = v
@@ -3977,7 +4591,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_PULSE_MIN),
                     tooltip = GetString(SI_AAB_ULT_PULSE_MIN_TT),
                     min = 0.0, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.ultReadyMinAlpha end,
                     setFunc = function(v)
                         sv.ultReadyMinAlpha = v
@@ -3991,7 +4605,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_INTENSITY),
                     tooltip = GetString(SI_AAB_ULT_INTENSITY_TT),
                     min = 1.0, max = 2.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.ultReadyIntensity end,
                     setFunc = function(v)
                         sv.ultReadyIntensity = v
@@ -4005,7 +4619,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_ULT_PADDING),
                     tooltip = GetString(SI_AAB_ULT_PADDING_TT),
                     min = 0, max = 24, step = 1,
-                    decimals = 0, clampInput = true,
+                    decimals = 0, clampInput = false,
                     getFunc = function() return sv.ultReadyPadding end,
                     setFunc = function(v)
                         sv.ultReadyPadding = v
@@ -4036,7 +4650,7 @@ local function BuildMenu()
                     name    = GetString(SI_AAB_FRAME_ALPHA),
                     tooltip = GetString(SI_AAB_FRAME_ALPHA_TT),
                     min = 0.0, max = 1.0, step = 0.05,
-                    decimals = 2, clampInput = true,
+                    decimals = 2, clampInput = false,
                     getFunc = function() return sv.frameAlpha end,
                     setFunc = function(v) sv.frameAlpha = v; ApplyFrameAlpha() end,
                     default = defaults.frameAlpha,
@@ -4099,17 +4713,6 @@ local function BuildMenu()
                         if RefreshEffectRegistration then RefreshEffectRegistration() end
                     end,
                     default = defaults.perfEffectIdFilter,
-                },
-                {
-                    type    = "checkbox",
-                    name    = GetString(SI_AAB_PERF_SLOTMAP),
-                    tooltip = GetString(SI_AAB_PERF_SLOTMAP_TT),
-                    getFunc = function() return sv.perfSlotLookupMap end,
-                    setFunc = function(v)
-                        sv.perfSlotLookupMap = v
-                        if v and RebuildSlotLookup then RebuildSlotLookup() end
-                    end,
-                    default = defaults.perfSlotLookupMap,
                 },
                 {
                     type    = "checkbox",
@@ -4230,6 +4833,9 @@ local function ExposeStudioApi()
         RestartActivePulses     = RestartActivePulses,
         StopAllPulses           = StopAllPulses,
         RefreshAllProcs         = RefreshAllProcs,
+        ApplyOffBalance         = ApplyOffBalance,
+        ShowOBPreview           = ShowOBPreview,
+        HideOBPreview           = HideOBPreview,
         RefreshUltDisplay       = RefreshUltDisplay,
         RestoreVanillaUltShimmer = RestoreVanillaUltShimmer,
         SuppressVanillaUltGlow  = SuppressVanillaUltGlow,
@@ -4386,8 +4992,7 @@ local function OnAddOnLoaded(_, addonName)
         d(lbl(SI_AAB_DBG_SERVER) .. v(GetWorldName()))
 
         d(key .. GetString(SI_AAB_SUB_PERF) .. e)
-        d("  " .. lbl(SI_AAB_PERF_EFFECTID) .. yn(sv.perfEffectIdFilter)
-            .. "  " .. lbl(SI_AAB_PERF_SLOTMAP) .. yn(sv.perfSlotLookupMap))
+        d("  " .. lbl(SI_AAB_PERF_EFFECTID) .. yn(sv.perfEffectIdFilter))
         d("  " .. lbl(SI_AAB_PERF_COMBAT) .. yn(sv.perfCombatOnly)
             .. "  " .. lbl(SI_AAB_PERF_RAINBOW) .. yn(sv.perfSlowRainbow))
         d("  " .. lbl(SI_AAB_PERF_STYLEHOOK) .. yn(sv.perfSingleStyleHook)
@@ -4486,8 +5091,6 @@ local function OnAddOnLoaded(_, addonName)
             ShowCtrlBorder()  -- beim login die eigene fortschritts-border aufsetzen
         end
         GpUlt.Refresh()
-        -- lookup-map einmal bauen falls schon beim laden aktiv
-        if sv.perfSlotLookupMap and RebuildSlotLookup then RebuildSlotLookup() end
         QS.Sync()
 
         -- einmaliger hinweis-dialog. grr

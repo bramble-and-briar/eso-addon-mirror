@@ -1,13 +1,7 @@
 local PvPUA = PvPUAPatch
 local U = PvPUA.util
-local RainbowText = U.RainbowText
 local SAVED_ACCOUNT_TIP = U.SAVED_ACCOUNT_TIP
 local PI = PvPUA.playerIcon
-
-local function PanelCall(method)
-    local panel = PvPUA.settingsPanel
-    if panel and panel[method] then panel[method](panel) end
-end
 
 --------------------------------------------------
 -- Reset All
@@ -80,9 +74,6 @@ function PvPUA:ResetAllSettings()
         potion:ApplyPosition()
         potion:RefreshDisplay()
     end
-    PanelCall("ApplyTextSize")
-    PanelCall("ApplyOpacity")
-    PanelCall("ApplyAccent")
 end
 
 --------------------------------------------------
@@ -94,52 +85,8 @@ function PvPUA:SettingsMenu()
           icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_settings.dds",
           tooltip = SAVED_ACCOUNT_TIP,
           options = {
-        { type = "slider", name = "Font Size", min = 18, max = 44, step = 1,
-          default = PvPUA.defaults.settingsFontSize,
-          tooltip = "Default is 30.",
-          getFunc = function() return self.savedVariables.settingsFontSize end,
-          setFunc = function(v)
-              self.savedVariables.settingsFontSize = v
-              PanelCall("ApplyTextSize")
-          end },
-        { type = "slider", name = "Opacity", min = 0, max = 100, step = 5,
-          default = PvPUA.defaults.settingsOpacity,
-          tooltip = "Default is 100.",
-          getFunc = function() return self.savedVariables.settingsOpacity end,
-          setFunc = function(v)
-              self.savedVariables.settingsOpacity = v
-              PanelCall("ApplyOpacity")
-          end },
-        { type = "stylecolor", name = RainbowText("Highlight / Slider Color"),
-          choices = { "Alliance", "Custom" },
-          customValue = "Custom",
-          default = PvPUA.defaults.settingsHighlight,
-          colorDefault = { r = 1, g = 1, b = 1 },
-          details = function()
-              if self.savedVariables.settingsHighlight == "Custom" then
-                  return "Highlights and sliders use your color."
-              end
-              return "Highlights and sliders use your alliance color."
-          end,
-          getFunc = function() return self.savedVariables.settingsHighlight end,
-          setFunc = function(val)
-              self.savedVariables.settingsHighlight = val
-              PanelCall("ApplyAccent")
-          end,
-          getColor = function()
-              local c = self.savedVariables.settingsHighlightColor
-              if type(c) == "table" then return c.r or 1, c.g or 1, c.b or 1 end
-              return 1, 1, 1
-          end,
-          setColor = function(r, g, b)
-              self.savedVariables.settingsHighlightColor = { r = r, g = g, b = b, a = 1 }
-              PanelCall("ApplyAccent")
-          end },
-        { type = "toggle", name = "Remember Last Page", preset = "YES_NO",
-          default = PvPUA.defaults.settingsRemember,
-          tooltip = "Reopens the last page where you left off.",
-          getFunc = function() return self.savedVariables.settingsRemember end,
-          setFunc = function(v) self.savedVariables.settingsRemember = v end },
+        -- Patch: upstream's Font Size, Opacity, Highlight / Slider Color and Remember Last Page styled its
+        -- own settings window; the settings are in LibHarvensAddonSettings now (PvPUA_AddonSettings.lua).
         -- Patch: repeating error sound while a queue is marked STUCK ("Campaign Queue: Stuck Mark" in PvPUA.lua).
         { type = "toggle", name = "Stuck Alarm", preset = "YES_NO",
           default = PvPUA.defaults.stuckAlarm,

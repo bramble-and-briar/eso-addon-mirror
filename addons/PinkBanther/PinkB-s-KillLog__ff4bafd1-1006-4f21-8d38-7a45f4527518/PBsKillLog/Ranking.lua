@@ -213,6 +213,7 @@ function ranking:Refresh()
     if not self.control then
         return
     end
+    ADDON.records:Prune()
     self.title:SetText(string.format(L("RANKING_TITLE"), ADDON.records:ScopeText(self.scope)))
     for _, list in ipairs(self.LISTS) do
         local lines = ADDON.records:RankingLines(list.kind, ROWS, self.scope)

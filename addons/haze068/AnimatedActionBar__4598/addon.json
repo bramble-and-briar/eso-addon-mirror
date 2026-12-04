@@ -18,7 +18,7 @@
     "AnimatedActionBarPlus"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4598/",
-  "fingerprint": "7c3df4abc9b0347d6b652a57df446407832f3652db8ae03c22295d308766d304",
+  "fingerprint": "a32156eed1442fe8c11ea2cf60e17cf52e7b645f7071a9fa6b6782d06d2b5490",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16133.png",
     "https://cdn-eso.mmoui.com/preview/pvw16132.png"
@@ -29,11 +29,11 @@
   "source_id": "4598",
   "source_url": "https://www.esoui.com/downloads/info4598-AnimatedActionBar.html",
   "stats": {
-    "downloads": 3172,
+    "downloads": 3470,
     "favorites": 9,
-    "monthly_downloads": 776
+    "monthly_downloads": 718
   },
   "title": "AnimatedActionBar+",
-  "updated_at": 1794520489000,
+  "updated_at": 1796313940000,
   "version": "2.0"
 }

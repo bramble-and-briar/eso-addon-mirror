@@ -67,11 +67,11 @@ FYRMM_DEFAULT_ZOOM_LEVEL = 10
 FYRMM_ZOOM_INCREMENT_AMOUNT = nil
 FYRMM_QUEST_PIN_REQUEST_TIMEOUT = 10000        -- Time in miliseconds to wait for quest pin data
 FYRMM_QUEST_PIN_REQUEST_MINIMUM_DELAY = 1000   -- Time in miliseconds to be passed before requesting quest pins again
-MM_GetNumMapLocations = GetNumMapLocations     -- Location pin count
-MM_IsMapLocationVisible = IsMapLocationVisible -- is Location visible
-MM_GetMapLocationIcon = GetMapLocationIcon     -- Location pin texture
-MM_GetNumPOIs = GetNumPOIs                     -- POI pin count
-MM_GetPOIMapInfo = GetPOIMapInfo               -- POI pin info
+FyrMM.GetNumMapLocations = GetNumMapLocations     -- Location pin count
+FyrMM.IsMapLocationVisible = IsMapLocationVisible -- is Location visible
+FyrMM.GetMapLocationIcon = GetMapLocationIcon     -- Location pin texture
+FyrMM.GetNumPOIs = GetNumPOIs                     -- POI pin count
+FyrMM.GetPOIMapInfo = GetPOIMapInfo               -- POI pin info
 FyrMM.QuestPins = {}
 FyrMM.RequestedQuestPins = {}
 FyrMM.currentDigSiteCount = 0
@@ -388,7 +388,7 @@ local function SetTooltipMessage(pin)
         local zoneIndex = pin:GetPOIZoneIndex()
         local poiName, _, poiStartDesc, poiFinishedDesc = GetPOIInfo(zoneIndex, poiIndex)
         InformationTooltip:AddLine(zo_strformat(SI_WORLD_MAP_LOCATION_NAME, poiName), FyrMM.HeaderFontType, ZO_WHITE:UnpackRGB())
-        local pinType = select(3, MM_GetPOIMapInfo(zoneIndex, poiIndex))
+        local pinType = select(3, FyrMM.GetPOIMapInfo(zoneIndex, poiIndex))
         if not (ZO_MapPin.POI_PIN_TYPES[pinType]) then
             InformationTooltip:AddLine("(undiscovered)", FyrMM.DefaultFontType, ZO_HIGHLIGHT_TEXT:UnpackRGB())
         end
@@ -827,8 +827,8 @@ function FyrMM.TooltipExit()
 end
 
 function FyrMM.PinToggle(value)
-    MM_SetLockResizing(value)
-    MM_RefreshPanel()
+    FyrMM.SetLockResizing(value)
+    FyrMM.RefreshPanel()
 end
 
 function FyrMM.OpenSettingsPanel()
@@ -838,30 +838,30 @@ end
 function FyrMM.API_Check()
     if FyrMM.SV.UseOriginalAPI and _G.CGV then -- if Community Leveling Guides is active and original functions to be used
         -- if _G.GetPOIMapInfo then                            -- _GetPOIMapInfo_ORIG_ZGV
-            -- MM_GetPOIMapInfo = _G.GetPOIMapInfo             -- _GetPOIMapInfo_ORIG_ZGV
+            -- FyrMM.GetPOIMapInfo = _G.GetPOIMapInfo             -- _GetPOIMapInfo_ORIG_ZGV
         -- end
         if _GetNumMapLocations ~= nil then                  -- _0GetNumMapLocations
             FyrMM.MapAPI0Present = true
-            MM_GetNumMapLocations = _GetNumMapLocations     -- _0GetNumMapLocations
+            FyrMM.GetNumMapLocations = _GetNumMapLocations     -- _0GetNumMapLocations
 		end
         if _IsMapLocationVisible ~= nil then                -- _0IsMapLocationVisible
-            MM_IsMapLocationVisible = _IsMapLocationVisible -- _0IsMapLocationVisible
+            FyrMM.IsMapLocationVisible = _IsMapLocationVisible -- _0IsMapLocationVisible
         end
         if _GetMapLocationIcon ~= nil then                  -- _0GetMapLocationIcon
-            MM_GetMapLocationIcon = _GetMapLocationIcon     -- _0GetMapLocationIcon
+            FyrMM.GetMapLocationIcon = _GetMapLocationIcon     -- _0GetMapLocationIcon
         end
         if _G.GetNumPOIs ~= nil then                        -- _0GetNumPOIs
-            MM_GetNumPOIs = _G.GetNumPOIs                   -- _0GetNumPOIs
+            FyrMM.GetNumPOIs = _G.GetNumPOIs                   -- _0GetNumPOIs
         end
         if _G.GetPOIMapInfo ~= nil then                     -- _0GetPOIMapInfo
-            MM_GetPOIMapInfo = _G.GetPOIMapInfo             -- _0GetPOIMapInfo
+            FyrMM.GetPOIMapInfo = _G.GetPOIMapInfo             -- _0GetPOIMapInfo
         end
     else
-        MM_GetMapLocationIcon = GetMapLocationIcon
-        MM_GetPOIMapInfo = GetPOIMapInfo
-        MM_GetNumMapLocations = GetNumMapLocations
-        MM_IsMapLocationVisible = IsMapLocationVisible
-		    MM_GetNumPOIs = GetNumPOIs
+        FyrMM.GetMapLocationIcon = GetMapLocationIcon
+        FyrMM.GetPOIMapInfo = GetPOIMapInfo
+        FyrMM.GetNumMapLocations = GetNumMapLocations
+        FyrMM.IsMapLocationVisible = IsMapLocationVisible
+		    FyrMM.GetNumPOIs = GetNumPOIs
     end
 end
 
@@ -3790,7 +3790,7 @@ function FyrMM.UpdateLabels()
     Fyr_MM_ZoneFrame:SetDimensions(zoneWidth + 10, zoneHeight + 3)
     if FyrMM.SV.ZoneFrameLocationOption == "Free" then
         Fyr_MM_ZoneFrame:ClearAnchors()
-        Fyr_MM_ZoneFrame:SetAnchor(MM_GetZoneFrameAnchor())
+        Fyr_MM_ZoneFrame:SetAnchor(FyrMM.GetZoneFrameAnchor())
     end
     Fyr_MM_ZoomLevel:SetText(tostring(CurrentMap.ZoomLevel))
 end
@@ -4113,7 +4113,7 @@ function FyrMM.HideCheck()
             local width = ZO_CompassFrame:GetWidth()
             if width ~= FyrMM.compassDefaultWidth then
                 ZO_CompassFrame:SetWidth(FyrMM.compassDefaultWidth)
-                if width ~= MM_GetMapWidth() - 10 then
+                if width ~= FyrMM.GetMapWidth() - 10 then
                     FyrMM.compassDefaultWidth = width
                 end
             end
@@ -4467,9 +4467,9 @@ function FyrMM.ActionMap.Hide()
 		Fyr_MM_Scroll_Fill:SetHeight(FyrMM.SV.MapWidth)
 		FyrMM.MapHalfDiagonal()
 	end
-	 MM_RearrangeMenu()
+	 FyrMM.RearrangeMenu()
 
-   MM_SetMapWidth(FyrMM.SV.MapWidth)
+   FyrMM.SetMapWidth(FyrMM.SV.MapWidth)
    Fyr_MM:ClearAnchors()
    Fyr_MM:SetAnchor(FyrMM.lastTLCanchor.point, GuiRoot, FyrMM.lastTLCanchor.relativePoint, FyrMM.lastTLCanchor.offsetX, FyrMM.lastTLCanchor.offsetY)
    
@@ -4847,13 +4847,13 @@ function FyrMM.PinUpdate()
 
 
     if FyrMM.currentPOICount == 0 then
-        if MM_GetNumPOIs(CurrentMap.ZoneIndex) ~= 0 then
+        if FyrMM.GetNumPOIs(CurrentMap.ZoneIndex) ~= 0 then
 			FyrMM.POIPins()
 		end
     end
 
     if FyrMM.currentLocationsCount == 0 then 
-        if MM_GetNumMapLocations() ~= 0 then
+        if FyrMM.GetNumMapLocations() ~= 0 then
           FyrMM.LocationPins()
         end
     end
@@ -4932,7 +4932,7 @@ function FyrMM.Debug_d(value)
 end
 
 function FyrMM.SetMiniCompass()
-    local mapWidth = MM_GetMapWidth()
+    local mapWidth = FyrMM.GetMapWidth()
     if ZO_Compass:GetScale() ~= mapWidth / 350 then
         if not Harvest then
             ZO_Compass:SetScale(mapWidth / 350)
@@ -5626,17 +5626,17 @@ function FyrMM.UpdateMapTiles(stealth)
     lastTileUpdate.playerY = playerY
     lastTileUpdate.heading = heading
 
-    local MM_TileSizeW, MM_TileSizeH = FyrMM.GetTileDimensions()
+    local tileSizeW, tileSizeH = FyrMM.GetTileDimensions()
 
     if Fyr_MM_Scroll_Map_0:GetTextureFileName():lower() == CurrentMap.tiles[1]:lower() and
-        zo_round(Fyr_MM_Scroll_Map_0:GetWidth()) == zo_round(MM_TileSizeW) and zo_round(Fyr_MM_Scroll_Map_0:GetHeight()) ==
-        zo_round(MM_TileSizeH) then
+        zo_round(Fyr_MM_Scroll_Map_0:GetWidth()) == zo_round(tileSizeW) and zo_round(Fyr_MM_Scroll_Map_0:GetHeight()) ==
+        zo_round(tileSizeH) then
         if stealth == GetFrameTimeMilliseconds() then
             return
         end
     else
-        if zo_round(Fyr_MM_Scroll_Map_0:GetWidth()) ~= zo_round(MM_TileSizeW) or
-            zo_round(Fyr_MM_Scroll_Map_0:GetHeight()) ~= zo_round(MM_TileSizeH) then
+        if zo_round(Fyr_MM_Scroll_Map_0:GetWidth()) ~= zo_round(tileSizeW) or
+            zo_round(Fyr_MM_Scroll_Map_0:GetHeight()) ~= zo_round(tileSizeH) then
             CurrentMap.needRescale = true
         end
     end 
@@ -5652,7 +5652,7 @@ function FyrMM.UpdateMapTiles(stealth)
     local centerSize
     local i = 0
 
-    local mWidth, mHeight = MM_TileSizeW * CurrentMap.Dx, MM_TileSizeH * CurrentMap.Dy
+    local mWidth, mHeight = tileSizeW * CurrentMap.Dx, tileSizeH * CurrentMap.Dy
     Fyr_MM_Scroll_Map:SetDimensions(mWidth, mHeight)
     Fyr_MM_Scroll_Map:SetDrawLayer(0) 
 
@@ -5711,7 +5711,7 @@ function FyrMM.UpdateMapTiles(stealth)
             if tileControl:GetTextureFileName():lower() ~= CurrentMap.tiles[i]:lower() then
                 tileControl:SetTexture(CurrentMap.tiles[i])
             end
-            tileControl:SetDimensions(MM_TileSizeW, MM_TileSizeH)
+            tileControl:SetDimensions(tileSizeW, tileSizeH)
             tileControl:SetDrawLayer(0)
             tileControl:ClearAnchors()
 
@@ -5731,7 +5731,7 @@ function FyrMM.UpdateMapTiles(stealth)
                 if tilec:GetTextureFileName():lower() ~= CurrentMap.tiles[i]:lower() then
                     tilec:SetTexture(CurrentMap.tiles[i])
                 end
-                tilec:SetDimensions(MM_TileSizeW, MM_TileSizeH)
+                tilec:SetDimensions(tileSizeW, tileSizeH)
                 tilec:SetDrawLayer(0)
                 tilec:ClearAnchors()
             else
@@ -6807,7 +6807,7 @@ local function CreatePOIPin(poiIndex)
     local POIPin
 	  local POIPinWall
 	  local POIPinCaustics
-    local nX, nY, iconType, icon = MM_GetPOIMapInfo(CurrentMap.ZoneIndex, poiIndex)
+    local nX, nY, iconType, icon = FyrMM.GetPOIMapInfo(CurrentMap.ZoneIndex, poiIndex)
 
     if CraftingStations ~= nil and icon and zo_strfind(icon, "icons/poi/poi_crafting_") then -- Crafting stations mix-up fix by Garkin
         return
@@ -6941,7 +6941,7 @@ function FyrMM.POIPins()
 	if FyrMM.Reloading then
 		return
 	end
-    if FyrMM.Halted or MM_GetNumPOIs(CurrentMap.ZoneIndex) == 0 then
+    if FyrMM.Halted or FyrMM.GetNumPOIs(CurrentMap.ZoneIndex) == 0 then
 	    FyrMM.updatingPOIPins = false
         return
     else
@@ -6953,7 +6953,7 @@ function FyrMM.POIPins()
     FyrMM.API_Check()
     FyrMM.SetMapToPlayerLocation()
     if string.lower(CurrentMap.filename) ~= "giantsrun_base_0" then
-        for i = 1, MM_GetNumPOIs(CurrentMap.ZoneIndex) do
+        for i = 1, FyrMM.GetNumPOIs(CurrentMap.ZoneIndex) do
             if FyrMM.Reloading then
 			          FyrMM.updatingPOIPins = false
                 return
@@ -6963,7 +6963,7 @@ function FyrMM.POIPins()
     end
 	
     if FyrMM.DebugMode then
-        CALLBACK_MANAGER:FireCallbacks("FyrMMDebug","FyrMM.POIPins("..tostring(MM_GetNumPOIs(CurrentMap.ZoneIndex))..")"..tostring(GetGameTimeMilliseconds() - t))
+        CALLBACK_MANAGER:FireCallbacks("FyrMMDebug","FyrMM.POIPins("..tostring(FyrMM.GetNumPOIs(CurrentMap.ZoneIndex))..")"..tostring(GetGameTimeMilliseconds() - t))
     end
 	
     if FyrMM.currentPOICount == 0 and Fyr_MM_Scroll_Map_POIPins:GetNumChildren() == CleanPOIs then
@@ -6997,13 +6997,13 @@ local function AddLocation(locationIndex)
         end
     end
     
-    local icon, x, y = MM_GetMapLocationIcon(locationIndex)
+    local icon, x, y = FyrMM.GetMapLocationIcon(locationIndex)
     local hideDynamicWorldEvent
     local context
     local distance
     -- we need to show/hide Dynamic world event independantly of the FyrMM.SV.ShowUnexploredPins setting
     if icon == "/esoui/art/icons/servicemappins/u50_poi_dynamic_world_event.dds"  then  
-        if not MM_IsMapLocationVisible(locationIndex) then
+        if not FyrMM.IsMapLocationVisible(locationIndex) then
              hideDynamicWorldEvent = true
         else
              distance = CurrentMap.TrueMapSize * zo_sqrt( (x - CurrentMap.PlayerNX) * (x - CurrentMap.PlayerNX) + (y - CurrentMap.PlayerNY) * (y - CurrentMap.PlayerNY)) 
@@ -7012,7 +7012,7 @@ local function AddLocation(locationIndex)
     end 
     
     
-    if (MM_IsMapLocationVisible(locationIndex) or (FyrMM.SV.ShowUnexploredPins and not hideDynamicWorldEvent)) then
+    if (FyrMM.IsMapLocationVisible(locationIndex) or (FyrMM.SV.ShowUnexploredPins and not hideDynamicWorldEvent)) then
         if icon ~= "" and x > 0 and x < 1.0001 and y > 0 and y < 1.0001 then
             FyrMM.currentLocationsCount = FyrMM.currentLocationsCount + 1
             local tag = ZO_MapPin.CreateLocationPinTag(locationIndex, icon)
@@ -7065,7 +7065,7 @@ local function AddLocation(locationIndex)
                     locationPin:SetHidden(false)
                 else
                     if locationPin:IsHidden() then
-                        locationPin:SetHidden(not MM_IsMapLocationVisible(i))
+                        locationPin:SetHidden(not FyrMM.IsMapLocationVisible(i))
                     end
                 end
             else
@@ -7098,7 +7098,7 @@ function FyrMM.LocationPins() -- that one seems to trigger only once when zoning
 	if FyrMM.Reloading then
 		return
 	end
-	if FyrMM.Halted or MM_GetNumMapLocations() == 0 then
+	if FyrMM.Halted or FyrMM.GetNumMapLocations() == 0 then
         return
     end 
 
@@ -7107,7 +7107,7 @@ function FyrMM.LocationPins() -- that one seems to trigger only once when zoning
     FyrMM.API_Check()
     FyrMM.SetMapToPlayerLocation()
     if string.lower(CurrentMap.filename) ~= "giantsrun_base_0" then
-        for i = 1, MM_GetNumMapLocations() do
+        for i = 1, FyrMM.GetNumMapLocations() do
             if FyrMM.Reloading then
                 return
             end
@@ -7116,7 +7116,7 @@ function FyrMM.LocationPins() -- that one seems to trigger only once when zoning
     end
     if FyrMM.DebugMode then
         CALLBACK_MANAGER:FireCallbacks("FyrMMDebug",
-            "FyrMM.LocationPins (" .. tostring(MM_GetNumMapLocations()) .. ") " ..
+            "FyrMM.LocationPins (" .. tostring(FyrMM.GetNumMapLocations()) .. ") " ..
             tostring(GetGameTimeMilliseconds() - t))
     end
     CleanupMapLocations()
@@ -7276,7 +7276,7 @@ local function AddWorldEvent(worldEventInstanceId)
         end
         
         
-        local nX, nY, pinType, icon, isOnMap, _, discovered, nearby = MM_GetPOIMapInfo(CurrentMap.ZoneIndex, poiIndex)
+        local nX, nY, pinType, icon, isOnMap, _, discovered, nearby = FyrMM.GetPOIMapInfo(CurrentMap.ZoneIndex, poiIndex)
         
          
         local tag = ZO_MapPin.CreateWorldEventPOIPinTag(worldEventInstanceId, CurrentMap.ZoneIndex, poiIndex)
@@ -7386,7 +7386,7 @@ function FyrMM.SetEventPOIPin(pin, pinType, tag, poiIndex, context) -- world eve
     if pin == nil then
         return
     end
-    local nX, nY, pinType, icon, isOnMap, _, discovered, nearby = MM_GetPOIMapInfo(GetCurrentMapZoneIndex(), poiIndex)
+    local nX, nY, pinType, icon, isOnMap, _, discovered, nearby = FyrMM.GetPOIMapInfo(GetCurrentMapZoneIndex(), poiIndex)
 	  local name,_,_,_ = GetPOIInfo(GetCurrentMapZoneIndex(), poiIndex)
     
     local distance = CurrentMap.TrueMapSize * zo_sqrt((nX - CurrentMap.PlayerNX) * (nX - CurrentMap.PlayerNX) + (nY - CurrentMap.PlayerNY) * (nY - CurrentMap.PlayerNY))
@@ -10418,17 +10418,96 @@ local function UpdateZoomTable()
     end
 end
 
+local function RegisterMiniMapEvents()
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_QUEST_POSITION_REQUEST_COMPLETE, OnQuestPositionRequestComplete)
+    EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_ZONE_CHANGED, FyrMM.UpdateLabels)
+    -- EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_ZONE_UPDATE, function (eventCode, unitTag, newZoneName) d(eventCode) d(unitTag) d(newZoneName) end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_ACTIVATED, FyrMM.LoadScreen)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_DEACTIVATED, FyrMM.UnregisterForLoadingScreen)
+
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_START_FAST_TRAVEL_INTERACTION, function(eventCode, index)
+        FyrMM.FastTravelInteraction(true, index, eventCode)
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_END_FAST_TRAVEL_INTERACTION, function(eventCode)
+        FyrMM.FastTravelInteraction(false, nil, eventCode)
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_START_FAST_TRAVEL_KEEP_INTERACTION, function(eventCode, index)
+        FyrMM.FastTravelInteraction(true, index, eventCode)
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_END_FAST_TRAVEL_KEEP_INTERACTION, function(eventCode)
+        FyrMM.FastTravelInteraction(false, nil, eventCode)
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_MOUNTED_STATE_CHANGED, function(eventCode, mounted)
+        CurrentMap.PlayerMounted = mounted
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_NOT_SWIMMING, function(eventCode)
+        CurrentMap.PlayerSwimming = false
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_SWIMMING, function(eventCode)
+        CurrentMap.PlayerSwimming = true
+    end)
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_ANTIQUITY_DIG_SITES_UPDATED, function(eventCode, antiquityId)
+        FyrMM.UpdateAntiquityDigSites()
+    end)
+
+    EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_PLAYER_COMBAT_STATE, FyrMM.HideCheck)
+
+    EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_PLAYER_ALIVE, FyrMM.HideCheck)
+
+
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_MAP_PING, function(eventCode, pingEventType, pinType, _, x, y)
+        -- we avoid using ping pin types because it is monopolysed by some addons spamming it for sharing data
+        if pinType == MAP_PIN_TYPE_PLAYER_WAYPOINT or pinType == MAP_PIN_TYPE_RALLY_POINT then
+            if pingEventType == PING_EVENT_ADDED and not (x == 0 and y == 0) then
+                -- x, y belong to the game's current map right now: remember which one, convert later
+                FyrMM.PingSources[pinType] = { mapId = GetCurrentMapId(), x = x, y = y }
+                FyrMM.WaypointRefreshPending = true
+                if not FyrMM.worldMapShowing then
+                    zo_callLater(FyrMM.checkWaypoints, 100)
+                end
+            else
+                FyrMM.PingSources[pinType] = nil
+                FyrMM.WaypointPins(pingEventType, pinType, x, y)
+            end
+        end
+    end)
+
+
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_COMPANION_ACTIVATED, function(eventCode)
+        IsCompanionAround = true
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_COMPANION_DEACTIVATED, function(eventCode)
+        IsCompanionAround = false
+    end)
+
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
+        if panel ~= FyrMM.CPL then return end
+        FyrMM.AreFyrmmSettingsShowing = true
+        FyrMM.HideCheck()
+    end)
+
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
+        if panel ~= FyrMM.CPL then return end
+        FyrMM.AreFyrmmSettingsShowing = false
+        FyrMM.HideCheck()
+    end)
+end
+
 local function OnLoaded(eventCode, addOnName)
     if addOnName ~= "MiniMap" then
         return
     end
+
+    EVENT_MANAGER:UnregisterForEvent("MiniMap", EVENT_ADD_ON_LOADED)
+    RegisterMiniMapEvents()
 	
     FyrMM.Initialized = false
-    MM_CreateDataTables()
+    FyrMM.CreateDataTables()
     FyrMM.SV = ZO_SavedVars:NewAccountWide("FyrMMSV", 5, nil, FyrMM.Defaults, nil)
     if FyrMM.SV then
         UpdateZoomTable()
-        MM_LoadSavedVars()
+        FyrMM.LoadSavedVars()
     end
     FyrMM.API_Check()
 
@@ -10463,12 +10542,12 @@ local function OnLoaded(eventCode, addOnName)
         -- if not FyrMM.SV.LockResizing then
             -- local width = Fyr_MM:GetWidth()
             -- local height = Fyr_MM:GetHeight()
-            -- MM_SetMapWidth(width)
-            -- MM_SetMapHeight(height)
+            -- FyrMM.SetMapWidth(width)
+            -- FyrMM.SetMapHeight(height)
             -- FyrMM.SV.position.offsetX = Fyr_MM:GetLeft()
             -- FyrMM.SV.position.offsetY = Fyr_MM:GetTop()
             -- FyrMM.MapHalfDiagonal()
-            -- MM_RefreshPanel()
+            -- FyrMM.RefreshPanel()
         -- else
             -- local pos = {}
             -- pos.anchorTo = GetControl(pos.anchorTo)
@@ -10574,76 +10653,4 @@ function FyrMM.ToggleVisible()
     FyrMM.HideCheck()
 end
 
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_QUEST_POSITION_REQUEST_COMPLETE, OnQuestPositionRequestComplete)
 EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_ADD_ON_LOADED, OnLoaded)
-EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_ZONE_CHANGED, FyrMM.UpdateLabels)
--- EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_ZONE_UPDATE, function (eventCode, unitTag, newZoneName) d(eventCode) d(unitTag) d(newZoneName) end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_ACTIVATED, FyrMM.LoadScreen)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_DEACTIVATED, FyrMM.UnregisterForLoadingScreen)
-
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_START_FAST_TRAVEL_INTERACTION, function(eventCode, index)
-    FyrMM.FastTravelInteraction(true, index, eventCode)
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_END_FAST_TRAVEL_INTERACTION, function(eventCode)
-    FyrMM.FastTravelInteraction(false, nil, eventCode)
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_START_FAST_TRAVEL_KEEP_INTERACTION, function(eventCode, index)
-    FyrMM.FastTravelInteraction(true, index, eventCode)
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_END_FAST_TRAVEL_KEEP_INTERACTION, function(eventCode)
-    FyrMM.FastTravelInteraction(false, nil, eventCode)
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_MOUNTED_STATE_CHANGED, function(eventCode, mounted)
-    CurrentMap.PlayerMounted = mounted
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_NOT_SWIMMING, function(eventCode)
-    CurrentMap.PlayerSwimming = false
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_PLAYER_SWIMMING, function(eventCode)
-    CurrentMap.PlayerSwimming = true
-end)
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_ANTIQUITY_DIG_SITES_UPDATED, function(eventCode, antiquityId)
-    FyrMM.UpdateAntiquityDigSites()
-end)
-
-EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_PLAYER_COMBAT_STATE, FyrMM.HideCheck)
-
-EVENT_MANAGER:RegisterForEvent( "MiniMap", EVENT_PLAYER_ALIVE, FyrMM.HideCheck)
-
-
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_MAP_PING, function(eventCode, pingEventType, pinType, _, x, y)
-    -- we avoid using ping pin types because it is monopolysed by some addons spamming it for sharing data
-    if pinType == MAP_PIN_TYPE_PLAYER_WAYPOINT or pinType == MAP_PIN_TYPE_RALLY_POINT then
-        if pingEventType == PING_EVENT_ADDED and not (x == 0 and y == 0) then
-            -- x, y belong to the game's current map right now: remember which one, convert later
-            FyrMM.PingSources[pinType] = { mapId = GetCurrentMapId(), x = x, y = y }
-            FyrMM.WaypointRefreshPending = true
-            if not FyrMM.worldMapShowing then
-                zo_callLater(FyrMM.checkWaypoints, 100)
-            end
-        else
-            FyrMM.PingSources[pinType] = nil
-            FyrMM.WaypointPins(pingEventType, pinType, x, y)
-        end
-    end
-end)
-
-CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
-    if panel ~= FyrMM.CPL then return end
-	  FyrMM.AreFyrmmSettingsShowing = true
-    FyrMM.HideCheck()
-end)
-
-CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
-    if panel ~= FyrMM.CPL then return end
-    FyrMM.AreFyrmmSettingsShowing = false
-    FyrMM.HideCheck()
-end)
-
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_COMPANION_ACTIVATED, function(eventCode)
-    IsCompanionAround = true
-end)
-
-EVENT_MANAGER:RegisterForEvent("MiniMap", EVENT_COMPANION_DEACTIVATED, function(eventCode)
-    IsCompanionAround = false
-end)

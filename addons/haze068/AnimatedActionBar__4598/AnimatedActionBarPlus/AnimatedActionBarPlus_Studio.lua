@@ -331,6 +331,8 @@ end
 
 local function Invalidate() api.InvalidateAnimTimelines() end
 local function RestartPulses() api.RestartActivePulses() end
+local function ApplyOB() api.ApplyOffBalance() end
+local function ObOff() return not sv.obEnabled end
 local function RefreshUlt() api.RefreshUltDisplay() end
 local function NotCtrl() return sv.ultBorderStyle == "controller" end
 local function IsCtrl() return sv.ultBorderStyle == "controller" and sv.ultReadyEnabled end
@@ -437,6 +439,11 @@ local function BuildPageDefs()
                   disabled = function() return not sv.glowEnabled end },
                 { type = "toggle", key = "vanillaProcGlow", name = SI_AAB_PROC_VANILLA_GLOW, tip = SI_AAB_PROC_VANILLA_GLOW_TT,
                   reload = true, apply = function() api.RefreshProcGlowSuppression() end },
+                { type = "toggle", key = "vanillaProcGlowTint", name = SI_AAB_PROC_VANILLA_TINT, tip = SI_AAB_PROC_VANILLA_TINT_TT,
+                  apply = function() api.RefreshProcGlowSuppression() end, disabled = function() return not sv.vanillaProcGlow end },
+                { type = "color", key = "vanillaProcGlowColor", name = SI_AAB_PROC_VANILLA_COLOR, tip = SI_AAB_PROC_VANILLA_COLOR_TT,
+                  apply = function() api.RefreshProcGlowSuppression() end,
+                  disabled = function() return not sv.vanillaProcGlow or not sv.vanillaProcGlowTint end },
                 { type = "toggle", key = "stopGlowOnPress", name = SI_AAB_PULSE_STOP_ON_PRESS, tip = SI_AAB_PULSE_STOP_ON_PRESS_TT,
                   disabled = function() return not sv.pulseEnabled end },
                 { type = "choice", key = "pulseMode", name = SI_AAB_PULSE_STYLE, tip = SI_AAB_PULSE_STYLE_TT, preview = "proc",
@@ -463,6 +470,42 @@ local function BuildPageDefs()
                 { type = "color", key = "colorCycleSecondary", name = SI_AAB_PULSE_COLOR_SECOND, tip = SI_AAB_PULSE_COLOR_SECOND_TT,
                   apply = RestartPulses, preview = "proc",
                   disabled = function() return not sv.pulseEnabled or not sv.colorCycleEnabled end },
+
+                { type = "header", name = SI_AAB_OB_HEADER },
+                { type = "toggle", key = "obEnabled", preview = "proc", name = SI_AAB_OB_ENABLE, tip = SI_AAB_OB_ENABLE_TT, apply = ApplyOB },
+                { type = "choice", key = "obSource", preview = "proc", name = SI_AAB_OB_SOURCE, tip = SI_AAB_OB_SOURCE_TT,
+                  choices = { { "target", SI_AAB_OB_SOURCE_TARGET }, { "any", SI_AAB_OB_SOURCE_ANY } },
+                  apply = ApplyOB, disabled = ObOff },
+                { type = "toggle", key = "obShine", preview = "proc", name = SI_AAB_OB_SHINE, tip = SI_AAB_OB_SHINE_TT, apply = ApplyOB, disabled = ObOff },
+                { type = "color", key = "obShineColor", preview = "proc", name = SI_AAB_OB_SHINE_COLOR, tip = SI_AAB_OB_SHINE_COLOR_TT,
+                  apply = ApplyOB, disabled = function() return ObOff() or not sv.obShine end },
+                { type = "toggle", key = "obShineAdditive", preview = "proc", name = SI_AAB_OB_SHINE_ADD, tip = SI_AAB_OB_SHINE_ADD_TT,
+                  apply = ApplyOB, disabled = function() return ObOff() or not sv.obShine end },
+                { type = "slider", key = "obShineSpeedMS", preview = "proc", name = SI_AAB_OB_SHINE_SPEED, tip = SI_AAB_OB_SHINE_SPEED_TT,
+                  min = 150, max = 1500, step = 25, dec = 0, apply = ApplyOB,
+                  disabled = function() return ObOff() or not sv.obShine end },
+                { type = "slider", key = "obShineIntervalMS", preview = "proc", name = SI_AAB_OB_SHINE_INTERVAL, tip = SI_AAB_OB_SHINE_INTERVAL_TT,
+                  min = 0, max = 3000, step = 50, dec = 0, apply = ApplyOB,
+                  disabled = function() return ObOff() or not sv.obShine end },
+                { type = "toggle", key = "obBorder", preview = "proc", name = SI_AAB_OB_BORDER, tip = SI_AAB_OB_BORDER_TT, apply = ApplyOB, disabled = ObOff },
+                { type = "color", key = "obBorderColor", preview = "proc", name = SI_AAB_OB_BORDER_COLOR, tip = SI_AAB_OB_BORDER_COLOR_TT,
+                  apply = ApplyOB, disabled = function() return ObOff() or not sv.obBorder end },
+                { type = "slider", key = "obBorderSpeedMS", preview = "proc", name = SI_AAB_OB_BORDER_SPEED, tip = SI_AAB_OB_BORDER_SPEED_TT,
+                  min = 200, max = 3000, step = 50, dec = 0, apply = ApplyOB,
+                  disabled = function() return ObOff() or not sv.obBorder end },
+                { type = "slider", key = "obBorderPadding", preview = "proc", name = SI_AAB_OB_BORDER_PADDING, tip = SI_AAB_OB_BORDER_PADDING_TT,
+                  min = -10, max = 30, step = 1, dec = 0, apply = ApplyOB,
+                  disabled = function() return ObOff() or not sv.obBorder end },
+                { type = "toggle", key = "obGlow", preview = "proc", name = SI_AAB_OB_GLOW, tip = SI_AAB_OB_GLOW_TT, apply = ApplyOB, disabled = ObOff },
+                { type = "color", key = "obGlowColor", preview = "proc", name = SI_AAB_OB_GLOW_COLOR, tip = SI_AAB_OB_GLOW_COLOR_TT,
+                  apply = ApplyOB, disabled = function() return ObOff() or not sv.obGlow end },
+                { type = "slider", key = "obGlowPulseMS", preview = "proc", name = SI_AAB_OB_GLOW_PULSE, tip = SI_AAB_OB_GLOW_PULSE_TT,
+                  min = 100, max = 1500, step = 25, dec = 0, apply = ApplyOB,
+                  disabled = function() return ObOff() or not sv.obGlow end },
+                { type = "slider", key = "obGlowPadding", preview = "proc", name = SI_AAB_OB_GLOW_PADDING, tip = SI_AAB_OB_GLOW_PADDING_TT,
+                  min = -10, max = 40, step = 1, dec = 0, apply = ApplyOB,
+                  disabled = function() return ObOff() or not sv.obGlow end },
+                { type = "toggle", key = "obBounce", preview = "proc", name = SI_AAB_OB_BOUNCE, tip = SI_AAB_OB_BOUNCE_TT, apply = ApplyOB, disabled = ObOff },
             },
         },
         {
@@ -618,8 +661,6 @@ local function BuildPageDefs()
                 { type = "desc", text = SI_AAB_PERF_DESC },
                 { type = "toggle", key = "perfEffectIdFilter", name = SI_AAB_PERF_EFFECTID, tip = SI_AAB_PERF_EFFECTID_TT,
                   apply = function() api.RefreshEffectRegistration() end },
-                { type = "toggle", key = "perfSlotLookupMap", name = SI_AAB_PERF_SLOTMAP, tip = SI_AAB_PERF_SLOTMAP_TT,
-                  apply = function(v) if v then api.RebuildSlotLookup() end end },
                 { type = "toggle", key = "perfCombatOnly", name = SI_AAB_PERF_COMBAT, tip = SI_AAB_PERF_COMBAT_TT },
                 { type = "toggle", key = "perfSlowRainbow", name = SI_AAB_PERF_RAINBOW, tip = SI_AAB_PERF_RAINBOW_TT, preview = "ult",
                   apply = RefreshUlt },
@@ -897,6 +938,7 @@ local PULSE_UPDATE = "AABStudio_PulseBlink"
 
 local function StopPreviewPulse(w)
     local pv = w.preview
+    api.HideOBPreview()
     EM:UnregisterForUpdate(PULSE_UPDATE)
     if pv.pulseTL then pv.pulseTL:Stop() end
     pv.slots[2].pulse:SetAlpha(0)
@@ -920,6 +962,8 @@ local function StartPreviewPulse(w)
     pv.pulseOn = true
 
     if sv.bounceEnabled and sv.bounceOnProc then api.PlayPreviewAnim(p.adapter, nil, "press") end
+    -- off balance gleich mitzeigen, damit man die optik direkt einstellen kann
+    api.ShowOBPreview(p.flip, p.k)
 
     local mode = sv.pulseMode or "smooth"
     if mode == "smooth" then
@@ -1423,13 +1467,26 @@ local function BuildSlider(w, parent, def)
     local editBg = Box(c, "row", COL.accent2, 0.6, COL.field, 2)
     editBg:SetDimensions(L.editW, L.toggleH + 6)
     editBg:SetAnchor(RIGHT, c, RIGHT, -14, 0)
-    local edit = WM:CreateControl(N("Edit"), editBg, CT_EDITBOX)
+    -- standard-template von zos: bringt maus, fokus und tastatur-eingabe sauber mit.
+    -- ein nacktes CT_EDITBOX nimmt je nach client keine zeichen an
+    local edit = WM:CreateControlFromVirtual(N("Edit"), editBg, "ZO_DefaultEditForBackdrop")
+    edit:ClearAnchors()
     edit:SetFont(L.fValue)
     SetCol(edit, COL.value)
     edit:SetAnchor(TOPLEFT, editBg, TOPLEFT, 8, 3)
     edit:SetAnchor(BOTTOMRIGHT, editBg, BOTTOMRIGHT, -6, -3)
     edit:SetMaxInputChars(10)
     edit:SetDrawLevel(3)
+    -- beim reinklicken alles markieren, dann überschreibt man direkt
+    edit:SetMouseEnabled(true)
+    edit:SetEditEnabled(true)
+    edit:SetHandler("OnFocusGained", function(self) self:SelectAll() end)
+    editBg:SetMouseEnabled(true)
+    editBg:SetHandler("OnMouseUp", function(_, btn, inside)
+        if inside and btn == MOUSE_BUTTON_INDEX_LEFT and not row.disabled then edit:TakeFocus() end
+    end)
+    editBg:SetHandler("OnMouseEnter", function() RowHover(row, true) end)
+    editBg:SetHandler("OnMouseExit", function() RowHover(row, false) end)
 
     local track = Tex(c, MEDIA .. "UI_Pill.dds", 2)
     track:SetDimensions(L.sliderW, math.max(6, zo_round(L.toggleH * 0.28)))
@@ -1485,7 +1542,10 @@ local function BuildSlider(w, parent, def)
     function row.Adjust(dir)
         if row.disabled then return end
         local v = tonumber(GetVal(def)) or 0
-        Commit(api.Clamp(FromStep(v + dir * step), min, max))
+        -- getippter wert außerhalb vom slider? dann nicht beim scrollen zurückschnappen
+        local lo, hi = min, max
+        if v < min or v > max then lo, hi = -HARD_LIMIT, HARD_LIMIT end
+        Commit(api.Clamp(FromStep(v + dir * step), lo, hi))
     end
 
     function row.Activate()

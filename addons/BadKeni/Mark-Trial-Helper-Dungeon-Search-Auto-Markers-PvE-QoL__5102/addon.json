@@ -1,0 +1,44 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/BadKeni/Mark-Trial-Helper-Dungeon-Search-Auto-Markers-PvE-QoL__5102",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "BadKeni",
+  "canonical_id": "esoui:5102",
+  "category_id": "45",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5102",
+  "deleted": false,
+  "directories": [
+    "MarkTrialHelper"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5102/",
+  "fingerprint": "63a376f5aad4d1922d69b707fb219fc88fbcc499c98ae39288f59368ccbe7135",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18883.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18884.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18885.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5102",
+  "source_url": "https://www.esoui.com/downloads/info5102-MarkTrialHelperDungeonSearchAuto-MarkersPvEQoL.html",
+  "stats": {
+    "downloads": 91,
+    "favorites": 0,
+    "monthly_downloads": 91
+  },
+  "title": "Mark Trial Helper (Dungeon Search, Auto-Markers & PvE QoL)",
+  "updated_at": 1795904223000,
+  "version": "2.4.1"
+}

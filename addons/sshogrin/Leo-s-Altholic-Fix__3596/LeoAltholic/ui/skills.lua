@@ -1,4 +1,94 @@
 local LeoAltholic = LeoAltholic
+local CLASS_LINE_INFO = {
+    -- Dragonknight (classId = 1)
+    ["ardent flame"]         = { classId = 1, slot = 1 },
+    ["draconic power"]       = { classId = 1, slot = 2 },
+    ["earthen heart"]        = { classId = 1, slot = 3 },
+    -- Sorcerer (classId = 2)
+    ["dark magic"]           = { classId = 2, slot = 1 },
+    ["daedric summoning"]    = { classId = 2, slot = 2 },
+    ["storm calling"]        = { classId = 2, slot = 3 },
+    -- Nightblade (classId = 3)
+    ["assassination"]        = { classId = 3, slot = 1 },
+    ["shadow"]               = { classId = 3, slot = 2 },
+    ["siphoning"]            = { classId = 3, slot = 3 },
+    -- Templar (classId = 4)
+    ["aedric spear"]         = { classId = 4, slot = 1 },
+    ["dawn's wrath"]         = { classId = 4, slot = 2 },
+    ["restoring light"]      = { classId = 4, slot = 3 },
+    -- Warden (classId = 5)
+    ["animal companions"]    = { classId = 5, slot = 1 },
+    ["green balance"]        = { classId = 5, slot = 2 },
+    ["winter's embrace"]     = { classId = 5, slot = 3 },
+    -- Necromancer (classId = 6)
+    ["grave lord"]           = { classId = 6, slot = 1 },
+    ["bone tyrant"]          = { classId = 6, slot = 2 },
+    ["living death"]         = { classId = 6, slot = 3 },
+    -- Arcanist (classId = 117)
+    ["herald of the tome"]   = { classId = 117, slot = 1 },
+    ["soldier of apocrypha"] = { classId = 117, slot = 2 },
+    ["curative runeforms"]   = { classId = 117, slot = 3 },
+}
+
+local function BuildOrderedClassSlots(classSkills, nativeClassId)
+    local slots = { [1] = nil, [2] = nil, [3] = nil }
+    local overflow = {}
+
+    if not classSkills then return slots end
+
+    -- Collect all non-Mastery class lines sorted by table index
+    local entries = {}
+    for k, skillLine in pairs(classSkills) do
+        if type(skillLine) == "table" and skillLine.name then
+            local low = string.lower(skillLine.name)
+            if not string.find(low, "mastery") then
+                local info = CLASS_LINE_INFO[low]
+                local isSub = false
+                if info and nativeClassId and info.classId ~= nativeClassId then
+                    isSub = true
+                elseif type(k) == "number" and k > 3 then
+                    isSub = true
+                end
+                table.insert(entries, {
+                    key = tonumber(k) or 999,
+                    data = skillLine,
+                    slot = info and info.slot or nil,
+                    isSubclassed = isSub,
+                })
+            end
+        end
+    end
+
+    table.sort(entries, function(a, b)
+        -- Place native class lines into their preferred slots first
+        if a.isSubclassed ~= b.isSubclassed then
+            return not a.isSubclassed
+        end
+        return a.key < b.key
+    end)
+
+    -- 1. Place each line into its preferred column (1, 2, or 3) if available
+    for _, entry in ipairs(entries) do
+        if entry.slot and not slots[entry.slot] then
+            slots[entry.slot] = entry
+        else
+            table.insert(overflow, entry)
+        end
+    end
+
+    -- 2. Fill any remaining open columns (1..3) with overflow/subclassed lines
+    for _, entry in ipairs(overflow) do
+        for s = 1, 3 do
+            if not slots[s] then
+                slots[s] = entry
+                break
+            end
+        end
+    end
+
+    return slots
+end
+
 LeoAltholic.SkillsList = ZO_SortFilterList:Subclass()
 function LeoAltholic.SkillsList:New(control)
 
@@ -105,27 +195,132 @@ function LeoAltholic.SkillsList:SetupEntry(control, data)
     end
 
     control.class = {}
+    local orderedClassSlots = BuildOrderedClassSlots(data.skills.class, data.classId)
     for i = 1, 3 do
         control.class[i] = GetControl(control, "Class"..i)
         control.class[i].max = tonumber(50)
-        if data.skills.class[i] then
-            control.class[i]:SetText(data.skills.class[i].rank)
-            control.class[i].number = tonumber(data.skills.class[i].rank)
+        local slotEntry = orderedClassSlots[i]
+        if slotEntry and slotEntry.data then
+            local lineData = slotEntry.data
+            control.class[i]:SetText(lineData.rank)
+            control.class[i].number = tonumber(lineData.rank)
+            control.class[i].isSubclassed = slotEntry.isSubclassed
+
+            if slotEntry.isSubclassed then
+                control.class[i].nonRecolorable = true
+                control.class[i]:SetColor(1, 1, 1, 1) -- Pure White for subclassed skill lines
+            else
+                control.class[i].nonRecolorable = false
+            end
+
+            local displayName = slotEntry.isSubclassed and (lineData.name .. " (Subclassed)") or lineData.name
             control.class[i].tooltip = {
-                name = data.skills.class[i].name,
-                rank = data.skills.class[i].rank,
+                name = displayName,
+                rank = lineData.rank,
                 max = control.class[i].max,
-                id = data.skills.class[i].id,
+                id = lineData.id,
                 list = {}
             }
-            for k, skill in ipairs(data.skills.class[i].list) do
-                if data.skills.class[i].list[k].level == nil or data.skills.class[i].list[k].level > 0 then
-                    table.insert(control.class[i].tooltip.list, data.skills.class[i].list[k].name)
+            if lineData.list then
+                for k, skill in ipairs(lineData.list) do
+                    if lineData.list[k].level == nil or lineData.list[k].level > 0 then
+                        table.insert(control.class[i].tooltip.list, lineData.list[k].name)
+                    end
                 end
             end
         else
             control.class[i]:SetText("-")
             control.class[i].number = tonumber(0)
+            control.class[i].isSubclassed = false
+            control.class[i].nonRecolorable = false
+        end
+    end
+
+    control.classMastery = GetControl(control, "ClassMastery")
+    if control.classMastery then
+        control.classMastery.max = tonumber(1)
+        control.classMastery.nonRecolorable = true
+
+        local masteryLine = nil
+        local hasSubclassed = false
+        if data.skills.class then
+            for k, skillLine in pairs(data.skills.class) do
+                if type(skillLine) == "table" and skillLine.name then
+                    local low = string.lower(skillLine.name)
+                    if string.find(low, "mastery") then
+                        masteryLine = skillLine
+                    else
+                        local info = CLASS_LINE_INFO[low]
+                        if (info and data.classId and info.classId ~= data.classId) or (type(k) == "number" and k > 3) then
+                            hasSubclassed = true
+                        end
+                    end
+                end
+            end
+        end
+
+        local nativeCount = 0
+        local native50Count = 0
+        if data.skills.class then
+            for _, skillLine in pairs(data.skills.class) do
+                if type(skillLine) == "table" and skillLine.name and not string.find(string.lower(skillLine.name), "mastery") then
+                    nativeCount = nativeCount + 1
+                    if tonumber(skillLine.rank or 0) >= 50 then
+                        native50Count = native50Count + 1
+                    end
+                end
+            end
+        end
+
+        local isMasteryUnlocked = false
+        if masteryLine then
+            if hasSubclassed then
+                -- Subclassed characters already proved eligibility (or use saved flag)
+                isMasteryUnlocked = (masteryLine.unlocked == true)
+            else
+                -- Pure-class characters must have all 3 native class lines at Rank 50
+                isMasteryUnlocked = (nativeCount >= 3 and native50Count >= 3)
+            end
+        end
+
+        local statusText = "Locked"
+        if isMasteryUnlocked then
+            control.classMastery:SetText("1")
+            control.classMastery.number = 1
+            if hasSubclassed then
+                control.classMastery:SetColor(1, 1, 1, 1) -- White: Unlocked, Subclassed
+                statusText = "Unlocked (Subclassed)"
+            else
+                control.classMastery:SetColor(0, 1, 0, 1) -- Green: Unlocked & Active
+                statusText = "Active"
+            end
+        else
+            control.classMastery:SetText("-")
+            control.classMastery.number = 0
+            control.classMastery:SetColor(1, 0, 0, 1) -- Red: Not Unlocked
+        end
+
+        control.classMastery.tooltip = {
+            name = "Class Mastery (" .. statusText .. ")",
+            rank = isMasteryUnlocked and 1 or 0,
+            max = 1,
+            list = {}
+        }
+        if masteryLine and masteryLine.list then
+            for _, skill in ipairs(masteryLine.list) do
+                local isPurchased = (skill.purchased == true) or (skill.level ~= nil and skill.level > 0)
+                if isPurchased then
+                    local cleanSkillName = ZO_CachedStrFormat(SI_ABILITY_NAME, skill.plainName or skill.name)
+                    if not string.find(cleanSkillName, "%(%d+%s*/%s*%d+%)") then
+                        local lvl = tonumber(skill.level) or 1
+                        local maxLvl = tonumber(skill.maxLevel) or 1
+                        if maxLvl < 1 then maxLvl = 1 end
+                        if lvl < 1 then lvl = 1 end
+                        cleanSkillName = string.format("%s (%d / %d)", cleanSkillName, lvl, maxLvl)
+                    end
+                    table.insert(control.classMastery.tooltip.list, cleanSkillName)
+                end
+            end
         end
     end
 
@@ -181,6 +376,8 @@ function LeoAltholic.SkillsList:ColorRow(control, data, mouseIsOver)
                 else
                     child:SetColor(1, 0, 0, 1)
                 end
+            elseif child.isSubclassed then
+                child:SetColor(1, 1, 1, 1)
             end
         end
     end
@@ -192,6 +389,7 @@ function LeoAltholic.SkillsList:BuildMasterList()
     for k, v in ipairs(list) do
         local data = {
             name = v.bio.name,
+            classId = v.bio.class and v.bio.class.id or nil,
             skills = v.skills
         }
         data.queueIndex = k

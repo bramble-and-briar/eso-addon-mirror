@@ -10,6 +10,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Valknarr UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/valknarr/Valknarr-UI__2d43e3ed-9017-4e93-95f0-125ddf2d99fa) | valknarr | Console | — |
 | [ValuesBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/ValuesBars__4940) | TenienteR | PC / Mac | 1.0.1 |
 | [Vampire Info](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/notrix/Vampire-Info__377) | notrix | PC / Mac | 4 |
+| [Vampire Stage Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Weyland/Vampire-Stage-Tracker__5035) | Weyland | PC / Mac | 1.2.5 |
 | [Vampire's Woe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/Vampire-s-Woe__1375) | Phinix | PC / Mac | 1.28 |
 | [VampireStageReminder_v2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/VampireStageReminder_v2__80e0a510-1882-45f4-9e0a-8ed6cdff9032) | SugaComa | Console | — |
 | [VampStage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iamR1K3R/VampStage__4544) | iamR1K3R | PC / Mac | 1.0.1 |
@@ -36,7 +37,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Vestige Mirror](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Vestige-Mirror__4564) | Wrynch | PC / Mac | 1.4.1 |
 | [Vestige's Epic Quest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Vestige-s-Epic-Quest__3228) | Masteroshi430 | PC / Mac | 2026.11.15 |
 | [VeterancyAutoClaim](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NPViral/VeterancyAutoClaim__4759) | NPViral | PC / Mac | 1.0.2 |
-| [VeterancyBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/noxenrom/VeterancyBar__4748) | noxenrom | PC / Mac | 1.7.2 |
+| [VeterancyBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/noxenrom/VeterancyBar__4748) | noxenrom | PC / Mac | 1.7.3 |
 | [VFXFade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/VFXFade__4887) | Masteroshi430 | PC / Mac | 2026.09.29 |
 | [Vic's CharTrackr](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/crazedvic/Vic-s-CharTrackr__4565) | crazedvic | PC / Mac | 1.5.9 |
 | [Vic's Unfinished Business](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/crazedvic/Vic-s-Unfinished-Business__4568) | crazedvic | PC / Mac | 1.1.5 |

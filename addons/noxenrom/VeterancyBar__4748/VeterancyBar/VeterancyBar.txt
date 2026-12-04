@@ -5,9 +5,9 @@
 ; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
 ## Title: |c2046e5Veterancy Bar|r
-## APIVersion: 101050 101051
-## Version: 1.7.2
-## AddOnVersion: 10500
+## APIVersion: 101051 101052
+## Version: 1.7.3
+## AddOnVersion: 10703
 ## Author: Noxenrom Settings by |c2046e5sshogrin|r
 ## DependsOn: LibAddonMenu-2.0>=43
 ## SavedVariables: VeterancyBarSavedVariables

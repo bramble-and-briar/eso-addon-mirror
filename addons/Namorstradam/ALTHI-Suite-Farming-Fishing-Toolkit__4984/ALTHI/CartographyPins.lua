@@ -1,7 +1,9 @@
--- Own observation pins. Optional LibMapPins API; all textures remain ESO assets.
+-- Own observation pins. Native profession icons with an original ALTHI plaque.
 local A=ALTHarvestItems
 local pinType='ALTHarvestItemsResourceObservation'
 local surveyPinType='ALTHarvestItemsSurveyObservation'
+local professions={'alchemy','metal','wood','cloth','jewelry','runes'}
+local function professionType(key) return 'ALTHarvestItemsResource_'..key end
 local fallback='EsoUI/Art/Icons/poi/poi_crafting_complete.dds'
 local resourceTypes={
     'BLACKSMITHING_RAW_MATERIAL','CLOTHIER_RAW_MATERIAL','WOODWORKING_RAW_MATERIAL',
@@ -73,10 +75,10 @@ function A:CartographyPinItem(cell)
 end
 function A:CartographyPinTexture(cell)
     if cell.source=='survey' then
-        local samples={herbs=57744,mushrooms=57744,metal=57687,wood=57741,cloth=57738,jewelry=139422,runes=57733}
-        local sample=samples[cell.kind]
-        local texture=sample and GetItemLinkIcon(self.Link(sample))
-        if texture and texture~='' then return texture end
+        local craft=groupProfessions[cell.kind]
+        for _,spec in ipairs(self.professionSpecs) do
+            if spec[1]==craft then return 'EsoUI/Art/'..spec[3],nil,'ALTHI/art/survey_pin_gold.dds' end
+        end
     end
     local id=self:CartographyPinItem(cell)
     local texture=id and GetItemLinkIcon(self.Link(id))
@@ -128,7 +130,7 @@ function A:CartographyMapGroups(cells,zoneId)
     end
     return groups
 end
-function A:DrawCartographyPins(part)
+function A:DrawCartographyPins(part,craftFilter)
     local lib=self.cartographyPinLibrary; local state=self:CartographyState()
     if not lib or state.pins==false or not GetNormalizedWorldPosition or not GetCurrentMapZoneIndex or not GetZoneId then return end
     -- No whole-world pins: use only this map's zone and its native coordinates.
@@ -149,8 +151,13 @@ function A:DrawCartographyPins(part)
             visible[profession]=#ids==0 or selected>0
         end
         local category=cell.source=='survey' and 'surveys' or 'resources'
-        if (not part or part==category) and state[category..'Pins']~=false and (not profession or visible[profession]) then
-            local target=self.cartographyDualPins and category=='surveys' and surveyPinType or pinType
+        local allowed=true
+        if category=='resources' and self.cartographyProfessionPins then
+            if craftFilter then allowed=profession==craftFilter and state.professionPins[craftFilter]~=false
+            else allowed=not profession end
+        end
+        if allowed and (not part or part==category) and state[category..'Pins']~=false and (not profession or visible[profession]) then
+            local target=self.cartographyDualPins and category=='surveys' and surveyPinType or craftFilter and professionType(craftFilter) or pinType
             lib:CreatePin(target,cell,cell.mapX,cell.mapY)
         end
     end
@@ -159,12 +166,17 @@ function A:RefreshCartographyPinTypes()
     local lib=self.cartographyPinLibrary; if not lib then return end
     lib:RefreshPins(pinType)
     if self.cartographyDualPins then lib:RefreshPins(surveyPinType) end
+    if self.cartographyProfessionPins then for _,key in ipairs(professions) do lib:RefreshPins(professionType(key)) end end
 end
 function A:SetCartographyMapFilter(category,value)
     local state=self:CartographyState(); state[category..'Pins']=value==true
     state.pins=state.resourcesPins~=false or state.surveysPins~=false
     self:RefreshCartographyPinTypes()
     if self.mainSettings then self:RefreshMainSettings() end
+end
+function A:SetCartographyProfessionFilter(key,value)
+    local state=self:CartographyState();state.professionPins=state.professionPins or {};state.professionPins[key]=value==true
+    self:RefreshCartographyPinTypes()
 end
 function A:QueueCartographyPins()
     if not self.cartographyPinLibrary or self.cartographyPinQueued or self:CartographyState().pins==false then return end
@@ -198,9 +210,12 @@ function A:InitializeCartographyPins()
     if state.resourcesPins==nil then state.resourcesPins=state.pins~=false end
     if state.surveysPins==nil then state.surveysPins=state.pins~=false end
     self.cartographyDualPins=type(lib.AddPinFilter)=='function'
-    local function register(kind,category,size,minSize)
-    lib:AddPinType(kind,function() self:DrawCartographyPins(self.cartographyDualPins and category or nil) end,nil,
-        {level=45,size=size,minSize=minSize,texture=function(pin)
+    self.cartographyProfessionPins=self.cartographyDualPins
+    state.professionPins=state.professionPins or {}
+    for _,key in ipairs(professions) do if state.professionPins[key]==nil then state.professionPins[key]=true end end
+    local function register(kind,category,size,minSize,craft)
+    lib:AddPinType(kind,function() self:DrawCartographyPins(self.cartographyDualPins and category or nil,craft) end,nil,
+        {level=category=='surveys' and 60 or 45,size=size,minSize=minSize,texture=function(pin)
             local _,cell=pin:GetPinTypeAndTag(); return self:CartographyPinTexture(cell)
         end},
         {creator=function(pin)
@@ -214,11 +229,14 @@ function A:InitializeCartographyPins()
             else InformationTooltip:AddLine(text,'ZoFontGameSmall') end
         end,tooltip=ZO_MAP_TOOLTIP_MODE.INFORMATION})
     if self.cartographyDualPins then
-        lib:AddPinFilter(kind,self:T(category=='surveys' and 'CARTO_FILTER_SURVEYS' or 'CARTO_FILTER_RESOURCES'),false,state,category..'Pins')
+        if craft then
+            lib:AddPinFilter(kind,self:T('SET_MAP_'..string.upper(craft)),false,state.professionPins,craft)
+        else lib:AddPinFilter(kind,self:T(category=='surveys' and 'CARTO_FILTER_SURVEYS' or 'CARTO_FILTER_RESOURCES'),false,state,category..'Pins') end
     end
     end
     register(pinType,'resources',20,16)
-    if self.cartographyDualPins then register(surveyPinType,'surveys',26,22) end
+    if self.cartographyDualPins then register(surveyPinType,'surveys',36,32) end
+    if self.cartographyProfessionPins then for _,key in ipairs(professions) do register(professionType(key),'resources',20,16,key) end end
     if self.cartographyDualPins and SecurePostHook and type(lib.SetEnabled)=='function' then
         -- Observe only our two registered types. Do not replace library methods
         -- or touch other addons' filters. SetEnabled is also used by gamepad UI.
@@ -227,7 +245,13 @@ function A:InitializeCartographyPins()
             local category
             if kind==pinType or _G[pinType] and kind==_G[pinType] then category='resources'
             elseif kind==surveyPinType or _G[surveyPinType] and kind==_G[surveyPinType] then category='surveys' end
-            if category then self:SetCartographyMapFilter(category,value~=false and value~=nil and value~=0) end
+            if category then self:SetCartographyMapFilter(category,value~=false and value~=nil and value~=0)
+            elseif self.cartographyProfessionPins then
+                for _,key in ipairs(professions) do
+                    local name=professionType(key)
+                    if kind==name or _G[name] and kind==_G[name] then self:SetCartographyProfessionFilter(key,value~=false and value~=nil and value~=0);break end
+                end
+            end
         end)
     end
 end

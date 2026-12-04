@@ -134,6 +134,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Fun Kill Feed - (tested on console)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Fun-Kill-Feed---tested-on-console__4286) | SugaComa | PC / Mac | 1.3.5 |
 | [FunKillFeed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/FunKillFeed__08954d6b-1604-4daf-9cf3-99b327dd7afd) | SugaComa | Console | — |
 | [Furnishing Catalog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Furnishing-Catalog__8124da21-73b8-4387-a07f-9e01e44fc052) | clubwratt | Console | — |
+| [Furnishing Plan Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PunkAben/Furnishing-Plan-Hunter__5152) | PunkAben | PC / Mac | 0.8.1 |
 | [Furnishing Recipe Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomstock/Furnishing-Recipe-Collector__3862) | tomstock | PC / Mac | 1.4.9 |
 | [Furnishing Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Furnishing-Tracker__c49eb98c-6821-47de-9cb2-10b972d1a55f) | Eldibabalo | Console | — |
 | [Furnishings placed 2 Nickname](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remosito/Furnishings-placed-2-Nickname__3579) | remosito | PC / Mac | 37.0 |
@@ -149,11 +150,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Furniture Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/Furniture-Tracker__655e721d-2e85-48fd-83f9-bcbb1e9c7392) | killerkev77 | Console | — |
 | [FurnitureShoppingList (patched)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/FurnitureShoppingList-patched__1865) | manavortex | PC / Mac | 2.0.0 |
 | [Fury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DustyWarehouse/Fury__2422) | DustyWarehouse | PC / Mac | 1.11 |
-| [Fury's Account Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Account-Sync__5106) | Furyous | PC / Mac | 1.0.2 |
+| [Fury's Account Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Account-Sync__5106) | Furyous | PC / Mac | 1.0.12 |
 | [Fury's Addons Menu (Retired)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Addons-Menu-Retired__5126) | Furyous | PC / Mac | 1.4.0 |
-| [Fury's Character Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Character-Tracker__5078) | Furyous | PC / Mac | 1.9.6 |
-| [Fury's Command Center](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Command-Center__5131) | Furyous | PC / Mac | 1.0.7 |
-| [Fury's Guild Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Guild-Toolset__5063) | Furyous | PC / Mac | 1.34.33 |
-| [Fury's Inventory Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Inventory-Ledger__5099) | Furyous | PC / Mac | 1.8.5 |
-| [Fury's Quality of Life](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Quality-of-Life__5115) | Furyous | PC / Mac | 1.0.3 |
-| [Fury's Tank Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Tank-Tools__5134) | Furyous | PC / Mac | 1.0.15 |
+| [Fury's Character Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Character-Tracker__5078) | Furyous | PC / Mac | 1.9.20 |
+| [Fury's Command Center](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Command-Center__5131) | Furyous | PC / Mac | 1.0.25 |
+| [Fury's Guild Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Guild-Toolset__5063) | Furyous | PC / Mac | 1.34.72 |
+| [Fury's Inventory Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Inventory-Ledger__5099) | Furyous | PC / Mac | 1.8.17 |
+| [Fury's Quality of Life](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Quality-of-Life__5115) | Furyous | PC / Mac | 1.0.36 |
+| [Fury's Tank Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Tank-Tools__5134) | Furyous | PC / Mac | 1.0.30 |

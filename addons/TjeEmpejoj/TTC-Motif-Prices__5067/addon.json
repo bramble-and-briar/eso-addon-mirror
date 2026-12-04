@@ -18,7 +18,7 @@
     "TTC_Motif_Prices"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5067/",
-  "fingerprint": "4d846b89ccf06434a0d83817005d7a4bf090fd457ca0c57a904f475119e1fd9a",
+  "fingerprint": "bf75d992156d5e37840ad733cbe4756988ebb48567356861f2264f09f4ce6a0f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18553.png",
     "https://cdn-eso.mmoui.com/preview/pvw18554.png",
@@ -30,11 +30,11 @@
   "source_id": "5067",
   "source_url": "https://www.esoui.com/downloads/info5067-TTCMotifPrices.html",
   "stats": {
-    "downloads": 10,
+    "downloads": 100,
     "favorites": 1,
-    "monthly_downloads": 3
+    "monthly_downloads": 91
   },
   "title": "TTC Motif Prices",
-  "updated_at": 1795060388000,
-  "version": "0.4.2"
+  "updated_at": 1796329418000,
+  "version": "0.4.3"
 }

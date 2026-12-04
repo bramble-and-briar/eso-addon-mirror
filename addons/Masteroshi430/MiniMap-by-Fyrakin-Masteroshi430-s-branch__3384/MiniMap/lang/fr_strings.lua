@@ -1,3 +1,7 @@
+local FyrMM = FyrMM
+local ZO_CreateStringId = ZO_CreateStringId
+local zo_iconTextFormatNoSpace = zo_iconTextFormatNoSpace
+
 FyrMM.Fonts = {
 				["Arial Narrow"] = "MiniMap/Fonts/arialn.slug",
 				["Consola"] = "MiniMap/Fonts/consola.slug",
@@ -139,8 +143,8 @@ ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT", "Police du nom des zones")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT_TOOLTIP", "Choisissez la police d'écriture pour le nom des zones")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE", "Taille du nom des zones")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE_TOOLTIP", "Taille du nom de la zone")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE", "Police du nom des zones")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE_TOOLTIP", "Choisissez le style de police d'écriture d'affichage du nom des zones")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE", "Police du nom des zones")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE_TOOLTIP", "Choisissez le style de police d'écriture d'affichage du nom des zones")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO", "Force Area Only in Cyrodiil")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO_TOOLTIP", "Force Area Only in Cyrodiil & Imperial City")
 ZO_CreateStringId("SI_MM_SETTING_ZOOMLABEL", "Masquer le niveau de zoom")
@@ -276,11 +280,10 @@ ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR", "TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR_TOOLTIP", "Define color for TANK Pin")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR", "Dead TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR_TOOLTIP", "Define color for TANK Pin to be used when they are dead")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "Mesure de vitesse")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "Choisissez l'unité de mesure de vitesse de déplacement")
+ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Mesure de vitesse")
+ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Choisissez l'unité de mesure de vitesse de déplacement")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS", "Afficher les indices de groupe")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS_TOOLTIP", "Activer ce paramètre affichera les numéros des joueurs près de leur marqueur de groupe dans la MiniMap")
-ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS_TOOLTIP", "This setting enables group member index labels over pins")
 ZO_CreateStringId("SI_MM_SETTING_CHUNKSIZE", "Pin update portion")
 ZO_CreateStringId("SI_MM_SETTING_CHUNKSIZE_TOOLTIP", "This setting defines the number of pins to be processed per update")
 ZO_CreateStringId("SI_MM_SETTING_CHUNKDELAY", "Pin update interval")
@@ -297,5 +300,3 @@ ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "Speed Display Font Style")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "Choose Font Style for Speed Display")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION", "Speed Display Location")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION_TOOLTIP", "Choose location for Speed display")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Speed Units")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Select measurement units for speed")

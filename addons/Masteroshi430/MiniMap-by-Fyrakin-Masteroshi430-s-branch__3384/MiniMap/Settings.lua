@@ -1,7 +1,7 @@
 ------------------------------------------------------------
 -- Settings
 ------------------------------------------------------------
-function MM_SetPPStyle(value)
+function FyrMM.SetPPStyle(value)
 	if value == nil then return end
 	if value == "Classic" then -- Upgrade from version 2.24 or earlier
 		value = GetString(SI_MM_STRING_CLASSIC)
@@ -17,7 +17,7 @@ function MM_SetPPStyle(value)
 	end
 end
 
-function MM_Upgrade_MapList()
+function FyrMM.Upgrade_MapList()
 	if FyrMM.SV.MapSettings == nil then return end
 	FyrMM.SV.MapTable = {}
 	for i, v in pairs(FyrMM.SV.MapSettings) do
@@ -26,7 +26,7 @@ function MM_Upgrade_MapList()
 	FyrMM.SV.MapSettings = nil
 end
 
-function MM_SetPPTextures(value)
+function FyrMM.SetPPTextures(value)
 	if value == nil then return end
 	FyrMM.SV.PPTextures = value
 	if value == "ESO UI Worldmap" then
@@ -71,7 +71,7 @@ function MM_SetPPTextures(value)
 end
 
 
-function MM_SetBorderPins(value)
+function FyrMM.SetBorderPins(value)
 	if value == nil then return end
 	FyrMM.SV.BorderPins = value
 	if not FyrMM.Initialized then return end
@@ -80,13 +80,13 @@ function MM_SetBorderPins(value)
 	FyrMM.PlaceBorderPins()
 end
 
-function MM_SetUseOriginalAPI(value)
+function FyrMM.SetUseOriginalAPI(value)
 	if value == nil then return end
 	FyrMM.SV.UseOriginalAPI = value
 	FyrMM.API_Check()
 end
 
-function MM_SetShowUnexploredPins(value)
+function FyrMM.SetShowUnexploredPins(value)
 	if value == nil then return end
 	FyrMM.SV.ShowUnexploredPins = value
 	if FyrMM.Initialized then
@@ -94,7 +94,7 @@ function MM_SetShowUnexploredPins(value)
 	end
 end
 
-function MM_SetMapRefreshRate(value)
+function FyrMM.SetMapRefreshRate(value)
 	if value == nil then return end
 	FyrMM.SV.MapRefreshRate = value
 	if not FyrMM.Initialized then return end
@@ -102,7 +102,7 @@ function MM_SetMapRefreshRate(value)
 	EVENT_MANAGER:RegisterForUpdate("OnUpdateFyrMMMapPosition", FyrMM.SV.MapRefreshRate, FyrMM.PositionUpdate)
 end
 
-function MM_SetPinRefreshRate(value)
+function FyrMM.SetPinRefreshRate(value)
 	if value == nil then return end
 	FyrMM.SV.PinRefreshRate = value
 	if not FyrMM.Initialized then return end
@@ -110,7 +110,7 @@ function MM_SetPinRefreshRate(value)
 	EVENT_MANAGER:RegisterForUpdate("OnUpdateFyrMMMapPins", FyrMM.SV.PinRefreshRate, FyrMM.PinUpdate)
 end
 
-function MM_SetViewRefreshRate(value)
+function FyrMM.SetViewRefreshRate(value)
 	if value == nil then return end
 	FyrMM.SV.ViewRefreshRate = value
 	if not FyrMM.Initialized then return end
@@ -118,7 +118,7 @@ function MM_SetViewRefreshRate(value)
 	EVENT_MANAGER:RegisterForUpdate("OnUpdateFyrMMMapView", FyrMM.SV.ViewRefreshRate, function() FyrMM.UpdateMapTiles() end)
 end
 
--- function MM_SetZoneRefreshRate(value)
+-- function FyrMM.SetZoneRefreshRate(value)
 	-- if value == nil then return end
 	-- FyrMM.SV.ZoneRefreshRate = value
 	-- if not FyrMM.Initialized then return end
@@ -126,7 +126,7 @@ end
 	-- EVENT_MANAGER:RegisterForUpdate("OnUpdateFyrMMMapZone", FyrMM.SV.ZoneRefreshRate, FyrMM.ZoneUpdate)
 -- end
 
--- function MM_SetKeepNetworkRefreshRate(value)
+-- function FyrMM.SetKeepNetworkRefreshRate(value)
 	-- if value == nil then return end
 	-- if value < 900 then value = 2000 end
 	-- FyrMM.SV.KeepNetworkRefreshRate = value
@@ -136,17 +136,17 @@ end
 -- end
 
 
-function MM_GetMapHeight()
+function FyrMM.GetMapHeight()
 	local mheight = Fyr_MM_Scroll:GetHeight()
 	return mheight
 end
 
-function MM_GetMapWidth()
+function FyrMM.GetMapWidth()
 	local mwidth = Fyr_MM_Scroll:GetWidth()
 	return mwidth
 end
 
-function MM_SetMapHeight(value)
+function FyrMM.SetMapHeight(value)
 if value == nil or FyrMM.SV.WheelMap then return end
 if FyrMM.SV.LockResizing and FyrMM.Initialized then return end 
 	FyrMM.SV.MapHeight = value
@@ -155,10 +155,10 @@ if FyrMM.SV.LockResizing and FyrMM.Initialized then return end
 	Fyr_MM:SetHeight(value)
 	Fyr_MM_Scroll_Fill:SetHeight(value)
 	FyrMM.MapHalfDiagonal()
-	MM_RearrangeMenu()
+	FyrMM.RearrangeMenu()
 end
 
-function MM_SetMapWidth(value)
+function FyrMM.SetMapWidth(value)
 if value == nil then return end
 	if FyrMM.SV.LockResizing and FyrMM.Initialized then return end 
 	FyrMM.SV.MapWidth = value
@@ -180,27 +180,27 @@ if value == nil then return end
 		Fyr_MM_Scroll_Fill:SetHeight(value)
 		FyrMM.MapHalfDiagonal()
 	end
-	MM_RearrangeMenu()
+	FyrMM.RearrangeMenu()
 end
 
-function MM_GetPinScale()
+function FyrMM.GetPinScale()
 	local scale = FyrMM.SV.PinScale
 	return scale
 end
 
-function MM_SetPinScale(value)
+function FyrMM.SetPinScale(value)
 if value == nil then return end
 	FyrMM.pScale = value
 	FyrMM.pScalePercent = FyrMM.pScale / 100
-	MM_SetPPTextures(FyrMM.SV.PPTextures)
+	FyrMM.SetPPTextures(FyrMM.SV.PPTextures)
 	FyrMM.SV.PinScale = value
 end
 
-function MM_GetMapAlpha()
+function FyrMM.GetMapAlpha()
 	return FyrMM.SV.MapAlpha
 end
 
-function MM_SetMapAlpha(value)
+function FyrMM.SetMapAlpha(value)
 if value == nil then return end
 	local newAlphaPercent = value / 100
 	FyrMM.SV.MapAlpha = value
@@ -209,32 +209,32 @@ if value == nil then return end
 	Fyr_MM_Scroll_WheelCenter:SetAlpha(newAlphaPercent)
 end
 
-function MM_GetShowPosition()
+function FyrMM.GetShowPosition()
 	return FyrMM.SV.ShowPosition
 end
 
-function MM_SetShowPosition(value)
+function FyrMM.SetShowPosition(value)
 if value == nil then return end
 	FyrMM.SV.ShowPosition = value
 	Fyr_MM_Coordinates:SetHidden(not FyrMM.SV.ShowPosition)
-	if not FyrMM.SV.ShowPosition then MM_SetPositionBackground(false) end
+	if not FyrMM.SV.ShowPosition then FyrMM.SetPositionBackground(false) end
 end
 
-function MM_GetMapZoom()
-	local MM_zoom = FyrMM.SV.MapZoom
-	if MM_zoom == nil then
+function FyrMM.GetMapZoom()
+	local mapZoom = FyrMM.SV.MapZoom
+	if mapZoom == nil then
 		FyrMM.SV.MapZoom = FYRMM_DEFAULT_ZOOM_LEVEL
-		MM_zoom = FYRMM_DEFAULT_ZOOM_LEVEL
+		mapZoom = FYRMM_DEFAULT_ZOOM_LEVEL
 	end
 
-	return MM_zoom
+	return mapZoom
 end
 
-function MM_GetHideCompass()
+function FyrMM.GetHideCompass()
 	return FyrMM.SV.hideCompass
 end
 
-function MM_SetHideCompass(value)
+function FyrMM.SetHideCompass(value)
     if value == nil then return end
 	FyrMM.SV.hideCompass = value
 	ZO_CompassFrame:SetHidden(not value)
@@ -247,11 +247,11 @@ function MM_SetHideCompass(value)
 	end
 end
 
-function MM_GetShowCompassInAvAZoneOnly()
+function FyrMM.GetShowCompassInAvAZoneOnly()
 	return FyrMM.SV.ShowCompassInAvAZoneOnly
 end
 
-function MM_SetShowCompassInAvAZoneOnly(value)
+function FyrMM.SetShowCompassInAvAZoneOnly(value)
     if value == nil then return end
 	FyrMM.SV.ShowCompassInAvAZoneOnly = value
 	if FyrMM.SV.ShowCompassInAvAZoneOnly == true then
@@ -259,11 +259,11 @@ function MM_SetShowCompassInAvAZoneOnly(value)
 	end
 end
 
-function MM_GetMiniCompassOption()
+function FyrMM.GetMiniCompassOption()
     return FyrMM.SV.miniCompassOption
 end
 
-function MM_SetMiniCompassOption(value)
+function FyrMM.SetMiniCompassOption(value)
 if value == nil then return end
 	FyrMM.SV.miniCompassOption = value
 	if FyrMM.SV.miniCompassOption == false then
@@ -282,21 +282,21 @@ if value == nil then return end
     end	
 end
 
-function MM_SetMiniCompassLocation(value)
+function FyrMM.SetMiniCompassLocation(value)
 	if value == nil then return end
 	FyrMM.SV.miniCompassLocation = value
 end
 
-function MM_GetNoBossBar()
+function FyrMM.GetNoBossBar()
     return	FyrMM.SV.miniCompassNoBossBar
 end
 
-function MM_SetNoBossBar(value)
+function FyrMM.SetNoBossBar(value)
 if value == nil then return end
 	FyrMM.SV.miniCompassNoBossBar = value
 end
 
-function MM_SetRotateMap(value)
+function FyrMM.SetRotateMap(value)
 if value == nil then return end
 	FyrMM.SV.RotateMap = value
 	Fyr_MM_Axis_Control:SetHidden(not FyrMM.SV.RotateMap)
@@ -311,12 +311,12 @@ if value == nil then return end
 	end
 end
 
-function MM_SetCardinalPoints(value)
+function FyrMM.SetCardinalPoints(value)
 if value == nil then return end
    FyrMM.SV.CardinalPoints = value
 end
 
-function MM_RearrangeMenu()
+function FyrMM.RearrangeMenu()
 	local scale = zo_round(Fyr_MM:GetWidth()/3.41)/100
 	Fyr_MM_Time:SetScale(scale)
 	Fyr_MM_ZoomIn:SetScale(scale)
@@ -368,11 +368,11 @@ function MM_RearrangeMenu()
 	end
 end
 
-function MM_SetWheelMap(value)
+function FyrMM.SetWheelMap(value)
 if value == nil then return end
 	if value ~= FyrMM.SV.WheelMap and Fyr_MM:GetWidth() ~= Fyr_MM:GetHeight() then
 		FyrMM.SV.WheelMap = value
-		MM_SetMapWidth(Fyr_MM:GetWidth())
+		FyrMM.SetMapWidth(Fyr_MM:GetWidth())
 	end
 	FyrMM.SV.WheelMap = value
 	Fyr_MM_Border:SetHidden(FyrMM.SV.WheelMap)
@@ -381,7 +381,7 @@ if value == nil then return end
 	Fyr_MM_Frame_RoundMenu:SetHidden(not FyrMM.SV.WheelMap)
 	Fyr_MM_Frame_SquareMenu:SetHidden(FyrMM.SV.WheelMap)
 	Fyr_MM_Scroll_Fill:SetHidden(FyrMM.SV.WheelMap)
-	MM_RearrangeMenu()
+	FyrMM.RearrangeMenu()
 	FyrMM.UpdateMapTiles(true)
 	FyrMM.Reload()
 	Fyr_MM_Frame_Wheel:SetHidden(not FyrMM.SV.WheelMap)
@@ -391,95 +391,95 @@ if value == nil then return end
 	end
 end
 
-function MM_GetShowBorder()
+function FyrMM.GetShowBorder()
 	return FyrMM.SV.ShowBorder
 end
 
-function MM_SetShowBorder(value)
+function FyrMM.SetShowBorder(value)
 if value == nil then return end
 	FyrMM.SV.ShowBorder = value
 	if FyrMM.SV.ShowBorder ~= true then Fyr_MM_Border:SetAlpha(0) else Fyr_MM_Border:SetAlpha(100) end
 end
 
-function MM_GetHeading()
+function FyrMM.GetHeading()
 	return FyrMM.SV.Heading
 end
 
-function MM_SetHeading(value)
+function FyrMM.SetHeading(value)
 if value == nil then return end
 	FyrMM.SV.Heading = value
 end
 
-function MM_GetMapHeading()
+function FyrMM.GetMapHeading()
 	return FyrMM.SV.MapHeading
 end
 
-function MM_SetMapHeading(value)
+function FyrMM.SetMapHeading(value)
 if value == nil then return end
 	FyrMM.SV.MapHeading = value
 end
 
--- function MM_GetClampedToScreen()
+-- function FyrMM.GetClampedToScreen()
  -- return FyrMM.SV.ClampedToScreen
 -- end
 
--- function MM_SetClampedToScreen(value)
+-- function FyrMM.SetClampedToScreen(value)
 -- if value == nil then return end
  -- FyrMM.SV.ClampedToScreen = value
  -- Fyr_MM:SetClampedToScreen(value)
 -- end
 
-function MM_GetMapRefreshRate()
+function FyrMM.GetMapRefreshRate()
  return FyrMM.SV.MapRefreshRate
 end
 
-function MM_GetPinRefreshRate()
+function FyrMM.GetPinRefreshRate()
  return FyrMM.SV.PinRefreshRate
 end
 
-function MM_GetViewRefreshRate()
+function FyrMM.GetViewRefreshRate()
  return FyrMM.SV.ViewRefreshRate
 end
 
--- function MM_GetZoneRefreshRate()
+-- function FyrMM.GetZoneRefreshRate()
  -- return FyrMM.SV.ZoneRefreshRate
 -- end
 
--- function MM_GetKeepNetworkRefreshRate()
+-- function FyrMM.GetKeepNetworkRefreshRate()
  -- return FyrMM.SV.KeepNetworkRefreshRate
 -- end
 
-function MM_GetPinTooltips()
+function FyrMM.GetPinTooltips()
 	return FyrMM.SV.PinTooltips
 end
 
-function MM_SetBorderPinsOnlyAssisted(value)
+function FyrMM.SetBorderPinsOnlyAssisted(value)
 	if value == nil then return end
 	FyrMM.SV.BorderPinsOnlyAssisted = value
 	if not FyrMM.Initialized then return end
 	FyrMM.PlaceBorderPins()
 end
 
-function MM_SetBorderPinsOnlyLeader(value)
+function FyrMM.SetBorderPinsOnlyLeader(value)
 if value == nil then return end
 	FyrMM.SV.BorderPinsOnlyLeader = value
 	if not FyrMM.Initialized then return end
 	FyrMM.PlaceBorderPins()
 end
 
-function MM_SetBorderPinsWaypoint(value)
+function FyrMM.SetBorderPinsWaypoint(value)
 if value == nil then return end
 	FyrMM.SV.BorderPinsWaypoint = value
 	if not FyrMM.Initialized then return end
 	FyrMM.PlaceBorderPins()
 end
 
-function MM_SetPinTooltips(value)
+function FyrMM.SetPinTooltips(value)
 if value == nil then return end
 	FyrMM.SV.PinTooltips = value
 end
 
-function MM_GetMapStepping()
+function FyrMM.GetMapStepping()
 	if FyrMM.SV.MapStepping == nil then
 		FyrMM.SV.MapStepping = 2
 	end
@@ -487,26 +487,26 @@ function MM_GetMapStepping()
 end
 
 
-function MM_SetMapStepping(value)
+function FyrMM.SetMapStepping(value)
 if value == nil then return end
 	FyrMM.SV.MapStepping = value
 end
 
 
-function MM_GetFastTravelEnabled()
+function FyrMM.GetFastTravelEnabled()
 	return FyrMM.SV.FastTravelEnabled
 end
 
-function MM_SetFastTravelEnabled(value)
+function FyrMM.SetFastTravelEnabled(value)
 if value == nil then return end
 	FyrMM.SV.FastTravelEnabled = value
 end
 
-function MM_GetHidePvPPins()
+function FyrMM.GetHidePvPPins()
 	return FyrMM.SV.HidePvPPins
 end
 
-function MM_SetHidePvPPins(value)
+function FyrMM.SetHidePvPPins(value)
     if value == nil then return end
 	FyrMM.SV.HidePvPPins = value
 
@@ -520,71 +520,71 @@ function MM_SetHidePvPPins(value)
 	end
 end
 
-function MM_GetMouseWheel()
+function FyrMM.GetMouseWheel()
 	return FyrMM.SV.MouseWheel
 end
 
-function MM_SetMouseWheel(value)
+function FyrMM.SetMouseWheel(value)
 if value == nil then return end
 	FyrMM.SV.MouseWheel = value
 end
 
-function MM_GetHideZoneLabel()
+function FyrMM.GetHideZoneLabel()
 	return FyrMM.SV.HideZoneLabel
 end
 
-function MM_SetHideZoneLabel(value)
+function FyrMM.SetHideZoneLabel(value)
 if value == nil then return end
 	FyrMM.SV.HideZoneLabel = value
 	Fyr_MM_ZoneFrame:SetHidden(value)
 end
 
-function MM_SetInCombatAutoHide(value)
+function FyrMM.SetInCombatAutoHide(value)
 if value == nil then return end
 	FyrMM.SV.InCombatAutoHide = value
 end
 
-function MM_SetAfterCombatUnhideDelay(value)
+function FyrMM.SetAfterCombatUnhideDelay(value)
 if value == nil then return end
 	FyrMM.SV.AfterCombatUnhideDelay = value
 end
 
-function MM_SetInHouseAutoHide(value)
+function FyrMM.SetInHouseAutoHide(value)
 if value == nil then return end
 	FyrMM.SV.InHouseAutoHide = value
 end
 
-function MM_SetInEndlessDungeonAutoHide(value)
+function FyrMM.SetInEndlessDungeonAutoHide(value)
 if value == nil then return end
 	FyrMM.SV.InEndlessDungeonAutoHide = value
 end
 
-function MM_GetHideZoomLevel()
+function FyrMM.GetHideZoomLevel()
 	return FyrMM.SV.HideZoomLevel
 end
 
-function MM_SetHideZoomLevel(value)
+function FyrMM.SetHideZoomLevel(value)
 if value == nil then return end
 	FyrMM.SV.HideZoomLevel = value
 	if FyrMM.SV.HideZoomLevel == true then Fyr_MM_ZoomLevel:SetAlpha(0) else Fyr_MM_ZoomLevel:SetAlpha(100) end
 end
 
-function  MM_SetShowClock(value)
+function  FyrMM.SetShowClock(value)
 if value == nil then return end
 	FyrMM.SV.ShowClock = value
 end
 
-function  MM_SetLeaderPin(value)
+function  FyrMM.SetLeaderPin(value)
 if value == nil then return end
 	FyrMM.SV.LeaderPin = value
 end
 
-function  MM_SetLeaderPinSize(value)
+function  FyrMM.SetLeaderPinSize(value)
 if value == nil then return end
 	FyrMM.SV.LeaderPinSize = value
 end
 
-function MM_SetLeaderPinColor(r, g, b, a)
+function FyrMM.SetLeaderPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.LeaderPinColor.r = r
 	FyrMM.SV.LeaderPinColor.g = g
@@ -592,7 +592,7 @@ if r == nil then return end
 	FyrMM.SV.LeaderPinColor.a = a
 end
 
-function MM_SetLeaderDeadPinColor(r, g, b, a)
+function FyrMM.SetLeaderDeadPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.LeaderDeadPinColor.r = r
 	FyrMM.SV.LeaderDeadPinColor.g = g
@@ -600,12 +600,12 @@ if r == nil then return end
 	FyrMM.SV.LeaderDeadPinColor.a = a
 end
 
-function MM_SetMemberPin(value)
+function FyrMM.SetMemberPin(value)
 if value == nil then return end
 	FyrMM.SV.MemberPin = value
 end
 
-function MM_SetLockResizing(value)
+function FyrMM.SetLockResizing(value)
 	if value == nil then return end
 	FyrMM.SV.LockResizing = value
 	if FyrMM.SV.LockResizing then
@@ -617,12 +617,12 @@ function MM_SetLockResizing(value)
 	end
 end
 
-function  MM_SetMemberPinSize(value)
+function  FyrMM.SetMemberPinSize(value)
 if value == nil then return end
 	FyrMM.SV.MemberPinSize = value
 end
 
-function MM_SetMemberPinColor(r, g, b, a)
+function FyrMM.SetMemberPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberPinColor.r = r
 	FyrMM.SV.MemberPinColor.g = g
@@ -630,7 +630,7 @@ if r == nil then return end
 	FyrMM.SV.MemberPinColor.a = a
 end
 
-function MM_SetMemberDeadPinColor(r, g, b, a)
+function FyrMM.SetMemberDeadPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberDeadPinColor.r = r
 	FyrMM.SV.MemberDeadPinColor.g = g
@@ -638,7 +638,7 @@ if r == nil then return end
 	FyrMM.SV.MemberDeadPinColor.a = a
 end
 
-function MM_SetDpsPinColor(r, g, b, a)
+function FyrMM.SetDpsPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberRolesDpsColor.r = r
 	FyrMM.SV.MemberRolesDpsColor.g = g
@@ -646,7 +646,7 @@ if r == nil then return end
 	FyrMM.SV.MemberRolesDpsColor.a = a
 end
 
-function MM_SetDpsDeadPinColor(r, g, b, a)
+function FyrMM.SetDpsDeadPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberRolesDeadDpsColor.r = r
 	FyrMM.SV.MemberRolesDeadDpsColor.g = g
@@ -654,7 +654,7 @@ if r == nil then return end
 	FyrMM.SV.MemberRolesDeadDpsColor.a = a
 end
 
-function MM_SetHealPinColor(r, g, b, a)
+function FyrMM.SetHealPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberRolesHealColor.r = r
 	FyrMM.SV.MemberRolesHealColor.g = g
@@ -662,7 +662,7 @@ if r == nil then return end
 	FyrMM.SV.MemberRolesHealColor.a = a
 end
 
-function  MM_SetHealDeadPinColor(r, g, b, a)
+function  FyrMM.SetHealDeadPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberRolesDeadHealColor.r = r
 	FyrMM.SV.MemberRolesDeadHealColor.g = g
@@ -670,7 +670,7 @@ if r == nil then return end
 	FyrMM.SV.MemberRolesDeadHealColor.a = a
 end
 
-function MM_SetTankPinColor(r, g, b, a)
+function FyrMM.SetTankPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberRolesTankColor.r = r
 	FyrMM.SV.MemberRolesTankColor.g = g
@@ -678,7 +678,7 @@ if r == nil then return end
 	FyrMM.SV.MemberRolesTankColor.a = a
 end
 
-function MM_SetTankDeadPinColor(r, g, b, a)
+function FyrMM.SetTankDeadPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.MemberRolesDeadTankColor.r = r
 	FyrMM.SV.MemberRolesDeadTankColor.g = g
@@ -686,7 +686,7 @@ if r == nil then return end
 	FyrMM.SV.MemberRolesDeadTankColor.a = a
 end
 
-function MM_SetUndiscoveredPOIPinColor(r, g, b, a)
+function FyrMM.SetUndiscoveredPOIPinColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.UndiscoveredPOIPinColor.r = r
 	FyrMM.SV.UndiscoveredPOIPinColor.g = g
@@ -694,12 +694,12 @@ if r == nil then return end
 	FyrMM.SV.UndiscoveredPOIPinColor.a = a
 end
 
-function MM_SetMapSettings(Table)
+function FyrMM.SetMapSettings(Table)
 	if Table == nil then return end
 	FyrMM.SV.MapSettings = Table
 end
 
-function MM_SetZoneNameColor(r, g, b, a)
+function FyrMM.SetZoneNameColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.ZoneNameColor.r = r
 	FyrMM.SV.ZoneNameColor.g = g
@@ -716,7 +716,7 @@ if r == nil then return end
 	Fyr_MM_Axis_NW_Label:SetColor(r, g, b, a)
 end
 
-function MM_SetPositionColor(r, g, b, a)
+function FyrMM.SetPositionColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.PositionColor.r = r
 	FyrMM.SV.PositionColor.g = g
@@ -725,7 +725,7 @@ if r == nil then return end
 	Fyr_MM_Position:SetColor(r, g, b, a)
 end
 
-function MM_SetSpeedColor(r, g, b, a)
+function FyrMM.SetSpeedColor(r, g, b, a)
 if r == nil then return end
 	FyrMM.SV.SpeedColor.r = r
 	FyrMM.SV.SpeedColor.g = g
@@ -734,14 +734,14 @@ if r == nil then return end
 	Fyr_MM_SpeedLabel:SetColor(r, g, b, a)
 end
 
-function MM_SetCoordinatesLocation(value)
+function FyrMM.SetCoordinatesLocation(value)
 	if value == nil then return end
 	FyrMM.SV.CoordinatesLocation = value
 	if FyrMM.SV.CoordinatesLocation == "Free" then
 			Fyr_MM_Coordinates:SetMovable(true)
 			Fyr_MM_Coordinates:SetMouseEnabled(true)
 			if FyrMM.SV.CoordinatesAnchor ~= nil then
-				MM_SetCoordinatesAnchor(FyrMM.SV.CoordinatesAnchor)
+				FyrMM.SetCoordinatesAnchor(FyrMM.SV.CoordinatesAnchor)
 			end
 	else
 		if FyrMM.SV.CoordinatesLocation == "Top" then
@@ -764,48 +764,48 @@ function MM_SetCoordinatesLocation(value)
 	end
 end
 
-function MM_GetCoordinatesAnchor()
+function FyrMM.GetCoordinatesAnchor()
 	return FyrMM.SV.CoordinatesAnchor[1], GetControl(FyrMM.SV.CoordinatesAnchor[2]), FyrMM.SV.CoordinatesAnchor[3], FyrMM.SV.CoordinatesAnchor[4], FyrMM.SV.CoordinatesAnchor[5]
 end
 
-function MM_SetCoordinatesAnchor(anchor)
+function FyrMM.SetCoordinatesAnchor(anchor)
 	if anchor == nil then return end
 	if not anchor[2] then anchor[2] = "Fyr_MM" end
 	FyrMM.SV.CoordinatesAnchor = anchor
 	if GetControl(FyrMM.SV.CoordinatesAnchor[2]) ~= nil and FyrMM.SV.CoordinatesLocation == "Free" then
 		Fyr_MM_Coordinates:ClearAnchors()
 		Fyr_MM_Coordinates:SetClampedToScreen(true)
-		Fyr_MM_Coordinates:SetAnchor(MM_GetCoordinatesAnchor())
+		Fyr_MM_Coordinates:SetAnchor(FyrMM.GetCoordinatesAnchor())
 	end
 end
 
-function MM_SetPositionBackground(value)
+function FyrMM.SetPositionBackground(value)
 	if value == nil then return end
 	FyrMM.SV.PositionBackground = value
 	Fyr_MM_Position_Background:SetHidden(not FyrMM.SV.PositionBackground)
 end
 
-function MM_SetSpeedBackground(value)
+function FyrMM.SetSpeedBackground(value)
 	if value == nil then return end
 	FyrMM.SV.SpeedBackground = value
 	Fyr_MM_Speed_Background:SetHidden(not FyrMM.SV.SpeedBackground)
 end
 
-function MM_GetZoneFrameAnchor()
+function FyrMM.GetZoneFrameAnchor()
 	return FyrMM.SV.ZoneFrameAnchor[1], GetControl(FyrMM.SV.ZoneFrameAnchor[2]), FyrMM.SV.ZoneFrameAnchor[3], FyrMM.SV.ZoneFrameAnchor[4], FyrMM.SV.ZoneFrameAnchor[5]
 end
 
-function MM_GetSpeedAnchor()
+function FyrMM.GetSpeedAnchor()
 	return FyrMM.SV.SpeedAnchor[1], GetControl(FyrMM.SV.SpeedAnchor[2]), FyrMM.SV.SpeedAnchor[3], FyrMM.SV.SpeedAnchor[4], FyrMM.SV.SpeedAnchor[5]
 end
 
-function MM_SetShowZoneBackground(value)
+function FyrMM.SetShowZoneBackground(value)
 	if value == nil then return end
 	FyrMM.SV.ShowZoneBackground = value
 	Fyr_MM_Zone_Background:SetHidden(not FyrMM.SV.ShowZoneBackground)
 end
 
-function MM_SetZoneFrameLocationOption(value)
+function FyrMM.SetZoneFrameLocationOption(value)
 	if value == nil then return end
 	FyrMM.SV.ZoneFrameLocationOption = value
 	if FyrMM.SV.ZoneFrameLocationOption == "Default" then
@@ -826,12 +826,12 @@ function MM_SetZoneFrameLocationOption(value)
 			Fyr_MM_ZoneFrame:ClearAnchors()
 			Fyr_MM_ZoneFrame:SetMovable(true)
 			Fyr_MM_ZoneFrame:SetMouseEnabled(true)
-			Fyr_MM_ZoneFrame:SetAnchor(MM_GetZoneFrameAnchor())
+			Fyr_MM_ZoneFrame:SetAnchor(FyrMM.GetZoneFrameAnchor())
 		end
 	end 
 end
 
-function MM_SetSpeedLocationOption(value)
+function FyrMM.SetSpeedLocationOption(value)
 	if value == nil then return end
 	FyrMM.SV.SpeedLocationOption = value
 	if FyrMM.SV.SpeedLocationOption == "Default" then
@@ -843,52 +843,52 @@ function MM_SetSpeedLocationOption(value)
 			Fyr_MM_Speed:ClearAnchors()
 			Fyr_MM_Speed:SetMovable(true)
 			Fyr_MM_Speed:SetMouseEnabled(true)
-			Fyr_MM_Speed:SetAnchor(MM_GetSpeedAnchor())
+			Fyr_MM_Speed:SetAnchor(FyrMM.GetSpeedAnchor())
 		end
 	end 
 end
 
-function MM_SetZoneFrameAnchor(anchor)
+function FyrMM.SetZoneFrameAnchor(anchor)
 	if anchor == nil then return end
 	if not anchor[2] then anchor[2] = "Fyr_MM" end
 	FyrMM.SV.ZoneFrameAnchor = anchor
 	if GetControl(FyrMM.SV.ZoneFrameAnchor[2]) ~= nil and FyrMM.SV.ZoneFrameLocationOption == "Free" then
 		Fyr_MM_ZoneFrame:ClearAnchors()
 		Fyr_MM_ZoneFrame:SetClampedToScreen(true)
-		Fyr_MM_ZoneFrame:SetAnchor(MM_GetZoneFrameAnchor())
+		Fyr_MM_ZoneFrame:SetAnchor(FyrMM.GetZoneFrameAnchor())
 	end
 end
 
-function MM_SetSpeedAnchor(anchor)
+function FyrMM.SetSpeedAnchor(anchor)
 	if anchor == nil then return end
 	if not anchor[2] then anchor[2] = "Fyr_MM" end
 	FyrMM.SV.SpeedAnchor = anchor
 	if GetControl(FyrMM.SV.SpeedAnchor[2]) ~= nil and FyrMM.SV.SpeedLocationOption == "Free" then
 		Fyr_MM_Speed:ClearAnchors()
 		Fyr_MM_Speed:SetClampedToScreen(true)
-		Fyr_MM_Speed:SetAnchor(MM_GetSpeedAnchor())
+		Fyr_MM_Speed:SetAnchor(FyrMM.GetSpeedAnchor())
 	end
 end
 
-function MM_SetZoneFont()
+function FyrMM.SetZoneFont()
 	if FyrMM.SV.ZoneFont and FyrMM.SV.ZoneFontHeight and FyrMM.SV.ZoneFontStyle then
 		Fyr_MM_Zone:SetFont(FyrMM.Fonts[FyrMM.SV.ZoneFont].."|"..tostring(FyrMM.SV.ZoneFontHeight).."|"..FyrMM.SV.ZoneFontStyle)
 	end
 end
 
-function MM_SetPositionFont()
+function FyrMM.SetPositionFont()
 	if FyrMM.SV.PositionFont and FyrMM.SV.PositionHeight and FyrMM.SV.PositionFontStyle then
 		Fyr_MM_Position:SetFont(FyrMM.Fonts[FyrMM.SV.PositionFont].."|"..tostring(FyrMM.SV.PositionHeight).."|"..FyrMM.SV.PositionFontStyle)
 	end
 end
 
-function MM_SetSpeedFont()
+function FyrMM.SetSpeedFont()
 	if FyrMM.SV.SpeedFont and FyrMM.SV.SpeedHeight and FyrMM.SV.SpeedFontStyle then
 		Fyr_MM_SpeedLabel:SetFont(FyrMM.Fonts[FyrMM.SV.SpeedFont].."|"..tostring(FyrMM.SV.SpeedHeight).."|"..FyrMM.SV.SpeedFontStyle)
 	end
 end
 
-function MM_SetWheelTexture(value)
+function FyrMM.SetWheelTexture(value)
 	if value == nil then return end
 	FyrMM.SV.WheelTexture = value
 	if FyrMM.WheelTextures[FyrMM.SV.WheelTexture] then
@@ -896,7 +896,7 @@ function MM_SetWheelTexture(value)
 	end
 end
 
-function MM_SetMenuTexture(value)
+function FyrMM.SetMenuTexture(value)
 	if value == nil then return end
 	FyrMM.SV.MenuTexture = value
 	if FyrMM.MenuTextures[FyrMM.SV.MenuTexture] then
@@ -905,23 +905,23 @@ function MM_SetMenuTexture(value)
 	end
 end
 
-function MM_WheelModeDefaults()
-	MM_SetWheelMap(true)
-	MM_SetWheelTexture("Moosetrax Astro Wheel")
-	MM_SetBorderPins(true)
-	MM_SetBorderPinsOnlyAssisted(true)
-	MM_SetRotateMap(false)
+function FyrMM.WheelModeDefaults()
+	FyrMM.SetWheelMap(true)
+	FyrMM.SetWheelTexture("Moosetrax Astro Wheel")
+	FyrMM.SetBorderPins(true)
+	FyrMM.SetBorderPinsOnlyAssisted(true)
+	FyrMM.SetRotateMap(false)
 end
 
-function MM_SquareModeDefaults()
-	MM_SetWheelMap(false)
-	MM_SetBorderPins(true)
-	MM_SetBorderPinsOnlyAssisted(true)
-	MM_SetRotateMap(false)
+function FyrMM.SquareModeDefaults()
+	FyrMM.SetWheelMap(false)
+	FyrMM.SetBorderPins(true)
+	FyrMM.SetBorderPinsOnlyAssisted(true)
+	FyrMM.SetRotateMap(false)
 	FyrMM.UpdateMapTiles(true)
 end
 
-function MM_CreateDataTables()
+function FyrMM.CreateDataTables()
 FyrMM.Defaults = {
 		["HideZoneLabel"] = false,
 		["HideZoomLevel"] = false,
@@ -1956,7 +1956,7 @@ FyrMM.Panel = {
 	name = "MiniMap by Fyrakin",
 	displayName = GetString(SI_MM_STRING_SETTINGS),
 	author = "|c3CB371@Masteroshi430|r, |c006600Fyrakin|r, Zerorez, deathangel1479",
-	version = "2026.11.30",
+	version = "2026.12.03",
 	website = "https://www.esoui.com/downloads/info3384-MiniMapbyFyrakinMasteroshi430sbranch.html",
 	slashCommand = "/fyrmmset",
 	registerForRefresh = true,
@@ -1966,7 +1966,7 @@ FyrMM.Panel = {
 	FyrMM.Options = {
 	[1] = { type = "checkbox", name = GetString(SI_MM_SETTING_ZYGOR), tooltip = GetString(SI_MM_SETTING_ZYGOR_TOOLTIP),
 			getFunc = function() return FyrMM.SV.UseOriginalAPI end,
-			setFunc = function(value) MM_SetUseOriginalAPI(value) end,
+			setFunc = function(value) FyrMM.SetUseOriginalAPI(value) end,
 			width = "full",	default = true,	},
 	[2] = { type = "checkbox", name = GetString(SI_MM_SETTING_STARTUP), tooltip = GetString(SI_MM_SETTING_STARTUP_TOOLTIP),
 		getFunc = function() return FyrMM.SV.StartupInfo end,
@@ -1978,56 +1978,56 @@ FyrMM.Panel = {
 		width = "half", default = false, }, 	
 	[4] = { type = "checkbox", name = GetString(SI_MM_SETTING_MENU), tooltip = GetString(SI_MM_SETTING_MENU_TOOLTIP),
 			getFunc = function() return FyrMM.SV.MenuDisabled end,
-			setFunc = function(value) FyrMM.SV.MenuDisabled = value if value then Fyr_MM_Menu:SetHidden(true) MM_SetZoneFrameLocationOption(FyrMM.SV.ZoneFrameLocationOption) else Fyr_MM_Menu:SetHidden(false) MM_SetZoneFrameLocationOption(FyrMM.SV.ZoneFrameLocationOption) end end,
+			setFunc = function(value) FyrMM.SV.MenuDisabled = value if value then Fyr_MM_Menu:SetHidden(true) FyrMM.SetZoneFrameLocationOption(FyrMM.SV.ZoneFrameLocationOption) else Fyr_MM_Menu:SetHidden(false) FyrMM.SetZoneFrameLocationOption(FyrMM.SV.ZoneFrameLocationOption) end end,
 			width = "half", default = false, },
 	[5] = { type = "checkbox", name = GetString(SI_MM_SETTING_MENUAUTOHIDE), tooltip = GetString(SI_MM_SETTING_MENUAUTOHIDE_TOOLTIP),
 			getFunc = function() return FyrMM.SV.MenuAutoHide end,
 			setFunc = function(value) FyrMM.SV.MenuAutoHide = value if not value then Fyr_MM_Menu:SetAlpha(1) else FyrMM.MenuFadeOut() end end,
 			width = "half", default = false, disabled = function() return FyrMM.SV.MenuDisabled end },
 	[6] = { type = "button", name = GetString(SI_MM_SETTING_WHEELDEFAULTS), tooltip = GetString(SI_MM_SETTING_WHEELDEFAULTS_TOOLTIP),
-								func = function() MM_WheelModeDefaults() end, width = "half", },
+								func = function() FyrMM.WheelModeDefaults() end, width = "half", },
 	[7] = { type = "button", name = GetString(SI_MM_SETTING_SQUAREDEFAULTS), tooltip = GetString(SI_MM_SETTING_SQUAREDEFAULTS_TOOLTIP),
-								func = function() MM_SquareModeDefaults() end, width = "half", },
+								func = function() FyrMM.SquareModeDefaults() end, width = "half", },
 								
 	[8] = { type = "submenu", name = GetString(SI_MM_SETTING_COMPASSOPTIONS),
 			controls = {
 						[1] = { type = "checkbox", name = GetString(SI_MM_SETTING_COMPASS), tooltip = GetString(SI_MM_SETTING_COMPASS_TOOLTIP),
-								getFunc = function() return MM_GetHideCompass() end,
-								setFunc = function(value) MM_SetHideCompass(value) end,
+								getFunc = function() return FyrMM.GetHideCompass() end,
+								setFunc = function(value) FyrMM.SetHideCompass(value) end,
 								width = "half", default = false, },
 						[2] = { type = "checkbox", name = GetString(SI_MM_SETTING_COMPASS_IN_AVA_ZONE_ONLY), tooltip = GetString(SI_MM_SETTING_COMPASS_IN_AVA_ZONE_ONLY_TOOLTIP),
-								getFunc = function() return MM_GetShowCompassInAvAZoneOnly() end,
-								setFunc = function(value) MM_SetShowCompassInAvAZoneOnly(value) end,
+								getFunc = function() return FyrMM.GetShowCompassInAvAZoneOnly() end,
+								setFunc = function(value) FyrMM.SetShowCompassInAvAZoneOnly(value) end,
 								width = "half", default = false, },
 						[3] = { type = "checkbox", name = GetString(SI_MM_SETTING_MINI_COMPASS), tooltip = GetString(SI_MM_SETTING_MINI_COMPASS_TOOLTIP),
-								getFunc = function() return MM_GetMiniCompassOption() end,
-								setFunc = function(value) MM_SetMiniCompassOption(value) end,
-								width = "half", default = false, disabled = function() return MM_GetHideCompass() end },
+								getFunc = function() return FyrMM.GetMiniCompassOption() end,
+								setFunc = function(value) FyrMM.SetMiniCompassOption(value) end,
+								width = "half", default = false, disabled = function() return FyrMM.GetHideCompass() end },
 						[4] = {	type = "dropdown", name = GetString(SI_MM_SETTING_MINI_COMPASS_LOCATION), tooltip = GetString(SI_MM_SETTING_MINI_COMPASS_LOCATION_TOOLTIP),
 								choices = {"Top", "Bottom"},
 								getFunc = function() return FyrMM.SV.miniCompassLocation end,
-								setFunc = function(value) MM_SetMiniCompassLocation(value) end,
-								width = "half", default = "Top", disabled = function() return not MM_GetMiniCompassOption() end},
+								setFunc = function(value) FyrMM.SetMiniCompassLocation(value) end,
+								width = "half", default = "Top", disabled = function() return not FyrMM.GetMiniCompassOption() end},
 						[5] = { type = "checkbox", name = GetString(SI_MM_SETTING_NO_BOSS_BAR), tooltip = GetString(SI_MM_SETTING_NO_BOSS_BAR_TOOLTIP),
-								getFunc = function() return MM_GetNoBossBar() end,
-								setFunc = function(value) MM_SetNoBossBar(value) end,
-								width = "half", default = false, disabled = function() return not MM_GetMiniCompassOption() end }, }, },
+								getFunc = function() return FyrMM.GetNoBossBar() end,
+								setFunc = function(value) FyrMM.SetNoBossBar(value) end,
+								width = "half", default = false, disabled = function() return not FyrMM.GetMiniCompassOption() end }, }, },
 								
 	[9] = { type = "submenu", name = GetString(SI_MM_SETTING_SIZEOPTIONS),
 			controls = {
 						[1] = { type = "slider", name = GetString(SI_MM_SETTING_WIDTH), tooltip = GetString(SI_MM_SETTING_WIDTH_TOOLTIP),
 								min = 50, max = zo_round(GuiRoot:GetWidth()), step = 1,
-								getFunc = function() return MM_GetMapWidth() end,
-								setFunc = function(value) MM_SetMapWidth(value) end,
+								getFunc = function() return FyrMM.GetMapWidth() end,
+								setFunc = function(value) FyrMM.SetMapWidth(value) end,
 								width = "half",	disabled = function() return FyrMM.SV.LockResizing end, default = 280, },
 						[2] = {	type = "slider", name = GetString(SI_MM_SETTING_HEIGHT), tooltip = GetString(SI_MM_SETTING_HEIGHT_TOOLTIP),
 								min = 50, max = zo_round(GuiRoot:GetHeight()), step = 1,
-								getFunc = function() return MM_GetMapHeight() end,
-								setFunc = function(value) MM_SetMapHeight(value) end,
+								getFunc = function() return FyrMM.GetMapHeight() end,
+								setFunc = function(value) FyrMM.SetMapHeight(value) end,
 								width = "half",	 disabled = function() return FyrMM.SV.LockResizing end, default = 280, },
 						[3] = { type = "checkbox", name = GetString(SI_MM_SETTING_LOCK), tooltip = GetString(SI_MM_SETTING_LOCK_TOOLTIP),
 								getFunc = function() return FyrMM.SV.LockResizing end,
-								setFunc = function(value) MM_SetLockResizing(value) end,
+								setFunc = function(value) FyrMM.SetLockResizing(value) end,
 								width = "half",	default = false, },
                 }, },
 								
@@ -2035,8 +2035,8 @@ FyrMM.Panel = {
 			controls = {
 						[1] = { type = "slider", name = GetString(SI_MM_SETTING_ALPHA), tooltip = GetString(SI_MM_SETTING_ALPHA_TOOLTIP),
 								min = 5, max = 100, step = 1,
-								getFunc = function() return MM_GetMapAlpha() end,
-								setFunc = function(value) MM_SetMapAlpha(value) end,
+								getFunc = function() return FyrMM.GetMapAlpha() end,
+								setFunc = function(value) FyrMM.SetMapAlpha(value) end,
 								width = "half",	default = 100, },
 						[2] = { type = "slider", name = GetString(SI_MM_SETTING_DEFAULTZOOM), tooltip = GetString(SI_MM_SETTING_DEFAULTZOOM_TOOLTIP),
 								min = FYRMM_ZOOM_MIN, max = FYRMM_ZOOM_MAX, step = FYRMM_ZOOM_INCREMENT_AMOUNT,
@@ -2055,8 +2055,8 @@ FyrMM.Panel = {
 								width = "half",	default = 1, },
 						[5] = {	type = "slider", name = GetString(SI_MM_SETTING_PINSCALE), tooltip = GetString(SI_MM_SETTING_PINSCALE_TOOLTIP),
 								min = 25, max = 150, step = 1,
-								getFunc = function() return MM_GetPinScale() end,
-								setFunc = function(value) MM_SetPinScale(value) end,
+								getFunc = function() return FyrMM.GetPinScale() end,
+								setFunc = function(value) FyrMM.SetPinScale(value) end,
 								width = "half",	default = 75, },
 						[6] = { type = "checkbox", name = GetString(SI_MM_SETTING_AUTORESIZEPIN), tooltip = GetString(SI_MM_SETTING_AUTORESIZEPIN_TOOLTIP),
 								getFunc = function() return FyrMM.SV.autoResizePin end,
@@ -2064,20 +2064,20 @@ FyrMM.Panel = {
 								width = "half",	default = false, },		
 						[7] = {	type = "dropdown", name = GetString(SI_MM_SETTING_HEADING), tooltip = GetString(SI_MM_SETTING_HEADING_TOOLTIP),
 								choices = {"CAMERA", "PLAYER", "MIXED"},
-								getFunc = function() return MM_GetHeading() end,
-								setFunc = function(value) MM_SetHeading(value) end,
+								getFunc = function() return FyrMM.GetHeading() end,
+								setFunc = function(value) FyrMM.SetHeading(value) end,
 								width = "half", default = "CAMERA", disabled = function() return FyrMM.SV.RotateMap end,},
 						[8] = { type = "checkbox", name = GetString(SI_MM_SETTING_PVP), tooltip = GetString(SI_MM_SETTING_PVP_TOOLTIP),
-								getFunc = function() return MM_GetHidePvPPins() end,
-								setFunc = function(value) MM_SetHidePvPPins(value) end,
+								getFunc = function() return FyrMM.GetHidePvPPins() end,
+								setFunc = function(value) FyrMM.SetHidePvPPins(value) end,
 								width = "half",	default = false, },
 						[9] = { type = "checkbox", name = GetString(SI_MM_SETTING_ROTATION), tooltip = GetString(SI_MM_SETTING_ROTATION_TOOLTIP),
 								getFunc = function() return FyrMM.SV.RotateMap end,
-								setFunc = function(value) MM_SetRotateMap(value) if not value then FyrMM.PendingRotatePins = {} end end,
+								setFunc = function(value) FyrMM.SetRotateMap(value) if not value then FyrMM.PendingRotatePins = {} end end,
 								width = "half",	default = false,	},
 						[10] = { type = "checkbox", name = GetString(SI_MM_SETTING_WHEEL), tooltip = GetString(SI_MM_SETTING_WHEEL_TOOLTIP),
 								getFunc = function() return FyrMM.SV.WheelMap end,
-								setFunc = function(value) MM_SetWheelMap(value) if not value then FyrMM.PendingWheelPins = {} end end,
+								setFunc = function(value) FyrMM.SetWheelMap(value) if not value then FyrMM.PendingWheelPins = {} end end,
 								width = "half",	default = false,	},
 						[11] = { type = "checkbox", name = GetString(SI_MM_SETTING_VIEWRANGE), tooltip = GetString(SI_MM_SETTING_VIEWRANGE_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ViewRangeFiltering end,
@@ -2090,22 +2090,22 @@ FyrMM.Panel = {
 								width = "half",	default = 250, disabled = function() return not FyrMM.SV.ViewRangeFiltering end },
                         [13] = { type = "dropdown", name = GetString(SI_MM_SETTING_MAP_HEADING), tooltip = GetString(SI_MM_SETTING_MAP_HEADING_TOOLTIP),
 								choices = {"CAMERA", "PLAYER"},
-								getFunc = function() return MM_GetMapHeading() end,
-								setFunc = function(value) MM_SetMapHeading(value) end,
+								getFunc = function() return FyrMM.GetMapHeading() end,
+								setFunc = function(value) FyrMM.SetMapHeading(value) end,
 								width = "half", default = "CAMERA", disabled = function() return not FyrMM.SV.RotateMap end,},
 						[14] = { type = "checkbox", name = GetString(SI_MM_SETTING_CARDINAL_POINTS), tooltip = GetString(SI_MM_SETTING_CARDINAL_POINTS_TOOLTIP),
 								getFunc = function() return FyrMM.SV.CardinalPoints end,
-								setFunc = function(value) MM_SetCardinalPoints(value) end,
+								setFunc = function(value) FyrMM.SetCardinalPoints(value) end,
 								width = "half",	default = false, disabled = function() return not FyrMM.SV.WheelMap or not FyrMM.SV.RotateMap end},	
 						[15] = { type = "dropdown", name = GetString(SI_MM_SETTING_WHEELTEXTURE), tooltip = GetString(SI_MM_SETTING_WHEELTEXTURE_TOOLTIP),
 								choices = FyrMM.WheelTextureList,
 								getFunc = function() return FyrMM.SV.WheelTexture end,
-								setFunc = function(value) MM_SetWheelTexture(value) end,
+								setFunc = function(value) FyrMM.SetWheelTexture(value) end,
 								width = "full", default = "Deathangel RMM Wheel", disabled = function() return not FyrMM.SV.WheelMap end,},
 						[16]  = { type = "dropdown", name = GetString(SI_MM_SETTING_MENUTEXTURE), tooltip = GetString(SI_MM_SETTING_MENUTEXTURE_TOOLTIP),
 								choices = FyrMM.MenuTextureList,
 								getFunc = function() return FyrMM.SV.MenuTexture end,
-								setFunc = function(value) MM_SetMenuTexture(value) end,
+								setFunc = function(value) FyrMM.SetMenuTexture(value) end,
 								width = "full", default = "Default" },
 						[17] = { type = "checkbox", name = GetString(SI_MM_SETTING_UNDISCOVERED_SKYSHARDS), tooltip = GetString(SI_MM_SETTING_UNDISCOVERED_SKYSHARDS_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ShowUndiscoveredSkyshards end,
@@ -2113,44 +2113,44 @@ FyrMM.Panel = {
 								width = "full",	default = false, disabled = function() return SkyShards ~= nil or SimpleSkyshards ~= nil end,},
 						[18] = { type = "checkbox", name = GetString(SI_MM_SETTING_UNEXPLORED), tooltip = GetString(SI_MM_SETTING_UNEXPLORED_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ShowUnexploredPins end,
-								setFunc = function(value) MM_SetShowUnexploredPins(value) end,
+								setFunc = function(value) FyrMM.SetShowUnexploredPins(value) end,
 								width = "half",	default = true,	},
 						[19] = { type = "colorpicker", name = GetString(SI_MM_SETTING_UNEXPLOREDCOLOR), tooltip = GetString(SI_MM_SETTING_UNEXPLOREDCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.UndiscoveredPOIPinColor.r, FyrMM.SV.UndiscoveredPOIPinColor.g, FyrMM.SV.UndiscoveredPOIPinColor.b, FyrMM.SV.UndiscoveredPOIPinColor.a end,
-								setFunc = function(r,g,b,a) MM_SetUndiscoveredPOIPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetUndiscoveredPOIPinColor(r, g, b, a) end,
 								width = "half",disabled = function() return not FyrMM.SV.ShowUnexploredPins end,  },
 						[20] = { type = "checkbox", name = GetString(SI_MM_SETTING_TOOLTIPS), tooltip = GetString(SI_MM_SETTING_TOOLTIPS_TOOLTIP),
-								getFunc = function() return MM_GetPinTooltips() end,
-								setFunc = function(value) MM_SetPinTooltips(value) end,
+								getFunc = function() return FyrMM.GetPinTooltips() end,
+								setFunc = function(value) FyrMM.SetPinTooltips(value) end,
 								width = "half",	default = true,	},
 						[21] = { type = "checkbox", name = GetString(SI_MM_SETTING_FASTTRAVEL), tooltip = GetString(SI_MM_SETTING_FASTTRAVEL_TOOLTIP),
-								getFunc = function() return MM_GetFastTravelEnabled() end,
-								setFunc = function(value) MM_SetFastTravelEnabled(value) end,
+								getFunc = function() return FyrMM.GetFastTravelEnabled() end,
+								setFunc = function(value) FyrMM.SetFastTravelEnabled(value) end,
 								width = "half",	default = true,	},
 						[22] = { type = "checkbox", name = GetString(SI_MM_SETTING_MOUSEZOOM), tooltip = GetString(SI_MM_SETTING_MOUSEZOOM_TOOLTIP),
-								getFunc = function() return MM_GetMouseWheel() end,
-								setFunc = function(value) MM_SetMouseWheel(value) end,
+								getFunc = function() return FyrMM.GetMouseWheel() end,
+								setFunc = function(value) FyrMM.SetMouseWheel(value) end,
 								width = "half",	default = true,	},
 						[23] = { type = "checkbox", name = GetString(SI_MM_SETTING_BORDER), tooltip = GetString(SI_MM_SETTING_BORDER_TOOLTIP),
-								getFunc = function() return MM_GetShowBorder() end,
-								setFunc = function(value) MM_SetShowBorder(value) end,
+								getFunc = function() return FyrMM.GetShowBorder() end,
+								setFunc = function(value) FyrMM.SetShowBorder(value) end,
 								width = "half",	default = true,	disabled = function() return FyrMM.SV.WheelMap end,},
 						[24] = { type = "checkbox", name = GetString(SI_MM_SETTING_COMBATHIDE), tooltip = GetString(SI_MM_SETTING_COMBATHIDE_TOOLTIP),
 								getFunc = function() return FyrMM.SV.InCombatAutoHide end,
-								setFunc = function(value) MM_SetInCombatAutoHide(value) end,
+								setFunc = function(value) FyrMM.SetInCombatAutoHide(value) end,
 								width = "half",	default = true,	},
 						[25] = { type = "slider", name = GetString(SI_MM_SETTING_AUTOSHOW), tooltip = GetString(SI_MM_SETTING_AUTOSHOW_TOOLTIP),
 								min = 1, max = 60, step = 1,
 								getFunc = function() return FyrMM.SV.AfterCombatUnhideDelay end,
-								setFunc = function(value) MM_SetAfterCombatUnhideDelay(value) end,
+								setFunc = function(value) FyrMM.SetAfterCombatUnhideDelay(value) end,
 								width = "half",	default = 5, disabled = function() return not FyrMM.SV.InCombatAutoHide end },
 						[26] = { type = "checkbox", name = GetString(SI_MM_SETTING_HOUSEHIDE), tooltip = GetString(SI_MM_SETTING_HOUSEHIDE_TOOLTIP),
 								getFunc = function() return FyrMM.SV.InHouseAutoHide end,
-								setFunc = function(value) MM_SetInHouseAutoHide(value) end,
+								setFunc = function(value) FyrMM.SetInHouseAutoHide(value) end,
 								width = "half",	default = true,	},	
 						[27] = { type = "checkbox", name = GetString(SI_MM_SETTING_EAHIDE), tooltip = GetString(SI_MM_SETTING_EAHIDE_TOOLTIP),
 								getFunc = function() return FyrMM.SV.InEndlessDungeonAutoHide end,
-								setFunc = function(value) MM_SetInEndlessDungeonAutoHide(value) end,
+								setFunc = function(value) FyrMM.SetInEndlessDungeonAutoHide(value) end,
 								width = "half",	default = true,	},
 						[28] = { type = "checkbox", name = GetString(SI_MM_SETTING_SIEGE), tooltip = GetString(SI_MM_SETTING_SIEGE_TOOLTIP),
 								getFunc = function() return FyrMM.SV.Siege end,
@@ -2164,8 +2164,8 @@ FyrMM.Panel = {
 	[11] = { type = "submenu", name = GetString(SI_MM_SETTING_INFOOPTIONS),
 			controls = {
 						[1] = { type = "checkbox", name = GetString(SI_MM_SETTING_ZOOMLABEL), tooltip = GetString(SI_MM_SETTING_ZOOMLABEL_TOOLTIP),
-								getFunc = function() return MM_GetHideZoomLevel() end,
-								setFunc = function(value) MM_SetHideZoomLevel(value) end,
+								getFunc = function() return FyrMM.GetHideZoomLevel() end,
+								setFunc = function(value) FyrMM.SetHideZoomLevel(value) end,
 								width = "half",	default = false, },								
 						[2] = { type = "checkbox", name = GetString(SI_MM_SETTING_CLOCK), tooltip = GetString(SI_MM_SETTING_CLOCK_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ShowClock end,
@@ -2173,75 +2173,75 @@ FyrMM.Panel = {
 								width = "half",	default = false, disabled = function() return FyrMM.SV.MenuDisabled end}, 
 						[3] = { type = "header", name = "Coordinates", },	
 						[4] = { type = "checkbox", name = GetString(SI_MM_SETTING_POSITION), tooltip = GetString(SI_MM_SETTING_POSITION_TOOLTIP),
-								getFunc = function() return MM_GetShowPosition() end,
-								setFunc = function(value) MM_SetShowPosition(value) end,
+								getFunc = function() return FyrMM.GetShowPosition() end,
+								setFunc = function(value) FyrMM.SetShowPosition(value) end,
 								width = "half",	default = true,	},
 						[5] = { type = "checkbox", name = GetString(SI_MM_SETTING_POSITIONBACKGROUND), tooltip = GetString(SI_MM_SETTING_POSITIONBACKGROUND_TOOLTIP),
 								getFunc = function() return FyrMM.SV.PositionBackground end,
-								setFunc = function(value) MM_SetPositionBackground(value) end,
-								width = "half",	default = true, disabled = function() return not MM_GetShowPosition() end},		
+								setFunc = function(value) FyrMM.SetPositionBackground(value) end,
+								width = "half",	default = true, disabled = function() return not FyrMM.GetShowPosition() end},		
 						[6] = {	type = "dropdown", name = GetString(SI_MM_SETTING_POSITIONLOCATION), tooltip = GetString(SI_MM_SETTING_POSITIONLOCATION_TOOLTIP),
 								choices = {"Top", "Bottom", "Free"},
 								getFunc = function() return FyrMM.SV.CoordinatesLocation end,
-								setFunc = function(value) MM_SetCoordinatesLocation(value) end,
-								width = "half", default = "Top", disabled = function() return not MM_GetShowPosition() end},
+								setFunc = function(value) FyrMM.SetCoordinatesLocation(value) end,
+								width = "half", default = "Top", disabled = function() return not FyrMM.GetShowPosition() end},
 						[7] = { type = "colorpicker", name = GetString(SI_MM_SETTING_POSITIONCOLOR), tooltip = GetString(SI_MM_SETTING_POSITIONCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.PositionColor.r, FyrMM.SV.PositionColor.g, FyrMM.SV.PositionColor.b, FyrMM.SV.PositionColor.a end,
-								setFunc = function(r,g,b,a) MM_SetPositionColor(r, g, b, a) end,
-								width = "half", disabled = function() return not MM_GetShowPosition() end},
+								setFunc = function(r,g,b,a) FyrMM.SetPositionColor(r, g, b, a) end,
+								width = "half", disabled = function() return not FyrMM.GetShowPosition() end},
 						[8] = {	type = "dropdown", name = GetString(SI_MM_SETTING_POSITIONFONT), tooltip = GetString(SI_MM_SETTING_POSITIONFONT_TOOLTIP),
 								choices = FyrMM.FontList,
 								getFunc = function() return FyrMM.SV.PositionFont end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.PositionFont = value MM_SetPositionFont() end end,
-								width = "half", default = "Univers 57", disabled = function() return not MM_GetShowPosition() end},
+								setFunc = function(value) if value ~= nil then FyrMM.SV.PositionFont = value FyrMM.SetPositionFont() end end,
+								width = "half", default = "Univers 57", disabled = function() return not FyrMM.GetShowPosition() end},
 						[9] = { type = "slider", name = GetString(SI_MM_SETTING_POSITIONSIZE), tooltip = GetString(SI_MM_SETTING_POSITIONSIZE_TOOLTIP),
 								min = 6, max = 50, step = 1,
 								getFunc = function() return FyrMM.SV.PositionHeight end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.PositionHeight = value MM_SetPositionFont() end end,
-								width = "half",	default = 18, disabled = function() return not MM_GetShowPosition() end},
+								setFunc = function(value) if value ~= nil then FyrMM.SV.PositionHeight = value FyrMM.SetPositionFont() end end,
+								width = "half",	default = 18, disabled = function() return not FyrMM.GetShowPosition() end},
 						[10] = {type = "dropdown", name = GetString(SI_MM_SETTING_POSITIONSTYLE), tooltip = GetString(SI_MM_SETTING_POSITIONSTYLE_TOOLTIP),
 								choices = FyrMM.FontStyles,
 								getFunc = function() return FyrMM.SV.PositionFontStyle end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.PositionFontStyle = value MM_SetPositionFont() end end,
-								width = "half", default = "normal", disabled = function() return not MM_GetShowPosition() end},
+								setFunc = function(value) if value ~= nil then FyrMM.SV.PositionFontStyle = value FyrMM.SetPositionFont() end end,
+								width = "half", default = "normal", disabled = function() return not FyrMM.GetShowPosition() end},
 						[11] = { type = "header", name = "Zone Name", },	
 						[12] = { type = "checkbox", name = GetString(SI_MM_SETTING_MAPNAME), tooltip = GetString(SI_MM_SETTING_MAPNAME_TOOLTIP),
-								getFunc = function() return not MM_GetHideZoneLabel() end,
-								setFunc = function(value) MM_SetHideZoneLabel(not value) end,
+								getFunc = function() return not FyrMM.GetHideZoneLabel() end,
+								setFunc = function(value) FyrMM.SetHideZoneLabel(not value) end,
 								width = "half", default = true, },
 						[13] = { type = "checkbox", name = GetString(SI_MM_SETTING_MAPNAMEBACKGROUND), tooltip = GetString(SI_MM_SETTING_MAPNAMEBACKGROUND_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ShowZoneBackground end,
-								setFunc = function(value) MM_SetShowZoneBackground(value) end,
-								width = "half", default = true, disabled = function() return MM_GetHideZoneLabel() end},
+								setFunc = function(value) FyrMM.SetShowZoneBackground(value) end,
+								width = "half", default = true, disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[14] = {	type = "dropdown", name = GetString(SI_MM_SETTING_MAPNAMELOCATION), tooltip = GetString(SI_MM_SETTING_MAPNAMELOCATION_TOOLTIP),
 								choices = {"Default", "Free"},
 								getFunc = function() return FyrMM.SV.ZoneFrameLocationOption end,
-								setFunc = function(value) MM_SetZoneFrameLocationOption(value) end,
-								width = "half", default = "Top", disabled = function() return MM_GetHideZoneLabel() end},
+								setFunc = function(value) FyrMM.SetZoneFrameLocationOption(value) end,
+								width = "half", default = "Top", disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[15] = { type = "colorpicker", name = GetString(SI_MM_SETTING_MAPNAMECOLOR), tooltip = GetString(SI_MM_SETTING_MAPNAMECOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ZoneNameColor.r, FyrMM.SV.ZoneNameColor.g, FyrMM.SV.ZoneNameColor.b, FyrMM.SV.ZoneNameColor.a end,
-								setFunc = function(r,g,b,a) MM_SetZoneNameColor(r, g, b, a) end,
-								width = "half", disabled = function() return MM_GetHideZoneLabel() end},
+								setFunc = function(r,g,b,a) FyrMM.SetZoneNameColor(r, g, b, a) end,
+								width = "half", disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[16] = {	type = "dropdown", name = GetString(SI_MM_SETTING_MAPNAMEFONT), tooltip = GetString(SI_MM_SETTING_MAPNAMEFONT_TOOLTIP),
 								choices = FyrMM.FontList,
 								getFunc = function() return FyrMM.SV.ZoneFont end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneFont = value MM_SetZoneFont() end end,
-								width = "half", default = "Univers 57", disabled = function() return MM_GetHideZoneLabel() end},
+								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneFont = value FyrMM.SetZoneFont() end end,
+								width = "half", default = "Univers 57", disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[17] = { type = "slider", name = GetString(SI_MM_SETTING_MAPNAMESIZE), tooltip = GetString(SI_MM_SETTING_MAPNAMESIZE_TOOLTIP),
 								min = 6, max = 50, step = 1,
 								getFunc = function() return FyrMM.SV.ZoneFontHeight end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneFontHeight = value MM_SetZoneFont() end end,
-								width = "half",	default = 18, disabled = function() return MM_GetHideZoneLabel() end},
+								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneFontHeight = value FyrMM.SetZoneFont() end end,
+								width = "half",	default = 18, disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[18] = {type = "dropdown", name = GetString(SI_MM_SETTING_MAPNAMEFONTSTYLE), tooltip = GetString(SI_MM_SETTING_MAPNAMEFONTSTYLE_TOOLTIP),
 								choices = FyrMM.FontStyles,
 								getFunc = function() return FyrMM.SV.ZoneFontStyle end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneFontStyle = value MM_SetZoneFont() end end,
-								width = "half", default = "normal", disabled = function() return MM_GetHideZoneLabel() end},
+								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneFontStyle = value FyrMM.SetZoneFont() end end,
+								width = "half", default = "normal", disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[19] = { type = "dropdown", name = GetString(SI_MM_SETTING_MAPNAMESTYLE), tooltip = GetString(SI_MM_SETTING_MAPNAMESTYLE_TOOLTIP),
 								choices = {"Classic (Map only)", "Map & Area", "Area only"},
 								getFunc = function() return FyrMM.SV.ZoneNameContents end,
 								setFunc = function(value) if value ~= nil then FyrMM.SV.ZoneNameContents = value FyrMM.UpdateLabels() end end,
-								width = "half", default = "Classic (Map only)", disabled = function() return MM_GetHideZoneLabel() end},
+								width = "half", default = "Classic (Map only)", disabled = function() return FyrMM.GetHideZoneLabel() end},
 						[20] = { type = "checkbox", name = GetString(SI_MM_SETTING_FORCE_AREA_CYRO), tooltip = GetString(SI_MM_SETTING_FORCE_AREA_CYRO_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ForceAreaOnlyInCyro end,
 								setFunc = function(value) FyrMM.SV.ForceAreaOnlyInCyro = value end,
@@ -2253,31 +2253,31 @@ FyrMM.Panel = {
 								width = "half",	default = false, },
 						[23] = { type = "checkbox", name = GetString(SI_MM_SETTING_SPEEDBACKGROUND), tooltip = GetString(SI_MM_SETTING_SPEEDBACKGROUND_TOOLTIP),
 								getFunc = function() return FyrMM.SV.SpeedBackground end,
-								setFunc = function(value) MM_SetSpeedBackground(value) end,
+								setFunc = function(value) FyrMM.SetSpeedBackground(value) end,
 								width = "half",	default = true, disabled = function() return not FyrMM.SV.ShowSpeed end},
 						[24] = {type = "dropdown", name = GetString(SI_MM_SETTING_SPEEDLOCATION), tooltip = GetString(SI_MM_SETTING_SPEEDLOCATION_TOOLTIP),
 								choices = {"Default", "Free"},
 								getFunc = function() return FyrMM.SV.SpeedLocationOption end,
-								setFunc = function(value) MM_SetSpeedLocationOption(value) end,	
+								setFunc = function(value) FyrMM.SetSpeedLocationOption(value) end,	
                                 width = "half", default = "Top", disabled = function() return not FyrMM.SV.ShowSpeed end},
 						[25] = { type = "colorpicker", name = GetString(SI_MM_SETTING_SPEEDCOLOR), tooltip = GetString(SI_MM_SETTING_SPEEDCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.SpeedColor.r, FyrMM.SV.SpeedColor.g, FyrMM.SV.SpeedColor.b, FyrMM.SV.SpeedColor.a end,
-								setFunc = function(r,g,b,a) MM_SetSpeedColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetSpeedColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.ShowSpeed end},
 						[26] = { type = "dropdown", name = GetString(SI_MM_SETTING_SPEEDFONT), tooltip = GetString(SI_MM_SETTING_SPEEDFONT_TOOLTIP),
 								choices = FyrMM.FontList,
 								getFunc = function() return FyrMM.SV.SpeedFont end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.SpeedFont = value MM_SetSpeedFont() end end,
+								setFunc = function(value) if value ~= nil then FyrMM.SV.SpeedFont = value FyrMM.SetSpeedFont() end end,
 								width = "half", default = "Univers 57", disabled = function() return not FyrMM.SV.ShowSpeed end},
 						[27] = { type = "slider", name = GetString(SI_MM_SETTING_SPEEDSIZE), tooltip = GetString(SI_MM_SETTING_SPEEDSIZE_TOOLTIP),
 								min = 6, max = 50, step = 1,
 								getFunc = function() return FyrMM.SV.SpeedHeight end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.SpeedHeight = value MM_SetSpeedFont() end end,
+								setFunc = function(value) if value ~= nil then FyrMM.SV.SpeedHeight = value FyrMM.SetSpeedFont() end end,
 								width = "half",	default = 18, disabled = function() return not FyrMM.SV.ShowSpeed end},
 						[28] = { type = "dropdown", name = GetString(SI_MM_SETTING_SPEEDSTYLE), tooltip = GetString(SI_MM_SETTING_SPEEDSTYLE_TOOLTIP),
 								choices = FyrMM.FontStyles,
 								getFunc = function() return FyrMM.SV.SpeedFontStyle end,
-								setFunc = function(value) if value ~= nil then FyrMM.SV.SpeedFontStyle = value MM_SetSpeedFont() end end,
+								setFunc = function(value) if value ~= nil then FyrMM.SV.SpeedFontStyle = value FyrMM.SetSpeedFont() end end,
 								width = "half", default = "normal", disabled = function() return not FyrMM.SV.ShowSpeed end},
 						[29] = { type = "dropdown", name = GetString(SI_MM_SETTING_SPEEDUNITS), tooltip = GetString(SI_MM_SETTING_SPEEDUNITS_TOOLTIP),
 								choices = FyrMM.SpeedUnits,
@@ -2289,12 +2289,12 @@ FyrMM.Panel = {
 						[1] = {	type = "dropdown", name = GetString(SI_MM_SETTING_PLAYERSTYLE), tooltip = GetString(SI_MM_SETTING_PLAYERSTYLE_TOOLTIP),
 								choices = {GetString(SI_MM_STRING_CLASSIC), GetString(SI_MM_STRING_PLAYERANDCAMERA)},
 								getFunc = function() return FyrMM.SV.PPStyle end,
-								setFunc = function(value) MM_SetPPStyle(value) end,
+								setFunc = function(value) FyrMM.SetPPStyle(value) end,
 								width = "half", default = GetString(SI_MM_PLAYERANDCAMERA) },
 						[2] = {	type = "dropdown", name = GetString(SI_MM_SETTING_PLAYERTEXTURE), tooltip = GetString(SI_MM_SETTING_PLAYERTEXTURE_TOOLTIP),
 								choices = {"ESO UI Worldmap", "MiniMap", "Vixion Regular", "Vixion Gold"},
 								getFunc = function() return FyrMM.SV.PPTextures end,
-								setFunc = function(value) MM_SetPPTextures(value) end,
+								setFunc = function(value) FyrMM.SetPPTextures(value) end,
 								width = "half", default = "ESO UI Worldmap" },
 						[3] = { type = "checkbox", name = GetString(SI_MM_SETTING_COMBATSTATE), tooltip = GetString(SI_MM_SETTING_COMBATSTATE_TOOLTIP),
 								getFunc = function() return FyrMM.SV.InCombatState end,
@@ -2307,38 +2307,38 @@ FyrMM.Panel = {
 						[5] = { type = "dropdown", name = GetString(SI_MM_SETTING_LEADER), tooltip = GetString(SI_MM_SETTING_LEADER_TOOLTIP),
 								choices = {"Default", "Role", "Class"},
 								getFunc = function() return FyrMM.SV.LeaderPin end,
-								setFunc = function(value) MM_SetLeaderPin(value) end,
+								setFunc = function(value) FyrMM.SetLeaderPin(value) end,
 								width = "half", default = "Default", warning = GetString(SI_MM_SETTING_UIWARNING) },
 						[6] = { type = "slider", name = GetString(SI_MM_SETTING_LEADERSIZE), tooltip = GetString(SI_MM_SETTING_LEADERSIZE_TOOLTIP),
 								min = 8, max = 32, step = 1,
 								getFunc = function() return FyrMM.SV.LeaderPinSize end,
-								setFunc = function(value) MM_SetLeaderPinSize(value) end,
+								setFunc = function(value) FyrMM.SetLeaderPinSize(value) end,
 								width = "half",	default = 32, },
 						[7] = { type = "colorpicker", name = GetString(SI_MM_SETTING_LEADERCOLOR), tooltip = GetString(SI_MM_SETTING_LEADERCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.LeaderPinColor.r, FyrMM.SV.LeaderPinColor.g, FyrMM.SV.LeaderPinColor.b, FyrMM.SV.LeaderPinColor.a end,
-								setFunc = function(r,g,b,a) MM_SetLeaderPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetLeaderPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return FyrMM.SV.MemberRolesColor end,},
 						[8] = { type = "colorpicker", name = GetString(SI_MM_SETTING_LEADERDEADCOLOR), tooltip = GetString(SI_MM_SETTING_LEADERDEADCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.LeaderDeadPinColor.r, FyrMM.SV.LeaderDeadPinColor.g, FyrMM.SV.LeaderDeadPinColor.b, FyrMM.SV.LeaderDeadPinColor.a end,
-								setFunc = function(r,g,b,a) MM_SetLeaderDeadPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetLeaderDeadPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return FyrMM.SV.MemberRolesColor end,},
 						[9] = { type = "dropdown", name = GetString(SI_MM_SETTING_MEMBER), tooltip = GetString(SI_MM_SETTING_MEMBER_TOOLTIP),
 								choices = {"Default", "Role", "Class"},
 								getFunc = function() return FyrMM.SV.MemberPin end,
-								setFunc = function(value) MM_SetMemberPin(value) end,
+								setFunc = function(value) FyrMM.SetMemberPin(value) end,
 								width = "half", default = "Default", warning = GetString(SI_MM_SETTING_UIWARNING) },
 						[10] = { type = "slider", name = GetString(SI_MM_SETTING_MEMBERSIZE), tooltip = GetString(SI_MM_SETTING_MEMBERSIZE_TOOLTIP),
 								min = 8, max = 32, step = 1,
 								getFunc = function() return FyrMM.SV.MemberPinSize end,
-								setFunc = function(value) MM_SetMemberPinSize(value) end,
+								setFunc = function(value) FyrMM.SetMemberPinSize(value) end,
 								width = "half",	default = 32, },
 						[11] = { type = "colorpicker", name = GetString(SI_MM_SETTING_MEMBERCOLOR), tooltip = GetString(SI_MM_SETTING_MEMBERCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberPinColor.r, FyrMM.SV.MemberPinColor.g, FyrMM.SV.MemberPinColor.b, FyrMM.SV.MemberPinColor.a end,
-								setFunc = function(r,g,b,a) MM_SetMemberPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetMemberPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return FyrMM.SV.MemberRolesColor end,},
 						[12] = { type = "colorpicker", name = GetString(SI_MM_SETTING_MEMBERDEADCOLOR), tooltip = GetString(SI_MM_SETTING_MEMBERDEADCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberDeadPinColor.r, FyrMM.SV.MemberDeadPinColor.g, FyrMM.SV.MemberDeadPinColor.b, FyrMM.SV.MemberDeadPinColor.a end,
-								setFunc = function(r,g,b,a) MM_SetMemberDeadPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetMemberDeadPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return FyrMM.SV.MemberRolesColor end,},
 						[13] = { type = "checkbox", name = GetString(SI_MM_SETTING_MEMBERROLESCOLOR), tooltip = GetString(SI_MM_SETTING_MEMBERROLESCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesColor end,
@@ -2346,27 +2346,27 @@ FyrMM.Panel = {
 								width = "full",	default = false,	},
 						[14] = { type = "colorpicker", name = GetString(SI_MM_SETTING_DPSCOLOR), tooltip = GetString(SI_MM_SETTING_DPSCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesDpsColor.r, FyrMM.SV.MemberRolesDpsColor.g, FyrMM.SV.MemberRolesDpsColor.b, FyrMM.SV.MemberRolesDpsColor.a end,
-								setFunc = function(r,g,b,a) MM_SetDpsPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetDpsPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.MemberRolesColor end,},
 						[15] = { type = "colorpicker", name = GetString(SI_MM_SETTING_DPSDEADCOLOR), tooltip = GetString(SI_MM_SETTING_DPSDEADCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesDeadDpsColor.r, FyrMM.SV.MemberRolesDeadDpsColor.g, FyrMM.SV.MemberRolesDeadDpsColor.b, FyrMM.SV.MemberRolesDeadDpsColor.a end,
-								setFunc = function(r,g,b,a) MM_SetDpsDeadPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetDpsDeadPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.MemberRolesColor end,},	
 						[16] = { type = "colorpicker", name = GetString(SI_MM_SETTING_HEALCOLOR), tooltip = GetString(SI_MM_SETTING_HEALCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesHealColor.r, FyrMM.SV.MemberRolesHealColor.g, FyrMM.SV.MemberRolesHealColor.b, FyrMM.SV.MemberRolesHealColor.a end,
-								setFunc = function(r,g,b,a) MM_SetHealPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetHealPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.MemberRolesColor end,},
 						[17] = { type = "colorpicker", name = GetString(SI_MM_SETTING_HEALDEADCOLOR), tooltip = GetString(SI_MM_SETTING_HEALDEADCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesDeadHealColor.r, FyrMM.SV.MemberRolesDeadHealColor.g, FyrMM.SV.MemberRolesDeadHealColor.b, FyrMM.SV.MemberRolesDeadHealColor.a end,
-								setFunc = function(r,g,b,a) MM_SetHealDeadPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetHealDeadPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.MemberRolesColor end,},
 						[18] = { type = "colorpicker", name = GetString(SI_MM_SETTING_TANKCOLOR), tooltip = GetString(SI_MM_SETTING_TANKCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesTankColor.r, FyrMM.SV.MemberRolesTankColor.g, FyrMM.SV.MemberRolesTankColor.b, FyrMM.SV.MemberRolesTankColor.a end,
-								setFunc = function(r,g,b,a) MM_SetTankPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetTankPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.MemberRolesColor end,},
 						[19] = { type = "colorpicker", name = GetString(SI_MM_SETTING_TANKDEADCOLOR), tooltip = GetString(SI_MM_SETTING_TANKDEADCOLOR_TOOLTIP),
 								getFunc = function() return FyrMM.SV.MemberRolesDeadTankColor.r, FyrMM.SV.MemberRolesDeadTankColor.g, FyrMM.SV.MemberRolesDeadTankColor.b, FyrMM.SV.MemberRolesDeadTankColor.a end,
-								setFunc = function(r,g,b,a) MM_SetTankDeadPinColor(r, g, b, a) end,
+								setFunc = function(r,g,b,a) FyrMM.SetTankDeadPinColor(r, g, b, a) end,
 								width = "half", disabled = function() return not FyrMM.SV.MemberRolesColor end,},								
 						[20] = { type = "checkbox", name = GetString(SI_MM_SETTING_SHOWGROUPLABELS), tooltip = GetString(SI_MM_SETTING_SHOWGROUPLABELS_TOOLTIP),
 								getFunc = function() return FyrMM.SV.ShowGroupLabels end,
@@ -2378,19 +2378,19 @@ FyrMM.Panel = {
 			controls = {
 						[1] = { type = "checkbox", name = GetString(SI_MM_SETTING_BORDERPINS), tooltip = GetString(SI_MM_SETTING_BORDERPINS_TOOLTIP),
 							getFunc = function() return FyrMM.SV.BorderPins end,
-							setFunc = function(value) MM_SetBorderPins(value) end,
+							setFunc = function(value) FyrMM.SetBorderPins(value) end,
 							width = "full",	default = true,	},
 						[2] = { type = "checkbox", name = GetString(SI_MM_SETTING_ASSISTED), tooltip = GetString(SI_MM_SETTING_ASSISTED_TOOLTIP),
 							getFunc = function() return FyrMM.SV.BorderPinsOnlyAssisted end,
-							setFunc = function(value) MM_SetBorderPinsOnlyAssisted(value) end,
+							setFunc = function(value) FyrMM.SetBorderPinsOnlyAssisted(value) end,
 							width = "half",	default = true,	disabled = function() return not FyrMM.SV.BorderPins end,},
 						[3] = { type = "checkbox", name = GetString(SI_MM_SETTING_LEADERONLY), tooltip = GetString(SI_MM_SETTING_LEADERONLY_TOOLTIP),
 							getFunc = function() return FyrMM.SV.BorderPinsOnlyLeader end,
-							setFunc = function(value) MM_SetBorderPinsOnlyLeader(value) end,
+							setFunc = function(value) FyrMM.SetBorderPinsOnlyLeader(value) end,
 							width = "half",	default = true,	disabled = function() return not FyrMM.SV.BorderPins end,},
 						[4] = { type = "checkbox", name = GetString(SI_MM_SETTING_WAYPOINT), tooltip = GetString(SI_MM_SETTING_WAYPOINT_TOOLTIP),
 							getFunc = function() return FyrMM.SV.BorderPinsWaypoint end,
-							setFunc = function(value) MM_SetBorderPinsWaypoint(value) end,
+							setFunc = function(value) FyrMM.SetBorderPinsWaypoint(value) end,
 							width = "half",	default = true,	disabled = function() return not FyrMM.SV.BorderPins end,},
 						[5] = { type = "checkbox", name = GetString(SI_MM_SETTING_BANK), tooltip = GetString(SI_MM_SETTING_BANK_TOOLTIP),
 							getFunc = function() return FyrMM.SV.BorderPinsBank end,
@@ -2437,33 +2437,33 @@ FyrMM.Panel = {
 			controls = {
 						[1] = { type = "slider", name = GetString(SI_MM_SETTING_POSITIONREFRESH), tooltip = GetString(SI_MM_SETTING_POSITIONREFRESH_TOOLTIP),
 								min = 10, max = 250, step = 1,
-								getFunc = function() return MM_GetMapRefreshRate() end,
-								setFunc = function(value) MM_SetMapRefreshRate(value) end,
+								getFunc = function() return FyrMM.GetMapRefreshRate() end,
+								setFunc = function(value) FyrMM.SetMapRefreshRate(value) end,
 								width = "half",	default = 10, },
 						[2] = { type = "slider", name = GetString(SI_MM_SETTING_PINREFRESH), tooltip = GetString(SI_MM_SETTING_PINREFRESH_TOOLTIP),
 								min = 100, max = 2000, step = 1,
-								getFunc = function() return MM_GetPinRefreshRate() end,
-								setFunc = function(value) MM_SetPinRefreshRate(value) end,
+								getFunc = function() return FyrMM.GetPinRefreshRate() end,
+								setFunc = function(value) FyrMM.SetPinRefreshRate(value) end,
 								width = "half",	default = 100, },
 --						[3] = { type = "slider", name = GetString(SI_MM_SETTING_TEXTUREREFRESH), tooltip = GetString(SI_MM_SETTING_TEXTUREREFRESH_TOOLTIP),
 --								min = 300, max = 5000, step = 1,
---								getFunc = function() return MM_GetViewRefreshRate() end,
---								setFunc = function(value) MM_SetViewRefreshRate(value) end,
+--								getFunc = function() return FyrMM.GetViewRefreshRate() end,
+--								setFunc = function(value) FyrMM.SetViewRefreshRate(value) end,
 --								width = "half",	default = 2500,	},
 						-- [3] = { type = "slider", name = GetString(SI_MM_SETTING_ZONEREFRESH), tooltip = GetString(SI_MM_SETTING_ZONEREFRESH_TOOLTIP),
 								-- min = 25, max = 600, step = 1,
-								-- getFunc = function() return MM_GetZoneRefreshRate() end,
-								-- setFunc = function(value) MM_SetZoneRefreshRate(value) end,
+								-- getFunc = function() return FyrMM.GetZoneRefreshRate() end,
+								-- setFunc = function(value) FyrMM.SetZoneRefreshRate(value) end,
 								-- width = "half",	default = 100, },
 						-- [4] = { type = "slider", name = GetString(SI_MM_SETTING_AVAREFRESH), tooltip = GetString(SI_MM_SETTING_AVA_REFRESH_TOOLTIP),
 								-- min = 900, max = 8000, step = 1,
-								-- getFunc = function() return MM_GetKeepNetworkRefreshRate() end,
-								-- setFunc = function(value) MM_SetKeepNetworkRefreshRate(value) end,
+								-- getFunc = function() return FyrMM.GetKeepNetworkRefreshRate() end,
+								-- setFunc = function(value) FyrMM.SetKeepNetworkRefreshRate(value) end,
 								-- width = "half",	default = 2000, },
 --						[5] = { type = "slider", name = GetString(SI_MM_SETTING_SCROLLSTEPPING), tooltip = GetString(SI_MM_SETTING_SCROLLSTEPPING_TOOLTIP),
 --								min = 0.1, max = 5, step = 0.1,
---								getFunc = function() return MM_GetMapStepping() end,
---								setFunc = function(value) MM_SetMapStepping(value) end,
+--								getFunc = function() return FyrMM.GetMapStepping() end,
+--								setFunc = function(value) FyrMM.SetMapStepping(value) end,
 --								width = "half",	default = 2, },
 						[3] = { type = "slider", name = GetString(SI_MM_SETTING_CHUNKDELAY), tooltip = GetString(SI_MM_SETTING_CHUNKDELAY_TOOLTIP),
 								min = 10, max = 150, step = 1,
@@ -2483,8 +2483,8 @@ FyrMM.Panel = {
 	}
 end
 
-function MM_ResetToDefaults() -- Hardcoded reset
-	MM_SetLockResizing(false)
+function FyrMM.ResetToDefaults() -- Hardcoded reset
+	FyrMM.SetLockResizing(false)
 	FyrMM.SV.HideZoneLabel = false
 	FyrMM.SV.HideZoomLevel = false
 	FyrMM.SV.ShowBorder = true
@@ -2494,8 +2494,8 @@ function MM_ResetToDefaults() -- Hardcoded reset
 	--Fyr_MM:SetAnchor(TOPLEFT, pos.anchorTo, TOPLEFT, 0, 0)
 	FyrMM.SV.MapHeight = 280
 	FyrMM.SV.MapWidth = 280
-	MM_SetMapHeight(280)
-	MM_SetMapWidth(280)
+	FyrMM.SetMapHeight(280)
+	FyrMM.SetMapWidth(280)
 	Fyr_MM_Border:SetWidth(288)
 	Fyr_MM_Border:SetHeight(288)
 	FyrMM.SV.MapAlpha = 100
@@ -2505,16 +2505,16 @@ function MM_ResetToDefaults() -- Hardcoded reset
 	FyrMM.SV.ShowPosition = false
 	FyrMM.SV.HidePvPPins = false
 	FyrMM.SV.MouseWheel = true
-	MM_SetMapRefreshRate(40)
-	MM_SetPinRefreshRate(100)
-	MM_SetViewRefreshRate(1200)
+	FyrMM.SetMapRefreshRate(40)
+	FyrMM.SetPinRefreshRate(100)
+	FyrMM.SetViewRefreshRate(1200)
 	FyrMM.SV.hideCompass = false
-	MM_SetHideCompass(false)
+	FyrMM.SetHideCompass(false)
 	FyrMM.SV.ShowCompassInAvAZoneOnly = false
-	MM_SetShowCompassInAvAZoneOnly(false)
-	MM_SetMiniCompassOption(false)
-	MM_SetMiniCompassLocation("Top")
-	MM_SetNoBossBar(false)
+	FyrMM.SetShowCompassInAvAZoneOnly(false)
+	FyrMM.SetMiniCompassOption(false)
+	FyrMM.SetMiniCompassLocation("Top")
+	FyrMM.SetNoBossBar(false)
 	FyrMM.SV.ShowClock = false
 	FyrMM.SV.InCombatState = true
 	FyrMM.SV.FastTravelEnabled = false
@@ -2522,17 +2522,17 @@ function MM_ResetToDefaults() -- Hardcoded reset
 	FyrMM.SV.LeaderPinSize = 32
 	FyrMM.SV.MemberPin = "Default"
 	FyrMM.SV.MemberPinSize = 32
-	MM_SetLeaderPinColor(1, 1, 1, 1)
-	MM_SetLeaderDeadPinColor(1, 1, 1, 1)
-	MM_SetMemberPinColor(1, 1, 1, 1)
-	MM_SetMemberDeadPinColor(1, 1, 1, 1)
+	FyrMM.SetLeaderPinColor(1, 1, 1, 1)
+	FyrMM.SetLeaderDeadPinColor(1, 1, 1, 1)
+	FyrMM.SetMemberPinColor(1, 1, 1, 1)
+	FyrMM.SetMemberDeadPinColor(1, 1, 1, 1)
 	FyrMM.SV.MemberRolesColor = false
-	MM_SetDpsPinColor(1, 1, 1, 1)
-	MM_SetDpsDeadPinColor(1, 1, 1, 1)
-	MM_SetHealPinColor(1, 1, 1, 1)
-	MM_SetHealDeadPinColor(1, 1, 1, 1)
-	MM_SetTankPinColor(1, 1, 1, 1)
-	MM_SetTankDeadPinColor(1, 1, 1, 1)
+	FyrMM.SetDpsPinColor(1, 1, 1, 1)
+	FyrMM.SetDpsDeadPinColor(1, 1, 1, 1)
+	FyrMM.SetHealPinColor(1, 1, 1, 1)
+	FyrMM.SetHealDeadPinColor(1, 1, 1, 1)
+	FyrMM.SetTankPinColor(1, 1, 1, 1)
+	FyrMM.SetTankDeadPinColor(1, 1, 1, 1)
 	FyrMM.SV.ZoomTable = {}
 	FyrMM.SV.MapStepping = 2
 	FYRMM_ZOOM_INCREMENT_AMOUNT = 1
@@ -2541,21 +2541,21 @@ function MM_ResetToDefaults() -- Hardcoded reset
 	FyrMM.SV.InHouseAutoHide = false
 	FyrMM.SV.AfterCombatUnhideDelay = 5
 	FyrMM.SV.UseOriginalAPI = true
-	MM_SetShowUnexploredPins(true)
-	MM_SetUndiscoveredPOIPinColor(.7,.7,.3,.6)
-	MM_SetPositionColor(0.996078431372549, 0.92, 0.3137254901960784, 1)
+	FyrMM.SetShowUnexploredPins(true)
+	FyrMM.SetUndiscoveredPOIPinColor(.7,.7,.3,.6)
+	FyrMM.SetPositionColor(0.996078431372549, 0.92, 0.3137254901960784, 1)
 	FyrMM.SV.RotateMap = false
-	MM_SetWheelMap(false)
+	FyrMM.SetWheelMap(false)
 	FyrMM.SV.BorderPins = false
 	FyrMM.SV.BorderPinsWaypoint = false
-	MM_SetCoordinatesLocation("Top")
+	FyrMM.SetCoordinatesLocation("Top")
 	FyrMM.SV.StartupInfo = false
 	FyrMM.SV.noEyeFK = false
 	FyrMM.SV.ZoneNameContents = "Classic (Map only)"
 	FyrMM.SV.ForceAreaOnlyInCyro = false
 end
 
-function MM_LoadSavedVars()	
+function FyrMM.LoadSavedVars()	
 	if FyrMM.SV.position ~= nil then
 		local pos = {}
 		pos.anchorTo = GetControl(pos.anchorTo)
@@ -2563,97 +2563,97 @@ function MM_LoadSavedVars()
 		Fyr_MM_Bg:SetAnchorFill(Fyr_MM)
 	end
 	if FyrMM.SV.ZoneList ~= nil then FyrMM.SV.ZoneList = nil end
-	if FyrMM.SV.MapHeight ~= nil then MM_SetMapHeight(FyrMM.SV.MapHeight) end
-	if FyrMM.SV.MapWidth ~= nil then MM_SetMapWidth(FyrMM.SV.MapWidth) end
-	if FyrMM.SV.MapAlpha ~= nil then MM_SetMapAlpha(FyrMM.SV.MapAlpha) end
-	if FyrMM.SV.PinScale ~= nil then MM_SetPinScale(FyrMM.SV.PinScale) end
-	if FyrMM.SV.ShowBorder ~= nil then MM_SetShowBorder(FyrMM.SV.ShowBorder) end
-	if FyrMM.SV.Heading ~= nil then MM_SetHeading(FyrMM.SV.Heading) end
-	if FyrMM.SV.MapHeading ~= nil then MM_SetMapHeading(FyrMM.SV.MapHeading) end
-	--if FyrMM.SV.ClampedToScreen ~= nil then MM_SetClampedToScreen(FyrMM.SV.ClampedToScreen) end
-	if FyrMM.SV.hideCompass ~= nil then MM_SetHideCompass(FyrMM.SV.hideCompass) end
-	if FyrMM.SV.ShowCompassInAvAZoneOnly ~= nil then MM_SetShowCompassInAvAZoneOnly(FyrMM.SV.ShowCompassInAvAZoneOnly) end
-	if FyrMM.SV.miniCompassOption ~= nil then MM_SetMiniCompassOption(FyrMM.SV.miniCompassOption) end
-	if FyrMM.SV.miniCompassLocation ~= nil then MM_SetMiniCompassLocation(FyrMM.SV.miniCompassLocation) end
-	if FyrMM.SV.miniCompassNoBossBar ~= nil then MM_SetNoBossBar(FyrMM.SV.miniCompassNoBossBar) end 
-	if FyrMM.SV.ShowPosition ~= nil then MM_SetShowPosition(FyrMM.SV.ShowPosition) end
-	if FyrMM.SV.PositionBackground ~= nil then MM_SetPositionBackground(FyrMM.SV.PositionBackground) end
-	if FyrMM.SV.PositionColor ~= nil then MM_SetPositionColor(FyrMM.SV.PositionColor.r, FyrMM.SV.PositionColor.g, FyrMM.SV.PositionColor.b, FyrMM.SV.PositionColor.a) end
-	if FyrMM.SV.SpeedColor ~= nil then MM_SetSpeedColor(FyrMM.SV.SpeedColor.r, FyrMM.SV.SpeedColor.g, FyrMM.SV.SpeedColor.b, FyrMM.SV.SpeedColor.a) end
-	if FyrMM.SV.PinTooltips ~= nil then MM_SetPinTooltips(FyrMM.SV.PinTooltips) end
-	if FyrMM.SV.FastTravelEnabled ~= nil then MM_SetFastTravelEnabled(FyrMM.SV.FastTravelEnabled) end
-	if FyrMM.SV.HidePvPPins ~= nil then MM_SetHidePvPPins(FyrMM.SV.HidePvPPins) end
-	if FyrMM.SV.MouseWheel ~= nil then MM_SetMouseWheel(FyrMM.SV.MouseWheel) end
-	if FyrMM.SV.WheelTexture ~= nil then MM_SetWheelTexture(FyrMM.SV.WheelTexture) end
-	if FyrMM.SV.MapRefreshRate ~= nil then MM_SetMapRefreshRate(FyrMM.SV.MapRefreshRate) end
-	if FyrMM.SV.PinRefreshRate ~= nil then MM_SetPinRefreshRate(FyrMM.SV.PinRefreshRate) end
-	if FyrMM.SV.ViewRefreshRate ~= nil then MM_SetViewRefreshRate(FyrMM.SV.ViewRefreshRate) end
-	if FyrMM.SV.HideZoneLabel ~= nil then MM_SetHideZoneLabel(FyrMM.SV.HideZoneLabel) end
-	if FyrMM.SV.ShowZoneBackground ~= nil then MM_SetShowZoneBackground(FyrMM.SV.ShowZoneBackground) end
-	if FyrMM.SV.ZoneFrameLocationOption ~= nil then MM_SetZoneFrameLocationOption(FyrMM.SV.ZoneFrameLocationOption) end
-	if FyrMM.SV.SpeedLocationOption ~= nil then MM_SetSpeedLocationOption(FyrMM.SV.SpeedLocationOption) end
-	if FyrMM.SV.ZoneFrameAnchor ~= nil then MM_SetZoneFrameAnchor(FyrMM.SV.ZoneFrameAnchor) end
-	if FyrMM.SV.SpeedAnchor ~= nil then MM_SetSpeedAnchor(FyrMM.SV.SpeedAnchor) end
-	if FyrMM.SV.ZoneFontHeight ~= nil then MM_SetZoneFont() end
-	if FyrMM.SV.ZoneFont ~= nil then MM_SetZoneFont() end
-	if FyrMM.SV.ZoneFontStyle ~= nil then MM_SetZoneFont() end
-	if FyrMM.SV.PositionFont ~= nil then MM_SetPositionFont() end
-	if FyrMM.SV.PositionHeight ~= nil then MM_SetPositionFont() end
-	if FyrMM.SV.PositionFontStyle ~= nil then MM_SetPositionFont() end
-	if FyrMM.SV.SpeedFont ~= nil then MM_SetSpeedFont() end
-	if FyrMM.SV.SpeedHeight ~= nil then MM_SetSpeedFont() end
-	if FyrMM.SV.SpeedFontStyle ~= nil then MM_SetSpeedFont() end
-	if FyrMM.SV.ZoneNameColor ~= nil then MM_SetZoneNameColor(FyrMM.SV.ZoneNameColor.r, FyrMM.SV.ZoneNameColor.g, FyrMM.SV.ZoneNameColor.b, FyrMM.SV.ZoneNameColor.a) end
-	if FyrMM.SV.HideZoomLevel ~= nil then MM_SetHideZoomLevel(FyrMM.SV.HideZoomLevel) end
-	if FyrMM.SV.ShowClock ~= nil then MM_SetShowClock(FyrMM.SV.ShowClock) end
-	if FyrMM.SV.LeaderPin ~= nil then MM_SetLeaderPin(FyrMM.SV.LeaderPin) end
-	if FyrMM.SV.LeaderPinSize ~= nil then MM_SetLeaderPinSize(FyrMM.SV.LeaderPinSize) end
-	if FyrMM.SV.LeaderPinColor ~= nil then MM_SetLeaderPinColor(FyrMM.SV.LeaderPinColor.r, FyrMM.SV.LeaderPinColor.g, FyrMM.SV.LeaderPinColor.b, FyrMM.SV.LeaderPinColor.a) end
-	if FyrMM.SV.LeaderDeadPinColor ~= nil then MM_SetLeaderDeadPinColor(FyrMM.SV.LeaderDeadPinColor.r, FyrMM.SV.LeaderDeadPinColor.g, FyrMM.SV.LeaderDeadPinColor.b, FyrMM.SV.LeaderDeadPinColor.a) end
-	if FyrMM.SV.MemberPin ~= nil then MM_SetMemberPin(FyrMM.SV.MemberPin) end
-	if FyrMM.SV.MemberPinSize ~= nil then MM_SetMemberPinSize(FyrMM.SV.MemberPinSize) end
-	if FyrMM.SV.MemberPinColor ~= nil then MM_SetMemberPinColor(FyrMM.SV.MemberPinColor.r, FyrMM.SV.MemberPinColor.g, FyrMM.SV.MemberPinColor.b, FyrMM.SV.MemberPinColor.a) end
-	if FyrMM.SV.MemberDeadPinColor ~= nil then MM_SetMemberDeadPinColor(FyrMM.SV.MemberDeadPinColor.r, FyrMM.SV.MemberDeadPinColor.g, FyrMM.SV.MemberDeadPinColor.b, FyrMM.SV.MemberDeadPinColor.a) end
+	if FyrMM.SV.MapHeight ~= nil then FyrMM.SetMapHeight(FyrMM.SV.MapHeight) end
+	if FyrMM.SV.MapWidth ~= nil then FyrMM.SetMapWidth(FyrMM.SV.MapWidth) end
+	if FyrMM.SV.MapAlpha ~= nil then FyrMM.SetMapAlpha(FyrMM.SV.MapAlpha) end
+	if FyrMM.SV.PinScale ~= nil then FyrMM.SetPinScale(FyrMM.SV.PinScale) end
+	if FyrMM.SV.ShowBorder ~= nil then FyrMM.SetShowBorder(FyrMM.SV.ShowBorder) end
+	if FyrMM.SV.Heading ~= nil then FyrMM.SetHeading(FyrMM.SV.Heading) end
+	if FyrMM.SV.MapHeading ~= nil then FyrMM.SetMapHeading(FyrMM.SV.MapHeading) end
+	--if FyrMM.SV.ClampedToScreen ~= nil then FyrMM.SetClampedToScreen(FyrMM.SV.ClampedToScreen) end
+	if FyrMM.SV.hideCompass ~= nil then FyrMM.SetHideCompass(FyrMM.SV.hideCompass) end
+	if FyrMM.SV.ShowCompassInAvAZoneOnly ~= nil then FyrMM.SetShowCompassInAvAZoneOnly(FyrMM.SV.ShowCompassInAvAZoneOnly) end
+	if FyrMM.SV.miniCompassOption ~= nil then FyrMM.SetMiniCompassOption(FyrMM.SV.miniCompassOption) end
+	if FyrMM.SV.miniCompassLocation ~= nil then FyrMM.SetMiniCompassLocation(FyrMM.SV.miniCompassLocation) end
+	if FyrMM.SV.miniCompassNoBossBar ~= nil then FyrMM.SetNoBossBar(FyrMM.SV.miniCompassNoBossBar) end 
+	if FyrMM.SV.ShowPosition ~= nil then FyrMM.SetShowPosition(FyrMM.SV.ShowPosition) end
+	if FyrMM.SV.PositionBackground ~= nil then FyrMM.SetPositionBackground(FyrMM.SV.PositionBackground) end
+	if FyrMM.SV.PositionColor ~= nil then FyrMM.SetPositionColor(FyrMM.SV.PositionColor.r, FyrMM.SV.PositionColor.g, FyrMM.SV.PositionColor.b, FyrMM.SV.PositionColor.a) end
+	if FyrMM.SV.SpeedColor ~= nil then FyrMM.SetSpeedColor(FyrMM.SV.SpeedColor.r, FyrMM.SV.SpeedColor.g, FyrMM.SV.SpeedColor.b, FyrMM.SV.SpeedColor.a) end
+	if FyrMM.SV.PinTooltips ~= nil then FyrMM.SetPinTooltips(FyrMM.SV.PinTooltips) end
+	if FyrMM.SV.FastTravelEnabled ~= nil then FyrMM.SetFastTravelEnabled(FyrMM.SV.FastTravelEnabled) end
+	if FyrMM.SV.HidePvPPins ~= nil then FyrMM.SetHidePvPPins(FyrMM.SV.HidePvPPins) end
+	if FyrMM.SV.MouseWheel ~= nil then FyrMM.SetMouseWheel(FyrMM.SV.MouseWheel) end
+	if FyrMM.SV.WheelTexture ~= nil then FyrMM.SetWheelTexture(FyrMM.SV.WheelTexture) end
+	if FyrMM.SV.MapRefreshRate ~= nil then FyrMM.SetMapRefreshRate(FyrMM.SV.MapRefreshRate) end
+	if FyrMM.SV.PinRefreshRate ~= nil then FyrMM.SetPinRefreshRate(FyrMM.SV.PinRefreshRate) end
+	if FyrMM.SV.ViewRefreshRate ~= nil then FyrMM.SetViewRefreshRate(FyrMM.SV.ViewRefreshRate) end
+	if FyrMM.SV.HideZoneLabel ~= nil then FyrMM.SetHideZoneLabel(FyrMM.SV.HideZoneLabel) end
+	if FyrMM.SV.ShowZoneBackground ~= nil then FyrMM.SetShowZoneBackground(FyrMM.SV.ShowZoneBackground) end
+	if FyrMM.SV.ZoneFrameLocationOption ~= nil then FyrMM.SetZoneFrameLocationOption(FyrMM.SV.ZoneFrameLocationOption) end
+	if FyrMM.SV.SpeedLocationOption ~= nil then FyrMM.SetSpeedLocationOption(FyrMM.SV.SpeedLocationOption) end
+	if FyrMM.SV.ZoneFrameAnchor ~= nil then FyrMM.SetZoneFrameAnchor(FyrMM.SV.ZoneFrameAnchor) end
+	if FyrMM.SV.SpeedAnchor ~= nil then FyrMM.SetSpeedAnchor(FyrMM.SV.SpeedAnchor) end
+	if FyrMM.SV.ZoneFontHeight ~= nil then FyrMM.SetZoneFont() end
+	if FyrMM.SV.ZoneFont ~= nil then FyrMM.SetZoneFont() end
+	if FyrMM.SV.ZoneFontStyle ~= nil then FyrMM.SetZoneFont() end
+	if FyrMM.SV.PositionFont ~= nil then FyrMM.SetPositionFont() end
+	if FyrMM.SV.PositionHeight ~= nil then FyrMM.SetPositionFont() end
+	if FyrMM.SV.PositionFontStyle ~= nil then FyrMM.SetPositionFont() end
+	if FyrMM.SV.SpeedFont ~= nil then FyrMM.SetSpeedFont() end
+	if FyrMM.SV.SpeedHeight ~= nil then FyrMM.SetSpeedFont() end
+	if FyrMM.SV.SpeedFontStyle ~= nil then FyrMM.SetSpeedFont() end
+	if FyrMM.SV.ZoneNameColor ~= nil then FyrMM.SetZoneNameColor(FyrMM.SV.ZoneNameColor.r, FyrMM.SV.ZoneNameColor.g, FyrMM.SV.ZoneNameColor.b, FyrMM.SV.ZoneNameColor.a) end
+	if FyrMM.SV.HideZoomLevel ~= nil then FyrMM.SetHideZoomLevel(FyrMM.SV.HideZoomLevel) end
+	if FyrMM.SV.ShowClock ~= nil then FyrMM.SetShowClock(FyrMM.SV.ShowClock) end
+	if FyrMM.SV.LeaderPin ~= nil then FyrMM.SetLeaderPin(FyrMM.SV.LeaderPin) end
+	if FyrMM.SV.LeaderPinSize ~= nil then FyrMM.SetLeaderPinSize(FyrMM.SV.LeaderPinSize) end
+	if FyrMM.SV.LeaderPinColor ~= nil then FyrMM.SetLeaderPinColor(FyrMM.SV.LeaderPinColor.r, FyrMM.SV.LeaderPinColor.g, FyrMM.SV.LeaderPinColor.b, FyrMM.SV.LeaderPinColor.a) end
+	if FyrMM.SV.LeaderDeadPinColor ~= nil then FyrMM.SetLeaderDeadPinColor(FyrMM.SV.LeaderDeadPinColor.r, FyrMM.SV.LeaderDeadPinColor.g, FyrMM.SV.LeaderDeadPinColor.b, FyrMM.SV.LeaderDeadPinColor.a) end
+	if FyrMM.SV.MemberPin ~= nil then FyrMM.SetMemberPin(FyrMM.SV.MemberPin) end
+	if FyrMM.SV.MemberPinSize ~= nil then FyrMM.SetMemberPinSize(FyrMM.SV.MemberPinSize) end
+	if FyrMM.SV.MemberPinColor ~= nil then FyrMM.SetMemberPinColor(FyrMM.SV.MemberPinColor.r, FyrMM.SV.MemberPinColor.g, FyrMM.SV.MemberPinColor.b, FyrMM.SV.MemberPinColor.a) end
+	if FyrMM.SV.MemberDeadPinColor ~= nil then FyrMM.SetMemberDeadPinColor(FyrMM.SV.MemberDeadPinColor.r, FyrMM.SV.MemberDeadPinColor.g, FyrMM.SV.MemberDeadPinColor.b, FyrMM.SV.MemberDeadPinColor.a) end
 	
-	if FyrMM.SV.MemberRolesDpsColor ~= nil then MM_SetDpsPinColor(FyrMM.SV.MemberRolesDpsColor.r, FyrMM.SV.MemberRolesDpsColor.g, FyrMM.SV.MemberRolesDpsColor.b, FyrMM.SV.MemberRolesDpsColor.a) end
-	if FyrMM.SV.MemberRolesDeadDpsColor ~= nil then MM_SetDpsDeadPinColor(FyrMM.SV.MemberRolesDeadDpsColor.r, FyrMM.SV.MemberRolesDeadDpsColor.g, FyrMM.SV.MemberRolesDeadDpsColor.b, FyrMM.SV.MemberRolesDeadDpsColor.a) end
+	if FyrMM.SV.MemberRolesDpsColor ~= nil then FyrMM.SetDpsPinColor(FyrMM.SV.MemberRolesDpsColor.r, FyrMM.SV.MemberRolesDpsColor.g, FyrMM.SV.MemberRolesDpsColor.b, FyrMM.SV.MemberRolesDpsColor.a) end
+	if FyrMM.SV.MemberRolesDeadDpsColor ~= nil then FyrMM.SetDpsDeadPinColor(FyrMM.SV.MemberRolesDeadDpsColor.r, FyrMM.SV.MemberRolesDeadDpsColor.g, FyrMM.SV.MemberRolesDeadDpsColor.b, FyrMM.SV.MemberRolesDeadDpsColor.a) end
 
-	if FyrMM.SV.MemberRolesHealColor ~= nil then MM_SetHealPinColor(FyrMM.SV.MemberRolesHealColor.r, FyrMM.SV.MemberRolesHealColor.g, FyrMM.SV.MemberRolesHealColor.b, FyrMM.SV.MemberRolesHealColor.a) end
-	if FyrMM.SV.MemberRolesDeadHealColor ~= nil then MM_SetHealDeadPinColor(FyrMM.SV.MemberRolesDeadHealColor.r, FyrMM.SV.MemberRolesDeadHealColor.g, FyrMM.SV.MemberRolesDeadHealColor.b, FyrMM.SV.MemberRolesDeadHealColor.a) end
+	if FyrMM.SV.MemberRolesHealColor ~= nil then FyrMM.SetHealPinColor(FyrMM.SV.MemberRolesHealColor.r, FyrMM.SV.MemberRolesHealColor.g, FyrMM.SV.MemberRolesHealColor.b, FyrMM.SV.MemberRolesHealColor.a) end
+	if FyrMM.SV.MemberRolesDeadHealColor ~= nil then FyrMM.SetHealDeadPinColor(FyrMM.SV.MemberRolesDeadHealColor.r, FyrMM.SV.MemberRolesDeadHealColor.g, FyrMM.SV.MemberRolesDeadHealColor.b, FyrMM.SV.MemberRolesDeadHealColor.a) end
 
-	if FyrMM.SV.MemberRolesTankColor ~= nil then MM_SetTankPinColor(FyrMM.SV.MemberRolesTankColor.r, FyrMM.SV.MemberRolesTankColor.g, FyrMM.SV.MemberRolesTankColor.b, FyrMM.SV.MemberRolesTankColor.a) end
-	if FyrMM.SV.MemberRolesDeadTankColor ~= nil then MM_SetTankDeadPinColor(FyrMM.SV.MemberRolesDeadTankColor.r, FyrMM.SV.MemberRolesDeadTankColor.g, FyrMM.SV.MemberRolesDeadTankColor.b, FyrMM.SV.MemberRolesDeadTankColor.a) end	
+	if FyrMM.SV.MemberRolesTankColor ~= nil then FyrMM.SetTankPinColor(FyrMM.SV.MemberRolesTankColor.r, FyrMM.SV.MemberRolesTankColor.g, FyrMM.SV.MemberRolesTankColor.b, FyrMM.SV.MemberRolesTankColor.a) end
+	if FyrMM.SV.MemberRolesDeadTankColor ~= nil then FyrMM.SetTankDeadPinColor(FyrMM.SV.MemberRolesDeadTankColor.r, FyrMM.SV.MemberRolesDeadTankColor.g, FyrMM.SV.MemberRolesDeadTankColor.b, FyrMM.SV.MemberRolesDeadTankColor.a) end	
 	
 	
 	
-	if FyrMM.SV.MapStepping ~=nil then MM_SetMapStepping(FyrMM.SV.MapStepping) end
+	if FyrMM.SV.MapStepping ~=nil then FyrMM.SetMapStepping(FyrMM.SV.MapStepping) end
 	if FyrMM.SV.ZoomIncrement ~=nil then FYRMM_ZOOM_INCREMENT_AMOUNT = tonumber(FyrMM.SV.ZoomIncrement) FyrMM.SV.ZoomIncrement = FYRMM_ZOOM_INCREMENT_AMOUNT end
 	if FyrMM.SV.DefaultZoomLevel ~= nil then FYRMM_DEFAULT_ZOOM_LEVEL = tonumber(FyrMM.SV.DefaultZoomLevel) FyrMM.SV.DefaultZoomLevel = FYRMM_DEFAULT_ZOOM_LEVEL end
-	if FyrMM.SV.InCombatAutoHide ~=nil then MM_SetInCombatAutoHide(FyrMM.SV.InCombatAutoHide) end
-	if FyrMM.SV.InHouseAutoHide ~=nil then MM_SetInHouseAutoHide(FyrMM.SV.InHouseAutoHide) end	
-	if FyrMM.SV.AfterCombatUnhideDelay ~=nil then MM_SetAfterCombatUnhideDelay(FyrMM.SV.AfterCombatUnhideDelay) end
-	if FyrMM.SV.LockResizing ~=nil then MM_SetLockResizing(FyrMM.SV.LockResizing) end
-	if FyrMM.SV.UseOriginalAPI ~= nil then MM_SetUseOriginalAPI(FyrMM.SV.UseOriginalAPI) end
-	if FyrMM.SV.ShowUnexploredPins ~= nil then MM_SetShowUnexploredPins(FyrMM.SV.ShowUnexploredPins) end
-	if FyrMM.SV.RotateMap ~= nil then MM_SetRotateMap(FyrMM.SV.RotateMap) end
-	if FyrMM.SV.CardinalPoints ~= nil then MM_SetCardinalPoints(FyrMM.SV.CardinalPoints) end
-	if FyrMM.SV.WheelMap ~= nil then MM_SetWheelMap(FyrMM.SV.WheelMap) end
-	if FyrMM.SV.BorderPins ~= nil then MM_SetBorderPins(FyrMM.SV.BorderPins) end
-	if FyrMM.SV.BorderPinsWaypoint ~= nil then MM_SetBorderPinsWaypoint(FyrMM.SV.BorderPinsWaypoint) end
-	if FyrMM.SV.CoordinatesLocation ~= nil then MM_SetCoordinatesLocation(FyrMM.SV.CoordinatesLocation) end
-	if FyrMM.SV.CoordinatesAnchor ~= nil then MM_SetCoordinatesAnchor(FyrMM.SV.CoordinatesAnchor) end
-	if FyrMM.SV.PPStyle ~= nil then MM_SetPPStyle(FyrMM.SV.PPStyle) end
-	if FyrMM.SV.PPTextures ~= nil then MM_SetPPTextures(FyrMM.SV.PPTextures) end
+	if FyrMM.SV.InCombatAutoHide ~=nil then FyrMM.SetInCombatAutoHide(FyrMM.SV.InCombatAutoHide) end
+	if FyrMM.SV.InHouseAutoHide ~=nil then FyrMM.SetInHouseAutoHide(FyrMM.SV.InHouseAutoHide) end	
+	if FyrMM.SV.AfterCombatUnhideDelay ~=nil then FyrMM.SetAfterCombatUnhideDelay(FyrMM.SV.AfterCombatUnhideDelay) end
+	if FyrMM.SV.LockResizing ~=nil then FyrMM.SetLockResizing(FyrMM.SV.LockResizing) end
+	if FyrMM.SV.UseOriginalAPI ~= nil then FyrMM.SetUseOriginalAPI(FyrMM.SV.UseOriginalAPI) end
+	if FyrMM.SV.ShowUnexploredPins ~= nil then FyrMM.SetShowUnexploredPins(FyrMM.SV.ShowUnexploredPins) end
+	if FyrMM.SV.RotateMap ~= nil then FyrMM.SetRotateMap(FyrMM.SV.RotateMap) end
+	if FyrMM.SV.CardinalPoints ~= nil then FyrMM.SetCardinalPoints(FyrMM.SV.CardinalPoints) end
+	if FyrMM.SV.WheelMap ~= nil then FyrMM.SetWheelMap(FyrMM.SV.WheelMap) end
+	if FyrMM.SV.BorderPins ~= nil then FyrMM.SetBorderPins(FyrMM.SV.BorderPins) end
+	if FyrMM.SV.BorderPinsWaypoint ~= nil then FyrMM.SetBorderPinsWaypoint(FyrMM.SV.BorderPinsWaypoint) end
+	if FyrMM.SV.CoordinatesLocation ~= nil then FyrMM.SetCoordinatesLocation(FyrMM.SV.CoordinatesLocation) end
+	if FyrMM.SV.CoordinatesAnchor ~= nil then FyrMM.SetCoordinatesAnchor(FyrMM.SV.CoordinatesAnchor) end
+	if FyrMM.SV.PPStyle ~= nil then FyrMM.SetPPStyle(FyrMM.SV.PPStyle) end
+	if FyrMM.SV.PPTextures ~= nil then FyrMM.SetPPTextures(FyrMM.SV.PPTextures) end
 	if FyrMM.SV.MenuDisabled ~= nil then Fyr_MM_Menu:SetHidden(FyrMM.SV.MenuDisabled) end
-	if FyrMM.SV.MenuTexture ~= nil then MM_SetMenuTexture(FyrMM.SV.MenuTexture) end
+	if FyrMM.SV.MenuTexture ~= nil then FyrMM.SetMenuTexture(FyrMM.SV.MenuTexture) end
 	if FyrMM.SV.ShowSpeed ~= nil then Fyr_MM_Speed:SetHidden(not FyrMM.SV.ShowSpeed) end
-	if FyrMM.SV.MapSettings ~= nil then MM_Upgrade_MapList() end -- Upgrade from version earlier to v2.15
+	if FyrMM.SV.MapSettings ~= nil then FyrMM.Upgrade_MapList() end -- Upgrade from version earlier to v2.15
 	if FyrMM.SV.DisableSubzones ~= nil then FyrMM.DisableSubzones = FyrMM.SV.DisableSubzones end
-	if FyrMM.SV.UndiscoveredPOIPinColor ~= nil then MM_SetUndiscoveredPOIPinColor(FyrMM.SV.UndiscoveredPOIPinColor.r, FyrMM.SV.UndiscoveredPOIPinColor.g, FyrMM.SV.UndiscoveredPOIPinColor.b, FyrMM.SV.UndiscoveredPOIPinColor.a) end
+	if FyrMM.SV.UndiscoveredPOIPinColor ~= nil then FyrMM.SetUndiscoveredPOIPinColor(FyrMM.SV.UndiscoveredPOIPinColor.r, FyrMM.SV.UndiscoveredPOIPinColor.g, FyrMM.SV.UndiscoveredPOIPinColor.b, FyrMM.SV.UndiscoveredPOIPinColor.a) end
 	if FyrMM.SV.TimeFormat ~= nil then FyrMM.TimeFormat = FyrMM.SV.TimeFormat end
 end
 
-function MM_RefreshPanel()
+function FyrMM.RefreshPanel()
  	 if FyrMM.AreFyrmmSettingsShowing then FyrMM.LAM:OpenToPanel(FyrMM.CPL) end -- If Settings are open, have to refresh them
    FyrMM.HideCheck()
 end
@@ -2670,8 +2670,8 @@ function FyrMM_CommandHandler(text)
 		d("/fyrmm debug - "..GetString(SI_MM_STRING_COMMANDHELP9))
 		d("/fyrmmset - "..GetString(SI_MM_STRING_COMMANDHELP10))
 	elseif text == "reset" or text == "res" then
-		MM_ResetToDefaults()
-		MM_RefreshPanel()
+		FyrMM.ResetToDefaults()
+		FyrMM.RefreshPanel()
 		FyrMM.Reload()
 	elseif text == "hide" or text == "hid" then
 		FyrMM.Visible = false

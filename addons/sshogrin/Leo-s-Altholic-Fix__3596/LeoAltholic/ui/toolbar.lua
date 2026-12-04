@@ -105,16 +105,20 @@ end
 
 function LeoAltholic.ToolbarUI:OnWindowMoveStop()
     checkCenter()
-    LeoAltholic.ToolbarUI.SetPosition(LeoAltholicToolbar:GetLeft(), LeoAltholicToolbar:GetTop())
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicToolbar)
+    LeoAltholic.ToolbarUI.SetPosition(clampedLeft, clampedTop)
 end
 
 function LeoAltholic.ToolbarUI.RestorePosition()
     local position = LeoAltholic.ToolbarUI.GetPosition()
-    local left = position.left
-    local top = position.top
+    local left = position.left or 100
+    local top = position.top or 100
 
     LeoAltholicToolbar:ClearAnchors()
     LeoAltholicToolbar:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicToolbar)
+    LeoAltholic.ToolbarUI.SetPosition(clampedLeft, clampedTop)
+
     if LeoAltholic.ToolbarUI.IsEnabled() then
         LeoAltholicToolbar:SetHidden(false)
     else

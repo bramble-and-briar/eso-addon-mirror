@@ -86,10 +86,160 @@ end
 
 -- ---------------------------------------------------------------- campaign
 
----Join a campaign's queue through the game's own flow, or enter when its
----queue has already popped.
+-- What the game's own queue flow stops for before it queues.
+local STOP_NOT_UNLOCKED = "the Imperial City is not unlocked"
+local STOP_LOCKED = "locked to another alliance"
+local STOP_ABOUT_TO_LOCK = "about to lock the account to this alliance"
+
+---What the game's own queue flow would stop for before it queues: the
+---Imperial City not unlocked, a campaign locked to another alliance, or one
+---about to lock the account to this alliance.
+---@param data table The campaign browser's data for the campaign
+---@return string|nil stop
+local function GameFlowStop(data)
+    if data.isImperialCityCampaign then
+        local collectible = ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(GetImperialCityCollectibleId())
+        if not (collectible and collectible:IsUnlocked()) then
+            return STOP_NOT_UNLOCKED
+        end
+    end
+    if not ZO_CampaignBrowser_DoesPlayerMatchAllianceLock(data) then
+        return STOP_LOCKED
+    end
+    if ZO_CampaignBrowserDialogs_ShouldShowAllianceLockWarning(data) then
+        return STOP_ABOUT_TO_LOCK
+    end
+    return nil
+end
+
+---The game's reason it would refuse a group queue from this player now, as
+---its own solo or group prompt reads it; nil when it would take one.
+---@param expected integer GetExpectedGroupQueueResult
+---@return string|nil refusal
+local function GroupRefusal(expected)
+    if expected == QUEUE_FOR_CAMPAIGN_RESULT_SUCCESS then
+        return nil
+    end
+    local reason = GetString("SI_QUEUEFORCAMPAIGNRESPONSETYPE", expected)
+    return reason ~= "" and reason or "the game takes no group queue from you now"
+end
+
+---Send the queue request and say so on screen: the game's flow from the
+---step after its solo or group prompt, the call that prompt's own button makes.
+---@param data table The campaign browser's data for the campaign
+---@param grouped boolean
+---@param asGroup boolean
+---@param reason string|nil Why a player in a group can only queue alone
+local function SendQueue(data, grouped, asGroup, reason)
+    Log(string.format("campaign %d queue: as %s reason=%s", data.id, asGroup and "group" or "solo", tostring(reason)))
+    Alert(Utils.CampaignQueueMessage(data.name, grouped, asGroup, reason))
+    CAMPAIGN_BROWSER_MANAGER:ContinueQueueForCampaignFlow(data, ZO_CAMPAIGN_QUEUE_STEP_SELECT_QUEUE_TYPE,
+        asGroup and CAMPAIGN_QUEUE_TYPE_GROUP or CAMPAIGN_QUEUE_TYPE_INDIVIDUAL)
+end
+
+-- The solo or group prompt. The game has one of its own
+-- (GAMEPAD_CAMPAIGN_QUEUE_DIALOG), but registers it only when its campaign
+-- screen is first opened after the interface loads; asked for before that it
+-- shows nothing and says nothing. This one is the addon's own, in the game's
+-- words, so it is there from the first press.
+local QUEUE_DIALOG = "TRAVEL_WHEEL_CAMPAIGN_QUEUE"
+local queueDialogRegistered = false
+
+local function EnsureQueueDialog()
+    if queueDialogRegistered then
+        return
+    end
+    queueDialogRegistered = true
+    ---@param queueType integer
+    ---@param text string
+    local function Choice(queueType, text)
+        return {
+            template = "ZO_GamepadMenuEntryTemplate",
+            templateData = {
+                text = text,
+                setup = ZO_SharedGamepadEntry_OnSetup,
+                queueType = queueType,
+            },
+        }
+    end
+    ZO_Dialogs_RegisterCustomDialog(QUEUE_DIALOG, {
+        canQueue = true,
+        gamepadInfo = {
+            dialogType = GAMEPAD_DIALOGS.PARAMETRIC,
+            -- Asked for while one screen is closing, as from the settings'
+            -- Travel now, it opens once the next screen is up.
+            allowShowOnNextScene = true,
+        },
+        setup = function(dialog)
+            dialog:setupFunc()
+        end,
+        title = {
+            text = SI_CAMPAIGN_BROWSER_QUEUE_DIALOG_TITLE,
+        },
+        mainText = {
+            text = SI_CAMPAIGN_BROWSER_QUEUE_DIALOG_PROMPT,
+        },
+        parametricList = {
+            Choice(CAMPAIGN_QUEUE_TYPE_GROUP, GetString(SI_CAMPAIGN_BROWSER_QUEUE_GROUP)),
+            Choice(CAMPAIGN_QUEUE_TYPE_INDIVIDUAL, GetString(SI_CAMPAIGN_BROWSER_QUEUE_SOLO)),
+        },
+        buttons = {
+            {
+                keybind = "DIALOG_PRIMARY",
+                text = SI_GAMEPAD_SELECT_OPTION,
+                callback = function(dialog)
+                    local targetData = dialog.entryList:GetTargetData()
+                    if targetData then
+                        local GROUPED = true
+                        SendQueue(dialog.data.campaignData, GROUPED, targetData.queueType == CAMPAIGN_QUEUE_TYPE_GROUP, nil)
+                    end
+                end,
+            },
+            {
+                keybind = "DIALOG_NEGATIVE",
+                text = SI_DIALOG_CANCEL,
+            },
+        },
+    })
+end
+
+---Ask solo or group, and say so on screen when the prompt is not up at once.
+---@param data table The campaign browser's data for the campaign
+---@return boolean asked The prompt is up or on its way
+local function AskSoloOrGroup(data)
+    EnsureQueueDialog()
+    local scene = SCENE_MANAGER:GetCurrentScene()
+    local sceneShowing = scene ~= nil and scene:IsShowing()
+    local nextScene = SCENE_MANAGER:GetNextScene() ~= nil
+    local otherPrompt = ZO_Dialogs_IsShowingDialog()
+    ZO_Dialogs_ShowGamepadDialog(QUEUE_DIALOG, { campaignData = data },
+        { mainTextParams = { GetString("SI_CAMPAIGNRULESETTYPE", data.rulesetType), data.name } })
+    local shown = ZO_Dialogs_IsShowing(QUEUE_DIALOG)
+    Log(string.format("campaign %d queue: asking solo or group, shown=%s scene showing=%s next scene=%s other prompt up=%s",
+        data.id, tostring(shown), tostring(sceneShowing), tostring(nextScene), tostring(otherPrompt)))
+    if shown then
+        return true
+    end
+    if sceneShowing and otherPrompt then
+        -- The game holds it in line behind the prompt on screen.
+        Alert(string.format("%s: solo or group is asked once the prompt on screen is closed", data.name))
+        return true
+    end
+    if not sceneShowing and nextScene then
+        -- The game opens it once the next screen is up.
+        return true
+    end
+    Alert(string.format("%s: the solo or group prompt could not open, press the entry again", data.name))
+    return false
+end
+
+---Join a campaign's queue, or enter when its queue has already popped. A
+---press asks solo or group only when there is a choice: the player leads a
+---group and the game would take a group queue. Alone, in a group someone
+---else leads, or with a group the game takes no queue from, the player is
+---queued solo at once.
 ---@param campaignId integer
----@return boolean sent
+---@return boolean sent A request went out, or the prompt that sends one is up
 local function QueueCampaign(campaignId)
     local data = CAMPAIGN_BROWSER_MANAGER:GetDataByCampaignId(campaignId)
     if not data then
@@ -119,10 +269,35 @@ local function QueueCampaign(campaignId)
         Alert(string.format("you cannot queue for %s from here", data.name))
         return false
     end
-    Log(string.format("campaign %d queue", campaignId))
-    -- The game's own flow: the Imperial City check, the alliance lock
-    -- warning, and solo or group when grouped.
-    CAMPAIGN_BROWSER_MANAGER:DoQueueForCampaign(data)
+    local grouped = IsUnitGrouped("player")
+    local leader = grouped and IsUnitGroupLeader("player")
+    local expected = grouped and GetExpectedGroupQueueResult() or nil
+    local stop = GameFlowStop(data)
+    local gamePrompt = ESO_Dialogs[ZO_GAMEPAD_CAMPAIGN_QUEUE_DIALOG] ~= nil
+    Log(string.format("campaign %d queue: grouped=%s leader=%s expected group result=%s stop=%s the game's solo or group prompt registered=%s",
+        campaignId, tostring(grouped), tostring(leader), tostring(expected), tostring(stop), tostring(gamePrompt)))
+    if stop then
+        if stop == STOP_ABOUT_TO_LOCK and grouped and not gamePrompt then
+            -- The game's flow asks solo or group itself after its warning,
+            -- with the prompt it has not registered yet: it would end in silence.
+            Alert(string.format("%s is %s: open Alliance War, Campaigns once, then press the entry again", data.name, stop))
+            return false
+        end
+        -- The game has something to say or ask first: its own flow does.
+        CAMPAIGN_BROWSER_MANAGER:DoQueueForCampaign(data)
+        return true
+    end
+
+    local canQueueGroup, reason = Utils.CanQueueGroup({
+        grouped = grouped,
+        leader = leader,
+        refusal = expected and GroupRefusal(expected) or nil,
+    })
+    if canQueueGroup then
+        return AskSoloOrGroup(data)
+    end
+    local SOLO = false
+    SendQueue(data, grouped, SOLO, reason)
     return true
 end
 
@@ -273,6 +448,11 @@ function TravelWheelTravelActions.Initialize()
     -- shows why a battleground queue did not start.
     EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Travel", EVENT_ACTIVITY_QUEUE_RESULT, function(_, result)
         Log(string.format("activity queue result=%s %s", tostring(result), tostring(GetString("SI_ACTIVITYQUEUERESULT", result))))
+    end)
+    -- And to a campaign queue request; the game itself says a refusal on screen.
+    EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Travel", EVENT_QUEUE_FOR_CAMPAIGN_RESPONSE, function(_, response, parameter)
+        Log(string.format("campaign queue response=%s %s param=%s", tostring(response),
+            tostring(GetString("SI_QUEUEFORCAMPAIGNRESPONSETYPE", response)), tostring(parameter)))
     end)
     EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Travel", EVENT_STUCK_BEGIN, function()
         Log(string.format("unstuck: the game began it, asked from the wheel=%s", tostring(TravelWheel.state.unstuckAsked)))

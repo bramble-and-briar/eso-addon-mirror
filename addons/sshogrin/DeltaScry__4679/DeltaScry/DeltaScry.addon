@@ -1,8 +1,16 @@
-## Title: |cffcc33DeltaScry|r v1.0.0
-## APIVersion: 101050 101050
-## Version: 1.0.0
-## SavedVariables: DeltaScryVars BetaScry_Account BetaScry_Character
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+; Change Log is in the CHANGELOG.MD file, with preferred/manual install/update instructions
+
+## Title: |cffcc33DeltaScry|r
 ## Author: Latetide & |c2046e5sshogrin|r
+## APIVersion: 101051 101052
+## Version: 1.1.0
+## AddOnVersion: 10100
+## SavedVariables: DeltaScryVars BetaScry_Account BetaScry_Character
 ## Description: Different approach for grouping and sorting leads
 ## IsLibrary: false
 
@@ -13,6 +21,7 @@ betadialogs/BSYChangeFilterDialog.xml
 betadialogs/BSYChangeFilterDialog.lua
 
 ## Main
-BetaScry.lua
 DeltaScry.lua
+BetaScry.lua
+
 

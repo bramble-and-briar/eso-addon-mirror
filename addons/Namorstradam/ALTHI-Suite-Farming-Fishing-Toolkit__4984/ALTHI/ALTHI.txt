@@ -1,10 +1,11 @@
 ## Title: ALTHI Suite
 ## Description: Gathering, fishing, surveys, refining and gold overview
 ## Author: Althi & Roman (@namorstradam & @bakaroobanzai)
-## Version: 2.2.1
-## AddOnVersion: 20201
+## Version: 2.2.2
+## AddOnVersion: 20202
 ## APIVersion: 101051
 ## SavedVariables: ALTHISavedVariables
+## DependsOn: LibCustomMenu>=730
 ## OptionalDependsOn: LibAddonMenu-2.0 AwesomeGuildStore TamrielTradeCentre ArkadiusTradeTools MasterMerchant LibHistoire LibMapPins-1.0
 
 Catalog.lua
@@ -71,6 +72,7 @@ FarmRates.lua
 HeaderFarmToggle.lua
 WindowProfiles.lua
 Waymarks.lua
+WaymarkVolume.lua
 FarmExtras.lua
 FieldDiary.lua
 DiaryBook.lua
@@ -80,4 +82,11 @@ DiaryRecording.lua
 DiaryIdle.lua
 SurveyValue.lua
 SurveyValueTooltip.lua
+SurveyValueAuto.lua
+SurveyCaptureUI.lua
+WaymarkBuildMenu.lua
+InventoryPriceData.lua
+InventoryPriceUI.lua
+InventoryPriceSort.lua
+SettingsSetup.lua
 Bindings.xml

@@ -18,11 +18,12 @@
     "WayshrineArrow"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5100/",
-  "fingerprint": "be3faa060063365527532e2a45fbc40642fff9ee7d5783bb94189abe0143f02d",
+  "fingerprint": "d6932d7e80cc1e166a9a0cd73acd689c91451f1518fe880cedfeb71d0b3e0b1a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18719.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18993.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18992.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19043.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18992.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19044.png"
   ],
   "platform": "pc",
   "published": true,
@@ -30,11 +31,11 @@
   "source_id": "5100",
   "source_url": "https://www.esoui.com/downloads/info5100-WayshrineArrow.html",
   "stats": {
-    "downloads": 44,
+    "downloads": 61,
     "favorites": 0,
-    "monthly_downloads": 42
+    "monthly_downloads": 57
   },
   "title": "WayshrineArrow",
-  "updated_at": 1796067899000,
-  "version": "0.2.1"
+  "updated_at": 1796325720000,
+  "version": "0.3.0"
 }

@@ -43,7 +43,7 @@ local function Enemy(name)
             whip = 0, whipAt = 0, whipsEmpowered = 0,
             lash = 0, lashAt = 0, lashes = 0,
             wings = 0, wingsAt = 0,
-            rocks = 0, fossilize = 0, standard = 0, corrosiveMs = 0, killedMe = false,
+            rocks = 0, fossilize = 0, petrify = 0, standard = 0, corrosiveMs = 0, killedMe = false,
         }
         enemies[name] = e
     end
@@ -178,25 +178,52 @@ function T.OnPowerLashHit(sourceName)
     Touch(e, IDS.POWER_LASH)
 end
 
-local ALERTS = {
-    [IDS.SHATTERING_ROCKS]  = { key = "trackShatteringRocks",  field = "rocks",     roll = true  },
-    [IDS.FOSSILIZE]         = { key = "trackFossilize",        field = "fossilize", roll = true  },
-    [IDS.SHIFTING_STANDARD] = { key = "trackShiftingStandard", field = "standard",  roll = false },
+-- Alert families. One cast produces several events with different ids (cast,
+-- damage, stun, immobilize...), so alerts are keyed by family, not by id.
+local FAMILIES = {
+    Petrify            = { key = "trackPetrify",          field = "petrify",   roll = true,  title = "Petrify" },
+    Fossilize          = { key = "trackFossilize",        field = "fossilize", roll = true,  title = "Fossilize" },
+    ["Shattering Rocks"] = { key = "trackShatteringRocks", field = "rocks",    roll = true,  title = "Shattering Rocks" },
+    Standard           = { key = "trackShiftingStandard", field = "standard",  roll = false, title = nil },  -- title from ability
 }
+local FAMILY_BY_NAME = {
+    ["petrify"] = "Petrify", ["fossilize"] = "Fossilize", ["shattering rocks"] = "Shattering Rocks",
+    ["shifting standard"] = "Standard", ["dragonknight standard"] = "Standard", ["standard of might"] = "Standard",
+}
+local FAMILY_BY_ID = {
+    [IDS.SHATTERING_ROCKS] = "Shattering Rocks", [IDS.FOSSILIZE] = "Fossilize", [IDS.SHIFTING_STANDARD] = "Standard",
+}
+local CAST_WINDOW_MS = 3000     -- events of one cast arrive within this window
+local lastCast = {}             -- [family .. source] = time of the alert
 
-function T.OnDangerAbility(abilityId, sourceName)
-    local a = ALERTS[abilityId]
+function T.FamilyForId(abilityId) return FAMILY_BY_ID[abilityId] end
+function T.FamilyForName(name)
+    if not name or name == "" then return nil end
+    return FAMILY_BY_NAME[zo_strlower(name)]
+end
+
+--- sourceName "" = unknown or self-reported: credit the last DK that hit you
+function T.OnDangerFamily(family, abilityId, sourceName)
+    local a = FAMILIES[family]
     if not a or not ADK.Get(a.key) then return end
-    local e = Enemy(sourceName)
+    local name = (sourceName and sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or lastDKName
+
+    local now, key = ADK.Now(), family .. ":" .. tostring(name)
+    if lastCast[key] and now - lastCast[key] < CAST_WINDOW_MS then return end
+    lastCast[key] = now
+
+    local e = name and Enemy(name)
     if e then
-        e[a.field] = e[a.field] + 1
+        e[a.field] = (e[a.field] or 0) + 1
         Touch(e, abilityId)
     end
     if ADK.UI.Alerts then
-        ADK.UI.Alerts.Show({ abilityId = abilityId, source = e and e.name or nil, roll = a.roll })
+        ADK.UI.Alerts.Show({
+            abilityId = abilityId, family = family, source = e and e.name or nil, roll = a.roll,
+            title = a.title or ADK.Data.Name(abilityId),
+        })
     end
 end
-T.ALERT_IDS = ALERTS
 
 -- ── Death / fight lifecycle ──────────────────────────────────────────────────
 local function TopAbility(e)
@@ -270,7 +297,7 @@ function T.Reset(keepVisible)
                     abilityDamage = {}, lastAbility = e.lastAbility,
                     whip = e.whip, whipAt = e.whipAt, whipsEmpowered = 0,
                     lash = e.lash, lashAt = e.lashAt, lashes = 0, wings = 0, wingsAt = e.wingsAt,
-                    rocks = 0, fossilize = 0, standard = 0, corrosiveMs = 0, killedMe = false,
+                    rocks = 0, fossilize = 0, petrify = 0, standard = 0, corrosiveMs = 0, killedMe = false,
                 }
             end
         end

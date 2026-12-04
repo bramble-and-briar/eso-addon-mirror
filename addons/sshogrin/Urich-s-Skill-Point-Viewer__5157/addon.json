@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/sshogrin/Urich-s-Skill-Point-Viewer__5157",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "sshogrin",
+  "canonical_id": "esoui:5157",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5157",
+  "deleted": false,
+  "directories": [
+    "UrichsSkillPointViewer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5157/",
+  "fingerprint": "bb169cf158100042fc6652a90f2ed1a83634e12f8289dd17e23f0f665696f2ed",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19055.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19056.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19057.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5157",
+  "source_url": "https://www.esoui.com/downloads/info5157-UrichsSkillPointViewer.html",
+  "stats": {
+    "downloads": 23,
+    "favorites": 1,
+    "monthly_downloads": 17
+  },
+  "title": "Urich's Skill Point Viewer",
+  "updated_at": 1796334042000,
+  "version": "1.0.0"
+}

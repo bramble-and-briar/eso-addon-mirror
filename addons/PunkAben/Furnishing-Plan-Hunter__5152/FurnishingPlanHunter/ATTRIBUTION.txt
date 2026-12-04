@@ -1,0 +1,12 @@
+Furnishing Plan Hunter — source data attribution
+
+Parts of the furnishing-plan acquisition data in PlanSources.lua are adapted from: 
+UESP, “Online:Furnishing Plans” (all plans), Update 51.2
+https://en.uesp.net/wiki/Online:Furnishing_Plans/all
+
+UESP content is licensed under the Creative Commons Attribution-ShareAlike 2.5 License (CC BY-SA 2.5):
+https://creativecommons.org/licenses/by-sa/2.5/
+
+The UESP-derived plan data in PlanSources.lua is redistributed under CC BY-SA 2.5. The remaining add-on code and independently researched source notes are not covered by this notice. Other source references are included with the relevant entries in PlanSources.lua.
+
+ESO and related game names and materials are trademarks and/or copyrighted works of their respective owners. This add-on is an independent community project and is not affiliated with or endorsed by ZeniMax Online Studios.

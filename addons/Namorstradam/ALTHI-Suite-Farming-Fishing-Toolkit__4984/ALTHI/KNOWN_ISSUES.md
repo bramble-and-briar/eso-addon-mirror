@@ -1,17 +1,15 @@
-# Scope and limitations
+# ALTHI Suite 2.2.2 — limitations
 
-- Material values and estimated profit use available prices, including NPC fallback; historical single-survey values stay fixed at completion-time prices. No promise of sale proceeds or guaranteed profit. Partial missing-price reports are excluded from mean/min/max.
-- Confirmed interaction evidence determines source. Unknown nodes or unusual/late event sequences may be missed. Inventory transfers, mail and ordinary processing are not new resource finds. Do not infer observed source merely from a catalog hint.
-- Diary time counts the first minute without a confirmed find, then auto-pauses. Long walks/searches can therefore be excluded. Turn recording off before survey trips; recognized survey harvesting stops it. Old unmatched quantities/times are not reconstructed.
-- 30 minutes and 10 interactions is only a minimum observation window. Rare drops can be volatile even when green. Area rankings describe your recorded experience, not universal drop rates.
-- Start a single-survey capture before the first node; confirm after six before the next report. Other professions are ignored. An unconfirmed capture is discarded on reload/login. Saved completed samples persist.
-- Keyboard inventory/link/native trading-house tooltips are supported. Gamepad-specific layouts and third-party tooltip methods that bypass native offer methods may differ. No purchase price means no profit line.
-- Personal arrows are flat UI textures, outside dungeons. Slopes/terrain/native rendering limits can clip them. No automatic route calculation, terrain editing, movement or resource-respawn guarantee. A previously reported brief login stall has not been conclusively attributed; report reproduction details if it recurs.
-- The diary Close/X controls work in reported tests; Escape remains unreliable in some client situations.
-- Live balance is a separate estimated-cost experiment. It does not prove actual material sales or replace currency accounting. Filter/price choices affect its valuation.
-- Other-character/bank data are last recorded snapshots. Mail icons and available guild history can be incomplete or delayed. Historical sales import does not reconstruct old purchases or fees.
-- Casting/reeling are manual. Filleting is player-started and follows native restrictions; ambiguous old/new fish batches can undercount session output. Refining records observed results, not guaranteed future yields.
-- German/English are maintained; five other bundled translations are drafts. Longer text, fonts and gamepad layouts need broader testing. Native item/zone names follow the client language.
-- This candidate uses manifest API 101051, the checked native API baseline. Local regression tests passed only as documented in the internal release record; complete packaged-public client testing remains pending before upload.
+- Price values and survey profits are estimates. AGS is an own listing price, not automatically a sale. Own confirmation requires newly observed supported sale evidence; history may be incomplete or delayed. Fixed manual prices may be stale. The guild-trader switch estimates 7% fees; listing renewals and actual proceeds can differ.
+- Price columns/sorting target keyboard backpack and craft bag. Controller layouts and every third-party inventory/minimap combination are not certified.
+- LibCustomMenu is required and installed separately; other integrations are optional. Reload after installing/updating to discard old controls/hooks.
+- Survey capture uses recognized interactions, not a complete survey-location database. Delayed/ambiguous loot or interruptions can lose an unfinished draft; completed records persist. Missing-price samples do not enter the fully valued mean. Historical gross samples are not repriced later.
+- Resource/survey pins are approximate player-position observations. Nearby nodes may be combined; floors and parent-zone mappings can be imperfect. Only the matching mapped zone is drawn. Profession collection selection and map filters can affect visibility. Survey pins are not yet restricted to reports currently owned.
+- Personal markers use layered UI textures, not native world meshes. Decorative contact shadows do not react to game lights. World markers are suppressed in dungeons; no group sharing.
+- Source hints describe possible origins. Unknown sources remain unknown. The catalog and rare-fish seeds are not guaranteed exhaustive.
+- Fishing/filleting observes real inventory changes; mixed old/new processing can be ambiguous. Casting/reeling are manual. Do not treat refining or Roe averages as future drop probabilities.
+- A cooking-station “no fish” message was reported. Current ALTHI code has no station-triggered StartFilleting call and no such message in that start routine; its origin is unresolved and no fix is claimed. Filleting should be started explicitly by its button/keybinding. Review bindings and other addons if the message occurs, and include its exact prefix/text in a report.
+- Recording is a no-find timing heuristic, not reliable AFK detection. Other-character Gold is the last observed snapshot; history imports do not reconstruct unknown purchases or alter wallets.
+- Non-DE/EN translations are drafts; longer labels may need layout testing. Chat plain names stay in the sender's language.
 
-Report `/althi version`, client/UI language, steps and any Lua error. Keep SavedVariables when updating.
+For a report: /althi version, client language, exact steps, error text and relevant addon combination. Source playtests reported by Roman and local mocked tests do not guarantee every client scenario.

@@ -1,15 +1,32 @@
+CyrodiilMapLabelsAddon = CyrodiilMapLabelsAddon or {}
+
 local ADDON_NAME = "CyrodiilMapLabels"
 local wm = WINDOW_MANAGER
 local labels = {}
 
-CyrodiilMapLabelsAddon = {
-    name = ADDON_NAME,
-    wm = wm,
-    labels = labels
-}
+-- Read ## AddOnVersion (e.g., 10000) and split into "1.0.0"
+local function GetFormattedAddOnVersion()
+    local addOnManager = GetAddOnManager()
+    for i = 1, addOnManager:GetNumAddOns() do
+        local name = addOnManager:GetAddOnInfo(i)
+        if name == ADDON_NAME then
+            local rawVersion = addOnManager:GetAddOnVersion(i) or 0
+            local major = math.floor(rawVersion / 10000)
+            local minor = math.floor((rawVersion % 10000) / 100)
+            local patch = rawVersion % 100
+            return string.format("%d.%d.%d", major, minor, patch)
+        end
+    end
+    return "0.0.0"
+end
 
-CyrodiilMapLabelsDefaults = {
-    version = "1.9.2",
+
+CyrodiilMapLabelsAddon.name = ADDON_NAME
+CyrodiilMapLabelsAddon.wm = wm
+CyrodiilMapLabelsAddon.labels = labels
+CyrodiilMapLabelsAddon.version = GetFormattedAddOnVersion()
+
+CyrodiilMapLabelsDefaults = {   
     variableVersion = 1,
     datasetChoice = "Long Names",
     useAllianceColors = true,

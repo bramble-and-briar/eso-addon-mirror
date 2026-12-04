@@ -13,38 +13,53 @@ local wm = U.wm
 --                  over 15 minutes from the last sighting, then the slot is empty (nothing is known)
 --     green ring   the boss is dead and the kill was seen; the ring drains over the respawn time (15 minutes)
 --     amber ring   a body was found and the time of the kill is unknown; the ring drains over the respawn
---                  time from the moment the body was found, which is the latest the boss can be back
---     red ring     the respawn time has passed; the ring fills over the next 15 minutes and stays full
+--                  time from the moment the body was found, which is the latest the boss can be back.
+--                  Past that it grows again in amber over 15 minutes and then is gone: when the boss
+--                  came back was never known, so nothing is called due
+--     red ring     the respawn time of a kill that was seen has passed; the ring fills over the next
+--                  15 minutes and stays full
 --     no ring      nothing seen, or what was seen had run out when Imperial City was entered
 -- No text and no boss names. A draining ring opens clockwise from the top; a filling one grows
 -- clockwise from the top.
+-- Off until switched on (Appearance > IC Boss Timers).
+--
+-- A body says a boss died and nothing more. It can lie there long after the next boss is up, and its
+-- going says nothing either (James, 2026-12-03, who saw one beside the next boss: "if a body
+-- disappeared ... it's not really indicative of anything except that you pretty much left Imperial
+-- City"). So a boss's body is counted once, the first time it is seen: see Kill. (5.23.0 to 5.28.0
+-- marked a found body in the world and cut its ring to 5 minutes when it was gone; both are removed.)
 --
 -- What counts as a sighting (all by unit name, English client):
 --   - a death in the combat feed (EVENT_COMBAT_EVENT, filtered to the two "died" results)
 --   - a boss unit tag (boss1..) or the unit under the reticle dying (EVENT_UNIT_DEATH_STATE_CHANGED)
 --   - a boss unit tag or the unit under the reticle, read every tick and when either changes: alive
---     (blue, whatever ring was there), or a body. A body counts only while no green or amber ring is
---     running, so one kept in view never restarts a ring; with the boss seen alive in the seconds
---     before it is a seen kill (green), otherwise amber.
+--     (blue, whatever ring was there), or a body. A body seen for the first time starts the amber
+--     ring, 15 minutes from then; with that boss seen alive in the seconds before it is a seen kill
+--     (green). Seen again it changes nothing.
 --
 -- What was seen lives in the saved variables themselves, per campaign (the CP and the no-CP Imperial
--- City each keep their own) and stamped with the wall clock, so rings survive a reload, a relog and a
--- crash; a kill asks the game for a priority save. On entering Imperial City a full red ring and a
--- blue one that has run out are dropped. Nothing runs outside an Imperial City campaign: the events
--- are registered on entering and removed on leaving, and the tick rides the list's own 1 s update.
+-- City each keep their own) and stamped with the wall clock, so rings survive a reload and a relog.
+-- The saved variables are the account's, so every character of the account resumes the same rings.
+-- A crash gives back what the game last wrote. A console writes at a loading screen, a
+-- reload, a logout and when certain menus close, and otherwise only when its autosave is marked dirty,
+-- so every change of a ring (a kill, a body found, a boss newly seen alive) marks it:
+-- see AskSave. The saved table carries the time of its last tick, so the Debug Log says at each UI
+-- load how old the state it found is. On entering
+-- Imperial City a full red ring, an amber one past its growing and a blue one that has run out are
+-- dropped. Nothing runs outside an Imperial City campaign: the events are registered on entering and
+-- removed on leaving, and the tick rides the list's own 1 s update.
 local ICB = {}
 PvPUA.icBosses = ICB
-
 local NS = PvPUA.name .. "_ICB"
 
 local RESPAWN_S           = 15 * 60
 local EVENT_RESPAWN_S     = 450     -- 7:30 in PvP events (Whitestrake's Mayhem): Settings > IC Boss Event Respawn
-local OVERDUE_S           = 15 * 60 -- the red ring is full this long after the respawn time
+local OVERDUE_S           = 15 * 60 -- past the respawn time: the red ring is full after this long, the amber one gone
 local ALIVE_S             = 15 * 60 -- the blue ring is empty this long after the boss was last seen alive
 local ALIVE_LOG_GAP_S     = 60      -- seen alive again after this long out of view: a Debug Log line
 local KILL_DEDUPE_S       = 90      -- one death reaches us through several signals
 local ALIVE_AFTER_KILL_S  = 20      -- a dying boss can still read alive for a moment
-local WATCHED_S           = 10      -- seen alive this recently: a body found now died just now
+local WATCHED_S           = 10      -- seen alive this recently: its body found now died just now
 local PRIORITY_SAVE_GAP_S = 30
 local HEX_INSET           = 1       -- px between the hexagon's frame and the row's top and bottom
 local RING_INSET          = 6       -- px between the ring's frame and the row's top and bottom
@@ -64,14 +79,18 @@ local HEX_GRAY            = { 0.45, 0.45, 0.45 }
 local SIDE_THERE          = { 1.00, 1.00, 1.00 } -- the district's side of its hexagon
 local SIDE_HERE           = { 1.00, 0.92, 0.10 } -- the same, on the row of the district the player is in
 
-local RING_NONE, RING_GREEN, RING_RED, RING_BLUE, RING_AMBER = 0, 1, 2, 3, 4
+-- RING_AMBER_PAST: a body found whose respawn time has passed, growing where RING_AMBER drains.
+local RING_NONE, RING_GREEN, RING_RED, RING_BLUE, RING_AMBER, RING_AMBER_PAST = 0, 1, 2, 3, 4, 5
 ICB.RING_NONE, ICB.RING_GREEN, ICB.RING_RED, ICB.RING_BLUE, ICB.RING_AMBER = RING_NONE, RING_GREEN, RING_RED, RING_BLUE, RING_AMBER
+ICB.RING_AMBER_PAST = RING_AMBER_PAST
 local RING_COLOR = {
     [RING_GREEN] = { 0.24, 0.88, 0.29 },
     [RING_RED]   = { 1.00, 0.27, 0.23 },
     [RING_BLUE]  = { 0.25, 0.60, 1.00 },
     [RING_AMBER] = { 1.00, 0.55, 0.10 }, -- toward orange, to stand apart from the yellow side
 }
+RING_COLOR[RING_AMBER_PAST] = RING_COLOR[RING_AMBER]
+local RING_GROWS = { [RING_RED] = true, [RING_AMBER_PAST] = true } -- the others drain
 
 -- Clockwise round the city from Memorial due north, as the game's map shows it, which is the order of
 -- the rows and of the hexagon's sides. name: as PvPUA names the district's keep (InitDistricts), which is how a row finds
@@ -128,7 +147,7 @@ ICB.Lookup = Lookup
 
 function ICB:Enabled()
     local sv = PvPUA.savedVariables
-    return sv ~= nil and sv.icBossTimers ~= false
+    return sv ~= nil and sv.icBossTimers == true
 end
 
 function ICB:RespawnSeconds()
@@ -142,10 +161,15 @@ end
 --------------------------------------------------
 -- savedVariables.icBossState = { campaigns = { ["<server>/<campaign id>"] = { [districtKey] = st } } }
 -- st = { k = killed at, body = true when that is the time a body was found (the kill unseen),
---        a = last seen alive at }. At most one of k and a is set (the later sighting); 0 is unset.
+--        a = last seen alive at, b = which of the district's two bosses that sighting, dead or alive,
+--        was of (0: not on record), known = { when the first boss's body was counted, the second's } }
+-- At most one of k and a is set (the later sighting); 0 is unset.
+-- The store itself also holds beat = the last tick's time and asked = the last priority save request's,
+-- for the Debug Log line at the first attach of a UI load.
 -- `entering` is true when Imperial City is being entered (as against a second zone check during the
 -- same stay): only then are full red rings and run-out blue ones dropped, in every campaign, and with
--- them a campaign that has no ring left.
+-- them a campaign that has no ring left; and the bodies counted are forgotten, so the first body seen
+-- on coming back counts (James takes bodies to be cleared when Imperial City is left).
 function ICB:Attach(entering)
     local sv = PvPUA.savedVariables
     local now = GetTimeStamp()
@@ -161,7 +185,6 @@ function ICB:Attach(entering)
             for i = 1, #DISTRICTS do
                 local key = DISTRICTS[i].key
                 local st = seen[key]
-                if type(st) == "number" then st = { k = st } end -- 5.17.0 saved the kill time alone
                 if type(st) ~= "table" then st = {} end
                 st.k = tonumber(st.k) or 0
                 st.a = tonumber(st.a) or 0
@@ -170,6 +193,11 @@ function ICB:Attach(entering)
                 if entering and st.k > 0 and now - st.k >= full then st.k = 0 end
                 if entering and st.a > 0 and now - st.a >= ALIVE_S then st.a = 0 end
                 st.body = st.k > 0 and st.body == true
+                st.b = (st.k > 0 or st.a > 0) and tonumber(st.b) or 0
+                local known = st.known
+                if entering or type(known) ~= "table" then known = {} end
+                st.known = { tonumber(known[1]) or 0, tonumber(known[2]) or 0 }
+                st.spot = nil -- 5.23.0 to 5.28.0: where a found body lay
                 seen[key] = st
                 if st.k > 0 or st.a > 0 then live = true end
             end
@@ -180,52 +208,117 @@ function ICB:Attach(entering)
     local seen = store.campaigns[campaignKey]
     if type(seen) ~= "table" then
         seen = {}
-        for i = 1, #DISTRICTS do seen[DISTRICTS[i].key] = { k = 0, body = false, a = 0 } end
+        for i = 1, #DISTRICTS do seen[DISTRICTS[i].key] = { k = 0, body = false, b = 0, a = 0, known = { 0, 0 } } end
         store.campaigns[campaignKey] = seen
     end
     if self.campaignKey ~= campaignKey then DLog("ICB campaign %s", campaignKey) end
+    if self.store == nil then
+        -- The first attach of this UI load: what the game had on disk. After a reload or a logout in Imperial
+        -- City the last tick is the moment of leaving; after a crash it is the game's last write.
+        local rings = 0
+        for i = 1, #DISTRICTS do
+            local st = seen[DISTRICTS[i].key]
+            if st.k > 0 or st.a > 0 then rings = rings + 1 end
+        end
+        local beat, asked = tonumber(store.beat), tonumber(store.asked)
+        if beat == nil then
+            DLog("ICB saved state: no tick on record, %d of 6 districts with a sighting", rings)
+        else
+            DLog("ICB saved state: its last tick came %d s before this UI load%s, %d of 6 districts with a sighting", now - beat,
+                 asked and string.format(" and %d s after the last priority save request", math.max(0, beat - asked)) or "", rings)
+        end
+    end
     self.store, self.seen, self.campaignKey = store, seen, campaignKey
 end
 
-local function AskPrioritySave(now)
-    if ICB.saveAskedAt ~= nil and now - ICB.saveAskedAt < PRIORITY_SAVE_GAP_S then return end
-    ICB.saveAskedAt = now
+-- Asks the game to write the saved variables soon, so what was just seen outlives a crash. Asked at
+-- most every PRIORITY_SAVE_GAP_S: a request inside the gap is owed, and the tick makes it once the gap is over.
+--
+-- On a console the add-ons' saved variables go to disk with the game's own save data, and that is
+-- written when the game calls SavePlayerConsoleProfile: at a loading screen, and when certain menus
+-- close (the world map, notifications, the inventory ...). In play with no menu opened nothing is
+-- written, whatever priority was asked for (Error Catcher's log, 2026-12-03: 14 minutes and 29
+-- requests in Imperial City without a write, then one as the map closed, then a crash). The game also
+-- has an autosave of its own, ZO_AutoSaving_Console (the global AUTO_SAVING): once a minute, when it
+-- was marked dirty, it calls SavePlayerConsoleProfile from the game's own code. Marking it dirty is
+-- what the game's own UI does after changing a saved variable of its own on a console
+-- (DeathRecap:SetWindowOpen), and it is the request made here; the priority save request goes with
+-- it, so this add-on's file is first in line.
+local function AskSave(now)
+    if ICB.saveAskedAt ~= nil and now - ICB.saveAskedAt < PRIORITY_SAVE_GAP_S then
+        ICB.saveOwed = true
+        return
+    end
+    ICB.saveAskedAt, ICB.saveOwed = now, false
+    if ICB.store ~= nil then ICB.store.asked = now end
     local manager = GetAddOnManager and GetAddOnManager()
     if manager and manager.RequestAddOnSavedVariablesPrioritySave then
         pcall(manager.RequestAddOnSavedVariablesPrioritySave, manager, PvPUA.name)
     end
+    local autoSaving = rawget(_G, "AUTO_SAVING")
+    if type(autoSaving) == "table" and type(autoSaving.MarkDirty) == "function" then
+        pcall(autoSaving.MarkDirty, autoSaving)
+    end
 end
 
 -- isBody: the unit was found dead (a tag or the reticle), as against a death reported as it happened.
--- A body found with the boss seen alive in the seconds before is a kill that was seen.
+--
+-- A boss's body is counted once, the first time it is seen, and known from then on: for as long as
+-- its ring can be on the list (the respawn time and OVERDUE_S after it), or until Imperial City is
+-- entered anew. A body seen for the first time is
+--   the running ring's own, when the ring is for that boss: the ring stays as it is;
+--   an old one, when the district's other boss is known to be up or to have died less than a respawn
+--     time ago (seen alive that recently, or its kill seen): this boss cannot have come back and died
+--     since. Nothing changes;
+--   otherwise a death: amber, 15 minutes from now, the latest the boss can be back; green when this
+--     boss was seen alive in the seconds before. Under an amber ring for the other boss too, whose
+--     time was never known: the ring starts anew.
+-- A death that was seen leaves its body known.
 function ICB:Kill(code, now, source, isBody)
     local i, b = math.floor(code / 10), code % 10
     local st = self.seen[DISTRICTS[i].key]
     if st.k > 0 and now - st.k < KILL_DEDUPE_S then return false end
-    if isBody and st.k > 0 and now - st.k < self:RespawnSeconds() then return false end
-    st.body = isBody and not (st.a > 0 and now - st.a <= WATCHED_S)
+    local respawn = self:RespawnSeconds()
+    local watched = false
+    if isBody then
+        if st.known[b] > 0 and now - st.known[b] < respawn + OVERDUE_S then return false end
+        st.known[b] = now
+        if st.b == 0 or st.b == b then
+            if st.k > 0 and now - st.k < respawn then return false end
+            watched = st.a > 0 and now - st.a <= WATCHED_S
+        elseif (st.a > 0 and now - st.a < respawn) or (st.k > 0 and not st.body and now - st.k < respawn) then
+            DLog("ICB body %s: %s, an old one: %s %s %d s ago", DISTRICTS[i].name, DISTRICTS[i].bosses[b], DISTRICTS[i].bosses[st.b],
+                 st.a > 0 and "was seen alive" or "died", now - math.max(st.a, st.k))
+            return false
+        end
+    else
+        st.known[b] = now
+    end
+    st.body = isBody and not watched
     st.k = now
+    st.b = b
     st.a = 0
     DLog("ICB kill %s: %s via %s%s", DISTRICTS[i].name, DISTRICTS[i].bosses[b], tostring(source),
          st.body and " (body found, time of the kill unknown)" or "")
-    AskPrioritySave(now)
+    AskSave(now)
     return true
 end
-
--- The boss seen alive replaces whatever ring was there with a full blue one, tick after tick while
--- it stays in view. The exception is the moment after its kill, when a dying boss can still read alive.
 function ICB:Alive(code, now, source)
     local i, b = math.floor(code / 10), code % 10
     local st = self.seen[DISTRICTS[i].key]
     if st.k > 0 and now - st.k < ALIVE_AFTER_KILL_S then return false end
+    -- A sighting that changes the ring (not one more tick of a boss kept in view) is worth a save.
     if st.k > 0 then
         DLog("ICB alive %s: %s via %s, %d s after %s", DISTRICTS[i].name, DISTRICTS[i].bosses[b], tostring(source), now - st.k,
              st.body and "its body was found" or "its kill")
+        AskSave(now)
     elseif st.a == 0 or now - st.a > ALIVE_LOG_GAP_S then
         DLog("ICB alive %s: %s via %s", DISTRICTS[i].name, DISTRICTS[i].bosses[b], tostring(source))
+        AskSave(now)
     end
     st.a = now
     st.k = 0
+    st.b = b
     st.body = false
     return true
 end
@@ -238,6 +331,11 @@ function ICB:Ring(i, now)
         local since = now - st.k
         if since < respawn then return st.body and RING_AMBER or RING_GREEN, (respawn - since) / respawn end
         local overdue = since - respawn
+        if st.body then
+            -- A body found: when the boss came back was never known, so the ring grows in amber and then goes.
+            if overdue >= OVERDUE_S then return RING_NONE, 0 end
+            return RING_AMBER_PAST, overdue / OVERDUE_S
+        end
         if overdue >= OVERDUE_S then return RING_RED, 1 end
         return RING_RED, overdue / OVERDUE_S
     end
@@ -261,7 +359,8 @@ local function SeeUnit(unitTag, now)
     if code == nil then return name, nil end
     if IsUnitDead(unitTag) then
         ICB:Kill(code, now, unitTag, true)
-        ICB:LogBody(math.floor(code / 10), now)
+        local i = math.floor(code / 10)
+        ICB:LogBody(i, now)
     else
         ICB:Alive(code, now, unitTag)
     end
@@ -481,7 +580,7 @@ local function DrawRing(slot, kind, share)
     local col, line = (step - 1) % FRAME_COLS, math.floor((step - 1) / FRAME_COLS)
     local left, right = col / FRAME_COLS, (col + 1) / FRAME_COLS
     -- A draining ring is the frame mirrored: what is left ends at the top, and the gap opens clockwise.
-    if kind ~= RING_RED then left, right = right, left end
+    if not RING_GROWS[kind] then left, right = right, left end
     slot.fill:SetTextureCoords(left, right, line / FRAME_COLS, (line + 1) / FRAME_COLS)
 end
 
@@ -561,9 +660,13 @@ end
 -- CyroUpdateLoop, once a second, after the list is drawn.
 function PvPUA:ICBossesTick()
     if not ICB.active then return end
-    -- Reset All wipes the saved table: put the state back, it is still the truth.
+    -- Reset All wipes the saved table: put the state back, it is still the truth. It also puts the
+    -- setting back to off.
     if self.savedVariables.icBossState ~= ICB.store then self.savedVariables.icBossState = ICB.store end
+    if not ICB:Enabled() then return ICB:Apply() end
     local now = GetTimeStamp()
+    ICB.store.beat = now -- when the saved table was last alive: read back at the next UI load
+    if ICB.saveOwed then AskSave(now) end
     ICB:ScanBossTags(now)
     ICB:CheckReticle(now)
     ICB:Refresh(now)

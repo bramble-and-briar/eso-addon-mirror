@@ -106,6 +106,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Inventory Grid View Vanilla Skin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nolan-Kotulan/Inventory-Grid-View-Vanilla-Skin__966) | Nolan Kotulan | PC / Mac | 1.0.4 |
 | [Inventory Insight](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Inventory-Insight__731) | manavortex | PC / Mac | 3.93 |
 | [Inventory Item Borders (for Update 6)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/Inventory-Item-Borders-for-Update-6__626) | Garkin | PC / Mac | 1.4 |
+| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.0 |
 | [Inventory Space Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L8Knight/Inventory-Space-Display__222) | L8Knight | PC / Mac | 1.7 |
 | [Inventory Space Warning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pachvara/Inventory-Space-Warning__3674) | Pachvara | PC / Mac | 0.4 |
 | [InventoryManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwontsay/InventoryManager__1642) | iwontsay | PC / Mac | 2.5.2 |

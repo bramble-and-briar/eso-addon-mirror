@@ -10,17 +10,29 @@ function EasyWritsGearPlan(link, craft)
     local data = { ZO_LinkHandler_ParseLink(link) }
     local template, quality, setId, trait, style =
         tonumber(data[10]), tonumber(data[12]), tonumber(data[13]), tonumber(data[14]), tonumber(data[15])
-    if not template or not quality or not setId or setId <= 0 or not trait then return nil end
+    if not template or not quality or not setId or setId <= 0 or not trait then
+        return nil, "Could not read the item template, quality, set or trait from this sealed writ."
+    end
+    local setName = GetItemSetName(setId)
+    if not setName or setName == "" then setName = "set #" .. setId end
     if GetCraftingInteractionMode() == CRAFTING_INTERACTION_MODE_CONSOLIDATED_STATION then
         if not IsConsolidatedSmithingItemSetIdUnlocked(setId) then
-            return nil, "Required set is not unlocked at this Grand Master Crafting Station."
+            return nil, setName .. " is not unlocked at this Grand Master Crafting Station."
         end
         if GetActiveConsolidatedSmithingItemSetId() ~= setId then
-            return nil, "Select the writ's set at this Grand Master Crafting Station first."
+            for index = 1, GetNumConsolidatedSmithingSets() do
+                if GetConsolidatedSmithingItemSetIdByIndex(index) == setId then
+                    SetActiveConsolidatedSmithingSetByIndex(index)
+                    break
+                end
+            end
+            if GetActiveConsolidatedSmithingItemSetId() ~= setId then
+                return nil, "The station did not activate " .. setName .. ". Check the station's set list."
+            end
         end
     end
     if not CanSpecificSmithingItemSetPatternBeCraftedHere(setId) then
-        return nil, "Visit the required set station."
+        return nil, "Use a station that can craft " .. setName .. "."
     end
 
     local ignoreStyle = DoesSmithingTypeIgnoreStyleItems(craft)
@@ -33,6 +45,14 @@ function EasyWritsGearPlan(link, craft)
     if not traitIndex then return nil, "Required trait could not be resolved." end
 
     local materialIds = {}
+    local standardMaterials = {
+        [CRAFTING_TYPE_BLACKSMITHING] = { 64489 },
+        [CRAFTING_TYPE_CLOTHIER] = { 64504, 64506 },
+        [CRAFTING_TYPE_WOODWORKING] = { 64502 },
+        [CRAFTING_TYPE_JEWELRYCRAFTING] = { 135146 },
+    }
+    for _, id in ipairs(standardMaterials[craft] or {}) do materialIds[id] = true end
+    local failure = "ESO did not return a pattern for the requested piece, set and material."
     for pattern = 1, GetNumSmithingPatterns() do
         local _, _, _, slots = GetSmithingPatternInfo(pattern)
         for material = 1, slots do
@@ -57,7 +77,21 @@ function EasyWritsGearPlan(link, craft)
                         and GetItemLinkTraitType(item) == trait
                         and (ignoreStyle or GetItemLinkItemStyle(item) == style)
                 end
-                if Matches(resultLink) then
+                if not Matches(resultLink) then
+                    if not resultLink or resultLink == "" then
+                        failure = "ESO could not preview the item. Check that the required set, trait and style are available."
+                    elseif GetItemLinkRequiredChampionPoints(resultLink) ~= 150 then
+                        failure = "The available pattern preview is not CP150. Check the character has the top material tier unlocked."
+                    elseif select(6, GetItemLinkSetInfo(resultLink, false)) ~= setId then
+                        failure = "The preview is for a different set. Open Master Writs again after the station finishes changing sets."
+                    elseif GetItemLinkTraitType(resultLink) ~= trait then
+                        failure = "The preview has a different trait. Check this piece is researched for the requested trait."
+                    elseif not ignoreStyle and GetItemLinkItemStyle(resultLink) ~= style then
+                        failure = "The preview has a different style. Check the required motif for this piece."
+                    else
+                        failure = "The preview item ID does not match the writ pattern."
+                    end
+                else
                     local _, _, _, _, traitsRequired, traitsKnown = GetSmithingPatternInfo(pattern)
                     local knownStyle = ignoreStyle or IsSmithingStyleKnown(style, pattern)
                     local hasTrait = IsSmithingTraitKnownForPattern(pattern, trait)
@@ -69,8 +103,8 @@ function EasyWritsGearPlan(link, craft)
                     if not knownStyle then plan.reason = "Required motif or style is not learned."
                     elseif not hasTrait or traitsKnown < traitsRequired then plan.reason = "Required trait research is missing." end
                     local base = GetSmithingPatternMaterialItemLink(pattern, material, LINK_STYLE_DEFAULT)
-                    local bag, bank, virtual = GetItemLinkStacks(base)
-                    if not AddMaterial(plan, base, amount, bag + bank + virtual) then return nil end
+                    local bag, _, virtual = GetItemLinkStacks(base)
+                    if not AddMaterial(plan, base, amount, bag + virtual) then return nil end
                     if not AddMaterial(plan, GetSmithingTraitItemLink(traitIndex, LINK_STYLE_DEFAULT),
                         1, GetCurrentSmithingTraitItemCount(traitIndex)) then return nil end
                     if not ignoreStyle then
@@ -91,15 +125,15 @@ function EasyWritsGearPlan(link, craft)
                     for nextQuality = baseQuality + 1, quality do
                         if not plan.boosters[nextQuality] then return nil, "Upgrade materials could not be verified." end
                     end
-                    plan.canCraft = function()
-                        return GetMaxIterationsPossibleForSmithingItem(pattern, material, amount, style, traitIndex, mimic) >= 1
-                    end
+                    local canCraft = GetMaxIterationsPossibleForSmithingItem(
+                        pattern, material, amount, style, traitIndex, mimic) >= 1
+                    plan.canCraft = function() return canCraft end
                     plan.craft = function() CraftSmithingItem(pattern, material, amount, style, traitIndex, mimic, 1) end
                     return plan
                 end
             end
         end
     end
-    return nil, "The exact CP150 item could not be resolved at this station."
+    return nil, setName .. " (CP150): " .. failure .. " Template " .. template .. "."
 end
 

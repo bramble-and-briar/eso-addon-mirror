@@ -4,43 +4,42 @@
 			<Dimensions x="64" y="64"/>
 			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="740" offsetY="700"/>
 			<Controls>
-				<Label name="$(parent)Icon" width="64" height="64 " font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
+				<Label name="$(parent)Icon" width="64" height="64" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
 					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP"/>
 				</Label>
 			</Controls>
 		</TopLevelControl>
-	</Controls>
-	<Controls>
-		<TopLevelControl name="wardTrackAddonTextBound">
-			<Dimensions x="64" y="64"/>
-			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="480" offsetY="600"/>
+		<TopLevelControl name="wardTrackText">
+			<Dimensions x="64" y="100"/>
+			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="500" offsetY="500"/>
 			<Controls>
-				<Label name="$(parent)Icon" width="64" height="64 " font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
-					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP"/>
+				<Label name="wardTrackAddonTextBound" width="64" height="50" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="0"/>
+				</Label>
+				<Label name="wardTrackAddonTextCrystal" width="64" height="50" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="50"/>
+				</Label>
+				<Label name="wardTrackAddonTextFrag" width="64" height="50" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="50"/>
 				</Label>
 			</Controls>
 		</TopLevelControl>
-	</Controls>
-	<Controls>
-		<TopLevelControl name="wardTrackAddonTextCrystal">
-			<Dimensions x="64" y="64"/>
-			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="510" offsetY="650"/>
+		<TopLevelControl name="wardTrackShieldText">
+			<Dimensions x="64" y="100"/>
+			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="1100" offsetY="400"/>
 			<Controls>
-				<Label name="$(parent)Icon" width="64" height="64 " font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
-					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP"/>
+				<Label name="$(parent)Hardened" width="64" height="50" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="0"/>
 				</Label>
-			</Controls>
-		</TopLevelControl>
-	</Controls>
-	<Controls>
-		<TopLevelControl name="wardTrackAddonTextFrag">
-			<Dimensions x="64" y="64"/>
-			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="530" offsetY="650"/>
-			<Controls>
-				<Label name="$(parent)Icon" width="64" height="64 " font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
-					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP"/>
+				<Label name="$(parent)Warding" width="64" height="50" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="50"/>
 				</Label>
 			</Controls>
 		</TopLevelControl>
 	</Controls>
 </GuiXml>
+
+
+
+
+

@@ -3,7 +3,7 @@
 ## APIVersion: 101051 101052
 ## Version: 1.08
 ## AddOnVersion: 108
-## Description: Українська локалізація TESO від Guards of Amber. Переклад створено з допомогою ШІ (Claude) та перевірено людьми. Кредити: GoA
+## Description: Українська локалізація TESO від Guards of Amber. 
 ## SavedVariables: ESO_UA_GoA_settings
 
 ESO_UA_GoA.lua

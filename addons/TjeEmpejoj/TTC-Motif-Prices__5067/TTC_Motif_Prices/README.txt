@@ -1,9 +1,9 @@
-TTC Motif Prices 0.4.2 - PC publication edition
+TTC Motif Prices 0.4.3 - PC publication edition
 Author: TjeEmpejoj
 
 AI disclosure: This add-on was developed with code-generation assistance from ChatGPT/Codex. Automated syntax and mocked-API regression checks have been performed. These checks do not establish in-game compatibility, performance or correctness of every acquisition source.
 
-REQUIRED: Tamriel Trade Centre and LibCharacterKnowledge >= 3.1.3 (AddOnVersion 301020).
+REQUIRED: Tamriel Trade Centre and LibCharacterKnowledge >= 3.1.3 (AddOnVersion 301030).
 Install these and their own dependencies separately through ESOUI/Minion.
 TTC: https://www.esoui.com/downloads/info1245
 LibCharacterKnowledge: https://www.esoui.com/downloads/info3317
@@ -11,7 +11,7 @@ TTC's own price-data setup is necessary for prices. This archive contains no TTC
 price tables or updater. No association with or endorsement by TTC is claimed.
 
 WHAT IT DOES
-Adds TTC average prices and acquisition-only Source text to keyboard/mouse Outfit Style
+Adds TTC average sale prices and acquisition-only Source text to keyboard/mouse Outfit Style
 collection tooltips. Includes motif chapters, complete books and tradeable style pages.
 Binding rules control price/purchase suggestions; Source does not require a market price.
 It appends its own lines and does not replace ESO's original tooltip description.

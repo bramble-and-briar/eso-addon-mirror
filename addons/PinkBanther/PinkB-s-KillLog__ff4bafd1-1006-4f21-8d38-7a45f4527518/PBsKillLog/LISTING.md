@@ -16,9 +16,9 @@ PB's KillLog
 ゲーム本体の「PvPキルフィード」（チャットへの出力）をオフにしていても表示されるので、
 チャットを汚さずに戦況を確認できます。ウィンドウの位置・大きさ・文字サイズ・前後関係を
 自由に変えられ、自分がキルした時にはテイルズ・オブ・トリビュートでカードを倒した時の
-効果音を鳴らすこともできます。自分のキル数と死亡数を日毎に記録し、合計バトル数と勝率から
+効果音を鳴らすこともできます。自分のキル数と死亡数を日毎に記録し（直近60日分）、合計バトル数と勝率から
 軍隊の階級を出します。
-殺したスキル・殺されたスキル・殺したプレイヤー・殺されたプレイヤーを、日毎・月毎・全期間の
+殺したスキル・殺されたスキル・殺したプレイヤー・殺されたプレイヤーを、日毎・月毎・直近60日の
 ランキングで見られます。
 
 ## Overview (EN)
@@ -27,9 +27,9 @@ Shows only the PvP player kill feed in Cyrodiil and the Imperial City, in a wind
 "PvP Kill Feed" option (kills in the chat) is turned off, so you can follow the fight without
 filling the chat. Move and resize the window, change its text size and where it sits among the
 other UI, and have the Tales of Tribute "card knocked out" sound play when the kill is yours. It also
-counts your kills and deaths per day and gives you an army rank from your battles and win rate, and a ranking window lists the
+counts your kills and deaths per day (keeping the last 60 days) and gives you an army rank from your battles and win rate, and a ranking window lists the
 skills you killed with, the skills that killed you, the players you killed and the players who killed
-you, for a day, a month or all time.
+you, for a day, a month or the last 60 days.
 
 ---
 
@@ -58,10 +58,11 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 ・自分がキルした回数と、自分が倒された回数を、日毎に記録します（シロディールと帝都のみ）。
 　日付が変わる時刻は、お使いの機器の時計の0時です。
 ・設定画面で、記録のある日ごとのキル数・死亡数を新しい順に見られます。
-・キルに使った攻撃と、死亡の原因になった攻撃を記録します。設定画面で、全期間または
+・日別の記録は直近60日分を残し、古いものから自動で削除します。累計と階級は残ります。
+・キルに使った攻撃と、死亡の原因になった攻撃を記録します。設定画面で、直近60日または
 　1日を選んで、上位5件を見られます。攻撃が取得できなかった場合も、回数は数えます。
 ・倒した相手と、自分を倒した相手も、あわせて記録します。
-・記録が溜まったら、設定画面から消去できます。消去の前に確認が出ます。
+・日別の記録は、設定画面から手動でも消去できます。消去の前に確認が出ます。
 　「日別の記録を消去」では累計と階級を残し、「累計と階級もリセット」ではすべてゼロに戻します。
 
 ■ 階級
@@ -77,7 +78,7 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 
 ・別ウィンドウに、次の4つの上位10件を並べます。
 　殺されたスキル／殺したスキル／殺されたプレイヤー／殺したプレイヤー
-・期間は、全期間・日毎・月毎から選べます。日毎は今日か記録のある過去の日、
+・期間は、直近60日・日毎・月毎から選べます。日毎は今日か記録のある過去の日、
 　月毎は今月か記録のある過去の月です。「今日」「今月」は、日付が変わると自動で切り替わります。
 ・設定画面から表示でき、設定画面の上にも重ねて表示します。HUD上では /pbkl ranking で出し入れします。
 　入力は受け取らないため、ゲームのボタン操作を邪魔しません。
@@ -124,7 +125,7 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 /pbkl clear　ログを消去
 /pbkl reset　ウィンドウの位置・大きさ・文字・レイヤーを初期値に戻す
 /pbkl preview　プレビュー枠の表示／非表示（HUD上でも使えます）
-/pbkl ranking [day|month|all]　ランキングウィンドウの表示／非表示。day=今日、month=今月、all=全期間
+/pbkl ranking [day|month|all]　ランキングウィンドウの表示／非表示。day=今日、month=今月、all=直近60日
 /pbkl stats　今日のキル・死亡と、階級、合計バトル数・勝率をチャットに表示
 /pbkl sound [on|off]　キル効果音のオン／オフ（引数なしで切り替え）
 /pbkl unlock　/pbkl lock　マウスでの移動・サイズ変更（マウスが使える環境のみ）
@@ -157,11 +158,13 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 - Counts the kills you get and the times you are killed, day by day (Cyrodiil and the Imperial City only). A new day
   starts at midnight on your own device's clock.
 - The settings panel lists each recorded day's kills and deaths, newest first.
-- Records the skill you killed with and the skill that killed you. In the settings panel pick all
-  time or one day to see the top five of each. When the skill cannot be read the kill or death is
+- Daily records are kept for the last 60 days; older ones are deleted by themselves. Your totals
+  and rank stay.
+- Records the skill you killed with and the skill that killed you. In the settings panel pick the last 60
+  days or one day to see the top five of each. When the skill cannot be read the kill or death is
   still counted.
 - Records the players you killed and the players who killed you too.
-- When the records pile up, clear them from the settings panel; you are asked first. "Clear the
+- You can also clear the daily records from the settings panel; you are asked first. "Clear the
   daily records" keeps your totals and ranks, "Reset totals and ranks too" sets everything to zero.
 
 ■ Rank
@@ -178,7 +181,7 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 
 - A window of its own with four top-ten lists: skills that killed you, skills you killed with,
   players who killed you, players you killed.
-- Over a period you choose: all time, one day, or one month. A day is today or a past day that has
+- Over a period you choose: the last 60 days, one day, or one month. A day is today or a past day that has
   records, a month is this month or a past month that has records. "Today" and "this month" follow
   the calendar by themselves.
 - Open it from the settings panel, where it is drawn over the panel too, or with /pbkl ranking on
@@ -221,7 +224,7 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 /pbkl clear — clear the log
 /pbkl reset — put the window's place, size, text and layer back to the defaults
 /pbkl preview — show or hide the preview frame (works on the HUD too)
-/pbkl ranking [day|month|all] — show or hide the ranking window; day = today, month = this month, all = all time
+/pbkl ranking [day|month|all] — show or hide the ranking window; day = today, month = this month, all = the last 60 days
 /pbkl stats — print today's kills and deaths, your rank, and the battles and win rate behind it in the chat
 /pbkl sound [on|off] — kill sound on or off (no argument flips it)
 /pbkl unlock, /pbkl lock — move and resize with the mouse (only where a mouse is available)

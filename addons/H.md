@@ -159,6 +159,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Huah's Add-on Lab](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/huahtu/Huah-s-Add-on-Lab__41cdae3a-ab73-4780-8ab7-c1e464ec55fe) | huahtu | Console | — |
 | [HUDitorTools (edit HUD helper tools)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/HUDitorTools-edit-HUD-helper-tools__4750) | DakJaniels | PC / Mac | 1.3.5 |
 | [Huntsman Warmask Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VollständigerName/Huntsman-Warmask-Reminder__4287) | VollständigerName | PC / Mac | 2.0.5 |
+| [Huntsman's Warmask Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Weyland/Huntsman-s-Warmask-Tracker__5040) | Weyland | PC / Mac | 1.1.2 |
 | [Hyborem Assistant Rotation](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyborem/Hyborem-Assistant-Rotation__4410) | Hyborem | PC / Mac | v.1.6 |
 | [Hyborem's Bugs'n'Weeds (based on Flowers She Likes by Ayantir)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyborem/Hyborem-s-Bugs-n-Weeds-based-on-Flowers-She-Likes-by-Ayantir__4528) | Hyborem | PC / Mac | v.2.0.0 |
 | [Hyborem's Daily Routine](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyborem/Hyborem-s-Daily-Routine__4404) | Hyborem | PC / Mac | v.1.3 |

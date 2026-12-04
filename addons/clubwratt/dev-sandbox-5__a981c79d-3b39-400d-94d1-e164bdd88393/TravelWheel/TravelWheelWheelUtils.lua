@@ -27,7 +27,7 @@ function TravelWheelWheelUtils.Description(destination)
         return "Travels into the house. Free."
     end
     if destination.kind == "campaign" then
-        return "Joins the campaign's queue through the game's own queue flow."
+        return "Joins the campaign's queue. Leading a group, it asks solo or group first; alone, or in a group someone else leads, you are queued solo. Free."
     end
     if destination.kind == "unstuck" then
         return "Opens the game's Get Me Unstuck prompt, the one in the Help menu: confirm there. Costs what the prompt says."

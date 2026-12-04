@@ -1,7 +1,7 @@
 ## Title: dev sandbox 3
 ## Author: clubwratt
-## Version: 4.22.0
-## AddOnVersion: 42200
+## Version: 4.23.0
+## AddOnVersion: 42300
 ## APIVersion: 101050
 ## Description: Dev Sandbox 3
 ## SavedVariables: DevSandbox3SavedVars
@@ -22,7 +22,6 @@ Data/DevSandbox3Data.lua
 DevSandbox3DetectionActions.lua
 DevSandbox3Compass.xml
 DevSandbox3SlotActions.lua
-DevSandbox3SurveyActions.lua
 DevSandbox3MarkerActions.lua
 DevSandbox3Settings.lua
 SlashCommandActions.lua

@@ -6,10 +6,10 @@
 
 ## Title: |c2046e5Server Info Display|r
 ## Author: |c2046e5sshogrin|r
-## Version: 1.2.1
-## APIVersion: 101048 101049
-## AddOnVersion: 10201
-## DependsOn: LibAddonMenu-2.0>=41
+## Version: 1.2.2
+## APIVersion: 101051 101052
+## AddOnVersion: 10202
+## DependsOn: LibAddonMenu-2.0>=43
 ## SavedVariables: ServerInfoDisplaySavedVariables
 ## Description: Displays the MegaServer, Account Name, and Latency of the server you are currently playing on.
 

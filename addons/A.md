@@ -166,6 +166,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Alchemy Favorite Potions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Alchemy-Favorite-Potions__5046) | TenienteR | PC / Mac | 1.2.0 |
 | [Alchemy Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Alchemy-Opener__8f125308-c2a5-40e6-b249-d29e85f81020) | Vixen_Hunny | Console | — |
 | [Alchemy Quantity Input](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chuaznega/Alchemy-Quantity-Input__4520) | Chuaznega | PC / Mac | 1.0 |
+| [Alchemy Survey Reroller](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Alchemy-Survey-Reroller__a197319b-1e83-4063-8e11-b1e2351077a1) | clubwratt | Console | — |
 | [Alchemy Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyperioxes/Alchemy-Tooltips__2531) | Hyperioxes | PC / Mac | 1.32 |
 | [Alchemy Unknown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Alchemy-Unknown__1585) | Rhyono | PC / Mac | 1.25 |
 | [Aldanga's Improved Antiquities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aldanga/Aldanga-s-Improved-Antiquities__2669) | Aldanga | PC / Mac | 0.1.0 |
@@ -205,7 +206,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Alternative Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Alternative-Group-Frames__3053) | buldezir | PC / Mac | 1.6.42 |
 | [Alternative Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Copper0/Alternative-Group-Frames__21f64968-c492-4b43-82ff-b7b1f25c7500) | Copper0 | Console | — |
 | [Alternative Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/Alternative-Group-Frames__a020fed1-e58d-4c59-8ec5-6fb71e8ee9cc) | j.hhh | Console | — |
-| [ALTHI Suite – Farming & Fishing Toolkit &#127907;&#127807;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-Suite-Farming-Fishing-Toolkit__4984) | Namorstradam | PC / Mac | 2.2.1 |
+| [ALTHI Suite – Farming & Fishing Toolkit &#127907;&#127807;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-Suite-Farming-Fishing-Toolkit__4984) | Namorstradam | PC / Mac | 2.2.2 |
 | [ALTHI – &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#1103;&#1079;&#1099;&#1082;&#1086;&#1074;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-Русский-языков__4991) | Namorstradam | PC / Mac | 0.9.4 |
 | [ALTHI – &#26085;&#26412;&#35486;&#35328;&#35486;&#12497;&#12483;&#12463;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-日本語言語パック__4993) | Namorstradam | PC / Mac | 0.9.4 |
 | [ALTHI – &#31616;&#20307;&#20013;&#25991;&#35821;&#35328;&#21253;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-简体中文语言包__4992) | Namorstradam | PC / Mac | 0.9.4 |
@@ -232,7 +233,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Antiquarian's Codex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xbutch/Antiquarian-s-Codex__09fedb91-c1d9-4f3b-8882-b8c9e36bda36) | xbutch | Console | — |
 | [Antiquities Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Antiquities-Tracker__c26064b6-d685-492c-b750-3bc59f315109) | Eldibabalo | Console | — |
 | [AntiquitiesTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aronsini/AntiquitiesTracker__4172) | aronsini | PC / Mac | 1.0 |
-| [Antiquity Atlas](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TjeEmpejoj/Antiquity-Atlas__5066) | TjeEmpejoj | PC / Mac | 0.14.0 |
+| [Antiquity Atlas](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TjeEmpejoj/Antiquity-Atlas__5066) | TjeEmpejoj | PC / Mac | 0.15.1 |
 | [Antiquity Compare Keybind](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mandemikc/Antiquity-Compare-Keybind__4667) | Mandemikc | PC / Mac | 1.2.2 |
 | [Antiquity Deal Intel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thevoidcousine/Antiquity-Deal-Intel__4401) | thevoidcousine | PC / Mac | 2.0.0 |
 | [Antiquity Digging Turn Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Antiquity-Digging-Turn-Counter__3006) | kawamonkey | PC / Mac | 1.0 |

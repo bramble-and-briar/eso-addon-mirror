@@ -51,7 +51,7 @@ local function Slash(arg)
     if cmd == "" or cmd == "settings" then
         local panel = ADK.Config.Settings.panel
         if panel and LibAddonMenu2 then LibAddonMenu2:OpenToPanel(panel) return end
-        ADK.Msg("/antidk test | unlock | lock | history | status | reset | catalog")
+        ADK.Msg("/antidk test | unlock | lock | history | status | reset | catalog | debug")
     elseif cmd == "test" then
         Test()
     elseif cmd == "unlock" or cmd == "lock" then
@@ -71,8 +71,11 @@ local function Slash(arg)
         ADK.Msg("Tracking state cleared.")
     elseif cmd == "catalog" then
         ADK.Data.BuildCatalog(true)
+    elseif cmd == "debug" then
+        ADK.Feed.debugStuns = not ADK.Feed.debugStuns
+        ADK.Msg("Stun debug " .. (ADK.Feed.debugStuns and "on - matched stuns and unmatched CC on you print here." or "off."))
     else
-        ADK.Msg("/antidk test | unlock | lock | history | status | reset | catalog")
+        ADK.Msg("/antidk test | unlock | lock | history | status | reset | catalog | debug")
     end
 end
 

@@ -1,4 +1,4 @@
-WayshrineArrow 0.2.1
+WayshrineArrow 0.3.0
 ====================
 
 AI disclosure: The code of this addon was written with the help of an AI
@@ -15,11 +15,12 @@ to travel on foot, explore a map anew or just want more immersion.
   (setting, keybind or /wsarrow target)
 - 3D look: the arrow lies flat and turns in the horizontal plane; the tilt
   follows the camera (adjustable, 0 = flat 2D arrow)
+- Three shapes: arrow, arrow with shaft or a simple compass rose
 - Optional below the arrow: name, status (known / unknown) and distance
 - Separate colors for known and unknown wayshrines
 - Hidden in delves, public and group dungeons, arenas, the Infinite Archive,
   trials, battlegrounds, houses and inside buildings (inns, banks, shops ...);
-  optionally in combat or close to the target
+  by default in cities; optionally in combat or close to the target
 - Settings menu with LibAddonMenu-2.0 (optional) - every setting is also
   available as a chat command
 
@@ -37,8 +38,11 @@ Commands (keywords are English in every language):
   /wsarrow status [on | off]      status (known / unknown) below the arrow
   /wsarrow distance [on | off]    distance below the arrow
   /wsarrow combat [on | off]      hide in combat
+  /wsarrow city [on | off]        show in cities (off by default)
                                   (without on/off the setting is switched)
   /wsarrow near <0-100>           hide when closer than this many meters
+  /wsarrow shape [arrow | shaft | compass]
+                                  arrow, arrow with shaft or compass rose
   /wsarrow size <24-160>          arrow size
   /wsarrow tilt <0-70>            3D tilt in degrees (0 = flat 2D arrow)
   /wsarrow font <12-36>           text size
@@ -59,6 +63,13 @@ Buildings are recognized by their door. If a character logs in inside a
 building for the very first time, the arrow is shown until you walk out and
 in once; after that it is remembered, also across logins.
 
+Credits:
+- LibGPS by sirinsidiator & votan and HarvestMap by Shinni: how to convert
+  world positions to map coordinates (GetNormalizedWorldPosition), used for
+  the map scale
+- ZeniMax Online Studios' ESO UI source code (housing editor): reading the
+  camera orientation for the 3D tilt
+
 --- Deutsch ---
 
 Ein kleiner, verschiebbarer Pfeil im HUD zeigt in Luftlinie zum nächsten
@@ -70,11 +81,13 @@ Immersion möchten.
   (Einstellung, Tastenbelegung oder /wsarrow target)
 - 3D-Darstellung: Der Pfeil liegt flach und dreht sich in der Waagerechten;
   die Neigung folgt der Kamera (einstellbar, 0 = flacher 2D-Pfeil)
+- Drei Formen: Pfeil, Pfeil mit Schaft oder schlichte Kompassrose
 - Wahlweise unter dem Pfeil: Name, Status (bekannt / unbekannt) und Entfernung
 - Eigene Farben für bekannte und unbekannte Wegschreine
 - Keine Anzeige in Gewölben, öffentlichen Verliesen, Gruppenverliesen, Arenen,
   dem Endlosen Archiv, Prüfungen, Schlachtfeldern, Häusern und in Gebäuden
-  (Gasthäuser, Banken, Läden ...); wahlweise auch im Kampf oder nahe am Ziel
+  (Gasthäuser, Banken, Läden ...); standardmäßig in Städten; wahlweise auch
+  im Kampf oder nahe am Ziel
 - Einstellungsmenü mit LibAddonMenu-2.0 (optional) - jede Einstellung geht
   auch als Chat-Befehl
 
@@ -93,8 +106,11 @@ Befehle (die Schlüsselwörter sind in jeder Sprache englisch):
   /wsarrow status [on | off]      Status (bekannt / unbekannt) unter dem Pfeil
   /wsarrow distance [on | off]    Entfernung unter dem Pfeil
   /wsarrow combat [on | off]      im Kampf ausblenden
+  /wsarrow city [on | off]        in Städten anzeigen (Standard: aus)
                                   (ohne on/off wird umgeschaltet; an/aus geht auch)
   /wsarrow near <0-100>           ausblenden näher als so viele Meter
+  /wsarrow shape [arrow | shaft | compass]
+                                  Pfeil, Pfeil mit Schaft oder Kompassrose
   /wsarrow size <24-160>          Pfeilgröße
   /wsarrow tilt <0-70>            3D-Neigung in Grad (0 = flacher 2D-Pfeil)
   /wsarrow font <12-36>           Textgröße
@@ -114,3 +130,10 @@ Befehle (die Schlüsselwörter sind in jeder Sprache englisch):
 Gebäude werden an ihrer Tür erkannt. Loggt sich ein Charakter zum allerersten
 Mal in einem Gebäude ein, bleibt der Pfeil sichtbar, bis du einmal hinaus- und
 wieder hineingehst; danach merkt sich das Addon das, auch über Logins hinweg.
+
+Credits:
+- LibGPS von sirinsidiator & votan und HarvestMap von Shinni: wie man
+  Weltpositionen in Kartenkoordinaten umrechnet (GetNormalizedWorldPosition),
+  genutzt für den Kartenmaßstab
+- ESO-UI-Quellcode von ZeniMax Online Studios (Wohnungseditor): Auslesen der
+  Kameraausrichtung für die 3D-Neigung

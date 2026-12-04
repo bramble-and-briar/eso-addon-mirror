@@ -11,9 +11,9 @@ function A:AppendMaterialInfo(tooltip,id)
     tooltip:AddLine('|t280:2:EsoUI/Art/Miscellaneous/horizontalDivider.dds|t','ZoFontGameSmall')
     local lines={}
     if summary.average then
-        lines[#lines+1]=string.format(self:T('SV_TOOLTIP_VALUE'),self.Gold(summary.average))
-        lines[#lines+1]=string.format(self:T('SV_TOOLTIP_RANGE'),self.Gold(summary.low),self.Gold(summary.high))
-        lines[#lines+1]=string.format(self:T('SV_TOOLTIP_SAMPLE'),summary.valued)
+        lines[#lines+1]=string.format(self:T('SV_TOOLTIP_VALUE'),self.Gold(self:DisplayMaterialValue(summary.average)))
+        lines[#lines+1]=string.format(self:T('SV_TOOLTIP_RANGE'),self.Gold(self:DisplayMaterialValue(summary.low)),self.Gold(self:DisplayMaterialValue(summary.high)))
+        lines[#lines+1]=string.format(self:T('IP_SURVEY_SAMPLE'),summary.valued)..' · '..self:PriceFeeLabel()
     else lines[#lines+1]=self:T('SV_TOOLTIP_EMPTY') end
     if summary.count>summary.valued then
         lines[#lines+1]=string.format(self:T('SV_TOOLTIP_UNPRICED'),summary.count-summary.valued)
@@ -30,12 +30,12 @@ function A:AppendSurveyOfferProfit(tooltip,id,index)
     if currency~=CURT_MONEY or type(count)~='number' or count<=0 or count~=math.floor(count)
         or count==math.huge or type(total)~='number' or total~=total or total<0 or total==math.huge then return end
     local unit=total/count
-    local profit=summary.average-unit
+    local profit=self:DisplayMaterialValue(summary.average)-unit
     tooltip:AddLine(string.format(self:T('SV_OFFER_UNIT'),self.Gold(unit)),
         'ZoFontGameSmall',1,1,1,LEFT,MODIFY_TEXT_TYPE_NONE,TEXT_ALIGN_LEFT,true)
     local sign=profit>0 and '+' or profit<0 and '−' or ''
     local color=profit<0 and 'DD5555' or profit>0 and '44CC66' or 'FFFFFF'
-    tooltip:AddLine('|c'..color..string.format(self:T('SV_OFFER_PROFIT'),sign..self.Gold(math.abs(profit)))..'|r',
+    tooltip:AddLine('|c'..color..string.format(self:T('IP_SURVEY_PROFIT'),sign..self.Gold(math.abs(profit)))..' · '..self:PriceFeeLabel()..'|r',
         'ZoFontGameSmall',1,1,1,LEFT,MODIFY_TEXT_TYPE_NONE,TEXT_ALIGN_LEFT,true)
 end
 function A:InitializeSurveyValueTooltip()

@@ -18,7 +18,7 @@
     "LeoAltholicViewer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5071/",
-  "fingerprint": "5d1f2a420b7db1ef6249084b6c3946923afe86abb24fc98b398be0bc0fd58ed2",
+  "fingerprint": "021295b670e7cb72e788a3e9c7d6446e5ea0e5214475eaedfe7aba457faa5c1d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18807.png",
     "https://cdn-eso.mmoui.com/preview/pvw18806.png",
@@ -40,11 +40,11 @@
   "source_id": "5071",
   "source_url": "https://www.esoui.com/downloads/info5071-LeosAltholicStandaloneViewer.html",
   "stats": {
-    "downloads": 131,
-    "favorites": 3,
-    "monthly_downloads": 124
+    "downloads": 151,
+    "favorites": 2,
+    "monthly_downloads": 150
   },
   "title": "Leo's Altholic Standalone Viewer",
-  "updated_at": 1796149797000,
-  "version": "1.2.3"
+  "updated_at": 1796318296000,
+  "version": "1.2.4"
 }

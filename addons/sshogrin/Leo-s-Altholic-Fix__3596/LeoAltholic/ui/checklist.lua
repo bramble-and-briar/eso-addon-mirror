@@ -95,17 +95,24 @@ function LeoAltholic.ChecklistUI.GetRiding()
 end
 
 function LeoAltholic.ChecklistUI.OnWindowMoveStop()
-    LeoAltholic.ChecklistUI.SetPosition(LeoAltholicChecklist:GetLeft(), LeoAltholicChecklist:GetTop())
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicChecklist)
+    LeoAltholic.ChecklistUI.SetPosition(clampedLeft, clampedTop)
 end
 
 function LeoAltholic.ChecklistUI.ToggleUI()
     if not LeoAltholic.ChecklistUI.IsEnabled() then return end
     LeoAltholicChecklist:SetHidden(not LeoAltholicChecklist:IsHidden())
+    if not LeoAltholicChecklist:IsHidden() then
+        local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicChecklist)
+        LeoAltholic.ChecklistUI.SetPosition(clampedLeft, clampedTop)
+    end
 end
 
 function LeoAltholic.ChecklistUI.ShowUI()
     if not LeoAltholic.ChecklistUI.IsEnabled() then return end
     LeoAltholicChecklist:SetHidden(false)
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicChecklist)
+    LeoAltholic.ChecklistUI.SetPosition(clampedLeft, clampedTop)
 end
 
 function LeoAltholic.ChecklistUI.CheckHide()
@@ -121,14 +128,18 @@ function LeoAltholic.ChecklistUI.CheckHide()
 
     LeoAltholicChecklist:SetHidden(false)
     LeoAltholic.ChecklistUI.MaximizeUI()
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicChecklist)
+    LeoAltholic.ChecklistUI.SetPosition(clampedLeft, clampedTop)
 end
 
 function LeoAltholic.ChecklistUI.RestorePosition()
     local position = LeoAltholic.ChecklistUI.GetPosition()
-    local left = position.left
-    local top = position.top
+    local left = position.left or 950
+    local top = position.top or 42
     LeoAltholicChecklist:ClearAnchors()
     LeoAltholicChecklist:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicChecklist)
+    LeoAltholic.ChecklistUI.SetPosition(clampedLeft, clampedTop)
     LeoAltholic.ChecklistUI:CheckHide()
 end
 

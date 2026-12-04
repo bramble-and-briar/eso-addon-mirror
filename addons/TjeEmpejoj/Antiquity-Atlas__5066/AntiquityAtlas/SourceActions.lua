@@ -46,24 +46,24 @@ function A.ExpandSourceText(text)
 end
 function A.SourceClickHint(part)
     if A.IsResourceSource(part) then
-        return A.SourceLabel("LMB: source locations. RMB: dig region.","ЛКМ: места получения. ПКМ: область раскопок.")
+        return A.SourceLabel("LMB: source locations. RMB: scry or dig map.","ЛКМ: места получения. ПКМ: лоцирование или карта раскопок.")
     end
     if A.HasBossTargets(part) then
-        return A.SourceLabel("LMB: source bosses. RMB: dig region.", "ЛКМ: боссы источника. ПКМ: регион раскопок.")
+        return A.SourceLabel("LMB: source bosses. RMB: scry or dig map.", "ЛКМ: боссы источника. ПКМ: лоцирование или карта раскопок.")
     end
     local targets=A.ResolveSourceZones(part)
     if #targets==1 and targets[1].worldBoss then
-        return A.SourceLabel("LMB: world boss. RMB: dig region.", "ЛКМ: мировой босс. ПКМ: регион раскопок.")
+        return A.SourceLabel("LMB: world boss. RMB: scry or dig map.", "ЛКМ: мировой босс. ПКМ: лоцирование или карта раскопок.")
     end
-    if #targets>1 then return A.SourceLabel("LMB: choose source. RMB: dig region.","ЛКМ: выбор источника. ПКМ: область раскопок.") end
+    if #targets>1 then return A.SourceLabel("LMB: choose source. RMB: scry or dig map.","ЛКМ: выбор источника. ПКМ: лоцирование или карта раскопок.") end
     if #targets==1 and not targets[1].region then
         if targets[1].poiIndex or targets[1].node or targets[1].poi then
-            return A.SourceLabel("LMB: instance entrance. RMB: dig region.","ЛКМ: вход в подземелье. ПКМ: область раскопок.")
+            return A.SourceLabel("LMB: instance entrance. RMB: scry or dig map.","ЛКМ: вход в подземелье. ПКМ: лоцирование или карта раскопок.")
         end
-        return A.SourceLabel("LMB: instance map. RMB: dig region.","ЛКМ: карта подземелья. ПКМ: область раскопок.")
+        return A.SourceLabel("LMB: instance map. RMB: scry or dig map.","ЛКМ: карта подземелья. ПКМ: лоцирование или карта раскопок.")
     end
     if not part.findZoneId or part.findZoneId==101010 or part.findZoneId==101011 or part.findZoneId==101016 then
-        return A.SourceLabel("No single source location. RMB: dig region.","Единого места получения нет. ПКМ: область раскопок.")
+        return A.SourceLabel("No single source location. RMB: scry or dig map.","Единого места получения нет. ПКМ: лоцирование или карта раскопок.")
     end
-    return A.SourceLabel("LMB: source region. RMB: dig region.","ЛКМ: область получения. ПКМ: область раскопок.")
+    return A.SourceLabel("LMB: source region. RMB: scry or dig map.","ЛКМ: область получения. ПКМ: лоцирование или карта раскопок.")
 end

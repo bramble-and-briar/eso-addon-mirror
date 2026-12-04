@@ -1,8 +1,8 @@
-## Title: |cFF69B4PB's HarvestMap|r 0.4.0
+## Title: |cFF69B4PB's HarvestMap|r 0.4.1
 ## Author: |cFF69B4PinkBanther|r
 ## Description: Remembers where you harvested something and where you came upon chests, Thieves Troves, heavy sacks and the like, and shows those places, and the resources the game itself reveals near you, on the minimap and as markers in the world. Written to be light on a console.
-## Version: 0.4.0
-## AddOnVersion: 15
+## Version: 0.4.1
+## AddOnVersion: 16
 ## APIVersion: 101050 101051
 ## OptionalDependsOn: LibHarvensAddonSettings>=20106 PBsMiniMap
 ## SavedVariables: PBsHarvestMap_Data

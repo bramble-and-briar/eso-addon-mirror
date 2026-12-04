@@ -7,7 +7,7 @@
 
 			<OnMoveStop>
             	GSY.SaveLoc()
-       		 </OnMoveStop>
+       		</OnMoveStop>
 
 			<Controls>
 
@@ -21,22 +21,40 @@
 					<Anchor point="TOPRIGHT" relativeTo="$(parent)GroupLabel" relativePoint="BOTTOMRIGHT" offsetY="-5"/>
 					<Anchor point="TOPLEFT" relativeTo="$(parent)GroupLabel" relativePoint="BOTTOMLEFT" offsetY="5"/>
 					<Dimensions y="30" />
-
 				</Control>				
+
+				<!-- Lock Button (Top-Right on the Group By / Sort By row) -->
+				<Button name="$(parent)LockButton" mouseEnabled="true">
+					<Dimensions x="24" y="24" />
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-5" offsetY="3" />
+					<Textures
+						normal="EsoUI/Art/Miscellaneous/unlocked_up.dds"
+						pressed="EsoUI/Art/Miscellaneous/unlocked_down.dds"
+						mouseOver="EsoUI/Art/Miscellaneous/unlocked_over.dds" />
+					<OnClicked>
+						GSY.ToggleLock()
+					</OnClicked>
+					<OnMouseEnter>
+						GSY.ShowLockTooltip(self)
+					</OnMouseEnter>
+
+					<OnMouseExit>
+						ClearTooltip(InformationTooltip)
+					</OnMouseExit>
+				</Button>
 
 				<!-- Sort type -->
 				<Label name="$(parent)SortLabel" font="ZoFontGameBold" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_SELECTED" horizontalAlignment="LEFT" text="Sort By:"> 
-					<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="5" />
-					<Dimensions x="245" y="20" />
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-32" offsetY="5" />
+					<Dimensions x="215" y="20" />
 				</Label>
 
 				<Control name="$(parent)SortDropdown" inherits="ZO_ComboBox">
 					<Anchor point="TOPRIGHT" relativeTo="$(parent)SortLabel" relativePoint="BOTTOMRIGHT" offsetY="-5"/>
 					<Anchor point="TOPLEFT" relativeTo="$(parent)SortLabel" relativePoint="BOTTOMLEFT" offsetY="5"/>
 					<Dimensions y="30" />	
-
-				</Control>												
-
+				</Control>
+											
 				<!-- Hide treasure -->
 				<Label name="$(parent)HideTreasureLabel" font="ZoFontGameBold" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_SELECTED" horizontalAlignment="LEFT" text="Hide Treasure:"> 
 					<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetY="-8" />

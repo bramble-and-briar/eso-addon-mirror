@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.2.0"
+local VERSION = "3.2.1"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()
@@ -52,6 +52,8 @@ CombatBar.ultOverlays = {} -- player and companion ultimate skill button overlay
 CombatBar.qsOverlay = nil  -- shortcut for.. reasons..
 CombatBar.effectWidgets = {}
 CombatBar.effectWidgetControls = {}
+-- 設定画面を開いている間だけtrue。登録済みウィジェットを実際の位置に常時表示する
+CombatBar.effectWidgetPreview = false
 CombatBar.widgetEffects = {} -- external end-times keyed by abilityId, isolated from main effects table
 CombatBar.externalTrackingIds = {}
 
@@ -3992,7 +3994,7 @@ end
 
 function CombatBar.UpdateSingleEffectWidget(abilityId, widget, control, updateTime)
     local widgetVars = GetAbilityConfigSavedVars()
-    local showForMove = widgetVars.effectWidgetsLocked == false
+    local showForMove = widgetVars.effectWidgetsLocked == false or CombatBar.effectWidgetPreview == true
     local activeAlpha = zo_clamp(tonumber(widget.activeAlpha) or widgetVars.effectWidgetActiveAlphaDefault or defaultSettings.effectWidgetActiveAlphaDefault, 0, 1)
     local inactiveAlpha = zo_clamp(tonumber(widget.inactiveAlpha) or widgetVars.effectWidgetInactiveAlphaDefault or defaultSettings.effectWidgetInactiveAlphaDefault, 0, 1)
     local showWhenInactive = not showForMove and inactiveAlpha > 0
@@ -4172,6 +4174,12 @@ function CombatBar.RefreshEffectWidgets()
             end
         end
     end
+end
+
+function CombatBar.SetEffectWidgetPreview(active)
+    CombatBar.effectWidgetPreview = active == true
+    CombatBar.RefreshEffectWidgets()
+    CombatBar.UpdateEffectWidgets()
 end
 
 function CombatBar.UpdateEffectWidgets(updateTime)

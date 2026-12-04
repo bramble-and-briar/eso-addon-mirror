@@ -4,7 +4,7 @@
 -- Every 50 ms each not-yet-located pin is sampled: strip position -> cot(angle) (Shinni's table), scale -> distance,
 -- cast from the camera in the raw world frame. After 3 samples within 3 m the node is located and never resampled.
 -- Every 100 ms the pin under the reticle is named from the compass description (-> node name and pin type). The
--- compass centre is often over several pins at once (a survey cluster 70-90 m away: all six, field log 4.21.0); each
+-- compass centre is often over several pins at once (a cluster 70-90 m away: all six, field log 4.21.0); each
 -- entry is matched to its control by draw level, which the engine derives from the pin's distance
 -- (2^32 - 7534 x cm), so it differs per pin at any instant and changes every tick.
 --
@@ -37,10 +37,7 @@ end
 function Detection.OnPinAdded(control)
     if not IsControl(control) then LogUtils.Log("OnPinAdded rejected: type=%s", type(control)); return end
     if Detection.pins[control] then return end
-    -- when the engine handed the pin over and where the player stood, whatever the camera faced (a pin is located
-    -- only once it is in view): the survey log's SPAWN line
-    local _, ax, _, az = GetUnitRawWorldPosition("player")
-    Detection.pins[control] = { control = control, samplesX = {}, samplesZ = {}, addX = (ax or 0) / 100, addZ = (az or 0) / 100, addMs = GetFrameTimeMilliseconds() }
+    Detection.pins[control] = { control = control, samplesX = {}, samplesZ = {} }
     Detection.liveCount = Detection.liveCount + 1
     LogUtils.Debug("pin + live=%d", Detection.liveCount)
 end
@@ -121,38 +118,21 @@ local function NamePins()
             local desc = c:GetCenterOveredPinDescription(i)
             local key = PinTypeUtils.Key(desc)
             local pinTypeId = key and PinTypeUtils.TypeOfKey(key)
-            -- a name the table does not hold still labels its pin (no kind, so it covers slots like an unnamed one):
-            -- a survey site of such nodes reads as what it is instead of staying unread
-            local label = not pinTypeId and type(desc) == "string" and desc ~= "" and desc or nil
-            if pinTypeId or label then
+            if pinTypeId then
                 local _, level = c:GetCenterOveredPinLayerAndLevel(i)
                 local match
                 for control, node in pairs(Detection.pins) do
-                    if not node.pinTypeId and (pinTypeId or not node.label) and control:GetDrawLevel() == level and (2 * (control:GetCenter() - left) / width - 1) < 0.14 then
+                    if not node.pinTypeId and control:GetDrawLevel() == level and (2 * (control:GetCenter() - left) / width - 1) < 0.14 then
                         if match then match = nil; break end -- ambiguous
                         match = node
                     end
                 end
-                if match and pinTypeId then
+                if match then
                     match.pinTypeId, match.name = pinTypeId, key
                     LogUtils.Debug("named '%s' -> type %d", tostring(desc), pinTypeId)
-                elseif match then
-                    match.label = label
-                    LogUtils.Debug("labelled '%s': not a name in the table", label)
                 end
             end
         end
-    end
-end
-
----Forget the removed nodes still lingering within `r` metres of (x, z), so a pin that turns up on one of those
----spots inherits no name: at a survey site it is usually a new node (the next set), and the old ones stand too
----close together to tell which of them a returning pin was.
-function Detection.ForgetLingeringNear(x, z, r)
-    local r2 = r * r
-    for node in pairs(Detection.lingering) do
-        local dx, dz = node.x - x, node.z - z
-        if dx * dx + dz * dz <= r2 then Detection.lingering[node] = nil end
     end
 end
 

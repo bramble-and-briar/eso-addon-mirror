@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/sshogrin/Sho-s-CKResearch-Icons__5155",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "sshogrin",
+  "canonical_id": "esoui:5155",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5155",
+  "deleted": false,
+  "directories": [
+    "ShosCKResearchIcons"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5155/",
+  "fingerprint": "77a9146e478ddcfcc2b43a55812fedff11348038461569c15437fb520753b08d",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5155",
+  "source_url": "https://www.esoui.com/downloads/info5155-ShosCKResearchIcons.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Sho's CKResearch Icons",
+  "updated_at": 1796332763000,
+  "version": "1.0.0"
+}

@@ -21,7 +21,7 @@ function CyrodiilMapLabelsAddon.CreateSettingsMenu()
         name = "CyrodiilMapLabels",
         displayName = GetString(_G[prefix .. "title"]),
         author = "Neurowise & |c2046e5sshogrin|r",
-        version = CyrodiilMapLabelsDefaults.version,
+        version = CyrodiilMapLabelsAddon.version,
         registerForRefresh = true,
     }
 

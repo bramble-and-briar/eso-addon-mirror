@@ -5,7 +5,7 @@ local WA = WayshrineArrow
 
 local ADDON_NAME = "WayshrineArrow"
 WA.name = ADDON_NAME
-WA.version = "0.2.1"
+WA.version = "0.3.0"
 
 local EM = EVENT_MANAGER
 local UPDATE_NAME = ADDON_NAME .. "_Update"
@@ -20,17 +20,35 @@ local DOOR_VALID_MS = 10000          -- a jump this long after opening a door co
 local DOOR_JUMP = 1000               -- cm between two updates: teleported by a door
 local DOOR_SAME_HEIGHT = 500         -- cm: back at the height of the entrance means outside again
 local INDOOR_RESTORE_RANGE = 15000   -- cm around the place inside where the saved state is restored
-local ARROW_TEXTURE = "WayshrineArrow/textures/arrow.dds"   -- made by tools/make_arrow_texture.py
 -- 3D look: the arrow lies on a plane tilted away from the viewer; darker copies below it give it some thickness
-local BODY_TEXTURE = "WayshrineArrow/textures/arrow_body.dds"   -- same shape without rim, for the side
 -- many close copies in one color form one continuous side (different colors would show as stripes)
 local SHADOW_COUNT = 8
 local SHADOW_SHADE = 0.45  -- color factor of the side
-local THICKNESS = 0.12                             -- thickness of the arrow body relative to its size
 local TILT_STEP = 0.5                              -- degrees, smaller changes are not applied
 local FLIP_PITCH = 30                              -- degrees of looking up where the arrow turns to a view from below
 local MAX_EDGE_TILT = 70                           -- degrees, the arrow never turns closer to edge-on than this
 local CAMERA_CONTROL_NAME = "WayshrineArrow_Camera"
+
+-- arrow shapes: texture file (with a _body variant without rim for the side, made by tools/make_arrow_texture.py),
+-- name, and thickness of the body relative to the size (thin points would show the single copies as steps)
+local SHAPE_ARROW = 1
+local SHAPE_SHAFT = 2
+local SHAPE_COMPASS = 3
+local SHAPES = {
+    [SHAPE_ARROW] = { "arrow", SI_WAYSHRINEARROW_SHAPE_ARROW, 0.12 },
+    [SHAPE_SHAFT] = { "arrow_shaft", SI_WAYSHRINEARROW_SHAPE_SHAFT, 0.12 },
+    [SHAPE_COMPASS] = { "compass", SI_WAYSHRINEARROW_SHAPE_COMPASS, 0.05 },
+}
+local SHAPE_KEYWORDS = { arrow = SHAPE_ARROW, shaft = SHAPE_SHAFT, compass = SHAPE_COMPASS }
+
+local function GetShape(shape)
+    return SHAPES[shape] or SHAPES[SHAPE_ARROW]
+end
+
+local function GetShapeTextures(shape)
+    local file = "WayshrineArrow/textures/" .. GetShape(shape)[1]
+    return file .. ".dds", file .. "_body.dds"
+end
 
 local TARGET_ALL = 1
 local TARGET_UNKNOWN = 2
@@ -51,6 +69,7 @@ local DEFAULTS = {
     fontSize = 18,
     alpha = 1,
     tilt = 55,   -- degrees the arrow plane is tilted away from the viewer, 0 = flat 2D arrow
+    shape = SHAPE_ARROW,
     showName = true,
     showStatus = true,
     showDistance = true,
@@ -58,6 +77,7 @@ local DEFAULTS = {
     unknownColor = { 1, 0.78, 0.25, 1 },
     hideInCombat = false,
     hideNear = 0,
+    showInCities = false,   -- players usually know where the wayshrine of a city is
 }
 
 -- SavedVariables, all with GetWorldName() as profile: WayshrineArrow_Saved[server][@account][...]
@@ -85,6 +105,7 @@ local ApplyTilt
 -- state
 local nodes = {}            -- wayshrines of the cached map: { known, name, x, y }
 local cachedMapId
+local cachedIsCity          -- the cached map is a city map
 local nodesDirty = true
 local inBlockedArea = false
 local inCombat = false
@@ -111,6 +132,11 @@ local function IsInBlockedArea()
     if IsActiveWorldBattleground() then return true end
     if GetCurrentZoneHouseId() ~= 0 then return true end
     return false
+end
+
+-- Cities have maps of their own (subzone maps). Delves also have subzone maps, but they are dungeon maps.
+local function IsCityMap()
+    return GetMapType() == MAPTYPE_SUBZONE and GetMapContentType() ~= MAP_CONTENT_DUNGEON
 end
 
 ------------------------------------------------------------------------------------------------
@@ -150,6 +176,7 @@ local function RebuildNodes()
         end
     end
     cachedMapId = GetCurrentMapId()
+    cachedIsCity = IsCityMap()
     nodesDirty = false
     lastText = nil
 end
@@ -375,7 +402,7 @@ function ApplyTilt(degrees)
     appliedTilt = degrees
     local size = sv.arrowSize
     local tilt = math.rad(degrees)
-    local thickness = size * THICKNESS * math.sin(tilt)
+    local thickness = size * GetShape(sv.shape)[3] * math.sin(tilt)
     local fromBelow = degrees > 90
     for i = 1, #planes do
         local plane = planes[i]
@@ -463,6 +490,10 @@ local function OnUpdate()
     if nodesDirty or mapId ~= cachedMapId then
         RebuildNodes()
     end
+    if cachedIsCity and not sv.showInCities then
+        HideArrow()
+        return
+    end
 
     local px, py, _, isShownInCurrentMap, isSymbolicLocation = GetMapPlayerPosition("player")
     if not isShownInCurrentMap or isSymbolicLocation then
@@ -506,6 +537,11 @@ local function ApplyLayout()
     -- on the content, not the window: the HUD fade fragment animates the window alpha back to 1
     content:SetAlpha(sv.alpha)
     sideContent:SetAlpha(sv.alpha)
+    local texture, bodyTexture = GetShapeTextures(sv.shape)
+    arrow:SetTexture(texture)
+    for i = 1, #shadows do
+        shadows[i]:SetTexture(bodyTexture)
+    end
     appliedTilt = nil
     ApplyTilt(sv.tilt)
     label:SetFont(string.format("$(BOLD_FONT)|%d|soft-shadow-thick", sv.fontSize))
@@ -557,7 +593,6 @@ local function CreateControls()
         plane:SetTransformNormalizedOriginPoint(0.5, 0.5)
         local texture = WINDOW_MANAGER:CreateControl("WayshrineArrow_WindowArrow" .. i, plane, CT_TEXTURE)
         texture:SetAnchorFill(plane)
-        texture:SetTexture(i == 1 and ARROW_TEXTURE or BODY_TEXTURE)
         planes[i] = plane
         if i == 1 then
             arrow = texture
@@ -830,6 +865,7 @@ local TOGGLES = {
     status = { "showStatus", SI_WAYSHRINEARROW_OPT_SHOW_STATUS },
     distance = { "showDistance", SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE },
     combat = { "hideInCombat", SI_WAYSHRINEARROW_OPT_HIDE_COMBAT },
+    city = { "showInCities", SI_WAYSHRINEARROW_OPT_SHOW_CITIES },
 }
 
 -- number settings: keyword = { setting, label, min, max, factor between command value and setting }
@@ -887,10 +923,11 @@ local function PrintSettings()
     PrintSetting(SI_WAYSHRINEARROW_OPT_ENABLED, OnOffText(sv.enabled))
     PrintSetting(SI_WAYSHRINEARROW_OPT_TARGET, GetString(TARGET_STRINGS[sv.target]))
     PrintSetting(SI_WAYSHRINEARROW_OPT_LOCKED, OnOffText(sv.locked))
-    for _, keyword in ipairs({ "name", "status", "distance", "combat" }) do
+    for _, keyword in ipairs({ "name", "status", "distance", "combat", "city" }) do
         local toggle = TOGGLES[keyword]
         PrintSetting(toggle[2], OnOffText(sv[toggle[1]]))
     end
+    PrintSetting(SI_WAYSHRINEARROW_OPT_SHAPE, GetString(SHAPES[sv.shape][2]))
     for _, keyword in ipairs({ "near", "size", "tilt", "font", "alpha" }) do
         local number = NUMBERS[keyword]
         PrintSetting(number[2], tostring(floor(sv[number[1]] * number[5] + 0.5)))
@@ -992,6 +1029,16 @@ local function OnSlashCommand(args)
             sv[key] = number / factor
             ApplySetting(key)
             PrintSetting(labelId, tostring(number))
+        end
+    elseif cmd == "shape" then
+        local shape = SHAPE_KEYWORDS[value]
+        if value == "" then shape = sv.shape % #SHAPES + 1 end
+        if not shape then
+            PrintInvalid()
+        else
+            sv.shape = shape
+            ApplyLayout()
+            PrintSetting(SI_WAYSHRINEARROW_OPT_SHAPE, GetString(SHAPES[shape][2]))
         end
     elseif cmd == "color" then
         SetColorCommand(value)
@@ -1140,6 +1187,7 @@ local function CreateSettings()
             end,
             default = DEFAULTS.hideInCombat,
         },
+        checkbox(SI_WAYSHRINEARROW_OPT_SHOW_CITIES, "showInCities", SI_WAYSHRINEARROW_OPT_SHOW_CITIES_TT),
         {
             type = "slider",
             name = GetString(SI_WAYSHRINEARROW_OPT_HIDE_NEAR),
@@ -1166,6 +1214,22 @@ local function CreateSettings()
             end,
         },
         { type = "header", name = GetString(SI_WAYSHRINEARROW_OPT_HEADER_DISPLAY) },
+        {
+            type = "dropdown",
+            name = GetString(SI_WAYSHRINEARROW_OPT_SHAPE),
+            choices = {
+                GetString(SI_WAYSHRINEARROW_SHAPE_ARROW),
+                GetString(SI_WAYSHRINEARROW_SHAPE_SHAFT),
+                GetString(SI_WAYSHRINEARROW_SHAPE_COMPASS),
+            },
+            choicesValues = { SHAPE_ARROW, SHAPE_SHAFT, SHAPE_COMPASS },
+            getFunc = function() return sv.shape end,
+            setFunc = function(value)
+                sv.shape = value
+                ApplyLayout()
+            end,
+            default = DEFAULTS.shape,
+        },
         checkbox(SI_WAYSHRINEARROW_OPT_SHOW_NAME, "showName"),
         checkbox(SI_WAYSHRINEARROW_OPT_SHOW_STATUS, "showStatus"),
         checkbox(SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE, "showDistance", SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE_TT),

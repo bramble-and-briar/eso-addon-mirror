@@ -174,7 +174,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TOM - Tamriel Online Messenger - Reborn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/P5ych3/TOM---Tamriel-Online-Messenger---Reborn__3428) | P5ych3 | PC / Mac | 6.5.0 |
 | [TOM Guild's Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Splat/TOM-Guild-s-Addon__3703) | Splat | PC / Mac | 2.70 |
 | [Tome Point Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wildskiller/Tome-Point-Collector__07107f66-2817-46b8-9e15-cca10cc5b68d) | wildskiller | Console | — |
-| [Tomes Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Tomes-Tracker__4488) | atharti | PC / Mac | 3.3 |
+| [Tomes Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Tomes-Tracker__4488) | atharti | PC / Mac | 3.4 |
 | [TomesGuard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alezhu/TomesGuard__5055) | alezhu | PC / Mac | 1.0.2 |
 | [Tooltip Resizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ifridius/Tooltip-Resizer__4409) | ifridius | PC / Mac | 2.2 |
 | [Tooltipruhe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Tooltipruhe__4865) | Torfason | PC / Mac | 2.0.0 |
@@ -246,7 +246,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TSC Price Fetcher 2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SavageTSC/TSC-Price-Fetcher-2__2a88cc14-8e8c-4b73-9605-2e1d7c764e23) | SavageTSC | Console | — |
 | [tt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/tt__693a122d-7654-47b6-b686-abe24dddd74c) | user562x | Console | — |
 | [TTC Loot Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Leahcim70/TTC-Loot-Alert__4369) | Leahcim70 | PC / Mac | 1.0.14 |
-| [TTC Motif Prices](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TjeEmpejoj/TTC-Motif-Prices__5067) | TjeEmpejoj | PC / Mac | 0.4.2 |
+| [TTC Motif Prices](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TjeEmpejoj/TTC-Motif-Prices__5067) | TjeEmpejoj | PC / Mac | 0.4.3 |
 | [TTCmac](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/TTCmac__3067) | tdenc | PC / Mac | 0.4.0 |
 | [TTCPrice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NPViral/TTCPrice__4539) | NPViral | PC / Mac | 1.4 |
 | [TTCTooltip](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GlandePas/TTCTooltip__4508) | GlandePas | PC / Mac | 1 |

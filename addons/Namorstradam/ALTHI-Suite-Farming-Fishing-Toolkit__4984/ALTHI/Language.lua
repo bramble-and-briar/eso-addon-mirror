@@ -69,6 +69,9 @@ function A:SelectLanguage(code)
     if not self:HasLanguage(code) then return false end
     -- Accrue active time before ReloadUI; the existing session must return paused.
     self:Pause()
+    if self.languageWindow and self.languageWindow.firstRun and self.db.ui.setupImportState=='language' then
+        self.db.ui.setupImportState='pending'
+    end
     self.db.language, self.db.languageChosen = code, true
     ReloadUI()
     return true

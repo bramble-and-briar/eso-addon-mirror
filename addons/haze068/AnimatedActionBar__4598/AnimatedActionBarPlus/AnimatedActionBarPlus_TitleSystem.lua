@@ -369,7 +369,10 @@ function InstallTitleHooks()
         local original = CHAT_ROUTER.FormatAndAddChatMessage
         CHAT_ROUTER.FormatAndAddChatMessage = function(self, eventCode, channelType, fromName, text, isCustomerService, fromDisplayName, ...)
             if eventCode == EVENT_CHAT_MESSAGE_CHANNEL and type(text) == "string" then
-                local e, key = TitleEntry(fromDisplayName)
+                -- beim gesendeten whisper steht im namen der empfänger, geschrieben hat man aber selbst
+                local writer = fromDisplayName
+                if channelType == CHAT_CHANNEL_WHISPER_SENT then writer = GetDisplayName() end
+                local e, key = TitleEntry(writer)
                 if e then text = FormatChat(e, text, channelType, key) end
             end
             return original(self, eventCode, channelType, fromName, text, isCustomerService, fromDisplayName, ...)

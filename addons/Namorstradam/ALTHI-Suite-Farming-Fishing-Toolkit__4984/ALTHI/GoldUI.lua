@@ -38,7 +38,7 @@ function A:GoldChooseCharacter(control)
     end
     for _,entry in ipairs(entries) do
         local id=entry.id
-        AddMenuItem(entry.name,function() self.db.ui.goldCharacter=id; self.goldOffset=0; self:QueueRefresh() end)
+        AddCustomMenuItem(entry.name,function() self.db.ui.goldCharacter=id; self.goldOffset=0; self:QueueRefresh() end)
     end
     ShowMenu(control)
 end
@@ -49,11 +49,11 @@ function A:GoldChooseExpense(control)
         if not g.live.imports[entry.id] then
             local id=entry.id; local char=g.characters[entry.charId]
             local detail=entry.item and (entry.item..' × '..tostring(entry.count)) or L(entry.category)
-            AddMenuItem((char and char.name or '?')..' · '..detail..' · '..self.Gold(entry.amount),function() self:GoldImportExpense(id) end)
+            AddCustomMenuItem((char and char.name or '?')..' · '..detail..' · '..self.Gold(entry.amount),function() self:GoldImportExpense(id) end)
             added=added+1; if added==30 then break end
         end
     end
-    if added==0 then AddMenuItem(L('GOLD_NO_EXPENSES'),function() end) end
+    if added==0 then AddCustomMenuItem(L('GOLD_NO_EXPENSES'),function() end) end
     ShowMenu(control)
 end
 function A:GoldSummaryData()

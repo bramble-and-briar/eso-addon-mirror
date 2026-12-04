@@ -14,8 +14,7 @@ function A:LayoutSurveyWindow()
     place(w.columns,w,18,168,width-36,28)
     place(w.empty,w,18,208,width-60,30)
     place(w.closed,w,18,height-74,width-36,28)
-    local bw=(width-48)/2
-    place(w.open,w,18,height-40,bw,30); place(w.openAll,w,30+bw,height-40,bw,30)
+    place(w.openAll,w,18,height-40,width-36,30)
     place(w.scroll,w,width-22,208,12,height-288)
     local positions={52,158,height-82}
     for i,line in ipairs(w.dividers) do place(line,w,18,positions[i],width-36,1) end
@@ -70,9 +69,8 @@ function A:OpenSurveyList(key,title)
             local line=WINDOW_MANAGER:CreateControl(nil,w,CT_TEXTURE); line:SetColor(0.65,0.65,0.6,0.45); line:SetMouseEnabled(false); w.dividers[i]=line
         end
         w.empty=self:Label(w); w.empty:SetMouseEnabled(false); w.closed=self:Label(w,'ZoFontGameBold')
-        w.open=self:MenuButton(w,'',240,function() self:OpenSurveyEnvelope() end)
         w.openAll=self:MenuButton(w,'',240,function() self:StartSurveyOpening(true) end)
-        for _,entry in ipairs({{w.open,'SURVEY_OPEN_ONE_TIP'},{w.openAll,'SURVEY_OPEN_ALL_TIP'}}) do
+        for _,entry in ipairs({{w.openAll,'SURVEY_OPEN_ALL_TIP'}}) do
             local label=entry[2]
             entry[1]:SetHandler('OnMouseEnter',function(control) self:ShowSuiteTip(control,TOP,self:T(label)) end)
             entry[1]:SetHandler('OnMouseExit',function() self:HideSuiteTip() end)

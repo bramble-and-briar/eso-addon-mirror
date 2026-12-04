@@ -1,4 +1,8 @@
-﻿FyrMM.Fonts = {
+local FyrMM = FyrMM
+local ZO_CreateStringId = ZO_CreateStringId
+local zo_iconTextFormatNoSpace = zo_iconTextFormatNoSpace
+
+FyrMM.Fonts = {
 				["Arial Narrow"] = "MiniMap/Fonts/arialn.slug",
 				["Consola"] = "MiniMap/Fonts/consola.slug",
 				["ESO Cartographer"] = "MiniMap/Fonts/esocartographer-bold.slug",
@@ -138,8 +142,8 @@ ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT", "Fuente del nombre de zona")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT_TOOLTIP", "Elegir una fuente para el nombre de la zona")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE", "Tamaño del nombre de zona")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE_TOOLTIP", "Elegir el tamaño de las letras del nombre de la zona")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE", "Estilo del nombre de zona")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE_TOOLTIP", "Elegir el estilo en que se mostrará el nombre de la zona")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE", "Estilo del nombre de zona")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE_TOOLTIP", "Elegir el estilo en que se mostrará el nombre de la zona")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO", "Force Area Only in Cyrodiil")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO_TOOLTIP", "Force Area Only in Cyrodiil & Imperial City")
 ZO_CreateStringId("SI_MM_SETTING_ZOOMLABEL", "No mostrar nivel de zoom")
@@ -275,8 +279,8 @@ ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR", "TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR_TOOLTIP", "Define color for TANK Pin")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR", "Dead TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR_TOOLTIP", "Define color for TANK Pin to be used when they are dead")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "Medidas de velocidad")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "Elegir la unidad de medida de velocidad del desplazamiento")
+ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Medidas de velocidad")
+ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Elegir la unidad de medida de velocidad del desplazamiento")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS", "Mostrar etiquetas de grupo")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS_TOOLTIP", "Muestra los números de los miembros del grupo junto a sus iconos")
 ZO_CreateStringId("SI_MM_SETTING_CHUNKSIZE", "Proporción de actualización de iconos")
@@ -295,5 +299,3 @@ ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "Speed Display Font Style")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "Choose Font Style for Speed Display")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION", "Speed Display Location")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION_TOOLTIP", "Choose location for Speed display")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Speed Units")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Select measurement units for speed")

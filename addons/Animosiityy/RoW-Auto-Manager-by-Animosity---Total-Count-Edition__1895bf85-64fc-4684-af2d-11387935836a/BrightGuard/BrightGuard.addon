@@ -1,0 +1,8 @@
+## Title: BrightGuard 1.5.0
+## Notes: Automatically remembers confirmed gamma calibrations and restores them during the first 30 seconds after login if the game resets brightness.
+## Author: Animosity
+## Version: 1.5.0
+## APIVersion: 101051
+## SavedVariables: BrightGuard_SavedVariables
+
+Main.lua

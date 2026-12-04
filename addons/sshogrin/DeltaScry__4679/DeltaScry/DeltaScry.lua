@@ -1,9 +1,27 @@
-GSY = {}
+GSY = GSY or {}
+
+local ADDON_NAME = "DeltaScry"
+
+-- Read ## AddOnVersion (e.g., 10000) and split into "1.0.0"
+local function GetFormattedAddOnVersion()
+    local addOnManager = GetAddOnManager()
+    for i = 1, addOnManager:GetNumAddOns() do
+        local name = addOnManager:GetAddOnInfo(i)
+        if name == ADDON_NAME then
+            local rawVersion = addOnManager:GetAddOnVersion(i) or 0
+            local major = math.floor(rawVersion / 10000)
+            local minor = math.floor((rawVersion % 10000) / 100)
+            local patch = rawVersion % 100
+            return string.format("%d.%d.%d", major, minor, patch)
+        end
+    end
+    return "0.0.0"
+end
 
 -- Addon related values
-GSY.name = 'DeltaScry'
+GSY.name = ADDON_NAME
 GSY.displayname = 'DeltaScry'
-GSY.version = 'v1.0.0'
+GSY.version = GetFormattedAddOnVersion()
 GSY.author = 'Latetide & |c2046e5sshogrin|r'
 GSY.init = false
 GSY.variableVersion = 1
@@ -15,7 +33,8 @@ GSY.Default = {
     Group = 2,
     Sort = 4,
     Treasure = false,
-    Complete = false
+    Complete = false,
+    Locked = false,
 }
 
 GSY.partName = "Part" -- TODO: localise
@@ -609,21 +628,23 @@ end
 function GSY.sortComboSelection(_, entryText, entry) 
     trace("Selection in Sort: " .. entryText .. " group: " .. GSY.groupNames[entry.group])
     GSY.sorting = entry.value
-
+    if GSY.savedVariables then
+        GSY.savedVariables.Sort = entry.value
+    end
     GSY.setADDisplay(entry.group, entry.value)
 
 end
 
-
--- Populates the sort dropdown based on the group selection and selects the first item - this will trigger the sortComboSelection above
+-- Populates the sort dropdown based on the group selection and restores saved sort (or selects the first item)
 function GSY.SetupSortCombo(group)
     trace("Setup Sort Combo")
 
     local combo = GSY.sortComboBox
-
     local sortSelection = GSY.allowedSorting[group]
+    local savedSort = GSY.savedVariables and GSY.savedVariables.Sort
 
     local defaultEntry = nil
+    local savedEntry = nil
 
     if sortSelection then
         combo:ClearItems()
@@ -633,50 +654,61 @@ function GSY.SetupSortCombo(group)
             sortEntry.value = value
             sortEntry.group = group
             combo:AddItem(sortEntry, ZO_COMBOBOX_SUPRESS_UPDATE)
-            if not defaultEntry then -- sets the first sorting function as default
-                trace("* Default sort entry: " .. (name or "nil"))
+
+            if not defaultEntry then -- fallback to the first sorting function
                 defaultEntry = sortEntry
+            end
+
+            if savedSort and value == savedSort then
+                trace("* Saved sort entry found: " .. (name or "nil"))
+                savedEntry = sortEntry
             end
         end
     end
 
     combo:UpdateItems()
-    if defaultEntry then
-        GSY.selectedSort = defaultEntry.value
-        combo:SelectItem(defaultEntry)
+    local selectedEntry = savedEntry or defaultEntry
+    if selectedEntry then
+        GSY.selectedSort = selectedEntry.value
+        combo:SelectItem(selectedEntry) -- Triggers GSY.sortComboSelection and refreshes display
     end    
-    
 end
-
 
 -- Called when an item is selected in the group combo - this doesn't check if we are re-selecting it, may be needed
 function GSY.groupComboSelection(_, entryText, entry) 
     trace("Selection in Group: " .. entryText )
     GSY.grouping = entry.value
+    if GSY.savedVariables then
+        GSY.savedVariables.Group = entry.value
     GSY.SetupSortCombo(entry.value)
+    end
 end
-
 
 -- Handles the checkbox event for "Hide Complete"
 function GSY.HideCompleteHandler(button, checked)
     trace("Complete Button Checked: " .. tostring(checked))
     GSY.hideComplete = checked
+    if GSY.savedVariables then
+        GSY.savedVariables.Complete = checked
+    end
     GSY.setADDisplay(GSY.grouping, GSY.sorting)
 end
-
 
 -- Handles the checkbox event for Hide Treasure
 function GSY.HideTreasureHandler(button, checked)
-    trace("Complete Button Checked: " .. tostring(checked))
+    trace("Treasure Button Checked: " .. tostring(checked))
     GSY.hideTreasure = checked
+    if GSY.savedVariables then
+        GSY.savedVariables.Treasure = checked
+    end
     GSY.setADDisplay(GSY.grouping, GSY.sorting)
 end
-
 
 -- creates the combo boxes and populates the group one - sorting is populated based on the group combo selection
 function GSY.SetupControls(control)
     trace("Setup group combo")
     GSY.control = control
+    GSY.topLevelWindow = control -- Ensures GSY.topLevelWindow is always set
 
     local comboBoxControl = control:GetNamedChild("GroupDropdown")
     GSY.groupComboBox = ZO_ComboBox_ObjectFromContainer(comboBoxControl)
@@ -693,9 +725,18 @@ function GSY.SetupControls(control)
     ZO_CheckButton_SetToggleFunction(hideTreasureCB, GSY.HideTreasureHandler)
     ZO_CheckButton_SetToggleFunction(hideCompleteCB, GSY.HideCompleteHandler)
 
-    -- The rest of the code below will load the content into the group combo, TODO: move it to a standalone function for moddability
-    local combo = GSY.groupComboBox -- shortcut
+    -- Restore saved group (fall back to GSY.grouping / GSY.Default.Group)
+    local savedGroup = (GSY.savedVariables and GSY.savedVariables.Group) or GSY.grouping or GSY.Default.Group
+    GSY.grouping = savedGroup
+    -- Restore saved checkbox states (both internal flags and visual checkmarks)
+    local savedTreasure = (GSY.savedVariables and GSY.savedVariables.Treasure) or false
+    local savedComplete = (GSY.savedVariables and GSY.savedVariables.Complete) or false
+    GSY.hideTreasure = savedTreasure
+    GSY.hideComplete = savedComplete
+    ZO_CheckButton_SetCheckState(hideTreasureCB, savedTreasure)
+    ZO_CheckButton_SetCheckState(hideCompleteCB, savedComplete)
 
+    local combo = GSY.groupComboBox
     local defaultEntry = nil
 
     for _, value in pairs(GSY.groupOrder) do
@@ -703,8 +744,8 @@ function GSY.SetupControls(control)
         local groupEntry = combo:CreateItemEntry(name, GSY.groupComboSelection)  
         groupEntry.value = value
         combo:AddItem(groupEntry, ZO_COMBOBOX_SUPRESS_UPDATE)
-        if value == GSY.grouping then
-            trace("* Default entry found: " .. (name or "nil") )
+        if value == savedGroup then
+            trace("* Saved/Default group entry found: " .. (name or "nil"))
             defaultEntry = groupEntry
         end
     end
@@ -712,15 +753,14 @@ function GSY.SetupControls(control)
     combo:UpdateItems()
     if defaultEntry then
         GSY.selectedGroup = defaultEntry.value
-        combo:SelectItem(defaultEntry)
+        combo:SelectItem(defaultEntry, true)
+        GSY.SetupSortCombo(savedGroup)
     end
+
+    -- Apply saved lock state on startup
+    GSY.UpdateLockState()
 end    
  
---Saved Variables
---getFunc = function() return GetSelectedGroup() end
---setFunc = function(Group) SetSelectedGroup(Group) end
---getFunc = function() return GetSelectedSort() end
---setFunc = function(Sort) SetSelectedSort(Sort) end
 local function GetSelectedGroup()
     return GSY.savedVariables.Group
 end
@@ -744,19 +784,45 @@ function GSY.SaveLoc()
     GSY.savedVariables.OffsetY = GSY.topLevelWindow:GetTop()
 end
 
---function GSY.SaveFilter()
-    --GSY.savedVariables.Group = GSY.sortComboSelection:GetSelectedGroup()
-    --GSY.savedVariables.Sort = GSY.sortComboSelection:GetSelectedSort()
-    --GSY.savedVariables.Treasure = GSY.NotHidden:Get()
-    --GSY.savedVariables.Complete = GSY.NotHidden:get()
---end
+function GSY.ShowLockTooltip(control)
+    InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -2)
+    local text = (GSY.savedVariables and GSY.savedVariables.Locked) and "Unlock Window" or "Lock Window"
+    SetTooltipText(InformationTooltip, text)
+end
 
---function GSY.RestoreFilters()
-    --Group = GSY.savedVariables.Group
-    --Sort = GSY.savedVariables.Sort
-    --Treasure = GSY.savedVariables.Treasure
-    --Complete = GSY.savedVariables.Complete
---end
+function GSY.UpdateLockState()
+    local isLocked = GSY.savedVariables and GSY.savedVariables.Locked or false
+    local window = GSY.topLevelWindow
+    if not window then return end
+
+    local btn = window:GetNamedChild("LockButton")
+    window:SetMovable(not isLocked)
+
+    if btn then
+        if isLocked then
+            btn:SetNormalTexture("EsoUI/Art/Miscellaneous/locked_up.dds")
+            btn:SetPressedTexture("EsoUI/Art/Miscellaneous/locked_down.dds")
+            btn:SetMouseOverTexture("EsoUI/Art/Miscellaneous/locked_over.dds")
+        else
+            btn:SetNormalTexture("EsoUI/Art/Miscellaneous/unlocked_up.dds")
+            btn:SetPressedTexture("EsoUI/Art/Miscellaneous/unlocked_down.dds")
+            btn:SetMouseOverTexture("EsoUI/Art/Miscellaneous/unlocked_over.dds")
+        end
+    end
+end
+
+function GSY.ToggleLock()
+    if not GSY.savedVariables then return end
+    GSY.savedVariables.Locked = not GSY.savedVariables.Locked
+    GSY.UpdateLockState()
+
+    local btn = GSY.topLevelWindow and GSY.topLevelWindow:GetNamedChild("LockButton")
+    if btn then
+        ClearTooltip(InformationTooltip)
+        InitializeTooltip(InformationTooltip, btn, BOTTOM, 0, -2)
+        SetTooltipText(InformationTooltip, GSY.savedVariables.Locked and "Unlock Window" or "Lock Window")
+    end
+end
 
 -- Create the window, populate the dropdowns and attach handlers 
 function GSY.InitUI()
@@ -775,7 +841,6 @@ function GSY.InitUI()
     GSY.SetupControls(GSY.topLevelWindow)
 
    
-
     --GSY.RestoreFilters()
 
     -- These lines are here as an example for testing sorting
@@ -784,8 +849,6 @@ function GSY.InitUI()
     --GSY.sortingTest(635, 342, GSY.sortingFunctions[GSY.sortingEnum.Expiry]) -- true
     --GSY.sortingTest(660, 342, GSY.sortingFunctions[GSY.sortingEnum.Expiry]) -- false        
 end
-
-
 
 -- Attach a handler to new antiquities, create slash command, schedule UI creation
 function GSY.Initialize()

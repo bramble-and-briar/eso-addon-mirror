@@ -1,11 +1,27 @@
 SERVER_INFO_DISPLAY = {}
+local ADDON_NAME = "ServerInfoDisplay"
 
-SERVER_INFO_DISPLAY = {
-	name = "ServerInfoDisplay",
-	author = "sshogrin",
-	version = "1.2.1",
-    variableVersion = 1,
-}
+-- Read ## AddOnVersion (e.g., 10000) and split into "1.0.0"
+local function GetFormattedAddOnVersion()
+    local addOnManager = GetAddOnManager()
+    for i = 1, addOnManager:GetNumAddOns() do
+        local name = addOnManager:GetAddOnInfo(i)
+        if name == ADDON_NAME then
+            local rawVersion = addOnManager:GetAddOnVersion(i) or 0
+            local major = math.floor(rawVersion / 10000)
+            local minor = math.floor((rawVersion % 10000) / 100)
+            local patch = rawVersion % 100
+            return string.format("%d.%d.%d", major, minor, patch)
+        end
+    end
+    return "0.0.0"
+end
+
+SERVER_INFO_DISPLAY.version = GetFormattedAddOnVersion()
+SERVER_INFO_DISPLAY.author = "|c2046e5sshogrin|r"
+SERVER_INFO_DISPLAY.name = ADDON_NAME
+SERVER_INFO_DISPLAY.variableVersion = 1
+
 
 SERVER_INFO_DISPLAY.defaults = {
     windowPosX = 0,
@@ -112,30 +128,30 @@ function SERVER_INFO_DISPLAY:SetFontSize(v)
    local value = v
 
    local case = {
-     [27] = function ()
+    [27] = function ()
          value = 26
-     end,
-     [29] = function ()
+    end,
+    [29] = function ()
          value = 28
-      end,
-      [31] = function ()
+    end,
+    [31] = function ()
          value = 30
-      end,
-      [33] = function ()
+    end,
+    [33] = function ()
          value = 32
-      end,
-      [35] = function ()
+    end,
+    [35] = function ()
          value = 34
-      end,
+    end,
       [37] = function ()
+       value = 36
+    end,
+    [38] = function ()
          value = 36
-      end,
-      [38] = function ()
-         value = 36
-      end,
-      [39] = function ()
+    end,
+    [39] = function ()
          value = 40
-      end,
+    end,
    }
 
   if case[value] then

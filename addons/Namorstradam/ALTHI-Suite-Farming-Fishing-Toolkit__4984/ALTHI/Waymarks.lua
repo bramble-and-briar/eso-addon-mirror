@@ -2,7 +2,17 @@
 local A=ALTHarvestItems
 local cameraName='ALTHarvestItemsWaymarkCamera'
 local ticker='ALTHarvestItemsWaymarks'
-local styleKeys={stone='WAY_STONE',wood='WAY_WOOD',random='WAY_RANDOM'}
+local styleKeys={stone='WAY_STONE',wood='WAY_WOOD',random='WAY_RANDOM',signwood='WAY_SIGNWOOD',
+    cairn='WAY_CAIRN',crosswood='WAY_CROSSWOOD',slab='WAY_SLAB',fishing='WAY_FISHING',treasure='WAY_TREASURE',thieves='WAY_THIEVES'}
+A.waymarkStyleKeys=styleKeys
+A.waymarkStyleOrder={'stone','wood','signwood','cairn','crosswood','slab','fishing','treasure','thieves','random'}
+local upright={signwood={1.6,1.6},cairn={1.5,0.75},crosswood={1.6,1.6},slab={1.3,1.1},
+    fishing={1.1,1.5},treasure={1.1,1.5},thieves={1.1,1.5}}
+function A:WaymarkStyleChoices()
+    local names,values={},{}
+    for _,key in ipairs(self.waymarkStyleOrder) do names[#names+1]=self:T(styleKeys[key]); values[#values+1]=key end
+    return names,values
+end
 local maxStored,maxVisible,range=200,24,10000 -- raw coordinates: centimetres
 local function finite(n) return type(n)=='number' and n==n and math.abs(n)<math.huge end
 local function valid(mark)
@@ -11,6 +21,7 @@ local function valid(mark)
 end
 function A:WaymarkState()
     self.db.waymarks=self.db.waymarks or {enabled=false,nextId=0,worlds={}}
+    self.db.waymarks.woodVolume=true;self.db.waymarks.woodLayers=true;self.db.waymarks.woodLayerCount=10
     return self.db.waymarks
 end
 function A:WaymarkStyle()
@@ -25,10 +36,11 @@ function A:SetWaymarkStyle(style)
 end
 function A:CycleWaymarkStyle()
     local nextStyle={stone='wood',wood='random',random='stone'}
-    self:SetWaymarkStyle(nextStyle[self:WaymarkStyle()])
+    self:SetWaymarkStyle(nextStyle[self:WaymarkStyle()] or 'stone')
 end
 function A:WaymarkTexture(mark)
-    return 'ALTHI/art/waymark_'..(mark.style=='wood' and 'wood' or 'stone')..'.dds'
+    local style=styleKeys[mark.style] and mark.style~='random' and mark.style or 'stone'
+    return 'ALTHI/art/waymark_'..style..'.dds'
 end
 function A:WaymarkOpacity()
     local value=tonumber(self:WaymarkState().opacity)
@@ -135,6 +147,13 @@ function A:TurnWaymark(degrees)
     mark.dx,mark.dz=mark.dx*c+mark.dz*s,mark.dz*c-mark.dx*s
     self:UpdateWaymarks(); self:Say(self:T('WAY_TURNED'))
 end
+function A:ShiftWaymarkHeight(centimetres)
+    local mark=self:NearestWaymark(600)
+    if not mark then self:Say(self:T('WAY_NONE')); return end
+    local offset=tonumber(mark.offsetY) or 0
+    mark.offsetY=math.max(-200,math.min(200,offset+centimetres))
+    self:UpdateWaymarks(); self:Say(string.format(self:T('WAY_HEIGHT'),mark.offsetY))
+end
 function A:AlignWaymark()
     local mark=self:NearestWaymark(600)
     if not mark then self:Say(self:T('WAY_NONE')); return end
@@ -161,7 +180,21 @@ function A:UpdateWaymarks()
     self.waymarkNearby=#near
     table.sort(near,function(a,b) return a.distance==b.distance and a.index<b.index or a.distance<b.distance end)
     self.waymarkControls=self.waymarkControls or {}
-    if self.waymarkVisibilityTest and #near>0 then self:WaymarkDirection() end
+    local drawOrder={}
+    if #near>0 then
+        self:WaymarkDirection()
+        local cx,cy,cz=self.waymarkCamera:Get3DRenderSpaceOrigin()
+        for i=1,math.min(#near,maxVisible) do
+            local mark=near[i].mark; local spec=upright[mark.style]
+            local height=mark.y+(mark.offsetY or 0)+(self.waymarkVisibilityTest and 150 or spec and (spec[2]*50-25) or 0)
+            local gx,gy,gz=WorldPositionToGuiRender3DPosition(math.floor(mark.x),math.floor(height),math.floor(mark.z))
+            drawOrder[#drawOrder+1]={entry=near[i],distance=(gx-cx)^2+(gy-cy)^2+(gz-cz)^2}
+        end
+        table.sort(drawOrder,function(a,b)
+            return a.distance==b.distance and a.entry.index<b.entry.index or a.distance>b.distance
+        end)
+        for rank,entry in ipairs(drawOrder) do entry.entry.drawLevel=rank end
+    end
     for i=1,math.min(#near,maxVisible) do
         local control=self.waymarkControls[i]
         if not control then
@@ -173,9 +206,15 @@ function A:UpdateWaymarks()
             self.waymarkControls[i]=control
         end
         local mark=near[i].mark
+        -- Far markers first, then near ones: transparent sprite rectangles
+        -- must not erase already drawn distant signs through the depth buffer.
+        control.waymarkDrawLevel=near[i].drawLevel
+        control:SetDrawLevel(control.waymarkDrawLevel)
+        local spec=upright[mark.style]
+        control:Set3DLocalDimensions(spec and spec[1] or 1.4,spec and spec[2] or 1.8)
         local texture=self:WaymarkTexture(mark)
         if control.waymarkTexture~=texture then control:SetTexture(texture); control.waymarkTexture=texture end
-        local height=mark.y+(self.waymarkVisibilityTest and 150 or 0)
+        local height=mark.y+(mark.offsetY or 0)+(self.waymarkVisibilityTest and 150 or spec and (spec[2]*50-25) or 0)
         local gx,gy,gz=WorldPositionToGuiRender3DPosition(math.floor(mark.x),math.floor(height),math.floor(mark.z))
         control:Set3DRenderSpaceOrigin(gx,gy,gz)
         local length=math.sqrt(mark.dx^2+mark.dz^2); local dx,dz=mark.dx/length,mark.dz/length
@@ -183,12 +222,24 @@ function A:UpdateWaymarks()
             control:Set3DRenderSpaceForward(self.waymarkCamera:Get3DRenderSpaceForward())
             control:Set3DRenderSpaceRight(self.waymarkCamera:Get3DRenderSpaceRight())
             control:Set3DRenderSpaceUp(self.waymarkCamera:Get3DRenderSpaceUp())
+        elseif spec then
+            if spec[3] and self.waymarkCamera then
+                local vx,_,vz=self.waymarkCamera:Get3DRenderSpaceForward()
+                local norm=math.sqrt(vx*vx+vz*vz)
+                if norm>0.001 then dx,dz=vz/norm,-vx/norm end
+            end
+            -- Upright thin artwork; the right-pointing arrow follows the saved heading.
+            control:Set3DRenderSpaceForward(-dz,0,dx)
+            control:Set3DRenderSpaceRight(dx,0,dz)
+            control:Set3DRenderSpaceUp(0,1,0)
         else
             control:Set3DRenderSpaceForward(0,1,0)
             control:Set3DRenderSpaceRight(dz,0,-dx)
             control:Set3DRenderSpaceUp(dx,0,dz)
         end
-        control:SetColor(1,1,1,self:WaymarkOpacity()*math.max(0.25,0.85-0.6*math.sqrt(near[i].distance)/range))
+        local alpha=self:WaymarkOpacity()*math.max(0.25,0.85-0.6*math.sqrt(near[i].distance)/range)
+        control:SetColor(1,1,1,alpha)
+        if self.RenderWoodWaymarkVolume then self:RenderWoodWaymarkVolume(control,mark,dx,dz,alpha) end
         control.waymarkId=mark.id; control:SetHidden(false)
         self.waymarkSubmitted=self.waymarkSubmitted+1
     end
@@ -223,6 +274,8 @@ function A:Command(text)
             self:Say(self:T('WAY_CHECK')..': '..self:T(self.waymarkVisibilityTest and 'ON' or 'OFF'))
             self:ReportWaymarks()
         elseif action=='add' then self:AddWaymark() elseif action=='remove' then self:RemoveWaymark()
+        elseif action=='up' then self:ShiftWaymarkHeight(10) elseif action=='down' then self:ShiftWaymarkHeight(-10)
+        elseif action=='normal' then self.waymarkVisibilityTest=nil; self:UpdateWaymarks()
         elseif action=='left' then self:TurnWaymark(-15) elseif action=='right' then self:TurnWaymark(15)
         elseif action=='align' then self:AlignWaymark()
         elseif action=='on' or action=='off' then self:SetWaymarksVisible(action=='on') else self:Say(self:T('WAY_HELP')) end
@@ -233,7 +286,7 @@ end
 local language=A.InitializeLanguage
 function A:InitializeLanguage()
     language(self)
-    for _,suffix in ipairs({'ADD','REMOVE','LEFT','RIGHT','ALIGN','TOGGLE'}) do
+    for _,suffix in ipairs({'ADD','REMOVE','LEFT','RIGHT','ALIGN','TOGGLE','UP','DOWN'}) do
         ZO_CreateStringId('SI_BINDING_NAME_ALTHARVESTITEMS_WAY_'..suffix,self:T('WAY_BIND_'..suffix))
     end
 end

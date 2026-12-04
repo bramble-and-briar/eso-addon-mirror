@@ -1,0 +1,15 @@
+## Title: |cFFD700Inventory Reforged|r
+## APIVersion: 101051
+## Author: |cFFD700@Atharti|r
+## Description: Inventory how it should be.
+## Version: 1.0
+## SavedVariables: InventoryReforged_SV
+## DependsOn: LibAddonMenu-2.0>=43
+
+lang/default.lua
+lang/$(language).lua
+
+InventoryReforged.lua
+InventoryReforged_Rules.lua
+InventoryReforged_Settings.lua
+InventoryReforged_Grid.lua

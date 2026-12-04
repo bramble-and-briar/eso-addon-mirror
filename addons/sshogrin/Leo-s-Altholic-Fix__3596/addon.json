@@ -18,7 +18,7 @@
     "LeoAltholic"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3596/",
-  "fingerprint": "9f0c0ffd0cd92d94bf90bbaddd2fca058c9c606a029bdf18be0e0ab49ebfa3ee",
+  "fingerprint": "cc0b6d17e2d49f14c3da828cdbc8de6b524d80c2ce678ad489ad308c64a37dd3",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw12351.png",
     "https://cdn-eso.mmoui.com/preview/pvw12352.png",
@@ -36,11 +36,11 @@
   "source_id": "3596",
   "source_url": "https://www.esoui.com/downloads/info3596-LeosAltholicFix.html",
   "stats": {
-    "downloads": 14456,
-    "favorites": 22,
-    "monthly_downloads": 1660
+    "downloads": 14958,
+    "favorites": 21,
+    "monthly_downloads": 2188
   },
   "title": "Leo's Altholic (Fix)",
-  "updated_at": 1795724433000,
-  "version": "1.9.10"
+  "updated_at": 1796318201000,
+  "version": "1.10.1"
 }

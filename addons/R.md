@@ -169,6 +169,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Roster Comparison](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Roster-Comparison__29a889a4-0634-42a0-94dc-c57f06a3e4aa) | Scribe_Rob | Console | — |
 | [Rotation Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/Rotation-Helper__183094f4-334c-48ea-abb9-14add7fbbbd7) | RipleyZepher | Console | — |
 | [Rotation Trainer v1](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/satuve/Rotation-Trainer-v1__dc853c4f-c4b9-4948-9774-c0093a25d836) | satuve | Console | — |
+| [RoW Auto-Manager by Animosity - Total Count Edition](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Animosiityy/RoW-Auto-Manager-by-Animosity---Total-Count-Edition__1895bf85-64fc-4684-af2d-11387935836a) | Animosiityy | Console | — |
 | [Royal Guildhalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Klainor/Royal-Guildhalls__2494) | Klainor | PC / Mac | 1.1 |
 | [Royal House Club](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/royalhouse/Royal-House-Club__3184) | royalhouse | PC / Mac | 0.1.1 |
 | [Royale With Cheese (Chat Filter)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Messajah/Royale-With-Cheese-Chat-Filter__3319) | Messajah | PC / Mac | 1.1.0 |

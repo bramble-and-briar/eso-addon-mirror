@@ -1,3 +1,7 @@
+0.4.3 - 2026-12-03
+- Outfit Style tooltips now show TTC's average sale price for tradeable style pages, motif chapters, and complete motif books.
+- The price line is hidden when TTC has no sale average. Acquisition sources still appear where available.
+
 0.4.2 - 2026-11-19
 - Unified acquisition data and public functions under the TTCMotifPrices namespace.
 - Replaced the archive's JSON provenance file with readable SOURCE_REFERENCES.txt.

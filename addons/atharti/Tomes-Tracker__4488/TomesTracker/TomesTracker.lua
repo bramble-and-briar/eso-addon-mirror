@@ -5,6 +5,7 @@ local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
 
 ZO_CreateStringId("SI_BINDING_NAME_TOMES_TRACKER_TOGGLE", "Toggle Tomes Tracker")
+local IconGP = "|t20:20:EsoUI/Art/LFG/Gamepad/LFG_menuIcon_PromotionalEvents.dds|t "
 
 TT.name = "TomesTracker"
 
@@ -22,6 +23,7 @@ local defaultSV = {
 	panelTop = 100,
 	isHidden = true,
 	chatUpdates = true,
+	pursuitsChatUpdates = true,
 	HideCompleted = false,
 	panelOpacity = 0.8,
 	uiScale = 1.0,
@@ -471,6 +473,18 @@ function TT.OnTaskProgressUpdated(event, index, previousProgress, currentProgres
 	TT.RefreshTasks()
 end
 
+function TT.PursuitsUpdate(_, campaignKey, activityIndex, _, Progress)
+	local _, ActivityName, _, Goal = GetPromotionalEventCampaignActivityInfo(campaignKey, activityIndex)
+
+	if Progress >= Goal then
+		local CompletedMsg = "|cFFFFFF" .. IconGP .. ActivityName .. "|r |t20:20:TomesTracker/Textures/success.dds|t"
+		d(CompletedMsg)
+	else
+		local ProgressionMsg = "|cFFFFFF" .. IconGP .. ActivityName .. " (|r|cFFFF00" .. Progress .. "|r |cFFFFFF/ " .. Goal .. ")|r"
+		d(ProgressionMsg)
+	end
+end
+
 function TT.RefreshTasksList(taskBatch)
 	if type(taskBatch) ~= "table" then taskBatch = TT.GetAllTasksData() end
 
@@ -700,6 +714,10 @@ function TT.Initialize()
 	EM:RegisterForEvent(TT.name, EVENT_CURRENCY_UPDATE, TT.OnCurrencyUpdate)
 	EM:RegisterForEvent(TT.name, EVENT_TIMED_ACTIVITIES_UPDATED, TT.RefreshTasks)
 	EM:RegisterForUpdate(TT.name .. "RefreshCountdown", 60000, TT.RefreshTasksHeaders)
+
+	if TT.SV.pursuitsChatUpdates then
+		EM:RegisterForEvent(TT.name, EVENT_PROMOTIONAL_EVENTS_ACTIVITY_PROGRESS_UPDATED, TT.PursuitsUpdate)
+	end
 
 	if TT.SV.hideInCombat then
 		EM:RegisterForEvent(TT.name, EVENT_PLAYER_COMBAT_STATE, TT.OnCombatStateChanged)

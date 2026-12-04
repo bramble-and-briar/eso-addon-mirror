@@ -112,7 +112,7 @@ function A:DrawSurveyList()
     local minimized=self.db.ui.surveyMinimized==true
     w.closed:SetHidden(minimized); w.bankStatus:SetHidden(minimized)
     w.columns:SetHidden(true); w.empty:SetHidden(minimized or #self:SurveyInventoryRows('selected')>0)
-    w.open:SetHidden(minimized); w.openAll:SetHidden(minimized); w.scroll:SetHidden(minimized or w.scroll:IsHidden())
+    w.openAll:SetHidden(minimized); w.scroll:SetHidden(minimized or w.scroll:IsHidden())
     for i,row in ipairs(w.rows) do
         if minimized then row:SetHidden(true); w.amounts[i]:SetHidden(true); w.rowLines[i]:SetHidden(true); w.travelButtons[i]:SetHidden(true) end
         row:SetMouseEnabled(not minimized)
@@ -137,10 +137,9 @@ function A:SurveyWindowActive()
 end
 local opening=A.RefreshSurveyOpening
 function A:RefreshSurveyOpening()
-    local w=self.surveyWindow; if not w or not w.open then return end
+    local w=self.surveyWindow; if not w or not w.openAll then return end
     if self.db.ui.surveyMinimized then
-        w.open:SetEnabled(false); w.openAll:SetEnabled(false)
-        w.open:SetAlpha(0.35); w.openAll:SetAlpha(0.35)
+        w.openAll:SetEnabled(false);w.openAll:SetAlpha(0.35)
         return
     end
     opening(self)
@@ -149,9 +148,7 @@ function A:RefreshSurveyOpening()
     -- Native CT_BUTTON exposes SetEnabled, not IsEnabled (the latter belongs
     -- to other API object types). Use our actual eligibility, never read back.
     local ready=slot~=nil and (cooldown or 0)==0 and not self.surveyOpening and not minimized
-    local one=ready and not self.surveyBatch
     local all=not minimized and (self.surveyBatch~=nil or (ready and GetItemUseType~=nil))
-    w.open:SetEnabled(one==true); w.open:SetAlpha(one and 1 or 0.35)
     w.openAll:SetEnabled(all==true); w.openAll:SetAlpha(all and 1 or 0.35)
 end
 local refresh=A.Refresh

@@ -8,8 +8,8 @@
   "category_id": "18",
   "compatibility": [
     {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4748",
@@ -18,7 +18,7 @@
     "VeterancyBar"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4748/",
-  "fingerprint": "097d4f3491bc5a1773c6e813c6bff7825a671c2328878e276de91219e7c58d29",
+  "fingerprint": "91c84bb69c47f192aae3a5a2fa6a0711de99b46057182d43445f1268f213f937",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16903.png",
     "https://cdn-eso.mmoui.com/preview/pvw16983.png",
@@ -32,11 +32,11 @@
   "source_id": "4748",
   "source_url": "https://www.esoui.com/downloads/info4748-VeterancyBar.html",
   "stats": {
-    "downloads": 157,
+    "downloads": 340,
     "favorites": 2,
-    "monthly_downloads": 153
+    "monthly_downloads": 45
   },
   "title": "VeterancyBar",
-  "updated_at": 1786822088000,
-  "version": "1.7.2"
+  "updated_at": 1796331609000,
+  "version": "1.7.3"
 }

@@ -1,8 +1,8 @@
-BSY = {}
+BSY = BSY or {}
 
 --BSY.name = 'BetaScry'
 --BSY.displayname = 'BetaScry'
---BSY.version = 'v1.0.0'
+BSY.version = GSY and GSY.version or "0.0.0"
 --BSY.author = 'Latetide'
 --BSY.init = false
 BSY.accountVariableVersion = 1

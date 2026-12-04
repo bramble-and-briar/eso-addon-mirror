@@ -72,6 +72,9 @@ local function OnSceneState(_manager, scene, _oldState, newState)
     end
     if isShown then
         SessionActions.Note("scene " .. name)
+        -- When and which, for DiskActions: a write of the saved variables that follows is counted to it.
+        local session = ErrorCatcher.state.session
+        session.sceneClock, session.sceneName = GameUtils.GameClock(), name
     end
     if onScene then
         onScene(name, newState)

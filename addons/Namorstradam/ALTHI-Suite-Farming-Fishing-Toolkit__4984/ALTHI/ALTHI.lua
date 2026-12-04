@@ -1,5 +1,5 @@
 ALTHarvestItems = ALTHarvestItems or {}
-ALTHarvestItems.name, ALTHarvestItems.version, ALTHarvestItems.offset = "ALTHI", "2.2.1", 0
+ALTHarvestItems.name, ALTHarvestItems.version, ALTHarvestItems.offset = "ALTHI", "2.2.2", 0
 local A = ALTHarvestItems
 A.title = "ALTHI Suite"
 A.authors = "Althi & Roman (@namorstradam & @bakaroobanzai)"
@@ -117,6 +117,12 @@ function A:Initialize()
             columnWidths = {}, expanded = {}, sourceFilter = "all" },
         sectionEnabled = {}, subgroupEnabled = {},
     }, GetWorldName())
+    self.db.options.hideInMenus=true
+    if self.db.ui.setupImportState==nil then
+        local existing=self.db.languageChosen or next(self.db.catalog) or next(self.db.counts) or next(self.db.manualPrices)
+            or self.db.gold or self.db.fishingTotals or self.db.cartography or self.db.waymarks
+        self.db.ui.setupImportState=existing and 'done' or 'language'
+    end
     self:InitializeLanguage()
     self:Migrate()
     self.stock, self.stockSlots, self.priceCache = {}, {}, {}

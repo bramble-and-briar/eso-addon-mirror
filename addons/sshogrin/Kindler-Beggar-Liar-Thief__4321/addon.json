@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/sshogrin/Kindler-Beggar-Liar-Thief__4321",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "sshogrin",
   "canonical_id": "esoui:4321",
   "category_id": "109",
   "compatibility": [
     {
-      "name": "Seasons of the Worm Cult Pt2",
-      "version": "11.2.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4321",
@@ -17,7 +18,7 @@
     "KindlerBeggarLiarThief"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4321/",
-  "fingerprint": "f2b52c78ecb80fee83d15218bb0716d558e073279fe0b7e1bba5cd0ba5eaff8e",
+  "fingerprint": "181a5ba0588d78582d8b0cdc401ce9ba6e45e0608e782037dd63389871b4a31f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14874.png"
   ],
@@ -27,11 +28,11 @@
   "source_id": "4321",
   "source_url": "https://www.esoui.com/downloads/info4321-KindlerBeggarLiarThief.html",
   "stats": {
-    "downloads": 307,
+    "downloads": 367,
     "favorites": 1,
-    "monthly_downloads": 14
+    "monthly_downloads": 19
   },
   "title": "Kindler Beggar Liar Thief",
-  "updated_at": 1765499092000,
-  "version": "1.2"
+  "updated_at": 1796331358000,
+  "version": "1.2.1"
 }

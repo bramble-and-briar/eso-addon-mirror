@@ -229,13 +229,45 @@ end
 function A.CheckSourceLocation(part, target)
     return A.SourcePOIIndices(target) ~= nil
 end
-function A.InstanceMapZone(target)
+function A.InstanceMapZone(target, entranceOnly)
+    if entranceOnly then return target.parent or target.id end
     return (target.node or target.poi or target.poiIndex) and target.parent or target.id
 end
--- GetMapIdByZoneId does not resolve every interior map. The supplied LibZone
--- map workbook contains map IDs through 2728. Read numeric map metadata once;
--- its fourth return is a zoneIndex, which must be converted with GetZoneId.
--- No map is opened and no localized name participates in this lookup.
+function A.ResolveEntranceTarget(target)
+    if target.region or target.worldBoss then return target end
+    local entry = {}
+    for key, value in pairs(target) do entry[key] = value end
+    local parent = entry.parent
+    if not parent or parent <= 0 or parent == entry.id then
+        parent = LibZone:GetZoneGeographicalParentZoneId(entry.id)
+        if not parent or parent <= 0 or parent == entry.id then
+            parent = GetParentZoneId(entry.id)
+        end
+    end
+    if not parent or parent <= 0 or parent == entry.id then return end
+    if parent ~= entry.parent then
+        entry.poiIndex, entry.poi, entry.node = nil, nil, nil
+    end
+    entry.parent = parent
+    if not (entry.poiIndex or entry.poi or entry.node) then
+        local zi = GetZoneIndex(parent)
+        local name = A.Lower(A.ZoneName(entry.id))
+        local match
+        if zi > 0 and name ~= "" then
+            -- The numeric route already selected the instance and its parent.
+            -- Match only a unique POI within that parent, using current UI names.
+            for pi = 1, GetNumPOIs(zi) do
+                if A.Lower(A.DisplayName(GetPOIInfo(zi, pi))) == name then
+                    if match then return entry end
+                    match = pi
+                end
+            end
+        end
+        entry.poiIndex = match
+    end
+    return entry
+end
+-- Some interiors have no direct zone-to-map lookup. Index their map IDs once.
 A.MapIdScanLimit = 2728
 -- Explicit shared-map aliases: the map metadata can name a parent or the
 -- other Atoll variant. Validate the exact map asset before using these IDs.
@@ -260,7 +292,6 @@ function A.MapKeyForId(id)
 end
 function A.BuildInstanceMapIndex()
     if A.instanceMapIds and A.instanceMapLists then return end
-    if type(GetMapInfoById) ~= "function" or type(GetZoneId) ~= "function" then return end
     local maps, lists = {}, {}
     local function add(zone, id)
         if not maps[zone] then maps[zone] = id end
@@ -268,17 +299,17 @@ function A.BuildInstanceMapIndex()
         for _, existing in ipairs(lists[zone]) do if existing == id then return end end
         table.insert(lists[zone], id)
     end
-    local limit = math.max(A.MapIdScanLimit, A.Call(GetNumMaps) or 0)
-    -- Map IDs are sparse and are not map indices. Probing a missing ID can raise an
-    -- ESO API error, so protect only this probe, not ordinary calls on known IDs.
+    local limit = math.max(A.MapIdScanLimit, GetNumMaps())
+    -- Map IDs are sparse; empty names identify gaps before metadata is queried.
     for candidate = 1, limit do
-        local ok, _, mapType, _, zoneIndex = pcall(GetMapInfoById, candidate)
-        if ok and type(zoneIndex) == "number" and zoneIndex > 0
-            and (MAPTYPE_NONE == nil or mapType ~= MAPTYPE_NONE) then
-            local id = A.Call(GetZoneId, zoneIndex)
-            if id and A.InstanceZones[id] then add(id, candidate) end
-            local shared = id and A.SharedInstanceMapAssets[id]
-            if shared and shared.keys[A.MapKeyForId(candidate)] then add(shared.zone, candidate) end
+        if GetMapNameById(candidate) ~= "" then
+            local _, mapType, _, zoneIndex = GetMapInfoById(candidate)
+            if zoneIndex > 0 and mapType ~= MAPTYPE_NONE then
+                local id = GetZoneId(zoneIndex)
+                if A.InstanceZones[id] then add(id, candidate) end
+                local shared = A.SharedInstanceMapAssets[id]
+                if shared and shared.keys[A.MapKeyForId(candidate)] then add(shared.zone, candidate) end
+            end
         end
     end
     for zone, records in pairs(A.InstanceMapOverrides) do

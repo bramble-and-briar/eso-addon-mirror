@@ -11,17 +11,25 @@ local changeGained = 1
 local changeGone = 2
 local changeUpdated = 3
 local abilityTypeDamageShield = 15
-local ward1 = false
-local ward2 = false
 local boundArmamentsID = 203447
 local hasStacks = false
 local crystalWeaponID = 46331
 local hasCrystalStacks = false
 local crystalFragID = 46327
-
---
+local isMenuOpen = false
+local ward1 = false
+local ward2 = false
 
 wardTracker = {}
+
+wardTracker.defaults = {
+	trackShields = true,
+    yAxisText = 500,
+    xAxisText = 500,
+	yAxisTextShield = 400,
+    xAxisTextShield = 1100,
+    lastSeenVersion = 0
+}
 
 --print message to chat box
 local function printMessage(msg)
@@ -50,8 +58,12 @@ local function WardCheck(eventCode, changeType, effectSlot, effectName, unitTag,
 	if changeType == changeGained then
 		if name == "Hardened Ward" then
 			ward1 = true
+			--hardened ward gained
+			wardTrackShieldTextHardened:SetHidden(true)
 		elseif name == "Warding Contingency" then
 			ward2 = true
+			--warding contingency gained
+			wardTrackShieldTextWarding:SetHidden(true)
 		end
 		if debug then printMessage("WardCheck, changeGained: " .. name) end
 
@@ -59,10 +71,12 @@ local function WardCheck(eventCode, changeType, effectSlot, effectName, unitTag,
 	elseif changeType == changeGone then
 		if name == "Hardened Ward" then
 			ward1 = false
-			--todo "Hardened Ward ended!!"
+			--Hardened Ward ended
+			if wardTracker.savedVariables.trackShields and isInCombat then wardTrackShieldTextHardened:SetHidden(false) end
 		elseif name == "Warding Contingency" then
 			ward2 = false
-			--todo "Warding Contingency ended!!"
+			--Warding Contingency ended
+			if wardTracker.savedVariables.trackShields and isInCombat then wardTrackShieldTextWarding:SetHidden(false) end
 		end
 		if debug then printMessage("WardCheck, changeGone: " .. name) end
 
@@ -101,8 +115,8 @@ local function OnAnyWardChange(eventCode, unitTag, unitAttributeVisual, statType
 			wardThreshold = totalOriginalShield * wardWarningPercentage
 		end
 		--check if combined shield dropped below 50% of combined original values
-		if shieldStr > 0 and wardThreshold >= shieldStr and isInCombat then
-			PlaySound(SOUNDS.DUEL_START)
+		if shieldStr > 0 and wardThreshold >= shieldStr and isInCombat and wardTracker.savedVariables.trackShields then
+			--PlaySound(SOUNDS.DUEL_START)
 			wardTrackAddonTextIcon:SetText("Shield LOW Re-Cast!")
 			wardTrackAddonText:SetHidden(false)
 		end
@@ -112,8 +126,8 @@ local function OnAnyWardChange(eventCode, unitTag, unitAttributeVisual, statType
 		shieldStr = 0
 		totalOriginalShield = 0
 		wardThreshold = 0
-		if isInCombat then
-			PlaySound(SOUNDS.DUEL_START)
+		if wardTracker.savedVariables.trackShields and isInCombat then
+			--PlaySound(SOUNDS.DUEL_START)
 			wardTrackAddonTextIcon:SetText("Shield DOWN Re-Cast!")
 			wardTrackAddonText:SetHidden(false)
 		end
@@ -193,6 +207,8 @@ local function OnPlayerCombatState(event, inCombat)
 			wardTrackAddonTextBound:SetHidden(true)
 			wardTrackAddonTextCrystal:SetHidden(true)
 			wardTrackAddonTextFrag:SetHidden(true)
+			wardTrackShieldTextHardened:SetHidden(true)
+			wardTrackShieldTextWarding:SetHidden(true)
         end
 	end
 end
@@ -223,13 +239,21 @@ end
 
 --when UI opens
 local function onMenuOpened()
+	isMenuOpen = true
+
 	--hide text area
     wardTrackAddonText:SetHidden(true)
 	wardTrackAddonTextBound:SetHidden(true)
+	wardTrackAddonTextCrystal:SetHidden(true)
+	wardTrackAddonTextFrag:SetHidden(true)
+	wardTrackShieldTextHardened:SetHidden(true)
+	wardTrackShieldTextWarding:SetHidden(true)
 end
 
 --when UI closes
 local function onMenuClosed()
+	isMenuOpen = false
+
 	--if player has active shield and is in combat show text area when exiting menu otherwise leave hidden
 	if shieldActive and isInCombat then
     	wardTrackAddonText:SetHidden(false)
@@ -240,7 +264,12 @@ local function onMenuClosed()
 	if hasCrystalStacks and isInCombat then
 		wardTrackAddonTextCrystal:SetHidden(false)
 	end
-
+	if not ward1 and isInCombat then
+		wardTrackShieldTextHardened:SetHidden(false)
+	end
+	if not ward2 and isInCombat then
+		wardTrackShieldTextWarding:SetHidden(false)
+	end
 end
 
 --UI has been opened or closed
@@ -253,6 +282,141 @@ local function onSceneStateChange(scene, oldState, newState)
 	end
 end
 
+--change skill notify text anchor to move around the screen at app start
+local function setAnchorStartup(x, y)  
+    wardTrackText:ClearAnchors()
+    wardTrackText:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+end
+
+--change shield text anchor to move around the screen at app start
+local function setAnchorStartupShield(x, y)  
+    wardTrackShieldText:ClearAnchors()
+    wardTrackShieldText:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+end
+
+--change skill notify text anchor to move text around the screen
+local function setAnchor(x, y)  
+    wardTrackAddonTextBound:SetHidden(false)
+	wardTrackAddonTextCrystal:SetHidden(false)
+    zo_callLater(function () if isMenuOpen == true then wardTrackAddonTextBound:SetHidden(true) wardTrackAddonTextCrystal:SetHidden(true) end end, 2000)
+    wardTrackText:ClearAnchors()
+    wardTrackText:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+end
+
+--change shield text anchor to move text around the screen
+local function setAnchorShield(x, y)  
+    wardTrackShieldTextHardened:SetHidden(false)
+	wardTrackShieldTextWarding:SetHidden(false)
+    zo_callLater(function () if isMenuOpen == true then wardTrackShieldTextHardened:SetHidden(true) wardTrackShieldTextWarding:SetHidden(true) end end, 2000)
+    wardTrackShieldText:ClearAnchors()
+    wardTrackShieldText:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+end
+
+--setup options menu
+local function createOptions()
+
+    local LAM = LibAddonMenu2
+    if not LAM then return end
+
+    local panelData = {
+        type = "panel",
+        name = "Hardened Ward Tracker",
+        displayName = "Hardened Ward Tracker",
+        author = "codewarrior82",
+        registerForRefresh = true,
+        registerForDefaults = true,
+    }
+
+    local optionsData = {
+        {
+            type = "description",
+            title = "Add-On Settings",
+            width = "full",
+        },
+        {
+            type = "divider",
+            height = 0,
+            width = "full",
+        },
+		{
+            type = "checkbox",
+            name = "Track Shields",
+            tooltip = "Show notifications when shields get low or expire.",
+            getFunc = function()
+                return wardTracker.savedVariables.trackShields
+            end,
+            setFunc = function(value)
+                wardTracker.savedVariables.trackShields = value
+            end,
+            default = wardTracker.defaults.trackShields,
+        },
+        {
+            type = "slider",
+            name = "Skill Notify Text x Position",
+            tooltip = "Adjust the left and right position of the Skill Notify text.",
+            min = 0, max = 2200, step = 10,
+            getFunc = function()
+                return wardTracker.savedVariables.xAxisText
+            end,
+            setFunc = function(value)
+                wardTracker.savedVariables.xAxisText = value
+                setAnchor(wardTracker.savedVariables.xAxisText, wardTracker.savedVariables.yAxisText)
+            end,
+            default = wardTracker.defaults.xAxisText,
+        },
+        {
+            type = "slider",
+            name = "Skill Notify Text y Position",
+            tooltip = "Adjust the up and down position of the Skill Notify text.",
+            min = 0, max = 1200, step = 10,
+            getFunc = function()
+                return wardTracker.savedVariables.yAxisText
+            end,
+            setFunc = function(value)
+                wardTracker.savedVariables.yAxisText = value
+                setAnchor(wardTracker.savedVariables.xAxisText, wardTracker.savedVariables.yAxisText)
+            end,
+            default = wardTracker.defaults.yAxisText,
+        },
+		{
+            type = "slider",
+            name = "Shield Text x Position",
+            tooltip = "Adjust the left and right position of the Shield text.",
+            min = 0, max = 2200, step = 10,
+            getFunc = function()
+                return wardTracker.savedVariables.xAxisTextShield
+            end,
+            setFunc = function(value)
+                wardTracker.savedVariables.xAxisTextShield = value
+                setAnchorShield(wardTracker.savedVariables.xAxisTextShield, wardTracker.savedVariables.yAxisTextShield)
+            end,
+            default = wardTracker.defaults.xAxisTextShield,
+        },
+        {
+            type = "slider",
+            name = "Shield Text y Position",
+            tooltip = "Adjust the up and down position of the Shield text.",
+            min = 0, max = 1200, step = 10,
+            getFunc = function()
+                return wardTracker.savedVariables.yAxisTextShield
+            end,
+            setFunc = function(value)
+                wardTracker.savedVariables.yAxisTextShield = value
+                setAnchorShield(wardTracker.savedVariables.xAxisTextShield, wardTracker.savedVariables.yAxisTextShield)
+            end,
+            default = wardTracker.defaults.yAxisTextShield,
+        },
+        {
+            type = "divider",
+            height = 0,
+            width = "full",
+        }
+    }
+
+    LAM:RegisterAddonPanel("Hardened Ward Tracker", panelData)
+    LAM:RegisterOptionControls("Hardened Ward Tracker", optionsData)
+end
+
 --handle addon loaded callback
 local function onAddOnLoadedWard(event, name)
     --if add-on loaded was not this add-on quit
@@ -263,6 +427,9 @@ local function onAddOnLoadedWard(event, name)
     --unregister for notifications of add-on loaded
     EVENT_MANAGER:UnregisterForEvent(appName, EVENT_ADD_ON_LOADED)
 
+	--load saved variables
+    wardTracker.savedVariables = ZO_SavedVars:NewCharacterIdSettings("wardTrackAddonVars", 1, "Settings", wardTracker.defaults, GetUnitName("player"))
+
 	--notify about new library
 	if not isLibAvailable() then
 		zo_callLater(function() printMessage("add-on Disabled") printMessage("Please install LibNotify from the browse add-ons menu") end, 500)
@@ -272,30 +439,55 @@ local function onAddOnLoadedWard(event, name)
 		zo_callLater(function() printMessage("add-on loaded") end, 500)
 	end
 
-    --setup text field area for bound armament and shield notifications
+	--setup add on menu options
+    createOptions()
+
+    --setup text for shield notifications
     wardTrackAddonText:SetMovable(true)
     wardTrackAddonTextIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_61)|soft-shadow-thick")
     wardTrackAddonTextIcon:SetText("")
     wardTrackAddonTextIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonText:SetHidden(true)
 
-	wardTrackAddonTextBound:SetMovable(true)
-    wardTrackAddonTextBoundIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
-    wardTrackAddonTextBoundIcon:SetText("Bound Armaments")
+	--setup text for bound armaments, crystal weapon and crystal frag
+	wardTrackText:SetMovable(true)
+
+	--setup text for bound armaments
+    wardTrackAddonTextBound:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
+    wardTrackAddonTextBound:SetText("Bound Armaments")
     --wardTrackAddonTextBoundIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonTextBound:SetHidden(true)
 
-	wardTrackAddonTextCrystal:SetMovable(true)
-    wardTrackAddonTextCrystalIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
-    wardTrackAddonTextCrystalIcon:SetText("Crystal Weapon")
+	--setup text for crystal weapon
+    wardTrackAddonTextCrystal:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
+    wardTrackAddonTextCrystal:SetText("Crystal Weapon")
     --wardTrackAddonTextCrystalIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonTextCrystal:SetHidden(true)
 
-	wardTrackAddonTextFrag:SetMovable(true)
-    wardTrackAddonTextFragIcon:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
-    wardTrackAddonTextFragIcon:SetText("Crystal Frag")
+	--setup text for crystal frag
+    wardTrackAddonTextFrag:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
+    wardTrackAddonTextFrag:SetText("Crystal Frag")
     --wardTrackAddonTextCrystalIcon:SetColor(255, 0, 0, 255)
     wardTrackAddonTextFrag:SetHidden(true)
+
+	--setup text for shields being down
+	wardTrackShieldText:SetMovable(true)
+
+	--setup text for hardened ward down
+	wardTrackShieldTextHardened:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
+	wardTrackShieldTextHardened:SetText("Hardened Ward Down")
+	--wardTrackShieldTextHardened:SetColor(255, 0, 0, 255)
+    wardTrackShieldTextHardened:SetHidden(true)
+	
+	--setup text for warding contingency down
+	wardTrackShieldTextWarding:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_54)|soft-shadow-thick")
+	wardTrackShieldTextWarding:SetText("Warding Contingency Down")
+	--wardTrackShieldTextWarding:SetColor(255, 0, 0, 255)
+    wardTrackShieldTextWarding:SetHidden(true)
+
+	--setup 2 text places on screen
+    setAnchorStartup(wardTracker.savedVariables.xAxisText, wardTracker.savedVariables.yAxisText)
+	setAnchorStartupShield(wardTracker.savedVariables.xAxisTextShield, wardTracker.savedVariables.yAxisTextShield)
 
     --register for combat alerts
     registerAlerts()

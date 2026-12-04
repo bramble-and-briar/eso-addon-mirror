@@ -1,3 +1,27 @@
+# ALTHI Suite 2.2.2 — Clarity & Comfort
+
+AI disclosure: OpenAI ChatGPT/Codex assisted development and documentation; Roman directs development and performs ESO playtests.
+
+Changes since public 2.2.1 (2026-12-03):
+
+- New keyboard inventory/craft-bag price display: white NPC stack value plus one trade value with its source. Shared price selection across overview, inventory, tooltip and chat.
+- Newly observed own sales can confirm matching unit prices; tooltips show the last confirmed sale and its age. AGS offers remain identified as offers until confirmed. Historical imports do not retrospectively confirm prices.
+- Sort by ALTHI price or NPC price, ascending/descending; active value choice is green. Fees refresh without ReloadUI.
+- Right-click price-to-chat draft with source, confirmation and fee basis; never sends automatically.
+- Seven collapsible settings groups, clearer buttons/help, diary/recording access and original ESO-keybindings shortcut.
+- Optional first-install sales import after language selection; manual import remains available. No wallet changes or repeat prompt for existing users.
+- Automatic six-node survey capture, integrated independently collapsible panel, measured average/minimum/maximum and consistent fee presentation. Open all replaces the single Open button.
+- Six resource profession map filters and clearer survey profession badges on the map and compatible minimaps.
+- Horizontal personal-marker build menu, additional sign styles, ten-layer upright signs, adjustable marker appearance and decorative contact shadows. Dungeon restriction retained.
+- Fishing options grouped together; lifetime bait consumption hidden from display without deleting statistics or changing session counts.
+- Corrected insecure inventory integrations affecting deposits and Destroy: native row setup/sorting are preserved, custom menus use separate control pools, and the chat item uses LibCustomMenu's registration phase.
+- NEW REQUIRED LIBRARY: LibCustomMenu 7.3.0 (AddOnVersion 730) or newer; install separately. Other integrations remain optional.
+- API 101051; SavedVariables version remains 1. Existing data, filters, bindings and statistics are retained. No reset needed.
+
+This is a full addon update archive, not a binary patch. Install the ALTHI folder and keep existing SavedVariables. No automatic purchases, movement or chat sending.
+
+Previous public maintenance release:
+
 # ALTHI Suite 2.2.1
 
 AI disclosure: OpenAI ChatGPT/Codex assisted programming, documentation, translations and custom arrow artwork; Roman directs development and performs ESO playtests.

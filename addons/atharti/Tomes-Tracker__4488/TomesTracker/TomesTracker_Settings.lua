@@ -20,12 +20,22 @@ function TT.RegisterLAMPanel()
 		},
 		{
 			type = "checkbox",
-			name = "Chat Messages",
+			name = "Tome Challenges Chat Updates",
 			tooltip = "Show tasks progress messages in chat.",
 			getFunc = function() return TT.SV.chatUpdates end,
 			setFunc = function(value)
 				TT.SV.chatUpdates = value
 			end,
+		},
+		{
+			type = "checkbox",
+			name = "Golden Pursuits Chat Updates",
+			tooltip = "Show tasks progress messages in chat.",
+			getFunc = function() return TT.SV.pursuitsChatUpdates end,
+			setFunc = function(value)
+				TT.SV.pursuitsChatUpdates = value
+			end,
+			requiresReload = true,
 		},
 		{
 			type = "checkbox",

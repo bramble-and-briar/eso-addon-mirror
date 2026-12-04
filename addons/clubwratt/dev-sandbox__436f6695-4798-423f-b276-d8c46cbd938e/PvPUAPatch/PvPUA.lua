@@ -1,7 +1,7 @@
 PvPUAPatch = PvPUAPatch or {} -- build.sh: private global, coexists with the unpatched PvPUA
 local PvPUA = PvPUAPatch
 PvPUA.name = "PvPUAPatch" -- build.sh: must match the addon folder (EVENT_ADD_ON_LOADED)
-PvPUA.version = "5.22.0" -- Patch: build.sh writes VERSION here; only used in the debug log
+PvPUA.version = "5.29.0" -- Patch: build.sh writes VERSION here; only used in the debug log
 
 --------------------------------------------------
 -- Config
@@ -140,7 +140,7 @@ PvPUA.constants.iconChoices = {
     { name = "EP Shield",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ep_shield.dds" },
 }
 
-PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossTimers = true, icBossEventRespawn = false --[[ patch: IC boss timers ]] }
+PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossTimers = false, icBossEventRespawn = false --[[ patch: IC boss timers, off until switched on ]] }
 
 PvPUA.capChoices = {
     { name = "All", value = 0  },
@@ -2962,11 +2962,9 @@ end
 -- dropped within CQ_WINDOW_MS (CQRecentQueue).
 -- Every queue / jump event goes to the Debug Log as a "Q ..." line, and any jump or queue failure that
 -- belongs to a queue is echoed to chat with its code, so an unrecognised one can be named.
-local CQ_WINDOW_MS    = 60000 -- a failure this soon after an unlisted queue was last seen belongs to it
-local CQ_DROP_MS      = 10000 -- a LEFT this soon after a failure is the game dropping the entry, not the player
-local CQ_ALARM_MS     = 3000  -- Stuck alarm: the error sound repeats this often
-local CQ_POLL_MS      = 5000  -- Debug Log: how often the queue listing is compared with the last one logged
-local CQ_POP_QUERY_MS = 10000 -- Debug Log: fresh population data is asked for at most this often
+local CQ_WINDOW_MS = 60000 -- a failure this soon after an unlisted queue was last seen belongs to it
+local CQ_DROP_MS   = 10000 -- a LEFT this soon after a failure is the game dropping the entry, not the player
+local CQ_ALARM_MS  = 3000  -- Stuck alarm: the error sound repeats this often
 
 local function CQConstNames(prefix, names)
     local out = {}
@@ -2981,9 +2979,8 @@ local CQ_STATE_NAMES = CQConstNames("CAMPAIGN_QUEUE_REQUEST_STATE_", { "WAITING"
     "PENDING_ACCEPT", "CONFIRMING", "FINISHED", "CAMPAIGN_CLOSED" })
 local CQ_FULL_JUMP = CQConstNames("JUMP_RESULT_JUMP_FAILED_", { "INSTANCE_FULL", "INSTANCE_CAP_REACHED" })
 local CQ_FULL_QUEUE = CQConstNames("QUEUE_FOR_CAMPAIGN_RESULT_", { "DESTINATION_WORLD_FULL", "CAMPAIGN_FULL" })
-local CQ_POP_NAMES = CQConstNames("CAMPAIGN_POP_", { "LOW", "MEDIUM", "HIGH", "FULL" })
 
-PvPUA.campaignQueue = { last = nil, stuck = nil, pollText = nil, popQuery = nil }
+PvPUA.campaignQueue = { last = nil, stuck = nil }
 
 function PvPUA:StuckAlarmEnabled()
     local sv = self.savedVariables
@@ -3034,90 +3031,6 @@ end
 local function CQInCampaign(campaignId)
     return IsPlayerInAvAWorld ~= nil and IsPlayerInAvAWorld() == true
         and GetCurrentCampaignId ~= nil and GetCurrentCampaignId() == campaignId
-end
-
--- Debug Log diagnostics. Lines only: nothing here changes what the queue code does.
---   Q list ...  every entry the game lists (state, position), plus the remembered queue once it is unlisted
---   Q poll ...  the listing every CQ_POLL_MS, logged only when it differs from the one at the last queue
---               event or poll: a change the game announced with no event (a silent drop, a silent state)
---   Q pop ...   the campaign's population per alliance and its estimated wait, from the campaign selection
---               data: cached at once, fresh when the game answers QueryCampaignSelectionData
-function PvPUA:CQListText()
-    local parts, lastListed = {}, false
-    local last = self.campaignQueue.last
-    local n = tonumber(GetNumCampaignQueueEntries and GetNumCampaignQueueEntries()) or 0
-    for i = 1, n do
-        local c, g = GetCampaignQueueEntry(i)
-        if type(c) == "number" and c ~= 0 then
-            g = g == true
-            local queued, state, position = CQSnapshot(c, g)
-            parts[#parts + 1] = string.format("c=%s group=%s %s", tostring(c), tostring(g),
-                queued and (CQStateName(state) .. " #" .. tostring(position)) or "listed, IsQueued=false")
-            if last ~= nil and last.campaignId == c and last.asGroup == g then lastListed = true end
-        end
-    end
-    if last ~= nil and not lastListed then
-        parts[#parts + 1] = string.format("c=%s group=%s %s", tostring(last.campaignId), tostring(last.asGroup),
-            CQSnapshot(last.campaignId, last.asGroup) and "unlisted, IsQueued=true" or "unlisted")
-    end
-    return #parts > 0 and table.concat(parts, "; ") or "no queue"
-end
-
-function PvPUA:CQNoteListing()
-    if self:DebugLogEnabled() then self.campaignQueue.pollText = self:CQListText() end
-end
-
-function PvPUA:CQPoll()
-    if not self:DebugLogEnabled() then return end
-    local text = self:CQListText()
-    if text == self.campaignQueue.pollText then return end
-    self.campaignQueue.pollText = text
-    DLog("Q poll (changed with no queue event): %s", text)
-end
-
-function PvPUA:CQLogPopulation(campaignId, why)
-    local n = tonumber(GetNumSelectionCampaigns and GetNumSelectionCampaigns()) or 0
-    local index = nil
-    for i = 1, n do
-        if GetSelectionCampaignId(i) == campaignId then index = i; break end
-    end
-    if index == nil then
-        DLog("Q pop %s: campaign %s not in the selection data (%d campaigns)", why, tostring(campaignId), n)
-        return
-    end
-    local function pop(alliance)
-        local value = GetSelectionCampaignPopulationData(index, alliance)
-        return CQ_POP_NAMES[value] or tostring(value)
-    end
-    DLog("Q pop %s: %s DC=%s AD=%s EP=%s, est wait %s s; you are %s", why, CQCampaignLabel(campaignId, false),
-        pop(ALLIANCE_DAGGERFALL_COVENANT), pop(ALLIANCE_ALDMERI_DOMINION), pop(ALLIANCE_EBONHEART_PACT),
-        tostring(GetSelectionCampaignQueueWaitTime and GetSelectionCampaignQueueWaitTime(index)),
-        DLAlliance(GetUnitAlliance("player")))
-end
-
-function PvPUA:CQQueryPopulation(campaignId, why)
-    if not self:DebugLogEnabled() then return end
-    local cq = self.campaignQueue
-    local now = GetGameTimeMilliseconds()
-    self:CQLogPopulation(campaignId, why .. ", cached")
-    local query = cq.popQuery
-    if query ~= nil and now - query.atMs < CQ_POP_QUERY_MS then return end
-    cq.popQuery = { campaignId = campaignId, why = why, atMs = now, open = true }
-    if QueryCampaignSelectionData then pcall(QueryCampaignSelectionData) end
-end
-
-function PvPUA:CQOnSelectionData()
-    local query = self.campaignQueue.popQuery
-    if query == nil or not query.open then return end
-    query.open = false
-    if GetGameTimeMilliseconds() - query.atMs > CQ_POP_QUERY_MS then return end
-    self:CQLogPopulation(query.campaignId, query.why .. ", fresh")
-end
-
-function PvPUA:CQOnPlayerDeactivated()
-    local stuck = self.campaignQueue.stuck
-    DLog("Q deactivated (loading screen, reload or logout): %s; stuck=%s", self:CQListText(),
-        stuck and ("#" .. tostring(stuck.position)) or "no")
 end
 
 -- Stuck mark. The queue window's row for the campaign reads "STUCK #9" (the last position the queue had;
@@ -3208,7 +3121,6 @@ function PvPUA:CQOnJoined(campaignId, isGroup, willLockToAlliance)
     if self:CQStuckIs(campaignId, isGroup) then self:CQClearStuck("queued again") end
     DLog("Q joined %s c=%s group=%s lock=%s", CQCampaignLabel(campaignId, isGroup), tostring(campaignId),
         tostring(isGroup), tostring(willLockToAlliance))
-    self:CQQueryPopulation(campaignId, "at join")
 end
 
 function PvPUA:CQOnLeft(campaignId, isGroup)
@@ -3287,7 +3199,7 @@ end
 
 function PvPUA:CQOnLeaveResponse(response)
     local text = GetString and GetString("SI_LEAVECAMPAIGNQUEUERESPONSETYPE", response) or ""
-    DLog("Q leave response %s '%s'; now %s", tostring(response), tostring(text), self:CQListText())
+    DLog("Q leave response %s '%s'", tostring(response), tostring(text))
 end
 
 function PvPUA:CQOnPlayerActivated()
@@ -3298,7 +3210,6 @@ function PvPUA:CQOnPlayerActivated()
     DLog("Q activated campaign=%s avaWorld=%s queueEntries=%s home=%s zone=%s", tostring(current), tostring(inAvA),
         tostring(n), tostring(GetAssignedCampaignId and GetAssignedCampaignId()),
         tostring(GetUnitZone and GetUnitZone("player")))
-    DLog("Q list at activation: %s", self:CQListText())
     local last = cq.last
     if last ~= nil and CQInCampaign(last.campaignId) then
         DLog("Q entered %s", CQCampaignLabel(last.campaignId, last.asGroup))
@@ -3311,13 +3222,12 @@ end
 function PvPUA:CQFailure(kind, code, text)
     local cq = self.campaignQueue
     local last = self:CQRecentQueue()
-    DLog("Q list at failure (%s %s): %s; last queue event %s s ago", kind, tostring(code), self:CQListText(),
+    DLog("Q failure %s %s: last queue event %s s ago", kind, tostring(code),
         cq.last and string.format("%.1f", (GetGameTimeMilliseconds() - (cq.last.seenMs or 0)) / 1000) or "?")
     if last == nil then
         DLog("Q failure %s %s: no campaign queue listed or within %d s", kind, tostring(code), CQ_WINDOW_MS / 1000)
         return
     end
-    self:CQQueryPopulation(last.campaignId, "at failure")
     if self:CQSetStuck(last) then
         CQChat(string.format("%s queue STUCK: %s [%s %s]", CQCampaignLabel(last.campaignId, last.asGroup),
             text ~= "" and text or "full", kind, tostring(code)))
@@ -3330,7 +3240,6 @@ function PvPUA:RegisterCampaignQueueEvents()
         EVENT_MANAGER:RegisterForEvent(PvPUA.name .. suffix, eventId, function(_, ...)
             local ok, err = pcall(handler, PvPUA, ...)
             if not ok then DLog("Q error in %s: %s", suffix, tostring(err)) end
-            pcall(PvPUA.CQNoteListing, PvPUA) -- the listing as of this event; CQPoll logs what changes without one
         end)
     end
     on("_CqJoined",      EVENT_CAMPAIGN_QUEUE_JOINED,           PvPUA.CQOnJoined)
@@ -3341,9 +3250,6 @@ function PvPUA:RegisterCampaignQueueEvents()
     on("_CqLeaveResp",   EVENT_LEAVE_CAMPAIGN_QUEUE_RESPONSE,   PvPUA.CQOnLeaveResponse)
     on("_CqJumpFail",    EVENT_JUMP_FAILED,                     PvPUA.CQOnJumpFailed)
     on("_CqActivated",   EVENT_PLAYER_ACTIVATED,                PvPUA.CQOnPlayerActivated)
-    on("_CqDeactivated", EVENT_PLAYER_DEACTIVATED,              PvPUA.CQOnPlayerDeactivated)
-    on("_CqSelection",   EVENT_CAMPAIGN_SELECTION_DATA_CHANGED, PvPUA.CQOnSelectionData)
-    EVENT_MANAGER:RegisterForUpdate(PvPUA.name .. "_CqPoll", CQ_POLL_MS, function() pcall(PvPUA.CQPoll, PvPUA) end)
 end
 
 --------------------------------------------------
@@ -4429,37 +4335,17 @@ function PvPUA:SettingsPreviewControls()
 end
 
 function PvPUA:CreateSettings()
-    local lib = rawget(_G, "PvPUAPatchLib")
+    -- Patch: the settings go into LibHarvensAddonSettings (PvPUA_AddonSettings.lua), which upstream's
+    -- window and its main-menu entry made way for.
+    local lib = PvPUA.addonSettings
     if not (lib and lib.RegisterSettings) then
         PvPUA.settingsUnavailable = true
         return
     end
 
     PvPUA.settingsPanel = lib:RegisterSettings({
-        name            = "PvPUAPatch",
-        placement       = "main",
-        menuAfter       = "CAMPAIGN",
-        menuTitle       = PVPUA_MENU_TITLE_COLORED,
-        menuIcon        = PVPUA_ADDON_ICON,
         title           = PVPUA_MENU_TITLE_COLORED,
-        author          = PVPUA_TOOLTIP_AUTHOR_COLORED,
-        version         = "5.22.0",
         previewControls = function() return PvPUA:SettingsPreviewControls() end,
-        textSize        = function() return PvPUA.savedVariables.settingsFontSize end,
-        windowOpacity   = function() return PvPUA.savedVariables.settingsOpacity end,
-        rememberPage    = function() return PvPUA.savedVariables.settingsRemember == true end,
-        lastPage        = function()
-            local sv = PvPUA.savedVariables
-            if type(sv.settingsLastPage) ~= "table" then sv.settingsLastPage = {} end
-            return sv.settingsLastPage
-        end,
-        accentColor     = function()
-            local sv = PvPUA.savedVariables
-            if sv.settingsHighlight ~= "Custom" then return nil end
-            local c = sv.settingsHighlightColor
-            if type(c) ~= "table" then return nil end
-            return c.r or 1, c.g or 1, c.b or 1
-        end,
         options         = {
             self:AppearanceMenu(),
             self:AlertsMenu(),

@@ -8,8 +8,8 @@
   "category_id": "17",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4488",
@@ -18,7 +18,7 @@
     "TomesTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4488/",
-  "fingerprint": "9b4aa1366d31e1e3bd9627de4a8429033e643ea8d386a0b4316593f9c422c9b2",
+  "fingerprint": "bf0bac0574f5a804f028c1c1bf915cb984c805b927a22faeb372d42f4c620573",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16748.png",
     "https://cdn-eso.mmoui.com/preview/pvw16749.png",
@@ -32,11 +32,11 @@
   "source_id": "4488",
   "source_url": "https://www.esoui.com/downloads/info4488-TomesTracker.html",
   "stats": {
-    "downloads": 14657,
-    "favorites": 25,
-    "monthly_downloads": 1796
+    "downloads": 15612,
+    "favorites": 24,
+    "monthly_downloads": 1273
   },
   "title": "Tomes Tracker",
-  "updated_at": 1793902149000,
-  "version": "3.3"
+  "updated_at": 1796301732000,
+  "version": "3.4"
 }

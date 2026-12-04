@@ -1,3 +1,7 @@
+local FyrMM = FyrMM
+local ZO_CreateStringId = ZO_CreateStringId
+local zo_iconTextFormatNoSpace = zo_iconTextFormatNoSpace
+
 FyrMM.Fonts = {
 				["Arial Narrow"] = "MiniMap/Fonts/arialn.slug",
 				["Consola"] = "MiniMap/Fonts/consola.slug",
@@ -139,8 +143,8 @@ ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT", "地区名字体")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONT_TOOLTIP", "选定地区名使用的字体")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE", "地区名字号")
 ZO_CreateStringId("SI_MM_SETTING_MAPNAMESIZE_TOOLTIP", "选定地区名使用的字号")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE", "地区名字体风格")
-ZO_CreateStringId("SI_MM_SETTING_MAPNAMESTYLE_TOOLTIP", "选定地区名使用的字体风格")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE", "地区名字体风格")
+ZO_CreateStringId("SI_MM_SETTING_MAPNAMEFONTSTYLE_TOOLTIP", "选定地区名使用的字体风格")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO", "仅在PvP地区强制使用区域名称")
 ZO_CreateStringId("SI_MM_SETTING_FORCE_AREA_CYRO_TOOLTIP", "仅在西罗帝尔&帝都强制使用区域名称")
 ZO_CreateStringId("SI_MM_SETTING_ZOOMLABEL", "隐藏缩放层级")
@@ -276,8 +280,6 @@ ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR", "TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKCOLOR_TOOLTIP", "Define color for TANK Pin")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR", "Dead TANK Pin Color")
 ZO_CreateStringId("SI_MM_SETTING_TANKDEADCOLOR_TOOLTIP", "Define color for TANK Pin to be used when they are dead")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE", "速度单位")
-ZO_CreateStringId("SI_MM_SETTING_SPEEDSTYLE_TOOLTIP", "选定速度计量单位")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS", "显示队伍标签")
 ZO_CreateStringId("SI_MM_SETTING_SHOWGROUPLABELS_TOOLTIP", "该选项允许在标点上显示队伍索引标识")
 ZO_CreateStringId("SI_MM_SETTING_CHUNKSIZE", "标点更新额度")

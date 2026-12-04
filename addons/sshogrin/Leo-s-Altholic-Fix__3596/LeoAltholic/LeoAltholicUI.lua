@@ -3,9 +3,10 @@ LeoAltholic.hidden = true
 LeoAltholic.listingInventoryFor = 0
 
 function LeoAltholic:OnWindowMoveStop()
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicWindow)
     LeoAltholic.globalData.position = {
-        left = LeoAltholicWindow:GetLeft(),
-        top = LeoAltholicWindow:GetTop()
+        left = clampedLeft,
+        top = clampedTop
     }
 end
 
@@ -14,7 +15,14 @@ function LeoAltholic.UI:OnHide(control, hidden)
 end
 
 function LeoAltholic.UI:OnShow(control, hidden)
-    if not hidden then LeoAltholic.ShowUI() end
+    if not hidden then
+        local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicWindow)
+        if LeoAltholic.globalData and LeoAltholic.globalData.position then
+            LeoAltholic.globalData.position.left = clampedLeft
+            LeoAltholic.globalData.position.top = clampedTop
+        end
+        LeoAltholic.ShowUI()
+    end
 end
 
 function LeoAltholic:isHidden()
@@ -22,14 +30,20 @@ function LeoAltholic:isHidden()
 end
 
 function LeoAltholic.RestorePosition()
-    local position = LeoAltholic.globalData.position or { left = 200; top = 200; }
-    local left = position.left
-    local top = position.top
+    local position = LeoAltholic.globalData.position or { left = 200, top = 200 }
+    local left = position.left or 200
+    local top = position.top or 200
 
     LeoAltholicWindow:ClearAnchors()
     LeoAltholicWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
     LeoAltholicWindow:SetDrawLayer(DL_OVERLAY)
     LeoAltholicWindow:SetDrawTier(DT_MEDIUM)
+
+    local clampedLeft, clampedTop = LeoAltholic.ClampWindowToScreen(LeoAltholicWindow)
+    LeoAltholic.globalData.position = {
+        left = clampedLeft,
+        top = clampedTop
+    }
 end
 
 function LeoAltholic.ChangeInventoryUI(bagId)

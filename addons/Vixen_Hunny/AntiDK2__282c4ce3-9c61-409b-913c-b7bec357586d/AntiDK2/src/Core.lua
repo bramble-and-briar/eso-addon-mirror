@@ -157,6 +157,7 @@ ADK.defaults = {
     trackShatteringRocks  = true,
     trackFossilize        = true,
     trackShiftingStandard = true,
+    trackPetrify          = true,
     trackDeathRecap       = true,
 
     -- data

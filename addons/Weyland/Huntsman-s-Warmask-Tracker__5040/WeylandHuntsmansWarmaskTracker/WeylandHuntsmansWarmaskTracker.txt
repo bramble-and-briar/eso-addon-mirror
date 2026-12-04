@@ -1,0 +1,19 @@
+## Title: Huntsman's Warmask Tracker
+## Author: Weyland
+## Version: 1.1.2
+## AddOnVersion: 10102
+## APIVersion: 101051
+## Description: Tracks your own Mark of Hircine while Huntsman's Warmask is equipped. Languages: EN, DE, FR, ES, RU.
+## OptionalDependsOn: LibAddonMenu-2.0
+## SavedVariables: WeylandHuntsmansWarmaskTrackerSavedVars
+
+lang/en.lua
+lang/$(language).lua
+src/Constants.lua
+src/Utils.lua
+src/UI.lua
+src/Mark.lua
+src/Mask.lua
+src/Commands.lua
+src/Menu.lua
+src/Main.lua

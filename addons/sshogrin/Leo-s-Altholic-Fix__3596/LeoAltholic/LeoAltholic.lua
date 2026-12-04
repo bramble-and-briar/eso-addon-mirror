@@ -40,13 +40,28 @@ local function loadPlayerDataPart(skillType, baseElem)
         return
     end
     local numSkillLines = GetNumSkillLines(skillType)
+    local savedMastery = false
+
     for i = 1, numSkillLines do
-        local name, rank, discovered, lineId, advised, unlockText = GetSkillLineInfo(skillType,i)
+        local name, rank, discovered, lineId, advised, unlockText, active = GetSkillLineInfo(skillType, i)
         if name == nil then
-            name = i;
+            name = i
         end
-        if discovered then
-            baseElem[i]    = {}
+
+        local isUnlocked = true
+        if IsSkillLineUnlocked then
+            isUnlocked = IsSkillLineUnlocked(skillType, i)
+        end
+
+        local isMastery = (skillType == SKILL_TYPE_CLASS and type(name) == "string" and string.find(string.lower(name), "mastery") ~= nil)
+
+        -- Only save discovered lines (and deduplicate Class Mastery so at most 1 is saved)
+        if discovered and (not isMastery or not savedMastery) then
+            if isMastery then
+                savedMastery = true
+            end
+
+            baseElem[i] = {}
             local baseElemTable = baseElem[i]
             local qty = GetNumSkillAbilities(skillType, i)
             baseElemTable.name = name
@@ -54,6 +69,10 @@ local function loadPlayerDataPart(skillType, baseElem)
             baseElemTable.qty = qty
             baseElemTable.rank = rank
             baseElemTable.lineId = lineId
+            baseElemTable.unlocked = isUnlocked
+            if active ~= nil then
+                baseElemTable.active = active
+            end
 
             baseElemTable.list = {}
 
@@ -77,6 +96,9 @@ local function loadPlayerDataPart(skillType, baseElem)
                     end
                     if ultimate then
                         selL.ultimate = ultimate
+                    end
+                    if purchased then
+                        selL.purchased = purchased
                     end
                 end
             end

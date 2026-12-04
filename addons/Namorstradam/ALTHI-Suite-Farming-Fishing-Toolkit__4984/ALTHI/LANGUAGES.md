@@ -1,4 +1,4 @@
-# ALTHI Suite 2.2.1 – Languages / Sprachen
+# ALTHI Suite 2.0.0 – Languages / Sprachen
 
 All seven interface languages are included in the main addon. No separate language packs are needed. German/English have complete text coverage; French, Spanish, Russian, Simplified Chinese and Japanese are drafts requiring native-speaker review.
 

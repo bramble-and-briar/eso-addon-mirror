@@ -1,9 +1,9 @@
--- TTC Motif Prices 0.4.2. ESO PC addon; price and motif APIs verified against
+-- TTC Motif Prices 0.4.3. ESO PC addon; price and motif APIs verified against
 -- TTC's public API description and LibCharacterKnowledge's developer reference.
 local addon = TTCMotifPrices
 local ADDON_NAME = "TTC_Motif_Prices"
 local LCK = LibCharacterKnowledge
-local VERSION = "0.4.2"
+local VERSION = "0.4.3"
 local function Text(en, ru)
     return GetCVar and GetCVar("language.2") == "ru" and ru or en
 end
@@ -293,6 +293,11 @@ local function GetPrice(itemId)
     return info
 end
 
+local function GetSaleAverage(info)
+    local average = info and tonumber(info.SaleAvg)
+    if average and average >= 0 then return average end
+end
+
 local pageIndex, pageIndexSource
 local function GetNamedTTCPrice(itemName)
     local source = TamrielTradeCentre and TamrielTradeCentre.ItemLookUpTable
@@ -338,8 +343,8 @@ local function GetNamedTTCPrice(itemName)
                             ID = itemId, QualityID = qualityId, Level = level, TraitID = traitId,
                         })
                         if type(info) == "table" then
-                            local price = tonumber(info.Min)
-                            if price and price >= 0 and (not lowestPrice or price < lowestPrice) then
+                            local price = GetSaleAverage(info)
+                            if price and (not lowestPrice or price < lowestPrice) then
                                 bestInfo, lowestPrice = info, price
                             end
                         end
@@ -539,8 +544,8 @@ EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddonLoaded)
 
 -- Public renderer used by the Outfit Styles MouseTargetChanged callback above.
 local function AddPriceRow(tooltip, label, info)
-    local average = info and tonumber(info.Avg)
-    if not average or average < 0 then return end
+    local average = GetSaleAverage(info)
+    if not average then return end
     local amount = FormatGold(average)
     if ZO_Currency_FormatKeyboard then
         amount = ZO_Currency_FormatKeyboard(CURT_MONEY, math.floor(average + 0.5), ZO_CURRENCY_FORMAT_AMOUNT_ICON,
@@ -548,7 +553,7 @@ local function AddPriceRow(tooltip, label, info)
     elseif ZO_SELECTED_TEXT and ZO_SELECTED_TEXT.Colorize then
         amount = ZO_SELECTED_TEXT:Colorize(amount)
     end
-    AddBodyLine(tooltip, label .. Text(" — average: ", " — средняя: ") .. amount)
+    AddBodyLine(tooltip, label .. Text(" — average sale price: ", " — средняя цена продажи: ") .. amount)
 end
 
 addon.GetPrice = GetPrice
@@ -605,8 +610,8 @@ addon.ShowStylePrices = function(tooltip, itemStyleId, chapterFilter, collectibl
             if not CannotGuildTrade(itemId) then
                 allBooksBound = false
                 local info = GetPrice(itemId)
-                local price = info and tonumber(info.Min)
-                if price and price >= 0 and (not selectedBookInfo or price < tonumber(selectedBookInfo.Min)) then
+                local price = GetSaleAverage(info)
+                if price and (not selectedBookInfo or price < GetSaleAverage(selectedBookInfo)) then
                     selectedBookInfo = info
                 end
             end

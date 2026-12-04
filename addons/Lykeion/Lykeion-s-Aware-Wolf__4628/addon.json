@@ -22,7 +22,7 @@
     "LykeionsAwareWolf"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4628/",
-  "fingerprint": "7057c8919237eda3d184d04a069845f0f6db89452c426e99dbd39d7fd6ab06ca",
+  "fingerprint": "0a70b1a69d8ca69b115374c9cc0fcf19c4c3c57ee49e91b03dc99164a474ea77",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17992.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18104.png",
@@ -34,11 +34,11 @@
   "source_id": "4628",
   "source_url": "https://www.esoui.com/downloads/info4628-LykeionsAwareWolf.html",
   "stats": {
-    "downloads": 1540,
+    "downloads": 1729,
     "favorites": 2,
-    "monthly_downloads": 595
+    "monthly_downloads": 282
   },
   "title": "Lykeion's Aware Wolf",
-  "updated_at": 1794448180000,
-  "version": "2.7"
+  "updated_at": 1796344733000,
+  "version": "2.8"
 }

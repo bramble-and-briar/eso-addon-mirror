@@ -1,0 +1,7 @@
+<GuiXml>
+    <Controls>
+        <!-- The All Inventories screen: the stock gamepad list screen (header and parametric lists in
+             quadrant 1). Wired up in Screen.lua the first time it is opened. -->
+        <TopLevelControl name="BetterCharacterOverview_GamepadTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" />
+    </Controls>
+</GuiXml>

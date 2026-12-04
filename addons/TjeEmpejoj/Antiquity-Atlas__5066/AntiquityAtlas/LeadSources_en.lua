@@ -1,10 +1,8 @@
 -- English source-data fallback from the user-supplied Lead List 51.0.1 archive.
 -- Credits: @inklings, frozenhamster, remosito, Gabriel_H, Irhak and contributors.
 -- Bundled source data retained with attribution. No upstream UI code included; see THIRD_PARTY_NOTICES.md for rights status.
--- Note for Translators
---	- Keeping Locdata separate from UI Translations. As Locdata keeps evolving and UI stays quite stable
---  - It's a long list. And for translators to know which entries have been updated since last translation pass is a pain
---  - The "TRUE", "FALSE" entries should not be translated. I need them in english and they are not getting displayed anyway.
+-- Acquisition data is separate from interface translations. Preserve the
+-- internal TRUE/FALSE values; they are not displayed.
 
 local ILL = {}
 

@@ -1,3 +1,17 @@
+0.15.1 - 2026-12-03
+- Fixed Shift-click opening interior maps when LibZone lacks entrance geography, including Deetra Grotto.
+- Resolve the parent region through the native API and locate a unique matching entrance POI.
+- Do not open an interior or invent a marker when entrance data is unavailable.
+- Ordinary boss/source clicks remain unchanged.
+
+0.15.0 - 2026-12-03
+- Added current-player-area filters for excavation regions and acquisition sources.
+- Added a lead context menu with native Scry and Excavation map actions.
+- Shift + left click opens the entrance on its parent region map, including resource sources.
+- Removed unnecessary native preview API existence checks reported in the 0.14.0 review.
+- Replaced protected map metadata calls with empty-name filtering for sparse map IDs.
+- Reviewed code comments, removed disabled data lines and retained attribution/license notices.
+
 0.14.0 - 2026-11-26
 - Added an Antiquity Atlas button below the native keyboard antiquity journal search.
 - Fixed button initialization when the journal controls are loaded later.

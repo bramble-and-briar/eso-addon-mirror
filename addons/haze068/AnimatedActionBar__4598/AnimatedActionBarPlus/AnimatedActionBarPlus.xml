@@ -112,5 +112,29 @@
         <TextureCoords left="0.1875" right="0.8125" top="0.1875" bottom="0.8125" />
     </Texture>
 
+    <!-- off balance: glanzstreifen über dem icon (4x4 flipbook) -->
+    <Texture name="AABPlus_OBShineTemplate" virtual="true"
+             textureFile="AnimatedActionBarPlus/media/OB_Shine.dds"
+             tier="HIGH" level="7" blendMode="ADD" hidden="true" />
+
+    <!-- off balance: lauflicht um den rahmen (8x4 flipbook, additiv) -->
+    <Texture name="AABPlus_OBBorderTemplate" virtual="true"
+             textureFile="AnimatedActionBarPlus/media/OB_Border.dds"
+             tier="HIGH" level="8" blendMode="ADD" hidden="true" />
+
 </Controls>
+
+<Animations>
+    <!-- ein durchlauf: 16 bilder, framerate wird per lua an die einstellung angepasst -->
+    <AnimationTimeline name="AABPlus_OBShineAnim">
+        <Animations>
+            <TextureAnimation cellsWide="4" cellsHigh="4" framerate="32" />
+        </Animations>
+    </AnimationTimeline>
+    <AnimationTimeline name="AABPlus_OBBorderAnim">
+        <Animations>
+            <TextureAnimation cellsWide="8" cellsHigh="4" framerate="40" />
+        </Animations>
+    </AnimationTimeline>
+</Animations>
 </GuiXml>

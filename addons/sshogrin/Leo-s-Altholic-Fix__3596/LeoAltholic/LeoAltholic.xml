@@ -391,9 +391,15 @@
                                             <OnMouseEnter> ZO_Tooltips_ShowTextTooltip(self, TOP, GetString(SI_SKILLTYPE1).." 3") </OnMouseEnter>
                                             <OnMouseExit> ZO_Tooltips_HideTextTooltip() </OnMouseExit>
                                         </Texture>
-                                        <Texture name="$(parent)TwoHanded" mouseEnabled="true" textureFile="/esoui/art/icons/progression_tabicon_2handed_up.dds">
+                                        <Texture name="$(parent)ClassMastery" mouseEnabled="true" textureFile="/esoui/art/tutorial/menubar_skills_up.dds">
                                             <Dimensions x="28" y="28"/>
                                             <Anchor point="TOPLEFT" relativeTo="$(parent)Class3" relativePoint="TOPRIGHT" offsetX="6" offsetY="0"/>
+                                            <OnMouseEnter> ZO_Tooltips_ShowTextTooltip(self, TOP, "Class Mastery") </OnMouseEnter>
+                                            <OnMouseExit> ZO_Tooltips_HideTextTooltip() </OnMouseExit>
+                                        </Texture>
+                                        <Texture name="$(parent)TwoHanded" mouseEnabled="true" textureFile="/esoui/art/icons/progression_tabicon_2handed_up.dds">
+                                            <Dimensions x="28" y="28"/>
+                                            <Anchor point="TOPLEFT" relativeTo="$(parent)ClassMastery" relativePoint="TOPRIGHT" offsetX="6" offsetY="0"/>
                                             <OnMouseEnter> ZO_Tooltips_ShowTextTooltip(self, TOP, GetString(SI_GAMEPADWEAPONCATEGORY2)) </OnMouseEnter>
                                             <OnMouseExit> ZO_Tooltips_HideTextTooltip() </OnMouseExit>
                                         </Texture>
@@ -510,6 +516,10 @@
                                 <Line color="444444" thickness="2" pixelRoundingEnabled="true">
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)HeadersClass3" relativePoint="TOPRIGHT" offsetX="4" offsetY="0"/>
                                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)HeadersClass3" relativePoint="BOTTOMRIGHT" offsetX="4" offsetY="10"/>
+                                </Line>
+                                <Line color="444444" thickness="2" pixelRoundingEnabled="true">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)HeadersClassMastery" relativePoint="TOPRIGHT" offsetX="4" offsetY="0"/>
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)HeadersClassMastery" relativePoint="BOTTOMRIGHT" offsetX="4" offsetY="10"/>
                                 </Line>
                                 <Line color="444444" thickness="2" pixelRoundingEnabled="true">
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)HeadersTwoHanded" relativePoint="TOPRIGHT" offsetX="4" offsetY="0"/>
@@ -1337,9 +1347,19 @@
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Class3" relativePoint="TOPRIGHT" offsetX="0" offsetY="0"/>
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Class3" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="0"/>
                 </Line>
-                <Label name="$(parent)Weapon1" mouseEnabled="true" font="LeoAltholicLargeFont" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                <Label name="$(parent)ClassMastery" mouseEnabled="true" font="LeoAltholicLargeFont" color="FF0000" verticalAlignment="CENTER" horizontalAlignment="LEFT">
                     <Dimensions x="24" y="28"/>
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Class3" relativePoint="TOPRIGHT" offsetX="10"/>
+                    <OnMouseEnter> LeoAltholic.UI.TooltipSkill(self, true) </OnMouseEnter>
+                    <OnMouseExit> LeoAltholic.UI.TooltipSkill(self, false) </OnMouseExit>
+                </Label>
+                <Line color="444444" thickness="2" pixelRoundingEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)ClassMastery" relativePoint="TOPRIGHT" offsetX="0" offsetY="0"/>
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)ClassMastery" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="0"/>
+                </Line>
+                <Label name="$(parent)Weapon1" mouseEnabled="true" font="LeoAltholicLargeFont" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                    <Dimensions x="24" y="28"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)ClassMastery" relativePoint="TOPRIGHT" offsetX="10"/>
                     <OnMouseEnter> LeoAltholic.UI.TooltipSkill(self, true) </OnMouseEnter>
                     <OnMouseExit> LeoAltholic.UI.TooltipSkill(self, false) </OnMouseExit>
                 </Label>

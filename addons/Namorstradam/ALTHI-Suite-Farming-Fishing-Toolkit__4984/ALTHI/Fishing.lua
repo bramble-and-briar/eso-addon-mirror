@@ -523,7 +523,10 @@ function A:Refresh()
         local percentage=stats.filleted>0 and string.format('%.2f%%',stats.roe*100/stats.filleted) or '—'
         local perRoe=stats.roe>0 and string.format('%.1f',stats.filleted/stats.roe) or '—'
         self.fishingInfo:SetText(L('FISHING_TIME')..': '..self.Time(stats.elapsed))
-        self.fishingLines[1]:SetText(string.format(L('BAIT_AND_USED'),selected,stats.baitUsed))
+        if self.db.ui.fishingLifetime then
+            local current=bait and ((bait.icon and '|t20:20:'..bait.icon..'|t ' or '')..bait.name) or '—'
+            self.fishingLines[1]:SetText(string.format(L('SET_BAIT_SELECTED'),current))
+        else self.fishingLines[1]:SetText(string.format(L('BAIT_AND_USED'),selected,stats.baitUsed)) end
         self.fishingLines[2]:SetText(string.format(L('FILLET_AND_ROE'),stats.filleted,stats.roe,percentage))
         self.fishingLines[3]:SetText(string.format(L('ROE_GAP'),perRoe,stats.sinceRoe==false and '—' or tostring(stats.sinceRoe)))
         self.fishingTools[1]:SetText(L(self.filletQueue and 'CANCEL' or 'FILLET'))
@@ -541,7 +544,7 @@ function A:Initialize()
     oldInitialize(self)
     ZO_CreateStringId('SI_BINDING_NAME_ALTHI_FILLET',L('FILLET'))
     ZO_Dialogs_RegisterCustomDialog('ALTHI_FISHING_TOTAL_RESET',{
-        title={text=L('RESET_LIFETIME')},mainText={text=L('RESET_LIFETIME_CONFIRM')},
+        title={text=L('RESET_LIFETIME')},mainText={text=L('SET_FISH_RESET_HELP')},
         buttons={{text=L('RESET'),callback=function() self:ResetFishingTotals() end},{text=L('CANCEL')}},
     })
     -- Observe inventory results; never replace or prehook the protected UseItem API.

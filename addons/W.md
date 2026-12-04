@@ -21,7 +21,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Wayfinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Wayfinder__4678) | KanashiReinkyatto | PC / Mac | 1.2.1 |
 | [Wayshrine Blocker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Infinite_1st/Wayshrine-Blocker__4745) | Infinite_1st | PC / Mac | 1.1 |
 | [Wayshrine Tab Selector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kulturnilpferd/Wayshrine-Tab-Selector__2294) | Kulturnilpferd | PC / Mac | 1.3 |
-| [WayshrineArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/WayshrineArrow__5100) | cudddel | PC / Mac | 0.2.1 |
+| [WayshrineArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/WayshrineArrow__5100) | cudddel | PC / Mac | 0.3.0 |
 | [wd's pings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wdiscute/wd-s-pings__4000) | wdiscute | PC / Mac | 1.23 |
 | [Wealth Evaluator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Wealth-Evaluator__1559) | Rhyono | PC / Mac | 1.53 |
 | [Weapon & Spell Power Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bronson/Weapon-Spell-Power-Tracker__1444) | bronson | PC / Mac | 2.7 |
@@ -42,8 +42,6 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [WerewolfHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/im_rookie/WerewolfHelper__3832) | im_rookie | PC / Mac | 1.1 |
 | [Werra's Guild Addons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Werra/Werra-s-Guild-Addons__3982) | Werra | PC / Mac | 1.0 |
 | [WestonUi](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BuckleyChance/WestonUi__c2664980-589b-4f81-a99e-02204268cab3) | BuckleyChance | Console | — |
-| [Weyland Huntsman's Warmask Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Weyland/Weyland-Huntsman-s-Warmask-Tracker__5040) | Weyland | PC / Mac | 1.1.0 |
-| [Weyland Vampire Stage Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Weyland/Weyland-Vampire-Stage-Tracker__5035) | Weyland | PC / Mac | 1.2.2 |
 | [What Bar Am I On](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CyberOnEso/What-Bar-Am-I-On__1667) | CyberOnEso | PC / Mac | 1 |
 | [What Class Am I?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ace-r/What-Class-Am-I__4138) | Ace'r | PC / Mac | 1.0 |
 | [What's Left?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/What-s-Left__3495) | Complicative | PC / Mac | 1.0.2 |

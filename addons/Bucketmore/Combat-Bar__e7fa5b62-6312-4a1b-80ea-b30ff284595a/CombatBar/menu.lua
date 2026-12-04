@@ -1566,9 +1566,17 @@ end
 
 function CombatBar.RefreshEffectWidgetChoices()
     local widgets = CombatBar.GetCharacterScopedSavedVarsForPreset().effectWidgets
-    effectWidgetNames = { "== ウィジェットを選択 ==" }
-    effectWidgetNameById = {}
-    effectWidgetIdByName = {}
+    -- メニューが保持している一覧テーブルを差し替えず、中身だけ入れ替える(PS5では一覧の再読込ができないため)
+    for i = #effectWidgetNames, 1, -1 do
+        effectWidgetNames[i] = nil
+    end
+    effectWidgetNames[1] = "== ウィジェットを選択 =="
+    for key in pairs(effectWidgetNameById) do
+        effectWidgetNameById[key] = nil
+    end
+    for key in pairs(effectWidgetIdByName) do
+        effectWidgetIdByName[key] = nil
+    end
 
     for abilityId, widget in pairs(widgets) do
         if widget.enabled ~= false then
@@ -1603,9 +1611,6 @@ function CombatBar.GetEffectWidgetAbilityName()
 end
 
 function CombatBar.RefreshEffectWidgetSettingControls()
-    if IsConsoleUI() then
-        return
-    end
     for _, controlName in ipairs(WIDGET_SETTING_CONTROL_NAMES) do
         local control = WM:GetControlByName(controlName)
         if control and control.UpdateValue then
@@ -1617,10 +1622,12 @@ end
 function CombatBar.RefreshEffectWidgetDropdownSelection(updateChoices)
     if not IsConsoleUI() then
         local widgetDropdown = WM:GetControlByName("Configured_Widgets_Dropdown")
-        if updateChoices then
-            widgetDropdown:UpdateChoices(effectWidgetNames)
+        if widgetDropdown then
+            if updateChoices then
+                widgetDropdown:UpdateChoices(effectWidgetNames)
+            end
+            widgetDropdown.dropdown:SetSelectedItem(effectWidgetNameById[selectedEffectWidget] or "== ウィジェットを選択 ==")
         end
-        widgetDropdown.dropdown:SetSelectedItem(effectWidgetNameById[selectedEffectWidget] or "== ウィジェットを選択 ==")
     end
 end
 
@@ -1813,6 +1820,16 @@ function CombatBar.SetEffectWidgetInactiveAlphaValue(value)
     end
 end
 
+CombatBar.lastNoWidgetNotice = 0
+function CombatBar.NotifyNoEffectWidget()
+    local now = GetGameTimeMilliseconds()
+    if now - CombatBar.lastNoWidgetNotice < 3000 then
+        return
+    end
+    CombatBar.lastNoWidgetNotice = now
+    CHAT_ROUTER:AddSystemMessage("|cffffff位置を動かすウィジェットがありません。スキルIDを入力して「ウィジェットを作成/更新」を押すか、一覧から選んでください。")
+end
+
 function CombatBar.GetCurrentEffectWidgetX()
     local _, widget = CombatBar.GetCurrentEffectWidget()
     if widget and widget.x then
@@ -1836,7 +1853,10 @@ function CombatBar.SetEffectWidgetXValue(value)
         return
     end
     local abilityId, widget = CombatBar.GetCurrentEffectWidget()
-    if abilityId == 0 or not widget then return end
+    if abilityId == 0 or not widget then
+        CombatBar.NotifyNoEffectWidget()
+        return
+    end
     widget.x = x
     local control = CombatBar.effectWidgetControls[abilityId]
     if control then
@@ -1855,7 +1875,10 @@ function CombatBar.SetEffectWidgetYValue(value)
         return
     end
     local abilityId, widget = CombatBar.GetCurrentEffectWidget()
-    if abilityId == 0 or not widget then return end
+    if abilityId == 0 or not widget then
+        CombatBar.NotifyNoEffectWidget()
+        return
+    end
     widget.y = y
     local control = CombatBar.effectWidgetControls[abilityId]
     if control then
@@ -1870,6 +1893,7 @@ end
 function CombatBar.AddOrUpdateEffectWidget()
     local abilityId = CombatBar.GetCurrentEffectWidgetId()
     if abilityId == 0 then
+        CHAT_ROUTER:AddSystemMessage("|cffffff先に「ウィジェットのスキルID」を入力してください。")
         return
     end
 
@@ -1903,13 +1927,20 @@ function CombatBar.AddOrUpdateEffectWidget()
     CombatBar.RefreshEffectWidgetChoices()
     CombatBar.RefreshEffectWidgetDropdownSelection(true)
     CombatBar.RefreshEffectWidgetSettingControls()
+    CHAT_ROUTER:AddSystemMessage("|cffffffウィジェットを作成/更新しました: " .. GetAbilityName(abilityId) .. " (" .. abilityId .. ")")
 end
 
 function CombatBar.RemoveSelectedEffectWidget()
     local abilityId = CombatBar.GetCurrentEffectWidgetId()
     if abilityId == 0 then
+        CHAT_ROUTER:AddSystemMessage("|cffffff削除するウィジェットがありません。スキルIDを入力するか、一覧から選んでください。")
         return
     end
+    if not CombatBar.GetCharacterScopedSavedVarsForPreset().effectWidgets[abilityId] then
+        CHAT_ROUTER:AddSystemMessage("|cffffffID " .. tostring(abilityId) .. " のウィジェットは登録されていません。")
+        return
+    end
+    local removedName = GetAbilityName(abilityId)
 
     CombatBar.RemoveEffectWidget(abilityId)
     if selectedEffectWidget == abilityId then
@@ -1920,9 +1951,12 @@ function CombatBar.RemoveSelectedEffectWidget()
     effectWidgetInactiveAlpha = effectWidgetInactiveAlphaDefault
     effectWidgetAllowExternal = false
     effectWidgetExternalOnly = false
+    effectWidgetAbilityId = 0
+    effectWidgetAbilityName = ""
     CombatBar.RefreshEffectWidgetChoices()
     CombatBar.RefreshEffectWidgetDropdownSelection(true)
     CombatBar.RefreshEffectWidgetSettingControls()
+    CHAT_ROUTER:AddSystemMessage("|cffffffウィジェットを削除しました: " .. removedName .. " (" .. abilityId .. ")")
 end
 
 function CombatBar.GetSelectedEffectWidgetAllowExternal()
@@ -5404,7 +5438,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             {
                                 type = "description",
                                 title = "情報",
-                                text = "効果ウィジェットは、追跡中のバフ/デバフを表示する浮遊ミニアイコンです。スキルIDを入力して追加し、外部バフを使うか、外部データのみにするかを選び、ロック解除や拡大率を設定できます。",
+                                text = "効果ウィジェットは、追跡中の自分のスキル効果を表示する浮遊ミニアイコンです。スキルIDを入力して「作成/更新」を押すと登録されます。設定画面を開いている間は、登録済みウィジェットが実際の位置に常に表示され、横位置(X)・縦位置(Y)スライダーでその場で動かせます。",
                                 width = "full",
                             },
                             {
@@ -5454,9 +5488,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 setFunc = function (value)
                                     CombatBar.SetSelectedEffectWidgetAllowExternal(value)
                                 end,
-                                disabled = function ()
-                                    return CombatBar.IsEffectWidgetActionDisabled()
-                                end,
                                 reference = "EffectWidget_AllowExternal_Checkbox",
                                 width = "half",
                             },
@@ -5469,9 +5500,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 setFunc = function (value)
                                     CombatBar.SetSelectedEffectWidgetExternalOnly(value)
-                                end,
-                                disabled = function ()
-                                    return CombatBar.IsEffectWidgetActionDisabled() or not CombatBar.GetSelectedEffectWidgetAllowExternal()
                                 end,
                                 reference = "EffectWidget_ExternalOnly_Checkbox",
                                 width = "half",
@@ -5534,9 +5562,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 setFunc = function (value)
                                     CombatBar.SetEffectWidgetXValue(value)
                                 end,
-                                disabled = function ()
-                                    return CombatBar.IsEffectWidgetActionDisabled() or CombatBar.GetEffectWidgetsLocked()
-                                end,
                                 reference = "EffectWidget_X_Slider",
                                 width = "half",
                             },
@@ -5554,9 +5579,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 setFunc = function (value)
                                     CombatBar.SetEffectWidgetYValue(value)
                                 end,
-                                disabled = function ()
-                                    return CombatBar.IsEffectWidgetActionDisabled() or CombatBar.GetEffectWidgetsLocked()
-                                end,
                                 reference = "EffectWidget_Y_Slider",
                                 width = "half",
                             },
@@ -5567,9 +5589,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 func = function ()
                                     CombatBar.AddOrUpdateEffectWidget()
                                 end,
-                                disabled = function ()
-                                    return CombatBar.IsEffectWidgetActionDisabled()
-                                end,
                             },
                             {
                                 type = "button",
@@ -5578,14 +5597,11 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 func = function ()
                                     CombatBar.RemoveSelectedEffectWidget()
                                 end,
-                                disabled = function ()
-                                    return CombatBar.IsEffectWidgetActionDisabled()
-                                end,
                             },
                             {
                                 type = "checkbox",
-                                name = "ウィジェットの位置をロック解除",
-                                tooltip = "すべてのウィジェットのロックを解除し、画面上でドラッグできるようにします。位置は保存データに保存されます。",
+                                name = "ゲーム中もウィジェットを常に表示(移動用)",
+                                tooltip = "有効にすると、設定画面を閉じたあとも登録済みウィジェットを常に表示します。位置はスライダーで調整でき、設定画面を開いている間は、この設定に関係なく常に表示されます。",
                                 getFunc = function ()
                                     return not CombatBar.GetEffectWidgetsLocked()
                                 end,
@@ -6358,6 +6374,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
             inMenu = true
             CombatBar.UpdateSlottedSkillsDecriptions()
             CombatBar.RefreshEffectWidgetChoices()
+            CombatBar.SetEffectWidgetPreview(true)
             CombatBar.UpdateUIPresetControls()
             if not IsConsoleUI() then
                 local widgetDropdown = WM:GetControlByName("Configured_Widgets_Dropdown")
@@ -6371,6 +6388,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
             CB_GCD:SetHidden(true)
             inMenu = false
             qsDisplayTime = 0
+            CombatBar.SetEffectWidgetPreview(false)
         end
     end)
     --- @diagnostic disable-next-line: redefined-local
@@ -6382,6 +6400,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
         CB_GCD:SetHidden(true)
         inMenu = false
         qsDisplayTime = 0
+        CombatBar.SetEffectWidgetPreview(false)
     end)
 
     --- @diagnostic disable-next-line: redefined-local

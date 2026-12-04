@@ -73,11 +73,74 @@ local function OnCombat(f, dir, cat, result, abilityId, hit, overflow, srcId, tg
         if EFFECT_RESULT[result] then T.AddWhipStack(source) end
     elseif abilityId == IDS.POWER_LASH then
         if cat == "damage" or cat == "avoid" then T.OnPowerLashHit(source) end
-    elseif T.ALERT_IDS[abilityId] and result ~= ACTION_RESULT_EFFECT_FADED then
-        -- one alert per cast: the first damage/effect/CC result opens it,
-        -- Alerts.Show folds repeats from the same source into that card
-        T.OnDangerAbility(abilityId, source)
     end
+    -- Stun alerts (Petrify family, Standard) are NOT handled here: LibFights
+    -- only forwards events once a fight is running, and a stun's first event
+    -- is an "effect" result that never starts one. See the stun watch below.
+end
+
+-- ── Stun watch (direct, independent of LibFights) ───────────────────────────
+-- Matched by skill NAME so every rank, morph and sub-effect id counts
+-- (Petrify's stun, Fossilize's immobilize, the damage hit, ...). Results are
+-- cached per ability id, so each id is name-checked once.
+local familyCache = {}
+
+local function FamilyOf(abilityId, abilityName)
+    local fam = familyCache[abilityId]
+    if fam ~= nil then return fam or nil end
+    fam = T.FamilyForId(abilityId)
+    if not fam then
+        local name = abilityName
+        if not name or name == "" then name = GetAbilityName(abilityId) end
+        fam = T.FamilyForName(zo_strformat(SI_ABILITY_NAME, name or ""))
+    end
+    familyCache[abilityId] = fam or false
+    return fam
+end
+
+local function StunSource(sourceName, sourceType)
+    -- the stun is often reported with you as the source; Trackers then
+    -- credits the last DK that hit you
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER or ADK.IsPlayerName(sourceName) then return "" end
+    return ADK.CleanName(sourceName)
+end
+
+-- /antidk debug: print matched stun events, and any unmatched hard CC on you,
+-- so new or renamed ability ids can be spotted in chat
+Feed.debugStuns = false
+local CC_DEBUG = {
+    [ACTION_RESULT_STUNNED] = true, [ACTION_RESULT_ROOTED or -1] = true,
+    [ACTION_RESULT_KNOCKBACK or -1] = true, [ACTION_RESULT_FEARED or -1] = true,
+}
+
+local function OnStunCombat(_, result, _, abilityName, _, _, sourceName, sourceType, _, _, _, _, _, _, _, _, abilityId)
+    if result == ACTION_RESULT_EFFECT_FADED then return end
+    local fam = FamilyOf(abilityId, abilityName)
+    if Feed.debugStuns and (fam or CC_DEBUG[result]) then
+        ADK.Msg(string.format("%s id=%d \"%s\" result=%d from \"%s\"",
+            fam and ADK.Colorize(ADK.COLORS.GOOD, "match " .. fam) or ADK.Colorize(ADK.COLORS.WARN, "unmatched CC"),
+            abilityId, tostring(abilityName), result, tostring(sourceName)))
+    end
+    if fam then T.OnDangerFamily(fam, abilityId, StunSource(sourceName, sourceType)) end
+end
+
+-- the stun as a debuff on you, in case no combat event names it
+local function OnStunEffect(_, changeType, _, effectName, _, _, _, _, _, _, _, _, _, _, _, abilityId, sourceType)
+    if changeType ~= EFFECT_RESULT_GAINED then return end
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER then return end   -- your own buffs
+    local fam = FamilyOf(abilityId, effectName)
+    if fam then T.OnDangerFamily(fam, abilityId, "") end
+end
+
+local function RegisterStunWatch()
+    local ns = ADK.name .. "_StunCombat"
+    EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, OnStunCombat)
+    EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT,
+        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+
+    ns = ADK.name .. "_StunEffect"
+    EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, OnStunEffect)
+    EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 end
 
 local function OnDeath(f, d)
@@ -125,6 +188,7 @@ local function OnCombatState(_, inCombat)
 end
 
 function Feed.Init()
+    RegisterStunWatch()   -- works with or without LibFights
     if not Feed.HasLibFights() then
         ADK.Msg(ADK.Colorize(ADK.COLORS.DANGER, "LibFights is missing or out of date - combat tracking is off."))
         return false

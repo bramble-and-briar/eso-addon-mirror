@@ -32,6 +32,11 @@ local function Initialize()
         TravelWheel.Log(string.format("battleground entries from before 0.11.0: %d dropped, one kept", dropped))
     end
 
+    local unmarked = TravelWheel.SettingsUtils.MigrateGroupEntries(TravelWheel.state.savedVars.destinations)
+    if unmarked > 0 then
+        TravelWheel.Log(string.format("campaign entries from 0.16.0: %d no longer hold solo or group", unmarked))
+    end
+
     TravelWheel.CatalogActions.Initialize()
     TravelWheel.TravelActions.Initialize()
     TravelWheel.AcceptActions.Initialize()

@@ -1,4 +1,3 @@
--- Original catalog model; source data comes from the bundled acquisition catalog.
 AntiquityAtlas = AntiquityAtlas or {}
 local A = AntiquityAtlas
 local function call(fn, ...)
@@ -108,7 +107,56 @@ function A.Read()
     A.rewards, A.leads = rewards, leads
     return rewards
 end
-function A.Matches(group, state)
+-- Numeric acquisition-area aliases used by FindZoneName in EmbeddedData.lua.
+local sourceAreaGroups = {
+    [101012] = {1027, 1011}, [101013] = {101, 103}, [101014] = {181, 584},
+    [101015] = {1207, 1160}, [101017] = {1383, 1318}, [101018] = {1413, 1414},
+}
+local function locationZone(id)
+    if not id or id <= 0 then return 0 end
+    local parent = LibZone and call(LibZone.GetZoneGeographicalParentZoneId, LibZone, id)
+    return parent and parent > 0 and parent or id
+end
+function A.GetCurrentLocationZone()
+    -- Never use the selected world-map zone: browsing a map is not travelling.
+    local index = call(GetUnitZoneIndex, "player")
+    return index and index > 0 and locationZone(call(GetZoneId, index)) or 0
+end
+local function sourceAreaMatches(id, currentZone)
+    if id == 101010 then return true end -- A catalogued source in any area.
+    if id == 101011 then return call(IsActiveWorldBattleground) == true end
+    if id == 101016 then return false end -- Unknown source area.
+    local combined = sourceAreaGroups[id]
+    if combined then
+        for _, zone in ipairs(combined) do
+            if locationZone(zone) == currentZone then return true end
+        end
+        return false
+    end
+    if id == 555 then id = 1570 end -- Legacy Deadlands acquisition-area alias.
+    return id ~= nil and locationZone(id) == currentZone
+end
+function A.MatchesLocation(group, state, currentZone)
+    local mode = state.location or 1
+    if mode == 1 then return true end
+    currentZone = currentZone or A.GetCurrentLocationZone()
+    if currentZone <= 0 then return false end
+    for _, part in ipairs(group.parts) do
+        if mode == 2 and locationZone(part.zoneId) == currentZone then return true end
+        if mode == 3 then
+            local targets = A.ResolveSourceZones(part)
+            -- Explicit numeric routes override a catalog area which can fall
+            -- back to the excavation zone when no acquisition exception exists.
+            if #targets == 0 and sourceAreaMatches(part.findZoneId or part.zoneId, currentZone) then return true end
+            for _, target in ipairs(targets) do
+                if locationZone(target.id) == currentZone
+                    or (target.parent and locationZone(target.parent) == currentZone) then return true end
+            end
+        end
+    end
+    return false
+end
+function A.Matches(group, state, currentZone)
     if state.tab == "mythics" and not group.mythic then return false end
     if state.tab == "owned" and group.have == 0 then return false end
     if state.tab == "history" and group.dug == 0 then return false end
@@ -119,6 +167,7 @@ function A.Matches(group, state)
     if state.status == 2 and group.have == 0 then return false end
     if state.status == 3 and group.dug > 0 then return false end
     if state.status == 4 and group.minimum > 0 then return false end
+    if not A.MatchesLocation(group, state, currentZone) then return false end
     return true
 end
 function A.AssemblyProgress(group)
@@ -131,8 +180,9 @@ function A.AssemblyProgress(group)
 end
 function A.Filter(state)
     local result, progress = {}, {}
+    local currentZone = (state.location or 1) > 1 and A.GetCurrentLocationZone() or nil
     for _, group in ipairs(A.rewards or {}) do
-        if A.Matches(group, state) then
+        if A.Matches(group, state, currentZone) then
             table.insert(result, group)
             if state.sort == 4 then progress[group] = A.AssemblyProgress(group) / math.max(1, #group.parts) end
         end

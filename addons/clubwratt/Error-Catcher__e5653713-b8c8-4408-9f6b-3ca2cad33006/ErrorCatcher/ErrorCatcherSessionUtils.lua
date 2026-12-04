@@ -260,9 +260,16 @@ function SessionUtils.Previous(record, now, wallClock)
     if #stood > 0 then
         lines[#lines + 1] = "that save came " .. table.concat(stood, " and ")
     end
+    local writes = ErrorCatcher.DiskUtils.RecordLine(record)
+    if writes then
+        lines[#lines + 1] = writes
+    end
     local frames = ErrorCatcher.FrameUtils.RecordLine(record)
     if frames then
         lines[#lines + 1] = frames
+    end
+    for _, line in ipairs(ErrorCatcher.StallUtils.RecordLines(record)) do
+        lines[#lines + 1] = line
     end
     local places = ErrorCatcher.LedgerUtils.RecordLine(record)
     if places then
@@ -454,6 +461,7 @@ function SessionUtils.CrashEntry(record, now, number)
         heap = record.heap,
         load = record.loadNumber,
         trail = trail,
+        long = ErrorCatcher.StallUtils.LastRunWords(record),
     }
 end
 
@@ -480,6 +488,9 @@ function SessionUtils.CrashLine(entry, wallClock)
     end
     if type(entry.heap) == "number" then
         figures[#figures + 1] = string.format("Lua heap %.1f MB", entry.heap)
+    end
+    if type(entry.long) == "string" then
+        figures[#figures + 1] = "long frames: " .. entry.long
     end
     return string.format("#%s %s: %s, last saved %s, %s into its UI load; the game started again within %s; %s%sbefore it: %s",
         tostring(entry.number or "?"), type(entry.wall) == "number" and wallClock(entry.wall) or "?", tostring(entry.character or "?"), saved,

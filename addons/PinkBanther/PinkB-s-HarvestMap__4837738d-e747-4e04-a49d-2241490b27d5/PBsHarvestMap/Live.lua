@@ -46,7 +46,6 @@ local MERGE_EVERY = 5 -- ticks between two looks for places that are one node
 local MERGE_RANGE_CM, MERGE_RANGE_PART = 200, 0.012
 local SOLVED_CM, GUESS_CM = 150, 300 -- how far off a worked out place may be, and a guess (and the middle's width more)
 local SHOW_SEEN = 3 -- sightings before a place is shown
-local SETTLED_SPOTS, SETTLED_CM = 3, 300 -- fits that agree, and the most it may be off by, before a place is drawn on its own
 local ARM_CM = 500 -- interaction distance; even the centre's angular error is small this close
 local STALE_MS, BLIP_MS, BLIP_SEEN = 60000, 15000, 4 -- a guess that is not seen again goes; a fleeting one sooner
 local OBS_MAX, OBS_STEP_CM = 12, 175 -- distances kept per place, and how far apart the spots are
@@ -2292,6 +2291,18 @@ function A:LiveReport()
 	for i = 1, #l.places do
 		solved = solved + (l.places[i].solved and 1 or 0)
 	end
+	local held = { seen = 0, error = 0 }
+	local drawn = 0
+	for i = 1, #l.places do
+		local q = l.places[i]
+		local why = A.LiveHeld(q)
+		if why then
+			held[why] = held[why] + 1
+		else
+			drawn = drawn + 1
+		end
+	end
+	self:Say("estimates drawn %d; held back: seen too few times %d, likely off by 4 m or more %d", drawn, held.seen, held.error)
 	self:Say("placed by distances %d of %d; middle +-%.1f degrees (%d samples); world/compass ratio %.3f (read %.3f)", solved, #l.places, math.deg(Window(l)), l.windowN, EffectiveUnit(l, self.sv.units[l.zone]), l.ratio or 0)
 	local names, seen = {}, {}
 	for i = 1, #l.places do
@@ -2334,18 +2345,19 @@ function A:LiveKeep(q)
 	ClearGuesses(self, q)
 	Record(self, q)
 end
--- Is a place worked out well enough to be drawn where nothing was found by the player? HarvestMap draws no estimate in the world
--- at all and puts a sign on the map only after three estimates in a row agree within 3 m. Here: three fits in a row within a
--- metre of each other, from three spots or more. Once taken it stays (Near.lua draws it where it was taken) until its readings
--- are thrown away as those of two resources.
+-- Is a place drawn where nothing was found by the player? 0.4.0 waited for three fits within a metre and an expected error of
+-- 3 m, and a PS5 drew almost nothing (2026-12-03); the player asked for more places at some loss of accuracy. So a place is
+-- drawn as soon as it is shown at all (0.3.0's rule): seen three times in the middle, twice along the bar with an expected error
+-- under 4 m, or worked out from the distances. Near.lua draws it at a position that moves only when the place has moved 30 cm.
 function A.LiveSettled(q)
-	if q.obs then
-		if not q.firm and q.no >= SETTLED_SPOTS and q.sigma ~= nil and q.sigma <= SETTLED_CM and (q.steady or 0) >= SETTLED_SPOTS then
-			q.firm = true
-		end
-		return q.firm == true
+	return q.show == true or q.solved == true
+end
+-- Why a place is not drawn yet, for /pbhm live: nil when it is
+function A.LiveHeld(q)
+	if A.LiveSettled(q) then
+		return nil
 	end
-	return q.solved == true
+	return q.obs and (q.n or 0) >= 2 and "error" or "seen"
 end
 
 -- It was written down as another kind than it is.

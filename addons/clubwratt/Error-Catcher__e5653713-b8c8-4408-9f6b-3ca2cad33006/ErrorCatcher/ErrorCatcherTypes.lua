@@ -114,6 +114,8 @@
 ---@field frameLimit number|nil Times the game said the add-ons' time in a frame ran out
 ---@field frameKeptAge number|nil Seconds into the UI load the sums were last taken
 ---@field frameLoad number|nil The frame this add-on's load event came in, ms
+---@field long ErrorCatcherLongFrames|nil The long frames, by their whole time
+---@field disk ErrorCatcherDiskTally|nil The writes of the saved variables seen
 ---@field places table<string, ErrorCatcherLedgerPlace>|nil What the pool did by scene: the ledger's own entries
 
 ---@class ErrorCatcherCrash One crash, as the record of the UI load it ended told of it
@@ -123,6 +125,7 @@
 ---@field kind string Where that save was made: "loading" | "zone" | "before" | "reload"
 ---@field where string The same in words
 ---@field age number Seconds into its UI load
+---@field long string|nil The last run of long frames its record kept, in words
 ---@field window number Seconds between that save and the game starting again
 ---@field used number|nil Add-on pool, MB
 ---@field heap number|nil Lua heap, MB
@@ -224,6 +227,60 @@
 ---@field high number The longest, ms
 ---@field highAge number Seconds into the UI load it came
 ---@field slow number Frames of FrameUtils.SLOW_MS or more
+
+---@class ErrorCatcherLongRun Long frames that followed each other closely; saved with the record, so its keys are short
+---@field a number Seconds into the UI load it began
+---@field n number Long frames in it
+---@field hi number The longest of them, its whole time in ms
+---@field hiAdd number|nil The add-ons' time in that frame, ms; nil where the game gives none
+---@field sum number The whole time of its long frames together, ms
+---@field add number|nil The add-ons' time in them together, ms
+---@field d number From the start of its first long frame to the end of its last, ms
+---@field scene string The scene up as it began
+
+---@class ErrorCatcherLongFrames What the record keeps of a UI load's long frames (StallUtils)
+---@field n100 number Frames of play of StallUtils.LONG_MS or more
+---@field n250 number Of those, the ones of StallUtils.LONGER_MS or more
+---@field n1000 number And of a second or more
+---@field hi number|nil The longest, ms
+---@field hiAge number|nil Seconds into the UI load it came
+---@field hiAdd number|nil The add-ons' time in it, ms
+---@field hiScene string|nil The scene up when its run began
+---@field loadHi number|nil The longest frame while loading or arriving, ms
+---@field loadHiAge number|nil
+---@field runs ErrorCatcherLongRun[] The last runs kept, oldest first
+
+---@class ErrorCatcherStallState
+---@field readClock function|nil The game's clock in ms
+---@field readLast function|nil The game's reading of the add-ons' time in the frame before; nil when it gives none
+---@field lastMs number|nil The clock at the frame before
+---@field playFromMs number|nil The clock from which frames are frames of play; nil while loading
+---@field run ErrorCatcherLongRun|nil The run under way
+---@field runStartMs number|nil The clock at the start of its first long frame
+---@field runEndMs number|nil And at the end of its last
+---@field kept boolean The run under way is in the record
+---@field noted boolean And on the trail
+---@field before string|nil The trail's last entry as the run began
+---@field lines number Lines written for runs this UI load
+
+---@class ErrorCatcherDiskTally The writes of the saved variables seen in a UI load; saved with the record
+---@field n number Writes seen
+---@field loading number Of them, at a loading screen
+---@field scene number Within DiskUtils.SCENE_SECONDS of a scene being shown
+---@field play number At neither
+---@field ask number Within DiskUtils.ASK_SECONDS of a priority save request, whichever of the three
+---@field lastAge number|nil Seconds into the UI load the last was seen
+---@field still boolean|nil The figure on disk is not read live: nothing can be seen
+
+---@class ErrorCatcherDiskState
+---@field last number|nil The last reading of the room the saved variables take on disk, MB
+---@field live boolean The figure has moved at least once
+---@field seen number Writes seen this UI load
+---@field quiet number Loading screens the figure stood still across, while it never moved
+---@field loading boolean A loading screen, or the seconds after an arrival
+---@field left boolean A zone was left since the last arrival was settled
+---@field arrivedClock number|nil The game's clock at the last arrival
+---@field lines number Lines written this UI load
 
 ---@class ErrorCatcherLoadTime What the frame under way gained at one add-on's load event
 ---@field name string
@@ -342,6 +399,8 @@
 ---@field load ErrorCatcherLoad
 ---@field memory ErrorCatcherMemory
 ---@field frame ErrorCatcherFrameState
+---@field stall ErrorCatcherStallState
+---@field disk ErrorCatcherDiskState
 ---@field ledger ErrorCatcherLedger
 ---@field session ErrorCatcherSession
 ---@field controls ErrorCatcherControls

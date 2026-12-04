@@ -1,8 +1,8 @@
 ## Title: Antiquity Atlas
 ## Description: Antiquity reward catalog, assembly progress, source maps and recorded resource locations.
 ## Author: TjeEmpejoj
-## Version: 0.14.0
-## AddOnVersion: 1400
+## Version: 0.15.1
+## AddOnVersion: 1501
 ## APIVersion: 101051
 ## DependsOn: LibZone>=901
 ## OptionalDependsOn: MapPins HarvestMap RuESO
@@ -21,5 +21,6 @@ ResourceData.lua
 ResourceLocations.lua
 Rows.xml
 JournalButton.lua
+ScryActions.lua
 Atlas.lua
 Bindings.xml

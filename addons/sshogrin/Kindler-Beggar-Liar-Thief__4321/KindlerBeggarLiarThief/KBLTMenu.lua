@@ -7,7 +7,7 @@ function KBLT.MakeMenu()
 	
 	local panel = {
 		type = "panel",
-		name = KBLT.name,
+		name = "Kindler Beggar Liar Thief",
 		displayName = KBLT.name,
 		author = KBLT.author,
 		version = KBLT.version,

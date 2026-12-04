@@ -1,0 +1,122 @@
+<GuiXml>
+    <Controls>
+        <Control name="FurnishingPlanHunterRowTemplate" virtual="true">
+            <Dimensions x="760" y="44" />
+            <Controls>
+                <Label name="$(parent)Name" font="ZoFontGame" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" />
+                    <Dimensions x="590" y="21" />
+                </Label>
+                <Label name="$(parent)Source" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="20" />
+                    <Dimensions x="590" y="19" />
+                </Label>
+                <Button name="$(parent)Expand">
+                    <Anchor point="TOPLEFT" />
+                    <Dimensions x="590" y="39" />
+                </Button>
+                <Label name="$(parent)Detail1" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="40" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail2" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="57" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail3" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="74" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail4" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="91" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail5" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="108" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail6" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="125" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail7" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="142" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail8" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="159" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail9" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="176" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail10" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="193" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail11" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="210" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail12" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="227" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail13" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="244" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail14" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="261" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail15" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="278" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail16" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="295" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail17" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="312" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail18" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="329" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail19" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="346" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail20" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="363" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail21" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="380" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail22" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="397" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail23" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="414" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Label name="$(parent)Detail24" font="ZoFontGameSmall" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                    <Anchor point="TOPLEFT" offsetY="431" />
+                    <Dimensions x="590" y="16" />
+                </Label>
+                <Button name="$(parent)Search" inherits="ZO_DefaultButton">
+                    <Anchor point="TOPRIGHT" offsetY="4" />
+                    <Dimensions x="74" y="28" />
+                    <OnInitialized>self:SetText("Google")</OnInitialized>
+                </Button>
+            </Controls>
+        </Control>
+    </Controls>
+</GuiXml>

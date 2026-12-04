@@ -21,7 +21,7 @@ local PAD      = Kit.PAD
 local WIDTH    = 340
 local GAP      = 6
 local MAX      = 4
-local MERGE_MS = 1500
+local MERGE_MS = 3000
 
 local win
 local slots, active = {}, {}
@@ -120,7 +120,7 @@ end
 --- opts: { abilityId, source, roll, title? }
 function M.Show(opts)
     if not win then return end
-    local key, now = tostring(opts.abilityId) .. ":" .. tostring(opts.source), ADK.Now()
+    local key, now = tostring(opts.family or opts.abilityId) .. ":" .. tostring(opts.source), ADK.Now()
     for _, s in ipairs(active) do
         if s.key == key and now - s.start < MERGE_MS and not s.fading then return end
     end

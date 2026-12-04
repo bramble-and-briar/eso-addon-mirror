@@ -1,12 +1,28 @@
 local ADDON_NAME = "VeterancyBar"
 local bg
 
+local function GetFormattedAddOnVersion()
+    local addOnManager = GetAddOnManager()
+    for i = 1, addOnManager:GetNumAddOns() do
+        local name = addOnManager:GetAddOnInfo(i)
+        if name == ADDON_NAME then
+            local rawVersion = addOnManager:GetAddOnVersion(i) or 0
+            local major = math.floor(rawVersion / 10000)
+            local minor = math.floor((rawVersion % 10000) / 100)
+            local patch = rawVersion % 100
+            return string.format("%d.%d.%d", major, minor, patch)
+        end
+    end
+    return "0.0.0"
+end
+
+
 local VeterancyBar = {
+    version = GetFormattedAddOnVersion(),
     window = nil,
     bar = nil,
     label = nil,
     savedVars = nil,
-    version = "1.5.0",
 }
 
 VeterancyBar.defaults = {

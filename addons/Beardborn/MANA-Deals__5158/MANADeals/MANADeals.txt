@@ -1,0 +1,17 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc.
+; or its affiliates. The Elder Scrolls® and related logos are registered trademarks
+; or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved.
+
+## Title: MANA Deals
+## Description: Highlights guild trader listings that are cheaper than the Tamriel Trade Centre price by your percent or gold threshold, with per-item rules.
+## Author: Beardborn
+## Version: 1.1.0
+## AddOnVersion: 10100
+## APIVersion: 101051 101052
+## SavedVariables: MANADeals_SV
+## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730 TamrielTradeCentre
+
+lang/en.lua
+lang/$(language).lua
+MANADeals.lua

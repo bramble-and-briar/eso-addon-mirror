@@ -24,7 +24,7 @@ function A:CartographySummary()
     self:Say(string.format(self:T('CARTO_SUMMARY'),visits,cells,items))
 end
 function A:CaptureCartography()
-    if not self.db or not (self:CartographyState().enabled or self.surveyValueRun) then return end
+    if not self.db or not (self:CartographyState().enabled or self.surveyValueRun or self.SurveyValueAutomatic and self:SurveyValueAutomatic()) then return end
     if self.refiningPending or self.filletObservation then return end
     if self.transferUntil and self.Now()<self.transferUntil then return end
     if self.cartographyAttempt then return end
@@ -43,7 +43,7 @@ end
 function A:RecordCartography(link,count,lootType,isSelf,itemId)
     self:CaptureCartography()
     local attempt=self.cartographyAttempt
-    if not attempt or not (self:CartographyState().enabled or self.surveyValueRun) or not isSelf or lootType~=LOOT_TYPE_ITEM then return end
+    if not attempt or not (self:CartographyState().enabled or self.surveyValueRun or self.SurveyValueAutomatic and self:SurveyValueAutomatic()) or not isSelf or lootType~=LOOT_TYPE_ITEM then return end
     if type(count)~='number' or count<=0 or count==math.huge or count~=math.floor(count) then return end
     if attempt.closed and self.Now()>attempt.closed then return end
     if self.Now()-attempt.at>120 then return end

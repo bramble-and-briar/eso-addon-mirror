@@ -1,7 +1,7 @@
 ## Title: Leo's Altholic
 ## APIVersion: 101051 101052
-## Version: 1.9.10
-## AddOnVersion: 1910
+## Version: 1.10.1
+## AddOnVersion: 11001
 ## Author: |c39B027@LeandroSilva|r Fix by |c2046e5sshogrin|r
 ## SavedVariables: LeoAltholicSavedVariables LeoAltholicCharVariables
 ## DependsOn: LibFeedback LibAddonMenu-2.0>=43

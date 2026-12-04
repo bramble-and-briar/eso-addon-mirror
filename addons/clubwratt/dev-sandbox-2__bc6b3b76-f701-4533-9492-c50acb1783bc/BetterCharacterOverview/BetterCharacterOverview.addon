@@ -1,0 +1,27 @@
+## Title: Better Character Overview
+## Author: Copper
+## Version: 2.1.0
+## APIVersion: 101050 101051
+## AddOnVersion: 20100
+## Description: All Inventories: one screen for every item on the account, opened with Square from the gamepad Inventory (or /bco). Compact item-location details, cross-character currencies, furnishing preview, furnishings grouped by furniture category and subcategory (/bcosub) and cataloged from bank, housing storage, and owned houses, guild store listings per guild (a row per guild under All Items), and All/Banked/Characters/Storage/Listed source filters, excluding the Craft Bag. With Jump to Search, D-pad Right goes to the search box. Every item tooltip also counts the item in each place the account holds it: bag, bank, housing storage, Furnishing Vault, characters, owned houses and guild store listings.
+## SavedVariables: BetterCharacterOverviewSavedVariables
+## OptionalDependsOn: LibConsoleLogger JumpToSearch
+## DevId: bc6b3b76-f701-4533-9492-c50acb1783bc
+## ProdId: 23989a49-5901-4ccb-9b71-6e848d4bceee
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+BetterCharacterOverview.xml
+BetterCharacterOverview.lua
+BetterCharacterOverviewMemoryActions.lua
+BetterCharacterOverviewScanActions.lua
+BetterCharacterOverviewIndexActions.lua
+BetterCharacterOverviewHeldActions.lua
+BetterCharacterOverviewRowActions.lua
+BetterCharacterOverviewTooltipActions.lua
+BetterCharacterOverviewPreviewActions.lua
+BetterCharacterOverviewListActions.lua
+BetterCharacterOverviewScreenActions.lua
+BetterCharacterOverviewEntryActions.lua
+BetterCharacterOverviewSlashCommandActions.lua
+BetterCharacterOverviewMain.lua

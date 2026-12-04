@@ -1,6 +1,12 @@
 AntiquityAtlas = AntiquityAtlas or {}
 local A = AntiquityAtlas
 local english = {
+    ["Все области"] = "All regions",
+    ["Раскопки здесь"] = "Excavation here",
+    ["Источники здесь"] = "Sources here",
+    ["Выберите зацепку"] = "Select a lead",
+    ["Карта раскопок"] = "Excavation map",
+    ["ПКМ: лоцирование или карта раскопок."] = "RMB: scry or excavation map.",
     ["Предпросмотр"] = "Preview",
     ["Редкость: по убыванию"] = "Quality: descending",
     ["Срок зацепки"] = "Lead expiry",

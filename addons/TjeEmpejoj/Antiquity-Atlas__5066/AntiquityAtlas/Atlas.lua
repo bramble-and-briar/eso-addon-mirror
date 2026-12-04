@@ -47,8 +47,7 @@ local function dropdown(parent, name, x, y, width, options, selected, onChange)
     local combo = ZO_ComboBox_ObjectFromContainer(control)
     -- Virtual initialization caches the template width before SetDimensions.
     combo.m_containerWidth = width
-    -- The native dropdown resolves its font through _G to measure entry widths.
-    -- A custom font descriptor here produces a nil font object and clipped menus.
+    -- Dropdown width measurement requires a named font object.
     combo:SetFont("ZoFontGame")
     combo:SetSelectedItemFont(SMALL_FONT)
     combo:SetSortsItems(false)
@@ -123,8 +122,8 @@ function A.ShowPartTooltip(owner, part, group)
     body(A.DisplayName(part.zone), BOLD_FONT)
     section(A.L("Управление"))
     body(A.SourceClickHint(part), SMALL_FONT)
-    if action=="boss" then
-        body(A.SourceLabel("Shift + left click: instance entrance or source map.", "Shift + ЛКМ: вход в подземелье или карта источника."), SMALL_FONT)
+    if action=="boss" or (#targets > 0 and not targets[1].region and not targets[1].worldBoss) then
+        body(A.SourceLabel("Shift + LMB: entrance on the region map.", "Shift + ЛКМ: вход на карте области."), SMALL_FONT)
     end
 end
 function A.HideRewardTooltip()
@@ -226,7 +225,7 @@ function A.HighlightSource(zoneId, part, target)
     A.ClearSourceHighlight()
     local poi = A.FindSourcePoint(zoneId, part, target)
     if not poi then
-        if target and not target.region and A.InstanceMapZone(target) == target.id then
+        if target and not target.region and zoneId == target.id then
             d("Antiquity Atlas: " .. A.SourceLabel("instance map opened; entrance coordinates unavailable: ", "карта инстанса открыта; координаты входа отсутствуют: ") .. (target.name or ""))
         elseif target and not target.region then
             d("Antiquity Atlas: " .. A.SourceLabel("source map opened; entrance coordinates unavailable in the client: ", "карта источника открыта; координаты входа недоступны в клиенте: ") .. (target.name or ""))
@@ -318,9 +317,19 @@ function A.OpenZoneMap(zoneId, part, source, target)
     end
     SCENE_MANAGER:HideTopLevel(A.window)
 end
+function A.OpenSourceTarget(part, target, entranceOnly)
+    if entranceOnly then
+        target = A.ResolveEntranceTarget(target)
+        if not target then
+            d(A.SourceLabel("Antiquity Atlas: entrance region is unavailable for ", "Antiquity Atlas: область входа не определена для ") .. (part.name or ""))
+            return
+        end
+    end
+    A.OpenZoneMap(A.InstanceMapZone(target, entranceOnly), part, true, target)
+end
 function A.OpenPartMap(part, source, owner, entranceOnly)
     if not part then return end
-    if source and A.IsResourceSource(part) then return A.OpenResourceMap(part,owner) end
+    if source and not entranceOnly and A.IsResourceSource(part) then return A.OpenResourceMap(part,owner) end
     if source and not entranceOnly and A.IsBossSource(part) and A.OpenBossMap(part,owner) then return end
     A.ClearResourceOverlay()
     if source then
@@ -330,7 +339,7 @@ function A.OpenPartMap(part, source, owner, entranceOnly)
         end
         local targets = A.ResolveSourceZones(part)
         if #targets == 1 then
-            A.OpenZoneMap(A.InstanceMapZone(targets[1]), part, true, targets[1])
+            A.OpenSourceTarget(part, targets[1], entranceOnly)
             return
         elseif #targets > 1 then
             ClearMenu()
@@ -339,7 +348,7 @@ function A.OpenPartMap(part, source, owner, entranceOnly)
                 local name = A.ZoneName(selected.id)
                 if not name or name == "" then name = selected.name or tostring(selected.id) end
                 if selected.region then name = A.SourceLabel("Other sources: ", "Другие источники: ") .. name end
-                AddMenuItem(zo_strformat("<<C:1>>", name), function() A.OpenZoneMap(A.InstanceMapZone(selected), part, true, selected) end)
+                AddMenuItem(zo_strformat("<<C:1>>", name), function() A.OpenSourceTarget(part, selected, entranceOnly) end)
             end
             ShowMenu(owner or A.window)
             return
@@ -440,8 +449,8 @@ function A.CreateCard(card)
             slot:SetMouseEnabled(true)
             local function enter() A.ShowPartTooltip(slot, slot.part, card.data) end
             local function click(_, mouseButton)
-                if mouseButton == MOUSE_BUTTON_INDEX_LEFT and A.Call(IsShiftKeyDown) and A.IsResourceSource(slot.part) then
-                    return A.OpenResourceMap(slot.part, slot)
+                if mouseButton == MOUSE_BUTTON_INDEX_RIGHT then
+                    return A.OpenPartActions(slot.part, slot)
                 end
                 A.OpenPartMap(slot.part, mouseButton ~= MOUSE_BUTTON_INDEX_RIGHT, slot,
                     mouseButton == MOUSE_BUTTON_INDEX_LEFT and A.Call(IsShiftKeyDown))
@@ -546,7 +555,7 @@ function A.Build()
         A.tabs[key] = tab
     end
     label(c, A.L("ПОИСК"), 24, 140, 76, SMALL_FONT)
-    panel(c, 108, 134, 988, 34)
+    panel(c, 108, 134, 708, 34)
     local search = W:CreateControl("AntiquityAtlasSearch", c, CT_EDITBOX)
     search:SetFont(BODY_FONT)
     search:SetMouseEnabled(true)
@@ -556,7 +565,7 @@ function A.Build()
     search:SetDrawLayer(DL_OVERLAY)
     A.search = search
     search:SetAnchor(TOPLEFT, c, TOPLEFT, 118, 138)
-    search:SetDimensions(968, 26)
+    search:SetDimensions(688, 26)
     search:SetMaxInputChars(180)
     search:SetHandler("OnTextChanged", function(self)
         A.state.query = self:GetText()
@@ -567,6 +576,9 @@ function A.Build()
         A.state[key] = value
         A.Render(true)
     end
+    dropdown(c, "AntiquityAtlasLocation", 834, 136, 262,
+        { A.L("Все области"), A.L("Раскопки здесь"), A.L("Источники здесь") }, 1,
+        function(i) change("location", i) end)
     dropdown(c, "AntiquityAtlasSort", 24, 178, 258,
         { A.L("По названию"), A.L("Редкость: по убыванию"), A.L("Срок зацепки"), A.L("Прогресс сборки") }, 2, function(i) change("sort", i) end)
     dropdown(c, "AntiquityAtlasQuality", 294, 178, 258,
@@ -616,13 +628,9 @@ function A.BuildPreview()
     local scene = ZO_Scene:New("antiquityAtlasPreview", SCENE_MANAGER)
     scene:AddFragment(ZO_SimpleSceneFragment:New(control))
     scene:AddFragment(MOUSE_UI_MODE_FRAGMENT)
-    if ZO_ItemPreviewOptionsFragment then
-        scene:AddFragment(ZO_ItemPreviewOptionsFragment:New({ paddingLeft = 410, paddingRight = 30,
-            dynamicFramingConsumedWidth = 410, dynamicFramingConsumedHeight = 80, forcePreparePreview = true }))
-    end
-    if ITEM_PREVIEW_KEYBOARD and ITEM_PREVIEW_KEYBOARD.GetFragment then
-        scene:AddFragment(ITEM_PREVIEW_KEYBOARD:GetFragment())
-    end
+    scene:AddFragment(ZO_ItemPreviewOptionsFragment:New({ paddingLeft = 410, paddingRight = 30,
+        dynamicFramingConsumedWidth = 410, dynamicFramingConsumedHeight = 80, forcePreparePreview = true }))
+    scene:AddFragment(ITEM_PREVIEW_KEYBOARD:GetFragment())
     scene:AddFragment(FRAME_PLAYER_FRAGMENT)
     scene:AddFragment(PREVIEW_KEYBIND_INTERCEPT_LAYER_FRAGMENT)
     scene:RegisterCallback("StateChange", function(_, newState)
@@ -649,7 +657,7 @@ local function loaded(_, name)
     if name ~= "AntiquityAtlas" then return end
     EVENT_MANAGER:UnregisterForEvent("AntiquityAtlas", EVENT_ADD_ON_LOADED)
     A.settings = ZO_SavedVars:NewAccountWide("AntiquityAtlasSavedVariables", 1, nil, { scale = 1 })
-    A.state = { tab = "owned", query = "", quality = -1, status = 1, sort = 2, kind = A.L("Все типы") }
+    A.state = { tab = "owned", query = "", quality = -1, status = 1, sort = 2, location = 1, kind = A.L("Все типы") }
     local rewards, message = A.Read()
     if not rewards then d(message); return end
     A.Build()
@@ -665,5 +673,6 @@ local function loaded(_, name)
     for _, event in ipairs({ "AntiquitiesUpdated", "SingleAntiquityUpdated", "SingleAntiquityLeadAcquired" }) do
         ANTIQUITY_DATA_MANAGER:RegisterCallback(event, refresh)
     end
+    EVENT_MANAGER:RegisterForEvent("AntiquityAtlasLocation", EVENT_PLAYER_ACTIVATED, refresh)
 end
 EVENT_MANAGER:RegisterForEvent("AntiquityAtlas", EVENT_ADD_ON_LOADED, loaded)

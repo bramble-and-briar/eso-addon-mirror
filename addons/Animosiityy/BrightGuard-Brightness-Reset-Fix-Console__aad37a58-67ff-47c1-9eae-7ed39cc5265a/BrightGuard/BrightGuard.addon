@@ -1,7 +1,7 @@
-## Title: BrightGuard 1.1.0
-## Notes: Keeps the brightness you saved in "Calibrate Brightness" from being reset to the default (too dark) when the PS5 client comes up at login. Restores it automatically, with an in-game panel to check both values and retry.
+## Title: BrightGuard 1.3.0
+## Notes: Fixes the PS5 bug where login resets brightness to dark default (gamma 100). Immediately restores your saved calibration value after player activated, with polling if needed for up to 30s total window. In-game panel (/brightguard) shows Saved vs Live and manual restore button.
 ## Author: Animosity
-## Version: 1.1.0
+## Version: 1.3.0
 ## Dependencies: None
 
 Main.lua

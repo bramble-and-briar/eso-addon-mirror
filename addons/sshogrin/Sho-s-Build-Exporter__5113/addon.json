@@ -18,7 +18,7 @@
     "ShosBuildExporter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5113/",
-  "fingerprint": "7e54d4fdab1f2bbe45171a704066fe39ff281c6e3e59468afa34977dd7350c9f",
+  "fingerprint": "f94ca6e99b3a900c23370bbe8f524e8b88174830ccd1e0f6c2dd40cb0e3b3e1e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18809.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5113",
   "source_url": "https://www.esoui.com/downloads/info5113-ShosBuildExporter.html",
   "stats": {
-    "downloads": 11,
+    "downloads": 38,
     "favorites": 1,
-    "monthly_downloads": 8
+    "monthly_downloads": 35
   },
   "title": "Sho's Build Exporter",
   "updated_at": 1795726466000,
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

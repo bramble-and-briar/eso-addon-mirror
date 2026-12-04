@@ -15,6 +15,8 @@
       <Action name="ALTHARVESTITEMS_WAY_REMOVE"><Down>ALTHarvestItems:RemoveWaymark()</Down></Action>
       <Action name="ALTHARVESTITEMS_WAY_LEFT"><Down>ALTHarvestItems:TurnWaymark(-15)</Down></Action>
       <Action name="ALTHARVESTITEMS_WAY_RIGHT"><Down>ALTHarvestItems:TurnWaymark(15)</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_UP"><Down>ALTHarvestItems:ShiftWaymarkHeight(10)</Down></Action>
+      <Action name="ALTHARVESTITEMS_WAY_DOWN"><Down>ALTHarvestItems:ShiftWaymarkHeight(-10)</Down></Action>
       <Action name="ALTHARVESTITEMS_WAY_ALIGN"><Down>ALTHarvestItems:AlignWaymark()</Down></Action>
       <Action name="ALTHARVESTITEMS_WAY_TOGGLE"><Down>ALTHarvestItems:SetWaymarksVisible(not ALTHarvestItems:WaymarkState().enabled)</Down></Action>
     </Category>

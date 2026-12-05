@@ -20,21 +20,13 @@ local space
 local cam = {}
 local proj = {}          -- [tag] = { frame, ok, x, y, dist }
 local frame = 0
-World.available = nil    -- nil = not checked yet, false = this client has no 3D render space API
 
+-- the 3D render space that follows the camera (made the first time a tracker needs it)
 local function EnsureSpace()
-    if space then return true end
-    if World.available == false then return false end
-    if type(Set3DRenderSpaceToCurrentCamera) ~= "function" or type(GetUnitRawWorldPosition) ~= "function"
-        or type(GetWorldDimensionsOfViewFrustumAtDepth) ~= "function" then
-        World.available = false
-        return false
-    end
+    if space then return end
     space = WINDOW_MANAGER:CreateControl("DebuffTracker5_RenderSpace", GuiRoot, CT_CONTROL)
     space:Create3DRenderSpace()
     space:SetHidden(true)
-    World.available = true
-    return true
 end
 
 local function UpdateCamera()
@@ -68,7 +60,7 @@ end
 World.Project = Project
 
 local function IsMe(tag)
-    return tag == "player" or (type(AreUnitsEqual) == "function" and AreUnitsEqual(tag, "player"))
+    return tag == "player" or (AreUnitsEqual(tag, "player"))
 end
 
 -- Whether a unit gets icons at all (independent of the camera).
@@ -76,7 +68,7 @@ function World.UnitShown(tag, ds, preview)
     if not DoesUnitExist(tag) then return false end
     if preview then return true end
     if IsMe(tag) and not ds.headSelf then return false end
-    if tag:sub(1, 5) == "group" and type(IsUnitOnline) == "function" and not IsUnitOnline(tag) then return false end
+    if tag:sub(1, 5) == "group" and not IsUnitOnline(tag) then return false end
     if IsUnitDead(tag) then return false end
     return true
 end
@@ -175,7 +167,7 @@ local stackScratch = {}
 -- One pass per frame: camera, then every active above-heads tracker in profile order.
 function World.Pass()
     if not next(active) then World.Stop() return end
-    if not EnsureSpace() then return end
+    EnsureSpace()
     frame = frame + 1
     UpdateCamera()
     local st = DT.Profiles.Settings()
@@ -207,7 +199,8 @@ function World.SetActive(display, on)
     if on then
         if not active[display] then
             active[display] = true
-            if EnsureSpace() then World.Start() end
+            EnsureSpace()
+            World.Start()
             World.Pass()
         end
     elseif active[display] then
@@ -217,4 +210,3 @@ function World.SetActive(display, on)
 end
 
 function World.IsRunning() return running end
-function World.ActiveCount() return U.Count(active) end

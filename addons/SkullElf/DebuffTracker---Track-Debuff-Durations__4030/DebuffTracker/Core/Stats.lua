@@ -1,4 +1,4 @@
--- Your stats, and your penetration / critical damage AGAINST an enemy (5.15.0).
+-- Your stats, and your penetration / critical damage AGAINST an enemy.
 --
 -- Sheet values: GetPlayerStat(stat, STAT_BONUS_OPTION_APPLY_BONUS) -- the character sheet shows STAT_SPELL_PENETRATION and
 -- STAT_PHYSICAL_PENETRATION (esoui zo_stats_keyboard.lua). Critical damage: GetAdvancedStatValue(CRITICAL_DAMAGE)'s
@@ -29,8 +29,8 @@ local PEN_IDS = {
     { 187742, 2200 },           -- Runic Sunder
     { 80866, "tremorscale" },   -- Tremorscale (scales with the tank's armor -- Hyperioxes; 2640 in Combat Metrics)
     { 143808, 1000 },           -- Crystal Weapon
-    -- Anthelmir's Construct (monster set): 215153, the debuff on the enemy -- recorded in game by Yarden (5.17.1: "by you",
-    -- 5 s, on a target dummy; 215155 of the same name is a buff on its own unit). 2000 (Skooma-Tools' calculator); it
+    -- Anthelmir's Construct (monster set): 215153, the debuff on the enemy -- recorded in game ("by you", 5 s, on a
+    -- target dummy; 215155 of the same name is a buff on its own unit). 2000 (Skooma-Tools' calculator); it
     -- scales with the wearer's weapon damage (Hyperioxes): settable.
     { 215153, "anthelmir" },
 }
@@ -52,7 +52,6 @@ local BACKSTABBER_STAR, BACKSTABBER_CRIT = 31, 10   -- up to +10 % critical dama
 -- Backstabber gives 2 % per full 10 points spent in it, up to 10 % at 50 (LibCombat GetCritBonusFromCP, Solinur).
 -- Meterskull / DynamicStats added a flat 10 whenever it was slotted, too much below 50 points.
 local function BackstabberBonus()
-    if type(GetNumPointsSpentOnChampionSkill) ~= "function" then return BACKSTABBER_CRIT end
     local points = tonumber(GetNumPointsSpentOnChampionSkill(BACKSTABBER_STAR)) or 0
     return math.min(BACKSTABBER_CRIT, 2 * math.floor(points / 10))
 end
@@ -62,8 +61,8 @@ St.BackstabberBonus = BackstabberBonus
 -- Divines trait. LibCombat (GetShadowBonus) works out what it should be -- 11 % x (1 + the Divines %s of your
 -- worn armour) -- and adds the difference to what the game says (the number in the mundus's own description).
 local SHADOW_MUNDUS, SHADOW_BASE = 13984, 11
-local DIVINES_SLOTS = { "EQUIP_SLOT_HEAD", "EQUIP_SLOT_SHOULDERS", "EQUIP_SLOT_CHEST", "EQUIP_SLOT_HAND",
-    "EQUIP_SLOT_WAIST", "EQUIP_SLOT_LEGS", "EQUIP_SLOT_FEET" }
+local DIVINES_SLOTS = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND,
+    EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET }
 -- the white number in a tooltip text: "|cffffff9.1|r%" -> 9.1 (LibCombat's ParseDescriptionBonus)
 local function DescriptionNumber(text)
     if type(text) ~= "string" then return nil end
@@ -77,19 +76,14 @@ local function ShadowMundusOffset(now)
     if now - shadowCache.at < 2 then return shadowCache.value end     -- worked out at most every 2 s
     shadowCache.at = now
     local value = 0
-    if type(GetUnitBuffInfo) == "function" and type(GetAbilityEffectDescription) == "function" then
+    do
         for i = 1, GetNumBuffs("player") do
             local _, _, _, effectSlot, _, _, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
             if abilityId == SHADOW_MUNDUS then
                 local divines = 0
-                if type(GetItemLinkTraitInfo) == "function" and ITEM_TRAIT_TYPE_ARMOR_DIVINES then
-                    for _, name in ipairs(DIVINES_SLOTS) do
-                        local slot = _G[name]
-                        if slot then
-                            local trait, desc = GetItemLinkTraitInfo(GetItemLink(BAG_WORN, slot, LINK_STYLE_DEFAULT))
-                            if trait == ITEM_TRAIT_TYPE_ARMOR_DIVINES then divines = divines + (DescriptionNumber(desc) or 0) end
-                        end
-                    end
+                for _, slot in ipairs(DIVINES_SLOTS) do
+                    local trait, desc = GetItemLinkTraitInfo(GetItemLink(BAG_WORN, slot, LINK_STYLE_DEFAULT))
+                    if trait == ITEM_TRAIT_TYPE_ARMOR_DIVINES then divines = divines + (DescriptionNumber(desc) or 0) end
                 end
                 local game = DescriptionNumber(GetAbilityEffectDescription(effectSlot)) or 0
                 value = math.floor(SHADOW_BASE * (1 + divines / 100)) - game
@@ -132,7 +126,7 @@ end
 St.Names = Names
 
 local function Setting(key, default)
-    local st = DT.Profiles and DT.Profiles.Settings and DT.Profiles.Settings()
+    local st = DT.Profiles.Settings()
     local v = st and tonumber(st[key])
     return v or default
 end
@@ -141,15 +135,13 @@ end
 function St.TargetResistance()
     local v = Setting("penTargetResist", 0)
     if v > 0 then return v end
-    local zt = DT.Load and DT.Load.zone and DT.Load.zone.type
+    local zt = DT.Load.zone and DT.Load.zone.type
     if zt == "overland" or zt == "delve" then return 9100 end
     return 18200
 end
 function St.CritCap() return 125 end
 
-local function Stat(name)
-    local id = _G[name]
-    if not id or type(GetPlayerStat) ~= "function" then return 0 end
+local function Stat(id)
     return GetPlayerStat(id, STAT_BONUS_OPTION_APPLY_BONUS) or 0
 end
 
@@ -164,30 +156,27 @@ function St.Sheet(now)
     local c = Fresh(now)
     if c.sheet then return c.sheet end
     local s = {
-        physPen = Stat("STAT_PHYSICAL_PENETRATION"), spellPen = Stat("STAT_SPELL_PENETRATION"),
-        weapon = Stat("STAT_POWER"), spell = Stat("STAT_SPELL_POWER"),
-        weaponCrit = Stat("STAT_CRITICAL_STRIKE"), spellCrit = Stat("STAT_SPELL_CRITICAL"),
-        physResist = Stat("STAT_PHYSICAL_RESIST"), spellResist = Stat("STAT_SPELL_RESIST"),
+        physPen = Stat(STAT_PHYSICAL_PENETRATION), spellPen = Stat(STAT_SPELL_PENETRATION),
+        weapon = Stat(STAT_POWER), spell = Stat(STAT_SPELL_POWER),
+        weaponCrit = Stat(STAT_CRITICAL_STRIKE), spellCrit = Stat(STAT_SPELL_CRITICAL),
+        physResist = Stat(STAT_PHYSICAL_RESIST), spellResist = Stat(STAT_SPELL_RESIST),
     }
     s.pen = math.max(s.physPen, s.spellPen)
     -- which damage type the higher penetration is (the poison debuffs count for their own type only)
     s.penKind = s.spellPen > s.physPen and "spell" or "physical"
-    local crit = 0
-    if type(GetAdvancedStatValue) == "function" and ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE then
-        local _, _, pct = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE)
-        crit = tonumber(pct) or 0
-    end
+    local _, _, pct = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE)
+    local crit = tonumber(pct) or 0
     -- 50 % base + the sheet; Backstabber (champion) isn't on the sheet (it needs you to be flanking: counted when
     -- slotted, by the points spent in it); the Shadow mundus's Divines part (LibCombat)
-    local cp = DT.Load and DT.Load.ChampionSlotted and DT.Load.ChampionSlotted() or {}
+    local cp = DT.Load.ChampionSlotted() or {}
     s.critDamage = 50 + crit + (cp[BACKSTABBER_STAR] and BackstabberBonus() or 0) + ShadowMundusOffset(now)
     -- crit chance: rating / 219.18 (Hyperioxes: "divide your rating by 21918"; Meterskull 219.12); the sheet rating
     -- already includes the base 10 %
     s.critChance = math.max(s.weaponCrit, s.spellCrit) / 219.18
-    s.critResist = Stat("STAT_CRITICAL_RESISTANCE")
-    s.healthRegen = Stat("STAT_HEALTH_REGEN_COMBAT")
-    s.magickaRegen = Stat("STAT_MAGICKA_REGEN_COMBAT")
-    s.staminaRegen = Stat("STAT_STAMINA_REGEN_COMBAT")
+    s.critResist = Stat(STAT_CRITICAL_RESISTANCE)
+    s.healthRegen = Stat(STAT_HEALTH_REGEN_COMBAT)
+    s.magickaRegen = Stat(STAT_MAGICKA_REGEN_COMBAT)
+    s.staminaRegen = Stat(STAT_STAMINA_REGEN_COMBAT)
     s.damage = math.max(s.weapon, s.spell)
     c.sheet = s
     return s
@@ -203,10 +192,10 @@ function St.OnUnit(tag, now)
     if not tag or not DoesUnitExist(tag) then return r end
     local names = Names()
     local sheet = St.Sheet(now)
-    local fon = DT.Load and DT.Load.ChampionSlotted and DT.Load.ChampionSlotted()[FON_STAR]
+    local fon = DT.Load.ChampionSlotted()[FON_STAR]
     local seen, ec, statuses = {}, 0, {}
     -- players: what you'd need against them differs (PvP armour); only enemies' debuffs are counted (as Meterskull)
-    if type(IsUnitPlayer) == "function" and IsUnitPlayer(tag) then return r end
+    if IsUnitPlayer(tag) then return r end
     for _, e in ipairs(DT.Effects.Scan(tag, now)) do
         local d = names[e.lname]
         if d and not seen[e.lname] and (e.finish <= e.begin or e.finish > now) then
@@ -245,13 +234,13 @@ local lastTarget = { at = -10 }
 local function TargetResult(tag, now)
     tag = tag or "reticleover"
     if tag ~= "reticleover" then return St.OnUnit(tag, now) end
-    local hasEnemy = DoesUnitExist("reticleover") and not (type(IsUnitPlayer) == "function" and IsUnitPlayer("reticleover"))
+    local hasEnemy = DoesUnitExist("reticleover") and not (IsUnitPlayer("reticleover"))
     if hasEnemy then
         local u = St.OnUnit("reticleover", now)
         lastTarget = { at = now, u = u }
         return u
     end
-    if lastTarget.u and now - lastTarget.at <= HOLD and type(IsUnitInCombat) == "function" and IsUnitInCombat("player") then
+    if lastTarget.u and now - lastTarget.at <= HOLD and IsUnitInCombat("player") then
         return lastTarget.u
     end
     return St.OnUnit("reticleover", now)
@@ -275,7 +264,7 @@ function St.Value(stat, now, tag)
     elseif stat == "critResist" then return s.critResist, 0
     elseif stat == "critResistPct" then
         -- UESP (Online:Critical Resistance): % = critical resistance / the player's level, capped at 66 (CP 160)
-        local lvl = type(GetUnitEffectiveLevel) == "function" and tonumber(GetUnitEffectiveLevel("player")) or 66
+        local lvl = tonumber(GetUnitEffectiveLevel("player")) or 66
         lvl = math.max(1, math.min(66, lvl or 66))
         return s.critResist / lvl, 0
     elseif stat == "lowestResist" then

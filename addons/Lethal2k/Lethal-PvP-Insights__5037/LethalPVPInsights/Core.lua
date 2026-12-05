@@ -10,7 +10,7 @@ function PDI.OpenCompanionPage()
     else PDI.Msg("Get the LPI Companion at |cFFFFFF" .. PDI.COMPANION_URL .. "|r") end
 end
 PDI.displayName = "Lethal PVP Insights"
-PDI.version = "1.11.8"
+PDI.version = "1.13.0"
 
 -- Retention
 PDI.OPPONENT_RETENTION_DAYS = 7    -- combat/opponent data (feature 3)
@@ -70,6 +70,7 @@ PDI.defaults = {
     captureStarts = {},  -- times the addon switched the encounter log on (the Companion only deletes logs it made)     -- [dateKey] = { event, ... } every kill feed message, one record each (see Data:AddKillEvent)
     profiles  = {},  -- [@account] = class/race/faction/health/mundus/buffs of any player you targeted-- [@account] = time their gear was captured in the log (until imported)
     settings  = {
+        collect    = true,    -- master switch: OFF = record nothing (alerts, tools and quick slots still work)
         chatNotify = true,
         onlyPvP    = true,
         deathRecap = false,   -- Real Death Recap (off by default)
@@ -167,16 +168,59 @@ end
 
 -- Group history / builds / encounter-log capture: "pvp" (Cyrodiil, IC, Battlegrounds), "pve" (everywhere
 -- else) or "both"
+-- the "Collect data" switch (Settings > Data Handling)
+function PDI.Collecting()
+    return PDI.sv ~= nil and PDI.sv.settings.collect ~= false
+end
+
 function PDI.ShouldTrackGroup()
-    if not PDI.sv then return false end
+    if not PDI.Collecting() then return false end
     local scope = PDI.sv.settings.groupScope or "pvp"
     if scope == "both" then return true end
     if scope == "pve" then return not PDI.InPvPArea() end
     return PDI.InPvPArea()
 end
 
+-- Each megaserver (NA, EU, PTS) keeps its own recorded data. The data of the server you're on sits at the
+-- top of the saved file (where the Companion and esopvp.com read it); the others wait in sv.otherServers.
+-- Settings, right-click type choices and caches are shared by all servers.
+PDI.SERVER_DATA_KEYS = { "my", "feed", "lifetime", "ap", "apEvents", "opponents", "saved", "names", "group",
+    "savedBuilds", "follows", "logCoverage", "importedBuilds", "killEvents", "captureStarts", "profiles",
+    "mineLog", "groupRemoved", "sharedKept", "lastRecap" }
+
+local function deepCopy(t)
+    if type(t) ~= "table" then return t end
+    local c = {}
+    for k, v in pairs(t) do c[k] = deepCopy(v) end
+    return c
+end
+
+function PDI.SwitchServerData()
+    local sv = PDI.sv
+    local world = GetWorldName and GetWorldName() or ""
+    if world == "" then return end
+    if not sv.dataServer then sv.dataServer = world; return end   -- first time: the data so far belongs here
+    if sv.dataServer == world then return end
+    sv.otherServers = sv.otherServers or {}
+    local park = {}
+    for _, k in ipairs(PDI.SERVER_DATA_KEYS) do park[k] = sv[k]; sv[k] = nil end
+    sv.otherServers[sv.dataServer] = park
+    local back = sv.otherServers[world] or {}
+    for _, k in ipairs(PDI.SERVER_DATA_KEYS) do
+        local v = back[k]
+        if v == nil then v = deepCopy(PDI.defaults[k]) end
+        sv[k] = v
+    end
+    sv.otherServers[world] = nil
+    local from = sv.dataServer
+    sv.dataServer = world
+    zo_callLater(function()
+        PDI.Msg(string.format("Showing your %s data (your %s data is kept apart).", world, from))
+    end, 3000)
+end
+
 function PDI.ShouldTrack()
-    if not PDI.sv then return false end
+    if not PDI.Collecting() then return false end
     if PDI.sv.settings.onlyPvP then return PDI.InPvPArea() end
     return true
 end

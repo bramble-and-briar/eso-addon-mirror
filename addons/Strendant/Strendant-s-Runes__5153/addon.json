@@ -18,7 +18,7 @@
     "StrendantsRunes"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5153/",
-  "fingerprint": "2ba0bd147d557b11104f97ec52fc136a17f083c2616ce882417f5287823948e9",
+  "fingerprint": "b6c3c3507f5e65beeec981e024988b3445d01f54d5890ce3e6a8c77f67d5e283",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19045.png",
     "https://cdn-eso.mmoui.com/preview/pvw19046.png"
@@ -29,11 +29,11 @@
   "source_id": "5153",
   "source_url": "https://www.esoui.com/downloads/info5153-StrendantsRunes.html",
   "stats": {
-    "downloads": 2,
+    "downloads": 32,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 30
   },
   "title": "Strendant's Runes",
-  "updated_at": 1796339822000,
-  "version": "Version: 3.20.2"
+  "updated_at": 1796422200000,
+  "version": "Version: 3.21.0"
 }

@@ -9,6 +9,8 @@
 -- across the screen (own switch), and putting the line in the group chat box for you to send
 -- (own switch), are extras. After the fight, once the whole group has been out of combat for
 -- a few seconds, it watches for the next pull.
+-- 1.0.10: the group chat box is filled after the fight, not at the pull. Opening the chat box
+-- at the moment the fight starts sent your next key presses into chat instead of to your skills.
 -- The game doesn't tell addons what other players hit, so this is a good guess, not a
 -- referee: an enemy that walks into the group, or a pet, can make it name the wrong person.
 
@@ -20,22 +22,14 @@ local REARM = QOL.name .. "PullRearm"
 local QUIET_MS = 3000   -- the group must be out of combat this long before the next pull
 
 local quietSince = 0
+local pendingShare = nil   -- the line to put in the group chat box once the fight is over
 
 local function InPullContent()
     return IsUnitGrouped("player") and (IsPlayerInRaid() or GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE)
 end
 
--- The unit tags of the group (the player's own tag included), or just "player".
-local function GroupTags()
-    local tags = {}
-    local size = GetGroupSize()
-    if size == 0 then return { "player" } end
-    for i = 1, size do
-        local tag = GetGroupUnitTagByIndex(i)
-        if tag and DoesUnitExist(tag) then tags[#tags + 1] = tag end
-    end
-    return tags
-end
+-- 1.0.10: the group is walked in place. Before, a new list of the group was made ten times a
+-- second while the group waited for a pull.
 
 local function WhoName(tag)
     local display = GetUnitDisplayName(tag)
@@ -48,10 +42,40 @@ local function WhoName(tag)
 end
 
 local function AnyoneInCombat()
-    for _, tag in ipairs(GroupTags()) do
-        if IsUnitInCombat(tag) then return true end
+    local size = GetGroupSize()
+    if size == 0 then return IsUnitInCombat("player") end
+    for i = 1, size do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and DoesUnitExist(tag) and IsUnitInCombat(tag) then return true end
     end
     return false
+end
+
+-- Everyone in combat right now, by name; nil when nobody is.
+local function Pullers()
+    local pullers = nil
+    local size = GetGroupSize()
+    if size == 0 then
+        if IsUnitInCombat("player") then pullers = { WhoName("player") } end
+        return pullers
+    end
+    for i = 1, size do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and DoesUnitExist(tag) and IsUnitInCombat(tag) then
+            pullers = pullers or {}
+            pullers[#pullers + 1] = WhoName(tag)
+        end
+    end
+    return pullers
+end
+
+-- Puts the kept line in the group chat box, once nobody is fighting.
+local function SharePending()
+    local line = pendingShare
+    pendingShare = nil
+    if not line or not QOL.SV().pullShare then return end
+    if not IsUnitGrouped("player") or IsUnitInCombat("player") or CHAT_SYSTEM:IsTextEntryOpen() then return end
+    StartChatInput(line, CHAT_CHANNEL_PARTY)
 end
 
 local StartWatch
@@ -63,9 +87,8 @@ local function Report(pullers)
     if #pullers > 1 then line = line .. ", at the same moment" end
     QOL.Msg(line .. ".")
     if sv.pullFlash then QOL.Alert(line, "NONE", 1800) end
-    if sv.pullShare and not CHAT_SYSTEM:IsTextEntryOpen() then
-        StartChatInput(line, CHAT_CHANNEL_PARTY)
-    end
+    -- 1.0.10: kept until the fight is over (Rearm), so the chat box never opens mid-fight
+    pendingShare = sv.pullShare and line or nil
 end
 
 -- After a pull: waits until the whole group has been out of combat for a while.
@@ -76,17 +99,15 @@ local function Rearm()
     end
     if GetGameTimeMilliseconds() - quietSince >= QUIET_MS then
         EVENT_MANAGER:UnregisterForUpdate(REARM)
+        SharePending()
         StartWatch()
     end
 end
 
 local function Watch()
     if not InPullContent() then return end
-    local pullers = {}
-    for _, tag in ipairs(GroupTags()) do
-        if IsUnitInCombat(tag) then pullers[#pullers + 1] = WhoName(tag) end
-    end
-    if #pullers == 0 then return end
+    local pullers = Pullers()
+    if not pullers then return end
     EVENT_MANAGER:UnregisterForUpdate(WATCH)
     Report(pullers)
     quietSince = GetGameTimeMilliseconds()

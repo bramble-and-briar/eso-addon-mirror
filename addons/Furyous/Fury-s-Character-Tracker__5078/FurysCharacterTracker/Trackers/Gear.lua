@@ -77,6 +77,9 @@ CT.Track({
     start = function(queue)
         EVENT_MANAGER:RegisterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, queue)
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+        -- 1.9.9: only real changes (a piece put on, taken off or swapped), not the durability and
+        -- weapon charge ticks that come in all through a fight.
+        EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     end,
     columns = {
         { key = "wearing", title = "Wearing", width = 370, align = "left",

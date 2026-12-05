@@ -1,8 +1,7 @@
 -- "/dt tabtest": 30 seconds of facts about tab targeting and enemy positions, written to chat and to the
 -- debug log (/dt log). Nothing runs until the command is typed, and everything is undone after 30 s.
 --
--- Why (Sazane, 5.15.2): "when I have a tracker set to current target it should keep tracking if I have
--- something tab targeted". The game has no unit tag for the tab target: esoui only has
+-- Why: a "current target" tracker should keep tracking a tab-targeted enemy. The game has no unit tag for the tab target: esoui only has
 -- IsGameCameraPreferredTargetValid(), ClearGameCameraPreferredTarget() and
 -- CycleGameCameraPreferredEnemyTarget() (bindings.xml, ingamescenemanager.lua); Bandits UI only remembers
 -- the reticle target's NAME when the flag turns on. Before building on a guess, this records what the game
@@ -21,16 +20,19 @@ DT.Probe = Probe
 local NS = "DebuffTracker5_Probe"
 local running, endsAt, last = false, 0, {}
 
-local function Log(fmt, ...)
-    local ok, msg = pcall(string.format, fmt, ...)
-    msg = ok and msg or tostring(fmt)
-    d("|c7FB2E5[DT tabtest]|r " .. msg)
-    local log = U.debugLog
-    if log then log[#log + 1] = string.format("%.2f tabtest %s", U.Now(), msg) end
+-- a chat line, also kept in the debug log (/dt log)
+local function Logger(tag)
+    return function(fmt, ...)
+        local msg = string.format(fmt, ...)
+        d("|c7FB2E5[DT " .. tag .. "]|r " .. msg)
+        local log = U.debugLog
+        if log then log[#log + 1] = string.format("%.2f %s %s", U.Now(), tag, msg) end
+    end
 end
+local Log = Logger("tabtest")
 
 local function Pos(tag)
-    if type(GetUnitRawWorldPosition) ~= "function" or not DoesUnitExist(tag) then return nil end
+    if not DoesUnitExist(tag) then return nil end
     local zone, x, y, z = GetUnitRawWorldPosition(tag)
     return string.format("%s/%d/%d/%d", tostring(zone), x or 0, y or 0, z or 0)
 end
@@ -40,7 +42,7 @@ end
 -- Tab picked an enemy, and "reticleover" NOT following the tab target. Is "target" the tab target?
 local function TargetInfo()
     if not DoesUnitExist("target") then return "-" end
-    local n = type(GetNumBuffs) == "function" and GetNumBuffs("target") or 0
+    local n = GetNumBuffs("target") or 0
     local names = {}
     for i = 1, math.min(n, 4) do names[#names + 1] = tostring((GetUnitBuffInfo("target", i))) end
     return string.format("%s dead=%s buffs=%d [%s]", tostring(GetUnitName("target")), tostring(IsUnitDead("target")), n,
@@ -48,7 +50,7 @@ local function TargetInfo()
 end
 
 local function Snapshot(why)
-    local valid = type(IsGameCameraPreferredTargetValid) == "function" and IsGameCameraPreferredTargetValid() or false
+    local valid = IsGameCameraPreferredTargetValid() or false
     local name = DoesUnitExist("reticleover") and GetUnitName("reticleover") or "-"
     -- positions only at events (round 1: the player's own changes every poll; an enemy's is hidden, 0/0/0/0)
     local line = string.format("tab=%s reticle=%s (id %s) target=%s", tostring(valid), name,
@@ -69,7 +71,7 @@ local function Stop()
     EVENT_MANAGER:UnregisterForUpdate(NS)
     EVENT_MANAGER:UnregisterForEvent(NS, EVENT_RETICLE_TARGET_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NS .. "Soul", EVENT_COMBAT_EVENT)
-    if EVENT_TARGET_CHANGED then EVENT_MANAGER:UnregisterForEvent(NS, EVENT_TARGET_CHANGED) end
+    EVENT_MANAGER:UnregisterForEvent(NS, EVENT_TARGET_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NS .. "Fx", EVENT_EFFECT_CHANGED)
     Log("done -- /dt log to copy everything")
 end
@@ -82,9 +84,7 @@ function Probe.Start()
     EVENT_MANAGER:RegisterForEvent(NS, EVENT_RETICLE_TARGET_CHANGED, function() Snapshot("reticle changed") end)
     -- The Tab key itself isn't hooked: the binding calls a game function that may be protected, and wrapping
     -- it could break Tab for the player. Its effects are what we log: the tab flag (polled), and these events.
-    if EVENT_TARGET_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(NS, EVENT_TARGET_CHANGED, function(_, tag) Snapshot("target changed (" .. tostring(tag) .. ")") end)
-    end
+    EVENT_MANAGER:RegisterForEvent(NS, EVENT_TARGET_CHANGED, function(_, tag) Snapshot("target changed (" .. tostring(tag) .. ")") end)
     -- do effect events arrive with the unit tag "target"? (then a tracker could follow it like reticleover)
     EVENT_MANAGER:RegisterForEvent(NS .. "Fx", EVENT_EFFECT_CHANGED,
         function(_, change, _, effectName, unitTag, _, _, _, _, _, _, _, _, unitName, unitId)
@@ -109,7 +109,7 @@ Probe.Stop = Stop
 
 ------------------------------------------------------------------------------
 -- "/dt watch <ability ID>" (30 s): everything about one effect, to compare with what you see -- written to chat and
--- the debug log. HangryGinger (5.21.0): the Stagger icons stayed red / grey while StaggerTracker showed 3 stacks.
+-- the debug log (e.g. an icon that disagrees with another addon showing the same effect).
 --   * every EVENT_EFFECT_CHANGED of that ID (any source): change, slot, unit tag / name / ID, stacks, times, source
 --   * what DebuffTracker stored for it (enemy list: per enemy, mine / others, stacks, time left)
 --   * your target's own buff list entry for it (stacks, cast by you)
@@ -117,21 +117,15 @@ Probe.Stop = Stop
 --   * your action bars: each skill slot's ability and, for chaining skills, what it is now (on every change)
 ------------------------------------------------------------------------------
 local W = { running = false }
-local function WLog(fmt, ...)
-    local ok, msg = pcall(string.format, fmt, ...)
-    msg = ok and msg or tostring(fmt)
-    d("|c7FB2E5[DT watch]|r " .. msg)
-    local log = U.debugLog
-    if log then log[#log + 1] = string.format("%.2f watch %s", U.Now(), msg) end
-end
+local WLog = Logger("watch")
 
 local function BarLine()
     local parts = {}
-    for _, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY or 0, HOTBAR_CATEGORY_BACKUP or 1 }) do
+    for _, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         for slot = 3, 8 do
             local id = GetSlotBoundId(slot, cat) or 0
             if id > 0 then
-                local eff = type(GetEffectiveAbilityIdForAbilityOnHotbar) == "function" and GetEffectiveAbilityIdForAbilityOnHotbar(id, cat) or id
+                local eff = GetEffectiveAbilityIdForAbilityOnHotbar(id, cat) or id
                 parts[#parts + 1] = (eff and eff ~= id) and string.format("%d:%d=%d->%d", cat, slot, id, eff) or string.format("%d:%d=%d", cat, slot, id)
             end
         end
@@ -175,8 +169,8 @@ local function TrackersLine(id)
         if uses then
             local d = DT.Displays.Get(t.id)
             local s = d and d.order[1] and d.order[1].state
-            local ok, loaded = pcall(DT.Load.Check, t, DT.Load.Context())
-            parts[#parts + 1] = string.format("[%s] %s loaded=%s shown=%s", t.name, t.enabled and "on" or "off", tostring(ok and loaded),
+            local loaded = DT.Load.Check(t, DT.Load.Context())
+            parts[#parts + 1] = string.format("[%s] %s loaded=%s shown=%s", t.name, t.enabled and "on" or "off", tostring(loaded),
                 s and string.format("%s phase=%s active=%s stacks=%s left=%.1f target=%s unit=%s", tostring(s.name), tostring(s.phase),
                     tostring(s.active), tostring(s.stacks), (s.expire or 0) - U.Now(), tostring(s.isTarget), tostring(s.unitName)) or "nothing")
         end

@@ -1,9 +1,260 @@
 -- Portions of this data are adapted from UESP's Online:Furnishing Plans (all plans), Update 51.2.
 -- UESP-derived data is redistributed under CC BY-SA 2.5. See ATTRIBUTION.txt.
+-- Selected plan ID/source mappings were cross-checked against Furnishing Recipe Collector v1.4.9 by tomstock; no code was copied.
 -- Other entries cite their sources individually.
 -- Recipe acquisition sources only. These item IDs are furnishing-plan IDs.
 -- Do not add sources for the finished furnishing made by the plan.
 FurnishingPlanHunterSources = {
+    [167380] = {
+        text = "Western Skyrim Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Blueprint: Solitude Game, Blood-On-The-Snow
+    [152042] = {
+        text = "Elsweyr Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Blueprint: Elsweyr Bookcase, Elegant Wooden
+    [153723] = {
+        text = "Elsweyr Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Platform, Ancient Square
+    [152238] = {
+        text = "Elsweyr Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Sarcophagus Lid, Ancient
+    [152237] = {
+        text = "Elsweyr Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Sarcophagus, Ancient
+    [153725] = {
+        text = "Elsweyr Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Shrine, Ancient Multilevel
+    [153724] = {
+        text = "Elsweyr Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Shrine, Ancient Small
+    [153727] = {
+        text = "Elsweyr Master Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Shrine, Ancient Large
+    [153728] = {
+        text = "Elsweyr Master Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Elsweyr Tower, Ancient Huge
+    [192539] = {
+        text = "Galen Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Diagram: High Isle Copper Teapot
+    [115934] = {
+        text = "Hlaalu Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 10 Writ Vouchers; no achievement required",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Pattern: Breton Bed, Four-Poster
+    [121306] = {
+        text = "Hlaalu Master Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Orcish Figurine, Strength
+    [171799] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Archway, Stone
+    [171790] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Fireplace, Stone
+    [171781] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Floor, Circular
+    [171785] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Floor, Large Rectangle
+    [171784] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Floor, Large Square
+    [171782] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Floor, Square
+    [171788] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Pillar, Stone
+    [171792] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Platform, Square
+    [171796] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Stairway, Wide Stone
+    [171800] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Tower, Stone
+    [171798] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Walkway, Metal Trim
+    [171791] = {
+        text = "Markarth Mixed Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Markarth Wall, Windowed Stone
+    [167366] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Blueprint: Solitude Cart, Work
+    [167367] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Blueprint: Solitude Foot Bridge, Wood-Planked
+    [167361] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Blueprint: Solitude Pillar Base, Wood
+    [167368] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Blueprint: Solitude Platform, Square Wooden
+    [167364] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Solitude Archway, Stone
+    [167370] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Solitude Platform, Ornate Tile
+    [167363] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Solitude Post, Stone Wall
+    [167362] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Solitude Wall, Curved Stone
+    [167369] = {
+        text = "Skyrim Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Titanborn's Partner or Ravenwatch Ambassador",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Praxis: Solitude Well, Covered
+    [139616] = {
+        text = "Summerset Journeyman Furnisher's Document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
+        reference = "UESP Furnisher Documents; plan ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://en.uesp.net/wiki/Online:Furnisher_Documents",
+    }, -- Sketch: Alinor Goblet, Silver Ornate
+    [211415] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Bench, Long Ornate Backed
+    [211416] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Bench, Ornate Backed
+    [211417] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Bench, Ornate
+    [211428] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Bracket, Ornate Stone
+    [211423] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Cage, Ornate
+    [211424] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Diagram: Ayleid Chandelier, Metal Tiered
+    [211425] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Diagram: Ayleid Chandelier, Sturdy Caged
+    [211418] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Counter, Stone
+    [211426] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Diagram: Ayleid Crystal Star
+    [211429] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Formula: Ayleid Crystal, Cracked
+    [211419] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Desk, Ornate Stone
+    [211421] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Jewelry Box, Ornate Stone
+    [211422] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Lamp, Ornate Stone
+    [211414] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Pedestal, Empty
+    [211427] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Diagram: Ayleid Sconce, Caged
+    [211420] = {
+        text = "Bonus furnishing-plan loot from excavating Antiquities in West Weald, Gold Coast, or Blackwood at Intermediate (blue) difficulty or higher.",
+        reference = "ESO-Hub Update 44 notes; plan-ID cross-check: Furnishing Recipe Collector v1.4.9 by tomstock",
+        url = "https://eso-hub.com/en/news/whats-new-in-eso-update-44-crown-companions-golden-pursuits-and-more",
+    }, -- Praxis: Ayleid Wardrobe, Ornate Stone
     [134503] = {
         text = "Clockwork City — stolen or looted containers; Clockwork Mixed Furnisher's Document",
         reference = "ESO Hub: Clockwork Chair, Reinforced",

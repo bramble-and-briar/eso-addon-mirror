@@ -109,6 +109,7 @@ end
 
 -- "Sat Nov 21, 03:15 PM"
 function Pages.When(timestamp)
+    if CT.Theme and CT.Theme.Time then return os.date("%a %b %d, ", timestamp) .. CT.Theme.Time(timestamp) end
     return os.date("%a %b %d, %I:%M %p", timestamp)
 end
 

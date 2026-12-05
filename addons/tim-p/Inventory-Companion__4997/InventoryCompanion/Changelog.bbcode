@@ -1,5 +1,55 @@
 [SIZE="4"][B]Inventory Companion Changelog[/B][/SIZE]
 
+[SIZE="2"][B]1.10.0[/B][/SIZE]
+
+[B]Headline Feature - Quick Transfers[/B]
+
+Do you find yourself always transferring your "sell at guild store" items from bank to backpack and back again? Your deconstruction items? What about your potions and gear sets?
+
+Enable transfers for the groups you want to move, then open your bank or house chest. The new Quick Transfers panel shows your groups and how many matching items are available. Choose [B]Withdraw[/B] to bring them into your backpack, or [B]Deposit[/B] to put them into storage, without selecting each item individually.
+
+Use your normal Include and Exclude rules, including optional FCO ItemSaver markers, to decide what belongs in each group. Quick Transfers moves a group only when you choose a transfer action.
+
+[LIST]
+[*]Enable transfers in the Manage Groups Quick Transfer column, independently of tracker visibility and pickup notifications. Hover over the heading for help. Transfer enabled/disabled filters help find your groups; new groups start Off.
+[*]Move one group's whole eligible stacks at a time, at a normal or subscriber bank or house chest. Guild banks, Craft Bag and Furniture Vault are not included.
+[*]Compact bag/bank route buttons show the direction and item quantity. Both buttons in the active group stay bright while other groups dim. Progress and figures assume moves succeed until a final scan reconciles them and reports failures.
+[*]The panel sits beside the bank or chest, snaps and docks like other IC panels, and remembers dragged positions and whether it was open separately for bank and house chests, per character. Automatic moves preserve your saved position.
+[*]Closing the panel does not cancel a transfer; leaving storage does. The former My Crafted Writ Items row and hard-coded list have been removed; configure normal groups instead.
+[/LIST]
+
+[B]Existing hotkeys:[/B] Both crafted-item transfer keys now open or raise Quick Transfers instead of moving items immediately. Your assigned keys are preserved; choose a Deposit or Withdraw action in the panel.
+
+[B]Other changes[/B]
+[LIST]
+[*]The new Currencies editor manages currency and capacity visibility, ordering, and independent Chat/HUD notifications, with visit-scoped Undo. In Currencies and Tracking, choose Show or Notify options with one click.
+[*]The Tracking editor has a separate Grouping column for group rows, alongside Show In and Notify.
+[*]The Groups editor explains its Inclusions and Exclusions sections, shows when either has no rules, and uses shorter rule-switch tooltips.
+[*]AutoCategory uses Include and Exclude actions in both ordering views, with tooltips identifying the category and area. An inclusion change applies to both orders in that area.
+[*]Editor action and tab buttons now use a flatter style, and the Currencies editor includes Shift-click selection guidance.
+[*]A profile-specific currency-panel switch and an account-wide Hide All Panels setting and keybind hide panels without discarding their preferences or positions. Notifications continue independently.
+[*]Fresh installations start with quieter tracking and currency choices; existing profiles keep their settings.
+[*]Added group Include and Exclude filters for creators, daily-writ crafts, item properties, alliances and tradeability. These combine with name patterns and optional FCO markers.
+[*]Group transfers and automatic house-chest stack merging quiet routine item/group gain and bag/bank-space announcements. Failure warnings remain; ordinary notifications resume after the run, and currency-amount notifications are unchanged. When chest merging has work to do, the Quick Transfers panel opens automatically and shows attempted progress without changing your remembered open preference.
+[*]After a group transfer or automatic chest merge, the panel footer keeps the final quantity and direction until the next transfer, with failed, unconfirmed and unattempted quantities listed separately. The final check measures items leaving the source.
+[*]The former crafted-item list's special Helm of the Veiled Heritance exception has been removed; include the helm in a normal group if needed.
+[/LIST]
+
+[B]Bug fixes[/B]
+[LIST]
+[*]Fixed Inventory Companion's AutoCategory synchronization stopping when AutoCategory checks an empty inventory slot.
+[*]Bank-space changes away from the bank stay silent; unrelated bag changes still notify normally.
+[/LIST]
+
+[B]Back End Fixes[/B]
+[LIST]
+[*][B]Saved-data change:[/B] Group filters require saved-variable schema 16. Back up your SavedVariables before upgrading; older builds cannot read the upgraded data.
+[*][B]Transfer safety:[/B] Normal-group queues coordinate with other item transfers and stop when storage or profile changes. Rejected or unconfirmed moves produce one summary warning; only confirmed moves count as completed.
+[*][B]Notification handling:[/B] Quiet bulk runs clear pending space announcements while tracker counts and notification baselines continue updating.
+[*][B]Debugging change:[/B] Added read-only /ictransferstatus diagnostics. Normal Debug Key and /ictest runs show one completion line in chat and on the HUD while retaining full diagnostics, including Quick Transfers details, in the saved report. Verbose chat output remains available on demand; report-save errors are displayed explicitly.
+[*][B]Diagnostic limit:[/B] The 100 live read-only scans benchmark now allows 600 ms total; actual timings remain reported and other performance limits are unchanged.
+[/LIST]
+
 [SIZE="2"][B]1.9.0[/B][/SIZE]
 
 [B]Headline Feature - FCO Item Saver Integration[/B]

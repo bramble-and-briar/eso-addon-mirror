@@ -202,7 +202,8 @@ function LoadActions.WriteOrder()
     for index = 2, #lines do
         lists[#lists + 1] = lines[index]
     end
-    if Log.ChangedSinceLastLoad("order", lists) or not load.enabled then
+    -- The lists are detail: without it the first line says whether they differ, and "/ec order" lists them.
+    if (Log.ChangedSinceLastLoad("order", lists) or not load.enabled) and Log.DetailOn() then
         for _, line in ipairs(lines) do
             Log.Line("%s", line)
         end

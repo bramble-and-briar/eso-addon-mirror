@@ -246,7 +246,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SmartGear - Intelligent Gear Advisor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Negifis/SmartGear---Intelligent-Gear-Advisor__4478) | Negifis | PC / Mac | 1.1.1 |
 | [SmartPickpocket](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VotMyID/SmartPickpocket__4895) | VotMyID | PC / Mac | 0.2.0 |
 | [SmartPricer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LimPack/SmartPricer__4562) | LimPack | PC / Mac | 1.1 |
-| [SMC Guild Halls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/SMC-Guild-Halls__3587) | sshogrin | PC / Mac | 1.0.3 |
+| [SMC Guild Halls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/SMC-Guild-Halls__3587) | sshogrin | PC / Mac | 1.0.4 |
 | [Snake](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmp/Snake__4038) | tmp | PC / Mac | 1.2 |
 | [Snake Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZweiFass4/Snake-Icons__4343) | ZweiFass4 | PC / Mac | 1.0 |
 | [SnapShot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ObserverTim/SnapShot__2254) | ObserverTim | PC / Mac | 3.3.5 |
@@ -349,7 +349,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Story Saver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/f1rex/Story-Saver__2976) | f1rex | PC / Mac | 19 |
 | [Stow It Auto-Sheather](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RunningDuck/Stow-It-Auto-Sheather__862) | RunningDuck | PC / Mac | 3.2.7 |
 | [Stow Keybind](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Stow-Keybind__1900) | manavortex | PC / Mac | 1.0 |
-| [Strendant's Runes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Strendant/Strendant-s-Runes__5153) | Strendant | PC / Mac | Version: 3.20.2 |
+| [Strendant's Runes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Strendant/Strendant-s-Runes__5153) | Strendant | PC / Mac | Version: 3.21.0 |
 | [Stripped out version of AutoDecline by Dio](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FatalForce/Stripped-out-version-of-AutoDecline-by-Dio__2350) | FatalForce | PC / Mac | 1.0.0 |
 | [Stud's Group Finder Tweaks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/STUDLETON/Stud-s-Group-Finder-Tweaks__4118) | STUDLETON | PC / Mac | 1.0.0 |
 | [StunBreak](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Solaris-Lorica/StunBreak__2594) | Solaris Lorica | PC / Mac | 1.1 |

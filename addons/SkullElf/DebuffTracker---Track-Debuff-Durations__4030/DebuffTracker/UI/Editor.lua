@@ -352,7 +352,7 @@ local function Build()
     end, L("While the editor is open, show sample data in every tracker so you can see your changes."))
     UI.previewButton:SetAnchor(RIGHT, UI.moveButton, LEFT, -8, 0)
     UI.pinButton = W.FlatButton(bar, 90, 26, "", function()
-        -- remembered: a pinned editor opens pinned next time too (Tony kept forgetting to pin it)
+        -- remembered: a pinned editor opens pinned next time too
         DT.Profiles.Settings().editorPinned = not UI.pinned
         UI.SetPinned(not UI.pinned)
     end,
@@ -438,38 +438,29 @@ local function Build()
         end
     end)
     UI.scene = scene
-    -- A loading screen closes the editor, pinned or not (Yarden: queued into a battleground with the editor
-    -- open and arrived with it still on screen over the game -- a pinned editor is part of the HUD, and the
-    -- HUD comes back after the loading screen). Combat Metrics' report is its own scene only, so any loading
+    -- A loading screen closes the editor, pinned or not (a pinned editor is part of the HUD, and the HUD comes
+    -- back after the loading screen). Combat Metrics' report is its own scene only, so any loading
     -- screen closes it; this does the same for ours. The Pin preference stays: /dt opens it pinned again.
-    if EVENT_PLAYER_DEACTIVATED then
-        EVENT_MANAGER:RegisterForEvent("DebuffTracker5_EditorLoading", EVENT_PLAYER_DEACTIVATED, function()
-            if UI.pinned then UI.SetPinned(false) end
-            if UI.IsShowing() then UI.Hide() end
-        end)
-    end    -- Opening any other menu (the map, the group menu, inventory, the Esc menu...) closes it the same way
-    -- (Yarden: with the editor open, opening the map or the group menu and closing it again left the pinned
-    -- editor on screen over the game). Only the HUD itself (where Pin keeps it), our own scene and the short
+    EVENT_MANAGER:RegisterForEvent("DebuffTracker5_EditorLoading", EVENT_PLAYER_DEACTIVATED, function()
+        if UI.pinned then UI.SetPinned(false) end
+        if UI.IsShowing() then UI.Hide() end
+    end)
+    -- Opening any other menu (the map, the group menu, inventory, the Esc menu...) closes it the same way (or a
+    -- pinned editor would still be on screen after that menu closes). Only the HUD itself (where Pin keeps it), our own scene and the short
     -- in-world windows (looting, talking to an NPC) leave it pinned; it's hidden during those and comes back.
-    if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
-        SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(other, _, newState)
-            if newState ~= SCENE_SHOWING or not UI.window or other == UI.scene then return end
-            local name = other and other.GetName and other:GetName() or (other and other.name)
-            if KEEP_PINNED[name] or other == HUD_SCENE or other == HUD_UI_SCENE then return end
-            if UI.pinned then UI.SetPinned(false) end
-            if UI.IsShowing() then UI.Hide() end
-        end)
-    end
+    SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(other, _, newState)
+        if newState ~= SCENE_SHOWING or not UI.window or other == UI.scene then return end
+        if KEEP_PINNED[other:GetName()] or other == HUD_SCENE or other == HUD_UI_SCENE then return end
+        if UI.pinned then UI.SetPinned(false) end
+        if UI.IsShowing() then UI.Hide() end
+    end)
     -- The cursor key (the game's "toggle UI mode" binding; esoui ingamescenemanager.lua OnToggleUIModeBinding, "Alt Key
-    -- Functions") pressed with the editor in front closes it, like Combat Metrics' report (Yarden: "it keeps the window
-    -- opened but switches back to the main scene of the game instead of closing this scene"). The binding leaves UI mode
-    -- by showing the HUD; a pinned editor is part of the HUD, so it stayed. Unpinned for this session first (the Pin
+    -- Functions") pressed with the editor in front closes it, like Combat Metrics' report. The binding leaves UI mode
+    -- by showing the HUD; a pinned editor is part of the HUD, so it would stay. Unpinned for this session first (the Pin
     -- preference stays, like the X). Walking away still keeps a pinned editor on screen -- that's what Pin is for.
-    if SCENE_MANAGER and type(SCENE_MANAGER.OnToggleUIModeBinding) == "function" and type(ZO_PreHook) == "function" then
-        ZO_PreHook(SCENE_MANAGER, "OnToggleUIModeBinding", function()
-            if UI.window and UI.IsShowing() and UI.pinned then UI.SetPinned(false) end
-        end)
-    end
+    ZO_PreHook(SCENE_MANAGER, "OnToggleUIModeBinding", function()
+        if UI.window and UI.IsShowing() and UI.pinned then UI.SetPinned(false) end
+    end)
 end
 
 function UI.UpdateStats()

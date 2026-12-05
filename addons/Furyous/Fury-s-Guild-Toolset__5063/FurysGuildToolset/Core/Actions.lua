@@ -14,6 +14,8 @@
 --   (Actions.SendMailNow), which costs normal postage. Success is reported only when the
 --   server confirms with EVENT_MAIL_SEND_SUCCESS. The kick and blacklist mails (opt-in,
 --   per guild) are sent the same way, but only after you click Confirm in the kick window.
+--   Raffle ticket confirmations (1.34.44, opt-in) go through the same queue: a batch only
+--   after you click Send confirmations and confirm, or one by one if you chose Send automatically.
 --   Auto-demote (also opt-in) is the one roster change made without a dialog.
 
 local GT = FurysGuildToolset
@@ -146,6 +148,16 @@ local MAIL_QUIET_MS = 5000               -- no mail moved for this long = other 
 local MAIL_MAX_WAIT_MS = 120000          -- never wait longer than this for others
 local MAIL_POLL_MS = 1000
 
+-- 1.34.46: failures that another try can't fix (Albert: a raffle confirmation to his own
+-- account retried "You cannot send mail to yourself."). These end the job at once.
+local MAIL_FINAL = {}
+for _, name in ipairs({ "MAIL_SEND_RESULT_CANT_SEND_TO_SELF", "MAIL_SEND_RESULT_RECIPIENT_NOT_FOUND",
+        "MAIL_SEND_RESULT_FAIL_INVALID_NAME", "MAIL_SEND_RESULT_FAIL_IGNORED", "MAIL_SEND_RESULT_FAIL_BLANK_MAIL",
+        "MAIL_SEND_RESULT_FAIL_MAILBOX_FULL", "MAIL_SEND_RESULT_NOT_ENOUGH_MONEY" }) do
+    local code = _G[name]
+    if code then MAIL_FINAL[code] = true end
+end
+
 local mailboxOpen = nil                  -- nil, "ours" or "other"
 local ourOpenPending = nil               -- function to call when the mailbox we asked for opens
 local lastMailActivity = 0
@@ -221,7 +233,7 @@ local function RunJob(job)
             if mailboxOpen == "ours" or (opened and mailboxOpen == nil) then CloseMailbox() end
             if mailboxOpen == "ours" then mailboxOpen = nil end
             table.remove(mailQueue, 1)
-            if not ok and job.tries < MAIL_TRIES then
+            if not ok and job.tries < MAIL_TRIES and not job.final then
                 local wait = MAIL_RETRY_MS[job.tries] or MAIL_RETRY_MS[#MAIL_RETRY_MS]
                 U.Print("Mail to %s didn't go through (%s). Trying again in %d seconds (try %d of %d).",
                     job.to, reason or "unknown", wait / 1000, job.tries + 1, MAIL_TRIES)
@@ -244,9 +256,16 @@ local function RunJob(job)
         end
         EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Mail", EVENT_MAIL_SEND_SUCCESS, function() Finish(true) end)
         EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Mail", EVENT_MAIL_SEND_FAILED, function(_, reason)
+            if MAIL_FINAL[reason] then job.final = true end
             Finish(false, GetString("SI_SENDMAILRESULT", reason) ~= "" and GetString("SI_SENDMAILRESULT", reason) or tostring(reason))
         end)
-        zo_callLater(function() Finish(false, "timed out") end, MAIL_TIMEOUT_MS)
+        -- 1.34.47: no answer from the server doesn't mean the mail wasn't sent. Sending it again
+        -- could put two copies in their mailbox, so a mail that timed out is not tried again.
+        zo_callLater(function()
+            if job.token ~= token then return end
+            job.final = true
+            Finish(false, "the server didn't answer in time; the mail may still have arrived, so it was not sent again")
+        end, MAIL_TIMEOUT_MS)
         SendMail(job.to, job.subject, job.body)
     end
     if mailboxOpen then
@@ -272,6 +291,33 @@ MailPump = function()
         return
     end
     local job = mailQueue[1]
+    -- 1.34.44: a job stopped before it started (Raffle confirmations: Stop sending) is dropped.
+    if job.cancelled then
+        table.remove(mailQueue, 1)
+        if job.onResult then job.onResult(false, "stopped") end
+        SchedulePump(100)
+        return
+    end
+    -- 1.34.45: a job with build() gets its subject and text made right before it goes out, so
+    -- it says what is true then (Raffle confirmations: tickets bought while it waited). build()
+    -- returning nothing means the mail isn't needed any more.
+    -- 1.34.46: the game never sends mail to your own account; don't open the mailbox for it.
+    if zo_strlower(job.to or "") == zo_strlower(GetDisplayName()) then
+        table.remove(mailQueue, 1)
+        if job.onResult then job.onResult(false, "self") end
+        SchedulePump(100)
+        return
+    end
+    if job.build and not job.token then
+        local subject, body = job.build()
+        if not subject then
+            table.remove(mailQueue, 1)
+            if job.onResult then job.onResult(false, "skipped") end
+            SchedulePump(100)
+            return
+        end
+        job.subject, job.body = subject, body
+    end
     if job.notBefore and Now() < job.notBefore then
         SchedulePump(job.notBefore - Now() + 100)
         return
@@ -288,9 +334,17 @@ MailPump = function()
     RunJob(job)
 end
 
-function Actions.SendMailNow(to, subject, body, onResult)
-    mailQueue[#mailQueue + 1] = { to = to, subject = subject, body = body, onResult = onResult }
+-- How many mails are waiting or going out in the background (1.34.45).
+function Actions.MailsWaiting()
+    return #mailQueue
+end
+
+-- Returns the job; set job.cancelled = true to drop it if it hasn't started yet (1.34.44).
+function Actions.SendMailNow(to, subject, body, onResult, build)
+    local job = { to = to, subject = subject, body = body, onResult = onResult, build = build }
+    mailQueue[#mailQueue + 1] = job
     MailPump()
+    return job
 end
 
 -- Demotes without a dialog. Used only by the opt-in "Auto-demote" bank setting.
@@ -323,19 +377,27 @@ function Actions.ChooseRank(owner, guildId, displayName, onDone, demoteNote)
         U.Print("%s is at or above your rank in %s.", displayName, U.GuildName(guildId))
         return
     end
+    -- 1.34.52: only the ranks you may set are listed: higher ones need the right to promote,
+    -- lower ones the right to demote. Their current rank stays in the list, as a marker.
+    local canPromote = U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
+    local canDemote = U.HasPermission(guildId, GUILD_PERMISSION_DEMOTE)
     ClearMenu()
     for rankIndex = myRank + 1, GetNumGuildRanks(guildId) do
-        local rankName = GetFinalGuildRankName(guildId, rankIndex)
-        local label = rankName
-        if rankIndex == currentRank then label = label .. " (current)" end
-        if not DoesGuildRankHavePermission(guildId, rankIndex, GUILD_PERMISSION_BANK_WITHDRAW) then
-            label = label .. " - no bank"
+        local allowed = rankIndex == currentRank or (currentRank ~= nil and rankIndex < currentRank and canPromote)
+            or (currentRank ~= nil and rankIndex > currentRank and canDemote)
+        if allowed then
+            local rankName = GetFinalGuildRankName(guildId, rankIndex)
+            local label = rankName
+            if rankIndex == currentRank then label = label .. " (current)" end
+            if not DoesGuildRankHavePermission(guildId, rankIndex, GUILD_PERMISSION_BANK_WITHDRAW) then
+                label = label .. " - no bank"
+            end
+            local index = rankIndex
+            AddMenuItem(label, function()
+                if index == currentRank then return end
+                Actions.SetRank(guildId, displayName, index, onDone, demoteNote)
+            end)
         end
-        local index = rankIndex
-        AddMenuItem(label, function()
-            if index == currentRank then return end
-            Actions.SetRank(guildId, displayName, index, onDone, demoteNote)
-        end)
     end
     ShowMenu(owner)
 end
@@ -508,7 +570,7 @@ local function EnsureRemoveDialog()
     removeDialogReady = true
     -- Registering with the scene manager makes Esc close the window and shows the mouse cursor.
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_RemoveDialog, false)
-    FurysGuildToolset_RemoveDialog:SetHandler("OnHide", function() removeJob = nil; ClearTooltip(InformationTooltip) end)
+    FurysGuildToolset_RemoveDialog:SetHandler("OnHide", function() removeJob = nil; GT.Theme.HideTip() end)
     FurysGuildToolset_RemoveDialogReasonBox:SetMaxInputChars(BLACKLIST_NOTE_MAX)
     local R = GT.Report
     R.SetTip(FurysGuildToolset_RemoveDialogClose, "Cancel (Esc). Nothing is changed.")

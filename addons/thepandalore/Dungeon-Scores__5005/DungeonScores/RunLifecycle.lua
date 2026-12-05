@@ -145,7 +145,8 @@ local function IsCurrentRunShape(run)
                 or run.runtimeVersion == "0.5.32" or run.runtimeVersion == "0.5.33"
                 or run.runtimeVersion == "0.5.34"))
         or ((DS.VERSION == "0.5.36" or DS.VERSION == "0.5.37"
-                or DS.VERSION == "0.5.38" or DS.VERSION == "0.5.39")
+                or DS.VERSION == "0.5.38" or DS.VERSION == "0.5.39"
+                or DS.VERSION == "0.5.40" or DS.VERSION == "0.5.41")
             and (run.runtimeVersion == "0.5.18" or run.runtimeVersion == "0.5.19"
                 or run.runtimeVersion == "0.5.20" or run.runtimeVersion == "0.5.21"
                 or run.runtimeVersion == "0.5.22" or run.runtimeVersion == "0.5.23"
@@ -157,7 +158,9 @@ local function IsCurrentRunShape(run)
                 or run.runtimeVersion == "0.5.34" or run.runtimeVersion == "0.5.35"
                 or run.runtimeVersion == "0.5.36"
                 or run.runtimeVersion == "0.5.37"
-                or run.runtimeVersion == "0.5.38"))
+                or run.runtimeVersion == "0.5.38"
+                or run.runtimeVersion == "0.5.39"
+                or run.runtimeVersion == "0.5.40"))
         )
     if type(run) ~= "table" or run.finalized
         or (run.runtimeVersion ~= DS.VERSION and not compatibleEarlierRun) then

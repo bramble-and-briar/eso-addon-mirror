@@ -4,6 +4,9 @@ this.PanelLayout = layout
 
 local panels, order, positions, drag
 local activeKey, activeProfile, ready, geometry
+local storagePanel, storageGeometry, storageDragging
+local storageDragContext, storageDragProfile
+local SnapDrop
 local sceneWindows = {
     { "inventory", "Layout_InventoryScene", "ZO_PlayerInventory" },
     { "bank", "Layout_BankScene", "ZO_PlayerBank" },
@@ -47,6 +50,14 @@ end
 local function Rectangle(control, position)
     return { x = position.offsetX, y = position.offsetY,
         width = control:GetWidth(), height = control:GetHeight() }
+end
+
+local function SameGeometry(previous, current)
+    if previous == nil or #previous ~= #current then return false end
+    for index, value in ipairs(current) do
+        if previous[index] ~= value then return false end
+    end
+    return true
 end
 
 local function Intersects(a, b, padding)
@@ -134,6 +145,8 @@ function layout.Initialize()
     panels, order, positions, drag = {}, {}, {}, nil
     activeKey, activeProfile, ready = NORMAL, this.GetSettingsProfile(), false
     geometry = nil
+    storagePanel, storageGeometry, storageDragging = nil, nil, false
+    storageDragContext, storageDragProfile = nil, nil
 end
 
 function layout.IsNormalContext()
@@ -145,12 +158,48 @@ function layout.RegisterPanel(key, control)
         assert(panels[key] == control, "Panel registered with a different control: " .. key)
         return
     end
+
     panels[key] = control
     order[#order + 1] = key
     positions[key] = CopyPosition(this.GetPanelLayout(key, NORMAL))
     control:SetHandler("OnMoveStart", function() layout.OnMoveStart(key) end)
     control:SetHandler("OnMoveStop", function() layout.OnMoveStop(key) end)
     layout.ApplyPanelPosition(key)
+end
+
+function layout.RegisterItemTransfersPanel(control)
+    assert(storagePanel == nil or storagePanel == control, "Quick Transfers registered with a different control")
+    storagePanel = control
+    control:SetHandler("OnMoveStart", function()
+        local context = this.GetItemTransferContext()
+        assert(context ~= nil, "Quick Transfers drag requires open storage")
+        storageDragContext, storageDragProfile = context.key, this.GetSettingsProfile()
+        storageDragging = true
+    end)
+    control:SetHandler("OnMoveStop", function()
+        if not storageDragging then return end
+        layout.UpdateContext()
+        if not storageDragging then return end
+        local context = this.GetItemTransferContext()
+        if not context or context.key ~= storageDragContext or this.GetSettingsProfile() ~= storageDragProfile then
+            storageDragging = false
+            storageDragContext, storageDragProfile = nil, nil
+            layout.UpdateContext()
+            return
+        end
+        local dropped = { offsetX = control:GetLeft(), offsetY = control:GetTop() }
+        local position = not IsShiftKeyDown() and SnapDrop("ItemTransfers", dropped, control) or dropped
+        this.SaveItemTransfersPanelPosition(storageDragContext, position.offsetX, position.offsetY)
+        storageDragging = false
+        storageDragContext, storageDragProfile = nil, nil
+        storageGeometry = nil
+        if position ~= dropped then
+            control:ClearAnchors()
+            control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.offsetX, position.offsetY)
+        end
+        layout.UpdateContext()
+    end)
+    layout.UpdateContext()
 end
 
 function layout.ApplyPanelPosition(key)
@@ -239,24 +288,64 @@ local function CollectObstacles(key, window)
         end
         if footer then footer.isFooter = true end
     end
+    if storagePanel and not storagePanel:IsHidden()
+        and (key == "Layout_BankScene" or key == "Layout_HouseBankScene") then
+        local saved = this.GetItemTransfersPanelPosition(key == "Layout_BankScene" and "bank" or "houseBank")
+        local width, height = GuiRoot:GetWidth(), GuiRoot:GetHeight()
+        for _, rect in ipairs(obstacles) do
+            if rect.isFooter then height = math.min(height, rect.y - (saved and 0 or SNAP_GAP)) end
+        end
+        local bounds = obstacles[1]
+        local panelWidth, panelHeight = storagePanel:GetWidth(), storagePanel:GetHeight()
+        local snapshot = { key, width, height, panelWidth, panelHeight,
+            saved and saved.offsetX or false, saved and saved.offsetY or false }
+        for _, rect in ipairs(obstacles) do
+            for _, value in ipairs({ rect.control, rect.x, rect.y, rect.width, rect.height }) do
+                snapshot[#snapshot + 1] = value
+            end
+        end
+        if not storageDragging and not SameGeometry(storageGeometry, snapshot) then
+            local x = saved and saved.offsetX or bounds.x - panelWidth - SNAP_GAP
+            local y = saved and saved.offsetY or math.max(0, math.min(bounds.y + bounds.height, height) - panelHeight)
+            local preferred = { x = x, y = y, width = panelWidth, height = panelHeight }
+            local clear = x >= 0 and y >= 0 and x + panelWidth <= width and y + panelHeight <= height
+            for _, rect in ipairs(obstacles) do
+                if Intersects(preferred, rect, saved and 0 or SNAP_GAP) then clear = false end
+            end
+            if not clear then
+                local placed = layout.PlaceDisplaced({
+                    { key = "ItemTransfers", width = panelWidth, height = panelHeight },
+                }, bounds, obstacles, {}, width, height)
+                x, y = placed.ItemTransfers.offsetX, placed.ItemTransfers.offsetY
+            end
+            storagePanel:ClearAnchors()
+            storagePanel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+            storageGeometry = snapshot
+        end
+        Add(storagePanel)
+    else
+        storageGeometry = nil
+    end
     return obstacles
 end
 
-local function SnapDrop(key, position)
+SnapDrop = function(key, position, movingControl)
     local context, window = ResolveContext()
     if context ~= activeKey then return position end
     local obstacles = window and CollectObstacles(context, window) or {}
-    local rect = Rectangle(panels[key], position)
+    local rect = Rectangle(movingControl, position)
     local width, height = GuiRoot:GetWidth(), GuiRoot:GetHeight()
     local targets, overlaps = {}, {}
+    local function AddTarget(control)
+        local target = Rectangle(control, { offsetX = control:GetLeft(), offsetY = control:GetTop() })
+        targets[#targets + 1] = target
+        if Intersects(rect, target, 0) then overlaps[#overlaps + 1] = target end
+    end
     for _, other in ipairs(order) do
         local control = panels[other]
-        if other ~= key and not control:IsHidden() then
-            local target = Rectangle(control, { offsetX = control:GetLeft(), offsetY = control:GetTop() })
-            targets[#targets + 1] = target
-            if Intersects(rect, target, 0) then overlaps[#overlaps + 1] = target end
-        end
+        if other ~= key and not control:IsHidden() then AddTarget(control) end
     end
+    if storagePanel and storagePanel ~= movingControl and not storagePanel:IsHidden() then AddTarget(storagePanel) end
     local clearingOverlap = #overlaps > 0
     local best, bestPriority, bestDistance = position, 0, math.huge
     local function Consider(dx, dy, priority)
@@ -268,7 +357,7 @@ local function SnapDrop(key, position)
         if candidate.x < 0 or candidate.y < 0 or candidate.x + rect.width > width
             or candidate.y + rect.height > height then return end
         for _, obstacle in ipairs(obstacles) do
-            if Intersects(candidate, obstacle, 0) then return end
+            if obstacle.control ~= movingControl and Intersects(candidate, obstacle, 0) then return end
         end
         for _, target in ipairs(targets) do
             if Intersects(candidate, target, 0) then return end
@@ -327,11 +416,7 @@ local function CaptureGeometry(obstacles)
 end
 
 local function GeometryChanged(snapshot)
-    if geometry == nil or #geometry ~= #snapshot then return true end
-    for index, value in ipairs(snapshot) do
-        if geometry[index] ~= value then return true end
-    end
-    return false
+    return not SameGeometry(geometry, snapshot)
 end
 
 local function CorrectPositions(obstacles, onlyKey)
@@ -400,6 +485,12 @@ local function CorrectPositions(obstacles, onlyKey)
 end
 
 function layout.EnterContext(key, window)
+    if storageDragging then
+        storageDragging = false
+        storageDragContext, storageDragProfile = nil, nil
+        storagePanel:StopMoving()
+    end
+    storageGeometry = nil
     if drag then
         local canceled = drag
         drag = nil
@@ -435,6 +526,7 @@ function layout.UpdateVisibility()
     local otherSettings = not this.state.isCurrencySettingsOpen and SCENE_MANAGER:IsShowing("gameMenuInGame")
     -- Keep observing input mode while the currency settings preview can appear.
     local needsTicker = this.state.isCurrencySettingsOpen == true
+        or storagePanel ~= nil and not storagePanel:IsHidden()
     for _, key in ipairs(order) do
         local visible = NormalVisible(key)
         needsTicker = needsTicker or visible
@@ -442,9 +534,13 @@ function layout.UpdateVisibility()
         if gamepad then
             exception = key == "Tracker" and
                 (this.IsEditorWindowOpen() or this.Utils.IsItemInteractionActive())
-            if key == "Currency" and this.state.isCurrencySettingsOpen then visible, exception = true, true end
+            if key == "Currency" and this.state.isCurrencySettingsOpen
+                and this.GetPanelSettings("Currency").showCurrencyPanel ~= false then
+                visible, exception = true, true
+            end
         end
-        panels[key]:SetHidden(not (visible and not otherSettings and (not inCutscene or exception)))
+        panels[key]:SetHidden(this.accountWide.hideAllPanels
+            or not (visible and not otherSettings and (not inCutscene or exception)))
     end
     this.SetVisibilityTickerNeeded(needsTicker)
     this.StartTrackerMarkerPolling()
@@ -455,7 +551,7 @@ function layout.UpdateContext()
     local key, window = ResolveContext()
     if key ~= activeKey or this.GetSettingsProfile() ~= activeProfile then
         layout.EnterContext(key, window)
-    elseif key ~= NORMAL and not drag then
+    elseif key ~= NORMAL and not drag and not storageDragging then
         local obstacles = CollectObstacles(key, window)
         local snapshot = CaptureGeometry(obstacles)
         if GeometryChanged(snapshot) then
@@ -491,7 +587,7 @@ function layout.OnMoveStop(key)
         "Panel drag context changed")
     local control = panels[key]
     local dropped = { offsetX = control:GetLeft(), offsetY = control:GetTop() }
-    local position = not IsShiftKeyDown() and SnapDrop(key, dropped) or dropped
+    local position = not IsShiftKeyDown() and SnapDrop(key, dropped, control) or dropped
     this.SavePanelLayout(key, activeKey, GetCurrentCharacterId(), position.offsetX, position.offsetY)
     positions[key] = position
     drag = nil

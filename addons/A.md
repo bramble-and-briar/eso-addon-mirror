@@ -415,6 +415,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Automatic Overland Difficulty (AOD)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Automatic-Overland-Difficulty-AOD__4622) | Wrynch | PC / Mac | 1.5.3 |
 | [Automatically Accept Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/marlonbrando/Automatically-Accept-Quests__1994) | marlonbrando | PC / Mac | 1.28 |
 | [AutoNomNom](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/AutoNomNom__4897) | tim-p | PC / Mac | 2026-09-30 |
+| [AutoQuestShare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Merek/AutoQuestShare__5159) | Merek | PC / Mac | 1.0.0 |
 | [AutoReadyCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L_cky/AutoReadyCheck__be99bdeb-a9e3-4b63-abe8-9aa886190e8e) | L_cky | Console | — |
 | [AutoReadyCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SirWoach/AutoReadyCheck__3688) | SirWoach | PC / Mac | 2.4.1 |
 | [AutoRefine](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ihause/AutoRefine__2175) | ihause | PC / Mac | 0.9.1 |

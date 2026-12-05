@@ -57,9 +57,10 @@ local function RegisterCommands()
     end
 
 
-    -- Listing events (scan, listed, sold, expired) and the memory lines
-    -- (index built, Inventory closed, collection) go to a LibConsoleLogger
-    -- export while this is on. Off by default.
+    -- Listing events (scan, listed, sold, expired), the memory lines
+    -- (index built, Inventory closed, collection) and the tooltip counts
+    -- (what each item tooltip was given and counted, the listings saved)
+    -- go to a LibConsoleLogger export while this is on. Off by default.
     -- "/bcolog on" and "/bcolog off" set it whatever it was, since chat
     -- output cannot be relied on to show on console; alone it toggles.
     SLASH_COMMANDS["/bcolog"] = function(argument)
@@ -75,6 +76,7 @@ local function RegisterCommands()
         end
 
         DebugLog("", "debug log on (v%s)", BCO.version)
+        BCO:LogHeldState("log turned on")
         Msg(
             "Debug log (guild store listings, memory) "
                 .. (settings.listingLog and "on" or "off")

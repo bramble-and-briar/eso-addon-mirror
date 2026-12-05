@@ -176,6 +176,30 @@ end
 
 local radialAdded = false
 
+local function NumberEntry(n)
+    return "build" .. n
+end
+
+local function FindByNumber(n)
+    local builds = Shared.List()
+    for i = 1, #builds do
+        if builds[i].num == n then return builds[i] end
+    end
+    return nil
+end
+
+local function MoveWheelSlots(lib)
+    local slots = type(lib.vars) == "table" and lib.vars.slots
+    if type(slots) ~= "table" then return end
+    for _, slot in pairs(slots) do
+        if type(slot) == "table" and slot.addon == RADIAL_ID and type(slot.entry) == "string"
+            and slot.entry ~= "clean" and not slot.entry:match("^build%d+$") then
+            local build = FindByKey(slot.entry)
+            if build and build.num then slot.entry = NumberEntry(build.num) end
+        end
+    end
+end
+
 function Builds:SyncRadial()
     local lib = RadialLib()
     if not lib then return end
@@ -189,23 +213,38 @@ function Builds:SyncRadial()
     end
     if not Shared.IsOn() then return end
     Shared.EnsureNumbers()
+    MoveWheelSlots(lib)
     lib:RegisterEntry(RADIAL_ID, Shared.CLEAN_NAME, "clean", RADIAL_ICON,
         function() Builds:Load(Builds.clean) end,
         "Loads your " .. Shared.CLEAN_NAME .. " build.")
     local builds = Shared.List()
     for i = 1, #builds do
         local build = builds[i]
-        local key = BuildKey(build)
-        lib:RegisterEntry(RADIAL_ID, build.name, key, Shared.NumberIcon(build),
-            function()
-                local current = FindByKey(key)
-                if current then
-                    Builds:Load(current)
-                else
-                    Shared.Say("That build isn't on this character.")
-                end
-            end,
-            "Loads your " .. build.name .. " build.")
+        local n = build.num
+        if n then
+            lib:RegisterEntry(RADIAL_ID, build.name, NumberEntry(n), Shared.NumberIcon(build),
+                function()
+                    local current = FindByNumber(n)
+                    if current then
+                        Builds:Load(current)
+                    else
+                        Shared.Say("This character doesn't have a build " .. n .. ".")
+                    end
+                end,
+                "Loads build " .. n .. " on any character. On this character, that's " .. build.name .. ".")
+        else
+            local key = BuildKey(build)
+            lib:RegisterEntry(RADIAL_ID, build.name, key, Shared.NumberIcon(build),
+                function()
+                    local current = FindByKey(key)
+                    if current then
+                        Builds:Load(current)
+                    else
+                        Shared.Say("That build isn't on this character.")
+                    end
+                end,
+                "Loads your " .. build.name .. " build.")
+        end
     end
 end
 
@@ -371,6 +410,7 @@ end
 function Builds:Init()
     self.clean = Shared.CleanBuild()
     self:SyncRadial()
+    Shared.WatchArmory()
 end
 
 function Builds:OnPlayerActivated()

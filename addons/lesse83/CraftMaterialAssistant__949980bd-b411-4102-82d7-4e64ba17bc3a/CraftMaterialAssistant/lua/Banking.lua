@@ -107,8 +107,8 @@ end
 
 -- moves the next single item from the itemsToMove list
 function CMA:MoveNextItem()
-    -- prevent overlapping requests
-    if self.processingMove then return end
+    -- prevent overlapping requests and check that bank was not closed
+    if self.processingMove or not self.isCurrentlyProcessing then return end
     -- if no items left to move -> finished
     if #self.itemsToMove == 0 then
         -- unregister from the move event
@@ -152,6 +152,7 @@ end
 
 -- at the start of the banking operation, initialize all tables
 function CMA:InitializeTables()
+    self.isCurrentlyProcessing = true
     self.movedItems = {}
     self.junkedItems = {}
     self.ignoredItems = {}
@@ -170,12 +171,13 @@ function CMA:cleanupTables()
     self.itemsToMove = nil
     self.cachedBankSlots = nil
     self.failedItemMoveAttempts = nil
+    self.isCurrentlyProcessing = false
 end
 
 function CMA:StartBankingProcess()
     EVENT_MANAGER:UnregisterForUpdate(self.initialTimeoutName)
     if not IsBankOpen() then return end
-
+    
     self:InitializeTables()
 
     -- iterate the bag and check each item individually
@@ -201,8 +203,9 @@ function CMA:StartBankingProcess()
                 elseif action == "junk" then
                     if self.db.markAsTrashIfNotBanked then
                         if not IsItemJunk(self.sourceBag, slotIndex) then
-                            -- prevent selling of gold items
-                            if itemQuality > ITEM_DISPLAY_QUALITY_ARTIFACT then
+                            local itemType, specializedItemType = GetItemType(self.sourceBag, slotIndex)
+                            -- if quality >= gold and not opted to sell everything (including gold) or on the sellable even if gold list
+                            if (itemQuality > ITEM_DISPLAY_QUALITY_ARTIFACT) and (self.db.neverVendorGold) and (not self:InTable(self.vendorableGoldItemTypes, itemType)) then
                                 self:SendChatMessage("Prevented selling of " .. itemLink .. ". Was marked to sell but not selling 'Gold' quality items.")
                             else
                                 SetItemIsJunk(self.sourceBag, slotIndex, true)
@@ -243,5 +246,10 @@ function CMA:OnBankOpen(eventCode, bag)
 end
 
 function CMA:OnBankClosed(event, bankBag)
+    -- check if it was finished before closing
+    if self.isCurrentlyProcessing then
+        -- was not finished, print results and stop processing
+        self:printResultsToChat()
+    end    
     EVENT_MANAGER:UnregisterForEvent(self.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 end

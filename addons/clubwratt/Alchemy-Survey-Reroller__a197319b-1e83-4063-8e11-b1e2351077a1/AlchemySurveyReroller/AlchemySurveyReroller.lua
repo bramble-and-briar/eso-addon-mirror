@@ -2,7 +2,7 @@
 AlchemySurveyReroller = {
     name = "AlchemySurveyReroller",
     displayName = "Alchemy Survey Reroller",
-    version = "0.6.1",
+    version = "0.8.1",
     savedVarsName = "AlchemySurveyRerollerSavedVars",
     ---@type AlchemySurveyRerollerState
     state = nil,

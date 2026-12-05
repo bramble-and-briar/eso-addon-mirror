@@ -621,31 +621,43 @@ function PAD.PrimaryInfo(d)
     end
 end
 
--- Oro y monedas del banco (con mando se elige una cantidad de la lista)
+-- Monedas del banco con mando: primero la moneda (si hay varias) y luego la
+-- cantidad de una lista. Todas las que admite el banco (oro, puntos de
+-- alianza, piedras Tel Var y vales de encargo); el gremio solo guarda oro.
+local function AmountEntries(e)
+    local F = NWUI.Inventory.Funds
+    local out, seen = {}, {}
+    local word = T(e.action == "deposit" and "funds_deposit" or "funds_withdraw")
+    local function add(n)
+        n = math.floor(n)
+        if n > 0 and n <= e.max and not seen[n] then
+            seen[n] = true
+            out[#out + 1] = {
+                text = word .. ": " .. ZO_CommaDelimitNumber(n) .. " " .. F.Icon(e.ct, 20),
+                fn = function() F.Do(e, n) end,
+            }
+        end
+    end
+    add(e.max)
+    add(e.max / 2)
+    local shown = 0
+    for _, n in ipairs({ 100000, 10000, 1000, 100, 10 }) do
+        if shown < 3 and n < e.max / 2 then add(n); shown = shown + 1 end
+    end
+    return out
+end
+
 local function FundsEntries(p)
     local out = {}
     if not (p and p.fundsAction) then return out end
-    local mode = Mode()
-    local from, to
-    if p.fundsAction == "deposit" then
-        from = CURRENCY_LOCATION_CHARACTER
-        to = (mode == "guildbank") and CURRENCY_LOCATION_GUILD_BANK or CURRENCY_LOCATION_BANK
-    else
-        from = (mode == "guildbank") and CURRENCY_LOCATION_GUILD_BANK or CURRENCY_LOCATION_BANK
-        to = CURRENCY_LOCATION_CHARACTER
-    end
-    local have = GetCurrencyAmount(CURT_MONEY, from) or 0
-    if have <= 0 then return out end
+    local F = NWUI.Inventory.Funds
+    local list = F.Entries(p.fundsAction, p.fundsMode or Mode())
     local word = T(p.fundsAction == "deposit" and "funds_deposit" or "funds_withdraw")
-    local amounts, seen = {}, {}
-    local function add(n) n = math.floor(n); if n > 0 and n <= have and not seen[n] then seen[n] = true; amounts[#amounts + 1] = n end end
-    add(have)
-    add(have / 2)
-    for _, n in ipairs({ 100000, 10000, 1000 }) do add(n) end
-    for _, n in ipairs(amounts) do
+    for _, e in ipairs(list) do
         out[#out + 1] = {
-            text = word .. ": " .. ZO_CommaDelimitNumber(n) .. " " .. zo_iconFormat("EsoUI/Art/currency/currency_gold.dds", 20, 20),
-            fn = function() TransferCurrency(CURT_MONEY, n, from, to) end,
+            text = word .. ": " .. F.Label(e, 20),
+            fn = function() PAD.OpenMenu(AmountEntries(e), word .. " · " .. F.Name(e.ct)) end,
+            funds = e,
         }
     end
     return out
@@ -680,6 +692,85 @@ local function LinkToChat(link)
     ZO_LinkHandler_InsertLink(zo_strformat(SI_TOOLTIP_ITEM_NAME, link))
 end
 
+-- Vincular (objetos que se ligan al equiparlos: se ligan a la cuenta y entran
+-- en la colección de conjuntos) y Destruir: como el juego
+-- (esoui/ingame/inventory/inventoryslot.lua: TryBindItem e
+-- ZO_InventorySlot_InitiateDestroyItem). El juego pide confirmación.
+local function CanBind(d)
+    return d and d.hasItem and d.bagId and d.slotIndex and not d.locked
+        and (d.kind == "item" or d.kind == "worn" or d.kind == "bank")
+        and ZO_InventorySlot_WillItemBecomeBoundOnEquip(d.bagId, d.slotIndex)
+end
+
+local function Bind(d)
+    local bag, slot = d.bagId, d.slotIndex
+    local quality = GetItemQualityColor(GetItemDisplayQuality(bag, slot))
+    ZO_Dialogs_ShowPlatformDialog("CONFIRM_BIND_ITEM", { onAcceptCallback = function() BindItem(bag, slot) end },
+        { mainTextParams = { quality:Colorize(GetItemName(bag, slot)) } })
+end
+
+local function CanDestroy(d)
+    if not (d and d.hasItem and d.bagId and d.slotIndex) or d.locked then return false end
+    if d.kind == "item" then return true end
+    return d.kind == "worn" and not IsUnitDeadOrReincarnating("player")
+end
+
+local function Destroy(d)
+    if IsItemPlayerLocked(d.bagId, d.slotIndex) then
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, GetString(SI_ERROR_ITEM_LOCKED))
+        return
+    end
+    SetCursorItemSoundsEnabled(false)
+    NWUI.Call("PickupInventoryItem", d.bagId, d.slotIndex)
+    SetCursorItemSoundsEnabled(true)
+    -- abre la confirmación de destruir del propio juego
+    NWUI.Call("PlaceInWorldLeftClick")
+end
+PAD.CanBind, PAD.CanDestroy = CanBind, CanDestroy
+
+-- Recargar (gemas de alma), reparar (kit) y encantar (glifo): abren las
+-- ventanas del propio juego, como en su inventario con mando
+-- (esoui/ingame/inventory/inventoryslot.lua: TryChargingItem...).
+local function CanImprove(d)
+    return d and d.hasItem and d.bagId and d.slotIndex
+        and (d.kind == "item" or d.kind == "worn") and Mode() == "inventory"
+end
+
+local function ImproveEntries(d, add)
+    if not CanImprove(d) then return end
+    local bag, slot = d.bagId, d.slotIndex
+    if IsItemChargeable(bag, slot) then
+        add(GetString(SI_ITEM_ACTION_CHARGE), function()
+            local charges, maxCharges = GetChargeInfoForItem(bag, slot)
+            if charges == maxCharges then
+                ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, GetString("SI_SOULGEMITEMCHARGINGREASON", SOUL_GEM_ITEM_CHARGING_ALREADY_CHARGED))
+            else
+                SYSTEMS:GetObject("soulgem"):BeginItemImprovement(bag, slot)
+            end
+        end)
+    end
+    if DoesItemHaveDurability(bag, slot) then
+        add(GetString(SI_ITEM_ACTION_REPAIR), function()
+            if GetItemCondition(bag, slot) == 100 then
+                ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, GetString("SI_ITEMREPAIRREASON", ITEM_REPAIR_ALREADY_REPAIRED))
+            else
+                SYSTEMS:GetObject("repair"):BeginItemImprovement(bag, slot)
+            end
+        end)
+    end
+    if IsItemEnchantable(bag, slot) then
+        add(GetString(SI_ITEM_ACTION_ENCHANT), function()
+            local function DoEnchant() SYSTEMS:GetObject("enchant"):BeginItemImprovement(bag, slot) end
+            if IsItemBoPAndTradeable(bag, slot) then
+                ZO_Dialogs_ShowPlatformDialog("CONFIRM_MODIFY_TRADE_BOP", { onAcceptCallback = DoEnchant }, { mainTextParams = { GetItemName(bag, slot) } })
+            else
+                DoEnchant()
+            end
+        end)
+    end
+end
+PAD.ImproveEntries = ImproveEntries
+
 -- Botón Y: lista de acciones (objeto + panel)
 function PAD.ActionList()
     local it = PAD.cur
@@ -706,6 +797,7 @@ function PAD.ActionList()
         elseif d.kind == "wheel" then
             add(T("pad_clear"), function() if NWUI.Inventory then NWUI.Inventory.ClearQuickslot(d.wheelSlot) end end)
         end
+        ImproveEntries(d, add)
         if CanPreview(d) then add(T("pad_preview"), function() PAD.TogglePreview() end) end
         if d.bagId and d.slotIndex and d.kind ~= "guild" and d.kind ~= "quest" and d.kind ~= "wheel" then
             if d.kind == "item" and CanItemBeMarkedAsJunk(d.bagId, d.slotIndex) then
@@ -727,6 +819,9 @@ function PAD.ActionList()
     if link and link ~= "" and IsChatSystemAvailableForCurrentPlatform() then
         add(GetString(SI_ITEM_ACTION_LINK_TO_CHAT), function() LinkToChat(link) end)
     end
+    -- vincular y destruir, juntos
+    if CanBind(d) then add(GetString(SI_ITEM_ACTION_BIND), function() Bind(d) end) end
+    if CanDestroy(d) then add(GetString(SI_ITEM_ACTION_DESTROY), function() Destroy(d) end) end
     -- acciones del panel
     local p = it and it.ct.panel
     if not p and NWUI.Inventory then p = NWUI.Inventory.backpack end
@@ -825,8 +920,17 @@ end
 -- Botón de oro (A) del pie de los paneles: lista de cantidades
 function PAD.OpenFunds(p)
     local list = FundsEntries(p)
-    if #list == 0 then return end
-    PAD.OpenMenu(list, T(p.fundsAction == "deposit" and "funds_deposit" or "funds_withdraw"))
+    if #list == 0 then
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, T("funds_none"))
+        return
+    end
+    local word = T(p.fundsAction == "deposit" and "funds_deposit" or "funds_withdraw")
+    -- una sola moneda (p. ej. el banco del gremio): directo a las cantidades
+    if #list == 1 then
+        PAD.OpenMenu(AmountEntries(list[1].funds), word .. " · " .. NWUI.Inventory.Funds.Name(list[1].funds.ct))
+        return
+    end
+    PAD.OpenMenu(list, word)
 end
 
 function PAD.CloseMenu(run)
@@ -1231,7 +1335,8 @@ function PAD.Tab(dir)
     local bp = INV.backpack
     local views = {}
     for _, v in ipairs(INV.VIEWS) do
-        if v.key ~= "craftbag" or HasCraftBagAccess() then views[#views + 1] = v.key end
+        -- el arcón siempre: sin ESO Plus se puede ver y sacar lo que haya
+        views[#views + 1] = v.key
     end
     local idx = 1
     for i, k in ipairs(views) do if k == bp.view then idx = i end end

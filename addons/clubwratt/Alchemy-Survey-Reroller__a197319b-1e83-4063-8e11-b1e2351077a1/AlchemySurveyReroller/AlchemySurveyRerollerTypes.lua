@@ -19,7 +19,7 @@
 ---@field z number
 ---@field h number|nil                    the player's height where the site's height was last taken...
 ---@field hd number|nil                   ...and how far from the centre that was, metres
----@field anchors { x: number, z: number, h: number|nil }[]|nil   the places its nodes stand on (six at most): where the dots are drawn; h once the player has stood there
+---@field anchors { x: number, z: number, h: number|nil, m: number|nil }[]|nil   the places its nodes stand on (six at most): where the dots are drawn; h once the player has stood there; m the distance the place was read from (1000: a first place by the game's distance; nil: by the pin's scale)
 ---@field r number|nil                    a node this close to the centre is one of the site's (nil = Survey.SITE_M)
 ---@field n integer|nil                   the most survey nodes read there at once; the centre and r come from that set
 ---@field rich boolean|nil                a survey prefix was read there: a node named without one is not the site's

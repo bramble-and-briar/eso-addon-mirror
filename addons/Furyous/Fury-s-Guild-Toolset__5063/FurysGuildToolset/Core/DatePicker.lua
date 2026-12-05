@@ -40,11 +40,10 @@ local function Weekday(y, m, d)
     return os.date("*t", os.time({ year = y, month = m, day = d, hour = 12 })).wday
 end
 
--- "Monday, December 1, 8:00 PM"
+-- "Monday, December 1, 8:00 PM" (1.34.50: or 20:00, with the 24-hour clock picked in Fury's Command Center)
 local function LongDate(ts)
-    local text = os.date("%A, %B %d, %I:%M %p", ts)
-    text = text:gsub(" 0(%d)", " %1")
-    return text
+    local text = os.date("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
+    return text .. GT.Theme.Time(ts)
 end
 
 -- "1 day 4 hours", "3 hours 20 minutes", "12 minutes"
@@ -71,13 +70,13 @@ function DP:Build()
 
     local function Label(name, text, font, color)
         local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
-        label:SetFont(font or "ZoFontGame")
+        label:SetFont(font or "$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetText(text or "")
         T.Paint(label, color or T.TEXT)
         return label
     end
     local function Button(name, text, width, tipText, fn)
-        local button = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton")
+        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton"))
         button:SetDimensions(width, 28)
         button:SetText(text)
         button:SetHandler("OnClicked", fn)
@@ -90,7 +89,7 @@ function DP:Build()
     prev:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)
     local nextMonth = Button("Next", ">", 44, "The month after.", function() self:ShiftMonth(1) end)
     nextMonth:SetAnchor(TOPRIGHT, win, TOPLEFT, LEFT_X + 7 * CELL_W + 6 * GAP, 50)
-    local month = Label("Month", "", "ZoFontWinH4", T.VIOLET)
+    local month = Label("Month", "", "$(ANTIQUE_FONT)|18|soft-shadow-thick", T.VIOLET)
     month:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     month:SetAnchor(LEFT, prev, RIGHT, 4, 0)
     month:SetAnchor(RIGHT, nextMonth, LEFT, -4, 0)
@@ -98,7 +97,7 @@ function DP:Build()
 
     -- Su Mo Tu ... column headers.
     for i, name in ipairs(WEEKDAYS) do
-        local head = Label("Head" .. i, name, "ZoFontGameSmall", T.BLUE)
+        local head = Label("Head" .. i, name, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.BLUE)
         head:SetDimensions(CELL_W, 20)
         head:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         head:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + (i - 1) * (CELL_W + GAP), 88)
@@ -115,7 +114,7 @@ function DP:Build()
         local bg = T.Rect("$(parent)Bg", cell, T.STRIPE, DL_CONTROLS, 1)
         bg:SetAnchorFill(cell)
         local label = WINDOW_MANAGER:CreateControl("$(parent)Text", cell, CT_LABEL)
-        label:SetFont("ZoFontGame")
+        label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetAnchorFill(cell)
         label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -145,10 +144,10 @@ function DP:Build()
 
     -- Time: [-] 8 [+] : [-] 00 [+] [PM]
     local timeY = 112 + 6 * (CELL_H + GAP) + 10
-    local timeLabel = Label("TimeLabel", "Time", "ZoFontGame", T.SUB)
+    local timeLabel = Label("TimeLabel", "Time", "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.SUB)
     timeLabel:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 4)
     local function Value(name, tipText, onWheel)
-        local value = Label(name, "", "ZoFontWinH4", T.TEXT)
+        local value = Label(name, "", "$(ANTIQUE_FONT)|18|soft-shadow-thick", T.TEXT)
         value:SetDimensions(36, 28)
         value:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         value:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -163,7 +162,7 @@ function DP:Build()
     hour:SetAnchor(LEFT, hourDown, RIGHT, 2, 0)
     local hourUp = Button("HourUp", "+", 30, "One hour later.", function() self:ShiftHour(1) end)
     hourUp:SetAnchor(LEFT, hour, RIGHT, 2, 0)
-    local colon = Label("Colon", ":", "ZoFontWinH4", T.TEXT)
+    local colon = Label("Colon", ":", "$(ANTIQUE_FONT)|18|soft-shadow-thick", T.TEXT)
     colon:SetAnchor(LEFT, hourUp, RIGHT, 6, 0)
     local minuteDown = Button("MinuteDown", "-", 30, string.format("%d minutes earlier.", MINUTE_STEP), function() self:ShiftMinute(-1) end)
     minuteDown:SetAnchor(LEFT, colon, RIGHT, 6, 0)
@@ -179,7 +178,7 @@ function DP:Build()
     self.hourLabel, self.minuteLabel, self.ampmButton = hour, minute, ampm
 
     -- What you picked, or why it can't be used.
-    local summary = Label("Summary", "", "ZoFontGame", T.TEXT)
+    local summary = Label("Summary", "", "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.TEXT)
     summary:SetDimensions(7 * CELL_W + 6 * GAP, 50)
     summary:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 40)
     self.summary = summary
@@ -240,9 +239,12 @@ function DP:Refresh()
         self:PaintCell(cell)
     end
 
+    -- 1.34.50: with the 24-hour clock the hour runs 0 to 23 and the AM / PM button is put away.
+    local clock24 = T.Clock24()
     local h12 = self.hour % 12
     if h12 == 0 then h12 = 12 end
-    self.hourLabel:SetText(tostring(h12))
+    self.hourLabel:SetText(clock24 and string.format("%02d", self.hour) or tostring(h12))
+    self.ampmButton:SetHidden(clock24)
     self.minuteLabel:SetText(string.format("%02d", self.minute))
     self.ampmButton:SetText(self.hour < 12 and "AM" or "PM")
 

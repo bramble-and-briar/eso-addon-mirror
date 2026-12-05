@@ -23,10 +23,10 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="ZoFontWinH2" color="ECEAF8" text="Fury's Character Tracker">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Fury's Character Tracker">
                     <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
                 </Label>
-                <Label name="$(parent)Subtitle" font="ZoFontGameSmall" color="B4B0D8">
+                <Label name="$(parent)Subtitle" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
                     <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="14" offsetY="4" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
@@ -42,7 +42,7 @@
                     <Dimensions x="1384" y="1" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Views" relativePoint="BOTTOMLEFT" />
                 </Texture>
-                <Label name="$(parent)Summary" font="ZoFontGameSmall" color="B4B0D8" wrapMode="ELLIPSIS" mouseEnabled="true">
+                <Label name="$(parent)Summary" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" mouseEnabled="true">
                     <Dimensions x="1384" y="20" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)ViewsLine" relativePoint="BOTTOMLEFT" offsetY="8" />
                 </Label>
@@ -70,7 +70,7 @@
                     <Dimensions x="1384" y="30" />
                     <Anchor point="BOTTOMLEFT" offsetX="18" offsetY="-38" />
                 </Control>
-                <Label name="$(parent)Legend" font="ZoFontGameSmall" color="B4B0D8">
+                <Label name="$(parent)Legend" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-12" />
                 </Label>
             </Controls>

@@ -46,7 +46,7 @@ function T.AllTriggers(tracker)
     return all
 end
 
--- The player's own icon for one listed ability (tutsuraki): an ability ID (its icon) or a texture path.
+-- The player's own icon for one listed ability: an ability ID (its icon) or a texture path.
 function T.CustomIcon(tr, key)
     local v = tr and tr.abilityIcons and tr.abilityIcons[U.Lower(tostring(key))]
     if not v or v == "" then return nil end
@@ -88,9 +88,10 @@ function T.NameIcon(lname)
     end
     local learned = E.LearnedIcon and E.LearnedIcon(lname)
     if learned then return learned end
-    return DT.AbilitySearch and DT.AbilitySearch.IconForName and DT.AbilitySearch.IconForName(lname) or nil
+    return DT.AbilitySearch.IconForName(lname) or nil
 end
 
+local TYPE_ICONS = { weave = C.TIMER_ICON, group = C.GROUP_ICON, gcd = C.TIMER_ICON, tick = C.TIMER_ICON }
 function T.TrackerIcon(tracker)
     local o = tracker.iconOverride
     if o and o ~= "" then
@@ -106,22 +107,20 @@ function T.TrackerIcon(tracker)
         local icon = GetAbilityIcon(id)
         if icon and icon ~= "" then return icon end
     end
-    -- added by name only: that effect's icon instead of the game's red "?" (tutsuraki)
+    -- added by name only: that effect's icon instead of the game's red "?"
     for _, n in ipairs(tracker.trigger.names or {}) do
         local icon = T.NameIcon(n)
         if icon then return icon end
     end
-    -- trackers that aren't about one ability: an icon of their own instead of the game's red "?" (Yarden, the weave strip)
+    -- trackers that aren't about one ability: an icon of their own instead of the game's red "?"
     local tt = tracker.trigger.type
     if tt == "weave" then
         -- your light attack (action bar slot 1: the weapon's own light attack)
-        local la = GetSlotBoundId and GetSlotBoundId(1)
-        local icon = la and la ~= 0 and GetAbilityIcon(la)
+        local la = GetSlotBoundId(1)
+        local icon = la ~= 0 and GetAbilityIcon(la)
         if icon and icon ~= "" then return icon end
-        return C.TIMER_ICON
-    elseif tt == "group" then return C.GROUP_ICON
-    elseif tt == "gcd" or tt == "tick" then return C.TIMER_ICON end
-    return C.DEFAULT_ICON
+    end
+    return TYPE_ICONS[tt] or C.DEFAULT_ICON
 end
 
 local function Capitalize(s)
@@ -133,8 +132,8 @@ local function Compile(tracker)
     if c then return c end
     local tr = tracker.trigger
     -- keyOf: which listed ability an ID counts as ("i:<id>"), so a listed ID and its variants make ONE row per unit
-    -- (Casual player Geldis: 75753 on the target showed two rows, "Roar of Alkosh" and "Line-Breaker" -- the target's
-    -- buff list has both IDs, and they were kept apart by ID). exact: listed IDs whose built-in variants are off.
+    -- (75753 on a target: its buff list has both "Roar of Alkosh" and "Line-Breaker"). exact: listed IDs whose
+    -- built-in variants are off.
     c = { ids = {}, names = {}, groups = {}, keyOf = {}, keyOfName = {}, exact = {} }
     local noCopies = tr.noCopies or {}
     for _, id in ipairs(tr.abilityIds) do
@@ -212,7 +211,7 @@ local function RowKey(c, e)
     return c.keyOf[e.abilityId] or (not c.exact[e.baseId] and c.keyOf[e.baseId]) or c.keyOfName[e.lname] or e.baseId
 end
 
--- Entry tables are reused (5.13.1). An update over a trial pull builds hundreds of them (25 enemies x
+-- Entry tables are reused. An update over a trial pull builds hundreds of them (25 enemies x
 -- the raid board's debuffs, the Off Balance cycle, the group boards ...) ten times a second: megabytes of
 -- garbage a second mid-fight, which the game collects in the middle of the fight. A table made in one
 -- update is still read until the next one has replaced it (the displays animate it every frame, "keep
@@ -303,7 +302,7 @@ local function GroupIndexOf(c, e)
     end
 end
 
--- "Timer counts down to: Ready" on a cycle (opt-in -- Tony likes Off Balance + immunity as one run; the default,
+-- "Timer counts down to: Ready" on a cycle (opt-in -- Off Balance + immunity as one run; the default,
 -- "Each part", counts every phase on its own). Nothing is hard-coded: the length of a phase that hasn't started
 -- yet is the one the game gave it the last time it was applied (learned from the effect), or -- before it was
 -- ever seen -- the game's own duration for that ability. Once that phase IS applied, its real time from its own
@@ -314,15 +313,15 @@ local function GroupDuration(g)
         if phaseDur[id] then return phaseDur[id] end
     end
     for id in pairs(g.ids) do
-        local ms = type(GetAbilityDuration) == "function" and tonumber(GetAbilityDuration(id)) or 0
+        local ms = tonumber(GetAbilityDuration(id)) or 0
         if ms and ms > 0 then return ms / 1000 end
     end
     return 0
 end
 
 -- A phase that has just run out while the next one isn't reported yet: Off Balance reaches 0 a moment
--- before the game reports its immunity (Tony's log: 0.06 s later), and for that update the cycle showed
--- "ready" -- a one-frame flash between the two (Tony's video, 5.13.4). A phase that ended less than this
+-- before the game reports its immunity (about 0.06 s later), and for that update the cycle would show
+-- "ready" -- a one-frame flash between the two. A phase that ended less than this
 -- long ago is still shown if a later phase can follow it (it never delays the real "ready" after the last).
 local HANDOVER = 0.5
 
@@ -478,12 +477,18 @@ end
 -- "All enemies": entries come from the event store (enemies that HAVE a matching effect). Missing
 -- entries need the list of enemies you're fighting (Units.EngagedList): an enemy without the effect
 -- never produces an event, so that list is the only way to know it exists.
--- "Minimum enemy difficulty" (in trials, like 4.x): enemies whose difficulty isn't known yet count
+-- "Minimum enemy difficulty" (in trials): enemies whose difficulty isn't known yet count
 -- as 0 until you've targeted them once (or they're a boss).
 local function DifficultyFilter(tr)
     if (tr.minDifficulty or 0) <= 0 or DT.Load.zone.type ~= "trial" then return nil end
     local min = tr.minDifficulty
     return function(unitId) return Units.DifficultyOf(unitId) >= min end
+end
+
+-- "All enemies" means the ones you or your group are fighting: an effect from your side on it, hit by / hitting your
+-- side (when that's followed), a boss or your target -- not every enemy around (other players' world boss)
+local function Fought(unitId)
+    return E.ours[unitId] or Units.engaged[unitId] ~= nil or Units.IsBoss(unitId) or Units.IsTarget(unitId)
 end
 
 local function EffectStatesEnemiesCycle(tracker, c, now, out)
@@ -495,7 +500,7 @@ local function EffectStatesEnemiesCycle(tracker, c, now, out)
     end
     local done = {}
     for unitId, effects in pairs(E.store) do
-      if not allowed or allowed(unitId) then
+      if (not allowed or allowed(unitId)) and Fought(unitId) then
         local s = CycleEntry(unitId .. ":cycle", c, tr, effects, false, now, Units.nameOf[unitId] or "?",
             Units.IsTarget(unitId), Units.IsBoss(unitId))
         -- an enemy only known for unrelated effects (other trackers' abilities) isn't "ready" unless fought
@@ -518,7 +523,7 @@ local function EffectStatesEnemies(tracker, c, now, out)
     local allowed = DifficultyFilter(tr)
     local foundOn = wantMissing and {} or nil     -- [unitId] = true, or { [groupIndex] = true } per ability
     for unitId, effects in pairs(E.store) do
-      if not allowed or allowed(unitId) then
+      if (not allowed or allowed(unitId)) and Fought(unitId) then
         local unitName = Units.nameOf[unitId] or "?"
         local isTarget = Units.IsTarget(unitId)
         local isBoss = Units.IsBoss(unitId)
@@ -673,19 +678,16 @@ T.PowerState = PowerState
 
 -- The cost of the Ultimate on your active bar (what an Ultimate cast spends), 0 when unknown
 local function SlottedUltimateCost()
-    if type(GetSlotAbilityCost) ~= "function" or not ACTION_BAR_ULTIMATE_SLOT_INDEX then return 0 end
-    local bar = type(GetActiveHotbarCategory) == "function" and GetActiveHotbarCategory() or nil
-    local ok, cost = pcall(GetSlotAbilityCost, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, COMBAT_MECHANIC_FLAGS_ULTIMATE or POWERTYPE_ULTIMATE, bar)
-    return ok and tonumber(cost) or 0
+    local cost = GetSlotAbilityCost(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, COMBAT_MECHANIC_FLAGS_ULTIMATE, GetActiveHotbarCategory())
+    return tonumber(cost) or 0
 end
 
 -- Halls of Fabrication sets (Master Architect, War Machine, Automated Defense, Inventor's Guard): "1 second
--- per 10 Ultimate spent" when you cast an Ultimate (Tony: the old number, 35.7 s at full Ultimate, was the
--- Ultimate POOL / 2.8 -- Cooldowns does the same; it's wrong). The card now shows:
+-- per 10 Ultimate spent" when you cast an Ultimate (not the Ultimate POOL / 2.8 that Cooldowns uses). The card shows:
 --   big number   the buff's time left while it runs on you (green), nothing otherwise
 --   top right    how long the buff will last if you cast now: casting an Ultimate spends ALL the Ultimate
---                you have, not only its cost (Yarden, 5.12.3: 400 Ultimate + a 100-cost Ultimate = 400
---                spent). Cooldowns does the same -- its value comes from your current Ultimate pool
+--                you have, not only its cost (400 Ultimate + a 100-cost Ultimate = 400 spent).
+--                Cooldowns does the same -- its value comes from your current Ultimate pool
 --                (Tracking.lua OnPowerUpdate -> Interface.lua UpdatePower), never from the cost -- only its
 --                divisor is old (pool % / 2.8 = 1 s per 14). The datamined tooltip's 1 s per 10 Ultimate
 --                spent is used: your Ultimate / 10 (x1.4 Jorvuld's). ExoY's ProcSet Timer has no HoF sets.
@@ -798,7 +800,7 @@ local function ProcStates(tracker, c, now, out)
                     -- players who have the buff from you right now, you included (effect events); while the
                     -- proc's buff runs, at least the players its events reached
                     local n = e.targets and Procs.TargetCount(e.targets, now) or 0
-                    -- (Tony) the players it reached stay shown until YOUR cooldown is over -- they carry the
+                    -- the players it reached stay shown until YOUR cooldown is over -- they carry the
                     -- same 22 s cooldown (ExoY counts those 135924 events for 22 s), not only while Slayer runs
                     if e.burst and (s.phase == 1 or s.phase == 2) and t and t.reached and t.reached > n then n = t.reached end
                     s.allies = n > 0 and n or nil
@@ -859,7 +861,7 @@ local function ResourceStates(tracker, c, now, out)
             local s = {
                 key = "res:" .. tag, name = label, unitName = Units.NameForTag(tag), icon = c.icon,
                 start = 0, expire = 0, duration = 0, stacks = 0, active = true,
-                value = cur, max = max, pct = pct, isTarget = tag == "reticleover",
+                value = cur, max = max, pct = pct, short = true, isTarget = tag == "reticleover",
                 isBoss = tag:sub(1, 4) == "boss", mine = tag == "player", order = 0,
             }
             if tr.powerType == "health" and tr.healthVisuals then
@@ -905,7 +907,7 @@ local cycleMemory = {}      -- [tracker or proxy id] = { [entry key] = { start, 
 
 local function CooldownAfter(tr)
     if (tr.cooldownAfter or 0) > 0 then return tr.cooldownAfter end
-    if (tr.cooldownAfterId or 0) > 0 and type(GetAbilityDuration) == "function" then
+    if (tr.cooldownAfterId or 0) > 0 then
         return (GetAbilityDuration(tr.cooldownAfterId) or 0) / 1000
     end
     return 0
@@ -928,7 +930,7 @@ local function CycleCooldowns(tracker, c, out, first, now)
             if not m.readyAt then
                 if m.start > 0 then m.readyAt = m.start + cd
                 else
-                    local own = type(GetAbilityDuration) == "function" and (GetAbilityDuration(m.abilityId or 0) or 0) / 1000 or 0
+                    local own = (GetAbilityDuration(m.abilityId or 0) or 0) / 1000 or 0
                     m.readyAt = now + cd - own
                 end
                 m.from = now     -- the bar drains over the cooldown part (like ability timers' step 2)
@@ -985,7 +987,7 @@ local function Summarize(tracker, c, out, first, now)
 end
 T.Summarize = Summarize
 
--- Toggles (tutsuraki): one entry per listed ability, on (active, untimed: "on for X s" with {elapsed}) or
+-- Toggles: one entry per listed ability, on (active, untimed: "on for X s" with {elapsed}) or
 -- off (not active: greyed / coloured by rules). Show: on and off / only on / only off.
 local toggleSince = {}      -- [tracker id .. ":" .. index] = when it was switched on
 local function ToggleStates(tracker, c, now, out)
@@ -1044,12 +1046,12 @@ local function StatStates(tracker, c, now, out)
     out[#out + 1] = s
 end
 
--- "Combat state": one entry, "Combat" while you're in combat and "No Combat" out of it (HangryGinger: the indicator
--- under the crosshair). The game's combat state as it is now (no grace), {elapsed} = time in this fight.
+-- "Combat state": one entry, "Combat" while you're in combat and "No Combat" out of it (an indicator under the
+-- crosshair). The game's combat state as it is now (no grace), {elapsed} = time in this fight.
 local fightStart, wasInCombat = 0, false
 local function CombatStateStates(tracker, c, now, out)
     local tr = tracker.trigger
-    local inCombat = type(IsUnitInCombat) == "function" and IsUnitInCombat("player") == true
+    local inCombat = IsUnitInCombat("player") == true
     if inCombat and not wasInCombat then fightStart = now end
     wasInCombat = inCombat
     local s = MissingState("combatState", inCombat and tr.combatOnText or tr.combatOffText, c.icon, "", false, false)
@@ -1124,53 +1126,49 @@ local function GcdStates(tracker, c, now, out)
     out[#out + 1] = s
 end
 
-local function BuildOne(tracker, now, out)
-    local c = Compile(tracker)
-    local tt = tracker.trigger.type
-    if tt == "effect" then
-        local first = #out + 1
-        if C.TAGGED_SCOPES[tracker.trigger.scope] then
-            EffectStatesTagged(tracker, c, now, out)
-        else
-            EffectStatesEnemies(tracker, c, now, out)
-        end
-        AdjustStacks(tracker.trigger, out, first, now)
-        -- slot = which listed ability an entry is (1st, 2nd...): the "Fixed" sort keeps that order
-        for i = first, #out do
-            local st = out[i]
-            if not st.slot then
-                for gi, g in ipairs(c.groups) do
-                    if MatchesGroup(g, st) then st.slot = gi; break end
-                end
-                st.slot = st.slot or 0
-            end
-            -- the player's own icon for that ability, active or missing
-            local g = c.groups[st.slot]
-            if g and g.fixedIcon then st.icon = g.icon end
-        end
-        if tracker.trigger.mode == "cycle" then CycleCooldowns(tracker, c, out, first, now) end
-        if tracker.trigger.summary then Summarize(tracker, c, out, first, now) end
-    elseif tt == "combat" then
-        CombatStates(tracker, c, now, out)
-    elseif tt == "procs" then
-        ProcStates(tracker, c, now, out)
-    elseif tt == "resource" then
-        ResourceStates(tracker, c, now, out)
-    elseif tt == "toggle" then
-        ToggleStates(tracker, c, now, out)
-    elseif tt == "stat" then
-        StatStates(tracker, c, now, out)
-    elseif tt == "combatState" then
-        CombatStateStates(tracker, c, now, out)
-    elseif tt == "tick" then
-        TickStates(tracker, c, now, out)
-    elseif tt == "gcd" then
-        GcdStates(tracker, c, now, out)
-    elseif tt == "group" then
-        DT.Group.States(tracker, out)
-    elseif tt == "weave" then
-        DT.Weave.States(tracker, out)
+-- What each trigger type adds to `out` (the entries of one update): BUILDERS[type](tracker, compiled, now, out)
+local function EffectStates(tracker, c, now, out)
+    local first = #out + 1
+    if C.TAGGED_SCOPES[tracker.trigger.scope] then
+        EffectStatesTagged(tracker, c, now, out)
+    else
+        EffectStatesEnemies(tracker, c, now, out)
     end
+    AdjustStacks(tracker.trigger, out, first, now)
+    -- slot = which listed ability an entry is (1st, 2nd...): the "Fixed" sort keeps that order
+    for i = first, #out do
+        local st = out[i]
+        if not st.slot then
+            for gi, g in ipairs(c.groups) do
+                if MatchesGroup(g, st) then st.slot = gi; break end
+            end
+            st.slot = st.slot or 0
+        end
+        -- the player's own icon for that ability, active or missing
+        local g = c.groups[st.slot]
+        if g and g.fixedIcon then st.icon = g.icon end
+    end
+    if tracker.trigger.mode == "cycle" then CycleCooldowns(tracker, c, out, first, now) end
+    if tracker.trigger.summary then Summarize(tracker, c, out, first, now) end
+end
+
+local BUILDERS = {
+    effect = EffectStates,
+    combat = CombatStates,
+    procs = ProcStates,
+    resource = ResourceStates,
+    toggle = ToggleStates,
+    stat = StatStates,
+    combatState = CombatStateStates,
+    tick = TickStates,
+    gcd = GcdStates,
+    group = function(tracker, c, now, out) DT.Group.States(tracker, out) end,
+    weave = function(tracker, c, now, out) DT.Weave.States(tracker, out) end,
+}
+
+local function BuildOne(tracker, now, out)
+    local build = BUILDERS[tracker.trigger.type]
+    if build then build(tracker, Compile(tracker), now, out) end
     return out
 end
 
@@ -1312,8 +1310,8 @@ local function WithExtras(tracker, now, builder, linger)
             for _, mem in ipairs(mems) do ShowLinger(mem, now, out, units, died) end
         end
     end
-    -- "Nothing to show: keep one entry" (Tony: the Off Balance icon vanished whenever no enemy was being
-    -- fought -- "ready" exists per enemy hit in the last 10 s, and leaving combat clears that list)
+    -- "Nothing to show: keep one entry" (an Off Balance icon would vanish whenever no enemy is being fought --
+    -- "ready" exists per enemy hit in the last 10 s, and leaving combat clears that list)
     local tr = tracker.trigger
     if #out == 0 and tr.idleEntry and tr.type == "effect" then
         local c = Compile(tracker)
@@ -1338,280 +1336,9 @@ function T.Build(tracker, now)
     return WithExtras(tracker, now, BuildOne, true)
 end
 
-function T.ResetLinger(id)
-    if id then lingerMemory[id] = nil else lingerMemory = {} end
-end
-
 ------------------------------------------------------------------------------
 -- Test mode: believable fake states so a tracker can be designed without being in combat
 ------------------------------------------------------------------------------
 
-local TEST_UNITS = { "Iron Atronach", "Ogrim Brute", "Dremora Kynval", "Daedroth", "Lurcher", "Skeever" }
-
-local function Cycle(now, period, offset)
-    local phase = (now + offset) % period
-    return now - phase, now - phase + period
-end
-
--- Sample entries for "above heads": over every group member when grouped, else over yourself, so
--- the look can be designed anywhere. Alternates present / missing so both looks are visible.
-local function HeadTestStates(tracker, c, now)
-    local out = {}
-    local tags = Units.GroupTags(true)
-    local groups = #c.groups > 0 and c.groups or { { label = c.missingName, icon = c.icon } }
-    local tr = tracker.trigger
-    for ti, tag in ipairs(tags) do
-        for gi, g in ipairs(groups) do
-            local missing = tr.mode == "missing" or (tr.mode == "always" and (ti + gi) % 3 == 0)
-            local s
-            if missing then
-                s = MissingState("test:" .. tag .. ":" .. gi, g.label, g.icon, Units.NameForTag(tag), false, false)
-            else
-                local period = 10 + gi * 4 + ti
-                local phase = (now + ti * 3 + gi) % period
-                s = {
-                    key = "test:" .. tag .. ":" .. gi, name = g.label, unitName = Units.NameForTag(tag), icon = g.icon,
-                    start = now - phase, expire = now - phase + period, duration = period, stacks = gi == 2 and 2 or 0,
-                    active = true, isTarget = false, isBoss = false, mine = true, order = gi,
-                }
-            end
-            s.unitTag = tag
-            s.preview = true
-            out[#out + 1] = s
-        end
-    end
-    return out
-end
-
-local TestStatesOne
--- A buff / ability-timer trigger with no abilities yet has nothing to show: it adds no sample
--- entries (an extra trigger just added used to bring four fake enemies with it). With nothing
--- listed anywhere, one placeholder entry keeps the window visible while it's being set up.
-local function EmptyTrigger(tr)
-    return (tr.type == "effect" or tr.type == "combat") and #tr.abilityIds == 0 and #tr.names == 0
-end
-
-function T.TestStates(tracker, now)
-    if tracker.display.type == "heads" or tracker.display.type == "onframes" then
-        return WithExtras(tracker, now, function(t, n, out)
-            for _, s in ipairs(TestStatesOne(t, n)) do out[#out + 1] = s end
-            return out
-        end)
-    end
-    local anyFilled = not EmptyTrigger(tracker.trigger)
-    for _, x in ipairs(tracker.extraTriggers or {}) do anyFilled = anyFilled or not EmptyTrigger(x) end
-    local placeholder = false
-    return WithExtras(tracker, now, function(t, n, out)
-        if EmptyTrigger(t.trigger) then
-            if anyFilled or placeholder then return out end
-            placeholder = true
-            local one = TestStatesOne(t, n)[1]
-            if one then out[#out + 1] = one end
-            return out
-        end
-        local first = #out + 1
-        for _, s in ipairs(TestStatesOne(t, n)) do out[#out + 1] = s end
-        -- "One entry: how many have it": the sample is one entry too
-        if t.trigger.type == "effect" and t.trigger.summary and #out >= first then Summarize(t, Compile(t), out, first, n) end
-        return out
-    end)
-end
-
-TestStatesOne = function(tracker, now)
-    local c = Compile(tracker)
-    local tr = tracker.trigger
-    if tr.type == "group" then return DT.Group.SampleStates(tracker, now) end
-    if tr.type == "weave" then return DT.Weave.SampleStates(tracker, now) end
-    if (tracker.display.type == "heads" or tracker.display.type == "onframes") and tr.type == "effect" then
-        return HeadTestStates(tracker, c, now)
-    end
-    if tracker.display.type == "heads" then return HeadTestStates(tracker, c, now) end
-    local out = {}
-    local function Timed(key, name, icon, unit, period, offset, extra)
-        local start, expire = Cycle(now, period, offset)
-        local s = {
-            key = key, name = name, unitName = unit, icon = icon, start = start, expire = expire,
-            duration = period, stacks = 0, active = true, isTarget = false, isBoss = false, mine = true,
-            order = offset, abilityId = tr.abilityIds[1],
-        }
-        if extra then for k, v in pairs(extra) do s[k] = v end end
-        return s
-    end
-    local g1 = c.groups[1]
-    local name = g1 and g1.label or c.missingName
-    local icon = g1 and g1.icon or c.icon
-
-    if tr.type == "stat" then
-        local cap = (tr.stat == "penTarget" or tr.stat == "pen") and 18200 or (tr.stat:find("crit") and 125) or 0
-        local v = cap > 0 and cap * (0.8 + 0.2 * math.abs(math.sin(now / 3))) or 3200
-        -- (the Meter display's caption, accent and number format, as on real entries)
-        local fmt = tr.stat:find("crit") and tr.stat ~= "critResist" and "%d%%" or "%d"
-        return { { key = "stat", name = C.Label(C.STATS, tr.stat), unitName = TEST_UNITS[1], icon = c.icon, start = 0, expire = 0,
-            duration = 0, stacks = 0, active = true, value = v, max = cap > 0 and cap or nil, pct = cap > 0 and v / cap * 100 or 100,
-            text = string.format(fmt, math.floor(v)), fmt = fmt, stat = tr.stat, accent = C.STAT_ACCENTS[tr.stat], vsTarget = true,
-            caption = (tr.label ~= "" and tr.label) or C.STAT_CAPTIONS[tr.stat],
-            detail = "Major Breach 5948, Crusher 2108", order = 1 } }
-    end
-    if tr.type == "gcd" then
-        -- a skill every 1.2 s, every third a 2.5 s channel
-        local cyc = math.floor(now / 1.2)
-        local start = cyc * 1.2
-        local channel = cyc % 3 == 2
-        return { { key = "gcd:test" .. cyc, name = channel and "Radiant Glory" or "Surprise Attack", unitName = "", icon = c.icon,
-            start = start, expire = start + 1.0, duration = 1.0, stacks = 0, active = true, mine = true,
-            gcdKind = channel and "channel" or "skill", zone = tr.gcdPing and 0.08 or nil, order = 1 } }
-    end
-    if tr.type == "tick" then
-        -- a tick every 2 s, the gain shown after each
-        local start = now - (now % 2)
-        return { { key = "tick:" .. tr.powerType, name = C.Label(C.TICK_POWER_TYPES, tr.powerType), unitName = "", icon = c.icon,
-            start = start, expire = start + 2, duration = 2, stacks = 0, active = true, fillUp = true, mine = true,
-            value = 18000, max = 30000, pct = 60, gain = 1450, gainAt = start, regen = 1450, tickRes = tr.powerType, order = 1 } }
-    end
-    if tr.type == "combatState" then
-        local on = math.floor(now / 4) % 2 == 0
-        return { { key = "combatState", name = on and tr.combatOnText or tr.combatOffText, unitName = "", icon = c.icon,
-            start = on and now - (now % 4) or nil, expire = 0, duration = 0, stacks = 0, active = true, inCombat = on, order = 1 } }
-    end
-    if tr.type == "toggle" then
-        -- each listed toggle flips on / off every few seconds
-        for gi, g in ipairs(#c.groups > 0 and c.groups or { { label = name, icon = icon } }) do
-            local on = math.floor((now + gi * 2) / 4) % 2 == 0
-            if (on and tr.mode ~= "missing") or (not on and tr.mode ~= "present") then
-                out[#out + 1] = { key = "test" .. gi, name = g.label, unitName = "", icon = g.icon, start = now, expire = 0,
-                    duration = 0, stacks = 0, active = on, toggle = true, slotted = true, isTarget = false, isBoss = false,
-                    mine = true, order = gi, slot = gi }
-            end
-        end
-        return out
-    end
-    if tr.type == "resource" then
-        local n = (tr.unit == "group") and 4 or (tr.unit == "boss" and 2 or 1)
-        for i = 1, n do
-            local pct = 50 + 45 * math.sin(now / 2 + i)
-            out[#out + 1] = { key = "test" .. i, name = C.Label(C.POWER_TYPES, tr.powerType), unitName = TEST_UNITS[i],
-                icon = c.icon, start = 0, expire = 0, duration = 0, stacks = 0, active = true,
-                value = pct * 300, max = 30000, pct = pct, isTarget = i == 1, isBoss = tr.unit == "boss", order = i }
-            if tr.powerType == "health" and tr.healthVisuals then
-                -- sample: a shield on the first, trauma on the second, can't be healed on the third
-                out[#out].healthVisuals = true
-                out[#out].shield = (i == 1) and 6000 or 0
-                out[#out].trauma = (i == 2 or n == 1) and 4500 or 0
-                out[#out].noHeal = (i == 3)
-            end
-            if tr.calc ~= "none" then
-                local v = DT.Procs.Calc(tr.calc, pct, { scalar = tr.calcScalar, start = tr.calcStart, cap = tr.calcCap, div = tr.calcDiv })
-                out[i].calc = v
-                out[i].calcText = tr.calc == "divide" and DT.Procs.CalcText("divide", v, tr.calcDecimals)
-                    or string.format("%." .. tr.calcDecimals .. "f", v)
-                out[i].text = out[i].calcText
-            end
-        end
-        return out
-    end
-    if tr.type == "combat" then
-        if (tr.cooldown or 0) > 0 then
-            -- walk through active -> cooldown -> ready
-            local cd = math.max(tr.cooldown, tr.duration)
-            local period = cd + 3
-            local t = now % period
-            local start = now - t
-            local fake = { start = start, expire = start + tr.duration, duration = tr.duration, cdEnd = start + cd,
-                name = name, icon = icon, unitName = "", order = 0, stacks = 0, abilityId = tr.abilityIds[1] }
-            out[1] = TimerState("test1", fake, now) or ReadyState("test1", name, icon)
-        else
-            out[1] = Timed("test1", name, icon, "", tr.duration + 2, 0)
-            out[1].duration = tr.duration + 2
-        end
-        return out
-    end
-    if tr.type == "procs" then
-        -- a proc's own tracker: just that proc; otherwise what you have now, or three examples
-        -- (active, on cooldown, ready)
-        local picks = {}
-        if #tr.procOnly > 0 then
-            for _, k in ipairs(tr.procOnly) do picks[#picks + 1] = k end
-        else
-            for _, cand in ipairs(DT.Procs.Candidates(tr)) do picks[#picks + 1] = cand.entry.k end
-            if #picks == 0 then picks = { "Burning Spellweave", "Bahsei's Mania", "Roaring Opportunist", "Way of Martial Knowledge", "Pearls of Ehlnofey" } end
-        end
-        for i, k in ipairs(picks) do
-            local e = DT.Procs.Get(k)
-            if e and e.on == "power" and e.ultSpent then
-                out[#out + 1] = UltState(tr, e, "test" .. i, now)
-                out[#out].order = i
-            elseif e and e.on == "power" then
-                -- the resource drains and refills, so the gauge, the line and the colours can be seen
-                local pct = 50 + 48 * math.sin(now / 3 + i)
-                out[#out + 1] = PowerState(tr, e, "test" .. i, pct, false)
-                out[#out].order = i
-            elseif e then
-                local d = e.d or 5
-                local cd = math.max(e.cd or (d + 6), d)
-                local period = cd + 4
-                local t = (now + i * 5) % period
-                local start = now - t
-                local fake = { start = start, expire = start + d, duration = d, cdEnd = start + cd, order = i, stacks = 0 }
-                out[#out + 1] = TimerState("test" .. i, fake, now, DT.Procs.DisplayName(e), DT.Procs.Icon(e, tr.procIcon == "set"))
-                    or ReadyState("test" .. i, DT.Procs.DisplayName(e), DT.Procs.Icon(e, tr.procIcon == "set"))
-                out[#out].procKey, out[#out].procKind = e.k, e.t
-                if e.gate then
-                    if e.count then out[#out].stacks = 3 end
-                    GateState(out[#out], e, 50 + 45 * math.sin(now / 3 + i), e.gate.power == "primary" and "magicka" or nil)
-                end
-                if e.info then
-                    local left = 12 - (now + i * 5) % 16
-                    out[#out].info = left > 0 and left or nil
-                    out[#out].allies = left > 0 and 4 or 0
-                end
-                if e.slayer then out[#out].info = 8.1 end
-                if e.burst then out[#out].allies = 4 end
-            end
-        end
-        return out
-    end
-
-    if tr.mode == "cycle" then
-        -- each sample unit walks through every listed ability (8 s each) and then "ready" (5 s)
-        local groups = #c.groups > 0 and c.groups or { { label = c.missingName, icon = c.icon } }
-        local n = C.TAGGED_SCOPES[tr.scope] and (tr.scope == "boss" and 2 or 1) or 4
-        local period = #groups * 8 + 5
-        for i = 1, n do
-            local t = (now + i * 6) % period
-            local gi = math.floor(t / 8) + 1
-            local key = "test:cycle:" .. i
-            if gi <= #groups then
-                local start = now - (t - (gi - 1) * 8)
-                out[#out + 1] = { key = key, name = groups[gi].label, unitName = TEST_UNITS[i], icon = groups[gi].icon,
-                    start = start, expire = start + 8, duration = 8, stacks = 0, active = true, isTarget = i == 1,
-                    isBoss = false, mine = false, order = i, phase = gi }
-            else
-                local s = MissingState(key, DT.L("<<1>> ready", groups[1].label), groups[1].icon, TEST_UNITS[i], i == 1, false)
-                s.phase, s.ready, s.order = 0, true, i
-                out[#out + 1] = s
-            end
-        end
-        return out
-    end
-
-    if tr.perAbility or tr.mode ~= "present" then
-        local groups = #c.groups > 0 and c.groups or { { label = c.missingName, icon = c.icon } }
-        for gi, g in ipairs(groups) do
-            local present = (tr.mode == "present") or (tr.mode == "always" and gi % 3 ~= 0)
-            if present then
-                out[#out + 1] = Timed("test" .. gi, g.label, g.icon, "Iron Atronach", 12 + gi * 3, gi * 4,
-                    { stacks = gi == 2 and 3 or 0, isBoss = true })
-            else
-                out[#out + 1] = MissingState("test" .. gi, g.label, g.icon, "Iron Atronach", false, true)
-            end
-        end
-        return out
-    end
-
-    local count = C.TAGGED_SCOPES[tr.scope] and (tr.scope == "group" and 4 or 1) or 4
-    for i = 1, count do
-        out[#out + 1] = Timed("test" .. i, name, icon, tr.scope == "player" and GetUnitName("player") or TEST_UNITS[i],
-            15 + i * 2, i * 5, { isTarget = i == 2, stacks = (i == 3) and 2 or 0 })
-    end
-    return out
-end
+-- for the sample entries (Core/TriggerSamples.lua)
+T.Parts = { GateState = GateState, MissingState = MissingState, ReadyState = ReadyState, WithExtras = WithExtras }

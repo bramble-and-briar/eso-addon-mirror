@@ -50,6 +50,7 @@ local function SetRecruit(on)
     local recruit = Module("recruit")
     recruit.sv.enabled = on
     if not on then recruit:StopTour() end
+    recruit:Listen()
 end
 
 -- The Crier has its own settings page; it is paused while the standalone Fury's Guild Crier is on.
@@ -80,7 +81,7 @@ local FEATURES = {
     },
     {
         id = "log", name = "History log", reload = true, tab = "log",
-        text = "Keeps a searchable record of bank items, bank gold and roster changes in all your guilds, with export.",
+        text = "Keeps a searchable record of bank items, bank gold and roster changes in your ticked guilds, with export.",
         tip = "Bank alerts and Bank hoppers use this log when you click Rescan, so it is worth turning on with them.\nHow long events are kept is in the settings.",
         get = function() return Module("log").sv.enabled end,
         set = function(on) Module("log").sv.enabled = on end,
@@ -107,7 +108,7 @@ local FEATURES = {
         text = "Alerts you when a guild bank is nearly full.",
         tip = "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.\nHow full counts as nearly full (90% to start) is set for each guild on the Guild rules page.",
         get = function() return Module("capacity").sv.enabled end,
-        set = function(on) Module("capacity").sv.enabled = on end,
+        set = function(on) Module("capacity").sv.enabled = on; Module("capacity"):Listen() end,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
@@ -156,6 +157,26 @@ local FEATURES = {
         tip = "Always on. Open it from the Crier tab, with /crier or with a keybind.",
         settings = OpenCrierSettings,
     },
+}
+
+-- 1.34.34-35: step 4 of the page, how to set up LibHistoire (sirinsidiator's guild history library),
+-- following Baertram's advice: download only the guilds and categories your addons read.
+-- { name, line on the page, hover tip }
+local LIBHISTOIRE_STEPS = {
+    { "1. Open it", "Open the game's Guild window (G) and its History. LibHistoire's status window opens beside it.",
+      "LibHistoire's window lists your guilds at the top and the history categories of the selected guild below." },
+    { "2. Request Mode", "In LibHistoire's window click a guild, then the gear icon at the right end of a category's row, then Request Mode.",
+      "Request Mode has three choices. Automatic: it downloads while an addon reads that category. Force off: it never downloads. Force on: it always downloads, even with no addon reading it (not needed for this Toolset)." },
+    { "3. Keep", "Roster, Bank Items, Bank Gold and Trader: Automatic, in the guilds you look after (step 1).",
+      "The Toolset reads these four: Members and Inactive, join dates, welcomes, hoppers and anniversaries (Roster), bank alerts and the History log (Bank Items and Bank Gold), the raffle (Bank Gold), and the Trader and Member sales tabs (Trader)." },
+    { "4. Cut", "Unlocks, Customization and Alliance War: Force off.",
+      "The Toolset only reads these when you pick that category on the History tab (the All list leaves them out). With Force off, those views show what LibHistoire has already saved." },
+    { "5. Other guilds", "Every category in guilds you don't look after: Force off, unless another addon of yours needs it.",
+      "For example, an addon that tracks prices may read trader sales from your trading guilds: keep Trader on Automatic there. The Toolset reads no history in a guild you haven't ticked in step 1, so it never asks LibHistoire for those." },
+    { "6. Each account", "LibHistoire saves these choices for each account. Do it once on every account you play.",
+      "An account where no addon reads a guild's history downloads nothing for it anyway." },
+    { "7. Catching up", "A category on Force off gets no new history. Set it back to Automatic when you want it again; it then catches up by itself.",
+      "A crossed-out eye next to a category's name in LibHistoire's window means Force off. Automatic categories catch up by themselves after time away; after a long break it can take a while, and LibHistoire's window shows how far along it is.\nEach server request can take minutes, so everything you cut leaves more time for the history you use." },
 }
 
 -- 1.31.0 (Albert): the report window's settings gear opens the settings of the tab you're on.
@@ -247,7 +268,7 @@ function Setup:GuildRow(guildId)
         cells = {
             state,
             U.GuildName(guildId),
-            "|cB4B0D8" .. (on and "You get alerts from this guild." or "No alerts from this guild. Its members and history still show.") .. "|r",
+            "|cB4B0D8" .. (on and "You get alerts from this guild." or "No alerts from this guild, and its history is not read.") .. "|r",
         },
         tooltip = U.GuildName(guildId) .. "\nClick to turn alerts from this guild " .. (on and "off" or "on") .. "."
             .. (self:GuildWaits(guildId) and ("\n" .. WAIT .. "Its Rules section on the Guild rules settings page " .. (on and "appears" or "goes away") .. " after a reload.|r") or ""),
@@ -300,10 +321,17 @@ function Setup:TabRows()
     rows[#rows + 1] = Heading("Step 2: features", "Click the ones you want. Hover a row for more, right-click it for its tab and its settings.")
     for _, feature in ipairs(FEATURES) do rows[#rows + 1] = self:FeatureRow(feature) end
     rows[#rows + 1] = Heading("Step 3: reload", "If anything says \"after reload\", click Reload to apply below. Then each guild's limits are on the Guild rules page.")
+    -- 1.34.34-35: how to set up LibHistoire so the history the Toolset needs comes in fast (Baertram's advice).
+    rows[#rows + 1] = Heading("Step 4: LibHistoire", "Recommended: let LibHistoire download only the history you use, so that history stays up to date faster.")
+    for _, step in ipairs(LIBHISTOIRE_STEPS) do
+        rows[#rows + 1] = { cells = { "", step[1], "|cB4B0D8" .. step[2] .. "|r" }, tooltip = step[1] .. "\n" .. step[3] }
+    end
     -- 1.34.14: credit for the addons a feature's idea came from.
-    rows[#rows + 1] = Heading("Thanks", "Features built from another addon's idea. The code is my own.")
+    rows[#rows + 1] = Heading("Thanks", "Ideas and advice from others. The code is my own.")
     rows[#rows + 1] = { cells = { "", "AutoRecruit", "|cB4B0D8The zone tour (Recruit tab) is built from the idea of AutoRecruit by peniku8 and SirNightstorm.|r" },
         tooltip = "AutoRecruit by peniku8 and SirNightstorm gave me the idea for the zone tour. Thank you!" }
+    rows[#rows + 1] = { cells = { "", "Baertram", "|cB4B0D8The LibHistoire setup in step 4 is Baertram's advice. LibHistoire itself is by sirinsidiator.|r" },
+        tooltip = "Baertram showed me how to set up LibHistoire so it only downloads what your addons need. Thank you!" }
     -- 1.31.2: the other Fury addons, the same lines as in every Fury addon (Theme.lua).
     rows[#rows + 1] = Heading(GT.Theme.MORE_TITLE, GT.Theme.MORE_FOOT .. " Click one for its ESOUI page.")
     for _, entry in ipairs(GT.Theme.More()) do
@@ -358,6 +386,7 @@ function Setup:RegisterTab()
         hidden = true,       -- its button is in the title row (UI/ReportWindow.lua)
         noExport = true,
         noMenuHint = true,   -- the top line says it in its own words
+        wrapRows = true,     -- 1.34.43: long lines wrap onto more lines instead of ending in "..."
         title = "Start here",
         tip = "Setup in one place: pick your guilds and turn features on or off. Everything starts turned off.",
         columns = {

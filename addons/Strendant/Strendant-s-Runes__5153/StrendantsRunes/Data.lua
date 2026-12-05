@@ -63,6 +63,7 @@ R.TYPE_DEFAULT = {
     -- this is only its look in the setup's ring diagram
     block    = { color = { 0.30, 1.00, 0.40 }, bg = "sq_neg", symbol = "z6" },
 }
+R.questUsers = {}           -- add-ons that asked for the quest targets (API.UseQuestTargets)
 R.RESOURCE = { stamina = true, magicka = true, health = true }
 -- where an ultimate rune reads from: the bar you are on, a given bar, or your companion's ultimate
 R.ULT_SOURCES = { { "active", "Active bar" }, { "front", "Front bar" }, { "back", "Back bar" }, { "companion", "Companion" } }
@@ -74,7 +75,7 @@ R.WW_WARN = 100                 -- werewolf: blink while the ultimate is below t
 ---------------------------------------------------------------------------
 -- Effect rings: a ring whose content is "buffs", "debuffs" or "status" fills itself with the
 -- whitelisted effects that are on you. Buffs and debuffs: the game's Major / Minor effects
--- (read by name: "Major Breach" -> family resolve, debuff, major; English client only).
+-- (told by the game's buff type of the ability: R.ParseEffect).
 -- A family = a buff and its debuff counterpart with the same stat, one symbol for both.
 -- The order here is the order in the ring (stable: a refreshed effect keeps its place).
 ---------------------------------------------------------------------------
@@ -109,29 +110,27 @@ R.EFFECT_DEFAULT_SHOW = {
     debuff = true,
 }
 
--- status effects on you; "minors" = the minor debuff a status brings along: while the status is
+-- status effects on you; "minors" = the families of the minor debuffs a status brings along (Chilled:
+-- Minor Maim and Minor Brittle): while the status is
 -- on you, that minor is left out of the debuff ring (one rune, not two)
 R.STATUSES = {
     { key = "burning",      label = "Burning",      names = { "burning" },                    symbol = "g1" },
-    { key = "chilled",      label = "Chilled",      names = { "chilled", "chill" },           symbol = "e2", minors = { "maim", "brittle" } },
-    { key = "concussed",    label = "Concussed",    names = { "concussed", "concussion" },    symbol = "k2", minors = { "vulnerability" } },
-    { key = "diseased",     label = "Diseased",     names = { "diseased" },                   symbol = "b1", minors = { "defile" } },
+    { key = "chilled",      label = "Chilled",      names = { "chilled", "chill" },           symbol = "e2", minors = { "berserk", "brittle" } },
+    { key = "concussed",    label = "Concussed",    names = { "concussed", "concussion" },    symbol = "k2", minors = { "protection" } },
+    { key = "diseased",     label = "Diseased",     names = { "diseased" },                   symbol = "b1", minors = { "vitality" } },
     { key = "hemorrhaging", label = "Hemorrhaging", names = { "hemorrhaging" },               symbol = "z2" },
     { key = "overcharged",  label = "Overcharged",  names = { "overcharged" },                symbol = "k4", minors = { "magickasteal" } },
     { key = "poisoned",     label = "Poisoned",     names = { "poisoned" },                   symbol = "b2" },
-    { key = "sundered",     label = "Sundered",     names = { "sundered" },                   symbol = "e1", minors = { "breach" } },
+    { key = "sundered",     label = "Sundered",     names = { "sundered" },                   symbol = "e1", minors = { "resolve" } },
 }
 R.EFFECT_KINDS = { { "buffs", "Buffs (Major / Minor)" }, { "debuffs", "Debuffs (Major / Minor)" }, { "status", "Status effects" } }
 R.EFFECT_COLOR = { buff = { 1, 1, 1 }, debuff = { 1, 0.55, 0.55 }, status = { 1, 0.72, 0.35 } }
 
 -- lookups built from the lists above
-R.EFFECT_BY_BASE = {}           -- "breach" -> { fam = family, kind = "debuff" }
 R.FAMILY = {}                   -- key -> family
 for i, f in ipairs(R.EFFECT_FAMILIES) do
     f.order = i
     R.FAMILY[f.key] = f
-    for _, n in ipairs(f.buff or {}) do R.EFFECT_BY_BASE[n:lower()] = { fam = f, kind = "buff" } end
-    for _, n in ipairs(f.debuff or {}) do R.EFFECT_BY_BASE[n:lower()] = { fam = f, kind = "debuff" } end
 end
 R.STATUS_BY_NAME = {}
 for i, s in ipairs(R.STATUSES) do
@@ -178,28 +177,75 @@ function R.EffectSymbol(key)
     return f and f.symbol
 end
 
+-- Major / Minor effects are told by the game's buff type of the ability (GetAbilityBuffType: the
+-- same in every client language, and new sources of a buff are known without any list of ids):
+-- buff type -> family, kind, tier (2 major, 1 minor)
+local BUFF_TYPES = {
+    [BUFF_TYPE_MAJOR_BERSERK] = { "berserk", "buff", 2 },        [BUFF_TYPE_MINOR_BERSERK] = { "berserk", "buff", 1 },
+    [BUFF_TYPE_MAJOR_MAIM] = { "berserk", "debuff", 2 },         [BUFF_TYPE_MINOR_MAIM] = { "berserk", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_PROTECTION] = { "protection", "buff", 2 },  [BUFF_TYPE_MINOR_PROTECTION] = { "protection", "buff", 1 },
+    [BUFF_TYPE_MAJOR_VULNERABILITY] = { "protection", "debuff", 2 }, [BUFF_TYPE_MINOR_VULNERABILITY] = { "protection", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_BRUTALITY] = { "brutality", "buff", 2 },    [BUFF_TYPE_MINOR_BRUTALITY] = { "brutality", "buff", 1 },
+    [BUFF_TYPE_MAJOR_SORCERY_DEPRECATED] = { "brutality", "buff", 2 }, [BUFF_TYPE_MINOR_SORCERY_DEPRECATED] = { "brutality", "buff", 1 },
+    [BUFF_TYPE_MAJOR_SAVAGERY] = { "savagery", "buff", 2 },      [BUFF_TYPE_MINOR_SAVAGERY] = { "savagery", "buff", 1 },
+    [BUFF_TYPE_MAJOR_PROPHECY_DEPRECATED] = { "savagery", "buff", 2 }, [BUFF_TYPE_MINOR_PROPHECY_DEPRECATED] = { "savagery", "buff", 1 },
+    [BUFF_TYPE_MINOR_UNCERTAINTY] = { "savagery", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_FORCE] = { "force", "buff", 2 },            [BUFF_TYPE_MINOR_FORCE] = { "force", "buff", 1 },
+    [BUFF_TYPE_MINOR_ENERVATION] = { "force", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_RESOLVE] = { "resolve", "buff", 2 },        [BUFF_TYPE_MINOR_RESOLVE] = { "resolve", "buff", 1 },
+    [BUFF_TYPE_MAJOR_BREACH] = { "resolve", "debuff", 2 },       [BUFF_TYPE_MINOR_BREACH] = { "resolve", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_VITALITY] = { "vitality", "buff", 2 },      [BUFF_TYPE_MINOR_VITALITY] = { "vitality", "buff", 1 },
+    [BUFF_TYPE_MAJOR_DEFILE] = { "vitality", "debuff", 2 },      [BUFF_TYPE_MINOR_DEFILE] = { "vitality", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_COURAGE] = { "courage", "buff", 2 },        [BUFF_TYPE_MINOR_COURAGE] = { "courage", "buff", 1 },
+    [BUFF_TYPE_MAJOR_COWARDICE] = { "courage", "debuff", 2 },    [BUFF_TYPE_MINOR_COWARDICE] = { "courage", "debuff", 1 },
+    [BUFF_TYPE_MINOR_TOUGHNESS] = { "toughness", "buff", 1 },
+    [BUFF_TYPE_MAJOR_MANGLE] = { "toughness", "debuff", 2 },     [BUFF_TYPE_MINOR_MANGLE] = { "toughness", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_EXPEDITION] = { "expedition", "buff", 2 },  [BUFF_TYPE_MINOR_EXPEDITION] = { "expedition", "buff", 1 },
+    [BUFF_TYPE_MAJOR_HEROISM] = { "heroism", "buff", 2 },        [BUFF_TYPE_MINOR_HEROISM] = { "heroism", "buff", 1 },
+    [BUFF_TYPE_MAJOR_TIMIDITY] = { "heroism", "debuff", 2 },     [BUFF_TYPE_MINOR_TIMIDITY] = { "heroism", "debuff", 1 },
+    [BUFF_TYPE_MAJOR_SLAYER] = { "slayer", "buff", 2 },          [BUFF_TYPE_MINOR_SLAYER] = { "slayer", "buff", 1 },
+    [BUFF_TYPE_MAJOR_AEGIS] = { "aegis", "buff", 2 },            [BUFF_TYPE_MINOR_AEGIS] = { "aegis", "buff", 1 },
+    [BUFF_TYPE_MAJOR_EVASION] = { "evasion", "buff", 2 },        [BUFF_TYPE_MINOR_EVASION] = { "evasion", "buff", 1 },
+    [BUFF_TYPE_MAJOR_MENDING] = { "mending", "buff", 2 },        [BUFF_TYPE_MINOR_MENDING] = { "mending", "buff", 1 },
+    [BUFF_TYPE_MAJOR_ENDURANCE] = { "endurance", "buff", 2 },    [BUFF_TYPE_MINOR_ENDURANCE] = { "endurance", "buff", 1 },
+    [BUFF_TYPE_MAJOR_INTELLECT] = { "intellect", "buff", 2 },    [BUFF_TYPE_MINOR_INTELLECT] = { "intellect", "buff", 1 },
+    [BUFF_TYPE_MAJOR_FORTITUDE] = { "fortitude", "buff", 2 },    [BUFF_TYPE_MINOR_FORTITUDE] = { "fortitude", "buff", 1 },
+    [BUFF_TYPE_GALLOP] = { "gallop", "buff", 2 },
+    [BUFF_TYPE_MAJOR_BRITTLE] = { "brittle", "debuff", 2 },      [BUFF_TYPE_MINOR_BRITTLE] = { "brittle", "debuff", 1 },
+    [BUFF_TYPE_MINOR_LIFESTEAL] = { "lifesteal", "debuff", 1 },
+    [BUFF_TYPE_MINOR_MAGICKASTEAL] = { "magickasteal", "debuff", 1 },
+}
+
 -- what a game effect is: kind ("buff" / "debuff" / "status"), tier (2 major, 1 minor, 0 status),
--- the family or status, the whitelist key; nil for anything else. Memoised by name.
-local parsed = {}
-function R.ParseEffect(name)
-    local lname = tostring(name or ""):lower()
-    local p = parsed[lname]
-    if p ~= nil then return p or nil end
-    local tier, base
-    if lname:sub(1, 6) == "major " then tier, base = 2, lname:sub(7)
-    elseif lname:sub(1, 6) == "minor " then tier, base = 1, lname:sub(7) end
-    if tier then
-        local e = R.EFFECT_BY_BASE[base]
-        if e then
-            p = { kind = e.kind, tier = tier, fam = e.fam, base = base, key = e.kind .. ":" .. e.fam.key,
-                  order = e.fam.order, symKey = e.fam.key }
-        end
-    else
+-- the family or status, the whitelist key; nil for anything else. Major / Minor by the ability's
+-- buff type (any language); status effects still by their English name (English client only).
+-- Memoised by ability id and by name.
+local byId, byName = {}, {}
+local function ByName(name)
+    local lname = zo_strlower(name or "")
+    local p = byName[lname]
+    if p == nil then
         local s = R.STATUS_BY_NAME[lname]
-        if s then p = { kind = "status", tier = 0, status = s, key = "status:" .. s.key, order = s.order, symKey = "status:" .. s.key } end
+        p = s and { kind = "status", tier = 0, status = s, key = "status:" .. s.key, order = s.order, symKey = "status:" .. s.key } or false
+        byName[lname] = p
     end
-    parsed[lname] = p or false
     return p
+end
+function R.ParseEffect(abilityId, name)
+    -- (the game can list an effect without an ability id - seen on targets: then only its name)
+    if not abilityId then return ByName(name) or nil end
+    local p = byId[abilityId]
+    if p ~= nil then return p or nil end
+    local bt = BUFF_TYPES[GetAbilityBuffType(abilityId, "player")]
+    if bt then
+        local f = R.FAMILY[bt[1]]
+        p = { kind = bt[2], tier = bt[3], fam = f, key = bt[2] .. ":" .. f.key, order = f.order, symKey = f.key }
+        byId[abilityId] = p
+        return p
+    end
+    p = ByName(name)
+    byId[abilityId] = p
+    return p or nil
 end
 
 -- color palette, shared by all characters (stored account-wide)

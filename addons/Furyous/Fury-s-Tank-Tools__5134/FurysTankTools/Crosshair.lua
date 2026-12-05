@@ -43,7 +43,7 @@ local function TargetTaunt(unit)
     for index = 1, GetNumBuffs(unit) do
         local buffName, _, _, _, _, _, _, _, abilityType, _, abilityId = GetUnitBuffInfo(unit, index)
         if abilityType == ABILITY_TYPE_SETTARGET or TAUNT_IDS[abilityId]
-            or zo_strformat(SI_ABILITY_NAME, buffName) == TAUNT_NAME then
+            or TT.AbilityName(buffName) == TAUNT_NAME then   -- 1.0.17: the name is cleaned once and remembered
             taunted = true
         end
         if IMMUNE_IDS[abilityId] then immune = true end
@@ -80,10 +80,23 @@ end
 
 -- True when fights are tracked right now (for the tank page or the Battle Box): one of them is on
 -- and, with "Only track fights when my role is Tank" on, your role is Tank.
+-- 1.0.17: this is asked on every hit and heal, so the answer is kept for half a second instead
+-- of asking the game for your role and the zone each time. A changed setting asks again at once
+-- (TT.FightTrackingChanged).
+local TRACK_KEEP = 500
+local trackAt, trackIs = nil, false
 function TT.FightTracking()
+    local now = GetFrameTimeMilliseconds()
+    if trackAt and now - trackAt >= 0 and now - trackAt < TRACK_KEEP then return trackIs end
     local sv = TT.SV()
-    return (sv.fightOn or sv.miniOn) and (not sv.fightTankOnly or TT.IsTankRole())
+    trackIs = (sv.fightOn or sv.miniOn) and (not sv.fightTankOnly or TT.IsTankRole())
         and not (sv.fightOffPvP and TT.InPvP())
+    trackAt = now
+    return trackIs
+end
+
+function TT.FightTrackingChanged()
+    trackAt = nil
 end
 
 local function RoleAllows()
@@ -114,7 +127,7 @@ local function WatchTick()
     local sv = TT.SV()
     line = line .. string.format(" | you in combat %s, warning switch %s, role ok %s, icon drawn %s",
         tostring(IsUnitInCombat("player")), tostring(sv.crossOn), tostring(RoleAllows()),
-        tostring(not icon:IsHidden() and not win:IsHidden()))
+        tostring(icon ~= nil and not icon:IsHidden() and not win:IsHidden()))
     if line == watchLast then return end
     watchLast = line
     TT.Msg(line)
@@ -164,8 +177,15 @@ local function StopLoop()
 end
 
 -- Applies the saved look and place, and starts or stops the watching.
+local Build
+
 function TT.RefreshCrosshair()
     local sv = TT.SV()
+    -- 1.0.27: nothing is made until the warning is turned on (or the boxes are unlocked to move)
+    if not win then
+        if not (sv.crossOn or sv.moving) then return end
+        Build()
+    end
     local file = ShapeFile(sv.crossShape)
     if file then icon:SetTexture(file) else icon:SetTexture("") end
     icon:SetColor(unpack(sv.crossColor))
@@ -191,7 +211,8 @@ local function OnMoveStop()
     sv.crossX, sv.crossY = zo_round(x - cx), zo_round(y - cy)
 end
 
-function TT.InitCrosshair()
+-- Made the first time the warning is turned on or the boxes are unlocked (1.0.27; before, at load).
+Build = function()
     win = WINDOW_MANAGER:CreateTopLevelWindow("FurysTankTools_Crosshair")
     win:SetClampedToScreen(true)
     win:SetHandler("OnMoveStop", OnMoveStop)
@@ -203,6 +224,8 @@ function TT.InitCrosshair()
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
+end
 
+function TT.InitCrosshair()
     TT.RefreshCrosshair()
 end

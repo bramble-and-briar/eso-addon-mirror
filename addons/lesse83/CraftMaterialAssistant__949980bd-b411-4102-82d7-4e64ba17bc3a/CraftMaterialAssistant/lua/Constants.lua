@@ -97,6 +97,7 @@ CMA.savedVarsDefaults = {
     actionKnownTraitItems = "Sell",
     initialDelayInMs = 3000,
     autoSellJunk = true,
+    neverVendorGold = true,
     activateCustomRules = false,
     serializedCustomItemRules = "{}",
     handleCompanionGear = false,
@@ -135,6 +136,9 @@ CMA.savedVarsDefaults = {
     markAsTrashIfNotBanked = true
 }
 
+-- item types that can be vendored even if gold
+CMA.vendorableGoldItemTypes = { ITEMTYPE_CRAFTED_ABILITY_SCRIPT }
+
 -- indexed map (by itemId) used to store the items and stack size of items in the bank to be able to directly access them
 -- due to potentially having multiple items with the same id, we store the data in comma delimited strings
 -- [1]: count of slots found, [2] slotIndexes (comma separated)
@@ -160,6 +164,8 @@ CMA.junkedIds = {}
 
 -- the item evaluation of the banking routine filtered those items to be moved to the bank
 CMA.itemsToMove = {}
+
+CMA.isCurrentlyProcessing = false
 
 -- used as locking mechanism. being true during indicates an active move process and blocks other overlapping moves
 CMA.processingMove = false

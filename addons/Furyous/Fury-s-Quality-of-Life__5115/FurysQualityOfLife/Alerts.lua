@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - alerts
--- The shared alert: a sound and a short line of big text over a violet wash across the screen.
+-- The shared alert: a sound and a short line of big text over a soft violet wash across the screen.
 -- Used by the fishing bite alert and the queue alert, plus the queue alert and auto-accept themselves.
 
 local QOL = FurysQualityOfLife
@@ -14,35 +14,13 @@ QOL.ALERT_SOUNDS = {
     { "NONE", "No sound" },
 }
 
-local flash, flashLabel
-local flashUntil = 0   -- a later alert keeps the flash up past an earlier one's end
-
-local function HideFlash()
-    if GetGameTimeMilliseconds() >= flashUntil then flash:SetHidden(true) end
-end
-
 -- Plays the sound (a key from ALERT_SOUNDS) and shows the text for `ms` milliseconds.
-function QOL.Alert(text, soundKey, ms)
-    local T = QOL.Theme
-    if not flash then
-        flash = WINDOW_MANAGER:CreateTopLevelWindow("FurysQualityOfLife_Flash")
-        flash:SetAnchorFill(GuiRoot)
-        flash:SetMouseEnabled(false)
-        flash:SetDrawTier(DT_HIGH)
-        local wash = T.Rect("FurysQualityOfLife_FlashWash", flash, T.VIOLET, DL_BACKGROUND, 1)
-        wash:SetAnchorFill(flash)
-        wash:SetAlpha(0.22)
-        flashLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_FlashLabel", flash, CT_LABEL)
-        flashLabel:SetFont("$(ANTIQUE_FONT)|48|outline")
-        flashLabel:SetAnchor(CENTER, flash, CENTER, 0, -160)
-        T.Paint(flashLabel, T.TEXT)
-    end
+-- 1.0.19: drawn by the shared file (Theme.lua, T.Alert), so it looks the same in every Fury
+-- addon. level colors the short line under the text: "info" (violet, the default), "good",
+-- "warn" or "bad".
+function QOL.Alert(text, soundKey, ms, level)
     if soundKey ~= "NONE" then PlaySound(SOUNDS[soundKey]) end
-    flashLabel:SetText(text)
-    flash:SetHidden(false)
-    ms = ms or 900
-    flashUntil = GetGameTimeMilliseconds() + ms
-    zo_callLater(HideFlash, ms + 20)
+    QOL.Theme.Alert(text, level, ms)
 end
 
 ------------------------------------------------------------------------------

@@ -18,7 +18,7 @@
     "WhatDropsHere"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5030/",
-  "fingerprint": "316c82c7fc4559f0e07f43929c19afed65c17344750272cba630bf41b6e69200",
+  "fingerprint": "2d8d05051c58d5a765dd3e7beefd6c52974fa7c6ffa6efb99c5bf31562f0af7b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18347.png",
     "https://cdn-eso.mmoui.com/preview/pvw18348.png"
@@ -29,11 +29,11 @@
   "source_id": "5030",
   "source_url": "https://www.esoui.com/downloads/info5030-WhatDropsHere.html",
   "stats": {
-    "downloads": 108,
+    "downloads": 150,
     "favorites": 1,
-    "monthly_downloads": 105
+    "monthly_downloads": 146
   },
   "title": "WhatDropsHere?",
-  "updated_at": 1795347416000,
-  "version": "0.4.0"
+  "updated_at": 1796422905000,
+  "version": "0.5.0"
 }

@@ -82,6 +82,10 @@ end
 function FastReset.Shared.PortToUltiHouse(automatic)
     if automatic==true then
         local current,needed=FastReset.util.getUltimateTarget()
+        if not needed then
+            FastReset.debug('Hausreise wartet: Ulti-Werte noch nicht verfuegbar.')
+            return false
+        end
         if needed and current>=needed then
             FastReset.debug('Hausreise uebersprungen: Ulti '..tostring(current)..' / '..tostring(needed)..'.')
             return false
@@ -192,6 +196,7 @@ local function prepareForUlti()
             d('[FastReset] Ulti-Haus nicht erreicht. Bitte selbst zum Haus reisen; Rueckreise wartet weiter auf deine Ulti.')
             return
         end
+        if not needed then return end
         local dead=(IsUnitDeadOrReincarnating and IsUnitDeadOrReincarnating('player'))
             or (IsUnitDead and IsUnitDead('player'))
         if not attempted and now>=requestAt and not dead and not IsUnitInCombat('player') then
@@ -249,6 +254,7 @@ end
 local function onTrialStart(_, trialName, _)
     -- A group-wide notification must not reset a member still outside/refilling.
     if not IsPlayerInRaid() and not IsUnitInDungeon('player') then return end
+    if FastReset.ExitRoute.IsBusy() or FastReset.ResetQueue.IsBusy() or FastReset.Shared.needUltiPreperation then return end
     local leaderReturned=IsUnitGroupLeader('player') and FastReset.ResetQueue.ready
         and (FastReset.Share.INNEWTRIAL.VALUE==1 or FastReset.Leader.returnZone==GetZoneId(GetUnitZoneIndex('player')))
     FastReset.Shared.DisableAllListeners()

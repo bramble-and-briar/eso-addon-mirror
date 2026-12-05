@@ -10,14 +10,14 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="ZoFontWinH2" color="ECEAF8">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8">
                     <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
                     <OnClicked>FurysCharacterTracker.TextWindow:Hide()</OnClicked>
                 </Button>
-                <Label name="$(parent)Hint" font="ZoFontGameSmall" color="B4B0D8" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
                     <Dimensions x="780" y="20" />
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="58" />
                 </Label>
@@ -25,7 +25,7 @@
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Hint" relativePoint="BOTTOMLEFT" offsetY="8" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-18" offsetY="-56" />
                     <Controls>
-                        <EditBox name="$(parent)Box" inherits="ZO_DefaultEditMultiLineForBackdrop" />
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditMultiLineForBackdrop" />
                     </Controls>
                 </Backdrop>
                 <Control name="$(parent)Buttons">

@@ -17,6 +17,42 @@ function PDI.WipeAll()
     PDI.UI:RefreshIfVisible()
 end
 
+-- Other @accounts in this PC's saved file (someone else played LPI here): their data is uploaded with yours
+local function svAccounts()
+    local out, me = {}, GetDisplayName()
+    for profile, accts in pairs(type(PVPDataInsight_SV) == "table" and PVPDataInsight_SV or {}) do
+        if type(accts) == "table" then
+            for acct, data in pairs(accts) do
+                if type(acct) == "string" and acct:sub(1, 1) == "@" and acct ~= me and type(data) == "table" then
+                    out[#out + 1] = { profile = profile, acct = acct }
+                end
+            end
+        end
+    end
+    return out
+end
+
+function PDI.OtherAccountsOnPC()
+    local names = {}
+    for _, e in ipairs(svAccounts()) do names[#names + 1] = e.acct end
+    table.sort(names)
+    return names
+end
+
+-- Deletes the other accounts' sections from the saved file (written at the next /reloadui or logout).
+-- What was already uploaded stays on esopvp.com: the server never deletes data that is missing from an upload.
+function PDI.RemoveOtherAccounts()
+    local list = svAccounts()
+    if #list == 0 then PDI.Msg("No other accounts' data on this PC."); return end
+    local names = {}
+    for _, e in ipairs(list) do
+        PVPDataInsight_SV[e.profile][e.acct] = nil
+        names[#names + 1] = e.acct
+    end
+    PDI.Msg("Removed from this PC: " .. table.concat(names, ", ") ..
+        ". Saved at your next /reloadui or logout. Their uploaded data stays on esopvp.com.")
+end
+
 local function Slash(arg)
     local raw = zo_strtrim(arg or "")
     local cmd, rawRest = raw:match("^(%S*)%s*(.-)$")
@@ -125,6 +161,10 @@ local function Slash(arg)
         PDI.Msg("Encounter log path: |cFFFFFF" .. PDI.LogAssist:LogPath() .. "|r")
     elseif cmd == "foodcheck" then
         PDI.Quests:FoodCheck(true)
+    elseif cmd == "execute" then
+        PDI.Execute:Diagnose()
+    elseif cmd == "procs" then
+        PDI.Procs:Slash(rest)
     elseif cmd == "status" then
         PDI.Msg(string.format("v%s | in PvP area: %s | tracking: %s | notify: %s | pvp-only: %s",
             PDI.version, onOff(PDI.InPvPArea()), onOff(PDI.ShouldTrack()),
@@ -155,7 +195,7 @@ local function Slash(arg)
     else
         PDI.Msg("Commands: /lpi (toggle window), /lpi settings, /lpi status, /lpi notify [on|off], " ..
             "/lpi pvponly [on|off], /lpi capture [seconds|off], /lpi autolog [auto|ask|never], " ..
-            "/lpi popup [on|off], /lpi import, /lpi deletelog, /lpi importcheck, /lpi skillreset, /lpi buffhours [1-168], /lpi groupscope pvp|pve|both, /lpi killdays [1-60], /lpi logpath [path|default], /lpi reset (session), /lpi wipe, /lpi clearlocal, /lpi resetall, /lpi minelog [n], /lpi recap, /lpi link (selected build into chat), /lpi foodcheck")
+            "/lpi popup [on|off], /lpi import, /lpi deletelog, /lpi importcheck, /lpi skillreset, /lpi buffhours [1-168], /lpi groupscope pvp|pve|both, /lpi killdays [1-60], /lpi logpath [path|default], /lpi reset (session), /lpi wipe, /lpi clearlocal, /lpi resetall, /lpi minelog [n], /lpi recap, /lpi link (selected build into chat), /lpi foodcheck, /lpi procs [learn]")
         PDI.Msg("PvP tools: /lpi fps (status), /lpi pvp <fps>, /lpi pve <fps>, /lpi zonelimits, /lpi bg, /lpi perf, /lpi perfview <0.4-2.0>, /lpi perfrestore, " ..
             "/lpi autoaccept, /lpi notifyblock, /lpi notifyultimate, /lpi critdelay, /lpi critaoe, /lpi breakfree, /lpi blocking, /lpi leadermarker, /lpi quickslots, /lpi debug")
     end
@@ -187,6 +227,7 @@ local function OnLoaded(_, addonName)
     EM:UnregisterForEvent(PDI.name, EVENT_ADD_ON_LOADED)
 
     PDI.sv = ZO_SavedVars:NewAccountWide("PVPDataInsight_SV", 1, nil, PDI.defaults)
+    PDI.SwitchServerData()             -- NA and EU data never mix: load this megaserver's
     -- the addon was renamed (folder PVPDataInsight -> LethalPVPInsights): the old copy must go
     pcall(function()
         local AM = GetAddOnManager()
@@ -237,7 +278,7 @@ local function OnLoaded(_, addonName)
     pcall(PDI.Recap.Init, PDI.Recap)    -- Real Death Recap (only listens while switched on)
     pcall(PDI.AP.Init, PDI.AP)          -- Alliance Points history
     pcall(PDI.Keybinds.Init, PDI.Keybinds) -- our keybind category first under Addon Keybinds
-    for _, m in ipairs({ PDI.SkillBlocker, PDI.Quests }) do
+    for _, m in ipairs({ PDI.SkillBlocker, PDI.Quests, PDI.Procs, PDI.Execute }) do
         local ok, err = pcall(m.Init, m)
         if not ok then PDI.Msg("Init error: " .. tostring(err)) end
     end
@@ -260,9 +301,9 @@ local function OnLoaded(_, addonName)
     local function LPISlash(arg)
         local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
         cmd = string.lower(cmd or "")
-        if TOOLS[cmd] and LPI_PvPTools and LPI_PvPTools.Slash then
-            if cmd == "fps" then return LPI_PvPTools.Slash("status") end
-            return LPI_PvPTools.Slash(arg)
+        if TOOLS[cmd] and PDI.PvPTools and PDI.PvPTools.Slash then
+            if cmd == "fps" then return PDI.PvPTools.Slash("status") end
+            return PDI.PvPTools.Slash(arg)
         end
         return Slash(arg)
     end

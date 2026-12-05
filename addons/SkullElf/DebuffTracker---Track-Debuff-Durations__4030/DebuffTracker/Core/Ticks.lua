@@ -19,9 +19,8 @@
 -- A predicted tick keeps the rhythm (the trusted time moves by whole periods) instead of restarting from the
 -- frame that noticed it.
 --
--- The period comes from the game, not from a constant (5.20.1; a tester: "about 300-400 ms off (late), same with all
--- of them", while the "+amount" -- the detected tick itself -- was "insanely accurate"): with a fixed 2.000 s the bar
--- was full before the real tick arrived. The time between two detected ticks in a row (or a whole number of periods
+-- The period comes from the game, not from a constant: with a fixed 2.000 s the bar is full 300-400 ms before the
+-- real tick arrives. The time between two detected ticks in a row (or a whole number of periods
 -- when some were missed: resource full, blocking) is measured, and the median of the last few is the period; 2 s
 -- until three are known. Miat's windows scale with it (1.75 / 1.9-2.1 / +10 ms of a 2 s period).
 
@@ -42,11 +41,10 @@ Tk.FATIGUE_ID = 69143
 Tk.GAIN_SHOWN = 1.5          -- {gain}: "+amount" for this long after a tick (Miat's pop-up)
 
 local REGEN_STATS = {
-    stamina = { "STAT_STAMINA_REGEN_COMBAT", "STAT_STAMINA_REGEN_IDLE" },
-    magicka = { "STAT_MAGICKA_REGEN_COMBAT", "STAT_MAGICKA_REGEN_IDLE" },
-    health = { "STAT_HEALTH_REGEN_COMBAT", "STAT_HEALTH_REGEN_IDLE" },
+    stamina = { STAT_STAMINA_REGEN_COMBAT, STAT_STAMINA_REGEN_IDLE },
+    magicka = { STAT_MAGICKA_REGEN_COMBAT, STAT_MAGICKA_REGEN_IDLE },
+    health = { STAT_HEALTH_REGEN_COMBAT, STAT_HEALTH_REGEN_IDLE },
 }
-Tk.RESOURCES = REGEN_STATS
 
 local state = {}        -- [resource] = { prev, trusted, wasTrusted, partial, amount, at, count }
 local watched = {}      -- [resource] = true while registered
@@ -55,10 +53,8 @@ local fatigue, fatigueAt, fatigueWatched = 0, -100, false
 -- your regen per tick right now (what a tick adds); 0 = none (e.g. stamina while blocking or sprinting)
 function Tk.Regen(res)
     local s = REGEN_STATS[res]
-    if not s or type(GetPlayerStat) ~= "function" then return 0 end
-    local inCombat = type(IsUnitInCombat) == "function" and IsUnitInCombat("player") == true
-    local stat = rawget(_G, inCombat and s[1] or s[2])
-    if not stat then return 0 end
+    if not s then return 0 end
+    local stat = IsUnitInCombat("player") and s[1] or s[2]
     return tonumber(GetPlayerStat(stat, STAT_BONUS_OPTION_APPLY_BONUS)) or 0
 end
 
@@ -95,9 +91,8 @@ local function Advance(st, now)
     end
 end
 
--- A tick that fills the resource up only adds what was missing: smaller than the regen stat (Yarden, 5.21.5: after a
--- reload the tracker only started "after I dodged a few times" -- out of combat one tick refills more than a dodge
--- costs, so every tick was a partial one until enough was missing; Miat's check has the same blind spot). A rise
+-- A tick that fills the resource up only adds what was missing: smaller than the regen stat (out of combat one tick
+-- refills more than a dodge costs, so every tick can be a partial one; Miat's check has that blind spot). A rise
 -- that ends exactly at the maximum, and is no bigger than a tick, counts as one -- with the same 1.75 s guard as a
 -- full-size tick, so a potion topping you up right after a tick isn't taken for one.
 function Tk.OnPower(res, value, now, max)
@@ -136,7 +131,7 @@ function Tk.OnPower(res, value, now, max)
                 st.trusted, st.wasTrusted = now, true
                 st.amount, st.at = delta, now
                 st.count = st.count + 1
-                if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+                DT.Engine.RequestUpdate()
             end
         end
     end
@@ -162,11 +157,7 @@ local function Register(res)
         if powerType ~= pt then return end
         Tk.OnPower(res, value, nil, powerMax)
     end)
-    if REGISTER_FILTER_POWER_TYPE then
-        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, pt, REGISTER_FILTER_UNIT_TAG, "player")
-    elseif REGISTER_FILTER_UNIT_TAG then
-        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
-    end
+    EVENT_MANAGER:AddFilterForEvent(ns, EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, pt, REGISTER_FILTER_UNIT_TAG, "player")
     -- the starting value (so the first rise can already be a tick)
     local cur = GetUnitPower("player", pt)
     state[res] = { prev = tonumber(cur), count = 0, samples = {} }
@@ -183,7 +174,7 @@ local function OnFatigue(_, result)
     else
         return
     end
-    if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+    DT.Engine.RequestUpdate()
 end
 
 -- dodge fatigue stacks on you (0 when none)
@@ -220,8 +211,6 @@ function Tk.SetWatched(resources, fatigueOn)
 end
 
 function Tk.IsWatched(res) return watched[res] == true end
-function Tk.FatigueWatched() return fatigueWatched end
-
 -- after a loading screen the old rhythm means nothing
 function Tk.Reset()
     for res, st in pairs(state) do

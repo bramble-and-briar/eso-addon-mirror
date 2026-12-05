@@ -10,19 +10,19 @@
 
 **Built for the leaders and officers who keep a guild running.** It watches your guild banks, rosters, trader and guild store, tells you when something needs your attention, and lets you deal with it in a click or two. It also helps you advertise, recruit, welcome new members, run raffles and fill your guild events from Discord sign-ups (sesh or any sign-up sheet).
 
-**Get your data out of the game.** ESO keeps your guild's records locked inside the game. Here, every tab has an **Export / copy** button: the member list, inactive members, bank alerts, hoppers, the watchlist, the bank and roster history, trader weeks and member sales all come out as comma-separated text you paste straight into Excel, Google Sheets or Discord.
+**Get your data out of the game.** ESO keeps your guild's records locked inside the game. Here, every tab has an **Export / copy** button: the member list, inactive members, bank alerts, hoppers, the watchlist, the bank and roster history, trader weeks and member sales all come out as text you paste straight into Excel, Google Sheets or Discord.
 
 - **Everything starts turned off.** Nothing runs, alerts, logs or mails until you turn it on, so you switch on only what you want. Updating keeps your settings as they were.
-- **You stay in control.** Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send.
-- **Easy on the server.** Guild history comes through **LibHistoire**, the way the ESO addon community asks. No polling. The one exception is an optional fallback that starts turned off: when LibHistoire skips a stretch of bank history, the Toolset can fetch just that window itself (see **History > When LibHistoire leaves a hole**).
+- **You stay in control.** Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send unless you set that mail to send automatically.
+- **Easy on the server.** Guild history comes through **LibHistoire**, the way the ESO addon community asks. No polling. It reads history only in the guilds you tick, so LibHistoire has less to download.
 
 **Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
-**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window: pending applications, new bank alerts and warn or demote due (on at install), and inactive members, watched players who joined, the raffle, anniversaries waiting and trader sales this week and today (turn them on in the Command Center's settings). With the Command Center's inbox turned on, this addon's alerts (bank alerts, automatic demotions and their mails, watched players joining, hoppers, a full guild bank, the raffle's end) also leave a line there, so you can catch up on what happened while you weren't looking.
 
-**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.33.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.33.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
+**Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.37.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.37.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
-**Contents:** [Getting started](#getting-started) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
+**Contents:** [Getting started](#getting-started) · [Set up LibHistoire](#set-up-libhistoire) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
 
 ## Getting started
 
@@ -33,6 +33,26 @@
 5. If a row says "after reload", click **Reload to apply** (step 3).
 6. Click **Guild rules** and set the rules for each of your guilds: bank limits, who to ignore, inactivity limits and so on. **Copy rules from** gives a guild the same rules as another in one click.
 7. Each feature has its own tab. A tab with nothing to list yet tells you what it is for. Everything on the Start here page is also in the settings (`/gtsettings`), with more detail.
+8. Recommended: set up LibHistoire so it downloads only the history you use (step 4 on the Start here page, and [Set up LibHistoire](#set-up-libhistoire) below).
+
+## Set up LibHistoire
+
+**LibHistoire** (by sirinsidiator) downloads guild history for every addon that uses it. Out of the box it downloads every guild and category some addon reads, and each server request can take minutes. Tell it to download only what you use and the history that matters to you stays up to date much faster. This is recommended, not required. Thanks to Baertram for this advice.
+
+1. Open the game's Guild window (**G**) and its **History**. LibHistoire's status window opens beside it: your guilds at the top, the selected guild's history categories below.
+2. Click a guild in LibHistoire's window, then the gear icon at the right end of a category's row, then **Request Mode**. There are three choices:
+   1. **Automatic**: it downloads while an addon reads that category.
+   2. **Force off**: it never downloads.
+   3. **Force on**: it always downloads, even with no addon reading it. Not needed for this Toolset.
+3. In the guilds you look after (step 1 on the Start here page), keep **Roster**, **Bank Items**, **Bank Gold** and **Trader** on **Automatic**. The Toolset reads these four:
+   1. **Roster**: Members and Inactive, join dates, welcomes, hoppers and member anniversaries.
+   2. **Bank Items** and **Bank Gold**: bank alerts, auto-demote and the History log.
+   3. **Bank Gold**: the raffle.
+   4. **Trader**: the Trader and Member sales tabs.
+4. Set **Unlocks**, **Customization** and **Alliance War** to **Force off**. The Toolset only reads them when you pick that category on the History tab (the **All** list leaves them out), and with Force off those views show what LibHistoire has already saved.
+5. In guilds you don't look after, set every category to **Force off**, unless another addon of yours needs it (an addon that tracks prices may read **Trader** in your trading guilds). The Toolset reads no history in a guild you haven't ticked, so it never asks LibHistoire for those.
+6. LibHistoire saves these choices **for each account**. Do it once on every account you play.
+7. **Catching up:** Automatic categories catch up by themselves after time away (after a long break it can take a while; LibHistoire's window shows how far along it is). A category on **Force off** gets no new history; a crossed-out eye next to its name in LibHistoire's window shows it. Set it back to **Automatic** when you want it again, and it catches up by itself.
 
 ## Finding your way around
 
@@ -48,7 +68,7 @@
 - **Hover** over any button, tab, column header or row for a short tip or the full details.
 - The small icons in the title bar are your other Fury addons: left-click one to open that addon, right-click for its settings.
 - Click a column header to sort, and again to reverse. Tabs with a search box have a small X to clear it.
-- Every tab has an **Export / copy** button: the tab as comma-separated text to paste into Excel, Google Sheets or Discord.
+- Every tab has an **Export / copy** button: the tab as text to paste into Excel, Google Sheets or Discord. It is copied with tabs between the columns, so a spreadsheet splits it into columns by itself.
 - The gear at the top right opens the settings for the tab you're on (for example the Crier page on the Crier tab, the Guild rules page on Members). Tabs without settings of their own open the main page.
 
 ### The settings pages
@@ -72,7 +92,6 @@
 - `/fury` (with the optional [Fury's Command Center](https://www.esoui.com/downloads/info5131.html)): opens the Command Center window, with a card for each Fury addon. `/fury strip` shows or hides its strip of counts, `/fury settings` opens its settings.
 - `/crier`: the Guild Crier menu. `/crier next` posts the next message, `/crier reset` restarts the rotation.
 - `/gt status`: how much history has loaded per guild, and the biggest withdrawers. `/gt guilds`: which guilds have alerts on.
-- `/gt holes`: every hole LibHistoire left in the bank history that the Toolset found, and what it filled.
 - `/gt reset`: rebuild the alerts from the logged history with your current settings (what you already did is kept). `/gt reset full`: wipe the log and trader totals and download the look-back period again (settings and watchlist are kept; it asks first, because it reloads the UI).
 
 ### Keybinds
@@ -131,7 +150,7 @@ See your whole roster, and who has been offline too long.
 
 ### Members tab
 
-- `/gt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Filter by guild or rank, hide offline members, search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
+- `/gt members`: every member's status (online, away, do not disturb, offline), alliance, rank, location, class, level or Champion Points, time in guild, time at rank, last online and guild note, so you don't need the game's own roster beside it (hover a row for their character and last promotion). Every column sorts when you click its heading. With All guilds picked, the two time columns show only the length to make room for the Guild column; the dates are in the hover tip. Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Filter by guild or rank, hide offline members, search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
 - Right-click a member to whisper or mail them, **Set rank**, **Kick** or **Kick and blacklist**. Each change asks first.
 
 ### Turn on inactivity alerts
@@ -190,7 +209,7 @@ Spot people who join, empty the bank and leave.
 
 ## History
 
-The guild history of all your guilds in one place, laid out like the game's own guild history, with search, dates and the put back matching added.
+The guild history of your ticked guilds in one place, laid out like the game's own guild history, with search, dates and the put back matching added.
 
 ### Turn it on
 
@@ -210,19 +229,8 @@ The guild history of all your guilds in one place, laid out like the game's own 
 - Click a column header to sort. Right-click a row to whisper or mail them, see all their history, add them to the watchlist, open Bank alerts, or kick them.
 - **Bank items** matches every withdrawal with what the same member put back within the guild's put back time: "returned after 4m", "returned 3 of 5" or "not returned".
 - The top line always says what you are looking at and how far back the log goes. **Export / copy** gives you exactly the rows shown.
-- Roster, bank items and bank gold deposits and withdrawals come from the Toolset's own log, so they go back further than the game keeps them. **Trader**, **Unlocks**, **Customization**, **Alliance War** and hired trader bids and heraldry are read from LibHistoire's saved history when you open them and are not copied into your saved file (trader sales alone can be thousands a week). If LibHistoire hasn't downloaded a category for a guild yet, the top line says so; **More > Reload from LibHistoire** reads it again.
+- Roster, bank items and bank gold deposits and withdrawals come from the Toolset's own log, so they go back further than the game keeps them. **Trader**, **Unlocks**, **Customization**, **Alliance War** and hired trader bids and heraldry are read from LibHistoire's saved history when you pick that category and are not copied into your saved file (trader sales alone can be thousands a week). If LibHistoire hasn't downloaded a category for a guild yet, the top line says so; **More > Reload from LibHistoire** reads it again.
 - The log is saved as one line per event, so even a full log keeps your saved file small. If you update from a version before 1.28.0, your log is moved over at your first login, every event is checked, and the old copy stays as a backup for 7 days (**History log and export > Remove old log backup** removes it sooner).
-
-### When LibHistoire leaves a hole
-
-LibHistoire sometimes throws away its saved place at login and starts again from the present. The history in between then never reaches any addon, so hours of bank activity can be missing from the History log and from bank alerts.
-
-- Turn on **History log and export > Fill holes LibHistoire leaves** (it starts turned off).
-- At login the Toolset looks for silences in bank item history far longer than usual for that guild (guilds you get alerts from, the last 30 days).
-- It waits until LibHistoire has nothing left to download, then asks the server for just that window, one window every few minutes and at most six a session. LibHistoire stays in charge of everything else.
-- The waits and limits are sliders under the checkbox, each with a tip: how long after login it starts (2 minutes), the shortest silence that counts as a hole (12 hours), how far back it looks (30 days), the wait between requests (4 minutes), the most holes per session (6), and how long LibHistoire may sit unchanged before it counts as stuck (15 minutes).
-- Events it finds that the log doesn't have yet go into the History log and bank alerts, marked **filled** on the History tab. They never trigger auto-demote or a mail, because they can be days old. **More > Holes** on the History tab shows the list.
-- `/gt holes` (or **Show holes found**) lists every hole found: when, how long, how many events were added, and whether anything was really missing. Select all and Ctrl+C to share it.
 
 ## Bank space
 
@@ -248,7 +256,12 @@ Weekly trader results, and what each member sold.
 ### Trader tab
 
 - `/gt trader`: for each guild and trader week (from the Tuesday trader change): your trader, sales and tax, what the trader really cost (every bid marked won or refunded), revenue against cost in green or red, and gold in and out.
-- **View: traders** compares every trader you held. The top line shows your current trader, the bank gold and when traders change next.
+- **View:** picks what the list shows. Every list sorts when you click a column header, the search box filters it, and **Period** picks the weeks (this week, last week, the last 4 weeks or all kept weeks) where it applies. **Guild: All guilds** means the guilds ticked in the guild settings.
+  - **Weeks**: the weekly totals above. **Traders**: every trader you held, and whether its revenue paid for it.
+  - **Sales per day** (best day marked), **This week vs last**, **Projected week** (where this week ends at the pace so far, against the trader's cost), **Average sale and sellers** per week.
+  - **Top sellers** (right-click to whisper or mail), **Top items**, **Top buyers** and **Sales by hour** (when your trader sells).
+  - Items and buyers are kept for the last 4 trader weeks, days and hours for every kept week, and only for the guilds ticked in the guild settings, to keep the saved data small. The first time, the sales already counted are read again from LibHistoire's saved history to fill these in.
+- The top line shows your current trader, today's sales and tax (since midnight), the bank gold and when traders change next.
 
 ### Member sales tab
 
@@ -339,8 +352,10 @@ Sell raffle tickets for gold and draw the winners. Works without a guild too, fo
 ### Draw the winners
 
 - When sales end, click **Draw winners** (or **End and draw now** while sales run). Each draw picks a random ticket.
-- **Draw show** (in the raffle settings, starts turned off): the winners are drawn as usual, then a window counts down, spins through the buyers' names and reveals each winner with a fanfare, one at a time. **Next winner** starts the next one. The report window steps aside during the show so it doesn't give the winners away on stream. **Replay draw show** on the Raffle tab plays it again. **Rehearse draw show** (Raffle tab, raffle settings, or `/gt raffle rehearse`) plays the show with pretend winners before the real draw, so you can try it before going live: nothing is drawn, saved, posted or mailed.
+- **Draw show** (in the raffle settings, starts turned off): **Draw winners** opens the show window waiting, with nothing drawn yet, so it can sit on screen (or on stream) until you are ready. **Start** draws the winners; then the window counts down, spins through the buyers' names and reveals each winner with a fanfare, one at a time, with a word line (READY, COUNTDOWN, DRAWING, WINNER) and a ticked box for each winner shown. **Next winner** starts the next one. **Full screen** covers the whole screen for streaming, and **Restore window** brings the window back, at any time, even mid-show (Raffle settings > Draw show: open in full screen remembers your choice). Closing the show before Start draws nothing. The report window steps aside during the show so it doesn't give the winners away on stream. **Replay draw show** on the Raffle tab plays it again. **Rehearse draw show** (Raffle tab, raffle settings, or `/gt raffle rehearse`) opens the same way; its Start picks pretend winners, so you can try it (and full screen) before going live: nothing is drawn, saved, posted or mailed.
 - **Winners to guild chat** and **Winners for Discord** post the results. Right-click a winner to mail them their prize, or to draw a replacement if they can't take it.
+- **Ending soon** (raffle settings, starts turned off): a pop-up once per raffle when its sales enter the last hours you pick (12 by default), so you can remind the guild.
+- **Ticket confirmations** (raffle settings, starts turned off): a mail to each ticket holder saying their order was received, whether they paid by bank deposit or by mail, with how many tickets they hold, their numbers and when sales end. **Send confirmations** at the top of the Raffle tab mails everyone who hasn't had one for all their tickets yet: it asks first, then sends them one at a time in the background (about one every 15 seconds, normal postage); click it again to stop. The Result column shows who is confirmed. **When a payment arrives** picks what happens for each new payment: nothing (you use the button), a chat line with a **[Mail confirmation]** link that opens the mail for you to press Send, or **Send it automatically**. Right-click a buyer to mail one confirmation or mark them confirmed by hand. The subject and text are yours to change.
 - **New / other raffles > New raffle** puts the finished raffle away and opens the settings for the next one.
 
 ### Several raffles at once
@@ -386,9 +401,10 @@ See who signed up for a guild event in Discord and who actually showed up, then 
 
 ### Ping the missing people
 
-- Right-click a sign-up to **Whisper** them (the text waits in the chat box), **Invite** them to the group, or **Mail** them (the mail opens for you to send).
+- Right-click a sign-up to **Whisper** them (the text waits in the chat box), **Invite** them to the group, or **Mail** them (the mail opens for you to send). If they are in one of your guilds below your rank and your rank may promote or demote, the menu also has **Set rank** (one line for each guild); it asks first.
 - **Invite online** sends a group invite to every sign-up who is online and not in your group (not Standby).
 - **Copy for Discord** gives you a ready-made Discord post with headings, emoji and the start time shown in each reader's own time zone. Before the group forms it shows the open slots and who signed up; once it forms, who is still missing. Names are written as Discord mentions (**@name**), so Discord pings those people. Roles are written as Discord role mentions too: the open slots as **@Tank**, **@Healer** and **@DPS**, and the sign-up list with the sheet's own role names (**@MT**, **@Portal**...), so a server with roles of those names gets pinged. Standby, Tentative, Absent and Attending are not roles and stay as they are. A menu lets you pick either; the one that fits the time is first. Events with no limit (Attendees only) always say there's room for more.
+- **Ping missing sign-ups** (in the Copy for Discord menu) gives a short message for only the people who signed up and aren't in your group (Standby and Absent left out): their names as **@mentions**, the event and its start time, and "Log in and we'll send an invite." Discord turns an @name into a ping when it matches one member's name; names with spaces or a different server nickname may stay plain text.
 
 ### Fill the empty slots
 
@@ -438,6 +454,7 @@ All free on ESOUI and in Minion.
 - Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - Thanks to Dack for code review feedback on how guild history should be read.
+- Thanks to Baertram for the advice on setting up LibHistoire (see **Set up LibHistoire**).
 - The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
 - The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
 - License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.

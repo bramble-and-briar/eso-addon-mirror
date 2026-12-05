@@ -264,16 +264,23 @@ local function ResolveEntryData(entry)
     return tracked
 end
 
-local function SetEntryFlag(entry, flagKey, value, refreshCallback)
-    assert(flagKey == "showBackpack" or flagKey == "showBank" or flagKey == "notifyChat"
-        or flagKey == "notifyHud" or flagKey == "group",
-        "Unknown item editor flag: " .. tostring(flagKey))
-    assert(type(value) == "boolean", "Item editor flag value must be boolean")
-    assert(flagKey ~= "group" or entry.isRule, "Grouping is only editable on group rows")
+local function SetEntryFlags(entry, changes, refreshCallback)
     local data = ResolveEntryData(entry)
+    local display = this.ResolveItemDisplay(data.display)
+    local changed = {}
+    for _, change in ipairs(changes) do
+        local flagKey, value = change[1], change[2]
+        assert(flagKey == "showBackpack" or flagKey == "showBank" or flagKey == "notifyChat"
+            or flagKey == "notifyHud" or flagKey == "group",
+            "Unknown item editor flag: " .. tostring(flagKey))
+        assert(type(value) == "boolean", "Item editor flag value must be boolean")
+        assert(flagKey ~= "group" or entry.isRule, "Grouping is only editable on group rows")
+        if display[flagKey] ~= value then changed[#changed + 1] = change end
+    end
+    if #changed == 0 then return end
 
     if entry.isRule then
-        this.UpdateRuleFlag(entry.key, flagKey, value)
+        for _, change in ipairs(changed) do this.UpdateRuleFlag(entry.key, change[1], change[2]) end
     elseif entry.isUntracked then
         local display = data.display
         local tracked = {
@@ -290,10 +297,10 @@ local function SetEntryFlag(entry, flagKey, value, refreshCallback)
                 notifyHud = display.notifyHud,
             },
         }
-        tracked.display[flagKey] = value
+        for _, change in ipairs(changed) do tracked.display[change[1]] = change[2] end
         this.GetActiveTrackedItems()[entry.key] = tracked
     else
-        data.display[flagKey] = value
+        for _, change in ipairs(changed) do data.display[change[1]] = change[2] end
     end
 
     refreshCallback()
@@ -311,11 +318,15 @@ local function ConfigureRowStateStyles(row, entry)
 
     local locations = display.showBackpack and (display.showBank and "Both" or "Backpack")
         or (display.showBank and "Bank" or "None")
-    if display.show and entry.isRule and display.group then locations = locations .. ", grouped" end
     local destinations = display.notifyChat and (display.notifyHud and "Both" or "Chat")
         or (display.notifyHud and "HUD" or "None")
     ApplyStyle("Show", display.show, locations)
     ApplyStyle("Notify", display.notify, destinations)
+    local grouping = GetControl(row, "Grouping")
+    grouping:SetHidden(not entry.isRule)
+    if entry.isRule then
+        ApplyStyle("Grouping", true, display.group and "Grouped" or "Not grouped")
+    end
 end
 
 local OpenRowOptions
@@ -332,45 +343,30 @@ OpenRowOptions = function(row, entry, kind, refreshCallback)
     optionsTarget = target
     local fields
     if kind == "Show" then
-        fields = {}
-        if entry.isRule then fields[#fields + 1] = { "group", "Display items together" } end
-        fields[#fields + 1] = { "showBackpack", "Show backpack" }
-        fields[#fields + 1] = { "showBank", "Show bank" }
+        fields = {
+            { "Backpack", { { "showBackpack", true }, { "showBank", false } } },
+            { "Bank", { { "showBackpack", false }, { "showBank", true } } },
+            { "Both", { { "showBackpack", true }, { "showBank", true } } },
+            { "None", { { "showBackpack", false }, { "showBank", false } } },
+        }
     else
-        fields = { { "notifyChat", "Notify Chat" }, { "notifyHud", "Notify HUD" } }
+        fields = {
+            { "HUD", { { "notifyChat", false }, { "notifyHud", true } } },
+            { "Chat", { { "notifyChat", true }, { "notifyHud", false } } },
+            { "Both", { { "notifyChat", true }, { "notifyHud", true } } },
+            { "None", { { "notifyChat", false }, { "notifyHud", false } } },
+        }
     end
-    for index = 1, 3 do
+    for index = 1, 4 do
         local option = GetControl(panel, "Option" .. index)
         local field = fields[index]
         option:SetHidden(field == nil)
         if field then
-            local check, label = GetControl(option, "Check"), GetControl(option, "Label")
-            label:SetText(field[2])
-            label:SetColor(1.0, 0.94, 0.76, 1.0)
-            local function IsChecked()
-                return this.ResolveItemDisplay(ResolveEntryData(entry).display)[field[1]] == true
-            end
-            ZO_CheckButton_SetCheckState(check, IsChecked())
-            local function Apply(checked)
+            option:SetText(field[1])
+            option:SetHandler("OnClicked", function()
                 assert(optionsTarget == target, "Item row options action targets an obsolete popup")
-                local function Refresh()
-                    refreshCallback()
-                    for _, currentRow in ipairs(editorRows) do
-                        local current = currentRow.entry
-                        if not currentRow:IsHidden() and current.key == entry.key
-                            and current.isRule == entry.isRule then
-                            OpenRowOptions(currentRow, current, kind, refreshCallback)
-                            break
-                        end
-                    end
-                end
-                SetEntryFlag(entry, field[1], checked, Refresh)
-            end
-            ZO_CheckButton_SetToggleFunction(check, function(_, checked) Apply(checked) end)
-            label:SetHandler("OnMouseDown", function(_, button)
-                if button == MOUSE_BUTTON_INDEX_LEFT then
-                    Apply(not IsChecked())
-                end
+                this.CloseItemRowOptions()
+                SetEntryFlags(entry, field[2], refreshCallback)
             end)
         end
     end
@@ -400,6 +396,12 @@ local function ConfigureRowClickHandlers(row, entry, refreshCallback)
     entry.rules, entry.contextRevision = this.GetTrackerContext()
     GetControl(row, "Show"):SetHandler("OnClicked", function() OpenRowOptions(row, entry, "Show", refreshCallback) end)
     GetControl(row, "Notify"):SetHandler("OnClicked", function() OpenRowOptions(row, entry, "Notify", refreshCallback) end)
+    GetControl(row, "Grouping"):SetHandler("OnClicked", function()
+        assert(entry.isRule, "Grouping is only editable on group rows")
+        local display = this.ResolveItemDisplay(ResolveEntryData(entry).display)
+        this.CloseItemRowOptions()
+        SetEntryFlags(entry, { { "group", not display.group } }, refreshCallback)
+    end)
 end
 
 local function ConfigureRowTextAndRemoval(row, entry, refreshCallback)

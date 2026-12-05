@@ -274,7 +274,50 @@ local function BuildOptions()
             warning = "Deletes all kill counters, kill feed, opponent data and group history. Saved opponents and saved builds are kept.",
             func = function() PDI.WipeAll() end,
         },
+        {
+            type = "description",
+            text = function()
+                local others = PDI.OtherAccountsOnPC()
+                if #others == 0 then return "|c999999Only your account's data is on this PC.|r" end
+                return "Also on this PC: |cFFFFFF" .. table.concat(others, ", ") .. "|r (someone else played LPI here). " ..
+                    "Their data is uploaded with yours. Removing it only deletes it from this PC - " ..
+                    "what was already uploaded stays on esopvp.com."
+            end,
+        },
+        {
+            type = "button", name = "Remove other accounts' data from this PC", isDangerous = true,
+            tooltip = "Deletes the LPI data of every other @account in this PC's saved file (not yours). " ..
+                "Data already uploaded stays on esopvp.com. Saved when the UI reloads.",
+            disabled = function() return #PDI.OtherAccountsOnPC() == 0 end,
+            func = function() PDI.RemoveOtherAccounts() end,
+        },
     }) do opts[#opts + 1] = o end
+
+    -- the master switch: OFF greys out everything else in this section
+    local function wrap(o)
+        if o.type == "submenu" then for _, c in ipairs(o.controls or {}) do wrap(c) end end
+        local own = o.disabled
+        o.disabled = function()
+            if not PDI.Collecting() then return true end
+            if type(own) == "function" then return own() end
+            return own == true
+        end
+    end
+    for _, o in ipairs(opts) do wrap(o) end
+    table.insert(opts, 1, {
+        type = "checkbox", name = "Collect data",
+        tooltip = "OFF: LPI records nothing - no kills, kill feed, opponents, group members, gear captures or Alliance Points. " ..
+            "Alerts, PvP performance, quick slots, the skill blocker, quests and the death recap keep working. " ..
+            "Data already recorded is kept.",
+        getFunc = function() return PDI.Collecting() end,
+        setFunc = function(v)
+            sv().collect = v
+            if not v and PDI.LogAssist.ownedByUs then PDI.LogAssist:Finish("left") end
+            PDI.Msg(v and "Data collection |c00FF00ON|r." or "Data collection |cFF4444OFF|r - LPI records nothing until you switch it on.")
+            refreshUI()
+        end,
+        default = true,
+    })
     return opts
 end
 
@@ -282,7 +325,7 @@ end
 local function toolsBy(...)
     local want, out = {}, {}
     for _, h in ipairs({ ... }) do want[h] = true end
-    local ok, opts = pcall(function() return LPI_PvPTools and LPI_PvPTools.GetOptions and LPI_PvPTools.GetOptions() end)
+    local ok, opts = pcall(function() return PDI.PvPTools and PDI.PvPTools.GetOptions and PDI.PvPTools.GetOptions() end)
     if not ok or type(opts) ~= "table" then
         return { { type = "description", text = "|cFF6655These options are not available (" .. tostring(opts) .. ").|r" } }
     end
@@ -322,7 +365,7 @@ S.SECTIONS = {
               tooltip = "Writes a line in chat, for example \"+1,250 AP Capturing Chalman Keep\", whenever you get AP for capturing or defending a keep, outpost or resource.",
               getFunc = function() return PDI.sv.settings.apChat == true end,
               setFunc = function(v) PDI.sv.settings.apChat = v end }
-          return o
+          return join(o, moduleOptions(PDI.Execute))
       end },
     { name = "Group Features",  icon = "EsoUI/Art/MainMenu/menuBar_group_up.dds",
       options = function() return toolsBy("Group Leader Marker") end },
@@ -334,6 +377,8 @@ S.SECTIONS = {
       options = function() return toolsBy("Quickslots") end },
     { name = "Skill Blocker",   icon = "EsoUI/Art/MainMenu/menuBar_skills_up.dds",
       options = function() return moduleOptions(PDI.SkillBlocker) end },
+    { name = "Proc Timers",     icon = "EsoUI/Art/MainMenu/menuBar_champion_up.dds",
+      options = function() return moduleOptions(PDI.Procs) end },
 }
 
 -- Settings > Lethal PVP Insights: the addon's own entry in the game's Settings menu (no library needed)

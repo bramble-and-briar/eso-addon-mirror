@@ -1,6 +1,5 @@
--- Rule action "Select quickslot": pick a potion (or any quickslot) on the quickslot wheel while a rule matches.
--- (Tony, 5.17.5: "maybe just a condition setting 'if x buff is up, swap to quickslot number x' -- that's all
--- Comp's Pot Swapper is doing".)
+-- Rule action "Select quickslot": pick a potion (or any quickslot) on the quickslot wheel while a rule matches
+-- ("if buff X is up, swap to quickslot N" -- what Comp's Pot Swapper does).
 --
 -- How Comp's Pot Swapper (Complicative, 1.1.2) does it, read in full: every 100 ms it compares the time left on a buff
 -- (GetUnitBuffInfo on the player) with the potion cooldown (GetSlotCooldownInfo(GetCurrentQuickslot(),
@@ -29,13 +28,11 @@ local function WheelCategory() return HOTBAR_CATEGORY_QUICKSLOT_WHEEL end
 
 -- seconds left on the cooldown of the selected quickslot (potions share one cooldown)
 function QS.Cooldown()
-    if type(GetSlotCooldownInfo) ~= "function" or type(GetCurrentQuickslot) ~= "function" then return 0 end
     local remain = GetSlotCooldownInfo(GetCurrentQuickslot(), WheelCategory())
     return math.max(0, (tonumber(remain) or 0) / 1000)
 end
 
 local function OnQuickslotChanged()
-    if type(GetCurrentQuickslot) ~= "function" then return end
     if GetCurrentQuickslot() ~= lastSet then manualAt = U.Now() end     -- you did it, not us
 end
 
@@ -43,9 +40,9 @@ function QS.SetWatched(on)
     on = on == true
     if on == watching then return end
     watching = on
-    if on and EVENT_ACTIVE_QUICKSLOT_CHANGED then
+    if on then
         EVENT_MANAGER:RegisterForEvent(NS, EVENT_ACTIVE_QUICKSLOT_CHANGED, OnQuickslotChanged)
-    elseif EVENT_ACTIVE_QUICKSLOT_CHANGED then
+    else
         EVENT_MANAGER:UnregisterForEvent(NS, EVENT_ACTIVE_QUICKSLOT_CHANGED)
     end
     want = nil
@@ -62,11 +59,10 @@ end
 
 function QS.Apply(now)
     if not watching or not want then return end
-    if type(GetCurrentQuickslot) ~= "function" or type(SetCurrentQuickslot) ~= "function" then return end
     if GetCurrentQuickslot() == want then return end
     if now - manualAt < QS.MANUAL_PAUSE then return end
     -- an empty slot: nothing to select
-    if type(GetSlotType) == "function" and ACTION_TYPE_NOTHING and GetSlotType(want, WheelCategory()) == ACTION_TYPE_NOTHING then return end
+    if GetSlotType(want, WheelCategory()) == ACTION_TYPE_NOTHING then return end
     lastSet = want
     SetCurrentQuickslot(want)
 end

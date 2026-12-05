@@ -3,7 +3,10 @@ local this = InventoryCompanion
 local groupRows = {}
 local patternRows = {}
 local markerRows = {}
+local filterRows = {}
 local draftMarkers = {}
+local draftFilters = {}
+local filterDraftGroup, filterDraftProfile, filterDraftRules, editingFilter
 local draftGroupName
 local draftProfile
 local lastMarkerMetadataError
@@ -11,9 +14,11 @@ local patternDrafts = {}
 local patternDraftGroup
 local patternDraftProfile
 local patternDraftRules
-local patternExclusionDivider
+local ruleSections = {}
 local selectedGroupName = nil
 local searchQuery = ""
+local filterTransferEnabled, filterTransferDisabled = true, true
+local filteredSelectionCleared = false
 local SetActionButtons
 
 ------------------------------------------------------------------
@@ -42,7 +47,9 @@ local function GetSortedGroupNames()
     local groupNames = {}
     for name in pairs(activeRules) do
         if not activeRules[name].isInactive
-            and (searchQuery == "" or activeRules[name].displayName:lower():find(searchQuery, 1, true)) then
+            and (searchQuery == "" or activeRules[name].displayName:lower():find(searchQuery, 1, true))
+            and (activeRules[name].transferEnabled and filterTransferEnabled
+                or not activeRules[name].transferEnabled and filterTransferDisabled) then
             table.insert(groupNames, name)
         end
     end
@@ -97,6 +104,17 @@ local function PopulateGroupRow(row, groupName, index, scrollChild, activeRules)
     end
 
     nameLabel:SetText(displayName)
+    local transfer = GetControl(row, "Transfer")
+    transfer:SetHidden(groupName == "miscellaneous" or ruleData.isVirtual == true)
+    local detail = GetControl(transfer, "Detail")
+    detail:SetText(ruleData.transferEnabled and "On" or "Off")
+    detail:SetColor(ruleData.transferEnabled and 0.95 or 0.60, ruleData.transferEnabled and 0.95 or 0.60,
+        ruleData.transferEnabled and 0.95 or 0.60, 1)
+    transfer:SetHandler("OnClicked", function()
+        this.SetRuleTransferEnabled(groupName, not this.GetRuntimeRules()[groupName].transferEnabled)
+        this.RefreshGroupsEditor()
+        this.RefreshItemTransfersPanel()
+    end)
 
     -- Styling based on selection state
     if ruleData.isInactive then
@@ -131,6 +149,7 @@ local function PopulateGroupRow(row, groupName, index, scrollChild, activeRules)
     end)
 
     row:SetHandler("OnMouseDown", function()
+        filteredSelectionCleared = false
         selectedGroupName = groupName
         this.RefreshGroupsEditor()
     end)
@@ -142,7 +161,17 @@ local function PopulateGroupListPane(groupNames, activeRules)
     local scrollChild = GetControl(InventoryCompanion_GroupsWindowLeftPane, "ScrollChild")
     assert(scrollChild, "Groups editor is missing its group-list ScrollChild")
 
-    if not selectedGroupName or not activeRules[selectedGroupName] or activeRules[selectedGroupName].isInactive then
+    if selectedGroupName then
+        if not activeRules[selectedGroupName] or activeRules[selectedGroupName].isInactive then
+            selectedGroupName = groupNames[1]
+        end
+        local selected = selectedGroupName and activeRules[selectedGroupName]
+        if selected and not (selected.transferEnabled and filterTransferEnabled
+            or not selected.transferEnabled and filterTransferDisabled) then
+            selectedGroupName = nil
+            filteredSelectionCleared = true
+        end
+    elseif not filteredSelectionCleared then
         selectedGroupName = groupNames[1]
     end
 
@@ -262,7 +291,11 @@ local function HideAllPatternRows()
     for _, row in ipairs(markerRows) do
         row:SetHidden(true)
     end
-    if patternExclusionDivider then patternExclusionDivider:SetHidden(true) end
+    for _, row in ipairs(filterRows) do
+        row:SetHidden(true)
+        row.filterToken = nil
+    end
+    for _, section in ipairs(ruleSections) do section:SetHidden(true) end
 end
 
 local function GetOrCreatePatternRow(scrollChild, index)
@@ -274,13 +307,13 @@ local function GetOrCreatePatternRow(scrollChild, index)
     return row
 end
 
-local function GetOrCreatePatternExclusionDivider(scrollChild)
-    if not patternExclusionDivider then
-        patternExclusionDivider = CreateControlFromVirtual(
-            "InventoryCompanion_PatternExclusionDivider_", scrollChild,
-            "InventoryCompanion_PatternExclusionDivider_Template", 1)
+local function GetOrCreateRuleSection(scrollChild, index)
+    if not ruleSections[index] then
+        ruleSections[index] = CreateControlFromVirtual(
+            "InventoryCompanion_GroupRuleSection_", scrollChild,
+            "InventoryCompanion_GroupRuleSection_Template", index)
     end
-    return patternExclusionDivider
+    return ruleSections[index]
 end
 
 local function DecodePatternRows(patterns)
@@ -384,15 +417,11 @@ local function SetPatternKindLabel(label, isExclusion)
 end
 
 local function ShowPatternKindTooltip(control, row, isAction)
-    local subject = row.isMarker and "marker" or "pattern"
+    local subject = row.isMarker and "marker" or row.isFilter and "filter" or "pattern"
     InitializeTooltip(InformationTooltip, control, TOP, 0, -5)
     if isAction then
         InformationTooltip:AddLine(row.isExclusion and "Make this an Include rule" or "Make this an Exclude rule",
             "ZoFontGame", 1, 1, 1, 1)
-        InformationTooltip:AddLine(row.isExclusion
-            and ("The " .. subject .. " will move above the Exclusions section.")
-            or ("The " .. subject .. " will move to the Exclusions section below."),
-            "ZoFontGame", 0.8, 0.8, 0.8, 1)
     else
         InformationTooltip:AddLine(row.isExclusion and "Exclude rule" or "Include rule",
             "ZoFontGame", 1, 1, 1, 1)
@@ -401,13 +430,6 @@ local function ShowPatternKindTooltip(control, row, isAction)
             or ("Matching this " .. subject .. " adds an item to this group."),
             "ZoFontGame", 0.8, 0.8, 0.8, 1)
     end
-end
-
-local function ShowPatternDeleteTooltip(control, row)
-    InitializeTooltip(InformationTooltip, control, TOP, 0, -5)
-    InformationTooltip:AddLine("Remove pattern", "ZoFontGame", 1, 1, 1, 1)
-    InformationTooltip:AddLine("Remove this " .. (row.isExclusion and "Exclude" or "Include")
-        .. " rule from the group.", "ZoFontGame", 0.8, 0.8, 0.8, 1)
 end
 
 local function HandlePatternKindToggle(label, row, rows, targetGroup)
@@ -603,13 +625,214 @@ local function PopulateMarkerRow(row, marker, choices, groupName)
             SaveMarkerChange(groupName, marker.markerId, kind, nil, nil)
         end
     end)
-    delete:SetHandler("OnMouseEnter", function(control)
-        InitializeTooltip(InformationTooltip, control, TOP, 0, -5)
-        InformationTooltip:AddLine("Remove marker", "ZoFontGame", 1, 1, 1, 1)
-        InformationTooltip:AddLine("Remove this " .. (marker.isExclusion and "Exclude" or "Include")
-            .. " rule from the group.", "ZoFontGame", 0.8, 0.8, 0.8, 1)
+end
+
+local function ClearFilterDrafts()
+    draftFilters = {}
+    filterDraftGroup, filterDraftProfile, filterDraftRules, editingFilter = nil, nil, nil, nil
+end
+
+local function RemoveFilterDraft(draft)
+    for index, value in ipairs(draftFilters) do
+        if value == draft then table.remove(draftFilters, index); return end
+    end
+    error("Unknown filter draft")
+end
+
+local function SameFilter(a, b)
+    return a.id == b.id and a.characterName == b.characterName
+end
+
+local function RemoveFilter(list, condition)
+    for index = #list, 1, -1 do
+        if SameFilter(list[index], condition) then table.remove(list, index) end
+    end
+end
+
+local function SaveFilterChange(groupName, oldCondition, oldKind, newCondition, newKind)
+    local rule = this.GetActiveTrackedRules(true)[groupName]
+    assert(rule ~= nil, "Filter edit references an unavailable group: " .. groupName)
+    local conditions = rule.itemFilters and this.CopySavedValue(rule.itemFilters) or { include = {}, exclude = {} }
+    if oldCondition then RemoveFilter(conditions[oldKind], oldCondition) end
+    if newCondition then
+        RemoveFilter(conditions.include, newCondition)
+        RemoveFilter(conditions.exclude, newCondition)
+        conditions[newKind][#conditions[newKind] + 1] = newCondition
+    end
+    if #conditions.include + #conditions.exclude == 0 then conditions = nil end
+    editingFilter = nil
+    this.UpdateRuleItemFilters(groupName, conditions)
+    this.RefreshGroupsEditor()
+    this.RefreshItemTrackerPanel()
+end
+
+local function GetFilterRoster()
+    local names, reason = this.ItemFilters.GetCharacterNames()
+    if not names then
+        this.Utils.UserError(reason)
+        return nil
+    end
+    table.sort(names)
+    return names
+end
+
+local function GetOrCreateFilterRow(scrollChild, index)
+    local row = filterRows[index]
+    if not row then
+        row = CreateControlFromVirtual("InventoryCompanion_FilterEditRow_", scrollChild,
+            "InventoryCompanion_FilterEditRow_Template", index)
+        filterRows[index] = row
+    end
+    return row
+end
+
+local function PopulateFilterRow(row, filter, definitions, groupName, groupFilters, roster)
+    local token, profile = {}, this.GetSettingsProfile()
+    local rules = profile.trackedRules
+    row.filterToken = token
+    local function IsCurrentRow()
+        if row.filterToken ~= token or selectedGroupName ~= groupName
+            or this.GetSettingsProfile() ~= profile or profile.trackedRules ~= rules then
+            this.Utils.UserError("The group changed while editing the filter. Please try again.")
+            return false
+        end
+        return true
+    end
+    local kind = filter.isExclusion and "exclude" or "include"
+    local original = filter.condition
+    local draft = filter.draft
+    local isEditing = original and editingFilter and editingFilter.kind == kind
+        and SameFilter(editingFilter.original, original)
+    local selectedId = draft and draft.id or isEditing and editingFilter.id or original and original.id
+    local usedIds, usedCharacters = {}, {}
+    for _, section in ipairs({ "include", "exclude" }) do
+        for _, other in ipairs(groupFilters[section]) do
+            local condition = other.condition
+            if condition and condition ~= original then
+                if condition.id == "craftedByCharacter" then
+                    usedCharacters[condition.characterName] = true
+                else
+                    usedIds[condition.id] = true
+                end
+            end
+        end
+    end
+    local availableCharacters = {}
+    if roster then
+        for _, name in ipairs(roster) do
+            if not usedCharacters[name] then availableCharacters[#availableCharacters + 1] = name end
+        end
+    end
+    local selectedDefinition
+    for _, definition in ipairs(definitions) do
+        if definition.id == selectedId then selectedDefinition = definition; break end
+    end
+    local isCharacter = selectedDefinition and selectedDefinition.characterParameter
+    local showSummary = original and original.id == "craftedByCharacter" and not isEditing
+    local label = GetControl(row, "LblKind")
+    SetPatternKindLabel(label, filter.isExclusion)
+    label:SetHandler("OnMouseEnter", function(control) ShowPatternKindTooltip(control, filter, false) end)
+    label:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+    local filterControl, characterControl, summary = GetControl(row, "Filter"), GetControl(row, "Character"),
+        GetControl(row, "Summary")
+    filterControl:SetHidden(showSummary == true)
+    characterControl:SetHidden(not isCharacter or showSummary == true)
+    summary:SetHidden(not showSummary)
+    filterControl:SetWidth(isCharacter and not showSummary and 149 or 298)
+    local combo = ZO_ComboBox_ObjectFromContainer(filterControl)
+    assert(combo, "Groups editor is missing a filter selector")
+    combo:SetSortsItems(false)
+    combo:ClearItems()
+    for _, definition in ipairs(definitions) do
+        if definition.id ~= selectedId and not usedIds[definition.id]
+            and (not definition.characterParameter or #availableCharacters > 0) then
+            local entry = combo:CreateItemEntry(definition.name, function(_, _, itemData, selectionChanged)
+                if not selectionChanged then return end
+                if not IsCurrentRow() then return end
+                assert(itemData and itemData.filterId, "Filter selection is missing its ID")
+                if itemData.characterParameter then
+                    if draft then draft.id = itemData.filterId
+                    else
+                        local profile = this.GetSettingsProfile()
+                        filterDraftGroup, filterDraftProfile, filterDraftRules = groupName, profile, profile.trackedRules
+                        editingFilter = { original = original, kind = kind, id = itemData.filterId }
+                    end
+                    this.RefreshGroupsEditor()
+                else
+                    if draft then RemoveFilterDraft(draft) end
+                    SaveFilterChange(groupName, original, kind, { id = itemData.filterId }, kind)
+                end
+            end)
+            entry.filterId, entry.characterParameter = definition.id, definition.characterParameter
+            combo:AddItem(entry)
+        end
+    end
+    combo:SetSelectedItem(selectedDefinition and selectedDefinition.label or "Select a filter")
+
+    if isCharacter or showSummary then
+        local available = false
+        if roster and original and original.characterName then
+            for _, name in ipairs(roster) do
+                if name == original.characterName then available = true; break end
+            end
+        end
+        if showSummary then
+            local text = GetControl(summary, "Text")
+            text:SetText("Crafted by " .. zo_strformat(SI_UNIT_NAME, original.characterName)
+                .. (available and "" or " (unavailable)"))
+            if available then text:SetColor(1, 1, 1, 1) else text:SetColor(1, 0.3, 0.3, 1) end
+            summary:SetHandler("OnMouseUp", function()
+                if not IsCurrentRow() then return end
+                local profile = this.GetSettingsProfile()
+                filterDraftGroup, filterDraftProfile, filterDraftRules = groupName, profile, profile.trackedRules
+                editingFilter = { original = original, kind = kind, id = original.id }
+                this.RefreshGroupsEditor()
+            end)
+        else
+            local characters = ZO_ComboBox_ObjectFromContainer(characterControl)
+            assert(characters, "Groups editor is missing a character selector")
+            characters:SetSortsItems(false)
+            characters:ClearItems()
+            for _, name in ipairs(availableCharacters) do
+                local entry = characters:CreateItemEntry(zo_strformat(SI_UNIT_NAME, name),
+                    function(_, _, itemData, selectionChanged)
+                        if not selectionChanged then return end
+                        if not IsCurrentRow() then return end
+                        assert(itemData and itemData.characterName, "Character selection is missing its name")
+                        if draft then RemoveFilterDraft(draft) end
+                        SaveFilterChange(groupName, original, kind,
+                            { id = "craftedByCharacter", characterName = itemData.characterName }, kind)
+                    end)
+                entry.characterName = name
+                characters:AddItem(entry)
+            end
+            local selectedName = original and original.id == "craftedByCharacter" and original.characterName
+            characters:SetSelectedItem(selectedName and zo_strformat(SI_UNIT_NAME, selectedName) or "Select character")
+        end
+    end
+    local button = GetControl(row, "BtnKind")
+    button:SetNormalTexture("EsoUI/Art/CharacterWindow/swap_button_up.dds")
+    button:SetPressedTexture("EsoUI/Art/CharacterWindow/swap_button_down.dds")
+    button:SetMouseOverTexture("EsoUI/Art/CharacterWindow/swap_button_over.dds")
+    button:SetDisabledTexture("EsoUI/Art/CharacterWindow/swap_button_disabled.dds")
+    button:SetHandler("OnClicked", function()
+        if not IsCurrentRow() then return end
+        ClearTooltip(InformationTooltip)
+        if draft then
+            draft.isExclusion = not draft.isExclusion
+            this.RefreshGroupsEditor()
+        else
+            SaveFilterChange(groupName, original, kind, original, filter.isExclusion and "include" or "exclude")
+        end
     end)
-    delete:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+    button:SetHandler("OnMouseEnter", function(control) ShowPatternKindTooltip(control, filter, true) end)
+    button:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+    local delete = GetControl(row, "BtnDelete")
+    delete:SetHandler("OnClicked", function()
+        if not IsCurrentRow() then return end
+        if draft then RemoveFilterDraft(draft); this.RefreshGroupsEditor()
+        else SaveFilterChange(groupName, original, kind, nil, nil) end
+    end)
 end
 
 local function ConfigureCustomGroupActionBar(btnReset, btnHide, btnDelete, actionBar, groupId, activeRules, isHidden)
@@ -755,6 +978,7 @@ local function PopulateSingleGroupPane(activeRules)
     local patternScrollContainer = GetControl(rightPane, "PatternScrollContainer")
     local btnAddRule = GetControl(rightPane, "BtnAddRule")
     local btnAddMarker = GetControl(rightPane, "BtnAddMarker")
+    local btnAddFilter = GetControl(rightPane, "BtnAddFilter")
 
     editBox:SetHidden(true)
     titleLabel:SetHidden(false)
@@ -769,6 +993,7 @@ local function PopulateSingleGroupPane(activeRules)
         patternScrollContainer:SetHidden(true)
         btnAddRule:SetHidden(true)
         btnAddMarker:SetHidden(true)
+        btnAddFilter:SetHidden(true)
         HideAllPatternRows()
 
         descLabel:SetText("This is a special catch-all group which collects items not matched by any other active group. It does not use custom pattern rules, but you can customize its display name above.")
@@ -777,6 +1002,13 @@ local function PopulateSingleGroupPane(activeRules)
         descLabel:SetHidden(true)
         patternScrollContainer:SetHidden(false)
         btnAddRule:SetHidden(false)
+        btnAddFilter:SetHidden(false)
+        btnAddFilter:SetHandler("OnClicked", function()
+            local profile = this.GetSettingsProfile()
+            filterDraftGroup, filterDraftProfile, filterDraftRules = selectedGroupName, profile, profile.trackedRules
+            draftFilters[#draftFilters + 1] = { isExclusion = false }
+            this.RefreshGroupsEditor()
+        end)
 
         local rows = DecodePatternRows(ruleData.patterns)
         local retainedDrafts = {}
@@ -843,30 +1075,57 @@ local function PopulateSingleGroupPane(activeRules)
             }
         end
 
+        local definitions = this.ItemFilters.GetDefinitions()
+        local filters = { include = {}, exclude = {} }
+        if ruleData.itemFilters then
+            for _, kind in ipairs({ "include", "exclude" }) do
+                for _, condition in ipairs(ruleData.itemFilters[kind]) do
+                    filters[kind][#filters[kind] + 1] = {
+                        isFilter = true, condition = condition, isExclusion = kind == "exclude",
+                    }
+                end
+            end
+        end
+        for _, draft in ipairs(draftFilters) do
+            local kind = draft.isExclusion and "exclude" or "include"
+            filters[kind][#filters[kind] + 1] = {
+                isFilter = true, isExclusion = draft.isExclusion, draft = draft,
+            }
+        end
+        local filterRoster
+        if #filters.include + #filters.exclude > 0 then filterRoster = GetFilterRoster() end
         titleLabel:SetText(string.format("Group Name: %s (%d patterns/rules)", displayName,
-            #rows + #markers.include + #markers.exclude))
+            #rows + #markers.include + #markers.exclude + #filters.include + #filters.exclude))
 
         HideAllPatternRows()
         local patternScrollChild = GetControl(patternScrollContainer, "ScrollChild")
         local rowHeight = 36
         local offsetY = 0
         local markerIndex = 0
-        for _, section in ipairs({ "include", "exclude" }) do
-            if section == "exclude" and offsetY > 0 then
-                local hasExclusions = #markers.exclude > 0
-                for _, patternRow in ipairs(rows) do
-                    if patternRow.isExclusion then hasExclusions = true; break end
-                end
-                if hasExclusions then
-                local divider = GetOrCreatePatternExclusionDivider(patternScrollChild)
-                divider:ClearAnchors()
-                divider:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
-                divider:SetHidden(false)
-                offsetY = offsetY + 28
-                end
+        local filterIndex = 0
+        for sectionIndex, section in ipairs({ "include", "exclude" }) do
+            local isExclusion = section == "exclude"
+            local hasRules = #markers[section] > 0 or #filters[section] > 0
+            for _, patternRow in ipairs(rows) do
+                if patternRow.isExclusion == isExclusion then hasRules = true; break end
             end
+            local heading = GetOrCreateRuleSection(patternScrollChild, sectionIndex)
+            local explanation = GetControl(heading, "Explanation")
+            GetControl(heading, "Title"):SetText(isExclusion and "Exclusions" or "Inclusions")
+            explanation:SetText(isExclusion
+                and "Any item matching ANY rule below will not be included in this group."
+                or "Any item matching ANY rule below can be included in this group, unless an exclusion rule applies.")
+            local explanationHeight = explanation:GetTextHeight()
+            explanation:SetHeight(explanationHeight)
+            GetControl(heading, "None"):SetHidden(hasRules)
+            local headingHeight = 26 + explanationHeight + (hasRules and 8 or 30)
+            heading:SetHeight(headingHeight)
+            heading:ClearAnchors()
+            heading:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
+            heading:SetHidden(false)
+            offsetY = offsetY + headingHeight
         for i, patternRow in ipairs(rows) do
-          if patternRow.isExclusion == (section == "exclude") then
+          if patternRow.isExclusion == isExclusion then
             local row = GetOrCreatePatternRow(patternScrollChild, i)
             row:ClearAnchors()
             row:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
@@ -913,13 +1172,16 @@ local function PopulateSingleGroupPane(activeRules)
 
             local btnDelete = GetControl(row, "BtnDelete")
             btnDelete:SetHandler("OnClicked", function() HandlePatternDelete(rows, i, targetGroup) end)
-            btnDelete:SetHandler("OnMouseEnter", function(self)
-                ShowPatternDeleteTooltip(self, patternRow)
-            end)
-            btnDelete:SetHandler("OnMouseExit", function()
-                ClearTooltip(InformationTooltip)
-            end)
           end
+        end
+        for _, filter in ipairs(filters[section]) do
+            filterIndex = filterIndex + 1
+            local row = GetOrCreateFilterRow(patternScrollChild, filterIndex)
+            row:ClearAnchors()
+            row:SetAnchor(TOPLEFT, patternScrollChild, TOPLEFT, 0, offsetY)
+            row:SetHidden(false)
+            offsetY = offsetY + rowHeight
+            PopulateFilterRow(row, filter, definitions, selectedGroupName, filters, filterRoster)
         end
         for _, marker in ipairs(markers[section]) do
             markerIndex = markerIndex + 1
@@ -931,6 +1193,8 @@ local function PopulateSingleGroupPane(activeRules)
             PopulateMarkerRow(row, marker, choices, selectedGroupName)
         end
         end
+        patternScrollChild:SetHeight(offsetY)
+        ZO_Scroll_UpdateScrollBar(patternScrollContainer)
 
         btnAddRule:SetHandler("OnClicked", function() HandleAddRule(rows, selectedGroupName) end)
     end
@@ -961,6 +1225,9 @@ local function InitNewGroupButton()
         local uniqueDisplayName = GenerateUniqueGroupName(nil, nil)
         
         this.CreateCustomRule(timestampKey, uniqueDisplayName)
+        filterTransferDisabled = true
+        searchQuery = ""
+        GetControl(GetControl(InventoryCompanion_GroupsWindow, "TopActionBar"), "FindBox"):SetText("")
         
         selectedGroupName = timestampKey
         this.RefreshGroupsEditor()
@@ -984,6 +1251,31 @@ end
 local function InitToolbar()
     InitEditItemsButton()
     InitNewGroupButton()
+    local heading = GetControl(GetControl(InventoryCompanion_GroupsWindow, "GroupHeaders"), "Transfer")
+    heading:SetHandler("OnMouseEnter", function(control)
+        InitializeTooltip(InformationTooltip, control, TOP, 0, -5)
+        InformationTooltip:AddLine("Groups switched On appear in the Quick Transfers panel, which you can open at a bank or house chest. Move eligible matching items between your backpack and storage.")
+    end)
+    local function HideInfoTooltip(control)
+        if InformationTooltip:GetOwner() == control then ClearTooltip(InformationTooltip) end
+    end
+    heading:SetHandler("OnMouseExit", HideInfoTooltip)
+    heading:SetHandler("OnEffectivelyHidden", HideInfoTooltip)
+    local bar = GetControl(InventoryCompanion_GroupsWindow, "TopActionBar")
+    for _, entry in ipairs({ { "Enabled", filterTransferEnabled }, { "Disabled", filterTransferDisabled } }) do
+        local check = GetControl(bar, "FilterTransfer" .. entry[1])
+        local label = GetControl(bar, "FilterTransfer" .. entry[1] .. "Label")
+        ZO_CheckButton_SetCheckState(check, entry[2])
+        local function SetFilter(enabled)
+            if entry[1] == "Enabled" then filterTransferEnabled = enabled else filterTransferDisabled = enabled end
+            this.RefreshGroupsEditor()
+        end
+        ZO_CheckButton_SetToggleFunction(check, function(_, enabled) SetFilter(enabled) end)
+        label:SetHandler("OnMouseDown", function()
+            SetFilter(not (entry[1] == "Enabled" and filterTransferEnabled
+                or entry[1] == "Disabled" and filterTransferDisabled))
+        end)
+    end
     GetControl(GetControl(InventoryCompanion_GroupsWindow, "TopActionBar"), "FindBox"):SetHandler(
         "OnTextChanged", function(control)
             searchQuery = control:GetText():match("^%s*(.-)%s*$"):lower()
@@ -998,6 +1290,11 @@ function this.RefreshGroupsEditor()
 
     PopulateGroupListPane(groupNames, activeRules)
     ClearDepartedMarkerDrafts(selectedGroupName, this.GetSettingsProfile())
+    if filterDraftGroup and (filterDraftGroup ~= selectedGroupName
+        or filterDraftProfile ~= this.GetSettingsProfile()
+        or filterDraftRules ~= filterDraftProfile.trackedRules) then
+        ClearFilterDrafts()
+    end
     if patternDraftGroup and (patternDraftGroup ~= selectedGroupName
         or patternDraftProfile ~= this.GetSettingsProfile()
         or patternDraftRules ~= patternDraftProfile.trackedRules) then
@@ -1032,6 +1329,8 @@ end)
 
 -- ...so I put these in
 InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyShown", function()
+    filterTransferEnabled, filterTransferDisabled = true, true
+    filteredSelectionCleared = false
     SetGameCameraUIMode(true)
     this.RefreshGroupsEditor()
     this.UpdateEditorLayout()
@@ -1039,6 +1338,7 @@ end)
 
 InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyHidden", function()
     ClearMarkerDrafts()
+    ClearFilterDrafts()
     ClearPatternDrafts()
     this.EndEditorVisit(InventoryCompanion_GroupsWindow)
     SetGameCameraUIMode(false)

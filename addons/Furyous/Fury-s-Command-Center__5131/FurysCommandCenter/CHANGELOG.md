@@ -1,5 +1,104 @@
 # Changelog
 
+## 1.0.25
+- **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.24
+- **Fixed:** hovering a text box that has a hover tip could raise a UI error in the shared window code. Fixed here as in the other Fury addons.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.23
+- **Lighter when out of sight:** the timer that counts the tiles every few seconds now stops completely while the strip and the window are both hidden (in combat, in menus, with the strip turned off) and starts again the moment either shows. Before, it kept ticking and only skipped the counting.
+- With the strip turned off, the window's numbers now keep themselves up to date while it is open.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.22
+- **For addon authors:** an addon can ask to sit below the others on the Addons tab with `FurysCommandCenter:AddonLast(name)`. Those addons keep their A to Z order among themselves. The strip and the settings are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.21
+- **A grouped strip (new setting, starts turned off):** Settings > Addons > Fury's Command Center > The strip > "One icon per addon". The strip then shows one icon per Fury addon in place of one per tile, with the number of its lines that need you. An addon with something urgent gets a ring and a "!", so it does not depend on color.
+- **Hover list:** on the grouped strip, hovering an icon lists that addon's lines (Urgent, To do, then what is good to know), each with the same button as on the Bridge. Click the icon itself to open the addon, as before.
+- **The top item in words (new setting, starts turned off):** "Name the top item in words" writes the most urgent line at the end of a grouped row.
+- The strip's right-click menu switches between "One icon per addon" and "One icon per tile".
+- **Everything new starts turned off.** Your strip looks the same until you turn it on.
+
+## 1.0.20
+- **Bridge, real buttons:** a line's button can now carry its own word, set by the addon it comes from. With Fury's Guild Toolset 1.34.62: "Review" on applications and bank alerts, "Draw" on a raffle whose sales have ended, "Say it" on anniversaries.
+- **Bridge, a fuller "Coming up":** your other Fury addons can now add to it. Guild Toolset 1.34.62 adds the guild event you have sign-ups for and when each raffle starts or ends. Character Tracker 1.9.16 adds research and riding lessons for every character on the account (the Command Center then leaves its own research and riding lines out).
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.19
+- **Bridge, ranked by weight, not by time:** the lines under "Needs you" are now marked **Urgent** (something is wrong, or someone is waiting on you) or **To do** (yours to do when you get to it). They were "Now" and "Soon", which suggested a clock that isn't there.
+- **Good to know:** lines that only report (a raffle that is selling, sales this week) moved out of "Needs you" into their own block under it. The number at the top of "Needs you" now counts only what needs you.
+- The Open button on each line is narrower, so long lines are no longer cut off as early.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.18
+- **Fixed:** opening the Bridge gave a UI error (the weekly reset timer asked the game for something it does not have).
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.17
+- **The Bridge, a new first tab in the window (`/fury`):** one screen for what needs you and what is coming.
+  - **Vitals:** your gold (this character and bank), bag and bank slots, and the time left to the daily reset, the weekly reset and the guild trader change.
+  - **Needs you:** everything your Fury addons are counting, in one list, most urgent first. Each line is marked Now, Soon or Note with a word and its own icon, so it never depends on color. The button on the line opens the right place.
+  - **Coming up:** what is on a clock in the next 7 days, soonest first: resets, the trader change, and on this character research and the next riding lesson. Your other Fury addons will add their own (guild events, raffles) as they are updated.
+  - **Since you last looked:** one line at the bottom with how many inbox messages came in since you last closed the window.
+- **The window can be resized:** drag any edge. It remembers its size.
+- `/fury bridge` and `/fury addons` open the window on that tab. The Addons and Inbox tabs are as before.
+- **Nothing new to turn on.** No setting changed. The Bridge works only while the window is open.
+
+## 1.0.16
+- **Behind the scenes:** the shared window code can now make windows resizable, as in the Guild Toolset. Nothing changes in this addon's windows.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.15
+- **Search boxes:** the text you type and the grey hint in every text box use the header font too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.14
+- **Prose Antique everywhere:** lists, tables, numbers and every other text the addon draws now use the header font too, at the same sizes as before.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.13
+- **A worn, in-game look, same colors:** the windows now use a worn backdrop that fades out at the window's edges in place of a frame line, in the Fury Night colors, the same look as Fury's Quality of Life 1.0.23. Settings windows built by the shared look use the game's own check box, slider and dropdown list.
+- **One font:** window titles, headings, tabs, buttons and hover tips use the header font (Prose Antique).
+- **Softer buttons:** buttons have a faint outline that brightens under the mouse.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.12
+A new look, same colors. Nothing new to turn on.
+- **12 or 24-hour clock.** Command Center settings > Dates and times: one box that sets how every Fury addon writes a time (3:05 PM or 15:05). Starts on the 12-hour clock.
+- **Its own icon:** a compass, on the strip, in the window and on the settings page.
+- **Count badges.** The numbers on the strip sit on a small dark badge, so they read on any icon and any background.
+- **Buttons** are flat Fury Night buttons that light up under the mouse, and every text box looks the same: dark, with an edge that turns violet while you type.
+- **Hover tips** are drawn in the addon's own colors, in place of the game's tooltip.
+- **Confirm pop-ups** are drawn in Fury Night colors: Enter confirms, Esc cancels.
+- **Windows fade in** when they open (0.12 seconds).
+- **Settings:** the boxes are sorted A to Z, and the page title matches the windows.
+
+## 1.0.11
+Same strip, same window, less work for your game. Nothing new to turn on.
+- **Rests when you can't see it.** The strip no longer counts its tiles while it is out of sight, in combat or with a menu open. The numbers are brought up to date the moment it comes back.
+- **Each tile is asked once.** One pass over the strip and the window used to ask the same tile for its number up to four times, and sorted the list of addons and tiles again every time. Now each tile is asked once and the sorted lists are kept until an addon registers something.
+- **Only what changed is redrawn.** A number on the strip, or a line on a card in the window, is only touched when it changes. With the window open, the cards used to be taken down and put back every 3 seconds; now they stay where they are.
+- **Gear needs repair, Weapon charge low.** These two built-in tiles now just count. The list of item names is only made when you hover the tile.
+- For addon authors: a tile's `count` is called at most once per frame. Call `FurysCommandCenter:Changed(id)` when its number changes and it shows at once, as before.
+
+## 1.0.10
+- **One settings page.** The Command Center window's own Settings tab is gone: its gear, `/fury settings`, the strip's menu and the Command Center's own card all open Settings > Addons > Fury's Command Center, where everything is.
+- **Needs LibAddonMenu-2.0** now, like every other Fury addon (in Minion, search for LibAddonMenu).
+- The daily login reward tile is gone: the game no longer has daily login rewards.
+
+## 1.0.9
+- **Fury's Command Center has its own page in Settings > Addons**, like every other Fury addon: the strip (what it shows, when it shows, look), the inbox, the built-in tiles, and a box per Fury addon with its button and tiles. They are the same settings as the window's Settings tab, which stays. `/fury settings` and Settings on the Command Center's own card open the new page. Needs LibAddonMenu-2.0 (in Minion, search for LibAddonMenu); without it the window's Settings tab still has everything.
+
+## 1.0.8
+- **Built-in tiles** that need no other addon (all start turned off; pick them in the Settings tab): bag almost full, gear needs repair, weapon charge low, unread mail, daily login reward, and riding lesson ready and skill points to spend (these two only without Fury's Character Tracker, and bag space only without Fury's Inventory Ledger, so nothing shows twice). Once you pick one, they get a card of their own in the window.
+- **Inbox** (starts turned off; Settings tab > Inbox, or `/fury inbox`): a new tab that keeps what your Fury addons tell you, newest first, so you can catch up on what happened while you weren't looking. The Command Center's icon on the strip shows how many are unread (click it to read them). Click a line to open it. Kept for 14 days, at most 100.
+- For addon authors: `FurysCommandCenter:Post({ addon, text, level, open })` leaves a line in the inbox.
+
 ## 1.0.7
 - The cards in the Command Center window (`/fury`) are sorted A to Z too, the same order as the strip.
 

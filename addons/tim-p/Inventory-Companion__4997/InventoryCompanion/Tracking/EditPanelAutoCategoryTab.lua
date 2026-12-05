@@ -37,6 +37,13 @@ local function HideTooltip()
     ClearTooltip(InformationTooltip)
 end
 
+local function ContextArea(contextKey)
+    for _, entry in ipairs(this.AutoCategoryIntegration.GetContexts()) do
+        if entry.key == contextKey then return entry.title:lower() end
+    end
+    error("AutoCategory editor requires a known context: " .. tostring(contextKey))
+end
+
 local function IsSelected(entry)
     return selectedReferences[entry.reference] == true
 end
@@ -127,10 +134,9 @@ local function ConfigureToolbar()
         selectedReferences = {}
         this.RefreshAutoCategoryEditor()
     end) end)
-    copy:SetHandler("OnMouseEnter", function(control)
+    this.ConfigureFlatEditorButton(copy, function(control)
         ShowTooltip(control, "Copy both the priority and display orders from the selected context. Only references present in this context are reordered.")
     end)
-    copy:SetHandler("OnMouseExit", HideTooltip)
 
     local options = Window("OptionsBar")
     local display = GetControl(options, "BtnDisplayOrder")
@@ -147,14 +153,7 @@ local function ConfigureToolbar()
         selectedReferences = {}
         this.RefreshAutoCategoryEditor()
     end) end)
-    local area
-    for _, entry in ipairs(this.AutoCategoryIntegration.GetContexts()) do
-        if entry.key == context then
-            area = entry.title:lower()
-            break
-        end
-    end
-    assert(area, "AutoCategory explanation requires a known context")
+    local area = ContextArea(context)
     local info, instructions = Window("Info"), Window("Instructions")
     instructions:SetText("Click a group to select it. Shift-Click selects multiple groups."
         .. " Buttons move groups up and down.")
@@ -162,13 +161,13 @@ local function ConfigureToolbar()
     if mode == "display" then
         Window("OrderTitle"):SetText("Display order")
         paragraph = "Move groups to set the order they appear in your %s."
-            .. " If you hide a group then it will always be empty, and will not appear."
-        compact = "Order groups in your %s. Hidden groups stay empty and do not appear."
+            .. " If you exclude a group then it will always be empty, and will not appear."
+        compact = "Order groups in your %s. Excluded groups stay empty and do not appear."
     else
         Window("OrderTitle"):SetText("Priority order")
         paragraph = "When an item matches multiple groups, the first included group wins in your %s."
-            .. " Hidden groups stay empty and do not appear."
-        compact = "The first included match wins in your %s. Hidden groups stay empty and do not appear."
+            .. " Excluded groups stay empty and do not appear."
+        compact = "The first included match wins in your %s. Excluded groups stay empty and do not appear."
     end
     info:SetText(paragraph:format(area))
     if info:GetNumLines() + instructions:GetNumLines() > 3 then
@@ -218,7 +217,7 @@ local function ConfigureParticipation(row, entry, contextAtRender, modeAtRender)
     if entry.kind == "other" then return end
     participation:SetNormalFontColor(1, 0.94, 0.76, 1)
     participation:SetMouseOverFontColor(1, 0.82, 0.46, 1)
-    participation:SetText(entry.included and "Hide" or "Show")
+    participation:SetText(entry.included and "Exclude" or "Include")
     participation:SetHandler("OnClicked", function()
         Timed("inclusion " .. tostring(not entry.included), entry, this.AutoCategoryIntegration.Run, function()
             assert(row.autoCategoryEntry == entry, "AutoCategory participation action targets a stale row")
@@ -230,11 +229,11 @@ local function ConfigureParticipation(row, entry, contextAtRender, modeAtRender)
         end)
     end)
     participation:SetHandler("OnMouseEnter", function(control)
-        local scope = " in this context"
-        ShowTooltip(control, entry.included
-            and "Included" .. scope .. ". Click to exclude it and move it below the Excluded divider in both lists."
-            or "Excluded" .. scope .. ". Click to include it again in both lists."
-                .. " Its display position is restored; matching priority starts from the restored display number.")
+        local name, area = EscapeEsoMarkup(entry.name), ContextArea(contextAtRender)
+        if entry.kind == "heading" then name = "AutoCategory: " .. name end
+        ShowTooltip(control, (entry.included and "Excluding " or "Including ") .. name
+            .. (entry.included and " means it will no longer appear as a category in your "
+                or " means it can appear as a category in your ") .. area .. ".")
     end)
     participation:SetHandler("OnMouseExit", HideTooltip)
 end
@@ -255,14 +254,8 @@ local function ConfigureMoves(row, entry, canMoveUp, canMoveDown, contextAtRende
     end
     moveUp:SetHandler("OnClicked", function() Timed("row up", entry, this.AutoCategoryIntegration.Run, Move, -1) end)
     moveDown:SetHandler("OnClicked", function() Timed("row down", entry, this.AutoCategoryIntegration.Run, Move, 1) end)
-    moveUp:SetHandler("OnMouseEnter", function(control)
-        ShowTooltip(control, IsSelected(entry) and "Move the whole selection up one step." or "Select and move this assignment up one step.")
-    end)
-    moveDown:SetHandler("OnMouseEnter", function(control)
-        ShowTooltip(control, IsSelected(entry) and "Move the whole selection down one step." or "Select and move this assignment down one step.")
-    end)
-    moveUp:SetHandler("OnMouseExit", HideTooltip)
-    moveDown:SetHandler("OnMouseExit", HideTooltip)
+    this.ConfigureFlatEditorButton(moveUp)
+    this.ConfigureFlatEditorButton(moveDown)
 end
 
 local function PopulateRow(row, entry, displayIndex, scrollChild, contextAtRender, modeAtRender, canMoveUp, canMoveDown)
@@ -340,8 +333,7 @@ local function ConfigureMovementToolbar(entries, sequence, contextAtRender, mode
             AssertCurrentView(contextAtRender, modeAtRender)
             action()
         end) end)
-        button:SetHandler("OnMouseEnter", function(control) ShowTooltip(control, tooltip) end)
-        button:SetHandler("OnMouseExit", HideTooltip)
+        this.ConfigureFlatEditorButton(button, tooltip and function(control) ShowTooltip(control, tooltip) end)
     end
     for _, action in ipairs({
         { "BtnUp1", -1 }, { "BtnDown1", 1 }, { "BtnUp5", -5 }, { "BtnDown5", 5 },
@@ -350,7 +342,7 @@ local function ConfigureMovementToolbar(entries, sequence, contextAtRender, mode
         local movement = action[2]
         local _, changed = this.AutoCategoryIntegration.GetMovedSequence(sequence, selectedReferences, movement)
         Configure(action[1], changed, function() MoveSelection(movement) end,
-            "Move the whole selection. Five steps behave like repeated one-step moves.")
+            type(movement) == "string" and "Move the whole selection." or nil)
     end
     local selectedKind, mixed = nil, false
     for _, entry in ipairs(entries) do
@@ -465,12 +457,11 @@ function this.RefreshAutoCategoryEditor()
         local repair = GetControl(recovery, "BtnRepair")
         repair:SetEnabled(this.AutoCategoryIntegration.CanRepairAssignments())
         repair:SetHandler("OnClicked", function() this.AutoCategoryIntegration.ShowAssignmentRepair() end)
-        repair:SetHandler("OnMouseEnter", function(control)
+        this.ConfigureFlatEditorButton(repair, function(control)
             ShowTooltip(control, this.AutoCategoryIntegration.CanRepairAssignments()
                 and "Preview removal of affected IC-owned assignments in the active AC profile, then synchronize."
                 or "No specific assignment repair is available. Retry or use Log error; code defects cannot be repaired by deleting rows.")
         end)
-        repair:SetHandler("OnMouseExit", HideTooltip)
         GetControl(recovery, "BtnDetails"):SetHandler("OnClicked", function()
             local recorded, message = this.AutoCategoryIntegration.LogRecoveryDetails()
             logFeedback:SetText(message)

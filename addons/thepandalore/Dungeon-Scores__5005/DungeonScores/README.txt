@@ -1,4 +1,4 @@
-Dungeon Scores 0.5.39 (PC beta)
+Dungeon Scores 0.5.41 (PC beta)
 ================================
 
 INSTALL

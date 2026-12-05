@@ -69,9 +69,10 @@ local RAFFLE_DEFAULTS = {
     -- adjust = { [name] = tickets added (+) or removed (-) by hand }
     -- excluded = { [name] = true }: left out of the draw
     -- changes = { { ts =, who =, text = } }: every change made by hand
+    -- confirmed = { [name] = { n = tickets confirmed, ts =, how = } }: ticket confirmations (1.34.44)
     -- draw = { ts =, total =, results = { { n =, ticket =, who =, from =, to =, tickets =, void =, slot = } } }
 }
-local RAFFLE_TABLES = { "adjust", "excluded", "changes" }
+local RAFFLE_TABLES = { "adjust", "excluded", "changes", "confirmed" }
 
 Raffle.defaults = {
     enabled = false,        -- every feature starts turned off on a new install (Albert, 1.3.0)
@@ -88,6 +89,14 @@ Raffle.defaults = {
     showCountdown = 5,      -- seconds of countdown before each winner
     showSpin = 4,           -- seconds of names spinning before each winner
     showSound = true,       -- sounds during the draw show
+    showFull = false,       -- 1.34.63: the draw show opens in full screen (for streaming)
+    soonAlert = false,      -- 1.34.36: a pop-up when ticket sales are about to end (off until turned on)
+    soonHours = 12,         -- "ending soon" is the last this many hours (also the Command Center tile)
+    confirm = false,        -- 1.34.44: ticket confirmation mails (off until turned on)
+    confirmMode = "link",   -- when a payment arrives: "button" (nothing), "link" (chat link) or "auto" (send it)
+    confirmSince = 0,       -- "auto" only mails for payments after this time (when it was picked)
+    confirmSubject = "Raffle tickets received",
+    confirmBody = "",       -- empty = the built-in text (CONFIRM_BODY)
 }
 
 function Raffle.SeenKey(d)
@@ -161,6 +170,10 @@ function Raffle:Initialize(sv)
         -- 1.6.2: also record a mail right before its gold is taken, so taking the gold always counts.
         ZO_PreHook("TakeMailAttachedMoney", function(mailId) self:BeforeTakeGold(mailId) end)
         ZO_PreHook("TakeMailAttachments", function(mailId) self:BeforeTakeGold(mailId) end)
+        -- 1.34.44: ticket confirmations opened in the mail window count once the server takes them.
+        ZO_PreHook("SendMail", function(to) self:OnSendMail(to) end)
+        EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_MAIL_SEND_SUCCESS, function(_, playerName) self:OnMailSent(playerName) end)
+        self:ConfirmSoon()
     end
 end
 
@@ -235,6 +248,15 @@ function Raffle:GetHistoryCategories()
     return { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY }
 end
 
+-- 1.34.47: history is read only in ticked guilds. A raffle that takes bank deposits needs
+-- its guild's bank gold history too, ticked or not.
+function Raffle:WantsHistoryGuild(guildId)
+    for _, r in ipairs(self.sv.raffles) do
+        if r.useBank and r.guildId == guildId then return true end
+    end
+    return false
+end
+
 function Raffle:OnHistoryEvent(guildId, category, info, isLive)
     if info.currencyType ~= CURT_MONEY or info.eventType ~= GUILD_HISTORY_BANKED_CURRENCY_EVENT_DEPOSITED then return end
     local key = guildId .. ":" .. tostring(info.eventId)
@@ -243,6 +265,7 @@ function Raffle:OnHistoryEvent(guildId, category, info, isLive)
     local d = { g = guildId, id = info.eventId, ts = info.timestampS, who = info.displayName, amt = info.amount }
     table.insert(self.sv.deposits, d)
     self:Dirty()
+    self:ConfirmSoon()
     if isLive then
         local r, why = self:Route(d)
         local passed = r and self:Routing().passed[d]
@@ -265,6 +288,7 @@ end
 
 function Raffle:OnHistoryCaughtUp()
     self:Dirty()
+    self:ConfirmSoon()
     GT.Report:RefreshIfShown()
 end
 
@@ -292,6 +316,7 @@ function Raffle:RecordMail(mailId, money, cod)
     self:Dirty()
     local r, why = self:Route(d)
     if r then
+        self:ConfirmSoon()
         local buyer = self:GetTally(r).byName[d.who]
         U.Print("%s: counted %s mailed by %s. They now have %d %s.", self:Tag(r), U.FormatGold(d.amt), d.who, buyer.tickets, buyer.tickets == 1 and "ticket" or "tickets")
     elseif why then
@@ -385,6 +410,21 @@ local function Clock(seconds)
     return string.format("%d:%02d", m, sec)
 end
 
+Raffle.NiceDate, Raffle.NiceLeft = NiceDate, NiceLeft
+
+-- 1.34.46: you can't mail yourself, so your own tickets never wait for a confirmation.
+local function IsMe(who) return zo_strlower(who) == zo_strlower(GetDisplayName()) end
+
+
+-- "1 ticket", "1,200 tickets" (1.34.44, ticket confirmations).
+local function TicketsWord(n) return string.format("%s %s", ZO_CommaDelimitNumber(n), n == 1 and "ticket" or "tickets") end
+
+-- 1.34.36: true while ticket sales run and end within the "ending soon" hours.
+function Raffle:EndingSoon(r)
+    if self:Status(r) ~= "selling" then return false end
+    return self:EndTime(r) - GetTimeStamp() <= (self.sv.soonHours or 12) * 3600
+end
+
 -- Short status for menus: "not started", "starts in 2h 10m", "ends in 1d 3h", "sales ended", "drawn".
 function Raffle:StatusShort(r)
     local status = self:Status(r)
@@ -420,11 +460,21 @@ function Raffle:Tick()
             elseif status == "selling" then
                 U.Print("%s ticket sales have started.", self:Tag(r))
             elseif status == "closed" then
-                U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)))
+                U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)), { tab = "raffle", level = "bad" })
             end
             changed = true
         end
         self.lastStatus[r.id] = status
+        -- 1.34.36: one warning per raffle when sales enter the last hours. Moving the end later
+        -- (out of the last hours again) lets it warn once more.
+        if self:EndingSoon(r) then
+            if self.sv.soonAlert and not r.soonTold then
+                r.soonTold = true
+                U.Alert(string.format("%s ticket sales end in %s (%s).", self:Tag(r), NiceLeft(self:EndTime(r) - GetTimeStamp()), NiceDate(self:EndTime(r))), { tab = "raffle", level = "warn" })
+            end
+        elseif status == "selling" then
+            r.soonTold = nil
+        end
     end
     if changed then
         self:Dirty()
@@ -663,7 +713,7 @@ function Raffle:GetTally(r)
     local function Buyer(who, ts)
         local b = byName[who]
         if not b then
-            b = { who = who, gold = 0, paid = 0, deposits = 0, mails = 0, first = ts, last = 0 }
+            b = { who = who, gold = 0, paid = 0, deposits = 0, mails = 0, first = ts, last = 0, seen = 0 }
             byName[who] = b
             list[#list + 1] = b
         end
@@ -682,6 +732,7 @@ function Raffle:GetTally(r)
             if d.src == "mail" then b.mails = b.mails + 1 else b.deposits = b.deposits + 1 end
             b.first = math.min(b.first, d.ts)
             b.last = math.max(b.last, d.ts)
+            b.seen = math.max(b.seen, d.got or d.ts)   -- 1.34.45: when this addon first saw it (mail: when you opened the mailbox)
         end
     end
     self:MergeNameCase(r, byName)
@@ -964,6 +1015,7 @@ function Raffle:AddTickets(r, who, n, why)
     if why and why ~= "" then text = text .. ": " .. why end
     self:Change(r, who, text)
     U.Print("%s: %s %s.", self:Tag(r), who, text)
+    if n > 0 then self:ConfirmSoon() end
 end
 
 -- Asks how many tickets to add or remove by hand, then does it. Removing never takes more
@@ -1164,7 +1216,7 @@ function Raffle:EndAndDraw(r)
     if not self:IsCaughtUp(r) then why = "The bank history is still loading (LibHistoire). Try again in a moment." end
     if self:GetTally(r).total == 0 then why = "Nobody has any tickets yet." end
     if why then U.Print(why); return end
-    GT.Actions.Confirm("End raffle and draw winners", zo_strformat("End ticket sales for <<1>> now and draw the winners right away?\n\nOnly tickets counted so far are in the draw: a deposit made in the last few seconds, or a mail you haven't opened yet, won't count. The draw can't be redone.", self:Name(r)), function()
+    GT.Actions.Confirm("End raffle and draw winners", zo_strformat("End ticket sales for <<1>> now and draw the winners right away?\n\nOnly tickets counted so far are in the draw: a deposit made in the last few seconds, or a mail you haven't opened yet, won't count. The draw can't be redone.<<2>>", self:Name(r), self.sv.show and "\n\nSales end now; the draw show then opens, and the winners are drawn when you click Start in it." or ""), function()
         r.endedAt = GetTimeStamp() - 1
         self:Dirty()
         self.lastStatus[r.id] = "closed"
@@ -1175,6 +1227,29 @@ end
 function Raffle:Draw(r, now)
     local ok, why = self:CanDraw(r, now)
     if not ok then U.Print(why); return end
+    -- 1.34.63 (Albert): with the draw show on, Draw winners opens the show WAITING. The winners
+    -- are drawn when you click Start in it, so the show can sit on screen (on stream) first.
+    -- The report window hides during the show, so its list doesn't give the winners away, and
+    -- comes back on the Raffle tab when the show ends.
+    if self.sv.show then
+        self:OpenShow(r, { count = r.winners, print = true, waiting = self:WaitingText(r, r.winners),
+            start = function()
+                local ok2, why2 = self:CanDraw(r, now)
+                if not ok2 then U.Print(why2); return nil end
+                local draw = self:DrawNow(r)
+                return draw.results, draw.total
+            end,
+            after = function() self:DrawAfter(r); self:Show(r) end })
+        return
+    end
+    local draw = self:DrawNow(r)
+    for _, res in ipairs(draw.results) do self:PrintResult(r, res) end
+    self:DrawAfter(r)
+    self:Show(r)
+end
+
+-- The draw itself: picks and saves the winners. Can't be redone.
+function Raffle:DrawNow(r)
     local tally = self:GetTally(r)
     local draw = { ts = GetTimeStamp(), total = tally.total, results = {} }
     for _ = 1, r.winners do
@@ -1187,23 +1262,15 @@ function Raffle:Draw(r, now)
         if not self.sv.assign[key] then self.sv.locked[key] = r.id end
     end
     self:Dirty()
-    local function After()
-        if #draw.results < r.winners then
-            U.Print("Only %d %s could be drawn: there aren't enough buyers.", #draw.results, #draw.results == 1 and "winner" or "winners")
-        end
-        U.Print("To announce the winners, click Winners to guild chat or Winners for Discord at the bottom of the Raffle tab.")
+    return draw
+end
+
+function Raffle:DrawAfter(r)
+    local n = r.draw and #r.draw.results or 0
+    if n < r.winners then
+        U.Print("Only %d %s could be drawn: there aren't enough buyers.", n, n == 1 and "winner" or "winners")
     end
-    -- 1.34.0: with the draw show on, each winner is printed as the show reveals them.
-    -- The report window hides during the show, so its list doesn't give the winners away
-    -- on stream, and comes back on the Raffle tab when the show ends.
-    if self.sv.show and #draw.results > 0 then
-        GT.Report:Hide()
-        self:StartShow(r, draw.results, { print = true, after = function() After(); self:Show(r) end })
-    else
-        for _, res in ipairs(draw.results) do self:PrintResult(r, res) end
-        After()
-        self:Show(r)
-    end
+    U.Print("To announce the winners, click Winners to guild chat or Winners for Discord at the bottom of the Raffle tab.")
 end
 
 function Raffle:PrintResult(r, res)
@@ -1216,28 +1283,43 @@ end
 
 -- A winner who can't take the prize: their win is voided and another ticket is drawn.
 function Raffle:Redraw(r, who)
-    GT.Actions.Confirm("Draw a replacement", zo_strformat("Void <<1>>'s win and draw a replacement winner?", who), function()
+    GT.Actions.Confirm("Draw a replacement", zo_strformat(self.sv.show and "Void <<1>>'s win and draw a replacement winner?\n\nThe draw show opens first: the win is voided and the replacement drawn when you click Start." or "Void <<1>>'s win and draw a replacement winner?", who), function()
+        -- 1.34.63: with the draw show on, this happens when you click Start in the show.
+        if self.sv.show then
+            self:OpenShow(r, { count = 1, print = true, waiting = string.format("Replacement for %s", who),
+                start = function()
+                    local res = self:VoidAndRedraw(r, who)
+                    GT.Report:RefreshIfShown()
+                    return res and { res } or {}
+                end,
+                after = function() self:Show(r) end })
+            return
+        end
+        local res = self:VoidAndRedraw(r, who)
+        if res then self:PrintResult(r, res) end
+        GT.Report:RefreshIfShown()
+    end)
+end
+
+-- Voids who's win and draws a replacement. Returns the new result, or nil (said why).
+function Raffle:VoidAndRedraw(r, who)
+    do
         local draw = r.draw
         local voided
         for _, res in ipairs(draw.results) do
             if res.who == who and not res.void then res.void = true; voided = res; break end
         end
-        if not voided then return end
+        if not voided then return nil end
+        self:Dirty()
         local res = self:DrawOne(r, self:GetTally(r), draw.results)
         if res then
             res.replaces = who
             res.slot = Slot(voided)
-            if self.sv.show then
-                GT.Report:Hide()
-                self:StartShow(r, { res }, { print = true, after = function() self:Show(r) end })
-            else
-                self:PrintResult(r, res)
-            end
         else
             U.Print("No tickets are left to draw a replacement from.")
         end
-        GT.Report:RefreshIfShown()
-    end)
+        return res
+    end
 end
 
 -- " for (prize)" when the prizes differ per winner, else "".
@@ -1256,82 +1338,313 @@ function Raffle:WinsOf(r, who)
 end
 
 -- Draw show (1.34.0) ----------------------------------------------------------------
--- Only shows results that are already drawn and saved: closing the window, a reload or a
--- crash in the middle changes nothing about who won. One winner at a time: countdown, the
--- buyers' names spinning and slowing down, then the winner. Next winner waits for your click.
+-- One winner at a time: countdown, the buyers' names spinning and slowing down, then the
+-- winner. Next winner waits for your click.
+-- 1.34.63 (Albert): the show opens WAITING, with nothing drawn, so it can sit on screen (or full
+-- screen, for streaming) until you click Start. Start is the real draw (except in a rehearsal,
+-- where it picks pretend winners): the winners are picked and saved that moment, and the show
+-- reveals them. Closing the window before Start draws nothing. Once drawn, closing the window,
+-- a reload or a crash changes nothing about who won.
 local SHOW_NAME = "FurysGuildToolset_RaffleShow"
 local SHOW_TICK_MS = 40
+local SHOW_KEYS = { "Title", "Prize", "Tag", "Big", "Sub", "Marks", "Close", "Solid" }
+local SHOW_BUTTONS = { "Full", "Start", "Done", "Next" }
+local MARK_DONE = "|t%d:%d:EsoUI/Art/Buttons/checkbox_checked.dds|t"
+local MARK_TODO = "|t%d:%d:EsoUI/Art/Buttons/checkbox_unchecked.dds|t"
 
-function Raffle:ShowControls()
-    local win = FurysGuildToolset_RaffleShow
-    return win, win:GetNamedChild("Title"), win:GetNamedChild("Prize"), win:GetNamedChild("Big"),
-        win:GetNamedChild("Sub"), win:GetNamedChild("Next"), win:GetNamedChild("Done")
+local function ShowFont(size)
+    return string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", math.max(math.floor(size + 0.5), 12))
 end
 
 local function ShowSound(self, sound)
     if self.sv.showSound then PlaySound(sound) end
 end
 
--- results: the results to reveal, in order. opts.print: print each winner in chat when shown;
--- opts.after: called once the show ends (or is closed). opts.rehearsal: a practice run
--- (1.34.16): the title says so and opts.total is the ticket count shown.
-function Raffle:StartShow(r, results, opts)
-    opts = opts or {}
+function Raffle:ShowParts()
+    local win = FurysGuildToolset_RaffleShow
+    if not win.furyParts then
+        local parts = { win = win }
+        for _, key in ipairs(SHOW_KEYS) do parts[key] = win:GetNamedChild(key) end
+        win.furyParts = parts
+    end
+    return win.furyParts
+end
+
+-- Once, before the first show: the worn look (LIB 27 look "E"), skinned buttons, and the scene
+-- manager (1.34.16: without it ShowTopLevel did nothing and the show ran unseen).
+function Raffle:ShowSetup()
+    if self.showReady then return end
+    self.showReady = true
+    local p = self:ShowParts()
+    T.Window(p.win, { center = true, bar = 64, font = ShowFont(30) })
+    p.lineL = p.win:GetNamedChild("ThemeLine")
+    p.lineR = p.win:GetNamedChild("ThemeLine2")
+    local r, g, b = T.PANEL:UnpackRGB()
+    p.Solid:SetColor(r, g, b, 1)
+    p.Solid:SetDrawLayer(DL_BACKGROUND)
+    p.Solid:SetDrawLevel(0)
+    -- 1.34.64: the buttons were declared in the XML with no place of their own and didn't show in
+    -- game (Albert's screenshot of 1.34.63). Made here with T.Button, the way every other Fury
+    -- window makes its buttons, and anchored at once; ShowPlaceButtons lines them up.
+    local win = p.win
+    p.Full = T.Button("$(parent)Full", win, "Full screen", function() self:ToggleFullScreen() end, function() return self:FullTip() end)
+    p.Start = T.Button("$(parent)Start", win, "Start", function() self:ShowStart() end, function() return self:StartTip() end, "main")
+    p.Done = T.Button("$(parent)Done", win, "Close", function() self:HideShow() end, "Closes the draw show (Esc does the same). The winners stay on the Raffle tab.")
+    p.Next = T.Button("$(parent)Next", win, "Next winner", function() self:ShowNext() end, "Starts the countdown for the next winner.", "main")
+    for _, key in ipairs(SHOW_BUTTONS) do
+        p[key]:SetAnchor(BOTTOM, win, BOTTOM, 0, -22)
+    end
+    p.Done:SetHidden(true)
+    p.Next:SetHidden(true)
+    SCENE_MANAGER:RegisterTopLevel(p.win, false)
+end
+
+-- Sizes and places, for the window and for full screen. Full screen is laid out for a
+-- 1920 by 1080 screen and scaled to yours.
+function Raffle:ShowLayout()
+    local p = self:ShowParts()
+    local win = p.win
+    local full = self.sv.showFull
+    local w, h, L
+    win:ClearAnchors()
+    if full then
+        w, h = GuiRoot:GetDimensions()
+        local k = math.min(w / 1920, h / 1080)
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
+        win:SetMovable(false)
+        L = { title = 64 * k, prize = 44 * k, tag = 30 * k, big = 170 * k, sub = 48 * k, marks = 40 * k, button = 28 * k,
+              bw = 300 * k, bh = 56 * k, gap = 26 * k, side = 160 * k,
+              titleY = 70 * k, lineY = 168 * k, prizeY = 196 * k, tagY = 320 * k, bigY = 505 * k, subY = 650 * k, marksY = 750 * k,
+              buttonsY = -90 * k, closeX = -36 * k, closeY = 30 * k }
+    else
+        w, h = 760, 420
+        win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -80)
+        win:SetMovable(true)
+        L = { title = 30, prize = 20, tag = 16, big = 64, sub = 24, marks = 18, button = 18,
+              bw = 170, bh = 30, gap = 12, side = 30,
+              titleY = 22, lineY = 64, prizeY = 76, tagY = 112, bigY = 188, subY = 244, marksY = 284,
+              buttonsY = -22, closeX = -12, closeY = 18 }
+    end
+    win:SetDimensions(w, h)
+    L.width = w - 2 * L.side
+    self.showL = L
+    p.Solid:SetHidden(not full)
+
+    local function Line(label, size, y)
+        label:SetFont(ShowFont(size))
+        label:ClearAnchors()
+        label:SetAnchor(TOP, win, TOP, 0, y)
+        label:SetWidth(L.width)
+    end
+    Line(p.Title, L.title, L.titleY)
+    Line(p.Prize, L.prize, L.prizeY)
+    p.Prize:SetMaxLineCount(2)
+    Line(p.Tag, L.tag, L.tagY)
+    Line(p.Sub, L.sub, L.subY)
+    Line(p.Marks, L.marks, L.marksY)
+    -- The name has no set width, so it can be measured and stepped down until it fits.
+    p.Big:ClearAnchors()
+    p.Big:SetAnchor(CENTER, win, TOP, 0, L.bigY)
+
+    if p.lineL then
+        p.lineL:ClearAnchors()
+        p.lineL:SetAnchor(TOPLEFT, win, TOPLEFT, L.side, L.lineY)
+        p.lineL:SetAnchor(BOTTOMRIGHT, win, TOP, 0, L.lineY + (full and 3 or 2))
+        p.lineR:ClearAnchors()
+        p.lineR:SetAnchor(TOPLEFT, win, TOP, 0, L.lineY)
+        p.lineR:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -L.side, L.lineY + (full and 3 or 2))
+    end
+    p.Close:ClearAnchors()
+    p.Close:SetAnchor(TOPRIGHT, win, TOPRIGHT, L.closeX, L.closeY)
+
+    p.Full:SetText(full and "Restore window" or "Full screen")
+    for _, key in ipairs(SHOW_BUTTONS) do
+        p[key]:SetDimensions(L.bw, L.bh)
+        -- 1.34.70 (Albert: the Start text looked blurry): Start and Next winner are light buttons,
+        -- so their text has no shadow (Theme LIB 32).
+        p[key]:SetFont(T.ButtonFont(L.button, key == "Start" or key == "Next"))
+    end
+    self:ShowPlaceButtons()
+    -- The name again, at the new size.
+    if self.showBigText then self:ShowSetBig(self.showBigText) end
+end
+
+-- The buttons that show sit in one row, centered at the bottom.
+function Raffle:ShowPlaceButtons()
+    local p, L = self:ShowParts(), self.showL
+    -- 1.34.66: which buttons show is kept in p.wanted, not read back with IsHidden(): the layout
+    -- runs before the window opens, and while the window is hidden the game answered "hidden"
+    -- for every button, so none were placed (1.34.63 none showed, 1.34.65 two sat on one spot).
+    local wanted = p.wanted or { Full = true, Start = true }
+    local shown = {}
+    for _, key in ipairs(SHOW_BUTTONS) do
+        if wanted[key] then shown[#shown + 1] = p[key] end
+    end
+    local x = -(#shown * L.bw + (#shown - 1) * L.gap) / 2
+    for _, button in ipairs(shown) do
+        button:ClearAnchors()
+        button:SetAnchor(BOTTOMLEFT, p.win, BOTTOM, x, L.buttonsY)
+        x = x + L.bw + L.gap
+    end
+end
+
+function Raffle:ShowButtons(start, done, nextOne)
+    local p = self:ShowParts()
+    p.wanted = { Full = true, Start = start, Done = done, Next = nextOne }
+    p.Start:SetHidden(not start)
+    p.Done:SetHidden(not done)
+    p.Next:SetHidden(not nextOne)
+    self:ShowPlaceButtons()
+end
+
+-- The big line (countdown, spinning names, the winner): steps down in size until it fits.
+function Raffle:ShowSetBig(text)
+    local p, L = self:ShowParts(), self.showL
+    self.showBigText = text
+    p.Big:SetText(text)
+    local size = L.big
+    p.Big:SetFont(ShowFont(size))
+    while p.Big:GetTextWidth() > L.width and size > 16 do
+        size = size * 0.88
+        p.Big:SetFont(ShowFont(size))
+    end
+end
+
+-- Under the ticket line: a ticked box for each winner shown, an empty one for each still to come
+-- (shapes, not colors).
+function Raffle:ShowMarks()
+    local st = self.showState
+    local p, L = self:ShowParts(), self.showL
+    local count = st.list and #st.list or st.count
+    if count < 2 then p.Marks:SetText(""); return end
+    local size = math.floor(L.marks + 0.5)
+    local marks = {}
+    for i = 1, count do
+        marks[i] = string.format(i <= (st.revealed or 0) and MARK_DONE or MARK_TODO, size, size)
+    end
+    p.Marks:SetText(table.concat(marks, "   "))
+end
+
+function Raffle:ShowTag(text)
+    self:ShowParts().Tag:SetText(text)
+end
+
+-- opts.start(): run by Start. Returns the results to reveal (a list, maybe empty) and the ticket
+--   total, or nil to stay waiting (it printed why).
+-- opts.count: how many winners to expect (for the marks while waiting).
+-- opts.print: print each winner in chat when shown; winners not shown yet are printed on close.
+-- opts.after: called once a started show ends (or is closed). Default: back to the Raffle tab.
+-- opts.rehearsal: a practice run (1.34.16): the title says so.
+-- opts.waiting: what the prize line says while waiting.
+function Raffle:OpenShow(r, opts)
+    if self.showState then self:HideShow() end
     local names = {}
     for _, b in ipairs(self:GetTally(r).list) do
         if b.tickets > 0 then names[#names + 1] = b.who end
     end
-    if #names == 0 then
-        for _, res in ipairs(results) do names[#names + 1] = res.who end
+    self.showState = { r = r, opts = opts, i = 0, names = names, count = opts.count or 1, phase = "ready",
+        total = opts.total or (r.draw and r.draw.total) or self:GetTally(r).total }
+    self:ShowSetup()
+    local p = self:ShowParts()
+    p.Title:SetText(opts.rehearsal and ("Rehearsal: " .. self:Name(r)) or self:Name(r))
+    self:ShowLayout()
+    self:ShowReady()
+    GT.Report:Hide()
+    U.ShowOnTop(p.win)
+    if p.win:IsHidden() then
+        self.showState = nil
+        U.Print("The draw show window couldn't open, so nothing was drawn. To draw without it, turn off Guild Toolset settings > Raffle > Draw show.")
+        self:Show(r)
     end
-    if self.showState then self:ShowClosed() end
-    self.showState = { r = r, list = results, i = 0, names = names, print = opts.print, after = opts.after,
-        total = opts.total or (r.draw and r.draw.total) or 0 }
-    local win, title = self:ShowControls()
-    title:SetText(opts.rehearsal and ("Rehearsal: " .. self:Name(r)) or self:Name(r))
-    -- 1.34.16: the window was never registered with the scene manager, so ShowTopLevel did
-    -- nothing: the show ran unseen (sounds only) and stopped after the first winner, waiting
-    -- for a Next click on a hidden button. Registered once, here, before its first show.
-    if not self.showRegistered then
-        SCENE_MANAGER:RegisterTopLevel(win, false)
-        self.showRegistered = true
+end
+
+-- Waiting for Start: nothing drawn yet.
+function Raffle:ShowReady()
+    local st = self.showState
+    local p = self:ShowParts()
+    p.Prize:SetText(st.opts.waiting or "")
+    self:ShowTag("READY")
+    p.Big:SetColor(T.TEXT:UnpackRGBA())
+    self:ShowSetBig("Good luck")
+    p.Sub:SetText(st.total > 0 and string.format("%s tickets in the draw", ZO_CommaDelimitNumber(st.total)) or "Practice run with sample names")
+    self:ShowMarks()
+    self:ShowButtons(true, false, false)
+end
+
+function Raffle:ShowStart()
+    local st = self.showState
+    if not st or st.phase ~= "ready" then return end
+    local list, total = st.opts.start()
+    if not list then return end
+    st.list, st.started = list, true
+    if total then st.total = total end
+    if #st.names == 0 then
+        for _, res in ipairs(list) do st.names[#st.names + 1] = res.who end
     end
-    U.ShowOnTop(win)
-    if win:IsHidden() then
-        -- Never leave a draw hidden: if the window still can't open, every winner goes to chat.
-        U.Print("The draw show window couldn't open, so the results are in your chat instead.")
-        self:ShowClosed()
-        return
-    end
+    if #list == 0 then self:HideShow(); return end
     self:ShowNext()
 end
 
--- 1.34.16: a practice run of the draw show, to try it before going live. Pretend winners are
--- picked from the tickets sold so far (sample names when there are none yet). Nothing is
--- drawn, saved, printed as a result, posted or mailed, and the real draw is not affected.
+function Raffle:ToggleFullScreen()
+    self.sv.showFull = not self.sv.showFull
+    if self.showState then self:ShowLayout() end
+end
+
+function Raffle:FullTip()
+    if self.sv.showFull then
+        return "Back to the draw show window. The show keeps running."
+    end
+    return "Fills the whole screen with the draw show, for streaming. The show keeps running; Restore window brings the window back. Guild Toolset settings > Raffle > Draw show remembers your choice."
+end
+
+function Raffle:StartTip()
+    local st = self.showState
+    if st and st.opts.rehearsal then
+        return "Picks pretend winners and starts the show. Nothing is drawn, saved, posted or mailed."
+    end
+    if st and st.opts.replay then
+        return "Plays the show again with the winners already drawn. Nothing is drawn again."
+    end
+    return "Draws the winners now and starts the show. Each draw picks a random ticket. This can't be redone."
+end
+
+function Raffle:CloseTip()
+    local st = self.showState
+    if st and not st.started then
+        return "Close (Esc). Nothing has been drawn yet."
+    end
+    return "Close (Esc). Winners not shown yet are printed in your chat."
+end
+
+-- 1.34.16: a practice run of the draw show, to try it before going live. At Start, pretend
+-- winners are picked from the tickets sold so far (sample names when there are none yet).
+-- Nothing is drawn, saved, printed as a result, posted or mailed, and the real draw is not affected.
 function Raffle:RehearseShow(r)
-    local tally = self:GetTally(r)
     local wanted = math.max(r.winners or 1, 1)
-    local results, total = {}, tally.total
-    if total > 0 then
-        for _ = 1, wanted do
-            if not self:DrawOne(r, tally, results) then break end
-        end
-    end
-    if #results == 0 then
-        total = 100
-        local sample = { "@Sample.Winner", "@Practice.Run", "@Test.Buyer", "@Rehearsal.Name" }
-        for i = 1, wanted do
-            local ticket = math.random(total)
-            results[i] = { n = i, slot = i, ticket = ticket, who = sample[(i - 1) % #sample + 1], from = ticket, to = ticket, tickets = 1 }
-        end
-    end
-    U.Print("Draw show rehearsal: pretend winners only. Nothing is drawn, saved, posted or mailed.")
-    GT.Report:Hide()
-    self:StartShow(r, results, { rehearsal = true, total = total, after = function()
-        U.Print("Draw show rehearsal over. Nothing was drawn or saved; the real draw is still to come.")
-        self:Show(r)
-    end })
+    U.Print("Draw show rehearsal: click Start for pretend winners. Nothing is drawn, saved, posted or mailed.")
+    self:OpenShow(r, { rehearsal = true, count = wanted, waiting = self:WaitingText(r, wanted),
+        start = function()
+            local tally = self:GetTally(r)
+            local results, total = {}, tally.total
+            if total > 0 then
+                for _ = 1, wanted do
+                    if not self:DrawOne(r, tally, results) then break end
+                end
+            end
+            if #results == 0 then
+                total = 100
+                local sample = { "@Sample.Winner", "@Practice.Run", "@Test.Buyer", "@Rehearsal.Name" }
+                for i = 1, wanted do
+                    local ticket = math.random(total)
+                    results[i] = { n = i, slot = i, ticket = ticket, who = sample[(i - 1) % #sample + 1], from = ticket, to = ticket, tickets = 1 }
+                end
+            end
+            return results, total
+        end,
+        after = function()
+            U.Print("Draw show rehearsal over. Nothing was drawn or saved; the real draw is still to come.")
+            self:Show(r)
+        end })
 end
 
 function Raffle:ReplayShow(r)
@@ -1341,25 +1654,37 @@ function Raffle:ReplayShow(r)
     end
     if #list == 0 then U.Print("This raffle has no winners to show."); return end
     table.sort(list, function(a, b) return Slot(a) < Slot(b) end)
-    self:StartShow(r, list)
+    self:OpenShow(r, { replay = true, count = #list, waiting = self:WaitingText(r, #list),
+        start = function() return list end })
+end
+
+-- The prize line while waiting: "3 winners: prize; prize; prize" or "The prize: X".
+function Raffle:WaitingText(r, count)
+    local prizes = self:Prizes(r)
+    local text = #prizes > 0 and table.concat(prizes, ", ") or ""
+    if count > 1 then
+        return text ~= "" and string.format("%d winners: %s", count, text) or string.format("%d winners", count)
+    end
+    return text ~= "" and ("The prize: " .. text) or ""
 end
 
 function Raffle:ShowNext()
     local st = self.showState
-    if not st then return end
+    if not st or not st.list then return end
     st.i = st.i + 1
     local res = st.list[st.i]
     if not res then self:HideShow(); return end
-    local _, _, prizeLabel, big, sub, nextButton, doneButton = self:ShowControls()
-    nextButton:SetHidden(true)
-    doneButton:SetHidden(true)
+    local p = self:ShowParts()
+    self:ShowButtons(false, false, false)
     local prize = self:PrizeFor(st.r, Slot(res))
     local count = #st.list > 1 and string.format("Winner %d of %d", st.i, #st.list) or "The winner"
     if res.replaces then count = "Replacement winner" end
-    prizeLabel:SetText(prize and prize ~= "" and (count .. ": " .. prize) or count)
-    big:SetColor(T.GOLD:UnpackRGBA())
-    big:SetText("")
-    sub:SetText(string.format("%d tickets in the draw", st.total))
+    p.Prize:SetText(prize and prize ~= "" and (count .. ": " .. prize) or count)
+    self:ShowTag("COUNTDOWN")
+    p.Big:SetColor(T.VIOLET:UnpackRGBA())
+    self:ShowSetBig("")
+    p.Sub:SetText(string.format("%s tickets in the draw", ZO_CommaDelimitNumber(st.total)))
+    self:ShowMarks()
     st.res = res
     st.phase = "count"
     st.start = GetGameTimeMilliseconds()
@@ -1371,21 +1696,22 @@ end
 function Raffle:ShowTick()
     local st = self.showState
     if not st then self:StopShowTimer(); return end
-    local _, _, _, big, sub = self:ShowControls()
+    local p = self:ShowParts()
     local now = GetGameTimeMilliseconds()
     if st.phase == "count" then
         local left = self.sv.showCountdown - math.floor((now - st.start) / 1000)
         if left > 0 then
             if st.shown ~= left then
                 st.shown = left
-                big:SetColor(T.VIOLET:UnpackRGBA())
-                big:SetText(tostring(left))
+                p.Big:SetColor(T.VIOLET:UnpackRGBA())
+                self:ShowSetBig(tostring(left))
                 ShowSound(self, SOUNDS.DEFAULT_CLICK)
             end
             return
         end
         st.phase, st.spinStart, st.nextFlip = "spin", now, now
-        big:SetColor(T.TEXT:UnpackRGBA())
+        self:ShowTag("DRAWING")
+        p.Big:SetColor(T.TEXT:UnpackRGBA())
     end
     if st.phase == "spin" then
         local spinMs = self.sv.showSpin * 1000
@@ -1395,9 +1721,8 @@ function Raffle:ShowTick()
             return
         end
         if now >= st.nextFlip then
-            local total = st.total
-            big:SetText(st.names[math.random(#st.names)])
-            sub:SetText(string.format("Ticket #%d", math.random(math.max(total, 1))))
+            self:ShowSetBig(st.names[math.random(#st.names)])
+            p.Sub:SetText(string.format("Ticket #%d", math.random(math.max(st.total, 1))))
             ShowSound(self, SOUNDS.DEFAULT_CLICK)
             -- Starts fast and slows down toward the end.
             st.nextFlip = now + 60 + math.floor(done * done * 450)
@@ -1411,14 +1736,15 @@ function Raffle:Reveal()
     local res = st.res
     st.phase = "shown"
     st.revealed = st.i
-    local _, _, _, big, sub, nextButton, doneButton = self:ShowControls()
-    big:SetColor(T.GOLD:UnpackRGBA())
-    big:SetText(res.who)
-    sub:SetText(string.format("Ticket #%d of %d  |cB4B0D8(held tickets %s)|r", res.ticket, st.total, HeldText(res)))
+    local p = self:ShowParts()
+    self:ShowTag("WINNER")
+    p.Big:SetColor(T.GOLD:UnpackRGBA())
+    self:ShowSetBig(res.who)
+    p.Sub:SetText(string.format("Ticket #%d of %s  |cB4B0D8(held tickets %s)|r", res.ticket, ZO_CommaDelimitNumber(st.total), HeldText(res)))
+    self:ShowMarks()
     ShowSound(self, SOUNDS.LEVEL_UP)
-    if st.print then self:PrintResult(st.r, res) end
-    nextButton:SetHidden(st.i >= #st.list)
-    doneButton:SetHidden(false)
+    if st.opts.print then self:PrintResult(st.r, res) end
+    self:ShowButtons(false, true, st.i < #st.list)
 end
 
 function Raffle:StopShowTimer()
@@ -1430,16 +1756,25 @@ function Raffle:HideShow()
     self:ShowClosed()   -- the window's OnHide calls it too; it only runs once
 end
 
--- The window closed (button, X or Esc): winners not revealed yet go to chat, so nothing is lost.
+-- The window closed (button, X or Esc). Before Start nothing was drawn. After Start, winners
+-- not revealed yet go to chat, so nothing is lost.
 function Raffle:ShowClosed()
     self:StopShowTimer()
     local st = self.showState
     if not st then return end
     self.showState = nil
-    if st.print then
+    self.showBigText = nil
+    if not st.started then
+        if not st.opts.replay then
+            U.Print("Draw show closed before Start: nothing was drawn.")
+        end
+        self:Show(st.r)
+        return
+    end
+    if st.opts.print then
         for i = (st.revealed or 0) + 1, #st.list do self:PrintResult(st.r, st.list[i]) end
     end
-    if st.after then st.after() end
+    if st.opts.after then st.opts.after() else self:Show(st.r) end
 end
 
 -- Guild chat ----------------------------------------------------------------------
@@ -1749,6 +2084,13 @@ function Raffle:ResultText(r, b)
     return ""
 end
 
+-- 1.34.44: before the draw, with ticket confirmations on, the Result column shows who is confirmed.
+function Raffle:RowResult(r, b)
+    local text = self:ResultText(r, b)
+    if text == "" and self:ConfirmOn() and not r.draw then return self:ConfirmState(r, b) end
+    return text
+end
+
 function Raffle:RowTooltip(r, b)
     local lines = { b.who }
     if #b.ranges > 0 then lines[#lines + 1] = "Tickets " .. Raffle.NumbersText(b.ranges) end
@@ -1763,6 +2105,14 @@ function Raffle:RowTooltip(r, b)
     end
     for _, c in ipairs(r.changes) do
         if c.who == b.who then lines[#lines + 1] = string.format("%s: %s", U.FormatDate(c.ts), c.text) end
+    end
+    if self:ConfirmOn() then
+        local c = r.confirmed[b.who]
+        if c then
+            lines[#lines + 1] = string.format("Confirmation %s %s: %s.", c.how == "hand" and "marked" or "mailed", U.FormatDate(c.ts), TicketsWord(c.n or 0))
+        elseif b.tickets > 0 then
+            lines[#lines + 1] = "No ticket confirmation yet."
+        end
     end
     for _, res in ipairs(self:WinsOf(r, b.who)) do
         lines[#lines + 1] = string.format("Draw %d: ticket #%d of %d%s%s.", res.n, res.ticket, r.draw.total, self:ForPrize(r, res), res.void and " (voided)" or "")
@@ -1786,6 +2136,15 @@ function Raffle:RowMenu(r, b)
         items[#items + 1] = { label = b.excluded and "Put back in the draw" or "Leave out of the draw", fn = function() self:SetExcluded(r, b.who, not b.excluded) end }
         if b.adjust ~= 0 or b.excluded then items[#items + 1] = { label = "Undo hand changes", fn = function() self:ResetHand(r, b.who) end } end
     end
+    -- 1.34.44: ticket confirmations, one at a time.
+    if self:ConfirmOn() and self:CanConfirm(r) and b.tickets > 0 and not IsMe(b.who) then
+        items[#items + 1] = { label = "Mail ticket confirmation", fn = function() self:WriteConfirm(r, b.who) end }
+        if self:NeedsConfirm(r, b) then
+            items[#items + 1] = { label = "Mark as confirmed (no mail)", fn = function() self:MarkConfirmed(r, b.who, b.tickets, "hand") end }
+        elseif r.confirmed[b.who] then
+            items[#items + 1] = { label = "Mark as not confirmed", fn = function() r.confirmed[b.who] = nil; GT.Report:RefreshIfShown() end }
+        end
+    end
     return items
 end
 
@@ -1793,6 +2152,341 @@ function Raffle:MailWinner(r, res)
     local prize = self:PrizeFor(r, Slot(res)) or self:PrizeText(r)
     local body = string.format("Congratulations! Your ticket #%d won draw %d of the raffle. Your prize: %s.\n\nYour code: ", res.ticket, res.n, prize)
     GT.Actions.Warn(res.who, "You won the raffle!", body, "mail")
+end
+
+-- Ticket confirmations (1.34.44, Albert) ----------------------------------------------
+-- A mail to each ticket holder saying their tickets are in: how many, their numbers, when
+-- sales end. Off until turned on (Guild Toolset settings > Raffle > Ticket confirmations).
+-- r.confirmed[who] = { n = tickets confirmed, ts = when }: someone whose tickets went up since
+-- (or who never had one) is waiting for a confirmation.
+-- How they go out:
+--   * the Send confirmations button on the Raffle tab mails everyone waiting, after a
+--     pop-up that says how many and roughly how long;
+--   * when a payment arrives, depending on "When a payment arrives": nothing (button only),
+--     a chat line with a [Mail confirmation] link that opens the mail for you to press Send,
+--     or Send it automatically (only for payments that arrive after you picked that).
+-- Background mails go through GT.Actions.SendMailNow, the queue the demotion and welcome mails
+-- use: one mail at a time, each opening the mailbox quietly, waiting while you're in combat,
+-- busy or at your own mailbox, and trying each mail up to 3 times. That paces them well below
+-- the game's mail limits (roughly one every 15 seconds).
+
+local CONFIRM_SUBJECT = "Raffle tickets received"
+local CONFIRM_BODY = "Thanks, {name}! Your raffle order was received.\n\nYou now hold {tickets} in {raffle}: {numbers}.\nTicket sales end {end}. Good luck in the draw!"
+local CONFIRM_MODES = { "button", "link", "auto" }
+local CONFIRM_MODE_NAMES = { "Nothing (I use the Send confirmations button)", "Chat line with a link to write it", "Send it automatically" }
+local MAIL_BODY_MAX = 700
+local CONFIRM_DELAY_MS = 30000   -- wait this long after a payment, so several payments in a row get one mail
+local SECONDS_PER_MAIL = 15      -- rough pace of the background mail queue, for the pop-up
+
+
+function Raffle:ConfirmOn()
+    return self.sv.enabled and self.sv.confirm
+end
+
+-- Is this buyer waiting for a confirmation? (Holds tickets, and more than the last one said.)
+function Raffle:NeedsConfirm(r, b)
+    if b.tickets <= 0 or IsMe(b.who) then return false end
+    local c = r.confirmed[b.who]
+    return not c or b.tickets > (c.n or 0)
+end
+
+-- Can this raffle still send confirmations? While selling, and after sales end until the draw.
+function Raffle:CanConfirm(r)
+    local status = self:Status(r)
+    return status == "selling" or status == "closed"
+end
+
+function Raffle:Waiting(r)
+    local list = {}
+    if not self:HasSource(r) then return list end
+    for _, b in ipairs(self:GetTally(r).list) do
+        if self:NeedsConfirm(r, b) then list[#list + 1] = b end
+    end
+    return list
+end
+
+local function FillConfirm(text, values)
+    return ((text or ""):gsub("{(%a+)}", function(key) return values[key] end))
+end
+
+-- When sales end, for the mail: "Sat Dec 5, 9:20 PM (in 3d 2h)". Buyers may live in another
+-- time zone, so the time left comes with it.
+function Raffle:ConfirmEndText(r)
+    local finish = self:EndTime(r)
+    if not finish then return "soon" end
+    local left = finish - GetTimeStamp()
+    if left <= 0 then return NiceDate(finish) .. " (sales have ended)" end
+    return string.format("%s (in %s)", NiceDate(finish), NiceLeft(left))
+end
+
+function Raffle:ConfirmText(r, b)
+    local values = {
+        name = b.who,
+        raffle = self:Name(r),
+        tickets = TicketsWord(b.tickets),
+        numbers = #b.ranges > 0 and Raffle.NumbersText(b.ranges) or "numbered at the draw",
+        gold = U.FormatGold(b.gold),
+        ["end"] = self:ConfirmEndText(r),
+    }
+    local subject = zo_strtrim(FillConfirm(self.sv.confirmSubject, values))
+    if subject == "" then subject = CONFIRM_SUBJECT end
+    local template = zo_strtrim(self.sv.confirmBody or "") ~= "" and self.sv.confirmBody or CONFIRM_BODY
+    local body = FillConfirm(template, values)
+    -- A long list of ticket numbers can run past the game's mail length; shorten it.
+    if #body > MAIL_BODY_MAX and #b.ranges > 1 then
+        values.numbers = string.format("%d groups of numbers from #%d to #%d", #b.ranges, b.ranges[1][1], b.ranges[#b.ranges][2])
+        body = FillConfirm(template, values)
+    end
+    if #body > MAIL_BODY_MAX then body = body:sub(1, MAIL_BODY_MAX) end
+    return subject, body
+end
+
+function Raffle:MarkConfirmed(r, who, n, how)
+    r.confirmed[who] = { n = n, ts = GetTimeStamp(), how = how }
+    GT.Report:RefreshIfShown()
+end
+
+-- One background mail. tickets: what the mail says, saved as confirmed once the server takes it.
+function Raffle:QueueConfirm(r, b, onDone)
+    local key = r.id .. ":" .. b.who
+    self.queued = self.queued or {}
+    if self.queued[key] then return nil end
+    local who, tickets = b.who, b.tickets
+    local subject, body = self:ConfirmText(r, b)
+    -- 1.34.45: the text is made again right before it goes out, so tickets bought while it
+    -- waited in the queue are in it (and a buyer marked by hand meanwhile is skipped).
+    local function Build()
+        self:Dirty()
+        local now = self:GetTally(r).byName[who]
+        if not now or not self:NeedsConfirm(r, now) then return nil end
+        tickets = now.tickets
+        return self:ConfirmText(r, now)
+    end
+    local job = GT.Actions.SendMailNow(who, subject, body, function(ok, why)
+        self.queued[key] = nil
+        if ok then self:MarkConfirmed(r, who, tickets, "mail") end
+        if onDone then onDone(ok, why, who) end
+        -- 1.34.45: anything that came in while this one was on its way gets its turn.
+        self:ConfirmSoon()
+        GT.Report:RefreshIfShown()
+    end, Build)
+    self.queued[key] = job
+    return job
+end
+
+-- The Send confirmations button: everyone waiting in the raffle shown, after a pop-up.
+-- While a batch is sending, the same button stops it.
+function Raffle:SendConfirmations(r)
+    if self.batch then
+        GT.Actions.Confirm("Stop sending confirmations", string.format("%d of %d confirmations sent so far. Stop sending the rest? Anyone not mailed yet stays on the list for next time.",
+            self.batch.done, self.batch.total), function() self:StopBatch() end)
+        return
+    end
+    if not self:CanConfirm(r) then
+        U.Print("%s: confirmations go out while ticket sales run and after they end, until the draw.", self:Tag(r))
+        return
+    end
+    local waiting = {}
+    self.queued = self.queued or {}
+    for _, b in ipairs(self:Waiting(r)) do
+        if not self.queued[r.id .. ":" .. b.who] then waiting[#waiting + 1] = b end
+    end
+    if #waiting == 0 then
+        U.Print("%s: everyone holding tickets has had a confirmation for all of them.", self:Tag(r))
+        return
+    end
+    local minutes = math.max(1, math.ceil(#waiting * SECONDS_PER_MAIL / 60))
+    local names = {}
+    for i, b in ipairs(waiting) do
+        if i > 8 then names[#names + 1] = string.format("and %d more", #waiting - 8); break end
+        names[#names + 1] = string.format("%s (%s)", b.who, TicketsWord(b.tickets))
+    end
+    local text = string.format("Mail a ticket confirmation to %d %s of %s?\n\n%s\n\nThey go out one at a time in the background, about one every %d seconds (about %d %s), with normal postage. The game only sends mail while the mailbox is open, so each one opens it quietly; sending waits while you're in combat, at a bank, crafting station or your own mailbox. Click the button again to stop.",
+        #waiting, #waiting == 1 and "buyer" or "buyers", self:Name(r), table.concat(names, ", "), SECONDS_PER_MAIL, minutes, minutes == 1 and "minute" or "minutes")
+    GT.Theme.Confirm("Send confirmations", text, "Send", function()
+        local batch = { total = #waiting, done = 0, failed = 0, jobs = {}, r = r }
+        self.batch = batch
+        local function Done(ok, why, who)
+            if self.batch ~= batch then return end
+            if ok then
+                batch.done = batch.done + 1
+                U.Print("%s: confirmation sent to %s (%d of %d).", self:Tag(r), who, batch.done, batch.total)
+            elseif why == "skipped" or why == "self" then
+                batch.skipped = (batch.skipped or 0) + 1
+            elseif why ~= "stopped" then
+                batch.failed = batch.failed + 1
+                U.Print("%s: confirmation to %s didn't go through (%s). They stay on the list; send again later.", self:Tag(r), who, why or "unknown")
+            end
+            if batch.done + batch.failed + (batch.skipped or 0) >= batch.total then
+                self.batch = nil
+                U.Print("%s: confirmations done, %d sent%s.", self:Tag(r), batch.done, batch.failed > 0 and string.format(", %d failed", batch.failed) or "")
+            end
+            self:UpdateConfirmBar()
+        end
+        for _, b in ipairs(waiting) do
+            local job = self:QueueConfirm(r, b, Done)
+            if job then batch.jobs[#batch.jobs + 1] = job else batch.total = batch.total - 1 end
+        end
+        U.Print("%s: sending %d %s in the background. Click Stop sending on the Raffle tab to stop.", self:Tag(r), batch.total, batch.total == 1 and "confirmation" or "confirmations")
+        self:UpdateConfirmBar()
+    end)
+end
+
+function Raffle:StopBatch()
+    local batch = self.batch
+    if not batch then return end
+    self.batch = nil
+    local stopped = 0
+    for _, job in ipairs(batch.jobs) do
+        if not job.token and not job.cancelled then
+            job.cancelled = true
+            stopped = stopped + 1
+        end
+    end
+    U.Print("%s: stopped. %d sent, %d not sent (they stay on the list). A mail already on its way still finishes.", self:Tag(batch.r), batch.done, stopped)
+    self:UpdateConfirmBar()
+end
+
+-- Opens one confirmation in the mail window for you to press Send (chat link, right-click).
+function Raffle:WriteConfirm(r, who)
+    local b = self:GetTally(r).byName[who]
+    if not b or b.tickets <= 0 then
+        U.Print("%s: %s holds no tickets now.", self:Tag(r), who)
+        return
+    end
+    if IsMe(who) then U.Print("%s: that's your own account, and the game doesn't send mail to yourself.", self:Tag(r)); return end
+    local subject, body = self:ConfirmText(r, b)
+    self.composing = { r = r, who = who, n = b.tickets, at = GetTimeStamp() }
+    GT.Actions.Warn(who, subject, body, "mail")
+end
+
+-- SendMail is what the mail window's Send button calls; note who it went to, so a successful
+-- send of a confirmation opened above marks it (EVENT_MAIL_SEND_SUCCESS).
+function Raffle:OnSendMail(to)
+    self.lastSendTo = zo_strlower(U.NormalizeName(to))
+end
+
+function Raffle:OnMailSent(playerName)
+    local c = self.composing
+    if not c then return end
+    local to = (playerName and playerName ~= "") and zo_strlower(U.NormalizeName(playerName)) or self.lastSendTo
+    if to == zo_strlower(c.who) and GetTimeStamp() - c.at < 3600 then
+        self.composing = nil
+        self:MarkConfirmed(c.r, c.who, c.n, "mail")
+        U.Print("%s: confirmation to %s sent.", self:Tag(c.r), c.who)
+    end
+end
+
+-- After a payment (or bank history catching up): wait a little, then act on "When a payment arrives".
+function Raffle:ConfirmSoon()
+    if not self:ConfirmOn() or self.confirmTimer then return end
+    self.confirmTimer = true
+    zo_callLater(function()
+        self.confirmTimer = nil
+        self:CheckConfirms()
+    end, CONFIRM_DELAY_MS)
+end
+
+function Raffle:CheckConfirms()
+    if not self:ConfirmOn() then return end
+    local mode = self.sv.confirmMode
+    if mode == "button" then GT.Report:RefreshIfShown(); return end
+    self.told = self.told or {}
+    self.queued = self.queued or {}
+    local links, loading = {}, false
+    self:Dirty()
+    for _, r in ipairs(self.sv.raffles) do
+        if self:CanConfirm(r) and not self:IsCaughtUp(r) then loading = true end
+        if self:CanConfirm(r) and self:IsCaughtUp(r) then
+            for _, b in ipairs(self:Waiting(r)) do
+                local key = r.id .. ":" .. b.who
+                if mode == "auto" then
+                    -- Only payments seen after Send it automatically was picked; older ones use the button.
+                    -- 1.34.45: "seen", not "paid": a mail sent earlier but found in the mailbox now counts as new.
+                    self.autoFailed = self.autoFailed or {}
+                    if b.seen >= (self.sv.confirmSince or 0) and not self.queued[key] and b.tickets > (self.autoFailed[key] or 0) then
+                        local ahead = GT.Actions.MailsWaiting()
+                        if self:QueueConfirm(r, b, function(ok, why, who)
+                            if ok then U.Print("%s: confirmation sent to %s.", self:Tag(r), who)
+                            elseif why ~= "stopped" and why ~= "skipped" and why ~= "self" then
+                                self.autoFailed[key] = b.tickets   -- not again on its own until they buy more; the button still can
+                                U.Print("%s: confirmation to %s didn't go through (%s). Use Send confirmations on the Raffle tab later.", self:Tag(r), who, why or "unknown") end
+                        end) and ahead > 0 then
+                            U.Print("%s: confirmation for %s is queued behind %d other %s.", self:Tag(r), b.who, ahead, ahead == 1 and "mail" or "mails")
+                        end
+                    end
+                elseif (self.told[key] or 0) < b.tickets then
+                    self.told[key] = b.tickets
+                    links[#links + 1] = { r = r, b = b }
+                end
+            end
+        end
+    end
+    -- 1.34.45: bank history still loading: look again later instead of dropping the check.
+    if loading then self:ConfirmSoon() end
+    if #links > 3 then
+        U.Print("Raffle: %d ticket holders are waiting for a confirmation. Send them all with Send confirmations on the Raffle tab.", #links)
+    else
+        for _, l in ipairs(links) do
+            local data = table.concat({ "furygmt", "raffleconfirm", l.r.id, l.b.who }, ":")
+            U.Print("%s: %s holds %s, not confirmed yet. |c5CC2FF|H1:%s|h[Mail confirmation]|h|r", self:Tag(l.r), l.b.who, TicketsWord(l.b.tickets), data)
+        end
+    end
+    GT.Report:RefreshIfShown()
+end
+
+-- The chat link (handled by Recruit:OnLink, which owns the "furygmt" link type).
+function Raffle:FromLink(raffleId, who)
+    local r = self:ById(tonumber(raffleId))
+    if not r then U.Print("That raffle is gone."); return end
+    self:WriteConfirm(r, who)
+end
+
+function Raffle:ConfirmState(r, b)
+    if b.tickets <= 0 then return "" end
+    if IsMe(b.who) then return "|c8A86B0you (no mail)|r" end
+    local c = r.confirmed[b.who]
+    if self.queued and self.queued[r.id .. ":" .. b.who] then return "|cB4B0D8mail queued|r" end
+    if not c then return "|cFFC857not confirmed|r" end
+    if b.tickets > (c.n or 0) then return string.format("|cFFC857%d not confirmed|r", b.tickets - (c.n or 0)) end
+    return "|c5EE6A0confirmed|r"
+end
+
+-- The button in the title row of the Raffle tab.
+function Raffle:ConfirmBar()
+    if self.confirmBar then return self.confirmBar end
+    local bar = WINDOW_MANAGER:CreateControl("FurysGuildToolset_RaffleConfirmBar", FurysGuildToolset_Report, CT_CONTROL)
+    bar:SetDimensions(260, 30)
+    bar:SetAnchor(RIGHT, FurysGuildToolset_ReportSettings, LEFT, -12, 0)
+    bar:SetDrawLayer(DL_CONTROLS)
+    bar:SetHidden(true)
+    local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Send", bar, "ZO_DefaultButton"))
+    button:SetDimensions(260, 28)
+    button:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
+    button:SetHandler("OnClicked", function() self:SendConfirmations(self:Cur()) end)
+    GT.Report.SetTip(button, function()
+        if self.batch then
+            return string.format("Sending ticket confirmations in the background: %d of %d sent. Click to stop the rest; anyone not mailed yet stays on the list.", self.batch.done, self.batch.total)
+        end
+        return "Mails a ticket confirmation (how many tickets, their numbers, when sales end) to every ticket holder who hasn't had one for all their tickets yet. Asks first. They go out one at a time in the background, with normal postage. The Result column shows who is confirmed. Wording: Guild Toolset settings > Raffle > Ticket confirmations."
+    end)
+    self.confirmBar, self.confirmButton = bar, button
+    return bar
+end
+
+function Raffle:UpdateConfirmBar()
+    if not self.confirmBar then return end
+    local r = self:Cur()
+    local show = self:ConfirmOn() and self.view == "raffle" and GT.Report.currentTab == "raffle"
+        and (self.batch ~= nil or (self:HasSource(r) and self:CanConfirm(r)))
+    self.confirmBar:SetHidden(not show)
+    if not show then return end
+    if self.batch then
+        self.confirmButton:SetText(string.format("Stop sending (%d of %d)", self.batch.done, self.batch.total))
+    else
+        local n = #self:Waiting(r)
+        self.confirmButton:SetText(n > 0 and string.format("Send confirmations (%d)", n) or "Send confirmations")
+    end
 end
 
 Raffle.columns = {
@@ -1832,7 +2526,7 @@ function Raffle:TabRows()
                 b.refund > 0 and U.FormatGold(b.refund) or "",
                 tally.total > 0 and string.format("%.1f%%", b.tickets * 100 / tally.total) or "",
                 b.last > 0 and U.FormatDate(b.last) or "",
-                self:ResultText(r, b),
+                self:RowResult(r, b),
             },
             tooltip = self:RowTooltip(r, b),
         }
@@ -2008,19 +2702,20 @@ function Raffle:TabFooter()
         footer[#footer + 1] = { label = "Text for Discord", tip = "Shows the raffle announcement as text to copy and paste into Discord.", fn = function() self:Discord(r) end }
     end
     if status == "closed" then
-        footer[#footer + 1] = { label = "Draw winners", tip = function() local ok, why = self:CanDraw(r); return ok and "Draws the winners now. Each draw picks a random ticket. This can't be redone." or why end, fn = function() self:Draw(r) end }
+        footer[#footer + 1] = { label = "Draw winners", tip = function() local ok, why = self:CanDraw(r); if not ok then return why end
+            return self.sv.show and "Opens the draw show, waiting. Nothing is drawn until you click Start in it; then each draw picks a random ticket, and that can't be redone." or "Draws the winners now. Each draw picks a random ticket. This can't be redone." end, fn = function() self:Draw(r) end }
     end
     if status == "drawn" then
         footer[#footer + 1] = { label = "Winners to guild chat", tip = "Puts the winners (and their prizes) in the guild chat box, one part at a time, for you to press Enter. Without a raffle guild, shows them to copy.", fn = function() self:PostResults(r) end }
         footer[#footer + 1] = { label = "Winners for Discord", tip = "Shows the winners and their prizes as text to copy and paste into Discord.", fn = function() self:Discord(r) end }
         if self.sv.show then
-            footer[#footer + 1] = { label = "Replay draw show", tip = "Plays the draw show again with the same winners (nothing is drawn again), for example on stream.",
+            footer[#footer + 1] = { label = "Replay draw show", tip = "Opens the draw show, waiting; Start plays it again with the same winners (nothing is drawn again), for example on stream.",
                 fn = function() self:ReplayShow(r) end }
         end
     end
     -- 1.34.17: on every raffle, drawn or not (Albert looked for it after a draw).
     do
-        footer[#footer + 1] = { label = "Rehearse draw show", tip = "Plays the draw show with pretend winners, so you can try it before going live. Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
+        footer[#footer + 1] = { label = "Rehearse draw show", tip = "Opens the draw show, waiting; Start plays it with pretend winners, so you can try it (and full screen) before going live. Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
             fn = function() self:RehearseShow(r) end }
     end
     footer[#footer + 1] = menu
@@ -2091,6 +2786,8 @@ function Raffle:RegisterTab()
         GetRows = function() return self:TabRows() end,
         columns = function() return self.view == "unassigned" and Raffle.unassignedColumns or Raffle.columns end,
         footer = function() return self:TabFooter() end,
+        topBar = function() return self:ConfirmBar() end,         -- 1.34.44: Send confirmations
+        UpdateTopBar = function() self:UpdateConfirmBar() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
 end
@@ -2147,6 +2844,7 @@ end
 
 function Raffle:SetValue(r, key, value)
     r[key] = value
+    if key == "guildId" or key == "useBank" then GT.History:CheckGuilds() end   -- 1.34.47: see WantsHistoryGuild
     self:Dirty()
     GT.Report:RefreshIfShown()
 end
@@ -2276,8 +2974,30 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = false, requiresReload = true },
         { type = "checkbox", name = "Chat line when someone buys tickets", tooltip = "Prints a line in your chat when a bank deposit during the sale buys tickets. Counted mails always get a line, since you are at your mailbox then. Only you see it.",
           getFunc = function() return sv.buyNotice end, setFunc = function(v) sv.buyNotice = v end, default = false },
+        { type = "checkbox", name = "Warn when sales are ending soon", tooltip = "A pop-up once per raffle when its ticket sales enter the last hours you set below, so you can remind the guild. The Raffle tile on Fury's Command Center turns yellow at the same time.",
+          getFunc = function() return sv.soonAlert end, setFunc = function(v) sv.soonAlert = v end, default = false },
+        { type = "slider", name = "Ending soon: the last ... hours", min = 1, max = 48, step = 1, tooltip = "How many hours before the end of the sale count as ending soon, for the warning above and the Raffle tile on Fury's Command Center.",
+          getFunc = function() return sv.soonHours end, setFunc = function(v) sv.soonHours = v end, default = 12 },
+        { type = "header", name = "Ticket confirmations", tip = "A mail to each ticket holder saying their order was received: how many tickets they hold, their numbers and when sales end." },
+        { type = "checkbox", name = "Ticket confirmations", tooltip = "Lets ticket holders know their order was received, whether they paid by guild bank deposit or by mail. Adds a Send confirmations button to the Raffle tab that mails everyone who hasn't had a confirmation for all their tickets yet (it asks first), and the Result column shows who is confirmed. Mails cost normal postage.",
+          getFunc = function() return sv.confirm end, setFunc = function(v) sv.confirm = v; GT.Report:RefreshIfShown(); if v then self:ConfirmSoon() end end, default = false },
+        { type = "dropdown", name = "When a payment arrives", choices = CONFIRM_MODE_NAMES, choicesValues = CONFIRM_MODES,
+          tooltip = "Nothing: you send confirmations with the Send confirmations button on the Raffle tab. Chat line with a link: a line in your chat with a [Mail confirmation] link that opens the mail filled in for you to press Send. Send it automatically: the mail goes out in the background about 30 seconds after the payment (normal postage), only for payments that arrive after you pick this; anyone who paid before uses the button. Waits while you're in combat, busy or at your own mailbox.",
+          getFunc = function() return sv.confirmMode end,
+          setFunc = function(v)
+            if v == "auto" and sv.confirmMode ~= "auto" then sv.confirmSince = GetTimeStamp() end
+            sv.confirmMode = v
+          end, default = "link", disabled = function() return not sv.confirm end },
+        { type = "editbox", name = "Confirmation subject", tooltip = "The mail's subject. Keep it short. {raffle} = the raffle's name, {name} = their @name.",
+          getFunc = function() return sv.confirmSubject end, setFunc = function(v) sv.confirmSubject = v end, default = CONFIRM_SUBJECT,
+          disabled = function() return not sv.confirm end },
+        { type = "editbox", name = "Confirmation text", isMultiline = true, isExtraWide = true,
+          tooltip = "{name} = their @name, {tickets} = how many they hold (\"5 tickets\"), {numbers} = their ticket numbers, {gold} = gold they paid, {raffle} = the raffle's name, {end} = when sales end. Empty = the built-in text. A mail holds up to 700 letters; a long list of numbers is shortened to fit.",
+          getFunc = function() return sv.confirmBody ~= "" and sv.confirmBody or CONFIRM_BODY end,
+          setFunc = function(v) sv.confirmBody = (zo_strtrim(v or "") == "" or v == CONFIRM_BODY) and "" or v end, default = CONFIRM_BODY,
+          disabled = function() return not sv.confirm end },
         { type = "header", name = "Draw show", tip = "The countdown, spinning names and sounds when you draw the winners." },
-        { type = "checkbox", name = "Draw show", tooltip = "When you draw the winners, a window counts down, spins through the buyers' names and reveals each winner with a sound, one winner at a time. Great on stream. The winners are drawn the moment you click Draw winners, as before; the show only reveals them. Replay it with Replay draw show on the Raffle tab.",
+        { type = "checkbox", name = "Draw show", tooltip = "When you draw the winners, a window counts down, spins through the buyers' names and reveals each winner with a sound, one winner at a time. Great on stream. Draw winners opens the show waiting, with nothing drawn, so it can sit on screen (or full screen, for streaming) until you click Start; Start draws the winners. Replay it with Replay draw show on the Raffle tab.",
           getFunc = function() return sv.show end, setFunc = function(v) sv.show = v end, default = false },
         { type = "slider", name = "Draw show: countdown (seconds)", min = 0, max = 10, step = 1, tooltip = "Countdown before each winner. 0 = no countdown.",
           getFunc = function() return sv.showCountdown end, setFunc = function(v) sv.showCountdown = v end, default = 5, disabled = function() return not sv.show end },
@@ -2285,6 +3005,8 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.showSpin end, setFunc = function(v) sv.showSpin = v end, default = 4, disabled = function() return not sv.show end },
         { type = "checkbox", name = "Draw show: sounds", tooltip = "A tick for each second of the countdown, clicks while the names spin and a fanfare for the winner.",
           getFunc = function() return sv.showSound end, setFunc = function(v) sv.showSound = v end, default = true, disabled = function() return not sv.show end },
+        { type = "checkbox", name = "Draw show: open in full screen", tooltip = "The draw show covers the whole screen, for streaming. The Full screen and Restore window buttons on the show switch it at any time and change this setting too.",
+          getFunc = function() return sv.showFull end, setFunc = function(v) sv.showFull = v; if self.showState then self:ShowLayout() end end, default = false, disabled = function() return not sv.show end },
         { type = "button", name = "Rehearse draw show", tooltip = "Plays the draw show with pretend winners, so you can try it before going live (also /gt raffle rehearse). Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
           func = function() self:RehearseShow(self:Cur()) end },
         { type = "header", name = "Prizes, price and sale times", tip = "The raffle you are setting up: its guild, prizes, ticket price and when sales start and end." },

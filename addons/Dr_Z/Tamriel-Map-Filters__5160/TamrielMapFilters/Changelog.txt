@@ -1,0 +1,273 @@
+v1.0.0 - 
+-First Upload for Public
+
+v0.1.59 - December 4, 2026
+- Aurbis filters become checkboxes when zoomed in, allowing multiple selections.
+- Zooming fully out restores radio buttons and the previous radio selection without the delay.
+- Remembers your checkbox selections for the next zoom-in.
+- Resized all Custom Textures to save on Total Addon file size.
+- Changes for Public Dungeons: Made "Stormhold Wayshrine" and "Sunport Docks Wayshrine" as cloeset Wayshrines to their Public Dungeons when discoverd.
+
+v1.0.58 - Nov 9, 2026
+- Matched all seven Realm pin projections to the new 1024x1024 artwork, including shrine fallbacks and the Scholarium marker.
+
+v0.1.57 - Nov 8, 2026
+- Removed Favorite House stars with the existing zone/DLC colored house icons and glow. Primary House colors and filter priority are unchanged.
+
+v0.1.56 - Nov 8, 2026
+- Enlarged the Favorite House star from 4 to 7 pixels beyond each side of the house pin.
+
+v0.1.55 - Nov 8, 2026
+- Added separate Favorite Houses filters below Primary House on Tamriel, zone and Aurbis maps. Defaults remain unchecked.
+- Added Favorite houses use the Collections gold star behind the house and glow.
+- Primary House takes visibility priority over Favorite/Owned; favorited primary homes retain their star.
+- Refresh pins when favorites or primary residence change; clear stars when map pins are reused.
+
+v0.1.54 - Nov 8, 2026
+- Replaced the old NTY controller with TMF-side support for the restored original MAP settings.
+- NTY house choices update TMF filters; TMF filters can re-enable houses hidden by NTY.
+- Public Dungeons and Aurbis filter choices remain independent of NTY.
+
+v0.1.53 - November 5, 2026
+- Remove all four protected call wrappers.
+- Refine all seven realm centers.
+- Keep realm pins and Scholarium aligned with the adjusted maps.
+- Reduce custom Realm maps slightly to expose the Aurbis inner circular realm borders.
+- Keep mapped pins and the Scholarium island marker aligned with the artwork.
+
+v0.1.50 - November 5, 2026
+- Added seven new custom Realm maps inside their Aurbis rings.
+- Align realm pins with the map placement inside the new artwork.
+- Center the Scholarium Wayshrine on the small island below Eyevea.
+
+v0.1.49 - November 2, 2026
+- Move the Scholarium overview wayshrine slightly left.
+- Move Deadlands up and slightly left; move Clockwork City up.
+- Keep mapped realm pins aligned with the moved artwork.
+
+v0.1.48 - November 2, 2026
+- Adjust Artaeum, Coldharbour and Clockwork City realm artwork alignment.
+- Use the same placement and scale for realm artwork and all mapped travel/house/Public Dungeon pins.
+- Prefer actual zone-map positions over old wayshrine overrides; remove inward pin clamping at realm edges.
+
+v0.1.47 - November 2, 2026
+- Added zone map textures for outer realm circles while zooming into Aurbis.
+- Keep the full-map-only effect, existing pin positions and Tamriel detail layer.
+
+v0.1.46 - October 31, 2026
+- Measure Aurbis zone names in interface units before scaling them.
+- Keep zone labels and their shadows on one line.
+
+v0.1.45 - October 31, 2026
+- Use the supplied transparent Tamriel map texture for the zoomed Aurbis center.
+- Remove the silhouette mask and tile clipping from the detail artwork.
+
+v0.1.44 - October 30, 2026
+- Increase full Aurbis map zoom to 3.3x.
+- Apply the Tamriel silhouette mask to rendered textures, with explicit drawing order and per-tile clipping.
+- Allow enough label width for complete zone names and scale them to the new zoom range.
+
+v0.1.43 - October 30, 2026
+- Trial Aurbis detail overlay: reuse native Tamriel map tiles, masked by its Aurbis silhouette.
+- Reuse native localized zone labels, fading in with closer zoom.
+- Hide detail outside the full Aurbis map; leave outer realms and pin interactions intact.
+
+v0.1.42 - October 30, 2026
+- Enable 1x to 2x zoom on the full Aurbis map using native zoom and pan controls.
+- Retain normal zoom calculations outside the full Aurbis map, including the minimap.
+
+v0.1.41 - Oct 30, 2026
+- Coordinate the restored No, thank you! map controls when that addon is installed.
+- NTY reads and changes TMF's saved filters directly for the selected map group.
+- Preserve existing TMF settings on installation and the Aurbis one-or-none selection.
+- Disable NTY pin suppression while TMF controls visibility; no texture redirects.
+- Both addons remain independently usable. No changes to pin locations or travel.
+
+v0.1.40 - October 27, 2026
+- Preserve ESO travel glow textures for owned and unowned house pins.
+- Keep Primary House artwork and Public Dungeon POI appearance unchanged.
+
+v0.1.39 - October 27, 2026
+- Save filters and Guild Hall separately for each account and server.
+- Keep existing shared settings on the first server used after updating.
+
+v0.1.38 - October 26, 2026
+- Added "Vontan's Minimap" support
+- Keep map travel/settings links off Votan's Minimap.
+- Restore TMF pins after Votan's asynchronous redraw, including Arena filtering.
+- Remove unnecessary API/control guards and use the native current-node getter.
+- Preserve map restoration, travel validation, saved choices and user artwork.
+
+v0.1.37 - October 26, 2026
+- Automatically remove TMF's Public Dungeon destination when within60metres of the
+  entrance, using horizontal map distance. Check everyhalfsecond while tracking.
+- Only clear a waypoint matching the dungeon destination TMF set. Changing it manually
+  to another location stops tracking and preserves your new waypoint.
+- Keep the successful pre-departure placement from1.0.36. No arrival placement/delay.
+- Tracking is session-only. ReloadUI/relogin leaves any existing waypoint unmanaged.
+
+v0.1.36 - October 26, 2026
+- After confirming Public Dungeon travel, set the dungeon entrance destination BEFORE
+  requesting travel to the wayshrine. Applies to both wayshrine travel and paid recall.
+- Canceling the confirmation does not change the current destination.
+- Removed the after-arrival attempt, one-second delay, and pending journey timers.
+- A failed or interrupted trip after confirmation leaves the chosen dungeon destination
+  set. Native travel price/confirmation behavior and all unrelated LIVE edits retained.
+
+v0.1.35 - October 26, 2026
+- Wait one second after arrival before setting the Public Dungeon destination.
+- Cancel delayed placement if another journey begins, the pending destination is
+  replaced, or the jump fails. Repeated activation cannot schedule duplicate placement.
+- Existing waypoint coordinates, travel confirmation and saved settings unchanged.
+
+v0.1.34 - October 26, 2026
+- Public Dungeon travel now sets the native blue destination diamond at the dungeon
+  entrance after arriving near the selected wayshrine in the destination zone.
+- Replaces the existing player destination on arrival. Canceling the confirmation,
+  a failed jump, or an interrupted recall without departure leaves it unchanged.
+- Keeps native travel/recall confirmation, cost and affordability handling through
+  addon-specific copies of those dialogs. Other addons' shared dialogs are unchanged.
+- Pending destination is session-only, consumed once, and expires if travel does not
+  start within20seconds or arrival takes longer than3minutes. No SavedVariables reset.
+- Latest LIVE user edits preserved. No change to house links or filter settings.
+
+v0.1.33 - October 26, 2026
+- Primary House and Guild Hall links now appear on Tamriel and Aurbis as well as zone maps.
+- Both links moved down 2px. Primary House is now 4px below the top edge and 4px
+  from the right edge. Guild Hall remains 2px below Primary House, aligned right.
+- Existing house availability, Guild Hall dismissal and travel restrictions remain.
+
+v0.1.32 - October 26, 2026
+- Zone-map Primary House link now sits 2px below the top edge.
+- Guild Hall link sits 2px below Primary House. Saves house ID and owner account.
+- First house visit prompts YES / NO / DON'T BOTHER ME. NO waits for another visit;
+  DON'T BOTHER ME persists and hides the link. Unowned showroom previews are excluded.
+- Housing Browse > House Information adds Set House as Guild Hall? below Link Invite
+  in Chat, for owned and visited houses. YES replaces the destination and restores
+  a previously hidden link. Native travel confirmation and access rules apply.
+- Existing zone-map scope is retained for the house links (keyboard UI).
+- Deetra Grotto uses discovered, available Sunport Docks Wayshrine. If unavailable,
+  travel reports no available destination instead of sending you to another shrine.
+- Writhing Fortress's native POI and travel pin are temporarily hidden on maps TMF
+  manages. Third-party pin providers are not modified.
+
+v0.1.31 - October 26, 2026
+- Use only TAMRIEL_MAP_FILTER_VARS for account-wide settings.
+- Remove legacy table migration and legacy zone Public Dungeon fallback.
+- Fresh settings use the existing defaults.
+
+v0.1.30 - October 25, 2026
+- Aurbis exclusive filters use radio-button artwork; all five can still be off.
+- Public Dungeon pins offer native travel confirmation for the nearest discovered
+  eligible wayshrine in the same zone, using entrance-to-wayshrine map distance.
+- Existing filter choices and SavedVariables preserved. NTY integration deferred.
+
+v0.1.28 - September 29, 2026
+- Fix primary-house tooltip and confirmation using ESO's GetCollectibleIdForHouse.
+
+v0.1.27 - September 29, 2026
+- Add upper-right zone-map Primary House travel button with house-name tooltip
+  and the standard house-travel confirmation. Hide when no primary house is set.
+
+v0.1.26 - September 26, 2026
+- Aurbis Dungeon Key: label Event Zone: Night Market as Night Market.
+
+v0.1.25 - September 25, 2026
+- Aurbis: move Dragonstar Arena down and slightly left to separate its icon.
+- Aurbis: move Hollow City Wayshrine slightly right.
+- Aurbis: move Brass Fortress Wayshrine right and upward.
+
+v0.1.24 - September 24, 2026
+- Tamriel now defaults to Primary Wayshrines, Primary House and Group Members,
+  matching Aurbis. Other overview filters start off; later choices are saved.
+- Tamriel checkboxes stay independent; Aurbis retains its exclusive first five.
+
+v0.1.23 - September 24, 2026
+- Aurbis starts with Primary Wayshrines, Primary House and Group Members checked.
+- Its first five filters are exclusive; all five can also be unchecked.
+- Aurbis choices are saved separately from Tamriel and zone-map choices.
+- Correct Key labels for Owned/Unowned Houses, The Harborage, Infinite Archive
+  and Night Market on the requested overview maps.
+
+v0.1.22 - September 24, 2026
+- Renamed addon to "Tamriel Map Filters" (TamrielMapFilters).
+- Updated folder, manifest, source, texture paths, controls and settings labels.
+- Retained the saved-settings table and all existing behavior.
+
+v0.1.21 - September 22, 2026
+- Fit outer-realm travel, primary-house and public-dungeon pins to their Aurbis
+  circles using ESO zone-map positions; preserve the five user-chosen wayshrines.
+- Build Aurbis/Tamriel Keys from displayed native icons, including Public Dungeons,
+  trials, arenas and custom houses; omit symbols with no displayed map pin.
+- Keep zone-map Keys, discovery rules and independent filter settings unchanged.
+
+v0.1.20 - September 22, 2026
+- Place Artaeum's known wayshrine on the upper-right of its upper-right Aurbis island emblem.
+- Keep Clockwork Crossroads low in the bottom-left emblem; center Brass Fortress when discovered.
+- Place Fargrave slightly down-left of the bottom-right emblem center, with Outskirts below it; bypass the shared-story fallback to Deadlands.
+- Preserve discovery-based primary selection, filters and standard zone map positions.
+
+v0.1.19 - September 22, 2026
+- Aurbis primary overrides: Hollow City, Soundless Bight, Clockwork Crossroads until Brass Fortress is known, Fargrave Outskirts until Fargrave is known.
+- Includes 1.0.18's Deadlands rule: independently show discovered Raging Coast and False Martyrs' Folly.
+- Character discovery gates all entries. Standard zone maps remain unchanged.
+
+v0.1.17 - September 22, 2026
+- Match native and Destinations filter spacing: eight-pixel gaps.
+- Show unchecked native and TamrielMapPins filter labels in medium gray; restore checked colors. Destinations filters retain their own colors.
+
+v0.0.16 - September 22, 2026
+- Keep custom filters inside the native scrolling filter content.
+- Separate zone Public Dungeons choice from Tamriel/Aurbis, preserving the existing choice on upgrade.
+- Place Public Dungeons after Dungeons and Owned/Unowned Houses after Primary House, above Destinations filters.
+- Increase custom row spacing and preserve independent zone/overview choices.
+
+v0.1.5 - September 6, 2026
+- Added Public Dungeons filter on global and standard zone maps.
+- Assign unique names to both Public Dungeons checkboxes to prevent duplicate Label errors.
+- Zone house filtering now removes native POI house icons as well as travel pins.
+
+v0.1.0 beta - September 6, 2026
+- Added Aurbis primary wayshrine selection and filter label.
+- Setup Outer-realm overview fallback pins and primary house beside realm emblems.
+
+v0.0.10 Aug 20, 2026
+- Select the Primary House icon using the zone where the house is located.
+- Added Custom Color house pins for Factions and DLC's
+  Use blue for Daggerfall, red for Ebonheart, yellow for Aldmeri, and green for DLC and neutral zones.
+- Placed Primary House pins above Primary Wayshrines.
+- Placed Primary Wayshrines above Owned House pins.
+- Placed Owned House pins above Unowned House pins.
+
+v0.0.8 -Aug 10, 2026
+- Raised only the Primary House pin above every Owned House pin.
+- Raised its icon, glow, label, and clickable control together.
+- Restored the proven native fast-travel pin replacement used in NoThankYou.
+- Added a custom Red color house pin for Primary House
+- Created the Primary House pin last so it stays above Owned Houses pins.
+
+v0.0.6 - July 9,2026
+- Retained the visual-only Primary House overlay above the native house pins.
+- Changed the custom icon to a new texture path to bypass ESO's cached image.
+- Preserved the user's current house.dds image without recompressing it.
+- Fixed the visual overlay passing a text name where ESO requires a numeric pin type.
+- Changed Primary House recognition to ESO's native IsPrimaryHouse check.
+- Kept ESO's original Primary House pin as the only clickable travel pin.
+- Prevented duplicate Inside and Outside travel links.
+
+v0.0.2 - July 8, 2026
+- Fixed the custom Primary House image being replaced by ESO's native icon.
+- Applied house.dds directly to the completed Primary House pin control.
+- Fixed duplicate Inside and Outside travel links on the Primary House pin.
+- Fixed ESO's original pin covering the custom Primary House icon.
+- Kept the Primary House available through the Owned Houses filter.
+
+v0.0.1 alpha - July 7, 2026 - Tamriel Map Pins
+- Added Owned Houses and Unowned Houses filters to the main Tamriel map.
+- Renamed the Tamriel Wayshrines filter to Primary Wayshrines.
+- Renamed the Tamriel Houses filter to Primary House.
+- Added a custom colored icon and glow for the Primary House.
+- Added the custom Primary House icon to its zone map.
+- Added a map button that opens the Tamriel Map Pins settings.
+- Added a settings button that opens the Tamriel map Filters tab.
+

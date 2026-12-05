@@ -1,6 +1,6 @@
 ## Title: |cD65AD6All In One|r
 ## Author: user|c4F81BD5|r|cC2AA496|r|cDE5B4E2|r
-## Version: 17.6
+## Version: 17.8
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
 ## DependsOn: LibUser562>=27
@@ -37,6 +37,7 @@ Gear/Maintenance.lua
 Builds/Builds.lua
 Builds/Snapshot.lua
 Builds/Loading.lua
+Builds/Armory.lua
 Builds/Overview/Overview.lua
 Builds/Overview/Navigation.lua
 Builds/SharedBuilds.lua

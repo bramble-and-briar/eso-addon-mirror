@@ -1,4 +1,4 @@
--- Group members (trigger "Group members", 5.23.0): one entry per member of your group -- offline and dead ones too --
+-- Group members (trigger "Group members"): one entry per member of your group -- offline and dead ones too --
 -- and their companions, with everything a group frame shows: health, damage shield, trauma, "can't be healed", role,
 -- class, leader, dead / being resurrected / waiting to accept a resurrection / ghost, online, in support range.
 --
@@ -18,45 +18,39 @@ local U = DT.Util
 local ROLE_RANK = { tank = 1, healer = 2, dps = 3, [""] = 4 }
 Grp.ROLE_RANK = ROLE_RANK
 
-local function Fn(name) local f = rawget(_G, name); return type(f) == "function" and f or nil end
-
 local function RoleOf(tag)
     local id
-    if tag == "player" or (type(AreUnitsEqual) == "function" and AreUnitsEqual(tag, "player")) then
-        local f = Fn("GetSelectedLFGRole")
-        id = f and f()
+    if tag == "player" or AreUnitsEqual(tag, "player") then
+        id = GetSelectedLFGRole()
     else
-        local f = Fn("GetGroupMemberSelectedRole")
-        id = f and f(tag)
+        id = GetGroupMemberSelectedRole(tag)
     end
     if id == nil then return "", nil end
-    if LFG_ROLE_TANK and id == LFG_ROLE_TANK then return "tank", id end
-    if LFG_ROLE_HEAL and id == LFG_ROLE_HEAL then return "healer", id end
-    if LFG_ROLE_DPS and id == LFG_ROLE_DPS then return "dps", id end
+    if id == LFG_ROLE_TANK then return "tank", id end
+    if id == LFG_ROLE_HEAL then return "healer", id end
+    if id == LFG_ROLE_DPS then return "dps", id end
     return "", id
 end
 Grp.RoleOf = RoleOf
 
 function Grp.ClassIcon(classId)
     if not classId or classId == 0 then return nil end
-    local f = Fn("ZO_GetClassIcon")
-    return f and f(classId) or nil
+    return ZO_GetClassIcon(classId)
 end
 
 local function IsMe(tag)
-    return tag == "player" or (Fn("AreUnitsEqual") ~= nil and AreUnitsEqual(tag, "player")) or false
+    return tag == "player" or AreUnitsEqual(tag, "player")
 end
 
 -- dead / "ressing" (someone is resurrecting them) / "pending" (a resurrection waits for them to accept) / "ghost"
 -- (reincarnating at a wayshrine) / nil
 local function RezState(tag, dead)
-    local being, pending, ghost = Fn("IsUnitBeingResurrected"), Fn("DoesUnitHaveResurrectPending"), Fn("IsUnitReincarnating")
     if dead then
-        if being and being(tag) then return "ressing" end
-        if pending and pending(tag) then return "pending" end
+        if IsUnitBeingResurrected(tag) then return "ressing" end
+        if DoesUnitHaveResurrectPending(tag) then return "pending" end
         return nil
     end
-    if ghost and ghost(tag) then return "ghost" end
+    if IsUnitReincarnating(tag) then return "ghost" end
     return nil
 end
 
@@ -64,7 +58,6 @@ end
 function Grp.Tags(tr)
     local out = {}
     local size = GetGroupSize() or 0
-    local compTag = Fn("GetCompanionUnitTagByGroupUnitTag")
     if size > 0 then
         for i = 1, size do
             local tag = GetGroupUnitTagByIndex(i)
@@ -72,10 +65,10 @@ function Grp.Tags(tr)
                 out[#out + 1] = { tag = tag, index = i }
             end
         end
-        if tr.groupCompanions and compTag then
+        if tr.groupCompanions then
             for i = 1, size do
                 local tag = GetGroupUnitTagByIndex(i)
-                local ctag = tag and compTag(tag)
+                local ctag = tag and GetCompanionUnitTagByGroupUnitTag(tag)
                 if ctag and DoesUnitExist(ctag) then out[#out + 1] = { tag = ctag, index = 100 + i, companion = true, owner = tag } end
             end
         end
@@ -87,20 +80,17 @@ function Grp.Tags(tr)
 end
 
 -- your own companion: its name; another member's: "<owner>'s companion" (the game gives a group member's companion
--- no name of its own -- GetUnitName on it read back as the owner's @name: "@red_sea's @red_sea" -- Yarden's screenshot)
+-- no name of its own: GetUnitName on it returns the owner's)
 local COMPANION_ICON = "/esoui/art/companion/gamepad/gp_category_u30_allies.dds"
 Grp.COMPANION_ICON = COMPANION_ICON
 local function CompanionName(u, names)
     if u.tag == "companion" or (u.owner and IsMe(u.owner)) then
-        local active, nameOf = Fn("GetActiveCompanionDefId"), Fn("GetCompanionName")
-        if active and nameOf then
-            local n = nameOf(active())
-            if n and n ~= "" then return U.CleanName(n) end
-        end
+        local n = GetCompanionName(GetActiveCompanionDefId())
+        if n and n ~= "" then return U.UnitName(n) end
         return DT.L("Companion")
     end
     local owner = u.owner or ""
-    local who = names == "account" and GetUnitDisplayName(owner) or U.CleanName(GetUnitName(owner))
+    local who = names == "account" and GetUnitDisplayName(owner) or U.UnitName(GetUnitName(owner))
     if not who or who == "" then who = GetUnitDisplayName(owner) or "" end
     if who == "" then return DT.L("Companion") end
     return DT.L("<<1>>'s companion", who)
@@ -109,13 +99,13 @@ end
 -- One member's entry. `names` = "account" | "character".
 function Grp.State(u, tr)
     local tag = u.tag
-    local online = u.companion or not Fn("IsUnitOnline") or IsUnitOnline(tag) == true
+    local online = u.companion or IsUnitOnline(tag) == true
     local dead = online and IsUnitDead(tag) == true
     local cur, max = GetUnitPower(tag, POWERTYPE_HEALTH)
     cur, max = tonumber(cur) or 0, tonumber(max) or 0
     if dead or not online then cur = 0 end
     local account = (not u.companion) and GetUnitDisplayName(tag) or ""
-    local character = u.companion and CompanionName(u, tr.groupNames) or U.CleanName(GetUnitName(tag))
+    local character = u.companion and CompanionName(u, tr.groupNames) or U.UnitName(GetUnitName(tag))
     local role, roleId = "", nil
     if not u.companion then role, roleId = RoleOf(tag) end
     local classId = (not u.companion) and GetUnitClassId(tag) or 0
@@ -126,11 +116,11 @@ function Grp.State(u, tr)
         key = "member:" .. tag, unitTag = tag, name = shown, unitName = shown, account = account, character = character,
         icon = u.companion and COMPANION_ICON or Grp.ClassIcon(classId) or "/esoui/art/lfg/gamepad/gp_lfg_menuicon_random.dds",
         start = 0, expire = 0, duration = 0, stacks = 0, active = true,
-        value = cur, max = max, pct = max > 0 and (cur / max * 100) or 0,
+        value = cur, max = max, pct = max > 0 and (cur / max * 100) or 0, short = true,
         member = true, online = online, dead = dead, rez = online and RezState(tag, dead) or nil,
-        leader = (not u.companion) and Fn("IsUnitGroupLeader") ~= nil and IsUnitGroupLeader(tag) == true or false,
+        leader = (not u.companion) and IsUnitGroupLeader(tag) == true,
         role = role, roleId = roleId, classId = classId, companion = u.companion == true, owner = u.owner,
-        isMe = IsMe(tag), inRange = IsMe(tag) or not Fn("IsUnitInGroupSupportRange") or IsUnitInGroupSupportRange(tag) == true,
+        isMe = IsMe(tag), inRange = IsMe(tag) or IsUnitInGroupSupportRange(tag) == true,
         mine = IsMe(tag), isTarget = false, isBoss = false,
         groupIndex = u.index,
     }
@@ -189,8 +179,8 @@ local SAMPLE = {
     { "Leafy", "dps", 7, 0.0, { online = false } },
 }
 local function SampleClassId(n)
-    local count = Fn("GetNumClasses") and GetNumClasses() or 0
-    if count <= 0 or not Fn("GetClassInfo") then return 0 end
+    local count = GetNumClasses() or 0
+    if count <= 0 then return 0 end
     return (GetClassInfo((n - 1) % count + 1)) or 0
 end
 function Grp.SampleStates(tracker, now)
@@ -211,7 +201,7 @@ function Grp.SampleStates(tracker, now)
         local classId = i == 1 and (GetUnitClassId("player") or 0) or SampleClassId(m[3])
         local s = {
             key = "member:" .. tag, unitTag = i == 1 and "player" or nil, memberTag = tag,
-            name = m[1], unitName = (i == 1 and U.CleanName(GetUnitName("player")) ~= "") and U.CleanName(GetUnitName("player")) or m[1],
+            name = m[1], unitName = (i == 1 and U.UnitName(GetUnitName("player")) ~= "") and U.UnitName(GetUnitName("player")) or m[1],
             account = "@" .. m[1], character = m[1],
             icon = Grp.ClassIcon(classId) or "/esoui/art/lfg/gamepad/gp_lfg_menuicon_random.dds",
             start = 0, expire = 0, duration = 0, stacks = 0, active = true,

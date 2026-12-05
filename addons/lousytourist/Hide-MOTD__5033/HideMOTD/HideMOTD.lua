@@ -27,4 +27,11 @@ function HideMOTD.OnAddOnsLoaded()
     HideMOTD.SuppressMOTD()
 end
 
+ZO_PreHook(NOTIFICATIONS, "AddData", function(self, data)
+    if data and data.notificationType == NOTIFICATION_TYPE_GUILD_MOTD then
+        return true
+    end
+end)
+
+
 EVENT_MANAGER:RegisterForEvent(HideMOTD.name, EVENT_ADDONS_LOADED, HideMOTD.OnAddOnsLoaded)

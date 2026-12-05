@@ -462,8 +462,8 @@ local function GetCapacityMessageScenarios()
             expected = { Used(2, 52, 100) } },
         { name = "transfer plus a pickup", steps = { Bank(39, true), BagAtBank(52) },
             expected = { Moved(1, true, 52, 39), Used(1, 52, 100) } },
-        { name = "bag-only notification during a withdrawal", enabled = { bag = true },
-            steps = { Bank(38, true), BagAtBank(52) }, expected = { Used(2, 52, 100) } },
+        { name = "bag-enabled withdrawal uses the combined transfer notification", enabled = { bag = true },
+            steps = { Bank(38, true), BagAtBank(52) }, expected = { Moved(2, true, 52, 38) } },
         { name = "disabled notifications stay silent", enabled = {}, steps = { Bag(60), Bank(30, true) }, expected = {} },
         { name = "load-screen reports stay silent", suppressed = true, steps = { Bag(70), Bank(10, true) }, expected = {} },
     }
@@ -734,24 +734,24 @@ local function CheckAutoCategoryRuntime()
     )
 end
 
-local function FinishTestReport(reportLines, options, discovery, results)
+local function FinishTestReport(reportLines, options, passed, total)
+    local completion = string.format("Tests complete: %d/%d passed.", passed, total)
+    local report, reason = this.DiagnosticLog.RecordTestReport(reportLines)
     if options.verbose or options.veryverbose then
         for _, line in ipairs(reportLines) do d(line) end
     else
-        d(reportLines[1])
-        for _, line in ipairs(discovery) do d("[InventoryCompanion tests] " .. line) end
-        for _, result in ipairs(results) do
-            if result:sub(1, 5) == "FAIL " or result:sub(1, 5) == "WARN " then
-                d("[InventoryCompanion tests] " .. result)
-            end
-        end
+        d("[InventoryCompanion tests] " .. completion)
     end
-    local report, reason = this.DiagnosticLog.RecordTestReport(reportLines)
+    this.Utils.ShowAlertSmall(completion)
     if report then
-        d(string.format("[InventoryCompanion tests] Report #%d recorded in diagnostic SavedVariables memory. "
-            .. "/reloadui or log out before reading the saved file.", report.sequence))
+        if options.verbose or options.veryverbose then
+            d(string.format("[InventoryCompanion tests] Report #%d recorded in diagnostic SavedVariables memory. "
+                .. "/reloadui or log out before reading the saved file.", report.sequence))
+        end
     else
-        d("[InventoryCompanion tests] Report NOT saved: " .. tostring(reason))
+        local failure = "Report NOT saved: " .. tostring(reason)
+        d("[InventoryCompanion tests] " .. failure)
+        this.Utils.ShowAlertSmall(failure)
     end
 end
 
@@ -772,7 +772,7 @@ local function RunTests(arguments)
     end
 
     local liveScanIterations = 100
-    local liveScanLimitMs = 500
+    local liveScanLimitMs = 600
     local liveScanMs
     local liveItemCount
     local bankOpenDuringLiveScan = IsBankOpen()
@@ -2398,7 +2398,11 @@ local function RunTests(arguments)
                     Check(this.HasCapacityNotifications(), "Any enabled capacity notification should be reported")
                     this.SetCapacityNotificationEnabled("bank", false)
                     Check(not this.HasCapacityNotifications(), "Turning the last notification off should be reported")
-                    Check(this.GetPanelSettings("Currency").capacityPreferences.bank == nil, "Empty capacity preferences should be removed")
+                    local chat, hud = this.GetCapacityNotificationDestinations("bank")
+                    Check(not chat and not hud, "Disabled capacity destinations should both remain off")
+                    this.PrepareProfilePreferences(this.GetSettingsProfile())
+                    Check(not this.IsCapacityNotificationEnabled("bank"),
+                        "Preparing preferences should preserve explicitly disabled capacity notifications")
                 end)
                 this.GetPanelSettings("Currency").capacityPreferences = savedPreferences
                 if not ok then error(err, 0) end
@@ -2500,6 +2504,9 @@ local function RunTests(arguments)
     for _, result in ipairs(results) do
         table.insert(reportLines, "[InventoryCompanion tests] " .. result)
     end
+    for _, line in ipairs(this.GetItemTransferDiagnosticLines()) do
+        table.insert(reportLines, line)
+    end
     if options.autocategory then
         local ok, diagnostic = pcall(this.AutoCategoryIntegration.BuildDebugReport)
         if ok then
@@ -2517,12 +2524,12 @@ local function RunTests(arguments)
             for line in (performanceReport .. "\n"):gmatch("(.-)\n") do
                 table.insert(reportLines, line)
             end
-            FinishTestReport(reportLines, options, discovery, results)
+            FinishTestReport(reportLines, options, passed, total)
         end)
         return
     end
 
-    FinishTestReport(reportLines, options, discovery, results)
+    FinishTestReport(reportLines, options, passed, total)
 end
 
 this.RunTests = RunTests

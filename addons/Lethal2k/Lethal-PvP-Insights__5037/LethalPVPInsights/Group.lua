@@ -240,7 +240,7 @@ map({ ACTION_RESULT_EFFECT_GAINED, ACTION_RESULT_EFFECT_GAINED_DURATION }, "eff"
 
 local function OnGroupCombat(_, result, isError, abilityName, _, _, sourceName, sourceType,
                              targetName, targetType, hitValue, _, _, _, _, _, abilityId)
-    if isError then return end
+    if isError or not PDI.Collecting() then return end
     local ty = RESULT_TYPE[result]
     if not ty then return end
     local char = PDI.CleanName(sourceName)

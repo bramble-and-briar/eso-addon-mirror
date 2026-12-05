@@ -1,0 +1,7 @@
+<GuiXml>
+    <Controls>
+        <!-- The ledger screen: the stock gamepad list screen (header + parametric list in quadrant 1).
+             Wired up in GuildSalesLedgerBrowseActions.lua on first open. -->
+        <TopLevelControl name="GuildSalesLedger_GamepadTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" hidden="true" />
+    </Controls>
+</GuiXml>

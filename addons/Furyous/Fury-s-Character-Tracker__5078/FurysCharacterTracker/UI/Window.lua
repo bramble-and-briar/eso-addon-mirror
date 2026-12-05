@@ -11,13 +11,18 @@ local ROW_TYPE = 1
 local ROW_HEIGHT = 28
 local MAX_CELLS = 16
 local GAP = 6
-local ROW_WIDTH = 1368
+local ROW_WIDTH = 1368   -- in the smallest window (1420 wide); RowWidth() is the width now
+local MIN_W, MIN_H = 1420, 784   -- 1.9.15: the old fixed size is the smallest
+local function RowWidth()
+    return FurysCharacterTracker_Window:GetWidth() - 52
+end
 local LIVE_MS = 60000   -- tabs with timers redraw once a minute while the board is open
 
 -- Colors: violet tile = maxed, bar = in progress, dim dash = not started, blue = your own pick.
 local T = CT.Theme                    -- Fury Night colors and fonts (UI/Theme.lua)
 local VIOLET = T.RGB.VIOLET
 local INK = T.RGB.VOID                -- text on a maxed tile
+local FONT_ON_TILE = "$(ANTIQUE_FONT)|18"   -- 1.9.17: no shadow on the light tile
 local TEXT = T.RGB.TEXT
 local DIM = T.RGB.MUTED
 local PICK = T.RGB.BLUE
@@ -41,31 +46,37 @@ end
 local function ShowTip(text)
     if not text or text == "" then return end
     local x, y = GetUIMousePosition()
-    ClearTooltip(InformationTooltip)
-    InitializeTooltip(InformationTooltip, GuiRoot, TOPLEFT, x + 18, y + 18, TOPLEFT)
-    SetTooltipText(InformationTooltip, text)
+    T.ShowTipAt(nil, text, TOPLEFT, GuiRoot, TOPLEFT, x + 18, y + 18)   -- 1.9.10: the Fury Night tip box
 end
 
 local function HideTip()
-    ClearTooltip(InformationTooltip)
+    T.HideTip()
 end
 
 -- Gives a control a hover text: `tipFn` returns it when the mouse comes in. Other windows of the
 -- addon use this too.
+-- 1.9.22: the two handlers are made once and shared by every control (they used to be two new
+-- functions per control).
+local function TipEnter(self)
+    if self.furyRow then T.RowHover(self.furyRow, true) end
+    if self.furyEnter then self.furyEnter(self) end
+    if self.furyTip then ShowTip(self.furyTip()) end
+    T.LightButton(self, true)
+end
+
+local function TipExit(self)
+    if self.furyRow then T.RowHover(self.furyRow, false) end
+    if self.furyExit then self.furyExit(self) end
+    T.LightButton(self, false)
+    HideTip()
+end
+
 local function SetTip(control, tipFn)
     control.furyTip = tipFn
     if not control.furyTipHooked then
         control.furyTipHooked = true
-        control:SetHandler("OnMouseEnter", function(self)
-            if self.furyRow then T.RowHover(self.furyRow, true) end
-            if self.furyEnter then self.furyEnter(self) end
-            if self.furyTip then ShowTip(self.furyTip()) end
-        end)
-        control:SetHandler("OnMouseExit", function(self)
-            if self.furyRow then T.RowHover(self.furyRow, false) end
-            if self.furyExit then self.furyExit(self) end
-            HideTip()
-        end)
+        control:SetHandler("OnMouseEnter", TipEnter)
+        control:SetHandler("OnMouseExit", TipExit)
     end
 end
 Win.SetTip, Win.HideTip = SetTip, HideTip
@@ -73,7 +84,7 @@ Win.SetTip, Win.HideTip = SetTip, HideTip
 -- Setup -------------------------------------------------------------------------------
 
 local function Button(name, parent, text, width, tip, onClick)
-    local button = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton")
+    local button = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton"))
     button:SetDimensions(width, 28)
     button:SetText(text)
     button:SetHandler("OnClicked", onClick)
@@ -90,7 +101,7 @@ function Win:BuildTabs()
     local pad, textWidth, labels = 22, 0, {}
     for i, view in ipairs(CT.VIEWS) do
         local probe = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowTab" .. i, parent, CT_LABEL)
-        probe:SetFont("$(BOLD_FONT)|16|soft-shadow-thin")
+        probe:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
         probe:SetText(view.title)
         textWidth = textWidth + zo_round(probe:GetTextWidth())
         labels[i] = probe
@@ -206,6 +217,28 @@ function Win:Initialize()
         self.control:ClearAnchors()
         self.control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, pos.x, pos.y)
     end
+
+    -- 1.9.15 (Albert, as in the Guild Toolset): drag any edge or corner to resize. Never smaller
+    -- than the old 1420 x 784, never bigger than the screen; the size is remembered.
+    self.resize = T.Resizable(FurysCharacterTracker_Window, {
+        minW = MIN_W, minH = MIN_H,
+        get = function() return CT.sv.windowSize end,
+        save = function(w, h) CT.sv.windowSize = { w = w, h = h } end,
+        moved = Win.SavePosition,
+        onSize = function()
+            Win:ApplyWidth()
+            if not FurysCharacterTracker_Window:IsHidden() then Win:Refresh() end
+        end,
+    })
+    self.resize:Fit()
+end
+
+-- 1.9.15: the bars that were 1384 wide follow the window (18 px room each side).
+function Win:ApplyWidth()
+    local width = FurysCharacterTracker_Window:GetWidth() - 36
+    for _, name in ipairs({ "Views", "ViewsLine", "Summary", "Header", "HeaderLine", "TotalsLine", "Totals", "Footer" }) do
+        FurysCharacterTracker_Window:GetNamedChild(name):SetWidth(width)
+    end
 end
 
 function Win.SavePosition()
@@ -220,6 +253,7 @@ end
 
 function Win:Show(viewId)
     if viewId then CT.sv.lastView = viewId end
+    if FurysCharacterTracker_Window:IsHidden() and self.resize then self.resize:Fit() end
     SCENE_MANAGER:ShowTopLevel(FurysCharacterTracker_Window)
     CT.Raise(FurysCharacterTracker_Window)
     self:Refresh()
@@ -247,27 +281,90 @@ end
 
 -- Cells -------------------------------------------------------------------------------
 
-local function EnsureCells(row)
-    if row.cells then return end
-    row.cells = {}
+-- 1.9.21: one click handler and one hover text for every cell, made once with the cell. They
+-- read what the cell shows now (label.furyE, furyColumn, furyUnread), so a redraw no longer hands
+-- every cell two new functions.
+local RowMenu
+local function CellClick(label, button, upInside)
+    if not upInside then return end
+    local unread = label.furyUnread
+    if unread then
+        if button == MOUSE_BUTTON_INDEX_RIGHT then RowMenu(nil, unread) end
+        return
+    end
+    local e, column = label.furyE, label.furyColumn
+    if not e or not column then return end
+    if button == MOUSE_BUTTON_INDEX_RIGHT then
+        RowMenu(e)
+    elseif column.pick then
+        Win.Pick(label, e.id, column.pick.field, column.pick.values)
+    elseif column.note then
+        CT.TextWindow:ShowNote(e.id)
+    else
+        CT.Details:Show(e.id)
+    end
+end
+
+-- 1.9.21: a row makes only as many cells as the tab has columns (it used to make all 16, three
+-- controls each, the first time the board opened). A tab with more columns adds the rest then.
+local function EnsureCells(row, count)
+    row.cells = row.cells or {}
+    count = zo_min(MAX_CELLS, count or MAX_CELLS)
+    if #row.cells >= count then return end
     local base = row:GetName()
-    for i = 1, MAX_CELLS do
-        -- Above the row's stripe (level 3) and hover highlight (level 5), under the cell text.
-        local tile = T.Rect(base .. "Tile" .. i, row, T.VIOLET, DL_BACKGROUND, 8)
-        tile:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.9)
-        tile:SetHidden(true)
-        -- How far along an in-progress cell is: a faint bar from the left edge.
-        local bar = T.Rect(base .. "Bar" .. i, row, T.VIOLET, DL_BACKGROUND, 7)
-        bar:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.24)
-        bar:SetHidden(true)
+    for i = #row.cells + 1, count do
         local label = WINDOW_MANAGER:CreateControl(base .. "Cell" .. i, row, CT_LABEL)
         label:SetDrawLayer(DL_TEXT)
-        label:SetFont("ZoFontGame")
+        label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         label:SetMouseEnabled(true)
-        row.cells[i] = { tile = tile, bar = bar, label = label }
+        row.cells[i] = { label = label, row = row, index = i }
     end
+end
+
+-- 1.9.22: a cell's violet tile and progress bar are made the first time the cell needs one (most
+-- cells never do). They used to be made for every cell, two thirds of the controls on first open.
+local function CellRect(cell, kind)
+    local rect = cell[kind]
+    if rect then return rect end
+    local name = cell.row:GetName() .. (kind == "tile" and "Tile" or "Bar") .. cell.index
+    if kind == "tile" then
+        -- Above the row's stripe (level 3) and hover highlight (level 5), under the cell text.
+        rect = T.Rect(name, cell.row, T.VIOLET, DL_BACKGROUND, 8)
+        rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.9)
+    else
+        -- How far along an in-progress cell is: a faint bar from the left edge.
+        rect = T.Rect(name, cell.row, T.VIOLET, DL_BACKGROUND, 7)
+        rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.24)
+    end
+    rect:SetAnchor(LEFT, cell.row, LEFT, cell.x or 6, 0)
+    rect:SetDimensions(cell.w or 10, ROW_HEIGHT - 4)
+    cell[kind] = rect
+    return rect
+end
+
+local function PlaceRect(rect, row, x, width)
+    rect:ClearAnchors()
+    rect:SetAnchor(LEFT, row, LEFT, x, 0)
+    rect:SetDimensions(width, ROW_HEIGHT - 4)
+end
+
+local function HideRects(cell)
+    if cell.tile then cell.tile:SetHidden(true) end
+    if cell.bar then cell.bar:SetHidden(true) end
+end
+
+-- Cells of the board's rows get their click and hover text once (not the totals row).
+local function HookCell(cell)
+    local label = cell.label
+    if label.furyCellHooked then return end
+    label.furyCellHooked = true
+    SetTip(label, function()
+        if label.furyUnreadTip then return label.furyUnreadTip end
+        if label.furyE and label.furyColumn then return Board.Tip(label.furyColumn, label.furyE) end
+    end)
+    label:SetHandler("OnMouseUp", CellClick)
 end
 
 -- Draws one cell from what Core/Board.lua says about it.
@@ -276,26 +373,31 @@ local function PaintCell(cell, column, e)
     local text = look.text
     local icon = column.icon and column.icon(e)
     if icon then text = U.Icon(icon, 20) .. " " .. text end
-    cell.tile:SetHidden(not look.maxed)
-    cell.bar:SetHidden(look.pct == nil)
-    if look.pct then cell.bar:SetWidth(math.max(2, zo_round(column.width * math.min(1, look.pct)))) end
+    if look.maxed then CellRect(cell, "tile"):SetHidden(false) elseif cell.tile then cell.tile:SetHidden(true) end
+    if look.pct then
+        local bar = CellRect(cell, "bar")
+        bar:SetHidden(false)
+        bar:SetWidth(math.max(2, zo_round(column.width * math.min(1, look.pct))))
+    elseif cell.bar then
+        cell.bar:SetHidden(true)
+    end
     cell.label:SetText(text)
-    cell.label:SetFont(look.maxed and "ZoFontGameBold" or "ZoFontGame")
+    -- 1.9.17 (Albert: numbers on the violet tiles looked blurry): dark text on a light tile gets no
+    -- shadow. The thick shadow drew a dark halo around dark letters, which read as a blur.
+    cell.label:SetFont(look.maxed and FONT_ON_TILE or "$(ANTIQUE_FONT)|18|soft-shadow-thin")
     local rgb = (look.maxed and INK) or (look.warn and T.RGB.WARN) or (look.pick and PICK) or (look.dim and DIM) or TEXT
     cell.label:SetColor(rgb[1], rgb[2], rgb[3], 1)
 end
 
 local function LayoutCells(row, columns)
+    row:SetWidth(RowWidth())   -- 1.9.15: rows follow the window
     local x = 6
     for i, cell in ipairs(row.cells) do
         local column = columns[i]
         if column then
-            cell.tile:ClearAnchors()
-            cell.tile:SetAnchor(LEFT, row, LEFT, x, 0)
-            cell.tile:SetDimensions(column.width, ROW_HEIGHT - 4)
-            cell.bar:ClearAnchors()
-            cell.bar:SetAnchor(LEFT, row, LEFT, x, 0)
-            cell.bar:SetDimensions(column.width, ROW_HEIGHT - 4)
+            cell.x, cell.w = x, column.width
+            if cell.tile then PlaceRect(cell.tile, row, x, column.width) end
+            if cell.bar then PlaceRect(cell.bar, row, x, column.width) end
             cell.label:ClearAnchors()
             cell.label:SetAnchor(LEFT, row, LEFT, x + 4, 0)
             cell.label:SetDimensions(column.width - 8, ROW_HEIGHT)
@@ -304,8 +406,7 @@ local function LayoutCells(row, columns)
             x = x + column.width + GAP
         else
             cell.label:SetHidden(true)
-            cell.tile:SetHidden(true)
-            cell.bar:SetHidden(true)
+            HideRects(cell)
         end
     end
 end
@@ -349,7 +450,7 @@ end
 
 -- Right-click on a row. `e` is the board entry; for a character not read yet, `unread` is what
 -- the game says about it.
-local function RowMenu(e, unread)
+RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
     local name = e and e.name or unread.name
     ClearMenu()
     if e then
@@ -380,8 +481,7 @@ local function SetupUnreadRow(row, data, columns)
     local info = data.unread
     local tip = Board.UnreadTip(info)
     for i, cell in ipairs(row.cells) do
-        cell.tile:SetHidden(true)
-        cell.bar:SetHidden(true)
+        HideRects(cell)
         local text
         if i == 1 then text = info.name elseif i == 2 then text = info.class or "" elseif i == 3 then text = X.UNREAD end
         cell.label:SetHidden(text == nil)
@@ -389,24 +489,23 @@ local function SetupUnreadRow(row, data, columns)
             if i == 3 then
                 -- One wide cell from the third column to the end of the row.
                 local x = 6 + columns[1].width + GAP + columns[2].width + GAP + 4
-                cell.label:SetDimensions(ROW_WIDTH - x - 6, ROW_HEIGHT)
+                cell.label:SetDimensions(RowWidth() - x - 6, ROW_HEIGHT)
             end
             cell.label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
             cell.label:SetText(text)
-            cell.label:SetFont("ZoFontGame")
+            cell.label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
             cell.label:SetColor(DIM[1], DIM[2], DIM[3], 1)
             cell.label.furyRow = row
-            SetTip(cell.label, function() return tip end)
-            cell.label:SetHandler("OnMouseUp", function(_, button, upInside)
-                if upInside and button == MOUSE_BUTTON_INDEX_RIGHT then RowMenu(nil, info) end
-            end)
+            cell.label.furyUnread, cell.label.furyUnreadTip = info, tip
+            cell.label.furyE, cell.label.furyColumn = nil, nil
+            HookCell(cell)
         end
     end
 end
 
 function Win:SetupRow(row, data)
-    EnsureCells(row)
     local columns = self.columns
+    EnsureCells(row, zo_max(#columns, 3))
     LayoutCells(row, columns)
     row:GetNamedChild("Stripe"):SetHidden(data.stripe ~= true)
     T.RowHover(row, false)
@@ -417,19 +516,9 @@ function Win:SetupRow(row, data)
         if column then
             PaintCell(cell, column, e)
             cell.label.furyRow = row
-            SetTip(cell.label, function() return Board.Tip(column, e) end)
-            cell.label:SetHandler("OnMouseUp", function(_, button, upInside)
-                if not upInside then return end
-                if button == MOUSE_BUTTON_INDEX_RIGHT then
-                    RowMenu(e)
-                elseif column.pick then
-                    Win.Pick(cell.label, e.id, column.pick.field, column.pick.values)
-                elseif column.note then
-                    CT.TextWindow:ShowNote(e.id)
-                else
-                    CT.Details:Show(e.id)
-                end
-            end)
+            cell.label.furyE, cell.label.furyColumn = e, column
+            cell.label.furyUnread, cell.label.furyUnreadTip = nil, nil
+            HookCell(cell)
         end
     end
 end
@@ -437,14 +526,13 @@ end
 -- The bottom row: how many characters have each column maxed (or the sum, for plain numbers).
 function Win:SetupTotals(totals)
     local row = FurysCharacterTracker_WindowTotals
-    EnsureCells(row)
+    EnsureCells(row, #self.columns)
     LayoutCells(row, self.columns)
     for i, cell in ipairs(row.cells) do
         if self.columns[i] then
-            cell.tile:SetHidden(true)
-            cell.bar:SetHidden(true)
+            HideRects(cell)
             cell.label:SetText(totals[i])
-            cell.label:SetFont("ZoFontGameBold")
+            cell.label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
             cell.label:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 1)
             cell.label:SetMouseEnabled(false)
         end
@@ -453,17 +541,94 @@ end
 
 -- Refresh -----------------------------------------------------------------------------
 
+-- 1.9.14 (Albert: "numbers are wider" in the header font): the columns share out the row's
+-- room by what they hold. Each column is measured (its widest cell, its heading with the sort
+-- arrow); a number column too narrow for its text gets the row's unused room first, then
+-- borrows from columns with room to spare, so the board keeps its width. Text columns (names)
+-- may stay cut (Albert: "focus on numbers").
+-- 1.9.15: in a window wider than the old one, the extra room is shared out over the columns
+-- in proportion to their widths.
+local function SpreadColumns(columns)
+    local extra = RowWidth() - ROW_WIDTH
+    if extra <= 0 then return columns end
+    local total = 0
+    for _, column in ipairs(columns) do total = total + column.width end
+    if total == 0 then return columns end
+    local spread = {}
+    for i, column in ipairs(columns) do
+        local copy = {}
+        for k, v in pairs(column) do copy[k] = v end
+        copy.width = column.width + zo_floor(extra * column.width / total)
+        spread[i] = copy
+    end
+    return spread
+end
+
+local function FitColumns(columns, entries)
+    local measure = Win.measure
+    if not measure then
+        measure = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowMeasure", FurysCharacterTracker_Window, CT_LABEL)
+        measure:SetHidden(true)
+        Win.measure = measure
+    end
+    local function Width(font, text)
+        measure:SetFont(font)
+        text = tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+        local icons = 0
+        text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
+        return measure:GetStringWidth(text) + icons
+    end
+    local need, used, grows = {}, 12, {}
+    for i, column in ipairs(columns) do
+        need[i] = Width(T.FONT_HEADER, Board.Title(column)) + 26
+        grows[i] = true
+        for n, e in ipairs(entries) do
+            if n > 200 then break end
+            local cell = Board.Cell(column, e)
+            local font = cell.maxed and FONT_ON_TILE or "$(ANTIQUE_FONT)|18|soft-shadow-thin"
+            local plain = tostring(cell.text or ""):gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+            if plain ~= "" and plain ~= "-" and (plain:find("%d") == nil or plain:find("%a%a") ~= nil) then grows[i] = false end
+            local width = Width(font, cell.text) + 14
+            if width > need[i] then need[i] = width end
+        end
+        used = used + column.width + (i > 1 and GAP or 0)
+    end
+    local short, spare = 0, math.max(0, RowWidth() - used)
+    for i, column in ipairs(columns) do
+        if need[i] > column.width then
+            if grows[i] then short = short + need[i] - column.width end
+        else spare = spare + column.width - need[i] end
+    end
+    if short == 0 or spare == 0 then return columns end
+    local free = math.max(0, RowWidth() - used)
+    local borrow = math.max(0, math.min(short, spare) - free)
+    local lend = spare - free
+    local fitted = {}
+    for i, column in ipairs(columns) do
+        local copy = {}
+        for k, v in pairs(column) do copy[k] = v end
+        if need[i] > column.width then
+            if grows[i] then copy.width = column.width + math.floor((need[i] - column.width) * math.min(short, spare) / short) end
+        elseif lend > 0 then
+            copy.width = column.width - math.floor((column.width - need[i]) * borrow / lend)
+        end
+        fitted[i] = copy
+    end
+    return fitted
+end
+
 function Win:Refresh()
     HideTip()
     local view = CurrentView()
     local columns = Board.Columns(view)
-    self.columns = columns
     for _, tab in ipairs(self.tabs) do
         tab.active = tab.view == view
         self:PaintTab(tab)
     end
 
     local entries, unread = Board.Rows(view)
+    columns = FitColumns(SpreadColumns(columns), entries)
+    self.columns = columns
     local sort = Board.Sort(view)
 
     -- Headers.

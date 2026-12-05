@@ -16,6 +16,9 @@ end
 
 -- "Sat 03:15 PM"
 function U.DayTime(timestamp)
+    -- 1.9.10: in the game, the clock picked in Fury's Command Center (12 or 24 hour). The offline
+    -- viewer has no Theme and keeps the 12-hour form.
+    if CT.Theme and CT.Theme.Time then return os.date("%a ", timestamp) .. CT.Theme.Time(timestamp) end
     return os.date("%a %I:%M %p", timestamp)
 end
 
@@ -114,6 +117,27 @@ end
 -- Text safe to put between "|" and ";" separators in saved lines.
 function U.Clean(text)
     return (tostring(text or ""):gsub("[|;\n]", " "))
+end
+
+-- 1.9.9: one walk over the character's finished quests per login, shared by every tracker that
+-- needs it (companion intro quests, writ certification). Before, each walked the whole list itself.
+-- A tracker registers what it wants to see with CT.OnQuestWalk when its file loads, and calls
+-- CT.WalkQuests() the first time it needs the answer.
+local questVisitors, questsWalked = {}, false
+
+function CT.OnQuestWalk(visit)
+    questVisitors[#questVisitors + 1] = visit
+end
+
+function CT.WalkQuests()
+    if questsWalked then return end
+    questsWalked = true
+    local questId = GetNextCompletedQuestId()
+    while questId do
+        local name, questType = GetCompletedQuestInfo(questId)
+        for i = 1, #questVisitors do questVisitors[i](questId, name, questType) end
+        questId = GetNextCompletedQuestId(questId)
+    end
 end
 
 -- A game icon drawn inside text.

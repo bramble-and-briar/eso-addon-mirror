@@ -8,28 +8,10 @@ local function ModeChoices()
     return { "Off", "Ask me when I log in", "Automatically when I log in" }, { "off", "ask", "auto" }
 end
 
--- 1.0.2: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
--- closed at first), the same look as every Fury addon. Each header starts a box that holds the
--- controls under it, up to the next header. A section that already is a box (Which addons) stays
--- one. What comes before the first header stays open. Only where the controls sit changes: the
--- saved settings stay the same.
+-- Every feature sits in its own box that opens and closes. 1.0.5: done by the shared file
+-- (Theme.lua, T.Boxes), the boxes keep their order here, because they are the steps you set up in order.
 local function Boxes(options)
-    local boxed, box = {}, nil
-    for _, option in ipairs(options) do
-        if option.type == "header" and not option.sub then
-            box = { type = "submenu", name = option.name, controls = {},
-                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
-            boxed[#boxed + 1] = box
-        elseif option.type == "submenu" then
-            boxed[#boxed + 1] = option
-            box = nil
-        elseif box then
-            box.controls[#box.controls + 1] = option
-        else
-            boxed[#boxed + 1] = option
-        end
-    end
-    return boxed
+    return AS.Theme.Boxes(options, true)
 end
 
 function AS.InitSettings()
@@ -52,6 +34,7 @@ function AS.InitSettings()
         { type = "description",
           text = "Make your other accounts on this PC match your main one. Every account on the same PC shares this addon's " ..
                  "saved file, so the main takes a snapshot and the others copy it. Everything here starts turned off. " ..
+                 "It only changes other addons' settings when you tell it to (Apply, or At login set to Automatic), never their code. " ..
                  "The /fas window walks you through the first setup. Each part below sits in its own box: click a box to open it." },
         { type = "button", name = "Start here", width = "half",
           tooltip = "Opens the Start here page (/fas start): how it works, in one page.",
@@ -316,6 +299,7 @@ function AS.InitSettings()
     controls = Boxes(controls)   -- 1.0.2: each part in its own box
     AS.Theme.MoreOptions(controls)   -- 0.5.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysAccountSync_Settings", controls)
+    AS.Theme.StylePanel(panel)   -- 1.0.5: glyph and Prose Antique title
 end
 
 function AS.OpenSettings()

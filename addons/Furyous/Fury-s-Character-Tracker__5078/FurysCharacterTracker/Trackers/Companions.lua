@@ -60,19 +60,17 @@ end
 
 -- Intro quests found by name instead of by ID. Walking every finished quest is slow, so it is done
 -- at most once per login, and only when a companion you own is not accounted for by ID.
-local doneByName
-local function DoneByName(name)
-    if not doneByName then
-        doneByName = {}
-        local questId = GetNextCompletedQuestId()
-        while questId do
-            if not CT.INTRO_QUEST_IDS[questId] then
-                local companion = INTRO_QUESTS[zo_strlower(U.Plain(GetCompletedQuestInfo(questId)))]
-                if companion then doneByName[companion] = true end
-            end
-            questId = GetNextCompletedQuestId(questId)
-        end
+-- 1.9.9: the walk is shared with the writ tracker (CT.WalkQuests in Core/Util.lua), so the list is
+-- gone through once per login, not once for each.
+local doneByName = {}
+CT.OnQuestWalk(function(questId, questName)
+    if not CT.INTRO_QUEST_IDS[questId] then
+        local companion = INTRO_QUESTS[zo_strlower(U.Plain(questName))]
+        if companion then doneByName[companion] = true end
     end
+end)
+local function DoneByName(name)
+    CT.WalkQuests()
     return doneByName[name] == true
 end
 
@@ -126,7 +124,7 @@ local function Start(queue)
         if not isCompleted then return end
         local companion = CT.INTRO_QUEST_IDS[questId] or INTRO_QUESTS[zo_strlower(U.Plain(questName))]
         if not companion then return end
-        if doneByName then doneByName[companion] = true end
+        doneByName[companion] = true
         queue()
     end)
     -- Collectibles change for many reasons (a pet summoned, a hat hidden): only companions matter here.

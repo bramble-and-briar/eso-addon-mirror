@@ -4,13 +4,13 @@
 
 > **New:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) is out (optional): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each. In Minion, search for Fury's Command Center. Fury's Addons Menu is retired: you can uninstall it.
 
-Small comforts for everyday play in The Elder Scrolls Online. Each one is a switch on the settings page.
+Small comforts for everyday play in The Elder Scrolls Online. Type `/qol` for its main window: the features A to Z on the left, each marked On or Off; pick one and what it does comes first on the right, with its settings right under it. The same settings are also in Settings > Addons > Fury's Quality of Life (the gear at the top right of the window, or `/qol settings`).
 
 **Everything starts turned off.** The addon does nothing until you turn a feature on.
 
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window. [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) lets the food features know nearly every food and drink (in Minion, search for LibFoodDrinkBuff).
 
 ## Select all on the deconstruct screens
 
@@ -87,19 +87,19 @@ Shows @names instead of character names in the group window, the leaderboards an
 
 ## Chest and heavy sack callout
 
-Addons can't send chat by themselves, so these only fill the group chat box: press Enter to send, or Escape to drop it. Only while you are in a group, and never while you are already typing.
+Addons can't send chat by themselves, so these only fill the group chat box: press Enter to send, or Escape to drop it. Only while you are in a group, never while you are already typing, and never in the middle of a fight.
 
 - **Chests:** when you finish picking a chest's lock in a group dungeon or trial, the box opens with "Chest found (Advanced)". Its own switch adds chests in delves and out in the world.
-- **Heavy sacks:** when your crosshair lands on a Heavy Sack, the box opens with "Heavy sack here". Needs the game in English.
+- **Heavy sacks:** when you loot a Heavy Sack, the box opens with "Heavy sack here". Needs the game in English.
 - Both texts can be changed in the settings. Both start turned off.
 
 ## Who pulled
 
-In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. Nobody else sees it. It can also flash on screen, or go in the group chat box for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee. Starts turned off.
+In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. Nobody else sees it. It can also flash on screen, or go in the group chat box once the fight is over, for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee. Starts turned off.
 
 ## Both bars
 
-Our own action bar in two rows: your front bar on top, your back bar under it, and a green arrow at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it. Every slot shows how long its effect has left. Each ultimate can show your ultimate points: green when you have enough for it, yellow at 90%, red below. The bar you are not on is dimmed, ultimate included. Key labels, the quickslot and points with cost each have their own switch; move it and size it in the settings. It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. "Hide the game's action bar" leaves only ours on screen. Starts turned off.
+Our own action bar in two rows: your front bar on top, your back bar under it, and a green arrow at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it. Every slot shows how long its effect has left. Your ultimate points can show once, to the right of the two ultimates, and each ultimate its cost: green when you have enough for it, yellow at 90%, red below. Each ultimate is shaded from the top and brightens from the bottom up as your points near its cost, like the game's own bar, with a thin bright line at the edge of the fill. A ready ultimate is fully bright and gets a thicker frame, so it shows without the colors. The quickslot fills the same way while its cooldown runs, and its count matches the ultimate cost. Each of them flashes for a second when it is ready. The bar you are not on is dimmed, ultimate included. Key labels, the quickslot and points with cost each have their own switch; move it and size it in the settings. It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. "Hide the game's action bar" leaves only ours on screen. Starts turned off.
 
 ## Crux on skills
 
@@ -111,11 +111,27 @@ A small row for each class stack you turn on: Arcanist crux, Sorcerer Bound Arma
 
 ## Armory style
 
-The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title and group finder role. Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can. The title is saved by its name, so unlocking a new title can't change it. A chat line says what was saved or put back, and `/qol styles` lists what each build keeps. "Show the saved look on the armory screen" puts small icons of what the open build keeps at the right of its header (hover one for its name and the saved title). "Lock button for armory builds" adds a lock next to the build's arrow: a locked build can't be saved over by accident, but still loads. "Sort the armory builds" adds "Sort:" at the top right of the armory screen to list builds in the game's order, by name, first saved, last saved, last loaded or group role (the game keeps no dates for builds, so times count from the first save or load with it on). "Suggest build names" adds "Suggest a name" to the armory's build settings window: a short name from the build's role (Tank, Heal, DPS), the classes its skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example "Tank Arc/DK/NB Null/Spat/Slime", cut down to fit the game's name limit. All four keyboard mode only, each with its own switch. Its own switch shows "Current build:" with the build's icon and name at the top of the armory screen (keyboard mode): the build whose skills on both bars and gear match what you have on now, or UNK when none does. Starts turned off.
+The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title, group finder role and the skill styles on the skills slotted on both bars. Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can. The title is saved by its name, so unlocking a new title can't change it. A chat line says what was saved or put back, and `/qol styles` lists what each build keeps. "Show the saved look on the armory screen" puts small icons of what the open build keeps at the right of its header (hover one for its name and the saved title). "Lock button for armory builds" adds a lock next to the build's arrow: a locked build can't be saved over by accident, but still loads. "Sort the armory builds" adds "Sort:" at the top right of the armory screen to list builds in the game's order, by name, first saved, last saved, last loaded or group role (the game keeps no dates for builds, so times count from the first save or load with it on). "Suggest build names" adds "Suggest a name" to the armory's build settings window: a short name from the build's role (Tank, Heal, DPS), the classes its skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example "Tank Arc/DK/NB Null/Spat/Slime", cut down to fit the game's name limit. All four keyboard mode only, each with its own switch. Its own switch shows "Current build:" with the build's icon and name at the top of the armory screen (keyboard mode): the build whose skills on both bars and gear match what you have on now, or UNK when none does (`/qol armorycheck` says what differs for each build). Starts turned off.
 
 ## Bind for the Set Collection
 
-Gear that binds when equipped only goes into your Set Collection once it is bound. One click (a button in the settings, a key, or `/qol bind`) binds every such piece in your bag you haven't collected yet, after a pop-up that says how many. Locked and stolen items are left alone, and so are items looted in a group that can still be traded. Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first). Bound items can't be traded or sold to other players any more. "Bind when looted" (its own switch) does it as new pieces land in your bag, without asking. Starts turned off.
+Gear that binds when equipped only goes into your Set Collection once it is bound. One click (a button in the settings, a key, or `/qol bind`) binds every such piece in your bag you haven't collected yet, after a pop-up that says how many. Locked and stolen items are left alone, and so are items looted in a group that can still be traded, unless you turn on "Also bind group loot you could still trade" (starts turned off). Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first). Bound items can't be traded or sold to other players any more. "Bind when looted" (its own switch) does it as new pieces land in your bag, without asking. Starts turned off.
+
+## Food
+
+**Auto eat:** when your food or drink buff has 5 minutes or less left (you pick 1 to 30), the same food is eaten again from your bag. With no buff at all, it eats the food this character ate last. It finds the food in your bag that gives the buff you have, like Wizard's Wardrobe does, so there is nothing to set up (`/qol fooddebug` lists your food buff and what each food in your bag gives). Addons can only use items outside combat, so it never eats in a fight or while dead: it eats as soon as the fight is over. A chat line says what it ate, or that the food ran out. Experience drinks such as Psijic Ambrosia are never counted as food: Auto eat leaves them alone. "Where to eat" picks instances only (group dungeons, trials, arenas, the Endless Archive and battlegrounds) or everywhere.
+
+**No food warning:** when you arrive in one of those places without a food or drink buff, "No food buff!" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick 1 to 15, or 0 for only once) until you eat or leave, but never in a fight: then it waits until the fight is over.
+
+With LibFoodDrinkBuff installed it knows nearly every food and drink; without it, only the foods it saw you eat count as food. Each starts turned off. If you use Wizard's Wardrobe, turn off its own food option so only one of them eats.
+
+## Auto repair
+
+When a piece of gear you have on drops to 25% durability (you pick 1 to 99), it is repaired with a repair kit from your bag: of the ordinary kits, the cheapest one that brings it back to 100%. A Crown Repair Kit (from the Crown Store) repairs everything you have on at once: "Crown Repair Kits first" uses them before the ordinary kits, otherwise only when the ordinary kits are gone. Group repair kits are never used. It waits while you are in combat or dead. "Gear in your bag too" also repairs damaged gear in your backpack with ordinary kits. "Repair at merchants" (works on its own) repairs everything, worn and in your bag, for gold when you talk to a merchant who repairs, with a chat line of the cost. "Where to repair" picks instances only or everywhere. "Out of kits warning" flashes "Out of repair kits!" for a second with a sound, plus a chat line, when gear needs a repair and you have no kits, or when you arrive in an instance with none. Each starts turned off. If you use Wizard's Wardrobe or PersonalAssistant, turn off their own repair-kit option so only one of them repairs.
+
+## Pets and companions away
+
+In trials (and, if you tick them, group dungeons, arenas and the Endless Archive), your vanity pet and your companion are put away when you arrive, and again if one comes out while you are there. Pet and companion each have their own switch. In a full group the game only hides your companion, and it pops back out when someone drops (for example goes link dead), then taunts or hits the wrong thing. This really dismisses it, hidden or not, so it can't pop back out. The companion is put away whenever it comes out, again right after a fight if it came out during one. It can only put away your own companion, not other players'. When you leave for anywhere else, the pet and companion you had out when you arrived come back out (as soon as you are somewhere they are allowed, and not in combat). One you dismissed yourself stays away. Pets wait until a fight is over. A chat line says what was put away or brought back. Each starts turned off.
 
 ## Hidden game settings
 
@@ -125,19 +141,21 @@ A few of the game's own settings that its menus don't show: the frame rate limit
 
 | Command | What it does |
 | --- | --- |
-| `/qol` | Open or close the Start here page |
-| `/qol settings` | Open the settings |
+| `/qol` | Open or close the main window: what each feature does, with its settings |
+| `/qol settings` | Open the settings in the game's Settings > Addons |
 | `/qol select` | Select all on the deconstruct screen you have open |
 | `/qol lock` | Lock everything you are wearing |
 | `/qol unlock` | Unlock everything you are wearing |
 | `/qol log` | Turn the combat log on or off |
 | `/qol bind` | Bind your uncollected set pieces (asks first) |
 | `/qol styles` | List the look saved with each armory build |
+| `/qol fooddebug` | List your food buff and what each food in your bag gives |
+| `/qol armorycheck` | Say why each armory build does or doesn't match what you have on |
 | `/qol help` | List the commands |
 
 `/furyqol` does the same, in case another addon uses `/qol`.
 
-Under Controls > Keybindings > Fury's Quality of Life you can give Select all, Lock, Unlock, the combat log and Bind for the Set Collection their own keys.
+Under Controls > Keybindings > Fury's Quality of Life you can give the main window, Select all, Lock, Unlock, the combat log and Bind for the Set Collection their own keys.
 
 The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.
 
@@ -156,6 +174,7 @@ All free on ESOUI and in Minion.
 
 - Written by Furyous.
 - Settings page uses LibAddonMenu-2.0 by Seerah and sirinsidiator.
+- The food features use LibFoodDrinkBuff by Scootworks and Baertram when it is installed.
 - Works alongside FCO ItemSaver by Baertram and Item Saver by Randactyl: what they protect is left alone.
 - Ideas from these addons, with thanks to their authors (our code is written from scratch):
   - [DungeonOrder](https://www.esoui.com/downloads/info3701-DungeonOrder-AlphabeticalorderforDungeons.html) by KrykiZZ (Dungeon Finder A to Z)
@@ -169,5 +188,6 @@ All free on ESOUI and in Minion.
   - [AutoBind](https://www.esoui.com/downloads/info3217-AutoBind.html) by ShinyBones (bind for the Set Collection)
   - [Advanced Game Settings](https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html) by @code65536 (hidden game settings)
   - [Bandits User Interface](https://www.esoui.com/downloads/info1643-BanditsUserInterface.html) by secretrob and Hoft (accept the ready check)
+  - [Wizard's Wardrobe](https://www.esoui.com/downloads/info3170-WizardsWardrobe.html) by STUDLETON, ownedbynico and JN_Slevin (auto eat, auto repair with kits and at merchants)
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.

@@ -14,7 +14,9 @@ function CMA:OnStoreOpen()
             if stackCount > 0 then
                 local itemLink = GetItemLink(bagid, slotIndex)
                 local itemQuality = GetItemLinkFunctionalQuality(itemLink)
-                if itemQuality > ITEM_DISPLAY_QUALITY_ARTIFACT then
+                local itemType, specializedItemType = GetItemType(bagid, slotIndex)
+                -- if quality > purple and not opted to sell everything (including gold)
+                if (itemQuality > ITEM_DISPLAY_QUALITY_ARTIFACT) and (self.db.neverVendorGold) and (not self:InTable(self.vendorableGoldItemTypes, itemType)) then
                     self:SendChatMessage("Prevented selling of " .. itemLink .. ". Was marked to sell but not selling 'Gold' quality items.")
                 else
                     local sellPrice = GetItemSellValueWithBonuses(bagid, slotIndex)

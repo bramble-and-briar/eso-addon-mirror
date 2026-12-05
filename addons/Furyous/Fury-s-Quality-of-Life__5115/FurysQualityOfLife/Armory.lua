@@ -5,7 +5,8 @@
 -- The game's Armory saves your gear, skills, champion points and outfit, but not the rest of
 -- your look. With this on, saving an armory build also saves (for this character) what you have
 -- out: costume, hat, hair, skin, polymorph, markings, jewelry, personality, mount (and random
--- mount), non-combat pet, and with their own switches your title and group finder role.
+-- mount), non-combat pet, and with their own switches your title, group finder role and the
+-- skill styles on the skills slotted on both bars.
 -- Loading that build puts them back one at a time: each waits until the game confirms it, and
 -- nothing is changed while you are in combat. A pet or mount you can't use where you are (a
 -- house, Cyrodiil) goes back when you next arrive where you can.
@@ -74,6 +75,25 @@ end
 ------------------------------------------------------------------------------
 -- Saving
 ------------------------------------------------------------------------------
+-- The skill styles on the skills slotted on both bars: { [progressionId] = style collectible
+-- id, 0 when the skill has no style on }.
+local function SkillStyles()
+    local styles = {}
+    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+        for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
+            if IsSlotUsed(slot, bar) and GetSlotType(slot, bar) == ACTION_TYPE_ABILITY then
+                local skillType, lineIndex, skillIndex = GetSpecificSkillAbilityKeysByAbilityId(GetSlotBoundId(slot, bar))
+                local skillData = skillType and SKILLS_DATA_MANAGER:GetSkillDataByIndices(skillType, lineIndex, skillIndex)
+                local progressionId = skillData and skillData.progressionId
+                if progressionId and GetNumProgressionSkillAbilityFxOverrides(progressionId) > 0 then
+                    styles[progressionId] = GetActiveProgressionSkillAbilityFxOverrideCollectibleId(progressionId) or 0
+                end
+            end
+        end
+    end
+    return styles
+end
+
 local function Snapshot()
     local sv = QOL.SV()
     local look = { collectibles = {}, randomMount = GetRandomMountType(PLAYER) }
@@ -82,6 +102,7 @@ local function Snapshot()
     end
     if sv.armoryTitle then look.title = TitleName() end
     if sv.armoryRole then look.role = GetSelectedLFGRole() end
+    if sv.armorySkillStyles then look.styles = SkillStyles() end
     return look
 end
 
@@ -110,23 +131,72 @@ local MATCH_SLOTS = {
     EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
     EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
 }
+-- The same skill? A scribed skill can be given as its scribing id on one side and as its
+-- ability id on the other, so both ways are tried.
+local function SameSkill(a, b)
+    if a == b then return true end
+    if a ~= 0 and GetAbilityIdForCraftedAbilityId(a) == b then return true end
+    if b ~= 0 and GetAbilityIdForCraftedAbilityId(b) == a then return true end
+    return false
+end
+
+-- The two ring slots count as one pair: the same two rings swapped still match.
+local OTHER_RING = { [EQUIP_SLOT_RING1] = EQUIP_SLOT_RING2, [EQUIP_SLOT_RING2] = EQUIP_SLOT_RING1 }
+
+local function SkillWords(abilityId)
+    if abilityId == 0 then return "empty" end
+    local name = GetAbilityName(abilityId)
+    if name == nil or name == "" then name = GetAbilityName(GetAbilityIdForCraftedAbilityId(abilityId)) end
+    return ZO_CachedStrFormat(SI_ABILITY_NAME, name)
+end
+
+-- Returns true when you have this build on, or false and what differs.
 local function IsWearing(buildIndex)
-    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+    for barNumber, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
-            if (GetArmoryBuildSlotBoundId(buildIndex, slot, bar) or 0) ~= (GetSlotBoundId(slot, bar) or 0) then return false end
+            local saved = GetArmoryBuildSlotBoundId(buildIndex, slot, bar) or 0
+            local now = GetSlotBoundId(slot, bar) or 0
+            if not SameSkill(saved, now) then
+                local where = (barNumber == 1 and "front" or "back") .. " bar, slot " .. (slot - ACTION_BAR_FIRST_NORMAL_SLOT_INDEX)
+                if slot == ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 then where = (barNumber == 1 and "front" or "back") .. " bar ultimate" end
+                return false, where .. ": the build has " .. SkillWords(saved) .. ", you have " .. SkillWords(now)
+            end
         end
     end
     for _, equipSlot in ipairs(MATCH_SLOTS) do
         local state, bagId, slotIndex = GetArmoryBuildEquipSlotInfo(buildIndex, equipSlot)
+        local slotWords = zo_strlower(GetString("SI_EQUIPSLOT", equipSlot))
         if state == ARMORY_BUILD_EQUIP_SLOT_STATE_VALID then
-            if bagId ~= BAG_WORN or slotIndex ~= equipSlot then return false end
+            if bagId ~= BAG_WORN then
+                return false, slotWords .. ": the build's piece is not worn (it is in a bag)"
+            elseif slotIndex ~= equipSlot and slotIndex ~= OTHER_RING[equipSlot] then
+                return false, slotWords .. ": the build's piece is worn in another slot"
+            end
         elseif state == ARMORY_BUILD_EQUIP_SLOT_STATE_EMPTY then
-            if HasItemInSlot(BAG_WORN, equipSlot) then return false end
+            if HasItemInSlot(BAG_WORN, equipSlot) then return false, slotWords .. ": empty in the build, you wear something there" end
         else
-            return false   -- the build's item is missing or out of reach
+            return false, slotWords .. ": the build's piece is missing or out of reach"
         end
     end
     return true
+end
+
+-- /qol armorycheck: for each build, whether it matches what you have on and, if not, the
+-- first thing that differs. Answers "why does it say UNK?".
+function QOL.ArmoryCheck()
+    local numBuilds = GetNumUnlockedArmoryBuilds()
+    if numBuilds == 0 then
+        QOL.Msg("This character has no armory builds.")
+        return
+    end
+    for buildIndex = 1, numBuilds do
+        local ok, why = IsWearing(buildIndex)
+        if ok then
+            QOL.Msg(BuildName(buildIndex) .. ": matches what you have on.")
+        else
+            QOL.Msg(BuildName(buildIndex) .. ": " .. why .. ".")
+        end
+    end
 end
 
 -- The build you have on now, or nil when none matches (shown as UNK). When two builds
@@ -168,7 +238,7 @@ local function MakeLoaded()
     if loadedLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     loadedLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryLoaded", window, CT_LABEL)
-    loadedLabel:SetFont("ZoFontHeader2")
+    loadedLabel:SetFont("$(ANTIQUE_FONT)|20|soft-shadow-thick")
     loadedLabel:SetColor(QOL.Theme.GOOD:UnpackRGBA())
     if divider then
         loadedLabel:SetAnchor(TOPLEFT, divider, BOTTOMLEFT, 0, 2)
@@ -176,7 +246,7 @@ local function MakeLoaded()
         loadedLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 0, 38)
     end
     loadedLabel:SetMouseEnabled(true)
-    QOL.Theme.Tip(loadedLabel, "Fury's Quality of Life: the armory build you have on now, found by comparing your skills on both bars and your gear (the very same items) with each build. Champion points are not compared. UNK means none of your builds matches what you have on, for example after you changed a skill or a piece of gear by hand.")
+    QOL.Theme.Tip(loadedLabel, "Fury's Quality of Life: the armory build you have on now, found by comparing your skills on both bars and your gear (the very same items) with each build. Champion points are not compared. UNK means none of your builds matches what you have on, for example after you changed a skill or a piece of gear by hand. Type /qol armorycheck to see what differs for each build.")
 end
 
 local function OnArmoryShown(_, newState)
@@ -219,9 +289,17 @@ local function OnSaved(_, result, buildIndex)
     for _, id in pairs(look.collectibles) do
         if id ~= 0 then n = n + 1 end
     end
-    QOL.Msg(string.format("Saved your look with %s: %d collectibles%s%s.", BuildName(buildIndex), n,
+    local styles = ""
+    if look.styles then
+        local k = 0
+        for _, id in pairs(look.styles) do
+            if id ~= 0 then k = k + 1 end
+        end
+        styles = string.format(", %d skill style%s", k, k == 1 and "" or "s")
+    end
+    QOL.Msg(string.format("Saved your look with %s: %d collectibles%s%s%s.", BuildName(buildIndex), n,
         look.title and (look.title ~= "" and (", title " .. look.title) or ", no title") or "",
-        look.role and ", group role" or ""))
+        look.role and ", group role" or "", styles))
 end
 
 
@@ -263,6 +341,8 @@ local function LockedText(buildIndex)
 end
 
 -- What one build keeps, as { icon, tip } in the order of KINDS, plus the title text.
+local SKILL_STYLES_ICON = "EsoUI/Art/MainMenu/menuBar_skills_up.dds"
+
 local function LookIcons(look)
     local icons = {}
     for _, kind in ipairs(KINDS) do
@@ -278,6 +358,28 @@ local function LookIcons(look)
     end
     if look.role and ZO_GetKeyboardRoleIcon(look.role) then
         icons[#icons + 1] = { icon = ZO_GetKeyboardRoleIcon(look.role), tip = "Group finder role: " .. GetString("SI_LFGROLE", look.role) }
+    end
+    -- skill styles: one icon (the first style's own icon), its tip lists them all
+    if look.styles then
+        local names, icon = {}, nil
+        local none = 0
+        for _, id in pairs(look.styles) do
+            if id ~= 0 then
+                names[#names + 1] = ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id))
+                icon = icon or GetCollectibleIcon(id)
+            else
+                none = none + 1
+            end
+        end
+        table.sort(names)
+        local tip
+        if #names > 0 then
+            tip = "Skill styles: " .. table.concat(names, ", ")
+            if none > 0 then tip = tip .. string.format(" (%d other skill%s without a style)", none, none == 1 and "" or "s") end
+        else
+            tip = "Skill styles: saved, none of the slotted skills has a style on"
+        end
+        icons[#icons + 1] = { icon = icon or SKILL_STYLES_ICON, tip = tip }
     end
     return icons
 end
@@ -335,14 +437,14 @@ local function MakeParts(control)
     QOL.Theme.Tip(p.lock, p.lockTip)
 
     p.more = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryMore" .. partCount, header, CT_LABEL)
-    p.more:SetFont("ZoFontHeader")
+    p.more:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
     p.more:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     p.more:SetMouseEnabled(true)
     p.more:SetHandler("OnMouseEnter", function(self) QOL.Theme.ShowTip(self, self.fqolTip) end)
     p.more:SetHandler("OnMouseExit", QOL.Theme.HideTip)
 
     p.none = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNone" .. partCount, header, CT_LABEL)
-    p.none:SetFont("ZoFontGameSmall")
+    p.none:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
     p.none:SetColor(ZO_DISABLED_TEXT:UnpackRGBA())
     p.none:SetMouseEnabled(true)
     p.none:SetText("No look saved yet")
@@ -547,7 +649,7 @@ local function MakeSortLabel()
     if sortLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     sortLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmorySort", window, CT_LABEL)
-    sortLabel:SetFont("ZoFontHeader")
+    sortLabel:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
     sortLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     if divider then
         sortLabel:SetAnchor(TOPRIGHT, divider, BOTTOMRIGHT, 0, 4)
@@ -747,7 +849,7 @@ local function MakeNameLink()
     local box = dialog:GetNamedChild("ContentContainerEditBox")
     if not edit or not box then return end
     nameLink = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNameSuggest", dialog, CT_LABEL)
-    nameLink:SetFont("ZoFontGameSmall")
+    nameLink:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
     nameLink:SetColor(QOL.Theme.GOOD:UnpackRGBA())
     nameLink:SetText("Suggest a name")
     nameLink:SetAnchor(BOTTOMRIGHT, edit, TOPRIGHT, 0, -3)
@@ -825,6 +927,9 @@ local function Data(id)
 end
 
 local function IsDone(step)
+    if step.style then
+        return (GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style) or 0) == step.id
+    end
     return (GetActiveCollectibleByType(step.type, PLAYER) or 0) == step.id
 end
 
@@ -866,7 +971,16 @@ NextStep = function()
         Finish()
         return
     end
-    if step.id == 0 then
+    if step.style and step.id == 0 then
+        -- no style on this skill: using the style that is on takes it off, as the game's own
+        -- skill style window does
+        local data = Data(GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style) or 0)
+        if not data or data:IsBlocked(PLAYER) then
+            Later(GAP_MS)
+            return
+        end
+        data:Use(PLAYER)
+    elseif step.id == 0 then
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -875,7 +989,7 @@ NextStep = function()
             return
         end
         if data:IsBlocked(PLAYER) then
-            pending[step.type] = step.id   -- can't be used here: next zone
+            if not step.style then pending[step.type] = step.id end   -- can't be used here: next zone
             Later(GAP_MS)
             return
         end
@@ -920,6 +1034,11 @@ local function OnRestored(_, result, buildIndex)
         local id = look.collectibles[kind.type]
         if id ~= nil and not (random and kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
             queue[#queue + 1] = { type = kind.type, id = id }
+        end
+    end
+    if sv.armorySkillStyles and look.styles then
+        for progressionId, id in pairs(look.styles) do
+            queue[#queue + 1] = { style = progressionId, id = id }
         end
     end
     wantRandom = look.randomMount
@@ -968,6 +1087,13 @@ function QOL.ShowArmoryLooks()
             end
             if look.title and look.title ~= "" then parts[#parts + 1] = "title " .. look.title end
             if look.role then parts[#parts + 1] = "role " .. GetString("SI_LFGROLE", look.role) end
+            if look.styles then
+                local k = 0
+                for _, id in pairs(look.styles) do
+                    if id ~= 0 then k = k + 1 end
+                end
+                parts[#parts + 1] = string.format("%d skill style%s", k, k == 1 and "" or "s")
+            end
             QOL.Msg(BuildName(buildIndex) .. ": " .. (#parts > 0 and table.concat(parts, ", ") or "nothing out"))
         end
     end

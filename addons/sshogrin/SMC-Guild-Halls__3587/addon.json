@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/sshogrin/SMC-Guild-Halls__3587",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "sshogrin",
   "canonical_id": "esoui:3587",
   "category_id": "95",
   "compatibility": [
     {
-      "name": "Feast of Shadows",
-      "version": "11.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3587",
@@ -17,7 +18,7 @@
     "SMCGuildHalls"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3587/",
-  "fingerprint": "69c42ef7934c0ff35b0180975585a4ec459f5e6f2682c4f4a154c060f5673e1e",
+  "fingerprint": "98ab2c54943a413d78cab9469743672e54b5abd3d50734be7ca29865cc1b7f72",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -25,11 +26,11 @@
   "source_id": "3587",
   "source_url": "https://www.esoui.com/downloads/info3587-SMCGuildHalls.html",
   "stats": {
-    "downloads": 1913,
+    "downloads": 1947,
     "favorites": 1,
-    "monthly_downloads": 6
+    "monthly_downloads": 10
   },
   "title": "SMC Guild Halls",
-  "updated_at": 1753147035000,
-  "version": "1.0.3"
+  "updated_at": 1796410360000,
+  "version": "1.0.4"
 }

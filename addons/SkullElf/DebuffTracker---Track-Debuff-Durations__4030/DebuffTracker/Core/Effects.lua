@@ -21,6 +21,11 @@ local FADE_GRACE = 0.25
 
 E.store = {}            -- [unitId] = { [baseId] = entry } (the instance with the most time left; see Rebuild)
 E.inst = {}             -- [unitId] = { [baseId] = { [effectSlot] = instance } }
+-- [unitId] = true: you, your pet or your group put a tracked effect on it -- an enemy "we" are fighting. The game
+-- sends effect changes for every enemy around you (a world boss other players fight 100 m away included); only
+-- these, the ones hit / hitting us, bosses and your target are "enemies you're fighting" (Triggers).
+E.ours = {}
+local OUR_SIDE = U.Set(COMBAT_UNIT_TYPE_PLAYER, COMBAT_UNIT_TYPE_PLAYER_PET, COMBAT_UNIT_TYPE_GROUP)
 E.pending = {}          -- [unitId] = { [baseId .. ":" .. slot] = { due, baseId, slot } }
 E.scans = {}            -- [tag] = { time = t, dirty = bool, list = { entry, ... } }
 E.applyCounter = 0
@@ -49,17 +54,17 @@ end
 ------------------------------------------------------------------------------
 
 -- Icons of effects by NAME, learned whenever an effect is seen (kept in the saved variables), so an
--- entry a tracker matches by name has a real icon even while the effect isn't there (tutsuraki: buffs
--- added by name showed the game's "missing icon", a red square with a question mark).
+-- entry a tracker matches by name has a real icon even while the effect isn't there (instead of the game's
+-- "missing icon", a red square with a question mark).
 local abilityInfo = {}      -- [abilityId] = { raw, rawIcon, name, lname, icon } (see Info below)
 local function NameIconStore()
-    local sv = DT.Profiles and DT.Profiles.SV and DT.Profiles.SV()
+    local sv = DT.Profiles.SV()
     if not sv then return nil end
     sv.nameIcons = sv.nameIcons or {}
     return sv.nameIcons
 end
--- Only names that trackers use are remembered (5.13.1: every effect name seen was stored -- in a trial,
--- hundreds of names into the saved variables, kept and loaded every session).
+-- Only names that trackers use are remembered (a trial sees hundreds of names; all of them would be saved and
+-- loaded every session).
 local iconNames = {}
 local ICON_STORE_MAX = 400
 function E.SetIconNames(set)
@@ -69,7 +74,7 @@ function E.SetIconNames(set)
     if store then
         local n = 0
         for _ in pairs(store) do n = n + 1 end
-        if n > ICON_STORE_MAX then        -- left over from 5.12.7 - 5.13.0: keep the ones trackers use
+        if n > ICON_STORE_MAX then        -- an oversized store from older versions: keep the ones trackers use
             for k in pairs(store) do if not iconNames[k] then store[k] = nil end end
         end
     end
@@ -85,9 +90,8 @@ function E.LearnedIcon(lname)
     return store and store[lname] or nil
 end
 
--- Name, lowercase name and icon per ability (5.13.1: worked out ONCE per ability instead of for every
--- buff of every unit at every rescan -- in a trial 12 players x ~45 buffs were rescanned 10x a second,
--- each with two string conversions: megabytes of garbage per second mid-fight)
+-- Name, lowercase name and icon per ability, worked out ONCE per ability (a trial rescans 12 players x ~45
+-- buffs 10x a second; two string conversions each would be megabytes of garbage per second mid-fight)
 local function Info(abilityId, name, icon)
     local i = abilityInfo[abilityId]
     if i and i.raw == name and i.rawIcon == icon then return i end
@@ -115,10 +119,6 @@ local function FillEntry(e, abilityId, name, icon, beginTime, endTime, stacks, e
     e.effectType = effectType
     e.mine = mine == true
     return e
-end
-
-local function MakeEntry(abilityId, name, icon, beginTime, endTime, stacks, effectType, mine, abilityType)
-    return FillEntry(nil, abilityId, name, icon, beginTime, endTime, stacks, effectType, mine, abilityType)
 end
 
 ------------------------------------------------------------------------------
@@ -220,7 +220,7 @@ local function Rebuild(unitId, baseId)
         if slots then byBase[baseId] = nil; if next(byBase) == nil then E.inst[unitId] = nil end end
         if u then
             u[baseId] = nil
-            if next(u) == nil then E.store[unitId] = nil end
+            if next(u) == nil then E.store[unitId] = nil; E.ours[unitId] = nil end
         end
         return
     end
@@ -284,6 +284,7 @@ function E.RemoveUnit(unitId, reason)
     E.store[unitId] = nil
     E.inst[unitId] = nil
     E.pending[unitId] = nil
+    E.ours[unitId] = nil
 end
 
 local function ProcessPending()
@@ -325,7 +326,7 @@ function E.ResolveTarget()
     -- a corpse or an ally isn't one of the enemies we track (and must not be matched to a living one
     -- by name: that one would then be forgotten as "dead")
     if not DoesUnitExist("reticleover") or IsUnitDead("reticleover") or not Units.IsEnemyTag("reticleover") then return nil end
-    local targetName = U.CleanName(GetUnitName("reticleover"))
+    local targetName = U.UnitName(GetUnitName("reticleover"))
     local buffs = {}
     for i = 1, GetNumBuffs("reticleover") do
         local _, startTime, endTime, _, _, _, _, _, _, _, abilityId = GetUnitBuffInfo("reticleover", i)
@@ -459,6 +460,7 @@ local function OnEffect(_, changeType, effectSlot, effectName, unitTag, beginTim
         if changeType == EFFECT_RESULT_GAINED then E.died[unitId] = nil end
     end
     ClearPending(unitId, baseId, slot)
+    if OUR_SIDE[sourceType] then E.ours[unitId] = true end
     local byBase = E.inst[unitId]
     if not byBase then byBase = {}; E.inst[unitId] = byBase end
     local slots = byBase[baseId]
@@ -502,7 +504,7 @@ function E.Prune(now)
 end
 
 function E.ResetStore()
-    E.store, E.inst, E.pending, E.scans = {}, {}, {}, {}
+    E.store, E.inst, E.pending, E.scans, E.ours = {}, {}, {}, {}, {}
     E.dots, E.died = {}, {}
     EVENT_MANAGER:UnregisterForUpdate(NS .. "_Pending")
     E.pendingScheduled = false
@@ -523,7 +525,7 @@ local TAG_REGISTRATIONS = {
 -- The group's registration: in a trial 12 players' buffs change all the time, and every change marked
 -- that player's buff list for a rescan. When the group trackers list their abilities by ID (no names),
 -- it listens to those abilities only (one registration per ability, filtered by ability AND "group"
--- tags); other changes are picked up by the once-a-second rescan. (5.13.1)
+-- tags); other changes are picked up by the once-a-second rescan.
 local tagIds = {}           -- [scope] = { [abilityId] = true } registered by ability; nil = unfiltered
 
 local function TagNs(scope, id) return NS .. "_Tag_" .. scope .. (id and ("_" .. id) or "") end
@@ -565,11 +567,8 @@ local function RegisterTag(scope, ids)
     else
         local ns = TagNs(scope)
         EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, OnEffect)
-        if spec.prefix and REGISTER_FILTER_UNIT_TAG_PREFIX then
-            EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, spec[1])
-        elseif not spec.prefix then
-            EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, spec[1])
-        end
+        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED,
+            spec.prefix and REGISTER_FILTER_UNIT_TAG_PREFIX or REGISTER_FILTER_UNIT_TAG, spec[1])
     end
     tagRegistered[scope], tagIds[scope] = true, ids
 end
@@ -679,8 +678,6 @@ function E.SetLock(unitId, seed)
         end
     end
 end
-function E.LockUnit() return lockUnit end
-
 function E.SetRequirements(req)
     SetDotTracking(req.myDots == true)
     -- what "my target" trackers look for: listened to for the locked tab target only
@@ -699,7 +696,7 @@ function E.SetRequirements(req)
             for _, copy in ipairs(E.Copies(id)) do ids[copy] = true end
         end
         -- proc buffs counted on the group (Roaring Opportunist's Major Slayer on allies)
-        for _, p in ipairs(DT.Procs and DT.Procs.All and DT.Procs.All() or {}) do
+        for _, p in ipairs(DT.Procs.All() or {}) do
             for _, id in ipairs(p.buffIds or {}) do ids[id] = true end
         end
         groupWant = { ids = ids, names = req.groupWant.names or {}, all = req.groupWant.all == true }
@@ -763,9 +760,8 @@ end
 ------------------------------------------------------------------------------
 
 -- enemies that died this fight ([unitId] = when): their ended ("kept after it ends") entries go at once,
--- like Untaunted's, and events still arriving for them right after the death don't bring them back
--- (Yarden, 5.12.0: a long pull left "Off Balance ready" rows on dead enemies -- a hit landing after the
--- death event put the corpse back on the list of enemies you're fighting)
+-- like Untaunted's, and events still arriving for them right after the death don't bring them back (a hit
+-- landing after the death event would put the corpse back on the list of enemies you're fighting)
 E.died = {}
 E.DEATH_GRACE = 3
 local function OnDeath(_, result, _, _, _, _, _, _, targetName, _, _, _, _, _, _, targetUnitId)
@@ -774,15 +770,15 @@ local function OnDeath(_, result, _, _, _, _, _, _, targetName, _, _, _, _, _, _
     Units.RemoveEngaged(targetUnitId)
 end
 
--- Deaths only matter while some tracker follows enemies (5.14.4: registered only then -- a feature nobody
--- uses costs nothing; every death in a trial reached us before)
+-- Deaths only matter while some tracker follows enemies: registered only then (a feature nobody uses costs
+-- nothing).
 local deathTracking = false
 local function SetDeathTracking(on)
     on = on == true
     if on == deathTracking then return end
     deathTracking = on
     -- a unit dying: "died", "died (xp)" and the killing blow all name it as the target
-    for i, result in ipairs({ ACTION_RESULT_DIED or 2260, ACTION_RESULT_DIED_XP or 2262, ACTION_RESULT_KILLING_BLOW or 2265 }) do
+    for i, result in ipairs({ ACTION_RESULT_DIED, ACTION_RESULT_DIED_XP, ACTION_RESULT_KILLING_BLOW }) do
         local ns = NS .. "_Died" .. i
         if on then
             EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, OnDeath)
@@ -805,7 +801,7 @@ function E.Initialize()
             if not IsUnitInCombat("player") then
                 Units.ClearEngaged()
                 E.died = {}
-                if DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+                DT.Engine.RequestUpdate()
             end
         end, DT.Load.COMBAT_GRACE * 1000)
     end)
@@ -816,18 +812,16 @@ function E.Initialize()
         Units.OnReticleChanged()
         E.MarkDirty("reticleover")
         E.ResolveTarget()
-        if DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+        DT.Engine.RequestUpdate()
     end)
     local function GroupChanged()
         E.MarkPrefixDirty("group")
-        if DT.Engine.StandingChanged then DT.Engine.StandingChanged() end   -- "group size" load conditions
+        DT.Engine.StandingChanged()   -- "group size" load conditions
     end
     EVENT_MANAGER:RegisterForEvent(NS .. "_GroupUpdate", EVENT_GROUP_UPDATE, GroupChanged)
     EVENT_MANAGER:RegisterForEvent(NS .. "_GroupJoined", EVENT_GROUP_MEMBER_JOINED, GroupChanged)
     EVENT_MANAGER:RegisterForEvent(NS .. "_GroupLeft", EVENT_GROUP_MEMBER_LEFT, GroupChanged)
-    if EVENT_BOSSES_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(NS .. "_Bosses", EVENT_BOSSES_CHANGED, function() E.MarkPrefixDirty("boss") end)
-    end
+    EVENT_MANAGER:RegisterForEvent(NS .. "_Bosses", EVENT_BOSSES_CHANGED, function() E.MarkPrefixDirty("boss") end)
 end
 
 -- After a loading screen every unitId belongs to the previous area.
@@ -835,8 +829,8 @@ function E.OnZoneChanged()
     Dbg("loading screen: enemy list cleared")
     E.ResetStore()
     Units.Reset()
-    if DT.TabTarget then DT.TabTarget.Reset() end
-    if DT.Ticks then DT.Ticks.Reset() end
+    DT.TabTarget.Reset()
+    DT.Ticks.Reset()
 end
 
 function E.RegisteredCount()
@@ -845,6 +839,3 @@ function E.RegisteredCount()
     return n
 end
 
-function E.IsUnfilteredActive()
-    return nameModeRegistered
-end

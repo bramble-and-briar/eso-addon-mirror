@@ -26,6 +26,18 @@ local function Initialize()
         if Is(other, 0.6, 0.6, 0.6) then other.r, other.g, other.b, other.a = 0.1, 1.0, 0.2, 1.0 end
         sv.settingsVersion = 4
     end
+    --   5 (0.8.0)  the places of the dots are taken anew (0.7.0 kept moving them, and saved where they ended up);
+    --              a site that only ever showed one survey node is forgotten (one alone is no site any more)
+    if version < 5 then
+        for _, sites in pairs(sv.sites) do
+            for i = #sites, 1, -1 do
+                local site = sites[i]
+                site.anchors = nil
+                if not site.cluster and not site.manual and (site.n or 0) < 2 then table.remove(sites, i) end
+            end
+        end
+        sv.settingsVersion = 5
+    end
     A.Detection.Initialize()
     A.Bag.Initialize()
     A.Survey.Initialize()

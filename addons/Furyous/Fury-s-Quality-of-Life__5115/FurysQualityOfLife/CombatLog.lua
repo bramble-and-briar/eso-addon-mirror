@@ -47,7 +47,7 @@ QOL.LOG_PLACES = {
 QOL.LOG_MODES = { logDungeons = "logDungeonsMode", logTrials = "logTrialsMode", logArenas = "logArenasMode" }
 
 local marker, markerBody   -- marker follows the game screen; markerBody is our on/off
-local markerBg, markerLabel
+local markerBg, markerLabel, markerHud
 
 -- Which kind of place the player is in: the saved switch that covers it, or nil.
 local function PlaceSwitch()
@@ -61,6 +61,16 @@ local function PlaceSwitch()
     if InTrial(zoneId) then return "logTrials" end
     if GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE then return "logDungeons" end
     return nil
+end
+
+-- Group content: dungeons, trials, arenas, the Endless Archive and battlegrounds. Used by the
+-- food and repair features (Food.lua, Repair.lua) for "only in instances".
+QOL.PlaceSwitch = PlaceSwitch   -- used by Pets.lua
+
+local INSTANCE_PLACES = { logDungeons = true, logTrials = true, logArenas = true, logEndless = true, logBGs = true }
+function QOL.InInstance()
+    local switch = PlaceSwitch()
+    return switch ~= nil and INSTANCE_PLACES[switch] == true
 end
 
 -- Does the normal/veteran choice of this place allow the log here?
@@ -110,6 +120,7 @@ local function RefreshMarker()
     markerLabel:SetText(logging and "LOG" or "LOG off")
     marker:SetMovable(sv.logMarkerMove)
     marker:SetMouseEnabled(sv.logMarkerMove)
+    markerHud.Set(false, show and sv.logMarkerMove)
 end
 
 local function OnMarkerMoved()
@@ -133,9 +144,14 @@ local function MakeMarker()
     markerBg = T.Rect("FurysQualityOfLife_LogMarkerBg", markerBody, T.PANEL, DL_BACKGROUND, 1)
     markerBg:SetAnchorFill(markerBody)
     markerLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarkerLabel", markerBody, CT_LABEL)
-    markerLabel:SetFont("$(BOLD_FONT)|18")
+    markerLabel:SetFont("$(ANTIQUE_FONT)|18")
     markerLabel:SetAnchor(CENTER, markerBody, CENTER, 0, 0)
     markerLabel:SetText("LOG")
+    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (Theme.lua, T.Hud)
+    local moveBox = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarker" .. "MoveBox", markerBody, CT_CONTROL)
+    moveBox:SetAnchor(TOPLEFT, markerBody, TOPLEFT, -4, -4)
+    moveBox:SetAnchor(BOTTOMRIGHT, markerBody, BOTTOMRIGHT, 4, 4)
+    markerHud = T.Hud("FurysQualityOfLife_LogMarker", moveBox)
     T.Tip(marker, "Fury's Quality of Life: the game's combat log is recording. Turn \"Move the LOG marker\" off in the settings when it is where you want it.")
     local fragment = ZO_HUDFadeSceneFragment:New(marker)
     HUD_SCENE:AddFragment(fragment)

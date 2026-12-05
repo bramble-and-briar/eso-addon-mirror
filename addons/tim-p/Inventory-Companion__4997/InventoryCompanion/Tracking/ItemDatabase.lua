@@ -7,6 +7,41 @@ local runtimeRules, cachedSavedRules, cachedBaseline
 local runtimeRuleDiagnostics = {}
 local CompilePatterns
 
+function this.GetMovedSequence(sequence, selection, movement)
+    assert(movement == "top" or movement == "bottom"
+        or movement == -1 or movement == 1 or movement == -5 or movement == 5
+        or movement == -10 or movement == 10, "Unknown sequence movement")
+    local present = {}
+    for _, key in ipairs(sequence) do present[key] = true end
+    for key, selected in pairs(selection) do
+        assert(selected == true and present[key], "Selection references a missing entry: " .. tostring(key))
+    end
+    local result = {}
+    if movement == "top" or movement == "bottom" then
+        for _, selected in ipairs({ movement == "top", movement ~= "top" }) do
+            for _, key in ipairs(sequence) do
+                if (selection[key] == true) == selected then result[#result + 1] = key end
+            end
+        end
+    else
+        for index, key in ipairs(sequence) do result[index] = key end
+        local first, last, step = 2, #result, 1
+        if movement > 0 then first, last, step = #result - 1, 1, -1 end
+        for _ = 1, math.abs(movement) do
+            for index = first, last, step do
+                local neighbour = index - step
+                if selection[result[index]] and not selection[result[neighbour]] then
+                    result[index], result[neighbour] = result[neighbour], result[index]
+                end
+            end
+        end
+    end
+    for index, key in ipairs(result) do
+        if key ~= sequence[index] then return result, true end
+    end
+    return result, false
+end
+
 local function CountEntries(values)
     if type(values) ~= "table" then return 0 end
     local count = 0
@@ -311,12 +346,49 @@ local function NormalizeAutoCategoryOrder(order)
     return normalized
 end
 
+local function ValidateCoordinate(value, context, allowNegative)
+    assert(type(value) == "number" and value == value and math.abs(value) < math.huge,
+        context .. " must be finite")
+    if not allowNegative then assert(value >= 0, context .. " must be nonnegative") end
+end
+
+local function ValidateItemTransferPanelState(profile, context)
+    local state = profile.itemTransfersPanelOpen
+    if state ~= nil then
+        assert(type(state) == "table", context .. ".itemTransfersPanelOpen must be a table")
+        for key, value in pairs(state) do
+            assert(key == "bank" or key == "houseBank",
+                context .. ".itemTransfersPanelOpen has an unknown context: " .. tostring(key))
+            assert(type(value) == "boolean", context .. ".itemTransfersPanelOpen." .. key .. " must be boolean")
+        end
+    end
+    local positions = profile.itemTransfersPanelPositions
+    if positions == nil then return end
+    assert(type(positions) == "table", context .. ".itemTransfersPanelPositions must be a table")
+    for key, position in pairs(positions) do
+        assert(key == "bank" or key == "houseBank",
+            context .. ".itemTransfersPanelPositions has an unknown context: " .. tostring(key))
+        local path = context .. ".itemTransfersPanelPositions." .. key
+        assert(type(position) == "table", path .. " must be a table")
+        for field in pairs(position) do
+            assert(field == "offsetX" or field == "offsetY", path .. " has an unknown field: " .. tostring(field))
+        end
+        ValidateCoordinate(position.offsetX, path .. ".offsetX", true)
+        ValidateCoordinate(position.offsetY, path .. ".offsetY", true)
+    end
+end
+
 local function ValidateSavedRules(rules, context)
     assert(type(rules) == "table", context .. " must be a table; saved data was not changed")
     for ruleName, saved in pairs(rules) do
         assert(type(ruleName) == "string" and ruleName ~= "", context .. " has an invalid rule key")
         local path = context .. "[" .. ruleName .. "]"
         assert(type(saved) == "table", path .. " must be a table")
+        assert(saved.transferEnabled == nil or type(saved.transferEnabled) == "boolean",
+            path .. ".transferEnabled must be boolean")
+        local base = this.preLoadedRulesets[ruleName]
+        assert(saved.transferEnabled == nil or ruleName ~= "miscellaneous" and not (base and base.isVirtual),
+            path .. ".transferEnabled requires a normal group")
         if saved.deletedBuiltIn ~= nil then
             assert(saved.deletedBuiltIn == true and this.preLoadedRulesets[ruleName] ~= nil
                 and this.preLoadedRulesets[ruleName].isVirtual ~= true,
@@ -333,6 +405,10 @@ local function ValidateSavedRules(rules, context)
         if saved.markerConditions ~= nil then
             assert(ruleName ~= "miscellaneous", path .. " cannot have marker conditions")
             CheckMarkerConditions(saved.markerConditions, path .. ".markerConditions")
+        end
+        if saved.itemFilters ~= nil then
+            assert(ruleName ~= "miscellaneous", path .. " cannot have item filters")
+            this.ItemFilters.Validate(saved.itemFilters, path .. ".itemFilters")
         end
         if saved.display ~= nil then
             assert(type(saved.display) == "table", path .. ".display must be a table")
@@ -404,6 +480,11 @@ end
 function this.ValidateSavedRuleProfiles()
     assert(type(this.character.useCharacterItemList) == "boolean",
         "Character.useCharacterItemList must be boolean")
+    assert(this.accountWide.itemTransfersPanelOpen == nil, "Quick Transfers panel state must be character-owned")
+    assert(this.accountWide.itemTransfersPanelPositions == nil, "Quick Transfers panel positions must be character-owned")
+    ValidateItemTransferPanelState(this.character, "Character")
+    if this.character.itemTransfersPanelOpen == nil then this.character.itemTransfersPanelOpen = {} end
+    if this.character.itemTransfersPanelPositions == nil then this.character.itemTransfersPanelPositions = {} end
     validatedAutoCategoryProfiles[this.accountWide] = nil
     validatedAutoCategoryProfiles[this.character] = nil
     for _, profile in ipairs({ this.accountWide, this.character }) do
@@ -552,6 +633,44 @@ local function NormalizeRule(savedRules, ruleName)
         end
     end
     PruneRule(savedRules, ruleName)
+end
+
+function this.ApplyFirstRunDefaults()
+    local profile = this.accountWide
+    local rules = profile.trackedRules
+    for key, base in pairs(this.preLoadedRulesets) do
+        if not base.isVirtual and not base.isFCOGroup then
+            local show = key == "motifs" or key == "crafting_recipes"
+            local notify = key == "rare_mats" or key == "harvested_materials"
+            rules[key] = { display = {
+                showBackpack = show, showBank = false, notifyChat = notify, notifyHud = notify,
+            } }
+            NormalizeRule(rules, key)
+        end
+    end
+    this.InvalidateRuleCache()
+
+    local settings = profile.PanelSettings
+    settings.Tracker.showEmptyTrackedItems = false
+    settings.Tracker.trackerMaxRows = 5
+    settings.Tracker.Layout_NoScene = { offsetX = 257, offsetY = 67 }
+    settings.Currency.showEmptyCurrencies = false
+    settings.Currency.Layout_NoScene = { offsetX = 261, offsetY = 0 }
+    settings.Currency.currencyPreferences = {}
+    settings.Currency.capacityPreferences = {}
+    for _, currencyType in ipairs(this.GetCurrencyList()) do
+        local preference = { notifyChat = false, notifyHud = false }
+        if currencyType == CURT_MONEY then
+            preference.notify, preference.notifyChat, preference.notifyHud = true, true, false
+        elseif currencyType == CURT_TELVAR_STONES then
+            preference.locations = { [CURRENCY_LOCATION_BANK] = { hidden = true } }
+        else
+            preference.showCompact = false
+        end
+        settings.Currency.currencyPreferences[currencyType] = preference
+    end
+    settings["capacity:bag"] = { showBar = true, Layout_NoScene = { offsetX = 0, offsetY = 1054 } }
+    settings["capacity:bank"] = { showBar = true, Layout_NoScene = { offsetX = 244, offsetY = 1050 } }
 end
 
 local trackerContextRevision = 0
@@ -750,7 +869,7 @@ local trackerSettingFields = {
     "showTrackedItemsPanel", "showEmptyTrackedItems", "wrapTrackedItemNames",
     "trackerGroupThreshold", "trackerMaxRows", "trackerTitleSize",
 }
-local currencySettingFields = { "showEmptyCurrencies", "currencyGridColumns", "currencyPreferences", "capacityPreferences" }
+local currencySettingFields = { "showCurrencyPanel", "showEmptyCurrencies", "currencyGridColumns", "currencyPreferences", "capacityPreferences" }
 local legacyPanelFields = {
     "showTrackedItemsPanel", "showEmptyTrackedItems", "trackerOffsetX", "trackerOffsetY",
     "wrapTrackedItemNames", "trackerGroupThreshold", "trackerMaxRows", "trackerTitleSize",
@@ -786,15 +905,21 @@ local function IsKnownPanelKey(panelKey)
     return knownPanelKeys[panelKey] == true or IsResourcePanelKey(panelKey)
 end
 
-local function ValidateCoordinate(value, context, allowNegative)
-    assert(type(value) == "number" and value == value and math.abs(value) < math.huge,
-        context .. " must be finite")
-    if not allowNegative then assert(value >= 0, context .. " must be nonnegative") end
-end
-
 function this.GetSettingsProfile()
     if this.character.useCharacterItemList then return this.character end
     return this.accountWide
+end
+
+function this.GetItemTransfersPanelPosition(context)
+    assert(context == "bank" or context == "houseBank", "Unknown Quick Transfers position context")
+    return this.character.itemTransfersPanelPositions[context]
+end
+
+function this.SaveItemTransfersPanelPosition(context, offsetX, offsetY)
+    assert(context == "bank" or context == "houseBank", "Unknown Quick Transfers position context")
+    ValidateCoordinate(offsetX, "Quick Transfers offsetX", true)
+    ValidateCoordinate(offsetY, "Quick Transfers offsetY", true)
+    this.character.itemTransfersPanelPositions[context] = { offsetX = offsetX, offsetY = offsetY }
 end
 
 function this.GetPanelSettings(panelKey)
@@ -894,6 +1019,18 @@ local function ValidateResourcePreference(preference, context)
                 assert(value >= 0, context .. "." .. key .. " must be nonnegative")
             end
         end
+    end
+end
+
+local function PrepareNotificationPreference(preference, context)
+    assert(preference.notify == nil or type(preference.notify) == "boolean",
+        context .. ".notify must be boolean")
+    local chat, hud = preference.notifyChat, preference.notifyHud
+    assert((chat == nil and hud == nil) or (type(chat) == "boolean" and type(hud) == "boolean"),
+        context .. " notification destinations must both be absent or boolean")
+    if chat == nil then
+        preference.notifyChat = preference.notify == true
+        preference.notifyHud = preference.notify == true
     end
 end
 
@@ -1008,9 +1145,12 @@ local function ValidatePanelSettings(settings, context, prepareDefaults)
             end
             local panelContext = context .. "." .. panelKey
             if panelKey == "Currency" then
+                assert(panel.showCurrencyPanel == nil or type(panel.showCurrencyPanel) == "boolean",
+                    panelContext .. ".showCurrencyPanel must be boolean")
                 for key, preference in pairs(panel.currencyPreferences or {}) do
                     local preferenceContext = panelContext .. ".currencyPreferences[" .. tostring(key) .. "]"
                     ValidateResourcePreference(preference, preferenceContext)
+                    PrepareNotificationPreference(preference, preferenceContext)
                     if preference.locations ~= nil then
                         assert(type(preference.locations) == "table", preferenceContext .. ".locations must be a table")
                         CopySavedValue(preference.locations)
@@ -1020,7 +1160,9 @@ local function ValidatePanelSettings(settings, context, prepareDefaults)
                     end
                 end
                 for key, preference in pairs(panel.capacityPreferences or {}) do
-                    ValidateResourcePreference(preference, panelContext .. ".capacityPreferences[" .. tostring(key) .. "]")
+                    local preferenceContext = panelContext .. ".capacityPreferences[" .. tostring(key) .. "]"
+                    ValidateResourcePreference(preference, preferenceContext)
+                    PrepareNotificationPreference(preference, preferenceContext)
                 end
             end
         end
@@ -1092,6 +1234,7 @@ function this.RefreshProfileSettings()
     this.InitializeProgressBarResources()
     this.RefreshResourceProgressBars()
     this.RefreshCurrencyPanel()
+    this.SeedCurrencyNotificationBaselines()
     this.RefreshItemTrackerPanel()
     this.PanelLayout.OnProfileChanged()
     this.UpdateEventRegistry()
@@ -1381,17 +1524,26 @@ function this.PrepareSavedVariables()
         for profileName, profile in pairs(account) do
             local context = accountPath .. "[" .. tostring(profileName) .. "]"
             assert(type(profile) == "table", context .. " must be a table; initialization stopped")
+            ValidateItemTransferPanelState(profile, context)
             if profileName == "$AccountWide" then
+                assert(profile.itemTransfersPanelOpen == nil,
+                    context .. ".itemTransfersPanelOpen is character-owned")
+                assert(profile.itemTransfersPanelPositions == nil,
+                    context .. ".itemTransfersPanelPositions is character-owned")
                 assert(profile.guildBankPartialWithdrawEnabled == nil
                     or type(profile.guildBankPartialWithdrawEnabled) == "boolean",
                     context .. ".guildBankPartialWithdrawEnabled must be boolean")
                 assert(profile.diagnosticLoggingEnabled == nil
                     or type(profile.diagnosticLoggingEnabled) == "boolean",
                     context .. ".diagnosticLoggingEnabled must be boolean")
+                assert(profile.hideAllPanels == nil or type(profile.hideAllPanels) == "boolean",
+                    context .. ".hideAllPanels must be boolean")
                 assert(profile.fcoIntegrationState == nil or profile.fcoIntegrationState == "off"
                     or profile.fcoIntegrationState == "enabled" or profile.fcoIntegrationState == "suspended",
                     context .. ".fcoIntegrationState must be off, enabled or suspended")
             else
+                assert(profile.hideAllPanels == nil,
+                    context .. ".hideAllPanels is account-wide and cannot appear in a character profile")
                 assert(profile.fcoIntegrationState == nil,
                     context .. ".fcoIntegrationState is account-wide and cannot appear in a character profile")
             end
@@ -1404,7 +1556,7 @@ function this.PrepareSavedVariables()
                 string.format("[InventoryCompanion] %s uses saved-variable version %s, but this addon supports version %s. "
                     .. "Initialization stopped without changing saved data. Install a compatible newer addon or restore a compatible backup.",
                     context, tostring(version), tostring(this.SettingsVersion)))
-            assert(this.SettingsVersion == 15 and (version == 15 or version == 14 or version <= 11),
+            assert(this.SettingsVersion == 16 and (version == 16 or version == 15 or version == 14 or version <= 11),
                 context .. " has no supported migration from version " .. tostring(version)
                     .. " to version " .. tostring(this.SettingsVersion))
             local fcoState = accountFCOState
@@ -1503,6 +1655,7 @@ function this.PrepareSavedVariables()
             if migration.setupComplete then candidate.autoCategorySetupComplete = true end
             candidate.fcoTestGroupsCreated = entry.data.fcoTestGroupsCreated == true
             if entry.name == "$AccountWide" then
+                candidate.hideAllPanels = entry.data.hideAllPanels == true
                 candidate.diagnosticLoggingEnabled = entry.data.diagnosticLoggingEnabled
                 if candidate.diagnosticLoggingEnabled == nil then
                     candidate.diagnosticLoggingEnabled = this.defaultsAccount.diagnosticLoggingEnabled
@@ -1635,7 +1788,7 @@ function this.PrepareSavedVariables()
             for _, key in ipairs(preferenceFields) do migration.profile[key] = migration.candidate[key] end
             for _, key in ipairs({ "trackedItems", "trackedRules", "autoCategoryOrder",
                 "autoCategorySetupComplete", "autoCategoryIntegrationEnabled", "useCharacterItemList",
-                "fcoTestGroupsCreated", "diagnosticLoggingEnabled", "fcoIntegrationState" }) do
+                "fcoTestGroupsCreated", "diagnosticLoggingEnabled", "fcoIntegrationState", "hideAllPanels" }) do
                 migration.profile[key] = migration.candidate[key]
             end
             if migration.removeLegacyPanelFields then
@@ -1714,11 +1867,14 @@ function this.GetRuntimeRules(candidateSavedRules, candidateFCOCreated)
             display = this.ResolveItemDisplay(display),
             isPreloaded = base ~= nil,
             autoCategoryEnabled = saved.autoCategoryEnabled == true,
+            transferEnabled = saved.transferEnabled == true,
+            isVirtual = base and base.isVirtual == true or false,
             isFCOGroup = base and base.isFCOGroup == true or false,
             markerKey = base and base.markerKey or nil,
             markerId = base and base.isFCOGroup and this.FCOItemSaver.GetMarkerId(ruleName) or nil,
             slotMatcher = base and base.slotMatcher or nil,
             markerConditions = saved.markerConditions,
+            itemFilters = saved.itemFilters,
         }
         if base and base.isFCOGroup then
             assert(fcoGroupsCreated == true,
@@ -1804,11 +1960,14 @@ function this.GetActiveTrackedRules(includeHidden)
                 display = CopyValues(rule.display),
                 isPreloaded = rule.isPreloaded,
                 autoCategoryEnabled = rule.autoCategoryEnabled,
+                transferEnabled = rule.transferEnabled,
+                isVirtual = rule.isVirtual,
                 isFCOGroup = rule.isFCOGroup,
                 markerKey = rule.markerKey,
                 markerId = rule.markerId,
                 slotMatcher = rule.slotMatcher,
                 markerConditions = rule.markerConditions,
+                itemFilters = rule.itemFilters,
                 isInactive = rule.isInactive,
                 inactiveReason = rule.inactiveReason,
             }
@@ -2042,6 +2201,18 @@ end
 
 this.SetRuleFlag = this.UpdateRuleFlag
 
+function this.SetRuleTransferEnabled(ruleName, enabled)
+    assert(type(enabled) == "boolean", "Transfer participation must be boolean")
+    local rule = this.GetRuntimeRules()[ruleName]
+    assert(rule and ruleName ~= "miscellaneous" and not rule.isVirtual,
+        "Transfer participation requires an existing normal group")
+    local savedRules = GetRawSavedRules()
+    if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
+    savedRules[ruleName].transferEnabled = enabled and true or nil
+    PruneRule(savedRules, ruleName)
+    this.InvalidateRuleCache()
+end
+
 function this.UpdateRuleProperty(ruleName, propertyKey, value)
     assert(propertyKey == "displayName", "Use UpdateRulePatterns for pattern edits")
     assert(value == nil or type(value) == "string", "Rule display name must be a string or nil")
@@ -2082,10 +2253,25 @@ function this.UpdateRuleMarkerConditions(ruleName, conditions)
     this.AutoCategoryIntegration.OnRuleMutation("patterns", ruleName)
 end
 
+function this.UpdateRuleItemFilters(ruleName, conditions)
+    assert(type(ruleName) == "string" and ruleName ~= "" and ruleName ~= "miscellaneous",
+        "Item filters require an editable group")
+    if conditions ~= nil then this.ItemFilters.Validate(conditions, "Rule item filters") end
+    local savedRules = GetRawSavedRules()
+    assert(GetBaseline(ruleName) ~= nil or savedRules[ruleName] ~= nil,
+        "Item filters reference an unknown group: " .. ruleName)
+    if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
+    savedRules[ruleName].itemFilters = conditions and CopySavedValue(conditions) or nil
+    PruneRule(savedRules, ruleName)
+    this.InvalidateRuleCache()
+    this.AutoCategoryIntegration.OnRuleMutation("patterns", ruleName)
+end
+
 function this.HasResettableRuleOverrides(ruleName)
     local saved = GetRawSavedRules()[ruleName]
     return saved ~= nil and (saved.displayName ~= nil or saved.patterns ~= nil
-        or saved.addedPatterns ~= nil or saved.removedPatterns ~= nil or saved.markerConditions ~= nil)
+        or saved.addedPatterns ~= nil or saved.removedPatterns ~= nil or saved.markerConditions ~= nil
+        or saved.itemFilters ~= nil)
 end
 
 function this.CreateCustomRule(ruleName, displayName)
@@ -2121,6 +2307,7 @@ function this.ResetRule(ruleName)
         saved.addedPatterns = nil
         saved.removedPatterns = nil
         saved.markerConditions = nil
+        saved.itemFilters = nil
         PruneRule(savedRules, ruleName)
     end
     this.InvalidateRuleCache()
@@ -2177,6 +2364,26 @@ end
 
 function this.CaptureEditorState(panel, contextKey, mode)
     local profile = this.GetSettingsProfile()
+    if panel == "currencies" then
+        local settings = profile.PanelSettings.Currency
+        local snapshot = { currencyPreferences = {}, capacityPreferences = {} }
+        for _, name in ipairs({ "currencyPreferences", "capacityPreferences" }) do
+            for key, preference in pairs(settings[name]) do
+                local saved = {}
+                for _, field in ipairs({ "showCompact", "order", "notify", "notifyChat", "notifyHud" }) do
+                    saved[field] = preference[field]
+                end
+                if name == "currencyPreferences" and preference.locations ~= nil then
+                    saved.locations = {}
+                    for location, value in pairs(preference.locations) do
+                        saved.locations[location] = { hidden = value.hidden, order = value.order }
+                    end
+                end
+                snapshot[name][key] = saved
+            end
+        end
+        return snapshot
+    end
     if panel == "autocategory" then
         local contextOrder = profile.autoCategoryOrder.contexts[contextKey]
         return { order = CopySavedValue(contextOrder[mode]), hidden = CopySavedValue(contextOrder.hidden),
@@ -2199,6 +2406,45 @@ end
 
 function this.RestoreEditorState(panel, snapshot, contextKey, mode)
     local profile = this.GetSettingsProfile()
+    if panel == "currencies" then
+        local candidate = CopySavedValue(profile.PanelSettings)
+        local settings = candidate.Currency
+        for _, name in ipairs({ "currencyPreferences", "capacityPreferences" }) do
+            local preferences, saved = settings[name], snapshot[name]
+            local keys = {}
+            for key in pairs(preferences) do keys[key] = true end
+            for key in pairs(saved) do keys[key] = true end
+            for key in pairs(keys) do
+                local preference = preferences[key] or {}
+                local source = saved[key] or {}
+                for _, field in ipairs({ "showCompact", "order", "notify", "notifyChat", "notifyHud" }) do
+                    preference[field] = source[field]
+                end
+                if name == "currencyPreferences" then
+                    local locations = preference.locations or {}
+                    local sourceLocations = source.locations or {}
+                    local locationKeys = {}
+                    for location in pairs(locations) do locationKeys[location] = true end
+                    for location in pairs(sourceLocations) do locationKeys[location] = true end
+                    for location in pairs(locationKeys) do
+                        local value = locations[location] or {}
+                        local original = sourceLocations[location] or {}
+                        value.hidden, value.order = original.hidden, original.order
+                        locations[location] = next(value) and value or nil
+                    end
+                    preference.locations = next(locations) and locations or nil
+                end
+                preferences[key] = next(preference) and preference or nil
+            end
+        end
+        ValidatePanelSettings(candidate, "Undo candidate.PanelSettings", true)
+        profile.PanelSettings.Currency.currencyPreferences = settings.currencyPreferences
+        profile.PanelSettings.Currency.capacityPreferences = settings.capacityPreferences
+        this.SeedCurrencyNotificationBaselines()
+        this.RefreshCurrencyPanel()
+        this.UpdateEventRegistry()
+        return true
+    end
     local candidate = CopyValues(profile)
     local overrides
     if panel == "autocategory" then
@@ -2277,9 +2523,13 @@ CompilePatterns = function(patterns)
     return compiled
 end
 
-function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerAnswers)
+function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerAnswers, filterFacts)
     if lowerName == nil or rule.isInactive then return false end
     local conditions = rule.markerConditions
+    local itemFilters = rule.itemFilters
+    if itemFilters then
+        assert(filterFacts ~= nil, "Item filter matching requires the item's fact context")
+    end
     if conditions then
         assert(type(bagId) == "number" and type(slotIndex) == "number",
             "FCO group matching requires the item's bag and slot")
@@ -2320,6 +2570,11 @@ function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerA
         end
         assert(type(included) == "boolean", "FCO slot matcher must return a boolean")
     end
+    if not included and itemFilters then
+        for _, condition in ipairs(itemFilters.include) do
+            if this.ItemFilters.Evaluate(condition, filterFacts) == true then included = true; break end
+        end
+    end
     if not included then return false end
 
     for _, pattern in ipairs(rule.compiledExcludedPatterns) do
@@ -2330,6 +2585,11 @@ function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerA
             if markerAnswers[markerId] then return false end
         end
     end
+    if itemFilters then
+        for _, condition in ipairs(itemFilters.exclude) do
+            if this.ItemFilters.Evaluate(condition, filterFacts) ~= false then return false end
+        end
+    end
     return true
 end
 
@@ -2337,7 +2597,8 @@ function this.ItemMatchesRuntimeRule(itemLink, rule, bagId, slotIndex)
     if rule.isInactive then return false end
     local name = GetItemLinkName(itemLink)
     if not name then return false end
-    return this.ItemMatchesCompiledRule(name:lower(), rule, bagId, slotIndex)
+    local facts = rule.itemFilters and this.ItemFilters.NewFacts(itemLink, bagId, slotIndex) or nil
+    return this.ItemMatchesCompiledRule(name:lower(), rule, bagId, slotIndex, nil, facts)
 end
 
 function this.ItemMatchesRule(itemLink, pattern)
@@ -2418,7 +2679,7 @@ function this.HandleTrackedItemInventoryUpdate(bagId, slotIndex, stackCountChang
             gained = currentCount - previousCount
         end
 
-        if gained > 0 then
+        if gained > 0 and not this.IsItemTransferNotificationSuppressed() then
 		
 			local formattedCount = this.Utils.FormatBigNumber(currentCount)
 			local currentString = tostring(currentCount)
@@ -2491,8 +2752,12 @@ local function findMatchingRulesCompiled(lowerName, compiledRules, itemData)
         local _
         _, markerAnswers = this.FCOItemSaver.ReadMarkers(markerIds, itemData.bagId, itemData.slotIndex)
     end
+    local filterFacts
     for ruleName, rule in pairs(compiledRules) do
-        if this.ItemMatchesCompiledRule(lowerName, rule, itemData.bagId, itemData.slotIndex, markerAnswers) then
+        if rule.itemFilters and not rule.isInactive and filterFacts == nil then
+            filterFacts = this.ItemFilters.NewFacts(itemData.link, itemData.bagId, itemData.slotIndex)
+        end
+        if this.ItemMatchesCompiledRule(lowerName, rule, itemData.bagId, itemData.slotIndex, markerAnswers, filterFacts) then
             matchedRules[ruleName] = true
         end
     end
@@ -2607,6 +2872,7 @@ local function BuildMasterItemList(trackedItems, activeRules, bagIdList, collect
             markerKey = ruleData.markerKey,
             markerId = ruleData.markerId,
             markerConditions = ruleData.markerConditions,
+            itemFilters = ruleData.itemFilters,
             isInactive = ruleData.isInactive,
         }
         if collectGroupBookkeeping then

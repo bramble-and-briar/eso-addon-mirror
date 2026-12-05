@@ -9,7 +9,7 @@ BCO.internal = {}
 local I = BCO.internal
 
 BCO.name = "BetterCharacterOverview"
-BCO.version = "2.1.0"
+BCO.version = "2.1.1"
 BCO.savedVarVersion = 2
 
 
@@ -263,6 +263,22 @@ local function ListingLog(fmt, ...)
     DebugLog("listings: ", fmt, ...)
 end
 
+-- True while /bcolog is on: the test a caller makes before it gathers
+-- anything for a line, so a log that is off costs two table reads.
+local function LogOn()
+    local settings = BCO.savedVars and BCO.savedVars.settings
+
+    return settings ~= nil and settings.listingLog == true
+end
+
+local function TooltipLog(fmt, ...)
+    DebugLog("tooltip: ", fmt, ...)
+end
+
+local function HeldLog(fmt, ...)
+    DebugLog("held: ", fmt, ...)
+end
+
 local function MemoryLog(fmt, ...)
     DebugLog("memory: ", fmt, ...)
 end
@@ -332,11 +348,14 @@ I.FormatItemName = FormatItemName
 I.GameMs = GameMs
 I.Guard = Guard
 I.HeapMB = HeapMB
+I.HeldLog = HeldLog
 I.ListingLog = ListingLog
+I.LogOn = LogOn
 I.Lower = Lower
 I.MemoryFigure = MemoryFigure
 I.MemoryLog = MemoryLog
 I.Msg = Msg
 I.Now = Now
 I.PoolMB = PoolMB
+I.TooltipLog = TooltipLog
 I.Trim = Trim

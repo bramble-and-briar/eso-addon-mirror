@@ -1,4 +1,4 @@
--- "My target" keeps your tab target when you look away (Sazane, 5.15.x; rule by Yarden).
+-- "My target" keeps your tab target when you look away.
 --
 -- What the game gives addons (checked in game with /dt tabtest, three rounds):
 --   * IsGameCameraPreferredTargetValid(): yes / no, "a tab target is set". Nothing says WHO it is: the unit
@@ -29,14 +29,14 @@ local wasValid = false
 local last = nil             -- { id, exact, name, at }
 
 local function TabSet()
-    return type(IsGameCameraPreferredTargetValid) == "function" and IsGameCameraPreferredTargetValid() == true
+    return IsGameCameraPreferredTargetValid() == true
 end
 
 -- the enemy under the crosshair: its unitId once the game has named it (an event tagged "reticleover")
 local function Current()
     if not DoesUnitExist("reticleover") or IsUnitDead("reticleover") or not DT.Units.IsEnemyTag("reticleover") then return nil end
     local Units = DT.Units
-    return { id = Units.reticleExact and Units.reticleUnitId or nil, name = U.CleanName(GetUnitName("reticleover")) }
+    return { id = Units.reticleExact and Units.reticleUnitId or nil, name = U.UnitName(GetUnitName("reticleover")) }
 end
 
 local function SetLock(l, seedFromReticle)
@@ -47,7 +47,7 @@ local function SetLock(l, seedFromReticle)
         DT.Effects.SetLock(id, seedFromReticle and id and DT.Effects.Scan("reticleover", U.Now()) or nil)
     end
     if DT.debug then U.Debug("tab target lock: %s", l and string.format("%s(%s)", tostring(l.name), tostring(l.id)) or "none") end
-    if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+    DT.Engine.RequestUpdate()
 end
 
 -- a tab target was set or changed: lock the enemy under the crosshair, else (only when it was just set)
@@ -99,7 +99,7 @@ function TT.ReticleIsLock()
     if not l or not DoesUnitExist("reticleover") then return false end
     local Units = DT.Units
     if Units.reticleExact and Units.reticleUnitId then return Units.reticleUnitId == l.id end
-    return U.CleanName(GetUnitName("reticleover")) == l.name     -- not named yet: same name
+    return U.UnitName(GetUnitName("reticleover")) == l.name     -- not named yet: same name
 end
 
 -- on while a "my target" tracker exists and the setting allows it
@@ -108,12 +108,10 @@ function TT.SetWatched(on)
     if on == watching then return end
     watching = on
     if on then
-        if EVENT_TARGET_CHANGED then
-            EVENT_MANAGER:RegisterForEvent(NS, EVENT_TARGET_CHANGED, OnTargetChanged)
-            EVENT_MANAGER:AddFilterForEvent(NS, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        end
+        EVENT_MANAGER:RegisterForEvent(NS, EVENT_TARGET_CHANGED, OnTargetChanged)
+        EVENT_MANAGER:AddFilterForEvent(NS, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     else
-        if EVENT_TARGET_CHANGED then EVENT_MANAGER:UnregisterForEvent(NS, EVENT_TARGET_CHANGED) end
+        EVENT_MANAGER:UnregisterForEvent(NS, EVENT_TARGET_CHANGED)
         wasValid, last = false, nil
         if TT.lock then SetLock(nil) end
     end

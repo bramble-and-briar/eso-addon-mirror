@@ -1,0 +1,21 @@
+## Title: |cFF69B4PB's FurniturePreview|r 1.0.9
+## Author: |cFF69B4PinkBanther|r
+## Description: Shows a life-size person and a 2 m measuring stick beside furnishings in guild trader, housing editor, inventory, and merchant previews.
+## Version: 1.0.9
+## AddOnVersion: 21
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibHarvensAddonSettings>=20106
+## SavedVariables: PBsFurniturePreview_Data
+
+Boot.lua
+lang/strings.lua
+lang/$(language).lua
+Core.lua
+Watch.lua
+Figure.lua
+Settings.lua
+Main.lua
+assets/figure.dds
+assets/ruler.dds
+
+## This Add-On is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls© and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

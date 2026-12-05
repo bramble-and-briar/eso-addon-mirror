@@ -11,6 +11,10 @@
 -- can still ask for them. Of the same piece only one is bound, the lowest quality. Nothing
 -- better than the "Best quality to bind" setting is touched (starts at Epic).
 -- With "Bind when looted" on, new pieces are bound as they land in your bag, without asking.
+-- 1.0.34 (Albert: "I looted an item I don't have in my sticker book and it didn't auto bind"):
+-- dungeon drops bind on pickup but stay tradeable with the group for 2 hours, and the game only
+-- adds them to the Set Collection once bound. "Also bind group loot you could still trade"
+-- (starts off) binds those too. The game's own Bind action works on them the same way.
 
 local QOL = FurysQualityOfLife
 
@@ -23,8 +27,12 @@ local bound = 0
 
 -- Can this item be bound for the collection? Returns its item id, or nil.
 local function Wanted(bag, slot)
-    if GetItemBindType(bag, slot) ~= BIND_TYPE_ON_EQUIP then return nil end
-    if IsItemBound(bag, slot) or IsItemBoPAndTradeable(bag, slot) then return nil end
+    if IsItemBoPAndTradeable(bag, slot) then
+        if not QOL.SV().bindTradeable then return nil end
+    elseif GetItemBindType(bag, slot) ~= BIND_TYPE_ON_EQUIP then
+        return nil
+    end
+    if IsItemBound(bag, slot) then return nil end
     if IsItemPlayerLocked(bag, slot) or IsItemStolen(bag, slot) then return nil end
     if GetItemFunctionalQuality(bag, slot) > QOL.SV().bindQuality then return nil end
     local link = GetItemLink(bag, slot)

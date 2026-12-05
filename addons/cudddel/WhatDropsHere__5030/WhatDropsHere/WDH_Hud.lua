@@ -183,13 +183,14 @@ end
 
 -- Shows the statistics for name (or hides the label if name is nil or there is no data).
 -- isOwned: target belongs to someone -> theft record instead of the normal one
-local function ShowFor(view, name, isOwned)
+-- lock: lock quality of a locked container -> record of that lock quality
+local function ShowFor(view, name, isOwned, lock)
     if not name or name == "" then
         view.label:SetHidden(true)
         return
     end
     name = zo_strformat("<<C:1>>", name)
-    local key = WDH.RecordKey(name, isOwned)
+    local key = WDH.RecordKey(name, isOwned, lock)
     if view.dirty or key ~= view.shownKey then
         view.shownKey, view.dirty = key, false
         local rec = WDH.FindRecord(WDH.CurrentZoneId(), key)
@@ -213,8 +214,8 @@ local function OnTryHandlingInteraction(_, interactionPossible)
         interactView.label:SetHidden(true)
         return
     end
-    local _, name, _, isOwned = GetGameCameraInteractableActionInfo()
-    ShowFor(interactView, name, isOwned)
+    local _, name, _, isOwned, addInfo, ctxInfo = GetGameCameraInteractableActionInfo()
+    ShowFor(interactView, name, isOwned, addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil)
 end
 
 -- Living target under the crosshair (not a player, not dead)

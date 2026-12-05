@@ -67,14 +67,14 @@ function Unlock.Set(on)
         SCENE_MANAGER:SetInUIMode(true)
     end
     DT.Displays.ApplyTiers()
-    -- locked again: the trackers are back on the editor's tier, where they'd now sit over it (5.21.12: "the editor
-    -- doesn't come back to being the top layer over them") -- the editor goes back to the front of that tier
+    -- locked again: the trackers are back on the editor's tier, where they'd now sit over it -- the editor goes back
+    -- to the front of that tier
     local editor = DT.UI and DT.UI.window
     if not DT.unlocked and editor and editor.BringWindowToTop and ((DT.UI.IsShowing and DT.UI.IsShowing()) or not editor:IsHidden()) then
         editor:BringWindowToTop()
     end
     DT.Engine.RequestUpdate()
-    if DT.UI.Refresh then DT.UI.Refresh() end
+    DT.UI.Refresh()
     DT.Util.Print(DT.unlocked and DT.L("Move mode ON: drag the windows, then lock again.") or DT.L("Move mode OFF."))
 end
 

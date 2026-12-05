@@ -6,11 +6,9 @@ local I = R.I
 local Say, Lower, st = I.Say, I.Lower, I.st
 local V, view, ctl = I.V, I.view, I.ctl
 local compassTargets, quest, ActiveQuest = I.compassTargets, I.quest, I.ActiveQuest
-local AskQuestPositions, OnQuestPosition = I.AskQuestPositions, I.OnQuestPosition
 local JOG_SPEED, SPRINT_SPEED, mapCal = I.JOG_SPEED, I.SPRINT_SPEED, I.mapCal
-local IsFood, ScanFood, OnBagSlot, Poll = I.IsFood, I.ScanFood, I.OnBagSlot, I.Poll
-local OnHit, OnOwn, OnSelfEffect, OnStunned, OnSlotUsed, OnPlayerEffect = I.OnHit, I.OnOwn, I.OnSelfEffect, I.OnStunned, I.OnSlotUsed, I.OnPlayerEffect
-local Update, CreateWorld = I.Update, I.CreateWorld
+local IsFood, ScanFood, Poll = I.IsFood, I.ScanFood, I.Poll
+local CreateWorld = I.CreateWorld
 
 ---------------------------------------------------------------------------
 -- Profiles (per character, stored account-wide so they can be copied)
@@ -26,14 +24,14 @@ function R.UseProfile(p)
     R.InvalidateCaches()
     I.ResetRT()
     R.selRing, R.selSlot = 1, 1
-    if R.RefreshHud then R.RefreshHud() end
+    R.RefreshHud()
 end
 
 local function PresetChanged()
     R.InvalidateCaches()
     R.selRing, R.selSlot = 1, 1
-    if R.RefreshSetup then R.RefreshSetup() end
-    if R.RefreshHud then R.RefreshHud() end
+    R.RefreshSetup()
+    R.RefreshHud()
 end
 
 function R.SwitchPreset(i)
@@ -101,7 +99,7 @@ local function Debug()
         v.map and (v.map.b > 0 and "+" or "-") or "", v.hand or 0))
     Say(string.format("y raw %s, y world %s, camera y %.2f, jump %.2f m",
         tostring(v.rawY), tostring(v.worldY), v.camY or 0, v.jump or 0))
-    Say(string.format("combat %s, hidden %s, 3D axes %s", tostring(st.combat), tostring(st.hidden), tostring(V.axes)))
+    Say(string.format("combat %s, hidden %s, drawing %s", tostring(st.combat), tostring(st.hidden), I.Awake() and "on" or "asleep"))
     -- the runes' size on screen (bold textures below the setting)
     local lo, hi, nb, nm = nil, nil, 0, 0
     for _, row in pairs(ctl) do
@@ -127,26 +125,27 @@ local function OnSlash(text)
     if cmd == "" or cmd == "setup" then
         R.OpenSetup()
     elseif cmd == "buffs" then
-        Say("Your buffs (name / id / minutes, food = counted as food):")
+        Say("Your buffs (name / id / minutes / icon, food = counted as food):")
         for i = 1, GetNumBuffs("player") do
             local name, startT, endT, _, _, icon, _, _, _, _, id = GetUnitBuffInfo("player", i)
-            local mins = ((endT or 0) - (startT or 0)) / 60
-            Say(string.format("  %s / %s / %.0f min%s", tostring(name), tostring(id), mins,
+            local mins = (endT - startT) / 60
+            Say(string.format("  %s / %s / %.0f min / %s%s", name, tostring(id), mins, icon,
                 IsFood(Lower(name), icon, startT, endT) and "  = food" or ""))
         end
     elseif cmd == "effects" then
         -- every effect on you and what the effect rings make of it
-        Say("Effects on you (name / status type / seconds / what the effect rings see):")
+        Say("Effects on you (name / id / buff type / status type / seconds / what the effect rings see):")
         for i = 1, GetNumBuffs("player") do
-            local name, startT, endT, _, _, _, _, _, _, statusType = GetUnitBuffInfo("player", i)
-            local p = R.ParseEffect(name)
+            local name, startT, endT, _, _, _, _, _, _, statusType, id = GetUnitBuffInfo("player", i)
+            local p = R.ParseEffect(id, name)
             local dur = (endT or 0) - (startT or 0)
             local what = "-"
             if p then
                 what = p.key .. (p.tier == 2 and " major" or (p.tier == 1 and " minor" or ""))
                 if dur <= 0 then what = what .. " (no duration: never shown)" end
             end
-            Say(string.format("  %s / %s / %.0f s / %s", tostring(name), tostring(statusType), dur, what))
+            Say(string.format("  %s / %s / %s / %d / %.0f s / %s", name, tostring(id),
+                id and tostring(GetAbilityBuffType(id, "player")) or "-", statusType, dur, what))
         end
     elseif cmd == "debug" then
         Debug()
@@ -165,101 +164,71 @@ local function OnSlash(text)
         end
     elseif cmd == "reset" then
         R.UseProfile(R.DefaultProfile())
-        if R.RefreshSetup then R.RefreshSetup() end
+        R.RefreshSetup()
         Say("Settings of this character reset.")
     else
         Say("/runes (setup), /runes preset N, /runes buffs, /runes debug, /runes reset")
     end
 end
 
+-- Settings are kept per server (EU / NA / PTS: the profile is GetWorldName()). 3.21 moves the
+-- settings saved before (under "Default", shared by all servers) to the server you log in to;
+-- each server gets its own copy, so neither loses them.
+local SV_DEFAULTS = { chars = {} }
+local function LoadSettings()
+    local sv = ZO_SavedVars:NewAccountWide("StrendantsRunes_SV", 1, nil, SV_DEFAULTS, GetWorldName())
+    if not sv.migrated then
+        sv.migrated = true
+        local old = StrendantsRunes_SV.Default
+        old = old and old[GetDisplayName()]
+        old = old and old["$AccountWide"]
+        if old then
+            for k, v in pairs(old) do
+                if k ~= "version" and k ~= "migrated" then sv[k] = R.Copy(v) end
+            end
+        end
+    end
+    return sv
+end
+
 local function OnLoaded(_, addon)
     if addon ~= R.name then return end
     EVENT_MANAGER:UnregisterForEvent(R.name, EVENT_ADD_ON_LOADED)
 
-    R.sv = ZO_SavedVars:NewAccountWide("StrendantsRunes_SV", 1, nil, { chars = {} })
-    -- settings from the old name (Ring of Runes), if its saved file was renamed to StrendantsRunes.lua
-    if next(R.sv.chars) == nil and type(RingOfRunes_SV) == "table" then
-        for _, acc in pairs(RingOfRunes_SV.Default or {}) do
-            for _, data in pairs(acc) do
-                if type(data) == "table" and type(data.chars) == "table" then
-                    for id, prof in pairs(data.chars) do R.sv.chars[id] = R.Copy(prof) end
-                end
-            end
-        end
-    end
+    R.sv = LoadSettings()
     local p = R.sv.chars[CharId()]
     if type(p) ~= "table" or not p.rings then p = R.DefaultProfile() end
     R.Migrate(p)
     R.UseProfile(p)
 
     CreateWorld()
-    if R.InitHud then R.InitHud() end
+    R.InitHud()
     -- the game was closed with the setup open: put the player's camera offset back
     if R.P.camRestore and R.RestoreCamera then R.RestoreCamera() end
-    st.combat = IsUnitInCombat("player") and true or false
-    Poll()
-
-    local em = EVENT_MANAGER
-    em:RegisterForEvent(R.name .. "Combat", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-        st.combat = inCombat and true or false
-    end)
-    em:RegisterForEvent(R.name .. "Act", EVENT_PLAYER_ACTIVATED, function()
-        st.combat = IsUnitInCombat("player") and true or false
-        st.zoneAt = GetGameTimeMilliseconds()
-        ScanFood()
-    end)
+    st.combat = IsUnitInCombat("player")
     st.zoneAt = GetGameTimeMilliseconds()
     ScanFood()
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
-        em:RegisterForEvent(R.name .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBagSlot)
-        if REGISTER_FILTER_BAG_ID then em:AddFilterForEvent(R.name .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK) end
-    end
-    -- 3.20: worn gear (Stormweaver's Cavort makes blocking cost magicka)
     I.CheckGear()
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE and BAG_WORN then
-        em:RegisterForEvent(R.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function() I.CheckGear() end)
-        if REGISTER_FILTER_BAG_ID then em:AddFilterForEvent(R.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN) end
-    end
-    for i, ev in ipairs({ EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, EVENT_ACTION_SLOT_UPDATED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED }) do
-        if ev then em:RegisterForEvent(R.name .. "Slots" .. i, ev, R.InvalidateSlots) end
-    end
-    if EVENT_QUEST_POSITION_REQUEST_COMPLETE then
-        em:RegisterForEvent(R.name .. "QPos", EVENT_QUEST_POSITION_REQUEST_COMPLETE, OnQuestPosition)
-    end
-    local function Request() AskQuestPositions() end
-    for i, ev in ipairs({ EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED, EVENT_QUEST_ADVANCED, EVENT_QUEST_CONDITION_COUNTER_CHANGED,
-                          EVENT_QUEST_COMPLETE, EVENT_ZONE_CHANGED, EVENT_PLAYER_ACTIVATED }) do
-        if ev then em:RegisterForEvent(R.name .. "Q" .. i, ev, Request) end
-    end
-    if type(CALLBACK_MANAGER) == "table" then
-        CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", Request)
-        CALLBACK_MANAGER:RegisterCallback("QuestTrackerAssistStateChanged", Request)
-    end
-    em:RegisterForEvent(R.name .. "Hit", EVENT_COMBAT_EVENT, OnHit)
-    em:AddFilterForEvent(R.name .. "Hit", EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
-    em:RegisterForEvent(R.name .. "Own", EVENT_COMBAT_EVENT, OnOwn)
-    em:AddFilterForEvent(R.name .. "Own", EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
-    em:RegisterForEvent(R.name .. "Self", EVENT_EFFECT_CHANGED, OnSelfEffect)
-    em:AddFilterForEvent(R.name .. "Self", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-    if EVENT_PLAYER_STUNNED_STATE_CHANGED then
-        em:RegisterForEvent(R.name .. "Stun", EVENT_PLAYER_STUNNED_STATE_CHANGED, OnStunned)
-    end
-    if EVENT_ACTION_SLOT_ABILITY_USED then
-        em:RegisterForEvent(R.name .. "Used", EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
-    end
-    em:RegisterForEvent(R.name .. "Eff", EVENT_EFFECT_CHANGED, OnPlayerEffect)
-    em:AddFilterForEvent(R.name .. "Eff", EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-    em:RegisterForUpdate(R.name .. "Poll", 100, Poll)
-    em:RegisterForUpdate(R.name .. "Frame", 0, function()
-        -- (/hud perf measures with the game's script profiler: no timing of its own here)
-        local ok, err = pcall(Update)
-        if not ok then
-            em:UnregisterForUpdate(R.name .. "Frame")
-            Say("Drawing stopped after an error: " .. tostring(err))
-        end
+    Poll()
+
+    -- always on (rare events): combat state wakes the drawing, zoning, the action bars
+    local em = EVENT_MANAGER
+    em:RegisterForEvent(R.name .. "Combat", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+        st.combat = inCombat
+        I.Wake()
     end)
+    em:RegisterForEvent(R.name .. "Act", EVENT_PLAYER_ACTIVATED, function()
+        st.combat = IsUnitInCombat("player")
+        st.zoneAt = GetGameTimeMilliseconds()
+        ScanFood()
+        I.Wake()
+    end)
+    em:RegisterForEvent(R.name .. "Slots1", EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, R.InvalidateSlots)
+    em:RegisterForEvent(R.name .. "Slots2", EVENT_ACTION_SLOT_UPDATED, R.InvalidateSlots)
+    em:RegisterForEvent(R.name .. "Slots3", EVENT_ACTIVE_WEAPON_PAIR_CHANGED, R.InvalidateSlots)
+    -- the rest is registered only while a rune or an option needs it (Events.lua: I.UpdateEvents)
+    I.UpdateEvents()
+    I.Wake()                    -- (starts only if the runes' fragment is already shown)
 
     SLASH_COMMANDS["/runes"] = OnSlash
     SLASH_COMMANDS["/strendantsrunes"] = OnSlash

@@ -50,7 +50,7 @@ function BUILD.header(row, o)
     local d = WM:CreateControlFromVirtual(uid("Div"), row, "ZO_Options_Divider")
     d:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, 0, 0)
     row.h = 52
-    row.refresh = function() l:SetText(val(o.name) or "") end
+    row.refresh = function() l:SetText(val(o.name) or ""); row:SetAlpha(isOff(o) and 0.5 or 1) end
 end
 
 function BUILD.description(row, o)
@@ -64,6 +64,7 @@ function BUILD.description(row, o)
         if t then t:SetText(val(o.title) or "") end
         l:SetText(val(o.text) or "")
         row.h = l:GetTextHeight() + (t and 30 or 0) + 12
+        row:SetAlpha(isOff(o) and 0.5 or 1)
     end
 end
 
@@ -208,6 +209,7 @@ function BUILD.button(row, o)
     row.refresh = function()
         b:SetText(val(o.name) or "")
         b:SetEnabled(not isOff(o))
+        row:SetAlpha(isOff(o) and 0.5 or 1)
     end
 end
 
@@ -295,7 +297,7 @@ function P:AddRow(sec, o, indent)
         t:SetAnchor(LEFT, hr, LEFT, 0, 4)
         tooltip(t, o.tooltip)
         hr.h = 36
-        hr.refresh = function() t:SetText(val(o.name) or "") end
+        hr.refresh = function() t:SetText(val(o.name) or ""); hr:SetAlpha(isOff(o) and 0.5 or 1) end
         sec.rows[#sec.rows + 1] = hr
         for _, c in ipairs(o.controls or {}) do self:AddRow(sec, c, 24) end
         return

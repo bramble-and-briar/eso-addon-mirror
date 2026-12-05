@@ -113,26 +113,18 @@ V.camGen = 0
 local function Face(t)
     if t.cg_ == V.camGen then return end
     t.cg_, t.fx_ = V.camGen, nil
-    if V.axes then
-        t:Set3DRenderSpaceForward(F[1], F[2], F[3])
-        t:Set3DRenderSpaceRight(Rv[1], Rv[2], Rv[3])
-        t:Set3DRenderSpaceUp(U[1], U[2], U[3])
-    else
-        t:Set3DRenderSpaceOrientation(math.asin(Clamp(-F[2], -1, 1)), atan2(F[1], F[3]), 0)
-    end
+    t:Set3DRenderSpaceForward(F[1], F[2], F[3])
+    t:Set3DRenderSpaceRight(Rv[1], Rv[2], Rv[3])
+    t:Set3DRenderSpaceUp(U[1], U[2], U[3])
 end
 
 -- sprite facing along F with up U; right = hand * (U x F)
 local function FaceAxes(t, fx, fy, fz, ux, uy, uz, hand)
     if t.fx_ == fx and t.fy_ == fy and t.fz_ == fz and t.ux_ == ux and t.uy_ == uy and t.uz_ == uz and t.hd_ == hand then return end
     t.fx_, t.fy_, t.fz_, t.ux_, t.uy_, t.uz_, t.hd_, t.cg_ = fx, fy, fz, ux, uy, uz, hand, nil
-    if V.axes then
-        t:Set3DRenderSpaceForward(fx, fy, fz)
-        t:Set3DRenderSpaceRight((uy * fz - uz * fy) * hand, (uz * fx - ux * fz) * hand, (ux * fy - uy * fx) * hand)
-        t:Set3DRenderSpaceUp(ux, uy, uz)
-    else
-        t:Set3DRenderSpaceOrientation(math.asin(Clamp(-fy, -1, 1)), atan2(fx, fz), 0)
-    end
+    t:Set3DRenderSpaceForward(fx, fy, fz)
+    t:Set3DRenderSpaceRight((uy * fz - uz * fy) * hand, (uz * fx - ux * fz) * hand, (ux * fy - uy * fx) * hand)
+    t:Set3DRenderSpaceUp(ux, uy, uz)
 end
 
 -- o = unit offset from the ring centre, (hx, hz) = horizontal away-from-camera, u = ring normal
@@ -352,18 +344,13 @@ local function PlayerPos(dt)
 end
 
 -- screen pixels per world unit at distance 1 (for the rune's size on screen); refreshed once a second.
--- The game's field of view setting is read when it exists, else a typical 50 degrees.
+-- the game's field of view setting (third person)
 local focalV, focalT = 1000, -1
 local function Focal(now)
     if now - focalT < 1000 and focalT >= 0 then return focalV end
     focalT = now
-    local h = (GuiRoot and GuiRoot:GetHeight() or 1080) * ((GetUIGlobalScale and GetUIGlobalScale()) or 1)
-    local fov = 50
-    if CAMERA_SETTING_THIRD_PERSON_FIELD_OF_VIEW and SETTING_TYPE_CAMERA then
-        local ok, v = pcall(GetSetting, SETTING_TYPE_CAMERA, CAMERA_SETTING_THIRD_PERSON_FIELD_OF_VIEW)
-        v = ok and tonumber(v)
-        if v and v > 20 and v < 120 then fov = v end
-    end
+    local h = GuiRoot:GetHeight() * GetUIGlobalScale()
+    local fov = tonumber(GetSetting(SETTING_TYPE_CAMERA, CAMERA_SETTING_THIRD_PERSON_FIELD_OF_VIEW)) or 50
     focalV = h / (2 * math.tan(math.rad(fov) / 2))
     return focalV
 end

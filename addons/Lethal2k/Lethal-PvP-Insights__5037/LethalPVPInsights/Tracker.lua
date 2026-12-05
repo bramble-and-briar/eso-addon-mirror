@@ -275,6 +275,7 @@ end
 ---------------------------------------------------------------------------
 local function OnKillFeed(_, killLocation, killerDisplay, killerChar, killerAl, killerRank,
                           victimDisplay, victimChar, victimAl, victimRank, isKillLocation)
+    if not PDI.Collecting() then return end
     killerChar = PDI.CleanName(killerChar)
     victimChar = PDI.CleanName(victimChar)
     killerDisplay = PDI.NormalizeAccount(killerDisplay)
@@ -359,7 +360,7 @@ end
 -- Incoming: what enemy players use against you (feature 3)
 local function OnIncoming(_, result, isError, abilityName, _, _, sourceName, sourceType,
                           targetName, targetType, hitValue, _, _, _, _, _, abilityId)
-    if isError then return end
+    if isError or not PDI.Collecting() then return end
     local ty = INCOMING[result]
     if not ty then return end
     if sourceType ~= COMBAT_UNIT_TYPE_OTHER then return end -- ignore self, group, pets of ours
@@ -398,7 +399,7 @@ end
 -- decides. Winning counts as a kill (it replaces any assist guessed from combat events), losing
 -- counts as being killed by them. A forfeit counts as neither.
 local function OnDuelFinished(_, duelResult, wasLocalPlayersResult, oppChar, oppDisplay, oppAl)
-    if duelResult ~= DUEL_RESULT_WON then return end
+    if duelResult ~= DUEL_RESULT_WON or not PDI.Collecting() then return end
     oppChar = PDI.CleanName(oppChar)
     oppDisplay = PDI.NormalizeAccount(oppDisplay)
     if not (oppChar or oppDisplay) then return end
@@ -470,6 +471,7 @@ end
 
 local function ScanReticle()
     local unit = "reticleover"
+    if not PDI.Collecting() then return end
     if not DoesUnitExist(unit) or not IsUnitPlayer(unit) then return end
     if AreUnitsEqual and AreUnitsEqual(unit, "player") then return end
     local char = PDI.CleanName(GetUnitName(unit))

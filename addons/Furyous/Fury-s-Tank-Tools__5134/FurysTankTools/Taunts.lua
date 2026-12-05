@@ -21,12 +21,14 @@ local DEATH_WAIT  = 1000      -- ms to wait after a taunt ends before calling it
 local WARN_AT     = 5000      -- ms left when a bar turns orange
 local TICK        = 100
 local NAME        = "FurysTankTools_Taunts"
-local ROW_H, WIDTH, PAD, BAR_H = 24, 260, 6, 20
+-- 1.0.25: 290 wide (was 260) for the wider digits of the header font.
+local ROW_H, WIDTH, PAD, BAR_H = 24, 290, 6, 20
 
-local win, box, bg, edge, title
+local win, box, hud, title
 local rowControls = {}       -- index -> controls
 local mobs = {}              -- unitId -> { name, endMs, lenMs, lostAt, stacks, immuneEnd, difficulty, seen }
 local running = false
+local StartLoop, StopLoop    -- defined below Update
 local debugOn = false     -- /ftank tauntdebug
 
 -- Fight summary for the tank page (Page.lua) and the Battle Box, kept only while "Track fights for
@@ -133,13 +135,13 @@ local function Now()
 end
 
 local function CleanName(name)
-    return zo_strformat("<<1>>", name or "")
+    return TT.PlainName(name)   -- 1.0.17: cleaned once and remembered (Effects.lua)
 end
 
 -- How big a mob is, read while it is under the crosshair or in the boss bar. Unknown is 0.
 local function Difficulty(name)
-    for index = 1, MAX_BOSSES do
-        local tag = "boss" .. index
+    for index = 1, #TT.BOSS_TAGS do
+        local tag = TT.BOSS_TAGS[index]
         if DoesUnitExist(tag) and CleanName(GetUnitName(tag)) == name then
             return MONSTER_DIFFICULTY_DEADLY
         end
@@ -155,6 +157,7 @@ local function Mob(unitId, unitName)
     if not mob then
         mob = { name = CleanName(unitName), stacks = 0, immuneEnd = 0, difficulty = 0, endMs = 0, lenMs = 0 }
         mobs[unitId] = mob
+        StartLoop()   -- 1.0.17: the list's clock runs only while there is a mob on it
     end
     if mob.difficulty == 0 then mob.difficulty = Difficulty(mob.name) end
     return mob
@@ -280,10 +283,10 @@ local function RowControls(index)
     row.fill = T.Rect(prefix .. "Fill", box, T.SELECT, DL_BACKGROUND, 3)
     row.fill:SetHeight(BAR_H)
     row.name = WINDOW_MANAGER:CreateControl(prefix .. "Name", box, CT_LABEL)
-    row.name:SetFont("ZoFontGameSmall")
+    row.name:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
     row.name:SetDrawLayer(DL_TEXT)
     row.info = WINDOW_MANAGER:CreateControl(prefix .. "Info", box, CT_LABEL)
-    row.info:SetFont("ZoFontGameBold")
+    row.info:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
     row.info:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     row.info:SetDrawLayer(DL_TEXT)
     local y = PAD + 22 + (index - 1) * ROW_H
@@ -339,9 +342,18 @@ end
 
 MobLooksDeadCheck = MobLooksDead
 
+-- 1.0.17: one list and one sorting rule, used again each time (before, a new list and a new
+-- rule were made ten times a second).
+local sortedList, sortedCount = {}, 0
+local function ByLostThenEnd(a, b)
+    if (a.lostAt ~= nil) ~= (b.lostAt ~= nil) then return a.lostAt ~= nil end
+    return a.endMs < b.endMs
+end
+
 local function Sorted(now)
     local sv = TT.SV()
-    local list = {}
+    local list = sortedList
+    for index = sortedCount, 1, -1 do list[index] = nil end
     for unitId, mob in pairs(mobs) do
         -- A taunt that ended counts as lost only when the mob did not die right after.
         if mob.fadedAt and now - mob.fadedAt > DEATH_WAIT then
@@ -373,10 +385,8 @@ local function Sorted(now)
             if not sv.listPriority or big then list[#list + 1] = mob end
         end
     end
-    table.sort(list, function(a, b)
-        if (a.lostAt ~= nil) ~= (b.lostAt ~= nil) then return a.lostAt ~= nil end
-        return a.endMs < b.endMs
-    end)
+    sortedCount = #list
+    if sortedCount > 1 then table.sort(list, ByLostThenEnd) end
     return list
 end
 
@@ -461,9 +471,13 @@ local function Update()
 
     local list = Sorted(now)
     CheckSound(sv, now)
+    -- 1.0.17: nothing on the list: draw it empty once (below), then stop the clock until your
+    -- next taunt starts it again. Before, it ran ten times a second all the time, in town too.
+    if next(mobs) == nil then StopLoop() end
     if not sv.listOn then
-        -- Only the fight summary is on: keep the bookkeeping, draw nothing.
-        box:SetHidden(true)
+        -- Only the fight summary is on: keep the bookkeeping, draw nothing (1.0.27: the list may
+        -- not even be made yet).
+        if box then box:SetHidden(true) end
         return
     end
     local count = math.min(#list, sv.listMax)
@@ -493,13 +507,13 @@ local function Update()
     box:SetHidden(count == 0)
 end
 
-local function StartLoop()
+StartLoop = function()
     if running then return end
     running = true
     EVENT_MANAGER:RegisterForUpdate(NAME, TICK, Update)
 end
 
-local function StopLoop()
+StopLoop = function()
     if not running then return end
     running = false
     EVENT_MANAGER:UnregisterForUpdate(NAME)
@@ -541,20 +555,29 @@ local function Register()
     EVENT_MANAGER:RegisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE, OnCombat)
 end
 
+local Build
+
 function TT.RefreshTaunts()
+    TT.FightTrackingChanged()
     local sv = TT.SV()
-    win:ClearAnchors()
-    win:SetAnchor(TOPLEFT, GuiRoot, CENTER, sv.listX, sv.listY)
-    win:SetMouseEnabled(sv.moving)
-    win:SetMovable(sv.moving)
-    bg:SetHidden(not sv.meterBg and not sv.moving)
-    edge:SetHidden(not sv.moving)
+    -- 1.0.27: the list is made the first time it is turned on (or the boxes are unlocked). The
+    -- taunt bookkeeping below also serves the sound, the tank page and the Battle Box without it.
+    if not win and (sv.listOn or sv.moving) then Build() end
+    if win then
+        win:ClearAnchors()
+        win:SetAnchor(TOPLEFT, GuiRoot, CENTER, sv.listX, sv.listY)
+        win:SetMouseEnabled(sv.moving)
+        win:SetMovable(sv.moving)
+        -- 1.0.20: the shared floating panel look (Theme.lua, T.Hud): violet line on top, thin frame,
+        -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
+        hud.Set(sv.meterBg, sv.moving)
+    end
 
     Unregister()
     local tracking = sv.listOn or sv.fightOn or sv.tauntSoundOn or sv.miniOn
     if tracking then Register() else mobs = {} end
     if tracking or sv.moving then StartLoop() else StopLoop() end
-    if not sv.listOn and not sv.moving then box:SetHidden(true) end
+    if not sv.listOn and not sv.moving and box then box:SetHidden(true) end
     Update()
 end
 
@@ -564,7 +587,8 @@ local function OnMoveStop()
     sv.listX, sv.listY = zo_round(win:GetLeft() - cx), zo_round(win:GetTop() - cy)
 end
 
-function TT.InitTaunts()
+-- Made the first time the list is turned on or the boxes are unlocked (1.0.27; before, at load).
+Build = function()
     local T = TT.Theme
     win = WINDOW_MANAGER:CreateTopLevelWindow(NAME)
     win:SetClampedToScreen(true)
@@ -572,12 +596,7 @@ function TT.InitTaunts()
     win:SetHandler("OnMoveStop", OnMoveStop)
     box = WINDOW_MANAGER:CreateControl(NAME .. "Box", win, CT_CONTROL)
     box:SetAnchorFill(win)
-    edge = T.Rect(NAME .. "Edge", box, T.VIOLET, DL_BACKGROUND, 0)
-    edge:SetAnchorFill(box)
-    bg = T.Rect(NAME .. "Bg", box, T.PANEL, DL_BACKGROUND, 1)
-    bg:SetAnchor(TOPLEFT, box, TOPLEFT, 1, 1)
-    bg:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -1, -1)
-    bg:SetAlpha(0.85)
+    hud = T.Hud(NAME, box)
     title = WINDOW_MANAGER:CreateControl(NAME .. "Title", box, CT_LABEL)
     title:SetFont(T.FONT_HEADER)
     T.Paint(title, T.VIOLET)
@@ -589,6 +608,8 @@ function TT.InitTaunts()
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
+end
 
+function TT.InitTaunts()
     TT.RefreshTaunts()
 end

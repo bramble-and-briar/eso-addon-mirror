@@ -118,14 +118,12 @@ local function TipOn(b, text)
     b:SetMouseEnabled(true)
     b:SetHandler("OnMouseEnter", function(...)
         if enter then enter(...) end
-        pcall(function()
-            InitializeTooltip(InformationTooltip, b, BOTTOM, 0, -6)
-            SetTooltipText(InformationTooltip, text)
-        end)
+        InitializeTooltip(InformationTooltip, b, BOTTOM, 0, -6)
+        SetTooltipText(InformationTooltip, text)
     end)
     b:SetHandler("OnMouseExit", function(...)
         if exit then exit(...) end
-        pcall(function() ClearTooltip(InformationTooltip) end)
+        ClearTooltip(InformationTooltip)
     end)
     return b
 end
@@ -135,14 +133,12 @@ local function DepthTip(b, extra)
     local enter, exit = b:GetHandler("OnMouseEnter"), b:GetHandler("OnMouseExit")
     b:SetHandler("OnMouseEnter", function(...)
         if enter then enter(...) end
-        pcall(function()
-            InitializeTooltip(InformationTooltip, b, BOTTOM, 0, -6)
-            SetTooltipText(InformationTooltip, text)
-        end)
+        InitializeTooltip(InformationTooltip, b, BOTTOM, 0, -6)
+        SetTooltipText(InformationTooltip, text)
     end)
     b:SetHandler("OnMouseExit", function(...)
         if exit then exit(...) end
-        pcall(function() ClearTooltip(InformationTooltip) end)
+        ClearTooltip(InformationTooltip)
     end)
     return b
 end
@@ -191,13 +187,7 @@ end
 
 local function Edit(parent, x, y, w, onEnter)
     local bg = Box(parent, x, y, w, 26, 0.85, 0.45)
-    local e
-    local ok = pcall(function() e = WM:CreateControlFromVirtual(Name("E"), bg, "ZO_DefaultEditForBackdrop") end)
-    if not ok or not e then
-        e = WM:CreateControl(Name("E"), bg, CT_EDITBOX)
-        e:SetFont(FONT)
-        e:SetColor(1, 1, 1, 1)
-    end
+    local e = WM:CreateControlFromVirtual(Name("E"), bg, "ZO_DefaultEditForBackdrop")
     e:ClearAnchors()
     e:SetAnchor(TOPLEFT, bg, TOPLEFT, 6, 2)
     e:SetDimensions(w - 12, 22)
@@ -221,7 +211,7 @@ end
 
 -- the shared palette (API.lua): presets, the last used, copy / paste, the game's picker
 local function ShowColorPicker(col, onPick, title)
-    R.API.PickColor(col, onPick, title or "Rune colour")
+    R.API.PickColor(col, onPick)
 end
 
 ---------------------------------------------------------------------------
@@ -281,7 +271,7 @@ local function BuildLeft(p)
         if text and text:match("%S") then
             R.P.presets[R.P.preset].name = text:match("^%s*(.-)%s*$")
             Changed()
-            if R.RefreshHud then R.RefreshHud() end
+            R.RefreshHud()
         end
     end)
     Button(p, "New", x + w - 154, 248, 74, 26, function() R.NewPreset() end)
@@ -289,11 +279,11 @@ local function BuildLeft(p)
     OnRefresh(function() nameEdit:SetText(R.P.presets[R.P.preset].name or "") end)
     local function Btn() return R.P.presets[R.P.preset].btn end
     Cycle(p, x, 280, w, "Button bg", R.BTN_BGS,
-        function() return Btn().bg end, function(v) Btn().bg = v; if R.RefreshHud then R.RefreshHud() end end)
+        function() return Btn().bg end, function(v) Btn().bg = v; R.RefreshHud() end)
     local btnSyms = {}
     for _, e in ipairs(R.SYMBOLS) do btnSyms[#btnSyms + 1] = { e[1], e[2] } end
     Cycle(p, x, 312, w - 48, "Button symbol", btnSyms,
-        function() return Btn().symbol end, function(v) Btn().symbol = v; if R.RefreshHud then R.RefreshHud() end end)
+        function() return Btn().symbol end, function(v) Btn().symbol = v; R.RefreshHud() end)
     local pbBox = Box(p, x + w - 40, 312, 40, 26, 1, 0.6)
     pbBox:SetMouseEnabled(true)
     local pbFill = WM:CreateControl(Name("S"), pbBox, CT_BACKDROP)
@@ -308,7 +298,7 @@ local function BuildLeft(p)
         ShowColorPicker(col, function(r, g, b)
             col[1], col[2], col[3] = r, g, b
             R.RefreshSetup()
-            if R.RefreshHud then R.RefreshHud() end
+            R.RefreshHud()
         end)
     end)
     OnRefresh(function() local c = Btn().color; pbFill:SetCenterColor(c[1], c[2], c[3], 1) end)
@@ -424,7 +414,7 @@ local function BuildLeft(p)
         "When the spin stops (spin 0, or out of combat with \"Only in combat\"),\n"
         .. "the runes glide back so slot 1 is in front again.")
     Button(mot, "Reset position", w - 140, 278, 140, 26, function()
-        if R.ResetRingSpin then R.ResetRingSpin(Ring()) end
+        R.ResetRingSpin(Ring())
     end)
     Label(mot, "Vertical: stands like a wheel, the gap faces the ground,\ntilts are not used. Negative spin turns the other way.\nThe boost applies while any alert rune is lit.",
         0, 312, w, 66, SMALL, nil, DIM)
@@ -532,8 +522,8 @@ local function SkillButtons(p, x, y)
             local ic = Icon(frame, 1, 1, 40)
             frame:SetHandler("OnMouseUp", function(_, _, upInside)
                 if not upInside then return end
-                local ok, id = pcall(GetSlotBoundId, slot, cat)
-                if ok and id and id > 0 then
+                local id = GetSlotBoundId(slot, cat)
+                if id > 0 then
                     local rune = RuneW()
                     rune.abilityId = id
                     rune.abilityName = GetAbilityName(id)
@@ -549,12 +539,11 @@ local function SkillButtons(p, x, y)
     OnRefresh(function()
         local rune = Rune()
         for _, b in ipairs(btns) do
-            local okT, tex = pcall(GetSlotTexture, b.slot, b.cat)
-            local okI, id = pcall(GetSlotBoundId, b.slot, b.cat)
-            local has = okT and tex and tex ~= ""
+            local tex = GetSlotTexture(b.slot, b.cat)
+            local has = tex ~= ""
             b.icon:SetHidden(not has)
             if has then b.icon:SetTexture(tex) end
-            local sel = rune and okI and id and id == rune.abilityId
+            local sel = rune and GetSlotBoundId(b.slot, b.cat) == rune.abilityId
             b.frame:SetEdgeColor(sel and ACC[1] or 0.4, sel and ACC[2] or 0.4, sel and ACC[3] or 0.36, 1)
         end
     end)
@@ -753,9 +742,7 @@ local function BuildSlotRight(p)
         function() local r = Rune() return r and r.blinkLast or R.PROC_BLINK end, function(v) RuneW().blinkLast = v end)
     local catchBtn = Button(procSet, "Catch a proc", 0, 76, 130, 26, function()
         -- a second click stops it (it used to start over and throw away what was caught)
-        if R.Catching and R.Catching() then
-            if R.StopCatch then R.StopCatch() end
-        elseif R.StartCatch then R.StartCatch() end
+        if R.Catching() then R.StopCatch() else R.StartCatch() end
         R.RefreshSetup()
     end)
     TipOn(catchBtn, string.format("For %d s, every new buff on you and every new hit of yours\n"
@@ -782,13 +769,11 @@ local function BuildSlotRight(p)
         end)
         frame:SetHandler("OnMouseEnter", function()
             if not entry then return end
-            pcall(function()
-                InitializeTooltip(InformationTooltip, frame, BOTTOM, 0, -6)
-                SetTooltipText(InformationTooltip, string.format("%s\n%s, id %d\nClick: use it for this rune.",
+            InitializeTooltip(InformationTooltip, frame, BOTTOM, 0, -6)
+            SetTooltipText(InformationTooltip, string.format("%s\n%s, id %d\nClick: use it for this rune.",
                     entry.name, entry.kind == "buff" and "Buff on you" or "Your hit", entry.id))
-            end)
         end)
-        frame:SetHandler("OnMouseExit", function() pcall(function() ClearTooltip(InformationTooltip) end) end)
+        frame:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
         caught[i] = { frame = frame, icon = ic, set = function(e) entry = e end }
     end
     local cdBox = SubPanel(proc, 0, 284, w, 90)
@@ -824,8 +809,8 @@ local function BuildSlotRight(p)
             procInfo:SetText(hit and "Lights up for a while after your hit (set proc)."
                 or "Lights up while the proc (buff) is on you.")
             ShowSlider(durSlider, hit)
-            local list = R.CatchList and R.CatchList() or {}
-            local catching = R.Catching and R.Catching()
+            local list = R.CatchList()
+            local catching = R.Catching()
             catchBtn.label:SetText(catching and "Stop catching" or "Catch a proc")
             catchText:SetText(catching and string.format("catching... %d found", #list)
                 or (#list > 0 and "click an icon to use it" or "nothing caught yet"))
@@ -926,8 +911,8 @@ local function BuildSlotRight(p)
             foodEdit:SetText(r.match or "")
             local link = R.P and R.P.lastFood
             if link and link ~= "" then
-                local n = R.FoodCount and R.FoodCount()
-                local name = (GetItemLinkName and GetItemLinkName(link)) or "?"
+                local n = R.FoodCount()
+                local name = GetItemLinkName(link)
                 if zo_strformat then name = zo_strformat("<<1>>", name) end
                 lastFood:SetText(string.format("Last food: %s, %s in your bag.", name, n and tostring(n) or "?"))
             else
@@ -995,24 +980,20 @@ local spinning = false
 StopSpin = function()
     if spinning then
         spinning = false
-        pcall(EndItemPreviewSpin)
+        EndItemPreviewSpin()
     end
 end
 -- "shift camera": while the setup is open, the 3rd person horizontal camera offset is moved so
 -- the character stands left of the window; the player's own value is put back when it closes
 -- (and on the next login, if the game was closed with the setup open).
-local function CamGet(id)
-    if not id then return nil end
-    local ok, v = pcall(GetSetting, SETTING_TYPE_CAMERA, id)
-    if ok then return v end
-end
+local function CamGet(id) return GetSetting(SETTING_TYPE_CAMERA, id) end
 local function CamSet(id, v)
-    if id and v ~= nil then pcall(SetSetting, SETTING_TYPE_CAMERA, id, tostring(v)) end
+    if v ~= nil then SetSetting(SETTING_TYPE_CAMERA, id, tostring(v)) end
 end
 ShiftCamera = function(on)
     local HO = CAMERA_SETTING_THIRD_PERSON_HORIZONTAL_OFFSET
     local HM = CAMERA_SETTING_THIRD_PERSON_HORIZONTAL_POSITION_MULTIPLIER
-    if not HO or not R.P then return end
+    if not R.P then return end
     if on then
         if not R.P.camRestore then R.P.camRestore = { ho = CamGet(HO), hm = CamGet(HM) } end
         CamSet(HO, R.P.camShift or 0.8)
@@ -1180,13 +1161,12 @@ local function BuildRotateLayer()
     layer:SetMouseEnabled(true)
     layer:SetHidden(true)
     local function CanSpin()
-        if not framed or not CanSpinPreviewCharacter then return false end
-        local ok, can = pcall(CanSpinPreviewCharacter)
-        return ok and can
+        return framed and CanSpinPreviewCharacter()
     end
     layer:SetHandler("OnMouseDown", function(_, button)
         if button == MOUSE_BUTTON_INDEX_LEFT and CanSpin() then
-            spinning = pcall(BeginItemPreviewSpin)
+            BeginItemPreviewSpin()
+            spinning = true
         end
     end)
     layer:SetHandler("OnMouseUp", function(_, button)
@@ -1195,19 +1175,18 @@ local function BuildRotateLayer()
     layer:SetHandler("OnMouseEnter", function() layer.inside = true end)
     layer:SetHandler("OnMouseExit", function()
         layer.inside = false
-        pcall(function() WM:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE) end)
+        WM:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE)
     end)
     layer:SetHandler("OnUpdate", function()
         if not layer.inside then return end
         local want = (spinning or CanSpin()) and MOUSE_CURSOR_ROTATE or MOUSE_CURSOR_DO_NOT_CARE
         if want ~= layer.cursor then
             layer.cursor = want
-            pcall(function() WM:SetMouseCursor(want) end)
+            WM:SetMouseCursor(want)
         end
     end)
     layer:SetHandler("OnMouseWheel", function(_, delta)
-        local fn = delta > 0 and CameraZoomIn or CameraZoomOut
-        if fn then pcall(fn) end
+        if delta > 0 then CameraZoomIn() else CameraZoomOut() end
     end)
     R.rotFragment = ZO_SimpleSceneFragment:New(layer)
 end
@@ -1314,44 +1293,28 @@ local function Build()
 
     fragment = ZO_SimpleSceneFragment:New(win)
     -- own scene, like the game's menus: clicking the world does not close it, Esc or X does
-    if ZO_Scene then
-        scene = ZO_Scene:New(SCENE_NAME, SCENE_MANAGER)
-        scene:AddFragment(fragment)
-        -- frame the character on the left of the window (like the inventory does)
-        if R.rotFragment then scene:AddFragment(R.rotFragment) end
-        ApplyFraming()
-        -- keep the HUD buttons visible, so their sparks can play while the menu opens
-        if R.hudFragment then scene:AddFragment(R.hudFragment) end
-        if R.worldFragment then scene:AddFragment(R.worldFragment) end
-        -- the cloak stays visible here, so runes placed on it can be tuned
-        if StrendantsCloaks and StrendantsCloaks.worldFragment then scene:AddFragment(StrendantsCloaks.worldFragment) end
-        if type(FRAGMENT_GROUP) == "table" and FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW then
-            scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
-        elseif MOUSE_UI_MODE_FRAGMENT then
-            scene:AddFragment(MOUSE_UI_MODE_FRAGMENT)
+    scene = ZO_Scene:New(SCENE_NAME, SCENE_MANAGER)
+    scene:AddFragment(fragment)
+    -- frame the character on the left of the window (like the inventory does)
+    scene:AddFragment(R.rotFragment)
+    ApplyFraming()
+    -- keep the HUD buttons visible, so their sparks can play while the menu opens
+    scene:AddFragment(R.hudFragment)
+    scene:AddFragment(R.worldFragment)
+    -- the cloak stays visible here, so runes placed on it can be tuned
+    if StrendantsCloaks then scene:AddFragment(StrendantsCloaks.worldFragment) end
+    scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
+    scene:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_SHOWING then
+            R.setupOpen = true
+            R.RefreshSetup()
+            ApplyView()
+        elseif newState == SCENE_HIDDEN then
+            R.setupOpen = false
+            StopSpin()
+            ShiftCamera(false)
         end
-        scene:RegisterCallback("StateChange", function(_, newState)
-            if newState == SCENE_SHOWING then
-                R.setupOpen = true
-                R.RefreshSetup()
-                ApplyView()
-            elseif newState == SCENE_HIDDEN then
-                R.setupOpen = false
-                StopSpin()
-                ShiftCamera(false)
-            end
-        end)
-    else
-        -- fallback: cursor mode of the HUD
-        if fragment.SetConditional then fragment:SetConditional(function() return R.setupOpen end) end
-        HUD_UI_SCENE:AddFragment(fragment)
-        HUD_UI_SCENE:RegisterCallback("StateChange", function(_, newState)
-            if newState == SCENE_HIDDEN and R.setupOpen then
-                R.setupOpen = false
-                fragment:Refresh()
-            end
-        end)
-    end
+    end)
 end
 
 function R.RefreshSetup()
@@ -1365,23 +1328,12 @@ function R.OpenSetup()
     if not win then Build() end
     R.setupOpen = true
     R.RefreshSetup()
-    if scene then
-        SCENE_MANAGER:Show(SCENE_NAME)
-    elseif SCENE_MANAGER:IsShowing("hudui") then
-        fragment:Refresh()
-    else
-        SCENE_MANAGER:Show("hudui")
-    end
+    SCENE_MANAGER:Show(SCENE_NAME)
 end
 
 function R.CloseSetup()
     R.setupOpen = false
-    if scene then
-        SCENE_MANAGER:Hide(SCENE_NAME)
-        return
-    end
-    if fragment then fragment:Refresh() end
-    SCENE_MANAGER:Show("hud")
+    SCENE_MANAGER:Hide(SCENE_NAME)
 end
 
 ---------------------------------------------------------------------------
@@ -1399,12 +1351,10 @@ local MAX_PRESET_BUTTONS = 8
 local MAIN_LOOK = { bg = "ci_rays", symbol = "k4", color = { 0.95, 0.78, 0.35 } }
 
 local function Tip(ctrl, text)
-    pcall(function()
-        InitializeTooltip(InformationTooltip, ctrl, BOTTOM, 0, -6)
-        SetTooltipText(InformationTooltip, text)
-    end)
+    InitializeTooltip(InformationTooltip, ctrl, BOTTOM, 0, -6)
+    SetTooltipText(InformationTooltip, text)
 end
-local function NoTip() pcall(function() ClearTooltip(InformationTooltip) end) end
+local function NoTip() ClearTooltip(InformationTooltip) end
 
 local function HudButton(size)
     local b = WM:CreateControl(Name("H"), hud.win, CT_CONTROL)
@@ -1427,7 +1377,7 @@ local LOD_SUFFIX = { [0] = "", [1] = "", [2] = "_b" }     -- 3.20: the plain nam
 local function ButtonSuffix(b)
     local limit = (R.P and R.P.boldBelow) or 60
     if limit <= 0 or not R.LodFor then return "" end
-    local px = b.size * ((GetUIGlobalScale and GetUIGlobalScale()) or 1)
+    local px = b.size * GetUIGlobalScale()
     return LOD_SUFFIX[R.LodFor(0, px, limit)] or ""
 end
 
@@ -1639,6 +1589,7 @@ R.launchers.runes = {
     Click = function() R.OpenSetup() end,
     Hold = function()
         R.P.off = not R.P.off
+        R.InvalidateCaches()        -- events off / on with it
         R.Say(R.P.off and "Runes off." or "Runes on.")
     end,
     IsOff = function() return R.P and R.P.off end,

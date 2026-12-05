@@ -162,20 +162,20 @@ function Pr.GcdBar()
     }
 end
 
--- Group frames (5.23.0): DebuffTracker's own -- slim health bars in the tracker look, coloured by role, the class icon
+-- Group frames: DebuffTracker's own -- slim health bars in the tracker look, coloured by role, the class icon
 -- at the left, shields / trauma / can't be healed on the bar, dead and offline members greyed, far ones faded, the
 -- game's group menu on right-click. Near the top left of the screen, where group frames usually are.
 function Pr.GroupFrames(o)
     o = o or {}
-    local sw = (GuiRoot and GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
-    local sh = (GuiRoot and GuiRoot.GetHeight and GuiRoot:GetHeight()) or 1080
+    local sw = GuiRoot:GetWidth()
+    local sh = GuiRoot:GetHeight()
     return {
         name = L("Group frames"),
         trigger = { type = "group", groupSort = "role", groupNames = o.names or "character", groupCompanions = o.companions ~= false,
                     groupSolo = o.solo == true },
         display = { type = "frames", style = "clean", showHeader = false, width = o.width or 230, height = o.height or 30,
                     barRows = o.perColumn or 12, spacing = o.spacing or 2, labelFormat = "{unit}",
-                    -- just the frames over the game: no dark panel round them (Yarden: "I hate the black background")
+                    -- just the frames over the game: no dark panel round them
                     trackColor = { 0, 0, 0, 0.55 }, background = { 0, 0, 0, 0 },
                     frameClassIcon = o.classIcon ~= false, frameLeader = true, frameRangeAlpha = o.rangeAlpha or 0.4,
                     hideGameFrames = o.hideGame ~= false, fontSize = o.fontSize or 0, highlightTarget = false, blink = false,
@@ -192,15 +192,15 @@ function Pr.WeaveStrip(o)
     o = o or {}
     local slots = o.slots or 10
     local w = o.size or 40
-    local sw = (GuiRoot and GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
-    local sh = (GuiRoot and GuiRoot.GetHeight and GuiRoot:GetHeight()) or 1080
+    local sw = GuiRoot:GetWidth()
+    local sh = GuiRoot:GetHeight()
     local t = {
         name = L("Weave strip"),
         trigger = { type = "weave", weaveLatency = o.latency == true, weaveConfirm = o.confirm == true,
                     weaveTextMissed = o.textMissed, weaveTextVanished = o.textVanished, weaveTextQueued = o.textQueued,
                     weaveTextBashed = o.textBashed },
-        -- just the tiles over the game: no header, no panel (Yarden: a dark box hides the background, and the player
-        -- knows what the strip is)
+        -- just the tiles over the game: no header, no panel (a dark box hides the background, and the player knows
+        -- what the strip is)
         display = { type = "weave", style = "clean", showHeader = false, background = { 0, 0, 0, 0 }, iconSize = w, columns = slots,
                     weaveRows = o.rows or 1, spacing = 3, weaveIcons = o.icons ~= false, weaveAverage = o.average ~= false,
                     showUptime = false, blink = false, fontFace = "BOLD_FONT", fontEffect = "thick-outline" },
@@ -267,7 +267,7 @@ Pr.LIST = {
                 trigger = { type = "combatState" },
                 display = { type = "text", showHeader = false, textFormat = "{name}", textCenter = true, width = 200, height = 26,
                             fontFace = "BOLD_FONT", fontSize = 22, fontEffect = "thick-outline",
-                            background = { 0, 0, 0, 0 } },     -- just the text (HangryGinger)
+                            background = { 0, 0, 0, 0 } },     -- just the text
                 conditions = {
                     { prop = "inCombat", op = "==", value = "false", action = "textColor", arg = { 0.40, 0.88, 0.48, 1 } },
                     { prop = "inCombat", op = "==", value = "true", action = "textColor", arg = { 0.96, 0.42, 0.38, 1 } },
@@ -531,6 +531,26 @@ Pr.LIST = {
         end,
     },
     {
+        key = "myresources", category = L("Resources"), name = L("My health, magicka and stamina"), icon = nil,
+        description = L("Your three resource bars like the game's: \"24.5k / 24.5k\" on the left, the percent on the right, and your damage shield after it in the shield colour (\"100% +6k\"). Health in the middle, magicka and stamina below it."),
+        build = function()
+            local function Bar(name, power, color, x, y)
+                return {
+                    name = name,
+                    trigger = { type = "resource", unit = "player", powerType = power },
+                    display = { type = "bars", width = 250, height = 22, labelFormat = "{value} / {max}", colorMode = "solid",
+                                colorSolid = color, showHeader = false, valueText = "pct", valueShield = true },
+                    position = { x = x, y = y },
+                }
+            end
+            return {
+                Bar(L("Health"), "health", { 0.69, 0.17, 0.38, 1 }, -125, 380),
+                Bar(L("Magicka"), "magicka", { 0.0, 0.62, 0.69, 1 }, -250, 406),
+                Bar(L("Stamina"), "stamina", { 0.18, 0.62, 0.37, 1 }, 0, 406),
+            }
+        end,
+    },
+    {
         key = "targethealth", category = L("Resources"), name = L("Target health"), icon = nil,
         description = L("Your target's health as a bar with percent. Turns red in execute range (under 25%)."),
         build = function()
@@ -592,7 +612,7 @@ Pr.LIST = {
                 display = { type = "icons", iconSize = 44, iconLabelFormat = "{name}" },
                 conditions = {
                     { prop = "active", op = "==", value = "false", action = "glow", arg = { 0.114, 0.62, 0.459, 1 } },
-                    -- green while the proc's buff is up, red during its cooldown (Tony's favourite rule)
+                    -- green while the proc's buff is up, red during its cooldown
                     { prop = "phase", op = "==", value = 2, action = "color", arg = { 0.886, 0.294, 0.290, 1 } },
                     { prop = "buffUp", op = "==", value = "true", action = "color", arg = { 0.251, 0.749, 0.451, 1 } },
                 },

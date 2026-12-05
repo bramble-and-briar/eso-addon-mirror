@@ -1,5 +1,5 @@
--- One-time import of the settings of the released DebuffTracker (1.x, and the 4.x rewrite, which
--- kept the same saved-variables layout). The old data is read, never modified.
+-- One-time import of the settings of the earlier DebuffTracker (1 and 4, which share one saved-variables
+-- layout). The old data is read, never modified.
 --
 -- Old layout (ZO_SavedVars account-wide, default namespace of DebuffTrackerSavedVars):
 --   trackedAbilities[id] = true|false      which abilities have a window (common debuffs are seeded false)
@@ -10,7 +10,7 @@
 --   global keys: trackDebuffsOnly, trackEffectsCastByYouOnly, trackEffectsCastToYouOnly, onlyInCombat,
 --     alwaysShow, showStacks, showStacksOnPrimaryOnly, showTimer, ShowUptime, HighlightTarget, BarBlink,
 --     useGradientBarColor, decimalNum, maxRows, sortMode, showBarsAboveHeader, barTexture,
---     minimumDifficulty (trials only), barStyle (4.x only)
+--     minimumDifficulty (trials only), barStyle (version 4 only)
 --   ui = { barWidth, barHeight, headerHeight, windowAlpha, barAlpha, ... } (per-ability overrides via
 --     abilitySettings too)
 --   profiles[name] = same fields as above (+ folder, timestamp, version)
@@ -28,10 +28,10 @@ local C = DT.Const
 
 -- The part of a ZO_SavedVars file that belongs to the account you're playing: raw[profile][@account] (profile "Default";
 -- old files also keep a world-name profile). Saved-variable files hold every account that ever used the addon, and old
--- copies; searching this account's part first keeps those out. (Yarden, 5.20.0: the Miat import used a stale copy --
--- width 100, scale 1, a different place -- not the one Miat was using.)
+-- copies; searching this account's part first keeps those out (another account's stale copy has another size and
+-- place).
 local function ThisAccount(raw)
-    if type(raw) ~= "table" or type(GetDisplayName) ~= "function" then return nil end
+    if type(raw) ~= "table" then return nil end
     local acct = GetDisplayName()
     if type(raw.Default) == "table" and type(raw.Default[acct]) == "table" then return raw.Default[acct] end
     for _, profile in pairs(raw) do
@@ -110,7 +110,7 @@ local function ConvertAbility(data, id, get)
         },
         display = {
             type = "bars",
-            -- 4.x stored a style; the released 1.x look is the classic one
+            -- version 4 stored a style; version 1's look is the classic one
             style = (data.barStyle == "clean" or data.barStyle == "compact" or data.barStyle == "classic") and data.barStyle or "classic",
             width = (tonumber(get(id, "barWidth")) or 165) + 10,
             height = tonumber(get(id, "barHeight")) or 20,
@@ -267,7 +267,7 @@ function M.FindCooldowns()
     end
     for _, accounts in pairs(raw) do
         if type(accounts) == "table" then
-            local acct = accounts[type(GetDisplayName) == "function" and GetDisplayName() or ""]
+            local acct = accounts[GetDisplayName() or ""]
             if type(acct) ~= "table" then
                 for _, a in pairs(accounts) do if type(a) == "table" then acct = a break end end
             end
@@ -458,13 +458,13 @@ function M.FindUntaunted()
     if type(raw) ~= "table" then return nil end
     for _, accounts in pairs(raw) do
         if type(accounts) == "table" then
-            local acct = accounts[type(GetDisplayName) == "function" and GetDisplayName() or ""]
+            local acct = accounts[GetDisplayName() or ""]
             if type(acct) ~= "table" then
                 for _, a in pairs(accounts) do if type(a) == "table" then acct = a break end end
             end
             if type(acct) == "table" then
                 local aw = acct["$AccountWide"]
-                if type(aw) == "table" and aw.accountwide == false and type(GetCurrentCharacterId) == "function" then
+                if type(aw) == "table" and aw.accountwide == false then
                     local char = acct[tostring(GetCurrentCharacterId())]
                     if type(char) == "table" then return char end
                 end
@@ -576,7 +576,7 @@ function M.ImportUntaunted()
     if marker then
         settings.enemyMarker = true
         settings.enemyMarkerSize = math.floor(U.Clamp(tonumber(db.markersize) or 26, 12, 96) + 0.5)
-        if DT.Marker and DT.Marker.SettingsChanged then DT.Marker.SettingsChanged() end
+        DT.Marker.SettingsChanged()
     end
     local n = 0
     for _, x in ipairs({ t.trigger, unpack(t.extraTriggers) }) do n = n + #x.abilityIds end
@@ -636,7 +636,7 @@ function M.FindBTG()
     if type(live) == "table" and live.name == "BuffTheGroup" and LooksLikeBTG(live.savedVars) then return live.savedVars end
     local raw = rawget(_G, "BuffTheGroupSavedVariables")
     if type(raw) ~= "table" then return nil end
-    local me = type(GetCurrentCharacterId) == "function" and tostring(GetCurrentCharacterId()) or nil
+    local me = tostring(GetCurrentCharacterId()) or nil
     local first
     local function Walk(t, depth)
         for k, v in pairs(t) do
@@ -666,7 +666,7 @@ function M.BTGTracker(sv, index)
     local startC = Rgb(sv.startR, sv.startG, sv.startB, 117, 222, 120)
     local endC = Rgb(sv.endR, sv.endG, sv.endB, 222, 117, 117)
     local minimal = sv.minimalMode == true
-    local name = type(GetAbilityName) == "function" and U.CleanName(GetAbilityName(id)) or ""
+    local name = U.CleanName(GetAbilityName(id)) or ""
     if name == "" then name = tostring(id) end
     local t = {
         name = name,
@@ -760,8 +760,8 @@ end
 --
 -- Update 49 (Dragonknight combat refresh, March 2026) turned Stone Giant into MAGMA FIST: same slot ID 31816, no
 -- projectiles any more (not a chaining skill), and its debuff is now HEAT SHOCK, 134340, up to 3 stacks for 7 s.
--- Stagger 134336 is never applied. Found with "/dt watch 134336" (Yarden, 5.21.2): 30 s of casting, no Stagger event,
--- not on the target, the slot never changed; a combat log showed "(134340) 3x Heat Shock". So: Heat Shock (Stagger
+-- Stagger 134336 is never applied ("/dt watch 134336": 30 s of casting, no Stagger event, the slot never changed; a
+-- combat log shows "(134340) 3x Heat Shock"). So: Heat Shock (Stagger
 -- kept too, for a client before the update), no grey-until-projectile rule (it would stay grey for ever).
 ------------------------------------------------------------------------------
 
@@ -804,7 +804,7 @@ function M.FindStagger()
     if type(raw) ~= "table" then
         return (type(rawget(_G, "StaggerTracker")) == "table" and rawget(_G, "StaggerTracker").name == "StaggerTracker") and {} or nil
     end
-    local me = type(GetUnitName) == "function" and GetUnitName("player") or nil
+    local me = GetUnitName("player") or nil
     local first
     local function Walk(t, depth)
         for k, v in pairs(t) do
@@ -885,7 +885,7 @@ function M.FindExoY()
     if type(raw) ~= "table" then return nil end
     for _, accounts in pairs(raw) do
         if type(accounts) == "table" then
-            local acct = accounts[type(GetDisplayName) == "function" and GetDisplayName() or ""]
+            local acct = accounts[GetDisplayName() or ""]
             if type(acct) ~= "table" then
                 for _, a in pairs(accounts) do if type(a) == "table" then acct = a break end end
             end
@@ -1034,262 +1034,21 @@ function M.RemoveExoYImport()
 end
 
 ------------------------------------------------------------------------------
--- Import from Meterskull (bibik92; 1.6.1).
---
--- It saves ZO_SavedVars:NewAccountWide("MeterskullSettings", 1, nil, defaults, GetWorldName()) -- or, with
--- "Account-wide Settings" off, NewCharacterIdSettings(...) for each character: sharedSettings = { combatOnly
--- (hide 5 s after combat), animationDuration (fast / standard / slow / off), show<Module> }, and per module
--- (armorskull, hybridarmorskull, powerskull, critskull, critresiskull, penskull, healthskull, magskull,
--- stamskull) = { location = {x, y} (top left, from the screen's top left), settings = { customScale (0-100,
--- 20 = 1x: 0.75x at 0, 1.5x at 100), backgroundColor, borderOpacity, textOpacity (%), levels = { [value] =
--- 3 x { level, color } } } } -- a value at or above a level (not 0) takes its colour, the later one wins.
--- DebuffTracker equivalent: the Library's "Character stats" trackers (Systems/Presets.lua), one per value,
--- with Meterskull's positions, sizes, colours, its thresholds as "Text color" rules, the animation and
--- "only in combat, 5 s after".
+-- Shared by the imports in Systems/Imports/*.lua
 ------------------------------------------------------------------------------
 
-function M.FindMeterskull()
-    local live = rawget(_G, "Meterskull")
-    if type(live) == "table" and type(live.db) == "table" and type(live.db.sharedSettings) == "table" then return live.db end
-    local raw = rawget(_G, "MeterskullSettings")
-    if type(raw) ~= "table" then return nil end
-    local world = type(GetWorldName) == "function" and GetWorldName() or nil
-    local charId = type(GetCurrentCharacterId) == "function" and GetCurrentCharacterId() or nil
-    local accountWide, mine, any
-    local function Walk(t, depth, key)
-        for k, v in pairs(t) do
-            if type(v) == "table" then
-                if type(v.sharedSettings) == "table" then
-                    any = any or v
-                    if k == "$AccountWide" then accountWide = accountWide or v end
-                    if charId and tostring(k) == tostring(charId) then mine = v end
-                elseif depth < 4 then
-                    Walk(v, depth + 1, k)
-                end
-            end
-        end
-    end
-    local acct = ThisAccount(raw)
-    if acct then Walk(acct, 2) end
-    if not (accountWide or mine) then Walk((world and raw[world]) or raw, 1) end
-    if not (accountWide or mine) and world and raw[world] then Walk(raw, 1) end
-    -- "Account-wide Settings" off: each character has its own
-    if accountWide and accountWide.sharedSettings.accountWideSettings == false and mine then return mine end
-    return accountWide or mine or any
-end
-
-local function FromMeterskull(t) return t.fromMeterskull == true end
-M.IsFromMeterskull = FromMeterskull
-
--- Meterskull's size slider (0-100, 20 = 1x) -> DebuffTracker's scale
-function M.MeterskullScale(v)
-    v = tonumber(v) or 20
-    if v == 20 then return 1 end
-    if v < 20 then return 0.75 + 0.25 * (v / 20) end
-    return 1 + 0.5 * ((v - 20) / 80)
-end
-
-local MS_ANIMS = { off = "off", fast = "fast", standard = "standard", slow = "slow" }
-
-function M.MeterskullTrackers(sv)
-    local shared = type(sv.shared) == "table" and sv.shared or (type(sv.sharedSettings) == "table" and sv.sharedSettings or {})
-    local cx, cy = (GuiRoot and GuiRoot:GetWidth() or 1920) / 2, (GuiRoot and GuiRoot:GetHeight() or 1080) / 2
-    local list = {}
-    for _, m in ipairs(DT.Presets.METER_MODULES) do
-        local mod = type(sv[m.key]) == "table" and sv[m.key] or {}
-        local ms = type(mod.settings) == "table" and mod.settings or {}
-        local levels = type(ms.levels) == "table" and ms.levels or {}
-        local showKey = "show" .. m.key:gsub("^%l", string.upper)
-        local on = shared[showKey]
-        if on == nil then on = m.on == true end
-        local ts = DT.Presets.MeterTrackers(m, function(i, st)
-            -- its thresholds: "at or above <level> -> <colour>" for each level that isn't 0, in order (later wins)
-            local rules = {}
-            for _, l in ipairs(type(levels[st[2]]) == "table" and levels[st[2]] or {}) do
-                local lvl = tonumber(type(l) == "table" and l.level) or 0
-                if lvl ~= 0 and type(l.color) == "table" then
-                    -- the crit resistance % tile shares the crit resistance levels: compared with the resistance
-                    if st[1] == "critResistPct" then break end
-                    rules[#rules + 1] = { prop = "value", op = ">=", value = lvl, action = "textColor", arg = U.Copy(l.color) }
-                end
-            end
-            return rules
-        end)
-        local scale = M.MeterskullScale(ms.customScale)
-        local bg = type(ms.backgroundColor) == "table" and ms.backgroundColor or { 0, 0, 0, 0.8 }
-        local border = tonumber(ms.borderOpacity) or 50
-        local text = (tonumber(ms.textOpacity) or 100) / 100
-        for i, t in ipairs(ts) do
-            t.enabled = on == true
-            t.fromMeterskull = true
-            local ds = t.display
-            ds.scale = scale
-            ds.background = { bg[1] or 0, bg[2] or 0, bg[3] or 0, bg[4] or 0.8 }
-            ds.rowBorder = border > 0
-            ds.borderSize = 1
-            ds.borderColor = { 0.6, 0.6, 0.6, border / 100 }
-            ds.textColor = { 1, 1, 1, text }
-            ds.meterCaptionColor = { 0.95, 0.87, 0.64, text }
-            ds.meterAnim = MS_ANIMS[shared.animationDuration] or "standard"
-            if shared.combatOnly then t.load = { combat = "in", combatLinger = 5 } end
-            if i == 1 then
-                local loc = type(mod.location) == "table" and mod.location or nil
-                if loc and tonumber(loc.x) and tonumber(loc.y) then
-                    local x, y = math.floor(loc.x - cx + 0.5), math.floor(loc.y - cy + 0.5)
-                    if x == 0 and y == 0 then x = 1 end      -- (0, 0) means "not placed yet"
-                    t.position = { x = x, y = y }
-                end
-            end
-            list[#list + 1] = t
-        end
-    end
-    return list
-end
-
-function M.ImportMeterskull()
-    local sv = M.FindMeterskull()
-    if not sv then
-        return nil, L("Meterskull isn't loaded. Enable it in the add-ons list (just once, for the import), reload, and try again.")
-    end
-    local list = M.MeterskullTrackers(sv)
+-- the trackers an earlier import of the same addon made (marked with `flag`, e.g. "fromMiat") go; returns how many
+function M.RemoveImported(flag)
     local old = {}
-    for _, x in ipairs(DT.Profiles.ActiveTrackers()) do
-        if FromMeterskull(x) then old[#old + 1] = x.id end
-    end
-    for _, oid in ipairs(old) do DT.Profiles.RemoveTracker(oid) end
-    local added = DT.Profiles.AddTrackers(list)
-    local shown = 0
-    for _, t in ipairs(added) do if t.enabled then shown = shown + 1 end end
-    DT.Profiles.SV().meterskullImported = true
-    return added, { trackers = #added, shown = shown, replaced = #old }
-end
-
-function M.RemoveMeterskullImport()
-    local old = {}
-    for _, t in ipairs(DT.Profiles.ActiveTrackers()) do
-        if FromMeterskull(t) then old[#old + 1] = t.id end
-    end
+    for _, t in ipairs(DT.Profiles.ActiveTrackers()) do if t[flag] then old[#old + 1] = t.id end end
     for _, id in ipairs(old) do DT.Profiles.RemoveTracker(id) end
     return #old
 end
 
-------------------------------------------------------------------------------
--- Miat's Ticks Tracker -> a "Resource tick" tracker (/dt miat). Its settings: MiatTickTrackerSettings, account-wide,
--- namespace "Settings" (ZO_SavedVars:NewAccountWide("MiatTickTrackerSettings", 1, "Settings", defaults)); while it's
--- loaded, MiatsTickTracker.SV is the same table.
-------------------------------------------------------------------------------
-
-local function LooksLikeMiat(t)
-    return type(t) == "table" and (t.powerType ~= nil or t.regenColor ~= nil or t.preTickThreshold1 ~= nil)
+-- the import's answer when that addon isn't enabled
+function M.NotLoaded(addon)
+    return nil, L("<<1>> isn't loaded. Enable it in the add-ons list (just once, for the import), reload, and try again.", addon)
 end
-
-function M.FindMiat()
-    local live = rawget(_G, "MiatsTickTracker")
-    if type(live) == "table" and LooksLikeMiat(live.SV) then return live.SV end
-    local raw = rawget(_G, "MiatTickTrackerSettings")
-    if type(raw) ~= "table" then return nil end
-    -- exactly where Miat keeps it: ZO_SavedVars:NewAccountWide("MiatTickTrackerSettings", 1, "Settings")
-    -- -> Default[@account]["$AccountWide"].Settings (1.12 keeps its table local, so the file is all there is to read)
-    local mine = ThisAccount(raw)
-    if mine and type(mine["$AccountWide"]) == "table" and LooksLikeMiat(mine["$AccountWide"].Settings) then
-        return mine["$AccountWide"].Settings
-    end
-    local found
-    local function Walk(t, depth)
-        for k, v in pairs(t) do
-            if type(v) == "table" then
-                if k == "Settings" and LooksLikeMiat(v) then found = found or v
-                elseif depth < 5 then Walk(v, depth + 1) end
-            end
-        end
-    end
-    if mine then Walk(mine, 2) end
-    if not found then Walk(raw, 1) end
-    return found
-end
-
-local function FromMiat(t) return t.fromMiat == true end
-M.IsFromMiat = FromMiat
-
-local function MiatColor(c, default)
-    if type(c) ~= "table" then return U.Copy(default) end
-    return { tonumber(c[1]) or default[1], tonumber(c[2]) or default[2], tonumber(c[3]) or default[3], tonumber(c[4]) or 1 }
-end
-
-function M.MiatTracker(sv)
-    local res = "stamina"
-    if sv.powerType == POWERTYPE_MAGICKA then res = "magicka" elseif sv.powerType == POWERTYPE_HEALTH then res = "health" end
-    local scale = tonumber(sv.controlScale) or 1
-    local width = math.floor((tonumber(sv.controlWidth) or 100) + 0.5)
-    local t = DT.Presets.TickTracker({
-        res = res, width = width, height = 27,
-        regen = MiatColor(sv.regenColor, { 0, 1, 0, 1 }),
-        zero = MiatColor(sv.zeroRegenColor, { 1, 0, 0, 1 }),
-        pre1 = MiatColor(sv.preTickColor1, { 1, 1, 0, 1 }), t1 = tonumber(sv.preTickThreshold1) or 75,
-        pre2 = MiatColor(sv.preTickColor2, { 1, 0.6, 0, 1 }), t2 = tonumber(sv.preTickThreshold2) or 85,
-        fatigue = sv.showFatigue ~= false, fatigueMax = tonumber(sv.maxFatigueCount) or 5,
-        fatigueMin = MiatColor(sv.minFatigueColor, { 1, 1, 0, 1 }), fatigueMaxColor = MiatColor(sv.maxFatigueColor, { 1, 0.1, 0, 1 }),
-        showFull = sv.alwaysShown == true, showPct = sv.showBarPercentage ~= false, showGain = sv.showTickAmount ~= false,
-        sound = (sv.playSound ~= false) and (type(sv.tickSound) == "string" and sv.tickSound or "COUNTDOWN_TICK") or nil,
-        pulse = sv.playTickAnimation == true,
-        background = MiatColor(sv.barBackgroundColor, { 0, 0, 0, 1 }),
-    })
-    t.fromMiat = true
-    -- Where and how big Miat's bar really is (MiatsTickTracker.lua SetupControls / SavePosition, ui XML):
-    --   * the frame is SetScale(controlScale), but its container is SetWidth(controlWidth / controlScale): on screen the
-    --     bar is controlWidth wide and 27 x controlScale tall;
-    --   * it's anchored by its CENTRE at (controlOffsetX, controlOffsetY) from the screen's centre (SavePosition stores
-    --     GetCenter() minus half the screen); not moved yet = (0, 0), the screen's centre (the XML's 300 is replaced at
-    --     once by SetupControls).
-    -- Ours: the window is scaled the same, holds the bar inside its padding, and is placed by its top left corner. So
-    -- the window is (controlWidth / scale + both sides' padding) wide, and its corner sits a padding up-left of the bar's.
-    -- (5.20.0 used the scaled width twice and no padding: a scaled bar came out wider and lower than Miat's -- Yarden:
-    -- "doesn't put the tracker in the same position as the one I had".)
-    local s = U.Clamp(scale, 0.5, 2)
-    t.display.scale = s
-    local look = DT.Style and DT.Style.Look and DT.Style.Look(t.display) or { padX = 6, padBottom = 4 }
-    local padX = look.padX or 6
-    local pad = math.max(look.padBottom or 0, padX)      -- no header: top = bottom = the side padding (Display layout)
-    t.display.width = math.floor(width / s + 2 * padX + 0.5)
-    local ox, oy = tonumber(sv.controlOffsetX) or 0, tonumber(sv.controlOffsetY) or 0
-    t.position = { x = math.floor(ox - width / 2 - padX * s + 0.5), y = math.floor(oy - 27 * s / 2 - pad * s + 0.5) }
-    if t.position.x == 0 and t.position.y == 0 then t.position.x = 1 end
-    return t
-end
-
-function M.ImportMiat()
-    local sv = M.FindMiat()
-    if not sv then
-        return nil, L("Miat's Ticks Tracker isn't loaded. Enable it in the add-ons list (just once, for the import), reload, and try again.")
-    end
-    local old = {}
-    for _, x in ipairs(DT.Profiles.ActiveTrackers()) do
-        if FromMiat(x) then old[#old + 1] = x.id end
-    end
-    for _, oid in ipairs(old) do DT.Profiles.RemoveTracker(oid) end
-    local added = DT.Profiles.AddTrackers({ M.MiatTracker(sv) })
-    return added, { replaced = #old, attached = sv.attachToDefaultBar == true }
-end
-
-function M.RemoveMiatImport()
-    local old = {}
-    for _, t in ipairs(DT.Profiles.ActiveTrackers()) do
-        if FromMiat(t) then old[#old + 1] = t.id end
-    end
-    for _, id in ipairs(old) do DT.Profiles.RemoveTracker(id) end
-    return #old
-end
-
-------------------------------------------------------------------------------
--- Combat Metronome / GCD Bar / Global Cooldown Monitor -> "Global cooldown" trackers (/dt gcd). Whichever is
--- installed (enabled once); each becomes its own tracker where its bar was.
---   CombatMetronomeSavedVars (ZO_SavedVars v2, per character or "$AccountWide"): .Progressbar = { xOffset, yOffset
---     (top left), width, height, progressColor, pingColor, channelColor + changeOnChanneled, dontShowPing, maxLatency,
---     globalAbilityAdjust, globalHeavyAdjust, stopHATracking, dontHide, sound tick / tock (+ effect: a SOUNDS value) }
---   GCDBarSavedVars (per character): frameX, frameY (top left), width, height, color, reverse
---   GCDMonitor_Settings (namespace "Settings"): FrameLeft / FrameTop, FrameSize, CDColor, AlertColor, LATime,
---     cTimeAdd, AutoHide (a radial icon -> an icon here)
-------------------------------------------------------------------------------
 
 local function Walk(t, depth, test, found)
     if type(t) ~= "table" or depth > 6 then return found end
@@ -1300,9 +1059,11 @@ local function Walk(t, depth, test, found)
     end
     return found
 end
+M.Walk = Walk
+
 local function Mine(list)
     -- this character's if it can be told, else this account's (account-wide), else any
-    local charId = type(GetCurrentCharacterId) == "function" and tostring(GetCurrentCharacterId()) or nil
+    local charId = tostring(GetCurrentCharacterId()) or nil
     local raw = list.raw
     if charId and raw then
         for _, acct in pairs(raw.Default or {}) do
@@ -1318,444 +1079,4 @@ local function Mine(list)
     end
     return list[1]
 end
-
-local function SoundKey(value)
-    if type(value) ~= "string" or not SOUNDS then return nil end
-    if SOUNDS[value] then return value end
-    for k, v in pairs(SOUNDS) do if v == value then return k end end
-    return nil
-end
-
-local function Col(c, d) return (type(c) == "table" and tonumber(c[1])) and { tonumber(c[1]), tonumber(c[2]) or 0, tonumber(c[3]) or 0, tonumber(c[4]) or 1 } or U.Copy(d) end
-
-function M.FindGcdAddons()
-    local out = {}
-    local cm = rawget(_G, "CombatMetronomeSavedVars")
-    if type(cm) == "table" then
-        local l = Walk(cm, 1, function(v) return type(v.Progressbar) == "table" end, {})
-        l.raw = cm
-        if #l > 0 then out.metronome = Mine(l).Progressbar end
-    end
-    local live = rawget(_G, "CombatMetronome")
-    if not out.metronome and type(live) == "table" and type(live.SV) == "table" and type(live.SV.Progressbar) == "table" then
-        out.metronome = live.SV.Progressbar
-    end
-    local gb = rawget(_G, "GCDBarSavedVars")
-    if type(gb) == "table" then
-        local l = Walk(gb, 1, function(v) return v.frameX ~= nil and v.width ~= nil end, {})
-        l.raw = gb
-        if #l > 0 then out.gcdbar = Mine(l) end
-    end
-    local gm = rawget(_G, "GCDMonitor_Settings")
-    if type(gm) == "table" then
-        local l = Walk(gm, 1, function(v) return v.FrameSize ~= nil or v.LATime ~= nil end, {})
-        l.raw = gm
-        if #l > 0 then out.monitor = Mine(l) end
-    end
-    if not (out.metronome or out.gcdbar or out.monitor) then return nil end
-    return out
-end
-
-function M.GcdTrackers(found)
-    local cx, cy = (GuiRoot and GuiRoot:GetWidth() or 1920) / 2, (GuiRoot and GuiRoot:GetHeight() or 1080) / 2
-    local list = {}
-    local function Place(t, left, top)
-        left, top = tonumber(left), tonumber(top)
-        if left and top then
-            local x, y = math.floor(left - cx + 0.5), math.floor(top - cy + 0.5)
-            if x == 0 and y == 0 then x = 1 end
-            t.position = { x = x, y = y }
-        end
-    end
-    local function Get(m, k, d) if m[k] == nil then return d end return m[k] end
-    local m = found.metronome
-    if m then
-        -- every Progressbar option (CMMiscellaneous.lua DEFAULT_SAVED_VARS for the ones never set)
-        local t = DT.Presets.GcdBar()
-        t.name = L("Global cooldown (Combat Metronome)")
-        t.enabled = not (m.hide or m.hideProgressbar)
-        local tr, ds = t.trigger, t.display
-        ds.width, ds.height = tonumber(m.width) or 303, tonumber(m.height) or 30
-        ds.colorSolid = Col(m.progressColor, { 1, 0.84, 0.24, 0.63 })
-        ds.background = Col(m.backgroundColor, { 0, 0, 0, 0.5 })
-        ds.zoneColor = Col(m.pingColor, { 1, 0, 0, 0.63 })
-        local align = Get(m, "barAlign", "Center")
-        ds.fillCenter, ds.fillReverse = align == "Center", align == "Right"
-        if C.Find(C.FONT_FACES, m.labelFont) then ds.fontFace = m.labelFont end
-        if C.Find(C.FONT_EFFECTS, m.fontStyle) then ds.fontEffect = m.fontStyle end
-        if tonumber(m.spellSize) then ds.fontSize = tonumber(m.spellSize) end
-        local showSpell = Get(m, "showSpell", true)
-        ds.labelFormat = showSpell and "{name}" or ""
-        ds.showRowIcon = showSpell
-        ds.showTimer = Get(m, "showTimeRemaining", true)
-        tr.gcdNames = (m.alwaysShowSpell or m.alwaysShowTimeRemaining) and "all" or "timed"
-        tr.gcdHeavy = not m.stopHATracking
-        tr.gcdHeavyNames = m.showHeavyDetails == true
-        tr.gcdPing = not m.dontShowPing
-        tr.gcdMaxPing = tonumber(Get(m, "maxLatency", 150)) or 150
-        tr.gcdHeavyPing = Get(m, "displayPingOnHeavy", true) ~= false
-        tr.gcdOtherPing = Get(m, "showPingOnGCD", true) ~= false
-        tr.gcdAdjust = tonumber(Get(m, "gcdAdjust", 0)) or 0
-        tr.gcdCastAdjust = tonumber(Get(m, "globalAbilityAdjust", 25)) or 25
-        tr.gcdHeavyAdjust = tonumber(Get(m, "globalHeavyAdjust", 25)) or 25
-        local per = {}
-        for id, ms in pairs(type(m.abilityAdjusts) == "table" and m.abilityAdjusts or {}) do
-            if tonumber(id) and tonumber(ms) then per[#per + 1] = { id = tonumber(id), ms = tonumber(ms) } end
-        end
-        table.sort(per, function(a, b) return a.id < b.id end)
-        tr.gcdAbilityAdjust = per
-        tr.gcdIdle = m.dontHide == true
-        tr.gcdOther = m.trackGCD == true
-        tr.gcdMountName = m.showMountNick == true
-        -- the metronome
-        tr.gcdTick, tr.gcdTock = m.soundTickEnabled == true, m.soundTockEnabled == true
-        tr.gcdTickSound = SoundKey(m.soundTickEffect) or m.soundTickEffect or "Justice_PickpocketFailed"
-        tr.gcdTockSound = SoundKey(m.soundTockEffect) or m.soundTockEffect or "Dialog_Decline"
-        tr.gcdTickAt = m.forceTickMSBeforeEnd and "end" or (m.soundTickMidAbility and "mid" or "start")
-        tr.gcdTickOffset = tonumber(Get(m, "soundTickOffset", 200)) or 200
-        tr.gcdTickBeforeEnd = tonumber(Get(m, "forceTickTime", 500)) or 500
-        tr.gcdTockOffset = tonumber(Get(m, "soundTockOffset", 300)) or 300
-        tr.gcdTockForce = Get(m, "forceSoundTock", true) ~= false
-        tr.gcdSoundHeavy = not m.noTickOnHeavy
-        tr.gcdSoundLong = not m.noSoundOnLongAbilities
-        tr.gcdSoundOOC = m.playSoundsOOC == true
-        tr.gcdVolume = tonumber(Get(m, "tickVolume", 5)) or 5
-        -- its colours: the channel colour only when it changed colour on channels; no heavy / green colours there
-        t.conditions = {}
-        if m.changeOnChanneled then
-            t.conditions[1] = { prop = "gcdCasting", op = "==", value = "true", action = "color", arg = Col(m.channelColor, { 1, 0, 1, 0.63 }) }
-        end
-        local load = {}
-        if not m.showOOC then load.combat = "in" end          -- abilities are tracked out of combat only with "Show OOC"
-        if m.hideCMInPVP or m.hideInPVP then load.zoneTypes, load.never = { pvp = true }, { zones = true } end
-        if next(load) then t.load = load end
-        -- its spell icon sits outside the bar, on its left: the row here holds both, the bar keeps its length
-        if showSpell then
-            ds.width = ds.width + ds.height
-            if tonumber(m.xOffset) then Place(t, tonumber(m.xOffset) - ds.height, m.yOffset) end
-        else
-            Place(t, m.xOffset, m.yOffset)
-        end
-        list[#list + 1] = t
-    end
-    local b = found.gcdbar
-    if b then
-        -- just the GCD, polled (no skill names, no casts, no heavies, no ping)
-        local t = DT.Presets.GcdBar()
-        t.name = L("Global cooldown (GCD Bar)")
-        t.enabled = b.hideFrame ~= true
-        local tr, ds = t.trigger, t.display
-        ds.width, ds.height = tonumber(b.width) or 175, tonumber(b.height) or 50
-        ds.colorSolid = Col(b.color, { 1, 0, 0, 0.7 })
-        ds.background = { 0, 0, 0, 0.25 }
-        ds.fillReverse = b.reverse == true
-        ds.showRowIcon, ds.labelFormat, ds.showTimer = false, "", false
-        ds.scale = tonumber(b.scale) or 1
-        tr.gcdHeavy, tr.gcdCasts, tr.gcdChannels, tr.gcdPing, tr.gcdOther = false, false, false, false, true
-        t.conditions = {}
-        Place(t, b.frameX, b.frameY)
-        list[#list + 1] = t
-    end
-    local g = found.monitor
-    if g then
-        -- a round sweep: the GCD, channels over 1 s + its delay; the alert colour for the last moments
-        local t = DT.Presets.GcdBar()
-        t.name = L("Global cooldown (Global Cooldown Monitor)")
-        t.display = { type = "icons", showHeader = false, iconSize = tonumber(g.FrameSize) or 50, iconTimer = "sweep",
-            showTimer = false, showName = false, colorSolid = Col(g.CDColor, { 1, 1, 1, 1 }),
-            background = g.hideBG and { 0, 0, 0, 0 } or { 0.055, 0.067, 0.082, 0.82 } }
-        local tr = t.trigger
-        tr.gcdHeavy, tr.gcdCasts, tr.gcdChannels, tr.gcdPing, tr.gcdOther = false, false, true, false, true
-        tr.gcdChannelExtra = tonumber(Get(g, "cTimeAdd", 100)) or 100
-        local alert = Col(g.AlertColor, { 0, 1, 0, 1 })
-        t.conditions = {
-            { prop = "remaining", op = "<", value = (tonumber(Get(g, "LATime", 100)) or 100) / 1000, action = "glow", arg = alert,
-              also = { prop = "gcdKind", op = "~=", value = "channel" } },
-            { prop = "remaining", op = "<", value = (tonumber(Get(g, "cLATime", 100)) or 100) / 1000, action = "glow", arg = U.Copy(alert),
-              also = { prop = "gcdKind", op = "==", value = "channel" } },
-        }
-        if g.AlertLong then
-            -- "show alert colour after cooldown": the idle icon in the alert colour
-            tr.gcdIdle = true
-            t.conditions[#t.conditions + 1] = { prop = "gcdKind", op = "==", value = "idle", action = "glow", arg = U.Copy(alert) }
-        end
-        if g.AutoHide then t.load = { combat = "in" } end
-        Place(t, g.FrameLeft, g.FrameTop)
-        list[#list + 1] = t
-    end
-    for _, t in ipairs(list) do t.fromGcd = true end
-    return list
-end
-
-function M.ImportGcd()
-    local found = M.FindGcdAddons()
-    if not found then
-        return nil, L("None of Combat Metronome, GCD Bar or Global Cooldown Monitor is loaded. Enable the one you use in the add-ons list (just once, for the import), reload, and try again.")
-    end
-    local old = {}
-    for _, x in ipairs(DT.Profiles.ActiveTrackers()) do if x.fromGcd then old[#old + 1] = x.id end end
-    for _, oid in ipairs(old) do DT.Profiles.RemoveTracker(oid) end
-    local added = DT.Profiles.AddTrackers(M.GcdTrackers(found))
-    local names = {}
-    if found.metronome then names[#names + 1] = "Combat Metronome" end
-    if found.gcdbar then names[#names + 1] = "GCD Bar" end
-    if found.monitor then names[#names + 1] = "Global Cooldown Monitor" end
-    return added, { replaced = #old, from = table.concat(names, ", ") }
-end
-
-function M.RemoveGcdImport()
-    local old = {}
-    for _, t in ipairs(DT.Profiles.ActiveTrackers()) do if t.fromGcd then old[#old + 1] = t.id end end
-    for _, id in ipairs(old) do DT.Profiles.RemoveTracker(id) end
-    return #old
-end
-
-------------------------------------------------------------------------------
--- Alternative Group Frames -> a "Group frames" tracker plus "On group frames" trackers for its buff icons, debuff
--- icons and the buff it shows along the frame's border (/dt altgroupframes). Where it keeps its settings:
---   AltGroupFramesSavedVariables, account-wide (ZO_SavedVars:NewAccountWide, version 4): UNIT_FRAME_WIDTH / _HEIGHT,
---     _PAD_X / _PAD_Y, FRAMES_PER_COLUMN, FRAME_CONTAINER_BASE_OFFSET_X / _Y (the frames' top left on the screen; the
---     first frame 5 px in), FADED_ALPHA_VALUE (out of range), USE_CHARACTER_NAMES, SHOW_CLASS_ICONS, SHOW_NOGROUP,
---     FONT_SIZE, LFG_COLORS[role] = { start, end } (a gradient per role), COMPANION_COLORS, SHIELD_COLOR, TRAUMA_COLOR,
---     NO_HEALING_COLOR (colours saved as { r, g, b, a }); while it's loaded ALT_GROUP_FRAMES.SAVEVARS is that table.
---   Its buffs module, AltGroupFramesBuffTrackerSV, per character (NewCharacterIdSettings): ENABLED, TRACK / TRACK_CUSTOM
---     { [abilityId] = true } and TRACK_CUSTOM_BY_NAME { [lower-case name] = true } (buff icons), TRACK_DEBUFF,
---     TRACK_DEBUFF_CUSTOM, TRACK_DEBUFF_CUSTOM_BY_NAME (debuff icons, red timers), TRACK_ADVANCED (groups of IDs / names
---     shown only while all of a group is up -- here each one is listed), BORDER_AB_ID / BORDER_COLOR { r, g, b, a } /
---     BORDER_THICK (one buff as a bar running out along the frame).
-------------------------------------------------------------------------------
-
-local function LooksLikeAltGF(t)
-    return type(t) == "table" and (t.UNIT_FRAME_WIDTH ~= nil or t.FRAMES_PER_COLUMN ~= nil or t.LFG_COLORS ~= nil
-        or t.FRAME_CONTAINER_BASE_OFFSET_X ~= nil)
-end
-local function LooksLikeAltGFBuffs(t)
-    return type(t) == "table" and (t.TRACK ~= nil or t.TRACK_DEBUFF ~= nil or t.BORDER_AB_ID ~= nil)
-end
-
--- returns the frames' settings (or {} when only the file's defaults apply) and the buffs module's, or nil if neither
-function M.FindAltGF()
-    local frames, buffs
-    local live = rawget(_G, "ALT_GROUP_FRAMES")
-    if type(live) == "table" and LooksLikeAltGF(live.SAVEVARS) then frames = live.SAVEVARS end
-    if not frames then
-        local raw = rawget(_G, "AltGroupFramesSavedVariables")
-        local mine = raw and ThisAccount(raw)
-        if mine and LooksLikeAltGF(mine["$AccountWide"]) then frames = mine["$AccountWide"]
-        elseif mine and type(mine["$AccountWide"]) == "table" then frames = mine["$AccountWide"]
-        elseif type(raw) == "table" then frames = Walk(raw, 1, LooksLikeAltGF, {})[1] end
-    end
-    local rawB = rawget(_G, "AltGroupFramesBuffTrackerSV")
-    if type(rawB) == "table" then
-        local acct = ThisAccount(rawB)
-        local charId = type(GetCurrentCharacterId) == "function" and tostring(GetCurrentCharacterId()) or nil
-        if acct and charId and LooksLikeAltGFBuffs(acct[charId]) then buffs = acct[charId] end
-        if not buffs then buffs = Walk(acct or rawB, 1, LooksLikeAltGFBuffs, {})[1] end
-    end
-    if not frames and not buffs then return nil end
-    return { frames = frames or {}, buffs = buffs }
-end
-
-local function AGFColor(c)
-    if type(c) ~= "table" then return nil end
-    if tonumber(c.r) then return { tonumber(c.r), tonumber(c.g) or 0, tonumber(c.b) or 0, tonumber(c.a) or 1 } end
-    if tonumber(c[1]) then return { tonumber(c[1]), tonumber(c[2]) or 0, tonumber(c[3]) or 0, tonumber(c[4]) or 1 } end
-    return nil
-end
--- a gradient { start, end } -> the colour half way along it
-local function AGFGradient(g)
-    if type(g) ~= "table" then return nil end
-    local a, b = AGFColor(g[1]), AGFColor(g[2])
-    if a and b then return U.LerpColor(a, b, 0.5) end
-    return a or b or AGFColor(g)
-end
-local function Keys(set, numeric)
-    local out = {}
-    if type(set) ~= "table" then return out end
-    for k, v in pairs(set) do
-        if v then
-            if numeric and tonumber(k) and tonumber(k) > 0 then out[#out + 1] = math.floor(tonumber(k))
-            elseif not numeric and type(k) == "string" and k ~= "" then out[#out + 1] = k end
-        end
-    end
-    table.sort(out, function(a, b) return tostring(a) < tostring(b) end)
-    return out
-end
-
-function M.ConvertAltGF(found)
-    local f, b = found.frames or {}, found.buffs
-    local lfg = type(f.LFG_COLORS) == "table" and f.LFG_COLORS or {}
-    local height = math.floor(tonumber(f.UNIT_FRAME_HEIGHT) or 32)
-    local t = DT.Presets.GroupFrames({
-        width = math.floor(tonumber(f.UNIT_FRAME_WIDTH) or 230), height = height,
-        perColumn = math.floor(tonumber(f.FRAMES_PER_COLUMN) or 12), spacing = math.floor(tonumber(f.UNIT_FRAME_PAD_Y) or 2),
-        rangeAlpha = tonumber(f.FADED_ALPHA_VALUE) or 0.4,
-        names = f.USE_CHARACTER_NAMES == true and "character" or "account",
-        classIcon = f.SHOW_CLASS_ICONS ~= false, solo = f.SHOW_NOGROUP == true,
-        fontSize = tonumber(f.FONT_SIZE) and math.floor(tonumber(f.FONT_SIZE)) or nil,
-        tank = AGFGradient(lfg[LFG_ROLE_TANK]), healer = AGFGradient(lfg[LFG_ROLE_HEAL]), dps = AGFGradient(lfg[LFG_ROLE_DPS]),
-        companion = AGFGradient(f.COMPANION_COLORS),
-        shield = AGFColor(f.SHIELD_COLOR), trauma = AGFColor(f.TRAUMA_COLOR), noHeal = AGFColor(f.NO_HEALING_COLOR),
-        -- its frames start 5 px inside its container; ours sit inside the window's padding
-        left = (tonumber(f.FRAME_CONTAINER_BASE_OFFSET_X) or 50) + 5 - 6, top = (tonumber(f.FRAME_CONTAINER_BASE_OFFSET_Y) or 55) + 5 - 6,
-    })
-    -- its tooltip: sets (LibSetDetection) and buffs on the member
-    t.display.frameTipSets = f.SHOW_SETS ~= false
-    t.display.frameTipEffects = f.SHOW_BUFFS == false and "none" or "all"
-    -- its frames show the account name unless "Use Character Names" is on
-    t.trigger.groupNames = f.USE_CHARACTER_NAMES == true and "character" or "account"
-    -- (a column gap of its own: the space between columns is ours too)
-    local list = { t }
-    if type(b) == "table" and b.ENABLED ~= false then
-        local function Icons(name, ids, names, debuff)
-            if #ids == 0 and #names == 0 then return end
-            local x = {
-                name = name,
-                trigger = { type = "effect", abilityIds = ids, names = names, scope = "group", mode = "present",
-                            effectType = debuff and "debuff" or "buff", source = "any" },
-                display = { type = "onframes", frameShow = "icons", frameSpot = "right", maxShown = 6, showTimer = true,
-                            iconTimer = "none", frameIconSize = math.max(16, height - 2) },
-            }
-            if debuff then
-                x.display.separateTextColors = true
-                x.display.timerColor = { 1, 0.2, 0.2, 1 }
-            end
-            list[#list + 1] = x
-        end
-        local ids = Keys(b.TRACK, true)
-        for _, id in ipairs(Keys(b.TRACK_CUSTOM, true)) do ids[#ids + 1] = id end
-        local names = Keys(b.TRACK_CUSTOM_BY_NAME, false)
-        -- (groups shown only while all of them are up: each one is listed here)
-        for _, group in ipairs(type(b.TRACK_ADVANCED) == "table" and b.TRACK_ADVANCED or {}) do
-            for _, token in ipairs(type(group) == "table" and group or {}) do
-                if tonumber(token) then ids[#ids + 1] = math.floor(tonumber(token))
-                elseif type(token) == "string" and token ~= "" then names[#names + 1] = token:lower() end
-            end
-        end
-        Icons(L("Buffs on group frames"), ids, names, false)
-        local dids = Keys(b.TRACK_DEBUFF, true)
-        for _, id in ipairs(Keys(b.TRACK_DEBUFF_CUSTOM, true)) do dids[#dids + 1] = id end
-        Icons(L("Debuffs on group frames"), dids, Keys(b.TRACK_DEBUFF_CUSTOM_BY_NAME, false), true)
-        local border = tonumber(b.BORDER_AB_ID)
-        if border and border > 0 then
-            list[#list + 1] = {
-                name = L("Buff along the group frames"),
-                trigger = { type = "effect", abilityIds = { math.floor(border) }, scope = "group", mode = "present", effectType = "any", source = "any" },
-                display = { type = "onframes", frameShow = "bar", frameSpot = "bottom", frameBarSize = math.floor(tonumber(b.BORDER_THICK) or 4),
-                            colorMode = "solid", colorSolid = AGFColor(b.BORDER_COLOR) or { 0.2, 0.75, 0.15, 1 }, blink = false },
-            }
-        end
-    end
-    for _, x in ipairs(list) do x.fromAltGF = true end
-    return list
-end
-
-local function FromAltGF(t) return t.fromAltGF == true end
-M.IsFromAltGF = FromAltGF
-
-function M.ImportAltGF()
-    local found = M.FindAltGF()
-    if not found then
-        return nil, L("Alternative Group Frames isn't loaded. Enable it in the add-ons list (just once, for the import), reload, and try again.")
-    end
-    local old = {}
-    for _, x in ipairs(DT.Profiles.ActiveTrackers()) do if FromAltGF(x) then old[#old + 1] = x.id end end
-    for _, oid in ipairs(old) do DT.Profiles.RemoveTracker(oid) end
-    local added = DT.Profiles.AddTrackers(M.ConvertAltGF(found))
-    return added, { replaced = #old, extra = #added - 1 }
-end
-
-function M.RemoveAltGFImport()
-    local old = {}
-    for _, t in ipairs(DT.Profiles.ActiveTrackers()) do if FromAltGF(t) then old[#old + 1] = t.id end end
-    for _, id in ipairs(old) do DT.Profiles.RemoveTracker(id) end
-    return #old
-end
-
-
-------------------------------------------------------------------------------
--- WeaveDelays -> a "Weave strip" tracker (/dt weavedelays). Its settings: WeaveDelaysVars, per character name
--- (ZO_SavedVars:NewCharacterNameSettings, version 1), or account-wide when its "Account wide settings" is on
--- (NewAccountWide); while it's loaded WeaveDelays.savedVariables is the one in use. Fields: numDelayBarSlots /
--- numDelayBarRows, scale (a slot's width), delayBarOffsetX / Y (the bar's top left on the screen), delayBarAlpha (the
--- box), delayBarFrameR / G / B / A + delayBarFrameThickness, showDelayBar, showSkillsInDelayBar, showAverageDelay,
--- showDelayBarOnlyInCombat, showDelayBarAfterCombat (s), showDelayBarOnlyInHomes, delayBarPalette, text*,
--- highLatencyMode, confirmSkillCasts.
-------------------------------------------------------------------------------
-
--- its palettes as our four colours: each read at 25 ms (good), 125 ms (okay), 300 ms (slow) and no light attack (its
--- 1000 ms), with its own colour scale (WeaveDelays.lua palettes, GetPaletteColor + HSVToRGB)
-M.WEAVE_PALETTES = {
-    cividis = { { 0.212, 0.277, 0.425, 1 }, { 0.339, 0.485, 0.371, 1 }, { 0.775, 0.711, 0.407, 1 }, { 0.859, 0.780, 0.350, 1 } },
-    delay = { { 0.000, 1.000, 0.000, 1 }, { 1.000, 0.775, 0.000, 1 }, { 1.000, 0.233, 0.000, 1 }, { 0.937, 0.196, 0.059, 1 } },
-    greenred = { { 0.000, 1.000, 0.000, 1 }, { 1.000, 0.775, 0.000, 1 }, { 1.000, 0.233, 0.000, 1 }, { 1.000, 0.157, 0.000, 1 } },
-    greenred2 = { { 0.000, 1.000, 0.250, 1 }, { 0.750, 1.000, 0.000, 1 }, { 1.000, 0.417, 0.000, 1 }, { 1.000, 0.312, 0.000, 1 } },
-    greenredpink = { { 0.000, 1.000, 0.000, 1 }, { 1.000, 0.775, 0.000, 1 }, { 1.000, 0.233, 0.000, 1 }, { 1.000, 0.000, 1.000, 1 } },
-    okabeito = { { 0.142, 0.737, 0.765, 1 }, { 0.920, 0.770, 0.124, 1 }, { 0.820, 0.242, 0.275, 1 }, { 0.000, 0.000, 0.000, 1 } },
-    purplegreenyellow = { { 0.134, 0.099, 0.330, 1 }, { 0.154, 0.421, 0.445, 1 }, { 0.357, 0.832, 0.170, 1 }, { 1.000, 0.167, 0.000, 1 } },
-    rainbow = { { 0.000, 1.000, 0.250, 1 }, { 0.750, 1.000, 0.000, 1 }, { 1.000, 0.000, 0.500, 1 }, { 1.000, 0.000, 1.000, 1 } },
-    strict = { { 0.000, 0.731, 0.765, 1 }, { 0.890, 0.579, 0.000, 1 }, { 0.640, 0.384, 0.498, 1 }, { 0.000, 0.000, 0.000, 1 } },
-    viridis = { { 0.202, 0.229, 0.525, 1 }, { 0.137, 0.595, 0.583, 1 }, { 0.351, 0.805, 0.258, 1 }, { 0.990, 0.902, 0.139, 1 } },
-}
-
-local function LooksLikeWeaveDelays(t)
-    return type(t) == "table" and (t.numDelayBarSlots ~= nil or t.delayBarPalette ~= nil or t.delayBarOffsetX ~= nil)
-end
-
-function M.FindWeaveDelays()
-    local live = rawget(_G, "WeaveDelays")
-    if type(live) == "table" and LooksLikeWeaveDelays(live.savedVariables) then return live.savedVariables end
-    local raw = rawget(_G, "WeaveDelaysVars")
-    if type(raw) ~= "table" then return nil end
-    local acct = ThisAccount(raw)
-    if acct then
-        local name = type(GetUnitName) == "function" and GetUnitName("player") or nil
-        local mine = name and acct[name]
-        -- its account-wide switch lives in the character's own settings
-        if LooksLikeWeaveDelays(mine) and mine.accountWide and LooksLikeWeaveDelays(acct["$AccountWide"]) then return acct["$AccountWide"] end
-        if LooksLikeWeaveDelays(mine) then return mine end
-        if LooksLikeWeaveDelays(acct["$AccountWide"]) then return acct["$AccountWide"] end
-    end
-    return Walk(acct or raw, 1, LooksLikeWeaveDelays, {})[1]
-end
-
-function M.WeaveDelaysTracker(sv)
-    local function N(v, d) return tonumber(v) or d end
-    local w = math.floor(N(sv.scale, 50) + 0.5)
-    local t = DT.Presets.WeaveStrip({
-        -- (its slot width is its scale; our tiles are square, so a bit smaller than its bar + icon was tall)
-        slots = math.floor(N(sv.numDelayBarSlots, 10)), rows = math.floor(N(sv.numDelayBarRows, 1)), size = math.max(24, math.floor(w * 0.85 + 0.5)),
-        icons = sv.showSkillsInDelayBar ~= false, average = sv.showAverageDelay ~= false,
-        always = sv.showDelayBarOnlyInCombat == false, linger = N(sv.showDelayBarAfterCombat, 10), homes = sv.showDelayBarOnlyInHomes == true,
-        palette = M.WEAVE_PALETTES[sv.delayBarPalette or "greenred"] or M.WEAVE_PALETTES.greenred,
-        -- (its look -- the frame round the bar, the see-through box, the bar's opacity -- isn't taken: the strip gets
-        -- DebuffTracker's own; Yarden: "I don't like the border around the frame")
-        latency = sv.highLatencyMode == true, confirm = sv.confirmSkillCasts == true,
-        textMissed = sv.textLightAttackMissed, textVanished = sv.textLightAttackDisappeared,
-        textQueued = sv.textLightAttackQueued, textBashed = sv.textBashed,
-        -- its bar's top left; ours sits inside the window's padding (no header: 6 px each side)
-        left = N(sv.delayBarOffsetX, 300) - 6, top = N(sv.delayBarOffsetY, 400) - 6,
-    })
-    t.enabled = sv.showDelayBar ~= false
-    t.fromWeaveDelays = true
-    return t
-end
-
-function M.ImportWeaveDelays()
-    local sv = M.FindWeaveDelays()
-    if not sv then
-        return nil, L("WeaveDelays isn't loaded. Enable it in the add-ons list (just once, for the import), reload, and try again.")
-    end
-    local old = {}
-    for _, x in ipairs(DT.Profiles.ActiveTrackers()) do if x.fromWeaveDelays then old[#old + 1] = x.id end end
-    for _, oid in ipairs(old) do DT.Profiles.RemoveTracker(oid) end
-    local added = DT.Profiles.AddTrackers({ M.WeaveDelaysTracker(sv) })
-    return added, { replaced = #old }
-end
-
-function M.RemoveWeaveDelaysImport()
-    local old = {}
-    for _, t in ipairs(DT.Profiles.ActiveTrackers()) do if t.fromWeaveDelays then old[#old + 1] = t.id end end
-    for _, id in ipairs(old) do DT.Profiles.RemoveTracker(id) end
-    return #old
-end
+M.Mine = Mine

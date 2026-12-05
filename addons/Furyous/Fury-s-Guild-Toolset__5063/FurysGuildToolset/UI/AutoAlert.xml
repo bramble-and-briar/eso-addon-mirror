@@ -21,11 +21,11 @@
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close (Esc)")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Label name="$(parent)Title" font="ZoFontCallout2" color="FFA45C" horizontalAlignment="CENTER">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|36|soft-shadow-thick" color="FFA45C" horizontalAlignment="CENTER">
                     <Dimensions x="680" />
                     <Anchor point="TOP" offsetY="20" />
                 </Label>
-                <Label name="$(parent)Body" font="ZoFontWinH4" color="ECEAF8">
+                <Label name="$(parent)Body" font="$(ANTIQUE_FONT)|18|soft-shadow-thick" color="ECEAF8">
                     <Dimensions x="700" />
                     <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetY="14" />
                 </Label>

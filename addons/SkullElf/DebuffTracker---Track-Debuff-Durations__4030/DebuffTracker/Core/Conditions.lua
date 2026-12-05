@@ -48,13 +48,12 @@ local function Prop(prop, s, now, ctx)
     elseif prop == "onBar" then return ""        -- (tested by membership in Cond.Test)
     elseif prop == "isMe" then
         local tag = s.unitTag
-        return tag == "player" or (tag ~= nil and type(AreUnitsEqual) == "function" and AreUnitsEqual(tag, "player")) or false
+        return tag == "player" or (tag ~= nil and AreUnitsEqual(tag, "player")) or false
     elseif prop == "inRange" then
         -- the game's group support range (heals / buffs reach): BuffTheGroup dims members out of it
         local tag = s.unitTag
         if not tag then return true end
         if tag == "player" then return true end
-        if type(IsUnitInGroupSupportRange) ~= "function" then return true end
         return IsUnitInGroupSupportRange(tag) == true
     elseif prop == "value" then return s.value or 0
     elseif prop == "pct" then return s.pct or 0
@@ -87,14 +86,14 @@ local function Prop(prop, s, now, ctx)
     elseif prop == "offline" then
         if s.online ~= nil then return s.online == false end
         local tag = TagOf(s)
-        if not tag or tag:sub(1, 5) ~= "group" or type(IsUnitOnline) ~= "function" then return false end
+        if not tag or tag:sub(1, 5) ~= "group" then return false end
         return IsUnitOnline(tag) ~= true
     elseif prop == "resurrecting" then
         if s.member then return s.rez == "ressing" or s.rez == "pending" end
         local tag = TagOf(s)
         if not tag then return false end
-        return (type(IsUnitBeingResurrected) == "function" and IsUnitBeingResurrected(tag) == true)
-            or (type(DoesUnitHaveResurrectPending) == "function" and DoesUnitHaveResurrectPending(tag) == true)
+        return (IsUnitBeingResurrected(tag) == true)
+            or (DoesUnitHaveResurrectPending(tag) == true)
     elseif prop == "weaveDelay" then
         if not s.weave or s.weaveEmpty then return nil end
         if s.weaveLight ~= "ok" then return s.weaveSettled and 1000 or nil end
@@ -105,11 +104,11 @@ local function Prop(prop, s, now, ctx)
     elseif prop == "leader" then
         if s.leader ~= nil then return s.leader == true end
         local tag = TagOf(s)
-        return tag ~= nil and type(IsUnitGroupLeader) == "function" and IsUnitGroupLeader(tag) == true
+        return tag ~= nil and IsUnitGroupLeader(tag) == true
     elseif prop == "companion" then
         if s.companion ~= nil then return s.companion == true end
         local tag = TagOf(s)
-        return tag ~= nil and (tag == "companion" or (type(IsGroupCompanionUnitTag) == "function" and IsGroupCompanionUnitTag(tag) == true))
+        return tag ~= nil and (tag == "companion" or (IsGroupCompanionUnitTag(tag) == true))
     elseif prop == "distance" then return Cond.UnitDistance(s)
     elseif prop == "healthPct" then return Cond.UnitHealth(s)
     elseif prop == "tickProgress" then
@@ -139,20 +138,15 @@ end
 local ROLE_NAMES
 function Cond.UnitRole(s)
     local tag = TagOf(s)
-    if not tag or type(GetGroupMemberSelectedRole) ~= "function" then return "" end
-    if not ROLE_NAMES then
-        ROLE_NAMES = {}
-        if LFG_ROLE_TANK then ROLE_NAMES[LFG_ROLE_TANK] = "tank" end
-        if LFG_ROLE_HEAL then ROLE_NAMES[LFG_ROLE_HEAL] = "healer" end
-        if LFG_ROLE_DPS then ROLE_NAMES[LFG_ROLE_DPS] = "dps" end
-    end
+    if not tag then return "" end
+    ROLE_NAMES = ROLE_NAMES or { [LFG_ROLE_TANK] = "tank", [LFG_ROLE_HEAL] = "healer", [LFG_ROLE_DPS] = "dps" }
     return ROLE_NAMES[GetGroupMemberSelectedRole(tag)] or ""
 end
 
 -- metres between you and an ally (the game gives positions for allies only); nil when unknown
 function Cond.UnitDistance(s)
     local tag = TagOf(s)
-    if not tag or type(GetUnitRawWorldPosition) ~= "function" then return nil end
+    if not tag then return nil end
     local z1, x1, y1, w1 = GetUnitRawWorldPosition("player")
     local z2, x2, y2, w2 = GetUnitRawWorldPosition(tag)
     if not z2 or z1 ~= z2 or (x2 == 0 and y2 == 0 and w2 == 0) then return nil end
@@ -250,7 +244,7 @@ local function FireOnce(tracker, ruleIndex, rule, s, now)
     if not first then return end
     if rule.action == "sound" then
         local name = type(rule.arg) == "string" and rule.arg or ""
-        if SOUNDS and SOUNDS[name] then PlaySound(SOUNDS[name]) end
+        if SOUNDS[name] then PlaySound(SOUNDS[name]) end
     elseif rule.action == "alert" then
         local template = type(rule.arg) == "string" and rule.arg or "{name}"
         local text = U.SafeCall("alert text of " .. tracker.name, U.FormatTemplate, template, s, now, tracker.display.timeFormat)

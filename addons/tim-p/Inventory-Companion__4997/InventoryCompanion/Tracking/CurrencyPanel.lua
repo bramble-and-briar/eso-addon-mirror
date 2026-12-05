@@ -83,7 +83,7 @@ local function GetCurrencyLocationPreference(currencyType, location, create)
             WarnMalformedPreference(string.format("currencyPreferences[%s] must be a table", tostring(currencyType)))
         end
         if not create then return nil end
-        currencyPreference = {}
+        currencyPreference = { notifyChat = false, notifyHud = false }
         currencyPreferences[currencyType] = currencyPreference
     end
 
@@ -117,7 +117,7 @@ local function GetCapacityPreference(resourceKey, create)
             WarnMalformedPreference("capacityPreferences." .. resourceKey .. " must be a table")
         end
         if not create then return nil end
-        preference = {}
+        preference = { notifyChat = false, notifyHud = false }
         preferences[resourceKey] = preference
     end
     return preference
@@ -131,7 +131,7 @@ local function GetCurrencyPreference(currencyType, create)
             WarnMalformedPreference(string.format("currencyPreferences[%s] must be a table", tostring(currencyType)))
         end
         if not create then return nil end
-        preference = {}
+        preference = { notifyChat = false, notifyHud = false }
         currencyPreferences[currencyType] = preference
     end
     return preference
@@ -536,13 +536,11 @@ local function GetResourceSettingsRows(entries)
     return rows
 end
 
-local function SaveSettingsRowOrder(shownRows, allEntries)
-    local orderedCurrencyTypes = {}
+local function SaveSettingsRowOrder(shownRows)
     for index, row in ipairs(shownRows) do
         if row.kind == "currency" then
             local preference = GetCurrencyPreference(row.currencyType, true)
             preference.order = index
-            orderedCurrencyTypes[row.currencyType] = true
             for _, entry in ipairs(row.entries) do
                 local locationPreference = GetCurrencyLocationPreference(entry.currencyType, entry.location, false)
                 if locationPreference then locationPreference.order = nil end
@@ -550,20 +548,6 @@ local function SaveSettingsRowOrder(shownRows, allEntries)
         else
             local preference = GetCapacityPreference(row.entries[1].resourceKey, true)
             preference.order = index
-        end
-    end
-
-    for _, entry in ipairs(allEntries) do
-        if entry.kind == "currency" then
-            local preference = GetCurrencyPreference(entry.currencyType, false)
-            if preference and not orderedCurrencyTypes[entry.currencyType] then
-                preference.order = nil
-            end
-            local locationPreference = GetCurrencyLocationPreference(entry.currencyType, entry.location, false)
-            if locationPreference then locationPreference.order = nil end
-        elseif not entry.isVisible then
-            local preference = GetCapacityPreference(entry.resourceKey, false)
-            if preference then preference.order = nil end
         end
     end
 end
@@ -585,7 +569,7 @@ local function MoveResource(rowKey, direction)
     if not visibleEntries[targetIndex] then return false end
     visibleEntries[currentIndex], visibleEntries[targetIndex] = visibleEntries[targetIndex], visibleEntries[currentIndex]
 
-    SaveSettingsRowOrder(visibleEntries, entries)
+    SaveSettingsRowOrder(visibleEntries)
     return true
 end
 
@@ -642,7 +626,72 @@ local function SetSettingsRowVisibility(row, visible)
             end
         end
     end
-    SaveSettingsRowOrder(shownRows, entries)
+    SaveSettingsRowOrder(shownRows)
+end
+
+function this.GetCurrencyEditorRows()
+    EnsurePreferences()
+    local rows = GetResourceSettingsRows(GetResourceEntries())
+    for _, row in ipairs(rows) do
+        if row.kind == "capacity" then
+            row.show = row.isVisible and "yes" or "none"
+        elseif row.entries[1].location == CURRENCY_LOCATION_ACCOUNT then
+            row.show = row.isVisible and "account" or "none"
+        else
+            local character, bank = false, false
+            for _, entry in ipairs(row.entries) do
+                if entry.location == CURRENCY_LOCATION_CHARACTER then
+                    character = entry.isVisible
+                    row.hasCharacter = true
+                elseif entry.location == CURRENCY_LOCATION_BANK then
+                    bank = entry.isVisible
+                    row.hasBank = true
+                end
+            end
+            row.show = not row.isVisible and "none"
+                or character and bank and "both"
+                or character and "character"
+                or bank and "bank"
+                or "none"
+        end
+    end
+    return rows
+end
+
+function this.SetCurrencyEditorShow(row, show)
+    if row.kind == "capacity" then
+        assert(show == "yes" or show == "none", "Invalid capacity Show choice")
+        SetEntryPreference(row.entries[1], show == "yes")
+    else
+        local preference = GetCurrencyPreference(row.currencyType, true)
+        if row.entries[1].location == CURRENCY_LOCATION_ACCOUNT then
+            assert(show == "account" or show == "none", "Invalid account currency Show choice")
+            if show == "none" then preference.showCompact = false else preference.showCompact = nil end
+        elseif show == "none" then
+            preference.showCompact = false
+        else
+            assert(show == "character" or show == "bank" or show == "both",
+                "Invalid currency Show choice")
+            assert((show ~= "character" and show ~= "both") or row.hasCharacter,
+                "Currency is not available on the character")
+            assert((show ~= "bank" and show ~= "both") or row.hasBank,
+                "Currency is not available in the bank")
+            preference.showCompact = nil
+            for _, entry in ipairs(row.entries) do
+                SetEntryPreference(entry, entry.location == CURRENCY_LOCATION_CHARACTER
+                    and (show == "character" or show == "both")
+                    or entry.location == CURRENCY_LOCATION_BANK and (show == "bank" or show == "both"))
+            end
+        end
+    end
+    this.RefreshCurrencyPanel()
+    this.UpdateEventRegistry()
+end
+
+function this.SaveCurrencyEditorOrder(rows)
+    SaveSettingsRowOrder(rows)
+    this.RefreshCurrencyPanel()
+    this.UpdateEventRegistry()
 end
 
 local function ResetCurrencyPanelPreferences()
@@ -665,6 +714,7 @@ local function ResetCurrencyPanelPreferences()
 end
 
 function this.IsCurrencyResourceVisible(currencyType, location)
+    if this.GetPanelSettings("Currency").showCurrencyPanel == false then return false end
     EnsurePreferences()
     if not IsCurrencySettingsRowVisible(currencyType) then return false end
     local preference = GetCurrencyLocationPreference(currencyType, location, false)
@@ -672,13 +722,18 @@ function this.IsCurrencyResourceVisible(currencyType, location)
     return not (preference and preference.hidden == true)
 end
 
-function this.IsCurrencyNotificationEnabled(currencyType)
+function this.GetCurrencyNotificationDestinations(currencyType)
     EnsurePreferences()
     local preference = GetCurrencyPreference(currencyType, false)
-    if preference and preference.notify ~= nil and type(preference.notify) ~= "boolean" then
-        WarnMalformedPreference("currency notification flag for ID " .. tostring(currencyType) .. " must be boolean")
-    end
-    return preference ~= nil and preference.notify == true
+    if preference == nil then return false, false end
+    assert(type(preference.notifyChat) == "boolean" and type(preference.notifyHud) == "boolean",
+        "Currency notification destinations were not prepared")
+    return preference.notifyChat, preference.notifyHud
+end
+
+function this.IsCurrencyNotificationEnabled(currencyType)
+    local chat, hud = this.GetCurrencyNotificationDestinations(currencyType)
+    return chat or hud
 end
 
 function this.HasCurrencyNotifications()
@@ -690,39 +745,52 @@ function this.HasCurrencyNotifications()
     return false
 end
 
-function this.SetCurrencyNotificationEnabled(currencyType, enabled)
-    assert(type(enabled) == "boolean", "Currency notification state must be boolean")
+function this.SetCurrencyNotificationDestinations(currencyType, chat, hud)
+    assert(type(chat) == "boolean" and type(hud) == "boolean",
+        "Currency notification destinations must be boolean")
     EnsurePreferences()
     local preference = GetCurrencyPreference(currencyType, true)
-    preference.notify = enabled and true or nil
-    if enabled then
+    preference.notifyChat, preference.notifyHud = chat, hud
+    preference.notify = (chat or hud) and true or nil
+    if chat or hud then
         this.SeedCurrencyNotificationBaselines()
-    end
-    if next(preference) == nil then
-        this.GetPanelSettings("Currency").currencyPreferences[currencyType] = nil
     end
 end
 
-function this.IsCapacityNotificationEnabled(resourceKey)
+function this.SetCurrencyNotificationEnabled(currencyType, enabled)
+    assert(type(enabled) == "boolean", "Currency notification state must be boolean")
+    this.SetCurrencyNotificationDestinations(currencyType, enabled, enabled)
+end
+
+function this.GetCapacityNotificationDestinations(resourceKey)
     EnsurePreferences()
     local preference = GetCapacityPreference(resourceKey, false)
-    if preference and preference.notify ~= nil and type(preference.notify) ~= "boolean" then
-        WarnMalformedPreference("capacity notification flag for " .. resourceKey .. " must be boolean")
+    if preference == nil then return false, false end
+    assert(type(preference.notifyChat) == "boolean" and type(preference.notifyHud) == "boolean",
+        "Capacity notification destinations were not prepared")
+    return preference.notifyChat, preference.notifyHud
+end
+
+function this.IsCapacityNotificationEnabled(resourceKey)
+    local chat, hud = this.GetCapacityNotificationDestinations(resourceKey)
+    return chat or hud
+end
+
+function this.SetCapacityNotificationDestinations(resourceKey, chat, hud)
+    assert(type(chat) == "boolean" and type(hud) == "boolean",
+        "Capacity notification destinations must be boolean")
+    EnsurePreferences()
+    local preference = GetCapacityPreference(resourceKey, true)
+    preference.notifyChat, preference.notifyHud = chat, hud
+    preference.notify = (chat or hud) and true or nil
+    if chat or hud then
+        this.SeedCapacityNotificationBaselines()
     end
-    return preference ~= nil and preference.notify == true
 end
 
 function this.SetCapacityNotificationEnabled(resourceKey, enabled)
     assert(type(enabled) == "boolean", "Capacity notification state must be boolean")
-    EnsurePreferences()
-    local preference = GetCapacityPreference(resourceKey, true)
-    preference.notify = enabled and true or nil
-    if enabled then
-        this.SeedCapacityNotificationBaselines()
-    end
-    if next(preference) == nil then
-        this.GetPanelSettings("Currency").capacityPreferences[resourceKey] = nil
-    end
+    this.SetCapacityNotificationDestinations(resourceKey, enabled, enabled)
 end
 
 -- Last-known balances per currency/location. ESO reports login balances as changes from 0,
@@ -852,7 +920,15 @@ local function FormatCurrencyBalances(currencyType, balances, abbreviated, force
     return balanceText
 end
 
-local function ShowCurrencyNotification(currencyType, delta, balances, forcedLevel)
+local function SendBalanceWarning(chatText, hudText, chat, hud)
+    assert(type(chat) == "boolean" and type(hud) == "boolean",
+        "Balance notification destinations must be boolean")
+    if not chat and not hud then return false end
+    this.Utils.UserWarning(chat and chatText or nil, hud and hudText or nil, true)
+    return true
+end
+
+local function ShowCurrencyNotification(currencyType, delta, balances, forcedLevel, chat, hud)
     local currencyName = GetCurrencyName(currencyType, false, false)
     local header = this.FormatCurrencyChangeHeader(currencyType, delta > 0 and "gain" or "spend")
     local exactChange = tostring(math.abs(delta))
@@ -860,20 +936,21 @@ local function ShowCurrencyNotification(currencyType, delta, balances, forcedLev
     local exactBalances = FormatCurrencyBalances(currencyType, balances, false, forcedLevel)
     local abbreviatedBalances = FormatCurrencyBalances(currencyType, balances, true, forcedLevel)
     local direction = delta > 0 and "Gained" or "Spent"
-    this.Utils.UserWarning(
+    return SendBalanceWarning(
         string.format("%s %s %s %s. You now have %s", header, direction, exactChange, currencyName, exactBalances),
-        string.format("%s %s %s %s. You now have %s", header, direction, abbreviatedChange, currencyName, abbreviatedBalances)
+        string.format("%s %s %s %s. You now have %s", header, direction, abbreviatedChange, currencyName, abbreviatedBalances),
+        chat, hud
     )
 end
 
-local function ShowCurrencyTransfer(currencyType, reason, amount, balances)
+local function ShowCurrencyTransfer(currencyType, reason, amount, balances, chat, hud)
     local fromLocation = reason == CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL and "Bank" or "Backpack"
     local toLocation = reason == CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL and "Backpack" or "Bank"
     local currencyName = GetCurrencyName(currencyType, false, false)
     local header = this.FormatCurrencyChangeHeader(currencyType, "transfer")
     local exactBalances = FormatCurrencyBalances(currencyType, balances, false)
     local abbreviatedBalances = FormatCurrencyBalances(currencyType, balances, true)
-    this.Utils.UserWarning(
+    return SendBalanceWarning(
         string.format(
             "%s Transferred %s %s from %s to %s. You now have %s",
             header,
@@ -891,7 +968,8 @@ local function ShowCurrencyTransfer(currencyType, reason, amount, balances)
             fromLocation,
             toLocation,
             abbreviatedBalances
-        )
+        ),
+        chat, hud
     )
 end
 
@@ -922,13 +1000,12 @@ local function FlushCurrencyNotification(key)
     end
 
     local flushed = false
+    local chat, hud = this.GetCurrencyNotificationDestinations(currencyType)
     if totalDelta ~= 0 then
-        ShowCurrencyNotification(currencyType, totalDelta, pending.balances)
-        flushed = true
+        flushed = ShowCurrencyNotification(currencyType, totalDelta, pending.balances, nil, chat, hud) or flushed
     end
     if transferAmount > 0 then
-        ShowCurrencyTransfer(currencyType, transferReason, transferAmount, pending.balances)
-        flushed = true
+        flushed = ShowCurrencyTransfer(currencyType, transferReason, transferAmount, pending.balances, chat, hud) or flushed
     end
     return flushed
 end
@@ -961,6 +1038,15 @@ end
 local CAPACITY_KINDS = { "bag", "bank" }
 local capacityBaselines = {}
 local pendingCapacity = nil
+
+function this.ClearPendingCapacityNotifications()
+    if pendingCapacity then
+        if pendingCapacity.timer then
+            zo_removeCallLater(pendingCapacity.timer)
+        end
+        pendingCapacity = nil
+    end
+end
 
 local function GetCapacityUsage(kind)
     if kind == "bag" then
@@ -1008,22 +1094,23 @@ local function FormatChangeMarker(kind)
     return this.FormatBalanceIcon(CHANGE_MARKERS[kind])
 end
 
-local function ShowCapacityChange(delta, used, max, forcedLevel)
+local function ShowCapacityChange(kind, delta, used, max, forcedLevel, chat, hud)
     local marker = FormatChangeMarker(delta < 0 and "gain" or "spend")
-    local header = marker .. this.FormatBalanceIcon(CAPACITIES.bag.texture)
+    local header = marker .. this.FormatBalanceIcon(CAPACITIES[kind].texture)
+    local label = kind == "bag" and "Bag" or "Bank"
     local text
     if delta < 0 then
-        text = string.format("%s Freed up %d Bag Space. You now have %s", header, -delta,
-            this.FormatCapacityBalance("bag", used, max, forcedLevel))
+        text = string.format("%s Freed up %d %s Space. You now have %s", header, -delta, label,
+            this.FormatCapacityBalance(kind, used, max, forcedLevel))
     else
-        text = string.format("%s Used an additional %d Bag Space. You now have %s", header, delta,
-            this.FormatCapacityBalance("bag", used, max, forcedLevel))
+        text = string.format("%s Used an additional %d %s Space. You now have %s", header, delta, label,
+            this.FormatCapacityBalance(kind, used, max, forcedLevel))
     end
-    this.Utils.UserWarning(text, text)
+    return SendBalanceWarning(text, text, chat, hud)
 end
 
 -- "toBag" is true when items moved from the bank to the backpack.
-local function ShowCapacityTransfer(toBag, count, bagUsed, bagMax, bankUsed, bankMax, bagLevel, bankLevel)
+local function ShowCapacityTransfer(toBag, count, bagUsed, bagMax, bankUsed, bankMax, bagLevel, bankLevel, chat, hud)
     local text = string.format(
         "%s You just moved %d %s from your %s to your %s. You now have %s · %s",
         FormatChangeMarker("transfer"),
@@ -1034,7 +1121,7 @@ local function ShowCapacityTransfer(toBag, count, bagUsed, bagMax, bankUsed, ban
         FormatCapacityEntry("bag", bagUsed, bagMax, bagLevel),
         FormatCapacityEntry("bank", bankUsed, bankMax, bankLevel)
     )
-    this.Utils.UserWarning(text, text)
+    return SendBalanceWarning(text, text, chat, hud)
 end
 
 local function FlushCapacityNotification()
@@ -1061,15 +1148,23 @@ local function FlushCapacityNotification()
     local itemMove = bagItems * bankItems < 0 and math.min(math.abs(bagItems), math.abs(bankItems)) or 0
     if pending.hasBankTransfer and (itemMove > 0 or slotMove > 0) then
         local toBag = itemMove > 0 and bagItems > 0 or (itemMove == 0 and bagDelta > 0)
-        ShowCapacityTransfer(toBag, itemMove > 0 and itemMove or slotMove, bagUsed, pending.max.bag, bankUsed, pending.max.bank)
+        local bagChat, bagHud = this.GetCapacityNotificationDestinations("bag")
+        local bankChat, bankHud = this.GetCapacityNotificationDestinations("bank")
+        flushed = ShowCapacityTransfer(toBag, itemMove > 0 and itemMove or slotMove,
+            bagUsed, pending.max.bag, bankUsed, pending.max.bank, nil, nil,
+            bagChat or bankChat, bagHud or bankHud) or flushed
         if slotMove > 0 then
             bagDelta = bagDelta > 0 and bagDelta - slotMove or bagDelta + slotMove
         end
-        flushed = true
+        bankDelta = 0
     end
     if bagDelta ~= 0 then
-        ShowCapacityChange(bagDelta, bagUsed, pending.max.bag)
-        flushed = true
+        local chat, hud = this.GetCapacityNotificationDestinations("bag")
+        flushed = ShowCapacityChange("bag", bagDelta, bagUsed, pending.max.bag, nil, chat, hud) or flushed
+    end
+    if bankDelta ~= 0 and pending.hasBankTransfer then
+        local chat, hud = this.GetCapacityNotificationDestinations("bank")
+        flushed = ShowCapacityChange("bank", bankDelta, bankUsed, pending.max.bank, nil, chat, hud) or flushed
     end
     return flushed
 end
@@ -1100,11 +1195,16 @@ function this.NotifyCapacityChange(kind, used, max, now, isBankTransfer, itemDel
     if type(used) ~= "number" or type(max) ~= "number" then return false end
     local previous = capacityBaselines[kind]
     capacityBaselines[kind] = used
+    if this.IsItemTransferNotificationSuppressed() then
+        this.ClearPendingCapacityNotifications()
+        return false
+    end
     local hasItemMove = isBankTransfer == true and type(itemDelta) == "number" and itemDelta ~= 0
     if (now or GetGameTimeMilliseconds()) < suppressNotificationsUntil
         or previous == nil
         or (previous == used and not hasItemMove)
-        or not this.IsCapacityNotificationEnabled(kind) then
+        or (not this.IsCapacityNotificationEnabled(kind)
+            and not (isBankTransfer and this.HasCapacityNotifications())) then
         return false
     end
     QueueCapacityChange(kind, used - previous, used, max, isBankTransfer == true, itemDelta)
@@ -1142,12 +1242,7 @@ function this.BeginCurrencyNotificationSuppression(now)
         end
         pendingNotifications[key] = nil
     end
-    if pendingCapacity then
-        if pendingCapacity.timer then
-            zo_removeCallLater(pendingCapacity.timer)
-        end
-        pendingCapacity = nil
-    end
+    this.ClearPendingCapacityNotifications()
 end
 
 -- Returns true when the change was queued; the announcement is sent after the quiet period.
@@ -1224,12 +1319,12 @@ local function RunCurrencyNotificationDemo()
 
         if example.capacity then
             if example.capacity == "freed" then
-                ShowCapacityChange(-example.count, example.bag[1], example.bag[2], example.level)
+                ShowCapacityChange("bag", -example.count, example.bag[1], example.bag[2], example.level, true, true)
             elseif example.capacity == "used" then
-                ShowCapacityChange(example.count, example.bag[1], example.bag[2], example.level)
+                ShowCapacityChange("bag", example.count, example.bag[1], example.bag[2], example.level, true, true)
             else
                 ShowCapacityTransfer(example.capacity == "toBag", example.count,
-                    example.bag[1], example.bag[2], example.bank[1], example.bank[2], example.level, example.bankLevel)
+                    example.bag[1], example.bag[2], example.bank[1], example.bank[2], example.level, example.bankLevel, true, true)
             end
             d("[InventoryCompanion] Capacity formatting example: " .. example.label)
             zo_callLater(function()
@@ -1251,7 +1346,7 @@ local function RunCurrencyNotificationDemo()
                 else
                     balances[primaryLocation] = balances[primaryLocation] + delta
                 end
-                ShowCurrencyNotification(currencyType, delta, balances, example.level)
+                ShowCurrencyNotification(currencyType, delta, balances, example.level, true, true)
             else
                 local isWithdrawal = example.kind == "withdraw"
                 local reason = isWithdrawal
@@ -1260,7 +1355,7 @@ local function RunCurrencyNotificationDemo()
                 local delta = isWithdrawal and example.amount or -example.amount
                 balances[characterLocation] = balances[characterLocation] + delta
                 balances[bankLocation] = balances[bankLocation] - delta
-                ShowCurrencyTransfer(currencyType, reason, example.amount, balances)
+                ShowCurrencyTransfer(currencyType, reason, example.amount, balances, true, true)
             end
             d("[InventoryCompanion] Currency formatting example: " .. example.label)
         end
@@ -1277,7 +1372,7 @@ end
 
 function this.SimulateCurrencyNotificationDemo()
     if not this.IsCurrencyNotificationEnabled(CURT_MONEY) then
-        d("[InventoryCompanion] Enable Notify for gold in the Currency Summary settings before using the debug key.")
+        d("[InventoryCompanion] Enable Notify for gold in Manage Currencies before using the debug key.")
         return false
     end
 
@@ -1293,6 +1388,7 @@ function this.SimulateCurrencyNotificationDemo()
 end
 
 function this.IsCapacityResourceVisible(resourceKey)
+    if this.GetPanelSettings("Currency").showCurrencyPanel == false then return false end
     EnsurePreferences()
     local preference = GetCapacityPreference(resourceKey, false)
     return not (preference and preference.showCompact == false)
@@ -1304,19 +1400,26 @@ function this.GetCurrencyPanelResourceEntries()
 end
 
 function this.HasVisibleCurrencyResources()
-    return hasVisibleCurrencies
+    return this.GetPanelSettings("Currency").showCurrencyPanel ~= false and hasVisibleCurrencies
 end
 
 function this.HasCurrencyResourcesToTrack()
-    return hasCurrencyResourcesToTrack
+    return this.GetPanelSettings("Currency").showCurrencyPanel ~= false and hasCurrencyResourcesToTrack
 end
 
 function this.HasVisibleCapacityResources()
-    return hasVisibleCapacities
+    return this.GetPanelSettings("Currency").showCurrencyPanel ~= false and hasVisibleCapacities
 end
 
 function this.HasVisibleCappedCurrencyResources()
-    return hasVisibleCappedCurrencies
+    return this.GetPanelSettings("Currency").showCurrencyPanel ~= false and hasVisibleCappedCurrencies
+end
+
+function this.SetCurrencyPanelEnabled(enabled)
+    assert(type(enabled) == "boolean", "Currency panel visibility must be boolean")
+    this.GetPanelSettings("Currency").showCurrencyPanel = enabled
+    this.RefreshCurrencyPanel()
+    this.UpdateEventRegistry()
 end
 
 local function RefreshResourceSettingsList(control)
@@ -1625,10 +1728,15 @@ local function CreateResourceSettingsList(control, entries)
 end
 
 function this.GetCurrencyPanelSettingsControls()
-    local entries = this.GetCurrencyPanelResourceEntries()
-    local settingsRows = GetResourceSettingsRows(entries)
-    local listHeight = (RESOURCE_SETTINGS_ROW_HEIGHT + RESOURCE_SETTINGS_ROW_GAP) * (#settingsRows + 2) + RESOURCE_SETTINGS_ROW_GAP * 2
     local controls = {
+        {
+            type = "checkbox",
+            name = "Show Currency Summary Panel",
+            tooltip = "Show or hide the currency summary without changing its resources or notifications.",
+            getFunc = function() return this.GetPanelSettings("Currency").showCurrencyPanel ~= false end,
+            setFunc = this.SetCurrencyPanelEnabled,
+            default = true,
+        },
         {
             type = "checkbox",
             name = "Show Empty Currencies",
@@ -1657,28 +1765,6 @@ function this.GetCurrencyPanelSettingsControls()
                 this.GetPanelSettings("Currency").currencyGridColumns = value
                 this.RefreshCurrencyPanel()
             end,
-        },
-        {
-            type = "description",
-            text = "Choose which locations appear for each currency. Click a location label or checkbox to toggle it. Use Notify for alerts on currency changes, +/− to show or hide a row (hover for details), and arrows to reorder shown resources. A shown currency with no selected locations remains in the list in red but contributes no HUD value. Notifications work even when the currency is not shown in this panel.",
-        },
-        {
-            type = "button",
-            name = "Reset Panel",
-            tooltip = "Show only gold, backpack space, and bank space. Reset ordering and columns to three; keep panel positions and standalone bars.",
-            warning = "This resets compact-grid visibility, ordering and columns to defaults.",
-            isDangerous = true,
-            func = ResetCurrencyPanelPreferences,
-        },
-        {
-            type = "custom",
-            reference = "InventoryCompanion_ResourceSettingsList",
-            minHeight = listHeight,
-            maxHeight = listHeight,
-            createFunc = function(control)
-                CreateResourceSettingsList(control, entries)
-            end,
-            refreshFunc = RefreshResourceSettingsList,
         },
     }
 
@@ -1735,7 +1821,7 @@ function this.RefreshCurrencyPanel()
     hasVisibleCappedCurrencies = false
     for _, entry in ipairs(resourceEntries) do
         if entry.kind == "currency"
-            and entry.isVisible
+            and (entry.location == CURRENCY_LOCATION_ACCOUNT or entry.isVisible)
             and IsCurrencySettingsRowVisible(entry.currencyType) then
             hasCurrencyResourcesToTrack = true
             break

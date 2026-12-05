@@ -596,9 +596,8 @@ function HUD.FlattenAll()
             FrameFor(c, IconInset(c, b) * size)
         end
     end
-    local q = QuickslotCtrl()
-    Flatten(q)
-    if NWUI.sv.hud.moveActionBar then FrameFor(q) end
+    -- el botón del objeto activo ya no se ve (la selección está en la fila)
+    Flatten(QuickslotCtrl())
 end
 
 -- =====================================================================
@@ -1185,7 +1184,8 @@ function HUD.LayoutAbilities()
 end
 
 -- =====================================================================
--- Consumibles: 4 recuadros, el activo arriba al centro y la tecla debajo
+-- Consumibles: 4 recuadros; el activo con borde dorado grueso, su
+-- enfriamiento y la tecla debajo de él (sin icono grande encima)
 -- =====================================================================
 function NWUI.SelectQuickslot(i)
     NWUI.Call("SetCurrentQuickslot", QSlot(i))
@@ -1194,11 +1194,27 @@ end
 local function CreateQS(parent, i)
     local c = WM:CreateControl("NWUIC_QS" .. i, parent, CT_CONTROL)
     c.border, c.bg = NWUI.FlatBox(c, C.slotEmpty, ICON_BORDER, 2)
+    -- línea negra fina por fuera del borde dorado (solo en el seleccionado)
+    c.outline = {}
+    for k = 1, 4 do c.outline[k] = NWUI.Tex(c, C.black, 0) end
+    local o = c.outline
+    o[1]:SetAnchor(BOTTOMLEFT, c, TOPLEFT, -1, 0);    o[1]:SetAnchor(BOTTOMRIGHT, c, TOPRIGHT, 1, 0);    o[1]:SetHeight(1)
+    o[2]:SetAnchor(TOPLEFT, c, BOTTOMLEFT, -1, 0);    o[2]:SetAnchor(TOPRIGHT, c, BOTTOMRIGHT, 1, 0);    o[2]:SetHeight(1)
+    o[3]:SetAnchor(TOPRIGHT, c, TOPLEFT, 0, 0);       o[3]:SetAnchor(BOTTOMRIGHT, c, BOTTOMLEFT, 0, 0);  o[3]:SetWidth(1)
+    o[4]:SetAnchor(TOPLEFT, c, TOPRIGHT, 0, 0);       o[4]:SetAnchor(BOTTOMLEFT, c, BOTTOMRIGHT, 0, 0);  o[4]:SetWidth(1)
     c.icon = NWUI.Tex(c, nil, 3)
     c.icon:SetAnchor(TOPLEFT, c, TOPLEFT, 3, 3)
     c.icon:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -3, -3)
     c.count = NWUI.Label(c, F.count, C.text, "")
     c.count:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -3, 0)
+    -- enfriamiento del objeto (antes lo mostraba el icono grande de arriba)
+    c.cd = WM:CreateControl("NWUIC_QS" .. i .. "CD", c, CT_COOLDOWN)
+    c.cd:SetFillColor(0, 0, 0, 0.78)
+    c.cd:SetDrawLevel(4)
+    c.cd:SetAnchor(TOPLEFT, c, TOPLEFT, 3, 3)
+    c.cd:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -3, -3)
+    c.cd:SetHidden(true)
+    c.count:SetDrawLevel(5)
     c.index = i
     c:SetMouseEnabled(true)
     c:SetHandler("OnMouseUp", function(self, button, upInside)
@@ -1225,9 +1241,33 @@ local function CreateQS(parent, i)
     return c
 end
 
+-- Enfriamiento en el recuadro seleccionado (pociones, etc.)
+local cdToken = 0
+function HUD.UpdateQSCooldown()
+    if not HUD.qsSlots then return end
+    local current = GetCurrentQuickslot()
+    for i, c in ipairs(HUD.qsSlots) do
+        local show = false
+        if QSlot(i) == current and not c:IsHidden() then
+            local remain, duration = GetSlotCooldownInfo(current, QS_CAT)
+            if duration and duration > 0 and remain and remain > 0 then
+                c.cd:StartCooldown(remain, duration, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
+                show = true
+                cdToken = cdToken + 1
+                local token = cdToken
+                zo_callLater(function()
+                    if token == cdToken then c.cd:SetHidden(true) end
+                end, remain + 30)
+            end
+        end
+        if not show then c.cd:SetHidden(true) else c.cd:SetHidden(false) end
+    end
+end
+
 function HUD.UpdateConsumables()
     if not HUD.qsSlots then return end
     local current = GetCurrentQuickslot()
+    local sel
     for i, c in ipairs(HUD.qsSlots) do
         local slot = QSlot(i)
         local tex = GetSlotTexture(slot, QS_CAT)
@@ -1247,8 +1287,25 @@ function HUD.UpdateConsumables()
             c.icon:SetHidden(true)
             c.count:SetText("")
         end
-        NWUI.SetColor(c.border, (current == slot) and C.gold or ICON_BORDER)
+        local on = current == slot and not c:IsHidden()
+        NWUI.SetColor(c.border, on and C.gold or ICON_BORDER)
+        local b = on and 3 or 2
+        c.bg:ClearAnchors()
+        c.bg:SetAnchor(TOPLEFT, c, TOPLEFT, b, b)
+        c.bg:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -b, -b)
+        for _, e in ipairs(c.outline) do e:SetHidden(not on) end
+        if on then sel = c end
     end
+    -- la tecla va debajo del seleccionado (o centrada si no hay ninguno)
+    if HUD.qsKey then
+        HUD.qsKey:ClearAnchors()
+        if sel then
+            HUD.qsKey:SetAnchor(TOP, sel, BOTTOM, 0, 4)
+        else
+            HUD.qsKey:SetAnchor(TOP, HUD.qsRow, BOTTOM, 0, 4)
+        end
+    end
+    HUD.UpdateQSCooldown()
     -- Respaldo del recuadro del objeto activo (si no se encontró el botón nativo)
     if HUD.qsCurrent and not HUD.qsCurrent:IsHidden() then
         local tex = GetSlotTexture(current, QS_CAT)
@@ -1354,27 +1411,32 @@ function HUD.LayoutConsumables()
     local useNative = q and s.moveActionBar
     local comp = CompanionCtrl()
     local withComp = useNative and comp and CompanionActive()
+    HUD.qsCurrent:SetHidden(true)
     if useNative then
+        -- El botón del objeto activo del juego sigue ahí (la tecla funciona
+        -- igual: la gestiona el juego), pero invisible y sin ratón: el
+        -- objeto activo se ve en la fila con el borde dorado.
         q:SetScale(cur / Base())
         q:ClearAnchors()
+        q:SetAnchor(BOTTOM, row, TOP, 0, -6)
+        q:SetAlpha(0)
+        local qb = q:GetNamedChild("Button")
+        if qb then qb:SetMouseEnabled(false) end
+        HUD.qHidden = true
+        if frames[q] then frames[q]:SetHidden(true) end
         if withComp then
-            -- objeto activo a la izquierda y compañero a la derecha, centrados
-            q:SetAnchor(BOTTOMRIGHT, row, TOP, -5, -6)
+            -- definitiva del compañero: centrada encima de la fila
             comp:SetScale(cur / Base(true))
             comp:ClearAnchors()
-            comp:SetAnchor(BOTTOMLEFT, row, TOP, 5, -6)
+            comp:SetAnchor(BOTTOM, row, TOP, 0, -6)
             Flatten(comp)
-        else
-            q:SetAnchor(BOTTOM, row, TOP, 0, -6)
         end
-        Flatten(q)
-        FrameFor(q)
-        HUD.qsCurrent:SetHidden(true)
-    else
-        HUD.qsCurrent:SetHidden(false)
-        HUD.qsCurrent:SetDimensions(cur, cur)
-        HUD.qsCurrent:ClearAnchors()
-        HUD.qsCurrent:SetAnchor(BOTTOM, row, TOP, 0, -6)
+    elseif q and HUD.qHidden then
+        -- barra del juego en su sitio: se le devuelve su botón
+        q:SetAlpha(1)
+        local qb = q:GetNamedChild("Button")
+        if qb then qb:SetMouseEnabled(true) end
+        HUD.qHidden = false
     end
     if comp then
         HideKeyLabels(comp)
@@ -1384,8 +1446,6 @@ function HUD.LayoutConsumables()
     end
     HUD.qsKey.label:SetText(QuickslotKeyText(useNative and q or nil))
     HUD.qsKey:SetWidth(math.max(20, HUD.qsKey.label:GetTextWidth() + 10))
-    HUD.qsKey:ClearAnchors()
-    HUD.qsKey:SetAnchor(TOP, row, BOTTOM, 0, 4)
     HUD.UpdateConsumables()
 end
 
@@ -1685,6 +1745,7 @@ function HUD.Init()
 
     local function QS() NWUI.Throttle("NWUIC_HUD_QS", 100, HUD.UpdateConsumables) end
     NWUI.On("NWUIC_QS_Active", "EVENT_ACTIVE_QUICKSLOT_CHANGED", QS)
+    NWUI.On("NWUIC_QS_CD", "EVENT_ACTION_UPDATE_COOLDOWNS", HUD.UpdateQSCooldown)
     NWUI.On("NWUIC_QS_Slot", "EVENT_ACTION_SLOT_UPDATED", QS)
     NWUI.On("NWUIC_QS_Inv", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", QS, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 

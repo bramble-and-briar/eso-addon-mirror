@@ -13,7 +13,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYCT_TIMERS", "Open/close research timers")
 -- example a 4:3 monitor, it shrinks to fit so the close button stays on the screen.
 local function Windows()
     return { { FurysCharacterTracker_Window, 1420, 784 }, { FurysCharacterTracker_Timers, 1000, 620 }, { FurysCharacterTracker_Details, 1000, 720 },
-             { FurysCharacterTracker_Brag, 960, 726 }, { FurysCharacterTracker_Text, 820, 520 } }
+             { FurysCharacterTracker_Brag, 960, 758 }, { FurysCharacterTracker_Text, 820, 520 } }
 end
 CT.Windows = Windows
 
@@ -146,8 +146,16 @@ local function OnAddOnLoaded(_, addonName)
     T.Window(FurysCharacterTracker_Window, { bg = "BG" })
     T.Window(FurysCharacterTracker_Timers, { bg = "BG" })
     T.Window(FurysCharacterTracker_Text, { bg = "BG" })
+    T.SkinAll(FurysCharacterTracker_Text)   -- 1.9.10: its text box in the Fury Night look
     T.Window(FurysCharacterTracker_Details, { bg = "BG", bar = 66 })
     T.Window(FurysCharacterTracker_Brag, { bg = "BG", bar = 92, center = true, font = "$(ANTIQUE_FONT)|36|soft-shadow-thick" })
+    -- 1.9.20 (Albert: the board showed through the card in his screenshot): the brag card is made
+    -- for screenshots, so its middle is solid. The edges still fade like every Fury window.
+    -- Its whole card also draws above the board: a window's text draws over another window's
+    -- background on the same tier, which is how the board's rows showed through.
+    local pr, pg, pb = T.PANEL:UnpackRGB()
+    FurysCharacterTracker_BragBG:SetCenterColor(pr, pg, pb, 1)
+    FurysCharacterTracker_Brag:SetDrawTier(DT_HIGH)
     -- 1.5.6: every close button says what it does, the same words in every Fury addon.
     for _, win in ipairs({ FurysCharacterTracker_Window, FurysCharacterTracker_Timers,
                            FurysCharacterTracker_Text, FurysCharacterTracker_Details, FurysCharacterTracker_Brag }) do

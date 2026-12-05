@@ -580,7 +580,7 @@ local function createWindow()
     background:SetAnchorFill()
     background:SetCenterColor(0.035, 0.045, 0.055, 0.97)
     background:SetEdgeColor(0.25, 0.3, 0.32, 1)
-    local title = createLabel(window, "FurnishingPlanHunterTitle", "Furnishing Plan Hunter v0.8.1-alpha", "ZoFontWinH2")
+    local title = createLabel(window, "FurnishingPlanHunterTitle", "Furnishing Plan Hunter v0.8.2-alpha", "ZoFontWinH2")
     title:SetAnchor(TOPLEFT, window, TOPLEFT, 20, 14)
     title:SetDimensions(700, 30)
     local closeButton = createButton(window, "FurnishingPlanHunterClose", "X", 30, 30, function() window:SetHidden(true) end)
@@ -639,7 +639,7 @@ local function registerSettings()
         name = "Furnishing Plan Hunter",
         displayName = "Furnishing Plan Hunter",
         author = "Punk",
-        version = "0.8.1-alpha",
+        version = "0.8.2-alpha",
         registerForRefresh = true,
         registerForDefaults = true,
     })

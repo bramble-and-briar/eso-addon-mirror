@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "1.8.5"
+FIL.version = "1.8.18"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -460,10 +460,14 @@ end
 -- events only note what changed, and it is read when it is needed (see FlushPending).
 local firstActivation = true
 
+local WARM_DELAY_MS = 20000   -- 1.8.18: after the login reading (ReadInParts)
+
 local function OnPlayerActivated()
     if firstActivation then
         firstActivation = false
         ReadInParts()
+        -- 1.8.18: the Summary's rows are made ahead, a few per frame, once the login reading is done.
+        zo_callLater(FIL.WarmSummary, WARM_DELAY_MS)
         -- 1.6.2: one line on a new install, like every Fury addon.
         if FIL.newInstall then
             FIL.Theme.Welcome(SV, "welcomeShown", "Welcome! Type /ledger for the summary of everything you own; its Start here button explains it in one page. Everything starts turned off.")
@@ -690,24 +694,41 @@ local function BuildCopyLines(rows)
     return lines
 end
 
+-- 1.8.9 (Albert picked this for every Fury export): the game's text box does not draw a tab at
+-- all, so tab-separated columns ran together on screen. The box you see now shows " | " where
+-- the tabs are, and the text with the real tabs sits in a second, unseen text box. Select All
+-- selects that one for Ctrl+C, so Excel still splits the paste into columns; the text you see
+-- turns violet while it holds the selection. With the Comma separator both texts are the same.
+local SEP_SHOWN = " | "
+local function ShownLine(line)
+    return (line:gsub("\t", SEP_SHOWN))
+end
+
+-- Returns the pages as shown and the same pages as copied.
 local function Paginate(lines)
-    local pages, cur, len = {}, {}, 0
+    local pages, copies, cur, copy, len = {}, {}, {}, {}, 0
     for _, line in ipairs(lines) do
-        if len + #line + 1 > PAGE_CHARS and #cur > 0 then
+        local shown = ShownLine(line)
+        if len + #shown + 1 > PAGE_CHARS and #cur > 0 then
             pages[#pages + 1] = table.concat(cur, "\n")
-            cur, len = {}, 0
+            copies[#copies + 1] = table.concat(copy, "\n")
+            cur, copy, len = {}, {}, 0
         end
-        cur[#cur + 1] = line
-        len = len + #line + 1
+        cur[#cur + 1] = shown
+        copy[#copy + 1] = line
+        len = len + #shown + 1
     end
-    if #cur > 0 then pages[#pages + 1] = table.concat(cur, "\n") end
-    return pages
+    if #cur > 0 then
+        pages[#pages + 1] = table.concat(cur, "\n")
+        copies[#copies + 1] = table.concat(copy, "\n")
+    end
+    return pages, copies
 end
 
 ------------------------------------------------------------------------------
 -- Copy window
 ------------------------------------------------------------------------------
-local pages, pageIndex, rowCount = {}, 1, 0
+local pages, copyPages, pageIndex, rowCount = {}, {}, 1, 0
 local allRows = {}                 -- every row, before the two pickers narrow it
 local copyFrom, copyType = nil, nil   -- chosen picker entries (nil = everything / all types)
 local ALL_FROM, ALL_TYPES = "Everything on this PC", "All item types"
@@ -754,10 +775,10 @@ local function ApplyCopyFilter()
         rows = out
     end
     rowCount = #rows
-    pages = Paginate(BuildCopyLines(rows))
+    pages, copyPages = Paginate(BuildCopyLines(rows))
     pageIndex = 1
     local win = FurysInventoryLedgerWindow
-    local sepName = (SV.settings.sep == "comma") and "comma-separated" or "tab-separated"
+    local sepName = (SV.settings.sep == "comma") and "comma-separated" or "copied with tabs (the | marks are only on screen)"
     win:GetNamedChild("Info"):SetText(zo_strformat(
         (#pages > 1) and "<<1>> rows on <<3>> pages, <<2>>. On each page: Select All, Ctrl+C, paste into Excel under the last page."
             or "<<1>> rows, <<2>>. Click Select All, press Ctrl+C, then paste into Excel.",
@@ -816,6 +837,7 @@ function FIL.OpenWindow()
     FillFromCombo()
     FillTypeCombo()
     ApplyCopyFilter()
+    if FIL.copyResize then FIL.copyResize:Fit() end   -- 1.8.14: saved size, inside the screen
     SCENE_MANAGER:Show(FIL.COPY_SCENE)
 end
 
@@ -830,8 +852,33 @@ end
 function FIL.PrevPage() if pageIndex > 1 then pageIndex = pageIndex - 1; ShowPage() end end
 function FIL.NextPage() if pageIndex < #pages then pageIndex = pageIndex + 1; ShowPage() end end
 
+local copyBox
+local function CopyBox(shown)
+    if copyBox then return copyBox end
+    local T = FIL.Theme
+    copyBox = WINDOW_MANAGER:CreateControl("FurysInventoryLedgerWindowCopyBox", FurysInventoryLedgerWindow, CT_EDITBOX)
+    copyBox:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    copyBox:SetDimensions(1, 1)
+    copyBox:SetAlpha(0)
+    copyBox:SetAnchor(TOPLEFT, FurysInventoryLedgerWindow, TOPLEFT, 0, 0)
+    copyBox:SetMultiLine(true)
+    copyBox:SetNewLineEnabled(true)
+    copyBox:SetMaxInputChars(32000)
+    copyBox:SetHandler("OnFocusGained", function() T.Paint(shown, T.VIOLET) end)
+    copyBox:SetHandler("OnFocusLost", function() T.Paint(shown, T.TEXT) end)
+    copyBox:SetHandler("OnEscape", function(self) self:LoseFocus() end)
+    return copyBox
+end
+
 function FIL.SelectAll()
     local edit = FurysInventoryLedgerWindow:GetNamedChild("EditBg"):GetNamedChild("Edit")
+    local copy = copyPages[pageIndex]
+    -- The text with the real tabs is selected when it differs from what the box shows.
+    if copy and copy ~= pages[pageIndex] then
+        local shown = edit
+        edit = CopyBox(shown)
+        edit:SetText(copy)
+    end
     edit:TakeFocus()
     edit:SelectAll()
 end
@@ -858,24 +905,10 @@ function FIL.SetAutoExport(value)
     if value then dirty = true; exportDirty = true end
 end
 
--- 1.8.5: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
--- closed at first), the same look as every Fury addon. Each header starts a box that holds the
--- controls under it, up to the next header. What comes before the first header stays open.
--- Only where the controls sit changes: the saved settings stay the same.
+-- Every feature sits in its own box that opens and closes. 1.8.7: done by the shared file
+-- (Theme.lua, T.Boxes), which also sorts the boxes A to Z.
 local function Boxes(options)
-    local boxed, box = {}, nil
-    for _, option in ipairs(options) do
-        if option.type == "header" and not option.sub then
-            box = { type = "submenu", name = option.name, controls = {},
-                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
-            boxed[#boxed + 1] = box
-        elseif box then
-            box.controls[#box.controls + 1] = option
-        else
-            boxed[#boxed + 1] = option
-        end
-    end
-    return boxed
+    return FIL.Theme.Boxes(options)
 end
 
 local function BuildSettings()
@@ -902,7 +935,7 @@ local function BuildSettings()
 
         { type = "header", name = "Copy window", tip = "The whole list as text to paste into Excel." },
         { type = "dropdown", name = "Separator",
-          tooltip = "How columns are separated in the in-game copy window. Tab pastes straight into Excel columns; comma makes CSV.",
+          tooltip = "How columns are separated in the text you copy from the in-game copy window. Tab pastes straight into Excel columns (on screen the tabs are shown as | marks, which are not copied); comma makes CSV.",
           choices = { "Tab", "Comma" }, choicesValues = { "tab", "comma" },
           getFunc = function() return SV.settings.sep end,
           setFunc = function(value) SV.settings.sep = value end },
@@ -914,7 +947,7 @@ local function BuildSettings()
         { type = "checkbox", name = "Show what I own on item tooltips",
           tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read. Starts turned off.",
           getFunc = function() return SV.settings.tooltip end,
-          setFunc = function(value) SV.settings.tooltip = value end },
+          setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
 
         { type = "header", name = "Scanning", tip = "Reading this character and your storage again." },
         { type = "button", name = "Rescan now",
@@ -947,6 +980,7 @@ local function BuildSettings()
     options = Boxes(options)   -- 1.8.5: each feature in its own box
     FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysInventoryLedgerSettings", options)
+    FIL.Theme.StylePanel(settingsPanel)   -- 1.8.7: glyph and Prose Antique title
 end
 
 -- The gear on the copy window, /ledger settings and /ledgersettings all land here.
@@ -962,7 +996,7 @@ local function ListCharacters()
     Msg("Scanned characters for <<1>>:", GetDisplayName())
     for id, ch in pairs(acct.chars) do
         seen[id] = true
-        Msg("  <<1>> - <<2>>", ch.name, FormatTime(ch.updated))
+        Msg("  <<1>> - <<2>>", ch.name, FIL.ShowTime(ch.updated))
     end
     local missing = {}
     for i = 1, GetNumCharacters() do
@@ -1079,6 +1113,12 @@ FIL.HouseBankBags = HouseBankBags
 FIL.CollectibleLabel = CollectibleLabel
 FIL.LinkInfo      = LinkInfo
 FIL.FormatTime    = FormatTime
+-- 1.8.7: a time as it is shown on screen and in chat, "Dec 2 3:05 PM" (or 15:05 with the 24-hour
+-- clock picked in Fury's Command Center). The copy window and the Excel file keep FormatTime.
+function FIL.ShowTime(ts)
+    if not ts then return "" end
+    return FIL.Theme.DateTime(ts)
+end
 FIL.FlushPending  = FlushPending
 FIL.HasPending    = HasPending
 FIL.Msg           = Msg
@@ -1086,6 +1126,7 @@ function FIL.GetAccount() return acct end
 function FIL.GetAllAccounts() return SV.accounts end
 function FIL.TooltipWanted() return SV.settings.tooltip end
 function FIL.GetSettings() return SV.settings end
+function FIL.GetSV() return SV end
 
 ------------------------------------------------------------------------------
 -- Init
@@ -1155,6 +1196,27 @@ local function OnLoaded(_, addonName)
     FIL.CreateScene(FIL.SUMMARY_SCENE, FurysInventoryLedgerSummary)
     FIL.Theme.Window(FurysInventoryLedgerWindow)
     FIL.Theme.Window(FurysInventoryLedgerSummary)
+    -- 1.8.7: Fury Night buttons and text boxes in both windows.
+    FIL.Theme.SkinAll(FurysInventoryLedgerWindow)
+    FIL.Theme.SkinAll(FurysInventoryLedgerSummary)
+    -- 1.8.14 (Albert, as in the Guild Toolset): both windows resize by dragging any edge or
+    -- corner. Never smaller than before, never bigger than the screen; the sizes are remembered.
+    FIL.copyResize = FIL.Theme.Resizable(FurysInventoryLedgerWindow, {
+        minW = 900, minH = 620,
+        get = function() return SV.copySize end,
+        save = function(w, h) SV.copySize = { w = w, h = h } end,
+        onSize = function() FurysInventoryLedgerWindowInfo:SetWidth(FurysInventoryLedgerWindow:GetWidth() - 40) end,
+    })
+    FIL.summaryResize = FIL.Theme.Resizable(FurysInventoryLedgerSummary, {
+        minW = 980, minH = 760,
+        get = function() return SV.summarySize end,
+        save = function(w, h) SV.summarySize = { w = w, h = h } end,
+        onSize = function()
+            if SCENE_MANAGER:IsShowing(FIL.SUMMARY_SCENE) then FIL.RefreshSummary() end
+        end,
+    })
+    FIL.copyResize:Fit()
+    FIL.summaryResize:Fit()
     -- The version sits beside each window title, so a build can be told apart at a glance.
     -- 1.6.2: the same header as every Fury addon (Theme.lua): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.

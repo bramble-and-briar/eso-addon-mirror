@@ -94,7 +94,15 @@ function CMA:CreateSettingsMenu()
                     setFunc = function(v) self.db.showVendorAlerts = v end,
                     disabled = function() return (not self.db.enableAddon) or (not self.db.autoSellJunk) end
                 },
-                                {
+                {
+                    type = "checkbox",
+                    name = "Prevent selling Gold Items",
+                    tooltip = "Safety mechanism to never vendor gold items (exception scribing scripts set to be vendored).",
+                    getFunc = function() return self.db.neverVendorGold end,
+                    setFunc = function(v) self.db.neverVendorGold = v end,
+                    disabled = function() return (not self.db.enableAddon) or (not self.db.autoSellJunk) end
+                },
+                {
                     type = "editbox",
                     name = "Delay before start (Milliseconds)",
                     tooltip = "To not conflict with other addons doing banking processes the start of the operations can be delayed by the given amount of milliseconds (seconds * 1000).",

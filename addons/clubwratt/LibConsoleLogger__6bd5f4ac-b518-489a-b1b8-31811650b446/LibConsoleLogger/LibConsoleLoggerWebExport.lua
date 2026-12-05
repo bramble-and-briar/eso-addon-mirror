@@ -6,6 +6,7 @@ LibConsoleLogger.WebExport = LibConsoleLogger.WebExport or {}
 local WebExport = LibConsoleLogger.WebExport
 
 local Utils = LibConsoleLogger.Utils
+local Deflate = LibConsoleLogger.Deflate
 
 local MAX_URL_LEN = 8191
 local MAX_CAPTURE_BYTES = 1024 * 1024
@@ -107,6 +108,15 @@ end
 ---@return number
 function WebExport.GetMaxUrlLength()
     return MAX_URL_LEN
+end
+
+---Whether an export packs its chunks (DEFLATE). On unless switched off (LibConsoleLogger:SetCompress).
+---@return boolean
+function WebExport.IsCompressing()
+    if EnsureSavedVars() and LibConsoleLogger.savedVars ~= nil then
+        return LibConsoleLogger.savedVars.compress ~= false
+    end
+    return LibConsoleLogger._pendingCompress ~= false
 end
 
 ---@param cfg table|nil
@@ -469,12 +479,19 @@ local MAX_KEPT_EXPORTS = 5
 local MAX_KEPT_EXPORT_BYTES = 512 * 1024
 -- Room left in every chunk for the line it is sent under (ChunkHeader).
 local CHUNK_HEADER_RESERVE = 100
+-- Room left in the URL of a packed chunk for what says which chunk it is: "&h=<export>.<chunk>.<chunks>.a".
+local PACKED_HEADER_RESERVE = 32
+-- Packing runs inside the call that starts the export, so it is bounded: past this much text, or this long,
+-- the rest of the export goes out as it is. (A full buffer is 1 MB; an export is as a rule a fifth of that.)
+local PACK_INPUT_BUDGET_BYTES = 400 * 1024
+local PACK_TIME_BUDGET_MS = 300
 
 ---@class LibConsoleLoggerExportRecord One export, as saved
 ---@field id number Counts up for the life of the saved variables
 ---@field at string Wall clock when it started
 ---@field scope string The scope it carried; "" for all scopes
----@field chunks string[][] The text of each chunk, without the line it is sent under, in pieces short enough to be saved
+---@field chunks string[][] The text of each chunk, without the line it is sent under, in pieces short enough to be saved; for a packed chunk, its base64 as it goes into the URL
+---@field packed boolean[]|nil Which chunks are packed (DEFLATE); nil when none is
 ---@field opens number[] Times the browser opened for each chunk
 ---@field bytes number
 
@@ -491,9 +508,15 @@ local function IsExportRecord(record)
     if #record.chunks == 0 or type(record.opens) ~= "table" then
         return false
     end
+    if record.packed ~= nil and type(record.packed) ~= "table" then
+        return false
+    end
     for i = 1, #record.chunks do
         local pieces = record.chunks[i]
         if type(pieces) ~= "table" or #pieces == 0 or type(record.opens[i]) ~= "number" then
+            return false
+        end
+        if record.packed ~= nil and type(record.packed[i]) ~= "boolean" then
             return false
         end
         for p = 1, #pieces do
@@ -570,10 +593,19 @@ function WebExport._AdoptSavedExports(keep)
     memoryStore = { seq = 0, list = {} }
 end
 
+---Whether a kept chunk is packed.
+---@param record LibConsoleLoggerExportRecord
+---@param index number
+---@return boolean
+local function IsPacked(record, index)
+    return record.packed ~= nil and record.packed[index] == true
+end
+
 ---@param chunks string[]
 ---@param scope string|nil
+---@param packed boolean[]|nil Which of the chunks are packed, when any is
 ---@return LibConsoleLoggerExportRecord
-local function KeepExport(chunks, scope)
+local function KeepExport(chunks, scope, packed)
     local store = ExportStore()
     store.seq = store.seq + 1
     -- A chunk is some 6 KB of text and the saved variables hold no string of 2000 bytes: it is kept in pieces.
@@ -590,6 +622,7 @@ local function KeepExport(chunks, scope)
         chunks = kept,
         opens = opens,
         bytes = bytes,
+        packed = packed,
     }
     store.list[#store.list + 1] = record
     TrimExports(store.list)
@@ -630,7 +663,9 @@ end
 ---@param again boolean
 ---@return string
 local function ChunkHeader(record, index, again)
-    local continues = index > 1 and string.sub(ChunkText(record, index - 1), -1) ~= "\n"
+    -- A packed chunk holds whole lines, so only text sent as it is can stop inside one.
+    local continues = index > 1 and not IsPacked(record, index - 1)
+        and string.sub(ChunkText(record, index - 1), -1) ~= "\n"
     return string.format("%s[%s] --- export %d chunk %d/%d%s%s ---\n",
         continues and "\n" or "",
         LibConsoleLogger.name, record.id, index, #record.chunks,
@@ -732,6 +767,16 @@ local function Progress(s)
     return string.format("chunk %d/%d", index, #s.record.chunks)
 end
 
+---An export leaves its working text behind as garbage, and the console's collector is slow to take it: the
+---add-on memory the game counts stood 4 MB higher after an export of 32 chunks (2026-11-30). One full
+---collection when the last chunk has gone gives it back; the user is in the settings then, not in a fight.
+local function ReturnMemory()
+    local collect = rawget(_G, "collectgarbage")
+    if collect then
+        pcall(collect, "collect")
+    end
+end
+
 ---@param s LibConsoleLoggerSubmitState
 ---@return string
 local function CompleteMessage(s)
@@ -830,6 +875,7 @@ local function OnWebBrowserClosed(_eventId)
     s.position = s.position + 1
     if s.position > #s.order then
         StopExport(CompleteMessage(s))
+        ReturnMemory()
         return
     end
 
@@ -912,6 +958,67 @@ local function Base64Encode(data)
     return table.concat(result)
 end
 
+local base64Char = nil
+
+---Base64 of a run of bytes given as numbers (what Deflate.Pack returns), in the same URL-safe alphabet.
+---@param bytes number[]
+---@param count number
+---@param result string[] A table to build in, written over; one table serves every chunk of an export
+---@return string
+local function Base64FromBytes(bytes, count, result)
+    if base64Char == nil then
+        base64Char = {}
+        for i = 0, 63 do
+            base64Char[i] = BASE64_CHARS:sub(i + 1, i + 1)
+        end
+    end
+    local r = 0
+    for i = 1, count - 2, 3 do
+        local b1, b2, b3 = bytes[i], bytes[i + 1], bytes[i + 2]
+        result[r + 1] = base64Char[(b1 - b1 % 4) / 4]
+        result[r + 2] = base64Char[(b1 % 4) * 16 + (b2 - b2 % 16) / 16]
+        result[r + 3] = base64Char[(b2 % 16) * 4 + (b3 - b3 % 64) / 64]
+        result[r + 4] = base64Char[b3 % 64]
+        r = r + 4
+    end
+    local rest = count % 3
+    if rest == 1 then
+        local b1 = bytes[count]
+        result[r + 1] = base64Char[(b1 - b1 % 4) / 4]
+        result[r + 2] = base64Char[(b1 % 4) * 16]
+        result[r + 3] = "=="
+        r = r + 3
+    elseif rest == 2 then
+        local b1, b2 = bytes[count - 1], bytes[count]
+        result[r + 1] = base64Char[(b1 - b1 % 4) / 4]
+        result[r + 2] = base64Char[(b1 % 4) * 16 + (b2 - b2 % 16) / 16]
+        result[r + 3] = base64Char[(b2 % 16) * 4]
+        result[r + 4] = "="
+        r = r + 4
+    end
+    return table.concat(result, "", 1, r)
+end
+
+---The URL a chunk goes out under. Text sent as it is rides in "d" behind its own line (ChunkHeader); a packed
+---chunk rides in "z", and what that line would say rides beside it in "h", since the line cannot be put
+---inside a chunk packed before the export knew how many chunks it has.
+---@param s LibConsoleLoggerSubmitState
+---@param index number
+---@return string
+local function ChunkUrl(s, index)
+    local record = s.record
+    if IsPacked(record, index) then
+        return string.format("%s?z=%s&h=%d.%d.%d%s", s.baseUrl, ChunkText(record, index),
+            record.id, index, #record.chunks, s.again and ".a" or "")
+    end
+    local b64 = s.base64[s.position]
+    if not b64 then
+        b64 = Base64Encode(ChunkHeader(record, index, s.again) .. ChunkText(record, index))
+        s.base64[s.position] = b64
+    end
+    return s.baseUrl .. "?d=" .. b64
+end
+
 AttemptOpenCurrentChunk = function()
     local s = submitState
     if not s then return end
@@ -937,12 +1044,7 @@ AttemptOpenCurrentChunk = function()
     end
 
     local index = s.order[s.position]
-    local b64 = s.base64[s.position]
-    if not b64 then
-        b64 = Base64Encode(ChunkHeader(s.record, index, s.again) .. ChunkText(s.record, index))
-        s.base64[s.position] = b64
-    end
-    local url = s.baseUrl .. "?d=" .. b64
+    local url = ChunkUrl(s, index)
     if #url > MAX_URL_LEN then
         -- A kept chunk was cut to fit the export URL of its day; a longer URL since leaves it no room.
         StopExport(string.format("[LibConsoleLogger] Export cancelled: %s does not fit the export URL, which is longer than when it was exported",
@@ -1046,9 +1148,38 @@ local function StartSubmit(allText, cfg, allowWhenDisabled, scope)
         return false, "url-too-long"
     end
 
-    -- Split into chunks (prefer newline boundaries)
     local chunks = {}
     local pos = 1
+
+    -- Packed chunks first: whole lines, as many as fit a URL once packed (Deflate.Pack). Packing stops at
+    -- its budget, at a line too long for a chunk, and where it gains nothing; what is left goes out as it is.
+    local packed = nil
+    if WebExport.IsCompressing() and Deflate and Deflate.Pack then
+        local maxPackedBytes = math.floor((maxUrlLen - baseLen - PACKED_HEADER_RESERVE) / 4) * 3
+        local clock = rawget(_G, "GetGameTimeMilliseconds")
+        local began = clock and clock() or 0
+        local scratch = {}
+        while pos <= #allText and pos <= PACK_INPUT_BUDGET_BYTES do
+            if clock and clock() - began > PACK_TIME_BUDGET_MS then
+                break
+            end
+            local bytes, count, nextPos = Deflate.Pack(allText, pos, maxPackedBytes)
+            if not bytes or (nextPos <= #allText and nextPos - pos <= maxRawLen) then
+                break
+            end
+            chunks[#chunks + 1] = Base64FromBytes(bytes, count, scratch)
+            pos = nextPos
+        end
+        Deflate.Release()
+        if #chunks > 0 then
+            packed = {}
+            for i = 1, #chunks do
+                packed[i] = true
+            end
+        end
+    end
+
+    -- The rest (all of it, with packing off) split as it is, on a line's end where one is in reach.
     while pos <= #allText do
         local maxEnd = math.min(#allText, pos + maxRawLen - 1)
         local endPos = maxEnd
@@ -1070,6 +1201,9 @@ local function StartSubmit(allText, cfg, allowWhenDisabled, scope)
 
         local chunk = allText:sub(pos, endPos)
         chunks[#chunks + 1] = chunk
+        if packed then
+            packed[#chunks] = false
+        end
         pos = endPos + 1
     end
 
@@ -1081,7 +1215,7 @@ local function StartSubmit(allText, cfg, allowWhenDisabled, scope)
     for i = 1, #chunks do
         order[i] = i
     end
-    return BeginSubmit(KeepExport(chunks, scope), order, false, baseUrl, allowWhenDisabled)
+    return BeginSubmit(KeepExport(chunks, scope, packed), order, false, baseUrl, allowWhenDisabled)
 end
 
 function WebExport.CancelExport()

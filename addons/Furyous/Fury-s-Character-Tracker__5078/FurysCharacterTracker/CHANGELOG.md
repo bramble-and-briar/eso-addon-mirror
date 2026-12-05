@@ -1,5 +1,77 @@
 # Changelog
 
+## 1.9.22
+- **Board opens faster, part 2:** every cell also made its own violet tile and progress bar the first time the board opened, though most cells never show one. They are now made only when a cell needs one. The hover handlers are shared by every cell instead of made per cell.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.21
+- **Board opens faster:** each row made 16 cells, three controls each, the first time the board opened, even on tabs with fewer columns. Rows now make only the cells the tab uses. The click and hover text of each cell are also set once instead of at every redraw.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.20
+- **Brag card, full notes:** the small line under each tile (like "7 crafts at 50 + every trait") now has the whole tile width, so it no longer ends in "...". The percent moved onto the bar line, and the tiles are a little taller.
+- **Brag card, solid background:** the card now draws above the board and its middle is solid, so the board no longer shows through it in screenshots.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.19
+- **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.18
+- **Fixed:** an error when you hovered over a text box that has a hover tip.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.17
+- **Sharper numbers on the violet tiles:** the dark numbers on a maxed (violet) cell no longer have a shadow behind them, so they read crisp instead of blurry.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.16
+- **Fury's Command Center, Bridge tab:** the "Coming up" list now shows the next research to finish and the next riding lesson for every character on the account, not only the one you are on. Needs Command Center 1.0.20 or newer; without the Command Center nothing changes.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.15
+- **Resize the board:** drag any edge or corner to make the board wider or taller. It can't get smaller than before or bigger than your screen, and it remembers the size. Columns share out the extra width; a taller board shows more characters.
+- **Nothing new to turn on.** No setting changed. Until you drag a window, it opens at its old size.
+
+## 1.9.14
+- **Room for numbers:** the board's number columns take room from columns that have some to spare, so wider digits are no longer cut short. Timers: Time left is wider. Details: values are wider (the window is 24 pixels wider). Brag: the percent has more room.
+- **Search boxes:** the text you type and the grey hint in every text box use the header font too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.13
+- **Prose Antique everywhere:** lists, tables, numbers and every other text the addon draws now use the header font too, at the same sizes as before.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.12
+- **A worn, in-game look, same colors:** the windows now use a worn backdrop that fades out at the window's edges in place of a frame line, in the Fury Night colors, the same look as Fury's Quality of Life 1.0.23. Settings windows built by the shared look use the game's own check box, slider and dropdown list.
+- **One font:** window titles, headings, tabs, buttons and hover tips use the header font (Prose Antique).
+- **Softer buttons:** buttons have a faint outline that brightens under the mouse.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.11
+Fix for the new look.
+- **Text boxes:** the game's soft frame ran into the text inside the box. Every box is now a flat dark field with a thin edge and room around the text.
+
+## 1.9.10
+A new look, same colors. Nothing new to turn on.
+- **Its own icon:** two characters, in the title bar and on the settings page.
+- **Times** follow the clock picked in Fury's Command Center settings > Dates and times (12 or 24 hour). Without the Command Center: 12-hour.
+- **Buttons** are flat Fury Night buttons that light up under the mouse, and every text box looks the same: dark, with an edge that turns violet while you type.
+- **Hover tips** are drawn in the addon's own colors, in place of the game's tooltip.
+- **Confirm pop-ups** are drawn in Fury Night colors: Enter confirms, Esc cancels.
+- **Windows fade in** when they open (0.12 seconds).
+- **Settings:** the boxes are sorted A to Z, and the page title matches the windows.
+
+## 1.9.9
+- **Less work at login.** The companion tracker and the writ tracker each read your whole list of finished quests at login. They now share one read.
+- **Less work in combat.** The gear and wallet trackers were woken by every small item change, such as armor wearing down with each hit or a charge used on a weapon, and read things again each time. They now only wake when an item is really gained, lost, moved or changed. What the board shows is the same.
+
+## 1.9.8
+- **Fury's Command Center inbox:** with the Command Center's inbox turned on (Command Center 1.0.8, starts turned off), the alerts while you play ("Research done", "Riding lesson ready") also leave a line there. Click the line to open the board.
+
+## 1.9.7
+- **New Fury's Command Center tile, Ready for you** (starts turned off; turn it on in the Command Center's settings): one number for the things waiting on this account, with the list when you hover it: characters with a free research slot, riding lessons ready, daily random rewards still waiting on the character you are on (dungeon, battleground, Tales of Tribute), characters with skill points to spend, and weeklies left (weekly endeavors, and the weekly trial and arena with no score yet). Click opens the Research tab, Shift+click the other tabs.
+
 ## 1.9.6
 - **Settings page in boxes:** each feature now sits in its own box that opens and closes (Alerts while you play, Board, Windows Tools), the same look as every Fury addon. Start here and Open the board stay at the top, More from Fury stays open at the bottom. The export and the offline viewer are inside the Windows Tools box. Nothing else changes: every setting keeps its value.
 

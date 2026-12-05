@@ -21,44 +21,16 @@ function Settings:AddPage(id, title, controls, withDefaults)
         registerForDefaults = withDefaults,
     })
     LAM:RegisterOptionControls(name, self:Boxes(controls))   -- 1.34.32: in boxes
+    GT.Theme.StylePanel(panel)   -- 1.34.48: glyph and Prose Antique title
     return panel
 end
 
 -- 1.34.32: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
--- closed at first), the same look as every Fury addon. Each header starts a box that holds the
--- controls under it, up to the next header; a header with sub = true stays inside the box as a
--- small heading. A section that already is a box stays one, and a header with no controls under
--- it stays a plain heading. What comes before the first header stays open. Only where the
--- controls sit changes: the saved settings stay the same.
-local BOX_TIP = "Click to open or close this box."
-
-function Settings:Boxes(options)
-    local boxed, box, header = {}, nil, nil
-    local function Close()
-        if box and #box.controls == 0 then boxed[#boxed] = header end
-        box = nil
-    end
-    for _, option in ipairs(options) do
-        if option.type == "header" and not option.sub then
-            Close()
-            header = option
-            box = { type = "submenu", name = option.name, controls = {},
-                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
-            boxed[#boxed + 1] = box
-        elseif option.type == "submenu" then
-            Close()
-            if not option.tooltip then
-                option.tooltip = option.name:find("|", 1, true) and BOX_TIP or ("Click to show or hide the " .. option.name .. " settings.")
-            end
-            boxed[#boxed + 1] = option
-        elseif box then
-            box.controls[#box.controls + 1] = option
-        else
-            boxed[#boxed + 1] = option
-        end
-    end
-    Close()
-    return boxed
+-- closed at first), the same look as every Fury addon. 1.34.48: the work is done by the shared
+-- file (UI/Theme.lua, T.Boxes), which also sorts the boxes A to Z and adds "on" or "off" to the
+-- name of a box whose feature has one main switch.
+function Settings:Boxes(options, keepOrder)
+    return GT.Theme.Boxes(options, keepOrder)
 end
 
 -- A section on the main page that points to a page of its own.
@@ -82,7 +54,7 @@ end
 function Settings:AppendAlertGuildToggles(controls)
     controls[#controls + 1] = { type = "header", name = "Guilds to get alerts from", tip = "Which of your guilds the alerts watch." }
     controls[#controls + 1] = { type = "description",
-        text = "Bank alerts, hopper alerts, watchlist alerts, inactivity, bank space and auto-demote only happen in the guilds ticked here. The History tab still logs every guild. Each ticked guild gets its own Rules section further down (after a reload)." }
+        text = "Bank alerts, hopper alerts, watchlist alerts, inactivity, bank space and auto-demote only happen in the guilds ticked here. Guild history is read and logged only for the ticked guilds, so LibHistoire has less to download. Each ticked guild gets its own Rules section further down (after a reload)." }
     for _, guildId in ipairs(U.GetGuildIds()) do
         local gid = guildId
         controls[#controls + 1] = {
@@ -178,6 +150,7 @@ function Settings:Build()
         registerForDefaults = true,
     }
     self.panel = LAM:RegisterAddonPanel("FurysGuildToolset_Settings", panelData)
+    GT.Theme.StylePanel(self.panel)   -- 1.34.48: glyph and Prose Antique title
 
     local options = {
         { type = "description", text = "Type /gt to open the report window. Its Start here button (next to the window title) sets up your guilds and features in one place; the pages here have the details. Alerts appear in chat and on screen while you play, and a summary appears at login. Each feature below sits in its own box: click a box to open it." },

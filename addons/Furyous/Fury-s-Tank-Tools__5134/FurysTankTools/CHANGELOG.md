@@ -1,5 +1,75 @@
 # Fury's Tank Tools changelog
 
+## 1.0.30
+- **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.29
+- **One switch for the Tank meter:** Tank Tools settings > Tank meter > Show the Tank meter turns the whole meter on or off. Its parts keep their choices while it is off. If you already had a part of the meter on, the new switch starts on, so your meter stays as it was.
+- **Fixed:** an error when you hovered over a text box that has a hover tip.
+
+## 1.0.28
+- **Reads only in a fight:** the Battle Box, the tank page and the fight details used to check every half second (once a second for the fight details) whether you were in combat, all the time, in town too. Now a small combat listener starts those reads when a fight begins and stops them when it ends. The buff and debuff reader stops listening when the fight ends too. Thanks to Baertram for pointing to the ESOUI best practices.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.27
+- **Off means off:** the crosshair warning, the meter, the taunt list and the Battle Box are now made the first time you turn them on (or unlock the boxes to move them), not at every login. With everything off, Tank Tools makes no boxes and no longer listens for fights starting and ending. Thanks to M0R for pointing it out.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.26
+- **Taller page:** drag the top or bottom edge of the Tank Tools page to make it taller, so more shows without scrolling. It remembers the height.
+- **Nothing new to turn on.** No setting changed. Until you drag a window, it opens at its old size.
+
+## 1.0.25
+- **Room for numbers:** the Tank meter and the Taunt tracker are 290 pixels wide (were 260), the Mini meter 236 (was 210), for the wider digits of the header font. On the Tank Tools page, a number too wide for its column steps down a size.
+- **Search boxes:** the text you type and the grey hint in every text box use the header font too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.24
+- **Prose Antique everywhere:** lists, tables, numbers and every other text the addon draws now use the header font too, at the same sizes as before.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.23
+- **A worn, in-game look, same colors:** the windows now use a worn backdrop that fades out at the window's edges in place of a frame line, in the Fury Night colors, the same look as Fury's Quality of Life 1.0.23. Settings windows built by the shared look use the game's own check box, slider and dropdown list.
+- **One font:** window titles, headings, tabs, buttons and hover tips use the header font (Prose Antique).
+- **Softer buttons:** buttons have a faint outline that brightens under the mouse.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.22
+- **Account names in older fights too:** with Show players as set to Account, fights saved before 1.0.21 now look each name up in your group, your guilds and your friends list, so they show @account names as well. Pets, companions and anyone not found keep their own name.
+- **Account is the default:** Show players as now starts on Account.
+
+## 1.0.21
+- **Account names on the tank page:** new setting Tank Tools settings > Tank page and fights > Show players as: Character or Account. On Account, Who healed you and the Who column of Major and Minor on your group show each group member's @account name. Pets, companions and people outside your group keep their own name. Starts on Character, so nothing changes until you pick Account.
+
+## 1.0.20
+- **One look for the floating boxes:** the meter, the mini meter and the taunt list now share one frame with every other Fury addon: a violet line on top and a thin edge, over the same dark background.
+- **Unlocked boxes say so:** while the boxes are unlocked, each one gets a violet frame and "Unlocked: drag to move" above it.
+
+## 1.0.19
+Fix for the new look.
+- **Video tutorial** button (Start here page) is wider, so its words have room.
+
+## 1.0.18
+A new look, same colors. Nothing new to turn on.
+- **Its own icon:** a tower shield, in the title bar and on the settings page.
+- **Buttons** are flat Fury Night buttons that light up under the mouse, and every text box looks the same: dark, with an edge that turns violet while you type.
+- **Hover tips** are drawn in the addon's own colors, in place of the game's tooltip.
+- **Confirm pop-ups** are drawn in Fury Night colors: Enter confirms, Esc cancels.
+- **Windows fade in** when they open (0.12 seconds).
+- **Settings:** the boxes are sorted A to Z, with Characters first, and the page title matches the windows.
+
+## 1.0.17
+Same numbers, less work for your game during a fight. Nothing new to turn on.
+- **One reader for buffs and debuffs.** The meter, the Battle Box, the Tank page, the fight details and the crosshair warning each used to read every buff on you, the boss and your group by themselves, several times a second. Now one reader does it for all of them: your own buffs are read when the game says one changed, a boss or a group member at most five times a second, and a name is cleaned up once and remembered.
+- **Champion points.** Your damage reduction from champion points is no longer worked out again several times a second. It is read when you change champion points, load an Armory build or arrive somewhere, and never in the middle of a fight.
+- **Less to tidy up per hit.** Every hit used to leave small throwaway lists behind for the game to clean up, which in a long trial fight adds up to stutter. The per-hit bookkeeping, the rolling 5 second numbers and the taunt list now reuse what they have.
+- **Only what changed is redrawn.** The Tank page, the Battle Box and the meter only touch a line when its text or color changes, and the fight graph is kept while you look at the same fight.
+- **Timers stop when idle.** The taunt list's timer now runs only while there is a taunt to show, and the stamina and magicka tracking only listens to stamina and magicka.
+
+## 1.0.16
+- Tank page: fixed the Older button. It stopped at your hand-saved fights, so a held boss fight or your recent fights could not be opened when you had few saved fights. It now steps through all of them.
+
 ## 1.0.15
 - Taunt list: a new switch, "Flash blue when my taunt is taken" (Tank Tools settings > Taunt list). When another tank taunts a mob off you, its row flashes blue and says Taken instead of flashing red and saying Lost. A taunt that runs out or that a mechanic removes still flashes red. Starts turned off.
 

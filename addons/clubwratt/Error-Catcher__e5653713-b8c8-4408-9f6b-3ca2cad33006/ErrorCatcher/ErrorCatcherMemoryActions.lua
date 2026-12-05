@@ -136,6 +136,9 @@ function MemoryActions.OnNotice(text)
     if not noticed[used] then
         noticed[used] = true
         MemoryActions.Note(string.format("the game's low memory warning at %d/%d MB", used, capacity or 0))
+        -- At once: whose callback the warning came in, and a collection, which is room before the game
+        -- switches the add-ons off.
+        GameUtils.Guard("Who.OnWarning", ErrorCatcher.WhoActions.OnWarning)(used)
         -- Where the pool went to get here, while the log still holds the lines of the way.
         GameUtils.Guard("Ledger.WriteListing", ErrorCatcher.LedgerActions.WriteListing)(string.format("written at the game's low memory warning at %d MB", used))
     end
@@ -153,6 +156,12 @@ end
 
 ---What each add-on loaded after this one added, as lines; once, when the world is entered.
 local function WriteByAddon()
+    -- Detail: every add-on's files run before the first load event, so these figures hold saved variables and
+    -- load handlers only, a megabyte or two over all of them; the files' shares are WhoActions' lines, and
+    -- the load handlers are among the callbacks it follows. Where it follows none, these stay.
+    if not Log.DetailOn() and ErrorCatcher.state.who.calls.installed then
+        return
+    end
     local memory = ErrorCatcher.state.memory
     for _, line in ipairs(MemoryUtils.ByAddonLines(memory.byAddon, MIN_ADDON_MB, memory.byHeap, MAX_LINE_CHARS)) do
         Log.Line("%s", line)

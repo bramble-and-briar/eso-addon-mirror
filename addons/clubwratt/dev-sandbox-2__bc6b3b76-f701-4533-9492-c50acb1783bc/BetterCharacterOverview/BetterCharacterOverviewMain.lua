@@ -3,6 +3,7 @@
 local BCO = BetterCharacterOverview
 local I = BCO.internal
 -- @imports begin
+local ListingLog = I.ListingLog
 local RegisterCommands = I.RegisterCommands
 local SlimSnapshotList = I.SlimSnapshotList
 -- @imports end
@@ -109,7 +110,13 @@ end
 local function OnTradingHouseOpened()
     BCO.tradingHouseOpen = true
     BCO.pendingPost = nil
-    BCO:InstallListingPostHook()
+
+    local placed = BCO:InstallListingPostHook()
+
+    ListingLog(
+        "trader opened: listing hook %s",
+        placed and "in place" or "NOT in place"
+    )
 end
 
 local function OnTradingHouseClosed()
@@ -123,6 +130,25 @@ local function OnTradingHouseResponse(
     result
 )
     local succeeded = result == TRADING_HOUSE_RESULT_SUCCESS
+
+    -- Searches answer here too, a page at a time; only the three kinds
+    -- BCO acts on get a line.
+    if responseType == TRADING_HOUSE_RESULT_POST_PENDING
+        or responseType == TRADING_HOUSE_RESULT_LISTINGS_PENDING
+        or responseType == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING
+    then
+        ListingLog(
+            "trader answered: %s, result %s (%s); a listing request seen: %s",
+            responseType == TRADING_HOUSE_RESULT_POST_PENDING
+                and "item listed"
+                or responseType == TRADING_HOUSE_RESULT_LISTINGS_PENDING
+                    and "listings fetched"
+                or "listing canceled",
+            tostring(result),
+            succeeded and "success" or "refused",
+            BCO.pendingPost and "yes" or "no"
+        )
+    end
 
     if responseType == TRADING_HOUSE_RESULT_POST_PENDING then
         local posted = BCO.pendingPost

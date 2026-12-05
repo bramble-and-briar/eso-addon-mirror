@@ -10,7 +10,7 @@ local function List(actual, expected, message)
 end
 
 local function FailsWith(run, fragment)
-    local ok, err = pcall(run)
+    local ok, err = pcall(this.ItemFilters.RunWithIsolatedDiagnostics, run)
     assert(not ok, "Expected failure containing: " .. fragment)
     assert(tostring(err):find(fragment, 1, true), "Unexpected error: " .. tostring(err))
 end
@@ -23,9 +23,17 @@ function this.GetRuleTests()
             run = function()
                 local accountWide, character, baseline = this.accountWide, this.character, this.preLoadedRulesets
                 local scanning, utils = this.Scanning, this.Utils
+                local transferSuppression = this.IsItemTransferNotificationSuppressed
+                this.IsItemTransferNotificationSuppressed = function() return false end
                 local globalNames = {
                     this.SettingsName, "ZO_ClearTable", "GetItemLinkName", "GetItemId", "GetItemLink",
                     "IsESOPlusSubscriber", "BAG_BACKPACK", "BAG_BANK", "BAG_VIRTUAL", "GetGameTimeMilliseconds",
+                    "GetItemCreatorName", "GetUnitName", "GetNumCharacters", "GetCharacterInfo",
+                    "GetItemLinkItemId", "GetItemLinkBindType", "IsItemLinkBound", "IsItemStolen",
+                    "IsItemPlayerLocked", "IsItemBoPAndTradeable", "BIND_TYPE_ON_EQUIP", "BIND_TYPE_ON_PICKUP",
+                    "GetUnitAlliance", "ALLIANCE_ALDMERI_DOMINION", "ALLIANCE_EBONHEART_PACT",
+                    "ALLIANCE_DAGGERFALL_COVENANT", "GetItemLinkItemType", "ITEMTYPE_TREASURE",
+                    "SPECIALIZED_ITEMTYPE_TREASURE",
                 }
                 local globals = {}
                 for _, key in ipairs(globalNames) do table.insert(globals, { key = key, value = _G[key] }) end
@@ -43,6 +51,7 @@ function this.GetRuleTests()
                 local ok, err = pcall(run)
                 this.accountWide, this.character, this.preLoadedRulesets = accountWide, character, baseline
                 this.Scanning, this.Utils = scanning, utils
+                this.IsItemTransferNotificationSuppressed = transferSuppression
                 for _, entry in ipairs(globals) do _G[entry.key] = entry.value end
                 this.InvalidateRuleCache()
                 if not ok then error(err, 0) end
@@ -50,6 +59,243 @@ function this.GetRuleTests()
             end,
         })
     end
+
+    Add("Item filter conditions validate IDs parameters and dense lists", function()
+        local validate = this.ItemFilters.Validate
+        validate({
+            include = {
+                { id = "craftedByCharacter", characterName = "Example Character" },
+                { id = "craftedByCharacter", characterName = "Another Character" },
+            },
+            exclude = { { id = "stolen" } },
+        }, "Filters")
+        for _, malformed in ipairs({
+            { include = { { id = "unknown" } }, exclude = {} },
+            { include = { { id = "craftedByCharacter" } }, exclude = {} },
+            { include = { { id = "stolen", characterName = "Name" } }, exclude = {} },
+            { include = { [2] = { id = "stolen" } }, exclude = {} },
+            { include = { { id = "stolen" }, { id = "stolen" } }, exclude = {} },
+            { include = {}, exclude = {} },
+        }) do
+            FailsWith(function() validate(malformed, "Filters") end, "Filters")
+        end
+    end)
+
+    Add("Daily writ catalog separates crafts and uses provisioned results", function()
+        local matches = this.ItemFilters.MatchesDailyWritCatalog
+        local examples = {
+            { "dailyWritBlacksmithing", 43537 }, { "dailyWritClothing", 43543 },
+            { "dailyWritWoodworking", 43560 }, { "dailyWritJewelry", 43536 },
+            { "dailyWritEnchanting", 26580 }, { "dailyWritProvisioning", 68239 },
+        }
+        for _, example in ipairs(examples) do
+            assert(matches(example[1], example[2]), "Craft's daily item should match")
+            for _, other in ipairs(examples) do
+                if example ~= other then
+                    assert(not matches(other[1], example[2]), "Daily item must not match another craft")
+                end
+            end
+        end
+        assert(not matches("dailyWritProvisioning", 68195), "Recipe IDs are not crafted results")
+        FailsWith(function() matches("unknown", 43537) end, "Unknown daily writ")
+    end)
+
+    Add("Daily alchemy writ items follow requested potion and poison tiers", function()
+        local matches = this.ItemFilters.MatchesDailyWritAlchemy
+        assert(matches(54339, 3, 0) and matches(54340, 50, 150), "Restore potions at writ tiers match")
+        assert(matches(44809, 40, 0) and not matches(44809, 30, 0), "Ravage stamina is tier-specific")
+        assert(matches(44815, 20, 0) and matches(44815, 50, 10), "Ravage magicka matches its tiers")
+        assert(matches(44812, 30, 0) and matches(44812, 50, 50), "Ravage health matches its tiers")
+        assert(matches(76826, 50, 150) and not matches(76826, 50, 50), "Daily poisons use the top tier")
+        assert(not matches(54339, 50, 100), "Distillate is not requested")
+        assert(not matches(27041, 50, 150), "Unrelated potions do not match")
+    end)
+
+    Add("Item filter facts are lazy shared and preserve unknown results", function()
+        local creatorCalls, itemIdCalls = 0, 0
+        local warnings = {}
+        this.Utils = { UserWarning = function(message) warnings[#warnings + 1] = message end }
+        GetItemCreatorName = function() creatorCalls = creatorCalls + 1; return "Crafter" end
+        GetUnitName = function() return "Crafter" end
+        GetNumCharacters = function() return 2 end
+        GetCharacterInfo = function(index) return ({ "Crafter", "Other" })[index] end
+        GetItemLinkItemId = function() itemIdCalls = itemIdCalls + 1; return 43537 end
+        local filters = this.ItemFilters
+        local facts = filters.NewFacts("test link", 1, 0)
+        Equal(filters.Evaluate({ id = "craftedByMe" }, facts), true, "Current crafter")
+        Equal(filters.Evaluate({ id = "craftedByAccount" }, facts), true, "Account crafter")
+        Equal(filters.Evaluate({ id = "craftedByCharacter", characterName = "Other" }, facts), false, "Different crafter")
+        Equal(filters.Evaluate({ id = "craftedByCharacter", characterName = "Deleted" }, facts), nil, "Unavailable character")
+        Equal(creatorCalls, 1, "Creator is fetched once")
+        Equal(itemIdCalls, 0, "Item ID is not fetched for creator filters")
+        Equal(filters.Evaluate({ id = "dailyWritBlacksmithing" }, facts), true, "Daily writ")
+        Equal(filters.Evaluate({ id = "dailyWritClothing" }, facts), false, "Different daily writ")
+        Equal(itemIdCalls, 1, "Item ID is shared")
+        GetItemCreatorName = function() return nil end
+        local uncraftedFacts = filters.NewFacts("uncrafted link", 1, 1)
+        Equal(filters.Evaluate({ id = "craftedByMe" }, uncraftedFacts), false, "No creator means uncrafted")
+        Equal(filters.Evaluate({ id = "craftedByAccount" }, uncraftedFacts), false, "Uncrafted is not an account creation")
+        IsItemStolen = nil
+        Equal(filters.Evaluate({ id = "stolen" }, facts), nil, "Unavailable external fact is unknown")
+        Equal(#warnings, 2, "Unavailable character and fact are reported")
+    end)
+
+    Add("Tradeable filter facts reject bound stolen and locked items", function()
+        BIND_TYPE_ON_EQUIP, BIND_TYPE_ON_PICKUP = 1, 2
+        local bindType, bound, stolen, locked, temporary = 1, false, false, false, true
+        GetItemLinkBindType = function() return bindType end
+        IsItemLinkBound = function() return bound end
+        IsItemStolen = function() return stolen end
+        IsItemPlayerLocked = function() return locked end
+        IsItemBoPAndTradeable = function() return temporary end
+        local filters = this.ItemFilters
+        local function evaluate(id)
+            return filters.Evaluate({ id = id }, filters.NewFacts("test link", 1, 0))
+        end
+        Equal(evaluate("tradeableBindOnEquip"), true, "Unbound BoE")
+        bound = true
+        Equal(evaluate("tradeableBindOnEquip"), false, "Bound BoE")
+        bound, stolen = false, true
+        Equal(evaluate("tradeableBindOnEquip"), false, "Stolen BoE")
+        stolen, locked = false, true
+        Equal(evaluate("tradeableBindOnEquip"), false, "Locked BoE")
+        locked, bindType = false, 2
+        Equal(evaluate("tradeableBindOnPickup"), true, "Temporarily tradeable BoP")
+        temporary = false
+        Equal(evaluate("tradeableBindOnPickup"), false, "Expired BoP")
+    end)
+
+    Add("Alliance and treasure filters distinguish listed items and unknown facts", function()
+        this.Utils = { UserWarning = function() end }
+        ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT = 1, 2, 3
+        local itemId, alliance = 36567, 1
+        GetItemLinkItemId = function() return itemId end
+        GetUnitAlliance = function() return alliance end
+        ITEMTYPE_TREASURE, SPECIALIZED_ITEMTYPE_TREASURE = 100, 200
+        GetItemLinkItemType = function() return 100, 0 end
+        local filters = this.ItemFilters
+        local function evaluate(id)
+            return filters.Evaluate({ id = id }, filters.NewFacts("test link", 1, 0))
+        end
+        Equal(evaluate("myAlliance"), true, "Dominion item for Dominion")
+        Equal(evaluate("otherAlliance"), false, "Own alliance is not other")
+        alliance = 2
+        Equal(evaluate("myAlliance"), false, "Dominion item for Pact")
+        Equal(evaluate("otherAlliance"), true, "Another alliance")
+        itemId = 30359
+        Equal(evaluate("otherAlliance"), false, "Shared alliance item is not other")
+        itemId, alliance = 36569, nil
+        Equal(evaluate("myAlliance"), nil, "Unavailable alliance is unknown")
+        Equal(evaluate("treasure"), true, "Treasure type matches")
+        GetItemLinkItemType = function() return 1, 200 end
+        Equal(evaluate("treasure"), true, "Specialized treasure type matches")
+        GetItemLinkItemType = function() return 1, 2 end
+        Equal(evaluate("treasure"), false, "Unrelated item type does not match")
+    end)
+
+    Add("Item filters combine with patterns and fail closed for unknown exclusions", function()
+        this.Utils = { UserWarning = function() end }
+        GetItemCreatorName = function() return "Crafter" end
+        GetUnitName = function() return "Crafter" end
+        IsItemStolen = nil
+        local rule = {
+            compiledPatterns = { "sword" },
+            compiledExcludedPatterns = { "axe" },
+            itemFilters = { include = { { id = "craftedByMe" } }, exclude = { { id = "stolen" } } },
+        }
+        local facts = this.ItemFilters.NewFacts("test link", 1, 0)
+        Equal(this.ItemMatchesCompiledRule("sword", rule, 1, 0, nil, facts), false, "Unknown exclusion vetoes pattern")
+        rule.itemFilters.exclude = {}
+        Equal(this.ItemMatchesCompiledRule("shield", rule, 1, 0, nil, facts), true, "Filter can include without a pattern")
+        Equal(this.ItemMatchesCompiledRule("axe", rule, 1, 0, nil, facts), false, "Pattern exclusion vetoes filter")
+        GetItemCreatorName = function() return "Other" end
+        local differentFacts = this.ItemFilters.NewFacts("test link", 1, 0)
+        Equal(this.ItemMatchesCompiledRule("shield", rule, 1, 0, nil, differentFacts), false, "No matching include")
+        Equal(this.ItemMatchesCompiledRule("sword", rule, 1, 0, nil, differentFacts), true, "Pattern includes despite nonmatching filter")
+        rule.itemFilters.include = { { id = "stolen" } }
+        local unknownFacts = this.ItemFilters.NewFacts("test link", 1, 0)
+        Equal(this.ItemMatchesCompiledRule("shield", rule, 1, 0, nil, unknownFacts), false, "Unknown include does not match")
+        Equal(this.ItemMatchesCompiledRule("sword", rule, 1, 0, nil, unknownFacts), true,
+            "A matching pattern remains an independent include")
+    end)
+
+    Add("Not created by me excludes relative to the logged-in character", function()
+        this.Utils = { UserWarning = function() end }
+        local player, creator = "Character A", "Character A"
+        GetUnitName = function() return player end
+        GetItemCreatorName = function() return creator end
+        local rule = {
+            compiledPatterns = { "item" }, compiledExcludedPatterns = {},
+            itemFilters = { include = {}, exclude = { { id = "notCraftedByMe" } } },
+        }
+        local function matches()
+            return this.ItemMatchesCompiledRule("item", rule, 1, 0, nil,
+                this.ItemFilters.NewFacts("test link", 1, 0))
+        end
+        Equal(matches(), true, "Current character's item remains")
+        player = "Character B"
+        Equal(matches(), false, "Another character's item is excluded")
+        creator = "Character B"
+        Equal(matches(), true, "New current character's item remains")
+        creator = nil
+        Equal(matches(), false, "An item without a creator is excluded")
+        GetUnitName = nil
+        Equal(matches(), false, "Unknown current character cannot broaden membership")
+        GetUnitName = function() return player end
+        GetItemLinkName = function() return "item" end
+        local savedRule = { displayName = "Custom", patterns = { "*" }, itemFilters = rule.itemFilters }
+        this.accountWide.trackedRules.custom = this.CopySavedValue(savedRule)
+        this.character.trackedRules.custom = this.CopySavedValue(savedRule)
+        creator = "Character A"
+        for _, perCharacter in ipairs({ false, true }) do
+            this.character.useCharacterItemList = perCharacter
+            this.InvalidateRuleCache()
+            local active = this.GetRuntimeRules().custom
+            player = "Character A"
+            Equal(this.ItemMatchesRuntimeRule("test link", active, 1, 0), true, "Creator matches current profile")
+            player = "Character B"
+            Equal(this.ItemMatchesRuntimeRule("test link", active, 1, 0), false, "Other creator is excluded in profile")
+        end
+    end)
+
+    Add("Marker includes and filter exclusions use the same matching rule", function()
+        BAG_BACKPACK = 1
+        IsItemStolen = function() return true end
+        local rule = {
+            compiledPatterns = {}, compiledExcludedPatterns = {},
+            markerConditions = { include = { 5 }, exclude = {} },
+            itemFilters = { include = {}, exclude = { { id = "stolen" } } },
+        }
+        local facts = this.ItemFilters.NewFacts("test link", BAG_BACKPACK, 0)
+        Equal(this.ItemMatchesCompiledRule("item", rule, BAG_BACKPACK, 0, { [5] = true }, facts),
+            false, "Filter exclusion vetoes a marker include")
+        IsItemStolen = function() return false end
+        facts = this.ItemFilters.NewFacts("test link", BAG_BACKPACK, 0)
+        Equal(this.ItemMatchesCompiledRule("item", rule, BAG_BACKPACK, 0, { [5] = true }, facts),
+            true, "Marker include remains effective without an exclusion match")
+    end)
+
+    Add("Saved item filters survive runtime projection and reset safely", function()
+        this.accountWide.trackedRules.custom = { displayName = "Custom", patterns = {} }
+        local conditions = { include = { { id = "craftedByCharacter", characterName = "Crafter" } },
+            exclude = { { id = "stolen" } } }
+        this.UpdateRuleItemFilters("custom", conditions)
+        conditions.include[1].characterName = "Changed"
+        local active = this.GetActiveTrackedRules(true).custom
+        Equal(active.itemFilters.include[1].characterName, "Crafter", "Saved conditions are copied")
+        Equal(active.itemFilters.exclude[1].id, "stolen", "Exclusion survives projection")
+        FailsWith(function()
+            this.UpdateRuleItemFilters("custom", { include = { { id = "unknown" } }, exclude = {} })
+        end, "Rule item filters")
+        Equal(this.GetActiveTrackedRules(true).custom.itemFilters.exclude[1].id, "stolen",
+            "Invalid edits do not change saved conditions")
+        this.UpdateRuleItemFilters("default", { include = { { id = "junk" } }, exclude = {} })
+        Equal(this.HasResettableRuleOverrides("default"), true, "Filters enable reset")
+        this.ResetRule("default")
+        Equal(this.GetActiveTrackedRules(true).default.itemFilters, nil, "Reset removes filters")
+        this.UpdateRuleItemFilters("custom", nil)
+        Equal(this.GetActiveTrackedRules(true).custom.itemFilters, nil, "Removing all filters clears the field")
+    end)
 
     Add("Delta patterns follow the sequential specification", function()
         local function State(edited, added, removed, effective)

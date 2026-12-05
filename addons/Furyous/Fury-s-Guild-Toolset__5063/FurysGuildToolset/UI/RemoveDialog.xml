@@ -17,15 +17,15 @@
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close without doing anything (Esc)")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Label name="$(parent)Title" font="ZoFontWinH2" color="FFA45C" horizontalAlignment="CENTER">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="FFA45C" horizontalAlignment="CENTER">
                     <Dimensions x="540" />
                     <Anchor point="TOP" offsetY="18" />
                 </Label>
-                <Label name="$(parent)Body" font="ZoFontGame" color="ECEAF8">
+                <Label name="$(parent)Body" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="ECEAF8">
                     <Dimensions x="580" />
                     <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetY="12" />
                 </Label>
-                <Label name="$(parent)ReasonLabel" font="ZoFontGameSmall" color="B4B0D8" text="Reason (goes in the blacklist note and the mail):">
+                <Label name="$(parent)ReasonLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Reason (goes in the blacklist note and the mail):">
                     <Dimensions x="580" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Body" relativePoint="BOTTOMLEFT" offsetY="12" />
                 </Label>
@@ -33,7 +33,7 @@
                     <Dimensions x="580" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)ReasonLabel" relativePoint="BOTTOMLEFT" offsetY="4" />
                     <Controls>
-                        <EditBox name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Type what they did">
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Type what they did">
                             <OnEnter>self:LoseFocus()</OnEnter>
                         </EditBox>
                     </Controls>

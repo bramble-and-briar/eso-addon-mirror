@@ -6,6 +6,7 @@
 --   "data"            never copied (inventories, knowledge, history, guild data)
 --   "own"             this addon, the base game, or an addon this one replaces
 -- An addon that isn't listed is left alone. The Windows tool uses the same list.
+-- Fury's own addons are never copied: see AS.Rule below.
 
 local AS = FurysAccountSync
 
@@ -100,11 +101,6 @@ AS.RULES = {
     EssentialHousingCommunitySavedVars  = "data",
     FCOItemSaver_Settings               = "data",
     FurnitureCatalogue_Settings         = "data",
-    FuryCT_SV                           = "data",
-    FuryGMT_SV                          = "data",
-    FuryGTT_SV                          = "data",
-    FurysGuildCrier_SV                  = "data",
-    FurysInventoryLedger_SV             = "data",
     -- HarvestMap keeps its settings in its own layout: account.<name without @>. Its pins are in other files.
     Harvest_SavedVars                   = { layout = "harvest", keep = {} },
     IIFA_DATABASE                       = "data",
@@ -130,9 +126,18 @@ AS.RULES = {
     ZO_Pregame_SavedVariables   = "own",
 }
 
+-- 1.0.4: the rule for one saved-data name. Fury's own addons keep their data and their settings in one
+-- place, so every saved-data name that starts with "Fury" counts as data and is never copied. They
+-- are no longer listed one by one above.
+function AS.Rule(name)
+    local rule = AS.RULES[name]
+    if rule == nil and string.sub(name, 1, 4) == "Fury" then return "data" end
+    return rule
+end
+
 -- Returns whether the saved variable is copied, and the set of parts that stay as they are.
 function AS.CopyRule(name)
-    local rule = AS.RULES[name]
+    local rule = AS.Rule(name)
     -- addons the player added in the settings are copied whole
     if rule == nil and AS.SV().extra[name] then return true, {} end
     if rule == "settings" then return true, {} end
@@ -149,7 +154,7 @@ function AS.CopiedNames()
     local names = {}
     for name in pairs(AS.RULES) do names[#names + 1] = name end
     for name in pairs(AS.SV().extra) do
-        if AS.RULES[name] == nil then names[#names + 1] = name end
+        if AS.Rule(name) == nil then names[#names + 1] = name end
     end
     return names
 end
@@ -165,7 +170,7 @@ function AS.UnlistedAddons()
     unlistedFor = main
     if not main then return unlisted end
     for name, value in zo_insecureNext, _G do
-        if type(name) == "string" and type(value) == "table" and AS.RULES[name] == nil then
+        if type(name) == "string" and type(value) == "table" and AS.Rule(name) == nil then
             local profile = rawget(value, "Default")
             local node = type(profile) == "table" and rawget(profile, main)
             if type(node) == "table" and type(rawget(node, "$AccountWide")) == "table" then
@@ -181,7 +186,7 @@ end
 function AS.AddExtra(name)
     name = zo_strtrim(name or "")
     if name == "" then return false, "Type the saved-data name first." end
-    local rule = AS.RULES[name]
+    local rule = AS.Rule(name)
     if rule == "data" or rule == "own" then return false, name .. " only holds data, so it is never copied." end
     if rule ~= nil then return false, name .. " is already on the built-in list." end
     if type(_G[name]) ~= "table" then

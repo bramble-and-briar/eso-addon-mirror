@@ -12,16 +12,21 @@ function P.Initialize()
             {text=SI_DIALOG_YES,callback=function(dialog)
                 local request=dialog.data
                 if pending~=request then return end
-                pending=nil
                 EVENT_MANAGER:UnregisterForUpdate(FastReset.name.."ConfirmWait")
+                request.accepted=true
+            end},
+            {text=SI_DIALOG_NO,callback=function(dialog) P.Cancel(dialog.data) end},
+        },
+        finishedCallback=function(dialog)
+                local request=dialog.data
+                if pending~=request or not request.accepted then return end
+                pending=nil
                 if request.zone~=GetUnitZoneIndex('player') or request.leader~=GetGroupLeaderUnitTag() then
                     if request.cancel then request.cancel() end
                     return
                 end
                 request.accept()
-            end},
-            {text=SI_DIALOG_NO,callback=function(dialog) P.Cancel(dialog.data) end},
-        },
+        end,
         noChoiceCallback=function(dialog) P.Cancel(dialog.data) end,
         canQueue=false,allowShowOnDead=true,
         gamepadInfo={dialogType=GAMEPAD_DIALOGS.BASIC},

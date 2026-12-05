@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.4.4"
+NWUI.version = "1.4.9"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false
@@ -662,6 +662,7 @@ function NWUI.SetUnlocked(state)
     if NWUI.unlocked and NWUI.sv.showGrid then NWUI.BuildGrid() end
     if NWUI.gridTLW then NWUI.gridTLW:SetHidden(not (NWUI.unlocked and NWUI.sv.showGrid)) end
     if NWUI.HUD and NWUI.HUD.SetUnlocked then NWUI.HUD.SetUnlocked(NWUI.unlocked) end
+    if NWUI.Group and NWUI.Group.SetUnlocked then NWUI.Group.SetUnlocked(NWUI.unlocked) end
     if NWUI.Equipment and NWUI.Equipment.SetUnlocked then NWUI.Equipment.SetUnlocked(NWUI.unlocked) end
     if NWUI.Inventory and NWUI.Inventory.ApplyLocks then NWUI.Inventory.ApplyLocks() end
     if NWUI.unlocked then
@@ -725,16 +726,93 @@ function NWUI.MoveItem(fromBag, fromSlot, family)
     for _, t in ipairs(targets) do
         if t == fromBag then return end
     end
+    -- En el banco (y en el almacén de casa) se usa la transferencia del propio
+    -- juego, como su doble clic: el servidor junta los objetos apilables con
+    -- los montones que ya hay, aunque el banco esté lleno. El arcón de
+    -- artesanía no entra aquí: sus objetos solo van a la mochila.
+    if IsBankOpen() and fromBag ~= BAG_VIRTUAL then
+        for _, t in ipairs(targets) do
+            if DoesBagHaveSpaceFor(t, fromBag, fromSlot) then
+                if NWUI.Call("PickupInventoryItem", fromBag, fromSlot) then
+                    NWUI.Call("PlaceInTransfer")
+                end
+                return
+            end
+        end
+        NoSpace()
+        return
+    end
     local stack, maxStack = GetSlotStackSize(fromBag, fromSlot)
     if maxStack and maxStack > 0 and stack > maxStack then stack = maxStack end
+    -- Primero sobre un montón del mismo objeto con sitio para todo: así los
+    -- materiales se juntan en vez de abrir otra casilla.
+    for _, t in ipairs(targets) do
+        local slot = NWUI.FindStackFor(fromBag, fromSlot, t, stack)
+        if slot then
+            NWUI.Call("RequestMoveItem", fromBag, fromSlot, t, slot, stack)
+            return
+        end
+    end
     for _, t in ipairs(targets) do
         local empty = FindFirstEmptySlotInBag(t)
         if empty then
             NWUI.Call("RequestMoveItem", fromBag, fromSlot, t, empty, stack)
+            -- si ya había montones a medias del mismo objeto, se juntan
+            -- (como "Apilar todo" del juego) cuando llegue
+            if NWUI.HasPartialStack(fromBag, fromSlot, t) then NWUI.StackLater(t) end
             return
         end
     end
     NoSpace()
+end
+
+-- ¿Es el mismo objeto y se puede juntar? (mismo enlace, ligado igual)
+local function SameStack(bagA, slotA, bagB, slotB)
+    if GetItemId(bagA, slotA) ~= GetItemId(bagB, slotB) then return false end
+    if GetItemLink(bagA, slotA) ~= GetItemLink(bagB, slotB) then return false end
+    if IsItemBound(bagA, slotA) ~= IsItemBound(bagB, slotB) then return false end
+    return IsItemStolen(bagA, slotA) == IsItemStolen(bagB, slotB)
+end
+
+local function EachSlot(bag)
+    local size = GetBagSize(bag) or 0
+    local i = -1
+    return function()
+        i = i + 1
+        if i < size then return i end
+    end
+end
+
+-- Casilla de la bolsa destino con un montón del mismo objeto y sitio para n
+function NWUI.FindStackFor(fromBag, fromSlot, bag, n)
+    local _, maxStack = GetSlotStackSize(fromBag, fromSlot)
+    if not maxStack or maxStack <= 1 then return nil end
+    for slot in EachSlot(bag) do
+        local have = GetSlotStackSize(bag, slot)
+        if have and have > 0 and have + n <= maxStack and SameStack(fromBag, fromSlot, bag, slot) then
+            return slot
+        end
+    end
+end
+
+function NWUI.HasPartialStack(fromBag, fromSlot, bag)
+    local _, maxStack = GetSlotStackSize(fromBag, fromSlot)
+    if not maxStack or maxStack <= 1 then return false end
+    for slot in EachSlot(bag) do
+        local have = GetSlotStackSize(bag, slot)
+        if have and have > 0 and have < maxStack and SameStack(fromBag, fromSlot, bag, slot) then return true end
+    end
+    return false
+end
+
+-- Junta los montones de una bolsa poco después de mover algo a ella
+function NWUI.StackLater(bag)
+    local key = "NWUIC_Stack_" .. tostring(bag)
+    EVENT_MANAGER:UnregisterForUpdate(key)
+    EVENT_MANAGER:RegisterForUpdate(key, 400, function()
+        EVENT_MANAGER:UnregisterForUpdate(key)
+        StackBag(bag)
+    end)
 end
 
 -- Soltar lo que está en el cursor sobre un panel o una casilla de equipo

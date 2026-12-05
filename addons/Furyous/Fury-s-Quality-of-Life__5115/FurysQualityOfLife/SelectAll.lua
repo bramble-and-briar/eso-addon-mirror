@@ -250,6 +250,7 @@ local function MakeButton(place)
     button:SetAnchor(RIGHT, slotControl, LEFT, -place.gap, -18)
     button:SetText("Select all")
     button:SetHandler("OnClicked", function() ClickSelectAll(place) end)
+    QOL.Theme.SkinButton(button)   -- 1.0.17: the Fury Night button look
     QOL.Theme.Tip(button, TipText)
     button:SetHidden(true)
     place.button = button
@@ -260,14 +261,58 @@ local function MakeButton(place)
     none:SetAnchor(TOP, button, BOTTOM, 0, 6)
     none:SetText("Select none")
     none:SetHandler("OnClicked", function() SelectNone(place) end)
+    QOL.Theme.SkinButton(none)
     QOL.Theme.Tip(none, NONE_TIP)
     none:SetHidden(true)
     place.none = none
 end
 
+local built, listening = false, false
+local OnCraftStarted, OnCraftStopped
+
+-- 1.0.29 (ESOUI best practice, Baertram): the two crafting listeners run only while a
+-- deconstruct screen with our buttons is open, and stop the moment it closes. The buttons
+-- tell us: they are on screen only on those screens and only while the switch is on.
+local function Listen(on)
+    if on == listening then return end
+    listening = on
+    if on then
+        CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStarted", OnCraftStarted)
+        CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStopped", OnCraftStopped)
+    else
+        CALLBACK_MANAGER:UnregisterCallback("CraftingAnimationsStarted", OnCraftStarted)
+        CALLBACK_MANAGER:UnregisterCallback("CraftingAnimationsStopped", OnCraftStopped)
+        keepFilling = nil   -- the screen closed: stop keeping the slot filled
+    end
+end
+
+local function OnScreen(place, shown)
+    place.onScreen = shown
+    local any = false
+    for _, p in ipairs(places) do
+        if p.onScreen then any = true end
+    end
+    Listen(any)
+end
+
+-- 1.0.28: the buttons are made the first time the switch is turned on.
+local function Build()
+    built = true
+    for _, place in ipairs(places) do
+        MakeButton(place)
+        place.button:SetHandler("OnEffectivelyShown", function() OnScreen(place, true) end, QOL.name)
+        place.button:SetHandler("OnEffectivelyHidden", function() OnScreen(place, false) end, QOL.name)
+    end
+end
+
 -- Shows the buttons only while the switch is on.
 function QOL.RefreshSelectAll()
     local hidden = not QOL.SV().selectAll
+    if not built then
+        if hidden then return end
+        Build()
+    end
+    if hidden then keepFilling = nil end
     for _, place in ipairs(places) do
         place.button:SetHidden(hidden)
         place.none:SetHidden(hidden)
@@ -280,18 +325,18 @@ local function SetButtonsEnabled(enabled)
         place.none:SetEnabled(enabled)
     end
 end
-local function OnCraftStarted() SetButtonsEnabled(false) end
-local function OnCraftStopped()
+function OnCraftStarted() SetButtonsEnabled(false) end
+function OnCraftStopped()
     SetButtonsEnabled(true)
     -- a moment for the game to take the deconstructed items out of the list
     if keepFilling then zo_callLater(Refill, 400) end
 end
-local function OnStationClosed() keepFilling = nil end
 
 -- The key binding and /qol select: the same as a click on the button that is on screen.
 function QOL.SelectAllKey()
+    if not built then return end
     for _, place in ipairs(places) do
-        if not place.button:IsHidden() then
+        if place.onScreen then
             ClickSelectAll(place)
             return
         end
@@ -299,11 +344,5 @@ function QOL.SelectAllKey()
 end
 
 function QOL.InitSelectAll()
-    for _, place in ipairs(places) do
-        MakeButton(place)
-    end
-    CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStarted", OnCraftStarted)
-    CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStopped", OnCraftStopped)
-    EVENT_MANAGER:RegisterForEvent(QOL.name .. "SelectAll", EVENT_END_CRAFTING_STATION_INTERACT, OnStationClosed)
     QOL.RefreshSelectAll()
 end

@@ -1,3 +1,50 @@
+-- Base pattern order from the local LibLazyCrafting SmithingData.lua.
+local basePatternByTemplate = {
+    [18] = 2,
+    [24] = 1,
+    [26] = 5,
+    [28] = 1,
+    [29] = 7,
+    [30] = 8,
+    [31] = 6,
+    [32] = 3,
+    [34] = 4,
+    [35] = 12,
+    [37] = 9,
+    [38] = 14,
+    [39] = 15,
+    [40] = 13,
+    [41] = 10,
+    [43] = 11,
+    [44] = 11,
+    [46] = 8,
+    [47] = 13,
+    [48] = 14,
+    [49] = 12,
+    [50] = 9,
+    [52] = 10,
+    [53] = 1,
+    [56] = 2,
+    [59] = 3,
+    [62] = 7,
+    [65] = 2,
+    [67] = 6,
+    [68] = 4,
+    [69] = 5,
+    [70] = 1,
+    [71] = 6,
+    [72] = 3,
+    [73] = 4,
+    [74] = 5,
+    [75] = 2,
+}
+local setPatternOffset = {
+    [CRAFTING_TYPE_BLACKSMITHING] = 14,
+    [CRAFTING_TYPE_CLOTHIER] = 15,
+    [CRAFTING_TYPE_WOODWORKING] = 6,
+    [CRAFTING_TYPE_JEWELRYCRAFTING] = 2,
+}
+
 local function AddMaterial(plan, link, need, have)
     if not link or link == "" then return false end
     local id = GetItemLinkItemId(link)
@@ -64,8 +111,53 @@ function EasyWritsGearPlan(link, craft)
             end
         end
     end
+    local candidates = {}
     for materialId in pairs(materialIds) do
         local pattern, material, result = GetSmithingPatternInfoForItemSet(template, setId, materialId, trait)
+        if pattern and pattern > 0 and material and material > 0 and result and result > 0 then
+            candidates[#candidates + 1] = { pattern, material, result }
+        end
+    end
+
+    local base, offset = basePatternByTemplate[template], setPatternOffset[craft]
+    if base and offset and base + offset <= GetNumSmithingPatterns() then
+        local pattern = base + offset
+        local _, baseName = GetSmithingPatternInfo(base)
+        local _, setBaseName, _, slots, traitsRequired, traitsKnown = GetSmithingPatternInfo(pattern)
+        if baseName and baseName ~= "" and setBaseName == baseName then
+            local blockers = {}
+            if not IsSmithingTraitKnownForPattern(pattern, trait) then
+                blockers[#blockers + 1] = "Research " .. GetString("SI_ITEMTRAITTYPE", trait) .. " for this piece."
+            end
+            if traitsKnown < traitsRequired then
+                blockers[#blockers + 1] = string.format("%s needs %d more researched trait(s) on this piece.", setName, traitsRequired - traitsKnown)
+            end
+            if not ignoreStyle and not IsSmithingStyleKnown(style, pattern) then
+                blockers[#blockers + 1] = "Learn " .. GetItemStyleName(style) .. " for this piece."
+            end
+            if #blockers > 0 then return nil, table.concat(blockers, " ") end
+            if #candidates == 0 then
+                for material = 1, slots do
+                    local _, _, amount = GetSmithingPatternMaterialItemInfo(pattern, material)
+                    if amount and amount > 0 then
+                        local preview = GetSmithingPatternResultLink(
+                            pattern, material, amount, style, traitIndex, LINK_STYLE_DEFAULT)
+                        if preview and preview ~= "" and GetItemLinkRequiredChampionPoints(preview) == 150
+                            and select(6, GetItemLinkSetInfo(preview, false)) == setId then
+                            local result = GetItemLinkItemId(preview)
+                            if result and result > 0 then candidates[#candidates + 1] = { pattern, material, result } end
+                        end
+                    end
+                end
+                if #candidates == 0 then
+                    failure = "The piece was found, but ESO did not provide a CP150 preview for this set. Check the top material tier and active set."
+                end
+            end
+        end
+    end
+    for _, candidate in ipairs(candidates) do
+        local pattern, material, result = unpack(candidate)
+
         if pattern and pattern > 0 and material and material > 0 and result and result > 0 then
             local _, _, amount = GetSmithingPatternMaterialItemInfo(pattern, material)
             if amount and amount > 0 then
@@ -100,7 +192,7 @@ function EasyWritsGearPlan(link, craft)
                     local mimic = not ignoreStyle and normalStyleCount == 0
                     local plan = { id = result, result = resultLink, known = known, materials = {},
                         quality = quality, matches = Matches, boosters = {}, yield = 1 }
-                    if not knownStyle then plan.reason = "Required motif or style is not learned."
+                    if not knownStyle then plan.reason = "Learn " .. GetItemStyleName(style) .. " for this piece."
                     elseif not hasTrait or traitsKnown < traitsRequired then plan.reason = "Required trait research is missing." end
                     local base = GetSmithingPatternMaterialItemLink(pattern, material, LINK_STYLE_DEFAULT)
                     local bag, _, virtual = GetItemLinkStacks(base)

@@ -227,6 +227,7 @@ this.defaultsAccount = {
     guildBankPartialWithdrawEnabled = true,
     debugEnabled = false,
     diagnosticLoggingEnabled = false,
+    hideAllPanels = false,
     fcoIntegrationState = "off",
     debug = {},
     autoCategoryTimingThresholdMs = 500,
@@ -249,6 +250,7 @@ this.defaultsAccount = {
             Layout_NoScene = { offsetX = 50, offsetY = 50 },
         },
         Currency = {
+            showCurrencyPanel = true,
             showEmptyCurrencies = true,
             currencyGridColumns = 3,
             currencyPreferences = {},

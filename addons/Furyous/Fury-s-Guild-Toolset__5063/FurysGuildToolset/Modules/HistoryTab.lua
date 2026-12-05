@@ -9,15 +9,17 @@
 --
 -- Where the events come from:
 --   * Roster, Bank items, bank gold deposits and withdrawals: the Toolset's own History log
---     (Modules/EventLog.lua), kept for as many days as you set, in every guild at once.
+--     (Modules/EventLog.lua), kept for as many days as you set, in every ticked guild at once.
 --   * Customization, Unlocks, Trader sales, Alliance War, hired trader bids and heraldry: read
 --     from LibHistoire's saved guild history when you open them (a processor that iterates a
 --     time range and stops), never copied into the saved file. Trader sales alone can be
 --     thousands of lines a week.
+--     1.34.47: Customization, Unlocks and Alliance War are read only when you pick that
+--     category. Reading a category makes LibHistoire (request mode Automatic) download it for
+--     the next 3 days, so "All" must not touch categories the Toolset doesn't otherwise use.
 --
 -- The Toolset's extras: the put back matching for bank items (EventLog:GetReturns), the
--- "Taken / put back" summary per member and item, events recovered by the hole filler marked
--- "filled", and how far back the log goes.
+-- "Taken / put back" summary per member and item, and how far back the log goes.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -28,7 +30,7 @@ GT.HistoryTab = HT
 local MAX_ROWS_SHOWN = 2000
 local LIVE_MAX_AGE = 120   -- seconds a category read from LibHistoire is reused before it's read again
 local BAR_HEIGHT = 28
-local CAT_FONT = "$(BOLD_FONT)|15|soft-shadow-thin"
+local CAT_FONT = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
 
 local COLOR_OUT = "|cFFC857"
 local COLOR_IN = "|c5EE6A0"
@@ -41,7 +43,7 @@ local COLOR_PICK = "|cA08CFF"
 
 local CATS = {
     { id = "all", label = "All",
-      tip = "Everything in one list, newest first: roster, bank items, bank gold, unlocks, customization and Alliance War. Trader sales have their own category (there are too many to mix in)." },
+      tip = "Everything the Toolset watches in one list, newest first: roster, bank items and bank gold (with hired trader bids and heraldry).\nUnlocks, Customization, Alliance War and Trader have their own categories, so LibHistoire only downloads those when you ask for them." },
     { id = "roster", label = "Roster",
       tip = "Joins, leaves, kicks, invites, applications, promotions, demotions and the blacklist.\nFrom the Toolset's History log, kept for as many days as you set." },
     { id = "items", label = "Bank items",
@@ -209,10 +211,10 @@ function HT:Register(log)
     GT.Report:RegisterTab({
         id = "log",
         GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "The history log") end,
-        tip = "The guild history of all your guilds in one place: roster, activity, milestones, bank items, bank gold, trader sales and Alliance War, like the game's guild history, with search, dates and the put back matching.",
+        tip = "The guild history of your ticked guilds in one place: roster, activity, milestones, bank items, bank gold, trader sales and Alliance War, like the game's guild history, with search, dates and the put back matching.",
         title = "History",
         about = {
-            "The guild history of all your guilds, laid out like the game's: pick a category in the row at the bottom.",
+            "The guild history of the guilds you ticked under Guilds to get alerts from, laid out like the game's: pick a category in the row at the bottom.",
             "The buttons below it pick the type of event, when, which guild, and how to show it. Quick views has ready-made setups.",
             "Bank items match every withdrawal with what the same member put back. View: Taken / put back sums it up per member and item.",
             "Export / copy gives you the same rows as text for Excel, Google Sheets or Discord.",
@@ -423,10 +425,9 @@ function HT:LiveCategories()
         end
         return {}
     end
-    if f.cat == "all" then
-        return { GUILD_HISTORY_EVENT_CATEGORY_ACTIVITY, GUILD_HISTORY_EVENT_CATEGORY_MILESTONE,
-            GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY, GUILD_HISTORY_EVENT_CATEGORY_AVA_ACTIVITY }
-    end
+    -- 1.34.47: "All" reads only bank gold (hired trader bids, heraldry), which the Toolset's
+    -- own readers use anyway. Customization, Unlocks and Alliance War are read when picked.
+    if f.cat == "all" then return { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY } end
     return {}
 end
 
@@ -465,7 +466,10 @@ function HT:EnsureLive(guildIds, categories, since)
     for _, guildId in ipairs(guildIds) do
         for _, category in ipairs(categories) do
             local rec = self.live[guildId .. ":" .. category]
-            if not rec or (not rec.loading and (since < rec.since or now - rec.loadedAt > LIVE_MAX_AGE)) then
+            -- 1.34.47: only ticked guilds. Reading a guild makes LibHistoire download it.
+            if not GT:IsAlertGuild(guildId) then
+                -- nothing read for this guild
+            elseif not rec or (not rec.loading and (since < rec.since or now - rec.loadedAt > LIVE_MAX_AGE)) then
                 self:LoadLive(guildId, category, since, rec)
             end
         end
@@ -550,29 +554,6 @@ local function InCategory(cat, e)
     if not info then return false end
     if cat == "all" then return info.group ~= "trader" end
     return info.group == cat
-end
-
--- Filled holes (Core/HoleFill.lua): bank item windows the Toolset fetched itself.
-function HT:FilledWindows()
-    return GT.Report:Cached("log:filled", function()
-        local byGuild = {}
-        for _, h in ipairs(GT.sv.holeLog or {}) do
-            if (h.added or 0) > 0 and h.cat == GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM then
-                local list = byGuild[h.g]
-                if not list then list = {}; byGuild[h.g] = list end
-                list[#list + 1] = h
-            end
-        end
-        return byGuild
-    end)
-end
-
-function HT:IsFilled(e)
-    if e.live or (e.t ~= "item_in" and e.t ~= "item_out") then return false end
-    for _, h in ipairs(self:FilledWindows()[e.g] or {}) do
-        if e.ts > h.from and e.ts < h.to then return true end
-    end
-    return false
 end
 
 function HT:Filtered()
@@ -690,7 +671,6 @@ function HT:Notes(e, returns)
     elseif e.t == "sale" and e.tax then
         parts[#parts + 1] = COLOR_SUB .. "tax " .. U.FormatGold(e.tax) .. "|r"
     end
-    if self:IsFilled(e) then parts[#parts + 1] = COLOR_DIM .. "filled|r" end
     return table.concat(parts, "  ")
 end
 
@@ -711,9 +691,6 @@ function HT:Tooltip(e, returns)
         lines[#lines + 1] = string.format("Put back %d of an earlier withdrawal", r.returnQty)
     elseif e.t == "sale" then
         lines[#lines + 1] = string.format("Seller %s, buyer %s, tax %s", e.who ~= "" and e.who or "?", e.target or "?", U.FormatGold(e.tax))
-    end
-    if self:IsFilled(e) then
-        lines[#lines + 1] = COLOR_DIM .. "Filled in by the Toolset from a hole LibHistoire left (/gt holes).|r"
     end
     if e.live then lines[#lines + 1] = COLOR_DIM .. "Read from LibHistoire's saved history.|r" end
     return table.concat(lines, "\n")
@@ -755,7 +732,7 @@ local EVENT_COLUMNS = {
     { title = "Member", width = 150, sort = "member", tip = "Who did it (the seller, for trader sales)." },
     { title = "What", width = 150, sort = "what" },
     { title = "Details", width = 380, sort = "item", tip = "The item, the gold, the member it was done to, or the game's own text." },
-    { title = "Put back / notes", width = 170, tip = "Bank items: whether a withdrawal was put back, whole or partly, within the guild's put back time.\n\"filled\": the Toolset fetched it from a hole LibHistoire left." },
+    { title = "Put back / notes", width = 170, tip = "Bank items: whether a withdrawal was put back, whole or partly, within the guild's put back time." },
 }
 
 local TAKEN_COLUMNS = {
@@ -881,7 +858,7 @@ function HT:TakenList()
         local byKey, out = {}, {}
         for _, e in ipairs(self:Filtered()) do
             if (e.t == "item_out" or e.t == "item_in") and e.link and e.who and e.who ~= "" then
-                local key = tostring(e.g) .. "\t" .. e.who .. "\t" .. e.link
+                local key = tostring(e.g) .. "\t" .. e.who .. "\t" .. U.ItemKey(e.link)
                 local m = byKey[key]
                 if not m then
                     m = { g = e.g, who = e.who, link = e.link, taken = 0, stacks = 0, back = 0, gave = 0, last = 0 }
@@ -1165,6 +1142,11 @@ function HT:Summary()
         if #list > MAX_ROWS_SHOWN then count = count .. string.format(", newest %s shown", Number(MAX_ROWS_SHOWN)) end
     end
     local text = string.format("%s: %s.", self:FilterWords(), count)
+    -- 1.34.41: a search left in the box filters every category, so say so up front.
+    local search = zo_strtrim(f.search or "")
+    if search ~= "" then
+        text = string.format("%sOnly events matching \"%s\" (the search box; its X clears it).|r  %s", COLOR_OUT, search, text)
+    end
     local categories = self:LiveCategories()
     if #categories > 0 then
         local guildId = self:GuildFilter()
@@ -1182,6 +1164,10 @@ function HT:EmptyText()
     if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM) then
         return "Guild history is still loading. Events appear here as LibHistoire delivers them."
     end
+    local search = zo_strtrim(self.filter.search or "")
+    if search ~= "" then
+        return string.format("Nothing here matches the search \"%s\". Click the X in the search box at the top to see everything.", search)
+    end
     return "No events match. Try another category, a longer time, another guild, or clear the search."
 end
 
@@ -1196,7 +1182,7 @@ local function Menu(button, entries, current, onPick)
 end
 
 local function Button(name, parent, width, tip, onClick)
-    local button = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton")
+    local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton"))
     button:SetDimensions(width, 28)
     button:SetHandler("OnClicked", onClick)
     GT.Report.SetTip(button, tip)
@@ -1239,6 +1225,9 @@ end
 
 function HT:UpdateSubBar()
     if not self.bar then return end
+    -- 1.34.58: the category buttons share the bar's width (the window can be resized).
+    local width = math.floor((self.bar:GetWidth() - 4 * (#CATS - 1)) / #CATS)
+    for _, button in pairs(self.catButtons) do button:SetWidth(width) end
     for id, button in pairs(self.catButtons) do GT.Theme.TabActive(button, id == self.filter.cat) end
 end
 
@@ -1303,15 +1292,9 @@ function HT:WhenLabel()
     return FindChoice(WHEN, f.when).label
 end
 
--- Holes, Reload and Clear filters, in one menu so the footer keeps room for the drop-downs.
+-- Reload and Clear filters, in one menu so the footer keeps room for the drop-downs.
 function HT:MoreMenu(button)
-    local filled, found = 0, 0
-    for _, h in ipairs(GT.sv.holeLog or {}) do
-        found = found + 1
-        if (h.added or 0) > 0 then filled = filled + 1 end
-    end
     ClearMenu()
-    AddMenuItem(string.format("Holes LibHistoire left (%d found, %d filled)", found, filled), function() GT.HoleFill:ShowLog() end)
     if #self:LiveCategories() > 0 then
         AddMenuItem("Reload from LibHistoire", function() self:ReloadLive() end)
     end
@@ -1366,7 +1349,7 @@ function HT:Footer()
         { label = "Quick views", width = 130, tip = function() return self:QuickTip() end,
           fn = function(button) self:ShowQuickViews(button) end },
         { label = "More", width = 90,
-          tip = "Holes LibHistoire left (same as /gt holes; events the Toolset filled in are marked \"filled\"), Reload from LibHistoire (reads Trader, Unlocks, Customization, Alliance War and hired trader again), and Clear filters (back to All, last 7 days).",
+          tip = "Reload from LibHistoire (reads Trader, Unlocks, Customization, Alliance War and hired trader again), and Clear filters (back to All, last 7 days).",
           fn = function(button) self:MoreMenu(button) end },
     }
 end
@@ -1409,7 +1392,7 @@ function HT:ExportLines()
             lines[#lines + 1] = table.concat({ U.FormatDate(e.ts), Clean(U.GuildName(e.g)), Clean(e.who), Clean(Plain(e.text or Details(e))) }, "\t")
         end
     else
-        lines[1] = "Date\tGuild\tEvent\tMember\tTarget\tItem\tQuantity\tGold\tRank\tReturned\tReturned by\tDetails\tFilled"
+        lines[1] = "Date\tGuild\tEvent\tMember\tTarget\tItem\tQuantity\tGold\tRank\tReturned\tReturned by\tDetails"
         local returns = self.log:GetReturns()
         for _, e in ipairs(self:EventList()) do
             local r, returned, returnedBy = returns.byEntry[e], "", ""
@@ -1422,7 +1405,7 @@ function HT:ExportLines()
             local details = e.text and Plain(e.text) or (e.kiosk or (e.t == "sale" and e.tax and ("tax " .. e.tax)) or "")
             lines[#lines + 1] = table.concat({ U.FormatDate(e.ts), Clean(U.GuildName(e.g)), TypeLabel(e),
                 Clean(e.who), Clean(e.target), Clean(e.link and ItemName(e.link) or ""),
-                e.qty or "", e.amount or "", Clean(e.rank), returned, returnedBy, Clean(details), self:IsFilled(e) and "yes" or "" }, "\t")
+                e.qty or "", e.amount or "", Clean(e.rank), returned, returnedBy, Clean(details) }, "\t")
         end
     end
     return lines

@@ -1,6 +1,7 @@
 
-LPI_PvPTools = {}
-local PvPFPSLimiter = LPI_PvPTools
+-- part of the addon's one global table (PVPDataInsight.PvPTools)
+local PvPFPSLimiter = {}
+PVPDataInsight.PvPTools = PvPFPSLimiter
 local ADDON_NAME = "LPI_PvPTools"
 local LPI_ADDON = "LethalPVPInsights"
 local ADDON_VERSION = "7.31.0"
@@ -644,11 +645,17 @@ local function ScheduleCriticalDelayedAlert(abilityNameLower, abilityDisplay, so
             abilityDisplay, tostring(sourceDisplay), #stages, leadSeconds))
     end
 end
+local DEBUG_CC_RESULTS = {
+    [ACTION_RESULT_STUNNED] = true, [ACTION_RESULT_ROOTED] = true, [ACTION_RESULT_CHARMED] = true,
+    [ACTION_RESULT_FEARED] = true, [ACTION_RESULT_DISORIENTED] = true, [ACTION_RESULT_SILENCED] = true,
+    [ACTION_RESULT_SNARED] = true, [ACTION_RESULT_EFFECT_FADED] = true,
+}
 local function OnPvPNotificationCombatEvent(eventCode, result, isError, abilityName, abilityGraphic,
     abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType,
     damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+    local sv = PvPFPSLimiter.savedVars
     local playerName = GetRawUnitName("player")
-    if (PvPFPSLimiter.savedVars.showBreakFreeAlert or PvPFPSLimiter.savedVars.breakFreeChat) and IsBreakFreeAlertZoneAllowed()
+    if (sv.showBreakFreeAlert or sv.breakFreeChat) and IsBreakFreeAlertZoneAllowed()
         and targetType == COMBAT_UNIT_TYPE_PLAYER and targetName == playerName then
         if result == ACTION_RESULT_CHARMED then
             AddActiveBreakFreeCc(abilityId, "Charm")
@@ -656,27 +663,24 @@ local function OnPvPNotificationCombatEvent(eventCode, result, isError, abilityN
             RemoveActiveBreakFreeCc(abilityId)
         end
     end
-    if (PvPFPSLimiter.savedVars.showBreakFreeAlert or PvPFPSLimiter.savedVars.breakFreeChat) and IsBreakFreeAlertZoneAllowed()
+    if (sv.showBreakFreeAlert or sv.breakFreeChat) and IsBreakFreeAlertZoneAllowed()
         and sourceType == COMBAT_UNIT_TYPE_PLAYER and sourceName == playerName
         and abilityId == ABILITY_ID_BREAK_FREE then
         ClearAllActiveBreakFreeCc()
     end
-    if PvPFPSLimiter.savedVars.debug and sourceType == COMBAT_UNIT_TYPE_PLAYER and sourceName == playerName
+    if sv.debug and sourceType == COMBAT_UNIT_TYPE_PLAYER and sourceName == playerName
         and abilityId == ABILITY_ID_BREAK_FREE then
         d(string.format("|cffff00[LPI DEBUG]|r Break Free action (ability %d) detected - force-clearing all tracked CC. result=%s",
             ABILITY_ID_BREAK_FREE, tostring(result)))
     end
-    if PvPFPSLimiter.savedVars.debug and targetType == COMBAT_UNIT_TYPE_PLAYER and targetName == playerName
-        and (result == ACTION_RESULT_STUNNED or result == ACTION_RESULT_ROOTED or result == ACTION_RESULT_CHARMED
-            or result == ACTION_RESULT_FEARED or result == ACTION_RESULT_DISORIENTED
-            or result == ACTION_RESULT_SILENCED or result == ACTION_RESULT_SNARED
-            or result == ACTION_RESULT_EFFECT_FADED) then
+    if sv.debug and targetType == COMBAT_UNIT_TYPE_PLAYER and targetName == playerName
+        and DEBUG_CC_RESULTS[result] then
         d(string.format("|cffff00[LPI DEBUG]|r EVENT_COMBAT_EVENT CC-family result on player: result=%s | source=%s (sourceType=%s) | ability=\"%s\" (abilityId %s) | InPvPZoneOrDuel=%s",
             tostring(result), tostring(sourceName), tostring(sourceType), tostring(abilityName), tostring(abilityId),
             tostring(IsInTargetPvPZone() or IsPlayerDuelActive())))
     end
     if not (IsInTargetPvPZone() or IsPlayerDuelActive()) then return end
-    if PvPFPSLimiter.savedVars.debug
+    if sv.debug
         and targetType == COMBAT_UNIT_TYPE_PLAYER
         and targetName == playerName then
         d(string.format("|cffff00[LPI DEBUG]|r Affected by %s (sourceType=%s) with \"%s\" (abilityId %s) | result=%s | IsAbilityUltimate=%s | MatchedKnownFollowup=%s | IsStunResult=%s | IsImmobilizeResult=%s | IsNameInMyGroup=%s | notifyUltimateMode=%s",
@@ -685,20 +689,20 @@ local function OnPvPNotificationCombatEvent(eventCode, result, isError, abilityN
             tostring(KNOWN_ULTIMATE_FOLLOWUP_ABILITY_IDS[abilityId] ~= nil),
             tostring(result == ACTION_RESULT_STUNNED), tostring(result == ACTION_RESULT_ROOTED),
             tostring(IsNameInMyGroup(sourceName)),
-            tostring(PvPFPSLimiter.savedVars.notifyUltimateMode)))
+            tostring(sv.notifyUltimateMode)))
     end
-    if PvPFPSLimiter.savedVars.notifyBlockingMode ~= NOTIFY_MODE_OFF
+    if sv.notifyBlockingMode ~= NOTIFY_MODE_OFF
         and sourceType == COMBAT_UNIT_TYPE_PLAYER
         and sourceName == playerName
         and (result == ACTION_RESULT_BLOCKED or result == ACTION_RESULT_BLOCKED_DAMAGE) then
         local targetDisplay = CleanDisplayName((targetName ~= nil and targetName ~= "") and targetName or "Your target")
         local accountDisplay = TryResolveRealAccountHandle(targetName) or targetDisplay
-        local message = ApplyNotificationTemplate(PvPFPSLimiter.savedVars.notifyBlockingText,
+        local message = ApplyNotificationTemplate(sv.notifyBlockingText,
             { target = targetDisplay, accountname = accountDisplay })
-        local c = PvPFPSLimiter.savedVars.notifyBlockingColor
-        ShowPvPNotification(message, c.r, c.g, c.b, PvPFPSLimiter.savedVars.notifyBlockingMode)
+        local c = sv.notifyBlockingColor
+        ShowPvPNotification(message, c.r, c.g, c.b, sv.notifyBlockingMode)
     end
-    if PvPFPSLimiter.savedVars.notifyUltimateMode ~= NOTIFY_MODE_OFF
+    if sv.notifyUltimateMode ~= NOTIFY_MODE_OFF
         and targetType == COMBAT_UNIT_TYPE_PLAYER
         and targetName == playerName
         and IsEnemySource(sourceName, playerName)
@@ -706,12 +710,12 @@ local function OnPvPNotificationCombatEvent(eventCode, result, isError, abilityN
         and not IsCriticalAoeUltimateAbility(abilityName, abilityId) then
         local sourceDisplay = CleanDisplayName((sourceName ~= nil and sourceName ~= "") and sourceName or "An enemy")
         local abilityDisplay = CleanDisplayName((abilityName ~= nil and abilityName ~= "") and abilityName or "an ultimate")
-        local message = ApplyNotificationTemplate(PvPFPSLimiter.savedVars.notifyUltimateText,
+        local message = ApplyNotificationTemplate(sv.notifyUltimateText,
             { source = sourceDisplay, ability = abilityDisplay, accountname = sourceDisplay })
-        local c = PvPFPSLimiter.savedVars.notifyUltimateColor
-        ShowPvPNotification(message, c.r, c.g, c.b, PvPFPSLimiter.savedVars.notifyUltimateMode)
+        local c = sv.notifyUltimateColor
+        ShowPvPNotification(message, c.r, c.g, c.b, sv.notifyUltimateMode)
     end
-    if PvPFPSLimiter.savedVars.criticalAoeMode ~= NOTIFY_MODE_OFF
+    if sv.criticalAoeMode ~= NOTIFY_MODE_OFF
         and targetType == COMBAT_UNIT_TYPE_PLAYER
         and targetName == playerName
         and IsEnemySource(sourceName, playerName)
@@ -719,19 +723,19 @@ local function OnPvPNotificationCombatEvent(eventCode, result, isError, abilityN
             or result == ACTION_RESULT_BLOCKED or result == ACTION_RESULT_CRITICAL_DAMAGE
             or result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL)
         and IsCriticalAoeUltimateAbility(abilityName, abilityId) then
-        if PvPFPSLimiter.savedVars.debug then
+        if sv.debug then
             d(string.format("|cffff00[LPI DEBUG]|r Critical AOE-ultimate trigger seen: \"%s\" from %s (result=%s).",
                 CleanDisplayName(abilityName), tostring(sourceName), tostring(result)))
         end
         local sourceDisplay = CleanDisplayName((sourceName ~= nil and sourceName ~= "") and sourceName or "An enemy")
         local abilityDisplay = CleanDisplayName(abilityName)
-        local message = ApplyNotificationTemplate(PvPFPSLimiter.savedVars.criticalAoeText,
+        local message = ApplyNotificationTemplate(sv.criticalAoeText,
             { source = sourceDisplay, ability = abilityDisplay, accountname = sourceDisplay })
-        local c = PvPFPSLimiter.savedVars.criticalAoeColor
-        local graceSeconds = ClampNumber(PvPFPSLimiter.savedVars.criticalAoeGraceSeconds, MIN_CRITICAL_SECONDS, MAX_CRITICAL_SECONDS)
-        ShowCriticalAlert(message, c.r, c.g, c.b, PvPFPSLimiter.savedVars.criticalAoeMode, graceSeconds)
+        local c = sv.criticalAoeColor
+        local graceSeconds = ClampNumber(sv.criticalAoeGraceSeconds, MIN_CRITICAL_SECONDS, MAX_CRITICAL_SECONDS)
+        ShowCriticalAlert(message, c.r, c.g, c.b, sv.criticalAoeMode, graceSeconds)
     end
-    if PvPFPSLimiter.savedVars.criticalDelayedMode ~= NOTIFY_MODE_OFF
+    if sv.criticalDelayedMode ~= NOTIFY_MODE_OFF
         and targetType == COMBAT_UNIT_TYPE_PLAYER
         and targetName == playerName
         and IsEnemySource(sourceName, playerName)
@@ -740,36 +744,36 @@ local function OnPvPNotificationCombatEvent(eventCode, result, isError, abilityN
         if GetParsedDelayedAbilities()[abilityNameLower] then
             local sourceDisplay = CleanDisplayName((sourceName ~= nil and sourceName ~= "") and sourceName or "An enemy")
             local abilityDisplay = CleanDisplayName(abilityName)
-            if PvPFPSLimiter.savedVars.debug then
+            if sv.debug then
                 d(string.format("|cffff00[LPI DEBUG]|r Critical delayed-ability trigger seen: \"%s\" from %s (result=%s).",
                     abilityDisplay, tostring(sourceName), tostring(result)))
             end
             ScheduleCriticalDelayedAlert(abilityNameLower, abilityDisplay, sourceDisplay)
         end
     end
-    if PvPFPSLimiter.savedVars.notifyStunnedMode ~= NOTIFY_MODE_OFF
+    if sv.notifyStunnedMode ~= NOTIFY_MODE_OFF
         and targetType == COMBAT_UNIT_TYPE_PLAYER
         and targetName == playerName
         and result == ACTION_RESULT_STUNNED
         and IsEnemySource(sourceName, playerName) then
         local sourceDisplay = CleanDisplayName((sourceName ~= nil and sourceName ~= "") and sourceName or "An enemy")
         local abilityDisplay = CleanDisplayName((abilityName ~= nil and abilityName ~= "") and abilityName or "an ability")
-        local message = ApplyNotificationTemplate(PvPFPSLimiter.savedVars.notifyStunnedText,
+        local message = ApplyNotificationTemplate(sv.notifyStunnedText,
             { source = sourceDisplay, ability = abilityDisplay, accountname = sourceDisplay })
-        local c = PvPFPSLimiter.savedVars.notifyStunnedColor
-        ShowPvPNotification(message, c.r, c.g, c.b, PvPFPSLimiter.savedVars.notifyStunnedMode)
+        local c = sv.notifyStunnedColor
+        ShowPvPNotification(message, c.r, c.g, c.b, sv.notifyStunnedMode)
     end
-    if PvPFPSLimiter.savedVars.notifyImmobilizedMode ~= NOTIFY_MODE_OFF
+    if sv.notifyImmobilizedMode ~= NOTIFY_MODE_OFF
         and targetType == COMBAT_UNIT_TYPE_PLAYER
         and targetName == playerName
         and result == ACTION_RESULT_ROOTED
         and IsEnemySource(sourceName, playerName) then
         local sourceDisplay = CleanDisplayName((sourceName ~= nil and sourceName ~= "") and sourceName or "An enemy")
         local abilityDisplay = CleanDisplayName((abilityName ~= nil and abilityName ~= "") and abilityName or "an ability")
-        local message = ApplyNotificationTemplate(PvPFPSLimiter.savedVars.notifyImmobilizedText,
+        local message = ApplyNotificationTemplate(sv.notifyImmobilizedText,
             { source = sourceDisplay, ability = abilityDisplay, accountname = sourceDisplay })
-        local c = PvPFPSLimiter.savedVars.notifyImmobilizedColor
-        ShowPvPNotification(message, c.r, c.g, c.b, PvPFPSLimiter.savedVars.notifyImmobilizedMode)
+        local c = sv.notifyImmobilizedColor
+        ShowPvPNotification(message, c.r, c.g, c.b, sv.notifyImmobilizedMode)
     end
 end
 local function ApplyZoneSettings()
@@ -2240,7 +2244,19 @@ local function OnAddOnLoaded(eventCode, addOnName)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ZONE_CHANGED, OnZoneChanged)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, OnCampaignQueueStateChanged)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "Notifications", EVENT_COMBAT_EVENT, OnPvPNotificationCombatEvent)
+    -- only combat events that involve you reach Lua (the game filters them): hits / CC on you, and your own
+    -- actions (Break Free, blocking); an event where you are both is delivered once, by the first one
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "NotifyIn", EVENT_COMBAT_EVENT, OnPvPNotificationCombatEvent)
+    EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "NotifyIn", EVENT_COMBAT_EVENT,
+        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "NotifyOut", EVENT_COMBAT_EVENT, function(eventCode, result, isError,
+        abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, ...)
+        if targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+        OnPvPNotificationCombatEvent(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
+            sourceName, sourceType, targetName, targetType, ...)
+    end)
+    EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "NotifyOut", EVENT_COMBAT_EVENT,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
     EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "LeaderMarkerWatchdog", 1000, CheckLeaderMarkerWatchdog)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "BreakFreeAlert", EVENT_EFFECT_CHANGED, OnPlayerEffectChanged)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "BreakFreeAlert", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")

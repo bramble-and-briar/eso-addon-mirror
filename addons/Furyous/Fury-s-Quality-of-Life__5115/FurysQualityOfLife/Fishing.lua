@@ -104,6 +104,10 @@ local function AtFishingHole()
     return lastHole ~= nil and GetGameTimeMilliseconds() - lastHole <= FISHING_WINDOW
 end
 
+-- 1.0.10: the bait count is only read while you are at a fishing hole (it used to be read ten
+-- times a second all day). The crosshair watcher below starts it; it stops itself.
+local StartLureWatch
+
 -- Runs a few times a second while the switch is on. The bait is chosen once each time the
 -- crosshair lands on a fishing hole, so a bait picked by hand afterwards stays.
 local function WatchCrosshair()
@@ -113,6 +117,7 @@ local function WatchCrosshair()
         return
     end
     lastHole = GetGameTimeMilliseconds()
+    StartLureWatch()
     if not QOL.SV().fishBait then return end   -- only here to note the fishing hole
     if GetInteractionType() == INTERACTION_FISH then return end   -- line is out: leave the bait
     if lookingAt == name then return end
@@ -166,7 +171,7 @@ end
 -- A rare fish landed in the backpack.
 local function RareFish(bag, slot)
     local name = zo_strformat("<<1>>", GetItemName(bag, slot))
-    QOL.Alert("Rare fish: " .. name .. "!", QOL.SV().fishSound, 2500)
+    QOL.Alert("Rare fish: " .. name .. "!", QOL.SV().fishSound, 2500, "good")
     QOL.Msg("Rare fish caught: " .. GetItemLink(bag, slot) .. ".")
 end
 
@@ -190,8 +195,21 @@ end
 
 -- Reads the count of the chosen bait several times a second.
 local watchedLure, watchedCount = nil, 0
+local LURE_UPDATE = QOL.name .. "FishLure"
+local lureWanted = false   -- a switch that needs the bait count is on
+local lureRunning = false
+
+local function StopLureWatch()
+    if not lureRunning then return end
+    lureRunning = false
+    EVENT_MANAGER:UnregisterForUpdate(LURE_UPDATE)
+end
 
 local function WatchLure()
+    if not debugOn and not AtFishingHole() then
+        StopLureWatch()
+        return
+    end
     -- The bait watched so far, even when the game has just unselected it because it ran out.
     if watchedLure then
         local _, _, count = GetFishingLureInfo(watchedLure)
@@ -215,6 +233,14 @@ local function WatchLure()
 end
 QOL.WatchLure = WatchLure
 
+StartLureWatch = function()
+    if lureRunning or not lureWanted then return end
+    lureRunning = true
+    watchedLure = nil
+    EVENT_MANAGER:RegisterForUpdate(LURE_UPDATE, 100, WatchLure)
+    WatchLure()   -- note the bait count right away, before the line is cast
+end
+
 -- /qol fishdebug: prints every bag change until it is typed again or the UI reloads.
 function QOL.FishDebug()
     debugOn = not debugOn
@@ -232,7 +258,6 @@ end
 local BITE_EVENT = QOL.name .. "FishBite"
 local BITE_BAGS = { [BITE_EVENT .. "Bag"] = BAG_BACKPACK, [BITE_EVENT .. "Craft"] = BAG_VIRTUAL }
 local BAIT_UPDATE = QOL.name .. "FishBait"
-local LURE_UPDATE = QOL.name .. "FishLure"
 
 -- Listens only for what is turned on.
 function QOL.RefreshFishing()
@@ -241,7 +266,8 @@ function QOL.RefreshFishing()
         EVENT_MANAGER:UnregisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
     end
     EVENT_MANAGER:UnregisterForUpdate(BAIT_UPDATE)
-    EVENT_MANAGER:UnregisterForUpdate(LURE_UPDATE)
+    StopLureWatch()
+    lureWanted = sv.fishAlert or sv.fishBagWarn or debugOn
     if sv.fishAlert or sv.fishBagWarn or sv.fishRare or debugOn then
         for name, bag in pairs(BITE_BAGS) do
             EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdate)
@@ -250,13 +276,19 @@ function QOL.RefreshFishing()
                 REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
         end
     end
-    if sv.fishAlert or sv.fishBagWarn or debugOn then
-        watchedLure = nil
-        EVENT_MANAGER:RegisterForUpdate(LURE_UPDATE, 100, WatchLure)
-    end
+    if debugOn then StartLureWatch() end   -- the check prints bait counts anywhere
+    -- 1.0.29 (ESOUI best practice): the crosshair is only looked at out of combat (you can't
+    -- fish in a fight). A combat listener stops and restarts the look.
+    EVENT_MANAGER:UnregisterForEvent(BAIT_UPDATE, EVENT_PLAYER_COMBAT_STATE)
     if sv.fishBait or sv.fishAlert or sv.fishBagWarn or debugOn then
         lookingAt = nil
-        EVENT_MANAGER:RegisterForUpdate(BAIT_UPDATE, 250, WatchCrosshair)
+        EVENT_MANAGER:RegisterForEvent(BAIT_UPDATE, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+            EVENT_MANAGER:UnregisterForUpdate(BAIT_UPDATE)
+            if not inCombat then EVENT_MANAGER:RegisterForUpdate(BAIT_UPDATE, 250, WatchCrosshair) end
+        end)
+        if not IsUnitInCombat("player") then
+            EVENT_MANAGER:RegisterForUpdate(BAIT_UPDATE, 250, WatchCrosshair)
+        end
     end
 end
 

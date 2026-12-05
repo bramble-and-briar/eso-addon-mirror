@@ -6,7 +6,7 @@ local G = DT.Gear
 local C = DT.Const
 
 ------------------------------------------------------------------------------
--- Ultimate spent (Tony: Master Architect showed no Slayer countdown). The Halls of Fabrication sets give
+-- Ultimate spent (Master Architect's Slayer countdown). The Halls of Fabrication sets give
 -- their buff for 1 s per 10 Ultimate SPENT, and no source we have names the buff's own ability ID on you
 -- (Cooldowns' "JorvuldIds" 93120 & co. are its catalogue IDs, not the buff), so the countdown starts
 -- from the spend itself: R.ultSpent = { at = time, amount = Ultimate spent }.
@@ -41,18 +41,14 @@ function R.InitializeUltWatch()
         end
         if last and last - value >= ULT_SPEND_MIN then
             R.ultSpent = { at = DT.Util.Now(), amount = last - value }
-            if DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+            DT.Engine.RequestUpdate()
         end
         last = value
     end)
     -- only your ULTIMATE (as the game's own action bar does): unfiltered, every health / magicka / stamina
-    -- change reached us -- dozens a second in a fight (5.14.4)
-    local ult = COMBAT_MECHANIC_FLAGS_ULTIMATE or POWERTYPE_ULTIMATE
-    if REGISTER_FILTER_POWER_TYPE and ult then
-        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, ult, REGISTER_FILTER_UNIT_TAG, "player")
-    elseif REGISTER_FILTER_UNIT_TAG then
-        EVENT_MANAGER:AddFilterForEvent(ns, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
-    end
+    -- change would reach us -- dozens a second in a fight
+    EVENT_MANAGER:AddFilterForEvent(ns, EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE,
+        REGISTER_FILTER_UNIT_TAG, "player")
 end
 
 ------------------------------------------------------------------------------
@@ -70,17 +66,13 @@ function R.Tags(unit)
     return {}
 end
 
--- Shield, trauma and "can't be healed" on a unit's health (5.22.0, AyDeeS: "how can i show trauma and shield on the hp
--- bar"; Yarden: also the "not healable" state -- Ring of the Pale Order, the vampire toggle). The game reports them as
+-- Shield, trauma and "can't be healed" (Ring of the Pale Order, the vampire toggle) on a unit's health. The game reports them as
 -- attribute visuals on health (APIPatchNotesP34: EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED / UPDATED / REMOVED;
 -- GetAllUnitAttributeVisualizerEffectInfo(tag) = groups of six: visual, stat, attribute, power type, value, max) --
 -- read the way LuiExtended's unit frames do (UnitAttributeVisuals/PowerShield.lua: ATTRIBUTE_VISUAL_POWER_SHIELDING,
 -- ATTRIBUTE_VISUAL_TRAUMA, ATTRIBUTE_VISUAL_NO_HEALING on STAT_MITIGATION / ATTRIBUTE_HEALTH /
 -- COMBAT_MECHANIC_FLAGS_HEALTH). Returns shield, trauma (amounts of health) and whether healing is blocked.
 function R.HealthVisuals(tag)
-    if type(GetAllUnitAttributeVisualizerEffectInfo) ~= "function" or not ATTRIBUTE_VISUAL_POWER_SHIELDING then
-        return 0, 0, false
-    end
     local r = { GetAllUnitAttributeVisualizerEffectInfo(tag) }
     local shield, trauma, noHeal = 0, 0, false
     for i = 1, #r - 5, 6 do
@@ -97,25 +89,20 @@ end
 -- The changes are listened to only while a health bar shows them (Engine.Rebuild): an update right away instead of at
 -- the next tick. Rare events (a shield going up or breaking), unfiltered by unit (any unit a tracker might show).
 local visualWatch = false
-local VISUAL_EVENTS = { "EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED", "EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED", "EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED" }
+local VISUAL_EVENTS = { EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED }
 function R.SetVisualWatch(on)
     on = on == true
     if on == visualWatch then return end
     visualWatch = on
-    for i, name in ipairs(VISUAL_EVENTS) do
-        local ev = rawget(_G, name)
-        if ev then
-            local ns = "DebuffTracker5_HealthVisual" .. i
-            if on then
-                EVENT_MANAGER:RegisterForEvent(ns, ev, function() DT.Engine.RequestUpdate() end)
-            else
-                EVENT_MANAGER:UnregisterForEvent(ns, ev)
-            end
+    for i, ev in ipairs(VISUAL_EVENTS) do
+        local ns = "DebuffTracker5_HealthVisual" .. i
+        if on then
+            EVENT_MANAGER:RegisterForEvent(ns, ev, function() DT.Engine.RequestUpdate() end)
+        else
+            EVENT_MANAGER:UnregisterForEvent(ns, ev)
         end
     end
 end
-function R.VisualWatching() return visualWatch end
-
 function R.Read(tag, powerType)
     local current, max = GetUnitPower(tag, C.PowerConstant(powerType))
     current, max = current or 0, max or 0
@@ -138,11 +125,9 @@ G.icons = {}        -- [setId] = icon of a worn piece of the set (armour first, 
 -- set, so they're only used when nothing else of the set is worn.
 local ICON_SLOT_PRIORITY = {}
 for i, slot in ipairs({
-    rawget(_G, "EQUIP_SLOT_HEAD") or 0, rawget(_G, "EQUIP_SLOT_SHOULDERS") or 3, rawget(_G, "EQUIP_SLOT_CHEST") or 2,
-    rawget(_G, "EQUIP_SLOT_HAND") or 16, rawget(_G, "EQUIP_SLOT_WAIST") or 6, rawget(_G, "EQUIP_SLOT_LEGS") or 8,
-    rawget(_G, "EQUIP_SLOT_FEET") or 9, rawget(_G, "EQUIP_SLOT_MAIN_HAND") or 4, rawget(_G, "EQUIP_SLOT_OFF_HAND") or 5,
-    rawget(_G, "EQUIP_SLOT_BACKUP_MAIN") or 20, rawget(_G, "EQUIP_SLOT_BACKUP_OFF") or 21,
-    rawget(_G, "EQUIP_SLOT_NECK") or 1, rawget(_G, "EQUIP_SLOT_RING1") or 11, rawget(_G, "EQUIP_SLOT_RING2") or 12,
+    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS,
+    EQUIP_SLOT_FEET, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
+    EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
 }) do ICON_SLOT_PRIORITY[slot] = i end
 G.version = 0       -- bumped on every refresh
 
@@ -153,21 +138,19 @@ end
 
 function G.Refresh()
     local counts, maxes, names, icons, iconRank = {}, {}, {}, {}, {}
-    if BAG_WORN and GetBagSize then
-        for slot = 0, GetBagSize(BAG_WORN) - 1 do
-            local link = GetItemLink(BAG_WORN, slot)
-            if link and link ~= "" then
-                local hasSet, setName, _, numEquipped, maxEquipped, setId, numPerfected = GetItemLinkSetInfo(link, true)
-                if hasSet and setId then
-                    local n = (numEquipped or 0) + (numPerfected or 0)
-                    if n > (counts[setId] or 0) then counts[setId] = n end
-                    if (maxEquipped or 0) > (maxes[setId] or 0) then maxes[setId] = maxEquipped end
-                    if setName and setName ~= "" then names[setId] = DT.Util.CleanName(setName) end
-                    local rank = ICON_SLOT_PRIORITY[slot] or 99
-                    if rank < (iconRank[setId] or 100) and type(GetItemLinkIcon) == "function" then
-                        local icon = GetItemLinkIcon(link)
-                        if icon and icon ~= "" then icons[setId], iconRank[setId] = icon, rank end
-                    end
+    for slot = 0, GetBagSize(BAG_WORN) - 1 do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link and link ~= "" then
+            local hasSet, setName, _, numEquipped, maxEquipped, setId, numPerfected = GetItemLinkSetInfo(link, true)
+            if hasSet and setId then
+                local n = (numEquipped or 0) + (numPerfected or 0)
+                if n > (counts[setId] or 0) then counts[setId] = n end
+                if (maxEquipped or 0) > (maxes[setId] or 0) then maxes[setId] = maxEquipped end
+                if setName and setName ~= "" then names[setId] = DT.Util.CleanName(setName) end
+                local rank = ICON_SLOT_PRIORITY[slot] or 99
+                if rank < (iconRank[setId] or 100) then
+                    local icon = GetItemLinkIcon(link)
+                    if icon and icon ~= "" then icons[setId], iconRank[setId] = icon, rank end
                 end
             end
         end
@@ -177,24 +160,20 @@ function G.Refresh()
     -- the game counts only the active bar's weapons; add the other bar's (a 2-hander counts twice)
     local all = {}
     for k, v in pairs(counts) do all[k] = v end
-    if EQUIP_SLOT_BACKUP_MAIN and GetItemLink then
-        local back = { EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
-        if type(GetActiveWeaponPairInfo) == "function" and ACTIVE_WEAPON_PAIR_BACKUP
-            and GetActiveWeaponPairInfo() == ACTIVE_WEAPON_PAIR_BACKUP then
-            back = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND }
-        end
-        for _, slot in ipairs(back) do
-            local link = GetItemLink(BAG_WORN, slot)
-            local setId = link and link ~= "" and SetOf(link)
-            if setId then
-                local twoHanded = type(GetItemLinkEquipType) == "function" and EQUIP_TYPE_TWO_HAND
-                    and GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND
-                all[setId] = (all[setId] or 0) + (twoHanded and 2 or 1)
-            end
+    local back = { EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
+    if GetActiveWeaponPairInfo() == ACTIVE_WEAPON_PAIR_BACKUP then
+        back = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND }
+    end
+    for _, slot in ipairs(back) do
+        local link = GetItemLink(BAG_WORN, slot)
+        local setId = link and link ~= "" and SetOf(link)
+        if setId then
+            local twoHanded = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND
+            all[setId] = (all[setId] or 0) + (twoHanded and 2 or 1)
         end
     end
     G.countsAll = all
-    if DT.Engine and DT.Engine.StandingChanged then DT.Engine.StandingChanged() end
+    DT.Engine.StandingChanged()
 end
 
 -- the full bonus is on (both bars counted: the other bar's set is still "worn" for swapping)
@@ -216,19 +195,14 @@ function G.Initialize()
         zo_callLater(function()
             refreshQueued = false
             G.Refresh()
-            if DT.Procs.OnLoadoutChanged then DT.Procs.OnLoadoutChanged() end
-            if DT.Engine.RequestRebuildLoad then DT.Engine.RequestRebuildLoad() end
+            DT.Procs.OnLoadoutChanged()
+            DT.Engine.RequestRebuildLoad()
         end, 200)
     end
     EVENT_MANAGER:RegisterForEvent("DebuffTracker5_Gear", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, Queue)
-    if REGISTER_FILTER_BAG_ID then
-        EVENT_MANAGER:AddFilterForEvent("DebuffTracker5_Gear", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
-    end
-    if EVENT_ACTIVE_WEAPON_PAIR_CHANGED then
-        EVENT_MANAGER:RegisterForEvent("DebuffTracker5_GearSwap", EVENT_ACTIVE_WEAPON_PAIR_CHANGED, Queue)
-    end
-    if EVENT_ARMORY_BUILD_RESTORE_RESPONSE then     -- armory loads swap everything at once
-        EVENT_MANAGER:RegisterForEvent("DebuffTracker5_GearArmory", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, Queue)
-    end
+    EVENT_MANAGER:AddFilterForEvent("DebuffTracker5_Gear", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    EVENT_MANAGER:RegisterForEvent("DebuffTracker5_GearSwap", EVENT_ACTIVE_WEAPON_PAIR_CHANGED, Queue)
+    -- armory loads swap everything at once
+    EVENT_MANAGER:RegisterForEvent("DebuffTracker5_GearArmory", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, Queue)
     G.Refresh()
 end

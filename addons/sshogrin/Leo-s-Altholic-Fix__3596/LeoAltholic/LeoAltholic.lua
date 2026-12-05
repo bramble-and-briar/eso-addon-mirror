@@ -198,46 +198,87 @@ local function refreshSkillCategory(skillType)
     end
 end
 
--- 1. Standard skill line rank-ups
-EVENT_MANAGER:RegisterForEvent("LeosAltholic_LiveSkillRankRefresh", EVENT_SKILL_RANK_UPDATE, function(_, skillType)
-    refreshSkillCategory(skillType)
-end)
+-- PATCHED (local edit): skill refreshes are queued and run after combat ends,
+-- instead of rebuilding data and lists live (which caused frame freezes on kills).
+-- Original handlers: rank update (immediate), XP update (1.5s), skill points (250ms).
+local pendingSkillTypes = {}
+local pendingFullSkillRefresh = false
+local SKILL_FLUSH_NAME = "LeosAltholic_DeferredSkillFlush"
+local SKILL_FLUSH_DELAY_MS = 2000 -- wait after combat so chain pulls don't trigger it
 
--- 2. Scrying, Excavation, and XP-driven skill lines (throttled to 1.5s)
-local pendingXpSkillTypes = {}
-EVENT_MANAGER:RegisterForEvent("LeosAltholic_LiveSkillXpRefresh", EVENT_SKILL_XP_UPDATE, function(_, skillType)
-    if not SKILL_TYPE_TO_KEY[skillType] or pendingXpSkillTypes[skillType] then
-        return
-    end
-    pendingXpSkillTypes[skillType] = true
+local function hasPendingSkillRefresh()
+    return pendingFullSkillRefresh or next(pendingSkillTypes) ~= nil
+end
 
-    zo_callLater(function()
-        pendingXpSkillTypes[skillType] = nil
-        refreshSkillCategory(skillType)
-    end, 1500)
-end)
+local function flushSkillRefresh()
+    EVENT_MANAGER:UnregisterForUpdate(SKILL_FLUSH_NAME)
+    if not hasPendingSkillRefresh() then return end
+    if IsUnitInCombat("player") then return end -- re-queued when combat ends
 
--- 3. Skill points spent/refunded (passives & morphs)
-local fullSkillRefreshPending = false
-EVENT_MANAGER:RegisterForEvent("LeosAltholic_LiveSkillPointsRefresh", EVENT_SKILL_POINTS_CHANGED, function()
-    if fullSkillRefreshPending then
-        return
-    end
-    fullSkillRefreshPending = true
-
-    zo_callLater(function()
-        fullSkillRefreshPending = false
-        local char = getActiveCharData()
-        if char and char.skills then
-            char.skills.unspent = GetAvailableSkillPoints()
-            char.skills.skyShards = GetNumSkyShards()
+    local char = getActiveCharData()
+    if char and char.skills then
+        char.skills.unspent = GetAvailableSkillPoints()
+        char.skills.skyShards = GetNumSkyShards()
+        if pendingFullSkillRefresh then
             for skillType, skillKey in pairs(SKILL_TYPE_TO_KEY) do
                 char.skills[skillKey] = {}
                 loadPlayerDataPart(skillType, char.skills[skillKey])
             end
-            refreshSkillUI()
+        else
+            for skillType in pairs(pendingSkillTypes) do
+                local skillKey = SKILL_TYPE_TO_KEY[skillType]
+                if skillKey then
+                    char.skills[skillKey] = {}
+                    loadPlayerDataPart(skillType, char.skills[skillKey])
+                end
+            end
         end
-    end, 250)
+        refreshSkillUI() -- once per flush, not once per event
+    end
+
+    ZO_ClearTable(pendingSkillTypes)
+    pendingFullSkillRefresh = false
+end
+
+local function scheduleSkillFlush(delayMs)
+    if IsUnitInCombat("player") then return end
+    EVENT_MANAGER:UnregisterForUpdate(SKILL_FLUSH_NAME)
+    EVENT_MANAGER:RegisterForUpdate(SKILL_FLUSH_NAME, delayMs, flushSkillRefresh)
+end
+
+local function queueSkillRefresh(skillType, delayMs)
+    if skillType == nil then
+        pendingFullSkillRefresh = true
+    elseif SKILL_TYPE_TO_KEY[skillType] then
+        pendingSkillTypes[skillType] = true
+    else
+        return
+    end
+    scheduleSkillFlush(delayMs)
+end
+
+-- 1. Standard skill line rank-ups
+EVENT_MANAGER:RegisterForEvent("LeosAltholic_LiveSkillRankRefresh", EVENT_SKILL_RANK_UPDATE, function(_, skillType)
+    queueSkillRefresh(skillType, 250)
+end)
+
+-- 2. Scrying, Excavation, and XP-driven skill lines
+EVENT_MANAGER:RegisterForEvent("LeosAltholic_LiveSkillXpRefresh", EVENT_SKILL_XP_UPDATE, function(_, skillType)
+    queueSkillRefresh(skillType, 1500)
+end)
+
+-- 3. Skill points spent/refunded (passives & morphs)
+EVENT_MANAGER:RegisterForEvent("LeosAltholic_LiveSkillPointsRefresh", EVENT_SKILL_POINTS_CHANGED, function()
+    queueSkillRefresh(nil, 250)
+end)
+
+-- 4. Run anything queued during combat once combat ends
+EVENT_MANAGER:RegisterForEvent("LeosAltholic_DeferredSkillCombat", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+    if inCombat then
+        EVENT_MANAGER:UnregisterForUpdate(SKILL_FLUSH_NAME)
+    elseif hasPendingSkillRefresh() then
+        scheduleSkillFlush(SKILL_FLUSH_DELAY_MS)
+    end
 end)
 
 function LeoAltholic.GetCraftFromQuest(questName)

@@ -1,4 +1,14 @@
-# FastReset 1.0.25 – Kronenwechsel bei verzoegerter Gruppenliste erkennen
+# FastReset 1.0.26 – Reset und Reiseablauf stabilisieren
+
+Verzoegerte Resetauftraege sind jetzt an den jeweiligen Ablauf gebunden. Nach Abbruch oder Neustart kann ein alter Timer keinen neuen Reset mehr beeinflussen. Eine Trial-Startmeldung unterbricht keinen laufenden Reset, keine Ausreise und keine Ulti-Vorbereitung mehr. Unbekannte Zonenwerte starten keinen Schwierigkeitswechsel.
+
+Spaet bestaetigte Schwierigkeitswechsel und Reiseankuenfte werden vor einer Zeitueberschreitung ausgewertet. Das Zurueckstellen der Schwierigkeit erhaelt eine eigene Wartefrist. Bestaetigte Aktionen starten erst nach dem Schliessen des FastReset-Dialogs. Fehlende Ulti-Daten loesen keine automatische Hausreise aus.
+
+Bei 'Ulti bis 400 auffuellen' EIN wird das Haus ab 400 uebersprungen, auch bei 401 oder 500. Die Rueckreise wird nach bestaetigtem Reset freigegeben. Mitglieder reisen mit 'Schnelle Rueckreise' EIN direkt, mit AUS nach Bestaetigung; der Leader behaelt seine bisherige Rueckreisebestaetigung. Eine angeforderte Reise kann durch ESO oder Bewegung weiterhin abgebrochen werden und wird nicht endlos wiederholt.
+
+Geprueft: Lua-5.1-Simulationen einschliesslich getrennter Leader-/Mitglied-Clients, Dateireihenfolge, Sprachen, Abhaengigkeiten und Paketinhalt. Dies ersetzt keinen Test auf einer echten Konsole. Steht der Leader ausserhalb, gibt es weiterhin keine zonenuebergreifende Todeserkennung; fuer unbekannte Instanzeingaenge kann eine manuelle Rueckreise noetig sein.
+
+## Bisherige Funktionshinweise
 
 Die Uebernahme der Krone wird zusaetzlich anhand der eigenen Gruppenleiterrolle erkannt. Ein noch zwischengespeicherter alter Leadername kann den Wechsel nicht mehr unterdruecken. Gruppenaktualisierungen gleichen einen zu frueh eingetroffenen Leader-Event nachtraeglich ab. Beim neuen Leader in der Instanz werden Instanzziel und Todeserkennung neu gesetzt; wiederholte unveraenderte Gruppenmeldungen brechen keinen laufenden Reset ab. Das fuehrt keine zonenuebergreifende Todeserkennung ein: Steht der Leader ausserhalb, zaehlt die bestehende Todesautomatik weiterhin nur passende lokale Todesereignisse.
 

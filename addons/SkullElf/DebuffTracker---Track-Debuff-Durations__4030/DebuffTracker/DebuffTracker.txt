@@ -1,7 +1,7 @@
 ## Title: DebuffTracker
 ## Author: SkullElf
-## Version: 5.25.6
-## AddOnVersion: 52506
+## Version: 5.26.5
+## AddOnVersion: 52605
 ## APIVersion: 101051
 ## Description: Track buffs, debuffs, procs and cooldowns your way. /dt to open, /dt credits for credits.
 ## OptionalDependsOn: LibAddonMenu-2.0 LibSets LibSetDetection
@@ -26,12 +26,19 @@ Core/Weave.lua
 Data/Procs.lua
 Core/Procs.lua
 Core/Triggers.lua
+Core/TriggerSamples.lua
 Core/Conditions.lua
 Core/Load.lua
 Core/Toggles.lua
 Core/Stats.lua
 Display/Style.lua
 Display/Displays.lua
+Display/Items/Bars.lua
+Display/Items/Icons.lua
+Display/Items/Frames.lua
+Display/Items/Weave.lua
+Display/Items/Meter.lua
+Display/Items/Text.lua
 Display/World.lua
 Display/GroupFrames.lua
 Display/Marker.lua
@@ -40,6 +47,11 @@ Display/Unlock.lua
 Core/Engine.lua
 Systems/Profiles.lua
 Systems/Migration.lua
+Systems/Imports/Meterskull.lua
+Systems/Imports/MiatsTicksTracker.lua
+Systems/Imports/GlobalCooldownAddons.lua
+Systems/Imports/AltGroupFrames.lua
+Systems/Imports/WeaveDelays.lua
 Systems/Presets.lua
 Systems/HyperTools.lua
 Systems/Recorder.lua
@@ -48,6 +60,13 @@ Systems/Probe.lua
 UI/Widgets.lua
 UI/Editor.lua
 UI/TrackersPage.lua
+UI/Tracker/Abilities.lua
+UI/Tracker/Rules.lua
+UI/Tracker/TriggerTab.lua
+UI/Tracker/DisplayTab.lua
+UI/Tracker/TextTab.lua
+UI/Tracker/LoadTab.lua
+UI/Tracker/PositionTab.lua
 UI/Pages.lua
 DebuffTracker.lua
 bindings.xml

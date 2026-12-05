@@ -1,0 +1,132 @@
+<GuiXml>
+    <Controls>
+        <Control name="InventoryCompanion_ItemTransferCard" virtual="true">
+            <Dimensions x="400" y="38"/>
+            <Controls>
+                <Label name="$(parent)Icon" font="ZoFontGame" verticalAlignment="CENTER" mouseEnabled="false">
+                    <Dimensions x="20" y="28"/>
+                    <Anchor point="TOPLEFT" offsetX="4" offsetY="3"/>
+                </Label>
+                <Label name="$(parent)Name" font="ZoFontGame" color="FFFFFF" wrapMode="ELLIPSE" verticalAlignment="CENTER">
+                    <Dimensions x="184" y="28"/>
+                    <Anchor point="TOPLEFT" offsetX="34" offsetY="3"/>
+                </Label>
+                <Label name="$(parent)Reason" font="ZoFontGameSmall" color="999999" wrapMode="ELLIPSE" verticalAlignment="CENTER">
+                    <Dimensions x="176" y="28"/>
+                    <Anchor point="TOPLEFT" offsetX="224" offsetY="3"/>
+                </Label>
+                <Control name="$(parent)Deposit" mouseEnabled="true">
+                    <Dimensions x="85" y="28"/>
+                    <Anchor point="TOPLEFT" offsetX="224" offsetY="3"/>
+                    <Controls>
+                        <Texture name="$(parent)BG" color="333333" alpha="0.65">
+                            <AnchorFill/>
+                        </Texture>
+                        <Texture name="$(parent)Fill" color="FFFFFF" alpha="0.08">
+                            <AnchorFill/>
+                        </Texture>
+                        <Label name="$(parent)Text" font="ZoFontGame" color="FFFFFF" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSE">
+                            <Dimensions x="12" y="28"/>
+                            <Anchor point="TOPLEFT" offsetX="3"/>
+                        </Label>
+                        <Texture name="$(parent)Icon" textureFile="EsoUI/Art/Tooltips/icon_bag.dds">
+                            <Dimensions x="20" y="20"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)Text" relativePoint="RIGHT" offsetX="3"/>
+                        </Texture>
+                        <Label name="$(parent)Arrow" font="ZoFontGame" text="-&gt;" color="CCCCCC" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                            <Dimensions x="18" y="28"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="3"/>
+                        </Label>
+                        <Texture name="$(parent)TargetIcon" textureFile="EsoUI/Art/Tooltips/icon_bank.dds">
+                            <Dimensions x="20" y="20"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)Arrow" relativePoint="RIGHT" offsetX="3"/>
+                        </Texture>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)Withdraw" mouseEnabled="true">
+                    <Dimensions x="85" y="28"/>
+                    <Anchor point="TOPLEFT" offsetX="315" offsetY="3"/>
+                    <Controls>
+                        <Texture name="$(parent)BG" color="333333" alpha="0.65">
+                            <AnchorFill/>
+                        </Texture>
+                        <Texture name="$(parent)Fill" color="FFFFFF" alpha="0.08">
+                            <AnchorFill/>
+                        </Texture>
+                        <Texture name="$(parent)TargetIcon" textureFile="EsoUI/Art/Tooltips/icon_bag.dds">
+                            <Dimensions x="20" y="20"/>
+                            <Anchor point="LEFT" offsetX="3"/>
+                        </Texture>
+                        <Label name="$(parent)Arrow" font="ZoFontGame" text="&lt;-" color="CCCCCC" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                            <Dimensions x="18" y="28"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)TargetIcon" relativePoint="RIGHT" offsetX="3"/>
+                        </Label>
+                        <Texture name="$(parent)Icon" textureFile="EsoUI/Art/Tooltips/icon_bank.dds">
+                            <Dimensions x="20" y="20"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)Arrow" relativePoint="RIGHT" offsetX="3"/>
+                        </Texture>
+                        <Label name="$(parent)Text" font="ZoFontGame" color="FFFFFF" verticalAlignment="CENTER" horizontalAlignment="LEFT" wrapMode="ELLIPSE">
+                            <Dimensions x="12" y="28"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="3"/>
+                        </Label>
+                    </Controls>
+                </Control>
+                <Texture name="$(parent)Divider" color="FFFFFF" alpha="0.08">
+                    <Dimensions x="400" y="1"/>
+                    <Anchor point="BOTTOMLEFT"/>
+                </Texture>
+            </Controls>
+        </Control>
+        <TopLevelControl name="InventoryCompanion_ItemTransfersPanel" hidden="true" clampedToScreen="true" mouseEnabled="true" movable="true">
+            <Dimensions x="440" y="520"/>
+            <Anchor point="TOPRIGHT" relativeTo="GuiRoot" relativePoint="TOPRIGHT" offsetX="-100" offsetY="140"/>
+            <Controls>
+                <Backdrop name="$(parent)BG" centerColor="000000" edgeColor="777777" alpha="0.9">
+                    <AnchorFill/>
+                    <Edge file="EsoUI/Art/ChatWindow/chat_BG_edge.dds" edgeFileWidth="256" edgeFileHeight="256" edgeSize="1"/>
+                    <Center file="EsoUI/Art/ChatWindow/chat_BG_center.dds"/>
+                </Backdrop>
+                <Label name="$(parent)Title" font="ZoFontWinH4" text="Quick Transfers">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="14"/>
+                </Label>
+                <Button name="$(parent)Manage" inherits="ZO_DefaultButton" text="Manage Groups">
+                    <Dimensions x="140" y="28"/>
+                    <Anchor point="TOPLEFT" offsetX="170" offsetY="10"/>
+                </Button>
+                <Button name="$(parent)Close" inherits="ZO_DefaultButton" text="X">
+                    <Dimensions x="32" y="28"/>
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="10"/>
+                </Button>
+                <Label name="$(parent)Instruction" font="ZoFontGame" color="FFFFFF" mouseEnabled="false">
+                    <Dimensions x="400" y="22"/>
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="44"/>
+                </Label>
+                <Label name="$(parent)Status" font="ZoFontGame" color="FFFFFF" wrapMode="ELLIPSE" hidden="true">
+                    <Dimensions x="400" y="22"/>
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="44"/>
+                </Label>
+                <Control name="$(parent)Rows" inherits="ZO_ScrollContainer">
+                    <Dimensions x="416" y="370"/>
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="88"/>
+                    <Controls>
+                        <Scroll name="$(parent)Scroll" override="true">
+                            <Controls>
+                                <Control name="$(parent)Child" override="true" resizeToFitDescendents="false">
+                                    <Dimensions x="400" y="1"/>
+                                </Control>
+                            </Controls>
+                        </Scroll>
+                    </Controls>
+                </Control>
+                <Label name="$(parent)Result" font="ZoFontGame" color="FFFFFF" wrapMode="ELLIPSE" hidden="true">
+                    <Dimensions x="400" y="22"/>
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-34"/>
+                </Label>
+                <Label name="$(parent)ResultDetails" font="ZoFontGameSmall" color="FFFFFF" wrapMode="ELLIPSE" hidden="true">
+                    <Dimensions x="400" y="22"/>
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-12"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

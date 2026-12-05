@@ -90,6 +90,12 @@ local function InstallAtFileScope()
     end
     state.following[2] = "also following: " .. (#also > 0 and table.concat(also, ", ") or "nothing")
     LogTrustProbe("after hooks")
+    -- Last of all: from here the files and the callbacks of the add-ons that load after this one are followed,
+    -- and nothing of this add-on's own start is among them.
+    local ok, err = pcall(ErrorCatcher.WhoActions.Begin)
+    if not ok then
+        Log.Line("internal error in WhoActions.Begin: %s", tostring(err))
+    end
 end
 
 local function OnAddOnLoaded()
@@ -114,6 +120,8 @@ local function OnAddOnLoaded()
     -- Right after the record of the UI load before: the lines say what changed across the way it ended.
     GameUtils.Guard("Load.ReadVersions", ErrorCatcher.LoadActions.ReadVersions)()
     GameUtils.Guard("Memory.Start", ErrorCatcher.MemoryActions.Start)()
+    -- Right after the memory at load: what the files of each add-on took of it.
+    GameUtils.Guard("Who.Start", ErrorCatcher.WhoActions.Start)()
     GameUtils.Guard("Frame.Start", ErrorCatcher.FrameActions.Start)()
     GameUtils.Guard("Stall.Start", ErrorCatcher.StallActions.Start)()
     GameUtils.Guard("Disk.Start", ErrorCatcher.DiskActions.Start)()
@@ -132,6 +140,7 @@ local function OnPlayerActivated()
     -- Every add-on has loaded by now, the library too if it is there at all.
     EVENT_MANAGER:UnregisterForEvent(ErrorCatcher.name, EVENT_ADD_ON_LOADED)
     Log.Flush()
+    GameUtils.Guard("Session.HookExport", ErrorCatcher.SessionActions.HookExport)()
     -- The game's add-on list is read in a step of its own, ahead of the scan that words it.
     zo_callLater(GameUtils.Guard("Load.ReadEnabled", ErrorCatcher.LoadActions.ReadEnabled), ADDON_LIST_DELAY_MS)
     -- What the add-on manager says beyond the list (saved variables on disk, add-ons the game disabled), in a
@@ -140,6 +149,9 @@ local function OnPlayerActivated()
     zo_callLater(GameUtils.Guard("Session.ReadAddOns", ErrorCatcher.SessionActions.ReadAddOns), ADDON_LIST_DELAY_MS + 500)
     -- The frames of the arrival are summed up just ahead of the scan, whose own steps then count to no figure of theirs.
     zo_callLater(GameUtils.Guard("Frame.WriteArrival", ErrorCatcher.FrameActions.WriteArrival), SCAN_DELAY_MS - 250)
+    -- With them the login ends for the shares by add-on: they are worded, and the event manager's own
+    -- functions are put back.
+    zo_callLater(GameUtils.Guard("Who.WriteLogin", ErrorCatcher.WhoActions.WriteLogin), SCAN_DELAY_MS - 200)
     zo_callLater(GameUtils.Guard("Scan.Start", function()
         ErrorCatcher.ScanActions.Start(false)
     end), SCAN_DELAY_MS)
@@ -150,10 +162,17 @@ InstallAtFileScope()
 
 -- This add-on's own load event attaches its saved variables; every later one is an add-on loading after it.
 local ownLoaded = false
+-- The first load event of any add-on: every add-on's files have run, and the watch on new globals ends.
+local filesOver = false
+local onFilesOver = GameUtils.Guard("Who.FilesOver", ErrorCatcher.WhoActions.FilesOver)
 local onOtherLoaded = GameUtils.Guard("Load.OnOtherLoaded", ErrorCatcher.LoadActions.OnOtherLoaded)
 local onOtherLoadedMemory = GameUtils.Guard("Memory.OnOtherLoaded", ErrorCatcher.MemoryActions.OnOtherLoaded)
 local onOtherLoadedFrame = GameUtils.Guard("Frame.OnOtherLoaded", ErrorCatcher.FrameActions.OnOtherLoaded)
 EVENT_MANAGER:RegisterForEvent(ErrorCatcher.name, EVENT_ADD_ON_LOADED, function(_eventId, addonName)
+    if not filesOver then
+        filesOver = true
+        onFilesOver()
+    end
     if addonName == ErrorCatcher.name then
         ownLoaded = true
         OnAddOnLoaded()

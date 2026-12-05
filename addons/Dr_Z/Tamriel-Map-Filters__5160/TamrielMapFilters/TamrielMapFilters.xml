@@ -1,0 +1,21 @@
+<GuiXml>
+	<Controls>
+		<TopLevelControl name="TamrielMapFiltersGuildHallDialog" inherits="ZO_CustomDialogBase">
+			<Controls>
+				<Label name="$(parent)Text" font="ZoFontGameMedium">
+					<Dimensions x="460" />
+					<Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetY="30" />
+				</Label>
+				<Control name="$(parent)Yes" inherits="ZO_DialogButton">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)Text" relativePoint="BOTTOMLEFT" offsetY="30" />
+				</Control>
+				<Control name="$(parent)No" inherits="ZO_DialogButton">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)Yes" relativePoint="TOPLEFT" offsetX="230" />
+				</Control>
+				<Control name="$(parent)Dismiss" inherits="ZO_DialogButton">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)Yes" relativePoint="BOTTOMLEFT" offsetY="24" />
+				</Control>
+			</Controls>
+		</TopLevelControl>
+	</Controls>
+</GuiXml>

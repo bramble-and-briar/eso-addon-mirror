@@ -32,7 +32,7 @@ I.TWO_PI = 2 * math.pi
 
 local function Say(t) d("|cffcc66[Strendant's Runes]|r " .. tostring(t)) end
 local function Clamp(v, lo, hi) if v < lo then return lo elseif v > hi then return hi end return v end
-local function Lower(s) return zo_strlower and zo_strlower(s or "") or string.lower(s or "") end
+local function Lower(s) return zo_strlower(s or "") end
 local function Approach(cur, target, dt, up, down)
     if cur < target then return math.min(target, cur + up * dt) end
     return math.max(target, cur - down * dt)

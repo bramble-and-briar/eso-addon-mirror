@@ -57,6 +57,18 @@ C.FRAME_COLOR_BY = {
     { "health", L("Health (the timer colours)") },
     { "solid", L("One colour") },
 }
+C.NUMBER_FORMATS = {
+    { "auto", L("Automatic (4.42M on resources, every digit on stats)") },
+    { "short", L("Short (4.42M)") },
+    { "full", L("Every digit (4420463)") },
+    { "grouped", L("Grouped (4 420 463)") },
+}
+C.VALUE_TEXT = {
+    { "pct", L("Percent (85%)") },
+    { "value", L("Amount (24.5k)") },
+    { "both", L("Both") },
+    { "none", L("None") },
+}
 C.FRAME_HEALTH_TEXT = {
     { "value", L("Health (24.5k)") },
     { "pct", L("Percent (85%)") },
@@ -65,8 +77,8 @@ C.FRAME_HEALTH_TEXT = {
 }
 -- On group frames
 C.FRAME_TIP_EFFECTS = {
-    { "timed", L("Timed effects") },
-    { "all", L("All effects") },
+    { "all", L("All effects (permanent ones too)") },
+    { "timed", L("Timed effects only") },
     { "none", L("None") },
 }
 C.FRAME_SHOW = { { "icons", L("Icons") }, { "bar", L("A bar along the frame") } }
@@ -113,7 +125,7 @@ C.STATS = {
 -- Meter display: the caption shown above a stat's number (a trigger's own "Label" replaces it), and the
 -- colour of the tile's accent line. Recoveries use the game's resource colours; the rest DebuffTracker gold.
 C.STAT_CAPTIONS = {
-    -- short tags: the number is what you read (Yarden: "too much text, too little size")
+    -- short tags: the number is what you read
     penTarget = L("PEN"), critTarget = L("CRIT DMG"), pen = L("PEN"), critDamage = L("CRIT DMG"),
     weaponDamage = L("POWER"), critChance = L("CRIT"), physResist = L("PHYS RES"),
     spellResist = L("SPELL RES"), critResist = L("CRIT RES"), critResistPct = L("CRIT TAKEN"),
@@ -304,7 +316,7 @@ C.FONT_FACES = {
     { "ANTIQUE_FONT", L("Antique") },
     { "HANDWRITTEN_FONT", L("Handwritten") },
     { "STONE_TABLET_FONT", L("Stone tablet") },
-    -- the gamepad UI's faces (esoui fontstrings: FTN47 / FTN57 / FTN87; Casual player Geldis: "im missing gamepad fonts")
+    -- the gamepad UI's faces (esoui fontstrings: FTN47 / FTN57 / FTN87)
     { "GAMEPAD_LIGHT_FONT", L("Gamepad light") },
     { "GAMEPAD_MEDIUM_FONT", L("Gamepad") },
     { "GAMEPAD_BOLD_FONT", L("Gamepad bold") },

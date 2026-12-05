@@ -10,7 +10,7 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="ZoFontWinH3" color="ECEAF8">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" color="ECEAF8">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">

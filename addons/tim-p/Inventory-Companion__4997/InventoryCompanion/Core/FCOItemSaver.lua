@@ -105,6 +105,22 @@ function adapter.IsMarkerIdAvailable(markerId)
     return true
 end
 
+function adapter.GetMarkerIcon(markerId)
+    local available, reason = adapter.IsMarkerIdAvailable(markerId)
+    if not available then return nil, reason end
+    if type(FCOIS.BuildIconText) ~= "function" then
+        return nil, "FCO ItemSaver icon API is unavailable"
+    end
+    local ok, icon = pcall(FCOIS.BuildIconText, "", markerId)
+    if not ok then
+        return nil, "FCO ItemSaver marker icon failed: " .. tostring(icon)
+    end
+    if type(icon) ~= "string" or not icon:find("|t.-|t") then
+        return nil, "FCO ItemSaver marker " .. markerId .. " has no usable icon"
+    end
+    return icon
+end
+
 function adapter.GetAvailableMarkerChoices()
     local reason = ReadinessFailure()
     if reason then return nil, reason end

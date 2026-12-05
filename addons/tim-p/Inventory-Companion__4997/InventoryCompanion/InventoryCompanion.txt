@@ -2,8 +2,8 @@
 ## Title: InventoryCompanion - Auto Bank, Item Tracker & Set Manager
 ## Description: All-in-one inventory automation, item tracking, stack restocking, and gear set management.
 ## Author: @Tim-P
-## Version: 1.9.0
-## AddOnVersion: 10900
+## Version: 1.10.0
+## AddOnVersion: 11000
 ## SavedVariables: InventoryCompanion_SavedVariables InventoryCompanion_Diagnostics
 ## DependsOn: LibAddonMenu-2.0>=43
 ## OptionalDependsOn: AutoCategory
@@ -15,6 +15,7 @@ Bindings.xml
 Core/Init.lua
 Core/Utils.lua
 Core/DiagnosticLog.lua
+Core/AutoCategoryInvestigation.lua
 
 Core/Constants.lua
 Core/ContextMenus.lua
@@ -26,7 +27,6 @@ Core/AcceptanceTests.lua
 -- 2. Banking & Inventory Progress Modules
 Banking/CurrencyHelper.lua
 Banking/ProgressBarResources.lua
-Banking/CraftedItems.lua
 Banking/BankDatabase.lua
 Banking/BankTransfers.lua
 Banking/ResourceProgressBars.xml
@@ -34,15 +34,18 @@ Banking/ResourceProgressBars.lua
 
 -- 3. Item & Currency Tracking Module
 Tracking/EditPanelItemsTab.xml
+Tracking/EditPanelCurrenciesTab.xml
 Tracking/EditPanelGroupsTab.xml
 Tracking/EditPanelAutoCategoryTab.xml
 Tracking/CurrencyPanel.xml
 
+Tracking/ItemFilters.lua
 Tracking/ItemDatabase.lua
 Tracking/PreparedScanning.lua
 Tracking/PanelLayout.lua
 Tracking/AutoCategoryIntegration.lua
 Tracking/EditPanelTabManager.lua
+Tracking/EditPanelCurrenciesTab.lua
 Tracking/EditPanelItemsTab.lua
 Tracking/EditPanelGroupsTab.lua
 Tracking/EditPanelAutoCategoryTab.lua
@@ -50,6 +53,9 @@ Tracking/EditPanelAutoCategoryTab.lua
 Tracking/CurrencyPanel.lua
 Tracking/ItemTrackerPanel.xml
 Tracking/ItemTrackerPanel.lua
+
+Banking/ItemTransfersPanel.xml
+Banking/ItemTransfersPanel.lua
 
 -- 4. Event handler
 Core/Events.lua

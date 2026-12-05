@@ -24,19 +24,20 @@ function R.ApplyGameCompass()
     local want = (R.P and R.P.hideGameCompass) and true or false
     if want == compassHidden then return end
     compassHidden = want
-    local frag = COMPASS_FRAME_FRAGMENT
     for _, sc in ipairs({ HUD_SCENE, HUD_UI_SCENE }) do
-        if frag and sc then
-            if want then pcall(sc.RemoveFragment, sc, frag) else pcall(sc.AddFragment, sc, frag) end
-        end
+        if want then sc:RemoveFragment(COMPASS_FRAME_FRAGMENT) else sc:AddFragment(COMPASS_FRAME_FRAGMENT) end
     end
-    local c = ZO_CompassFrame
-    if c and c.SetHidden then
-        if want then c:SetHidden(true)
-        elseif not frag then c:SetHidden(false) end
-    end
+    if want then ZO_CompassFrame:SetHidden(true) end
 end
-function R.InvalidateCaches() alertCache = {}; cache = nil; I.SlotsChanged(); R.ApplyGameCompass() end
+-- after any settings change: the lists below are rebuilt, events registered as the runes need,
+-- and the drawing woken up (it sleeps while nothing can be seen)
+function R.InvalidateCaches()
+    alertCache = {}
+    cache = nil
+    I.SlotsChanged()
+    R.ApplyGameCompass()
+    if R.sv then I.UpdateEvents(); I.Wake() end
+end
 local function Cache()
     if cache then return cache end
     cache = { dot = {}, cooldown = {}, alert = {}, cc = false, block = false, res = {}, procHit = {} }
@@ -49,6 +50,8 @@ local function Cache()
             cache.cc = true
         elseif k == "block" then
             cache.block = true
+        elseif k == "food" then
+            cache.food = true
         elseif k == "proc" and rune.trigger == "hit" and rune.procId then
             local list = cache.procHit[rune.procId] or {}
             list[#list + 1] = rune
@@ -63,44 +66,41 @@ local function Cache()
     return cache
 end
 
-local RESULT_CC = {}
-local function MapResult(name, kind) local v = _G[name]; if v ~= nil then RESULT_CC[v] = kind end end
-MapResult("ACTION_RESULT_STUNNED", "stun")
-MapResult("ACTION_RESULT_FEARED", "fear")
-MapResult("ACTION_RESULT_CHARMED", "charm")
-MapResult("ACTION_RESULT_LEVITATED", "pull")
-MapResult("ACTION_RESULT_KNOCKBACK", "knockback")
-MapResult("ACTION_RESULT_ROOTED", "immobilize")
-MapResult("ACTION_RESULT_SNARED", "snare")
-MapResult("ACTION_RESULT_OFFBALANCE", "offbalance")
-MapResult("ACTION_RESULT_DISORIENTED", "disorient")
-MapResult("ACTION_RESULT_SILENCED", "silence")
+local RESULT_CC = {
+    [ACTION_RESULT_STUNNED] = "stun",
+    [ACTION_RESULT_FEARED] = "fear",
+    [ACTION_RESULT_CHARMED] = "charm",
+    [ACTION_RESULT_LEVITATED] = "pull",
+    [ACTION_RESULT_KNOCKBACK] = "knockback",
+    [ACTION_RESULT_ROOTED] = "immobilize",
+    [ACTION_RESULT_SNARED] = "snare",
+    [ACTION_RESULT_OFFBALANCE] = "offbalance",
+    [ACTION_RESULT_DISORIENTED] = "disorient",
+    [ACTION_RESULT_SILENCED] = "silence",
+}
 local BREAK_FREE_ID = 16565
 
 -- 3.20: a hit you blocked: the block rune shakes (by the hit's size against your max health)
 -- and throws sparks. I.blockHit.seq counts the hits, Update reacts to new ones.
-local BLOCKED = {}
-if ACTION_RESULT_BLOCKED then BLOCKED[ACTION_RESULT_BLOCKED] = true end
-if ACTION_RESULT_BLOCKED_DAMAGE then BLOCKED[ACTION_RESULT_BLOCKED_DAMAGE] = true end
+local BLOCKED = { [ACTION_RESULT_BLOCKED] = true, [ACTION_RESULT_BLOCKED_DAMAGE] = true }
 local blockHit = { seq = 0, k = 0 }
 I.blockHit = blockHit
-local PT_HP = POWERTYPE_HEALTH or COMBAT_MECHANIC_FLAGS_HEALTH
+local PT_HP = COMBAT_MECHANIC_FLAGS_HEALTH
 
 -- combat events that hit the player (filtered by the game: target = player, no errors)
 local function OnHit(_, result, _, abilityName, _, _, _, sourceType, _, _, hitValue, _, _, _, _, _, abilityId)
     if BLOCKED[result] and Cache().block then
         local _, max, eff = GetUnitPower("player", PT_HP)
         local m = (eff and eff > 0) and eff or max or 0
-        local v = type(hitValue) == "number" and hitValue or 0
-        blockHit.k = m > 0 and Clamp(v / (m * 0.05), 0.3, 1) or 0.6
+        blockHit.k = m > 0 and Clamp(hitValue / (m * 0.05), 0.3, 1) or 0.6
         blockHit.seq = blockHit.seq + 1
     end
     local kind = RESULT_CC[result]
     if kind then
-        local ms = (type(hitValue) == "number" and hitValue >= 300 and hitValue <= 30000) and hitValue or 3000
+        local ms = (hitValue >= 300 and hitValue <= 30000) and hitValue or 3000
         CcStart(kind, GetGameTimeMilliseconds() + ms)
     end
-    if not abilityId or sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
     local alerts = Cache().alert
     if #alerts == 0 then return end
     local list = alertCache[abilityId]
@@ -120,15 +120,17 @@ end
 
 -- the player's own combat events (filtered: source = player, no errors): roll dodge, break free
 local catch = I.catch
-local function OnOwn(_, _, _, abilityName, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
-    if abilityId == ROLL_DODGE_ID or abilityName == "Roll Dodge" then
+-- light, heavy and weapon attacks (told by the slot type the game sends, in any language)
+local WEAPON_ATTACK = { [ACTION_SLOT_TYPE_LIGHT_ATTACK] = true, [ACTION_SLOT_TYPE_HEAVY_ATTACK] = true,
+                        [ACTION_SLOT_TYPE_WEAPON_ATTACK] = true }
+local function OnOwn(_, _, _, abilityName, _, slotType, _, _, _, _, _, _, _, _, _, _, abilityId)
+    if abilityId == ROLL_DODGE_ID then
         st.dodgeUntil = GetGameTimeMilliseconds() + DODGE_MS
         return
-    elseif abilityId == BREAK_FREE_ID or abilityName == "Break Free" then
+    elseif abilityId == BREAK_FREE_ID then
         for _, k in ipairs(HARD_CC) do CcEnd(k) end
         return
     end
-    if not abilityId then return end
     -- 3.20: proc runes lit by one of your hits (a set proc): from the first hit for rune.dur
     -- seconds; hits while it is lit do not restart it (a proc that ticks would never end)
     local list = Cache().procHit[abilityId]
@@ -140,32 +142,26 @@ local function OnOwn(_, _, _, abilityName, _, _, _, _, _, _, _, _, _, _, _, _, a
         end
     end
     -- catching: new ids of your own hits, without your slotted skills and light / heavy attacks
-    if catch.untilT > 0 and abilityId > 0 and not catch.seen["hit:" .. abilityId] then
-        local lname = Lower(abilityName)
-        if not lname:find("attack", 1, true) and not I.FindSlot(abilityId) then I.Caught("hit", abilityId, abilityName) end
+    if catch.untilT > 0 and abilityId > 0 and not catch.seen["hit:" .. abilityId]
+        and not WEAPON_ATTACK[slotType] and not I.FindSlot(abilityId) then
+        I.Caught("hit", abilityId, abilityName)
     end
 end
 
-local STATUS_CC = {}
-local function MapStatus(name, kind) local v = _G[name]; if v ~= nil then STATUS_CC[v] = kind end end
-MapStatus("STATUS_EFFECT_TYPE_STUN", "stun")
-MapStatus("STATUS_EFFECT_TYPE_FEAR", "fear")
-MapStatus("STATUS_EFFECT_TYPE_CHARM", "charm")
-MapStatus("STATUS_EFFECT_TYPE_LEVITATE", "pull")
-MapStatus("STATUS_EFFECT_TYPE_KNOCKBACK", "knockback")
-MapStatus("STATUS_EFFECT_TYPE_ROOT", "immobilize")
-MapStatus("STATUS_EFFECT_TYPE_SNARE", "snare")
-MapStatus("STATUS_EFFECT_TYPE_DISORIENT", "disorient")
-MapStatus("STATUS_EFFECT_TYPE_SILENCE", "silence")
+-- (knockback, disorient and off balance have no status effect type: they come from combat results)
+local STATUS_CC = {
+    [STATUS_EFFECT_TYPE_STUN] = "stun",
+    [STATUS_EFFECT_TYPE_FEAR] = "fear",
+    [STATUS_EFFECT_TYPE_CHARM] = "charm",
+    [STATUS_EFFECT_TYPE_LEVITATE] = "pull",
+    [STATUS_EFFECT_TYPE_ROOT] = "immobilize",
+    [STATUS_EFFECT_TYPE_SNARE] = "snare",
+    [STATUS_EFFECT_TYPE_SILENCE] = "silence",
+}
 
--- effects on the player (filtered to unit tag = player): crowd control and off balance
-local function OnSelfEffect(_, changeType, _, effectName, _, _, endTime, _, _, _, _, _, statusType)
-    if not Cache().cc then return end
+-- effects on the player (filtered to unit tag = player; registered only with a crowd control rune)
+local function OnSelfEffect(_, changeType, _, _, _, _, endTime, _, _, _, _, _, statusType)
     local kind = STATUS_CC[statusType]
-    if not kind then
-        local lname = Lower(effectName)
-        if lname:find("off balance", 1, true) and not lname:find("immun", 1, true) then kind = "offbalance" end
-    end
     if not kind then return end
     if changeType == EFFECT_RESULT_FADED then
         CcEnd(kind)
@@ -187,21 +183,19 @@ end
 -- a skill was used from the action bar: start manual cooldowns
 local function OnSlotUsed(_, slot)
     local runes = Cache().cooldown
-    if #runes == 0 then return end
-    local okC, cat = pcall(GetActiveHotbarCategory)
-    local ok, id = pcall(GetSlotBoundId, slot, okC and cat or HOTBAR_CATEGORY_PRIMARY)
-    if not ok or not id then return end
+    local id = GetSlotBoundId(slot, GetActiveHotbarCategory())
     local now = GetGameTimeMilliseconds()
     for _, rune in ipairs(runes) do
         if rune.abilityId == id then RT(rune).castAt = now end
     end
 end
 
--- effects the player applied (filtered to source = player): tracks DoTs on enemies
+-- effects the player applied (filtered to source = player; registered only with a DoT rune):
+-- tracks DoTs on enemies. The game's filters cannot say "any unit but the player", so the
+-- player's own buffs (also cast by the player) are left out here.
 local function OnPlayerEffect(_, changeType, _, effectName, unitTag, beginTime, endTime, _, _, _, _, _, _, _, unitId, abilityId)
     if unitTag == "player" then return end
     local runes = Cache().dot
-    if #runes == 0 then return end
     local lname
     for _, rune in ipairs(runes) do
         local hit = rune.abilityId and rune.abilityId == abilityId
@@ -224,4 +218,70 @@ local function OnPlayerEffect(_, changeType, _, effectName, unitTag, beginTime, 
 end
 
 I.Cache = Cache
+
+---------------------------------------------------------------------------
+-- Events are registered only while something needs them, and unregistered when it no longer
+-- does (after every settings change, and when "Catch a proc" starts or stops).
+---------------------------------------------------------------------------
+local em = EVENT_MANAGER
+local registered = {}
+local function Want(key, on, event, handler, ...)
+    on = on and true or false
+    if on == (registered[key] or false) then return end
+    registered[key] = on
+    local name = R.name .. key
+    if on then
+        em:RegisterForEvent(name, event, handler)
+        if select("#", ...) > 0 then em:AddFilterForEvent(name, event, ...) end
+    else
+        em:UnregisterForEvent(name, event)
+    end
+end
+local questWanted = false
+local function AskQuest() I.AskQuestPositions() end
+local QUEST_EVENTS = { EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED, EVENT_QUEST_ADVANCED, EVENT_QUEST_CONDITION_COUNTER_CHANGED,
+                       EVENT_QUEST_COMPLETE, EVENT_ZONE_CHANGED, EVENT_PLAYER_ACTIVATED }
+function I.UpdateEvents()
+    local P = R.P
+    local c = Cache()
+    local on = not P.off
+    local alerts = #c.alert > 0
+    local procHit = next(c.procHit) ~= nil
+    local catching = I.catch.untilT > 0
+    -- hits on you: a blocked hit (block rune), crowd control, PvP alerts
+    Want("Hit", on and (c.block or c.cc or alerts), EVENT_COMBAT_EVENT, OnHit,
+        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+    -- your own hits: roll dodge (hiding), break free (crowd control), set procs, catching
+    Want("Own", (on and (P.hideDodge ~= false or c.cc or procHit)) or catching, EVENT_COMBAT_EVENT, OnOwn,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+    -- crowd control effects on you
+    Want("Self", on and c.cc, EVENT_EFFECT_CHANGED, OnSelfEffect, REGISTER_FILTER_UNIT_TAG, "player")
+    Want("Stun", on and c.cc, EVENT_PLAYER_STUNNED_STATE_CHANGED, OnStunned)
+    -- manual cooldowns, DoTs on enemies
+    Want("Used", on and #c.cooldown > 0, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
+    Want("Eff", on and #c.dot > 0, EVENT_EFFECT_CHANGED, OnPlayerEffect,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    -- food check: the last food you ate (backpack changes, no durability or charge updates)
+    Want("Bag", on and c.food, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, I.OnBagSlot,
+        REGISTER_FILTER_BAG_ID, BAG_BACKPACK, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+    -- block rune: worn gear (Stormweaver's Cavort makes blocking cost magicka)
+    Want("Worn", on and c.block, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, I.CheckGear,
+        REGISTER_FILTER_BAG_ID, BAG_WORN, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+    if on and c.block then I.CheckGear() end
+    -- compass: quest positions
+    local quest = ((on and P.compass) or next(R.questUsers) ~= nil) and true or false
+    Want("QPos", quest, EVENT_QUEST_POSITION_REQUEST_COMPLETE, I.OnQuestPosition)
+    for i, ev in ipairs(QUEST_EVENTS) do Want("Q" .. i, quest, ev, AskQuest) end
+    if quest ~= questWanted then
+        questWanted = quest
+        if quest then
+            CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", AskQuest)
+            CALLBACK_MANAGER:RegisterCallback("QuestTrackerAssistStateChanged", AskQuest)
+            AskQuest()
+        else
+            CALLBACK_MANAGER:UnregisterCallback("OnWorldMapChanged", AskQuest)
+            CALLBACK_MANAGER:UnregisterCallback("QuestTrackerAssistStateChanged", AskQuest)
+        end
+    end
+end
 I.OnHit, I.OnOwn, I.OnSelfEffect, I.OnStunned, I.OnSlotUsed, I.OnPlayerEffect = OnHit, OnOwn, OnSelfEffect, OnStunned, OnSlotUsed, OnPlayerEffect

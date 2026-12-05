@@ -26,9 +26,14 @@
 --   WhatDropsHere_Saved[GetWorldName()][GetDisplayName()] = SV
 --   SV.zones[zoneId][key] = source
 --     zoneId 0      = containers from the inventory (same everywhere)
---     key           = lower-case name, "#aoe" for collective (AoE) loot,
+--     key           = lower-case name, "#lock<n>" for locked containers (lock quality n, before "#theft"),
+--                     "#theft" for someone else's property, "#aoe" for collective (AoE) loot,
 --                     "pickpocket:" for pickpocketing
---   source = { name, kind, loots, gold, targetType, last, type, collective, digs, sets = {}, items = {}, cats = {} }
+--   SV.lang          = client language of the last login (GetCVar("language.2"))
+--   SV.contributorId = random ID for sharing data later (no relation to the @account)
+--   source = { name, kind, lang, loots, gold, targetType, last, type, lock, collective, digs, sets = {}, items = {}, cats = {} }
+--     lock       = lock quality of a locked container (1 simple ... 4 master, SI_LOCKQUALITY<n>)
+--     lang       = client language of the name (since 0.5.0; missing in older sources)
 --     collective = collective record (stolen loose items of the zone, key LOOSE_THEFT_KEY)
 --     digs       = { [antiquityId] = count } for dig sites (the antiquity itself is not counted as loot)
 --     items[itemId] = Stat + cat (every find; "lead:<antiquityId>" or "n:<name>" for non-items)
@@ -38,21 +43,26 @@
 --   Stat = { n = total count, hits = loots with a hit, min, max, q = { [quality] = count } }
 
 local ADDON_NAME         = "WhatDropsHere"
-local SAVED_VERSION      = 3  -- 2: every find with item ID, threshold only for the display
+local SAVED_VERSION      = 4  -- 2: every find with item ID, threshold only for the display
                               -- 3: items lying around are no longer sources of their own
+                              -- 4: locked chests per lock quality, old mixed chest records deleted
 local LOOSE_THEFT_KEY    = "#loose#theft"  -- collective record per zone for stolen loose items without a loot window
 local RECEIVED_GRACE_MS  = 2000  -- ms after LOOT_CLOSED in which LOOT_RECEIVED still belongs to the session
 local SESSION_TIMEOUT_MS = 5000  -- ms without LOOT_UPDATED after which a session without LOOT_CLOSED is saved
 local INTERACT_VALID_MS  = 3000  -- ms after the interaction in which loot without a loot window is assigned to it
+local TYPE_VALID_MS      = 10000 -- ms after the interaction in which its type still decides the source type (harvesting ore can take longer than 3 s)
 local DIRECT_COMMIT_MS   = 1000  -- ms after the last item after which a session without a loot window is saved
 local INTERACT_POLL_MS   = 100   -- poll interval for the interaction type after pressing E
+local REOPEN_VALID_MS    = 600000 -- ms after the last loot window in which the same source can be reopened
+local REOPEN_RANGE       = 800    -- max. distance (cm) to the place of the last loot window for a reopen
+local LOCK_VALID_MS      = 60000 -- ms after "Unlock" in which the loot window still belongs to that lock (lockpicking takes a while)
 
 -- -----------------------------------------------------------------------------
 -- Addon object
 -- -----------------------------------------------------------------------------
 -- WhatDropsHere is the addon's only global variable (created in lang/en.lua)
 local WDH = WhatDropsHere
-WDH.VERSION = "0.4.0-beta"  -- same as "## Version" in the manifest
+WDH.VERSION = "0.5.0-beta"  -- same as "## Version" in the manifest
 local CAT = WDH.Categories
 local WDH_STRINGS, WDH_SLOT_NAMES, WDH_CAT_NAMES = WDH.L, WDH.SLOT_NAMES, WDH.CAT_NAMES
 
@@ -126,8 +136,13 @@ local WDH_Last = {
     key      = nil,
     closedAt = 0,
     itemIds  = {},  -- item IDs of the last loot list, to match a later LOOT_RECEIVED
-    lootKey  = nil, -- key and lootIds of the last session, to detect the same source being
-    lootSeen = nil, -- reopened (leftovers an auto-loot addon leaves behind)
+    -- Last loot window, to detect the same source being reopened (leftovers an auto-loot addon
+    -- or the player left behind). lootIds change on reopening (test 2026-12-04), so the leftovers
+    -- are compared by item link and count, plus place and time.
+    lootKey  = nil, -- key of the source
+    lootLeft = nil, -- { [itemLink or "n:<name>"] = count } still in the window when it was closed
+    lootPos  = nil, -- { x, y, z } of the player (GetUnitRawWorldPosition)
+    lootAt   = 0,
 }
 
 -- Last interaction (E key / gamepad), source for loot without a loot window,
@@ -139,6 +154,7 @@ local WDH_Interact = {
     monster = false,  -- IsGameCameraInteractableUnitMonster(): corpse of a creature/NPC
     owned   = false,  -- belongs to someone (theft), from GetGameCameraInteractableActionInfo()
     itype   = nil,    -- first GetInteractionType() after the interaction (e.g. INTERACTION_HARVEST)
+    lock    = nil,    -- lock quality of a locked container (ADDITIONAL_INTERACT_INFO_LOCKED)
 }
 
 -- Running session without a loot window (critters, loose items)
@@ -276,9 +292,15 @@ end
 -- -----------------------------------------------------------------------------
 
 -- Display name of a source; collective records in the client language
+-- Name with lock quality, e.g. "Chest (simple)" (the game's own text in the client language)
+local function LockedName(name, lock)
+    if not lock then return name end
+    return string.format("%s (%s)", name, GetString("SI_LOCKQUALITY", lock))
+end
+
 local function RecordName(rec)
     if rec.collective then return WDH_STRINGS.RECORD_LOOSE end
-    return rec.name
+    return LockedName(rec.name, rec.lock)
 end
 
 local function GetRecord(zoneId, key, name, kind)
@@ -286,7 +308,8 @@ local function GetRecord(zoneId, key, name, kind)
     zones[zoneId] = zones[zoneId] or {}
     local rec = zones[zoneId][key]
     if not rec then
-        rec = { name = name, kind = kind, loots = 0, gold = 0, sets = {}, items = {}, cats = {} }
+        -- lang: client language the name was recorded in (the key depends on it)
+        rec = { name = name, kind = kind, lang = SV.lang, loots = 0, gold = 0, sets = {}, items = {}, cats = {} }
         zones[zoneId][key] = rec
     end
     return rec
@@ -309,7 +332,7 @@ end
 --   excavation -> dig sites (bonus loot of the excavation, without the antiquity itself)
 
 local function IsRecentInteraction(name)
-    return WDH_Interact.name == name and Now() - WDH_Interact.at <= INTERACT_VALID_MS
+    return WDH_Interact.name == name and Now() - WDH_Interact.at <= TYPE_VALID_MS
 end
 
 local function DetermineSourceType(name, kind)
@@ -330,12 +353,22 @@ end
 -- Session
 -- -----------------------------------------------------------------------------
 
--- Key of a source: lower-case name, theft from someone else's property kept separate.
--- Also used by the display (target at the crosshair with isOwned).
-local function RecordKey(name, isOwned)
+-- Key of a source: lower-case name, locked containers per lock quality,
+-- theft from someone else's property kept separate.
+-- Also used by the display (target at the crosshair with isOwned and lock).
+local function RecordKey(name, isOwned, lock)
     local key = MakeKey(name)
+    if lock then key = key .. "#lock" .. lock end
     if isOwned then key = key .. "#theft" end
     return key
+end
+
+-- Lock quality of the container just unlocked with this name, if any
+local function InteractLock(name)
+    if WDH_Interact.lock and WDH_Interact.name == name and Now() - WDH_Interact.at <= LOCK_VALID_MS then
+        return WDH_Interact.lock
+    end
+    return nil
 end
 
 -- kind: "loot" (loot window), "take" ("Take" without a window), "pickpocket", "dig" (excavation)
@@ -346,7 +379,8 @@ local function NewSession(name, targetType, kind, isOwned)
     local sourceType = DetermineSourceType(name, kind)
     local zoneId = (targetType == INTERACT_TARGET_TYPE_ITEM) and 0 or CurrentZoneId()
     local aoe    = IsAoeTarget(targetType)
-    local key    = RecordKey(name, kind == "theft")
+    local lock   = (kind == "loot" or kind == "theft") and InteractLock(name) or nil
+    local key    = RecordKey(name, kind == "theft", lock)
     if kind == "pickpocket" then
         key = "pickpocket:" .. key
     elseif aoe then
@@ -356,6 +390,7 @@ local function NewSession(name, targetType, kind, isOwned)
     return {
         name       = name,
         key        = key,
+        lock       = lock,
         kind       = kind,
         fromWindow = fromWindow,
         sourceType = sourceType,
@@ -417,13 +452,39 @@ local function ReadLootGold()
     return (unowned or 0) + (owned or 0)
 end
 
+-- What the loot window offers right now: { [itemLink or "n:<name>"] = count }
+local function LootListContent()
+    local content = {}
+    for i = 1, GetNumLootItems() do
+        local lootId, name, _, count = GetLootItemInfo(i)
+        local link = lootId and GetLootItemLink(lootId, LINK_STYLE_DEFAULT)
+        local id = (link and link ~= "") and link or ("n:" .. tostring(name))
+        content[id] = (content[id] or 0) + (count or 1)
+    end
+    return content
+end
+
+local function SameContent(a, b)
+    for id, count in pairs(a) do if b[id] ~= count then return false end end
+    for id in pairs(b) do if a[id] == nil then return false end end
+    return true
+end
+
 local function ReadLootList(session)
+    local content = LootListContent()
+    -- First look at the window: exactly the leftovers of the last source, no gold -> reopened
+    if session.prevLeft and not session.reopenChecked then
+        session.reopenChecked = true
+        session.reopened = ReadLootGold() == 0 and SameContent(content, session.prevLeft)
+    end
+    session.left = content
     for i = 1, GetNumLootItems() do
         local lootId, name, _, count, _, _, isQuest, _, lootType = GetLootItemInfo(i)
-        if lootId and session.prevSeen and session.prevSeen[lootId] then
-            -- Already offered when this source was last opened (leftovers)
+        if lootId and session.reopened then
+            -- Leftovers, already counted when this source was opened before.
+            -- Known item IDs only, so that LOOT_RECEIVED does not report them as foreign loot.
             session.seen[lootId] = true
-            session.reopened     = true
+            session.itemIds[GetItemLinkItemId(GetLootItemLink(lootId, LINK_STYLE_DEFAULT))] = true
         elseif lootId and not session.seen[lootId] then
             session.seen[lootId] = true
             -- Quest items belong to the quest, not to the source.
@@ -452,8 +513,7 @@ end
 
 -- Did a reopened source offer nothing new?
 local function IsPureReopen(session)
-    return session.reopened and next(session.itemIds) == nil and next(session.items) == nil
-        and next(session.cats) == nil and next(session.sets) == nil
+    return session.reopened == true
 end
 
 local function CommitSession(session)
@@ -463,11 +523,13 @@ local function CommitSession(session)
         return
     end
 
-    -- Remember the lootIds seen, so that reopening the same source is detected
-    -- (loot windows only; pickpocketing and "Take" without a window have no lootIds)
+    -- Remember the leftovers, so that reopening the same source is detected (loot windows only)
     if session.fromWindow then
         WDH_Last.lootKey  = session.key
-        WDH_Last.lootSeen = session.seen
+        WDH_Last.lootLeft = session.left and next(session.left) and session.left or nil
+        local _, x, y, z  = GetUnitRawWorldPosition("player")
+        WDH_Last.lootPos  = { x, y, z }
+        WDH_Last.lootAt   = Now()
     end
 
     if IsPureReopen(session) then
@@ -478,6 +540,7 @@ local function CommitSession(session)
 
     local rec = GetRecord(session.zoneId, session.key, session.name, session.kind)
     if session.collective then rec.collective = true end
+    rec.lock       = session.lock
     rec.loots      = rec.loots + 1
     rec.gold       = rec.gold + session.gold
     rec.targetType = session.targetType
@@ -509,7 +572,7 @@ local function CommitSession(session)
     SV.last = { zoneId = session.zoneId, key = session.key }
 
     dbg(string.format(WDH_STRINGS.DEBUG_SESSION,
-        session.name, ZoneName(session.zoneId), tostring(session.targetType),
+        LockedName(session.name, session.lock), ZoneName(session.zoneId), tostring(session.targetType),
         tostring(session.aoe), tostring(IsAoeSettingOn()), session.gold, tostring(session.sourceType)))
     for _, line in ipairs(session.lines) do dbg(line) end
 
@@ -599,6 +662,21 @@ local function ArmSessionTimeout()
     end)
 end
 
+-- Same name as the last loot window with leftovers, shortly afterwards and at the same place.
+-- A picked lock stays open: reopening the chest says "Use" without a lock,
+-- so the last key is compared without its lock quality too.
+local function IsReopenCandidate(key)
+    local last = WDH_Last.lootKey
+    if not last or not WDH_Last.lootLeft or Now() - WDH_Last.lootAt > REOPEN_VALID_MS then return false end
+    if last ~= key and (last:gsub("#lock%d+", "")) ~= key then return false end
+    local _, x, y, z = GetUnitRawWorldPosition("player")
+    local p = WDH_Last.lootPos
+    if not (x and p[1]) then return false end
+    local dist = math.sqrt((x - p[1]) ^ 2 + (y - p[2]) ^ 2 + (z - p[3]) ^ 2)
+    dbg(string.format(WDH_STRINGS.DEBUG_PREV, last, dist / 100))
+    return dist <= REOPEN_RANGE
+end
+
 local function OnLootUpdated()
     local rawName, targetType, _, isOwned = GetLootTargetInfo()
     local name = FormatTargetName(rawName, targetType)
@@ -627,9 +705,9 @@ local function OnLootUpdated()
             WDH_Session.emptyWindow = true
             WDH_Session.lines[#WDH_Session.lines + 1] = WDH_STRINGS.DEBUG_LATE
         end
-        -- Same source as last time: do not count leftovers again
-        if WDH_Last.lootKey == WDH_Session.key then
-            WDH_Session.prevSeen = WDH_Last.lootSeen
+        -- Possibly the same source as last time: do not count leftovers again (see ReadLootList)
+        if IsReopenCandidate(WDH_Session.key) then
+            WDH_Session.prevLeft = WDH_Last.lootLeft
         end
     end
     ReadLootList(WDH_Session)
@@ -700,13 +778,13 @@ local function PollInteractionType()
     if itype ~= INTERACTION_NONE and itype ~= INTERACTION_LOOT and not WDH_Interact.itype then
         WDH_Interact.itype = itype
     end
-    if WDH_Interact.itype or Now() - WDH_Interact.at > INTERACT_VALID_MS then
+    if WDH_Interact.itype or Now() - WDH_Interact.at > TYPE_VALID_MS then
         EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_InteractType")
     end
 end
 
 local function OnInteractionStart()
-    local action, name, _, isOwned = GetGameCameraInteractableActionInfo()
+    local action, name, _, isOwned, addInfo, ctxInfo = GetGameCameraInteractableActionInfo()
     if not name or name == "" then return end
     WDH_Interact.name    = zo_strformat("<<C:1>>", name)
     WDH_Interact.action  = action
@@ -714,9 +792,12 @@ local function OnInteractionStart()
     WDH_Interact.monster = IsGameCameraInteractableUnitMonster()
     WDH_Interact.owned   = isOwned == true
     WDH_Interact.itype   = nil
+    WDH_Interact.lock    = addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil
     EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_InteractType")
     EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_InteractType", INTERACT_POLL_MS, PollInteractionType)
-    dbg(string.format(WDH_STRINGS.DEBUG_INTERACT, tostring(action), WDH_Interact.name))
+    -- addInfo/ctxInfo: e.g. ADDITIONAL_INTERACT_INFO_LOCKED with the lock quality (checking chest kinds)
+    dbg(string.format(WDH_STRINGS.DEBUG_INTERACT, tostring(action), WDH_Interact.name,
+        tostring(addInfo), tostring(ctxInfo), tostring(GetUnitName("reticleover"))))
 end
 
 -- -----------------------------------------------------------------------------
@@ -1056,7 +1137,7 @@ function WDH:ResetData()
     SV.zones = {}
     SV.last  = nil
     WDH_Last.zoneId, WDH_Last.key = nil, nil
-    WDH_Last.lootKey, WDH_Last.lootSeen = nil, nil
+    WDH_Last.lootKey, WDH_Last.lootLeft = nil, nil
     WDH.Hud:Invalidate()
     d(WDH_STRINGS.RESET_DONE)
 end
@@ -1245,6 +1326,16 @@ local function MigrateLooseItems()
     end
 end
 
+-- Up to 0.4.0 locked chests of all lock qualities, chests after world events (Dark Anchors) and
+-- other unlocked chests shared one record "chest". They cannot be split afterwards: delete them.
+-- Only the chest names of the supported languages; the key is the name in the client language.
+local OLD_CHEST_KEYS = { "truhe", "truhe#theft", "chest", "chest#theft" }
+local function MigrateChests()
+    for _, zone in pairs(SV.zones) do
+        for _, key in ipairs(OLD_CHEST_KEYS) do zone[key] = nil end
+    end
+end
+
 -- Up to 0.3.1 the SavedVariable was called WDH_Saved and covered all servers and accounts.
 -- Now: WhatDropsHere_Saved[server][@account]. The first account logging in after the update
 -- takes over the old data (every account wrote into the same table anyway);
@@ -1263,11 +1354,27 @@ local function OpenSaved()
     return data
 end
 
+-- Random ID for sharing data later (community data): identifies the uploads of this
+-- server/account pair so that a new upload replaces the old one. No relation to the @account.
+local function NewContributorId()
+    local parts = { string.format("%08x", GetTimeStamp() % 0x100000000) }
+    for _ = 1, 4 do
+        parts[#parts + 1] = string.format("%04x", math.random(0, 0xffff))
+    end
+    parts[#parts + 1] = string.format("%04x", GetGameTimeMilliseconds() % 0x10000)
+    return table.concat(parts, "-")
+end
+
 local function InitSaved()
     SV = OpenSaved()
     WDH.sv = SV
     SV.zones = SV.zones or {}
+    -- Client language of the current session; new sources store it as rec.lang.
+    -- Older sources have no lang: they were most likely recorded in this language too.
+    SV.lang = GetCVar("language.2")
+    SV.contributorId = SV.contributorId or NewContributorId()
     if (SV.version or SAVED_VERSION) < 3 then MigrateLooseItems() end
+    if (SV.version or SAVED_VERSION) < 4 then MigrateChests() end
     SV.version  = SAVED_VERSION
     SV.settings = SV.settings or {}
     MigrateAccountDisplay()

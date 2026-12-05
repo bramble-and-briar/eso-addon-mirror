@@ -20,6 +20,7 @@ Override(WDH_STRINGS, {
     -- %s = source, %s = zone, %s = targetType, %s = AoE target, %s = AoE setting, %d = gold, %s = type
     DEBUG_SESSION       = "%s |cAAAAAA(Zone: %s, targetType=%s, AoE-Ziel=%s, AoE-Einstellung=%s, Gold=%d, Art=%s)|r",
     -- %s = item, %d = count, %s = category
+    DEBUG_PREV          = "Reste von %s? Abstand %.1f m",
     DEBUG_ITEM          = "  %s x%d |cAAAAAA-> %s|r",
     -- %s = item link, %d = count
     DEBUG_NO_WINDOW     = "Beute ohne Lootfenster: %s x%d",
@@ -28,7 +29,7 @@ Override(WDH_STRINGS, {
     DEBUG_REOPEN        = "%s erneut geöffnet, nur bekannte Reste - nicht erneut gezählt.",
     DEBUG_NO_NAME       = "Plünderung ohne Namen der Quelle verworfen:",
     -- %s = action, %s = target
-    DEBUG_INTERACT      = "Interaktion: %s - %s",
+    DEBUG_INTERACT      = "Interaktion: %s - %s |cAAAAAA(Info=%s, Kontext=%s, Einheit=%s)|r",
     -- %s = item link, %d = count, %s = source of the open loot window
     DEBUG_DURING_WINDOW = "Beute während Lootfenster, aber nicht in dessen Liste (nicht gezählt): %s x%d (Fenster: %s)",
     DEBUG_AFTER_WINDOW  = "Beute kurz nach Lootfenster, aber nicht in dessen Liste (nicht gezählt): %s x%d",

@@ -53,7 +53,7 @@ function Style.TextNudge(size)
 end
 
 -- The small numbers in an icon's corners (stacks, a proc's buff time, players count, resource %):
--- sized from the ICON only, so a big "Font size" for the timer doesn't blow them up (Tony).
+-- sized from the ICON only, so a big "Font size" for the timer doesn't blow them up.
 function Style.IconFont(ds, iconSize, ratio, minSize, maxSize)
     local size = U.Clamp(math.floor(iconSize * ratio + 0.5), minSize or 9, maxSize or 24)
     if ds.fontEffect == "none" then return string.format("$(%s)|%d", ds.fontFace, size) end
@@ -105,7 +105,7 @@ function Style.Fraction(s, now, ds)
     if s.fillUp and (s.duration or 0) > 0 then return U.Clamp((now - (s.start or now)) / s.duration, 0, 1) end
     if s.pct and s.max then return U.Clamp(s.pct / 100, 0, 1) end
     if not s.active then return 1 end
-    -- "Timer counts down to: ready" (Tony: bars stayed "separated"): one run from the proc to ready
+    -- "Timer counts down to: ready": one run from the proc to ready
     if ds and ds.timerTo == "ready" and s.wholeStart then
         local finish = ((s.phase == 1 or s.cycleWhole) and (s.cdEnd or 0) > (s.expire or 0)) and s.cdEnd or s.expire
         if finish and finish > s.wholeStart then

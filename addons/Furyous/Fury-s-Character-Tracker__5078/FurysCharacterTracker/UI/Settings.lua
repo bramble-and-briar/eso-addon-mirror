@@ -30,25 +30,10 @@ local function Checkbox(switch)
     return { type = "checkbox", name = switch.label, tooltip = "Turned on: " .. switch.about, getFunc = Get, setFunc = Set }
 end
 
--- 1.9.6: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
--- closed at first), the same look as every Fury addon. Each header starts a box that holds the
--- controls under it, up to the next header; a header with sub = true stays inside the box as a
--- small heading. What comes before the first header stays open. Only where the controls sit
--- changes: the saved settings stay the same.
+-- 1.9.6: every feature sits in its own box that opens and closes. 1.9.10: the shared file does
+-- it (UI/Theme.lua, T.Boxes) and sorts the boxes A to Z.
 local function Boxes(options)
-    local boxed, box = {}, nil
-    for _, option in ipairs(options) do
-        if option.type == "header" and not option.sub then
-            box = { type = "submenu", name = option.name, controls = {},
-                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
-            boxed[#boxed + 1] = box
-        elseif box then
-            box.controls[#box.controls + 1] = option
-        else
-            boxed[#boxed + 1] = option
-        end
-    end
-    return boxed
+    return CT.Theme.Boxes(options)
 end
 
 function Settings:Build()
@@ -115,6 +100,7 @@ function Settings:Build()
     CT.Theme.MoreOptions(options)   -- 1.5.7: the other Fury addons, at the very end (open)
     self.panel = LAM:RegisterAddonPanel("FurysCharacterTracker_Settings", panel)
     LAM:RegisterOptionControls("FurysCharacterTracker_Settings", options)
+    CT.Theme.StylePanel(self.panel)   -- 1.9.10: glyph and Prose Antique title
 end
 
 function Settings:Open()

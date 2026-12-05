@@ -106,6 +106,8 @@ CT.Track({
     start = function(queue)
         EVENT_MANAGER:RegisterForEvent(CT.name .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, queue)
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+        -- 1.9.9: only items coming and going, not durability or charge changes on what is in the bag.
+        EVENT_MANAGER:AddFilterForEvent(CT.name .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     end,
     columns = {
         Money("gold", "Gold", 112, "gold", "Gold carried"), Money("telvar", "Tel Var", 88, "telvar", "Tel Var stones carried"),

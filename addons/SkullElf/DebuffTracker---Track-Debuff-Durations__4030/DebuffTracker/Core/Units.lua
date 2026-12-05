@@ -11,15 +11,6 @@ Units.tagOf = {}
 Units.bossIds = {}
 Units.playerUnitId = nil
 Units.reticleUnitId = nil
-Units.listeners = {}
-
-local function Notify(event)
-    for _, fn in ipairs(Units.listeners) do fn(event) end
-end
-
-function Units.OnChange(fn)
-    Units.listeners[#Units.listeners + 1] = fn
-end
 
 ------------------------------------------------------------------------------
 -- Enemies you're fighting. The game only tells addons about enemies through events, and an enemy
@@ -37,18 +28,10 @@ Units.ENGAGE_TIMEOUT = ENGAGE_TIMEOUT
 local engagedTracking = false
 local NS_ENGAGE = "DebuffTracker5_Engage"
 
-local DAMAGE = {}
-for _, name in ipairs({ "ACTION_RESULT_DAMAGE", "ACTION_RESULT_CRITICAL_DAMAGE", "ACTION_RESULT_DOT_TICK",
-        "ACTION_RESULT_DOT_TICK_CRITICAL", "ACTION_RESULT_BLOCKED_DAMAGE", "ACTION_RESULT_DAMAGE_SHIELDED",
-        "ACTION_RESULT_ABSORBED", "ACTION_RESULT_PRECISE_DAMAGE", "ACTION_RESULT_WRECKING_DAMAGE",
-        "ACTION_RESULT_FALL_DAMAGE" }) do
-    if _G[name] then DAMAGE[_G[name]] = true end
-end
-local FRIENDLY_TYPE = {}
-for _, name in ipairs({ "COMBAT_UNIT_TYPE_PLAYER", "COMBAT_UNIT_TYPE_PLAYER_PET", "COMBAT_UNIT_TYPE_GROUP",
-        "COMBAT_UNIT_TYPE_PLAYER_COMPANION", "COMBAT_UNIT_TYPE_COMPANION" }) do
-    if _G[name] then FRIENDLY_TYPE[_G[name]] = true end
-end
+local DAMAGE = DT.Util.Set(ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_DOT_TICK,
+    ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DAMAGE_SHIELDED,
+    ACTION_RESULT_ABSORBED, ACTION_RESULT_PRECISE_DAMAGE, ACTION_RESULT_WRECKING_DAMAGE, ACTION_RESULT_FALL_DAMAGE)
+local FRIENDLY_TYPE = DT.Util.Set(COMBAT_UNIT_TYPE_PLAYER, COMBAT_UNIT_TYPE_PLAYER_PET, COMBAT_UNIT_TYPE_GROUP)
 
 local function Engage(unitId, name)
     if not unitId or unitId == 0 then return end
@@ -64,7 +47,7 @@ local function Engage(unitId, name)
         return
     end
     Units.engaged[unitId] = DT.Util.Now()
-    if name and name ~= "" and not Units.nameOf[unitId] then Units.nameOf[unitId] = DT.Util.CleanName(name) end
+    if name and name ~= "" and not Units.nameOf[unitId] then Units.nameOf[unitId] = DT.Util.UnitName(name) end
 end
 
 -- our side hit something that isn't on our side
@@ -82,10 +65,10 @@ local function OnIncoming(_, result, isError, _, _, _, sourceName, sourceType, _
 end
 
 local ENGAGE_REGS = {
-    { "_OutPlayer", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, "COMBAT_UNIT_TYPE_PLAYER", OnOutgoing },
-    { "_OutPet", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, "COMBAT_UNIT_TYPE_PLAYER_PET", OnOutgoing },
-    { "_OutGroup", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, "COMBAT_UNIT_TYPE_GROUP", OnOutgoing },
-    { "_In", REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, "COMBAT_UNIT_TYPE_PLAYER", OnIncoming },
+    { "_OutPlayer", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, OnOutgoing },
+    { "_OutPet", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, OnOutgoing },
+    { "_OutGroup", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_GROUP, OnOutgoing },
+    { "_In", REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, OnIncoming },
 }
 
 function Units.SetEngagedTracking(on)
@@ -93,8 +76,8 @@ function Units.SetEngagedTracking(on)
     if on == engagedTracking then return end
     engagedTracking = on
     for _, r in ipairs(ENGAGE_REGS) do
-        local ns, unitType = NS_ENGAGE .. r[1], _G[r[3]]
-        if on and unitType then
+        local ns, unitType = NS_ENGAGE .. r[1], r[3]
+        if on then
             EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, r[4])
             EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT, r[2], unitType, REGISTER_FILTER_IS_ERROR, false)
         else
@@ -117,9 +100,8 @@ function Units.ClearEngaged()
     Units.loggedCorpse = {}
 end
 
--- (No "your target looks dead" clean-up: the game's death events arrive reliably -- an in-game log
--- showed them for every kill -- while guessing which unit a dead reticle target was removed LIVING
--- enemies' effects twice: 5.6.7-5.7.5.)
+-- (No "your target looks dead" clean-up: the game's death events arrive reliably, while guessing which
+-- unit a dead reticle target is removes LIVING enemies' effects.)
 
 -- unitIds of enemies fought within the timeout (expired ones are dropped)
 function Units.EngagedList(now)
@@ -140,14 +122,11 @@ function Units.IsFriendlyTag(tag)
 end
 
 -- Is this unit tag an enemy (something you can fight)? Players, companions and allied NPCs aren't.
-local ALLY_REACTION = {}
-for _, n in ipairs({ "UNIT_REACTION_FRIENDLY", "UNIT_REACTION_PLAYER_ALLY", "UNIT_REACTION_NPC_ALLY", "UNIT_REACTION_COMPANION" }) do
-    if _G[n] then ALLY_REACTION[_G[n]] = true end
-end
+local ALLY_REACTION = DT.Util.Set(UNIT_REACTION_FRIENDLY, UNIT_REACTION_PLAYER_ALLY, UNIT_REACTION_NPC_ALLY)
 function Units.IsEnemyTag(tag)
     if not tag or tag == "" or not DoesUnitExist(tag) then return false end
     if Units.IsFriendlyTag(tag) then return false end
-    if type(IsUnitPlayer) == "function" and IsUnitPlayer(tag) and GetUnitReaction(tag) ~= UNIT_REACTION_HOSTILE then return false end
+    if IsUnitPlayer(tag) and GetUnitReaction(tag) ~= UNIT_REACTION_HOSTILE then return false end
     return not ALLY_REACTION[GetUnitReaction(tag)]
 end
 
@@ -155,7 +134,7 @@ function Units.Observe(tag, unitId, unitName)
     if not unitId or unitId == 0 then return end
     if unitName and unitName ~= "" and Units.rawNameOf[unitId] ~= unitName then
         Units.rawNameOf[unitId] = unitName
-        Units.nameOf[unitId] = DT.Util.CleanName(unitName)
+        Units.nameOf[unitId] = DT.Util.UnitName(unitName)
     end
     if tag and tag ~= "" then
         Units.tagOf[unitId] = tag
@@ -169,7 +148,6 @@ function Units.Observe(tag, unitId, unitName)
             Units.reticleExact = true
             if Units.reticleUnitId ~= unitId then
                 Units.reticleUnitId = unitId
-                Notify("target")
             end
         elseif tag:sub(1, 4) == "boss" then
             if not Units.bossIds[unitId] then Units.LearnDifficulty(tag) end
@@ -190,9 +168,9 @@ function Units.SetDifficultyStore(store)
 end
 
 function Units.LearnDifficulty(tag)
-    if type(GetUnitDifficulty) ~= "function" or not DoesUnitExist(tag) then return end
+    if not DoesUnitExist(tag) then return end
     if GetUnitReaction(tag) ~= UNIT_REACTION_HOSTILE then return end
-    local name = DT.Util.Lower(DT.Util.CleanName(GetUnitName(tag)))
+    local name = DT.Util.Lower(DT.Util.UnitName(GetUnitName(tag)))
     if name == "" then return end
     local zoneId = DT.Load.zone.id or 0
     local z = Units.difficulty[zoneId]
@@ -215,7 +193,6 @@ function Units.SetTarget(unitId, candidates)
     Units.reticleExact = false
     if unitId and Units.reticleUnitId ~= unitId then
         Units.reticleUnitId = unitId
-        Notify("target")
     end
 end
 
@@ -225,7 +202,6 @@ function Units.OnReticleChanged()
     Units.targetCandidates = nil
     Units.reticleExact = false
     Units.LearnDifficulty("reticleover")
-    Notify("target")
 end
 
 function Units.Reset()
@@ -273,9 +249,9 @@ end
 function Units.NameForTag(tag)
     if tag == "player" or (tag and tag:sub(1, 5) == "group" and IsUnitPlayer and IsUnitPlayer(tag)) then
         local display = GetUnitDisplayName(tag)
-        local character = DT.Util.CleanName(GetUnitName(tag))
+        local character = DT.Util.UnitName(GetUnitName(tag))
         if character ~= "" then return character end
         return display or tag
     end
-    return DT.Util.CleanName(GetUnitName(tag))
+    return DT.Util.UnitName(GetUnitName(tag))
 end

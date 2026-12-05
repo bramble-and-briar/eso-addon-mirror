@@ -4,6 +4,7 @@ local Q=FastReset.ResetQueue
 local state
 local expectedChange
 local lastObserved
+local nextToken=0
 local function now() return GetGameTimeMilliseconds() end
 local function inside()
     return IsPlayerInRaid() or IsUnitInDungeon('player')
@@ -37,7 +38,8 @@ function Q.Prepare()
     if state then return end
     Q.ready=false
     FastReset.Share.RESETREADY.VALUE=0
-    state={phase='leaving',original=IsGroupUsingVeteranDifficulty(),started=now(),expires=now()+60000}
+    nextToken=nextToken+1
+    state={token=nextToken,phase='leaving',original=IsGroupUsingVeteranDifficulty(),started=now(),expires=now()+60000}
     Q.originalDifficulty=state.original
     lastObserved=state.original
     EVENT_MANAGER:RegisterForUpdate('FastResetExitWatchdog',250,function()
@@ -63,6 +65,7 @@ function Q.RecoverBlockedExit()
     end
 end
 function Q.IsBusy() return state~=nil end
+function Q.GetToken() return state and state.token end
 function Q.CancelForGroupChange()
     Q.originalDifficulty=nil
     expectedChange=nil
@@ -98,7 +101,8 @@ function Q.OnDifficultyChanged()
         state.expires=now()+30000
         return
     end
-    state={phase='manual',original=original,settleAt=now()+2000,expires=now()+30000}
+    nextToken=nextToken+1
+    state={token=nextToken,phase='manual',original=original,settleAt=now()+2000,expires=now()+30000}
     Q.ready=false
     FastReset.Share.RESETREADY.VALUE=0
     FastReset.Share:TransmitData(true)
@@ -134,8 +138,13 @@ function Q.Start()
         if not IsUnitGroupLeader('player') or not IsUnitGrouped('player') then
             stop(false,'Lead/Gruppe geaendert. Schwierigkeit vor dem naechsten Versuch pruefen.'); return
         end
-        if now()>state.expires then stop(false,'Reset nicht bestaetigt: '..(state.waitReason or state.phase)..'. Schwierigkeit und Instanz bitte pruefen.'); return end
         local current=IsGroupUsingVeteranDifficulty()
+        -- A server acknowledgment may arrive during a loading screen. Honor
+        -- an observed completion before deciding that its timer has expired.
+        if state.phase=='restoring' and state.sawChange and current==state.original then stop(true); return end
+        if now()>state.expires and not (state.phase=='flipping' and current~=state.original) then
+            stop(false,'Reset nicht bestaetigt: '..(state.waitReason or state.phase)..'. Schwierigkeit und Instanz bitte pruefen.'); return
+        end
         if state.phase=='waiting' then
             if inside() then waitFor('Leader noch in Instanz/Stagingbereich'); return end
             if IsAnyGroupMemberInDungeon() then waitFor('ESO meldet noch ein Gruppenmitglied in einer Instanz'); return end
@@ -158,7 +167,7 @@ function Q.Start()
             -- Do not overwrite an unacknowledged flip on a slow server.
             if not state.sawChange then return end
             if now()<state.restoreAt then return end
-            state.phase='restoring'; state.retryAt=now()+2000
+            state.phase='restoring'; state.retryAt=now()+2000; state.expires=now()+12000
             requestDifficulty(state.original)
         else
             if current~=state.original then state.sawChange=true end

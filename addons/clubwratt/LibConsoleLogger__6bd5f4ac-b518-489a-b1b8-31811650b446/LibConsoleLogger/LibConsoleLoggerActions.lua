@@ -304,6 +304,24 @@ function LibConsoleLogger:SetIncludeErrors(include)
     RefreshLogDialogIfVisible()
 end
 
+---Whether an export packs its chunks (DEFLATE), which makes it a quarter of the browser round trips or fewer.
+---Persisted; on by default. Off sends the text as it is, for a receiver that reads only the "d" parameter.
+---@return boolean
+function LibConsoleLogger:IsCompressing()
+    local webExport = LibConsoleLogger.WebExport
+    return webExport ~= nil and webExport.IsCompressing()
+end
+
+---@param compress boolean
+function LibConsoleLogger:SetCompress(compress)
+    local flag = compress == true
+    if LibConsoleLogger:_EnsureSavedVars() and LibConsoleLogger.savedVars ~= nil then
+        LibConsoleLogger.savedVars.compress = flag
+    else
+        LibConsoleLogger._pendingCompress = flag
+    end
+end
+
 ---Export buffered logs (no chat output): the selected scope's, or everything when no scope is selected.
 ---@return boolean ok
 ---@return string|nil reason

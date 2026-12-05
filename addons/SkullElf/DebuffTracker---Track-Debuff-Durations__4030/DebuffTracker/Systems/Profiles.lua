@@ -49,8 +49,7 @@ P.SV_DEFAULTS = {
 local sv
 
 local function CharacterId()
-    if type(GetCurrentCharacterId) == "function" then return tostring(GetCurrentCharacterId()) end
-    return GetUnitName("player")
+    return tostring(GetCurrentCharacterId())
 end
 
 function P.Initialize(savedVars)
@@ -174,7 +173,7 @@ end
 
 local function Changed()
     DT.Engine.Rebuild()
-    if DT.UI.OnProfileChanged then DT.UI.OnProfileChanged() end
+    DT.UI.OnProfileChanged()
 end
 
 function P.SetActive(name, quiet)
@@ -228,7 +227,7 @@ function P.Rename(old, new)
     for _, r in ipairs(sv.autoSwitch.rules) do
         if r.profile == old then r.profile = new end
     end
-    if DT.UI.OnProfileChanged then DT.UI.OnProfileChanged() end
+    DT.UI.OnProfileChanged()
     return true
 end
 
@@ -240,7 +239,7 @@ function P.Delete(name)
         if n == name then sv.characterProfiles[char] = nil end
     end
     if not sv.profiles[sv.activeProfile] then sv.activeProfile = P.Names()[1] end
-    if wasActive then Changed() elseif DT.UI.OnProfileChanged then DT.UI.OnProfileChanged() end
+    if wasActive then Changed() else DT.UI.OnProfileChanged() end
     return true
 end
 
@@ -250,13 +249,12 @@ end
 
 -- New trackers cascade down-right from the center so they never spawn on top of each other.
 -- A new tracker's spot: a small staircase left of the screen centre -- or, with the editor open, right of the editor
--- (Casual player Geldis: a new tracker "places over main window by default"; the editor is 1180 wide from the left
--- edge, so the old spot was under it on most screens).
+-- (the editor is 1180 wide from the left edge: the centre is under it on most screens).
 local function DefaultPosition(tracker, profile)
     local n = #profile.order
     local x, y = -300 + (n % 8) * 40, -200 + (n % 8) * 40
     local ui = DT.UI
-    if ui and ui.window and ui.IsShowing and ui.IsShowing() and ui.window.GetRight then
+    if ui.window and ui.IsShowing() then
         local half = GuiRoot:GetWidth() / 2
         local free = ui.window:GetRight() + 30 - half             -- the editor's right edge, from the centre
         local w = tracker.display.width or 260

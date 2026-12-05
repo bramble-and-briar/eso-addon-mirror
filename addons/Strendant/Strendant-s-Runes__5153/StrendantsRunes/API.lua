@@ -27,7 +27,7 @@
 --   API.NewRune2D(name, parent)    a 2D rune for the screen, see Rune2D below
 --
 -- VERSION 2
---   API.EffectLook(effectName)     for a Major / Minor effect or a status effect: kind ("buff" /
+--   API.EffectLook(abilityId, name) for a Major / Minor effect or a status effect: kind ("buff" /
 --                                  "debuff" / "status"), tier (2 major, 1 minor, 0 status), symbol,
 --                                  shown (ticked in the Runes whitelist), colour { r, g, b }; else nil
 -- VERSION 3
@@ -35,16 +35,20 @@
 -- VERSION 4
 --   API.QuestTargets(out)          the tracked quest's targets on the current map: out[i] = { x, y } (0..1)
 -- VERSION 5
---   API.PickColor(col, onPick, title)   a colour: the game's colour picker (3.20; before, a palette
+--   API.PickColor(col, onPick)     a colour: the game's colour picker (3.20; before, a palette
 --                                  window): col = { r, g, b } now, onPick(r, g, b) on a choice
 --   API.AddLauncher(def)           a row of buttons by the Runes button (shown while the cursor is out):
 --                                  def = { id, order (< 0 above Runes, > 0 below), name, look = { bg,
 --                                  symbol, color }, Click(), Hold(), IsOff(), Presets() -> { { name, look } },
 --                                  Active() -> index, Choose(i) }; Presets / Active / Choose optional
 --   API.RefreshLaunchers()         draw the buttons again (after a preset or the off state changed)
+-- VERSION 6 (3.21)
+--   API.UseQuestTargets(who, on)   ask Runes to keep QuestTargets up to date (who = your add-on's
+--                                  name); Runes listens to the quest events only while someone asks
+--   API.PickColor(col, onPick)     the title argument is gone (the game's picker shows none)
 
 local R = StrendantsRunes
-local API = { VERSION = 5 }
+local API = { VERSION = 6 }
 R.API = API
 
 local function Clamp(v, lo, hi) if v < lo then return lo elseif v > hi then return hi end return v end
@@ -60,7 +64,7 @@ function API.SymbolScale() return R.SYMBOL_SCALE end
 function API.IsFlask(kind) return R.FLASK[kind] == true end
 function API.InCombat() return R.st and R.st.combat or false end
 function API.IsSetupOpen() return R.setupOpen == true end
-function API.OpenSetup() if R.OpenSetup then R.OpenSetup() end end
+function API.OpenSetup() R.OpenSetup() end
 function API.WorldFragment() return R.worldFragment end
 
 function API.Symbols()
@@ -106,10 +110,18 @@ function API.HealthRuneLook()
     }
 end
 
+
+function API.UseQuestTargets(who, on)
+    on = on and true or nil
+    if R.questUsers[who] == on then return end
+    R.questUsers[who] = on
+    if R.sv then R.InvalidateCaches() end
+end
+
 function API.QuestTargets(out)
     out = out or {}
     for i = #out, 1, -1 do out[i] = nil end
-    local list = R.QuestList and R.QuestList() or {}
+    local list = R.QuestList()
     for i, e in ipairs(list) do out[i] = { e[1], e[2] } end
     return out
 end
@@ -141,7 +153,7 @@ function API.CloakRing(out)
         end
     end
     if not ring then return false end
-    local slots = R.EffectiveSlots and R.EffectiveSlots(ring) or ring.slots
+    local slots = R.EffectiveSlots(ring)
     local n = 0
     for si = 1, ring.count do
         local rune = slots[si]
@@ -160,8 +172,9 @@ function API.CloakRing(out)
     return ri, ring.enabled and true or false, ring.size or 0.35, n
 end
 
-function API.EffectLook(effectName)
-    local p = R.ParseEffect(effectName)
+-- (VERSION 6: the ability id comes first; the name tells status effects)
+function API.EffectLook(abilityId, effectName)
+    local p = R.ParseEffect(abilityId, effectName)
     if not p then return nil end
     local es = R.EffectSettings()
     return p.kind, p.tier, R.EffectSymbol(p.symKey), es.show[p.key] == true, es.colors[p.kind], p.order
@@ -207,21 +220,15 @@ local function Tex(name, parent, level)
     return t
 end
 
--- the radial fill: a cooldown control drawing the background texture clockwise. If the game
--- refuses it, a plain texture whose opacity follows the fill is used instead.
+-- the radial fill: a cooldown control drawing the background texture clockwise
 local function NewFill(name, parent)
-    local ok, cd = pcall(function()
-        local c = WINDOW_MANAGER:CreateControl(name, parent, CT_COOLDOWN)
-        c:SetAnchor(CENTER, parent, CENTER, 0, 0)
-        c:SetDrawLevel(2)
-        assert(c.SetTexture and c.SetFillColor and c.StartFixedCooldown)
-        -- a fixed (not running) radial fill, as the game's own infamy and Tel Var meters do;
-        -- TIME_REMAINING makes it grow clockwise
-        c:StartFixedCooldown(1, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_REMAINING, false)
-        return c
-    end)
-    if ok and cd then return cd, true end
-    return Tex(name .. "T", parent, 2), false
+    local c = WINDOW_MANAGER:CreateControl(name, parent, CT_COOLDOWN)
+    c:SetAnchor(CENTER, parent, CENTER, 0, 0)
+    c:SetDrawLevel(2)
+    -- a fixed (not running) radial fill, as the game's own infamy and Tel Var meters do;
+    -- TIME_REMAINING makes it grow clockwise
+    c:StartFixedCooldown(1, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_REMAINING, false)
+    return c
 end
 
 function API.NewRune2D(name, parent)
@@ -234,7 +241,7 @@ function API.NewRune2D(name, parent)
     o.out2 = Tex(name .. "O2", root, 0)
     o.out1 = Tex(name .. "O1", root, 0)
     o.track = Tex(name .. "Bg", root, 1)
-    o.fillCtl, o.radial = NewFill(name .. "Fill", root)
+    o.fillCtl = NewFill(name .. "Fill", root)
     o.sym = Tex(name .. "Sym", root, 3)
     return o
 end
@@ -248,8 +255,8 @@ function Rune2D:T(name) return API.Texture(name .. LOD_SUFFIX[self.lod or 0]) en
 -- the level by size on screen (Runes' "bold below" setting, the same levels as the 3D runes)
 function Rune2D:CheckSmall()
     local limit = (R.P and R.P.boldBelow) or 60
-    local px = self.size * ((GetUIGlobalScale and GetUIGlobalScale()) or 1)
-    local lod = limit > 0 and R.LodFor and R.LodFor(self.lod or 0, px, limit) or 0
+    local px = self.size * GetUIGlobalScale()
+    local lod = limit > 0 and R.LodFor(self.lod or 0, px, limit) or 0
     if lod == (self.lod or 0) then return end
     self.lod = lod
     self.small = lod == 2
@@ -291,14 +298,9 @@ function Rune2D:Apply()
     -- background: the unfilled part dim, the filled part brighter
     self.track:SetHidden(hide or noBg)
     self.track:SetColor(r, g, b, a * self.bgEmpty)
-    if self.radial then
-        self.fillCtl:SetHidden(hide or noBg or f <= 0.001)
-        self.fillCtl:SetFillColor(r, g, b, a * self.bgFull)
-        self.fillCtl:StartFixedCooldown(f, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_REMAINING, false)
-    else
-        self.fillCtl:SetHidden(hide or noBg)
-        self.fillCtl:SetColor(r, g, b, a * (self.bgEmpty + (self.bgFull - self.bgEmpty) * f))
-    end
+    self.fillCtl:SetHidden(hide or noBg or f <= 0.001)
+    self.fillCtl:SetFillColor(r, g, b, a * self.bgFull)
+    self.fillCtl:StartFixedCooldown(f, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_REMAINING, false)
     self.sym:SetHidden(hide or not self.symbol)
     self.sym:SetColor(r, g, b, a)
     local oc = self.oc
@@ -440,9 +442,6 @@ end
 -- clicked in game, only dragged; the row is part of the game's picker window instead.)
 local WMp = WINDOW_MANAGER
 local strip, stripFills, ours = nil, {}, false
-local function Picker()
-    return COLOR_PICKER or (SYSTEMS and SYSTEMS.GetObject and SYSTEMS:GetObject("colorPicker"))
-end
 local function PaintStrip()
     if not strip then return end
     local pal = R.Palette()
@@ -451,8 +450,9 @@ local function PaintStrip()
         fill:SetCenterColor(c[1], c[2], c[3], 1)
     end
 end
-local function BuildStrip(cp)
-    if strip or not (cp and cp.control and WMp) then return end
+local function BuildStrip()
+    if strip then return end
+    local cp = COLOR_PICKER
     local root = cp.control
     local n = R.PALETTE_SIZE
     local SW, GAP = 24, 4
@@ -460,22 +460,8 @@ local function BuildStrip(cp)
     -- The picker window sizes itself to its children (resize to fit descendants). A child anchored
     -- under its bottom edge makes a loop (bottom <- row <- bottom): "Too many anchors processed".
     -- So the row stays a child (clicks work like the window's own) but is left out of that sizing.
-    -- If the game lacks that call, the row becomes its own top-level window above the picker.
-    local child = root.SetExcludeFromResizeToFitExtents ~= nil
-    if child then
-        strip = WMp:CreateControl("StrendantsRunesPickerPalette", root, CT_BACKDROP)
-        strip:SetExcludeFromResizeToFitExtents(true)
-    else
-        local top = WMp:CreateTopLevelWindow("StrendantsRunesPickerPaletteTop")
-        top:SetDrawTier(DT_HIGH)
-        top:SetDrawLayer(DL_OVERLAY)
-        top:SetDrawLevel(10)
-        strip = WMp:CreateControl("StrendantsRunesPickerPalette", top, CT_BACKDROP)
-        -- follows the picker: hidden with it (runs only while the row is shown)
-        strip:SetHandler("OnUpdate", function(self)
-            if root:IsHidden() then self:SetHidden(true) end
-        end)
-    end
+    strip = WMp:CreateControl("StrendantsRunesPickerPalette", root, CT_BACKDROP)
+    strip:SetExcludeFromResizeToFitExtents(true)
     strip:SetAnchor(TOP, root, BOTTOM, 0, 6)
     strip:SetDimensions(w, 58)
     strip:SetCenterColor(0.05, 0.05, 0.07, 0.96)
@@ -507,39 +493,31 @@ local function BuildStrip(cp)
             if not upInside then return end
             local pal = R.Palette()
             if button == MOUSE_BUTTON_INDEX_RIGHT then
-                local ok, r, g, b = pcall(cp.GetColors, cp)
-                if ok and r then pal[i] = { r, g, b } end
+                local r, g, b = cp:GetColors()
+                pal[i] = { r, g, b }
                 PaintStrip()
             else
                 local c = pal[i]
-                pcall(cp.SetColor, cp, c[1], c[2], c[3])
+                cp:SetColor(c[1], c[2], c[3])
             end
         end)
         stripFills[i] = fill
     end
     -- the game opens this picker for its own things too: the row only shows when we opened it
-    local hook = SecurePostHook or ZO_PostHook
-    if hook then
-        pcall(hook, cp, "Show", function()
-            if strip then strip:SetHidden(not ours) end
-            ours = false
-        end)
-    end
+    SecurePostHook(cp, "Show", function()
+        strip:SetHidden(not ours)
+        ours = false
+    end)
 end
 
-function API.PickColor(col, onPick, title)
+-- (title: kept in the call for add-ons that pass one; the game's picker shows no title)
+function API.PickColor(col, onPick)
     col = col or { 1, 1, 1 }
-    local cp = Picker()
-    if not cp then
-        if R.Say then R.Say("The game's colour picker is not available here.") end
-        return
-    end
-    pcall(BuildStrip, cp)
-    if strip and R.sv then PaintStrip() end
+    BuildStrip()
+    PaintStrip()
     ours = true
     -- (no alpha: our colours are RGB, the picker then hides its alpha slider)
-    cp:Show(function(r, g, b) if onPick then onPick(r, g, b) end end, col[1] or 1, col[2] or 1, col[3] or 1, nil, title or "")
-    if strip then strip:SetHidden(false) end
+    COLOR_PICKER:Show(function(r, g, b) if onPick then onPick(r, g, b) end end, col[1], col[2], col[3])
     ours = false
 end
 API.ClosePalette = function() end       -- (kept for add-ons that call it)
@@ -548,6 +526,6 @@ function API.AddLauncher(def)
     if type(def) ~= "table" or not def.id or def.id == "runes" then return end
     R.launchers = R.launchers or {}
     R.launchers[def.id] = def
-    if R.RefreshHud then R.RefreshHud() end
+    R.RefreshHud()
 end
-function API.RefreshLaunchers() if R.RefreshHud then R.RefreshHud() end end
+function API.RefreshLaunchers() R.RefreshHud() end

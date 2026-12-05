@@ -90,6 +90,9 @@ local function Update()
     if not setup and gAlpha * hideAlpha <= 0.001 and V.live == 0 and not CompassBusy(P) then
         if not idle then HideAll(); idle = true end
         view.idle = true
+        -- nothing to draw until something changes: stop the frame update and the poll
+        -- (woken by combat, a settings change, the setup, zoning: I.Wake)
+        if not show and not (P.compass and not P.off) and not I.PollBusy() then I.Sleep() end
         return
     end
     idle = false
@@ -111,7 +114,7 @@ local function Update()
     local px, py, pz = PlayerPos(dt)
     -- 3.20: block runes react at once, so blocking is read every frame (only when there are any)
     if I.Cache().block then
-        st.blocking = ((IsBlockActive and IsBlockActive()) or st.shieldWall) and true or false
+        st.blocking = IsBlockActive() or st.shieldWall
     end
     TrackMovement(dt, px, pz)
 
@@ -209,7 +212,7 @@ local function Update()
             local w = (ring.diameter / 2) / GUIDE_FRAC
             Dim(guide, w, w)
             Org(guide, px, yC, pz)
-            if tilted and V.axes then
+            if tilted then
                 local sg = vertical and 1 or -1
                 guide:Set3DRenderSpaceForward(sg * u2x, sg * u2y, sg * u2z)
                 guide:Set3DRenderSpaceRight(r2x, r2y, r2z)
@@ -225,8 +228,7 @@ local function Update()
         -- opacity per active bar
         local barTarget = 1
         if ring.barMode == "bars" then
-            local okB, bar = pcall(GetActiveHotbarCategory)
-            local back = okB and bar == HOTBAR_CATEGORY_BACKUP
+            local back = GetActiveHotbarCategory() == HOTBAR_CATEGORY_BACKUP
             barTarget = Clamp(((back and ring.backAlpha or ring.frontAlpha) or 100) / 100, 0, 1)
         end
         srt.barA = Approach(srt.barA or barTarget, barTarget, dt, 1 / 0.25, 1 / 0.25)
@@ -624,15 +626,35 @@ local function CreateWorld()
     V.cam:Create3DRenderSpace()
     V.cam:SetHidden(true)
 
-    local probe = wm:CreateControl("StrendantsRunesProbe", win, CT_TEXTURE)
-    V.axes = probe.Set3DRenderSpaceForward ~= nil
-    probe:SetHidden(true)
-
     local frag = ZO_SimpleSceneFragment:New(win)
     R.worldFragment = frag
     HUD_SCENE:AddFragment(frag)
     HUD_UI_SCENE:AddFragment(frag)
+    -- drawing and polling run only while the runes' fragment is shown (not in menus)
+    frag:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWN then I.Wake()
+        elseif newState == SCENE_FRAGMENT_HIDDEN then I.Sleep() end
+    end)
 end
+
+-- The frame update and the 10x a second poll: registered while there is something to draw.
+local em = EVENT_MANAGER
+local awake = false
+local function OnFrame() Update() end
+function I.Wake()
+    if awake or not (R.worldFragment and R.worldFragment:IsShowing()) then return end
+    awake = true
+    I.Poll()
+    em:RegisterForUpdate(R.name .. "Poll", 100, I.Poll)
+    em:RegisterForUpdate(R.name .. "Frame", 0, OnFrame)
+end
+function I.Sleep()
+    if not awake then return end
+    awake = false
+    em:UnregisterForUpdate(R.name .. "Poll")
+    em:UnregisterForUpdate(R.name .. "Frame")
+end
+function I.Awake() return awake end
 
 I.Update, I.CreateWorld = Update, CreateWorld
 -- the setup's "Reset position": the ring's runes back home at once (slot 1 in front)

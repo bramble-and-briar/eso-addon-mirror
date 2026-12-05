@@ -51,7 +51,7 @@ local function Seen(disk, from, to, clock)
         return
     end
     disk.lines = disk.lines + 1
-    Log.Line("saved variables were written to disk within the %d s before this line (the figure for all add-ons moved %.3f -> %.3f MB), #%d seen this UI load: %s | %d s after UI load, zone=%s scene=%s%s",
+    Log.Detail.Line("saved variables were written to disk within the %d s before this line (the figure for all add-ons moved %.3f -> %.3f MB), #%d seen this UI load: %s | %d s after UI load, zone=%s scene=%s%s",
         SAMPLE_MS / 1000, from, to, disk.seen, DiskUtils.Before(sinceScene, session.sceneName, sinceAsk), SessionActions.Age(),
         GameUtils.ZoneName(), GameUtils.SceneName(),
         disk.lines == MAX_LINES and " (the last such line of this UI load; the record goes on counting)" or "")

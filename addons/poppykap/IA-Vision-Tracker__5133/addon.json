@@ -18,10 +18,10 @@
     "IAVisionTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5133/",
-  "fingerprint": "54ccdb6e2fb84cb2ceb5e872329c13d4506e2306de85f2aa7b15e6a71983e3ed",
+  "fingerprint": "14859adf7f9c638ac46c4c420a8e148a8b5d45a8ca5428797e49d2cda71244a5",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19021.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19022.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19112.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19121.png"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +29,11 @@
   "source_id": "5133",
   "source_url": "https://www.esoui.com/downloads/info5133-IAVisionTracker.html",
   "stats": {
-    "downloads": 43,
+    "downloads": 61,
     "favorites": 2,
-    "monthly_downloads": 38
+    "monthly_downloads": 55
   },
   "title": "IA Vision Tracker",
-  "updated_at": 1796186371000,
-  "version": "3"
+  "updated_at": 1796416891000,
+  "version": "4"
 }

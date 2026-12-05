@@ -1,4 +1,4 @@
--- Startup: saved variables, 4.x import, module init, events, slash commands, keybind labels and the
+-- Startup: saved variables, the import of DebuffTracker 4 settings, module init, events, slash commands, keybind labels and the
 -- optional LibAddonMenu entry. Loaded last (see DebuffTracker.txt).
 
 local DT = DebuffTracker
@@ -208,15 +208,13 @@ end
 -- Skills window tooltips get an "Ability ID" line (handy for building trackers). A post-hook: the
 -- game's tooltip is built first and untouched; nothing is replaced.
 local function HookSkillTooltips()
-    if type(ZO_PostHook) ~= "function" or type(SetTooltipText) ~= "function" then return end
     local function AddId(self, tooltip)
         if not DT.Profiles.Settings().skillTooltipIds or not tooltip then return end
-        local id = self.GetAbilityId and self:GetAbilityId()
+        local id = self:GetAbilityId()
         if id and id > 0 then SetTooltipText(tooltip, L("Ability ID: <<1>>", id), 0.6, 0.6, 0.6) end
     end
-    for _, class in ipairs({ ZO_ActiveSkillProgressionData, ZO_PassiveSkillProgressionData }) do
-        if type(class) == "table" and class.SetKeyboardTooltip then ZO_PostHook(class, "SetKeyboardTooltip", AddId) end
-    end
+    ZO_PostHook(ZO_ActiveSkillProgressionData, "SetKeyboardTooltip", AddId)
+    ZO_PostHook(ZO_PassiveSkillProgressionData, "SetKeyboardTooltip", AddId)
 end
 
 local function OnAddOnLoaded(_, addonName)
@@ -225,8 +223,8 @@ local function OnAddOnLoaded(_, addonName)
     local t0 = GetGameTimeMilliseconds()
     DT.perf.startedAt = t0
 
-    -- 4.x data lives in the default namespace of the same SavedVariables table; 5.0 uses its own
-    -- "v5" namespace next to it, so the old data is never modified.
+    -- DebuffTracker 4's data lives in the default namespace of the same SavedVariables table; this version uses
+    -- its own "v5" namespace next to it, so the old data is never modified.
     local oldSV = ZO_SavedVars:NewAccountWide("DebuffTrackerSavedVars", 1, nil, {})
     local sv = ZO_SavedVars:NewAccountWide("DebuffTrackerSavedVars", 1, "v5", {})
     if type(oldSV.trackedAbilities) == "table" then DT.oldSV = oldSV end
@@ -258,14 +256,12 @@ local function OnAddOnLoaded(_, addonName)
     DT.Engine.Start()
 
     EVENT_MANAGER:RegisterForEvent(DT.name .. "_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-    if EVENT_GROUP_MEMBER_ROLE_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(DT.name .. "_Role", EVENT_GROUP_MEMBER_ROLE_CHANGED, function(_, unitTag)
-            if unitTag == "player" or AreUnitsEqual and AreUnitsEqual(unitTag, "player") then
-                DT.Profiles.ApplyAutoSwitch()
-                DT.Engine.StandingChanged()      -- "Role" load conditions
-            end
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(DT.name .. "_Role", EVENT_GROUP_MEMBER_ROLE_CHANGED, function(_, unitTag)
+        if AreUnitsEqual(unitTag, "player") then
+            DT.Profiles.ApplyAutoSwitch()
+            DT.Engine.StandingChanged()      -- "Role" load conditions
+        end
+    end)
 
     SLASH_COMMANDS["/dt"] = SlashCommand
     SLASH_COMMANDS["/debufftracker"] = SlashCommand

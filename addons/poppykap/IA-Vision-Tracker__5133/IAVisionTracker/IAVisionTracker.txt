@@ -1,7 +1,7 @@
 ## Title: IA Vision Tracker
 ## Author: Poppykap
-## Version: 0.23
-## AddOnVersion: 23
+## Version: 0.31
+## AddOnVersion: 31
 ## APIVersion: 101051
 ## Description: Infinite Archive tracker: shows collected / missing visions by category, your verse, arc, score, threads and run timer, and (with LibGroupBroadcast) your duo partner's visions and verse. AI disclosure: written with the help of AI (Claude by Anthropic).
 ## OptionalDependsOn: LibGroupBroadcast

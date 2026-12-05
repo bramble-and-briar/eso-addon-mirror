@@ -18,7 +18,7 @@
     "FurnishingPlanHunter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5152/",
-  "fingerprint": "b9babbeed29facb625778ab74cb7aaede10808404f4a8ab80ea2bd42c1c1ccb8",
+  "fingerprint": "1c27ef5351d51ce5b157ba977da201adaa37e632f867ca18997560a88965e8d1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19040.png",
     "https://cdn-eso.mmoui.com/preview/pvw19041.png",
@@ -30,11 +30,11 @@
   "source_id": "5152",
   "source_url": "https://www.esoui.com/downloads/info5152-FurnishingPlanHunter.html",
   "stats": {
-    "downloads": 4,
-    "favorites": 0,
-    "monthly_downloads": 2
+    "downloads": 20,
+    "favorites": 1,
+    "monthly_downloads": 19
   },
   "title": "Furnishing Plan Hunter",
-  "updated_at": 1796324779000,
-  "version": "0.8.1"
+  "updated_at": 1796368840000,
+  "version": "0.8.2"
 }

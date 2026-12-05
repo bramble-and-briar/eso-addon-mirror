@@ -93,14 +93,14 @@ function HopperWatch:OnMemberAdded(guildId, displayName)
     if not GT:IsAlertGuild(guildId) or not self:G(guildId).alertOnWatchlistJoin then return end
     local watch = self:GetWatch(displayName)
     if watch then
-        U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. Note: <<3>>", displayName, U.GuildName(guildId), watch.reason))
+        U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. Note: <<3>>", displayName, U.GuildName(guildId), watch.reason), { tab = "watchlist", level = "bad" })
         return
     end
     -- 1.34.25 (Albert): people on another of your guilds' blacklists count as watched too.
     local bans = self:GetBlacklistedIn(displayName, guildId)
     if #bans > 0 then
         U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. On the <<3>> blacklist: <<4>>", displayName, U.GuildName(guildId),
-            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or "no note"))
+            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or "no note"), { tab = "watchlist", level = "bad" })
     end
 end
 
@@ -174,7 +174,7 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
     local stay = U.FormatDuration(ts - joinTs)
     local live = GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and not self.rebuilding
     if live then
-        U.Alert(zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay))
+        U.Alert(zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay), { tab = "hoppers", level = "warn" })
     end
     if g.autoWatchlist and not self:GetWatch(name) then
         local reason = zo_strformat("left <<1>> after <<2>> (<<3>>)", record.guildName, stay, os.date("%Y-%m-%d", ts))
@@ -205,12 +205,12 @@ function HopperWatch:OnHistoryCaughtUp()
         if record.status == "open" and record.createdAt >= self.sessionStart and GT:IsAlertGuild(record.guildId) then fresh = fresh + 1 end
     end
     if fresh > 0 then
-        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /gt hoppers", fresh))
+        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /gt hoppers", fresh), { tab = "hoppers", level = "warn" })
         if self.sv.openWindowOnLogin and FurysGuildToolset_Report:IsHidden() then GT.Report:Show("hoppers") end
     end
     for _, seen in ipairs(self.returnedWhileAway) do
         if U.IsMember(seen.guildId, seen.name) and GT:IsAlertGuild(seen.guildId) then
-            U.Alert(zo_strformat("Watchlist: <<1>> joined <<2>> while you were offline.", seen.name, U.GuildName(seen.guildId)))
+            U.Alert(zo_strformat("Watchlist: <<1>> joined <<2>> while you were offline.", seen.name, U.GuildName(seen.guildId)), { tab = "watchlist", level = "bad" })
         end
     end
     self.returnedWhileAway = {}
@@ -283,10 +283,12 @@ function HopperWatch:GetRecordRow(record)
     if record.status == "open" and inGuild and self:IsOnGuildBlacklist(record.guildId, record.name) then
         record.status = "blacklisted"
     end
-    local text = zo_strformat("<<1>> <<2>> <<3>> after <<4>>, <<5>>", record.name,
-        record.kicked and "was kicked from" or "left", record.guildName, stay, U.FormatAgo(record.leaveTs))
-    if record.status == "blacklisted" then text = text .. "  |c5EE6A0blacklisted|r" end
-    if record.status == "dismissed" then text = text .. "  |c8A86B0dismissed|r" end
+    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+    local state = record.status == "blacklisted" and "|c5EE6A0blacklisted|r"
+        or record.status == "dismissed" and "|c8A86B0dismissed|r" or "|cECEAF8open|r"
+    if self:GetWatch(record.name) then state = state .. ", on your watchlist" end
+    local cells = { record.name, record.kicked and "was kicked" or "left", record.guildName, stay,
+        U.FormatAgo(record.leaveTs), state }
 
     local actions = {}
     if record.status ~= "blacklisted" and inGuild then
@@ -314,7 +316,8 @@ function HopperWatch:GetRecordRow(record)
     end
     for _, item in ipairs(GT.Report.ContactItems(record.name, { noRemove = true })) do actions[#actions + 1] = item end
     return GT.Report.AddMenu({
-        text = text,
+        cells = cells,
+        sortKeys = { [4] = record.leaveTs - record.joinTs, [5] = -record.leaveTs },
         tooltip = string.format("%s\nJoined %s\nLeft %s", record.name, U.FormatDate(record.joinTs), U.FormatDate(record.leaveTs)),
     }, actions)
 end
@@ -333,6 +336,21 @@ function HopperWatch:GetSortedWatchlist()
     for _, entry in pairs(self.sv.watchlist) do list[#list + 1] = entry end
     table.sort(list, function(a, b) return a.ts > b.ts end)
     return list
+end
+
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+function HopperWatch:HoppersTabColumns()
+    local columns = {
+        { title = "Member", width = 200 },
+        { title = "What", width = 110, tip = "Left the guild, or was kicked." },
+        { title = "Guild", width = 180 },
+        { title = "Stayed", width = 80, tip = "How long they were in the guild." },
+        { title = "When", width = 110, tip = "How long ago they left." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used), tip = "Open, blacklisted or dismissed, and whether they are on your watchlist." }
+    return columns
 end
 
 function HopperWatch:HoppersTabRows()
@@ -477,6 +495,7 @@ function HopperWatch:RegisterTabs()
         },
         emptyText = "No one has joined and left quickly.",
         GetSummary = function() return self:HoppersTabSummary() end,
+        columns = function() return self:HoppersTabColumns() end,
         GetRows = function() return self:HoppersTabRows() end,
         GetExportLines = function() return self:HoppersTabExportLines() end,
         footer = {
@@ -541,7 +560,7 @@ function HopperWatch:BuildSettings(options)
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Bank hoppers and watchlist", controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Bank hoppers and watchlist", state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's hopper settings, inside that guild's Rules submenu.

@@ -54,6 +54,15 @@ function CMA:StringExplode(text, separator)
   return result
 end
 
+function CMA:InTable(table, target)
+    for _, value in pairs(table) do
+        if value == target then
+            return true
+        end
+    end
+    return false
+end
+
 -- scan the bank and fill the cachedBankSlots
 function CMA:ScanAndMapBankSlots(bag)
     -- iterate through the bag and get the items

@@ -29,6 +29,34 @@ local RULE_OFFICER, RULE_MEMBER, RULE_RECRUIT, RULE_OFF = "officer", "member", "
 local RULE_LABELS = { [RULE_OFFICER] = "Officer limit", [RULE_MEMBER] = "Member limit", [RULE_RECRUIT] = "Recruit limit", [RULE_OFF] = "Not checked" }
 local RULE_BY_LABEL = { ["Officer limit"] = RULE_OFFICER, ["Member limit"] = RULE_MEMBER, ["Recruit limit"] = RULE_RECRUIT, ["Not checked"] = RULE_OFF }
 -- Rank colors by rank number (1 = Guild Master). Ranks past the list reuse the last color.
+-- 1.34.51 (Albert: "I want the missing columns from the base game roster on my member list"):
+-- status, alliance, rank icon, location, class and level, with the game's own icons.
+local STATUS_SHOWN = {
+    [PLAYER_STATUS_ONLINE] = { icon = "EsoUI/Art/Contacts/social_status_online.dds", name = "Online", order = 1 },
+    [PLAYER_STATUS_AWAY] = { icon = "EsoUI/Art/Contacts/social_status_afk.dds", name = "Away", order = 2 },
+    [PLAYER_STATUS_DO_NOT_DISTURB] = { icon = "EsoUI/Art/Contacts/social_status_dnd.dds", name = "Do not disturb", order = 3 },
+    [PLAYER_STATUS_OFFLINE] = { icon = "EsoUI/Art/Contacts/social_status_offline.dds", name = "Offline", order = 4 },
+}
+local ALLIANCE_SHOWN = {
+    [ALLIANCE_ALDMERI_DOMINION] = { icon = "EsoUI/Art/Guild/guildBanner_icon_aldmeri.dds", name = "Aldmeri Dominion" },
+    [ALLIANCE_DAGGERFALL_COVENANT] = { icon = "EsoUI/Art/Guild/guildBanner_icon_daggerfall.dds", name = "Daggerfall Covenant" },
+    [ALLIANCE_EBONHEART_PACT] = { icon = "EsoUI/Art/Guild/guildBanner_icon_ebonheart.dds", name = "Ebonheart Pact" },
+}
+local CLASS_SHOWN = {
+    [1] = { icon = "EsoUI/Art/Icons/Class/class_dragonknight.dds", name = "Dragonknight" },
+    [2] = { icon = "EsoUI/Art/Icons/Class/class_sorcerer.dds", name = "Sorcerer" },
+    [3] = { icon = "EsoUI/Art/Icons/Class/class_nightblade.dds", name = "Nightblade" },
+    [4] = { icon = "EsoUI/Art/Icons/Class/class_warden.dds", name = "Warden" },
+    [5] = { icon = "EsoUI/Art/Icons/Class/class_necromancer.dds", name = "Necromancer" },
+    [6] = { icon = "EsoUI/Art/Icons/Class/class_templar.dds", name = "Templar" },
+    [117] = { icon = "EsoUI/Art/Icons/Class/class_arcanist.dds", name = "Arcanist" },
+}
+local CHAMPION_ICON = "EsoUI/Art/Champion/champion_icon.dds"
+local MAX_LEVEL = 50
+local function Icon(path, size)
+    return string.format("|t%d:%d:%s|t", size, size, path)
+end
+
 local RANK_COLORS = { "D4AF37", "E06666", "C27BA0", "8E7CC3", "6FA8DC", "76A5AF", "93C47D", "B7B7B7", "999999", "888888" }
 
 Members.defaults = {
@@ -174,7 +202,11 @@ function Members:ReadRoster(guildId)
     for i = 1, GetNumGuildMembers(guildId) do
         local name, note, rankIndex, status, secsSinceLogoff = GetGuildMemberInfo(guildId, i)
         local online = status ~= PLAYER_STATUS_OFFLINE
+        -- The character they are on now, or were on last (the game keeps it for offline members).
+        local _, character, zoneName, classId, alliance, level, championPoints = GetGuildMemberCharacterInfo(guildId, i)
         list[#list + 1] = {
+            status = status, character = zo_strformat("<<1>>", character), zone = zo_strformat("<<1>>", zoneName),
+            classId = classId, alliance = alliance, level = level, championPoints = championPoints,
             guildId = guildId, name = name, note = note, rankIndex = rankIndex,
             rankName = GetFinalGuildRankName(guildId, rankIndex),
             online = online, offlineSecs = online and 0 or secsSinceLogoff,
@@ -255,6 +287,11 @@ function Members:SortList(list, filter, multiGuild)
         if sort == "limit" then return m.limitDays or 0 end
         if sort == "guild" then return zo_strlower(U.GuildName(m.guildId)) end
         if sort == "note" then return zo_strlower(m.note or "") end
+        if sort == "status" then local shown = STATUS_SHOWN[m.status]; return shown and shown.order or 9 end
+        if sort == "alliance" then local shown = ALLIANCE_SHOWN[m.alliance]; return shown and shown.name or "~" end
+        if sort == "class" then local shown = CLASS_SHOWN[m.classId]; return shown and shown.name or "~" end
+        if sort == "level" then return self:LevelValue(m) end
+        if sort == "zone" then return (m.zone ~= "") and zo_strlower(m.zone) or "~" end
         return zo_strlower(m.name)
     end
     for _, m in ipairs(list) do m.sortValue = Value(m) end
@@ -324,14 +361,16 @@ function Members:OnSortClicked(filter, key)
         filter.desc = not filter.desc
     else
         filter.sort = key
-        filter.desc = (key == "inguild" or key == "atrank" or key == "offline" or key == "lastonline")
+        filter.desc = (key == "inguild" or key == "atrank" or key == "offline" or key == "lastonline" or key == "level")
     end
 end
 
 -- Rank filter, Online only toggle and the search box.
 function Members:MemberMatches(m, search)
     return self:RankMatches(self.sv.filter, m) and (m.online or not self.sv.filter.hideOffline) and (search == "" or zo_strlower(m.name):find(search, 1, true)
-        or zo_strlower(m.note or ""):find(search, 1, true) or zo_strlower(m.rankName or ""):find(search, 1, true))
+        or zo_strlower(m.note or ""):find(search, 1, true) or zo_strlower(m.rankName or ""):find(search, 1, true)
+        or zo_strlower(m.zone or ""):find(search, 1, true) or zo_strlower(m.character or ""):find(search, 1, true)
+        or zo_strlower(self:ClassName(m)):find(search, 1, true))
 end
 
 -- Returns the members the tab shows, sorted, plus how many members the picked guild(s) have in all.
@@ -388,16 +427,68 @@ function Members:GetRankColor(rankIndex)
     return RANK_COLORS[math.min(rankIndex, #RANK_COLORS)]
 end
 
+-- 1.34.51: what the game's own roster shows about the member's character.
+function Members:ClassName(m)
+    local shown = CLASS_SHOWN[m.classId]
+    return shown and shown.name or ""
+end
+
+function Members:AllianceName(m)
+    local shown = ALLIANCE_SHOWN[m.alliance]
+    return shown and shown.name or ""
+end
+
+function Members:StatusName(m)
+    local shown = STATUS_SHOWN[m.status]
+    return shown and shown.name or ""
+end
+
+-- Sorts like the game: by level up to 50, then by Champion Points.
+function Members:LevelValue(m)
+    local level = m.level or 0
+    if level >= MAX_LEVEL then return MAX_LEVEL + (m.championPoints or 0) end
+    return level
+end
+
+-- "CP icon 2,100" at level 50 with Champion Points, the plain level below that.
+function Members:LevelCell(m)
+    local level, points = m.level or 0, m.championPoints or 0
+    if level >= MAX_LEVEL and points > 0 then return Icon(CHAMPION_ICON, 18) .. " " .. points end
+    if level > 0 then return tostring(level) end
+    return ""
+end
+
+function Members:LevelText(m)
+    local level, points = m.level or 0, m.championPoints or 0
+    if level >= MAX_LEVEL and points > 0 then return "CP " .. points end
+    if level > 0 then return "level " .. level end
+    return ""
+end
+
 -- Column layout of the Members tab; the Guild column only shows with "All guilds".
+-- 1.34.51: the game roster's columns were added (status, alliance, rank icon, location, class,
+-- level). The three icon columns have a small icon for a heading (head) and sort like the rest.
+-- With "All guilds" the two time columns show only the length, so the Guild column still fits;
+-- the dates are in the row's hover tip.
 function Members:GetColumns()
+    local all = not self:GetGuildFilter()
+    local timeWidth = all and 70 or 150
     local columns = {
-        { title = "Member", width = 160, sort = "name" },
-        { title = "Rank", width = 120, sort = "rank" },
-        { title = "Time in guild", width = 150, sort = "inguild", tip = "How long they have been in the guild, from their latest join in roster history. \"before <date>\" means they joined before the oldest roster history you have." },
-        { title = "Time at rank", width = 150, sort = "atrank", tip = "How long they have held their current rank, from roster history. \"before <date>\" means their rank has not changed since the oldest roster history you have." },
+        { title = "Status", head = Icon("EsoUI/Art/Contacts/social_status_online.dds:inheritcolor", 16), width = 22, sort = "status",
+            tip = "Online, away, do not disturb or offline." },
+        { title = "Alliance", head = Icon("EsoUI/Art/Guild/tabIcon_heraldry_up.dds:inheritcolor", 20), width = 22, sort = "alliance",
+            tip = "The alliance of the character they are on, or were on last." },
+        { title = "Member", width = 150, sort = "name" },
+        { title = "Rank", width = 125, sort = "rank" },
+        { title = "Location", width = 125, sort = "zone", tip = "Where the character they are on is, or was when they logged off." },
+        { title = "Class", head = Icon("EsoUI/Art/Icons/Class/class_dragonknight.dds:inheritcolor", 20), width = 22, sort = "class",
+            tip = "The class of the character they are on, or were on last." },
+        { title = "Level", width = 54, sort = "level", tip = "Level, or Champion Points at level 50." },
+        { title = "Time in guild", width = timeWidth, sort = "inguild", tip = "How long they have been in the guild, from their latest join in roster history. \"before <date>\" means they joined before the oldest roster history you have." },
+        { title = "Time at rank", width = timeWidth, sort = "atrank", tip = "How long they have held their current rank, from roster history. \"before <date>\" means their rank has not changed since the oldest roster history you have." },
         { title = "Last online", width = 145, sort = "offline" },
     }
-    if not self:GetGuildFilter() then columns[#columns + 1] = { title = "Guild", width = 110, sort = "guild" } end
+    if all then columns[#columns + 1] = { title = "Guild", width = 100, sort = "guild" } end
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
     -- No row buttons (everything is in the right-click menu), so the note gets the rest of the row.
@@ -408,31 +499,43 @@ end
 function Members:GetMemberRow(m)
     local rec = self:GetRankInfo(m.guildId, m.name)
     local oldest = self.sv.oldest[m.guildId]
-    local inGuild
-    if rec and rec.joined then
-        inGuild = U.FormatDuration(GetTimeStamp() - rec.joined) .. "  |cB4B0D8" .. FormatDay(rec.joined) .. "|r"
-    else
-        inGuild = "|cB4B0D8" .. (oldest and ("before " .. FormatDay(oldest)) or "unknown") .. "|r"
-    end
-    local held
-    if rec and rec.changed then
-        held = U.FormatDuration(GetTimeStamp() - rec.changed) .. "  |cB4B0D8" .. FormatDay(rec.changed) .. "|r"
-    else
-        held = "|cB4B0D8" .. (oldest and ("before " .. FormatDay(oldest)) or "unknown") .. "|r"
+    local all = not self:GetGuildFilter()
+    -- With "All guilds" the time columns are narrow: only the length (see GetColumns).
+    local function Since(ts)
+        if ts then
+            if all then return U.FormatDuration(GetTimeStamp() - ts) end
+            return U.FormatDuration(GetTimeStamp() - ts) .. "  |cB4B0D8" .. FormatDay(ts) .. "|r"
+        end
+        if all then return "|cB4B0D8" .. (oldest and "before" or "unknown") .. "|r" end
+        return "|cB4B0D8" .. (oldest and ("before " .. FormatDay(oldest)) or "unknown") .. "|r"
     end
     local online = m.online and "|c5EE6A0online now|r"
         or (U.FormatDuration(m.offlineSecs) .. " ago  |cB4B0D8" .. FormatDay(m.lastOnline) .. "|r")
+    local status, alliance, class = STATUS_SHOWN[m.status], ALLIANCE_SHOWN[m.alliance], CLASS_SHOWN[m.classId]
+    local rankIcon = GetGuildRankSmallIcon(GetGuildRankIconIndex(m.guildId, m.rankIndex))
     local cells = {
+        status and Icon(status.icon, 18) or "",
+        alliance and Icon(alliance.icon, 20) or "",
         m.name,
-        "|c" .. self:GetRankColor(m.rankIndex) .. m.rankName .. "|r",
-        inGuild,
-        held,
+        Icon(rankIcon, 18) .. " |c" .. self:GetRankColor(m.rankIndex) .. m.rankName .. "|r",
+        m.zone,
+        class and Icon(class.icon, 20) or "",
+        self:LevelCell(m),
+        Since(rec and rec.joined),
+        Since(rec and rec.changed),
         online,
     }
-    if not self:GetGuildFilter() then cells[#cells + 1] = "|cB4B0D8" .. U.GuildName(m.guildId) .. "|r" end
+    if all then cells[#cells + 1] = "|cB4B0D8" .. U.GuildName(m.guildId) .. "|r" end
     cells[#cells + 1] = "|cB4B0D8" .. OneLine(m.note) .. "|r"
+    local who = {}
+    for _, part in ipairs({ m.character, self:LevelText(m), self:ClassName(m), self:AllianceName(m) }) do
+        if part ~= "" then who[#who + 1] = part end
+    end
     local tooltip = table.concat({
         m.name .. " - " .. U.GuildName(m.guildId),
+        "Status: " .. self:StatusName(m),
+        "Character: " .. ((#who > 0) and table.concat(who, ", ") or "unknown"),
+        "Location: " .. ((m.zone ~= "") and m.zone or "unknown"),
         "In guild: " .. self:DescribeJoined(m),
         "Rank: " .. m.rankName .. ", held " .. self:DescribeRankTime(m),
         "Last promoted: " .. self:DescribePromoted(m),
@@ -648,7 +751,7 @@ function Members:MembersTabRows(tab)
 end
 
 function Members:MembersTabExportLines(tab)
-    local lines = { "Guild\tMember\tRank\tIn guild since\tDays in guild\tAt rank since\tDays at rank\tLast promoted\tLast online\tDays offline\tNote" }
+    local lines = { "Guild\tMember\tRank\tStatus\tCharacter\tAlliance\tClass\tLevel\tChampion Points\tLocation\tIn guild since\tDays in guild\tAt rank since\tDays at rank\tLast promoted\tLast online\tDays offline\tNote" }
     local now = GetTimeStamp()
     for _, m in ipairs(self:GetVisibleMembers(tab.searchText)) do
         local rec = self:GetRankInfo(m.guildId, m.name)
@@ -658,7 +761,8 @@ function Members:MembersTabExportLines(tab)
         local joined = (rec and rec.joined) and FormatDay(rec.joined) or (oldest and ("before " .. FormatDay(oldest)) or "")
         local daysIn = (rec and rec.joined) and string.format("%.1f", (now - rec.joined) / DAY) or ""
         local promoted = (rec and rec.promoted) and FormatDay(rec.promoted) or ""
-        lines[#lines + 1] = table.concat({ U.GuildName(m.guildId), m.name, m.rankName, joined, daysIn, since, daysAt, promoted,
+        lines[#lines + 1] = table.concat({ U.GuildName(m.guildId), m.name, m.rankName, self:StatusName(m), m.character,
+            self:AllianceName(m), self:ClassName(m), m.level or 0, m.championPoints or 0, m.zone, joined, daysIn, since, daysAt, promoted,
             m.online and "online" or FormatDay(m.lastOnline), string.format("%.1f", m.offlineSecs / DAY), OneLine(m.note) }, "\t")
     end
     return lines
@@ -686,7 +790,7 @@ end
 
 function Members:MembersTabSummary(membersTab)
     local guildId = self:GetGuildFilter()
-    return string.format("%s: %d members. Click a column header to sort. Join and rank dates come from roster history; hover a row for the full note.",
+    return string.format("%s: %d members. Click a column header to sort. Join and rank dates come from roster history; hover a row for the character, dates and full note.",
         guildId and U.GuildName(guildId) or "All guilds", #self:GetVisibleMembers(membersTab.searchText))
 end
 
@@ -712,7 +816,7 @@ function Members:RegisterTabs()
     membersTab = {
         id = "members",
         title = function() return self:GetMembersTitle(membersTab.searchText) end,
-        tip = "Everyone in your guilds: rank, time in guild, time at rank, last online and note. Hover a row for their last promotion.",
+        tip = "Everyone in your guilds: status, alliance, rank, location, class, level, time in guild, time at rank, last online and note. Hover a row for their character and last promotion.",
         searchable = true,
         emptyText = "No members match. Clear the search, the rank filter or Online only.",
         columns = function() return self:GetColumns() end,

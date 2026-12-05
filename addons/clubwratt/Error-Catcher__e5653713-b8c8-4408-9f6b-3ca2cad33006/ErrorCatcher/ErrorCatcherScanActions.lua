@@ -170,7 +170,11 @@ local function Finish(scan)
         totals = totals .. string.format(", of which the scan's own steps grew the Lua heap by %.1f MB", scan.ownMB + heapNow - scan.stepHeap)
     end
 
-    if scan.force or type(sv.scanHooks) ~= "table" then
+    if not scan.force and not Log.DetailOn() then
+        -- Detail: kept for the next scan to be compared with, and written only for "/ec scan" or with
+        -- "/ec detail on".
+        scan.quiet = true
+    elseif scan.force or type(sv.scanHooks) ~= "table" then
         Log.Line("scan: %s", totals)
         WriteListing(listing)
     else

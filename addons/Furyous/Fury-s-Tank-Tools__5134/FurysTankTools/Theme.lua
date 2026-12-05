@@ -1,13 +1,13 @@
 -- Fury Night: the shared library of Fury's addons. Look (colors, fonts, window header, tabs,
--- Start here page), chat lines, the welcome line, saved settings, confirm pop-ups, "More from Fury" and this
--- addon's place in the Fury sidebar. The same file ships in every Fury addon, so they all
+-- Start here page, buttons, text boxes, hover tips, settings boxes, settings window), numbers, dates and times, chat lines,
+-- the welcome line, saved settings, confirm pop-ups, "More from Fury" and this addon's place in the Fury sidebar. The same file ships in every Fury addon, so they all
 -- look and behave the same. Only the six lines below differ: it hangs off that addon's own table,
 -- so no Fury addon depends on another Fury addon being installed. The Fury sidebar itself comes
 -- from Fury's Command Center or the older Fury's Addons Menu, both optional: without them there
 -- is no sidebar, no /fury and no title-bar icons, and the addon works as before.
 
 local A = FurysTankTools
-local GLYPH = "EsoUI/Art/LFG/LFG_tank_up.dds"
+local GLYPH = "FurysTankTools/Art/Icon.dds"   -- LIB 21: the addon's own icon
 local CHAT = "Tank Tools"   -- the name in front of this addon's chat lines
 local MENU_NAME = "Fury's Tank Tools"   -- this addon's line in the Fury addons menu
 local function MenuOpen() A.ShowPage() end
@@ -15,6 +15,9 @@ local function MenuSettings() A.OpenSettings() end
 
 local T = {}
 A.Theme = T
+
+-- The start of every control name this file makes, "FurysGuildToolset" and the like.
+local ADDON_NAME = "Furys" .. (string.gsub(CHAT, " ", ""))
 
 ------------------------------------------------------------------------------
 -- Palette
@@ -51,7 +54,7 @@ end
 -- Which version of this shared file an addon carries. Raise it with every change to the file,
 -- then copy the file into every addon.
 ------------------------------------------------------------------------------
-T.LIB = 20
+T.LIB = 32
 
 ------------------------------------------------------------------------------
 -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
@@ -103,10 +106,13 @@ end
 ------------------------------------------------------------------------------
 -- Confirm pop-up: a title, a text, a button that does it and Cancel. Nothing that reloads the
 -- UI, logs out or can't be undone runs without one. `yes` is the text on the first button
--- (default "Confirm"); onNo is optional and runs on Cancel.
+-- (default "Confirm"); onNo is optional and runs on Cancel. LIB 21: drawn in Fury Night colors,
+-- Enter answers yes and Esc cancels; kind "danger" paints the yes button red (kick, delete).
+-- In gamepad mode the game's own pop-up is used, as before.
 ------------------------------------------------------------------------------
 local confirmNames, confirmCount = {}, 0
 local CONFIRM_PREFIX = "FURY_" .. string.upper((string.gsub(CHAT, " ", ""))) .. "_CONFIRM"
+local CONFIRM_W, CONFIRM_PAD = 460, 20
 
 local function ConfirmYes(dialog)
     dialog.data.onYes()
@@ -115,8 +121,7 @@ local function ConfirmNo(dialog)
     if dialog.data.onNo then dialog.data.onNo() end
 end
 
-function T.Confirm(title, text, yes, onYes, onNo)
-    yes = yes or GetString(SI_DIALOG_CONFIRM)
+local function GameConfirm(title, text, yes, onYes, onNo)
     local name = confirmNames[yes]
     if not name then
         -- one dialog per button text, made the first time it is needed
@@ -139,15 +144,117 @@ function T.Confirm(title, text, yes, onYes, onNo)
     })
 end
 
+local confirm   -- the window, made the first time it is needed
+
+local function ConfirmAnswer(isYes)
+    local job = confirm.job
+    confirm.job = nil
+    confirm.win:SetHidden(true)
+    T.HideTip()
+    if not job then return end
+    if isYes then job.onYes() elseif job.onNo then job.onNo() end
+end
+
+local function ConfirmWindow()
+    if confirm then return confirm end
+    local name = ADDON_NAME .. "FuryConfirm"
+    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+    win:SetDrawTier(DT_HIGH)
+    win:SetDrawLayer(DL_OVERLAY)
+    win:SetMouseEnabled(true)
+    win:SetClampedToScreen(true)
+    win:SetWidth(CONFIRM_W)
+    win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -80)
+    win:SetHidden(true)
+    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_BACKGROUND, 0)
+    edge:SetAnchorFill(win)
+    local fill = T.Rect(name .. "Fill", win, T.PANEL, DL_BACKGROUND, 1)
+    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
+    local line = T.Rect(name .. "Line", win, T.VIOLET, DL_BACKGROUND, 2)
+    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
+    line:SetHeight(2)
+
+    local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
+    title:SetFont(T.FONT_SECTION)
+    title:SetWidth(CONFIRM_W - 2 * CONFIRM_PAD)
+    T.Paint(title, T.TEXT)
+    title:SetAnchor(TOPLEFT, win, TOPLEFT, CONFIRM_PAD, 16)
+    local text = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
+    text:SetFont(T.FONT_BODY)
+    text:SetWidth(CONFIRM_W - 2 * CONFIRM_PAD)
+    T.Paint(text, T.SUB)
+    text:SetAnchor(TOPLEFT, title, BOTTOMLEFT, 0, 10)
+
+    local yes = T.Button(name .. "Yes", win, "", function() ConfirmAnswer(true) end, "Do it (Enter)", "main")
+    yes:SetDimensions(150, 30)
+    yes:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -CONFIRM_PAD, -16)
+    local no = T.Button(name .. "No", win, GetString(SI_DIALOG_CANCEL), function() ConfirmAnswer(false) end,
+        "Cancel and change nothing (Esc)")
+    no:SetDimensions(120, 30)
+    no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
+
+    -- Enter and Esc: an invisible text box holds the keyboard while the pop-up is open.
+    local keys = WINDOW_MANAGER:CreateControl(name .. "Keys", win, CT_EDITBOX)
+    keys:SetFont(T.FONT_BODY)
+    keys:SetDimensions(1, 1)
+    keys:SetAlpha(0)
+    keys:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
+    keys:SetHandler("OnEnter", function() ConfirmAnswer(true) end)
+    keys:SetHandler("OnEscape", function() ConfirmAnswer(false) end)
+    keys:SetHandler("OnTextChanged", function(self) if self:GetText() ~= "" then self:SetText("") end end)
+    win:SetHandler("OnMouseUp", function() keys:TakeFocus() end)
+
+    confirm = { win = win, title = title, text = text, yes = yes, keys = keys }
+    T.FadeIn(win)
+    return confirm
+end
+
+function T.Confirm(title, text, yes, onYes, onNo, kind)
+    yes = yes or GetString(SI_DIALOG_CONFIRM)
+    if IsInGamepadPreferredMode() then
+        GameConfirm(title, text, yes, onYes, onNo)
+        return
+    end
+    local c = ConfirmWindow()
+    if c.job and c.job.onNo then c.job.onNo() end   -- a newer question replaces an open one
+    c.job = { onYes = onYes, onNo = onNo }
+    c.title:SetText(title)
+    c.text:SetText(text)
+    c.yes:SetText(yes)
+    T.SkinButton(c.yes, kind == "danger" and "danger" or "main")
+    c.win:SetHeight(16 + c.title:GetTextHeight() + 10 + c.text:GetTextHeight() + 22 + 30 + 16)
+    if not IsGameCameraUIModeActive() then SetGameCameraUIMode(true) end
+    c.win:SetHidden(false)
+    c.keys:TakeFocus()
+end
+
 ------------------------------------------------------------------------------
 -- Fonts (ESO's own faces only)
 ------------------------------------------------------------------------------
 T.FONT_TITLE   = "$(ANTIQUE_FONT)|26|soft-shadow-thick"
 T.FONT_SECTION = "$(ANTIQUE_FONT)|22|soft-shadow-thick"
 T.FONT_FLOAT   = "$(ANTIQUE_FONT)|22|outline"          -- text drawn over the game world
-T.FONT_HEADER  = "$(BOLD_FONT)|15|soft-shadow-thin"
-T.FONT_BODY    = "ZoFontGame"
-T.FONT_NUMBER  = "ZoFontWinH2"
+-- LIB 27: Prose Antique on all window text (look "E"). Numbers drawn over the game world keep
+-- the game's own number font.
+T.FONT_HEADER  = "$(ANTIQUE_FONT)|19|soft-shadow-thick"
+T.FONT_BODY    = "$(ANTIQUE_FONT)|18|soft-shadow-thin"
+T.FONT_NUMBER  = "$(ANTIQUE_FONT)|24|soft-shadow-thick"
+T.FONT_BOLD    = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
+T.FONT_SMALL   = "$(ANTIQUE_FONT)|15|soft-shadow-thin" -- notes, hover tips
+T.FONT_ALERT   = "$(ANTIQUE_FONT)|40|outline"          -- the one big line of an alert
+-- LIB 32 (Albert: the Start button's text looked blurry): a light button has dark text, and a
+-- shadow under dark letters on a light fill smears them, so light buttons draw it with none.
+T.FONT_BUTTON_LIGHT = "$(ANTIQUE_FONT)|18"
+-- The same at another size, for buttons that grow (the raffle draw show): light = no shadow.
+function T.ButtonFont(size, light)
+    size = math.max(math.floor((size or 18) + 0.5), 12)
+    if light then return string.format("$(ANTIQUE_FONT)|%d", size) end
+    return string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", size)
+end
+
+local TITLE_BAR_SMALL = 36   -- small windows (pickers, export, pop-ups)
 
 local TITLE_BAR = 46   -- height of the glow behind the title; the accent line sits under it
 
@@ -179,6 +286,536 @@ function T.Fade(texture, top, bottom)
     texture:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, r2, g2, b2, a2)
 end
 
+-- LIB 27: a color with its own alpha at each corner of a texture (tl, tr, bl, br: 0 to 1).
+local function Corners(texture, color, tl, tr, bl, br)
+    local r, g, b = color:UnpackRGB()
+    texture:SetColor(1, 1, 1, 1)
+    texture:SetVertexColors(VERTEX_POINTS_TOPLEFT, r, g, b, tl)
+    texture:SetVertexColors(VERTEX_POINTS_TOPRIGHT, r, g, b, tr)
+    texture:SetVertexColors(VERTEX_POINTS_BOTTOMLEFT, r, g, b, bl)
+    texture:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, r, g, b, br)
+end
+T.Corners = Corners
+
+-- A line that is `color` at its left end and fades out to the right (page titles, row lights).
+function T.FadeRight(texture, color, alpha)
+    Corners(texture, color, alpha or 1, 0, alpha or 1, 0)
+end
+
+------------------------------------------------------------------------------
+-- The window background (LIB 27, look "E"): no frame line. The panel color fades out into the
+-- game over its last pixels on every side, and a worn, grainy texture of our own lies over it.
+-- It reaches SOFT_OUT pixels past the window and is solid from SOFT_IN pixels inside it.
+------------------------------------------------------------------------------
+local WORN = string.gsub(GLYPH, "Icon%.dds$", "Worn.dds")
+local SOFT_OUT, SOFT_IN = 14, 18
+T.PANEL_ALPHA = 0.97
+
+function T.SoftBack(win)
+    local name = win:GetName() .. "ThemeSoft"
+    local a = T.PANEL_ALPHA
+    local function Piece(key, level)
+        local t = WINDOW_MANAGER:CreateControl(name .. key, win, CT_TEXTURE)
+        t:SetDrawLayer(DL_BACKGROUND)
+        t:SetDrawLevel(level or 0)
+        return t
+    end
+    local mid = Piece("Mid")
+    mid:SetAnchor(TOPLEFT, win, TOPLEFT, SOFT_IN, SOFT_IN)
+    mid:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SOFT_IN, -SOFT_IN)
+    local pr, pg, pb = T.PANEL:UnpackRGB()
+    mid:SetColor(pr, pg, pb, a)
+    -- The four sides: solid at the middle piece, nothing at the outer edge.
+    local top = Piece("Top")
+    top:SetAnchor(TOPLEFT, win, TOPLEFT, SOFT_IN, -SOFT_OUT)
+    top:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -SOFT_IN, SOFT_IN)
+    Corners(top, T.PANEL, 0, 0, a, a)
+    local bottom = Piece("Bottom")
+    bottom:SetAnchor(TOPLEFT, win, BOTTOMLEFT, SOFT_IN, -SOFT_IN)
+    bottom:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SOFT_IN, SOFT_OUT)
+    Corners(bottom, T.PANEL, a, a, 0, 0)
+    local left = Piece("Left")
+    left:SetAnchor(TOPLEFT, win, TOPLEFT, -SOFT_OUT, SOFT_IN)
+    left:SetAnchor(BOTTOMRIGHT, win, BOTTOMLEFT, SOFT_IN, -SOFT_IN)
+    Corners(left, T.PANEL, 0, a, 0, a)
+    local right = Piece("Right")
+    right:SetAnchor(TOPLEFT, win, TOPRIGHT, -SOFT_IN, SOFT_IN)
+    right:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, SOFT_OUT, -SOFT_IN)
+    Corners(right, T.PANEL, a, 0, a, 0)
+    -- The four corners: solid only at the corner that touches the middle piece.
+    local tl = Piece("TL")
+    tl:SetAnchor(TOPLEFT, win, TOPLEFT, -SOFT_OUT, -SOFT_OUT)
+    tl:SetAnchor(BOTTOMRIGHT, win, TOPLEFT, SOFT_IN, SOFT_IN)
+    Corners(tl, T.PANEL, 0, 0, 0, a)
+    local tr = Piece("TR")
+    tr:SetAnchor(TOPLEFT, win, TOPRIGHT, -SOFT_IN, -SOFT_OUT)
+    tr:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, SOFT_OUT, SOFT_IN)
+    Corners(tr, T.PANEL, 0, 0, a, 0)
+    local bl = Piece("BL")
+    bl:SetAnchor(TOPLEFT, win, BOTTOMLEFT, -SOFT_OUT, -SOFT_IN)
+    bl:SetAnchor(BOTTOMRIGHT, win, BOTTOMLEFT, SOFT_IN, SOFT_OUT)
+    Corners(bl, T.PANEL, 0, a, 0, 0)
+    local br = Piece("BR")
+    br:SetAnchor(TOPLEFT, win, BOTTOMRIGHT, -SOFT_IN, -SOFT_IN)
+    br:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, SOFT_OUT, SOFT_OUT)
+    Corners(br, T.PANEL, a, 0, 0, 0)
+    -- The wear: our own picture (Art/Worn.dds), light violet scuffs and grain that fade out at
+    -- its own edges, so it needs no fading here.
+    local worn = Piece("Worn", 1)
+    worn:SetTexture(WORN)
+    worn:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
+    worn:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 0, 0)
+end
+
+------------------------------------------------------------------------------
+-- Buttons (LIB 21): flat Fury Night buttons in place of the game's stone ones. kind:
+--   "normal"  dark with an indigo edge, lavender text (most buttons)
+--   "main"    violet with dark text (the one thing a window is for: Yes, Start, Send)
+--   "danger"  dark red edge and text (kick, delete, blacklist)
+-- They light up under the mouse. Works on any CT_BUTTON with text, ZO_DefaultButton included.
+------------------------------------------------------------------------------
+-- LIB 27 (look "E"): the fill runs from a lighter top to a darker bottom, the edge is faint
+-- and brightens under the mouse.
+local function C(hex) return ZO_ColorDef:New(hex) end
+T.BUTTON = {
+    normal = { top = C("352E78"), bottom = C("131028"), topOn = C("463C9A"), bottomOn = C("1B1740"),
+               edge = ZO_ColorDef:New(0.29, 0.24, 0.60, 0.55), edgeOn = ZO_ColorDef:New(0.63, 0.55, 1, 0.8),
+               text = ZO_ColorDef:New("D9D2FF"), textOn = T.TEXT },
+    main   = { top = C("B9A9FF"), bottom = C("7D69DC"), topOn = C("CFC3FF"), bottomOn = C("9280EA"),
+               edge = T.VIOLET, edgeOn = ZO_ColorDef:New("CFC3FF"), text = T.PANEL, textOn = T.VOID,
+               font = T.FONT_BUTTON_LIGHT },
+    danger = { top = C("3A1830"), bottom = C("1F0F1C"), topOn = C("4D1E3D"), bottomOn = C("2B1426"),
+               edge = ZO_ColorDef:New(0.48, 0.20, 0.27, 0.7), edgeOn = T.BAD, text = T.BAD, textOn = ZO_ColorDef:New("FFA3B5") },
+}
+
+local function LightButton(button, on)
+    local skin = button.furySkin
+    -- LIB 31: a skinned edit box marks itself with furySkin = true (no button skin to light).
+    if type(skin) ~= "table" then return end
+    local style = skin.style
+    if button:GetState() == BSTATE_DISABLED then on = false end
+    T.Fade(skin.fill, on and style.topOn or style.top, on and style.bottomOn or style.bottom)
+    skin.edge:SetColor((on and style.edgeOn or style.edge):UnpackRGBA())
+end
+T.LightButton = LightButton
+
+function T.SkinButton(button, kind)
+    local style = T.BUTTON[kind or "normal"] or T.BUTTON.normal
+    local skin = button.furySkin
+    if not skin then
+        button:SetNormalTexture("")
+        button:SetPressedTexture("")
+        button:SetMouseOverTexture("")
+        button:SetDisabledTexture("")
+        button:SetDisabledPressedTexture("")
+        local name = button:GetName()
+        local edge = T.Rect(name .. "FuryEdge", button, style.edge, DL_CONTROLS, 3)
+        edge:SetAnchorFill(button)
+        local fill = T.Rect(name .. "FuryFill", button, style.top, DL_CONTROLS, 4)
+        fill:SetAnchor(TOPLEFT, button, TOPLEFT, 1, 1)
+        fill:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, -1, -1)
+        skin = { edge = edge, fill = fill }
+        button.furySkin = skin
+        -- Under a name of their own, so the button's other handlers (its tip) stay as they are.
+        button:SetHandler("OnMouseEnter", function(self) LightButton(self, true) end, "FuryNight")
+        button:SetHandler("OnMouseExit", function(self) LightButton(self, false) end, "FuryNight")
+    end
+    skin.style = style
+    button:SetFont(style.font or T.FONT_BODY)
+    button:SetDrawLayer(DL_CONTROLS)
+    button:SetDrawLevel(5)
+    button:SetNormalFontColor(style.text:UnpackRGBA())
+    button:SetMouseOverFontColor(style.textOn:UnpackRGBA())
+    button:SetPressedFontColor(style.textOn:UnpackRGBA())
+    button:SetDisabledFontColor(T.MUTED:UnpackRGBA())
+    button:SetDisabledPressedFontColor(T.MUTED:UnpackRGBA())
+    LightButton(button, false)
+    return button
+end
+
+-- A new button: name, parent, text, what a click does, its hover tip and its kind.
+function T.Button(name, parent, text, onClick, tip, kind)
+    local button = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton")
+    button:SetDimensions(140, 28)
+    button:SetText(text)
+    button:SetHandler("OnClicked", onClick)
+    T.SkinButton(button, kind)
+    if tip then T.Tip(button, tip) end
+    return button
+end
+
+------------------------------------------------------------------------------
+-- LIB 30 (Albert: "I really like the resize option"): T.Resizable(win, opts) lets a window be
+-- resized by dragging its edges and corners, like Fury's Guild Toolset 1.34.59. The faded
+-- backdrop reaches past the window's own edge, so the grips sit on the edge you see: 12 pixels
+-- outside it and 6 inside, with the game's resize mouse pointer.
+--   opts.minW, opts.minH   smallest size (default: the window's size now, its old fixed size)
+--   opts.sides             "both" (default), "width" or "height"
+--   opts.get()             the saved size { w =, h = } or nil (nil opens at the smallest size)
+--   opts.save(w, h)        saves the size when you let go
+--   opts.moved()           saves the position (dragging the left or top edge moves the window)
+--   opts.onSize()          lays the contents out again: a few times a second while you drag,
+--                          and once more when you let go
+-- Returns a handle: handle:Fit() puts the saved size back inside the screen (call it before
+-- showing the window: the UI scale changes the screen size); handle:SetMinHeight(h).
+------------------------------------------------------------------------------
+local GRIP_OUT, GRIP_IN = 12, 6
+local GRIP_DEFS = {   -- name, x side (-1 left, 1 right), y side (-1 top, 1 bottom), pointer
+    { "L", -1, 0, "MOUSE_CURSOR_RESIZE_EW" }, { "R", 1, 0, "MOUSE_CURSOR_RESIZE_EW" },
+    { "T", 0, -1, "MOUSE_CURSOR_RESIZE_NS" }, { "B", 0, 1, "MOUSE_CURSOR_RESIZE_NS" },
+    { "TL", -1, -1, "MOUSE_CURSOR_RESIZE_NWSE" }, { "BR", 1, 1, "MOUSE_CURSOR_RESIZE_NWSE" },
+    { "TR", 1, -1, "MOUSE_CURSOR_RESIZE_NESW" }, { "BL", -1, 1, "MOUSE_CURSOR_RESIZE_NESW" },
+}
+
+function T.Resizable(win, opts)
+    local handle = { win = win, opts = opts }
+    handle.minW = opts.minW or zo_round(win:GetWidth())
+    handle.minH = opts.minH or zo_round(win:GetHeight())
+    local sides = opts.sides or "both"
+    local useX, useY = sides ~= "height", sides ~= "width"
+    local updateName = win:GetName() .. "FuryResize"
+
+    local function Max()
+        return zo_max(handle.minW, zo_floor(GuiRoot:GetWidth())), zo_max(handle.minH, zo_floor(GuiRoot:GetHeight()))
+    end
+
+    function handle:Fit()
+        local maxW, maxH = Max()
+        local size = opts.get and opts.get()
+        local w = (useX and size and size.w) or self.minW
+        local h = (useY and size and size.h) or self.minH
+        win:SetDimensions(zo_clamp(w, self.minW, maxW), zo_clamp(h, self.minH, maxH))
+        if opts.onSize then opts.onSize() end
+    end
+
+    function handle:SetMinHeight(h)
+        self.minH = h
+        if win:GetHeight() < h then win:SetHeight(h) end
+    end
+
+    local function Move()
+        local g = handle.grip
+        if not g then return end
+        local mx, my = GetUIMousePosition()
+        local maxW, maxH = Max()
+        local left, top, right, bottom = g.left, g.top, g.right, g.bottom
+        if g.sx == -1 then left = zo_clamp(g.left + mx - g.mx, zo_max(0, right - maxW), right - handle.minW) end
+        if g.sx == 1 then right = zo_clamp(g.right + mx - g.mx, left + handle.minW, zo_min(GuiRoot:GetWidth(), left + maxW)) end
+        if g.sy == -1 then top = zo_clamp(g.top + my - g.my, zo_max(0, bottom - maxH), bottom - handle.minH) end
+        if g.sy == 1 then bottom = zo_clamp(g.bottom + my - g.my, top + handle.minH, zo_min(GuiRoot:GetHeight(), top + maxH)) end
+        win:ClearAnchors()
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
+        win:SetDimensions(right - left, bottom - top)
+    end
+
+    local function Start(sx, sy, cursor)
+        local mx, my = GetUIMousePosition()
+        handle.grip = { sx = sx, sy = sy, mx = mx, my = my,
+            left = win:GetLeft(), top = win:GetTop(), right = win:GetRight(), bottom = win:GetBottom() }
+        WINDOW_MANAGER:SetMouseCursor(_G[cursor])
+        local nextLayout = 0
+        EVENT_MANAGER:RegisterForUpdate(updateName, 0, function(now)
+            Move()
+            if opts.onSize and now >= nextLayout then
+                nextLayout = now + 250
+                opts.onSize()
+            end
+        end)
+    end
+
+    local function Stop()
+        if not handle.grip then return end
+        EVENT_MANAGER:UnregisterForUpdate(updateName)
+        Move()
+        handle.grip = nil
+        WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE)
+        if opts.save then opts.save(zo_round(win:GetWidth()), zo_round(win:GetHeight())) end
+        if opts.moved then opts.moved() end
+        if opts.onSize then opts.onSize() end
+    end
+
+    for _, def in ipairs(GRIP_DEFS) do
+        local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
+        if (sx == 0 or useX) and (sy == 0 or useY) then
+            local grip = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryGrip" .. name, win, CT_CONTROL)
+            grip:SetMouseEnabled(true)
+            -- Corners are squares; sides run between the corners.
+            local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
+            local x2 = sx == -1 and GRIP_IN or (sx == 1 and GRIP_OUT or -GRIP_IN)
+            local y1 = sy == -1 and -GRIP_OUT or (sy == 1 and -GRIP_IN or GRIP_IN)
+            local y2 = sy == -1 and GRIP_IN or (sy == 1 and GRIP_OUT or -GRIP_IN)
+            local a1 = (sy == 1 and "BOTTOM" or "TOP") .. (sx == 1 and "RIGHT" or "LEFT")
+            local a2 = (sy == -1 and "TOP" or "BOTTOM") .. (sx == -1 and "LEFT" or "RIGHT")
+            grip:SetAnchor(TOPLEFT, win, _G[a1], x1, y1)
+            grip:SetAnchor(BOTTOMRIGHT, win, _G[a2], x2, y2)
+            grip:SetHandler("OnMouseEnter", function() WINDOW_MANAGER:SetMouseCursor(_G[cursor]) end)
+            grip:SetHandler("OnMouseExit", function()
+                if not handle.grip then WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE) end
+            end)
+            grip:SetHandler("OnMouseDown", function(_, button)
+                if button == MOUSE_BUTTON_INDEX_LEFT then Start(sx, sy, cursor) end
+            end)
+            grip:SetHandler("OnMouseUp", function(_, button)
+                if button == MOUSE_BUTTON_INDEX_LEFT then Stop() end
+            end)
+        end
+    end
+    return handle
+end
+
+------------------------------------------------------------------------------
+-- Text boxes (LIB 21): every box looks the same, a near-black field with an indigo edge that
+-- turns violet while you type in it. `backdrop` is the box's ZO_EditBackdrop, `edit` the
+-- text box inside it (optional), `edgeColor` an edge color of its own (optional).
+------------------------------------------------------------------------------
+function T.SkinEdit(backdrop, edit, edgeColor)
+    local skin = backdrop.furyEdit
+    if not skin then
+        -- LIB 23: the game's own frame is a soft picture that is wider than the box and ran into
+        -- the text. It is made see-through, and a flat field with a 1 pixel edge is drawn instead.
+        backdrop:SetCenterColor(0, 0, 0, 0)
+        backdrop:SetEdgeColor(0, 0, 0, 0)
+        local name = backdrop:GetName()
+        local level = backdrop:GetDrawLevel()
+        local edge = T.Rect(name .. "FuryEdge", backdrop, T.EDGE, DL_CONTROLS, level + 1)
+        edge:SetAnchorFill(backdrop)
+        local fill = T.Rect(name .. "FuryFill", backdrop, T.VOID, DL_CONTROLS, level + 2)
+        fill:SetAnchor(TOPLEFT, backdrop, TOPLEFT, 1, 1)
+        fill:SetAnchor(BOTTOMRIGHT, backdrop, BOTTOMRIGHT, -1, -1)
+        skin = { edge = edge, level = level }
+        backdrop.furyEdit = skin
+    end
+    skin.rest = edgeColor or T.EDGE   -- the edge while you are not typing in it
+    skin.edge:SetColor(skin.rest:UnpackRGBA())
+    if not edit or edit.furySkin then return end
+    edit.furySkin = true
+    edit:SetColor(T.TEXT:UnpackRGBA())
+    -- LIB 29: the typed text and the grey hint in the box use the header font too.
+    edit:SetFont(T.FONT_BODY)
+    edit:SetDrawLayer(DL_CONTROLS)
+    edit:SetDrawLevel(skin.level + 3)
+    -- Room between the edge and the text: at least 8 pixels left and right.
+    local ok1, point1, to1, toPoint1, x1, y1 = edit:GetAnchor(0)
+    local ok2, point2, to2, toPoint2, x2, y2 = edit:GetAnchor(1)
+    if ok1 and ok2 and to1 == backdrop and to2 == backdrop then
+        edit:ClearAnchors()
+        edit:SetAnchor(point1, backdrop, toPoint1, math.max(x1, 8), y1)
+        edit:SetAnchor(point2, backdrop, toPoint2, math.min(x2, -8), y2)
+    end
+    edit:SetHandler("OnFocusGained", function() skin.edge:SetColor(T.VIOLET:UnpackRGBA()) end, "FuryNight")
+    edit:SetHandler("OnFocusLost", function() skin.edge:SetColor(skin.rest:UnpackRGBA()) end, "FuryNight")
+end
+
+------------------------------------------------------------------------------
+-- A whole window at once (LIB 22): every text button under `control` gets the Fury Night look
+-- and every text box its dark field, for windows whose buttons are made in XML. Buttons with no
+-- text (close, gear, check boxes) and tabs are left alone. `kinds` is optional:
+-- { [button] = "main" or "danger" } for the buttons that aren't "normal".
+------------------------------------------------------------------------------
+function T.SkinAll(control, kinds)
+    for i = 1, control:GetNumChildren() do
+        local child = control:GetChild(i)
+        local kind = child:GetType()
+        if kind == CT_BUTTON then
+            local label = child:GetLabelControl()
+            if label and not child.furyLine and not child.furySkin and (label:GetText() or "") ~= "" then
+                T.SkinButton(child, kinds and kinds[child])
+            end
+        elseif kind == CT_BACKDROP then
+            local edit
+            for j = 1, child:GetNumChildren() do
+                local inner = child:GetChild(j)
+                if inner:GetType() == CT_EDITBOX then edit = inner end
+            end
+            if edit then T.SkinEdit(child, edit) else T.SkinAll(child, kinds) end
+        elseif kind == CT_CONTROL or kind == CT_SCROLL then
+            T.SkinAll(child, kinds)
+        end
+    end
+end
+
+------------------------------------------------------------------------------
+-- Windows fade in over 0.12 seconds when they open (LIB 21). Closing stays instant.
+------------------------------------------------------------------------------
+T.FADE_MS = 120
+
+function T.FadeIn(win)
+    if win.furyFade then return end
+    local timeline = ANIMATION_MANAGER:CreateTimeline()
+    local fade = timeline:InsertAnimation(ANIMATION_ALPHA, win, 0)
+    fade:SetAlphaValues(0, 1)
+    fade:SetDuration(T.FADE_MS)
+    win.furyFade = timeline
+    win:SetHandler("OnEffectivelyShown", function() timeline:PlayFromStart() end, "FuryNight")
+end
+
+------------------------------------------------------------------------------
+-- Floating panels (LIB 24): one look for every panel that sits over the game world (meters,
+-- lists, trackers, markers). local hud = T.Hud(name, box) draws, behind everything else in
+-- `box`: a thin indigo frame, the panel color at 85%, and the same 2 px violet top line the
+-- windows have. hud.Set(back, moving) then says what shows:
+--   back    the frame and fill show (false for a panel that is only icons or text);
+--   moving  the panel is unlocked: the frame turns violet, the fill always shows, and
+--           "Unlocked: drag to move" stands above it. The same in every addon.
+-- The pieces do not overlap each other and all sit on the lowest level, so whatever the addon
+-- draws in the box is on top of them.
+------------------------------------------------------------------------------
+T.HUD_ALPHA = 0.85
+T.HUD_MOVE_TEXT = "Unlocked: drag to move"
+T.FONT_HUD_TAG = "$(ANTIQUE_FONT)|14|soft-shadow-thick"
+
+function T.Hud(name, box)
+    local hud = {}
+    local function Piece(key, color)
+        local piece = T.Rect(name .. "FuryHud" .. key, box, color, DL_BACKGROUND, 0)
+        hud[#hud + 1] = piece
+        return piece
+    end
+    hud.top = Piece("Top", T.VIOLET)
+    hud.top:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
+    hud.top:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
+    hud.top:SetHeight(2)
+    hud.bottom = Piece("Bottom", T.EDGE)
+    hud.bottom:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
+    hud.bottom:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
+    hud.bottom:SetHeight(1)
+    hud.left = Piece("Left", T.EDGE)
+    hud.left:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 2)
+    hud.left:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, -1)
+    hud.left:SetWidth(1)
+    hud.right = Piece("Right", T.EDGE)
+    hud.right:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 2)
+    hud.right:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -1)
+    hud.right:SetWidth(1)
+    hud.fill = Piece("Fill", T.PANEL)
+    hud.fill:SetAnchor(TOPLEFT, box, TOPLEFT, 1, 2)
+    hud.fill:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -1, -1)
+    hud.fill:SetAlpha(T.HUD_ALPHA)
+    hud.tag = WINDOW_MANAGER:CreateControl(name .. "FuryHudTag", box, CT_LABEL)
+    hud.tag:SetFont(T.FONT_HUD_TAG)
+    Paint(hud.tag, T.VIOLET)
+    hud.tag:SetText(T.HUD_MOVE_TEXT)
+    hud.tag:SetAnchor(BOTTOMLEFT, box, TOPLEFT, 0, -3)
+    hud.tag:SetHidden(true)
+
+    function hud.Set(back, moving)
+        local shown = back == true or moving == true
+        for _, piece in ipairs(hud) do piece:SetHidden(not shown) end
+        local frame = (moving == true) and T.VIOLET or T.EDGE
+        Paint(hud.bottom, frame)
+        Paint(hud.left, frame)
+        Paint(hud.right, frame)
+        hud.fill:SetAlpha(T.HUD_ALPHA)
+        hud.tag:SetHidden(moving ~= true)
+    end
+    hud.Set(false, false)
+    return hud
+end
+
+------------------------------------------------------------------------------
+-- Big on-screen alerts (LIB 24): one line of Prose Antique 40 with an outline over a soft
+-- violet wash, a short line under it colored by how urgent it is, an optional smaller second
+-- line, and a quick fade out. T.Alert(text, level, ms, sub): level is "info" (violet, the
+-- default), "good", "warn" or "bad"; ms is how long it stays (900 if left out). A later alert
+-- replaces an earlier one. The mouse goes straight through it. Sounds are the addon's own.
+------------------------------------------------------------------------------
+T.ALERT_FADE_MS = 250
+local ALERT_COLORS = { info = T.VIOLET, good = T.GOOD, warn = T.WARN, bad = T.BAD }
+local alert
+
+local function AlertBox()
+    if alert then return alert end
+    local name = ADDON_NAME .. "FuryAlert"
+    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+    win:SetAnchorFill(GuiRoot)
+    win:SetMouseEnabled(false)
+    win:SetDrawTier(DT_HIGH)
+    win:SetHidden(true)
+    local wash = T.Rect(name .. "Wash", win, T.VIOLET, DL_BACKGROUND, 1)
+    wash:SetAnchorFill(win)
+    wash:SetAlpha(0.18)
+    local text = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
+    text:SetFont(T.FONT_ALERT)
+    text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    text:SetAnchor(CENTER, win, CENTER, 0, -160)
+    Paint(text, T.TEXT)
+    local line = T.Rect(name .. "Line", win, T.VIOLET, DL_CONTROLS, 1)
+    line:SetDimensions(220, 3)
+    line:SetAnchor(TOP, text, BOTTOM, 0, 8)
+    local sub = WINDOW_MANAGER:CreateControl(name .. "Sub", win, CT_LABEL)
+    sub:SetFont(T.FONT_FLOAT)
+    sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    sub:SetAnchor(TOP, line, BOTTOM, 0, 8)
+    Paint(sub, T.SUB)
+    local timeline = ANIMATION_MANAGER:CreateTimeline()
+    local fade = timeline:InsertAnimation(ANIMATION_ALPHA, win, 0)
+    fade:SetAlphaValues(1, 0)
+    fade:SetDuration(T.ALERT_FADE_MS)
+    alert = { win = win, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
+    timeline:SetHandler("OnStop", function()
+        -- Stopped by a new alert: that one stays up. Played to the end: gone.
+        if alert.keep then alert.keep = false else win:SetHidden(true) end
+        win:SetAlpha(1)
+    end)
+    return alert
+end
+
+function T.Alert(text, level, ms, sub)
+    local a = AlertBox()
+    if a.timeline:IsPlaying() then
+        a.keep = true
+        a.timeline:Stop()
+    end
+    a.text:SetText(text)
+    Paint(a.line, ALERT_COLORS[level] or T.VIOLET)
+    a.sub:SetText(sub or "")
+    a.win:SetAlpha(1)
+    a.win:SetHidden(false)
+    ms = ms or 900
+    a.ends = GetGameTimeMilliseconds() + ms
+    zo_callLater(function()
+        if GetGameTimeMilliseconds() >= a.ends and not a.win:IsHidden() and not a.timeline:IsPlaying() then
+            a.timeline:PlayFromStart()
+        end
+    end, ms + 20)
+end
+
+------------------------------------------------------------------------------
+-- "Nothing here yet" (LIB 21): the addon's glyph, a line of text and an optional button, in the
+-- middle of an empty list. T.ShowEmpty(empty, text) shows it with that text, nil hides it.
+------------------------------------------------------------------------------
+function T.EmptyState(name, parent, buttonText, onClick, tip)
+    local empty = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
+    empty:SetDimensions(420, 160)
+    empty:SetAnchor(CENTER, parent, CENTER, 0, -20)
+    empty:SetHidden(true)
+    local glyph = WINDOW_MANAGER:CreateControl(name .. "Glyph", empty, CT_TEXTURE)
+    glyph:SetTexture(GLYPH)
+    glyph:SetDimensions(64, 64)
+    glyph:SetAnchor(TOP, empty, TOP, 0, 0)
+    Paint(glyph, T.VIOLET)
+    glyph:SetAlpha(0.5)
+    local label = WINDOW_MANAGER:CreateControl(name .. "Text", empty, CT_LABEL)
+    label:SetFont(T.FONT_BODY)
+    label:SetWidth(420)
+    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    Paint(label, T.SUB)
+    label:SetAnchor(TOP, glyph, BOTTOM, 0, 10)
+    empty.label = label
+    if buttonText then
+        local button = T.Button(name .. "Button", empty, buttonText, onClick, tip, "main")
+        button:SetDimensions(180, 30)
+        button:SetAnchor(TOP, label, BOTTOM, 0, 14)
+        empty.button = button
+    end
+    return empty
+end
+
+function T.ShowEmpty(empty, text)
+    empty:SetHidden(not text)
+    if text then empty.label:SetText(text) end
+end
+
 ------------------------------------------------------------------------------
 -- Window frame: opaque indigo-edged panel, title glow, accent line, glyph, Prose Antique title.
 -- Call once after the XML is loaded. Options (all optional):
@@ -188,38 +825,49 @@ end
 --   center true for a centered title (no glyph, title stays where the XML put it)
 --   font   title font (default T.FONT_TITLE)
 --   plain  true for colors and title font only: no glow, line or glyph (alerts and dialogs)
+--   small  true for a small window: a lower title bar, smaller title and glyph (LIB 21)
+--   still  true for no fade when it opens (LIB 21)
 ------------------------------------------------------------------------------
 function T.Window(win, opts)
     opts = opts or {}
-    local bar = opts.bar or TITLE_BAR
+    local bar = opts.bar or (opts.small and TITLE_BAR_SMALL or TITLE_BAR)
+    if not opts.still then T.FadeIn(win) end
 
     local bg = win:GetNamedChild(opts.bg or "Bg")
     bg:SetDrawLayer(DL_BACKGROUND)
     bg:SetDrawLevel(0)
     bg:SetAlpha(1)
-    bg:SetCenterColor(T.PANEL:UnpackRGBA())
-    bg:SetEdgeColor(T.EDGE:UnpackRGBA())
+    -- LIB 27: the backdrop itself is see-through; T.SoftBack draws the worn, fading panel.
+    bg:SetCenterColor(0, 0, 0, 0)
+    bg:SetEdgeColor(0, 0, 0, 0)
+    T.SoftBack(win)
 
     local title = win:GetNamedChild(opts.title or "Title")
-    title:SetFont(opts.font or T.FONT_TITLE)
+    title:SetFont(opts.font or (opts.small and T.FONT_SECTION or T.FONT_TITLE))
     if opts.plain then return end
     Paint(title, T.TEXT)
 
-    local glow = T.Rect("$(parent)ThemeGlow", win, T.GLOW, DL_BACKGROUND, 1)
-    glow:SetAnchor(TOPLEFT, win, TOPLEFT, 2, 2)
-    glow:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -2, bar)
-    T.Fade(glow, T.GLOW, T.PANEL)
-
+    -- LIB 27: no glow. The violet line under the title fades out at both ends.
     local line = T.Rect("$(parent)ThemeLine", win, T.VIOLET, DL_BACKGROUND, 2)
-    line:SetAnchor(TOPLEFT, win, TOPLEFT, 2, bar)
-    line:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -2, bar + 2)
+    line:SetAnchor(TOPLEFT, win, TOPLEFT, 8, bar)
+    line:SetAnchor(BOTTOMRIGHT, win, TOP, 0, bar + 2)
+    Corners(line, T.VIOLET, 0, 1, 0, 1)
+    local line2 = T.Rect("$(parent)ThemeLine2", win, T.VIOLET, DL_BACKGROUND, 2)
+    line2:SetAnchor(TOPLEFT, win, TOP, 0, bar)
+    line2:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -8, bar + 2)
+    Corners(line2, T.VIOLET, 1, 0, 1, 0)
 
     if opts.center then return end
 
     local glyph = WINDOW_MANAGER:CreateControl("$(parent)ThemeGlyph", win, CT_TEXTURE)
     glyph:SetTexture(GLYPH)
-    glyph:SetDimensions(34, 34)
-    glyph:SetAnchor(TOPLEFT, win, TOPLEFT, 12, 7)
+    if opts.small then
+        glyph:SetDimensions(26, 26)
+        glyph:SetAnchor(TOPLEFT, win, TOPLEFT, 10, 6)
+    else
+        glyph:SetDimensions(34, 34)
+        glyph:SetAnchor(TOPLEFT, win, TOPLEFT, 12, 7)
+    end
     Paint(glyph, T.VIOLET)
 
     title:ClearAnchors()
@@ -239,7 +887,7 @@ end
 ------------------------------------------------------------------------------
 T.VERSION_COLOR = "|c8A86B0"
 
-T.FONT_VERSION = "$(MEDIUM_FONT)|13|soft-shadow-thin"
+T.FONT_VERSION = "$(ANTIQUE_FONT)|14|soft-shadow-thin"
 
 -- "Fury's Something  v1.2.3" in one text, the version muted (for places without a title bar).
 function T.TitleText(text, version)
@@ -264,13 +912,120 @@ function T.SetTitle(win, text, version, name)
     info.versionLabel:SetText(T.VERSION_COLOR .. "v" .. version .. "|r")
 end
 
+------------------------------------------------------------------------------
+-- Hover tips (LIB 21): our own tip box in Fury Night colors (dark, indigo edge, violet line on
+-- top) in place of the game's. Shown above the control, or below it when there is no room.
+-- `text` is a text, or { title = "...", text = "..." } for a tip with a heading.
+------------------------------------------------------------------------------
+local TIP_MAX, TIP_PAD = 340, 10
+local tip, tipOwner
+
+local function TipBox()
+    if tip then return tip end
+    local name = ADDON_NAME .. "FuryTip"
+    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+    win:SetDrawTier(DT_HIGH)
+    win:SetDrawLayer(DL_OVERLAY)
+    win:SetDrawLevel(10)
+    win:SetMouseEnabled(false)
+    win:SetClampedToScreen(true)
+    win:SetHidden(true)
+    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_OVERLAY, 10)
+    edge:SetAnchorFill(win)
+    local fill = T.Rect(name .. "Fill", win, T.VOID, DL_OVERLAY, 11)
+    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
+    fill:SetAlpha(0.97)
+    local line = T.Rect(name .. "Line", win, T.VIOLET, DL_OVERLAY, 12)
+    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
+    line:SetHeight(2)
+    local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
+    title:SetFont(T.FONT_HEADER)
+    title:SetDrawLayer(DL_OVERLAY)
+    title:SetDrawLevel(13)
+    Paint(title, T.VIOLET)
+    title:SetAnchor(TOPLEFT, win, TOPLEFT, TIP_PAD + 2, TIP_PAD)
+    local body = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
+    body:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+    body:SetDrawLayer(DL_OVERLAY)
+    body:SetDrawLevel(13)
+    Paint(body, T.TEXT)
+    tip = { win = win, title = title, body = body }
+    -- A tip never outlives what it belongs to: when that control goes away (its window closed,
+    -- the menu shut), the tip goes with it.
+    win:SetHandler("OnUpdate", function()
+        if tip.watch and tip.watch:IsHidden() then T.HideTip() end
+    end)
+    return tip
+end
+
+-- Fills the tip box and sizes it to its text. Returns its height.
+local function FillTip(box, text)
+    local heading, words = nil, text
+    if type(text) == "table" then heading, words = text.title, text.text end
+    local width = 0
+    box.title:SetHidden(not heading)
+    if heading then
+        box.title:SetWidth(TIP_MAX)
+        box.title:SetText(heading)
+        width = box.title:GetTextWidth()
+    end
+    box.body:ClearAnchors()
+    if heading then
+        box.body:SetAnchor(TOPLEFT, box.title, BOTTOMLEFT, 0, 4)
+    else
+        box.body:SetAnchor(TOPLEFT, box.win, TOPLEFT, TIP_PAD + 2, TIP_PAD)
+    end
+    box.body:SetWidth(TIP_MAX)
+    box.body:SetText(words or "")
+    width = zo_min(TIP_MAX, zo_max(width, box.body:GetTextWidth()) + 2)
+    box.body:SetWidth(width)
+    box.title:SetWidth(width)
+    local height = box.body:GetTextHeight() + 2 * TIP_PAD
+    if heading then height = height + box.title:GetTextHeight() + 4 end
+    box.win:SetDimensions(width + 2 * TIP_PAD + 4, height)
+    return height
+end
+
+local function Own(control)
+    if tipOwner and tipOwner ~= control then LightButton(tipOwner, false) end
+    tipOwner = control
+    if control and control.furySkin then LightButton(control, true) end
+end
+
+-- The tip at a place of your choosing: (point, relativeTo, relativePoint, x, y) as in SetAnchor.
+function T.ShowTipAt(owner, text, point, relativeTo, relativePoint, x, y)
+    if not text or text == "" then return end
+    local box = TipBox()
+    FillTip(box, text)
+    box.win:ClearAnchors()
+    box.win:SetAnchor(point, relativeTo, relativePoint, x or 0, y or 0)
+    box.watch = owner or relativeTo
+    box.win:SetHidden(false)
+    Own(owner)
+end
+
 local function ShowTip(control, text)
     if not text or text == "" then return end
-    InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -4)
-    SetTooltipText(InformationTooltip, text)
+    local box = TipBox()
+    local height = FillTip(box, text)
+    box.win:ClearAnchors()
+    if (control:GetTop() or 0) - height - 10 < 0 then
+        box.win:SetAnchor(TOP, control, BOTTOM, 0, 6)
+    else
+        box.win:SetAnchor(BOTTOM, control, TOP, 0, -6)
+    end
+    box.watch = control
+    box.win:SetHidden(false)
+    Own(control)
 end
 local function HideTip()
-    ClearTooltip(InformationTooltip)
+    if tip then
+        tip.watch = nil
+        tip.win:SetHidden(true)
+    end
+    Own(nil)
 end
 T.ShowTip, T.HideTip = ShowTip, HideTip
 
@@ -312,9 +1067,8 @@ function T.StartButton(win, onClick, tip, title)
     local start = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "StartHere", win, "ZO_DefaultButton")
     start:SetDimensions(110, 28)
     start:SetAnchor(LEFT, title or win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
-    start:SetDrawLayer(DL_CONTROLS)
-    start:SetDrawLevel(1)
     start:SetText("Start here")
+    T.SkinButton(start)
     start:SetHandler("OnClicked", onClick)
     T.Tip(start, tip)
     return start
@@ -325,7 +1079,7 @@ end
 -- line under it. A tab is a plain button, so SetText, SetEnabled and OnClicked work as usual;
 -- call T.TabActive to mark the one you are on.
 ------------------------------------------------------------------------------
-T.FONT_TAB = "$(BOLD_FONT)|16|soft-shadow-thin"
+T.FONT_TAB = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
 
 function T.Tab(name, parent)
     local tab = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
@@ -355,6 +1109,191 @@ function T.TabLine(name, tabs)
     line:SetAnchor(TOPRIGHT, tabs, BOTTOMRIGHT, 0, 1)
     line:SetHeight(1)
     return line
+end
+
+------------------------------------------------------------------------------
+-- Numbers, gold, dates and times (LIB 21): the same way in every Fury addon.
+--   T.Num(12345)      "12,345"
+--   T.Short(1234567)  "1.23M" (below 10,000 the whole number, then 12.3k, then 1.23M)
+--   T.Gold(12345)     "12,345" in gold with the gold coin after it
+--   T.Time(ts)        "3:05 PM", or "15:05" when Fury's Command Center is set to a 24-hour clock
+--   T.Date(ts)        "Dec 2" this year, "Dec 2, 2025" other years
+--   T.DateTime(ts)    "Dec 2 3:05 PM"
+--   T.Ago(ts)         "just now", "5 min ago", "3 h ago", "2 days ago", then the date
+-- The clock is chosen once, in Fury's Command Center settings; without it, 12-hour.
+------------------------------------------------------------------------------
+T.COIN = "|t16:16:EsoUI/Art/currency/currency_gold.dds|t"
+
+function T.Num(n)
+    return ZO_CommaDelimitNumber(zo_round(n or 0))
+end
+
+function T.Short(n)
+    n = n or 0
+    local size = math.abs(n)
+    if size < 10000 then return T.Num(n) end
+    local k = zo_round(n / 100) / 10
+    if math.abs(k) < 1000 then return tostring(k) .. "k" end
+    return tostring(zo_round(n / 10000) / 100) .. "M"
+end
+
+function T.Gold(n, short)
+    return "|cF2C94C" .. (short and T.Short(n) or T.Num(n)) .. "|r " .. T.COIN
+end
+
+-- True when the player picked a 24-hour clock in Fury's Command Center.
+function T.Clock24()
+    local cc = rawget(_G, "FurysCommandCenter")
+    if type(cc) ~= "table" or type(cc.Clock24) ~= "function" then return false end
+    return cc.Clock24() == true
+end
+
+function T.Time(ts)
+    ts = ts or os.time()
+    if T.Clock24() then return os.date("%H:%M", ts) end
+    local hour = tonumber(os.date("%H", ts))
+    local shown = hour % 12
+    if shown == 0 then shown = 12 end
+    return shown .. os.date(":%M", ts) .. (hour < 12 and " AM" or " PM")
+end
+
+function T.Date(ts)
+    ts = ts or os.time()
+    local text = os.date("%b ", ts) .. tonumber(os.date("%d", ts))
+    if os.date("%Y", ts) ~= os.date("%Y") then text = text .. ", " .. os.date("%Y", ts) end
+    return text
+end
+
+function T.DateTime(ts)
+    return T.Date(ts) .. " " .. T.Time(ts)
+end
+
+function T.Ago(ts)
+    local seconds = os.time() - (ts or 0)
+    if seconds < 60 then return "just now" end
+    if seconds < 3600 then return math.floor(seconds / 60) .. " min ago" end
+    if seconds < 86400 then return math.floor(seconds / 3600) .. " h ago" end
+    local days = math.floor(seconds / 86400)
+    if days == 1 then return "1 day ago" end
+    if days < 7 then return days .. " days ago" end
+    return T.Date(ts)
+end
+
+------------------------------------------------------------------------------
+-- Settings boxes (LIB 21, from the Guild Toolset 1.34.32): every feature sits in its own box that
+-- opens and closes (a LibAddonMenu submenu, closed at first). Each header starts a box that holds
+-- the controls under it, up to the next header; a header with sub = true stays inside the box as
+-- a small heading. A section that already is a box stays one, and a header with no controls under
+-- it stays a plain heading. What comes before the first header stays open, on top.
+--   Boxes are sorted A to Z. A plain heading splits the page: boxes are sorted on each side of
+--   it, never across it. fixed = true on a header or box keeps that one where it is. Pass
+--   keepOrder = true when the order matters for the whole page (steps you do in order).
+--   state = function() return true/false end on a header or box adds "on" or "off" to its name.
+-- Only where the controls sit changes: the saved settings stay the same.
+------------------------------------------------------------------------------
+local BOX_TIP = "Click to open or close this box."
+
+local function PlainName(name)
+    if type(name) == "function" then name = name() end
+    name = string.gsub(tostring(name or ""), "|c%x%x%x%x%x%x", "")
+    name = string.gsub(name, "|r", "")
+    return zo_strlower(name)
+end
+
+local function StateName(name, state)
+    return function()
+        local on = state()
+        if on == nil then return name end
+        return name .. (on and "  |c5EE6A0on|r" or "  |c8A86B0off|r")
+    end
+end
+
+-- Sorts each run of boxes that sit next to each other, A to Z. Same names keep their order.
+local function SortRuns(list)
+    local i = 1
+    while i <= #list do
+        if list[i].type == "submenu" and not list[i].fixed then
+            local j = i
+            while list[j + 1] and list[j + 1].type == "submenu" and not list[j + 1].fixed do j = j + 1 end
+            if j > i then
+                local run = {}
+                for k = i, j do run[#run + 1] = { option = list[k], key = PlainName(list[k].name), at = k } end
+                table.sort(run, function(a, b)
+                    if a.key == b.key then return a.at < b.at end
+                    return a.key < b.key
+                end)
+                for k = i, j do list[k] = run[k - i + 1].option end
+            end
+            i = j + 1
+        else
+            i = i + 1
+        end
+    end
+end
+
+function T.Boxes(options, keepOrder)
+    local boxed, box, header = {}, nil, nil
+    local function Close()
+        if box and #box.controls == 0 then boxed[#boxed] = header end
+        box = nil
+    end
+    for _, option in ipairs(options) do
+        if option.type == "header" and not option.sub then
+            Close()
+            header = option
+            box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
+                    furyPlain = option.name, state = option.state,   -- LIB 25: for the settings window
+                    tooltip = "Click to show or hide the " .. option.name .. " settings." .. (option.tip and (" " .. option.tip) or "") }
+            if option.state then box.name = StateName(option.name, option.state) end
+            boxed[#boxed + 1] = box
+        elseif option.type == "submenu" then
+            Close()
+            if not option.tooltip then
+                option.tooltip = (type(option.name) ~= "string" or option.name:find("|", 1, true)) and BOX_TIP
+                    or ("Click to show or hide the " .. option.name .. " settings.")
+            end
+            option.furyPlain = option.furyPlain or option.name
+            if option.state then option.name = StateName(option.name, option.state) end
+            boxed[#boxed + 1] = option
+        elseif box then
+            box.controls[#box.controls + 1] = option
+        else
+            boxed[#boxed + 1] = option
+        end
+    end
+    Close()
+    if not keepOrder then SortRuns(boxed) end
+    return boxed
+end
+
+------------------------------------------------------------------------------
+-- The settings page's own title (LIB 21): the addon's glyph in violet and its name in the same
+-- Prose Antique as the windows. Call it with the panel LibAddonMenu's RegisterAddonPanel returned.
+------------------------------------------------------------------------------
+function T.StylePanel(panel)
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
+        if created ~= panel or panel.furyStyled or not panel.label then return end
+        panel.furyStyled = true
+        -- The title keeps the place LibAddonMenu gave it (the whole page hangs off it, so moving
+        -- it pushed the boxes past the right edge); the glyph sits right after its text.
+        panel.label:SetFont(T.FONT_TITLE)
+        local glyph = WINDOW_MANAGER:CreateControl(panel:GetName() .. "FuryGlyph", panel, CT_TEXTURE)
+        glyph:SetTexture(GLYPH)
+        glyph:SetDimensions(30, 30)
+        glyph:SetDrawLayer(DL_CONTROLS)
+        Paint(glyph, T.VIOLET)
+        glyph:SetAnchor(LEFT, panel.label, LEFT, panel.label:GetTextWidth() + 10, 0)
+    end)
+    -- Box names with on/off redraw when the page is refreshed (a setting changed).
+    CALLBACK_MANAGER:RegisterCallback("LAM-RefreshPanel", function(refreshed)
+        if refreshed ~= panel or not panel.controlsToRefresh then return end
+        for _, control in ipairs(panel.controlsToRefresh) do
+            local data = control.data
+            if data and data.type == "submenu" and type(data.name) == "function" and control.label then
+                control.label:SetText(data.name())
+            end
+        end
+    end)
 end
 
 ------------------------------------------------------------------------------
@@ -443,16 +1382,16 @@ function T.FillStartPage(win, intro, sections)
         end
         previous = label
     end
-    if intro then Add(intro, "ZoFontGame", T.SUB, 0) end
+    if intro then Add(intro, "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.SUB, 0) end
     for _, section in ipairs(sections) do
         Add(section.title, T.FONT_SECTION, T.BLUE, previous and 16 or 0)
         for _, line in ipairs(section.lines) do
-            Add(line, "ZoFontGame", T.TEXT, 6)
+            Add(line, "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.TEXT, 6)
         end
     end
     Add(T.MORE_TITLE, T.FONT_SECTION, T.BLUE, 16)
     for _, line in ipairs(T.MoreLines()) do
-        Add(line, "ZoFontGame", T.SUB, 6)
+        Add(line, "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.SUB, 6)
     end
 end
 
@@ -466,6 +1405,651 @@ function T.StartPage(win, intro, sections)
         SCENE_MANAGER:RegisterTopLevel(win, false)
     end
     SCENE_MANAGER:ShowTopLevel(win)
+end
+
+------------------------------------------------------------------------------
+-- Settings window (LIB 25): the addon's whole settings page in a Fury window of its own, with a
+-- menu on the left. Built from the same option list LibAddonMenu shows (after T.Boxes and
+-- T.MoreOptions), so the two always hold the same settings and change the same saved values.
+-- Every box is one entry in the menu; clicking one shows its settings on the right. Entries keep
+-- the order of the page (A to Z, fixed ones where they are). An entry whose header has `state`
+-- says "On" or "Off" in words beside its name. A search box on top keeps only the entries whose
+-- text, settings, tips or notes hold the words typed.
+--   local sw = T.SettingsWindow(options, { panel = panel, title = ..., version = ... })
+--   sw:Show(), sw:Hide(), sw:Toggle()
+-- panel: the LibAddonMenu panel, so its page redraws after a change made here.
+-- start: what a Start here button in the title bar opens (no button without it).
+-- LIB 26, the window as the addon's main window (Start here and settings in one):
+-- about: { ["Box name"] = { { title = "..." (optional), lines = { "...", ... } }, ... } } puts what
+--   the feature does on top of its page, its settings under it, and leaves out the settings
+--   page's own untitled notes and "What it does" notes, so nothing is said twice.
+-- overview: { intro = "...", sections = { { title = "...", lines = {...} }, ... } } adds an
+--   "Overview" entry at the top of the menu.
+-- gear, gearTip: the gear left of the close button (normally the game's settings page).
+-- Supported option types: checkbox, slider, dropdown, editbox, button (width "half" pairs up),
+-- description (with title), header (a small heading inside an entry) and submenu (an entry).
+------------------------------------------------------------------------------
+local SW_W, SW_H, SW_MENU, SW_PAD, SW_ROW = 900, 660, 250, 18, 30
+local SW_WIDGET = 230   -- room on the right of a row for its check box, slider or list
+
+local function Value(x)
+    if type(x) == "function" then return x() end
+    if type(x) == "number" then return GetString(x) end
+    return x
+end
+
+local function Plain(text)
+    text = string.gsub(tostring(text or ""), "|c%x%x%x%x%x%x", "")
+    return (string.gsub(text, "|r", ""))
+end
+
+-- The words a search looks through, for one control and everything inside it.
+local function Words(option, out)
+    out[#out + 1] = Plain(Value(option.name))
+    out[#out + 1] = Plain(Value(option.tooltip))
+    out[#out + 1] = Plain(Value(option.text))
+    out[#out + 1] = Plain(Value(option.title))
+    if option.choices then
+        for _, choice in ipairs(option.choices) do out[#out + 1] = Plain(choice) end
+    end
+    for _, inner in ipairs(option.controls or {}) do Words(inner, out) end
+    return out
+end
+
+-- Splits the option list into menu entries: each box is one, and a plain heading starts one
+-- that runs up to the next box or heading. What comes before the first box is left out (the
+-- window has its own Start here button).
+local function Entries(options, opts)
+    local list, current = {}, nil
+    local about = opts.about or {}
+    if opts.overview then
+        list[1] = { title = "Overview", controls = {}, overview = opts.overview }
+    end
+    for _, option in ipairs(options) do
+        if option.type == "submenu" then
+            current = nil
+            list[#list + 1] = { title = Plain(Value(option.furyPlain or option.name)), state = option.state,
+                                controls = option.controls or {} }
+        elseif option.type == "header" and not option.sub then
+            current = { title = Plain(Value(option.name)), state = option.state, controls = {} }
+            list[#list + 1] = current
+        elseif current then
+            current.controls[#current.controls + 1] = option
+        end
+    end
+    for _, entry in ipairs(list) do
+        entry.about = entry.about or about[entry.title]
+        local words = Words({ controls = entry.controls }, {})
+        local guide = entry.about or (entry.overview and entry.overview.sections) or {}
+        if entry.overview then words[#words + 1] = entry.overview.intro or "" end
+        for _, section in ipairs(guide) do
+            words[#words + 1] = section.title or ""
+            for _, line in ipairs(section.lines or {}) do words[#words + 1] = line end
+        end
+        entry.words = zo_strlower(entry.title .. " " .. table.concat(words, " "))
+    end
+    return list
+end
+
+local function TipOf(option)
+    local name, text = Plain(Value(option.name)), Value(option.tooltip)
+    local extra = {}
+    if text and text ~= "" then extra[#extra + 1] = text end
+    local warning = Value(option.warning)
+    if warning and warning ~= "" then extra[#extra + 1] = "Note: " .. warning end
+    if option.requiresReload then extra[#extra + 1] = "Needs a UI reload to take effect." end
+    if #extra == 0 then return nil end
+    if name == "" then return table.concat(extra, "\n") end
+    return { title = name, text = table.concat(extra, "\n") }
+end
+
+local function Off(option)
+    return Value(option.disabled) == true
+end
+
+function T.SettingsWindow(options, opts)
+    opts = opts or {}
+    local sw = { entries = Entries(options, opts), pages = {}, rows = {} }
+    local name = ADDON_NAME .. "FurySettings"
+    local win, menu, menuChild, body, bodyChild, search, popup, catcher
+
+    ---------------------------------------------------------------- after a change
+    local function Changed()
+        for _, refresh in ipairs(sw.current and sw.current.refresh or {}) do refresh() end
+        for _, row in ipairs(sw.rows) do row.Refresh() end
+        if opts.panel and opts.panel.controlsToRefresh then
+            CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", opts.panel)
+        end
+    end
+
+    ---------------------------------------------------------------- the list popup
+    local function ClosePopup()
+        if popup then popup:SetHidden(true) end
+        if catcher then catcher:SetHidden(true) end
+    end
+
+    ---------------------------------------------------------------- one page
+    local width = SW_W - SW_MENU - 3 * SW_PAD - 28   -- room for the scroll bar
+    local count = 0
+    local function NewName() count = count + 1 return name .. "C" .. count end
+
+    local function Label(parent, font, color, w)
+        local label = WINDOW_MANAGER:CreateControl(NewName(), parent, CT_LABEL)
+        label:SetFont(font)
+        Paint(label, color)
+        label:SetWidth(w)
+        return label
+    end
+
+    local function BuildPage(entry)
+        local page = WINDOW_MANAGER:CreateControl(NewName(), bodyChild, CT_CONTROL)
+        page:SetWidth(width)
+        page.refresh = {}
+        local previous, height = nil, 0
+        local function Place(control, h, gap)
+            if previous then
+                control:SetAnchor(TOPLEFT, previous, BOTTOMLEFT, 0, gap)
+                height = height + gap
+            else
+                control:SetAnchor(TOPLEFT, page, TOPLEFT, 0, 0)
+            end
+            previous = control
+            height = height + h
+        end
+
+        local title = Label(page, T.FONT_SECTION, T.BLUE, width)
+        title:SetText(entry.title)
+        Place(title, title:GetTextHeight(), 0)
+        local line = T.Rect(NewName(), page, T.VIOLET, DL_CONTROLS, 1)
+        line:SetDimensions(width, 2)
+        T.FadeRight(line, T.VIOLET)
+        Place(line, 2, 6)
+
+        -- A row: the name on the left (wraps when long) and the widget on the right.
+        local function Row(option, widgetHeight)
+            local row = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
+            row:SetMouseEnabled(true)
+            local label = Label(row, T.FONT_BODY, T.TEXT, width - SW_WIDGET - 16)
+            label:SetText(Plain(Value(option.name)))
+            label:SetAnchor(LEFT, row, LEFT, 0, 0)
+            local h = zo_max(SW_ROW, label:GetTextHeight() + 8, widgetHeight or 0)
+            row:SetDimensions(width, h)
+            local light = T.Rect(NewName(), row, T.VIOLET, DL_BACKGROUND, 2)
+            light:SetAnchor(TOPLEFT, row, TOPLEFT, -6, 0)
+            light:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, 6, 0)
+            T.FadeRight(light, T.VIOLET, 0.16)
+            light:SetHidden(true)
+            row:SetHandler("OnMouseEnter", function(self)
+                light:SetHidden(false)
+                local tipText = TipOf(option)
+                if tipText then T.ShowTipAt(self, tipText, BOTTOMLEFT, label, TOPLEFT, 0, -4) end
+            end)
+            row:SetHandler("OnMouseExit", function() light:SetHidden(true) T.HideTip() end)
+            row.label = label
+            Place(row, h, 4)
+            return row
+        end
+
+        local function AddCheckbox(option)
+            local row = Row(option)
+            -- LIB 27: the game's own check box.
+            local box = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_CheckButton")
+            box:SetDimensions(20, 20)
+            box:SetAnchor(RIGHT, row, RIGHT, -4, 0)
+            -- On or Off in words beside the box, so it never rests on color alone.
+            local word = Label(row, T.FONT_BOLD, T.SUB, 40)
+            word:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+            word:SetAnchor(RIGHT, box, LEFT, -8, 0)
+            local function Refresh()
+                local on = option.getFunc() == true
+                local off = Off(option)
+                ZO_CheckButton_SetCheckState(box, on)
+                ZO_CheckButton_SetEnableState(box, not off)
+                word:SetText(on and "On" or "Off")
+                Paint(word, off and T.MUTED or (on and T.GOOD or T.MUTED))
+                Paint(row.label, off and T.MUTED or T.TEXT)
+            end
+            ZO_CheckButton_SetToggleFunction(box, function(_, checked)
+                option.setFunc(checked == true)
+                Changed()
+            end)
+            row:SetHandler("OnMouseUp", function(_, button, upInside)
+                if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or Off(option) then return end
+                option.setFunc(not (option.getFunc() == true))
+                PlaySound(SOUNDS.DEFAULT_CLICK)
+                Changed()
+            end)
+            page.refresh[#page.refresh + 1] = Refresh
+        end
+
+        local function AddSlider(option)
+            local row = Row(option)
+            local value = Label(row, T.FONT_BOLD, T.TEXT, 48)
+            value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+            value:SetAnchor(RIGHT, row, RIGHT, -4, 0)
+            local slider = WINDOW_MANAGER:CreateControl(NewName(), row, CT_SLIDER)
+            slider:SetDimensions(SW_WIDGET - 64, 16)
+            slider:SetAnchor(RIGHT, value, LEFT, -10, 0)
+            slider:SetMouseEnabled(true)
+            slider:SetOrientation(ORIENTATION_HORIZONTAL)
+            slider:SetThumbTexture("EsoUI/Art/Miscellaneous/scrollbox_elevator.dds",
+                "EsoUI/Art/Miscellaneous/scrollbox_elevator_disabled.dds", nil, 8, 16)
+            slider:SetMinMax(option.min, option.max)
+            slider:SetValueStep(option.step or 1)
+            -- LIB 27: the game's own slider track, tinted violet.
+            local track = WINDOW_MANAGER:CreateControl(NewName(), slider, CT_BACKDROP)
+            track:SetAnchor(TOPLEFT, slider, TOPLEFT, 0, 4)
+            track:SetAnchor(BOTTOMRIGHT, slider, BOTTOMRIGHT, 0, -4)
+            track:SetCenterColor(T.VOID:UnpackRGBA())
+            track:SetEdgeTexture("EsoUI/Art/Tooltips/UI-SliderBackdrop.dds", 32, 4)
+            local function Refresh()
+                local off = Off(option)
+                local v = option.getFunc() or option.min
+                slider:SetValue(v)
+                slider:SetEnabled(not off)
+                value:SetText(tostring(v))
+                Paint(value, off and T.MUTED or T.TEXT)
+                Paint(row.label, off and T.MUTED or T.TEXT)
+                track:SetEdgeColor((off and T.EDGE or T.VIOLET):UnpackRGBA())
+            end
+            slider:SetHandler("OnValueChanged", function(_, v, reason)
+                if reason == EVENT_REASON_SOFTWARE then return end
+                local step = option.step or 1
+                v = zo_round(v / step) * step
+                value:SetText(tostring(v))
+                option.setFunc(v)
+            end)
+            slider:SetHandler("OnSliderReleased", Changed)
+            page.refresh[#page.refresh + 1] = Refresh
+        end
+
+        local function AddDropdown(option)
+            local row = Row(option)
+            -- LIB 27: the game's own dropdown, with the game's own list.
+            local combo = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_ComboBox")
+            combo:SetDimensions(SW_WIDGET, 28)
+            combo:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+            local drop = ZO_ComboBox_ObjectFromContainer(combo)
+            drop:SetSortsItems(false)
+            drop:SetFont(T.FONT_BODY)
+            local filled   -- the choices the list holds now, as one text
+            local function Refresh()
+                local choices = Value(option.choices) or {}
+                local values = Value(option.choicesValues) or choices
+                local key = table.concat(choices, "\n")
+                if key ~= filled then
+                    filled = key
+                    drop:ClearItems()
+                    for i, choice in ipairs(choices) do
+                        local value = values[i]
+                        local item = drop:CreateItemEntry(choice, function()
+                            option.setFunc(value)
+                            Changed()
+                        end)
+                        drop:AddItem(item, ZO_COMBOBOX_SUPRESS_UPDATE)
+                    end
+                    drop:UpdateItems()
+                end
+                local current, text = option.getFunc(), ""
+                for i, v in ipairs(values) do
+                    if v == current then text = choices[i] end
+                end
+                drop:SetSelectedItem(text)
+                drop:SetEnabled(not Off(option))
+                Paint(row.label, Off(option) and T.MUTED or T.TEXT)
+            end
+            T.Tip(combo, function() return TipOf(option) end)
+            page.refresh[#page.refresh + 1] = Refresh
+        end
+
+        local function AddEditbox(option)
+            local row = Row(option)
+            local back = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_EditBackdrop")
+            back:SetDimensions(SW_WIDGET, 28)
+            back:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+            local edit = WINDOW_MANAGER:CreateControlFromVirtual(back:GetName() .. "Edit", back, "ZO_DefaultEditForBackdrop")
+            edit:SetMaxInputChars(option.maxChars or 200)
+            T.SkinEdit(back, edit)
+            local function Save()
+                if Off(option) then return end
+                option.setFunc(edit:GetText())
+                Changed()
+            end
+            edit:SetHandler("OnEnter", function(self) self:LoseFocus() end)
+            edit:SetHandler("OnFocusLost", Save, "FurySettings")
+            local function Refresh()
+                if not edit:HasFocus() then edit:SetText(option.getFunc() or "") end
+                edit:SetEditEnabled(not Off(option))
+                Paint(row.label, Off(option) and T.MUTED or T.TEXT)
+            end
+            page.refresh[#page.refresh + 1] = Refresh
+        end
+
+        local half
+        local function AddButton(option)
+            local isHalf = option.width == "half"
+            local bw = isHalf and (width - 12) / 2 or zo_min(width, 260)
+            local button = T.Button(NewName(), page, Plain(Value(option.name)), function()
+                option.func()
+                Changed()
+            end, function() return TipOf(option) end, option.isDangerous and "danger" or nil)
+            button:SetDimensions(bw, 30)
+            if isHalf and half then
+                button:SetAnchor(LEFT, half, RIGHT, 12, 0)
+                half = nil
+            else
+                Place(button, 30, 8)
+                half = isHalf and button or nil
+            end
+            page.refresh[#page.refresh + 1] = function() button:SetEnabled(not Off(option)) end
+        end
+
+        local function AddText(option)
+            local heading = Value(option.title)
+            if heading and heading ~= "" then
+                local h = Label(page, T.FONT_HEADER, T.BLUE, width)
+                h:SetText(Plain(heading))
+                Place(h, h:GetTextHeight(), 12)
+            end
+            local text = Value(option.text)
+            if text and text ~= "" then
+                local label = Label(page, T.FONT_BODY, T.SUB, width)
+                label:SetText(text)
+                Place(label, label:GetTextHeight(), 6)
+            end
+        end
+
+        local function AddHeading(option)
+            local h = Label(page, T.FONT_HEADER, T.BLUE, width)
+            h:SetText(Plain(Value(option.name)))
+            Place(h, h:GetTextHeight(), 14)
+        end
+
+        -- LIB 26: what the feature does, before its settings.
+        local function AddGuide(sections, intro)
+            local first = true
+            if intro and intro ~= "" then
+                local label = Label(page, T.FONT_BODY, T.SUB, width)
+                label:SetText(intro)
+                Place(label, label:GetTextHeight(), 10)
+                first = false
+            end
+            for _, section in ipairs(sections or {}) do
+                if section.title then
+                    local h = Label(page, T.FONT_HEADER, T.BLUE, width)
+                    h:SetText(section.title)
+                    Place(h, h:GetTextHeight(), first and 10 or 14)
+                    first = false
+                end
+                for _, line in ipairs(section.lines or {}) do
+                    local label = Label(page, T.FONT_BODY, T.TEXT, width)
+                    label:SetText(line)
+                    Place(label, label:GetTextHeight(), first and 10 or 6)
+                    first = false
+                end
+            end
+        end
+
+        local function Add(option)
+            local kind = option.type
+            if kind ~= "button" then half = nil end
+            -- With the guide on top, the settings page's own notes would say it twice.
+            if entry.about and kind == "description" then
+                local heading = Value(option.title)
+                if not heading or heading == "" or heading == "What it does" then return end
+            end
+            if kind == "checkbox" then AddCheckbox(option)
+            elseif kind == "slider" then AddSlider(option)
+            elseif kind == "dropdown" then AddDropdown(option)
+            elseif kind == "editbox" then AddEditbox(option)
+            elseif kind == "button" then AddButton(option)
+            elseif kind == "description" then AddText(option)
+            elseif kind == "header" then AddHeading(option)
+            elseif kind == "submenu" then
+                AddHeading(option)
+                for _, inner in ipairs(option.controls or {}) do Add(inner) end
+            end
+        end
+        if entry.overview then AddGuide(entry.overview.sections, entry.overview.intro) end
+        if entry.about then
+            AddGuide(entry.about)
+            if #entry.controls > 0 then
+                local h = Label(page, T.FONT_SECTION, T.BLUE, width)
+                h:SetText("Settings")
+                Place(h, h:GetTextHeight(), 20)
+                local under = T.Rect(NewName(), page, T.VIOLET, DL_CONTROLS, 1)
+                under:SetDimensions(width, 2)
+                T.FadeRight(under, T.VIOLET)
+                Place(under, 2, 4)
+            end
+        end
+        for _, option in ipairs(entry.controls) do Add(option) end
+        page:SetHeight(height + 20)
+        return page
+    end
+
+    ---------------------------------------------------------------- the menu
+    local function Select(entry)
+        ClosePopup()
+        T.HideTip()
+        -- Pages you are not on wait in a hidden holder, so the scroll area fits the one you see.
+        if sw.current then
+            sw.current:SetParent(sw.holder)
+            sw.current:ClearAnchors()
+        end
+        local page = sw.pages[entry]
+        if not page then
+            page = BuildPage(entry)
+            sw.pages[entry] = page
+        end
+        sw.selected = entry
+        sw.current = page
+        page:SetParent(bodyChild)
+        page:ClearAnchors()
+        page:SetAnchor(TOPLEFT, bodyChild, TOPLEFT, 0, 0)
+        for _, refresh in ipairs(page.refresh) do refresh() end
+        for _, row in ipairs(sw.rows) do row.Refresh() end
+        ZO_Scroll_ResetToTop(body)
+        if T.saved then T.saved.furySettingsPage = entry.title end
+    end
+
+    local function MenuRow(entry, index)
+        local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
+        row:SetMouseEnabled(true)
+        local light = T.Rect(row:GetName() .. "Light", row, T.VIOLET, DL_BACKGROUND, 2)
+        light:SetAnchorFill(row)
+        -- The entry you are on also has a violet bar on its left, so it never rests on color alone.
+        local bar = T.Rect(row:GetName() .. "Bar", row, T.VIOLET, DL_CONTROLS, 3)
+        bar:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 3)
+        bar:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, 0, -3)
+        bar:SetWidth(3)
+        local label = Label(row, T.FONT_BODY, T.SUB, SW_MENU - 66)
+        label:SetAnchor(LEFT, row, LEFT, 12, 0)
+        label:SetMaxLineCount(2)
+        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        label:SetText(entry.title)
+        row:SetDimensions(SW_MENU - 12, zo_max(30, label:GetTextHeight() + 10))
+        local word = Label(row, T.FONT_SMALL, T.MUTED, 34)
+        word:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        word:SetAnchor(RIGHT, row, RIGHT, -8, 0)
+        local hover = false
+        function row.Refresh()
+            local chosen = sw.selected == entry
+            light:SetHidden(not (chosen or hover))
+            T.FadeRight(light, T.VIOLET, chosen and 0.36 or 0.18)
+            bar:SetHidden(not chosen)
+            Paint(label, (chosen or hover) and T.TEXT or T.SUB)
+            local on
+            if entry.state then on = entry.state() end
+            if on == nil then
+                word:SetText("")
+            else
+                word:SetText(on and "On" or "Off")
+                Paint(word, on and T.GOOD or T.MUTED)
+            end
+        end
+        row:SetHandler("OnMouseEnter", function() hover = true row.Refresh() end)
+        row:SetHandler("OnMouseExit", function() hover = false row.Refresh() end)
+        row:SetHandler("OnMouseUp", function(_, button, upInside)
+            if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
+                PlaySound(SOUNDS.DEFAULT_CLICK)
+                Select(entry)
+            end
+        end)
+        row.entry = entry
+        return row
+    end
+
+    -- Lays the menu out again, keeping only the entries the search finds.
+    local function Filter()
+        local words = zo_strlower(search and search:GetText() or "")
+        local previous, first
+        for _, row in ipairs(sw.rows) do
+            local show = words == "" or zo_plainstrfind(row.entry.words, words)
+            row:SetHidden(not show)
+            row:ClearAnchors()
+            if show then
+                if previous then
+                    row:SetAnchor(TOPLEFT, previous, BOTTOMLEFT, 0, 2)
+                else
+                    row:SetAnchor(TOPLEFT, menuChild, TOPLEFT, 0, 0)
+                end
+                previous = row
+                first = first or row
+            end
+        end
+        sw.empty:SetHidden(previous ~= nil)
+        -- The page you are on stays unless the search hides it; then the first one found opens.
+        if first and sw.selected and words ~= "" and not zo_plainstrfind(sw.selected.words, words) then
+            Select(first.entry)
+        end
+    end
+
+    ---------------------------------------------------------------- the window
+    local function Build()
+        win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+        win:SetDimensions(SW_W, SW_H)
+        win:SetDrawTier(DT_HIGH)
+        win:SetMouseEnabled(true)
+        win:SetMovable(true)
+        win:SetClampedToScreen(true)
+        win:SetHidden(true)
+        local pos = T.saved and T.saved.furySettingsPos
+        if pos then
+            win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, pos[1], pos[2])
+        else
+            win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+        end
+        win:SetHandler("OnMoveStop", function(self)
+            if T.saved then T.saved.furySettingsPos = { self:GetLeft(), self:GetTop() } end
+        end)
+        win:SetHandler("OnHide", function() ClosePopup() T.HideTip() end)
+
+        local bg = WINDOW_MANAGER:CreateControl(name .. "Bg", win, CT_BACKDROP)
+        bg:SetAnchorFill(win)
+        bg:SetEdgeTexture("", 1, 1, 2)
+        local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
+        title:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 14)
+        local close = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Close", win, "ZO_CloseButton")
+        close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
+        close:SetHandler("OnClicked", function() sw:Hide() end)
+        T.Window(win)
+        -- LIB 30 (Albert, as in the Guild Toolset): drag the top or bottom edge to make the
+        -- window taller. The pages are laid out for its width, so the width stays.
+        sw.resize = T.Resizable(win, {
+            minW = SW_W, minH = SW_H, sides = "height",
+            get = function() return T.saved and T.saved.furySettingsSize end,
+            save = function(w, h) if T.saved then T.saved.furySettingsSize = { w = w, h = h } end end,
+            moved = function() if T.saved then T.saved.furySettingsPos = { win:GetLeft(), win:GetTop() } end end,
+        })
+        sw.resize:Fit()
+        T.CloseTip(close)
+        T.SetTitle(win, opts.title or MENU_NAME, opts.version or "")
+        local start, gear
+        if opts.start then
+            start = T.StartButton(win, opts.start, "What each feature does, in plain words.")
+        end
+        if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or "Settings") end
+        -- The other Fury addons, one click each, in the title bar.
+        T.TitleIcons(win, gear or close, start)
+
+        -- Left: the search box and the menu.
+        local top = 46 + 14
+        local searchBack = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Search", win, "ZO_EditBackdrop")
+        searchBack:SetDimensions(SW_MENU, 30)
+        searchBack:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, top)
+        search = WINDOW_MANAGER:CreateControlFromVirtual(name .. "SearchEdit", searchBack, "ZO_DefaultEditForBackdrop")
+        T.SkinEdit(searchBack, search)
+        local hint = Label(searchBack, T.FONT_BODY, T.MUTED, SW_MENU - 20)
+        hint:SetText("Search settings")
+        hint:SetAnchor(LEFT, searchBack, LEFT, 10, 0)
+        hint:SetDrawLayer(DL_CONTROLS)
+        hint:SetDrawLevel(10)
+        search:SetHandler("OnTextChanged", function(self)
+            hint:SetHidden(self:GetText() ~= "")
+            Filter()
+        end)
+        search:SetHandler("OnEscape", function(self)
+            if self:GetText() ~= "" then self:SetText("") else self:LoseFocus() end
+        end)
+        T.Tip(searchBack, "Type a word to keep only the parts whose settings or tips hold it. Esc clears it.")
+
+        menu = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Menu", win, "ZO_ScrollContainer")
+        menu:SetAnchor(TOPLEFT, searchBack, BOTTOMLEFT, 0, 10)
+        menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD, -SW_PAD)
+        menu:SetWidth(SW_MENU)
+        menuChild = menu:GetNamedChild("ScrollChild")
+        for index, entry in ipairs(sw.entries) do sw.rows[index] = MenuRow(entry, index) end
+        sw.empty = Label(menuChild, T.FONT_BODY, T.MUTED, SW_MENU - 20)
+        sw.empty:SetText("Nothing found. Esc clears the search.")
+        sw.empty:SetAnchor(TOPLEFT, menuChild, TOPLEFT, 12, 6)
+
+        -- The line between the menu and the page.
+        local split = T.Rect(name .. "Split", win, T.EDGE, DL_BACKGROUND, 2)
+        split:SetAlpha(0.7)
+        split:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD + SW_MENU + SW_PAD / 2, top)
+        split:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD + SW_MENU + SW_PAD / 2, -SW_PAD)
+        split:SetWidth(1)
+
+        -- Right: the page of the entry you picked.
+        body = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Body", win, "ZO_ScrollContainer")
+        body:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD * 2 + SW_MENU, top)
+        body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD)
+        bodyChild = body:GetNamedChild("ScrollChild")
+        sw.holder = WINDOW_MANAGER:CreateControl(name .. "Holder", win, CT_CONTROL)
+        sw.holder:SetHidden(true)
+
+        SCENE_MANAGER:RegisterTopLevel(win, false)
+        Filter()
+        local wanted = T.saved and T.saved.furySettingsPage
+        local chosen = sw.entries[1]
+        for _, entry in ipairs(sw.entries) do
+            if entry.title == wanted then chosen = entry end
+        end
+        if chosen then Select(chosen) end
+    end
+
+    function sw:Show()
+        if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
+        SCENE_MANAGER:ShowTopLevel(win)
+        -- Settings may have changed on the game's settings page or by a key since last time.
+        if sw.current then for _, refresh in ipairs(sw.current.refresh) do refresh() end end
+        for _, row in ipairs(sw.rows) do row.Refresh() end
+    end
+
+    function sw:Hide()
+        if win then SCENE_MANAGER:HideTopLevel(win) end
+    end
+
+    function sw:Toggle()
+        if win and not win:IsHidden() then sw:Hide() else sw:Show() end
+    end
+
+    function sw:IsShown()
+        return win ~= nil and not win:IsHidden()
+    end
+
+    return sw
 end
 
 ------------------------------------------------------------------------------
@@ -575,6 +2159,7 @@ function T.CommandCenterPanel(win)
         button:SetDimensions(width, 28)
         button:SetText(text)
         button:SetHandler("OnClicked", onClick)
+        T.SkinButton(button)
         T.Tip(button, tip)
         Place(button, 28, gap)
         return button
@@ -582,16 +2167,17 @@ function T.CommandCenterPanel(win)
 
     Text(CC_NAME, T.FONT_HEADER, T.VIOLET, 0)
     Text("One small strip and one page for all your Fury addons: what needs you right now, in each of them. It isn't installed.",
-        "ZoFontGameSmall", T.SUB, 6)
-    Text("To get it, in Minion, search for", "ZoFontGameSmall", T.TEXT, 10)
-    Text(CC_NAME, "ZoFontGameBold", T.GOLD, 2)
+        "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.SUB, 6)
+    Text("To get it, in Minion, search for", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.TEXT, 10)
+    Text(CC_NAME, "$(ANTIQUE_FONT)|18|soft-shadow-thick", T.GOLD, 2)
     Button("Open its ESOUI page", "Opens the ESOUI page of " .. CC_NAME .. " in your web browser. The game asks first.",
         function() RequestOpenUnsafeURL(CC_URL) end, 10)
-    Text("Or copy the link: click the box, then Ctrl+C.", "ZoFontGameSmall", T.MUTED, 10)
+    Text("Or copy the link: click the box, then Ctrl+C.", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED, 10)
     local boxBg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "LinkBg", panel, "ZO_EditBackdrop")
     boxBg:SetDimensions(width, 28)
     Place(boxBg, 28, 4)
     local box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Link", boxBg, "ZO_DefaultEditForBackdrop")
+    T.SkinEdit(boxBg, box)
     box:SetText(CC_URL)
     box:SetHandler("OnFocusGained", function(self) self:SelectAll() end)
     box:SetHandler("OnMouseUp", function(self) self:SelectAll() end)

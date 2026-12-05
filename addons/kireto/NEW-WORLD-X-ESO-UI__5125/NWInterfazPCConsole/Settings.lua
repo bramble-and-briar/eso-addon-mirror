@@ -158,6 +158,19 @@ function ST.Init()
         slider(NWUI.T("o_conss"), "hud", "consumableSize", 30, 80, 1, Relayout),
         slider(NWUI.T("o_qss"), "hud", "quickslotSize", 30, 90, 1, Relayout),
 
+        { type = "header", name = NWUI.T("h_group") },
+        check(NWUI.T("o_group"), "group", "enabled", nil, true, NWUI.T("o_group_tip")),
+        {
+            type = "slider", name = NWUI.T("o_pergroup"), tooltip = NWUI.T("o_pergroup_tip"),
+            min = 2, max = 12, step = 2,
+            getFunc = function() return NWUI.sv.group.perGroup end,
+            setFunc = function(v)
+                NWUI.sv.group.perGroup = v
+                if NWUI.started and NWUI.Group and NWUI.Group.Layout then NWUI.Group.Layout() end
+            end,
+            default = 6,
+        },
+
         { type = "header", name = NWUI.T("h_inv") },
         check(NWUI.T("o_inv"), "inv", "enabled", nil, true),
         {

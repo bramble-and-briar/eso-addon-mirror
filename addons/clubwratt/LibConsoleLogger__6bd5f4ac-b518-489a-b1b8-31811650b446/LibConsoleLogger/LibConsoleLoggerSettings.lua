@@ -398,14 +398,28 @@ function Settings.Initialize()
 
     panel:AddSetting({
         type = LAS.ST_LABEL,
-        label = "How it works: Export opens \"<your URL>?d=<base64 data>\" in the game browser. Select this row for receiver instructions.",
-        tooltip = "To receive logs, run a small web server (or ask an AI to write one):\n\n"
+        label = "How it works: Export opens \"<your URL>?z=<packed data>\" (or \"?d=<base64 data>\") in the game browser. Select this row for receiver instructions.",
+        tooltip = "To receive logs, run the receiver that comes with the library (log_receiver.py), or a small web server of your own:\n\n"
             .. "1. Listen for HTTP GET requests on any path.\n"
-            .. "2. Read the \"d\" query parameter.\n"
+            .. "2. Read the \"z\" query parameter, or \"d\" when there is no \"z\".\n"
             .. "3. Decode it as URL-safe base64 (\"-\" and \"_\" instead of \"+\" and \"/\").\n"
-            .. "4. Append the decoded UTF-8 text to a file. One log line per newline.\n\n"
-            .. "Large logs arrive as several requests; the next chunk is sent after you close the in-game browser, so appending each request in order reproduces the log.\n\n"
+            .. "4. \"z\" is a raw DEFLATE stream: inflate it (Python: zlib.decompress(data, -15)). \"d\" is the text itself.\n"
+            .. "5. Append the UTF-8 text to a file. One log line per newline.\n\n"
+            .. "Large logs arrive as several requests; the next chunk is sent after you close the in-game browser, so appending each request in order reproduces the log. With \"z\" comes \"h\", which names the chunk: export.chunk.chunks, and \".a\" when it is sent again.\n\n"
+            .. "A receiver that reads only \"d\" works with \"Compress exports\" switched off.\n\n"
             .. "Set the Export URL to your computer's LAN address, e.g. 192.168.1.50:8080. Console and computer must be on the same network.",
+    })
+
+    panel:AddSetting({
+        type = LAS.ST_CHECKBOX,
+        label = "Compress exports",
+        tooltip = "Pack each chunk of an export before it is sent, so that a chunk carries several times the text and an export takes a quarter of the browser round trips or fewer. The receiver has to inflate what it gets (the \"z\" parameter; see the row above). Switch this off for a receiver that reads only the \"d\" parameter.",
+        getFunction = function()
+            return LibConsoleLogger:IsCompressing()
+        end,
+        setFunction = function(value)
+            LibConsoleLogger:SetCompress(value)
+        end,
     })
 
     panel:AddSetting({

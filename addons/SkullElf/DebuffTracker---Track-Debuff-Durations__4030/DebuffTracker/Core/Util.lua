@@ -76,10 +76,44 @@ function U.Trim(s)
     return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+-- a lookup set of the arguments: Set(a, b) = { [a] = true, [b] = true }. Built at load time from game constants, so a
+-- nil (a constant this game version doesn't have) is left out rather than stopping the addon from loading.
+function U.Set(...)
+    local s = {}
+    for i = 1, select("#", ...) do
+        local v = select(i, ...)
+        if v ~= nil then s[v] = true end
+    end
+    return s
+end
+
+-- 24500 -> "24.5k", 1250000 -> "1.25M" (the game's frames abbreviate the same way)
+function U.ShortNumber(v)
+    v = math.floor((v or 0) + 0.5)
+    if v >= 1000000 then return (string.format("%.2fM", v / 1000000):gsub("%.?0+M$", "M")) end
+    if v >= 10000 then return (string.format("%.1fk", v / 1000):gsub("%.0k$", "k")) end
+    if v >= 1000 then return (string.format("%.2fk", v / 1000):gsub("%.?0+k$", "k")) end
+    return tostring(v)
+end
+
+-- 4420463 -> "4 420 463" (sep: the separator between groups of three digits)
+function U.GroupNumber(v, sep)
+    local s = tostring(math.floor(math.abs(v or 0) + 0.5))
+    local out = s:reverse():gsub("(%d%d%d)", "%1" .. (sep or " ")):reverse()
+    if out:sub(1, #(sep or " ")) == (sep or " ") then out = out:sub(#(sep or " ") + 1) end
+    return ((v or 0) < 0 and "-" or "") .. out
+end
+
+-- a value the way the tracker's "Big numbers" says: "short" (4.42M), "full" (4420463), "grouped" (4 420 463);
+-- "auto": short on resources and group members (like the game's bars), every digit elsewhere (stats)
+function U.NumberText(v, fmt, autoShort)
+    if fmt == "grouped" then return U.GroupNumber(v, " ") end
+    if fmt == "short" or ((fmt == nil or fmt == "auto") and autoShort) then return U.ShortNumber(v) end
+    return tostring(math.floor((v or 0) + 0.5))
+end
+
 function U.Lower(s)
-    s = tostring(s or "")
-    if type(zo_strlower) == "function" then return zo_strlower(s) end
-    return s:lower()
+    return zo_strlower(tostring(s or ""))
 end
 
 function U.Clamp(v, lo, hi)
@@ -119,14 +153,15 @@ function U.JoinList(list, sep)
     return table.concat(parts, sep or ", ")
 end
 
+-- A player's or NPC's name as the game shows it: the grammar markup ("^Mx") gone, the letters as they are
+-- ("Witch of Markarth", not "Witch Of Markarth").
+function U.UnitName(name)
+    return zo_strformat("<<1>>", tostring(name or ""))
+end
+
 -- Clean an effect/unit name from the game (strips gender/grammar markup like "^M" / "^n").
 function U.CleanName(name)
-    name = tostring(name or "")
-    if type(zo_strformat) == "function" then
-        local ok, r = pcall(zo_strformat, "<<C:1>>", name)
-        if ok and r then return r end
-    end
-    return (name:gsub("%^%w+", ""))
+    return zo_strformat("<<C:1>>", tostring(name or ""))
 end
 
 ------------------------------------------------------------------------------
@@ -193,30 +228,31 @@ local TOKEN_FUNCS = {
     unit = function(s) return s.unitName or "" end,
     stacks = function(s) return (s.stacks and (s.stacks > 1 or s.allStacks)) and tostring(s.stacks) or "" end,
     source = function(s) return s.sourceName or "" end,
-    value = function(s) return s.value and tostring(math.floor(s.value + 0.5)) or "" end,
-    max = function(s) return s.max and tostring(math.floor(s.max + 0.5)) or "" end,
+    -- resources and group members read like the game's bars ("24.5k"); stats keep every digit ("17400")
+    value = function(s) return s.value and U.NumberText(s.value, U.numFmt, s.short) or "" end,
+    max = function(s) return s.max and U.NumberText(s.max, U.numFmt, s.short) or "" end,
     pct = function(s) return s.pct and string.format("%d%%", math.floor(s.pct + 0.5)) or "" end,
-    -- health bars (5.22.0): the damage shield and the trauma on the unit, empty when there's none
-    shield = function(s) return (s.shield or 0) > 0 and tostring(math.floor(s.shield + 0.5)) or "" end,
-    -- weaving (5.24.0): this skill's delay in ms, the fight's average in seconds ("0.15"), the light attack's letter
+    -- health bars: the damage shield and the trauma on the unit, empty when there's none
+    shield = function(s) return (s.shield or 0) > 0 and U.NumberText(s.shield, U.numFmt, true) or "" end,
+    -- weaving: this skill's delay in ms, the fight's average in seconds ("0.15"), the light attack's letter
     delay = function(s) return s.weaveDelay and tostring(math.floor(s.weaveDelay + 0.5)) or "" end,
     avgdelay = function(s) return s.weaveAvg and string.format("%.2f", s.weaveAvg / 1000) or "" end,
     weave = function(s) return s.weaveLetter or "" end,
-    trauma = function(s) return (s.trauma or 0) > 0 and tostring(math.floor(s.trauma + 0.5)) or "" end,
+    trauma = function(s) return (s.trauma or 0) > 0 and U.NumberText(s.trauma, U.numFmt, true) or "" end,
     id = function(s) return s.abilityId and tostring(s.abilityId) or "" end,
     calc = function(s) return s.calcText or "" end,
     info = function(s) return s.info and string.format(s.info < 100 and "%.1f" or "%d", s.info) or "" end,
     allies = function(s) return (s.allies and s.allies > 0) and tostring(s.allies) or "" end,
     -- an ally's account name (@name) -- BuffTheGroup lists the group by account
     account = function(s)
-        if not s.unitTag or type(GetUnitDisplayName) ~= "function" then return "" end
+        if not s.unitTag then return "" end
         local n = GetUnitDisplayName(s.unitTag)
         if n == nil or n == "" then return s.unitName or "" end
         return n
     end,
     -- the group finder role icon of an ally (tank / healer / damage), as inline text
     roleicon = function(s)
-        local role = s.unitTag and DT.Conditions and DT.Conditions.UnitRole(s) or ""
+        local role = s.unitTag and DT.Conditions.UnitRole(s) or ""
         local tex = U.ROLE_ICONS[role]
         return tex and ("|t20:20:" .. tex .. "|t") or ""
     end,
@@ -224,7 +260,7 @@ local TOKEN_FUNCS = {
     detail = function(s) return s.detail or "" end,
     -- resource ticks: "+amount" for a moment after a tick (Miat's pop-up), the fill to the next tick
     gain = function(s)
-        if s.gain and s.gainAt and U.Now() - s.gainAt < (DT.Ticks and DT.Ticks.GAIN_SHOWN or 1.5) then
+        if s.gain and s.gainAt and U.Now() - s.gainAt < DT.Ticks.GAIN_SHOWN then
             return "+" .. tostring(math.floor(s.gain + 0.5))
         end
         return ""
@@ -259,9 +295,20 @@ local function Token(token)
     local f = TOKEN_FUNCS[token]
     return f and f(state) or ("{" .. token .. "}")
 end
+-- "[ ... ]": a part shown only when every token in it has something to say -- "{value}[ + ({shield})]" reads "22k"
+-- without a shield and "22k + (75k)" with one. Brackets with no token in them are plain text.
+local function OptionalPart(inner)
+    if not inner:find("{%w+}") then return nil end
+    for token in inner:gmatch("{(%w+)}") do
+        local v = Token(token)
+        if v == nil or v == "" then return "" end
+    end
+    return inner
+end
+
 -- a template that is one token and nothing else ("{name}", the default): that token's text directly
 local single = {}
-function U.FormatTemplate(template, state, now, timeFmt)
+function U.FormatTemplate(template, state, now, timeFmt, numFmt)
     template = template or "{name}"
     local one = single[template]
     if one == nil then
@@ -269,13 +316,16 @@ function U.FormatTemplate(template, state, now, timeFmt)
         single[template] = one
     end
     fState, fNow, fFmt = state, now, timeFmt
+    U.numFmt = numFmt
     if one then
         local r = Token(one)
-        fState = nil
+        fState, U.numFmt = nil, nil
         return tostring(r)
     end
-    local r = template:gsub("{(%w+)}", Token)
-    fState = nil
+    local r = template
+    if r:find("[", 1, true) then r = r:gsub("%[([^%[%]]-)%]", OptionalPart) end
+    r = r:gsub("{(%w+)}", Token)
+    fState, U.numFmt = nil, nil
     return r
 end
 
@@ -286,7 +336,7 @@ end
 local idCounter = 0
 function U.NewId(prefix)
     idCounter = idCounter + 1
-    local stamp = type(GetTimeStamp) == "function" and GetTimeStamp() or 0
+    local stamp = GetTimeStamp() or 0
     return string.format("%s%x%x", prefix or "t", stamp, idCounter)
 end
 
@@ -300,12 +350,11 @@ local LOG_MAX = 3000
 U.debugLog = nil        -- set to the saved-variables list at start-up
 function U.Debug(fmt, ...)
     if DT.debug then
-        local ok, msg = pcall(string.format, fmt, ...)
-        msg = ok and msg or tostring(fmt)
+        local msg = string.format(fmt, ...)
         d("|c7FB2E5[DT debug]|r " .. msg)
         local log = U.debugLog
         if log then
-            local t = type(GetTimeString) == "function" and GetTimeString() or ""
+            local t = GetTimeString() or ""
             log[#log + 1] = string.format("%s %.2f %s", t, U.Now(), msg)
             -- trimmed in chunks: table.remove(log, 1) moved all 3000 lines for EVERY new line (a trial
             -- logs hundreds a second while debugging)

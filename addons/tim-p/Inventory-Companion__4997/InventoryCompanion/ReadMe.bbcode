@@ -1,33 +1,34 @@
-[SIZE="4"][B]Current version: 1.9.0[/B][/SIZE]
+[SIZE="4"][B]Current version: 1.10.0[/B][/SIZE]
 
 [SIZE="2"][B]Required dependency[/B][/SIZE]
 LibAddonMenu-2.0 version 43 or newer is required.
+
+[SIZE="2"][B]Optional integrations[/B][/SIZE]
+AutoCategory enables inventory category integration. FCO ItemSaver enables marker-based group rules. Neither is required.
 
 [SIZE="2"][B]AI Disclosure[/B][/SIZE]
 Parts of this add-on's codebase and structure were generated with AI assistance. The author (@Tim-P) is responsible for its code and maintenance. Please see the included release review document for the current assessment and test results.
 
 [SIZE="5"]Inventory Companion Features[/SIZE]
 
-This overview describes features implemented in the current addon.
+[SIZE="5"]Quick Transfers [COLOR="#ff8800"]New[/COLOR][/SIZE]
+Do you find yourself always transferring your "sell at guild store" items from bank to backpack and back again? Your deconstruction items? What about your potions and gear sets?
 
-[SIZE="5"]FCO Item Saver Integration [COLOR="#ff8800"]New[/COLOR][/SIZE]
-You can now use your FCO ItemSaver markers as filters in your Inventory Companion groups. When you enable FCO ItemSaver integration, you can add markers to Include and Exclude rules on all existing and new groups. Create a group for "Sell at guild store" and show those items in the Item Tracker, or at the top of your inventory if you use AutoCategory.
+Enable transfers for groups in Manage Groups, then choose Deposit or Withdraw at a bank or house chest to move matching items in one action.
 
-[LIST]
-[*]Combine markers with name patterns in Manage Groups. An included marker or matching pattern can include an item; an excluded marker or pattern takes precedence.
-[*]Integration is optional and starts off, with no groups created automatically. Suspend and Resume keep your groups and settings. Turn Off requires confirmation: it deletes FCO-dependent custom groups and resets affected built-in groups.
-[/LIST]
+The groups use your normal Include and Exclude rules, including optional FCO ItemSaver markers. New groups start Off.
 
 [SIZE="5"]Features at a glance[/SIZE]
 [LIST]
 [*][B]Take one or leave one:[/B] Right-click a stack to move one item—or all but one—between your backpack and supported storage.
+[*][B]Quick Transfers:[/B] Deposit or withdraw matching groups at a bank or house chest.
 [*][B]Chest-stack merging:[/B] Automatically top up matching house-chest stacks from your backpack.
 [*][B]Currency panel:[/B] See selected balances in a configurable grid and get alerts when they change.
 [*][B]Live Item Tracker:[/B] Keep important items on your HUD and get alerts when you find more.
 [*][B]Capacity bars:[/B] Watch backpack space, bank space and Transmute Crystals on movable bars.
-[*][B]Custom groups:[/B] Track matching items together with Include and Exclude name patterns and wildcards.
-[*][B]FCO ItemSaver integration:[/B] Use your markers in group Include and Exclude rules.
+[*][B]Custom groups:[/B] Track matching items together with Include and Exclude name patterns, wildcards and item-property filters.
 [*][B]AutoCategory integration:[/B] Reorder inventory categories and add your Inventory Companion groups to AutoCategory.
+[*][B]FCO ItemSaver integration:[/B] Use your markers in group Include and Exclude rules.
 [/LIST]
 
 [B]More Features:[/B]
@@ -35,7 +36,6 @@ You can now use your FCO ItemSaver markers as filters in your Inventory Companio
 [*][B]Panel layouts:[/B] Keep panels visible on supported screens, save positions per character and screen, and snap panels together when you drop them.
 [*][B]Built-in groups:[/B] Start with ready-made groups you can customize.
 [*][B]Profiles:[/B] Share settings account-wide or keep full character-specific setups, and copy profiles between them.
-[*][B]Crafted-item transfers:[/B] Bank or retrieve your character's supported crafted items with a keypress.
 [/LIST]
 
 [SIZE="5"]Space and currency panels[/SIZE]
@@ -67,6 +67,14 @@ Yes, I know AutoCategory already lets you choose what goes in each category and 
 
 AutoCategory still decides where items go and displays them. The integration is off by default, so if you like things as they are, there's nothing you need to do.
 
+[SIZE="4"]FCO Item Saver Integration[/SIZE]
+You can use your FCO ItemSaver markers as filters in your Inventory Companion groups. When you enable FCO ItemSaver integration, you can add markers to Include and Exclude rules on all existing and new groups. Create a group for "Sell at guild store" and show those items in the Item Tracker, or at the top of your inventory if you use AutoCategory.
+
+[LIST]
+[*]Combine markers with name patterns in Manage Groups. An included marker or matching pattern can include an item; an excluded marker or pattern takes precedence.
+[*]Integration is optional and starts off, with no groups created automatically. Suspend and Resume keep your groups and settings. Turn Off requires confirmation: it deletes FCO-dependent custom groups and resets affected built-in groups.
+[/LIST]
+
 [SIZE="5"]Profiles[/SIZE]
 [SIZE="4"]Account-wide and character-specific tracking lists[/SIZE]
 Want your crafter and your tank to track different things? They share a profile by default, but you can turn on [B]Use Character Settings[/B] to give either one a setup of their own. The first switch copies your account profile so you don't have to start from scratch. Come back to character settings later and that character's setup is still there, including tracked items and groups, panel preferences and positions, editor filters, and AutoCategory layouts.
@@ -76,11 +84,20 @@ To reuse a setup, pick a source under [B]Copy From[/B] in Main Settings and sele
 [SIZE="5"]Bank and chest helpers[/SIZE]
 Your tracker, currency panel, and resource bars can stay visible while you use the bank and other supported screens. If an ESO window gets in the way, the panels can move aside without losing their saved positions.
 
-[SIZE="4"]Crafted-item deposit and withdrawal[/SIZE]
-If, like me, you craft several days' worth of gear ahead with LazyWritCrafter, you know how repetitive it can be to move it between your backpack and bank by hand. You just want to jump into a trial, but the bank is full of other characters' crafted items. Deposit your tank's gear on top of those, and sorting it all out later can be a pain. Inventory Companion moves supported items between your backpack and bank with a single keypress. It only transfers items crafted by the current character, so your other characters' gear stays safe. The bank must be open, and you need to assign keys to the Deposit and Withdraw actions in the game's keybindings. Transfers are limited to the addon's built-in item list, which currently focuses on max-level crafting writ gear. (I should probably add all the other levels - I'll get to it sometime this year, or you could do it - its all in one file. If you want to - let me know - the repo's on github)
+[SIZE="4"]Group deposit and withdrawal[/SIZE]
+Enable transfers for a normal group in [B]Manage Groups[/B], then open a bank or house chest and choose [B]Quick Transfers...[/B] on the bottom keybind strip. Compact group rows have an icon and name beside two mirrored route buttons: [B]quantity, bag icon, right arrow, bank icon[/B] to Deposit (left), and [B]bag icon, left arrow, bank icon, quantity[/B] to Withdraw (right). The number belongs to the source. Tight buttons use soft charcoal backings and fixed blue bag/gold bank colours, independently of progress-bar preferences. A fixed header shows bright instructions with grey icons when idle, or progress during a transfer; the same blank line beneath either prevents list movement. Tooltips show [B]Deposit 23[/B] or [B]Withdraw 11[/B]. Both buttons in the active group stay full contrast while other groups dim and actions remain blocked. A small gap separates usable from empty/inactive groups. Progress and figures assume attempted moves succeed until the final scan updates them and reports any failures. Successful bulk transfers are silent, and group runs quiet routine item/group gain and bag/bank-space announcements; failure warnings remain. The group's existing Include and Exclude rules determine what moves; tracker visibility and notifications do not affect eligibility. Transfers start only when you click an action.
+
+Participation follows the selected account-wide or character profile and starts Off. The panel remembers whether it was open separately for bank and house-chest visits, per character. Its X dismisses the panel without canceling an active transfer. Guild banks, Craft Bag and Furniture Vault are not included.
+
+By default, the panel sits just left of the bank/chest, bottom-aligned, and other displaced IC panels make room for it. Drag it near another IC panel to snap or dock; hold Shift as you release to keep the exact drop. Your chosen position survives reload, separately for bank and house chests per character. Each group name has one representative Include-marker or item icon, with a generic fallback for empty groups and no icon-hover tooltip.
+
+[SIZE="4"]Crafted-item groups and existing hotkeys[/SIZE]
+To transfer crafted writ items, configure a normal group using the daily-writ and creator filters. The former built-in crafted-item list and its special helm exception have been removed; include any additional items in your own groups.
+
+Your existing Deposit and Withdraw crafted-item key assignments are retained, but [B]both keys now open or raise Quick Transfers[/B]. They do not immediately transfer items or close an already-open panel.
 
 [SIZE="4"]House-chest stack merging[/SIZE]
-If you have a lot of surveys or treasure maps in your bank and house chests, you may find yourself hunting for the chest with the Blacksmith's Survey for Auridon so you can add the copies from your backpack. Now you just need to open each chest in turn. Inventory Companion looks for matching stacks with room and moves matching items from your backpack onto them. You can turn this feature off in the settings.
+If you have a lot of surveys or treasure maps in your bank and house chests, you may find yourself hunting for the chest with the Blacksmith's Survey for Auridon so you can add the copies from your backpack. Now you just need to open each chest in turn. Inventory Companion looks for matching stacks with room and moves matching items from your backpack onto them. When there is work to do, the Quick Transfers panel opens automatically and shows attempted progress, without changing your remembered open preference. After a group transfer or automatic merge, its footer shows the final quantity and route, with failed or unconfirmed items listed separately, until the next transfer. The final check measures items leaving the source, not independent arrival at the destination. Routine item/group gain, bag/bank-space and per-item move announcements are quiet during the merge; warnings remain. You can turn this feature off in the settings.
 
 [SIZE="4"]Move one item or all but one[/SIZE]
 Ever want to take just one item from a stack in your bank, backpack, house chest, guild bank, Craft Bag, or Furniture Vault—or take all [I]except[/I] one? Use the right-click options to deposit or withdraw one item or all but one. Eligible backpack stacks also offer Stow 1, Stow N-1, or Stow the full stack into the Craft Bag, avoiding ESO's standard Stow quantity-entry prompt. For Craft Bag and Furniture Vault stacks over 201, choose Withdraw 200 for one stack or N-1 across multiple stacks; the selected amount moves to your backpack and the remainder stays in storage. Guild-bank partial deposits require deposit access, a free backpack slot and a free guild-bank slot. Partial withdrawals temporarily take the whole stack and return the remainder; they require both deposit and withdrawal access, at least two free backpack slots and a free guild-bank slot. The account-wide [B]Enable Partial Guild Bank Withdrawals[/B] setting controls withdrawals and is on by default.

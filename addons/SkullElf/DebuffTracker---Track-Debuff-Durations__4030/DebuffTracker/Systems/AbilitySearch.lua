@@ -37,9 +37,9 @@ local function Step()
         AS.progress = 1
         -- entries matched by name can now get their icon from the index (see AS.IconForName)
         AS.iconCache = {}
-        if DT.Triggers and DT.Triggers.ClearCache then DT.Triggers.ClearCache() end
-        if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
-        if DT.UI and DT.UI.IsShowing and DT.UI.IsShowing() and DT.UI.Refresh then DT.UI.Refresh() end
+        DT.Triggers.ClearCache()
+        DT.Engine.RequestUpdate()
+        if DT.UI.IsShowing() then DT.UI.Refresh() end
     end
     Notify()
 end
@@ -51,8 +51,8 @@ function AS.Build()
     EVENT_MANAGER:RegisterForUpdate("DebuffTracker5_AbilityIndex", 0, Step)
 end
 
--- The icon of an effect a tracker matches by NAME (Yarden: the ability search already finds the IDs of a
--- name -- use them instead of a placeholder icon). Every ability with exactly that name is looked at and
+-- The icon of an effect a tracker matches by NAME (the ability search already finds the IDs of a name: they
+-- give a real icon instead of a placeholder). Every ability with exactly that name is looked at and
 -- the icon most of them share is used (a Major buff exists under dozens of IDs, a few with their source
 -- skill's icon). Starts building the index the first time it's needed (spread over frames, about 2 s);
 -- until it's ready this returns nil. The result is remembered (Effects' learned icons, saved variables),
@@ -79,7 +79,7 @@ function AS.IconForName(lname)
         end
     end
     AS.iconCache[lname] = best or false
-    if best and DT.Effects.LearnIcon then DT.Effects.LearnIcon(lname, best) end
+    if best then DT.Effects.LearnIcon(lname, best) end
     return best
 end
 

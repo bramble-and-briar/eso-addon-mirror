@@ -189,9 +189,7 @@ function DS:RefreshHud()
             GetCurrentZoneDisplayName(run)),
         FormatString(
             SI_DUNGEON_SCORES_HUD_EVENT,
-            self:GetRunningEventScore(),
-            tonumber(run.xpKills) or 0,
-            tonumber(run.noXpDeaths) or 0),
+            ZO_CommaDelimitNumber(self:GetRunningEventScore())),
         bossRow,
     }
     if not hmSupported and type(Scoring.GetCurrentSpeedBonusTarget) == "function" then

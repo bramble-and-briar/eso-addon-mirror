@@ -1,5 +1,6 @@
-2026.11.28
-- Enhanced guild spam filter to now also reduce the guild name to "Guild: SPAM" for those that manipulate the guild name into a langthy spammy text while still clickable.
-- Corrected or updated several settings panel feature descriptions to reflect the current reality of what they are doing now =p
+2026.12.05
+- LOCAL CERTIFIED - Localized every single remaining control and function that could be other than saved vars, keybinds and slash commands.
+- Added the ability to left click link for popup details while editing the junk memory list & link to chat should it be useful.
+- Increased the precision of dps meter to approx 99.9%
 ** POSSIBLE FUTURE OPTIONS **
-- none
+- junkmemory and settings panel need localization still.

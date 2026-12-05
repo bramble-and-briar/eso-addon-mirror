@@ -14,6 +14,7 @@ local SessionUtils = ErrorCatcher.SessionUtils
 local TrailUtils = ErrorCatcher.TrailUtils
 local MemoryUtils = ErrorCatcher.MemoryUtils
 local ScanUtils = ErrorCatcher.ScanUtils
+local WhoUtils = ErrorCatcher.WhoUtils
 
 local EVENT_NAMESPACE = ErrorCatcher.name .. "_Session"
 -- The saved variables asked to be written first: the record, and the log itself.
@@ -31,6 +32,9 @@ local MAX_SAVE_ERROR_LINES = 10
 -- Lines for the game's add-on installer per UI load; past it its changes go to the trail only.
 local MAX_INSTALL_LINES = 8
 local MAX_LINE_CHARS = 220
+-- Forced UI reloads worded ahead of an export, the newest first; and how long before they are worded again.
+local MAX_FORCED_LINES = 3
+local FORCED_AGAIN_SECONDS = 300
 -- Add-ons named for their saved variables on disk.
 local MAX_DISK_NAMES = 8
 local MIN_DISK_MB = 0.05
@@ -211,13 +215,90 @@ function SessionActions.DescribeCrashes()
     return lines
 end
 
+---Put a UI reload nobody asked for on the list the saved variables keep: on the screen it is the game
+---switching every add-on off, and the log's couple of hundred lines lose its record within a few logins.
+---@param sv ErrorCatcherSavedVars
+---@param record ErrorCatcherSessionRecord
+local function NoteForced(sv, record)
+    if type(sv.forced) ~= "table" then
+        sv.forced = {}
+    end
+    sv.forcedCount = math.max(type(sv.forcedCount) == "number" and sv.forcedCount or 0, #sv.forced) + 1
+    sv.forced[#sv.forced + 1] = ErrorCatcher.WhoActions.ForcedEntry(record, sv.forcedCount)
+    while #sv.forced > WhoUtils.MAX_FORCED do
+        table.remove(sv.forced, 1)
+    end
+    Log.Line("forced UI reload #%d on record: the last %d are kept and go out with every export (/ec forced lists them)",
+        sv.forcedCount, #sv.forced)
+end
+
+---The forced UI reloads on record as lines, the newest first.
+---@param max number|nil
+---@return string[]
+function SessionActions.DescribeForced(max)
+    local sv = ErrorCatcher.state.savedVars
+    local forced = type(sv.forced) == "table" and sv.forced or {}
+    local lines = {}
+    for index = #forced, math.max(1, #forced - (max or #forced) + 1), -1 do
+        lines[#lines + 1] = WhoUtils.ForcedLine(forced[index], GameUtils.WallClock)
+    end
+    return lines
+end
+
+---Word the forced UI reloads on record into the log, unless that was done minutes ago: run ahead of an
+---export, so that it carries them whatever the log has let go of since.
+function SessionActions.WriteForced()
+    local session = ErrorCatcher.state.session
+    local clock = GameUtils.GameClock()
+    if session.forcedWrittenAt and clock - session.forcedWrittenAt < FORCED_AGAIN_SECONDS then
+        return
+    end
+    local lines = SessionActions.DescribeForced(MAX_FORCED_LINES)
+    -- With them what the files of each add-on took on this UI load: its line at load is the sum alone when
+    -- the shares read as on the UI load before.
+    for _, line in ipairs(#lines > 0 and ErrorCatcher.WhoActions.DescribeFiles() or {}) do
+        lines[#lines + 1] = line
+    end
+    if #lines > 0 then
+        session.forcedWrittenAt = clock
+        for _, line in ipairs(lines) do
+            Log.Line("%s", line)
+        end
+    end
+end
+
+---Have every export of the library begin by wording the forced UI reloads on record. On entering the world,
+---when the library has loaded.
+function SessionActions.HookExport()
+    local session = ErrorCatcher.state.session
+    local library = rawget(_G, "LibConsoleLogger")
+    if session.exportHooked or type(library) ~= "table" or type(library.Export) ~= "function" then
+        return
+    end
+    session.exportHooked = true
+    local original = library.Export
+    local function Export(...)
+        pcall(SessionActions.WriteForced)
+        return original(...)
+    end
+    library.Export = Export
+    if library.E == original then
+        library.E = Export
+    end
+end
+
 ---At this add-on's own load event, once its saved variables are attached: word the record the UI load before
 ---left, then begin this one's.
 function SessionActions.Start()
     local state = ErrorCatcher.state
     local sv = state.savedVars
     local now = { wall = GameUtils.WallNow(), gameClock = GameUtils.GameClock() }
-    local lines, crashed = SessionUtils.Previous(sv.session, now, GameUtils.WallClock)
+    -- The record's work by add-on is worded with its events named, which reads the game: in a pcall of its own.
+    local ok, who = pcall(function()
+        return ErrorCatcher.WhoActions.RecordLine(sv.session)
+    end)
+    local lines, crashed = SessionUtils.Previous(sv.session, now, GameUtils.WallClock,
+        { brief = not Log.DetailOn(), who = ok and type(who) == "string" and who or nil })
     for _, line in ipairs(lines) do
         Log.Line("%s", line)
     end
@@ -225,6 +306,9 @@ function SessionActions.Start()
     state.session.arrival = SessionUtils.Arrival(sv.session, now)
     if crashed then
         NoteCrash(sv, sv.session, now)
+    end
+    if state.session.arrival.forced then
+        GameUtils.Guard("Session.NoteForced", NoteForced)(sv, sv.session)
     end
     local number = (type(sv.loadCount) == "number" and sv.loadCount or 0) + 1
     sv.loadCount = number
@@ -467,7 +551,8 @@ function SessionActions.ReadAddOns()
     if not manager then
         return
     end
-    local totals = DiskTotals(manager)
+    -- Detail: the room the saved variables take changes little from one UI load to the next.
+    local totals = Log.DetailOn() and DiskTotals(manager) or nil
     if totals then
         Log.Line("%s", totals)
         local uses = {}

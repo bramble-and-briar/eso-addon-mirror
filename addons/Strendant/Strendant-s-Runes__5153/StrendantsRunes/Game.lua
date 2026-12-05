@@ -6,17 +6,16 @@ local I = R.I
 local Clamp, Lower, st, RT, EachRune = I.Clamp, I.Lower, I.st, I.RT, I.EachRune
 local atan2 = I.atan2
 local BARS = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
-local PT_STAM = POWERTYPE_STAMINA or COMBAT_MECHANIC_FLAGS_STAMINA
-local PT_MAG = POWERTYPE_MAGICKA or COMBAT_MECHANIC_FLAGS_MAGICKA
-local PT_HP = POWERTYPE_HEALTH or COMBAT_MECHANIC_FLAGS_HEALTH
-local PT_ULT = POWERTYPE_ULTIMATE or COMBAT_MECHANIC_FLAGS_ULTIMATE
+local PT_STAM = COMBAT_MECHANIC_FLAGS_STAMINA
+local PT_MAG = COMBAT_MECHANIC_FLAGS_MAGICKA
+local PT_HP = COMBAT_MECHANIC_FLAGS_HEALTH
+local PT_ULT = COMBAT_MECHANIC_FLAGS_ULTIMATE
 
 ---------------------------------------------------------------------------
 -- Reading the game
 ---------------------------------------------------------------------------
 
 local function Frac(pt)
-    if not pt then return 1, 0 end
     local cur, max, eff = GetUnitPower("player", pt)
     local m = (eff and eff > 0) and eff or max
     if not m or m <= 0 then return 1, cur or 0 end
@@ -25,26 +24,21 @@ end
 
 -- ultimate: ready?, and how far it has charged (0..1). src: "active" (the bar you are on), "front",
 -- "back" or "companion" (the companion's own ultimate and its bar)
-local ULT_SLOT = (ACTION_BAR_ULTIMATE_SLOT_INDEX or 7) + 1
+local ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 local FoodCount
+-- (cat nil = the bar you are on)
 local function UltCost(cat)
-    local ok, cost
-    if cat then ok, cost = pcall(GetSlotAbilityCost, ULT_SLOT, PT_ULT, cat) end
-    if not (ok and type(cost) == "number" and cost > 0) and not cat then ok, cost = pcall(GetSlotAbilityCost, ULT_SLOT) end
-    if not (ok and type(cost) == "number" and cost > 0) and not cat and GetActiveHotbarCategory then
-        ok, cost = pcall(GetSlotAbilityCost, ULT_SLOT, PT_ULT, GetActiveHotbarCategory())
-    end
-    return (ok and type(cost) == "number" and cost > 0) and cost or nil
+    local cost = GetSlotAbilityCost(ULT_SLOT, PT_ULT, cat)
+    return cost > 0 and cost or nil
 end
 local function UltInfo(src)
     local unit, cat = "player", nil
     if src == "front" then cat = HOTBAR_CATEGORY_PRIMARY
     elseif src == "back" then cat = HOTBAR_CATEGORY_BACKUP
     elseif src == "companion" then
-        if not (DoesUnitExist and DoesUnitExist("companion")) or not HOTBAR_CATEGORY_COMPANION then return false, nil end
+        if not DoesUnitExist("companion") then return false, nil end
         unit, cat = "companion", HOTBAR_CATEGORY_COMPANION
     end
-    if not PT_ULT then return false, nil end
     local cur = GetUnitPower(unit, PT_ULT) or 0
     local cost = UltCost(cat)
     if not cost then return false, nil end
@@ -52,23 +46,17 @@ local function UltInfo(src)
 end
 
 -- the item in the quickslot: ready?, cooldown progress (0..1, nil = ready), count, icon
+local QS = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
 local function QuickslotInfo()
-    local ok, ready, prog, count, icon = pcall(function()
-        local slot = GetCurrentQuickslot()
-        if not slot then return false end
-        local cat = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
-        local slotType = GetSlotType(slot, cat)
-        if not slotType or slotType == ACTION_TYPE_NOTHING then return false end
-        local n = GetSlotItemCount and GetSlotItemCount(slot, cat)
-        local tex = GetSlotTexture and GetSlotTexture(slot, cat)
-        if n and n <= 0 then return false, nil, 0, tex end
-        local remain, duration, global = GetSlotCooldownInfo(slot, cat)
-        if (not remain) or remain <= 0 or global == true then return true, nil, n, tex end
-        local p = (duration and duration > 0) and Clamp(1 - remain / duration, 0, 1) or 0
-        return false, p, n, tex
-    end)
-    if not ok then return false end
-    return ready or false, prog, count, icon
+    local slot = GetCurrentQuickslot()
+    if GetSlotType(slot, QS) == ACTION_TYPE_NOTHING then return false end
+    local n = GetSlotItemCount(slot, QS)
+    local tex = GetSlotTexture(slot, QS)
+    if n and n <= 0 then return false, nil, 0, tex end
+    local remain, duration, global = GetSlotCooldownInfo(slot, QS)
+    if remain <= 0 or global then return true, nil, n, tex end
+    local p = duration > 0 and Clamp(1 - remain / duration, 0, 1) or 0
+    return false, p, n, tex
 end
 
 -- the last food you ate (remembered per character): a food or drink stack in the backpack that
@@ -76,11 +64,10 @@ end
 local foodSlots, pendingFood, prevFood = {}, nil, false
 local foodCount, foodCountDirty = nil, true
 local function IsFoodItem(bag, slot)
-    local ty = GetItemType and GetItemType(bag, slot)
-    return ty ~= nil and (ty == ITEMTYPE_FOOD or ty == ITEMTYPE_DRINK)
+    local ty = GetItemType(bag, slot)
+    return ty == ITEMTYPE_FOOD or ty == ITEMTYPE_DRINK
 end
 local function ScanFood()
-    if not (GetBagSize and BAG_BACKPACK) then return end
     for k in pairs(foodSlots) do foodSlots[k] = nil end
     for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
         if IsFoodItem(BAG_BACKPACK, slot) then foodSlots[slot] = GetItemLink(BAG_BACKPACK, slot) end
@@ -88,16 +75,19 @@ local function ScanFood()
     foodCountDirty = true
 end
 R.ScanFood = ScanFood
+-- (registered for the backpack only, default updates only: see I.UpdateEvents)
 local function OnBagSlot(_, bag, slot, _, _, _, change)
-    if bag ~= BAG_BACKPACK then return end
     local before = foodSlots[slot]
     if before and change and change < 0 then
         pendingFood = { link = before, at = GetGameTimeMilliseconds() }
+        I.Wake()                -- the poll watches for the food buff for a few seconds
     end
     foodSlots[slot] = IsFoodItem(bag, slot) and GetItemLink(bag, slot) or nil
     foodCountDirty = true
 end
 R.OnBagSlot = OnBagSlot
+-- something the poll must keep watching even while nothing is drawn
+function I.PollBusy() return pendingFood ~= nil or I.catch.untilT > 0 end
 local function FoodPoll(now)
     if st.food and pendingFood and now - pendingFood.at < 4000 and R.P then
         R.P.lastFood = pendingFood.link
@@ -113,22 +103,17 @@ FoodCount = function()
         foodCountDirty = false
         local link = R.P and R.P.lastFood
         foodCount = nil
-        if link and link ~= "" and GetItemLinkStacks then
-            local bag = GetItemLinkStacks(link)
-            foodCount = bag or 0
-        end
+        if link and link ~= "" then foodCount = GetItemLinkStacks(link) end
     end
     return foodCount
 end
 R.FoodCount = function() return FoodCount() end
 
 -- werewolf form (Update 50): Fury fills to Rampage; the ultimate pays the form's upkeep
-local PT_WW = POWERTYPE_WEREWOLF or COMBAT_MECHANIC_FLAGS_WEREWOLF
-local PT_MOUNT = POWERTYPE_MOUNT_STAMINA or COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA
+local PT_WW = COMBAT_MECHANIC_FLAGS_WEREWOLF
+local PT_MOUNT = COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA
 local function WerewolfInfo()
-    -- (3.19.1: the game's call is IsPlayerInWerewolfForm; IsWerewolf does not exist, so the
-    -- werewolf runes never came on)
-    if not (IsPlayerInWerewolfForm and IsPlayerInWerewolfForm()) or not PT_WW then return false end
+    if not IsPlayerInWerewolfForm() then return false end
     local cur, max, eff = GetUnitPower("player", PT_WW)
     local m = (eff and eff > 0) and eff or ((max and max > 0) and max or 1000)
     local uf, ucur = Frac(PT_ULT)
@@ -148,8 +133,8 @@ end
 
 -- the player's Major / Minor effects and status effects, read with the buffs (reused tables)
 st.effects = { n = 0 }
-local function NoteEffect(name, startT, endT, icon)
-    local p = R.ParseEffect(name)
+local function NoteEffect(id, name, startT, endT, icon)
+    local p = R.ParseEffect(id, name)
     if not p then return end
     local es = R.EffectSettings()
     if not endT or endT <= 0 or endT <= startT then
@@ -182,7 +167,7 @@ local function ReadBuffs(unit, out, isPlayer)
         if isPlayer then
             ends[#ends + 1] = endT or 0
             if not food and IsFood(lname, icon, startT, endT) then food = true end
-            NoteEffect(name, startT, endT, icon)
+            NoteEffect(id, name, startT, endT, icon)
         end
     end
     if isPlayer then st.food = food end
@@ -243,7 +228,7 @@ local function FillEffectRings()
                 local e = st.effects[i]
                 local p = e.p
                 if p.kind == kind and (es.show[p.key] or pinned[p.key])
-                    and not (kind == "debuff" and p.tier == 1 and suppress and suppress[p.base]) then
+                    and not (kind == "debuff" and p.tier == 1 and suppress and suppress[p.fam.key]) then
                     Add(p, e.startT, e.endT)
                 end
             end
@@ -366,8 +351,8 @@ local function FindSlot(id)
         slotMap = {}
         for _, cat in ipairs(BARS) do
             for slot = 3, 8 do
-                local ok, bound = pcall(GetSlotBoundId, slot, cat)
-                if ok and bound and bound > 0 and not slotMap[bound] then slotMap[bound] = { slot, cat } end
+                local bound = GetSlotBoundId(slot, cat)
+                if bound > 0 and not slotMap[bound] then slotMap[bound] = { slot, cat } end
             end
         end
     end
@@ -379,9 +364,9 @@ end
 local function OnCooldown(id)
     local slot, cat = FindSlot(id)
     if not slot then return false, nil end
-    local ok, remain, duration, global = pcall(GetSlotCooldownInfo, slot, cat)
-    if not (ok and type(remain) == "number" and remain > 0 and not global) then return false, nil end
-    if type(duration) == "number" and duration > 0 then return true, Clamp(1 - remain / duration, 0, 1) end
+    local remain, duration, global = GetSlotCooldownInfo(slot, cat)
+    if remain <= 0 or global then return false, nil end
+    if duration > 0 then return true, Clamp(1 - remain / duration, 0, 1) end
     return true, nil
 end
 
@@ -414,15 +399,13 @@ R.CcStart, R.CcEnd = CcStart, CcEnd
 -- DoT running?, and how far it has run from application to expiry (0..1)
 local function DotActive(rune, t)
     local id = rune.abilityId
-    if id and GetActionSlotEffectTimeRemaining then
-        local slot, cat = FindSlot(id)
-        if slot then
-            local ok, rem = pcall(GetActionSlotEffectTimeRemaining, slot, cat)
-            if ok and type(rem) == "number" and rem > 0 then
-                local okD, dur = pcall(GetActionSlotEffectDuration or function() return nil end, slot, cat)
-                if okD and type(dur) == "number" and dur > 0 then return true, Clamp(1 - rem / dur, 0, 1) end
-                return true, nil
-            end
+    local slot, cat = FindSlot(id)
+    if slot then
+        local rem = GetActionSlotEffectTimeRemaining(slot, cat)
+        if rem > 0 then
+            local dur = GetActionSlotEffectDuration(slot, cat)
+            if dur > 0 then return true, Clamp(1 - rem / dur, 0, 1) end
+            return true, nil
         end
     end
     local now = GetFrameTimeSeconds()
@@ -450,8 +433,7 @@ local function TargetHeading(dx, dy)
     return atan2(-dx, -dy)
 end
 local function LearnMapHeading()
-    local ok, x, y, h = pcall(GetMapPlayerPosition, "player")
-    if not ok or not x or not h then return end
+    local x, y, h = GetMapPlayerPosition("player")
     if mapCal.x then
         local dx, dy = x - mapCal.x, y - mapCal.y
         if dx * dx + dy * dy > 1e-10 then
@@ -468,41 +450,20 @@ end
 ---------------------------------------------------------------------------
 local stormweaver = false
 function I.CheckGear()
-    if not GetItemLinkSetInfo then return end
-    local ok, _, _, _, n = pcall(GetItemLinkSetInfo, R.STORMWEAVER_LINK, true)
-    stormweaver = ok and type(n) == "number" and n > 0
+    local _, _, _, n = GetItemLinkSetInfo(R.STORMWEAVER_LINK, true)
+    stormweaver = n > 0
 end
--- Tri Focus: destruction staff passive (weapon skills 2, line 5). Index 8 like Am I Blocking;
--- on an English client the name is checked and searched for if the index ever moves.
-local triIdx
-local function TriFocusIndex()
-    if triIdx then return triIdx end
-    triIdx = 8
-    if GetSkillAbilityInfo and GetNumSkillAbilities then
-        local okN, nAb = pcall(GetNumSkillAbilities, 2, 5)
-        local ok8, name8 = pcall(GetSkillAbilityInfo, 2, 5, 8)
-        if ok8 and type(name8) == "string" and not Lower(name8):find("tri focus", 1, true) then
-            for i = 1, (okN and nAb or 0) do
-                local okI, name = pcall(GetSkillAbilityInfo, 2, 5, i)
-                if okI and type(name) == "string" and Lower(name):find("tri focus", 1, true) then triIdx = i break end
-            end
-        end
-    end
-    return triIdx
-end
+-- Tri Focus: the destruction staff passive (weapon skills, line 5, index 8; as Am I Blocking)
+local DESTRO_LINE, TRI_FOCUS = 5, 8
 local blockAt = -1e9
 local function BlockRes(now)
     if now - blockAt < 500 then return end
     blockAt = now
     local mag = stormweaver
-    if not mag and GetItemWeaponType and WEAPONTYPE_FROST_STAFF then
-        local okP, pair = pcall(GetHeldWeaponPair)
-        local slot = (okP and ACTIVE_WEAPON_PAIR_BACKUP and pair == ACTIVE_WEAPON_PAIR_BACKUP) and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
-        local okW, wt = pcall(GetItemWeaponType, BAG_WORN, slot)
-        if okW and wt == WEAPONTYPE_FROST_STAFF and IsSkillAbilityPurchased then
-            local okS, has = pcall(IsSkillAbilityPurchased, 2, 5, TriFocusIndex())
-            mag = (okS and has) and true or false
-        end
+    if not mag then
+        local slot = GetHeldWeaponPair() == ACTIVE_WEAPON_PAIR_BACKUP and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
+        mag = GetItemWeaponType(BAG_WORN, slot) == WEAPONTYPE_FROST_STAFF
+            and IsSkillAbilityPurchased(SKILL_TYPE_WEAPON, DESTRO_LINE, TRI_FOCUS)
     end
     st.blockRes = mag and "magicka" or "stamina"
 end
@@ -517,9 +478,9 @@ local function Caught(kind, id, name)
     local key = kind .. ":" .. tostring(id)
     if catch.seen[key] then return end
     catch.seen[key] = true
-    local icon = (GetAbilityIcon and GetAbilityIcon(id)) or ""
-    if not name or name == "" then name = (GetAbilityName and GetAbilityName(id)) or "?" end
-    if zo_strformat then name = zo_strformat("<<1>>", name) end
+    local icon = GetAbilityIcon(id)
+    if not name or name == "" then name = GetAbilityName(id) end
+    name = zo_strformat("<<1>>", name)
     table.insert(catch.list, 1, { kind = kind, id = id, name = name, icon = icon })
     if #catch.list > 12 then catch.list[13] = nil end
     I.Say(string.format("Caught %s: %s (%d)", kind == "buff" and "a buff" or "a hit", tostring(name), id))
@@ -531,12 +492,14 @@ function R.StartCatch()
     catch.start, catch.seen = {}, {}
     for i = #catch.list, 1, -1 do catch.list[i] = nil end
     for i = 2, #st.buffs, 2 do catch.start[st.buffs[i]] = true end
+    I.UpdateEvents()
     I.Say(string.format("Catching procs for %d s: fight a target dummy and let your sets proc.", R.CATCH_SECS))
 end
 -- stop early (the button turns into "Stop catching"); what was caught stays in the list
 function R.StopCatch()
     if catch.untilT <= 0 then return end
     catch.untilT = 0
+    I.UpdateEvents()
     I.Say(string.format("Catch stopped: %d found. Click one in the proc rune's setup.", #catch.list))
     if R.setupOpen and R.RefreshSetup then R.RefreshSetup() end
 end
@@ -546,6 +509,7 @@ local function CatchPoll(now)
     if catch.untilT <= 0 then return end
     if now >= catch.untilT then
         catch.untilT = 0
+        I.UpdateEvents()
         I.Say(string.format("Catch finished: %d found. Click one in the proc rune's setup.", #catch.list))
         if R.setupOpen and R.RefreshSetup then R.RefreshSetup() end
         return
@@ -560,7 +524,7 @@ local function Poll()
     if not R.P then return end
     local now = GetGameTimeMilliseconds()
     LearnMapHeading()
-    if I.GatherCompass then I.GatherCompass() end
+    I.GatherCompass()
     st.power.stamina = Frac(PT_STAM)
     st.power.magicka = Frac(PT_MAG)
     st.power.health = Frac(PT_HP)
@@ -571,8 +535,8 @@ local function Poll()
     st.ult, st.ultProg = st.ults.active.ready, st.ults.active.prog
     st.potion, st.potionProg, st.qsCount, st.qsIcon = QuickslotInfo()
     st.ww, st.fury, st.wwUlt, st.wwUltFrac = WerewolfInfo()
-    st.mounted = (IsMounted and IsMounted()) or false
-    if st.mounted and PT_MOUNT then st.power.mount = Frac(PT_MOUNT) end
+    st.mounted = IsMounted()
+    if st.mounted then st.power.mount = Frac(PT_MOUNT) end
     ReadBuffs("player", st.buffs, true)
     CatchPoll(now)
     local cache = I.Cache()
@@ -699,7 +663,7 @@ local function Poll()
     end)
     st.alertLit = anyAlert
 
-    local stealth = GetUnitStealthState and GetUnitStealthState("player")
+    local stealth = GetUnitStealthState("player")
     local sneaking = stealth ~= nil and stealth ~= STEALTH_STATE_NONE
     -- mounted: everything stays (the stamina runes show the mount's stamina), unless asked to hide
     st.hidden = sneaking or (R.P and R.P.hideMounted and st.mounted) or false

@@ -5,7 +5,10 @@ local Brag = {}
 CT.Brag = Brag
 
 local COLS, ROWS = 4, 4
-local TILE_W, TILE_H, GAP = 219, 104, 12
+-- 1.9.20: tiles 8 px taller, so the note line has the whole width and the percent sits on
+-- the bar line (Prose Antique is wider; notes like "7 crafts at 50 + every trait" were cut).
+local TILE_W, TILE_H, GAP = 219, 112, 12
+local PCT_W = 52
 
 local T = CT.Theme                    -- Fury Night colors and fonts (UI/Theme.lua)
 local VIOLET = T.RGB.VIOLET           -- the numbers and bars
@@ -35,36 +38,36 @@ function Brag:Build(classCount)
         edge:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.85)
         edge:SetDimensions(TILE_W, 2)
         edge:SetAnchor(TOPLEFT, tile, TOPLEFT, 0, 0)
-        local value = Label(base .. "Value", tile, "ZoFontWinH1", VIOLET)
+        local value = Label(base .. "Value", tile, "$(ANTIQUE_FONT)|30|soft-shadow-thick", VIOLET)
         value:SetDimensions(TILE_W - 12, 44)
         value:SetAnchor(TOP, tile, TOP, 0, 6)
-        local label = Label(base .. "Label", tile, "ZoFontGameBold", TEXT)
+        local label = Label(base .. "Label", tile, "$(ANTIQUE_FONT)|18|soft-shadow-thick", TEXT)
         label:SetDimensions(TILE_W - 12, 22)
         label:SetAnchor(TOP, value, BOTTOM, 0, 2)
-        local note = Label(base .. "Note", tile, "ZoFontGameSmall", DIM)
+        local note = Label(base .. "Note", tile, "$(ANTIQUE_FONT)|16|soft-shadow-thin", DIM)
         note:SetDimensions(TILE_W - 12, 18)
         note:SetAnchor(TOP, label, BOTTOM, 0, 0)
-        local pct = Label(base .. "Pct", tile, "ZoFontGameBold", VIOLET)
+        local pct = Label(base .. "Pct", tile, "$(ANTIQUE_FONT)|18|soft-shadow-thick", VIOLET)
         pct:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-        pct:SetDimensions(56, 18)
-        pct:SetAnchor(BOTTOMRIGHT, tile, BOTTOMRIGHT, -8, -12)
+        pct:SetDimensions(PCT_W, 18)
+        pct:SetAnchor(BOTTOMRIGHT, tile, BOTTOMRIGHT, -8, -1)
         local track = WINDOW_MANAGER:CreateControl(base .. "Track", tile, CT_TEXTURE)
         T.Paint(track, T.HOVER)
-        track:SetDimensions(TILE_W - 16, 4)
-        track:SetAnchor(BOTTOMLEFT, tile, BOTTOMLEFT, 8, -6)
+        track:SetDimensions(TILE_W - 22 - PCT_W, 4)
+        track:SetAnchor(BOTTOMLEFT, tile, BOTTOMLEFT, 8, -8)
         local bar = WINDOW_MANAGER:CreateControl(base .. "Bar", tile, CT_TEXTURE)
         bar:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 1)
-        bar:SetAnchor(BOTTOMLEFT, tile, BOTTOMLEFT, 8, -6)
+        bar:SetAnchor(BOTTOMLEFT, tile, BOTTOMLEFT, 8, -8)
         self.tiles[i] = { value = value, label = label, note = note, pct = pct, track = track, bar = bar }
     end
     FurysCharacterTracker_BragCoverageTitle:SetFont(T.FONT_SECTION)
     self.classes = {}
     local width = zo_floor(912 / classCount)
     for i = 1, classCount do
-        local name = Label("FurysCharacterTracker_BragClass" .. i, FurysCharacterTracker_BragCoverage, "ZoFontGameBold", TEXT)
+        local name = Label("FurysCharacterTracker_BragClass" .. i, FurysCharacterTracker_BragCoverage, "$(ANTIQUE_FONT)|18|soft-shadow-thick", TEXT)
         name:SetDimensions(width - 6, 24)
         name:SetAnchor(TOPLEFT, FurysCharacterTracker_BragCoverage, TOPLEFT, (i - 1) * width, 0)
-        local roles = Label("FurysCharacterTracker_BragClass" .. i .. "Roles", FurysCharacterTracker_BragCoverage, "ZoFontGameSmall", DIM)
+        local roles = Label("FurysCharacterTracker_BragClass" .. i .. "Roles", FurysCharacterTracker_BragCoverage, "$(ANTIQUE_FONT)|16|soft-shadow-thin", DIM)
         roles:SetDimensions(width - 6, 22)
         roles:SetAnchor(TOP, name, BOTTOM, 0, 2)
         self.classes[i] = { name = name, roles = roles }
@@ -92,22 +95,13 @@ function Brag:Refresh()
         tile.label:SetText(t.label)
         tile.note:SetText(t.note or "")
         local hasPct = t.pct ~= nil
-        tile.note:ClearAnchors()
-        if hasPct then
-            tile.note:SetDimensions(TILE_W - 76, 18)
-            tile.note:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-            tile.note:SetAnchor(TOPLEFT, tile.label, BOTTOMLEFT, 2, 0)
-        else
-            tile.note:SetDimensions(TILE_W - 12, 18)
-            tile.note:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-            tile.note:SetAnchor(TOP, tile.label, BOTTOM, 0, 0)
-        end
+        -- 1.9.20: the note always has the whole width, centered under the label.
         tile.pct:SetHidden(not hasPct)
         tile.track:SetHidden(not hasPct)
         tile.bar:SetHidden(not hasPct or t.pct <= 0)
         if hasPct then
             tile.pct:SetText(t.pctText)
-            tile.bar:SetDimensions(math.max(1, (TILE_W - 16) * t.pct), 4)
+            tile.bar:SetDimensions(math.max(1, (TILE_W - 22 - PCT_W) * t.pct), 4)
         end
     end
 
@@ -117,7 +111,7 @@ function Brag:Refresh()
         if class then
             local parts = {}
             for r, role in ipairs(class.roles) do
-                parts[r] = (role.on and "|cA08CFF" or "|c4A4670") .. role.key .. "|r"
+                parts[r] = (role.on and "|cA08CFF" or "|c8A86B0") .. role.key .. "|r"
             end
             slot.name:SetText(class.name)
             slot.roles:SetText(table.concat(parts, "  "))

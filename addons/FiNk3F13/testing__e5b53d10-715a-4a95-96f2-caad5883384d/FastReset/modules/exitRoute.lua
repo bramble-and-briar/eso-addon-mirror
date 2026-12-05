@@ -16,7 +16,8 @@ local function inOriginal(state)
 end
 local function arrived()
     local state=pending
-    if not state or inOriginal(state) then return end
+    local zone=GetZoneId(GetUnitZoneIndex('player'))
+    if not state or type(zone)~='number' or zone<=0 or inOriginal(state) then return end
     clear()
     local inHouse=state.direct and GetCurrentZoneHouseId()==state.houseId
         and GetCurrentHouseOwner()==state.owner
@@ -38,7 +39,7 @@ function R.Begin()
     local dead=(IsUnitDeadOrReincarnating and IsUnitDeadOrReincarnating('player'))
         or (IsUnitDead and IsUnitDead('player'))
     local current,needed=FastReset.util.getUltimateTarget()
-    local needsUlti=not needed or current<needed
+    local needsUlti=needed and current<needed
     local direct=needsUlti and sv.directUltiHouse~=false and sv.autoPortToUltiHouseEnabled and configured
         and not dead and not IsUnitInCombat('player')
     local state={zone=GetZoneId(GetUnitZoneIndex('player')),direct=direct,
@@ -48,6 +49,7 @@ function R.Begin()
     EVENT_MANAGER:RegisterForUpdate(eventName,250,function()
         if pending~=state then return end
         if not sv.enabled or not IsUnitGrouped('player') then clear(); return end
+        if not inOriginal(state) then arrived(); if pending~=state then return end end
         if now()<state.expires then return end
         if state.direct and inOriginal(state) then
             d('[FastReset] Direkte Hausreise nicht abgeschlossen. Normales Verlassen; keine zweite automatische Hausreise.')

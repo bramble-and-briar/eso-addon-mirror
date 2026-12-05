@@ -388,10 +388,10 @@ local function BuildWindow()
     bg:SetEdgeColor(0.290, 0.239, 0.600, 1)   -- 4A3D99
     bg:SetEdgeTexture("", 2, 2, 2)
 
-    local title = MakeLabel("FurysGuildToolset_CrierWindowTitle", win, "ZoFontWinH3", TEXT, "Fury's Guild Crier")
+    local title = MakeLabel("FurysGuildToolset_CrierWindowTitle", win, "$(ANTIQUE_FONT)|20|soft-shadow-thick", TEXT, "Fury's Guild Crier")
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 10)
 
-    local close = MakeLabel("FurysGuildToolset_CrierClose", win, "ZoFontWinH3", DIM, "X")
+    local close = MakeLabel("FurysGuildToolset_CrierClose", win, "$(ANTIQUE_FONT)|20|soft-shadow-thick", DIM, "X")
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -14, 10)
     MakeClickable(close, DIM, GOLD_HI, function() SCENE_MANAGER:HideTopLevel(win) end, "Close (Esc)")
     GT.Theme.Window(win, { bg = "BG" })
@@ -403,7 +403,7 @@ local function BuildWindow()
     GC.DockHome()
 
     -- Guild picker
-    local glabel = MakeLabel("FurysGuildToolset_CrierGuildLabel", content, "ZoFontGame", DIM, "Post guild messages to:")
+    local glabel = MakeLabel("FurysGuildToolset_CrierGuildLabel", content, "$(ANTIQUE_FONT)|18|soft-shadow-thin", DIM, "Post guild messages to:")
     glabel:SetAnchor(TOPLEFT, content, TOPLEFT, 0, 0)
     local cbCtrl = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierGuildCombo", content, "ZO_ComboBox")
     cbCtrl:SetDimensions(260, 28)
@@ -411,7 +411,7 @@ local function BuildWindow()
     GC.guildCombo = ZO_ComboBox_ObjectFromContainer(cbCtrl)
     GC.guildCombo:SetSortsItems(false)
 
-    local hint = MakeLabel("FurysGuildToolset_CrierHint", content, "ZoFontGameSmall", DIM,
+    local hint = MakeLabel("FurysGuildToolset_CrierHint", content, "$(ANTIQUE_FONT)|16|soft-shadow-thin", DIM,
         "Click a section to open or close it. Click a message to load it into chat, then press Enter.")
     hint:SetAnchor(TOPLEFT, glabel, BOTTOMLEFT, 0, 14)
 
@@ -426,15 +426,16 @@ local function BuildWindow()
     -- that holds the whisper messages, so the pairing is obvious.
     local wrow = WINDOW_MANAGER:CreateControl("FurysGuildToolset_CrierWhisperRow", GC.scrollChild, CT_CONTROL)
     wrow:SetHeight(30)
-    local wlabel = MakeLabel("FurysGuildToolset_CrierWhisperLabel", wrow, "ZoFontGame", DIM, "Whisper to:")
+    local wlabel = MakeLabel("FurysGuildToolset_CrierWhisperLabel", wrow, "$(ANTIQUE_FONT)|18|soft-shadow-thin", DIM, "Whisper to:")
     wlabel:SetAnchor(LEFT, wrow, LEFT, 12, 0)
     local wbd = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierWhisperBG", wrow, "ZO_EditBackdrop")
     wbd:SetDimensions(220, 26)
     wbd:SetAnchor(LEFT, wlabel, RIGHT, 8, 0)
     GC.whisperBox = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierWhisperBox", wbd, "ZO_DefaultEditForBackdrop")
     GC.whisperBox:SetMaxInputChars(40)
+    GT.Theme.SkinEdit(wbd, GC.whisperBox)
     GC.whisperBox:SetHandler("OnEnter", function(self) self:LoseFocus() end)
-    local wclear = MakeLabel("FurysGuildToolset_CrierWhisperClear", wrow, "ZoFontGame", DIM, "clear")
+    local wclear = MakeLabel("FurysGuildToolset_CrierWhisperClear", wrow, "$(ANTIQUE_FONT)|18|soft-shadow-thin", DIM, "clear")
     wclear:SetAnchor(LEFT, wbd, RIGHT, 8, 0)
     MakeClickable(wclear, DIM, GOLD_HI, function() GC.whisperBox:SetText("") end, "Clears the whisper name.")
     wrow:SetHidden(true)
@@ -487,7 +488,7 @@ function GC.RefreshRows()
             nh = nh + 1
             local head = GC.headPool[nh]
             if not head then
-                head = MakeLabel("FurysGuildToolset_CrierHead" .. nh, child, "ZoFontWinH4", GOLD)
+                head = MakeLabel("FurysGuildToolset_CrierHead" .. nh, child, "$(ANTIQUE_FONT)|18|soft-shadow-thick", GOLD)
                 MakeClickable(head, GOLD, GOLD_HI, function(self)
                     GC.sv.collapsed[self.cat] = not GC.sv.collapsed[self.cat]
                     GC.RefreshRows()
@@ -512,7 +513,7 @@ function GC.RefreshRows()
                 nr = nr + 1
                 local row = GC.rowPool[nr]
                 if not row then
-                    row = MakeLabel("FurysGuildToolset_CrierRow" .. nr, child, "ZoFontGame", TEXT)
+                    row = MakeLabel("FurysGuildToolset_CrierRow" .. nr, child, "$(ANTIQUE_FONT)|18|soft-shadow-thin", TEXT)
                     MakeClickable(row, TEXT, GOLD_HI, function(self)
                         SendToChat(self.msg)
                         if GC.sv.closeOnClick then SCENE_MANAGER:HideTopLevel(GC.window) end

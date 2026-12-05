@@ -10,7 +10,7 @@ UESP content is licensed under the Creative Commons Attribution-ShareAlike 2.5 L
 https://creativecommons.org/licenses/by-sa/2.5/
 The UESP-derived plan data in PlanSources.lua is redistributed under CC BY-SA 2.5. This notice applies to the UESP-derived data only; other source notes cite their references in the add-on.
 
-Furnishing Plan Hunter 0.8.1-alpha
+Furnishing Plan Hunter 0.8.2-alpha
 
 What it does
 ------------
@@ -38,13 +38,12 @@ with exact document, folio, vendor-sale, and direct-purchase details where UESP
 records them. When a plan comes from a Furnisher's Document or Folio, the expanded
 source also shows its voucher price and required achievement from UESP's document
 list. Curated plan sources and supported style-level sources fill additional gaps.
-This version adds verified or carefully qualified source notes for 29 plans shown
-in the supplied screenshots, including Glenumbra Update 50 drops, common stolen or
-looted plans, Dark Elf Legerdemain plans, Murkmire and Solstice drops, the High Seas
-event reward source, and the guards' pickpocket drop for Completed Bounty. The
-Cleated Ramp note identifies it as upcoming Update 52 PTS content, not currently
-farmable on live. Common Counter, Island Stall and both Common Firepit plans remain
-uncovered because their current plan sources could not be verified reliably.
+This version adds plan-ID source mappings for 34 furnishing-document and folio entries
+whose plan names did not match reliably, plus the specific Antiquity bonus route for
+16 Ayleid plans. Document and folio contents were cross-checked against Furnishing
+Recipe Collector v1.4.9 by tomstock, which credits UESP for parts of its source data;
+no code from that add-on is included. The Ayleid route is sourced to ESO-Hub's Update
+44 notes. Some remaining plans still have no reliable source and remain uncovered.
 Rows without a dependable source remain marked as uncovered; the addon does not
 infer a plan source from the finished furnishing. Click a plan row to expand its
 full source text and evidence reference.

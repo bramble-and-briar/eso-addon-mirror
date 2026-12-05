@@ -71,7 +71,7 @@ local function FirstMoments(visit)
     if Store().visit ~= visit or not visit.written or (#visit.calls == 0 and visit.sells == 0) then
         return
     end
-    Log.Line("%s, first %.1f s: %s; sell receipts %d%s", visit.kind, FIRST_MS / 1000, StoreUtils.Words(visit.calls),
+    Log.Detail.Line("%s, first %.1f s: %s; sell receipts %d%s", visit.kind, FIRST_MS / 1000, StoreUtils.Words(visit.calls),
         visit.sells, StoreUtils.SellersNote(visit.calls))
 end
 
@@ -86,7 +86,7 @@ local function Close(note)
     store.visit = nil
     SessionActions.Note(visit.kind .. " closed")
     if visit.written then
-        Log.Line("%s closed after %d s%s: %s; sell receipts %d, buy receipts %d; add-on pool %s -> %s MB, Lua heap %s -> %s MB%s",
+        Log.Detail.Line("%s closed after %d s%s: %s; sell receipts %d, buy receipts %d; add-on pool %s -> %s MB, Lua heap %s -> %s MB%s",
             visit.kind, math.max(0, math.floor(GameUtils.GameClock() - visit.openedAt)), note and (" (" .. note .. ")") or "",
             StoreUtils.Words(visit.calls), visit.sells, visit.buys, Figure(visit.pool, "%.1f"), Figure(GameUtils.Pool(), "%.1f"),
             Figure(visit.heap, "%.1f"), Figure(GameUtils.HeapMB(), "%.1f"), StoreUtils.SellersNote(visit.calls))
@@ -122,7 +122,7 @@ local function Open(kind)
     if visit.written then
         local bag = rawget(_G, "BAG_BACKPACK")
         local junk = GameUtils.Read("HasAnyJunk", bag, false)
-        Log.Line("%s opened: %s (%s%s); junk in the bag: %s; bag %s/%s slots; %s items for sale, %s to buy back; add-on pool %s MB, Lua heap %s MB | %d s after UI load, zone=%s",
+        Log.Detail.Line("%s opened: %s (%s%s); junk in the bag: %s; bag %s/%s slots; %s items for sale, %s to buy back; add-on pool %s MB, Lua heap %s MB | %d s after UI load, zone=%s",
             kind, visit.name, InteractionName(),
             GameUtils.Read("IsInteractingWithMyAssistant") == true and ", your own assistant" or "",
             junk == true and "yes" or (junk == false and "no" or "?"),

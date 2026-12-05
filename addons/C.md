@@ -219,6 +219,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Completionist's Lists](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rosadogg/Completionist-s-Lists__3086) | rosadogg | PC / Mac | 6.0.0 |
 | [ConcealedWeapon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/ConcealedWeapon__3655) | Lykeion | PC / Mac | 1.3 |
 | [Conductor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Conductor__a1a98bd9-e972-4093-9e2b-a4dc5c20a458) | BMGxSancho | Console | — |
+| [Confirm Button Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Confirm-Button-Fix__820bf213-25cc-40e3-beb4-b1502ba33b95) | clubwratt | Console | — |
 | [Confirm Master Writ](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Confirm-Master-Writ__2160) | Marify | PC / Mac | 1.4.0 |
 | [Consistent Colours](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Consistent-Colours__b0d2b98f-5e22-4809-a765-0398f6344350) | Scribe_Rob | Console | — |
 | [Console Fonts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/priom/Console-Fonts__2540) | priom | PC / Mac | 0.8 |

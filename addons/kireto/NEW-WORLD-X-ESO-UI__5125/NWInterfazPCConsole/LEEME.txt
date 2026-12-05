@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.4  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.9  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -71,6 +71,57 @@ CRÉDITOS
   Tipografía de los números de las barras: DejaVu Sans Condensed Bold
   (licencia libre, fonts/LICENSE_DejaVu.txt).
   Creado con ayuda de IA (Claude, de Anthropic).
+
+NOVEDADES 1.4.9
+---------------
+  · Marcos de grupo nuevos (sustituyen a los del juego): icono del rol del
+    juego en color (tanque azul, curación verde, daño rojo; blanco si está
+    muerto), corona del líder, nombre, porcentaje y una barra de vida fina sin
+    efectos. Lejos y desconectado se ven atenuados.
+  · Compañeros: al invocarlos sale su barra justo debajo de quien lo invocó
+    (sin icono de rol, nombre y barra más pequeños). Desaparece al retirarlo
+    y no cuenta en "Miembros por grupo".
+  · Ajuste "Miembros por grupo" (2, 4, 6, 8, 10 o 12): el grupo se reparte en
+    bloques de ese tamaño. Por defecto 6 (12 jugadores = 2 grupos de 6).
+  · Se mueven con el modo edición (/nwuic mover); sin grupo se ve una vista
+    previa para colocarlos.
+
+NOVEDADES 1.4.8
+---------------
+  · Consumibles: ya no sale el icono grande del objeto activo encima; solo
+    los 4 recuadros. La tecla (Q o el botón del mando) se mueve debajo del
+    objeto seleccionado, el borde dorado es más grueso (3 px con línea negra
+    por fuera) y el enfriamiento se ve sobre el recuadro seleccionado. La
+    definitiva del compañero queda centrada encima de la fila.
+
+NOVEDADES 1.4.7
+---------------
+  · Nuevo apartado EQUIPO DE COMPAÑERO en el inventario y los bancos (entre
+    Joyería y Consumibles): ahí van todas las armas, armaduras y joyas de
+    compañero, nuevas y viejas, sin mezclarse con tu equipo.
+  · Con mando, menú Y: nuevas opciones Vincular (objetos que se ligan al
+    equiparlos; pide confirmación del juego) y Destruir (mochila y equipo
+    puesto; con la confirmación del juego), juntas tras "Enlazar en el chat".
+
+NOVEDADES 1.4.6
+---------------
+  · Banco lleno: los objetos apilables (materiales, pociones, etc.) ya se
+    pueden depositar si tienes un montón del mismo objeto con sitio. El addon
+    usa ahora la misma transferencia que el juego, que junta los montones él
+    solo (también al retirar y en el almacén de casa).
+
+NOVEDADES 1.4.5
+---------------
+  · Arcón de artesanía sin ESO Plus activo: ahora se ven y se pueden sacar los
+    objetos que ya tenías guardados (como en el juego). El aviso de ESO Plus
+    solo aparece si el arcón está vacío.
+  · Retirar y depositar fondos en el banco: el addon hace la transferencia él
+    mismo con todas las monedas del banco (oro, puntos de alianza, piedras
+    Tel Var y vales de encargo). Antes no dejaba retirar.
+  · Materiales al banco y del banco: se juntan con el montón que ya tienes en
+    vez de ocupar otra casilla.
+  · Con mando: recargar armas (gemas de alma), reparar con kit y encantar
+    desde el menú Y, también el arma equipada.
 
 NOVEDADES 1.4.4
 ---------------

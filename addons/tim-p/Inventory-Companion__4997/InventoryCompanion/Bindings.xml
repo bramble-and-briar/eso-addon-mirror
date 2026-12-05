@@ -4,13 +4,13 @@
 
             <Action name="InventoryCompanion_Deposit_Crafted_Items">
                 <Down>
-                    InventoryCompanion.Deposit()
+                    InventoryCompanion.OpenItemTransfers()
                 </Down>
             </Action>
 
             <Action name="InventoryCompanion_Withdraw_Crafted_Items">
                 <Down>
-                    InventoryCompanion.Withdraw()
+                    InventoryCompanion.OpenItemTransfers()
                 </Down>
             </Action>
 			
@@ -29,6 +29,12 @@
             <Action name="InventoryCompanion_Toggle_ItemTracker">
                 <Down>
                     InventoryCompanion.ToggleItemTrackerPanel()
+                </Down>
+            </Action>
+
+            <Action name="InventoryCompanion_Toggle_AllPanels">
+                <Down>
+                    InventoryCompanion.ToggleAllPanels()
                 </Down>
             </Action>
 

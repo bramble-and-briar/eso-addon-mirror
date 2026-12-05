@@ -114,14 +114,14 @@ S.TRACKER_DEFAULTS = {
         gcdSoundLong = true,    -- on abilities over 1 s too [not "No sound on long abilities"]
         gcdSoundOOC = false,    -- out of combat too ["Play sounds ooc"]
         gcdVolume = 5,          -- the sound is played this many times (louder) ["Volume of 'tick' and 'tock'"]
-        healthVisuals = true,   -- health: shield, trauma and "can't be healed" on the bars (5.22.0)
-        -- group members (Core/Group.lua, 5.23.0)
+        healthVisuals = true,   -- health: shield, trauma and "can't be healed" on the bars
+        -- group members (Core/Group.lua)
         groupSelf = true,       -- you among them
         groupCompanions = true, -- companions (after the players; your own when you're not grouped)
         groupSolo = false,      -- not grouped: still show yourself (and your companion)
         groupSort = "role",     -- "role" (tanks, healers, damage) | "group" (group order) | "name"
         groupNames = "character", -- "character" | "account"
-        -- weaving (Core/Weave.lua, 5.24.0; WeaveDelays' options in brackets)
+        -- weaving (Core/Weave.lua; WeaveDelays' options in brackets)
         weaveLatency = false,   -- light attacks may land up to 1.6 s after the press instead of 1 s ["Increase latency tolerance"]
         weaveConfirm = false,   -- count a skill only once the game reports it went off ["confirm skill casts"]
         weaveHeavyBreaks = false, -- a heavy attack between two skills isn't delay (ours)
@@ -159,12 +159,10 @@ S.TRACKER_DEFAULTS = {
         showEmpty = false,      -- keep the window visible with no entries
         keepSlots = false,      -- a missing entry keeps its place (an empty gap) instead of the others moving up
         borderSize = 2,         -- thickness of the coloured border (target highlight, glow, state); 0 = no plain outline
-        -- icons (Casual player Geldis, 5.21.16: "icon mode needed to be reworked")
+        -- icons
         iconBg = { 0, 0, 0, 0.6 },  -- the square behind each icon (not the window's background)
         iconPadding = 2,        -- px between the icon's picture and its square / border
-        -- % trimmed off each side of the picture (some icons have a dark rim drawn in); 0 = none. (5.21.19 trimmed 4%
-        -- automatically at Icon padding 0 for a gap that turned out to be the padding itself -- Geldis: "Icon padding = 0
-        -- solves this issue" -- so it's manual again.)
+        -- % trimmed off each side of the picture (some icons have a dark rim drawn in); 0 = none
         iconTrim = 0,
         iconStackSize = 0,      -- the stack count's size (0 = from the icon size)
         iconStackPos = "bottomright", -- "bottomright" | "bottomleft" | "topright" | "topleft" | "top" | "bottom"
@@ -172,7 +170,12 @@ S.TRACKER_DEFAULTS = {
         borderColor = { 0, 0, 0, 1 },
         iconTint = { 1, 1, 1, 1 },  -- multiplies the icon's colours (darken a too-bright icon)
         procPercent = true,     -- proc cards: the resource % strip along the bottom
-        procGauge = true,       -- proc cards: the resource gauge inside the icon and its line (5.21.27)
+        -- proc cards' corner numbers: the buff time (top right) and the players count (bottom left) -- size (0 = auto)
+        -- and how far each is moved (px; out of the icon too); the players icon before the count
+        procInfoSize = 0, procInfoX = 0, procInfoY = 0,
+        procAlliesSize = 0, procAlliesX = 0, procAlliesY = 0,
+        procAlliesIcon = true,
+        procGauge = true,       -- proc cards: the resource gauge inside the icon and its line
         procColorOk = { 0.36, 0.95, 0.45, 1 },    -- proc cards: full bonus / running / can proc
         procColorPart = { 1, 0.80, 0.30, 1 },     -- ...partial bonus, players count when low
         procColorBad = { 0.95, 0.30, 0.30, 1 },   -- ...can't proc (gauge above the line), wasted procs
@@ -238,11 +241,10 @@ S.TRACKER_DEFAULTS = {
         meterCaptionColor = { 0.95, 0.87, 0.64, 1 },
         meterCaptionSize = 0,   -- px; 0 = a third of the tile height
         textCenter = false,     -- Text display: centre the line (e.g. a combat indicator under the crosshair)
-        -- bars: the dark strip behind each bar (Clean / Compact styles; Azu: "make the black background of the
-        -- timers ... so you can see the arena floor a bit clearer" -- it was a fixed 40% black)
+        -- bars: the dark strip behind each bar (Clean / Compact styles); lighter or none to see the floor through it
         trackColor = { 0, 0, 0, 0.4 },
         zoneColor = { 1, 0.88, 0.5, 0.45 },     -- bars: the end window (global cooldown: your ping, to queue the next input)
-        -- Group frames (5.23.0): health bars coloured by role, the trackers' own colours otherwise
+        -- Group frames: health bars coloured by role, the trackers' own colours otherwise
         frameColorBy = "role",  -- "role" | "health" (the timer gradient: green -> amber -> red) | "solid" (colorSolid)
         tankColor = { 0.30, 0.56, 0.90, 1 },
         healerColor = { 0.26, 0.74, 0.44, 1 },
@@ -253,18 +255,28 @@ S.TRACKER_DEFAULTS = {
         frameRoleIcon = false,  -- the role icon before the name
         frameHealthText = "value", -- "value" | "pct" | "both" | "none"
         frameShieldText = true, -- "+6k" after the health while shielded
+        -- the status written instead of the health, each in its colour
+        frameDeadColor = { 0.80, 0.22, 0.22, 1 },
+        frameGhostColor = { 0.80, 0.22, 0.22, 1 },     -- released, running back (reincarnating)
+        frameRezColor = { 0.80, 0.22, 0.22, 1 },       -- someone is resurrecting them
+        framePendingColor = { 0.80, 0.22, 0.22, 1 },   -- a resurrection waits for them to accept
+        frameOfflineColor = { 0.80, 0.22, 0.22, 1 },
+        framePulseRez = false,  -- "Resurrecting" / "Rez pending" pulse
+        valueText = "pct",      -- bars of a value (health, magicka...): "pct" | "value" (24.5k) | "both" | "none"
+        valueShield = true,     -- ...and the damage shield after it ("+6k"), on health bars while there is one
+        numberFormat = "auto",  -- big numbers in texts ({value}, {max}, {shield}...): C.NUMBER_FORMATS
         frameRangeAlpha = 0.4,  -- out of support range: faded to this
         frameMouse = true,      -- tooltip and the group menu on right-click
         hideGameFrames = false, -- hide the game's group / raid frames while these show
         frameTipSets = true,    -- tooltip: the member's gear sets (needs LibSetDetection, optional)
-        frameTipEffects = "timed", -- tooltip: the effects on them: "timed" | "all" (with the ones without an end) | "none"
+        frameTipEffects = "all",   -- tooltip: the effects on them: "all" (permanent ones too) | "timed" | "none"
         -- On group frames
         frameShow = "icons",    -- "icons" | "bar" (a thin bar along the frame)
         frameSpot = "right",    -- icons: "right" | "left" | "inside"; bar: "bottom" | "top"
         frameIconSize = 0,      -- 0 = the frame's height
         frameBarSize = 3,       -- the bar's thickness
         framesOf = "",          -- which group frames tracker ("" = the first one shown)
-        -- Weave strip (5.24.0): one slot per skill, iconSize = a slot's width, columns = slots per row
+        -- Weave strip: one slot per skill, iconSize = a slot's width, columns = slots per row
         weaveRows = 1,
         weaveIcons = true,      -- the skill's icon on its tile
         weaveAverage = true,    -- the fight's average delay (seconds): in the header's badge, or above the tiles
@@ -287,8 +299,7 @@ S.TRACKER_DEFAULTS = {
         anchorTo = "",          -- tracker id, "" = screen
         anchorSide = "below",
         gap = 4,
-        -- along the edge it's attached to (HangryGinger: "lock my ultimate # display to my GCD bar ... couldn't really
-        -- get it to be centered" -- it was always lined up on the left / top edge)
+        -- along the edge it's attached to (e.g. an Ultimate number centred on the global cooldown bar)
         anchorAlign = "start",  -- "start" (left / top edges lined up) | "center" | "end" (right / bottom edges)
         anchorShift = 0,        -- then moved this far along that edge (right / down = positive)
     },
@@ -462,7 +473,7 @@ local function NormalizeTrigger(tr)
         end
     end
     tr.abilityIcons = icons
-    -- own variants (Sazane, 5.14.2): other ability IDs that count as a listed ability
+    -- own variants: other ability IDs that count as a listed ability
     local variants = {}
     if type(tr.variants) == "table" then
         for k, v in pairs(tr.variants) do
@@ -577,34 +588,90 @@ S.NormalizeTrigger = NormalizeTrigger
 
 -- Returns a sanitized copy-in-place of `t` (also returns it). Unknown enum values fall back to
 -- defaults, numbers are clamped, lists de-duplicated; unknown extra keys are kept.
-function S.Normalize(t)
-    if type(t) ~= "table" then t = {} end
-    for _, key in ipairs({ "trigger", "display", "position", "load", "conditions" }) do
-        if t[key] ~= nil and type(t[key]) ~= "table" then t[key] = nil end
-    end
-    U.ApplyDefaults(t, S.TRACKER_DEFAULTS)
-    local D = S.TRACKER_DEFAULTS
-    if type(t.id) ~= "string" or t.id == "" then t.id = U.NewId("t") end
-    t.name = (type(t.name) == "string" and U.Trim(t.name) ~= "") and t.name or D.name
-    t.enabled = t.enabled ~= false
-    if type(t.iconOverride) ~= "string" then t.iconOverride = tostring(t.iconOverride or "") end
-
-    NormalizeTrigger(t.trigger)
-    -- more triggers whose entries are shown in the same tracker (max 4 extra)
-    local extras = {}
-    if type(t.extraTriggers) == "table" then
-        for _, x in ipairs(t.extraTriggers) do
-            if type(x) == "table" and #extras < 4 then extras[#extras + 1] = NormalizeTrigger(x) end
+-- One-time look changes for trackers saved by older versions, in order: { name, display type (nil = any), the flag
+-- older versions kept for it, change }. A step runs once for a display of its type -- also one switched to that type
+-- later -- and only changes values the player left as they were (a change that returns false isn't due yet: it runs
+-- again next time). ds.looks = { [name] = true } for the steps done.
+local function SameColor(a, b, tol)
+    tol = tol or 0.01
+    return math.abs(a[1] - b[1]) < tol and math.abs(a[2] - b[2]) < tol and math.abs(a[3] - b[3]) < tol
+        and (b[4] == nil or math.abs((a[4] or 1) - b[4]) < tol)
+end
+local LOOK_STEPS = {
+    -- the weave strip over the game with nothing round it: no frame, header or panel (WeaveDelays' frame and bigger
+    -- slots from an old import; an old header "Weaving" with an icon on a dark panel)
+    { "weaveFrame", "weave", "weaveLook2", function(t, ds, dd)
+        if t.fromWeaveDelays and not ds.weaveDTLook then
+            ds.windowEdge, ds.windowEdgeSize = nil, 0
+            ds.alpha = 1
+            ds.background = { 0, 0, 0, 0 }
+            ds.showHeader = false
+            if ds.spacing < 3 then ds.spacing = 3 end
+            if ds.iconSize >= 45 then ds.iconSize = math.max(24, math.floor(ds.iconSize * 0.85 + 0.5)) end
+        elseif ds.weaveDTLook then
+            ds.showHeader = false
+            if ds.title == DT.L("Weaving") then ds.title = "" end
+            local d = dd.background
+            if SameColor(ds.background, { d[1], d[2], d[3], d[4] or 1 }) then ds.background = { 0, 0, 0, 0 } end
+        end
+    end },
+    -- the weave times bold with a thick outline (readable over any background), unless a font was picked
+    { "weaveFont", "weave", "weaveLook3", function(t, ds)
+        if ds.fontFace == "MEDIUM_FONT" and ds.fontEffect == "soft-shadow-thick" then
+            ds.fontFace, ds.fontEffect = "BOLD_FONT", "thick-outline"
+        end
+    end },
+    -- the line under each skill full at 300 ms (WeaveDelays: 500); the M / X / Q letters red instead of the old grey
+    { "weaveScale", "weave", "weaveLook4", function(t, ds)
+        if ds.weaveScaleMs == 500 then ds.weaveScaleMs = 300 end
+        if SameColor(ds.weaveMissColor, { 0.62, 0.62, 0.62 }) then ds.weaveMissColor = { 0.95, 0.30, 0.30, 1 } end
+    end },
+    -- group frames without the dark panel the Library / the import put behind them
+    { "framesPanel", "frames", "framesLook2", function(t, ds)
+        local b = ds.background
+        if SameColor(b, { 0.055, 0.067, 0.082, 0.7 }) or SameColor(b, { 0.055, 0.067, 0.082, 0.82 }) then
+            ds.background = { 0, 0, 0, 0 }
+        end
+    end },
+    -- your own health / magicka / stamina bars read like the game's -- "24.5k / 24.5k" -- not your own name (the
+    -- name stays on bars of someone else: a target, a boss, group members). Waits until the bar is one of yours.
+    { "myResourceLabel", "bars", nil, function(t, ds)
+        if t.trigger.type ~= "resource" or t.trigger.unit ~= "player" then return false end
+        if ds.labelFormat == "{unit}" then ds.labelFormat = "{value} / {max}" end
+    end },
+    -- group frames' tooltip lists the permanent effects too, as Alternative Group Frames does (the old default left them
+    -- out); "None" stays
+    { "framesTipAll", "frames", nil, function(t, ds)
+        if ds.frameTipEffects == "timed" then ds.frameTipEffects = "all" end
+    end },
+    -- the meter caption: the first colour was too dark to read on the tile (brighter, same transparency)
+    { "meterCaption", nil, nil, function(t, ds)
+        local mc = ds.meterCaptionColor
+        if SameColor(mc, { 0.80, 0.72, 0.52 }, 0.005) then ds.meterCaptionColor = { 0.95, 0.87, 0.64, mc[4] } end
+    end },
+}
+local function UpgradeLook(t, ds, dd)
+    local done = type(ds.looks) == "table" and ds.looks or {}
+    for _, step in ipairs(LOOK_STEPS) do
+        local name, kind, oldFlag, change = step[1], step[2], step[3], step[4]
+        if oldFlag then
+            if ds[oldFlag] then done[name] = true end
+            ds[oldFlag] = nil
+        end
+        if not done[name] and (kind == nil or kind == ds.type) and change(t, ds, dd) ~= false then
+            done[name] = true
         end
     end
-    t.extraTriggers = extras
+    ds.looks = done
+end
 
+local function NormalizeDisplay(t, D)
     local ds, dd = t.display, D.display
     ds.type = Enum(ds.type, VALID.displayType, dd.type)
     ds.style = Enum(ds.style, VALID.style, dd.style)
     ds.width = Num(ds.width, dd.width, 40, 1200)
-    -- down to 1 px: a thin strip under the game's resource bar (Matthis, replacing Miat's Ticks Tracker: "wish i could set
-    -- height less than 10"); text that doesn't fit sits centred on it (the text boxes keep the font's own line height)
+    -- down to 1 px: a thin strip under the game's resource bar (as Miat's Ticks Tracker is often used); text that
+    -- doesn't fit sits centred on it (the text boxes keep the font's own line height)
     ds.height = Num(ds.height, dd.height, 1, 80)
     ds.iconSize = Num(ds.iconSize, dd.iconSize, 12, 200)
     ds.spacing = Num(ds.spacing, dd.spacing, 0, 40)
@@ -654,15 +721,18 @@ function S.Normalize(t)
     ds.borderSize = math.floor(Num(ds.borderSize, dd.borderSize, 0, 12))
     ds.iconBg = Color(ds.iconBg, dd.iconBg)
     ds.iconPadding = math.floor(Num(ds.iconPadding, dd.iconPadding, 0, 12))
-    -- (5.21.18 saved iconCrop, 0 = none, on every icon tracker: only a value someone set carries over)
+    -- (the older iconCrop field: only a value someone set carries over)
     if (ds.iconTrim == nil or ds.iconTrim <= 0) and tonumber(ds.iconCrop) and tonumber(ds.iconCrop) > 0 then ds.iconTrim = ds.iconCrop end
     ds.iconCrop = nil
-    ds.iconTrim = math.floor(Num(ds.iconTrim, 0, 0, 15))      -- (5.21.19's Auto, -1, becomes none)
+    ds.iconTrim = math.floor(Num(ds.iconTrim, 0, 0, 15))      -- (an old "Auto", -1, becomes none)
     ds.iconStackSize = math.floor(Num(ds.iconStackSize, 0, 0, 48))
     ds.iconStackPos = Enum(ds.iconStackPos, VALID.iconStackPos, "bottomright")
     ds.gameFrame = ds.gameFrame ~= false
     ds.rowBorder = ds.rowBorder == true
     ds.procPercent = ds.procPercent ~= false
+    ds.procAlliesIcon = ds.procAlliesIcon ~= false
+    for _, k in ipairs({ "procInfoSize", "procAlliesSize" }) do ds[k] = math.floor(Num(ds[k], 0, 0, 48)) end
+    for _, k in ipairs({ "procInfoX", "procInfoY", "procAlliesX", "procAlliesY" }) do ds[k] = math.floor(Num(ds[k], 0, -150, 150)) end
     ds.procGauge = ds.procGauge ~= false
     for _, key in ipairs({ "borderColor", "iconTint", "procColorOk", "procColorPart", "procColorBad", "procColorInfo" }) do
         ds[key] = Color(ds[key], dd[key])
@@ -680,17 +750,24 @@ function S.Normalize(t)
     ds.meterCaptionColor = Color(ds.meterCaptionColor, dd.meterCaptionColor)
     ds.zoneColor = Color(ds.zoneColor, dd.zoneColor)
     ds.trackColor = Color(ds.trackColor, dd.trackColor)
-    for _, key in ipairs({ "tankColor", "healerColor", "dpsColor", "companionColor" }) do ds[key] = Color(ds[key], dd[key]) end
+    for _, key in ipairs({ "tankColor", "healerColor", "dpsColor", "companionColor", "frameDeadColor", "frameGhostColor",
+            "frameRezColor", "framePendingColor", "frameOfflineColor" }) do
+        ds[key] = Color(ds[key], dd[key])
+    end
     ds.frameColorBy = (ds.frameColorBy == "health" or ds.frameColorBy == "solid") and ds.frameColorBy or "role"
     ds.frameHealthText = (ds.frameHealthText == "pct" or ds.frameHealthText == "both" or ds.frameHealthText == "none") and ds.frameHealthText or "value"
     ds.frameClassIcon = ds.frameClassIcon ~= false
     ds.frameLeader = ds.frameLeader ~= false
     ds.frameRoleIcon = ds.frameRoleIcon == true
     ds.frameShieldText = ds.frameShieldText ~= false
+    ds.framePulseRez = ds.framePulseRez == true
+    ds.valueText = (ds.valueText == "value" or ds.valueText == "both" or ds.valueText == "none") and ds.valueText or "pct"
+    ds.valueShield = ds.valueShield ~= false
+    ds.numberFormat = Enum(ds.numberFormat, C.Values(C.NUMBER_FORMATS), "auto")
     ds.frameMouse = ds.frameMouse ~= false
     ds.hideGameFrames = ds.hideGameFrames == true
     ds.frameTipSets = ds.frameTipSets ~= false
-    ds.frameTipEffects = (ds.frameTipEffects == "all" or ds.frameTipEffects == "none") and ds.frameTipEffects or "timed"
+    ds.frameTipEffects = (ds.frameTipEffects == "timed" or ds.frameTipEffects == "none") and ds.frameTipEffects or "all"
     ds.frameRangeAlpha = Num(ds.frameRangeAlpha, dd.frameRangeAlpha, 0.05, 1)
     ds.frameShow = ds.frameShow == "bar" and "bar" or "icons"
     if ds.frameShow == "bar" then
@@ -712,61 +789,7 @@ function S.Normalize(t)
     end
     if ds.windowEdge ~= nil then ds.windowEdge = Color(ds.windowEdge, { 1, 1, 1, 1 }) end
     ds.windowEdgeSize = math.floor(Num(ds.windowEdgeSize, 0, 0, 10))
-    -- group frames saved before 5.25.5 sat on a dark panel (the Library's / the import's): taken away once, unless a
-    -- background was picked (Yarden: "I hate the black background")
-    if ds.type == "frames" and not ds.framesLook2 then
-        local b = ds.background
-        local function Is(c) return math.abs(b[1] - c[1]) < 0.01 and math.abs(b[2] - c[2]) < 0.01 and math.abs(b[3] - c[3]) < 0.01 and math.abs((b[4] or 1) - c[4]) < 0.01 end
-        if Is({ 0.055, 0.067, 0.082, 0.7 }) or Is({ 0.055, 0.067, 0.082, 0.82 }) then ds.background = { 0, 0, 0, 0 } end
-        ds.framesLook2 = true
-    end
-    -- the weave strip's look, once for strips saved by earlier versions (afterwards the player's choices stay):
-    --   * imported from WeaveDelays before 5.24.3: its white frame, its opacity, its bigger slots (Yarden: "I still see
-    --     the border");
-    --   * 5.24.3-5.24.4: a header ("Weaving" + an icon) and the dark panel (Yarden: "It can't be black, it makes it harder
-    --     to see the background. Also, wtf is the icon and "weaving"?? The user knows what this bar is for").
-    -- Now: the tiles over the game, nothing round them; the average above them.
-    if ds.type == "weave" and not ds.weaveLook2 then
-        if t.fromWeaveDelays and not ds.weaveDTLook then
-            ds.windowEdge, ds.windowEdgeSize = nil, 0
-            ds.alpha = 1
-            ds.background = { 0, 0, 0, 0 }
-            ds.showHeader = false
-            if ds.spacing < 3 then ds.spacing = 3 end
-            if ds.iconSize >= 45 then ds.iconSize = math.max(24, math.floor(ds.iconSize * 0.85 + 0.5)) end
-        elseif ds.weaveDTLook then
-            ds.showHeader = false
-            if ds.title == DT.L("Weaving") then ds.title = "" end
-            local b, d = ds.background, dd.background
-            if math.abs(b[1] - d[1]) < 0.01 and math.abs(b[2] - d[2]) < 0.01 and math.abs(b[3] - d[3]) < 0.01 and math.abs((b[4] or 1) - (d[4] or 1)) < 0.01 then
-                ds.background = { 0, 0, 0, 0 }
-            end
-        end
-        ds.weaveLook2 = true
-    end
-    -- 5.24.6: the time in big outlined text in the bar under each icon (Yarden: "Practically impossible to see
-    -- anything"): bold with a thick outline, unless a font was picked
-    if ds.type == "weave" and not ds.weaveLook3 then
-        if ds.fontFace == "MEDIUM_FONT" and ds.fontEffect == "soft-shadow-thick" then
-            ds.fontFace, ds.fontEffect = "BOLD_FONT", "thick-outline"
-        end
-        ds.weaveLook3 = true
-    end
-    -- 5.25.0: the line under each skill is full at 300 ms (was WeaveDelays' 500), the M / X / Q letters red (the grey
-    -- "no light attack" colour was for the old block) -- unless changed
-    if ds.type == "weave" and not ds.weaveLook4 then
-        if ds.weaveScaleMs == 500 then ds.weaveScaleMs = 300 end
-        local m = ds.weaveMissColor
-        if math.abs(m[1] - 0.62) < 0.01 and math.abs(m[2] - 0.62) < 0.01 and math.abs(m[3] - 0.62) < 0.01 then
-            ds.weaveMissColor = { 0.95, 0.30, 0.30, 1 }
-        end
-        ds.weaveLook4 = true
-    end
-    -- the first caption colour (5.17.0-5.17.3) was too dark to read on the tile: brighter, same transparency
-    local mc = ds.meterCaptionColor
-    if math.abs(mc[1] - 0.80) < 0.005 and math.abs(mc[2] - 0.72) < 0.005 and math.abs(mc[3] - 0.52) < 0.005 then
-        ds.meterCaptionColor = { 0.95, 0.87, 0.64, mc[4] }
-    end
+    UpgradeLook(t, ds, dd)
     for _, key in ipairs({ "labelFormat", "iconLabelFormat", "textFormat", "alertFormat", "title", "texture" }) do
         if type(ds[key]) ~= "string" then ds[key] = dd[key] end
     end
@@ -774,7 +797,9 @@ function S.Normalize(t)
                            "showRowIcon", "highlightTarget", "desaturateInactive", "blink", "headSelf", "keepSlots", "procCards" }) do
         ds[key] = ds[key] == true
     end
+end
 
+local function NormalizePosition(t)
     local p = t.position
     p.x = Num(p.x, 0, -5000, 5000)
     p.y = Num(p.y, 0, -5000, 5000)
@@ -783,6 +808,9 @@ function S.Normalize(t)
     p.gap = Num(p.gap, 4, -200, 200)
     p.anchorAlign = Enum(p.anchorAlign, VALID.anchorAlign, "start")
     p.anchorShift = Num(p.anchorShift, 0, -500, 500)
+end
+
+local function NormalizeRules(t)
 
     local conds = {}
     if type(t.conditions) == "table" then
@@ -816,7 +844,9 @@ function S.Normalize(t)
         end
     end
     t.conditions = conds
+end
 
+local function NormalizeLoad(t)
     local ld = t.load
     ld.combat = Enum(ld.combat, VALID.combatLoad, "any")
     ld.combatLinger = Num(ld.combatLinger, 0, 0, 60)
@@ -841,6 +871,34 @@ function S.Normalize(t)
     ld.zoneNames = StringList(ld.zoneNames, true)
     ld.werewolf = (ld.werewolf == "only" or ld.werewolf == "never") and ld.werewolf or "any"
     ld.never = BoolSet(ld.never, C.Values(C.LOAD_LIST_GROUPS))
+end
+
+function S.Normalize(t)
+    if type(t) ~= "table" then t = {} end
+    for _, key in ipairs({ "trigger", "display", "position", "load", "conditions" }) do
+        if t[key] ~= nil and type(t[key]) ~= "table" then t[key] = nil end
+    end
+    U.ApplyDefaults(t, S.TRACKER_DEFAULTS)
+    local D = S.TRACKER_DEFAULTS
+    if type(t.id) ~= "string" or t.id == "" then t.id = U.NewId("t") end
+    t.name = (type(t.name) == "string" and U.Trim(t.name) ~= "") and t.name or D.name
+    t.enabled = t.enabled ~= false
+    if type(t.iconOverride) ~= "string" then t.iconOverride = tostring(t.iconOverride or "") end
+
+    NormalizeTrigger(t.trigger)
+    -- more triggers whose entries are shown in the same tracker (max 4 extra)
+    local extras = {}
+    if type(t.extraTriggers) == "table" then
+        for _, x in ipairs(t.extraTriggers) do
+            if type(x) == "table" and #extras < 4 then extras[#extras + 1] = NormalizeTrigger(x) end
+        end
+    end
+    t.extraTriggers = extras
+
+    NormalizeDisplay(t, D)
+    NormalizePosition(t)
+    NormalizeRules(t)
+    NormalizeLoad(t)
     return t
 end
 
@@ -872,6 +930,10 @@ end
 function S.Compact(tracker)
     local D = S.TRACKER_DEFAULTS
     local out = Diff(tracker, D)
+    if out.display then       -- bookkeeping, not a setting
+        out.display.looks = nil
+        if next(out.display) == nil then out.display = nil end
+    end
     out.name = tracker.name
     out.trigger = out.trigger or {}
     out.trigger.type = tracker.trigger.type
@@ -895,12 +957,15 @@ function S.NewTracker(overrides)
     return S.Normalize(t)
 end
 
+-- which addon's import made a tracker (importing again replaces those; a copy or an export isn't one of them)
+S.IMPORT_FLAGS = { "fromCooldowns", "fromUntaunted", "fromBTG", "fromStagger", "fromExoY", "fromMeterskull", "fromMiat",
+    "fromGcd", "fromAltGF", "fromWeaveDelays" }
+
 -- Duplicate with a fresh id and a "(copy)" suffix.
 function S.Clone(tracker)
     local t = U.Copy(tracker)
     t.id = U.NewId("t")
-    t.fromCooldowns, t.fromUntaunted, t.fromBTG, t.fromStagger, t.fromExoY, t.fromMeterskull, t.fromMiat, t.fromGcd = nil, nil, nil, nil, nil, nil, nil, nil
-    t.fromAltGF, t.fromWeaveDelays = nil, nil   -- a copy is yours: a new import must not replace it
+    for _, flag in ipairs(S.IMPORT_FLAGS) do t[flag] = nil end   -- a copy is yours: a new import must not replace it
     t.name = (tracker.name or "Tracker") .. " (copy)"
     t.position.anchorTo = ""
     return S.Normalize(t)

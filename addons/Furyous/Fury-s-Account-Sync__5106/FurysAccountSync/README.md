@@ -13,6 +13,8 @@ and window layout, plus character builds you can load onto any character on any 
 
 Everything starts turned off. Nothing changes on any account until you turn it on there.
 
+**It only changes other addons' settings when you tell it to.** Copying addon settings starts turned off. Once you turn it on, it copies when you press **Apply**, or by itself at login only on an account where you set **At login** to **Automatic** yourself. It only ever changes their saved settings, never their code, and the Windows tool does nothing unless you run it.
+
 ## How it works
 
 Every account on the same PC shares this addon's saved file. Your main account takes a snapshot of its

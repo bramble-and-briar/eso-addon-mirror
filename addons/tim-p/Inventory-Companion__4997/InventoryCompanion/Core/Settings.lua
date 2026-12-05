@@ -64,11 +64,12 @@ end
 
 local function CreatePanelNavigation(control)
     local entries = {
-        { "Manage Tracking", function() this.OpenEditItemsPanel() end },
-        { "Manage Groups", function() this.OpenEditGroupsPanel() end },
-        { "Manage AutoCategory", function() this.OpenAutoCategoryPanel() end },
+        { "Tracking", function() this.OpenEditItemsPanel() end },
+        { "Currencies", function() this.OpenCurrenciesPanel() end },
+        { "Groups", function() this.OpenEditGroupsPanel() end },
+        { "AutoCategory", function() this.OpenAutoCategoryPanel() end },
     }
-    local width = (control:GetWidth() - 16) / 3
+    local width = (control:GetWidth() - 24) / 4
     control.panelButtons = {}
     for index, entry in ipairs(entries) do
         local button = WINDOW_MANAGER:CreateControlFromVirtual(nil, control, "ZO_DefaultButton")
@@ -78,7 +79,7 @@ local function CreatePanelNavigation(control)
         button:SetHandler("OnClicked", entry[2])
         control.panelButtons[index] = button
     end
-    control.panelButtons[3]:SetEnabled(this.AutoCategoryIntegration.IsPanelAvailable())
+    control.panelButtons[4]:SetEnabled(this.AutoCategoryIntegration.IsPanelAvailable())
 end
 
 local fcoActions = {
@@ -152,6 +153,23 @@ local function RegisterProfileCopyDialog()
                     this.Utils.UserError("Source profile is unavailable or invalid.", "Profile Copy")
                 end
             end },
+            { text = SI_DIALOG_CANCEL },
+        },
+    })
+end
+
+local function RegisterTemporaryInvestigationDialog()
+    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_AUTOCATEGORY_INVESTIGATION", {
+        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
+        title = { text = "AutoCategory Bank Investigation" },
+        mainText = { text = function(dialog)
+            local work = dialog.data
+            return "Move " .. work.link .. " from your backpack to an empty bank slot, then attempt to return it? "
+                .. "The test records inventory and AutoCategory diagnostics. If a move fails or is interrupted, "
+                .. "the item may remain in the bank."
+        end },
+        buttons = {
+            { text = "Start", callback = function(dialog) this.AutoCategoryInvestigation.Start(dialog.data) end },
             { text = SI_DIALOG_CANCEL },
         },
     })
@@ -334,6 +352,7 @@ end
 
 function this.CreateSettingsPanel()
     RegisterProfileCopyDialog()
+    RegisterTemporaryInvestigationDialog()
     RegisterFCOTestGroupDialogs()
     local LAM = LibAddonMenu2
     local panelName = this.Utils.DisplayName()
@@ -364,8 +383,12 @@ function this.CreateSettingsPanel()
             this.PanelLayout.UpdateContext()
         end
     end)
-    this.RefreshAutoCategoryUI = function()
+    this.RefreshSettingsPanel = function()
         CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", settingsPanel)
+    end
+    this.RefreshAutoCategoryUI = function()
+        this.RefreshSettingsPanel()
+        this.RefreshCurrenciesEditor()
         if this.RefreshAutoCategoryEditor then this.RefreshAutoCategoryEditor() end
         if this.RefreshTrackedItemsEditor then this.RefreshTrackedItemsEditor() end
         if this.RefreshGroupsEditor then this.RefreshGroupsEditor() end
@@ -375,6 +398,14 @@ function this.CreateSettingsPanel()
         {
             type = "header",
             name = "Account-wide Settings",
+        },
+        {
+            type = "checkbox",
+            name = "Hide All Panels",
+            tooltip = "Hide the item tracker, currency summary, and standalone progress bars without changing their individual settings.",
+            getFunc = function() return this.accountWide.hideAllPanels end,
+            setFunc = this.SetAllPanelsHidden,
+            default = false,
         },
         {
             type = "slider",
@@ -408,7 +439,7 @@ function this.CreateSettingsPanel()
         },
         {
             type = "header",
-            name = "Panels",
+            name = "Manage",
         },
         {
             type = "custom",
@@ -417,8 +448,12 @@ function this.CreateSettingsPanel()
             maxHeight = 32,
             createFunc = CreatePanelNavigation,
             refreshFunc = function(control)
-                control.panelButtons[3]:SetEnabled(this.AutoCategoryIntegration.IsPanelAvailable())
+                control.panelButtons[4]:SetEnabled(this.AutoCategoryIntegration.IsPanelAvailable())
             end,
+        },
+        {
+            type = "header",
+            name = "Panels",
         },
         {
             type = "submenu",
@@ -584,6 +619,16 @@ function this.CreateSettingsPanel()
         { type = "button", name = "Clear Diagnostic Log",
             func = function() ZO_Dialogs_ShowDialog("InventoryCompanion_CONFIRM_CLEAR_DIAGNOSTICS") end,
             width = "full" },
+        { type = "submenu", name = "Temporary Investigations", controls = {
+            { type = "button", name = "AutoCategory bank investigation",
+                tooltip = "Open a personal bank to select an item for the confirmed bank investigation. You can also use /icbankinvestigation.",
+                func = function() this.AutoCategoryInvestigation.Run() end,
+                width = "full" },
+            { type = "button", name = "Master writ investigation",
+                tooltip = "Record a read-only master writ report. Open a house chest first to include it.",
+                func = function() this.RunWritInvestigation() end,
+                width = "full" },
+        } },
         { type = "button", name = "Add test FCO groups",
             tooltip = "Add three visible backpack-only test groups and place them first in this profile's AutoCategory lists. No change occurs until you confirm.",
             func = function()

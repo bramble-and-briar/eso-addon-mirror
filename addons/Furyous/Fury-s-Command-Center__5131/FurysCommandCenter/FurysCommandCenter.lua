@@ -6,7 +6,7 @@
 --               with none gets a plain button. Left-click opens, right-click opens that addon's
 --               settings, Shift+click gives a menu. Sorted by addon name. Hides in combat.
 --   The view    a window with a card per Fury addon (its tiles, Open and Settings) and the other
---               Fury addons you could add, plus the strip's settings (/fury).
+--               Fury addons you could add, and the inbox (/fury). Settings: Settings > Addons.
 --
 -- Each Fury addon puts itself and its own tiles here with the calls below, so this addon never
 -- names any of them:
@@ -14,6 +14,9 @@
 --   FurysCommandCenter:RegisterAddon({ name, glyph, open, settings, about, order })
 --   FurysCommandCenter:RegisterTile({ id, addon, name, glyph, essential, count, open, tip, order })
 --   FurysCommandCenter:Changed(id)      -- count one tile again now (nil: every tile)
+--   FurysCommandCenter:Post({ addon, text, level, open })   -- a message for the inbox (Inbox.lua)
+--   FurysCommandCenter:AddonLast(name)   -- sit below the other addons on the Addons tab
+--   FurysCommandCenter:RegisterTimeline({ id, addon, list })  -- things on a clock, for the Bridge (Bridge.lua)
 --
 -- See README.md, "For addon authors", for every field.
 
@@ -22,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "1.0.7"
+CC.version = "1.0.25"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -50,14 +53,29 @@ local function SortByName(list)
     return list
 end
 
+-- 1.0.11: the sorted lists are made once and kept until something registers. Before, every
+-- count (every 3 seconds) built and sorted them again, several times over. The lists handed out
+-- are shared: read them, never change them.
+local addonList = nil     -- the addons, sorted
+local tileLists = {}      -- addon name (or ALL) -> its tiles, sorted
+local ALL = {}
+local counted             -- (below) each tile's number, kept for the frame it was counted in
+
+local function ListsChanged()
+    addonList = nil
+    tileLists = {}
+end
+
 function CC.AddonList()
+    if addonList then return addonList end
     local list = {}
     for _, entry in pairs(addons) do list[#list + 1] = entry end
-    return SortByName(list)
+    addonList = SortByName(list)
+    return addonList
 end
 
 -- The tiles of one addon (or of every addon when `addonName` is nil), in order.
-function CC.TileList(addonName)
+local function BuildTileList(addonName)
     local list = {}
     for _, tile in pairs(tiles) do
         if addonName == nil or tile.addon == addonName then list[#list + 1] = tile end
@@ -76,6 +94,16 @@ function CC.TileList(addonName)
     return list
 end
 
+function CC.TileList(addonName)
+    local key = addonName or ALL
+    local list = tileLists[key]
+    if not list then
+        list = BuildTileList(addonName)
+        tileLists[key] = list
+    end
+    return list
+end
+
 -- Called by each Fury addon once while it loads.
 --   name      the addon's full name, "Fury's Something" (also its key here)
 --   glyph     its icon, a "..._up.dds" texture ("..._over.dds" is used on hover when it exists)
@@ -83,11 +111,33 @@ end
 --   settings  function that opens its settings (optional)
 --   about     one line on what it does, shown on its card (optional)
 --   order     no longer used: addons are sorted by name (kept so older calls still work)
+-- (`builtin` marks the Command Center's own card: it gets no plain button on the strip, and its
+-- card lists only the tiles you turned on.)
 function CC:RegisterAddon(entry)
     local old = addons[entry.name]
     addons[entry.name] = entry
     if old and old.fromMenu then entry.fromMenu = nil end
+    ListsChanged()
     if CC.Rebuild then CC.Rebuild() end
+end
+
+-- 1.0.22: an addon can ask to sit below the others on the Addons tab (a helper or companion
+-- tool, say). Those keep their A to Z order among themselves. Call it any time, with the
+-- `name` the addon registered with.
+local lastNames = {}
+function CC:AddonLast(name)
+    lastNames[name] = true
+    if CC.RefreshView then CC.RefreshView() end
+end
+
+-- The addons in the Addons tab's order: A to Z, then the ones that asked to be last, A to Z.
+function CC.AddonTabList()
+    local first, last = {}, {}
+    for _, entry in ipairs(CC.AddonList()) do
+        if lastNames[entry.name] then last[#last + 1] = entry else first[#first + 1] = entry end
+    end
+    for i = 1, #last do first[#first + 1] = last[i] end
+    return first
 end
 
 -- The same call, in the same shape, as Fury's Addons Menu's Register, so the shared Theme.lua
@@ -114,20 +164,52 @@ end
 --   order      where it sits among the addon's tiles, lower first (optional)
 function CC:RegisterTile(tile)
     tiles[tile.id] = tile
+    ListsChanged()
     if CC.Rebuild then CC.Rebuild() end
 end
 
 -- An addon calls this when a tile's number changed, so it shows at once instead of at the next
 -- count (every few seconds). nil counts every tile.
 function CC:Changed(id)
+    -- forget the number kept for this frame, so the new one shows at once
+    if id == nil then
+        for tile in pairs(counted) do counted[tile] = nil end
+    elseif tiles[id] then
+        counted[tiles[id]] = nil
+    end
     if CC.Recount then CC.Recount(id) end
 end
 
+-- The tiles on an addon's card: all of them, except on the Command Center's own card, which
+-- lists only the built-in tiles you turned on (so it never fills up with things you didn't pick).
+function CC.CardTiles(entry)
+    local list = CC.TileList(entry.name)
+    if not entry.builtin then return list end
+    local on = {}
+    for _, tile in ipairs(list) do
+        if CC.TileOn(tile) then on[#on + 1] = tile end
+    end
+    return on
+end
+
 -- A tile's number and level right now.
+-- 1.0.11: a tile is asked once per frame. One count of the strip and the window used to ask the
+-- same tile up to four times (the strip, the window's "needs you" line, its row, the layout).
+counted = setmetatable({}, { __mode = "k" })   -- tile -> { frame, number, level }
+
 function CC.CountOf(tile)
     if not tile.count then return 0, nil end
+    local now = GetFrameTimeMilliseconds()
+    local kept = counted[tile]
+    if kept and kept[1] == now then return kept[2], kept[3] end
     local n, level = tile.count()
-    return n or 0, level
+    n = n or 0
+    if kept then
+        kept[1], kept[2], kept[3] = now, n, level
+    else
+        counted[tile] = { now, n, level }
+    end
+    return n, level
 end
 
 function CC.OpenTile(tile)
@@ -175,8 +257,18 @@ local DEFAULTS = {
     always = true,      -- shown without the cursor too (false: only while the cursor is out)
     launchers = true,   -- a button per Fury addon on the strip
     quiet = false,      -- hide tiles that have nothing to show (false: they go dim)
+    inboxOn = false,    -- 1.0.8: keep messages from Fury's addons in the Inbox tab (off until turned on)
+    grouped = false,    -- 1.0.21: one icon per addon with a hover list (off: one icon per tile)
+    stripWords = false, -- 1.0.21: the most urgent line in words at the end of a grouped row
+    clock24 = false,    -- 1.0.12: times in every Fury addon on a 24-hour clock (off: 12-hour, 3:05 PM)
 }
 CC.DEFAULTS = DEFAULTS
+
+-- 1.0.12: the one clock setting for every Fury addon. Each addon's shared file (Theme.lua) asks
+-- here how to write a time; without the Command Center they use a 12-hour clock.
+function CC.Clock24()
+    return CC.saved ~= nil and CC.saved.clock24 == true
+end
 
 -- Is this tile on the strip? A tile the player never changed follows `essential`.
 function CC.TileOn(tile)
@@ -213,6 +305,7 @@ local function TakeOverMenuList()
             addons[name] = { name = name, glyph = entry.glyph, open = entry.open, settings = entry.settings, fromMenu = true }
         end
     end
+    ListsChanged()
 end
 
 ------------------------------------------------------------------------------
@@ -287,14 +380,18 @@ end
 local function Chat(text) CC.Theme.Chat(text) end
 CC.Chat = Chat
 
-local HELP = "/fury opens the Command Center, /fury strip shows or hides the strip. Both have a key in Controls > Keybindings > Fury's Addons."
+local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury settings opens its page in Settings > Addons. The first two have a key in Controls > Keybindings > Fury's Addons."
 
 local function Slash(text)
     local word = zo_strlower(zo_strtrim(text or ""))
     if word == "strip" then
         CC.ToggleStrip()
     elseif word == "settings" or word == "options" then
-        CC.OpenView("settings")
+        CC.OpenSettings()
+    elseif word == "inbox" then
+        CC.OpenView("inbox")
+    elseif word == "bridge" or word == "addons" then
+        CC.OpenView(word)
     elseif word == "demo" then
         CC.Demo()
     elseif word == "help" then
@@ -310,6 +407,9 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP", "Show or hide the 
 local function OnActivated()
     EVENT_MANAGER:UnregisterForEvent(CC.name, EVENT_PLAYER_ACTIVATED)
     TakeOverMenuList()
+    CC.RegisterBuiltin()
+    CC.PruneInbox()
+    CC.InitSettings()
     -- /fury is the Command Center's from now on, even with Fury's Addons Menu still installed.
     SLASH_COMMANDS["/fury"] = Slash
     CC.StartStrip()
@@ -325,6 +425,7 @@ local function OnLoaded(_, name)
     end
     saved.tiles = saved.tiles or {}
     saved.hiddenAddons = saved.hiddenAddons or {}
+    saved.inbox = saved.inbox or { list = {}, nextId = 0 }
     CC.saved = saved
     EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_PLAYER_ACTIVATED, OnActivated)
 end

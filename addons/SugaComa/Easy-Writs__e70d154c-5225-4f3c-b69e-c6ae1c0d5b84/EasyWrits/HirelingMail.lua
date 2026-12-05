@@ -37,7 +37,7 @@ function EasyWritsInstallHirelingMail(settings)
             return
         end
         request.taking = true
-        TakeMailAttachedItems(request.id)
+        ZO_MailInboxShared_TakeAll(request.id)
     end
 
     CollectNext = function()

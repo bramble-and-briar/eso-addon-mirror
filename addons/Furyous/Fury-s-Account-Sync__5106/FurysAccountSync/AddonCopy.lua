@@ -154,7 +154,7 @@ end
 -- account name without the "@", and it only uses them when its own "account-wide settings" option
 -- is on. Otherwise every character has its own, and there is nothing to copy for the account.
 local function IsHarvest(name)
-    local rule = AS.RULES[name]
+    local rule = AS.Rule(name)
     return type(rule) == "table" and rule.layout == "harvest"
 end
 

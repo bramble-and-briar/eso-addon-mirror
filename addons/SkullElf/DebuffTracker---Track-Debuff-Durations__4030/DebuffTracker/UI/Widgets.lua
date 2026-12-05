@@ -26,7 +26,6 @@ function W.ScrollContainer(name, parent)
     return scroll
 end
 function W.UpdateScrolls()
-    if type(ZO_Scroll_OnExtentsChanged) ~= "function" then return end
     for _, s in ipairs(W.scrolls) do ZO_Scroll_OnExtentsChanged(s) end
 end
 
@@ -85,7 +84,7 @@ local function Tooltip(control, text, anchorTo, ...)
     local function Exit() ClearTooltip(InformationTooltip) end
     for _, c in ipairs({ control, ... }) do
         if c then
-            if c.GetType and CT_LABEL and c:GetType() == CT_LABEL then c:SetMouseEnabled(true) end
+            if c:GetType() == CT_LABEL then c:SetMouseEnabled(true) end
             c:SetHandler("OnMouseEnter", Enter, "DT5Tip")
             c:SetHandler("OnMouseExit", Exit, "DT5Tip")
         end
@@ -358,7 +357,7 @@ function W.Edit(parent, width, text, get, set, tooltip, opts)
         editing = false
         -- Fields with a setter save, then show the saved (cleaned-up) value. Boxes without one (the
         -- dialogs' text boxes) keep what was typed: in the game the box loses focus BEFORE the OK /
-        -- Import button's click runs, and resetting it here threw the typed text away (5.9.0).
+        -- Import button's click runs, and resetting it here would throw the typed text away.
         if set then
             set(edit:GetText()); DT.UI.Changed()
             Refresh()
@@ -439,7 +438,7 @@ function W.Dropdown(parent, width, text, options, get, set, tooltip, disabled, c
         end
     end
     Fill()
-    Tooltip(container, tooltip, row, label, container.GetNamedChild and container:GetNamedChild("OpenDropdown"))
+    Tooltip(container, tooltip, row, label, container:GetNamedChild("OpenDropdown"))
     W.Register(Refresh, text)
     Refresh()
     row.combo = combo
@@ -535,11 +534,9 @@ function W.Color(parent, width, text, get, set, disabled)
     swatch:SetHandler("OnClicked", function()
         if disabled and disabled() then return end
         local c = get() or { 1, 1, 1, 1 }
-        if COLOR_PICKER and COLOR_PICKER.Show then
-            COLOR_PICKER:Show(function(r, g, b, a)
-                set({ r, g, b, a or 1 }); Refresh(); DT.UI.Changed(true)
-            end, c[1], c[2], c[3], c[4] or 1, text)
-        end
+        COLOR_PICKER:Show(function(r, g, b, a)
+            set({ r, g, b, a or 1 }); Refresh(); DT.UI.Changed(true)
+        end, c[1], c[2], c[3], c[4] or 1, text)
     end)
     swatch:SetHandler("OnMouseEnter", function() checker:SetEdgeColor(GOLD[1], GOLD[2], GOLD[3], 1) end)
     swatch:SetHandler("OnMouseExit", function() checker:SetEdgeColor(0.5, 0.5, 0.5, 1) end)

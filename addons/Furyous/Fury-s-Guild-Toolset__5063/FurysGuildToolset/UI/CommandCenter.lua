@@ -1,5 +1,9 @@
 -- This addon's tiles in Fury's Command Center (an optional addon): pending guild applications,
--- new bank alerts, and bank alerts still waiting for a warn or a demote. The Command Center
+-- new bank alerts, and bank alerts still waiting for a warn or a demote (on at install), and since
+-- 1.34.36 inactive members, watched players who joined, the raffle, and anniversaries waiting,
+-- and since 1.34.38 trader sales this week (off until you turn them on in the Command Center's
+-- settings). 1.34.62: named buttons for the Command Center's Bridge tab, and guild events and
+-- raffle times for its "Coming up" list (at the end of this file). The Command Center
 -- counts them every few seconds and shows them on its strip and on this addon's card.
 -- Without the Command Center installed, nothing here runs.
 local GT = FurysGuildToolset
@@ -65,6 +69,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/MainMenu/menuBar_guilds_up.dds",
     essential = true,
     order = 10,
+    action = { name = "Review", tip = "Opens the game's Applications page for the guild with the most waiting, where you accept or decline them." },
     count = function() return (Applications()), "warn" end,
     line = function()
         local total, counts = Applications()
@@ -125,6 +130,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     essential = true,
     order = 20,
+    action = { name = "Review", tip = "Opens the Bank alerts tab." },
     count = function() return NewAlerts(), "bad" end,
     line = function()
         local bank = Bank()
@@ -144,6 +150,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Guild/tabIcon_ranks_up.dds",
     essential = true,
     order = 30,
+    action = { name = "Review", tip = "Opens the Bank alerts tab, where you right-click a row to warn, demote or dismiss." },
     count = function() return #(OpenCases()), "warn" end,
     line = function()
         local list, counts = OpenCases()
@@ -163,3 +170,421 @@ CC:RegisterTile({
     end,
     open = function() GT.Report:Show("bank") end,
 })
+
+------------------------------------------------------------------------------
+-- 1.34.36 tiles. All start turned off (not essential). Each one only counts while its feature
+-- is turned on in this addon; otherwise its card line says the feature is off.
+------------------------------------------------------------------------------
+local KEEP_S = 60   -- roster and blacklist reads take some work, so they are kept for a minute
+
+-- A value worked out at most once a minute. Reset(key) makes the next call work it out again.
+local kept = {}
+local function Kept(key, build)
+    local now = GetTimeStamp()
+    local entry = kept[key]
+    if not entry or now - entry.at >= KEEP_S then
+        entry = { at = now, value = build() }
+        kept[key] = entry
+    end
+    return entry.value
+end
+local function Reset(key) kept[key] = nil end
+
+-- Up to `most` lines of a list, then "...and N more".
+local function Lines(lines, list, most, fn)
+    for i, item in ipairs(list) do
+        if i > most then lines[#lines + 1] = string.format("...and %d more", #list - most); break end
+        lines[#lines + 1] = fn(item)
+    end
+end
+
+------------------------------------------------------------------------------
+-- Inactive members: offline longer than the limit for their rank (Members > Inactive tab)
+------------------------------------------------------------------------------
+local function Members() return GT.modules.members end
+
+local function Inactive()
+    local members = Members()
+    if not (members.sv and members:AnyInactiveOn()) then return nil, {} end
+    return Kept("inactive", function()
+        local list, counts = members:BuildInactive(), {}
+        for _, m in ipairs(list) do counts[m.guildId] = (counts[m.guildId] or 0) + 1 end
+        return { list = list, counts = counts }
+    end)
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.inactive",
+    addon = ADDON,
+    name = "Inactive members",
+    glyph = "EsoUI/Art/Guild/tabIcon_roster_up.dds",
+    order = 40,
+    count = function()
+        local found = Inactive()
+        return found and #found.list or 0, "warn"
+    end,
+    line = function()
+        local found = Inactive()
+        if not found then return "Inactivity alerts are turned off" end
+        local n = #found.list
+        if n == 0 then return "Nobody is past your inactive limits" end
+        return string.format("%d inactive %s (%s)", n, Plural(n, "member", "members"), PerGuild(found.counts))
+    end,
+    tip = function()
+        local found = Inactive()
+        if not found then return "Members offline longer than the limit for their rank. Turn on Inactivity alerts in Guild Toolset settings > Rules for each guild." end
+        if #found.list == 0 then return "Members offline longer than the limit for their rank. None right now." end
+        local lines = { "Offline longer than the limit for their rank:" }
+        Lines(lines, found.list, 8, function(m)
+            return string.format("%s (%s): %d days, limit %d", m.name, U.GuildName(m.guildId), math.floor(m.offlineSecs / 86400), m.limitDays or 0)
+        end)
+        lines[#lines + 1] = "Click to open the Inactive tab. Counted again once a minute."
+        return table.concat(lines, "\n")
+    end,
+    open = function()
+        Reset("inactive")
+        GT.Report:Show("inactive")
+    end,
+})
+
+------------------------------------------------------------------------------
+-- Watched player joined: someone on your watchlist, or on another of your guilds' blacklists,
+-- who joined one of your guilds recently and is still in it (the joins Hopper Watch keeps)
+------------------------------------------------------------------------------
+local function Hoppers() return GT.modules.hoppers end
+
+local function WatchedJoins()
+    local hoppers = Hoppers()
+    if not (hoppers.sv and hoppers.sv.enabled) then return nil end
+    return Kept("watched", function()
+        local list = {}
+        local blacklists = hoppers:GetBlacklists()   -- read once for every join below
+        for guildId, joins in pairs(hoppers.sv.joins) do
+            if U.IsPlayerInGuild(guildId) and GT:IsAlertGuild(guildId) and hoppers:G(guildId).alertOnWatchlistJoin then
+                for name, ts in pairs(joins) do
+                    if U.IsMember(guildId, name) then
+                        local watch = hoppers:GetWatch(name)
+                        local why = watch and watch.reason
+                        if not watch then
+                            local person = blacklists[zo_strlower(name)]
+                            for _, ban in ipairs(person and person.bans or {}) do
+                                if ban.guildId ~= guildId then
+                                    why = string.format("on the %s blacklist", U.GuildName(ban.guildId))
+                                    break
+                                end
+                            end
+                        end
+                        if why then list[#list + 1] = { guildId = guildId, name = name, at = ts, why = why } end
+                    end
+                end
+            end
+        end
+        table.sort(list, function(a, b) return a.at > b.at end)
+        return list
+    end)
+end
+
+-- A join shows on the tile at once, not after the next minute.
+EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_ADDED, function()
+    Reset("watched")
+    zo_callLater(function() CC:Changed("FurysGuildToolset.watched") end, 1000)
+end)
+EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_REMOVED, function()
+    Reset("watched")
+    Reset("inactive")
+end)
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.watched",
+    addon = ADDON,
+    name = "Watched player joined",
+    glyph = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds",
+    order = 50,
+    count = function()
+        local list = WatchedJoins()
+        return list and #list or 0, "bad"
+    end,
+    line = function()
+        local list = WatchedJoins()
+        if not list then return "Bank hopper report is turned off" end
+        if #list == 0 then return "No watched player joined" end
+        return string.format("%d watched %s joined", #list, Plural(#list, "player", "players"))
+    end,
+    tip = function()
+        local list = WatchedJoins()
+        if not list then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist, and \"Alert when a watchlisted person joins\" in Rules for each guild." end
+        if #list == 0 then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds and is still in it. Nobody right now." end
+        local lines = { "Joined recently and still in the guild:" }
+        Lines(lines, list, 8, function(w)
+            return string.format("%s joined %s %s ago: %s", w.name, U.GuildName(w.guildId), ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
+        end)
+        lines[#lines + 1] = "Click to open the Blacklist tab. It clears when they leave, or after your hopper time limit."
+        return table.concat(lines, "\n")
+    end,
+    open = function() GT.Report:Show("watchlist") end,
+})
+
+------------------------------------------------------------------------------
+-- Raffle: raffles selling or waiting for the draw. Green while selling, yellow in the last hours
+-- (Raffle settings > Ending soon), red once sales have ended and the winners aren't drawn.
+------------------------------------------------------------------------------
+local Raffle = GT.Raffle
+local LEVEL_RANK = { good = 1, warn = 2, bad = 3 }
+
+-- { { r =, level =, text = } } for every raffle selling or waiting for its draw, and the worst level.
+local function Raffles()
+    if not (Raffle.sv and Raffle.sv.enabled) then return nil end
+    local list, worst = {}, nil
+    local now = GetTimeStamp()
+    for _, r in ipairs(Raffle.sv.raffles) do
+        local status = Raffle:Status(r)
+        local level
+        if status == "closed" then
+            level = "bad"
+        elseif status == "selling" then
+            level = Raffle:EndingSoon(r) and "warn" or "good"
+        end
+        if level then
+            local when = status == "closed" and "sales ended, draw the winners"
+                or string.format("ends in %s", Raffle.NiceLeft(Raffle:EndTime(r) - now))
+            list[#list + 1] = { r = r, level = level, text = string.format("%s: %s", Raffle:Name(r), when) }
+            if not worst or LEVEL_RANK[level] > LEVEL_RANK[worst] then worst = level end
+        end
+    end
+    return list, worst
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.raffle",
+    addon = ADDON,
+    name = "Raffle",
+    glyph = "EsoUI/Art/Vendor/vendor_tabIcon_sell_up.dds",
+    order = 60,
+    -- 1.34.62: the button on the Command Center's Bridge says "Draw" once sales have ended
+    action = {
+        name = function()
+            local _, worst = Raffles()
+            return worst == "bad" and "Draw" or "Open"
+        end,
+        tip = "Opens the most urgent raffle: the one waiting for its draw, else the one ending first.",
+    },
+    count = function()
+        local list, worst = Raffles()
+        return list and #list or 0, worst
+    end,
+    line = function()
+        local list = Raffles()
+        if not list then return "The raffle is turned off" end
+        if #list == 0 then return "No raffle selling" end
+        if #list == 1 then return list[1].text end
+        return string.format("%d raffles: %s", #list, list[1].text)
+    end,
+    tip = function()
+        local list = Raffles()
+        if not list then return "Raffles selling tickets or waiting for their draw. Turn it on in Guild Toolset - Raffle settings." end
+        if #list == 0 then return "Raffles selling tickets or waiting for their draw. None right now." end
+        local lines = {}
+        for _, item in ipairs(list) do
+            lines[#lines + 1] = item.text
+            lines[#lines + 1] = "   " .. Raffle:TotalsText(item.r)
+        end
+        lines[#lines + 1] = string.format("Green: selling. Yellow: ends within %d hours. Red: draw the winners.", Raffle.sv.soonHours or 12)
+        lines[#lines + 1] = "Click to open the Raffle tab. Shift+click to pick a raffle."
+        return table.concat(lines, "\n")
+    end,
+    open = function()
+        local list = Raffles()
+        if list and #list > 0 then
+            -- the most urgent one
+            local best = list[1]
+            for _, item in ipairs(list) do
+                if LEVEL_RANK[item.level] > LEVEL_RANK[best.level] then best = item end
+            end
+            Raffle:Show(best.r)
+        else
+            GT.Report:Show("raffle")
+        end
+    end,
+    menu = function()
+        local items = {}
+        for _, item in ipairs(Raffles() or {}) do
+            local r = item.r
+            items[#items + 1] = { "Raffle: " .. item.text, function() Raffle:Show(r) end }
+        end
+        return items
+    end,
+})
+
+------------------------------------------------------------------------------
+-- Anniversaries waiting: members who reached a milestone and haven't been congratulated yet
+------------------------------------------------------------------------------
+local Milestones = GT.Milestones
+
+local function Waiting()
+    if not (Milestones.sv and Milestones.sv.enabled) then return nil end
+    return Milestones:WaitingList()
+end
+
+local function DaysText(days)
+    if days % 365 == 0 then
+        local years = days / 365
+        return years == 1 and "1 year" or (years .. " years")
+    end
+    return days .. " days"
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.anniversaries",
+    addon = ADDON,
+    name = "Anniversaries waiting",
+    glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
+    order = 70,
+    action = { name = "Say it", tip = "Puts the oldest congratulation in the guild's chat box. You press Enter to send it." },
+    count = function()
+        local list = Waiting()
+        return list and #list or 0, "good"
+    end,
+    line = function()
+        local list = Waiting()
+        if not list then return "Member anniversaries are turned off" end
+        if #list == 0 then return "No anniversary waiting" end
+        return string.format("%d %s to congratulate", #list, Plural(#list, "anniversary", "anniversaries"))
+    end,
+    tip = function()
+        local list = Waiting()
+        if not list then return "Members who reached a milestone in the guild. Turn them on in Guild Toolset settings > Member anniversaries." end
+        if #list == 0 then return "Members who reached a milestone in the guild, waiting for your congratulations. None right now." end
+        local lines = { "Waiting for your congratulations:" }
+        Lines(lines, list, 8, function(w) return string.format("%s: %s in %s", w.name, DaysText(w.days), U.GuildName(w.guildId)) end)
+        lines[#lines + 1] = "Click to put the oldest one in the guild's chat box (you press Enter). Shift+click to pick one."
+        return table.concat(lines, "\n")
+    end,
+    open = function()
+        local list = Waiting()
+        if list and #list > 0 then
+            Milestones:SayNext()
+            CC:Changed("FurysGuildToolset.anniversaries")
+        else
+            GT.Report:Show("members")
+        end
+    end,
+    menu = function()
+        local items = {}
+        for _, w in ipairs(Waiting() or {}) do
+            items[#items + 1] = { string.format("Congratulate %s (%s, %s)", w.name, DaysText(w.days), U.GuildName(w.guildId)), function()
+                Milestones:Say(w)
+                CC:Changed("FurysGuildToolset.anniversaries")
+            end }
+        end
+        return items
+    end,
+})
+
+------------------------------------------------------------------------------
+-- 1.34.38: trader sales this week (and today, since midnight on your PC's clock), per guild,
+-- from the Trader week totals. Green: it never asks for attention.
+------------------------------------------------------------------------------
+local function Trader() return GT.modules.trader end
+
+-- { { guildId, w, today, todayTax, read } } for every guild with sales this week, most first.
+local function SalesList()
+    local tw = Trader()
+    if not (tw.sv and tw.sv.enabled) then return nil end
+    local start = tw:CurrentWeekStart()
+    local list = {}
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        local w = tw:GetWeek(guildId, start)
+        local today, todayTax, read = tw:Today(guildId)
+        -- 1.34.40: only the guilds ticked in Guild Toolset's guild settings, like every alert
+        if GT:IsAlertGuild(guildId) and ((w and w.sales > 0) or today > 0) then
+            list[#list + 1] = { guildId = guildId, sales = w and w.sales or 0, tax = w and w.tax or 0, value = w and w.value or 0,
+                today = today, todayTax = todayTax, read = read }
+        end
+    end
+    table.sort(list, function(a, b) return a.sales > b.sales end)
+    return list, start
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.sales",
+    addon = ADDON,
+    name = "Trader sales this week",
+    glyph = "EsoUI/Art/Currency/currency_gold.dds",
+    order = 80,
+    count = function()
+        local list = SalesList()
+        local total = 0
+        for _, e in ipairs(list or {}) do total = total + e.sales end
+        return total, "good"
+    end,
+    line = function()
+        local list = SalesList()
+        if not list then return "Trader week totals are turned off" end
+        if #list == 0 then return "No trader sales yet this week" end
+        local parts = {}
+        for _, e in ipairs(list) do
+            parts[#parts + 1] = string.format("%s %d (today %d)", U.GuildName(e.guildId), e.sales, e.today)
+        end
+        return "Sales this week: " .. table.concat(parts, ", ")
+    end,
+    tip = function()
+        local list, start = SalesList()
+        if not list then return "Sales at your guilds' traders this trader week and today. Turn them on in Guild Toolset settings > Trader week totals." end
+        if not GT:AnyAlertGuild() then return "Sales at your guilds' traders this trader week and today. No guild is ticked in Guild Toolset's guild settings." end
+        local lines = { string.format("Sales at your guilds' traders since the trader change (%s), from guild history:", os.date("%a %b %d %H:%M", start)) }
+        if #list == 0 then lines[#lines + 1] = "No sales read yet this week." end
+        Lines(lines, list, 8, function(e)
+            return string.format("%s: %d %s this week, %s sales tax (%s sold). Today (since midnight): %d, %s%s", U.GuildName(e.guildId),
+                e.sales, Plural(e.sales, "sale", "sales"), U.FormatGold(e.tax), U.FormatGold(e.value), e.today, U.FormatGold(e.todayTax),
+                e.read == true and "" or e.read == "failed" and " (couldn't read today's history)" or " (still reading)")
+        end)
+        if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, nil, "weekly") then
+            lines[#lines + 1] = "Guild history is still loading, so these may go up."
+        end
+        lines[#lines + 1] = "Click to open the Trader tab."
+        return table.concat(lines, "\n")
+    end,
+    open = function() GT.Report:Show("trader") end,
+})
+
+------------------------------------------------------------------------------
+-- 1.34.62: "Coming up" on the Command Center's Bridge tab: the event you have sign-ups for, and
+-- when each raffle starts or ends. Asked only while the Bridge is on screen. An older Command
+-- Center has no "Coming up" list, so nothing is handed over.
+------------------------------------------------------------------------------
+if CC.RegisterTimeline then
+    local Events = GT.Events
+
+    CC:RegisterTimeline({
+        id = "FurysGuildToolset.times",
+        addon = ADDON,
+        list = function()
+            local items = {}
+            local now = GetTimeStamp()
+            local sv = Events.sv
+            if sv and sv.enabled and sv.event and sv.event.time then
+                local ev = sv.event
+                local start = Events.StartTime(ev.time, now)
+                if start then
+                    items[#items + 1] = { at = start, text = "Guild event: " .. ev.title, sub = ev.time,
+                                          open = function() GT.Report:Show("events") end }
+                end
+            end
+            if Raffle.sv and Raffle.sv.enabled then
+                for _, r in ipairs(Raffle.sv.raffles) do
+                    local status = Raffle:Status(r)
+                    local at, words
+                    if status == "selling" then
+                        at, words = Raffle:EndTime(r), "Raffle ends: "
+                    elseif status == "scheduled" then
+                        at, words = Raffle:StartTime(r), "Raffle starts: "
+                    end
+                    if at then
+                        items[#items + 1] = { at = at, text = words .. Raffle:Name(r), open = function() Raffle:Show(r) end }
+                    end
+                end
+            end
+            return items
+        end,
+    })
+end

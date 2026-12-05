@@ -1,7 +1,7 @@
 ## Title: Alchemy Survey Reroller
 ## Author: clubwratt
-## Version: 0.6.1
-## AddOnVersion: 601
+## Version: 0.8.1
+## AddOnVersion: 801
 ## APIVersion: 101051 101052
 ## Description: At a survey site: a dot on every node, the plants counted by name under the compass, RESET and SPAWNED as you ride out and back to re-roll them, and what the set is worth in gold (with TSC Price Fetcher).
 ## SavedVariables: AlchemySurveyRerollerSavedVars

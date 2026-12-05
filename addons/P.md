@@ -125,6 +125,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PinkB's F-MEGA(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-F-MEGA-Beta__a73b49be-3025-4010-b2de-104c419bec54) | PinkBanther | Console | — |
 | [PinkB's FurnitureEditor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-FurnitureEditor__656edbf4-6ad8-4faf-8bd8-25f06199c990) | PinkBanther | Console | — |
 | [PinkB's FurnitureEditor(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-FurnitureEditor-Beta__c2c3621e-0b20-4fae-9195-05862d266eef) | PinkBanther | Console | — |
+| [PinkB's FurniturePreview](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-FurniturePreview__b587d2c7-6bdd-4515-a0d6-1210d251eebb) | PinkBanther | Console | — |
 | [PinkB's GammaAdjuster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-GammaAdjuster__612f9579-3c45-4ab4-84e0-6989fb59bd19) | PinkBanther | Console | — |
 | [PinkB's GammaAdjuster(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-GammaAdjuster-Beta__07ad2fa8-6b34-4021-bcb1-886119449ac1) | PinkBanther | Console | — |
 | [PinkB's HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HarvestMap__4837738d-e747-4e04-a49d-2241490b27d5) | PinkBanther | Console | — |

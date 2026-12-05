@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.33"
+GT.version = "1.34.75"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -41,7 +41,8 @@ function GT:ForEachModule(methodName, ...)
     end
 end
 
--- The "Guilds to get alerts from" setting. History is still logged for every guild.
+-- The "Guilds to get alerts from" setting. 1.34.47: history is read and logged only for the
+-- ticked guilds (Core/History.lua WantsGuild).
 -- Installs from 1.3.0 on start with no guild ticked (alertGuildsOptIn); older installs keep
 -- every guild ticked unless they unticked it (alertsDisabledGuilds).
 function GT:IsAlertGuild(guildId)
@@ -73,6 +74,7 @@ function GT:SetAlertGuild(guildId, on)
     else
         self.sv.alertsDisabledGuilds[guildId] = (not on) or nil
     end
+    if on then self.History:CheckGuilds() end   -- 1.34.47: a guild just ticked gets its history readers right away
 end
 
 -- 1.3.0: everything that can be turned off starts turned off on a new install (Albert). These
@@ -166,14 +168,6 @@ local function BuildDefaults()
         historyCursor = {},
         mailQueue = {},      -- [processorKey] = last processed eventId
         firstRunLookbackDays = 30,
-        holeFill = false,            -- 1.34.7: fill holes LibHistoire leaves (Core/HoleFill.lua); starts turned off
-        holeLog = {},                -- 1.34.7: every hole found, for /gt holes
-        holeFillStartMinutes = 2,    -- 1.34.7: hole filler numbers (limits and tips in Core/HoleFill.lua SETTINGS)
-        holeFillMinGapHours = 12,
-        holeFillLookBackDays = 30,
-        holeFillPauseMinutes = 4,
-        holeFillMaxPerSession = 6,
-        holeFillStuckMinutes = 15,
         alertsDisabledGuilds = {},   -- [guildId] = true: no alerts, cases or auto actions for that guild (installs before 1.3.0)
         alertGuilds = {},            -- [guildId] = true: alerts on for that guild (installs from 1.3.0, see alertGuildsOptIn)
         modules = {},
@@ -201,7 +195,12 @@ local function OnAddOnLoaded(_, addonName)
         if module.Initialize then module:Initialize(GT.sv.modules[id]) end
     end
 
-    GT.HoleFill:Initialize()
+    -- 1.34.47: the hole filler (1.34.7) is gone; guild history comes from LibHistoire only.
+    -- Drop its setting, its numbers and its log from the saved file.
+    for _, key in ipairs({ "holeFill", "holeLog", "holeFillStartMinutes", "holeFillMinGapHours", "holeFillLookBackDays",
+        "holeFillPauseMinutes", "holeFillMaxPerSession", "holeFillStuckMinutes" }) do
+        GT.sv[key] = nil
+    end
     GT.sv.mailQueue = nil -- v0.2.3: automatic mail removed; drop anything left queued
     GT.Report:Initialize()
     GT.RegisterSlashCommands()
@@ -242,11 +241,13 @@ end
 
 function GT:DoFullReset()
     GT.sv.historyCursor = {}
+    GT.sv.historyBackfillOld = nil
     local modules = GT.sv.modules
     if modules.bank then modules.bank.cases = {}; modules.bank.ledger = {} end
     if modules.hoppers then modules.hoppers.records = {}; modules.hoppers.joins = {} end
     if modules.log then modules.log.packed = {}; modules.log.entries = nil; modules.log.oldLogSince = nil end
-    if modules.trader then modules.trader.weeks = {} end
+    -- 1.34.47: the per-day numbers too, or the sales read again were counted twice.
+    if modules.trader then modules.trader.weeks = {}; modules.trader.days = {} end
     ReloadUI("ingame")
 end
 
@@ -293,8 +294,6 @@ function GT.RegisterSlashCommands()
             if bank and bank.sv then bank:PrintStatus() end
             local capacity = GT:GetModule("capacity")
             if capacity and capacity.sv then capacity:PrintStatus() end
-        elseif arg == "holes" then
-            GT.HoleFill:ShowLog()
         elseif arg == "reset" or arg == "rescan" then
             GT:Rescan()
         elseif arg == "reset full" then
@@ -320,7 +319,6 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/gt reset  rebuild bank alerts and hoppers from the History log with your current settings")
             GT.Util.Print("/gt reset full  also wipe the History log, reload and download it again")
             GT.Util.Print("/gt status  show what history has loaded and the biggest withdrawers")
-            GT.Util.Print("/gt holes  list the holes LibHistoire left in the bank history and what the Toolset filled")
             GT.Util.Print("/gt settings  open the settings panel")
         end
     end

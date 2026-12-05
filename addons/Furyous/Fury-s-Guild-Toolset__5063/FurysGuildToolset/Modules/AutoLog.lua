@@ -41,7 +41,7 @@ function AutoLog:Initialize(sv)
     -- Registering with the scene manager makes Esc close the alert and shows the mouse cursor.
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_AutoAlert, false)
     FurysGuildToolset_AutoAlert:SetHandler("OnHide", function()
-        ClearTooltip(InformationTooltip)
+        GT.Theme.HideTip()
         self.alertEntries = {}
     end)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_AutoRank", EVENT_GUILD_MEMBER_RANK_CHANGED, function(_, guildId, displayName)
@@ -102,7 +102,7 @@ function AutoLog:Notice(title, subtitle, sound)
 end
 
 local function Time(ts)
-    return os.date("%H:%M", ts)
+    return GT.Theme.Time(ts)   -- 1.34.48: 12 or 24 hour clock, as set in Fury's Command Center
 end
 
 -- Alert window ----------------------------------------------------------------
@@ -164,6 +164,7 @@ function AutoLog:RecordDemotion(info)
             SOUNDS.GENERAL_ALERT_ERROR)
     end
     U.Print("|cFFA45CAUTO-DEMOTED|r %s in %s: %s to %s.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
+    U.Inbox(zo_strformat("Auto-demoted <<1>> in <<2>>: <<3>> to <<4>>, took <<5>>.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
     U.Print("  Why: took %s from the guild bank between %s and %s (rule: %s).",
         entry.amount, U.FormatDate(entry.firstTs), U.FormatDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
@@ -196,6 +197,7 @@ function AutoLog:CheckRank(entry, final)
             zo_strformat("The roster shows <<1>> (expected <<2>>). Check the guild roster.", now, entry.toRank),
             SOUNDS.GENERAL_ALERT_ERROR)
         U.Print("|cFF6B86Demotion not confirmed|r: %s in %s shows as %s, expected %s.", entry.who, entry.guild, now, entry.toRank)
+        U.Inbox(string.format("Demotion of %s in %s not confirmed: the roster shows %s.", entry.who, entry.guild, now), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -207,12 +209,14 @@ function AutoLog:MailResult(entry, ok, reason)
         entry.mail, entry.mailReason = "sent", nil
         self:Notice(zo_strformat("Demotion mail sent to <<1>>", entry.who), "Confirmed by the server.", nil)
         U.Print("|c5EE6A0Mail sent|r: the demotion mail to %s was delivered to the server at %s.", entry.who, Time(entry.mailTs))
+        U.Inbox(string.format("Demotion mail sent to %s.", entry.who), "good", "auto")
     else
         entry.mail, entry.mailReason = "failed", reason or "unknown"
         self:Notice(zo_strformat("Demotion mail to <<1>> FAILED", entry.who),
             zo_strformat("<<1>>. Right-click it on /gt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
         U.Print("|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /gt auto or /gt bank and pick Send the demotion mail.",
             entry.who, entry.mailReason)
+        U.Inbox(string.format("Demotion mail to %s failed (%s). Send it again from the Auto tab.", entry.who, entry.mailReason), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -226,12 +230,13 @@ end
 -- An auto-demote that was due but didn't happen. Logged once per reason per alert.
 function AutoLog:RecordSkipped(guildId, name, reason, amount, rule)
     self:Add({ kind = "skipped", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason, amount = amount, rule = rule })
-    U.Alert(zo_strformat("Didn't auto-demote <<1>> in <<2>>: <<3>>. They took <<4>> (rule: <<5>>).", name, U.GuildName(guildId), reason, amount, rule))
+    U.Alert(zo_strformat("Didn't auto-demote <<1>> in <<2>>: <<3>>. They took <<4>> (rule: <<5>>).", name, U.GuildName(guildId), reason, amount, rule), { tab = "auto", level = "warn" })
 end
 
 function AutoLog:RecordCapReached(limit)
     self:Add({ kind = "cap", reason = string.format("auto-demote limit of %d per session reached", limit) })
     self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /gt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
+    U.Inbox(string.format("Auto-demote limit reached (%d this session). The rest wait in the Bank alerts tab.", limit), "warn", "bank")
 end
 
 -- Hopper added to the watchlist. notify = false while history is still catching up.
@@ -242,6 +247,7 @@ function AutoLog:RecordWatchlist(guildId, name, reason, notify)
         return
     end
     U.Print("Added %s to your watchlist automatically: %s.", name, reason)
+    U.Inbox(string.format("Added %s to your watchlist automatically: %s.", name, reason), "warn", "watchlist")
 end
 
 -- Report tab ------------------------------------------------------------------
@@ -273,18 +279,6 @@ end
 
 local function PlainRank(e)
     return (RankStateText(e):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""))
-end
-
-function AutoLog:Describe(e)
-    if e.kind == "demote" then
-        return zo_strformat("<<1>> <<2>> from <<3>> to <<4>> in <<5>>, took <<6>>", KIND_LABEL.demote, e.who,
-            e.fromRank or "?", e.toRank, e.guild, e.amount)
-    elseif e.kind == "skipped" then
-        return zo_strformat("<<1>> <<2>> in <<3>>: <<4>>", KIND_LABEL.skipped, e.who, e.guild, e.reason)
-    elseif e.kind == "cap" then
-        return KIND_LABEL.cap .. ": " .. e.reason
-    end
-    return zo_strformat("<<1>> <<2>> (<<3>>)", KIND_LABEL.watchlist, e.who, e.reason)
 end
 
 function AutoLog:GetTooltip(e)
@@ -325,9 +319,15 @@ local function FindBankCase(e)
 end
 
 function AutoLog:GetRow(e)
-    local text = string.format("|cB4B0D8%s|r  %s", U.FormatDate(e.ts), self:Describe(e))
-    if e.kind == "demote" then text = text .. "  " .. RankStateText(e) .. ", " .. MailText(e) end
-    if e.new then text = "|cECEAF8*|r " .. text end
+    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+    local details
+    if e.kind == "demote" then
+        details = zo_strformat("<<1>> to <<2>>, took <<3>>", e.fromRank or "?", e.toRank, e.amount)
+    else
+        details = e.reason or ""
+    end
+    local cells = { e.new and "|c5CC2FFNEW|r" or "", U.FormatDate(e.ts), KIND_LABEL[e.kind] or e.kind, e.who or "-",
+        e.guild or "-", details, e.kind == "demote" and RankStateText(e) or "-", e.kind == "demote" and MailText(e) or "-" }
     local actions = {}
     if e.kind == "demote" and e.mail ~= "sent" and e.mail ~= "queued" and U.IsMember(e.g, e.who) then
         local bank, case = FindBankCase(e)
@@ -352,7 +352,7 @@ function AutoLog:GetRow(e)
         GT.Report:RefreshIfShown()
     end }
     for _, item in ipairs(GT.Report.ContactItems(e.who, { guildId = e.g })) do actions[#actions + 1] = item end
-    return GT.Report.AddMenu({ text = text, tooltip = self:GetTooltip(e) }, actions)
+    return GT.Report.AddMenu({ cells = cells, sortKeys = { [2] = -(e.ts or 0) }, tooltip = self:GetTooltip(e) }, actions)
 end
 
 function AutoLog:GetVisible()
@@ -362,6 +362,23 @@ function AutoLog:GetVisible()
         if not e.g or GT:IsAlertGuild(e.g) then list[#list + 1] = e end
     end
     return list
+end
+
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+function AutoLog:TabColumns()
+    local columns = {
+        { title = "New", width = 44, tip = "NEW = not reviewed yet. Right-click a row and pick Mark reviewed." },
+        { title = "When", width = 140 },
+        { title = "What", width = 120, tip = "Auto-demoted, Not demoted (and why), Limit reached, or Watchlisted." },
+        { title = "Member", width = 140 },
+        { title = "Guild", width = 120 },
+        { title = "Details", width = 200, tip = "From which rank to which, and how much they took. Or why. Hover a row for everything." },
+        { title = "Rank", width = 130, tip = "Whether the server confirmed the new rank." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "Mail", width = math.max(120, 1140 - used), tip = "Whether the demotion mail went out." }
+    return columns
 end
 
 function AutoLog:TabRows()
@@ -405,6 +422,7 @@ function AutoLog:RegisterTab()
         },
         emptyText = "Nothing has been done automatically.",
         GetSummary = function() return self:TabSummary() end,
+        columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
         footer = {

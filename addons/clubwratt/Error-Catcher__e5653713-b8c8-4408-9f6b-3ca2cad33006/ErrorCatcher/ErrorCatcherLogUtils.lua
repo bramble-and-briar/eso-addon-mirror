@@ -12,6 +12,11 @@ local MAX_HELD_LINES = 400
 
 ---@type string[]|nil nil once flushed
 local held = {}
+-- Held lines that are detail (see LogUtils.Detail), by their place: whether they are written is known once
+-- the saved variables are attached.
+local heldDetail = {}
+-- Keys of detail lines left unwritten that are kept as seen, so what leads to one is worked out once.
+local MAX_QUIET_KEYS = 600
 
 local scopedLogger = nil
 
@@ -53,9 +58,69 @@ end
 function LogUtils.Flush()
     local lines = held
     held = nil
-    for _, line in ipairs(lines or {}) do
-        LogUtils.Line("%s", line)
+    local detail = LogUtils.DetailOn()
+    for index, line in ipairs(lines or {}) do
+        if detail or not heldDetail[index] then
+            LogUtils.Line("%s", line)
+        end
     end
+    heldDetail = {}
+end
+
+---Whether the lines of detail are written ("/ec detail on"). The log holds a couple of hundred lines shared
+---by every add-on, and a hunt is after one thing at a time: with the detail off the lines are the memory,
+---the add-ons' time and how a UI load ended, and what explains an untrusted button (the buttons, dialogs
+---and scenes, the hooks, the scan), a merchant's visit and the writes of the saved variables stay out.
+---@return boolean
+function LogUtils.DetailOn()
+    local state = ErrorCatcher.state
+    return state ~= nil and state.savedVars.detail == true
+end
+
+---The same calls as LogUtils itself, for a file whose lines are all detail.
+local Detail = {}
+
+---@param fmt string
+---@param ... any
+function Detail.Line(fmt, ...)
+    if held then
+        if #held < MAX_HELD_LINES then
+            held[#held + 1] = Format(fmt, ...)
+            heldDetail[#held] = true
+        end
+        return
+    end
+    if LogUtils.DetailOn() then
+        LogUtils.Line(fmt, ...)
+    end
+end
+
+---@param key string
+---@param fmt string
+---@param ... any
+---@return boolean written
+function Detail.Once(key, fmt, ...)
+    local state = ErrorCatcher.state
+    if state.loggedKeys[key] then
+        return false
+    end
+    if held then
+        state.loggedKeys[key] = true
+        Detail.Line(fmt, ...)
+        return true
+    end
+    if not LogUtils.DetailOn() then
+        if (state.quietKeys or 0) < MAX_QUIET_KEYS then
+            state.quietKeys = (state.quietKeys or 0) + 1
+            state.loggedKeys[key] = true
+        end
+        return false
+    end
+    return LogUtils.Once(key, fmt, ...)
+end
+
+function Detail.Seen(key)
+    return LogUtils.Seen(key)
 end
 
 ---Whether the library's own load event has run (it says so from 0.7.1).
@@ -162,5 +227,7 @@ function LogUtils.Export()
     local ok, reason = LibConsoleLogger:Export()
     LogUtils.Chat("export %s%s", ok and "started" or "FAILED", reason and (": " .. tostring(reason)) or "")
 end
+
+LogUtils.Detail = Detail
 
 ErrorCatcher.LogUtils = LogUtils

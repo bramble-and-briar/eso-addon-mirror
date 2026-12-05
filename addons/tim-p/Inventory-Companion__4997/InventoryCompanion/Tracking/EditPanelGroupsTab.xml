@@ -1,14 +1,19 @@
 <GuiXml>
     <Controls>
-        <Control name="InventoryCompanion_PatternExclusionDivider_Template" virtual="true">
-            <Dimensions x="490" y="28" />
+        <Control name="InventoryCompanion_GroupRuleSection_Template" virtual="true">
+            <Dimensions x="490" y="80" />
             <Controls>
-                <Texture name="$(parent)Line" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds">
-                    <Dimensions x="490" y="4" />
-                    <Anchor point="BOTTOM" relativeTo="$(parent)" relativePoint="BOTTOM" offsetY="-1" />
-                </Texture>
-                <Label name="$(parent)Label" font="ZoFontGameSmall" color="CC7777" text="Exclusions">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="4" offsetY="0" />
+                <Label name="$(parent)Title" font="ZoFontGameBold" color="FFFFFF">
+                    <Dimensions x="490" y="24" />
+                    <Anchor point="TOPLEFT" />
+                </Label>
+                <Label name="$(parent)Explanation" font="ZoFontGame" color="AAAAAA" wrapMode="TEXT_WRAP_MODE_WORD">
+                    <Dimensions x="490" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="2" />
+                </Label>
+                <Label name="$(parent)None" font="ZoFontGameBold" color="FFFFFF" text="None">
+                    <Dimensions x="480" y="26" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Explanation" relativePoint="BOTTOMLEFT" offsetX="10" offsetY="4" />
                 </Label>
             </Controls>
         </Control>
@@ -21,9 +26,18 @@
                     <AnchorFill />
                 </Texture>
                 <Label name="$(parent)Name" font="ZoFontGame" color="FFFFFF" verticalAlignment="CENTER" wrapMode="ELLIPSE">
-                    <Dimensions x="240" y="32" />
+                    <Dimensions x="164" y="32" />
                     <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="10" offsetY="0" />
                 </Label>
+                <Button name="$(parent)Transfer" mouseEnabled="true">
+                    <Dimensions x="72" y="30" />
+                    <Anchor point="RIGHT" offsetX="-6" />
+                    <Controls>
+                        <Label name="$(parent)Detail" font="ZoFontGame" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
             </Controls>
         </Control>
 
@@ -75,6 +89,44 @@
             </Controls>
         </Control>
 
+        <Control name="InventoryCompanion_FilterEditRow_Template" virtual="true">
+            <Dimensions x="490" y="32" />
+            <Controls>
+                <Texture name="$(parent)LblKind" mouseEnabled="true">
+                    <Dimensions x="25" y="25" />
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" />
+                </Texture>
+                <Texture name="$(parent)Icon" textureFile="EsoUI/Art/WorldMap/map_indexIcon_filters_up.dds">
+                    <Dimensions x="24" y="24" />
+                    <Anchor point="LEFT" relativeTo="$(parent)LblKind" relativePoint="RIGHT" offsetX="4" />
+                </Texture>
+                <Control name="$(parent)Filter" inherits="ZO_ComboBox">
+                    <Dimensions x="298" y="30" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="4" />
+                </Control>
+                <Control name="$(parent)Character" inherits="ZO_ComboBox" hidden="true">
+                    <Dimensions x="145" y="30" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Filter" relativePoint="RIGHT" offsetX="4" />
+                </Control>
+                <Control name="$(parent)Summary" mouseEnabled="true" hidden="true">
+                    <Dimensions x="298" y="30" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="4" />
+                    <Controls>
+                        <Label name="$(parent)Text" font="ZoFontGame" verticalAlignment="CENTER" wrapMode="ELLIPSE">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Control>
+                <Button name="$(parent)BtnKind" mouseEnabled="true">
+                    <Dimensions x="32" y="30" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Summary" relativePoint="RIGHT" offsetX="4" />
+                </Button>
+                <Button name="$(parent)BtnDelete" inherits="ZO_CloseButton">
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnKind" relativePoint="RIGHT" offsetX="5" />
+                </Button>
+            </Controls>
+        </Control>
+
         <!-- Main Groups Management Window -->
         <TopLevelControl name="InventoryCompanion_GroupsWindow" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
             <Dimensions x="860" y="800" />
@@ -83,13 +135,14 @@
                 <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" />
                 
                 <!-- Window Title -->
-                <Label name="$(parent)Title" font="ZoFontHeader3" text="Manage Groups" wrapMode="ELLIPSE"><Dimensions x="225" y="30"/><Anchor point="TOPLEFT" offsetX="20" offsetY="12"/></Label>
-<Button name="$(parent)BtnOtherSettings" inherits="ZO_DefaultButton" text="Main Settings"><Dimensions x="115" y="26"/><Anchor point="TOPLEFT" offsetX="245" offsetY="15"/><OnClicked>InventoryCompanion.OpenSettingsFromEditor()</OnClicked></Button>
-<Button name="$(parent)BtnEditItems" inherits="ZO_DefaultButton" text="Manage Tracking"><Dimensions x="135" y="26"/><Anchor point="TOPLEFT" offsetX="365" offsetY="15"/></Button>
-<Button name="$(parent)BtnEditGroups" inherits="ZO_DefaultButton" text="Manage Groups"><Dimensions x="125" y="26"/><Anchor point="TOPLEFT" offsetX="505" offsetY="15"/></Button>
-<Button name="$(parent)BtnAutoCategory" inherits="ZO_DefaultButton" text="Manage AutoCategory"><Dimensions x="170" y="26"/><Anchor point="TOPLEFT" offsetX="635" offsetY="15"/></Button>
+                <Label name="$(parent)Title" font="ZoFontHeader3" text="Manage Groups" wrapMode="ELLIPSE"><Dimensions x="175" y="30"/><Anchor point="TOPLEFT" offsetX="20" offsetY="12"/></Label>
+<Button name="$(parent)BtnOtherSettings" inherits="InventoryCompanion_EditorActionButton" text="Main Settings"><Dimensions x="100" y="26"/><Anchor point="TOPLEFT" offsetX="205" offsetY="15"/><OnClicked>InventoryCompanion.OpenSettingsFromEditor()</OnClicked></Button>
+<Button name="$(parent)BtnEditItems" inherits="InventoryCompanion_EditorActionButton" text="Tracking"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="310" offsetY="15"/></Button>
+<Button name="$(parent)BtnCurrencies" inherits="InventoryCompanion_EditorActionButton" text="Currencies"><Dimensions x="90" y="26"/><Anchor point="TOPLEFT" offsetX="395" offsetY="15"/></Button>
+<Button name="$(parent)BtnEditGroups" inherits="InventoryCompanion_EditorActionButton" text="Groups"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="490" offsetY="15"/></Button>
+<Button name="$(parent)BtnAutoCategory" inherits="InventoryCompanion_EditorActionButton" text="AutoCategory"><Dimensions x="125" y="26"/><Anchor point="TOPLEFT" offsetX="575" offsetY="15"/></Button>
 <Button name="$(parent)Close" inherits="ZO_CloseButton"><Anchor point="TOPRIGHT" offsetX="-10" offsetY="10"/><OnClicked>SCENE_MANAGER:Hide("InventoryCompanion_GroupsScene")</OnClicked></Button>
-<Button name="$(parent)BtnUndo" inherits="ZO_DefaultButton" text="Undo changes" hidden="true"><Dimensions x="140" y="26"/><Anchor point="TOPRIGHT" offsetX="-155" offsetY="65"/></Button>
+<Button name="$(parent)BtnUndo" inherits="InventoryCompanion_EditorActionButton" text="Undo changes" hidden="true"><Dimensions x="140" y="26"/><Anchor point="TOPRIGHT" offsetX="-155" offsetY="65"/></Button>
 <Texture name="$(parent)Divider" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds">
                     <Dimensions x="860" y="4" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="-5" offsetY="10" />
@@ -113,24 +166,50 @@
                                 </Backdrop>
                             </Controls>
                         </EditBox>
+                        <Button name="$(parent)FilterTransferEnabled" inherits="ZO_CheckButton">
+                            <Anchor point="LEFT" relativeTo="$(parent)FindBox" relativePoint="RIGHT" offsetX="16" />
+                        </Button>
+                        <Label name="$(parent)FilterTransferEnabledLabel" font="ZoFontGame" text="Transfer enabled" mouseEnabled="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)FilterTransferEnabled" relativePoint="RIGHT" offsetX="5" />
+                        </Label>
+                        <Button name="$(parent)FilterTransferDisabled" inherits="ZO_CheckButton">
+                            <Anchor point="LEFT" relativeTo="$(parent)FilterTransferEnabledLabel" relativePoint="RIGHT" offsetX="16" />
+                        </Button>
+                        <Label name="$(parent)FilterTransferDisabledLabel" font="ZoFontGame" text="Transfer disabled" mouseEnabled="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)FilterTransferDisabled" relativePoint="RIGHT" offsetX="5" />
+                        </Label>
 
-                        <Button name="$(parent)BtnNewGroup" inherits="ZO_DefaultButton" text="+ New Group">
+                        <Button name="$(parent)BtnNewGroup" inherits="InventoryCompanion_EditorActionButton" text="+ New Group">
                             <Dimensions x="110" y="26" />
                             <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="0" offsetY="0" />
                         </Button>
                     </Controls>
                 </Control>
 
+                <Control name="$(parent)GroupHeaders">
+                    <Dimensions x="260" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)TopActionBar" relativePoint="BOTTOMLEFT" offsetY="12" />
+                    <Controls>
+                        <Label name="$(parent)Group" font="ZoFontGame" text="Group">
+                            <Anchor point="LEFT" offsetX="8" />
+                        </Label>
+                        <Label name="$(parent)Transfer" font="ZoFontGame" text="Quick Transfer" horizontalAlignment="RIGHT" verticalAlignment="CENTER" mouseEnabled="true">
+                            <Dimensions x="135" y="28" />
+                            <Anchor point="RIGHT" offsetX="-4" />
+                        </Label>
+                    </Controls>
+                </Control>
+
                 <!-- Left Pane: Group List Scroll Container -->
                 <Control name="$(parent)LeftPane" inherits="ZO_ScrollContainer">
-                    <Dimensions x="260" y="680" />
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)TopActionBar" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
+                    <Dimensions x="260" y="652" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)GroupHeaders" relativePoint="BOTTOMLEFT" />
                 </Control>
 
                 <!-- Right Pane: Inspector Panel -->
                 <Control name="$(parent)RightPane">
                     <Dimensions x="540" y="680" />
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)LeftPane" relativePoint="TOPRIGHT" offsetX="20" offsetY="0" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)TopActionBar" relativePoint="BOTTOMLEFT" offsetX="280" offsetY="12" />
                     <Controls>
                         <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" alpha="0.4" />
 
@@ -161,31 +240,30 @@
                             </Controls>
                         </EditBox>
 
-                        <!-- Instructions / Subtitle -->
-                        <Label name="$(parent)InstructionsLabel" font="ZoFontGameSmall" color="AAAAAA" text="Any Include can match; a matching Exclude removes the item from this group.">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)GroupTitleLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
-                        </Label>
-
                         <!-- Scrollable Pattern Container -->
                         <Control name="$(parent)PatternScrollContainer" inherits="ZO_ScrollContainer">
                             <Dimensions x="510" y="480" />
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)InstructionsLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)GroupTitleLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
                         </Control>
 
                         <!-- Add Rule / Pattern Button -->
-                        <Button name="$(parent)BtnAddRule" inherits="ZO_DefaultButton" text="+ Add Pattern">
+                        <Button name="$(parent)BtnAddRule" inherits="InventoryCompanion_EditorActionButton" text="+ Add Pattern">
                             <Dimensions x="120" y="26" />
                             <Anchor point="TOPLEFT" relativeTo="$(parent)PatternScrollContainer" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="10" />
                         </Button>
-                        <Button name="$(parent)BtnAddMarker" inherits="ZO_DefaultButton" text="+ Add FCO Marker">
+                        <Button name="$(parent)BtnAddMarker" inherits="InventoryCompanion_EditorActionButton" text="+ Add FCO Marker">
                             <Dimensions x="160" y="26" />
                             <Anchor point="LEFT" relativeTo="$(parent)BtnAddRule" relativePoint="RIGHT" offsetX="10" />
+                        </Button>
+                        <Button name="$(parent)BtnAddFilter" inherits="InventoryCompanion_EditorActionButton" text="+ Add Filter">
+                            <Dimensions x="120" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)BtnAddMarker" relativePoint="RIGHT" offsetX="10" />
                         </Button>
 
                         <!-- Special Group Description Label -->
                         <Label name="$(parent)DescriptionLabel" font="ZoFontGame" color="CCCCCC" text="" hidden="true" wrapMode="TEXT_WRAP_MODE_WORD">
                             <Dimensions x="510" y="200" />
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)InstructionsLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)GroupTitleLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
                         </Label>
 
                         <!-- Bottom-Anchored Action Buttons Bar -->
@@ -193,15 +271,15 @@
                             <Dimensions x="510" y="30" />
                             <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="15" offsetY="-15" />
                             <Controls>
-                                <Button name="$(parent)BtnReset" inherits="ZO_DefaultButton" text="Reset to Default">
+                                <Button name="$(parent)BtnReset" inherits="InventoryCompanion_EditorActionButton" text="Reset to Default">
                                     <Dimensions x="130" y="26" />
                                     <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
                                 </Button>
-                                <Button name="$(parent)BtnHide" inherits="ZO_DefaultButton" text="Hide Group">
+                                <Button name="$(parent)BtnHide" inherits="InventoryCompanion_EditorActionButton" text="Hide Group">
                                     <Dimensions x="110" y="26" />
                                     <Anchor point="LEFT" relativeTo="$(parent)BtnReset" relativePoint="RIGHT" offsetX="10" offsetY="0" />
                                 </Button>
-                                <Button name="$(parent)BtnDelete" inherits="ZO_DefaultButton" text="Delete Group" hidden="true">
+                                <Button name="$(parent)BtnDelete" inherits="InventoryCompanion_EditorActionButton" text="Delete Group" hidden="true">
                                     <Dimensions x="110" y="26" />
                                     <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
                                 </Button>

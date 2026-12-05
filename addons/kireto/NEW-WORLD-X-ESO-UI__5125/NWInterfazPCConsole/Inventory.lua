@@ -26,6 +26,7 @@ local CATS = {
     { key = "armor_heavy" },
     { key = "armor" },
     { key = "jewelry" },
+    { key = "companion" },
     { key = "consumables" },
     { key = "glyphs" },
     { key = "containers" },
@@ -79,6 +80,8 @@ map("recipes", "ITEMTYPE_RECIPE", "ITEMTYPE_RACIAL_STYLE_MOTIF")
 
 local function CategoryOf(d)
     if d.junk then return "junk" end
+    -- equipo de compañero: todo junto en su propio apartado
+    if d.companion then return "companion" end
     if d.itemType == ITEMTYPE_ARMOR and (d.equipType == EQUIP_TYPE_NECK or d.equipType == EQUIP_TYPE_RING) then
         return "jewelry"
     end
@@ -196,6 +199,7 @@ local function ReadItem(bag, slot, kind)
     else
         d.slotType = SLOT_TYPE_ITEM
     end
+    d.companion = GetItemActorCategory(bag, slot) == GAMEPLAY_ACTOR_CATEGORY_COMPANION
     d.searchName = zo_strlower(d.name)
     if kind ~= "guild" then d.isNew, d.age = NewInfo(bag, slot) end
     return d
@@ -809,23 +813,24 @@ end
 -- Qué hace el botón según la escena: en el banco, el inventario deposita y
 -- el banco retira; en el banco del gremio igual (si tienes permiso).
 function Panel:SetFundsAction(mode)
-    local action, dialog
+    local action
     local houseBank = GetBankingBag() ~= BAG_BANK
     if mode == "bank" and not houseBank then
-        if self.family == "backpack" then action, dialog = "deposit", "BANK_DEPOSIT_GOLD"
-        elseif self.family == "bank" then action, dialog = "withdraw", "BANK_WITHDRAW_GOLD" end
+        if self.family == "backpack" then action = "deposit"
+        elseif self.family == "bank" then action = "withdraw" end
     elseif mode == "guildbank" then
         local gid = GetSelectedGuildBankId()
         local function can(perm)
             return gid ~= nil and DoesPlayerHaveGuildPermission(gid, perm)
         end
         if self.family == "backpack" and can(GUILD_PERMISSION_BANK_DEPOSIT) then
-            action, dialog = "deposit", "GUILD_BANK_DEPOSIT_GOLD"
+            action = "deposit"
         elseif self.family == "guild" and can(GUILD_PERMISSION_BANK_WITHDRAW_GOLD) then
-            action, dialog = "withdraw", "GUILD_BANK_WITHDRAW_GOLD"
+            action = "withdraw"
         end
     end
-    self.fundsAction, self.fundsDialog = action, dialog
+    self.fundsAction = action
+    self.fundsMode = mode
     local b = self.fundsBtn
     if not b then return end
     if action then
@@ -837,13 +842,105 @@ function Panel:SetFundsAction(mode)
     b:SetHidden(not action)
 end
 
--- Con mando (A sobre el botón) se abre la lista de cantidades del addon:
--- los diálogos de oro del teclado no existen en consola.
+-- ---------------- Fondos: depositar y retirar monedas ----------------
+-- El addon hace la transferencia él mismo (TransferCurrency, como el banco
+-- del juego) con todas las monedas que admite el banco: oro, puntos de
+-- alianza, piedras Tel Var y vales de encargo. No depende del diálogo de oro
+-- del juego, que con la interfaz del addon no dejaba retirar.
+local FUNDS = {}
+INV.Funds = FUNDS
+
+-- Monedas que se pueden mover ahora (máximo > 0), con origen y destino
+function FUNDS.Entries(action, mode)
+    local out = {}
+    if not action then return out end
+    local bankLoc = (mode == "guildbank") and CURRENCY_LOCATION_GUILD_BANK or CURRENCY_LOCATION_BANK
+    for ct = CURT_ITERATION_BEGIN, CURT_ITERATION_END do
+        if CanCurrencyBeStoredInLocation(ct, bankLoc) then
+            local own = GetCurrencyPlayerStoredLocation(ct)
+            local from, to = own, bankLoc
+            if action == "withdraw" then from, to = bankLoc, own end
+            local max = GetMaxCurrencyTransfer(ct, from, to) or 0
+            if max > 0 then
+                out[#out + 1] = { ct = ct, from = from, to = to, max = max, action = action }
+            end
+        end
+    end
+    return out
+end
+
+function FUNDS.Name(ct)
+    return zo_strformat("<<C:1>>", GetCurrencyName(ct, false, false))
+end
+
+function FUNDS.Icon(ct, size)
+    return zo_iconFormat(ZO_Currency_GetPlatformCurrencyIcon(ct), size or 18, size or 18)
+end
+
+-- "Oro: 31,785" (lo que se puede mover)
+function FUNDS.Label(e, size)
+    return FUNDS.Name(e.ct) .. ": " .. ZO_CommaDelimitNumber(e.max) .. " " .. FUNDS.Icon(e.ct, size)
+end
+
+function FUNDS.Do(e, n)
+    n = math.floor(tonumber(n) or 0)
+    -- el máximo puede haber cambiado mientras se escribía la cantidad
+    local max = GetMaxCurrencyTransfer(e.ct, e.from, e.to) or 0
+    if n > max then n = max end
+    if n <= 0 then
+        PlaySound(SOUNDS.NEGATIVE_CLICK)
+        return false
+    end
+    TransferCurrency(e.ct, n, e.from, e.to)
+    return true
+end
+
+-- Teclado: cuadro del juego con la cantidad (se propone el máximo)
+local function RegisterFundsDialog()
+    if FUNDS.dialog then return end
+    FUNDS.dialog = "NWUIC_FUNDS"
+    ZO_Dialogs_RegisterCustomDialog(FUNDS.dialog, {
+        title = { text = "<<1>>" },
+        mainText = { text = "<<1>>" },
+        editBox = { textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT, maxInputCharacters = 12, selectAll = true },
+        buttons = {
+            {
+                text = SI_DIALOG_ACCEPT,
+                callback = function(dialog) FUNDS.Do(dialog.data, ZO_Dialogs_GetEditBoxText(dialog)) end,
+            },
+            { text = SI_DIALOG_CANCEL },
+        },
+    })
+end
+
+function FUNDS.Ask(e)
+    RegisterFundsDialog()
+    local word = NWUI.T(e.action == "deposit" and "funds_deposit" or "funds_withdraw")
+    ZO_Dialogs_ShowDialog(FUNDS.dialog, e, {
+        titleParams = { word },
+        mainTextParams = { NWUI.T("funds_max", FUNDS.Label(e)) },
+        initialEditText = tostring(e.max),
+    })
+end
+
+-- Con mando (A sobre el botón) se abre la lista del addon; con teclado, la
+-- lista de monedas (si hay más de una) y luego la cantidad.
 function Panel:OpenFundsDialog()
     if IsInGamepadPreferredMode() then NWUI.Pad.OpenFunds(self) return end
-    if not self.fundsDialog then return end
+    if not self.fundsAction then return end
+    local list = FUNDS.Entries(self.fundsAction, self.fundsMode)
+    if #list == 0 then
+        PlaySound(SOUNDS.NEGATIVE_CLICK)
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, NWUI.T("funds_none"))
+        return
+    end
     PlaySound(SOUNDS.DEFAULT_CLICK)
-    ZO_Dialogs_ShowDialog(self.fundsDialog)
+    if #list == 1 then FUNDS.Ask(list[1]) return end
+    ClearMenu()
+    for _, e in ipairs(list) do
+        AddMenuItem(FUNDS.Label(e), function() FUNDS.Ask(e) end)
+    end
+    ShowMenu(self.fundsBtn)
 end
 
 -- ---------------- Cabecera y pie ----------------
@@ -1663,14 +1760,17 @@ function Panel:Refresh(force)
     elseif self.view == "quickslot" and self.family == "backpack" then
         height, total = self:RenderQuickslots()
     else
-        if self.view == "craftbag" and not HasCraftBagAccess() then
+        -- Sin ESO Plus activo el juego deja ver y sacar lo que ya hay en el
+        -- arcón (solo no deja guardar más): se muestra igual. El aviso de
+        -- ESO Plus solo sale si además está vacío.
+        height, total = self:RenderGroups(self:CollectGroups())
+        if total == 0 and self.view == "craftbag" and not HasCraftBagAccess() then
             self.emptyLabel:SetText(NWUI.T("craftbag_plus"))
             self.contentH = 0
             self.content:SetHeight(1)
             self:SetScroll(0)
             return
         end
-        height, total = self:RenderGroups(self:CollectGroups())
     end
 
     if total == 0 then
@@ -2182,7 +2282,7 @@ local function Budget(normal)
 end
 
 function INV.PrewarmTargets()
-    local bp = math.max(GetNumBagUsedSlots(BAG_BACKPACK), BAG_VIRTUAL and HasCraftBagAccess() and CountSlots(BAG_VIRTUAL) or 0)
+    local bp = math.max(GetNumBagUsedSlots(BAG_BACKPACK), BAG_VIRTUAL and CountSlots(BAG_VIRTUAL) or 0)
     local bank = GetNumBagUsedSlots(BAG_BANK) + (BAG_SUBSCRIBER_BANK and GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK) or 0)
     return {
         { panel = INV.backpack, want = math.min(PREWARM_MAX, bp + 12) },
@@ -2225,7 +2325,7 @@ function INV.PrewarmPrices()
     if INV.warmingPrices or INV.pricesDone or not NWUI.Price.Enabled() then return end
     local bags = { BAG_BACKPACK, BAG_BANK }
     if BAG_SUBSCRIBER_BANK then bags[#bags + 1] = BAG_SUBSCRIBER_BANK end
-    if BAG_VIRTUAL and HasCraftBagAccess() then bags[#bags + 1] = BAG_VIRTUAL end
+    if BAG_VIRTUAL then bags[#bags + 1] = BAG_VIRTUAL end
     local bi, iter = 1, nil
     INV.warmingPrices = true
     INV.lastWarmT = nil

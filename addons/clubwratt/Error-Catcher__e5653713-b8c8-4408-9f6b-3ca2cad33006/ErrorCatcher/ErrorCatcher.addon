@@ -1,9 +1,9 @@
 ## Title: Error Catcher
 ## Author: clubwratt
-## Version: 0.9.0
-## AddOnVersion: 900
+## Version: 0.10.0
+## AddOnVersion: 1000
 ## APIVersion: 101050 101051
-## Description: The author's personal debugging tool, published only so it can be installed on a console. It writes to LibConsoleLogger: each Lua error with its whole call chain, every dialog shown and who asked for it, which add-on wraps which game function, the moment a button is built that the game does not trust, the add-on memory as it grows and how it stands against the first UI load of this run of the game, what was done at a merchant and by which add-on, how many controls the UI holds, how much of a frame the add-ons take, the long frames and whether add-on code or the game took the time, when the saved variables reach the disk, in which scenes the add-on memory rose and what happened then, which add-ons the console updated, and how the last UI load ended: after a crash, what led up to it.
+## Description: The author's personal debugging tool, published only so it can be installed on a console. It writes to LibConsoleLogger: each Lua error with its whole call chain, every dialog shown and who asked for it, which add-on wraps which game function, the moment a button is built that the game does not trust, the add-on memory as it grows and how it stands against the first UI load of this run of the game, what was done at a merchant and by which add-on, how many controls the UI holds, how much of a frame the add-ons take, the long frames and whether add-on code or the game took the time, when the saved variables reach the disk, in which scenes the add-on memory rose and what happened then, which add-ons the console updated, what the files and the callbacks of each add-on take of the memory and the time while a login lasts, and how the last UI load ended: after a crash, what led up to it. At the game's low memory warning it runs the Lua collector.
 ## SavedVariables: ErrorCatcherSavedVars
 ## IsLibrary: true
 ## DevId: e5653713-b8c8-4408-9f6b-3ca2cad33006
@@ -32,8 +32,10 @@ ErrorCatcherFrameUtils.lua
 ErrorCatcherStallUtils.lua
 ErrorCatcherDiskUtils.lua
 ErrorCatcherLedgerUtils.lua
+ErrorCatcherWhoUtils.lua
 ErrorCatcherSessionUtils.lua
 ErrorCatcherSessionActions.lua
+ErrorCatcherWhoActions.lua
 ErrorCatcherTrailActions.lua
 ErrorCatcherStoreUtils.lua
 ErrorCatcherStoreActions.lua

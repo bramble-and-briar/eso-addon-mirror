@@ -22,18 +22,18 @@
     "FurysGuildToolset"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5063/",
-  "fingerprint": "1151a4b46e365c677671493460175552da5affbbad7b235cf54c46f2866c44ea",
+  "fingerprint": "08b09d2ef5af00fd7bea72dacf36a14747b7e96ba0bfc2df857f8c26588c92a9",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18794.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18793.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18792.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18791.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18790.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18789.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18788.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18787.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18786.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18785.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19092.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19083.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19084.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19085.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19086.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19087.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19088.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19089.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19090.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19091.png"
   ],
   "platform": "pc",
   "published": true,
@@ -41,11 +41,11 @@
   "source_id": "5063",
   "source_url": "https://www.esoui.com/downloads/info5063-FurysGuildToolset.html",
   "stats": {
-    "downloads": 157,
+    "downloads": 191,
     "favorites": 2,
-    "monthly_downloads": 157
+    "monthly_downloads": 186
   },
   "title": "Fury's Guild Toolset",
-  "updated_at": 1796183405000,
-  "version": "1.34.33"
+  "updated_at": 1796448017000,
+  "version": "1.34.75"
 }

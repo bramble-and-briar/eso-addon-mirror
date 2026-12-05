@@ -40,6 +40,10 @@ local defaults = {
         iconBorder = 2,
         barBorder = "dark",
     },
+    group = {
+        enabled = true,
+        perGroup = 6,
+    },
     inv = {
         enabled = true,
         palette = 1,
@@ -168,6 +172,7 @@ local function OnLoaded(_, addonName)
     end
     NWUI.started = true
     InitModule(NWUI.HUD)
+    InitModule(NWUI.Group)
     InitModule(NWUI.Inventory)
     InitModule(NWUI.Equipment)
     InitModule(NWUI.Pad)

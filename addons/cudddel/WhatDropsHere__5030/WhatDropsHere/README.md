@@ -1,11 +1,11 @@
 # What Drops Here? (Beta)
 
-> **Beta-Version 0.3.1.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
+> **Beta-Version 0.5.0.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
 > Verliese und Prüfungen, Weltbosse, Taschendiebstahl, Diebstahl, Spuren, andere Auto-Loot-Addons, Gamepad-Modus.
 > Rückmeldungen sind sehr willkommen, siehe [Beta-Rückmeldung](#beta-rückmeldung).
 >
 > **Daten können während der Beta ungültig werden.** Wie Quellen und Beute eingeordnet werden, kann sich noch ändern
-> (z. B. eingefangene Kleintiere als Feinde, Truhen am Dunklen Anker zusammen mit gewöhnlichen Truhen).
+> (z. B. eingefangene Kleintiere als Feinde; für 0.5.0 wurden die alten Truhen-Einträge gelöscht, um Truhen nach Schloss zu trennen).
 > Gesammelte Daten lassen sich nicht immer nachträglich korrigieren; ein Update kann dann empfehlen, alle Daten
 > mit `/wdh_reset ja` zu löschen. Das steht dann deutlich im CHANGELOG. Ab Version 1.0 bleibt die Datenbank stabil.
 
@@ -21,7 +21,8 @@ und vieles hängt von Zone und Level ab. What Drops Here? sammelt deshalb **dein
 ## Was erfasst wird
 
 - **Rohstoffvorkommen** mit Hauptrohstoff und Beifang (z. B. Kernholz, Stilmaterial, Härtungsmittel)
-- **Behälter** wie Truhen, Säcke, Fässer, Kisten, Rucksäcke
+- **Behälter** wie Truhen, Säcke, Fässer, Kisten, Rucksäcke; verschlossene Truhen getrennt nach Schloss
+  („Truhe (einfach)“ … „Truhe (meisterhaft)“)
 - **Leichen** von Gegnern und Tieren
 - **Kleintiere**, die du mit „Nehmen" einsammelst (Insekten, Quallen, Motten …)
 - **Taschendiebstahl**

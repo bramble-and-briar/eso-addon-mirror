@@ -40,6 +40,7 @@ local reconciling = false
 local pendingGeneration = 0
 local pendingFullReconcile = false
 local nextErrorWindow = 0
+local nextEmptyLinkEventAt = 0
 local resetProfile
 local InstallExternalHooks
 local CopySavedValue
@@ -1106,15 +1107,27 @@ local function RegisterPlugin()
         local function MatchesRule(ruleKey)
             if not this.GetAutoCategoryState().enabled then return false end
             assert(type(ac.checkingItemLink) == "string", "AutoCategory checkingItemLink must be a string")
+            local rule
             if ruleKey == otherRuleKey then
-                return this.ItemMatchesRuntimeRule(ac.checkingItemLink, otherRule,
-                    ac.checkingItemBagId, ac.checkingItemSlotIndex)
+                rule = otherRule
+            else
+                local rules = GetRuntimeRules()
+                rule = rules[ruleKey]
+                assert(rule ~= nil, "Registered AutoCategory expression references unknown Inventory Companion group: "
+                    .. tostring(ruleKey))
             end
-            local rules = GetRuntimeRules()
-            local rule = rules[ruleKey]
-            assert(rule ~= nil, "Registered AutoCategory expression references unknown Inventory Companion group: "
-                .. tostring(ruleKey))
-            assert(type(ac.checkingItemLink) == "string", "AutoCategory checkingItemLink must be a string")
+            if ac.checkingItemLink == "" then
+                -- Temporary evidence hook; remove it with the bank investigation.
+                this.AutoCategoryInvestigation.RecordEmptyLink(ac.checkingItemBagId, ac.checkingItemSlotIndex, ruleKey)
+                local now = GetGameTimeMilliseconds()
+                if now >= nextEmptyLinkEventAt then
+                    nextEmptyLinkEventAt = now + 1000
+                    this.DiagnosticLog.Event("acEmptyItemLink", "AutoCategory supplied an empty item link; no match.",
+                        { string.format("bag=%s slot=%s rule=%s", tostring(ac.checkingItemBagId),
+                            tostring(ac.checkingItemSlotIndex), tostring(ruleKey)) })
+                end
+                return false
+            end
             return this.ItemMatchesRuntimeRule(ac.checkingItemLink, rule,
                 ac.checkingItemBagId, ac.checkingItemSlotIndex)
         end
@@ -2779,40 +2792,7 @@ local function ApplyOrderOverride(orderOverride)
 end
 
 function integration.GetMovedSequence(sequence, selection, movement)
-    assert(movement == "top" or movement == "bottom"
-        or movement == -1 or movement == 1 or movement == -5 or movement == 5
-        or movement == -10 or movement == 10, "Unknown AutoCategory movement")
-    local present = {}
-    for _, reference in ipairs(sequence) do present[reference] = true end
-    for reference, selected in pairs(selection) do
-        assert(selected == true and present[reference],
-            "AutoCategory selection references a missing assignment: " .. tostring(reference))
-    end
-    local result
-    if movement == "top" or movement == "bottom" then
-        result = {}
-        for _, selected in ipairs({ movement == "top", movement ~= "top" }) do
-            for _, reference in ipairs(sequence) do
-                if (selection[reference] == true) == selected then result[#result + 1] = reference end
-            end
-        end
-    else
-        result = CopySequence(sequence)
-        local first, last, step = 2, #result, 1
-        if movement > 0 then first, last, step = #result - 1, 1, -1 end
-        for _ = 1, math.abs(movement) do
-            for index = first, last, step do
-                local neighbour = index - step
-                if selection[result[index]] and not selection[result[neighbour]] then
-                    result[index], result[neighbour] = result[neighbour], result[index]
-                end
-            end
-        end
-    end
-    for index, reference in ipairs(result) do
-        if reference ~= sequence[index] then return result, true end
-    end
-    return result, false
+    return this.GetMovedSequence(sequence, selection, movement)
 end
 
 function integration.MoveEntries(selection, contextKey, mode, movement)

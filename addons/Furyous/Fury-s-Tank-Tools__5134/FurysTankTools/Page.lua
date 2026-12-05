@@ -82,13 +82,10 @@ end
 ------------------------------------------------------------------------------
 -- Numbers
 ------------------------------------------------------------------------------
+-- 1.0.17: the effects come from the shared reader (Effects.lua), which reads them once for
+-- every part of the addon and remembers the cleaned names.
 local function EffectNames(unit)
-    local has = {}
-    for index = 1, GetNumBuffs(unit) do
-        local buffName = GetUnitBuffInfo(unit, index)
-        has[zo_strformat(SI_ABILITY_NAME, buffName)] = true
-    end
-    return has
+    return TT.Effects(unit)
 end
 
 -- Resistance as a fraction of damage stopped, after the mob's 100 penetration, capped at 50%.
@@ -124,8 +121,16 @@ local CP_FALLBACK = {
     ["Duelist's Rebuff"] = { 0.03, 25 },
     ["Ironclad"]         = { 0.03, 25 },
 }
-local CP_WAIT = 2000           -- ms between two reads of your champion points
+-- 1.0.17: your champion points are read when they can have changed, not every 2 seconds:
+-- when you commit points or change the champion bar, load an Armory build or arrive somewhere,
+-- and every 10 seconds out of combat as a safety net. Never during a fight (the game does not
+-- let you change them in combat).
+local CP_WAIT = 10000          -- ms between two safety reads out of combat
 local cpCache, cpReadAt = nil, -CP_WAIT
+
+local function ChampionChanged()
+    cpCache = nil
+end
 
 local function SlottedStars()
     local slotted = {}
@@ -168,7 +173,7 @@ end
 
 local function ReadChampion()
     local now = GetFrameTimeMilliseconds()
-    if cpCache and now - cpReadAt < CP_WAIT then return cpCache end
+    if cpCache and (now - cpReadAt < CP_WAIT or IsUnitInCombat("player")) then return cpCache end
     cpReadAt = now
     local wanted = {}
     for _, star in ipairs(CP_STARS) do wanted[star.name] = star end
@@ -218,8 +223,14 @@ local function ReadChampion()
     return cp
 end
 
+-- 1.0.17: one table, filled at most once per frame. The meter, the Battle Box and the page
+-- often ask in the same frame, and none of them keeps the table.
+local readInto, readAt = {}, nil
 local function Read()
-    local s = {}
+    local frame = GetFrameTimeMilliseconds()
+    if readAt == frame then return readInto end
+    readAt = frame
+    local s = readInto
     s.physical = GetPlayerStat(STAT_PHYSICAL_RESIST)
     s.spell = GetPlayerStat(STAT_SPELL_RESIST)
     s.critResist = GetPlayerStat(STAT_CRITICAL_RESISTANCE)
@@ -253,22 +264,23 @@ end
 -- What is left of a hit after your active mitigation only (not resistance), per kind: after
 -- damage reduction (Protection and champion stars) and after block. For the Battle Box's
 -- "If base only" line, which divides the damage you took by these to get back to resistance only.
+local activeLeft = { physical = 1, spell = 1, block = 1 }   -- 1.0.17: filled again, not made new
 function TT.ActiveLeft()
     local s = Read()
-    local blockLeft = 1 - math.min(s.block, BLOCK_CAP) / 100
-    local function ReductionLeft(kind)
-        return 1 - math.min(s.protection + s.cp.hit + s.cp[kind], 0.95)
-    end
-    return { physical = ReductionLeft("physical"), spell = ReductionLeft("spell"), block = blockLeft }
+    local base = s.protection + s.cp.hit
+    activeLeft.physical = 1 - math.min(base + s.cp.physical, 0.95)
+    activeLeft.spell = 1 - math.min(base + s.cp.spell, 0.95)
+    activeLeft.block = 1 - math.min(s.block, BLOCK_CAP) / 100
+    return activeLeft
 end
 
 -- The damage stopped, not blocking and blocking, for the meter's Mitigation part.
+local mitigation = {}          -- 1.0.17: filled again, not made new
 function TT.Mitigation()
     local s = Read()
-    return {
-        physOpen = Taken("physical", s, false), physBlock = Taken("physical", s, true),
-        spellOpen = Taken("spell", s, false), spellBlock = Taken("spell", s, true),
-    }
+    mitigation.physOpen, mitigation.physBlock = Taken("physical", s, false), Taken("physical", s, true)
+    mitigation.spellOpen, mitigation.spellBlock = Taken("spell", s, false), Taken("spell", s, true)
+    return mitigation
 end
 
 ------------------------------------------------------------------------------
@@ -276,32 +288,86 @@ end
 ------------------------------------------------------------------------------
 local y = 0
 
+-- 1.0.17: the page is drawn again twice a second while it is open, but most of it does not
+-- change between two draws. Each label remembers what it was last given (labelState), and only
+-- what is different is sent to the game. The hover tip is one handler per label, set when the
+-- label is made, that shows whatever tip the label has now.
+local labelState = {}
+local labelShown = 0           -- labels showing after the last draw
+
 local function Label()
     used = used + 1
     local label = labels[used]
     if not label then
         label = WINDOW_MANAGER:CreateControl(NAME .. "Label" .. used, child, CT_LABEL)
         labels[used] = label
+        local state = { hidden = false }
+        labelState[used] = state
+        TT.Theme.Tip(label, function()
+            local tip = state.tip
+            if type(tip) == "function" then return tip() end
+            return tip
+        end)
     end
-    label:SetHidden(false)
-    return label
+    local state = labelState[used]
+    if state.hidden then
+        state.hidden = false
+        label:SetHidden(false)
+    end
+    return label, state
 end
 
 -- oneLine: never wrap; text too long for the column ends in "..." instead of running into the next row.
+local measureLabel
 local function Cell(col, text, font, color, align, tip, oneLine)
     local T = TT.Theme
-    local label = Label()
-    label:SetFont(font or T.FONT_BODY)
-    label:SetWidth(col[2])
-    label:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
-    label:SetMaxLineCount(oneLine and 1 or 0)
-    label:SetWrapMode(oneLine and TEXT_WRAP_MODE_ELLIPSIS or TEXT_WRAP_MODE_TRUNCATE)
-    label:SetText(text)
-    T.Paint(label, color or T.TEXT)
-    label:ClearAnchors()
-    label:SetAnchor(TOPLEFT, child, TOPLEFT, col[1], y)
-    label:SetMouseEnabled(tip ~= nil)
-    T.Tip(label, tip or "")
+    local label, state = Label()
+    font, align, color, oneLine = font or T.FONT_BODY, align or TEXT_ALIGN_LEFT, color or T.TEXT, oneLine == true
+    -- 1.0.25: a number too wide for its column in the header font steps down a size.
+    if oneLine and align == TEXT_ALIGN_RIGHT and type(text) == "string" and text ~= "" then
+        if not measureLabel then
+            measureLabel = WINDOW_MANAGER:CreateControl("FurysTankTools_PageMeasure", child, CT_LABEL)
+            measureLabel:SetHidden(true)
+        end
+        measureLabel:SetFont(font)
+        if measureLabel:GetStringWidth(text) > col[2] then font = "$(ANTIQUE_FONT)|16|soft-shadow-thick" end
+    end
+    if state.font ~= font then
+        state.font = font
+        label:SetFont(font)
+    end
+    if state.width ~= col[2] then
+        state.width = col[2]
+        label:SetWidth(col[2])
+    end
+    if state.align ~= align then
+        state.align = align
+        label:SetHorizontalAlignment(align)
+    end
+    if state.oneLine ~= oneLine then
+        state.oneLine = oneLine
+        label:SetMaxLineCount(oneLine and 1 or 0)
+        label:SetWrapMode(oneLine and TEXT_WRAP_MODE_ELLIPSIS or TEXT_WRAP_MODE_TRUNCATE)
+    end
+    if state.text ~= text then
+        state.text = text
+        label:SetText(text)
+    end
+    if state.color ~= color then
+        state.color = color
+        T.Paint(label, color)
+    end
+    if state.x ~= col[1] or state.y ~= y then
+        state.x, state.y = col[1], y
+        label:ClearAnchors()
+        label:SetAnchor(TOPLEFT, child, TOPLEFT, col[1], y)
+    end
+    local mouse = tip ~= nil
+    if state.mouse ~= mouse then
+        state.mouse = mouse
+        label:SetMouseEnabled(mouse)
+    end
+    state.tip = tip
     return label
 end
 
@@ -314,7 +380,7 @@ end
 
 local function Note(text)
     local T = TT.Theme
-    local label = Cell({ 0, WIDTH }, text, "ZoFontGameSmall", T.MUTED)
+    local label = Cell({ 0, WIDTH }, text, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     y = y + math.max(label:GetTextHeight(), 18) + 4
 end
 
@@ -322,9 +388,9 @@ end
 local function Row(name, v1, v2, v3, tip)
     local T = TT.Theme
     Cell(COL_NAME, name, T.FONT_BODY, T.SUB, nil, tip, true)
-    if v1 then Cell(COL_1, v1[1], "ZoFontGameBold", v1[2], TEXT_ALIGN_RIGHT, nil, true) end
-    if v2 then Cell(COL_2, v2[1], "ZoFontGameBold", v2[2], TEXT_ALIGN_RIGHT, nil, true) end
-    if v3 then Cell(COL_3, v3[1], "ZoFontGameBold", v3[2], TEXT_ALIGN_RIGHT, nil, true) end
+    if v1 then Cell(COL_1, v1[1], "$(ANTIQUE_FONT)|18|soft-shadow-thick", v1[2], TEXT_ALIGN_RIGHT, nil, true) end
+    if v2 then Cell(COL_2, v2[1], "$(ANTIQUE_FONT)|18|soft-shadow-thick", v2[2], TEXT_ALIGN_RIGHT, nil, true) end
+    if v3 then Cell(COL_3, v3[1], "$(ANTIQUE_FONT)|18|soft-shadow-thick", v3[2], TEXT_ALIGN_RIGHT, nil, true) end
     y = y + LINE_H
 end
 
@@ -492,9 +558,9 @@ local function Grid(list, has, counts, total)
                 Cell({ x, 230 }, entry.name, T.FONT_BODY, up and T.TEXT or T.MUTED, nil, entry.tip, true)
                 if counts and total and total > 0 then
                     local fraction = (counts[entry.name] or 0) / total
-                    Cell({ x + 230, 110 }, string.format("%d%%", zo_round(fraction * 100)), "ZoFontGameBold", UptimeColor(fraction), TEXT_ALIGN_RIGHT, nil, true)
+                    Cell({ x + 230, 110 }, string.format("%d%%", zo_round(fraction * 100)), "$(ANTIQUE_FONT)|18|soft-shadow-thick", UptimeColor(fraction), TEXT_ALIGN_RIGHT, nil, true)
                 else
-                    Cell({ x + 230, 110 }, up and "Up" or "-", "ZoFontGameBold", up and T.GOOD or T.MUTED, TEXT_ALIGN_RIGHT, nil, true)
+                    Cell({ x + 230, 110 }, up and "Up" or "-", "$(ANTIQUE_FONT)|18|soft-shadow-thick", up and T.GOOD or T.MUTED, TEXT_ALIGN_RIGHT, nil, true)
                 end
             end
         end
@@ -683,7 +749,14 @@ local function GraphBand(x, width, color)
     bar:SetHidden(false)
 end
 
+-- 1.0.17: a graph that is already on screen (a saved fight, or a fight that is over) is left as
+-- it is instead of being taken down and put up again twice a second.
+local graphKept = false        -- this draw wants the graph that is already up
+local graphOf, graphAtY, graphDetails = nil, nil, nil
+local childHeight = nil
+
 local function HideGraph()
+    graphOf, graphAtY, graphDetails = nil, nil, nil
     if not graphBox then return end
     graphBox:SetHidden(true)
     for _, line in ipairs(graphLines) do line:SetHidden(true) end
@@ -700,13 +773,19 @@ local function DrawGraph(g, seconds, dd)
         Note("Not enough of the fight for a graph yet (a point every 2 seconds).")
         return
     end
+    local maxDmg = 1
+    for _, value in ipairs(g.dmg) do maxDmg = math.max(maxDmg, value) end
+    local hasBand = dd and dd.tauntFirst ~= nil
+    local same = graphOf == g and graphAtY == y and graphDetails == dd
+    graphKept = true
+    if not same then
+    HideGraph()
+    graphOf, graphAtY, graphDetails = g, y, dd
     graphBox:ClearAnchors()
     graphBox:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
     graphBox:SetDimensions(WIDTH, GRAPH_H)
     graphBox:SetHidden(false)
     local step = WIDTH / (n - 1)
-    local maxDmg = 1
-    for _, value in ipairs(g.dmg) do maxDmg = math.max(maxDmg, value) end
     for index, value in ipairs(g.dmg) do
         GraphBar(math.max((index - 1) * step - step / 2 + 1, 0), step - 2, value / maxDmg * GRAPH_H, T.ORANGE)
     end
@@ -725,7 +804,6 @@ local function DrawGraph(g, seconds, dd)
     Series(g.h, T.BAD)
     -- Taunts: a strip under the graph, green while your taunt was up, red while it was down, and
     -- a red line up the graph where each drop started.
-    local hasBand = dd and dd.tauntFirst ~= nil
     if hasBand then
         local function X(t) return zo_clamp(t / seconds * WIDTH, 0, WIDTH) end
         local first = X(dd.tauntFirst)
@@ -738,10 +816,55 @@ local function DrawGraph(g, seconds, dd)
         end
         graphBox:SetDimensions(WIDTH, GRAPH_H + BAND_GAP + BAND_H)
     end
+    end   -- not same
     y = y + GRAPH_H + (hasBand and (BAND_GAP + BAND_H) or 0) + 6
     Note(string.format("Red: your health. Green: stamina. Blue: magicka. White: boss health. Orange bars: damage you took (highest %s/s).%s From 0:00 to %s.",
         Short(maxDmg), hasBand and " Strip below: your taunt, green while up, red while it dropped (red lines mark each drop)." or "",
         Clock(seconds)))
+end
+
+-- 1.0.21: a player by @account or by character, as picked in Tank Tools settings > Tank page and
+-- fights > Show players as (1.0.22: Account is the default). A fight keeps the @account of each
+-- group member it saw. 1.0.22: when a fight has none (fights saved before 1.0.21, or a healer
+-- who left the group before the fight was read), the name is looked up in your group, your
+-- guilds and your friends list as they are now. Pets, companions and anyone not found there keep
+-- the name they had in the fight.
+local ROSTER_MS = 60000        -- the guild and friends lookup is read again at most once a minute
+local roster, rosterMs = {}, nil
+
+local function ReadRoster()
+    roster = {}
+    rosterMs = GetFrameTimeMilliseconds()
+    roster[TT.PlainName(GetUnitName("player"))] = GetUnitDisplayName("player")
+    for index = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(index)
+        if tag and DoesUnitExist(tag) then roster[TT.PlainName(GetUnitName(tag))] = GetUnitDisplayName(tag) end
+    end
+    for g = 1, GetNumGuilds() do
+        local guildId = GetGuildId(g)
+        for i = 1, GetNumGuildMembers(guildId) do
+            local account = GetGuildMemberInfo(guildId, i)
+            local hasCharacter, character = GetGuildMemberCharacterInfo(guildId, i)
+            if hasCharacter and character and character ~= "" then roster[TT.PlainName(character)] = account end
+        end
+    end
+    for i = 1, GetNumFriends() do
+        local account = GetFriendInfo(i)
+        local hasCharacter, character = GetFriendCharacterInfo(i)
+        if hasCharacter and character and character ~= "" then roster[TT.PlainName(character)] = account end
+    end
+end
+
+local function LookUpAccount(name)
+    if not rosterMs or (roster[name] == nil and GetFrameTimeMilliseconds() - rosterMs > ROSTER_MS) then ReadRoster() end
+    return roster[name]
+end
+
+local function Who(name, account)
+    if TT.SV().namesAs ~= "account" or not name then return name end
+    if type(account) ~= "string" or account == "" then account = LookUpAccount(name) end
+    if type(account) == "string" and account ~= "" then return ZO_FormatUserFacingDisplayName(account) end
+    return name
 end
 
 local function DrawDetails(dd)
@@ -814,7 +937,7 @@ local function DrawDetails(dd)
         Sub("Who healed you", "Healing you got, by who cast it (only what actually healed you).")
         Heads("Healing", "Per second", nil)
         for _, entry in ipairs(dd.healers) do
-            Row(entry.name, { Short(entry.total), T.GOOD }, { Short(entry.total / seconds) .. "/s", T.TEXT })
+            Row(Who(entry.name, entry.account), { Short(entry.total), T.GOOD }, { Short(entry.total / seconds) .. "/s", T.TEXT })
         end
     end
 
@@ -874,7 +997,7 @@ local function DrawDetails(dd)
         Heads("Average", "Lowest", "Who")
         for _, entry in ipairs(dd.group) do
             Row(entry.name, { string.format("%d%%", zo_round(entry.avg * 100)), entry.avg >= 0.9 and T.GOOD or entry.avg >= 0.7 and T.WARN or T.TEXT },
-                { string.format("%d%%", zo_round(entry.low * 100)), T.SUB }, { entry.lowName or "", T.SUB })
+                { string.format("%d%%", zo_round(entry.low * 100)), T.SUB }, { entry.lowName and Who(entry.lowName, entry.lowAccount) or "", T.SUB })
         end
     end
 end
@@ -904,6 +1027,8 @@ local function DrawSnapshot(snap, tips)
     end
     if snap.details and snap.details.started then DrawDetails(snap.details) end
 end
+
+local miniTips = nil            -- 1.0.17: the Battle Box tips, fetched once (they never change)
 
 local MAX_SAVED = 50
 
@@ -1016,8 +1141,27 @@ local function PlaceFightButtons(show, entry, canSave)
     y = y + 36
 end
 
+-- 1.0.17: once a fight has been over for a few seconds its numbers stand still, so its snapshot
+-- is made once and shown until the next fight starts, instead of being worked out (sorted and
+-- copied) again twice a second. Only for drawing: Save always takes a fresh one.
+local SETTLE_MS = 6000
+local settled, settledStart, settledEnd = nil, nil, nil
+local function LiveSnapshot(now)
+    local startMs, endMs = TT.LiveFightTimes()
+    local _, going = TT.FightSummary()
+    if endMs and not going and now - endMs > SETTLE_MS then
+        if not settled or settledStart ~= startMs or settledEnd ~= endMs then
+            settled, settledStart, settledEnd = Snapshot(now), startMs, endMs
+        end
+        return settled
+    end
+    settled = nil
+    return Snapshot(now)
+end
+
 local function DrawFight(sv, now)
-    local tips = TT.MiniTips()
+    local tips = miniTips or TT.MiniTips()
+    miniTips = tips
     local list = FightList()
     if viewIndex > #list then viewIndex = #list end
     local entry = list[viewIndex]
@@ -1045,7 +1189,7 @@ local function DrawFight(sv, now)
     end
     local info = TT.LiveFightInfo()
     PlaceFightButtons(true, nil, info ~= nil)
-    DrawSnapshot(Snapshot(now), tips)
+    DrawSnapshot(LiveSnapshot(now), tips)
 end
 
 -- Compare: the numbers saved with the button, next to the ones now.
@@ -1099,7 +1243,7 @@ local function Refresh()
     local now = GetFrameTimeMilliseconds()
     local s = Read()
     used, y = 0, 0
-    HideGraph()
+    graphKept = false
     DrawCaps(s)
     DrawMitigation(s)
     DrawHealth(s)
@@ -1109,8 +1253,16 @@ local function Refresh()
     DrawTarget(sv, now)
     DrawFight(sv, now)
     DrawCompare(sv, s)
-    for index = used + 1, #labels do labels[index]:SetHidden(true) end
-    child:SetHeight(y + 10)
+    if not graphKept then HideGraph() end
+    for index = used + 1, labelShown do
+        labelState[index].hidden = true
+        labels[index]:SetHidden(true)
+    end
+    labelShown = used
+    if childHeight ~= y + 10 then
+        childHeight = y + 10
+        child:SetHeight(childHeight)
+    end
 end
 
 local function SaveCompare()
@@ -1131,14 +1283,7 @@ end
 ------------------------------------------------------------------------------
 -- The enemy to read debuffs from: the first living boss, or else a hostile enemy under the crosshair.
 local function TargetUnit()
-    for index = 1, MAX_BOSSES do
-        local tag = "boss" .. index
-        if DoesUnitExist(tag) and not IsUnitDead(tag) then return tag end
-    end
-    local unit = "reticleover"
-    if not DoesUnitExist(unit) or IsUnitPlayer(unit) or IsUnitDead(unit) then return nil end
-    if GetUnitReaction(unit) ~= UNIT_REACTION_HOSTILE then return nil end
-    return unit
+    return TT.TargetUnit()   -- 1.0.17: shared with the fight details (Effects.lua)
 end
 
 local function Count(counts, has)
@@ -1164,7 +1309,25 @@ local function Sample()
     local has = EffectNames(unit)
     uptime.targetSamples = uptime.targetSamples + 1
     Count(uptime.debuffs, has)
-    lastTarget = { name = zo_strformat("<<1>>", GetUnitName(unit)), ms = now, has = has }
+    lastTarget = lastTarget or {}
+    lastTarget.name, lastTarget.ms, lastTarget.has = TT.PlainName(GetUnitName(unit)), now, has
+end
+
+local sampleRunning = false
+local function SampleGate(_, inCombat)
+    if inCombat and not sampleRunning then
+        sampleRunning = true
+        EVENT_MANAGER:RegisterForUpdate(NAME .. "Sample", TICK, Sample)
+        Sample()
+    elseif not inCombat and sampleRunning then
+        sampleRunning = false
+        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Sample")
+        TT.EffectsRest()
+        -- The fight counts as over once you stay out of combat past the gap (same rule as before).
+        zo_callLater(function()
+            if not sampleRunning then Sample() end
+        end, FIGHT_GAP + 100)
+    end
 end
 
 -- Debuff counts on your target in the current (or last) fight and how many reads there were.
@@ -1174,13 +1337,18 @@ function TT.DebuffUptime()
 end
 
 function TT.RefreshPageTracking()
+    TT.FightTrackingChanged()
     local on = TT.SV().fightOn or TT.SV().miniOn
+    -- 1.0.28 (ESOUI best practice): the target sample runs only in combat. A combat listener
+    -- starts it when a fight begins and stops it when the fight ends.
     if on and not sampling then
         sampling = true
-        EVENT_MANAGER:RegisterForUpdate(NAME .. "Sample", TICK, Sample)
+        EVENT_MANAGER:RegisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE, SampleGate)
+        SampleGate(nil, IsUnitInCombat("player"))
     elseif not on and sampling then
         sampling = false
-        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Sample")
+        EVENT_MANAGER:UnregisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE)
+        SampleGate(nil, false)
         lastTarget = nil
     end
     Refresh()
@@ -1255,6 +1423,7 @@ local function TogglePin()
     end
 end
 
+local pageResize
 local function Setup()
     if ready then return end
     ready = true
@@ -1266,7 +1435,7 @@ local function Setup()
     T.CloseTip(close)
     T.StartButton(win, TT.ShowStart, "Start here: what each feature does and how to turn it on (also /ftank start)")
     local gear = T.Gear(win, close, TT.OpenSettings, "Settings: turn features on and off (also /ftank settings)")
-    pinButton = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Pin", win, "ZO_DefaultButton")
+    pinButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Pin", win, "ZO_DefaultButton"))
     pinButton:SetDimensions(90, 28)
     pinButton:SetAnchor(RIGHT, gear, LEFT, -8, 0)
     pinButton:SetHandler("OnClicked", TogglePin)
@@ -1275,18 +1444,30 @@ local function Setup()
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneChanged)
     pageScene = ZO_Scene:New(PAGE_SCENE, SCENE_MANAGER)
     pageScene:AddFragment(ZO_SimpleSceneFragment:New(win))
-    win:SetHandler("OnEffectivelyShown", function() StartLoop(); Refresh() end)
+    win:SetHandler("OnEffectivelyShown", function() ChampionChanged(); StartLoop(); Refresh() end)
+    -- 1.0.17: read the champion points again when they can have changed.
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_CHAMPION_PURCHASE_RESULT, ChampionChanged)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, ChampionChanged)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_PLAYER_ACTIVATED, ChampionChanged)
     win:SetHandler("OnEffectivelyHidden", StopLoop)
     T.TitleIcons(win, pinButton)
+    -- 1.0.26 (Albert, as in the Guild Toolset): drag the top or bottom edge to make the page
+    -- taller, so more of it shows without scrolling. Never shorter than before; remembered.
+    pageResize = T.Resizable(win, {
+        minW = 800, minH = 760, sides = "height",
+        get = function() return TT.SV().pageSize end,
+        save = function(w, h) TT.SV().pageSize = { w = w, h = h } end,
+    })
+    pageResize:Fit()
     child = win:GetNamedChild("Body"):GetNamedChild("ScrollChild")
     child:SetWidth(WIDTH)
 
-    saveButton = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Save", child, "ZO_DefaultButton")
+    saveButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Save", child, "ZO_DefaultButton"))
     saveButton:SetDimensions(190, 28)
     saveButton:SetText("Save for compare")
     saveButton:SetHandler("OnClicked", SaveCompare)
     T.Tip(saveButton, "Saves the numbers you have now. Then change gear, and the page shows what got better or worse. Kept after a reload.")
-    clearButton = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Clear", child, "ZO_DefaultButton")
+    clearButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Clear", child, "ZO_DefaultButton"))
     clearButton:SetDimensions(110, 28)
     clearButton:SetText("Clear")
     clearButton:SetHandler("OnClicked", ClearCompare)
@@ -1294,7 +1475,7 @@ local function Setup()
 
     -- Saved fights: step through, keep, delete.
     local function FightButton(suffix, text, width, onClick, tip)
-        local button = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. suffix, child, "ZO_DefaultButton")
+        local button = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. suffix, child, "ZO_DefaultButton"))
         button:SetDimensions(width, 28)
         button:SetText(text)
         button:SetHandler("OnClicked", onClick)
@@ -1308,9 +1489,9 @@ local function Setup()
     graphBg:SetAlpha(0.9)
     graphBox:SetHidden(true)
     olderButton = FightButton("Older", "< Older", 120, function()
-        viewIndex = math.min(viewIndex + 1, #TT.SV().fights)
+        viewIndex = math.min(viewIndex + 1, #FightList())   -- 1.0.16: the whole list, not only hand-saved fights
         Refresh()
-    end, "Shows the next older saved fight.")
+    end, "Shows the next older fight: your held boss fight, then your saved fights, then your recent fights.")
     newerButton = FightButton("Newer", "Newer >", 120, function()
         viewIndex = math.max(viewIndex - 1, 0)
         Refresh()

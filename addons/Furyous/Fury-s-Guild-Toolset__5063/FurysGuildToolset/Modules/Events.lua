@@ -879,11 +879,16 @@ function Events:Initialize(sv)
     end
     self:RegisterTab()
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_EventsInput, false)
+    -- 1.34.50 (Albert): a button that opens the calendar, for windows that ask for a date and time.
+    self.inputPick = GT.Theme.Button("FurysGuildToolset_EventsInputPick", FurysGuildToolset_EventsInput, "Pick on a calendar",
+        function() if self.input and self.input.pick then self.input.pick() end end,
+        "Opens a calendar to click the day and set the time, in your own time. The date and time you pick are written into the box, where you can still change them.")
+    self.inputPick:SetDimensions(210, 28)
+    self.inputPick:SetAnchor(BOTTOMLEFT, FurysGuildToolset_EventsInput, BOTTOMLEFT, 16, -14)
+    self.inputPick:SetHidden(true)
     FurysGuildToolset_EventsInputTextBox:SetMaxInputChars(MAX_PASTE)
     FurysGuildToolset_EventsInputTextBox:SetMultiLine(true)
     FurysGuildToolset_EventsInputTextBox:SetNewLineEnabled(true)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT,
-        function(_, result) self:OnListingResult(result) end)
     self:RegisterWatch()
     self:RegisterCode()
 end
@@ -895,6 +900,13 @@ local WATCH_EVENTS = {
 }
 
 function Events:RegisterWatch()
+    -- 1.34.67: the Group Finder listing answer, only while Events is turned on.
+    if self.sv.enabled then
+        EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT,
+            function(_, result) self:OnListingResult(result) end)
+    else
+        EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT)
+    end
     for i, event in ipairs(WATCH_EVENTS) do
         local name = "FurysGuildToolset_EventsWatch" .. i
         EVENT_MANAGER:UnregisterForEvent(name, event)
@@ -1415,6 +1427,8 @@ function Events:MenuItems(info, state)
     end
     -- 1.34.24 (Albert): Kick and Kick and blacklist, worked out when the menu opens.
     if account and account ~= GetDisplayName() then
+        -- 1.34.52 (Albert): Set rank, for each guild where you may change their rank.
+        items[#items + 1] = { expand = function() return GT.Report.RankItems(account) end }
         items[#items + 1] = { expand = function() return GT.Report.RemoveItems(account) end }
     end
     return items
@@ -1429,8 +1443,8 @@ function Events:TabFooter()
         { label = "Advertise in guilds", width = 170, tip = "Puts an ad in the chat box of each guild ticked in the Events settings, one guild after another. You press Enter for each. Pick the kind: sign-ups (before the group forms) or replacements (once it forms). The one that fits now is first. Names are written as @mentions, and roles as @Tank / @Healer / @DPS / @MT (the sheet's own role names), so Discord pings them when you send it.",
           fn = function(control) self:AdMenu(control, function(mode) self:Advertise(mode) end) end },
         { label = "Group Finder", width = 140, tip = "Shows a Group Finder listing for the open slots (title, description, CP and roles from the post) to check. Nothing is listed until you press Create listing.", fn = function() self:AskListing() end },
-        { label = "Copy for Discord", width = 170, tip = "Shows a message to copy into Discord: the open sign-up slots (before the group forms), or the missing names and the slots to fill now (once it forms). The one that fits now is first.",
-          fn = function(control) self:AdMenu(control, function(mode) self:CopyForDiscord(mode) end) end },
+        { label = "Copy for Discord", width = 170, tip = "Shows a message to copy into Discord: the open sign-up slots (before the group forms), or the missing names and the slots to fill now (once it forms). The one that fits now is first. Ping missing sign-ups gives a short message for only the people who signed up and aren't in your group (not Standby or Absent), as @mentions.",
+          fn = function(control) self:AdMenu(control, function(mode) self:CopyForDiscord(mode) end, true) end },
     }
 end
 
@@ -1471,6 +1485,7 @@ function Events:OpenInput(def)
     FurysGuildToolset_EventsInput:SetHeight(def.singleLine and INPUT_HEIGHT_LINE or INPUT_HEIGHT)
     FurysGuildToolset_EventsInputTemplate:SetHidden(def.tools ~= true)
     FurysGuildToolset_EventsInputTime:SetHidden(def.tools ~= true)
+    self.inputPick:SetHidden(def.pick == nil)
     FurysGuildToolset_EventsInputLineBox:SetDefaultText(def.defaultText or "@account")
     local box = InputBox(def)
     box:SetText(def.text or "")
@@ -1632,13 +1647,34 @@ function Events:AskDiscordTime()
     local ev = self.sv.event
     self:OpenInput({
         title = "Discord time",
-        hint = "Type a date and time with its time zone, like Sat Nov 28 8:00 PM CT, 2026-11-28 20:00 CET, 2026.11.28 20:00, 28.11.2026 20:00 or Saturday 8pm ET. With no time zone it's your own.",
+        hint = "Pick the day and time on a calendar (the button below), or type a date and time with its time zone, like Sat Nov 28 8:00 PM CT, 2026-11-28 20:00 CET, 2026.11.28 20:00, 28.11.2026 20:00 or Saturday 8pm ET. With no time zone it's your own.",
         okLabel = "Make time code",
         okTip = "Shows Discord time codes to copy. In Discord they show in each reader's own time zone, and a countdown.",
         singleLine = true,
         defaultText = "Sat Nov 28 8:00 PM CT",
         text = ev and ev.time or "",
         onOk = function(text) return self:ShowDiscordTime(text) end,
+        pick = function() self:PickDiscordTime() end,
+    })
+end
+
+-- 1.34.50 (Albert): the Discord time window has a calendar. It opens on the time typed in the
+-- box when that can be read, else on the next quarter hour. The pick is written into the box as
+-- "2026-12-02 20:00" (no time zone: your own time), so typing still works as before.
+function Events:PickDiscordTime()
+    local box = FurysGuildToolset_EventsInputLineBox
+    local typed = Events.StartTime(box:GetText() or "")
+    GT.DatePicker:Open({
+        title = "Discord time",
+        what = "Time",
+        value = typed or (math.ceil(GetTimeStamp() / 900) * 900),
+        okText = "Use this time",
+        okTip = "Writes this date and time, your local time, into the Discord time box. Make time code then turns it into the codes.",
+        onPick = function(ts)
+            if FurysGuildToolset_EventsInput:IsHidden() then return end
+            box:SetText(os.date("%Y-%m-%d %H:%M", ts))
+            box:TakeFocus()
+        end,
     })
 end
 
@@ -1936,26 +1972,20 @@ function Events:CodeBar()
     bar:SetHidden(true)
 
     -- 1.25.11 (Albert): the status button turns it on or off; Options opens the window.
-    local options = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Options", bar, "ZO_DefaultButton")
+    local options = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Options", bar, "ZO_DefaultButton"))
     options:SetDimensions(100, 28)
     options:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
     options:SetText("Options")
     options:SetHandler("OnClicked", function() self:ToggleCodeWindow() end)
     GT.Report.SetTip(options, "Opens the Invite by code window: the code, how big the group gets (IA / Group / Trial), kicking offline members, and how it all works.")
 
-    local toggle = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Toggle", bar, "ZO_DefaultButton")
+    local toggle = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Toggle", bar, "ZO_DefaultButton"))
     toggle:SetDimensions(230, 28)
     toggle:SetAnchor(RIGHT, options, LEFT, -6, 0)
     toggle:SetHandler("OnClicked", function() self:SetCodeOn(not self.sv.autoInvite) end)
     GT.Report.SetTip(toggle, function()
         return "Invite by code: " .. self:CodeStateText() .. "\n" .. self:CodeStatus() .. "\n\nClick to turn it " .. (self.sv.autoInvite and "off" or "on") .. ". Turned on here with nothing picked, it's a Dynamic group: it fills the group, pauses while it's full and starts again when a spot opens. With a pasted event it fills the event's group and turns off. Options has the code, Dynamic group, the IA / Group / Trial sizes and kicking offline members."
     end)
-
-    -- Above the title-bar glow, like the search box (1.18.3).
-    for level, control in ipairs({ toggle, options }) do
-        control:SetDrawLayer(DL_CONTROLS)
-        control:SetDrawLevel(level)
-    end
 
     self.codeBar, self.codeToggle = bar, toggle
     return bar
@@ -2009,13 +2039,13 @@ function Events:CodeWindowControl()
     SCENE_MANAGER:RegisterTopLevel(win, false)
     local function Label(name, text, font, color)
         local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
-        label:SetFont(font or "ZoFontGame")
+        label:SetFont(font or "$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetText(text or "")
         T.Paint(label, color or T.TEXT)
         return label
     end
     local function Button(name, width, tip, fn)
-        local button = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton")
+        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton"))
         button:SetDimensions(width, 28)
         button:SetHandler("OnClicked", fn)
         GT.Report.SetTip(button, tip)
@@ -2027,9 +2057,7 @@ function Events:CodeWindowControl()
         local box = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Box", back, "ZO_DefaultEditForBackdrop")
         box:SetMaxInputChars(maxChars)
         box:SetHandler("OnEnter", function(control) control:LoseFocus() end)
-        back:SetCenterColor(0, 0, 0, 1)
-        back:SetEdgeColor(T.VIOLET:UnpackRGBA())
-        T.Paint(box, T.TEXT)
+        T.SkinEdit(back, box)
         GT.Report.SetTip(back, tip)
         GT.Report.SetTip(box, tip)
         return back, box
@@ -2037,9 +2065,9 @@ function Events:CodeWindowControl()
     local LEFT_X, W = 16, 640
 
     -- Status: what the code does right now.
-    local status = Label("Status", "", "ZoFontGameSmall", T.MUTED)
+    local status = Label("Status", "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     status:SetWidth(W - 2 * LEFT_X)
-    status:SetAnchor(TOPLEFT, FurysGuildToolset_EventsCodeTitle, BOTTOMLEFT, 0, 12)
+    status:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)   -- 1.34.48: under the title bar
 
     -- On / off.
     local onOff = Button("OnOff", 200, function()
@@ -2082,7 +2110,7 @@ function Events:CodeWindowControl()
         sizeButtons[#sizeButtons + 1] = button
         previous = button
     end
-    local sizeNote = Label("SizeNote", "", "ZoFontGameSmall", T.MUTED)
+    local sizeNote = Label("SizeNote", "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     sizeNote:SetAnchor(LEFT, dynamic, RIGHT, 10, 0)
 
     -- Kick offline members.
@@ -2104,11 +2132,11 @@ function Events:CodeWindowControl()
         .. "|cECEAF8IA / Group / Trial|r: fills the group to that size and then stops: Invite by code turns off.\n"
         .. "|cECEAF8A pasted event|r: Turn on fills the event's group (its size and CP, starting right away, before it forms too) and then turns off. Pick Dynamic group to keep it going.\n"
         .. "Either way it turns off when you leave the group or it breaks up, and at every login. Kick offline only works while it's on or paused.",
-        "ZoFontGameSmall", T.MUTED)
+        "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     how:SetWidth(W - 2 * LEFT_X)
     how:SetAnchor(TOPLEFT, kick, BOTTOMLEFT, 0, 18)
 
-    local hint = Label("Hint", "The guilds that listen for the code, and the ad texts, are in the Events settings.", "ZoFontGameSmall", T.MUTED)
+    local hint = Label("Hint", "The guilds that listen for the code, and the ad texts, are in the Events settings.", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     hint:SetWidth(W - 2 * LEFT_X)
     hint:SetAnchor(TOPLEFT, how, BOTTOMLEFT, 0, 10)
 
@@ -2514,7 +2542,7 @@ end
 
 -- Asks which kind of ad: sign-ups for the slots nobody has taken (before the group forms) or
 -- replacements for what the group is missing now. The one that fits the time comes first.
-function Events:AdMenu(control, fn)
+function Events:AdMenu(control, fn, missing)
     local state = self:State()
     if not state then U.Print("Paste a sign-up sheet first."); return end
     local signup, now = self:NeedText(state, state.openSignup), self:NeedText(state, state.openNow)
@@ -2529,6 +2557,11 @@ function Events:AdMenu(control, fn)
         }
     end
     if state.mode == "now" then items[1], items[2] = items[2], items[1] end
+    -- 1.34.75 (Albert): Copy for Discord also offers a ping for the missing sign-ups only.
+    if missing then
+        local n = #state.missing
+        items[#items + 1] = { mode = "missing", label = n > 0 and string.format("Ping missing sign-ups (%d)", n) or "Ping missing sign-ups (nobody missing)" }
+    end
     ClearMenu()
     for _, item in ipairs(items) do
         local mode = item.mode
@@ -2689,7 +2722,22 @@ local function DiscordRoster(state, withNames)
     return lines
 end
 
+-- 1.34.75 (Albert): a message for the missing sign-ups and no one else. Signed up, not in your
+-- group, not Standby / Absent (state.missing). Names as @mentions so Discord pings them.
+function Events:MissingText(state)
+    local names, seen = {}, {}
+    for _, info in ipairs(state.missing) do
+        local name = DiscordMention(info.person)
+        if name ~= "" and not seen[name] then seen[name] = true; names[#names + 1] = name end
+    end
+    local lines = { table.concat(names, " ") }
+    local when = DiscordWhen(state, "t")
+    lines[#lines + 1] = string.format("You signed up for **%s**%s. We're forming up now. Log in and we'll send an invite.", DiscordEscape(state.ev.title), when and (" " .. when) or "")
+    return table.concat(lines, "\n")
+end
+
 function Events:DiscordText(state, mode, withNames)
+    if mode == "missing" then return self:MissingText(state) end
     local ev = state.ev
     local title = DiscordEscape(ev.title)
     local when = DiscordWhen(state, mode == "now" and "t" or "F")
@@ -2768,6 +2816,7 @@ function Events:CopyForDiscord(mode)
     local state = self:State()
     if not state then U.Print("Paste a sign-up sheet first."); return end
     mode = mode or state.mode
+    if mode == "missing" and #state.missing == 0 then U.Print("Everyone who signed up is in your group. Nobody to ping."); return end
     local text = self:DiscordText(state, mode, true)
     -- A long roster: counts instead of names, so the message fits one Discord post.
     if #text > DISCORD_MAX then text = self:DiscordText(state, mode, false) end

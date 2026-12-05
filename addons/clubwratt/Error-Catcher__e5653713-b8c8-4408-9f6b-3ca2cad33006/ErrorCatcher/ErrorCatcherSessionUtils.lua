@@ -202,9 +202,10 @@ end
 ---@param record any What the saved variables held; anything but a record reads as none
 ---@param now ErrorCatcherMoment
 ---@param wallClock fun(stamp: number): string
+---@param options { brief: boolean|nil, who: string|nil }|nil brief leaves out the line of detail (the writes of the saved variables seen); who is the record's work by add-on, worded by the caller
 ---@return string[] lines
 ---@return boolean crashed It ended in a crash
-function SessionUtils.Previous(record, now, wallClock)
+function SessionUtils.Previous(record, now, wallClock, options)
     if not SessionUtils.IsRecord(record) then
         return { "UI load before this one: no record (the first run of this version, or the saved variables were lost)" }, false
     end
@@ -257,10 +258,12 @@ function SessionUtils.Previous(record, now, wallClock)
     if type(record.askWall) == "number" then
         stood[#stood + 1] = string.format("%s after the last priority save request", Span(record.wall - record.askWall))
     end
+    local brief = options ~= nil and options.brief == true
+    -- Kept when brief: how stale the record is decides what its figures are worth.
     if #stood > 0 then
         lines[#lines + 1] = "that save came " .. table.concat(stood, " and ")
     end
-    local writes = ErrorCatcher.DiskUtils.RecordLine(record)
+    local writes = not brief and ErrorCatcher.DiskUtils.RecordLine(record) or nil
     if writes then
         lines[#lines + 1] = writes
     end
@@ -274,6 +277,19 @@ function SessionUtils.Previous(record, now, wallClock)
     local places = ErrorCatcher.LedgerUtils.RecordLine(record)
     if places then
         lines[#lines + 1] = places
+    end
+    -- What the game's low memory warning found, and whose work the memory was: a UI load the game ended
+    -- seconds in has no other line of either.
+    local warn = ErrorCatcher.WhoUtils.WarnWords(record.warn)
+    if warn then
+        lines[#lines + 1] = "in it " .. warn
+    end
+    local eased = ErrorCatcher.WhoUtils.EasedWords(record.eased)
+    if eased then
+        lines[#lines + 1] = eased
+    end
+    if options and options.who then
+        lines[#lines + 1] = options.who
     end
     if type(record.trail) == "table" and #record.trail > 0 then
         lines[#lines + 1] = "before that save, newest first: " .. ErrorCatcher.TrailUtils.Words(record.trail, ErrorCatcher.TrailUtils.MAX_ENTRIES)

@@ -1,8 +1,8 @@
 ## Title: Better Character Overview
 ## Author: Copper
-## Version: 2.1.0
+## Version: 2.1.1
 ## APIVersion: 101050 101051
-## AddOnVersion: 20100
+## AddOnVersion: 20101
 ## Description: All Inventories: one screen for every item on the account, opened with Square from the gamepad Inventory (or /bco). Compact item-location details, cross-character currencies, furnishing preview, furnishings grouped by furniture category and subcategory (/bcosub) and cataloged from bank, housing storage, and owned houses, guild store listings per guild (a row per guild under All Items), and All/Banked/Characters/Storage/Listed source filters, excluding the Craft Bag. With Jump to Search, D-pad Right goes to the search box. Every item tooltip also counts the item in each place the account holds it: bag, bank, housing storage, Furnishing Vault, characters, owned houses and guild store listings.
 ## SavedVariables: BetterCharacterOverviewSavedVariables
 ## OptionalDependsOn: LibConsoleLogger JumpToSearch

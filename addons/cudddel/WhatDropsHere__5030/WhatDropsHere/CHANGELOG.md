@@ -1,5 +1,26 @@
 # Änderungen
 
+## 0.5.0-beta (04.12.2026)
+
+- **Verschlossene Truhen je Schwierigkeitsgrad.** Truhen, die man aufschließen muss, werden getrennt nach Schloss
+  erfasst: „Truhe (einfach)“, „Truhe (durchschnittlich)“, „Truhe (schwer)“, „Truhe (meisterhaft)“. Die Anzeige am
+  Fadenkreuz zeigt schon vor dem Öffnen die Statistik der passenden Stufe. Unverschlossene Truhen (z. B. nach einem
+  Dunklen Anker) bleiben „Truhe“. Gilt auch für andere verschlossene Behälter (Tresore beim Diebstahl).
+  **Datenverlust:** Die bisherigen Einträge „Truhe“ mischen alle Arten und lassen sich nicht aufteilen. Sie werden beim
+  ersten Einloggen gelöscht (Datenversion 4). Ältere Einträge anderer verschlossener Behälter (z. B. Tresore) bleiben
+  unter `/wdh_zone` sichtbar, erscheinen aber nicht mehr am Fadenkreuz.
+- Vorbereitung für geteilte Daten (Gemeinschaftsdaten, siehe `docs/KONZEPT.md`): Neue Quellen speichern die
+  Client-Sprache, in der ihr Name erfasst wurde. Dazu eine zufällige Kennung je Server und Account, die keinen Bezug
+  zum @Account hat. Es wird nichts gesendet; die Daten bleiben wie bisher nur in den SavedVariables.
+- **Erneut geöffnete Quellen werden jetzt wirklich erkannt.** Lässt man in einer Truhe oder Leiche etwas liegen und
+  öffnet sie wieder, wurden die Reste bisher ein zweites Mal gezählt: Das Spiel vergibt beim erneuten Öffnen neue
+  Kennungen für die Beute, die bisherige Erkennung griff deshalb nie. Jetzt gilt eine Quelle als erneut geöffnet, wenn
+  sie denselben Namen hat, innerhalb von zehn Minuten und höchstens acht Meter entfernt geöffnet wird und genau die
+  Reste vom letzten Mal enthält (ohne Gold). Das gilt auch für geknackte Truhen, die beim zweiten Mal unverschlossen sind.
+- Rohstoffvorkommen mit langem Abbau (z. B. Eisenerz) wurden als „Truhen und Behälter“ erfasst, weil das Lootfenster
+  erst nach mehr als drei Sekunden aufging. Die Art der Interaktion gilt jetzt zehn Sekunden lang. Bereits falsch
+  erfasste Vorkommen werden beim nächsten Abbau automatisch korrigiert.
+
 ## 0.4.0-beta (22.11.2026)
 
 - **Ausgrabungsstätten.** Der Beifang gelungener Ausgrabungen (Plunder, Ausrüstung, Stilmaterial, Gold, Spuren)

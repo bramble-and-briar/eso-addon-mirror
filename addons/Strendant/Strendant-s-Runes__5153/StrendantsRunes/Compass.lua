@@ -24,33 +24,21 @@ local compassTargets = {}               -- { key, x, y (map), kind, size, alpha 
 
 -- the active quest's objective positions come back from the game asynchronously
 local quest = { list = {}, next = nil, tasks = {}, askedAt = -1e9, gen = 0 }
-local function ActiveQuest()
-    if type(FOCUSED_QUEST_TRACKER) == "table" and FOCUSED_QUEST_TRACKER.GetFocusedQuestIndex then
-        local ok, qi = pcall(FOCUSED_QUEST_TRACKER.GetFocusedQuestIndex, FOCUSED_QUEST_TRACKER)
-        if ok and qi then return qi end
-    end
-    if GetTrackedIsAssisted and TRACK_TYPE_QUEST then
-        for qi = 1, (MAX_JOURNAL_QUESTS or 25) do
-            local ok, on = pcall(GetTrackedIsAssisted, TRACK_TYPE_QUEST, qi)
-            if ok and on then return qi end
-        end
-    end
-end
+-- the focused (assisted) quest of the quest journal
+local function ActiveQuest() return QUEST_JOURNAL_MANAGER:GetFocusedQuestIndex() end
 local function AskQuestPositions()
     quest.askedAt = GetGameTimeMilliseconds()
     quest.gen = quest.gen + 1
     quest.next = {}
     quest.tasks = {}
     local qi = ActiveQuest()
-    if not qi or not RequestJournalQuestConditionAssistance then quest.list = {} return end
-    local okS, steps = pcall(GetJournalQuestNumSteps, qi)
-    for step = 1, (okS and steps or 0) do
-        local okC, conds = pcall(GetJournalQuestNumConditions, qi, step)
-        for cond = 1, (okC and conds or 0) do
-            local ok, _, _, _, isFail, isDone, _, isVisible = pcall(GetJournalQuestConditionInfo, qi, step, cond)
-            if ok and not isFail and not isDone and isVisible ~= false then
-                local okT, task = pcall(RequestJournalQuestConditionAssistance, qi, step, cond, true)
-                if okT and task then quest.tasks[task] = quest.gen end
+    if not qi then quest.list = {} return end
+    for step = 1, GetJournalQuestNumSteps(qi) do
+        for cond = 1, GetJournalQuestNumConditions(qi, step) do
+            local _, _, _, isFail, isDone, _, isVisible = GetJournalQuestConditionInfo(qi, step, cond)
+            if not isFail and not isDone and isVisible then
+                local task = RequestJournalQuestConditionAssistance(qi, step, cond)
+                if task then quest.tasks[task] = quest.gen end
             end
         end
     end
@@ -58,8 +46,8 @@ end
 R.AskQuestPositions = AskQuestPositions
 R.QuestList = function() return quest.list or {} end
 local function OnQuestPosition(_, task, _, x, y, _, inside)
-    if quest.tasks[task] ~= quest.gen or not x or not y then return end
-    if inside == false or (x == 0 and y == 0) then return end
+    if quest.tasks[task] ~= quest.gen then return end
+    if not inside or (x == 0 and y == 0) then return end
     local n = quest.next
     if #n < MAX_MULTI then n[#n + 1] = { x, y } end
     quest.list = n                      -- adopt the new set as soon as anything arrives
@@ -85,35 +73,28 @@ local function GatherCompass()
     local P = R.P
     if not (P and P.compass and not P.off) then return end
     local on = P.compassShow or {}
-    local okP, mx, my = pcall(GetMapPlayerPosition, "player")
-    if not okP or not mx then return end
+    local mx, my = GetMapPlayerPosition("player")
     local function add(key, kind, x, y)
         if x and y and (x ~= 0 or y ~= 0) then
             compassTargets[#compassTargets + 1] = { key = key, x = x, y = y, kind = kind, size = 1, alpha = 1 }
         end
     end
-    if on.waypoint ~= false then local ok, x, y = pcall(GetMapPlayerWaypoint); if ok then add("waypoint", "waypoint", x, y) end end
-    if on.rally ~= false then local ok, x, y = pcall(GetMapRallyPoint); if ok then add("rally", "rally", x, y) end end
-    if on.leader ~= false and IsUnitGrouped and IsUnitGrouped("player") then
-        local okL, tag = pcall(GetGroupLeaderUnitTag)
-        if okL and tag and tag ~= "" and not (AreUnitsEqual and AreUnitsEqual(tag, "player")) then
-            local ok, x, y = pcall(GetMapPlayerPosition, tag)
-            if ok then add("leader", "leader", x, y) end
-        end
+    if on.waypoint ~= false then add("waypoint", "waypoint", GetMapPlayerWaypoint()) end
+    if on.rally ~= false then add("rally", "rally", GetMapRallyPoint()) end
+    if on.leader ~= false and IsUnitGrouped("player") then
+        local tag = GetGroupLeaderUnitTag()
+        if tag ~= "" and not AreUnitsEqual(tag, "player") then add("leader", "leader", GetMapPlayerPosition(tag)) end
     end
     if on.quest ~= false then
         if GetGameTimeMilliseconds() - quest.askedAt > 3000 then AskQuestPositions() end
         Rank(quest.list, mx, my, "quest", compassTargets)
     end
-    if on.flags ~= false and IsActiveWorldBattleground and IsActiveWorldBattleground() then
+    if on.flags ~= false and IsActiveWorldBattleground() then
         local flags = {}
-        local okN, n = pcall(GetNumObjectives)
-        for i = 1, (okN and n or 0) do
-            local ok, keepId, objId, ctx = pcall(GetObjectiveIdsForIndex, i)
-            if ok and objId then
-                local okP2, _, x, y = pcall(GetObjectivePinInfo, keepId, objId, ctx)
-                if okP2 and x and y and (x ~= 0 or y ~= 0) and #flags < MAX_MULTI then flags[#flags + 1] = { x, y } end
-            end
+        for i = 1, GetNumObjectives() do
+            local keepId, objId, ctx = GetObjectiveIdsForIndex(i)
+            local _, x, y = GetObjectivePinInfo(keepId, objId, ctx)
+            if (x ~= 0 or y ~= 0) and #flags < MAX_MULTI then flags[#flags + 1] = { x, y } end
         end
         Rank(flags, mx, my, "flag", compassTargets)
     end
@@ -160,7 +141,7 @@ local function UpdateCompass(dt, now, px, py, pz, fp)
     local P = R.P
     local height = P.compassHeight or 1.0
     local rad = (P.compassDiameter or 7.0) / 2
-    local okP, mx, my = pcall(GetMapPlayerPosition, "player")
+    local mx, my = GetMapPlayerPosition("player")
     local seen = {}
     local cdepth = P.compassDepth == true
     for idx, tg in ipairs(compassTargets) do
@@ -178,7 +159,7 @@ local function UpdateCompass(dt, now, px, py, pz, fp)
         end
         seen[tg.key] = true
         local tx, ty
-        if not fp and okP and mx then
+        if not fp then
             tx, ty = tg.x - mx, tg.y - my
             if tx * tx + ty * ty <= 1e-8 then tx = nil end
         end

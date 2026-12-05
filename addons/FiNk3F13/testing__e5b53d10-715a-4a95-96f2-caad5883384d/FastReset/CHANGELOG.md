@@ -1,3 +1,11 @@
+## 1.0.26 – 2026-12-04 (Konsolenfassung)
+- Alte verzoegerte Resetauftraege koennen keinen neu gestarteten Ablauf beeinflussen.
+- Spaete Schwierigkeits- und Reisebestaetigungen werden vor Zeitueberschreitungen geprueft; eigene Wartefrist fuer das Wiederherstellen.
+- Laufende Ausreise/Ulti-Vorbereitung gegen Trial-Startmeldungen geschuetzt.
+- Keine automatische Hausreise bei unbekannten Ulti-Werten; kein Resetstart bei unbekannter Zone.
+- Bestaetigte Aktionen erst nach Schliessen des FastReset-Dialogs ausfuehren.
+- Grenzfaelle bei 400, 401 und 500 Ulti sowie weitere Ablaufprobleme in Simulation geprueft.
+
 ## 2025.06.06
 - use LibGroupBroadcast for sharing data instead of LibDataSHare
 - prepare for FastReset 3.0

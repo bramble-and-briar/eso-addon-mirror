@@ -19,10 +19,11 @@ local BAR_WAIT   = 2200           -- ms a bar may go without rising before it co
 
 local TICK = 250
 local UPDATE_NAME = "FurysTankTools_Meter"
-local ROW_H, WIDTH, PAD = 22, 260, 8
+-- 1.0.25: 290 wide (was 260) for the wider digits of the header font.
+local ROW_H, WIDTH, PAD = 22, 290, 8
 local BLOCK_CAP = 90             -- block mitigation cap, percent
 
-local win, box, bg, edge, closeX
+local win, box, hud, closeX
 local rows = {}          -- key -> { name = label, value = label }
 local order = {}         -- keys of the rows in use, top to bottom
 local running = false
@@ -89,8 +90,15 @@ end
 local function SetRow(key, text, color)
     local row = rows[key]
     if not row then return end
-    row.value:SetText(text)
-    TT.Theme.Paint(row.value, color)
+    -- 1.0.17: only what changed since the last read is sent to the game.
+    if row.text ~= text then
+        row.text = text
+        row.value:SetText(text)
+    end
+    if row.color ~= color then
+        row.color = color
+        TT.Theme.Paint(row.value, color)
+    end
 end
 
 local function RegenRow(key, label, stat, powerType, now)
@@ -111,6 +119,11 @@ local function Update()
     local sv = TT.SV()
     local T = TT.Theme
     local now = GetFrameTimeMilliseconds()
+    if not sv.meterOn and not sv.moving then
+        box:SetHidden(true)
+        closeX:SetHidden(true)
+        return
+    end
     if sv.meterResist then
         local physical = GetPlayerStat(STAT_PHYSICAL_RESIST)
         local spell = GetPlayerStat(STAT_SPELL_RESIST)
@@ -173,10 +186,10 @@ local function Row(key, text, tip)
         local T = TT.Theme
         row = {}
         row.name = WINDOW_MANAGER:CreateControl("FurysTankTools_Meter" .. key .. "Name", box, CT_LABEL)
-        row.name:SetFont("ZoFontGame")
+        row.name:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
         T.Paint(row.name, T.SUB)
         row.value = WINDOW_MANAGER:CreateControl("FurysTankTools_Meter" .. key .. "Value", box, CT_LABEL)
-        row.value:SetFont("ZoFontGameBold")
+        row.value:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
         row.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         T.Paint(row.value, T.TEXT)
         rows[key] = row
@@ -196,6 +209,11 @@ local function Layout()
         row.value:SetHidden(true)
     end
     order = {}
+    -- 1.0.29: with the meter's switch off, no rows (unlocked to move, it shows its frame only).
+    if not sv.meterOn then
+        win:SetDimensions(WIDTH, PAD * 2)
+        return
+    end
     if sv.meterResist then
         Row("physical", "Physical resist", "Your physical resistance. The cap is 33,100 (50% less damage). White: under the cap. Green: at the cap. Yellow: over it. Red: far over it, so those stats are wasted.")
         Row("spell", "Spell resist", "Your spell resistance. The cap is 33,100 (50% less damage). White: under the cap. Green: at the cap. Yellow: over it. Red: far over it, so those stats are wasted.")
@@ -252,8 +270,27 @@ local function OnCombat()
 end
 
 -- Applies the saved parts, look and place, and starts or stops the reading.
+local Build
+local PARTS = { "meterResist", "meterExtra", "meterBlock", "meterMitigation", "meterRegen", "meterMissed" }
+
+-- Is any part of the meter turned on? (1.0.27)
+function TT.MeterPartsOn()
+    local sv = TT.SV()
+    if not sv.meterOn then return false end   -- 1.0.29: the meter's own on/off switch
+    for _, field in ipairs(PARTS) do
+        if sv[field] then return true end
+    end
+    return false
+end
+
 function TT.RefreshMeter()
     local sv = TT.SV()
+    TT.WatchAfterFight()
+    -- 1.0.27: nothing is made until a part of the meter is turned on (or the boxes are unlocked)
+    if not win then
+        if not (sv.moving or TT.MeterPartsOn()) then return end
+        Build()
+    end
     Layout()
     -- Also on the inventory screen, so gear swaps show at once.
     local inventory = SCENE_MANAGER:GetScene("inventory")
@@ -277,8 +314,9 @@ function TT.RefreshMeter()
     win:SetAnchor(CENTER, GuiRoot, CENTER, sv.meterX, sv.meterY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
-    bg:SetHidden(not sv.meterBg and not sv.moving)
-    edge:SetHidden(not sv.moving)
+    -- 1.0.20: the shared floating panel look (Theme.lua, T.Hud): violet line on top, thin frame,
+    -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
+    hud.Set(sv.meterBg, sv.moving)
 
     local anyOn = #order > 0
     EVENT_MANAGER:UnregisterForEvent(UPDATE_NAME, EVENT_PLAYER_COMBAT_STATE)
@@ -313,19 +351,15 @@ function TT.MeterDebug()
     end
 end
 
-function TT.InitMeter()
+-- Made the first time a part is turned on or the boxes are unlocked (1.0.27; before, at load).
+Build = function()
     local T = TT.Theme
     win = WINDOW_MANAGER:CreateTopLevelWindow("FurysTankTools_Meter")
     win:SetClampedToScreen(true)
     win:SetHandler("OnMoveStop", OnMoveStop)
     box = WINDOW_MANAGER:CreateControl("FurysTankTools_MeterBox", win, CT_CONTROL)
     box:SetAnchorFill(win)
-    edge = T.Rect("FurysTankTools_MeterEdge", box, T.VIOLET, DL_BACKGROUND, 0)
-    edge:SetAnchorFill(box)
-    bg = T.Rect("FurysTankTools_MeterBg", box, T.PANEL, DL_BACKGROUND, 1)
-    bg:SetAnchor(TOPLEFT, box, TOPLEFT, 1, 1)
-    bg:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -1, -1)
-    bg:SetAlpha(0.85)
+    hud = T.Hud("FurysTankTools_Meter", box)
     closeX = TT.AddCloseX(box, "FurysTankTools_MeterClose")
 
     -- Only on the game screen (with or without the mouse cursor), never in menus.
@@ -333,6 +367,8 @@ function TT.InitMeter()
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
     meterFragment = fragment
+end
 
+function TT.InitMeter()
     TT.RefreshMeter()
 end

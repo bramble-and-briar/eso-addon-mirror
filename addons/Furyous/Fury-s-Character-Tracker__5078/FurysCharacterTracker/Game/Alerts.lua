@@ -9,6 +9,14 @@ CT.Alerts = Alerts
 
 local CHECK_MS = 60000
 
+-- 1.9.8: each alert while you play also leaves a line in Fury's Command Center's inbox (an optional addon; its
+-- inbox starts turned off). A click on the line opens the board on `view`.
+local function Inbox(text, view)
+    local CC = FurysCommandCenter
+    if not (CC and CC.Post) then return end
+    CC:Post({ addon = CT.Theme.MENU_NAME, text = text, level = "good", open = function() CT.Window:Show(view) end })
+end
+
 -- Calls fn(entry, suffix) for every character of every account in the file. `suffix` names the
 -- account when it is not the one you are on: " (@Other · EU)".
 local function EachCharacter(fn)
@@ -30,13 +38,13 @@ local function Due(since, now)
         for _, craft in ipairs(sv.alertResearch ~= false and c.researchCrafts or {}) do
             for _, timer in ipairs(craft.timers or {}) do
                 if timer.endsAt > since and timer.endsAt <= now then
-                    due[#due + 1] = { at = timer.endsAt, text = string.format("Research done: %s%s, %s %s (%s)", entry.name, suffix,
+                    due[#due + 1] = { at = timer.endsAt, view = "traits", text = string.format("Research done: %s%s, %s %s (%s)", entry.name, suffix,
                                       timer.item, timer.trait, U.CraftName(craft.craft)) }
                 end
             end
         end
         if sv.alertRiding ~= false and c.ridingReadyAt and c.ridingReadyAt > since and c.ridingReadyAt <= now then
-            due[#due + 1] = { at = c.ridingReadyAt, text = string.format("Riding lesson ready: %s%s", entry.name, suffix) }
+            due[#due + 1] = { at = c.ridingReadyAt, view = "collections", text = string.format("Riding lesson ready: %s%s", entry.name, suffix) }
         end
     end)
     table.sort(due, function(a, b) return a.at < b.at end)
@@ -45,7 +53,10 @@ end
 
 function Alerts:Check()
     local now = GetTimeStamp()
-    for _, item in ipairs(Due(self.since or now, now)) do U.Print(item.text) end
+    for _, item in ipairs(Due(self.since or now, now)) do
+        U.Print(item.text)
+        Inbox(item.text, item.view)
+    end
     self.since = now
     CT.Timers:RefreshIfShown()
 end
@@ -77,6 +88,10 @@ function Alerts:LoginNotice()
         if finished > 0 then done[#done + 1] = entry.name .. suffix end
         if entry.c.ridingReadyAt and entry.c.ridingReadyAt <= now then riding[#riding + 1] = entry.name .. suffix end
     end)
-    if #done > 0 then U.Print("Research finished on %s. /fct research for details.", table.concat(done, ", ")) end
-    if #riding > 0 then U.Print("Riding lesson ready on %s.", table.concat(riding, ", ")) end
+    if #done > 0 then
+        U.Print("Research finished on %s. /fct research for details.", table.concat(done, ", "))
+    end
+    if #riding > 0 then
+        U.Print("Riding lesson ready on %s.", table.concat(riding, ", "))
+    end
 end

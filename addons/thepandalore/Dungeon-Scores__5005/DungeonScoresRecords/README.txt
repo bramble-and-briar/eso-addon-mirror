@@ -10,6 +10,27 @@ community records and local submission status after the separately installed
 companion runs. Reload the ESO UI to see later file updates in-game.
 Dungeon Scores continues to score locally without this folder.
 
+PACKAGE CONTENTS
+DungeonScoresRecords.txt is the ESO manifest for this optional data addon.
+Records.lua and Delivery.lua contain data tables read by Dungeon Scores when
+ESO loads this addon. They do not initialize gameplay or need an
+EVENT_ADD_ON_LOADED handler. The companion replaces both data files after a
+sync; keeping them in this separate addon lets local scoring work when
+community records are not installed.
+
+Companion/DungeonScoresCompanion.dll is the optional desktop application.
+Its .deps.json and .runtimeconfig.json files tell .NET how to run that DLL;
+DungeonScoresCompanion.example.json is a path-only configuration example.
+Companion/Source contains the complete C# source and project file used to
+build the DLL. Companion/PRIVACY.txt describes its file and network access.
+
+Companion/Install-DungeonScores-* scripts perform the one-time, per-user
+installation and startup setup. Companion/Open-Controls-* scripts reopen
+the local control panel. Companion/Advanced contains optional manual sync,
+startup enable, and startup disable scripts for Windows, macOS, and Linux.
+None of these scripts runs when ESO loads the addon or when the ZIP is
+extracted. The user must run the chosen operating-system launcher.
+
 AI-assisted development was reviewed and is maintained by @thepandalore.
 The companion control-panel concept was inspired by Tamriel Trade Centre
 by cyxui; no Tamriel Trade Centre code or assets are bundled.

@@ -11,18 +11,18 @@ Load.zone = { type = "overland", id = 0 }
 function Load.ClassifyZone()
     local zoneId = GetZoneId(GetUnitZoneIndex("player")) or 0
     local zoneType = "overland"
-    if type(GetCurrentZoneHouseId) == "function" and (GetCurrentZoneHouseId() or 0) ~= 0 then
+    if (GetCurrentZoneHouseId() or 0) ~= 0 then
         zoneType = "house"
-    elseif (type(IsPlayerInAvAWorld) == "function" and IsPlayerInAvAWorld())
-        or (type(IsActiveWorldBattleground) == "function" and IsActiveWorldBattleground()) then
+    elseif (IsPlayerInAvAWorld())
+        or (IsActiveWorldBattleground()) then
         zoneType = "pvp"
     elseif C.TRIAL_ZONES[zoneId]
-        or (type(GetCurrentParticipatingRaidId) == "function" and (GetCurrentParticipatingRaidId() or 0) > 0) then
+        or ((GetCurrentParticipatingRaidId() or 0) > 0) then
         zoneType = "trial"
-    elseif C.GROUP_ZONES[zoneId] or (type(GetCurrentZoneDungeonDifficulty) == "function" and DUNGEON_DIFFICULTY_NONE ~= nil
+    elseif C.GROUP_ZONES[zoneId] or (DUNGEON_DIFFICULTY_NONE ~= nil
         and GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE) then
         zoneType = "dungeon"
-    elseif type(IsUnitInDungeon) == "function" and IsUnitInDungeon("player") then
+    elseif IsUnitInDungeon and IsUnitInDungeon("player") then     -- (not used by the game's own UI: kept optional)
         zoneType = "delve"
     end
     Load.zone = { type = zoneType, id = zoneId }
@@ -30,7 +30,6 @@ function Load.ClassifyZone()
 end
 
 local function Role()
-    if type(GetSelectedLFGRole) ~= "function" then return "dps" end
     local r = GetSelectedLFGRole()
     if r == LFG_ROLE_TANK then return "tank" end
     if r == LFG_ROLE_HEAL then return "healer" end
@@ -50,10 +49,10 @@ function Load.Slotted()
         n = U.Lower(U.CleanName(n or ""))
         if n ~= "" then names[#names + 1] = n end
     end
-    if type(GetSlotBoundId) == "function" then
+    do
         local bars = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
-        -- in werewolf form your bar IS the werewolf bar (Tony: "never with <werewolf skill>" -- HyperTools' "!")
-        if HOTBAR_CATEGORY_WEREWOLF and type(IsWerewolf) == "function" and IsWerewolf() then bars[#bars + 1] = HOTBAR_CATEGORY_WEREWOLF end
+        -- in werewolf form your bar IS the werewolf bar ("never with <werewolf skill>", HyperTools' "!")
+        if IsWerewolf() then bars[#bars + 1] = HOTBAR_CATEGORY_WEREWOLF end
         for _, cat in ipairs(bars) do
             for slot = 3, 8 do      -- 3-7 skills, 8 ultimate
                 local id = GetSlotBoundId(slot, cat)
@@ -62,16 +61,13 @@ function Load.Slotted()
                     -- an ability ID: the real one -- with your scripts -- comes from
                     -- GetAbilityIdForCraftedAbilityId. Its grimoire's base ability counts too, and every
                     -- name it goes by ("Soul Burst", the scripted name).
-                    if ACTION_TYPE_CRAFTED_ABILITY and type(GetSlotType) == "function"
-                        and GetSlotType(slot, cat) == ACTION_TYPE_CRAFTED_ABILITY then
+                    if GetSlotType(slot, cat) == ACTION_TYPE_CRAFTED_ABILITY then
                         local crafted = id
                         ids[crafted] = true
-                        if type(GetCraftedAbilityDisplayName) == "function" then AddName(GetCraftedAbilityDisplayName(crafted)) end
-                        if type(GetCraftedAbilityRepresentativeAbilityId) == "function" then
-                            local base = GetCraftedAbilityRepresentativeAbilityId(crafted)
-                            if base and base > 0 then ids[base] = true; AddName(GetAbilityName(base)) end
-                        end
-                        id = type(GetAbilityIdForCraftedAbilityId) == "function" and GetAbilityIdForCraftedAbilityId(crafted) or 0
+                        AddName(GetCraftedAbilityDisplayName(crafted))
+                        local base = GetCraftedAbilityRepresentativeAbilityId(crafted)
+                        if base and base > 0 then ids[base] = true; AddName(GetAbilityName(base)) end
+                        id = GetAbilityIdForCraftedAbilityId(crafted) or 0
                     end
                     if id and id > 0 then
                         ids[id] = true
@@ -79,17 +75,14 @@ function Load.Slotted()
                         -- a "chaining" skill turns into another ability in its slot after the cast (Stone Giant ->
                         -- its projectile 133027): the slot still holds the first ability; what it is NOW is the
                         -- effective one (esoui playerskillsdata.lua ZO_ActiveSkillProgressionData:GetEffectiveAbilityId;
-                        -- OmniAura and Fancy Action Bar+ read it the same way). HangryGinger: the Stagger icon stayed
-                        -- grey after casting Stone Giant -- only the slot's own ability was looked at.
-                        if type(GetEffectiveAbilityIdForAbilityOnHotbar) == "function" then
-                            local eff = GetEffectiveAbilityIdForAbilityOnHotbar(id, cat)
-                            if eff and eff > 0 and eff ~= id then
-                                ids[eff] = true
-                                AddName(GetAbilityName(eff))
-                            end
+                        -- OmniAura and Fancy Action Bar+ read it the same way).
+                        local eff = GetEffectiveAbilityIdForAbilityOnHotbar(id, cat)
+                        if eff and eff > 0 and eff ~= id then
+                            ids[eff] = true
+                            AddName(GetAbilityName(eff))
                         end
                     end
-                    if type(GetSlotName) == "function" then AddName(GetSlotName(slot, cat)) end
+                    AddName(GetSlotName(slot, cat))
                 end
             end
         end
@@ -117,11 +110,9 @@ function Load.ChampionSlotted()
     if not cpDirty then return cpSlotted end
     cpDirty = false
     local out = {}
-    if type(GetSlotBoundId) == "function" and HOTBAR_CATEGORY_CHAMPION then
-        for slot = 1, 12 do
-            local id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION)
-            if id and id > 0 then out[id] = true end
-        end
+    for slot = 1, 12 do
+        local id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION)
+        if id and id > 0 then out[id] = true end
     end
     cpSlotted = out
     return out
@@ -148,25 +139,22 @@ end
 function Load.InitializeSlots()
     local function Dirty()
         slotsDirty = true
-        if DT.Engine.StandingChanged then DT.Engine.StandingChanged() end
+        DT.Engine.StandingChanged()
         DT.Engine.RequestUpdate()
     end
-    -- by name: a list of constants stops at the first one this client doesn't have (ipairs ends at nil)
-    for i, name in ipairs({ "EVENT_ACTION_SLOT_UPDATED", "EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED",
-            "EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED", "EVENT_ACTIVE_WEAPON_PAIR_CHANGED", "EVENT_SKILL_RESPEC_RESULT",
-            "EVENT_WEREWOLF_STATE_CHANGED" }) do
-        local ev = _G[name]
-        if ev then EVENT_MANAGER:RegisterForEvent("DebuffTracker5_Slots" .. i, ev, Dirty) end
+    for i, ev in ipairs({ EVENT_ACTION_SLOT_UPDATED, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED,
+            EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, EVENT_SKILL_RESPEC_RESULT,
+            EVENT_WEREWOLF_STATE_CHANGED }) do
+        EVENT_MANAGER:RegisterForEvent("DebuffTracker5_Slots" .. i, ev, Dirty)
     end
     local function ChampionChanged()
         cpDirty = true
-        if DT.Engine.StandingChanged then DT.Engine.StandingChanged() end
-        if DT.Procs.OnLoadoutChanged then DT.Procs.OnLoadoutChanged() end
+        DT.Engine.StandingChanged()
+        DT.Procs.OnLoadoutChanged()
         DT.Engine.RequestUpdate()
     end
-    for i, name in ipairs({ "EVENT_CHAMPION_PURCHASE_RESULT", "EVENT_PLAYER_ACTIVATED", "EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED" }) do
-        local ev = _G[name]
-        if ev then EVENT_MANAGER:RegisterForEvent("DebuffTracker5_Champion" .. i, ev, ChampionChanged) end
+    for i, ev in ipairs({ EVENT_CHAMPION_PURCHASE_RESULT, EVENT_PLAYER_ACTIVATED, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED }) do
+        EVENT_MANAGER:RegisterForEvent("DebuffTracker5_Champion" .. i, ev, ChampionChanged)
     end
 end
 
@@ -174,7 +162,7 @@ end
 local function BossNames(ctx)
     if ctx.bossNames then return ctx.bossNames end
     local names = {}
-    for _, tag in ipairs(DT.Units.BossTags()) do names[#names + 1] = U.Lower(U.CleanName(GetUnitName(tag))) end
+    for _, tag in ipairs(DT.Units.BossTags()) do names[#names + 1] = U.Lower(U.UnitName(GetUnitName(tag))) end
     ctx.bossNames = names
     return names
 end
@@ -189,7 +177,6 @@ function Load.InCombat()
     if IsUnitInCombat("player") then lastInCombat = now return true end
     return now - lastInCombat < Load.COMBAT_GRACE
 end
-function Load.ResetCombatGrace() lastInCombat = -1000 end
 -- seconds since you were last in combat (0 while in combat)
 function Load.SinceCombat()
     if IsUnitInCombat("player") then return 0 end
@@ -205,11 +192,9 @@ local function BossPresent()
     if DoesUnitExist("boss1") then lastBoss = now return true end
     return now - lastBoss < Load.BOSS_GRACE
 end
-function Load.ResetBossGrace() lastBoss = -1000 end
-
 local characterName
 function Load.Context()
-    if not characterName then characterName = U.CleanName(GetUnitName("player")) end
+    if not characterName then characterName = U.UnitName(GetUnitName("player")) end
     local groupSize = GetGroupSize() or 0
     return {
         inCombat = Load.InCombat(),
@@ -250,7 +235,7 @@ local function Standing(tracker, ctx)
     local headsProblem = Load.HeadsProblem(tracker)
     if headsProblem then return false, headsProblem end
     -- a proc's own tracker ("Own tracker" in My procs) with nothing to show -- its set taken off, its
-    -- synergy unticked: no empty window left behind (Tony: "when removing the set this box stays")
+    -- synergy unticked: no empty window left behind
     local tr = tracker.trigger
     if tr.type == "procs" and #tr.procOnly > 0 and #DT.Procs.Candidates(tr) == 0 then
         return false, DT.L("Not worn")
@@ -261,7 +246,7 @@ local function Standing(tracker, ctx)
     if ld.group == "raid" and ctx.groupSize < 5 then return false, DT.L("Raid only") end
     if ld.group == "grouped" and ctx.groupSize < 2 then return false, DT.L("Group only") end
     -- Every list below is "only when" (one of them matches) or, switched to "never when", the opposite: hidden
-    -- when one of them matches (Tony: HyperTools' "!" prefix, here as a plain switch next to each list).
+    -- when one of them matches (HyperTools' "!" prefix, here as a plain switch next to each list).
     local never = ld.never
     local function Apply(group, matched, onlyReason, neverReason)
         if never[group] then
@@ -379,10 +364,10 @@ local function Moment(tracker, ctx)
     if ld.bossOnly and not ctx.bossPresent then return false, DT.L("Boss fights only") end
     if ld.trashOnly and ctx.bossPresent then return false, DT.L("Not during boss fights") end
     if ld.hideDead and ctx.dead then return false, DT.L("You're dead") end
-    -- werewolf form (Tony, 5.14.6: "show only when I'm human" -- the werewolf bar isn't one of your two bars, so
-    -- "skill slotted" could never see it). Read only for trackers that use it.
+    -- werewolf form ("show only when I'm human": the werewolf bar isn't one of your two bars, so "skill slotted"
+    -- can't see it). Read only for trackers that use it.
     if ld.werewolf ~= "any" then
-        if ctx.werewolf == nil then ctx.werewolf = type(IsWerewolf) == "function" and IsWerewolf() == true end
+        if ctx.werewolf == nil then ctx.werewolf = IsWerewolf() == true end
         if ld.werewolf == "only" and not ctx.werewolf then return false, DT.L("Only in werewolf form") end
         if ld.werewolf == "never" and ctx.werewolf then return false, DT.L("Not in werewolf form") end
     end
@@ -403,9 +388,9 @@ end
 
 -- Returns loaded (bool), reason (string, for the editor's "why isn't it showing" hint), standing (bool).
 -- "Standing" conditions change rarely -- enabled, role, class, character, zone, group, sets, champion and slotted
--- skills: a tracker that fails one of them doesn't listen to anything at all (Engine.Rebuild; Yarden, 5.21.26: "I'm on
--- healer. Why am I listening to non healer things??" -- a Taunt tracker for tanks still followed every taunt). The
--- moment-to-moment ones only hide it, so nothing re-registers each time combat starts or ends.
+-- skills: a tracker that fails one of them doesn't listen to anything at all (Engine.Rebuild: a tank's Taunt tracker
+-- on a healer follows no taunts). The moment-to-moment ones only hide it, so nothing re-registers each time combat
+-- starts or ends.
 function Load.Check(tracker, ctx)
     local ok, why = Standing(tracker, ctx)
     if not ok then return false, why, false end
@@ -424,6 +409,3 @@ function Load.Moment(tracker, ctx)
     return Moment(tracker, ctx)
 end
 
-function Load.IsLoaded(tracker, ctx)
-    return (Load.Check(tracker, ctx))
-end

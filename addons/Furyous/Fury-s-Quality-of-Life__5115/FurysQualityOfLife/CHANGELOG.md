@@ -1,5 +1,156 @@
 # Fury's Quality of Life changelog
 
+## 1.0.39
+- **Quickslot matches the ultimates:** its count is now the same size and in the same corner as the ultimate cost, so it no longer crowds the cooldown timer. While it cools down, it is shaded from the top and brightens from the bottom up, like the ultimates. The countdown stays in the middle.
+- **A flash when ready:** both ultimates and the quickslot flash for a second when they fill up and are ready to use.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.38
+- **Ultimates fill up like the game's own:** on Both bars, each ultimate is shaded from the top and brightens from the bottom up as your points near its cost. A thin bright line marks how far it has filled. When you can cast it, it is fully bright and gets its thick ready frame, as before. Each ultimate fills against its own cost.
+- **No more dark strip under the cost:** the strip made the bottom of the icon look shaded even at full points. The cost keeps its thick dark outline, so it still reads over bright art.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.37
+- **Lighter action bar:** with the game's own bar hidden, the once-a-second check now switches off only the parts of the game's bar it found the first time, instead of searching all of them again. The quickslot count is read once per refresh instead of twice.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.36
+- **Fixed: the Lock worn gear buttons broke the Equipped screen.** With "Buttons on the inventory screen" on, the stats panel on the right of the inventory didn't show, and lock icons from other addons (like FCO ItemSaver) stuck to the gear slots, even empty ones. The buttons were made part of the game's own character window. They now sit on a small window of their own, in the same spot under your weapons, so the game's window is left as it was.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.35
+- **Fixed: ultimate numbers ran off the icon on Both bars.** With "Points and cost" on, "480/129" was wider than the ultimate's slot. Your points are the same on both bars, so they now show once, to the right of the two ultimates, and each ultimate shows only its own cost ("129") on a dark strip at the bottom of its icon, where it reads over bright art.
+- **Ready shows without colors:** a ready ultimate gets a frame twice as thick, besides turning green. The colors on the cost stay as an extra hint.
+- **Your bar stays where you put it:** it is a little wider on the right for the points, and its left edge doesn't move.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.34
+- **New switch: "Also bind group loot you could still trade"** (Bind for the Set Collection). Dungeon and trial drops bind when you pick them up, but for 2 hours you can still trade them to the group, and the game only puts them in your Set Collection after that. Bind for the Set Collection left them alone, so a new piece from a dungeon didn't go into your sticker book. With this switch on, the button and "Bind when looted" bind them right away. Group mates can't ask you for them after that.
+- **New setting starts turned off.** Nothing else changed.
+
+## 1.0.33
+- **Fixed: the heavy sack callout didn't come after you looted the sack.** 1.0.32 gave up too soon: searching a sack takes a moment, and the loot came in after it had stopped listening. Now it keeps listening until your crosshair lands on something else.
+- **/qol sackdebug** prints each step of the heavy sack callout in chat, to help track down a sack that isn't called out. Type it again to stop.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.32
+- **Heavy sack callout waits until you loot the sack:** it used to open the group chat box the moment your crosshair touched a Heavy Sack, so while you were still running up to it, your movement keys went into the chat box. Now nothing happens until you actually loot the sack. Then the box opens with "Heavy sack here" for you to send with Enter. Works with auto loot on or off.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.31
+- **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.30
+- **Fixed:** an error when you hovered over a text box that has a hover tip.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.29
+- **Listens only where it is needed:** Select all listens to the crafting animations only while a deconstruct screen with its buttons is open, and stops the moment you leave it (it no longer listens for leaving a station at all). The Select all key now always uses the screen you are on.
+- **Fishing:** the fishing helpers look at your crosshair only out of combat.
+- **Nothing new to turn on.** No setting changed. Thanks to Baertram for pointing to the ESOUI best practices.
+
+## 1.0.28
+- **Off means off:** the Select all and Select none buttons and the Lock worn gear buttons are now made the first time you turn them on, not at every login, and Select all listens to the crafting station only while it is on. With Crux on skills off, there is no crux check at login. Thanks to M0R for pointing it out.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.27
+- **@names start turned off again:** on a new install, "@names in the group window", "@names in the leaderboards" and "@names in the Emperor list" start turned off, like every other switch. They change the game's own menus, so they are yours to turn on. If you already have them on (or off), your choice stays.
+
+## 1.0.26
+- **Taller window:** drag the top or bottom edge of the main window to make it taller, so more shows without scrolling. It remembers the height. The width stays, as the pages are laid out for it.
+- **Nothing new to turn on.** No setting changed. Until you drag a window, it opens at its old size.
+
+## 1.0.25
+- **Search boxes:** the text you type and the grey hint in every text box use the header font too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.24
+- **Prose Antique everywhere:** lists, tables, numbers and every other text the addon draws now use the header font too, at the same sizes as before.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.23
+- **A worn, in-game look, same colors:** the windows now use the game's own controls (check box, slider, dropdown list) in the Fury Night colors, on a worn backdrop that fades out at the window's edges in place of a frame line.
+- **One font:** all text in the windows uses the header font (Prose Antique).
+- **Softer buttons:** buttons have a faint outline that brightens under the mouse.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.22
+- **One main window:** Start here and the settings are now one window (/qol, the Start here key, Command Center or the Fury sidebar). The features are listed A to Z on the left, each marked On or Off in words, with an Overview first. Click one: what it does comes first on the right, and its settings right under it, so you read about a feature and turn it on in the same place. A search box above the list finds a feature by any word in its text, settings or tips. Each setting keeps its hover tip.
+- **The game's settings page stays:** the gear at the top right of the window (or /qol settings) opens the same settings in Settings > Addons > Fury's Quality of Life. Both change the same settings, so a change in one shows in the other. The boxes there now say on or off beside their name too.
+- **Title bar version:** it showed v1.0.18 since 1.0.19; it now shows the real version.
+- The Start here key is now called "Open/close Quality of Life".
+
+## 1.0.20
+- **@names are the default:** on a new install, "@names in the group window", "@names in the leaderboards" and "@names in the Emperor list" now start turned on. If you already set them, your choice stays.
+
+## 1.0.19
+- **One look for the big alerts:** the fishing, queue, no-food, repair-kit and who-pulled alerts are now drawn the same way in every Fury addon: slightly smaller text, a softer violet wash, a short colored line under the text (yellow for the no-food warning, red for out of repair kits, green for a rare fish) and a quick fade out in place of a hard cut.
+- **Unlocked pieces say so:** while "Move the stack tracker", "Move the action bar" or "Move the LOG marker" is on, that piece gets a violet frame and "Unlocked: drag to move" above it.
+
+## 1.0.18
+- **Heavy sack callout:** it called out the same sack again every time you looked back at it. Each sack is now called out once: the spot is remembered until your next loading screen, so looking away, stepping around it or coming back later stays quiet. Two sacks closer than about 16 meters to each other count as one.
+
+## 1.0.17
+A new look, same colors. Nothing new to turn on.
+- **Its own icon:** a heart with a spark, in the title bar and on the settings page.
+- **Buttons** (Select all, Select none, Lock worn gear, Unlock worn gear) are flat Fury Night buttons that light up under the mouse.
+- **Hover tips** are drawn in the addon's own colors, in place of the game's tooltip.
+- **Confirm pop-ups** are drawn in Fury Night colors: Enter confirms, Esc cancels.
+- **Windows fade in** when they open (0.12 seconds).
+- **Settings:** the boxes are sorted A to Z, with Credits last, and the page title matches the windows.
+
+## 1.0.16
+- **No food warning:** it now comes back every 3 minutes while you still have no food buff, until you eat or leave the place. New slider "Warn again every this many minutes" (Quality of Life settings > Food): 1 to 15, or 0 to warn only once. Never in a fight or while dead: it waits until the fight is over.
+- **Food:** /qol fooddebug shows Crown foods by a readable name ("Crown Food: Health, Stamina and Magicka, Meal") instead of the game's internal "_CRWN Food: HSM, Meal". The same goes for the Auto eat chat lines.
+
+## 1.0.15
+- **Pets and companions away:** only the pet and companion you had out when you arrived come back when you leave; one you dismissed yourself stays away. The companion is now really dismissed even when the game has only hidden it (in a full group), so it can't pop back out when someone goes link dead.
+
+## 1.0.14
+- **Pets and companions away:** the pet and companion it put away now always come back out when you leave (the separate "Bring them back when you leave" switch is gone; it is part of each switch now).
+
+## 1.0.13
+- **Pets and companions away:** fixed the wording: the game does NOT keep companions out of trials (they pop out when someone goes link dead and taunt or hit the wrong thing). The companion is now also put away when it comes out during a fight: one try at once, then again as soon as the fight ends. Only your own companion: addons can't touch other players'.
+
+## 1.0.12
+- **New: Pets and companions away** (Quality of Life settings > Pets and companions away). Your vanity pet and your companion (each its own switch) are put away in trials, and in group dungeons, arenas and the Endless Archive if you tick them. "Bring them back when you leave" takes them out again afterwards. Never in combat. Each starts turned off.
+
+## 1.0.11
+- **Auto repair:** new switch "Gear in your bag too": damaged gear in your backpack is repaired with ordinary repair kits as well (a Crown Repair Kit only repairs what you have on). Starts turned off.
+- **Auto repair:** new switch "Repair at merchants": when you talk to a merchant who repairs, everything you have on and in your bag is repaired for gold, and a chat line says what it cost. Works on its own. Starts turned off.
+
+## 1.0.10
+Same features, less work for your game. Nothing new to turn on.
+- **Chat box:** The chat box never opens in the middle of a fight any more. With "Put it in the group chat box" on, the who-pulled line is now offered when the fight is over, and the heavy sack and chest callouts wait until you are out of combat. Before, the box could open at the pull and swallow your key presses.
+- **Both bars:** Does far less work while you play. It only redraws a slot when its icon, timer, number or color changes, a timer's text is only written when the figure on it changes, and with "Hide the game's action bar" on it no longer walks through every button of the game's bar ten times a second.
+- **Stacks:** The stack tracker only redraws a row when something on it changes, so a row that just sits there costs nothing.
+- **Crux:** The crux number on a skill is only touched when the count changes.
+- **Fishing:** The bait count is only read while you are at a fishing hole. Before, it was read ten times a second all day with the bite alert or the bag warning on.
+- **Who pulled:** Checks who is in combat without building a new list each time.
+
+## 1.0.9
+- **Food:** Auto eat never treats an experience drink as food. Psijic, Aetherial and Mythic Aetherial Ambrosia are no longer learned as a food, their experience buff is not counted as your food buff, and Auto eat never drinks them. It also only learns a food from really eating it: selling, banking or mailing food no longer counts. Anything an earlier version learned from an experience drink is forgotten. /qol fooddebug now lists experience drinks and buffs it leaves alone.
+
+## 1.0.8
+- **Food:** Auto eat now finds foods whose buff has a different number from the item, such as Lava Foot Soup-and-Saltrice: it also matches the food by its name and by what its buff does, and falls back to the food this character ate last. /qol fooddebug says how the food was matched.
+
+## 1.0.7
+- **Food:** Auto eat now finds the food in your bag that gives the buff you have, the way Wizard's Wardrobe does, so there is no need to eat by hand once first. New command /qol fooddebug lists your food buff and what each food in your bag gives.
+
+## 1.0.6
+- **New: Food** (Quality of Life settings > Food). "Auto eat" eats the same food again before its buff runs out (5 minutes left unless you change it, 1 to 30), outside combat only, in instances (group dungeons, trials, arenas, the Endless Archive, battlegrounds) or everywhere. "No food warning" flashes "No food buff!" for a second with a sound, plus a chat line, when you arrive in an instance without a food or drink buff. Uses LibFoodDrinkBuff (optional) to know every food. Each starts turned off.
+- **New: Auto repair** (Quality of Life settings > Auto repair). Repairs the gear you have on with repair kits when a piece drops to 25% (1 to 99), outside combat, in instances or everywhere. "Crown Repair Kits first" uses a Crown Repair Kit (repairs everything at once) before the ordinary kits. "Out of kits warning" flashes "Out of repair kits!" plus a chat line when you have none. Each starts turned off.
+- **Credits:** Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin, whose food and repair options gave the idea.
+
+## 1.0.5
+- **Armory style:** a build saved with "Skill styles too" shows a skill style icon among its saved-look icons on the armory screen; hover it for the styles it keeps.
+
+## 1.0.4
+- **Armory style:** new switch "Skill styles too": saving a build also saves the skill style (or no style) on each skill slotted on both bars, and loading the build puts them back. Starts turned off.
+- **Armory style:** "Current build" no longer says UNK just because the build has a scribed skill, or because your two rings are swapped.
+- **Armory style:** new command /qol armorycheck lists, for each build, whether it matches what you have on and, if not, the first thing that differs.
+
 ## 1.0.3
 - **Credits:** Bandits User Interface by secretrob and Hoft, whose "Auto confirm" box does the same as Accept the ready check.
 - **Accept the ready check:** its tip says to untick Bandits User Interface's "Auto confirm" box if you use it, so only one of them accepts.

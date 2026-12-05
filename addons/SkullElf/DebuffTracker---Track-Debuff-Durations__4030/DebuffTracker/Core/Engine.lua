@@ -44,7 +44,7 @@ end
 
 -- Which trackers listen to the game: only those whose standing load conditions pass now (role, class, character,
 -- zone, group, gear, champion and slotted skills -- Load.Standing). A tank's Taunt tracker on a healer listens to
--- nothing (5.21.26). The engine notices when that changes (Engine.Tick) and rebuilds on the next frame.
+-- nothing. The engine notices when that changes (Engine.Tick) and rebuilds on the next frame.
 Engine.standing = {}      -- [tracker id] = true: its standing load conditions pass (it listens)
 Engine.standingWhy = {}   -- [tracker id] = why not
 local function Wanted(tracker) return Engine.standing[tracker.id] == true end
@@ -76,6 +76,91 @@ function Engine.StandingChanged()
 end
 
 -- Call after ANY change to trackers (add/remove/edit/profile switch).
+local function WatchQuickslot(trackers)
+    -- "Select quickslot" rules: the quickslot event only while one exists
+    local quickslot = false
+    for _, tracker in ipairs(trackers) do
+        if Wanted(tracker) then
+            for _, rule in ipairs(tracker.conditions) do
+                if not rule.disabled and rule.action == "quickslot" then quickslot = true end
+            end
+        end
+    end
+    DT.Quickslot.SetWatched(quickslot)
+end
+
+local function WatchBars(trackers)
+    -- what's on the bars (chaining skills like Stone Giant change in their slot): only when something looks at it
+    local bars = false
+    for _, tracker in ipairs(trackers) do
+        if Wanted(tracker) then
+            local ld = tracker.load
+            if #(ld.skills or {}) > 0 or #(ld.skillNames or {}) > 0 then bars = true end
+            for _, rule in ipairs(tracker.conditions) do
+                if not rule.disabled and Cond.Uses(rule, "onBar") then bars = true end
+            end
+        end
+    end
+    DT.Load.SetChainWatch(bars)
+end
+
+local function WatchTicks(trackers)
+    -- "Resource tick" trackers: the power updates of the resources they show; dodge fatigue while a rule reads it
+    local tickRes, fatigueOn = {}, false
+    for _, tracker in ipairs(trackers) do
+        if Wanted(tracker) then
+            for _, t in ipairs(T.AllTriggers(tracker)) do
+                if t.trigger.type == "tick" then tickRes[t.trigger.powerType] = true end
+            end
+            for _, rule in ipairs(tracker.conditions) do
+                if not rule.disabled and Cond.Uses(rule, "dodgeFatigue") then fatigueOn = true end
+            end
+        end
+    end
+    DT.Ticks.SetWatched(tickRes, fatigueOn)
+end
+
+local function WatchHealthVisuals(trackers)
+    -- health bars with shield / trauma / can't be healed: their changes right away
+    local visuals = false
+    for _, tracker in ipairs(trackers) do
+        if Wanted(tracker) then
+            for _, t in ipairs(T.AllTriggers(tracker)) do
+                local tr = t.trigger
+                if tr.type == "resource" and tr.powerType == "health" and tr.healthVisuals then visuals = true end
+            end
+        end
+    end
+    DT.Resources.SetVisualWatch(visuals)
+end
+
+local function WatchWeave(trackers)
+    -- weaving: the first shown weaving tracker's options
+    local weave
+    for _, tracker in ipairs(trackers) do
+        if Wanted(tracker) and not weave then
+            for _, t in ipairs(T.AllTriggers(tracker)) do
+                if t.trigger.type == "weave" then weave = t.trigger; break end
+            end
+        end
+    end
+    DT.Weave.SetWatch(weave)
+end
+
+local function WatchGcd(trackers)
+    -- "Global cooldown" trackers: the action bar / your combat events (the first one's options)
+    local gcdOpts
+    for _, tracker in ipairs(trackers) do
+        if Wanted(tracker) and not gcdOpts then
+            for _, t in ipairs(T.AllTriggers(tracker)) do
+                local tr = t.trigger
+                if tr.type == "gcd" and not gcdOpts then gcdOpts = tr end
+            end
+        end
+    end
+    DT.GlobalCooldown.SetWatched(gcdOpts)
+end
+
 function Engine.Rebuild()
     local trackers = DT.Profiles.ActiveTrackers()
     Engine.trackers = trackers
@@ -153,7 +238,7 @@ function Engine.Rebuild()
             if t.trigger.type == "effect" then for _, n in ipairs(t.trigger.names or {}) do iconNames[n] = true end end
         end
     end
-    if DT.Effects.SetIconNames then DT.Effects.SetIconNames(iconNames) end
+    DT.Effects.SetIconNames(iconNames)
     DT.Effects.SetRequirements({ ids = ids, names = names, scopes = scopes, myDots = myDots,
         enemies = (next(ids) ~= nil or next(names) ~= nil or needEngaged or myDots) or nil,
         groupIds = not groupAll and groupIds or nil,
@@ -161,75 +246,13 @@ function Engine.Rebuild()
         -- what a change on a group member must be about to need a rescan of that member's buffs
         groupWant = { ids = groupIds, names = groupNames, all = groupEvery } })
     DT.Units.SetEngagedTracking(needEngaged)
-    local st = DT.Profiles.Settings and DT.Profiles.Settings()
-    DT.TabTarget.SetWatched(hasTarget and not (st and st.followTabTarget == false))
-    -- "Select quickslot" rules: the quickslot event only while one exists
-    local quickslot = false
-    for _, tracker in ipairs(trackers) do
-        if Wanted(tracker) then
-            for _, rule in ipairs(tracker.conditions) do
-                if not rule.disabled and rule.action == "quickslot" then quickslot = true end
-            end
-        end
-    end
-    DT.Quickslot.SetWatched(quickslot)
-    -- what's on the bars (chaining skills like Stone Giant change in their slot): only when something looks at it
-    local bars = false
-    for _, tracker in ipairs(trackers) do
-        if Wanted(tracker) then
-            local ld = tracker.load
-            if #(ld.skills or {}) > 0 or #(ld.skillNames or {}) > 0 then bars = true end
-            for _, rule in ipairs(tracker.conditions) do
-                if not rule.disabled and Cond.Uses(rule, "onBar") then bars = true end
-            end
-        end
-    end
-    DT.Load.SetChainWatch(bars)
-    -- "Resource tick" trackers: the power updates of the resources they show; dodge fatigue while a rule reads it
-    local tickRes, fatigueOn = {}, false
-    for _, tracker in ipairs(trackers) do
-        if Wanted(tracker) then
-            for _, t in ipairs(T.AllTriggers(tracker)) do
-                if t.trigger.type == "tick" then tickRes[t.trigger.powerType] = true end
-            end
-            for _, rule in ipairs(tracker.conditions) do
-                if not rule.disabled and Cond.Uses(rule, "dodgeFatigue") then fatigueOn = true end
-            end
-        end
-    end
-    DT.Ticks.SetWatched(tickRes, fatigueOn)
-    -- health bars with shield / trauma / can't be healed: their changes right away
-    local visuals = false
-    for _, tracker in ipairs(trackers) do
-        if Wanted(tracker) then
-            for _, t in ipairs(T.AllTriggers(tracker)) do
-                local tr = t.trigger
-                if tr.type == "resource" and tr.powerType == "health" and tr.healthVisuals then visuals = true end
-            end
-        end
-    end
-    DT.Resources.SetVisualWatch(visuals)
-    -- weaving: the first shown weaving tracker's options
-    local weave
-    for _, tracker in ipairs(trackers) do
-        if Wanted(tracker) and not weave then
-            for _, t in ipairs(T.AllTriggers(tracker)) do
-                if t.trigger.type == "weave" then weave = t.trigger; break end
-            end
-        end
-    end
-    DT.Weave.SetWatch(weave)
-    -- "Global cooldown" trackers: the action bar / your combat events (the first one's options)
-    local gcdOpts
-    for _, tracker in ipairs(trackers) do
-        if Wanted(tracker) and not gcdOpts then
-            for _, t in ipairs(T.AllTriggers(tracker)) do
-                local tr = t.trigger
-                if tr.type == "gcd" and not gcdOpts then gcdOpts = tr end
-            end
-        end
-    end
-    DT.GlobalCooldown.SetWatched(gcdOpts)
+    DT.TabTarget.SetWatched(hasTarget and DT.Profiles.Settings().followTabTarget ~= false)
+    WatchQuickslot(trackers)
+    WatchBars(trackers)
+    WatchTicks(trackers)
+    WatchHealthVisuals(trackers)
+    WatchWeave(trackers)
+    WatchGcd(trackers)
     DT.Combat.SetRequirements(combat)
 
     for id in pairs(Engine.runtime) do
@@ -362,7 +385,7 @@ local function UpdateCombat(ctx, now, dt)
         outOfCombatSince = now
     end
     -- proc counters (Pearls, Esoteric Greaves) count per fight and clear 3 s after it ends -- the game's combat state,
-    -- like Cooldowns' OnCombatEnd -> ResetProcs (before 5.21.24 they stayed up until the next fight began)
+    -- like Cooldowns' OnCombatEnd -> ResetProcs
     if IsUnitInCombat("player") then
         countsPending = true
     elseif countsPending and DT.Load.SinceCombat() >= COMBAT_RESET_GAP then
@@ -536,21 +559,9 @@ function Engine.RequestRebuildLoad()
     Engine.StandingChanged()
 end
 
--- Rebuild what the engine listens to on the next frame (once, however many trackers changed)
-local rebuildQueued = false
-function Engine.RequestRebuild()
-    if rebuildQueued then return end
-    rebuildQueued = true
-    EVENT_MANAGER:RegisterForUpdate(NS .. "_Rebuild", 0, function()
-        EVENT_MANAGER:UnregisterForUpdate(NS .. "_Rebuild")
-        rebuildQueued = false
-        Engine.Rebuild()
-    end)
-end
-
 -- How often the engine re-evaluates every tracker (load conditions, rules, which entries show). Bars and timer
 -- numbers move every frame on their own (Display:Animate) unless "smooth" is off; game events still update at once
--- (RequestUpdate). Matthis (5.21.23) asked about the "ms per update": slower updates = less CPU per second.
+-- (RequestUpdate). Slower updates = less CPU per second.
 function Engine.UpdateMs()
     local ms = tonumber(DT.Profiles.Settings().updateMs) or TICK_MS
     return math.max(Engine.MIN_MS, math.min(Engine.MAX_MS, math.floor(ms + 0.5)))
@@ -563,6 +574,3 @@ function Engine.Start()
 end
 Engine.SetUpdateRate = Engine.Start
 
-function Engine.ResetStats()
-    Engine.stats.maxMs = 0
-end

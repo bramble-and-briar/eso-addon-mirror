@@ -151,8 +151,7 @@ function UI.ImportGcdFlow()
 end
 
 -- The addons DebuffTracker can replace, as one table (Settings): what each becomes, whether it's enabled now,
--- how many trackers its import added, Import / Remove. (Yarden: the import / remove buttons had become "a MASSIVE
--- pile of buttons".)
+-- how many trackers its import added, Import / Remove.
 local function ImportRows()
     local M = DT.Migration
     return {
@@ -617,14 +616,14 @@ function UI.BuildProfilesPage(page, control, width)
                     id = tonumber(id)
                     if not id or id <= 0 then return end
                     for _, e in ipairs(o) do if e[1] == id then return end end
-                    local name = type(GetZoneNameById) == "function" and U.CleanName(GetZoneNameById(id)) or ""
+                    local name = U.CleanName(GetZoneNameById(id)) or ""
                     o[#o + 1] = { id, name ~= "" and string.format("%s (%d)", name, id) or string.format(L("Zone %d"), id) }
                 end
                 Add(DT.Load.zone.id)
                 Add(rule and rule.value)
                 return o
             end
-            return { { U.CleanName(GetUnitName("player")), U.CleanName(GetUnitName("player")) } }
+            return { { U.UnitName(GetUnitName("player")), U.UnitName(GetUnitName("player")) } }
         end, function() return R() and R().value end, function(v) if R() then R().value = v end end)
         value:SetAnchor(LEFT, kind, RIGHT, 8, 0)
         local arrow = W.Label(r.control, "->", "ZoFontGameBold", C.GOLD)

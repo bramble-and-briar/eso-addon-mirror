@@ -6,7 +6,8 @@
 -- functions whoever placed them.
 local HookActions = {}
 
-local Log = ErrorCatcher.LogUtils
+-- Every line of this file is detail: written with "/ec detail on".
+local Log = ErrorCatcher.LogUtils.Detail
 local GameUtils = ErrorCatcher.GameUtils
 local TraceUtils = ErrorCatcher.TraceUtils
 local HookUtils = ErrorCatcher.HookUtils

@@ -81,8 +81,6 @@ local effectWidgetAllowExternal = false
 local effectWidgetExternalOnly = false
 local WIDGET_SETTING_CONTROL_NAMES =
 {
-    "EffectWidget_AllowExternal_Checkbox",
-    "EffectWidget_ExternalOnly_Checkbox",
     "EffectWidget_ActiveAlpha_Editbox",
     "EffectWidget_InactiveAlpha_Editbox",
     "EffectWidget_X_Slider",
@@ -1564,6 +1562,60 @@ local function SetChangedSkillToEdit(string)
     end
 end
 
+-- セット中スキルの一覧(ウィジェット登録用)。メニューが保持する表の中身だけを入れ替える
+CombatBar.slottedSkillNames = { "== スキルを選択して登録 ==" }
+CombatBar.slottedSkillIdByName = {}
+
+function CombatBar.RefreshSlottedSkillChoices()
+    local names = CombatBar.slottedSkillNames
+    local idByName = CombatBar.slottedSkillIdByName
+    for i = #names, 2, -1 do
+        names[i] = nil
+    end
+    for key in pairs(idByName) do
+        idByName[key] = nil
+    end
+
+    local barLabels = { [0] = "フロント", [1] = "バック" }
+    for barIndex = 0, 1 do
+        for slot = 3, 8 do
+            local id = CombatBar.GetSlotBoundAbilityId(slot, barIndex)
+            if id and id > 0 then
+                local name = GetAbilityName(id)
+                if name == "" then
+                    local craftedId = GetAbilityCraftedAbilityId(id)
+                    if craftedId ~= 0 then
+                        name = GetCraftedAbilityDisplayName(craftedId)
+                    end
+                end
+                local slotLabel = slot == 8 and "ULT" or tostring(slot - 2)
+                local label = barLabels[barIndex] .. slotLabel .. ": " .. name .. " (" .. id .. ")"
+                table.insert(names, label)
+                idByName[label] = id
+            end
+        end
+    end
+end
+
+function CombatBar.SetSlottedSkillSelection(value)
+    local abilityId = CombatBar.slottedSkillIdByName[value]
+    if not abilityId then
+        return
+    end
+    CombatBar.SetEffectWidgetAbilityId(tostring(abilityId))
+    CombatBar.AddOrUpdateEffectWidget()
+end
+
+function CombatBar.ResetEffectWidgetPositionsFromMenu()
+    local count = CombatBar.ResetEffectWidgetPositions()
+    CombatBar.RefreshEffectWidgetSettingControls()
+    if count == 0 then
+        CHAT_ROUTER:AddSystemMessage("|cffffff登録済みのウィジェットがありません。")
+    else
+        CHAT_ROUTER:AddSystemMessage("|cffffffウィジェット " .. count .. " 個の位置を初期位置に戻しました。")
+    end
+end
+
 function CombatBar.RefreshEffectWidgetChoices()
     local widgets = CombatBar.GetCharacterScopedSavedVarsForPreset().effectWidgets
     -- メニューが保持している一覧テーブルを差し替えず、中身だけ入れ替える(PS5では一覧の再読込ができないため)
@@ -1899,11 +1951,9 @@ function CombatBar.AddOrUpdateEffectWidget()
 
     local widgets = CombatBar.GetCharacterScopedSavedVarsForPreset().effectWidgets
     local existing = widgets[abilityId]
-    local allowExternal = existing and existing.allowExternal == true or effectWidgetAllowExternal == true
-    local externalOnly = existing and existing.externalOnly == true or effectWidgetExternalOnly == true
-    if externalOnly then
-        allowExternal = true
-    end
+    -- 外部バフ関連のオプションは削除したため、常に自分の効果のみを表示する
+    local allowExternal = false
+    local externalOnly = false
     local scale = existing and (tonumber(existing.scale) or 1) or (tonumber(effectWidgetScale) or 1)
     local activeAlpha = zo_clamp(existing and (tonumber(existing.activeAlpha) or effectWidgetActiveAlphaDefault) or (tonumber(effectWidgetActiveAlpha) or effectWidgetActiveAlphaDefault), 0, 1)
     local inactiveAlpha = zo_clamp(existing and (tonumber(existing.inactiveAlpha) or effectWidgetInactiveAlphaDefault) or (tonumber(effectWidgetInactiveAlpha) or effectWidgetInactiveAlphaDefault), 0, 1)
@@ -2516,11 +2566,7 @@ end
 
 
 function CombatBar.UpdateSlottedSkillsDecriptions()
-    if settingsPageCreated then
-        Front_Bar_List.desc:SetText(CombatBar.GetCurrentBarInfo(0))
-        Back_Bar_List.desc:SetText(CombatBar.GetCurrentBarInfo(1))
-        CombatBar.ApplyBarListFont()
-    end
+    -- フロントバー/バックバーの一覧ページは削除したため、何もしない
 end
 
 ----------------------------------------------
@@ -5343,6 +5389,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
         table.insert(optionsTable, { type = "divider" })
         tableIndex = tableIndex + 1
 
+        pcall(CombatBar.RefreshSlottedSkillChoices)
         table.insert(optionsTable,
             {
                 -- ==============[  Ability Config  ]=====================
@@ -5390,40 +5437,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                                 width = "full",
                             },
-                                {
-                                    type = "submenu",
-                                    name = "フロントバー",
-                                    controls =
-                                    {
-                                        {
-                                            type = "description",
-                                            title = "",
-                                            text = function ()
-                                                zo_callLater(CombatBar.ApplyBarListFont, 50)
-                                                return CombatBar.GetCurrentBarInfo(0)
-                                            end,
-                                            width = "full",
-                                            reference = "Front_Bar_List",
-                                        },
-                                    },
-                                },
-                                {
-                                    type = "submenu",
-                                    name = "バックバー",
-                                    controls =
-                                    {
-                                        {
-                                            type = "description",
-                                            title = "",
-                                            text = function ()
-                                                zo_callLater(CombatBar.ApplyBarListFont, 50)
-                                                return CombatBar.GetCurrentBarInfo(1)
-                                            end,
-                                            width = "full",
-                                            reference = "Back_Bar_List",
-                                        },
-                                    },
-                                },
                         },
                     },
 
@@ -5438,7 +5451,21 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             {
                                 type = "description",
                                 title = "情報",
-                                text = "効果ウィジェットは、追跡中の自分のスキル効果を表示する浮遊ミニアイコンです。スキルIDを入力して「作成/更新」を押すと登録されます。設定画面を開いている間は、登録済みウィジェットが実際の位置に常に表示され、横位置(X)・縦位置(Y)スライダーでその場で動かせます。",
+                                text = "効果ウィジェットは、追跡中の自分のスキル効果を表示する浮遊ミニアイコンです。「セット中のスキルから登録」で選ぶと登録されます(IDを直接入力して「作成/更新」を押す方法もあります)。設定画面を開いている間は、登録済みウィジェットが実際の位置に常に表示され、横位置(X)・縦位置(Y)スライダーでその場で動かせます。",
+                                width = "full",
+                            },
+                            {
+                                type = "dropdown",
+                                scrollable = 20,
+                                name = "セット中のスキルから登録",
+                                tooltip = "現在セットしているフロントバー・バックバーのスキルから選ぶと、そのスキルのウィジェットをその場で登録します。IDの入力は不要です。",
+                                choices = CombatBar.slottedSkillNames,
+                                getFunc = function ()
+                                    return CombatBar.slottedSkillNames[1]
+                                end,
+                                setFunc = function (value)
+                                    CombatBar.SetSlottedSkillSelection(value)
+                                end,
                                 width = "full",
                             },
                             {
@@ -5476,32 +5503,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 text = function ()
                                     return CombatBar.GetEffectWidgetAbilityName()
                                 end,
-                                width = "half",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "外部バフのデータを許可",
-                                tooltip = "有効にすると、外部バフ追跡と同様に、味方から受けた効果もこのウィジェットに表示できます。",
-                                getFunc = function ()
-                                    return CombatBar.GetSelectedEffectWidgetAllowExternal()
-                                end,
-                                setFunc = function (value)
-                                    CombatBar.SetSelectedEffectWidgetAllowExternal(value)
-                                end,
-                                reference = "EffectWidget_AllowExternal_Checkbox",
-                                width = "half",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "外部バフのデータのみ使用",
-                                tooltip = "有効にすると、自分が発生源の効果を無視し、味方から受けた外部データのみを使用します。",
-                                getFunc = function ()
-                                    return CombatBar.GetSelectedEffectWidgetExternalOnly()
-                                end,
-                                setFunc = function (value)
-                                    CombatBar.SetSelectedEffectWidgetExternalOnly(value)
-                                end,
-                                reference = "EffectWidget_ExternalOnly_Checkbox",
                                 width = "half",
                             },
                             {
@@ -5599,6 +5600,15 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 end,
                             },
                             {
+                                type = "button",
+                                name = "ウィジェット位置を初期化",
+                                tooltip = "登録済みのすべてのウィジェットを、アクションバー上側の初期位置に戻します。画面外に出てしまったときに使います。",
+                                width = "full",
+                                func = function ()
+                                    CombatBar.ResetEffectWidgetPositionsFromMenu()
+                                end,
+                            },
+                            {
                                 type = "checkbox",
                                 name = "ゲーム中もウィジェットを常に表示(移動用)",
                                 tooltip = "有効にすると、設定画面を閉じたあとも登録済みウィジェットを常に表示します。位置はスライダーで調整でき、設定画面を開いている間は、この設定に関係なく常に表示されます。",
@@ -5611,321 +5621,34 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                             },
                         },
                     },
-                    -- {	type = 'divider'  },
 
-                    -- ============[  Additional Tracking Options  ]===========
                     {
-                        type = "submenu",
-                        name = "|cFFFACD追加の追跡オプション|r",
-                        controls =
-                        {
-
-
-                            -- { type = 'divider'	},
-
-                            {
-                                type = "description",
-                                title = "[ |cffdf80効果時間のしきい値|r ]",
-                                text = "効果時間の長さに応じて、効果を無視する範囲を設定します。",
-                                width = "full",
-                            },
-                            {
-                                type = "slider",
-                                name = "最小",
-                                min = 1,
-                                max = 4,
-                                step = 0.5,
-                                getFunc = function ()
-                                    return SV.durationMin
-                                end,
-                                setFunc = function (value)
-                                    SV.durationMin = value
-                                    CombatBar.UpdateDurationLimits()
-                                end,
-                                width = "half",
-                                default = defaults.durationMin,
-                            },
-                            {
-                                type = "slider",
-                                name = "最大",
-                                min = 30,
-                                max = 130,
-                                step = 1,
-                                getFunc = function ()
-                                    return SV.durationMax
-                                end,
-                                setFunc = function (value)
-                                    SV.durationMax = value
-                                    CombatBar.UpdateDurationLimits()
-                                end,
-                                width = "half",
-                                default = defaults.durationMax,
-                            },
-
-                            { type = "divider" },
-                            {
-                                type = "description",
-                                title = "[ |cffdf80複数ターゲット効果の追跡オプション|r ]",
-                                text = "ターゲット数カウンターの動作と追跡対象スキルを設定します。",
-                                width = "full",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "ターゲット数カウンターを表示",
-                                tooltip = "複数のターゲットに同時に付与できる効果を追跡するスキルでは、アイコンの左上に数を表示します。",
-                                default = defaults.showTargetCount,
-                                getFunc = function ()
-                                    return SV.showTargetCount
-                                end,
-                                setFunc = function (value)
-                                    SV.showTargetCount = value or false
-                                end,
-                            },
-                            {
-                                type = "checkbox",
-                                name = "効果が1つだけの時も数を表示",
-                                tooltip = "効果が1つだけ有効な場合も、ターゲット数カウンターを表示します。",
-                                default = defaults.showSingleTargetInstance,
-                                disabled = function ()
-                                    return not SV.showTargetCount
-                                end,
-                                getFunc = function ()
-                                    return SV.showSingleTargetInstance
-                                end,
-                                setFunc = function (value)
-                                    SV.showSingleTargetInstance = value or false
-                                end,
-                            },
-                            { type = "divider" },
-                            {
-                                type = "editbox",
-                                name = "ブラックリストに追加",
-                                tooltip =
-                                "複数ターゲットの数を追跡したくないスキルのIDを入力します。",
-                                -- default = '',
-                                getFunc = function ()
-                                    return GetSkillToBlacklistID(multiTargetBlacklistConfigData)
-                                end,
-                                setFunc = function (value)
-                                    SetSkillToBlacklistID(value, multiTargetBlacklistConfigData)
-                                end,
-                                reference = multiTargetBlacklistConfigData.controls.skillToBlacklistID_Editbox,
-                                isMultiline = false,
-                                isExtraWide = false,
-                                width = "half",
-                            },
-                            {
-                                type = "description",
-                                title = "選択中のスキル:",
-                                text = function ()
-                                    return GetSkillToBlacklistName(multiTargetBlacklistConfigData)
-                                end,
-                                width = "half",
-                                reference = multiTargetBlacklistConfigData.controls.skillToBlacklistTitle,
-                            },
-
-                            { type = "description", width = "half" },
-
-                            {
-                                type = "button",
-                                name = "ブラックリストを確定",
-                                width = "half",
-                                func = function ()
-                                    BlacklistId(SV.multiTargetBlacklist, multiTargetBlacklistConfigData)
-                                end,
-                                disabled = function ()
-                                    return not CanBlacklistId(SV.multiTargetBlacklist, multiTargetBlacklistConfigData)
-                                end,
-                                reference = multiTargetBlacklistConfigData.controls.blacklistButton,
-                            },
-
-                            { type = "description", width = "full" },
-
-                            {
-                                type = "dropdown",
-                                scrollable = 20,
-                                name = "ブラックリスト登録済みID",
-                                choices = GetBlacklistedSkills(SV.multiTargetBlacklist),
-                                getFunc = function ()
-                                    GetSelectedBlacklist(multiTargetBlacklistConfigData)
-                                end,
-                                setFunc = function (value)
-                                    SetSelectedBlacklist(value, SV.multiTargetBlacklist, multiTargetBlacklistConfigData)
-                                end,
-                                default = 1,
-                                reference = multiTargetBlacklistConfigData.controls.blacklistDropdown,
-                                width = "half",
-                            },
-
-                            {
-                                type = "button",
-                                name = "ブラックリストから削除",
-                                width = "half",
-                                func = function ()
-                                    ClearBlacklistId(SV.multiTargetBlacklist, multiTargetBlacklistConfigData)
-                                end,
-                                disabled = function ()
-                                    return not CanClearBlacklistId(SV.multiTargetBlacklist, multiTargetBlacklistConfigData)
-                                end,
-                                reference = multiTargetBlacklistConfigData.controls.clearBlacklistButton,
-                            },
-
-                            { type = "divider" },
-                            {
-                                type = "description",
-                                title = "[ |cffdf80代替タイマーのオプション|r ]",
-                                text = "代替タイマーは、ゲームのAPIが示す親スキルIDに関連する追加の効果タイマーをスロットに表示します。これは、標準のアクションスロットに本来表示されるタイマーに相当します。ここでは表示の有効/無効を切り替えたり、全体設定が有効でも表示したくないスキルをブラックリストに登録できます。なお、多くの刻印スキルは初期状態では設定されておらず、手動で設定しない限りこの設定が必要です。",
-                                width = "full",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "代替タイマーを許可",
-                                tooltip = "初期状態では、設定済みスキルは指定した効果の持続時間のみを追跡します。「親」(セット中)のスキルより短い効果IDを追跡している場合、残り時間は親スキルのタイマーに切り替えて表示できます。切り替わった際、スロットは終了間近のハイライト色(タイマーの色ではない)に変わります。例として、ブンドレス・ストームでメジャー・エクスペディションの効果を追跡する設定にしている場合、最初はメジャー・エクスペディションの時間が表示され、その効果が切れると、ブンドレス・ストーム(メジャー・レゾルブ)の時間に切り替わります。",
-                                default = defaults.allowParentTime,
-                                getFunc = function ()
-                                    return SV.allowParentTime
-                                end,
-                                setFunc = function (value)
-                                    SV.allowParentTime = value or false
-                                end,
-                            },
-                            {
-                                type = "description",
-                                title = "[ |cffdf80代替タイマーのブラックリスト|r ]",
-                                text = "「代替タイマーを許可」が有効でも、指定した追跡効果のタイマーのみを表示させたいスキルです。",
-                                tooltip = "このブラックリストに登録したスキルでは、代替タイマーが作動しなくなります。例えば、ブンドレス・ストームを登録すると、メジャー・エクスペディションを追跡している場合に、その効果が切れてもメジャー・レゾルブの時間には切り替わりません(スキル自体は有効なままで、他のスキルは代替タイマーを表示します)。設定した追跡効果以外の予期しないタイマーが表示されるスキルを除外する用途にも使えます。",
-                                width = "full",
-                            },
-                            {
-                                type = "editbox",
-                                name = "ブラックリストに追加",
-                                tooltip =
-                                "複数ターゲットの数を追跡したくないスキルのIDを入力します。",
-                                -- default = '',
-                                getFunc = function ()
-                                    return GetSkillToBlacklistID(parentTimeBlacklistConfigData)
-                                end,
-                                setFunc = function (value)
-                                    SetSkillToBlacklistID(value, parentTimeBlacklistConfigData)
-                                end,
-                                reference = parentTimeBlacklistConfigData.controls.skillToBlacklistID_Editbox,
-                                isMultiline = false,
-                                isExtraWide = false,
-                                width = "half",
-                            },
-                            {
-                                type = "description",
-                                title = "選択中のスキル:",
-                                text = function ()
-                                    return GetSkillToBlacklistName(parentTimeBlacklistConfigData)
-                                end,
-                                width = "half",
-                                reference = parentTimeBlacklistConfigData.controls.skillToBlacklistTitle,
-                            },
-
-                            { type = "description", width = "half" },
-
-                            {
-                                type = "button",
-                                name = "ブラックリストを確定",
-                                width = "half",
-                                func = function ()
-                                    BlacklistId(SV.parentTimeBlacklist, parentTimeBlacklistConfigData)
-                                end,
-                                disabled = function ()
-                                    return not CanBlacklistId(SV.parentTimeBlacklist, parentTimeBlacklistConfigData)
-                                end,
-                                reference = parentTimeBlacklistConfigData.controls.blacklistButton,
-                            },
-
-                            { type = "description", width = "full" },
-
-                            {
-                                type = "dropdown",
-                                scrollable = 20,
-                                name = "ブラックリスト登録済みID",
-                                choices = GetBlacklistedSkills(SV.parentTimeBlacklist),
-                                getFunc = function ()
-                                    GetSelectedBlacklist(parentTimeBlacklistConfigData)
-                                end,
-                                setFunc = function (value)
-                                    SetSelectedBlacklist(value, SV.parentTimeBlacklist, parentTimeBlacklistConfigData)
-                                end,
-                                default = 1,
-                                reference = parentTimeBlacklistConfigData.controls.blacklistDropdown,
-                                width = "half",
-                            },
-
-                            {
-                                type = "button",
-                                name = "ブラックリストから削除",
-                                width = "half",
-                                func = function ()
-                                    ClearBlacklistId(SV.parentTimeBlacklist, parentTimeBlacklistConfigData)
-                                end,
-                                disabled = function ()
-                                    return not CanClearBlacklistId(SV.parentTimeBlacklist, parentTimeBlacklistConfigData)
-                                end,
-                                reference = parentTimeBlacklistConfigData.controls.clearBlacklistButton,
-                            },
-                            { type = "divider" },
-                            {
-                                type = "description",
-                                title = "[ |cffdf80その他のオプション|r ]",
-                                text = "スキル追跡の追加設定です。",
-                                width = "full",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "スタックカウンターを表示",
-                                tooltip = "複数のスタックを持つスキルやスタックが重なるスキルのスタック数を表示します。",
-                                default = defaults.showStackCount,
-                                getFunc = function ()
-                                    return SV.showStackCount
-                                end,
-                                setFunc = function (value)
-                                    SV.showStackCount = value or false
-                                end,
-                            },
-                            {
-                                type = "checkbox",
-                                name = "スロットにキャスト/詠唱時間を表示",
-                                tooltip = "キャスト時間や詠唱時間のあるスキルでは、その間スロットに残り時間を表示します。",
-                                default = defaults.showCastDuration,
-                                getFunc = function ()
-                                    return SV.showCastDuration
-                                end,
-                                setFunc = function (value)
-                                    SV.showCastDuration = value or false
-                                end,
-                            },
-                            {
-                                type = "checkbox",
-                                name = "最初の罠設置を無視",
-                                tooltip = "初期状態では、トラップ・ビーストやスカルディング・ルーンなどの罠の効果は、設置時に最初のタイマーとスタックを表示し、発動時にDOTの追跡に切り替わります。オンにするとDOTのみを追跡します。",
-                                default = defaults.ignoreTrapPlacement,
-                                getFunc = function ()
-                                    return SV.ignoreTrapPlacement
-                                end,
-                                setFunc = function (value)
-                                    SV.ignoreTrapPlacement = value or false
-                                end,
-                            },
-                            {
-                                type = "checkbox",
-                                name = "シャルクのタイマーを分割して使用",
-                                tooltip = "シャルクの各ヒットごとにプロックのタイマーを個別に追跡します。",
-                                default = true,
-                                getFunc = function ()
-                                    return SV.useSplitShalksTimers
-                                end,
-                                setFunc = function (value)
-                                    SV.useSplitShalksTimers = value or false
-                                end,
-                            },
-
-                        },
+                        type = "checkbox",
+                        name = "ターゲット数カウンターを表示",
+                        tooltip = "複数のターゲットに同時に付与できる効果を追跡するスキルでは、アイコンの左上に数を表示します。",
+                        default = defaults.showTargetCount,
+                        getFunc = function ()
+                            return SV.showTargetCount
+                        end,
+                        setFunc = function (value)
+                            SV.showTargetCount = value or false
+                        end,
+                        width = "full",
                     },
+                    {
+                        type = "checkbox",
+                        name = "効果が1つだけの時も数を表示",
+                        tooltip = "効果が1つだけ有効な場合も、ターゲット数カウンターを表示します。",
+                        default = defaults.showSingleTargetInstance,
+                        getFunc = function ()
+                            return SV.showSingleTargetInstance
+                        end,
+                        setFunc = function (value)
+                            SV.showSingleTargetInstance = value or false
+                        end,
+                        width = "full",
+                    },
+
                 },
             })
         tableIndex = tableIndex + 1
@@ -6165,156 +5888,8 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         func = function () CombatBar.PlayResourceWarning(SV.swapSoundBack) end,
                         width = "half",
                     },
-                    { type = "divider" },
-
-                    -- ===============[  GCD Tracker  ]======================
-                    {
-                        type = "submenu",
-                        name = "|cFFFACDグローバルクールダウン表示|r",
-                        controls =
-                        {
-                            {
-                                type = "description",
-                                title = "[ |cffdf80GCDのサイズ調整|r ]",
-                                width = "full",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "GCD表示を有効化",
-                                default = defaults.gcd.enable,
-                                getFunc = function ()
-                                    return SV.gcd.enable
-                                end,
-                                setFunc = function (value)
-                                    SV.gcd.enable = value or false
-                                    CombatBar.ToggleGCD()
-                                end,
-                                width = "half",
-                            },
-                            {
-                                type = "checkbox",
-                                name = "戦闘中のみ",
-                                default = defaults.gcd.combatOnly,
-                                getFunc = function ()
-                                    return SV.gcd.combatOnly
-                                end,
-                                setFunc = function (value)
-                                    SV.gcd.combatOnly = value or false
-                                    CombatBar.ToggleGCD()
-                                end,
-                                width = "half",
-                            },
-
-                            { type = "divider" },
-
-                            {
-                                type = "slider",
-                                name = "高さ",
-                                default = SV.gcd.sizeX,
-                                min = 30,
-                                max = 100,
-                                step = 1,
-                                getFunc = function ()
-                                    return SV.gcd.sizeY
-                                end,
-                                setFunc = function (value)
-                                    SV.gcd.sizeY = value
-                                    CombatBar.UpdateGCDSize()
-                                end,
-                                width = "half",
-                            },
-                            {
-                                type = "slider",
-                                name = "幅",
-                                default = defaults.gcd.sizeY,
-                                min = 30,
-                                max = 250,
-                                step = 1,
-                                getFunc = function ()
-                                    return SV.gcd.sizeX
-                                end,
-                                setFunc = function (value)
-                                    SV.gcd.sizeX = value
-                                    CombatBar.UpdateGCDSize()
-                                end,
-                                width = "half",
-                            },
-                            {
-                                type = "colorpicker",
-                                name = "塗りつぶしの色",
-                                default = ZO_ColorDef:New(unpack(defaults.gcd.fillColor)),
-                                getFunc = function ()
-                                    return unpack(SV.gcd.fillColor)
-                                end,
-                                setFunc = function (r, g, b, a)
-                                    SV.gcd.fillColor = { r, g, b, a }
-                                    CB_GCD.fill:SetCenterColor(unpack(SV.gcd.fillColor))
-                                    CB_GCD.fill:SetEdgeColor(unpack(SV.gcd.fillColor))
-                                end,
-                                width = "half",
-                            },
-                            {
-                                type = "colorpicker",
-                                name = "枠線の色",
-                                default = ZO_ColorDef:New(unpack(defaults.gcd.frameColor)),
-                                getFunc = function ()
-                                    return unpack(SV.gcd.frameColor)
-                                end,
-                                setFunc = function (r, g, b, a)
-                                    SV.gcd.frameColor = { r, g, b, a }
-                                    CB_GCD.frame:SetColor(unpack(SV.gcd.frameColor))
-                                end,
-                                width = "half",
-                            },
-                        },
-                    },
                 },
             })
-        if IsConsoleUI() then
-            local moveGCD =
-            {
-                {
-                    type = "description",
-                    title = "[ |cffdf80GCDの位置調整|r ]",
-                    width = "full",
-                },
-                {
-                    type = "slider",
-                    name = "横位置(X)",
-                    default = defaults.gcd.x,
-                    min = 0,
-                    max = GuiRoot:GetWidth(),
-                    step = 1,
-                    getFunc = function ()
-                        return SV.gcd.x or defaults.gcd.x
-                    end,
-                    setFunc = function (value)
-                        SV.gcd.x = value
-                        CB_GCD:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, SV.gcd.x, SV.gcd.y, CB_GCD:GetResizeToFitConstrains())
-                    end,
-                    width = "half",
-                },
-                {
-                    type = "slider",
-                    name = "縦位置(Y)",
-                    default = defaults.gcd.y,
-                    min = 0,
-                    max = GuiRoot:GetHeight(),
-                    step = 1,
-                    getFunc = function ()
-                        return SV.gcd.y or defaults.gcd.y
-                    end,
-                    setFunc = function (value)
-                        SV.gcd.y = value
-                        CB_GCD:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, SV.gcd.x, SV.gcd.y, CB_GCD:GetResizeToFitConstrains())
-                    end,
-                    width = "half",
-                }
-            }
-            for k, v in pairs(moveGCD) do
-                table.insert(optionsTable[tableIndex].controls, v)
-            end
-        end
         tableIndex = tableIndex + 1
 
         table.insert(optionsTable, { type = "divider" })
@@ -6374,6 +5949,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
             inMenu = true
             CombatBar.UpdateSlottedSkillsDecriptions()
             CombatBar.RefreshEffectWidgetChoices()
+            CombatBar.RefreshSlottedSkillChoices()
             CombatBar.SetEffectWidgetPreview(true)
             CombatBar.UpdateUIPresetControls()
             if not IsConsoleUI() then
@@ -6860,6 +6436,7 @@ local function OnGCDSceneStateChanged(oldState, newState)
 end
 
 function CombatBar.ToggleGCD()
+    SV.gcd.enable = false
     local name = CombatBar.GetName()
     local hudScene = SCENE_MANAGER:GetScene("hud")
     local hudUIScene = SCENE_MANAGER:GetScene("hudui")
@@ -6892,6 +6469,8 @@ function CombatBar.UpdateGCDSize()
 end
 
 function CombatBar.SetupGCD()
+    -- GCD表示は設定画面から削除したため、常に無効にする
+    SV.gcd.enable = false
     if CB_GCD.frame then
         CombatBar.UpdateGCDSize()
         CB_GCD:ClearAnchors()

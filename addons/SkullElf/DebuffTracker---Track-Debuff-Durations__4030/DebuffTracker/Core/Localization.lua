@@ -8,11 +8,8 @@ local translations = {}
 local active = nil
 
 local function ClientLanguage()
-    if type(GetCVar) == "function" then
-        local lang = GetCVar("language.2")
-        if type(lang) == "string" and lang ~= "" then return lang end
-    end
-    return "en"
+    local lang = GetCVar("language.2")
+    return (lang and lang ~= "") and lang or "en"
 end
 
 function DT.AddTranslation(lang, map)

@@ -303,3 +303,6 @@ ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION", "Speed Display Location")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDLOCATION_TOOLTIP", "Choose location for Speed display")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS", "Speed Units")
 ZO_CreateStringId("SI_MM_SETTING_SPEEDUNITS_TOOLTIP", "Select measurement units for speed")
+
+ZO_CreateStringId("SI_MM_SETTING_POSITIONING", "Minimap Screen Positioning")
+ZO_CreateStringId("SI_MM_SETTING_EDITHUD", "Use editHUD in the game options for screen positioning")

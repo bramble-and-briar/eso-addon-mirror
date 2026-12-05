@@ -31,7 +31,7 @@
 -- stats give right now (Spell Damage / sd or max Magicka / mag seconds, at most cap; Jorvuld's x1.4). Gear entries are matched to your equipped sets by English name through
 -- LibSets (optional dependency; without it gear procs aren't available).
 --
--- Like Cooldowns (5.21.24): every new event restarts a proc, also during its cooldown; lock = ignore events
+-- Like Cooldowns: every new event restarts a proc, also during its cooldown; lock = ignore events
 -- while the cooldown runs (only Pillager's Profit: its group members' late 172055 events are the same proc).
 -- An effect entry ("on = effect") shows a cooldown only when one of its cdIds events announces it -- Cooldowns
 -- never shows cooldownDurationMs for a buff it reads from effects, so cd there is kept for reference only.
@@ -59,7 +59,7 @@ DT.ProcData = {
     { k = "Cinders of Anthelmir", t = "set", ids = { 214899 }, cd = 8, setIcon = "/esoui/art/icons/gear_theremembrancelgt_head_a.dds", icon = "/esoui/art/icons/death_recap_fire_aoe.dds" },
     { k = "Claw of Yolnahkriin", t = "set", ids = { 121878 }, sets = { 446, 451 }, perfSets = { 451 }, cd = 8, jorvuld = true, setIcon = "/esoui/art/icons/gear_sunspire_heavy_helmet_a.dds", icon = "/esoui/art/icons/ability_buff_minor_courage.dds", note = "Displays when the Minor Courage effect is able to be applied, but does not indicate the duration of Minor Courage." },
     { k = "Clever Alchemist", t = "set", ids = { 75746 }, sets = { 225 }, d = 20, setIcon = "/esoui/art/icons/gear_breton_light_head_d.dds", setIconGeneric = true, icon = "/esoui/art/icons/ability_rogue_033.dds", note = "20 sec. boost to weapon and spell damage when driking a potion in combat" },
-    -- Coral Riptide (Matthis: 740 at 33% is the old set): Cooldowns' current numbers, {start = 100, scalar = 1200,
+    -- Coral Riptide (740 at 33% is the old set): Cooldowns' current numbers, {start = 100, scalar = 1200,
     -- max = 50} = 12 Weapon / Spell Damage per 1% missing Stamina, up to 600 at 50% Stamina
     { k = "Coral Riptide", t = "set", ids = { 172646 }, on = "power", power = "stamina", calc = "missing", scalar = 1200, start = 100, cap = 50, fmt = "+%d", setIcon = "/esoui/art/icons/gear_amenossea_med_head_a.dds", icon = "/esoui/art/icons/u34_vtrial_meta.dds", note = "Up to 600 Weapon and Spell Damage from missing Stamina, the most at 50% Stamina" },
     { k = "Crest of Cyrodiil", t = "set", ids = { 111575 }, r = "plainHeal", cd = 4, setIcon = "/esoui/art/icons/gear_breton_heavy_head_d.dds", setIconGeneric = true, icon = "/esoui/art/icons/placeholder/icon_offensive_shieldsword_01.dds", note = "Displays when the heal on block from Crest of Cyrodiil is ready or when it will become available." },
@@ -108,7 +108,7 @@ DT.ProcData = {
     { k = "Noxious Boulder", t = "set", ids = { 236745 }, sets = { 800 }, cd = 20, setIcon = "/esoui/art/icons/gear_militantmonk_medium_head_a.dds", icon = "/esoui/art/icons/death_recap_poison_aoe.dds", note = "Keep rollin' rollin' rollin' rollin' yeah" },
     { k = "Pangrit Denmother", t = "set", ids = { 176883 }, sets = { 663 }, cd = 5, gd = true, note = "From ExoY's ProcSet Timer: buff time from the game, then the cooldown." },
     { k = "Phylactery's Grasp", t = "set", ids = { 174996 }, sets = { 665 }, cd = 10, gd = true, note = "From ExoY's ProcSet Timer: buff time from the game, then the cooldown." },
-    -- Pillager's Profit: Cooldowns / ExoY listen for 172056 from you, which never showed a timer in game (Tony);
+    -- Pillager's Profit: Cooldowns / ExoY listen for 172056 from you, which shows no timer in game;
     -- HodorReflexes tracks the buff it gives your group, 172055 (effect events, its "pillagerCooldownId =
     -- 172056" commented out) with a fixed 45 s cooldown. Started by either; the players who got Ultimate are counted.
     { k = "Pillager's Profit", t = "set", ids = { 172056, 172055 }, sets = { 649, 650 }, perfSets = { 650 }, cd = 45, lock = true,
@@ -223,16 +223,14 @@ DT.ProcData = {
     { k = "Dov-rha Sabatons", t = "artifact", ids = { 172732 }, on = "effect", d = 4, cd = 10, cdIds = { 172739 }, setIcon = "/esoui/art/icons/gear_dragonorigin_feet_a.dds", icon = "/esoui/art/icons/gear_dragonorigin_feet_a.dds" },
     { k = "Esoteric Environment Greaves", t = "artifact", ids = { 193411 }, r = "drain", count = true, gate = { power = "stamina", below = 50 }, setIcon = "/esoui/art/icons/gear_dwemerharshconditions_legs_a.dds", icon = "/esoui/art/icons/gear_dwemerharshconditions_legs_a.dds", note = "Direct Damage reduced" },
     { k = "Harpooner's Wading Kilt", t = "artifact", ids = { 155150 }, sets = { 594 }, maxStacks = 10, on = "effect", d = 20, setIcon = "/esoui/art/icons/gear_kothringikilt_a.dds", icon = "/esoui/art/icons/gear_kothringikilt_a.dds", note = "Displays the duration and number of stacks." },
-    -- Huntsman's Warmask (5.21.24, Yarden: "follow Cooldowns"): Cooldowns' entry as it is -- 252050 from you, 10 s
-    -- active, 60 s cooldown, restarted by every new event (no cooldown lock), so a Bash while it runs shows it again.
-    -- (5.21.22-23 used ExoY's 252048 and the game's 1-minute mark with a 10 s cooldown.)
+    -- Huntsman's Warmask: Cooldowns' entry as it is -- 252050 from you, 10 s active, 60 s cooldown, restarted by
+    -- every new event (no cooldown lock), so a Bash while it runs shows it again.
     { k = "Huntsman's Warmask", t = "artifact", ids = { 252050 }, sets = { 845 }, d = 10, cd = 60, setIcon = "/esoui/art/icons/gear_hircinessnarlmask_head_a.dds", icon = "/esoui/art/icons/u48_mythic_collect_1.dds", note = "Bash for berserk: Minor Berserk for 10 s, then the 60 s cooldown (Cooldowns' numbers)" },
     { k = "Pearls of Ehlnofey", t = "artifact", ids = { 147462 }, r = "energize", count = true, gate = { power = "primary", below = 50 }, waste = "ultimate", note = "3 Ultimate when you heal while your main resource (the bigger of Magicka / Stamina) is under 50%", icon = "/esoui/art/icons/antiquities_ornate_necklace_3.dds" },
     { k = "Sea-Serpent's Coil", t = "artifact", ids = { 172865 }, sets = { 657 }, cd = 10, icon = "/esoui/art/icons/u34_mythic_sea-serpents_coil.dds", note = "10 second cooldown" },
     -- Spaulder of Ruin: the aura is toggled by crouching. Cooldowns and ExoY's ProcSet Timer read it from COMBAT events
     -- of Aura of Pride 163359 (Cooldowns: gained with you as the source = on, faded with you as the target = off; ExoY
-    -- special/spaulder.lua). DT listened for an effect on you, which never came in game (Matthis: "how do i make a
-    -- tracker for spaulder ... my procs ... don't work"; HangryGinger's colour rules never turned green).
+    -- special/spaulder.lua). An effect on you never comes in game.
     { k = "Spaulder of Ruin", t = "artifact", ids = { 163359 }, sets = { 627 }, r = "gained", untilFaded = true, endIds = { 163359 },
       allies = { id = 163401, ttl = 2.1, max = 6 }, offOnTravel = true, note = "On while its aura is toggled on (crouch)", setIcon = "/esoui/art/icons/gear_razorhorndaedric_shoulder_a.dds", icon = "/esoui/art/icons/gear_razorhorndaedric_shoulder_a.dds" },
     { k = "Thrassian Stranglers", t = "artifact", ids = { 136123 }, sets = { 501 }, maxStacks = 50, on = "effect", d = 10, noTimer = true, setIcon = "/esoui/art/icons/gear_thrassianstranglers_a.dds", icon = "/esoui/art/icons/achievement_su_karnwasten_groupevent.dds" },

@@ -57,7 +57,7 @@ function Settings.Initialize()
     Add(Check(LAS, "Show value", "showValue", "Under the tally: what the set that stands is worth (average, and the least and most its nodes may give), and after harvesting what you looted. Needs the add-on TSC Price Fetcher."))
     Add(Button(LAS, "FORGET YIELDS", "Forget", "Forget how many items your nodes have given so far. Until three nodes are harvested again a plant counts as 6 to 12.", function() Value.ForgetYields(); LogUtils.Log("yields forgotten") end))
 
-    Add(Section(LAS, "SITES", "A site is found by a node read with a survey prefix (Lush, Rich, Pristine, Protean), or by four nodes standing together."))
+    Add(Section(LAS, "SITES", "A site is found by two nodes read with a survey prefix (Lush, Rich, Pristine, Protean) near one another, or by four nodes standing together."))
     Add(Button(LAS, "SITE HERE", "Set", "Put the survey site where you stand, for a site that is not found by itself. Stand in the middle of its nodes.", function() Survey.MarkHere() end))
     Add(Button(LAS, "FORGET SITES", "Forget", "Forget every survey site, in every zone.", function() Survey.Forget() end))
     Add(Check(LAS, "Only with a survey report", "needReport", "Look for a site only while a survey report is in your bag: without one no site has nodes, and the add-on rests."))

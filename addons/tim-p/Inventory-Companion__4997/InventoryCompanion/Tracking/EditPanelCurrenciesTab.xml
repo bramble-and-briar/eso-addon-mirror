@@ -1,0 +1,107 @@
+<GuiXml>
+    <Controls>
+        <Control name="InventoryCompanion_CurrencyEditorRow_Template" virtual="true" mouseEnabled="true">
+            <Dimensions x="800" y="32" />
+            <Controls>
+                <Texture name="$(parent)BG" color="FFFFFF" alpha="0"><AnchorFill /></Texture>
+                <Label name="$(parent)Name" font="ZoFontGame" verticalAlignment="CENTER" wrapMode="ELLIPSE">
+                    <Dimensions x="350" y="32" /><Anchor point="LEFT" offsetX="8" />
+                </Label>
+                <Button name="$(parent)Show" mouseEnabled="true">
+                    <Dimensions x="145" y="30" /><Anchor point="LEFT" offsetX="365" />
+                    <Controls>
+                        <Label name="$(parent)Detail" font="ZoFontGame" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="ELLIPSE">
+                            <Dimensions x="145" y="30" /><Anchor point="CENTER"/>
+                        </Label>
+                    </Controls>
+                </Button>
+                <Button name="$(parent)Notify" mouseEnabled="true">
+                    <Dimensions x="100" y="30" /><Anchor point="LEFT" offsetX="520" />
+                    <Controls>
+                        <Label name="$(parent)Detail" font="ZoFontGame" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="ELLIPSE">
+                            <Dimensions x="100" y="30" /><Anchor point="CENTER"/>
+                        </Label>
+                    </Controls>
+                </Button>
+                <Button name="$(parent)MoveUp" inherits="InventoryCompanion_EditorActionButton" text="^">
+                    <Dimensions x="28" y="24" /><Anchor point="RIGHT" offsetX="-36" />
+                </Button>
+                <Button name="$(parent)MoveDown" inherits="InventoryCompanion_EditorActionButton" text="v">
+                    <Dimensions x="28" y="24" /><Anchor point="RIGHT" offsetX="-4" />
+                </Button>
+                <Button name="$(parent)MoveGroup" inherits="InventoryCompanion_EditorActionButton" hidden="true">
+                    <Dimensions x="60" y="24" /><Anchor point="RIGHT" offsetX="-4" />
+                </Button>
+            </Controls>
+        </Control>
+        <TopLevelControl name="InventoryCompanion_CurrenciesWindow" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
+            <Dimensions x="860" y="800" /><Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" />
+                <Label name="$(parent)Title" font="ZoFontHeader3" text="Manage Currencies" wrapMode="ELLIPSE"><Dimensions x="175" y="30"/><Anchor point="TOPLEFT" offsetX="20" offsetY="12"/></Label>
+                <Button name="$(parent)BtnOtherSettings" inherits="InventoryCompanion_EditorActionButton" text="Main Settings"><Dimensions x="100" y="26"/><Anchor point="TOPLEFT" offsetX="205" offsetY="15"/><OnClicked>InventoryCompanion.OpenSettingsFromEditor()</OnClicked></Button>
+                <Button name="$(parent)BtnEditItems" inherits="InventoryCompanion_EditorActionButton" text="Tracking"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="310" offsetY="15"/></Button>
+                <Button name="$(parent)BtnCurrencies" inherits="InventoryCompanion_EditorActionButton" text="Currencies"><Dimensions x="90" y="26"/><Anchor point="TOPLEFT" offsetX="395" offsetY="15"/></Button>
+                <Button name="$(parent)BtnEditGroups" inherits="InventoryCompanion_EditorActionButton" text="Groups"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="490" offsetY="15"/></Button>
+                <Button name="$(parent)BtnAutoCategory" inherits="InventoryCompanion_EditorActionButton" text="AutoCategory"><Dimensions x="125" y="26"/><Anchor point="TOPLEFT" offsetX="575" offsetY="15"/></Button>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton"><Anchor point="TOPRIGHT" offsetX="-10" offsetY="10"/><OnClicked>SCENE_MANAGER:Hide("InventoryCompanion_CurrenciesScene")</OnClicked></Button>
+                <Button name="$(parent)BtnUndo" inherits="InventoryCompanion_EditorActionButton" text="Undo changes" hidden="true"><Dimensions x="140" y="26"/><Anchor point="TOPRIGHT" offsetX="-20" offsetY="65"/></Button>
+                <Texture name="$(parent)Divider" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds"><Dimensions x="830" y="4"/><Anchor point="TOPLEFT" offsetX="15" offsetY="50"/></Texture>
+                <Control name="$(parent)Headers">
+                    <Dimensions x="800" y="26" /><Anchor point="TOPLEFT" offsetX="25" offsetY="100" />
+                    <Controls>
+                        <Label name="$(parent)Show" font="ZoFontGame" text="Show" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <Dimensions x="145" y="26" /><Anchor point="LEFT" offsetX="365" />
+                        </Label>
+                        <Label name="$(parent)Notify" font="ZoFontGame" text="Notify" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <Dimensions x="100" y="26" /><Anchor point="LEFT" offsetX="520" />
+                        </Label>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)MovementBar">
+                    <Dimensions x="830" y="32" /><Anchor point="BOTTOMLEFT" offsetX="15" offsetY="-20" />
+                    <Controls>
+                        <Button name="$(parent)BtnSelectBlock" inherits="InventoryCompanion_EditorActionButton" text="Select block"><Dimensions x="110" y="26"/><Anchor point="LEFT"/></Button>
+                        <Button name="$(parent)BtnClear" inherits="InventoryCompanion_EditorActionButton" text="Clear"><Dimensions x="65" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnSelectBlock" relativePoint="RIGHT" offsetX="6"/></Button>
+                        <Button name="$(parent)BtnUp1" inherits="InventoryCompanion_EditorActionButton" text="Up 1"><Dimensions x="64" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnClear" relativePoint="RIGHT" offsetX="6"/></Button>
+                        <Button name="$(parent)BtnUp5" inherits="InventoryCompanion_EditorActionButton" text="Up 5"><Dimensions x="64" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnUp1" relativePoint="RIGHT" offsetX="6"/></Button>
+                        <Button name="$(parent)BtnTop" inherits="InventoryCompanion_EditorActionButton" text="Top"><Dimensions x="64" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnUp5" relativePoint="RIGHT" offsetX="6"/></Button>
+                        <Button name="$(parent)BtnDown1" inherits="InventoryCompanion_EditorActionButton" text="Down 1"><Dimensions x="80" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnTop" relativePoint="RIGHT" offsetX="18"/></Button>
+                        <Button name="$(parent)BtnDown5" inherits="InventoryCompanion_EditorActionButton" text="Down 5"><Dimensions x="80" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnDown1" relativePoint="RIGHT" offsetX="6"/></Button>
+                        <Button name="$(parent)BtnBottom" inherits="InventoryCompanion_EditorActionButton" text="Bottom"><Dimensions x="90" y="26"/><Anchor point="LEFT" relativeTo="$(parent)BtnDown5" relativePoint="RIGHT" offsetX="6"/></Button>
+                    </Controls>
+                </Control>
+                <Label name="$(parent)Instructions" font="ZoFontGame" text="Click a shown resource to select it. Shift-click toggles additional selections.">
+                    <Dimensions x="830" y="26" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)MovementBar" relativePoint="TOPLEFT" offsetY="-8" />
+                </Label>
+                <Control name="$(parent)List" inherits="ZO_ScrollContainer">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Headers" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Instructions" relativePoint="TOPRIGHT" offsetY="-8"/>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+        <TopLevelControl name="InventoryCompanion_CurrencyRowOptions" hidden="true" mouseEnabled="true" keyboardEnabled="true" clampedToScreen="true">
+            <Dimensions x="274" y="136" />
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop"><AnchorFill /></Backdrop>
+                <Button name="$(parent)Option1" inherits="ZO_DefaultTextButton">
+                    <Dimensions x="250" y="30" />
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="8"/>
+                </Button>
+                <Button name="$(parent)Option2" inherits="ZO_DefaultTextButton">
+                    <Dimensions x="250" y="30" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Option1" relativePoint="BOTTOMLEFT"/>
+                </Button>
+                <Button name="$(parent)Option3" inherits="ZO_DefaultTextButton">
+                    <Dimensions x="250" y="30" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Option2" relativePoint="BOTTOMLEFT"/>
+                </Button>
+                <Button name="$(parent)Option4" inherits="ZO_DefaultTextButton">
+                    <Dimensions x="250" y="30" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Option3" relativePoint="BOTTOMLEFT"/>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

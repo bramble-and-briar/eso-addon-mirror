@@ -4,6 +4,10 @@ local BCO = BetterCharacterOverview
 local I = BCO.internal
 -- @imports begin
 local CharacterId = I.CharacterId
+local HeldLog = I.HeldLog
+local LogOn = I.LogOn
+local Now = I.Now
+local TooltipLog = I.TooltipLog
 -- @imports end
 
 -- ---------------------------------------------------------------------
@@ -269,6 +273,263 @@ function BCO:CollectHeldSources(onlyKind)
     return sources
 end
 
+-- ---------------------------------------------------------------------
+-- Debug lines, written only while /bcolog is on
+-- ---------------------------------------------------------------------
+local function ItemIdOfLink(itemLink)
+    return string.match(itemLink, "^|H%d:item:(%d+)")
+end
+
+-- "building", "none", or the number of sources with a count per place in
+-- the order drawn (bag/bank/storage/vault/characters/houses/listed).
+local function IndexState()
+    if BCO.heldBuilding then
+        return "building"
+    end
+
+    local sources = BCO.heldSources
+
+    if not sources then
+        return "none"
+    end
+
+    local perPlace = {}
+
+    for place = 1, HELD_PLACE_COUNT do
+        perPlace[place] = 0
+    end
+
+    for index = 1, #sources do
+        local kind = sources[index].kind
+
+        perPlace[kind] = perPlace[kind] + 1
+    end
+
+    return string.format(
+        "%d source(s) %s",
+        #sources,
+        table.concat(perPlace, "/")
+    )
+end
+
+-- What the Craft Bag holds of a listed item, beside the listing's own
+-- link and key: the Craft Bag keeps an item in the slot numbered by its
+-- item id, so the two links can be told apart without a tooltip.
+local function CraftBagCopy(itemLink)
+    local itemId = tonumber(ItemIdOfLink(itemLink))
+
+    if not itemId
+        or type(CanItemLinkBeVirtual) ~= "function"
+        or BAG_VIRTUAL == nil
+    then
+        return "Craft Bag not asked"
+    end
+
+    local okCan, can = pcall(CanItemLinkBeVirtual, itemLink)
+
+    if not okCan or not can then
+        return "not a Craft Bag item"
+    end
+
+    local okLink, bagLink = pcall(
+        GetItemLink,
+        BAG_VIRTUAL,
+        itemId,
+        LINK_STYLE_DEFAULT
+    )
+
+    if not okLink or type(bagLink) ~= "string" or bagLink == "" then
+        return "the Craft Bag holds none"
+    end
+
+    local okCount, count = pcall(
+        GetSlotStackSize,
+        BAG_VIRTUAL,
+        itemId
+    )
+
+    return string.format(
+        "the Craft Bag holds %s x%s, key %s: %s",
+        bagLink,
+        tostring(okCount and count),
+        HeldKey(bagLink),
+        HeldKey(bagLink) == HeldKey(itemLink)
+            and "the same key"
+            or "ANOTHER KEY"
+    )
+end
+
+-- Every guild's listings as saved, each beside what the index counts for
+-- it and what the Craft Bag holds of it.
+function BCO:LogHeldState(reason)
+    if not LogOn() then
+        return
+    end
+
+    HeldLog(
+        "state (%s), v%s: tooltip hook %s, listing hook %s, index %s",
+        tostring(reason),
+        tostring(self.version),
+        self.heldHookInstalled and "in place" or "NOT in place",
+        self.listingPostHookInstalled
+            and "in place"
+            or "not placed yet (placed as a trader opens)",
+        IndexState()
+    )
+
+    local indexed = {}
+
+    for index = 1, #(self.heldSources or {}) do
+        local source = self.heldSources[index]
+
+        indexed[source.key] = source.counts
+    end
+
+    local now = Now()
+    local guilds = 0
+
+    for listingKey, listing in pairs(
+        self.savedVars.shared.guildListings or {}
+    ) do
+        if type(listing) == "table" then
+            guilds = guilds + 1
+
+            local entries = listing.entries or {}
+            local counts = indexed[
+                "guild:" .. tostring(
+                    listing.guildId or tonumber(listingKey) or 0
+                )
+            ]
+
+            HeldLog(
+                "  guild %s (%s): %d listing(s) saved, %d item(s) to count, read %s s ago, %s",
+                tostring(listing.name),
+                tostring(listingKey),
+                #entries,
+                #(listing.items or {}),
+                tostring(now - (tonumber(listing.updated) or 0)),
+                counts and "in the index" or "NOT in the index"
+            )
+
+            for index = 1, math.min(#entries, 30) do
+                local link = entries[index].itemLink
+
+                if type(link) == "string" then
+                    HeldLog(
+                        "    %s x%s, key %s, index counts %s; %s",
+                        link,
+                        tostring(entries[index].count),
+                        HeldKey(link),
+                        tostring(counts and counts[HeldKey(link)]),
+                        CraftBagCopy(link)
+                    )
+                end
+            end
+        end
+    end
+
+    if guilds == 0 then
+        HeldLog("  no guild's listings are saved")
+    end
+end
+
+-- The listings saved of one item id, whatever their links: said on the
+-- tooltip line of an item that shows no guild trader count.
+local function ListingsOfItem(itemLink)
+    local itemId = ItemIdOfLink(itemLink)
+    local key = HeldKey(itemLink)
+    local guilds, saved, found = 0, 0, {}
+
+    for listingKey, listing in pairs(
+        BCO.savedVars.shared.guildListings or {}
+    ) do
+        if type(listing) == "table" then
+            guilds = guilds + 1
+
+            local entries = listing.entries or {}
+
+            saved = saved + #entries
+
+            for index = 1, #entries do
+                local link = entries[index].itemLink
+
+                if type(link) == "string"
+                    and itemId ~= nil
+                    and ItemIdOfLink(link) == itemId
+                    and #found < 8
+                then
+                    found[#found + 1] = string.format(
+                        "  %s (%s) lists %s x%s, key %s: %s",
+                        tostring(listing.name),
+                        tostring(listingKey),
+                        link,
+                        tostring(entries[index].count),
+                        HeldKey(link),
+                        HeldKey(link) == key
+                            and "the same key"
+                            or "ANOTHER KEY"
+                    )
+                end
+            end
+        end
+    end
+
+    return string.format(
+        "%d listing(s) of item id %s among %d saved in %d guild(s)",
+        #found,
+        tostring(itemId),
+        saved,
+        guilds
+    ), found
+end
+
+-- One line per item per change of what its tooltip shows: the link the
+-- tooltip was given, its key, the count per place, what the game counted
+-- and the state of the index.
+local loggedTooltips, loggedTooltipCount = {}, 0
+
+local function LogTooltip(itemLink, counts, isRow, gameCounts)
+    local signature = table.concat(counts, "/", 1, HELD_PLACE_COUNT)
+        .. " | " .. gameCounts
+        .. " | " .. IndexState()
+
+    if loggedTooltips[itemLink] == signature then
+        return
+    end
+
+    if loggedTooltips[itemLink] == nil then
+        if loggedTooltipCount >= 300 then
+            loggedTooltips, loggedTooltipCount = {}, 0
+        end
+
+        loggedTooltipCount = loggedTooltipCount + 1
+    end
+
+    loggedTooltips[itemLink] = signature
+
+    local listings, found = "", nil
+
+    if counts[HELD_LISTED] == 0 then
+        listings, found = ListingsOfItem(itemLink)
+        listings = "; no guild trader count: " .. listings
+    end
+
+    TooltipLog(
+        "%s, key %s%s: bag/bank/storage/vault/characters/houses/listed %s | the game's bag/bank/craft bag/storage/vault %s | index %s%s",
+        itemLink,
+        HeldKey(itemLink),
+        isRow and ", a row of All Inventories" or "",
+        table.concat(counts, "/", 1, HELD_PLACE_COUNT),
+        gameCounts,
+        IndexState(),
+        listings
+    )
+
+    for index = 1, #(found or {}) do
+        TooltipLog("%s", found[index])
+    end
+end
+
 -- Builds the whole index from SavedVariables, a chunk per frame. Tooltips
 -- keep reading the previous index (none on the first build) until the new
 -- one is complete.
@@ -303,6 +564,7 @@ function BCO:StartHeldBuild()
 
         BCO.heldSources = sources
         BCO.heldBuilding = false
+        BCO:LogHeldState("index built")
     end
 
     ProcessChunk()
@@ -381,6 +643,14 @@ function BCO:NoteHeldSourceChanged(sourceKey)
         self:StartHeldBuild()
     elseif self.heldSources then
         self:RefreshHeldKind(kind, onlyKey)
+    end
+
+    if kind == HELD_LISTED and LogOn() then
+        HeldLog(
+            "listings changed (%s): index %s",
+            tostring(sourceKey),
+            IndexState()
+        )
     end
 end
 
@@ -478,6 +748,9 @@ end
 -- What the game counted, for the tooltip being laid out, in the four
 -- places BCO draws.
 local gameBag, gameBank, gameStorage, gameVault = 0, 0, 0, 0
+-- And in the Craft Bag, which stays the game's own line: kept for the
+-- debug log alone.
+local gameCraftBag = 0
 local realGetItemLinkStacks
 
 -- Stands in for GetItemLinkStacks while the game adds its own count row
@@ -493,6 +766,7 @@ local function CaptureItemLinkStacks(itemLink)
     gameBank = bank or 0
     gameStorage = houseBanks or 0
     gameVault = vault or 0
+    gameCraftBag = craftBag or 0
 
     return 0, 0, craftBag or 0, 0, 0, vengeance or 0
 end
@@ -541,6 +815,24 @@ local function AddHeldLinesToTopSection(
         for place = 1, HELD_PLACE_COUNT do
             total = total + counts[place]
         end
+    end
+
+    if LogOn() then
+        -- A line that cannot be written leaves the tooltip as it was.
+        pcall(
+            LogTooltip,
+            itemLink,
+            counts,
+            rowItem ~= nil and rowItem.itemLink == itemLink,
+            string.format(
+                "%d/%d/%d/%d/%d",
+                gameBag,
+                gameBank,
+                gameCraftBag,
+                gameStorage,
+                gameVault
+            )
+        )
     end
 
     if total == 0 then
@@ -599,6 +891,7 @@ function BCO:InstallHeldTooltipHook()
 
         object[METHOD] = function(tooltip, topSection, itemLink, ...)
             gameBag, gameBank, gameStorage, gameVault = 0, 0, 0, 0
+            gameCraftBag = 0
 
             -- The game's method reads the global at call time, so the
             -- stand-in is in place for exactly this call and the engine's

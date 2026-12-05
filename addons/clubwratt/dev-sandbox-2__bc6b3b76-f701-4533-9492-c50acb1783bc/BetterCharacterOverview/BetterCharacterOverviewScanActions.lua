@@ -7,6 +7,7 @@ local CharacterId = I.CharacterId
 local CharacterName = I.CharacterName
 local Count = I.Count
 local ListingLog = I.ListingLog
+local LogOn = I.LogOn
 local Now = I.Now
 local Trim = I.Trim
 -- @imports end
@@ -1085,6 +1086,10 @@ function BCO:ScanTradingHouseListings(fetched)
         or type(GetTradingHouseListingItemLink)
             ~= "function"
     then
+        ListingLog(
+            "listings not read: trader open %s",
+            tostring(self.tradingHouseOpen)
+        )
         return false
     end
 
@@ -1092,6 +1097,7 @@ function BCO:ScanTradingHouseListings(fetched)
         GetActiveTradingHouseGuild()
 
     if not guildId then
+        ListingLog("listings not read: the trader names no guild")
         return false
     end
 
@@ -1102,6 +1108,10 @@ function BCO:ScanTradingHouseListings(fetched)
     )
 
     if not okCount then
+        ListingLog(
+            "listings not read: %s",
+            tostring(listingCount)
+        )
         return false
     end
 
@@ -1199,12 +1209,24 @@ function BCO:ScanTradingHouseListings(fetched)
     end
 
     ListingLog(
-        "read %s (%s): %s listings, %s sold awaiting their mail",
+        "read %s (%s): %s of the game's %s listings, %s item(s) counted, %s sold awaiting their mail",
         tostring(guildName),
         tostring(guildId),
         tostring(#entries),
+        tostring(listingCount),
+        tostring(#listing.items),
         tostring(#(listing.gone or {}))
     )
+
+    if LogOn() then
+        for index = 1, #entries do
+            ListingLog(
+                "  %s x%s",
+                tostring(entries[index].itemLink),
+                tostring(entries[index].count)
+            )
+        end
+    end
 
     self:ScheduleIndexRebuild(
         50,
@@ -1252,6 +1274,19 @@ function BCO:InstallListingPostHook()
             and IsProtectedFunction("RequestPostItemOnTradingHouse")
         or type(RequestPostItemOnTradingHouse) ~= "function"
     then
+        ListingLog(
+            "listing hook not placed: SecurePostHook is a %s, IsPrivateFunction a %s, private %s, protected %s",
+            type(SecurePostHook),
+            type(IsPrivateFunction),
+            tostring(
+                type(IsPrivateFunction) == "function"
+                    and IsPrivateFunction("RequestPostItemOnTradingHouse")
+            ),
+            tostring(
+                type(IsProtectedFunction) == "function"
+                    and IsProtectedFunction("RequestPostItemOnTradingHouse")
+            )
+        )
         return false
     end
 
@@ -1259,7 +1294,7 @@ function BCO:InstallListingPostHook()
         _G,
         "RequestPostItemOnTradingHouse",
         function(bagId, slotIndex, quantity, price)
-            pcall(function()
+            local ok, failure = pcall(function()
                 BCO.pendingPost = {
                     itemLink = GetItemLink(
                         bagId,
@@ -1270,10 +1305,21 @@ function BCO:InstallListingPostHook()
                     price = price,
                 }
             end)
+
+            ListingLog(
+                "listing asked for: bag %s slot %s x%s at %s, the slot's link %s%s",
+                tostring(bagId),
+                tostring(slotIndex),
+                tostring(quantity),
+                tostring(price),
+                tostring(BCO.pendingPost and BCO.pendingPost.itemLink),
+                ok and "" or (", failed: " .. tostring(failure))
+            )
         end
     )
 
     self.listingPostHookInstalled = true
+    ListingLog("listing hook placed")
     return true
 end
 
@@ -1282,6 +1328,13 @@ function BCO:CountPostedListing(posted)
         or type(posted.itemLink) ~= "string"
         or posted.itemLink == ""
     then
+        ListingLog(
+            "a listing went through and is not counted: %s",
+            type(posted) ~= "table"
+                and "the listing hook saw no request for it"
+                or ("the slot gave the link '"
+                    .. tostring(posted.itemLink) .. "'")
+        )
         return false
     end
 
@@ -1289,6 +1342,9 @@ function BCO:CountPostedListing(posted)
         GetActiveTradingHouseGuild()
 
     if not guildId then
+        ListingLog(
+            "a listing went through and is not counted: the trader names no guild"
+        )
         return false
     end
 

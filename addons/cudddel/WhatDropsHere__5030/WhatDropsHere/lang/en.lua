@@ -15,6 +15,7 @@ local WDH_STRINGS = {
     -- %s = source, %s = zone, %s = targetType, %s = AoE target, %s = AoE setting, %d = gold, %s = type
     DEBUG_SESSION       = "%s |cAAAAAA(zone: %s, targetType=%s, AoE target=%s, AoE setting=%s, gold=%d, type=%s)|r",
     -- %s = item, %d = count, %s = category
+    DEBUG_PREV          = "Leftovers of %s? Distance %.1f m",
     DEBUG_ITEM          = "  %s x%d |cAAAAAA-> %s|r",
     -- %s = item link, %d = count
     DEBUG_NO_WINDOW     = "Loot without loot window: %s x%d",
@@ -23,7 +24,7 @@ local WDH_STRINGS = {
     DEBUG_REOPEN        = "%s reopened, only known leftovers - not counted again.",
     DEBUG_NO_NAME       = "Loot without a source name discarded:",
     -- %s = action, %s = target
-    DEBUG_INTERACT      = "Interaction: %s - %s",
+    DEBUG_INTERACT      = "Interaction: %s - %s |cAAAAAA(info=%s, context=%s, unit=%s)|r",
     -- %s = item link, %d = count, %s = source of the open loot window
     DEBUG_DURING_WINDOW = "Loot during loot window, but not in its list (not counted): %s x%d (window: %s)",
     -- %s = item link, %d = count

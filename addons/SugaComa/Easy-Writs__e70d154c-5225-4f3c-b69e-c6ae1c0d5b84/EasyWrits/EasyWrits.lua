@@ -1,4 +1,4 @@
-local VERSION = "1.1.8"
+local VERSION = "1.1.9"
 local KEY = "EasyWrits"
 local offering = false
 local enabled = {}
@@ -142,7 +142,7 @@ Register(EVENT_ADD_ON_LOADED, function(_, name)
             { "pickup", "Collect daily writs" },
             { "withdraw", "Withdraw finished writ items" },
             { "hirelingMail", "Collect hireling materials", false,
-                "Collects crafting hireling attachments when you open Mail. Leaves the messages in your inbox." },
+                "Collects crafting hireling attachments when you open Mail. Follows Delete After Claim in Mail settings." },
             { "craft", "Craft daily writs at all stations" },
             { "turnin", "Place goods and complete daily writs" },
 

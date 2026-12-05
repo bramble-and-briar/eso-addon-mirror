@@ -41,6 +41,11 @@
 ---@field loadOrder ErrorCatcherLoadOrder|nil The load order of the UI load before
 ---@field crashes ErrorCatcherCrash[]|nil The last crashes on record, oldest first
 ---@field crashCount number|nil Crashes counted, kept or not
+---@field forced table[]|nil The last UI reloads nobody asked for (WhoUtils.ForcedEntry), oldest first
+---@field forcedCount number|nil Forced UI reloads counted, kept or not
+---@field detail boolean|nil true when "/ec detail on" asked for the lines of detail
+---@field who boolean|nil false when "/ec who off" left the add-ons' callbacks alone
+---@field collect boolean|nil false when "/ec collect off" stopped the collection at the game's low memory warning
 ---@field prioritySave boolean|nil false when "/ec save off" stopped the priority saves
 ---@field prioritySaveTrying boolean|nil Set while the priority save call is made; left set by a call that never returned
 
@@ -117,6 +122,74 @@
 ---@field long ErrorCatcherLongFrames|nil The long frames, by their whole time
 ---@field disk ErrorCatcherDiskTally|nil The writes of the saved variables seen
 ---@field places table<string, ErrorCatcherLedgerPlace>|nil What the pool did by scene: the ledger's own entries
+---@field who table<string, ErrorCatcherWhoSlot>|nil What the callbacks of each add-on took while the login lasted: WhoActions' own table
+---@field whoBase number|nil The pool at this add-on's load event, which those shares are counted from, MB
+---@field warn ErrorCatcherWarn|nil What the game's last low memory warning found
+---@field eased { age: number, from: number, to: number }[]|nil The collections run while the login lasted: the pool before and after
+
+---@class ErrorCatcherWhoSlot What the callbacks of one add-on took while a login lasted; saved with the record, so its keys are short
+---@field n number Calls counted
+---@field up number The pool's rises over them, summed, MB
+---@field net number The pool's change over them, MB
+---@field heap number The Lua heap's change over them, MB
+---@field ms number The add-ons' time they took
+---@field big number The largest rise over one call, MB
+---@field at number|string|nil Where that call came: an event's code, or an update's name
+
+---@class ErrorCatcherWarn What the game's low memory warning found; saved with the record
+---@field mb number The megabytes the warning named
+---@field age number Seconds into the UI load
+---@field read number|nil The pool as this add-on read it then
+---@field during string|nil The add-on whose callback was running
+---@field last string|nil The add-on whose callback ran last before it
+---@field after number|nil The pool after the collection run at once
+
+---@class ErrorCatcherWhoFiles What the files of the add-ons loaded after this one took, read at each new global
+---@field watching boolean
+---@field began boolean|nil The watch was put on
+---@field newindex function|nil This add-on's function on that metatable
+---@field over boolean|nil The first load event of any add-on came: the files have run
+---@field endPool number|nil The pool then, MB
+---@field tail number|nil The pool's rise from there to this add-on's own load event, MB
+---@field ended string|nil Why it ended before the first load event of any add-on
+---@field done boolean Every file has run and the shares are summed
+---@field meta table|nil The metatable put on the globals while the files run
+---@field last number|nil The pool after the step before, MB
+---@field prefix number|nil The first bytes of the last new global's name
+---@field current string|nil The add-on whose file last defined a global
+---@field count number New globals seen
+---@field traces number Stack lookups made
+---@field since number New globals since the last lookup
+---@field early number Rises before any add-on was seen, MB
+---@field by table<string, number> The pool's rise by add-on, MB
+---@field steps { key: string, mb: number, by: string }[] The largest single rises, with the global each was read at
+---@field total number|nil
+---@field note string|nil Why the files are not followed, or where the watch ended
+
+---@class ErrorCatcherWhoCalls The callbacks add-ons register while a login lasts
+---@field installed boolean The event manager's registering functions were replaced
+---@field watching boolean A callback registered now is put inside a reading one
+---@field measuring boolean The reading callbacks read
+---@field written boolean The login's line was written
+---@field active string|nil The add-on whose callback is running
+---@field last string|nil The add-on whose callback ran last
+---@field slots table<string, ErrorCatcherWhoSlot> The shares by add-on: the record's own table
+---@field names table<string, string|boolean> The add-on a name was registered by; false for none
+---@field methods table|nil The table the event manager's functions are looked up in
+---@field originals table<string, function>
+---@field replaced table<string, function>
+---@field lookups number Stack lookups made
+---@field missed number Callbacks registered past the lookups this add-on makes
+---@field basePool number|nil The pool at this add-on's load event
+---@field endPool number|nil The pool when the login ended
+---@field note string|nil Why callbacks are not followed
+
+---@class ErrorCatcherWho
+---@field files ErrorCatcherWhoFiles
+---@field calls ErrorCatcherWhoCalls
+---@field collects number Collections run at the game's warnings this UI load
+---@field eases number Collections run while the login lasted, for the pool's rise
+---@field easeFloor number|nil The pool the next of those is measured from; nil outside a login
 
 ---@class ErrorCatcherCrash One crash, as the record of the UI load it ended told of it
 ---@field number number Its place in the count
@@ -403,6 +476,8 @@
 ---@field disk ErrorCatcherDiskState
 ---@field ledger ErrorCatcherLedger
 ---@field session ErrorCatcherSession
+---@field who ErrorCatcherWho
+---@field quietKeys number|nil Keys of detail lines kept as seen while the detail is off
 ---@field controls ErrorCatcherControls
 ---@field store ErrorCatcherStore
 ---@field wrappedBeforeLoad table<string, boolean> Followed game functions that read untrusted before this add-on hooked them

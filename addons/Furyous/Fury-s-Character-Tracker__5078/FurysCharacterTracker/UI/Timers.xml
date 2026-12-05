@@ -12,29 +12,29 @@
                 <Texture name="$(parent)Highlight" color="211D46" layer="BACKGROUND" level="5" hidden="true">
                     <AnchorFill />
                 </Texture>
-                <Label name="$(parent)Name" font="ZoFontGame" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS">
                     <Dimensions x="200" y="26" />
                     <Anchor point="LEFT" offsetX="6" />
                 </Label>
-                <Label name="$(parent)Craft" font="ZoFontGame" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Craft" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS">
                     <Dimensions x="130" y="26" />
                     <Anchor point="LEFT" offsetX="212" />
                 </Label>
-                <Label name="$(parent)Item" font="ZoFontGame" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Item" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS">
                     <Dimensions x="150" y="26" />
                     <Anchor point="LEFT" offsetX="348" />
                 </Label>
-                <Label name="$(parent)Trait" font="ZoFontGame" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Trait" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS">
                     <Dimensions x="130" y="26" />
                     <Anchor point="LEFT" offsetX="504" />
                 </Label>
-                <Label name="$(parent)Left" font="ZoFontGameBold" horizontalAlignment="RIGHT">
-                    <Dimensions x="100" y="26" />
+                <Label name="$(parent)Left" font="$(ANTIQUE_FONT)|18|soft-shadow-thick" horizontalAlignment="RIGHT">
+                    <Dimensions x="125" y="26" />
                     <Anchor point="LEFT" offsetX="640" />
                 </Label>
-                <Label name="$(parent)Ends" font="ZoFontGame" wrapMode="ELLIPSIS">
-                    <Dimensions x="190" y="26" />
-                    <Anchor point="LEFT" offsetX="756" />
+                <Label name="$(parent)Ends" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS">
+                    <Dimensions x="165" y="26" />
+                    <Anchor point="LEFT" offsetX="781" />
                 </Label>
             </Controls>
         </Control>
@@ -49,17 +49,17 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="ZoFontWinH2" color="ECEAF8" text="Research timers">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Research timers">
                     <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
                 </Label>
-                <Label name="$(parent)Subtitle" font="ZoFontGameSmall" color="B4B0D8">
+                <Label name="$(parent)Subtitle" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
                     <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="14" offsetY="4" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
                     <OnClicked>FurysCharacterTracker.Timers:Hide()</OnClicked>
                 </Button>
-                <Label name="$(parent)Summary" font="ZoFontGameSmall" color="B4B0D8">
+                <Label name="$(parent)Summary" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
                     <Dimensions x="960" y="20" />
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="56" />
                 </Label>
@@ -74,7 +74,7 @@
                     <Anchor point="TOPLEFT" relativeTo="$(parent)HeaderLine" relativePoint="BOTTOMLEFT" offsetY="4" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-18" offsetY="-44" />
                 </Control>
-                <Label name="$(parent)Legend" font="ZoFontGameSmall" color="B4B0D8">
+                <Label name="$(parent)Legend" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-16" />
                 </Label>
             </Controls>

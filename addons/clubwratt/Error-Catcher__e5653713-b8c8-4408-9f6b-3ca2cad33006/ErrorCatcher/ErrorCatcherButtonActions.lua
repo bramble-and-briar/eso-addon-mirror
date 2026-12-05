@@ -8,7 +8,8 @@
 -- function has returned and leaves nothing of this add-on on its stack.
 local ButtonActions = {}
 
-local Log = ErrorCatcher.LogUtils
+-- Every line of this file is detail: written with "/ec detail on".
+local Log = ErrorCatcher.LogUtils.Detail
 local GameUtils = ErrorCatcher.GameUtils
 local TraceUtils = ErrorCatcher.TraceUtils
 local ButtonUtils = ErrorCatcher.ButtonUtils

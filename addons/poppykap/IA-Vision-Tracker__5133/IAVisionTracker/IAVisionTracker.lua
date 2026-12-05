@@ -1,7 +1,10 @@
 local IAVT = {}
 local ADDON = "IAVisionTracker"
 local ICON, COLW, PAD = 40, 64, 4
+local HEAD_H, PANEL_GAP = 36, 14                -- category header height, gap between you and your partner
 local VICON, MAX_VERSES = 30, 3
+local OPACITY_MIN, OPACITY_MAX = 0.1, 1.0
+local SLIDER_X, SLIDER_BOTTOM, SLIDER_H = 80, 11, 4      -- where the opacity slider sits in the window
 local SCAN_MAX, SCAN_CHUNK, SCAN_DELAY_MS = 450000, 5000, 5
 
 local CATEGORIES = {
@@ -12,12 +15,10 @@ local CATEGORIES = {
 }
 
 local win, built, builtCount = nil, false, 0
-local cells = {}      -- list of { id=, icon=, count=, name= }
 local scanning = false
 local leftDown = false                  -- left mouse button state, from the window's mouse events
 local trackedVerses = {}                -- verses seen via the game's buff-change callback
 local partner, sortedIds = {}, {}      -- duo partner's shared data / catalog ids in a fixed order
-local PICON, MAX_PARTNER = 30, 18
 
 ---------------------------------------------------------------- saved data
 local function SV()
@@ -109,23 +110,40 @@ local function GetActiveVerses()
     return list
 end
 
--- Text block shown at the top of the window
-local function BuildTitle(got, all)
-    local lines = { "Time: " .. IAVT.TimeText() }
+-- "Time ... Arc ..." on the first line, "Score ... Threads ..." on the second.
+-- With a duo partner the window is wider, so all four go on one line.
+local function BuildTitle(duo)
+    local first = { "Time " .. IAVT.TimeText() }
     local arc = Counter(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
     local cycle = Counter(ENDLESS_DUNGEON_COUNTER_TYPE_CYCLE)
     local stage = Counter(ENDLESS_DUNGEON_COUNTER_TYPE_STAGE)
     if arc and cycle and stage then
-        lines[#lines + 1] = string.format("Arc %d-%d-%d", arc, cycle, stage)
+        first[#first + 1] = string.format("Arc %d-%d-%d", arc, cycle, stage)
     end
+
+    local second = {}
     local score = GetEndlessDungeonScore()
-    if type(score) == "number" then
-        lines[#lines + 1] = "Score: " .. Commas(score)
-    end
+    if type(score) == "number" then second[#second + 1] = "Score: " .. Commas(score) end
     local threads = GetThreads()
-    if threads then lines[#lines + 1] = "Threads: " .. threads end
-    lines[#lines + 1] = string.format("Visions: %d / %d", got, all)
-    return table.concat(lines, "\n")
+    if threads then second[#second + 1] = "Threads: " .. threads end
+
+    local sep = "     "
+    local rankText = IAVT.RankText()
+    local function WithRank(text)
+        return text .. "\n" .. rankText
+    end
+    if duo then
+        for _, text in ipairs(second) do first[#first + 1] = text end
+        return WithRank(table.concat(first, sep))
+    end
+    local text = table.concat(first, sep)
+    if #second > 0 then text = text .. "\n" .. table.concat(second, sep) end
+    return WithRank(text)
+end
+
+-- "@Poppykap" -> "Poppykap"
+local function ShortName(name)
+    return (string.gsub(name, "^@", ""))
 end
 
 ---------------------------------------------------------------- run timer
@@ -156,6 +174,16 @@ local function RunElapsedMs()
     return nil
 end
 
+-- Window background opacity (0.1 - 1.0), set with the slider along the bottom edge.
+function IAVT.SetOpacity(a)
+    a = math.max(OPACITY_MIN, math.min(OPACITY_MAX, a))
+    SV().alpha = a
+    if not win then return end
+    win.bg:SetCenterColor(0, 0, 0, a)
+    win.slider.knob:ClearAnchors()
+    win.slider.knob:SetAnchor(CENTER, win.slider.track, LEFT, (a - OPACITY_MIN) / (OPACITY_MAX - OPACITY_MIN) * (win.slider.w or 100), 0)
+end
+
 function IAVT.SetScale(v)
     v = math.max(0.5, math.min(2.0, v))
     SV().scale = v
@@ -181,8 +209,9 @@ function IAVT.PlaceWindow(x, y)
 end
 
 function IAVT.UpdateTimer()
+    IAVT.CheckRankGroup()
     if not win or win:IsHidden() or not win.title then return end
-    win.title:SetText(BuildTitle(IAVT.lastGot or 0, IAVT.lastAll or 0))
+    win.title:SetText(BuildTitle(IAVT.lastDuo))
 end
 
 ---------------------------------------------------------------- timer text
@@ -215,27 +244,54 @@ local function ValidatePartner()
     end
 end
 
-function IAVT.Refresh()
-    if not win or win:IsHidden() then return end
-    local sv = SV()
-    local showAll = (sv.mode == "all")
-    local names = (sv.names == true)
-    local single = (sv.layout == "single") or names
-    local TOP_Y = 50
-    local HEAD_H = single and 22 or 36
-    local cols, gotAll, allCount = {}, 0, 0
+-- Puts one player's name and verse(s) at (x, y). Returns the y just below them.
+local function PlaceTop(panel, x, y, nameText, verseIds, width)
+    panel.name:SetHidden(false)
+    panel.name:SetWidth(width)
+    panel.name:SetText(nameText)
+    panel.name:ClearAnchors()
+    panel.name:SetAnchor(TOPLEFT, win, TOPLEFT, x, y)
+    local vy = y + math.max(panel.name:GetTextHeight(), 20) + 2
 
-    for _, c in ipairs(win.cats) do
+    panel.verseHeader:SetHidden(false)
+    panel.verseHeader:SetText(#verseIds > 0 and "Verse:" or "Verse: none")
+    panel.verseHeader:ClearAnchors()
+    panel.verseHeader:SetAnchor(TOPLEFT, win, TOPLEFT, x, vy)
+    vy = vy + 20
+
+    for i, row in ipairs(panel.verses) do
+        local id = verseIds[i]
+        if id then
+            row.icon:SetTexture(GetAbilityIcon(id))
+            row.icon:SetHidden(false)
+            row.icon:ClearAnchors()
+            row.icon:SetAnchor(TOPLEFT, win, TOPLEFT, x, vy)
+            row.label:SetText(GetAbilityName(id))
+            row.label:SetWidth(width - VICON - 6)
+            row.label:SetHidden(false)
+            vy = vy + VICON + 4
+        else
+            row.icon:SetHidden(true)
+            row.label:SetHidden(true)
+        end
+    end
+    return vy
+end
+
+-- Puts one player's visions below, in a column per category (Offensive / Defensive / Utility).
+-- stackOf(cell) says how many stacks that player has. Returns the bottom y used.
+local function PlaceVisions(panel, x, y, stackOf, showAll)
+    local bottom = y
+    for ci, c in ipairs(panel.cats) do
+        local cx = x + (ci - 1) * COLW
         local visible, got = {}, 0
         for _, cell in ipairs(c.cells) do
-            local n = GetStacks(cell.id)
-            allCount = allCount + 1
-            if n > 0 then got = got + 1; gotAll = gotAll + 1 end
+            local n = stackOf(cell)
+            cell.stacks = n
+            if n > 0 then got = got + 1 end
             if showAll or n > 0 then
                 visible[#visible + 1] = cell
                 cell.icon:SetHidden(false)
-                cell.label:SetHidden(not names)
-                cell.label:SetAlpha(n > 0 and 1 or 0.5)
                 if n > 0 then
                     cell.icon:SetDesaturation(0)
                     cell.icon:SetAlpha(1)
@@ -247,169 +303,92 @@ function IAVT.Refresh()
                 end
             else
                 cell.icon:SetHidden(true)
-                cell.label:SetHidden(true)
             end
         end
+
+        c.header:SetHidden(false)
+        c.header:SetText(string.format("%s\n%d/%d", c.title, got, #c.cells))
+        c.header:ClearAnchors()
+        c.header:SetAnchor(TOPLEFT, win, TOPLEFT, cx, y)
+        for i, cell in ipairs(visible) do
+            cell.icon:ClearAnchors()
+            cell.icon:SetAnchor(TOPLEFT, win, TOPLEFT, cx + (COLW - ICON) / 2, y + HEAD_H + (i - 1) * (ICON + PAD))
+        end
+        bottom = math.max(bottom, y + HEAD_H + #visible * (ICON + PAD))
+    end
+    return bottom
+end
+
+local function HidePanel(panel)
+    panel.name:SetHidden(true)
+    panel.verseHeader:SetHidden(true)
+    for _, row in ipairs(panel.verses) do
+        row.icon:SetHidden(true)
+        row.label:SetHidden(true)
+    end
+    for _, c in ipairs(panel.cats) do
         c.header:SetHidden(true)
-        if #visible > 0 then
-            c.visible, c.got = visible, got
-            cols[#cols + 1] = c
-        end
+        for _, cell in ipairs(c.cells) do cell.icon:SetHidden(true) end
     end
+end
 
-    IAVT.lastGot, IAVT.lastAll = gotAll, allCount
-    win.title:SetText(BuildTitle(gotAll, allCount))
-    local vy = 10 + math.max(win.title:GetTextHeight(), 20) + 6
+-- Layout, top to bottom:
+--   Time / Arc / Score / Threads
+--   your name              | your duo partner's name
+--   verse                  | verse
+--   Offensive Defensive Utility columns of visions, for each of you
+function IAVT.Refresh()
+    if not win or win:IsHidden() then return end
+    local sv = SV()
+    local showAll = (sv.mode == "all")
 
-    -- chosen verse(s) under the title
-    local verses = GetActiveVerses()
-    win.verseHeader:SetText(#verses > 0 and "Verse:" or "Verse: none")
-    win.verseHeader:ClearAnchors()
-    win.verseHeader:SetAnchor(TOPLEFT, win, TOPLEFT, 6, vy)
-    vy = vy + 20
-    for i, row in ipairs(win.verses) do
-        local id = verses[i]
-        if id then
-            row.icon:SetTexture(GetAbilityIcon(id))
-            row.icon:SetHidden(false)
-            row.icon:ClearAnchors()
-            row.icon:SetAnchor(TOPLEFT, win, TOPLEFT, 6, vy)
-            row.label:SetText(GetAbilityName(id))
-            row.label:SetHidden(false)
-            vy = vy + VICON + 4
-        else
-            row.icon:SetHidden(true)
-            row.label:SetHidden(true)
-        end
-    end
-    TOP_Y = vy + 6
-
-    local iconX = 6 + (COLW - ICON) / 2
-    local width = math.max(170, (single and 1 or #cols) * COLW + 12 + (names and 150 or 0))
-    local height = TOP_Y
-
-    if single then
-        -- one vertical list: Offensive, then Defensive, then Utility
-        local y = TOP_Y
-        for _, c in ipairs(cols) do
-            c.header:SetHidden(false)
-            c.header:SetText(string.format("%s  %d/%d", c.title, c.got, #c.cells))
-            c.header:ClearAnchors()
-            c.header:SetAnchor(TOPLEFT, win, TOPLEFT, 6, y)
-            y = y + HEAD_H
-            for i, cell in ipairs(c.visible) do
-                cell.icon:ClearAnchors()
-                cell.icon:SetAnchor(TOPLEFT, win, TOPLEFT, iconX, y + (i - 1) * (ICON + PAD))
-            end
-            y = y + #c.visible * (ICON + PAD) + 8
-        end
-        height = y
-    else
-        -- one narrow vertical column per category, side by side
-        for ci, c in ipairs(cols) do
-            local x = 6 + (ci - 1) * COLW
-            c.header:SetHidden(false)
-            c.header:SetText(string.format("%s\n%d/%d", c.title, c.got, #c.cells))
-            c.header:ClearAnchors()
-            c.header:SetAnchor(TOPLEFT, win, TOPLEFT, x, TOP_Y)
-            for i, cell in ipairs(c.visible) do
-                cell.icon:ClearAnchors()
-                cell.icon:SetAnchor(TOPLEFT, win, TOPLEFT, x + (COLW - ICON) / 2,
-                    TOP_Y + HEAD_H + (i - 1) * (ICON + PAD))
-            end
-            height = math.max(height, TOP_Y + HEAD_H + #c.visible * (ICON + PAD))
-        end
-    end
-
-    if #cols == 0 then
-        win.empty:SetHidden(false)
-        win.empty:ClearAnchors()
-        win.empty:SetAnchor(TOPLEFT, win, TOPLEFT, 6, TOP_Y)
-        height = TOP_Y + 24
-    else
-        win.empty:SetHidden(true)
-    end
-
-    -- ---------- duo partner panel (to the right of the list) ----------
     -- Partner data is kept until a NEW run starts, so it survives them being kicked / relogging.
     ValidatePartner()
-    local PW = 190
-    local showPartner = sv.duo ~= false and partner.name and partner.visions
-    local totalW = width
+    local showPartner = sv.duo ~= false and partner.name ~= nil and partner.visions ~= nil
+
+    IAVT.lastDuo = showPartner
+    win.title:SetText(BuildTitle(showPartner))
+    local y0 = 10 + math.max(win.title:GetTextHeight(), 18) + 8
+
+    local panelW = #win.panels[1].cats * COLW
+    local xMe = 6
+    local xPartner = xMe + panelW + PANEL_GAP
+    local width
     if showPartner then
-        local px, py = width + 8, 10
-        totalW = px + PW
-        local offline = not PartnerInGroup()
-
-        win.pHeader:SetHidden(false)
-        win.pHeader:SetWidth(PW - 8)
-        win.pHeader:SetText("Partner: " .. partner.name .. (offline and "  (offline)" or "")
-            .. (partner.mismatch and "\n(different vision list: /iascan)" or ""))
-        win.pHeader:ClearAnchors()
-        win.pHeader:SetAnchor(TOPLEFT, win, TOPLEFT, px, py)
-        py = py + math.max(win.pHeader:GetTextHeight(), 20) + 4
-
-        for i, row in ipairs(win.pverses) do
-            local id = partner.verses and partner.verses[i]
-            if id then
-                row.icon:SetTexture(GetAbilityIcon(id))
-                row.icon:SetHidden(false)
-                row.icon:ClearAnchors()
-                row.icon:SetAnchor(TOPLEFT, win, TOPLEFT, px, py)
-                row.label:SetText("Verse: " .. GetAbilityName(id))
-                row.label:SetWidth(PW - 8 - VICON - 6)
-                row.label:SetHidden(false)
-                py = py + VICON + 4
-            else
-                row.icon:SetHidden(true)
-                row.label:SetHidden(true)
-            end
-        end
-
-        local ids = {}
-        for id in pairs(partner.visions) do ids[#ids + 1] = id end
-        table.sort(ids)
-        local perRow = math.max(1, math.floor((PW - 8) / (PICON + PAD)))
-        for i, pc in ipairs(win.picons) do
-            local id = ids[i]
-            if id then
-                local info = sv.catalog[tostring(id)]
-                local stacks = partner.visions[id]
-                local col, row = (i - 1) % perRow, math.floor((i - 1) / perRow)
-                pc.icon:SetTexture(info and info.icon or "/esoui/art/icons/icon_missing.dds")
-                pc.icon:SetHidden(false)
-                pc.icon:ClearAnchors()
-                pc.icon:SetAnchor(TOPLEFT, win, TOPLEFT, px + col * (PICON + PAD), py + row * (PICON + PAD))
-                pc.count:SetText(stacks > 1 and ("x" .. stacks) or "")
-                pc.name = info and info.name or "?"
-                pc.catTitle = "Partner"
-                pc.stacks = stacks
-            else
-                pc.icon:SetHidden(true)
-            end
-        end
-        if #ids > 0 then
-            win.pEmpty:SetHidden(true)
-            py = py + math.ceil(#ids / perRow) * (PICON + PAD)
-        else
-            win.pEmpty:SetHidden(false)
-            win.pEmpty:ClearAnchors()
-            win.pEmpty:SetAnchor(TOPLEFT, win, TOPLEFT, px, py)
-            py = py + 22
-        end
-        height = math.max(height, py)
+        width = math.max(xPartner + panelW + 6, 380)
     else
-        win.pHeader:SetHidden(true)
-        win.pEmpty:SetHidden(true)
-        for _, row in ipairs(win.pverses) do row.icon:SetHidden(true); row.label:SetHidden(true) end
-        for _, pc in ipairs(win.picons) do pc.icon:SetHidden(true) end
+        width = math.max(xMe + panelW + 6, 250)
     end
 
-    win.hover:SetWidth(totalW - 44)
-    for _, row in ipairs(win.verses) do row.label:SetWidth(width - 12 - VICON - 6) end
-    win:SetWidth(totalW)
-    win:SetHeight(height + 6 + 34)   -- 34 = footer line that shows the hovered vision's name
-    IAVT.UpdateTimer()
+    local mine, theirs = win.panels[1], win.panels[2]
+    local yVisions = PlaceTop(mine, xMe, y0, ShortName(GetDisplayName()), GetActiveVerses(), panelW)
+
+    if showPartner then
+        local label = ShortName(partner.name)
+        if not PartnerInGroup() then label = label .. "  (offline)" end
+        if partner.mismatch then label = label .. "\n(different vision list: /iascan)" end
+        local yTheirs = PlaceTop(theirs, xPartner, y0, label, partner.verses or {}, panelW)
+        yVisions = math.max(yVisions, yTheirs)
+    else
+        HidePanel(theirs)
+    end
+    yVisions = yVisions + 6
+
+    local bottom = PlaceVisions(mine, xMe, yVisions, function(cell) return GetStacks(cell.id) end, showAll)
+    if showPartner then
+        local theirBottom = PlaceVisions(theirs, xPartner, yVisions,
+            function(cell) return partner.visions[cell.id] or 0 end, showAll)
+        bottom = math.max(bottom, theirBottom)
+    end
+
+    local height = bottom + 6 + 34 + 20   -- 34 = line showing the hovered vision's name, 20 = opacity slider
+    win.localW, win.localH = width, height
+    win.slider.w = math.max(width - 110, 40)
+    win.slider.track:SetWidth(win.slider.w)
+    IAVT.SetOpacity(sv.alpha or 0.65)
+    win.hover:SetWidth(width - 44)
+    win:SetWidth(width)
+    win:SetHeight(height)
 end
 
 -- Show or hide the window. It lives in the HUD scenes so it stays on screen during play
@@ -449,9 +428,10 @@ end
 -- Handler "IAVisionTracker", protocol "IAVTShare", id 270 (block 270-279 reserved on the ESOUI wiki:
 -- https://wiki.esoui.com/LibGroupBroadcast_IDs). 271-279 are kept free for future protocols.
 local PROTOCOL_ID = 270
-local MAX_SENT_VISIONS, MAX_SENT_VERSES = 15, 2    -- keeps the one message under the 32 byte limit
+local MAX_SENT_VISIONS, MAX_SENT_VERSES = 15, 2    -- per message: keeps each message under the 32 byte limit
 local protocol
 local pendingSend = false
+local sending, sendAgain = false, false      -- a series of messages is going out
 
 -- Both players must number the visions the same way, so we sort the ids.
 function IAVT.BuildIndex()
@@ -524,28 +504,52 @@ local function SetupBroadcast()
     end
 end
 
+-- Your partner can only be sent a few visions per message, so the full list goes out in chunks,
+-- one every 1.6 seconds. They add each chunk to what they already have.
+local function SendChunk(chunks, i, verseIds)
+    protocol:Send({ catalog = math.min(#sortedIds, 255), entries = chunks[i], abilities = verseIds })
+    if chunks[i + 1] then
+        zo_callLater(function() SendChunk(chunks, i + 1, verseIds) end, 1600)
+    else
+        sending = false
+        if sendAgain then
+            sendAgain = false
+            IAVT.QueueBroadcast()
+        end
+    end
+end
+
 local function SendNow()
     pendingSend = false
     if not protocol or SV().duo == false then return end
     if not (IsUnitGrouped("player") and GetGroupSize() >= 2) then return end
     if not RunIsActive() then return end
+    if sending then
+        sendAgain = true
+        return
+    end
 
-    local entries = {}
+    local chunks, entries = {}, {}
     for idx, id in ipairs(sortedIds) do
         if idx > 255 then break end
         local n = GetStacks(id)
         if n > 0 then
             entries[#entries + 1] = idx * 8 + math.min(n, 7)
-            if #entries >= MAX_SENT_VISIONS then break end
+            if #entries >= MAX_SENT_VISIONS then
+                chunks[#chunks + 1] = entries
+                entries = {}
+            end
         end
     end
+    if #entries > 0 or #chunks == 0 then chunks[#chunks + 1] = entries end
 
     local verses, ids = GetActiveVerses(), {}
     for i = 1, math.min(#verses, MAX_SENT_VERSES) do
         if verses[i] <= 524287 then ids[#ids + 1] = verses[i] end
     end
 
-    protocol:Send({ catalog = math.min(#sortedIds, 255), entries = entries, abilities = ids })
+    sending = true
+    SendChunk(chunks, 1, ids)
 end
 
 -- Called whenever something changes; waits a moment so several changes go out as one message
@@ -553,6 +557,276 @@ function IAVT.QueueBroadcast()
     if pendingSend or not protocol then return end
     pendingSend = true
     zo_callLater(SendNow, 1500)
+end
+
+-- One player's controls: name, verse rows and a column of vision icons per category.
+local function BuildPanel(groups)
+    local panel = {}
+
+    panel.name = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+    panel.name:SetFont("ZoFontGameBold")
+    panel.name:SetMouseEnabled(false)
+    panel.name:SetHidden(true)
+
+    panel.verseHeader = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+    panel.verseHeader:SetFont("ZoFontGameBold")
+    panel.verseHeader:SetMouseEnabled(false)
+    panel.verseHeader:SetHidden(true)
+
+    panel.verses = {}
+    for i = 1, MAX_VERSES do
+        local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
+        icon:SetDimensions(VICON, VICON)
+        icon:SetHidden(true)
+        local label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+        label:SetFont("ZoFontGameSmall")
+        label:SetDimensions(120, VICON)
+        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        label:SetMouseEnabled(false)
+        label:SetAnchor(LEFT, icon, RIGHT, 6, 0)
+        label:SetHidden(true)
+        panel.verses[i] = { icon = icon, label = label }
+    end
+
+    panel.cats = {}
+    for _, c in ipairs(CATEGORIES) do
+        local list = groups[c.key]
+        if #list > 0 then
+            table.sort(list, function(a, b) return a.name < b.name end)
+            local header = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+            header:SetFont("ZoFontGameSmall")
+            header:SetMouseEnabled(false)
+            header:SetHidden(true)
+            local entry = { key = c.key, title = c.title, header = header, cells = {} }
+            for _, v in ipairs(list) do
+                local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
+                icon:SetDimensions(ICON, ICON)
+                icon:SetTexture(v.icon)
+                icon:SetHidden(true)
+
+                local count = WINDOW_MANAGER:CreateControl(nil, icon, CT_LABEL)
+                count:SetMouseEnabled(false)
+                count:SetFont("ZoFontGameBold")
+                count:SetAnchor(BOTTOMRIGHT, icon, BOTTOMRIGHT, 0, 0)
+
+                entry.cells[#entry.cells + 1] = { id = v.id, icon = icon, count = count,
+                                                 name = v.name, catTitle = c.title }
+            end
+            panel.cats[#panel.cats + 1] = entry
+        end
+    end
+    return panel
+end
+
+---------------------------------------------------------------- leaderboard ranking
+-- Rank on the Infinite Archive leaderboards (overall and weekly) for the kind of run you are doing,
+-- solo or duo (the window says which). The leaderboard ranks runs by score.
+--   * In the lobby the addon reads the leaderboard and keeps that data for the whole run.
+--   * The window always shows both ranks. During a run they follow your live score: each time it goes
+--     up, the rank is worked out again against the lobby data.
+--   * After the run the leaderboard is read again and the game's own (new) rank is shown.
+local boards = {
+    overall = { rank = nil, best = nil, entries = nil },
+    weekly = { rank = nil, best = nil, entries = nil },
+}
+local rankGroupType, lastAnnounced
+local snapshotTaken = false        -- true while the lobby data is being kept for a run
+local initialRanks = {}            -- ranks from the lobby, to say what changed after the run
+
+local function CurrentGroupType()
+    if IsUnitGrouped("player") and GetGroupSize() >= 2 then return ENDLESS_DUNGEON_GROUP_TYPE_DUO end
+    return ENDLESS_DUNGEON_GROUP_TYPE_SOLO
+end
+
+local function Positive(n)
+    if type(n) == "number" and n > 0 then return n end
+    return nil
+end
+
+local function Frozen()
+    return snapshotTaken and RunIsActive()
+end
+
+-- the game's own numbers: your rank and the best score behind it
+local function ReadPlayerRanks()
+    if Frozen() then return end
+    local groupType = CurrentGroupType()
+    local rank, best = GetEndlessDungeonLeaderboardLocalPlayerInfo(groupType, DEFAULT_ENDLESS_DUNGEON_ID)
+    boards.overall.rank, boards.overall.best = Positive(rank), Positive(best)
+    rank, best = GetEndlessDungeonOfTheWeekLeaderboardLocalPlayerInfo(groupType)
+    boards.weekly.rank, boards.weekly.best = Positive(rank), Positive(best)
+    rankGroupType = groupType
+end
+
+local function Pack(...)
+    return { n = select("#", ...), ... }
+end
+
+-- Reads the scores of the listed runs, highest first. The game does not document what these calls
+-- return, so the score is taken to be the biggest number in each entry and the result is checked
+-- (entry 1 must be rank 1, scores must not go up, and your own entry must show your best score).
+-- Anything that does not check out is thrown away, so a wrong guess shows no rank instead of a wrong one.
+local function ReadScores(getCount, getEntry, board)
+    local scores = {}
+    local count = getCount()
+    for i = 1, count do
+        local values = Pack(getEntry(i))
+        local rankValue, score
+        for k = 1, values.n do
+            local v = values[k]
+            if type(v) == "number" then
+                if not rankValue then rankValue = v end
+                if not score or v > score then score = v end
+            end
+        end
+        if not score then return nil end
+        if i == 1 and rankValue ~= 1 then return nil end
+        if i > 1 and score > scores[i - 1] then return nil end
+        scores[i] = score
+    end
+    if #scores == 0 then return nil end
+    if board.rank and board.best and board.rank <= #scores and scores[board.rank] ~= board.best then return nil end
+    return scores
+end
+
+local function LoadEntries()
+    if Frozen() then return end
+    local groupType = CurrentGroupType()
+    local id = DEFAULT_ENDLESS_DUNGEON_ID
+    local classId = GetUnitClassId("player")
+    local readers
+    if groupType == ENDLESS_DUNGEON_GROUP_TYPE_DUO then
+        readers = {
+            overall = { function() return GetNumEndlessDungeonDuoLeaderboardEntries(id) end,
+                        function(i) return GetEndlessDungeonDuoLeaderboardEntryInfo(id, i) end },
+            weekly = { function() return GetNumEndlessDungeonOfTheWeekDuoLeaderboardEntries() end,
+                       function(i) return GetEndlessDungeonOfTheWeekDuoLeaderboardEntryInfo(i) end },
+        }
+    else
+        readers = {
+            overall = { function() return GetNumEndlessDungeonSoloLeaderboardEntries(id, classId) end,
+                        function(i) return GetEndlessDungeonSoloLeaderboardEntryInfo(id, classId, i) end },
+            weekly = { function() return GetNumEndlessDungeonOfTheWeekSoloLeaderboardEntries(classId) end,
+                       function(i) return GetEndlessDungeonOfTheWeekSoloLeaderboardEntryInfo(classId, i) end },
+        }
+    end
+    for name, board in pairs(boards) do
+        -- pcall: the argument lists above are inferred from the game's own leaderboard code, not documented
+        local ok, scores = pcall(ReadScores, readers[name][1], readers[name][2], board)
+        board.entries = ok and scores or nil
+    end
+end
+
+-- Where the run's current score would land on a board, using the lobby data.
+local function ProjectedRank(board, score)
+    local rank, best = board.rank, board.best
+    if not score or score <= 0 or (best and score <= best) then return rank end
+    local entries = board.entries
+    if not entries then return rank end
+    local better = 0
+    for _, s in ipairs(entries) do
+        if s > score then better = better + 1 else break end
+    end
+    if better >= #entries then return rank end          -- below every listed run: cannot tell
+    local projected = better + 1
+    if rank and projected > rank then projected = rank end
+    return projected
+end
+
+local function RunKind()
+    local groupType = rankGroupType or CurrentGroupType()
+    return groupType == ENDLESS_DUNGEON_GROUP_TYPE_DUO and "duo" or "solo"
+end
+
+-- Text for the title: both ranks, with (solo) or (duo)
+function IAVT.RankText()
+    local score
+    if RunIsActive() then score = GetEndlessDungeonScore() end      -- during a run the rank follows the score
+    local kind = RunKind()
+    return string.format("Ranking (%s) #%s\nWeekly Ranking (%s) #%s", kind,
+        ProjectedRank(boards.overall, score) or "--", kind,
+        ProjectedRank(boards.weekly, score) or "--")
+end
+
+local function RankWord(now, was)
+    if not now then return "--" end
+    if was and was ~= now then return string.format("#%d (was #%d)", now, was) end
+    return "#" .. now
+end
+
+local function Announce(label)
+    local finished = (label == "Run finished")
+    local text = string.format("%s (%s): Ranking %s, Weekly Ranking %s", label, RunKind(),
+        RankWord(boards.overall.rank, finished and initialRanks.overall or nil),
+        RankWord(boards.weekly.rank, finished and initialRanks.weekly or nil))
+    if text ~= lastAnnounced then
+        lastAnnounced = text
+        d("[IAVisionTracker] " .. text)
+    end
+end
+
+-- Asks the game for fresh leaderboard data, then reads it a moment later. Used when you enter the
+-- Archive (the lobby data), when you go solo <-> duo in the lobby, and after a run ends.
+function IAVT.QueryRanks(label)
+    ReadPlayerRanks()
+    -- pcall: the argument of this call is not documented (the game's own screen passes the dungeon id)
+    pcall(QueryEndlessDungeonLeaderboardData, DEFAULT_ENDLESS_DUNGEON_ID)
+    zo_callLater(function()
+        ReadPlayerRanks()
+        LoadEntries()
+        if RunIsActive() and not snapshotTaken then      -- the UI was reloaded in the middle of a run
+            snapshotTaken = true
+        end
+        IAVT.Refresh()
+        if label then Announce(label) end
+    end, 2500)
+end
+
+-- the run starts: keep the lobby data for the whole run
+function IAVT.OnRunStarted()
+    snapshotTaken = true
+    initialRanks = { overall = boards.overall.rank, weekly = boards.weekly.rank }
+    IAVT.Refresh()
+end
+
+-- the run is over (threads ran out): read the leaderboard again, and once more a bit later
+function IAVT.OnRunFinished()
+    snapshotTaken = false
+    zo_callLater(function() IAVT.QueryRanks("Run finished") end, 3000)
+    zo_callLater(function() IAVT.QueryRanks("Run finished") end, 20000)
+end
+
+-- called once a second: you went solo <-> duo in the lobby, so the other leaderboard applies
+function IAVT.CheckRankGroup()
+    if rankGroupType and IsInstanceEndlessDungeon() and not RunIsActive() and CurrentGroupType() ~= rankGroupType then
+        IAVT.QueryRanks()
+    end
+end
+
+-- the game says new leaderboard data arrived
+function IAVT.OnLeaderboardData()
+    ReadPlayerRanks()
+    LoadEntries()
+    IAVT.Refresh()
+end
+
+-- /iarank : shows what the addon reads from the leaderboards (to check the numbers)
+SLASH_COMMANDS["/iarank"] = function()
+    ReadPlayerRanks()
+    LoadEntries()
+    local score = RunIsActive() and GetEndlessDungeonScore() or nil
+    d(string.format("[IAVisionTracker] Leaderboard: %s run, score now %s, lobby data %s",
+        RunKind(), tostring(GetEndlessDungeonScore()), Frozen() and "kept for this run" or "live"))
+    for _, name in ipairs({ "overall", "weekly" }) do
+        local b = boards[name]
+        d(string.format("  %s: game rank %s, best score %s, listed runs read: %s, shown now: #%s", name,
+            tostring(b.rank or "none"), tostring(b.best or "none"), b.entries and #b.entries or "none",
+            tostring(ProjectedRank(b, score) or "--")))
+        if b.entries then
+            d(string.format("     top scores: %s, %s, %s", tostring(b.entries[1]), tostring(b.entries[2]), tostring(b.entries[3])))
+        end
+    end
 end
 
 local function BuildWindow()
@@ -581,7 +855,7 @@ local function BuildWindow()
     win:SetMouseEnabled(true)
     win:SetClampedToScreen(true)
     win:SetHidden(true)
-    win:SetWidth(130)
+    win:SetWidth(250)
     if sv.pos then
         win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, sv.pos.x, sv.pos.y)
     else
@@ -592,15 +866,13 @@ local function BuildWindow()
     win:SetHandler("OnMouseWheel", function(_, delta)
         if IsControlKeyDown() then IAVT.SetScale((SV().scale or 1) + delta * 0.05) end
     end)
-    win:SetHandler("OnMoveStop", function()
-        sv.pos = { x = win:GetLeft(), y = win:GetTop() }
-    end)
 
     if sv.pos then IAVT.PlaceWindow(sv.pos.x, sv.pos.y) end
 
     local bg = WINDOW_MANAGER:CreateControl(nil, win, CT_BACKDROP)
     bg:SetAnchorFill(win)
-    bg:SetCenterColor(0, 0, 0, 0.65)
+    bg:SetCenterColor(0, 0, 0, sv.alpha or 0.65)
+    win.bg = bg
     bg:SetEdgeColor(1, 1, 1, 0.3)
     bg:SetEdgeTexture("", 1, 1, 1)
 
@@ -621,109 +893,36 @@ local function BuildWindow()
         win.grips[side] = g
     end
 
-    -- duo partner controls (pools, positioned in Refresh)
-    win.pHeader = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-    win.pHeader:SetFont("ZoFontGameBold")
-    win.pHeader:SetMouseEnabled(false)
-    win.pHeader:SetHidden(true)
-    win.pEmpty = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-    win.pEmpty:SetFont("ZoFontGameSmall")
-    win.pEmpty:SetText("No visions yet")
-    win.pEmpty:SetMouseEnabled(false)
-    win.pEmpty:SetHidden(true)
-    win.pverses = {}
-    for i = 1, 2 do
-        local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
-        icon:SetDimensions(VICON, VICON)
-        icon:SetHidden(true)
-        local label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-        label:SetFont("ZoFontGameSmall")
-        label:SetDimensions(120, VICON)
-        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-        label:SetMouseEnabled(false)
-        label:SetAnchor(LEFT, icon, RIGHT, 6, 0)
-        label:SetHidden(true)
-        win.pverses[i] = { icon = icon, label = label }
-    end
-    win.picons = {}
-    for i = 1, MAX_PARTNER do
-        local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
-        icon:SetDimensions(PICON, PICON)
-        icon:SetHidden(true)
-        local count = WINDOW_MANAGER:CreateControl(nil, icon, CT_LABEL)
-        count:SetFont("ZoFontGameBold")
-        count:SetMouseEnabled(false)
-        count:SetAnchor(BOTTOMRIGHT, icon, BOTTOMRIGHT, 0, 0)
-        win.picons[i] = { icon = icon, count = count }
-    end
-
-    win.verseHeader = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-    win.verseHeader:SetFont("ZoFontGameBold")
-    win.verseHeader:SetMouseEnabled(false)
-    win.verses = {}
-    for i = 1, MAX_VERSES do
-        local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
-        icon:SetDimensions(VICON, VICON)
-        icon:SetHidden(true)
-        local label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-        label:SetFont("ZoFontGameSmall")
-        label:SetDimensions(120, VICON)
-        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-        label:SetMouseEnabled(false)
-        label:SetAnchor(LEFT, icon, RIGHT, 6, 0)
-        label:SetHidden(true)
-        win.verses[i] = { icon = icon, label = label }
-    end
-
     win.hover = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
     win.hover:SetFont("ZoFontGameSmall")
     win.hover:SetDimensions(120, 32)
     win.hover:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     win.hover:SetMouseEnabled(false)
-    win.hover:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 22, -4)
+    win.hover:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 22, -24)
 
-    win.empty = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-    win.empty:SetFont("ZoFontGame")
-    win.empty:SetText("No visions yet")
-    win.empty:SetHidden(true)
+    -- opacity slider along the bottom (drag the knob in cursor mode)
+    win.slider = {}
+    win.slider.label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+    win.slider.label:SetFont("ZoFontGameSmall")
+    win.slider.label:SetText("Opacity")
+    win.slider.label:SetMouseEnabled(false)
+    win.slider.label:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 24, -5)
+    win.slider.track = WINDOW_MANAGER:CreateControl(nil, win, CT_BACKDROP)
+    win.slider.track:SetDimensions(100, 4)
+    win.slider.track:SetCenterColor(1, 1, 1, 0.35)
+    win.slider.track:SetEdgeColor(1, 1, 1, 0.6)
+    win.slider.track:SetEdgeTexture("", 1, 1, 1)
+    win.slider.track:SetMouseEnabled(false)
+    win.slider.track:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 80, -11)
+    win.slider.knob = WINDOW_MANAGER:CreateControl(nil, win, CT_BACKDROP)
+    win.slider.knob:SetDimensions(10, 16)
+    win.slider.knob:SetCenterColor(1, 1, 1, 0.9)
+    win.slider.knob:SetEdgeColor(0, 0, 0, 0.8)
+    win.slider.knob:SetEdgeTexture("", 1, 1, 1)
+    win.slider.knob:SetMouseEnabled(false)
 
-    win.cats = {}
-    for _, c in ipairs(CATEGORIES) do
-        local list = groups[c.key]
-        if #list > 0 then
-            table.sort(list, function(a, b) return a.name < b.name end)
-            local header = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-            header:SetFont("ZoFontGameSmall")
-            local entry = { key = c.key, title = c.title, header = header, cells = {} }
-            for _, v in ipairs(list) do
-                local icon = WINDOW_MANAGER:CreateControl(nil, win, CT_TEXTURE)
-                icon:SetDimensions(ICON, ICON)
-                icon:SetTexture(v.icon)
-
-                -- optional always-visible name beside the icon (/ianames)
-                local label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
-                label:SetFont("ZoFontGameSmall")
-                label:SetDimensions(150, ICON)
-                label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-                label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-                label:SetMouseEnabled(false)
-                label:SetText(v.name)
-                label:SetAnchor(LEFT, icon, RIGHT, 6, 0)
-                label:SetHidden(true)
-
-                local count = WINDOW_MANAGER:CreateControl(nil, icon, CT_LABEL)
-                count:SetMouseEnabled(false)
-                count:SetFont("ZoFontGameBold")
-                count:SetAnchor(BOTTOMRIGHT, icon, BOTTOMRIGHT, 0, 0)
-
-                entry.cells[#entry.cells + 1] = { id = v.id, icon = icon, count = count, label = label,
-                                                 name = v.name, catTitle = c.title }
-            end
-            win.cats[#win.cats + 1] = entry
-        end
-    end
+    -- panel 1 is you, panel 2 is your duo partner (only shown when you have one)
+    win.panels = { BuildPanel(groups), BuildPanel(groups) }
 end
 
 ---------------------------------------------------------------- hover (cursor mode)
@@ -753,25 +952,14 @@ local function PollHover()
     local found
     if SCENE_MANAGER:IsShowing("hudui") then
         local mx, my = GetUIMousePosition()
-        for _, c in ipairs(win.cats) do
-            for _, cell in ipairs(c.cells) do
-                local ic = cell.icon
-                if not ic:IsHidden() then
-                    if mx >= ic:GetLeft() and mx <= ic:GetRight() and my >= ic:GetTop() and my <= ic:GetBottom() then
-                        found = cell
-                        break
-                    end
-                end
-            end
-            if found then break end
-        end
-        if not found then
-            for _, pc in ipairs(win.picons) do
-                local ic = pc.icon
-                if not ic:IsHidden() and pc.name then
-                    if mx >= ic:GetLeft() and mx <= ic:GetRight() and my >= ic:GetTop() and my <= ic:GetBottom() then
-                        found = pc
-                        break
+        for _, panel in ipairs(win.panels) do
+            for _, c in ipairs(panel.cats) do
+                for _, cell in ipairs(c.cells) do
+                    local ic = cell.icon
+                    if not ic:IsHidden() then
+                        if mx >= ic:GetLeft() and mx <= ic:GetRight() and my >= ic:GetTop() and my <= ic:GetBottom() then
+                            found = cell
+                        end
                     end
                 end
             end
@@ -786,7 +974,31 @@ end
 -- Everything is done by checking the cursor against the window, like the hover code.
 --   * drag anywhere on the window  -> move it
 --   * drag a bottom corner square  -> resize (scale); the opposite top corner stays put
-local rs, mv, prevDown   -- active resize / move state, and last tick's mouse button state
+local rs, mv, sl, prevDown   -- active resize / move / opacity-slider drag, and last tick's mouse button state
+
+-- The slider's on-screen box. The track is measured as width x window scale, so the knob reaches
+-- both ends at any window size.
+-- The slider's box on screen. Everything is worked out from the window's own screen size and the sizes
+-- stored when the window was laid out, so it is right at any window scale.
+local function SliderBounds()
+    local left, top = win:GetLeft(), win:GetTop()
+    local perUnit = (win:GetRight() - left) / math.max(win.localW or 1, 1)      -- screen pixels per window unit
+    local x = left + SLIDER_X * perUnit
+    local y = top + ((win.localH or 0) - SLIDER_BOTTOM - SLIDER_H) * perUnit
+    return x, y, x + (win.slider.w or 100) * perUnit, y + SLIDER_H * perUnit
+end
+
+local function OverSlider(mx, my)
+    local left, top, right, bottom = SliderBounds()
+    return mx >= left - 8 and mx <= right + 8 and my >= top - 10 and my <= bottom + 10
+end
+
+local function SetOpacityFromMouse(mx)
+    local left, _, right = SliderBounds()
+    local frac = (mx - left) / math.max(right - left, 1)
+    if frac > 0.97 then frac = 1 elseif frac < 0.03 then frac = 0 end     -- easy to reach both ends
+    IAVT.SetOpacity(OPACITY_MIN + frac * (OPACITY_MAX - OPACITY_MIN))
+end
 
 local function LeftDown()
     return leftDown
@@ -829,20 +1041,23 @@ local function EndDrag()
 end
 
 local function PollResize()
-    if not win or win:IsHidden() then rs, mv, prevDown = nil, nil, false return end
+    if not win or win:IsHidden() then rs, mv, sl, prevDown = nil, nil, nil, false return end
     local down = LeftDown()
     local mx, my = GetUIMousePosition()
     local pressed = down and not prevDown     -- the moment the button goes down
     prevDown = down
 
-    if not rs and not mv then
+    if not rs and not mv and not sl then
         if pressed then
             if SCENE_MANAGER:IsShowing("hudui") then
                 local onGrip
                 for side, g in pairs(win.grips) do
                     if Inside(g, mx, my, 2) then onGrip = side break end
                 end
-                if onGrip then
+                if OverSlider(mx, my) then
+                    sl = true
+                    SetOpacityFromMouse(mx)
+                elseif onGrip then
                     IAVT.StartResize(onGrip)
                 elseif Inside(win, mx, my) then
                     StartMove(mx, my)
@@ -852,7 +1067,12 @@ local function PollResize()
         return
     end
 
-    if not down then EndDrag() return end
+    if not down then
+        if sl then sl = nil else EndDrag() end
+        return
+    end
+
+    if sl then SetOpacityFromMouse(mx) return end
 
     if mv then
         -- follow the cursor; correct for any scale-related offset error as we go
@@ -965,28 +1185,6 @@ SLASH_COMMANDS["/iaauto"] = function(arg)
     d("[IAVisionTracker] Auto show during runs: " .. ((sv.auto ~= false) and "ON" or "OFF"))
 end
 
--- /ialayout columns | single : three narrow columns side by side, or one long vertical list
-SLASH_COMMANDS["/ialayout"] = function(arg)
-    local sv = SV()
-    if arg == "columns" or arg == "single" then
-        sv.layout = arg
-    else
-        sv.layout = (sv.layout == "single") and "columns" or "single"
-    end
-    d("[IAVisionTracker] Layout: " .. sv.layout)
-    IAVT.Refresh()
-end
-
--- /ianames on|off : always show each vision's name beside its icon (uses the single-list layout)
-SLASH_COMMANDS["/ianames"] = function(arg)
-    local sv = SV()
-    if arg == "on" then sv.names = true
-    elseif arg == "off" then sv.names = false
-    else sv.names = not sv.names end
-    d("[IAVisionTracker] Names beside icons: " .. (sv.names and "ON" or "OFF"))
-    IAVT.Refresh()
-end
-
 -- /iascale 0.5-2.0 : resize the whole window (you can also drag a bottom corner in cursor mode)
 SLASH_COMMANDS["/iascale"] = function(arg)
     local v = tonumber(arg)
@@ -1052,6 +1250,12 @@ local function HookBuffCallback()
     end)
 end
 
+-- Your partner's name and visions are only kept while the run lasts, then forgotten (privacy).
+local function ClearPartner()
+    partner = {}
+    SV().partner = partner
+end
+
 EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, name)
     if name ~= ADDON then return end
     EVENT_MANAGER:UnregisterForEvent(ADDON, EVENT_ADD_ON_LOADED)
@@ -1068,13 +1272,20 @@ EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, name)
     local function Later() zo_callLater(IAVT.UpdateVisibility, 500) end
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_STARTED, function()
         trackedVerses = {}
+        IAVT.OnRunStarted()
         Later()
         IAVT.QueueBroadcast()
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_INITIALIZED, Later)
-    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_COMPLETED, Later)
+    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_COMPLETED, function()
+        ClearPartner()
+        Later()
+        IAVT.OnRunFinished()
+    end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_COUNTER_VALUE_CHANGED, IAVT.Refresh)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_SCORE_UPDATED, IAVT.Refresh)
+    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_LEADERBOARD_PLAYER_DATA_CHANGED, IAVT.OnLeaderboardData)
+    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ENDLESS_DUNGEON_LEADERBOARD_DATA_RECEIVED, IAVT.OnLeaderboardData)
     EVENT_MANAGER:RegisterForUpdate(ADDON .. "Hover", 50, PollHover)
     EVENT_MANAGER:RegisterForUpdate(ADDON .. "Resize", 30, PollResize)
     EVENT_MANAGER:RegisterForUpdate(ADDON .. "Timer", 1000, IAVT.UpdateTimer)
@@ -1084,8 +1295,13 @@ EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, name)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_PLAYER_ACTIVATED, function()
         if not announced then
             announced = true
-            d("[IAVisionTracker] v0.23 loaded. Commands: /iavt  /iamode  /ialayout  /ianames  /iascale  /iaauto  /iaduo  /iascan  /iastatus  /iaclear")
+            d("[IAVisionTracker] v0.31 loaded. Commands: /iarank  /iavt  /iamode  /iascale  /iaauto  /iaduo  /iascan  /iastatus  /iaclear")
             if next(SV().catalog) == nil then IAVT.StartScan() end
+        end
+        if IsInstanceEndlessDungeon() then
+            IAVT.QueryRanks("In the Archive")                            -- lobby: current leaderboard ranks
+        else
+            ClearPartner()                                               -- not in the Archive any more
         end
         zo_callLater(IAVT.UpdateVisibility, 500)
         IAVT.QueueBroadcast()

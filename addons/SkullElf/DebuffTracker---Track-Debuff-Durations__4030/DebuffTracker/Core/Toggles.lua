@@ -1,4 +1,4 @@
--- Toggled abilities (tutsuraki, 5.13.7): is Power Overload / a toggle skill switched on? The game says so per
+-- Toggled abilities: is Power Overload / a toggle skill switched on? The game says so per
 -- action bar slot -- IsSlotToggled(slot, hotbarCategory), the same call its own action bar uses to light up
 -- a toggled button (esoui actionbutton.lua), refreshed on EVENT_HOTBAR_SLOT_STATE_UPDATED (actionbar.lua).
 -- Werewolf form isn't a toggle on a slot (the bar changes): IsWerewolf() / EVENT_WEREWOLF_STATE_CHANGED.
@@ -11,16 +11,15 @@ local Tg = DT.Toggles
 local U = DT.Util
 
 local NS = "DebuffTracker5_Toggles"
-local BARS = { HOTBAR_CATEGORY_PRIMARY or 0, HOTBAR_CATEGORY_BACKUP or 1 }
+local BARS = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
 local FIRST_SLOT, LAST_SLOT = 3, 8          -- skills 3-7, ultimate 8 (as Load.Slotted)
 
 local function SlotAbility(slot, cat)
-    local id = type(GetSlotBoundId) == "function" and GetSlotBoundId(slot, cat) or 0
+    local id = GetSlotBoundId(slot, cat) or 0
     if not id or id <= 0 then return nil end
-    local name = type(GetSlotName) == "function" and GetSlotName(slot, cat) or ""
+    local name = GetSlotName(slot, cat) or ""
     -- a scribed skill's slot holds a crafted ability ID: the real one comes from the game (as Load.Slotted)
-    if ACTION_TYPE_CRAFTED_ABILITY and type(GetSlotType) == "function" and GetSlotType(slot, cat) == ACTION_TYPE_CRAFTED_ABILITY
-        and type(GetAbilityIdForCraftedAbilityId) == "function" then
+    if GetSlotType(slot, cat) == ACTION_TYPE_CRAFTED_ABILITY then
         id = GetAbilityIdForCraftedAbilityId(id) or id
     end
     if name == "" then name = GetAbilityName(id) end
@@ -60,7 +59,7 @@ end
 -- State of one listed ability: on (bool), slotted (bool), icon of the slotted skill, its name
 function Tg.State(g)
     if IsWerewolfEntry(g) then
-        local on = type(IsWerewolf) == "function" and IsWerewolf() == true
+        local on = IsWerewolf() == true
         return on, true, nil, nil
     end
     local slottedAny, icon, name = false, nil, nil
@@ -69,9 +68,9 @@ function Tg.State(g)
             local id, lname, raw = SlotAbility(slot, cat)
             if id and Matches(g, id, lname) then
                 slottedAny = true
-                icon = icon or (type(GetSlotTexture) == "function" and GetSlotTexture(slot, cat)) or GetAbilityIcon(id)
+                icon = icon or (GetSlotTexture(slot, cat)) or GetAbilityIcon(id)
                 name = name or U.CleanName(raw or "")
-                if type(IsSlotToggled) == "function" and IsSlotToggled(slot, cat) == true then
+                if IsSlotToggled(slot, cat) == true then
                     return true, true, icon, name
                 end
             end
@@ -98,12 +97,12 @@ local function Check()
             changed = true
         end
     end
-    if changed and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+    if changed then DT.Engine.RequestUpdate() end
 end
 Tg.Check = Check
 
-local EVENTS = { "EVENT_HOTBAR_SLOT_STATE_UPDATED", "EVENT_HOTBAR_SLOT_UPDATED", "EVENT_ACTION_SLOT_UPDATED",
-    "EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED", "EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED", "EVENT_WEREWOLF_STATE_CHANGED" }
+local EVENTS = { EVENT_HOTBAR_SLOT_STATE_UPDATED, EVENT_HOTBAR_SLOT_UPDATED, EVENT_ACTION_SLOT_UPDATED,
+    EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, EVENT_WEREWOLF_STATE_CHANGED }
 
 -- groups: compiled ability groups of every enabled toggle tracker
 function Tg.SetWatched(groups)
@@ -112,12 +111,9 @@ function Tg.SetWatched(groups)
     local want = #watched > 0
     if want == registered then if want then Check() end return end
     registered = want
-    for i, name in ipairs(EVENTS) do
-        local ev = _G[name]
-        if ev then
-            if want then EVENT_MANAGER:RegisterForEvent(NS .. i, ev, Check)
-            else EVENT_MANAGER:UnregisterForEvent(NS .. i, ev) end
-        end
+    for i, ev in ipairs(EVENTS) do
+        if want then EVENT_MANAGER:RegisterForEvent(NS .. i, ev, Check)
+        else EVENT_MANAGER:UnregisterForEvent(NS .. i, ev) end
     end
     if want then Check() end
 end

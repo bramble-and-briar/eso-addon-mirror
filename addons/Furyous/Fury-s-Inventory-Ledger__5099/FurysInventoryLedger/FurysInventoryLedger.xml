@@ -24,18 +24,18 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-10" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
-                    <OnMouseEnter>InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4); SetTooltipText(InformationTooltip, "Settings (also /ledger settings)")</OnMouseEnter>
-                    <OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /ledger settings)")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Label name="$(parent)FromLabel" font="ZoFontGame" color="B4B0D8" text="List">
+                <Label name="$(parent)FromLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" text="List">
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="58" />
                 </Label>
                 <Control name="$(parent)From" inherits="ZO_ComboBox">
                     <Dimensions x="300" y="30" />
                     <Anchor point="TOPLEFT" offsetX="60" offsetY="54" />
                 </Control>
-                <Label name="$(parent)TypeLabel" font="ZoFontGame" color="B4B0D8" text="Type">
+                <Label name="$(parent)TypeLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" text="Type">
                     <Anchor point="TOPLEFT" offsetX="390" offsetY="58" />
                 </Label>
                 <Control name="$(parent)Type" inherits="ZO_ComboBox">
@@ -43,7 +43,7 @@
                     <Anchor point="TOPLEFT" offsetX="436" offsetY="54" />
                 </Control>
 
-                <Label name="$(parent)Info" font="ZoFontGame" color="B4B0D8" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Info" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
                     <Dimensions x="860" y="24" />
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="92" />
                 </Label>
@@ -52,7 +52,7 @@
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="122" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-60" />
                     <Controls>
-                        <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditMultiLineForBackdrop" maxInputCharacters="32000" font="ZoFontChat" />
+                        <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditMultiLineForBackdrop" maxInputCharacters="32000" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" />
                     </Controls>
                 </Backdrop>
 
@@ -60,11 +60,11 @@
                     <Dimensions x="120" y="30" />
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.PrevPage()</OnClicked>
-                    <OnMouseEnter>InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4); SetTooltipText(InformationTooltip, "Previous page of the list.")</OnMouseEnter>
-                    <OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Previous page of the list.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Label name="$(parent)PageLabel" font="ZoFontGameBold" color="A08CFF">
+                <Label name="$(parent)PageLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thick" color="A08CFF">
                     <Anchor point="LEFT" relativeTo="$(parent)Prev" relativePoint="RIGHT" offsetX="16" />
                 </Label>
 
@@ -72,23 +72,23 @@
                     <Dimensions x="120" y="30" />
                     <Anchor point="LEFT" relativeTo="$(parent)PageLabel" relativePoint="RIGHT" offsetX="16" />
                     <OnClicked>FurysInventoryLedger.NextPage()</OnClicked>
-                    <OnMouseEnter>InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4); SetTooltipText(InformationTooltip, "Next page of the list. Paste each page under the last one in Excel.")</OnMouseEnter>
-                    <OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Next page of the list. Paste each page under the last one in Excel.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
                 <Button name="$(parent)SelectAll" inherits="ZO_DefaultButton" text="Select All">
                     <Dimensions x="160" y="30" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.SelectAll()</OnClicked>
-                    <OnMouseEnter>InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4); SetTooltipText(InformationTooltip, "Selects all the text on this page. Then press Ctrl+C to copy it.")</OnMouseEnter>
-                    <OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Selects all the text on this page. Then press Ctrl+C to copy it. With the Tab separator it is copied with tabs, without the | marks you see.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)Summary" inherits="ZO_DefaultButton" text="Summary">
                     <Dimensions x="140" y="30" />
                     <Anchor point="RIGHT" relativeTo="$(parent)SelectAll" relativePoint="LEFT" offsetX="-12" />
                     <OnClicked>FurysInventoryLedger.OpenSummary()</OnClicked>
-                    <OnMouseEnter>InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4); SetTooltipText(InformationTooltip, "Back to the summary page (also /ledger).")</OnMouseEnter>
-                    <OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Back to the summary page (also /ledger).")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
             </Controls>

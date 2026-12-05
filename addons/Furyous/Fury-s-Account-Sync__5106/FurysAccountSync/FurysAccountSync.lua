@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "1.0.2",
+    version     = "1.0.12",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -51,7 +51,7 @@ local function Defaults()
         snapshot     = nil,     -- the main's setup, see AS.TakeSnapshot
         accounts     = {},      -- ["@Account"] = { mode = "off" | "ask" | "auto", applied = time, seen = time,
                                 --                  chars = { [characterId] = snapshot time copied }, last = {...},
-                                --                  addonsAt = snapshot time addon settings were copied for }
+                                --                  addonsAt = snapshot time (its "seen" time since 1.0.4) addon settings were copied for }
         undo         = {},      -- ["@Account"] = the addon settings the account had before copying, see AddonCopy.lua
         builds       = {},      -- ["Build name"] = build, see Builds.lua
         extra        = {},      -- ["SavedVariableName"] = true: addons the player added to the copy list
@@ -151,7 +151,7 @@ end
 
 function AS.When(ts)
     if not ts or ts == 0 then return "never" end
-    return os.date("%Y-%m-%d %H:%M", ts)
+    return AS.Theme.DateTime(ts)   -- 1.0.5: "Dec 2 3:05 PM", 12 or 24 hour as picked in Fury's Command Center
 end
 
 -- Some action-bar and quickslot calls are protected in some game versions and not in others.
@@ -303,6 +303,34 @@ local function ReadChat()
 end
 
 ------------------------------------------------------------------------------
+-- 1.0.4: two times on a snapshot
+------------------------------------------------------------------------------
+-- snap.time  when the game settings, keybinds and chat look in it last changed. A character has
+--            the latest snapshot when it copied at or after this time.
+-- snap.seen  when the main last took a snapshot at all, changed or not. Addon settings are not in
+--            the snapshot (they are read from the main's own saved settings), so the other
+--            accounts look at them again after every play session of the main.
+-- Before 1.0.4 an automatic snapshot got a new time at every loading screen even when nothing had
+-- changed, so every other account always looked behind.
+local function AddonStamp(snap)
+    return snap.seen or snap.time
+end
+
+local function SameData(a, b)
+    if type(a) ~= type(b) then return false end
+    -- numbers come back from the saved file with fewer digits (a chat color of 0.78431374 is saved as 0.7843137383)
+    if type(a) == "number" then return math.abs(a - b) < 0.0001 end
+    if type(a) ~= "table" then return a == b end
+    for key, value in pairs(a) do
+        if not SameData(value, b[key]) then return false end
+    end
+    for key in pairs(b) do
+        if a[key] == nil then return false end
+    end
+    return true
+end
+
+------------------------------------------------------------------------------
 -- Choosing the main account
 ------------------------------------------------------------------------------
 local AskReload   -- the confirm pop-up, defined further down
@@ -375,6 +403,15 @@ function AS.TakeSnapshot(quiet, auto)
             end
         end)
         snap.settings[p.key] = list
+    end
+    snap.seen = snap.time
+    -- 1.0.4: an automatic snapshot that holds exactly what the last one held keeps that one's time.
+    local old = SV.snapshot
+    if auto and old and old.by == snap.by and old.charId == snap.charId
+       and SameData(old.settings, snap.settings) and SameData(old.actions, snap.actions)
+       and SameData(old.binds, snap.binds) and SameData(old.chat, snap.chat) then
+        old.seen = snap.time
+        return true
     end
     SV.snapshot = snap
     if not quiet then
@@ -656,7 +693,7 @@ local function FinishApply(snap, plan, finished, secondTry, auto)
         addons = AS.CopyAddons(plan.addons, undo)
         layout = AS.CopyLayout(plan.layout, undo)
         AS.KeepUndo(undo)
-        if SV.what.addons then rec.addonsAt = snap.time end
+        if SV.what.addons then rec.addonsAt = AddonStamp(snap) end
     end
     rec.last = { time = GetTimeStamp(), char = GetUnitName("player"), settings = #plan.settings, keybinds = keys,
                  chat = plan.chat, addons = addons, layout = layout, left = left, finished = finished }
@@ -730,7 +767,7 @@ function AS.Apply(auto)
         return false
     end
     local rec = AS.AccountRecord()
-    local addonsDone = (rec.addonsAt or 0) >= snap.time
+    local addonsDone = (rec.addonsAt or 0) >= AddonStamp(snap)
     local plan = AS.Plan(false, auto and addonsDone)
     local keys = KeyCount(plan)
     if keys > 0 and IsUnitInCombat("player") then
@@ -740,7 +777,7 @@ function AS.Apply(auto)
     if AS.PlanCount(plan) == 0 then
         rec.chars[GetCurrentCharacterId()] = snap.time
         rec.applied = snap.time
-        if SV.what.addons then rec.addonsAt = snap.time end
+        if SV.what.addons then rec.addonsAt = AddonStamp(snap) end
         AS.Msg("This character already matches " .. snap.by .. ". Nothing to copy.")
         AS.RefreshWindow()
         return true
@@ -1231,7 +1268,7 @@ local function OnFirstActivation()
     if rec.mode == "off" then return end
     -- Game settings are per character; addon settings are per account.
     local charDone = AS.CopiedHere() >= snap.time
-    local addonsDone = not SV.what.addons or (rec.addonsAt or 0) >= snap.time
+    local addonsDone = not SV.what.addons or (rec.addonsAt or 0) >= AddonStamp(snap)
     if charDone and addonsDone then return end
     if AS.OtherSyncActive() then
         AS.Msg(OTHER_SYNC_TEXT)
@@ -1241,7 +1278,7 @@ local function OnFirstActivation()
     if AS.PlanCount(plan) == 0 then
         rec.chars[GetCurrentCharacterId()] = snap.time
         rec.applied = snap.time
-        if SV.what.addons then rec.addonsAt = snap.time end
+        if SV.what.addons then rec.addonsAt = AddonStamp(snap) end
     elseif rec.mode == "auto" then
         AS.Apply(true)
     elseif rec.mode == "ask" then

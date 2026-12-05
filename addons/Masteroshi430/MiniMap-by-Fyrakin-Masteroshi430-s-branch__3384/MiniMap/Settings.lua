@@ -1956,7 +1956,7 @@ FyrMM.Panel = {
 	name = "MiniMap by Fyrakin",
 	displayName = GetString(SI_MM_STRING_SETTINGS),
 	author = "|c3CB371@Masteroshi430|r, |c006600Fyrakin|r, Zerorez, deathangel1479",
-	version = "2026.12.03",
+	version = "2026.12.04",
 	website = "https://www.esoui.com/downloads/info3384-MiniMapbyFyrakinMasteroshi430sbranch.html",
 	slashCommand = "/fyrmmset",
 	registerForRefresh = true,
@@ -2029,7 +2029,12 @@ FyrMM.Panel = {
 								getFunc = function() return FyrMM.SV.LockResizing end,
 								setFunc = function(value) FyrMM.SetLockResizing(value) end,
 								width = "half",	default = false, },
-                }, },
+            [4] = {
+                    type = "description",
+                    title = "Minimap Screen Positioning", 
+                    text = "Use editHUD in the game options for screen positioning",
+                    width = "half", 
+                },},},
 								
 	[10] = { type = "submenu", name = GetString(SI_MM_SETTING_MODEOPTIONS),
 			controls = {
@@ -2673,10 +2678,14 @@ function FyrMM_CommandHandler(text)
 		FyrMM.ResetToDefaults()
 		FyrMM.RefreshPanel()
 		FyrMM.Reload()
-	elseif text == "hide" or text == "hid" then
+  elseif text == "hide" or text == "hid" then
+		FyrMM.manuallyHidden = true
 		FyrMM.Visible = false
+		FyrMM.HideCheck()
 	elseif text == "show" or text == "unhide" or text == "sho" or text == "unh" then
+		FyrMM.manuallyHidden = false
 		FyrMM.Visible = true
+		FyrMM.HideCheck()
 	elseif text == "version" or text == "info" or text == "ver" or text == "inf" then
 		d("|ceeeeeeMiniMap by Fyrakin continued by |c3CB371@Masteroshi430|r |ceeeeee v"..FyrMM.Panel.version.."|r")
 	elseif text == "loc" or text == "location" then

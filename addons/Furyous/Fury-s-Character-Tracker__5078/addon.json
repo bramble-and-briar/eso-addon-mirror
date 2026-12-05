@@ -22,18 +22,18 @@
     "FurysCharacterTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5078/",
-  "fingerprint": "194eab3fd057a1046792cb529f723af573077b48ca8989bc7d58b7c085cd7dff",
+  "fingerprint": "84563128c35c16ccf971765fa892b34e3c4b6ce9cf2e0632149c3d04db77c1f1",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18940.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18939.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18938.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18937.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18936.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18935.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18934.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18933.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18932.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18931.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19064.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19063.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19065.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19066.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19067.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19068.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19069.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19070.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19071.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19072.png"
   ],
   "platform": "pc",
   "published": true,
@@ -41,11 +41,11 @@
   "source_id": "5078",
   "source_url": "https://www.esoui.com/downloads/info5078-FurysCharacterTracker.html",
   "stats": {
-    "downloads": 194,
+    "downloads": 253,
     "favorites": 4,
-    "monthly_downloads": 192
+    "monthly_downloads": 236
   },
   "title": "Fury's Character Tracker",
-  "updated_at": 1796182884000,
-  "version": "1.9.6"
+  "updated_at": 1796420990000,
+  "version": "1.9.22"
 }

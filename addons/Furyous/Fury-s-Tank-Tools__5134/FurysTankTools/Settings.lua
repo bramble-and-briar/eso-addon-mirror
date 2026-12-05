@@ -62,7 +62,8 @@ local function Box(name, tip, groups)
             controls[#controls + 1] = control
         end
     end
-    return { type = "submenu", name = name, controls = controls,
+    -- 1.0.18: the boxes are sorted A to Z by the shared file; Characters stays first.
+    return { type = "submenu", name = name, controls = controls, fixed = (name == "Characters"),
              tooltip = "Click to show or hide the " .. name .. " settings. " .. tip }
 end
 
@@ -118,7 +119,7 @@ function TT.InitSettings()
     -- Meter: each part's switch, then the lines of that part right under it.
     local function MeterLines(part)
         return LineSwitches(TT.METER_LINES, "meterHide", TT.RefreshMeter,
-            function(line) return TT.SV()[line.part] end,
+            function(line) return TT.SV().meterOn and TT.SV()[line.part] end,
             function(line) return "Shows the " .. line.label .. " line on the meter. Greyed out while its part above is off." end,
             function(line) return line.part == part end)
     end
@@ -131,25 +132,31 @@ function TT.InitSettings()
 
     local meterShows = { heading = "What it shows",
         tip = "The parts of the meter. Each part has its lines right under it, so you can turn single lines off." }
-    Add(meterShows, { Switch("meterResist", "Resistances",
-        "Physical and spell resistance. The cap is 33,100 (50% less damage): white under the cap, green at it, yellow over it, red far over it (wasted stats). Starts turned off.", TT.RefreshMeter) })
+    -- 1.0.29 (Albert): one switch for the whole meter; the parts keep their choices while it is off.
+    Add(meterShows, { Switch("meterOn", "Show the Tank meter",
+        "Turns the whole meter on or off. The parts below keep their choices while it is off, so you can put it away and bring it back as it was. Starts turned off.",
+        function() TT.RefreshMissed(); TT.RefreshMeter() end) })
+    local function MeterOff() return not TT.SV().meterOn end
+    local function Off(control) control.disabled = MeterOff return control end
+    Add(meterShows, { Off(Switch("meterResist", "Resistances",
+        "Physical and spell resistance. The cap is 33,100 (50% less damage): white under the cap, green at it, yellow over it, red far over it (wasted stats). Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterResist"))
-    Add(meterShows, { Switch("meterExtra", "Health and crit resistance",
-        "Your maximum health and your critical resistance. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, { Off(Switch("meterExtra", "Health and crit resistance",
+        "Your maximum health and your critical resistance. Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterExtra"))
-    Add(meterShows, { Switch("meterBlock", "Block",
-        "Block mitigation (how much of a hit your block stops; green at the 90% cap, red past it) and block cost. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, { Off(Switch("meterBlock", "Block",
+        "Block mitigation (how much of a hit your block stops; green at the 90% cap, red past it) and block cost. Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterBlock"))
-    Add(meterShows, { Switch("meterMitigation", "Mitigation",
-        "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, { Off(Switch("meterMitigation", "Mitigation",
+        "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterMitigation"))
-    Add(meterShows, { Switch("meterMissed", "Missed blocks",
-        "Counts the big hits you took without blocking in this fight, with the damage of the last one; red for 2 seconds after each miss. What counts as big is set in Tank Tools settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMeter() end) })
-    Add(meterShows, { Switch("meterRegen", "Regen",
-        "Stamina and magicka regen in combat. A line turns red and says Stopped when that regen is 0, for example the resource you block with. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, { Off(Switch("meterMissed", "Missed blocks",
+        "Counts the big hits you took without blocking in this fight, with the damage of the last one; red for 2 seconds after each miss. What counts as big is set in Tank Tools settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMeter() end)) })
+    Add(meterShows, { Off(Switch("meterRegen", "Regen",
+        "Stamina and magicka regen in combat. A line turns red and says Stopped when that regen is 0, for example the resource you block with. Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterRegen"))
-    Add(meterShows, { Switch("meterWatchBar", "      Also watch the bar",
-        "Regen also counts as stopped when that bar is not full and has not gone up for about two seconds, for example while sprinting, sneaking or rolling. Starts turned off.", TT.RefreshMeter) })
+    Add(meterShows, { Off(Switch("meterWatchBar", "      Also watch the bar",
+        "Regen also counts as stopped when that bar is not full and has not gone up for about two seconds, for example while sprinting, sneaking or rolling. Starts turned off.", TT.RefreshMeter)) })
 
     local miniShows = { heading = "What it shows",
         tip = "The Battle Box itself and the lines it shows." }
@@ -222,7 +229,7 @@ function TT.InitSettings()
 
         Box("Tank meter", "A small box with your resistances, block, mitigation and regen.", {
             { { type = "description",
-                text = "A small box with the numbers a tank cares about. It shows as soon as one part is on." } },
+                text = "A small box with the numbers a tank cares about. Turn it on with Show the Tank meter, then pick its parts." } },
             meterShows,
             { heading = "When it shows", tip = "Where and when the meter shows. Keeping it up after a fight is in Tank Tools settings > After a fight.",
               Switch("meterInventory", "Show it in the inventory too",
@@ -313,7 +320,13 @@ function TT.InitSettings()
                 "Fights are tracked for the page and the Battle Box only while the role you picked in the group finder is Tank. Fights you play as damage or healer are left out, so your last tank fight stays. Starts turned off.",
                 nil, false),
               Switch("fightOffPvP", "No fight tracking in PvP",
-                "Turns all fight tracking (the tank page, the Battle Box, saved fights) off in Cyrodil, Imperial City and battlegrounds. Starts turned off.", nil, false) },
+                "Turns all fight tracking (the tank page, the Battle Box, saved fights) off in Cyrodil, Imperial City and battlegrounds. Starts turned off.", nil, false),
+              { type = "dropdown", name = "Show players as",
+                tooltip = "How the tank page names the people in your group under Who healed you and in the Who column of Major and Minor on your group. Character: the name of the character they play. Account: their @account name. For fights saved before Tank Tools 1.0.21, names are looked up in your group, guilds and friends list. Pets, companions and anyone not found keep their own name. Starts on Account.",
+                choices = { "Character", "Account" },
+                choicesValues = { "character", "account" },
+                getFunc = function() return TT.SV().namesAs end,
+                setFunc = function(value) TT.SV().namesAs = value end, default = "account" } },
             { heading = "Saved fights", tip = "Fights kept for you to look at later on the tank page.",
               { type = "description",
                 text = "Saving a fight is by hand: the Save button under Your last fight on the tank page. These keep some fights for you on their own:" },
@@ -336,8 +349,10 @@ function TT.InitSettings()
                 func = function() TT.DeleteAllFights() end, width = "half" } },
         }),
     }
+    options = TT.Theme.Boxes(options)   -- 1.0.18: sorts the boxes A to Z
     TT.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysTankTools_Settings", options)
+    TT.Theme.StylePanel(panel)   -- 1.0.18: glyph and Prose Antique title
 end
 
 function TT.OpenSettings()

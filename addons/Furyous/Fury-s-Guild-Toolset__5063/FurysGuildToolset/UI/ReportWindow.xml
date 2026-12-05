@@ -15,7 +15,7 @@
                 <Texture name="$(parent)Highlight" color="211D46" layer="BACKGROUND" level="5" hidden="true">
                     <AnchorFill />
                 </Texture>
-                <Label name="$(parent)Text" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                <Label name="$(parent)Text" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
                     <Dimensions x="720" y="32" />
                     <Anchor point="LEFT" offsetX="6" />
                 </Label>
@@ -61,14 +61,18 @@
                 <Texture name="$(parent)Highlight" color="211D46" layer="BACKGROUND" level="5" hidden="true">
                     <AnchorFill />
                 </Texture>
-                <Label name="$(parent)Col1" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col2" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col3" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col4" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col5" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col6" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col7" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col8" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col1" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col2" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col3" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col4" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col5" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col6" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col7" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col8" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col9" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col10" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col11" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col12" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
                 <Button name="$(parent)Action4" inherits="ZO_DefaultButton" hidden="true">
                     <Dimensions x="84" y="26" />
                     <Anchor point="RIGHT" offsetX="-4" />
@@ -97,10 +101,10 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="ZoFontWinH2" text="Fury's Guild Toolset">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" text="Fury's Guild Toolset">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
-                <Label name="$(parent)Version" font="ZoFontGameSmall" color="8A86B0">
+                <Label name="$(parent)Version" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="8A86B0">
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMRIGHT" offsetX="8" offsetY="-4" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
@@ -128,7 +132,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Settings" relativePoint="LEFT" offsetX="-12" />
                     <Edge edgeSize="2" />
                     <Controls>
-                        <EditBox name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Search names or items">
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Search names or items">
                             <Anchor point="TOPLEFT" offsetX="8" offsetY="5" />
                             <Anchor point="BOTTOMRIGHT" offsetX="-30" offsetY="-4" />
                             <OnTextChanged>FurysGuildToolset.Report.OnSearchChanged(self)</OnTextChanged>
@@ -143,7 +147,7 @@
                         </Button>
                     </Controls>
                 </Backdrop>
-                <Label name="$(parent)Summary" font="ZoFontGameSmall" color="B4B0D8">
+                <Label name="$(parent)Summary" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Tabs" relativePoint="BOTTOMLEFT" offsetY="6" />
                     <Dimensions x="1160" y="20" />
                 </Label>
@@ -170,7 +174,7 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="ZoFontWinH3" text="Export">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Export">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
@@ -179,14 +183,14 @@
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close (Esc)")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Label name="$(parent)Hint" font="ZoFontGameSmall" color="B4B0D8" text="CSV, one line per row. Select all, Ctrl+C, then in Excel: Data &gt; Text to Columns &gt; Comma.">
+                <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="CSV, one line per row. Select all, Ctrl+C, then in Excel: Data &gt; Text to Columns &gt; Comma.">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="14" />
                 </Label>
                 <Backdrop name="$(parent)Text" inherits="ZO_MultiLineEditBackdrop_Keyboard">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Hint" relativePoint="BOTTOMLEFT" offsetY="8" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-54" />
                     <Controls>
-                        <EditBox name="$(parent)Box" inherits="ZO_DefaultEditMultiLineForBackdrop" />
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditMultiLineForBackdrop" />
                     </Controls>
                 </Backdrop>
                 <Button name="$(parent)Prev" inherits="ZO_DefaultButton" text="Previous part">
@@ -196,7 +200,7 @@
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Big exports are split into parts. Shows the part before this one.")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Label name="$(parent)Part" font="ZoFontGame">
+                <Label name="$(parent)Part" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
                     <Anchor point="LEFT" relativeTo="$(parent)Prev" relativePoint="RIGHT" offsetX="12" />
                 </Label>
                 <Button name="$(parent)Next" inherits="ZO_DefaultButton" text="Next part">

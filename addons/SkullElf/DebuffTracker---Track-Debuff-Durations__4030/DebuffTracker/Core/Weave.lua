@@ -1,4 +1,4 @@
--- Weaving (trigger "Weaving", 5.24.0): how well you weave light attacks between skills. One entry per skill you cast:
+-- Weaving (trigger "Weaving"): how well you weave light attacks between skills. One entry per skill you cast:
 -- the time lost between the end of your previous skill and this one (the weave delay), whether a light attack went in
 -- between and landed, and whether the skill was bash-cancelled; the fight's average delay with it.
 --
@@ -22,7 +22,7 @@
 --     the fight's first light attack, and each one is counted once its light attack had the time to land. A fight keeps
 --     the presses of the 5 s before it; presses up to 0.5 s after the last fight ended belong to that fight.
 -- Weaving is about fitting as much as possible into each global cooldown (a skill, a light attack in the 0.2 s left,
--- a bash on top, which costs no global cooldown), so it only means something in a fight (Yarden). Out of combat nothing
+-- a bash on top, which costs no global cooldown), so it only means something in a fight. Out of combat nothing
 -- is counted or shown changing: presses are only held for the 5 s window before a fight (the opener), hits are ignored
 -- (WeaveDelays ignores them too), and after a fight the strip keeps that fight as it ended -- buffing up or a stray
 -- skill doesn't push it off (WeaveDelays went on adding them).
@@ -64,7 +64,7 @@ local watching, inCombat = false, false
 W.hidden = false            -- "/dt weave": hide / show the weaving trackers (WeaveDelays' key)
 
 local function Now() return GetGameTimeMilliseconds() end
-local function Changed() if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end end
+local function Changed() DT.Engine.RequestUpdate() end
 
 ------------------------------------------------------------------------------
 -- The model
@@ -185,8 +185,8 @@ function W.OnSlotUsed(slot, now)
     seq = seq + 1
     local a = { id = seq, time = now, slot = slot, confirmed = false, queued = false, bashed = false, fight = inCombat }
     if slot >= SLOT_FIRST_SKILL then
-        local bar = type(GetActiveHotbarCategory) == "function" and GetActiveHotbarCategory() or nil
-        if type(IsSlotToggled) == "function" and IsSlotToggled(slot, bar) then return end     -- a toggle switched off
+        local bar = GetActiveHotbarCategory() or nil
+        if IsSlotToggled(slot, bar) then return end     -- a toggle switched off
         local id = DT.GlobalCooldown.SlotAbility(slot, bar)
         if not id or id == 0 then return end
         a.abilityId = id
@@ -298,7 +298,7 @@ end
 -- empty ones too.
 function W.States(tracker, out)
     if W.hidden then return out end
-    -- nothing cast yet (this fight): nothing shown -- not an empty panel (Yarden: "???")
+    -- nothing cast yet (this fight): nothing shown -- not an empty panel
     if #combos == 0 then return out end
     local tr, ds = tracker.trigger, tracker.display
     local n = ds.type == "weave" and math.max(1, ds.columns * math.max(1, ds.weaveRows or 1)) or ds.maxShown
@@ -352,27 +352,18 @@ end
 -- Game events (only while a weaving tracker is shown)
 ------------------------------------------------------------------------------
 
--- the game's constants, read once when listening starts (not on every combat event)
-local K = {}
-local function ReadConstants()
-    for _, name in ipairs({ "ACTION_SLOT_TYPE_LIGHT_ATTACK", "ACTION_SLOT_TYPE_BLOCK", "ACTION_RESULT_DAMAGE", "ACTION_RESULT_CRITICAL_DAMAGE",
-            "ACTION_RESULT_HEAL", "ACTION_RESULT_CRITICAL_HEAL", "ACTION_RESULT_QUEUED" }) do
-        K[name] = rawget(_G, name) or false
-    end
-end
-
 local function OnCombat(_, result, isError, _, _, slotType, _, _, _, _, _, _, _, _, _, _, abilityId)
     if not inCombat then return end         -- (WeaveDelays: the same)
     local now = Now()
-    local damage = result == K.ACTION_RESULT_DAMAGE or result == K.ACTION_RESULT_CRITICAL_DAMAGE
-    if slotType == K.ACTION_SLOT_TYPE_LIGHT_ATTACK then
-        if damage or result == K.ACTION_RESULT_HEAL or result == K.ACTION_RESULT_CRITICAL_HEAL then
+    local damage = result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE
+    if slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK then
+        if damage or result == ACTION_RESULT_HEAL or result == ACTION_RESULT_CRITICAL_HEAL then
             W.LightAttackLanded(now)
-        elseif result == K.ACTION_RESULT_QUEUED then
+        elseif result == ACTION_RESULT_QUEUED then
             W.LightAttackQueued(now)
         end
     end
-    if slotType == K.ACTION_SLOT_TYPE_BLOCK and abilityId == W.BASH and damage then
+    if slotType == ACTION_SLOT_TYPE_BLOCK and abilityId == W.BASH and damage then
         W.Bashed(now)
     end
     if #pending > 0 then W.SkillWentOff(abilityId, isError, now) end
@@ -395,30 +386,23 @@ local function OnCombatState(_, combat)
 end
 
 local REGS = {
-    { "_Slot", "EVENT_ACTION_SLOT_ABILITY_USED", function(_, slot) W.OnSlotUsed(slot) end },
-    { "_Combat", "EVENT_COMBAT_EVENT", OnCombat, true },
-    { "_State", "EVENT_PLAYER_COMBAT_STATE", OnCombatState },
+    { "_Slot", EVENT_ACTION_SLOT_ABILITY_USED, function(_, slot) W.OnSlotUsed(slot) end },
+    { "_Combat", EVENT_COMBAT_EVENT, OnCombat, true },
+    { "_State", EVENT_PLAYER_COMBAT_STATE, OnCombatState },
 }
 
 local function Register()
-    ReadConstants()
     for _, r in ipairs(REGS) do
-        local ev = rawget(_G, r[2])
-        if ev then
-            EVENT_MANAGER:RegisterForEvent(NS .. r[1], ev, r[3])
-            -- your own combat events only (WeaveDelays' filter): light attacks, bashes, skills going off
-            if r[4] and REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE and COMBAT_UNIT_TYPE_PLAYER then
-                EVENT_MANAGER:AddFilterForEvent(NS .. r[1], ev, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-            end
+        EVENT_MANAGER:RegisterForEvent(NS .. r[1], r[2], r[3])
+        -- your own combat events only (WeaveDelays' filter): light attacks, bashes, skills going off
+        if r[4] then
+            EVENT_MANAGER:AddFilterForEvent(NS .. r[1], r[2], REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
         end
     end
 end
 
 local function Unregister()
-    for _, r in ipairs(REGS) do
-        local ev = rawget(_G, r[2])
-        if ev then EVENT_MANAGER:UnregisterForEvent(NS .. r[1], ev) end
-    end
+    for _, r in ipairs(REGS) do EVENT_MANAGER:UnregisterForEvent(NS .. r[1], r[2]) end
 end
 
 -- tr = the first shown weaving tracker's trigger (its options), nil = none

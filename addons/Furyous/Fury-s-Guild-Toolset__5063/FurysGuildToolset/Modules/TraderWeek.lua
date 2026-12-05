@@ -29,17 +29,214 @@ TraderWeek.defaults = {
     bankGold = {},       -- [guildId] = { amount =, ts = } last count, taken when that guild bank is opened
     flipAnchor = nil,    -- end of a trader week as reported by the game
     filter = { guildId = 0, view = "weeks" },                                        -- Trader tab
+    -- 1.34.42: sale details for the Trader tab's new views, for ticked guilds only:
+    days = {},           -- [guildId] = { [local midnight] = { n =, q =, v =, x = } }
+    detailsDone = {},    -- [guildId] = true once the sales already counted were read again for the details
     memberFilter = { guildId = 0, weekOffset = 0, sort = "value", desc = true },      -- Member sales tab
 }
 
 local WEEK_FIELDS = { "sales", "qty", "value", "tax", "goldIn", "goldInN", "goldOut", "goldOutN", "bids", "refunds",
     "hires", "heraldry", "stacksIn", "qtyIn", "stacksOut", "qtyOut", "joined", "left", "kicked" }
 
+-- 1.34.42: how many trader weeks keep per-item and per-buyer totals (days and hours: every kept week)
+local DETAIL_WEEKS = 4
+
 function TraderWeek:Initialize(sv)
     self.sv = sv
+    sv.days = sv.days or {}
+    sv.detailsDone = sv.detailsDone or {}
     self:Prune()
     self:RegisterTab()
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_TraderWeek", EVENT_GUILD_BANK_ITEMS_READY, function() self:CountBankGold() end)
+    -- 1.34.67: bank gold is counted only with trader totals turned on (the switch needs a reload).
+    if sv.enabled then
+        EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_TraderWeek", EVENT_GUILD_BANK_ITEMS_READY, function() self:CountBankGold() end)
+    end
+end
+
+-- Trader sales per calendar day (1.34.38), on your PC's clock, for the Command Center tile.
+-- Kept only while you are logged in, not saved: at login one pass reads today's sales back from
+-- LibHistoire's saved history (no server requests), and the regular reader adds the ones that
+-- come in after. Each sale counts once (by its eventId), whichever of the two sees it first.
+TraderWeek.days = {}       -- [guildId] = { [dayStart] = { sales =, tax =, seen = { [eventId] = true } } }
+TraderWeek.todayRead = {}  -- [guildId] = true once the login pass is done
+
+-- Midnight (your PC's clock) of the day a timestamp falls on.
+function TraderWeek.DayStart(ts)
+    local h, m, sec = tonumber(os.date("%H", ts)), tonumber(os.date("%M", ts)), tonumber(os.date("%S", ts))
+    return ts - h * 3600 - m * 60 - sec
+end
+
+function TraderWeek:CountDay(guildId, info)
+    if info.eventType ~= GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD then return end
+    local start = self.DayStart(info.timestampS)
+    if start < self.DayStart(GetTimeStamp()) then return end   -- only today is kept
+    local byDay = self.days[guildId]
+    if not byDay then
+        byDay = {}
+        self.days[guildId] = byDay
+    end
+    local d = byDay[start]
+    if not d then
+        d = { sales = 0, tax = 0, seen = {} }
+        byDay[start] = d
+    end
+    if d.seen[info.eventId] then return end
+    d.seen[info.eventId] = true
+    d.sales = d.sales + 1
+    d.tax = d.tax + info.tax
+end
+
+-- Today's sales in a guild: sales, tax, and how far the login pass is: true (done), false or nil
+-- (still reading), "failed" (LibHistoire had no copy to read).
+function TraderWeek:Today(guildId)
+    local d = self.days[guildId] and self.days[guildId][self.DayStart(GetTimeStamp())]
+    return d and d.sales or 0, d and d.tax or 0, self.todayRead[guildId]
+end
+
+-- 1.34.39: the pass starts once the Trader week reader for trader sales is live (so LibHistoire
+-- has its copy of that guild's history ready), the same way the regular readers start. In 1.34.38
+-- it started as the addon loaded, before LibHistoire had a copy to hand out, so it read nothing.
+-- todayRead: nil = not started, false = reading, true = done, "failed" = no copy after retries.
+local TODAY_RETRY_MS, TODAY_MAX_TRIES = 30 * 1000, 10
+
+function TraderWeek:ReadToday(lib, guildId, tries)
+    tries = (tries or 0) + 1
+    self.todayRead[guildId] = false
+    local processor = lib:CreateGuildHistoryProcessor(guildId, GUILD_HISTORY_EVENT_CATEGORY_TRADER, GT.name)
+    if not processor then
+        if tries < TODAY_MAX_TRIES then
+            zo_callLater(function() self:ReadToday(lib, guildId, tries) end, TODAY_RETRY_MS)
+        else
+            self.todayRead[guildId] = "failed"
+        end
+        return
+    end
+    processor:SetAfterEventTime(self.DayStart(GetTimeStamp()) - 1)
+    processor:SetNextEventCallback(function(event)
+        local info = GT.History.CopyEventInfo(event)
+        if not info.isRedacted then self:CountDay(guildId, info) end
+    end)
+    processor:SetRegisteredForFutureEventsCallback(function()
+        -- Everything saved up to now is counted; the regular reader carries on from here.
+        self.todayRead[guildId] = true
+        processor:Stop()
+    end)
+    if not processor:Start() then self.todayRead[guildId] = "failed" end
+end
+
+function TraderWeek:StartTodayPass()
+    if self.todayStarted or not self.sv.enabled then return end
+    self.todayStarted = true
+    local lib = LibHistoire
+    if lib:IsGuildHistorySystemDisabled() then return end
+    -- 1.34.47: ticked guilds only, like every other history reader (an unticked guild's sales
+    -- are not shown anywhere, and reading them makes LibHistoire download that guild's sales).
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if GT:IsAlertGuild(guildId) then self:ReadToday(lib, guildId) end
+    end
+end
+
+-- Sale details (1.34.42) ------------------------------------------------------------------
+-- Per trader week: w.items [item name] = { n = sales, q = items, v = sold for, x = tax, l = a link },
+-- w.buyers [@name] = { n, v, x }, w.hours [0-23, your PC's clock] = { n, v, x }; and per guild,
+-- sv.days [local midnight] = { n, q, v, x }. Only for guilds ticked in the guild settings.
+
+TraderWeek.liveIds = {}    -- [guildId] = { [eventId] = true }: sales the regular reader counted this session
+
+local function Add(t, key, info)
+    local e = t[key]
+    if not e then
+        e = { n = 0, q = 0, v = 0, x = 0 }
+        t[key] = e
+    end
+    e.n, e.q, e.v, e.x = e.n + 1, e.q + (info.quantity or 1), e.v + info.price, e.x + info.tax
+    return e
+end
+
+local function ItemName(link)
+    if not link or link == "" then return "?" end
+    local name = GetItemLinkName(link)
+    return (name and name ~= "") and zo_strformat("<<t:1>>", name) or link
+end
+TraderWeek.ItemName = ItemName
+
+-- Adds one sale to the details of week w and to the day totals in `days` (both may be scratch
+-- tables during the catch-up pass).
+function TraderWeek:AddDetails(guildId, info, w, days)
+    if not GT:IsAlertGuild(guildId) then return end
+    days[guildId] = days[guildId] or {}
+    Add(days[guildId], self.DayStart(info.timestampS), info)
+    w.hours = w.hours or {}
+    Add(w.hours, tonumber(os.date("%H", info.timestampS)), info)
+    if self:WeekStart(info.timestampS) >= self:CurrentWeekStart() - (DETAIL_WEEKS - 1) * WEEK then
+        w.items, w.buyers = w.items or {}, w.buyers or {}
+        local item = Add(w.items, ItemName(info.itemLink), info)
+        if not item.l and info.itemLink and info.itemLink ~= "" then item.l = info.itemLink end
+        Add(w.buyers, info.buyerDisplayName or "?", info)
+    end
+end
+
+-- One pass, once per guild, over the sales already counted before 1.34.42 (from LibHistoire's
+-- saved history, no server requests), to fill in their details. It collects into scratch tables
+-- and adds them only when the pass is complete, so a logout part way just means it runs again.
+-- Sales the regular reader counted this session are skipped (they have their details already).
+function TraderWeek:StartDetailPass()
+    if self.detailStarted or not self.sv.enabled then return end
+    self.detailStarted = true
+    local lib = LibHistoire
+    if lib:IsGuildHistorySystemDisabled() then return end
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if not self.sv.detailsDone[guildId] and GT:IsAlertGuild(guildId) then self:ReadDetails(lib, guildId) end
+    end
+end
+
+function TraderWeek:ReadDetails(lib, guildId)
+    local processor = lib:CreateGuildHistoryProcessor(guildId, GUILD_HISTORY_EVENT_CATEGORY_TRADER, GT.name)
+    if not processor then return end   -- no copy yet: the next login tries again
+    local from = self:CurrentWeekStart() - (self.sv.keepWeeks - 1) * WEEK
+    local untilTs = GetTimeStamp()
+    local weeks, days = {}, {}
+    local live = self.liveIds[guildId] or {}
+    processor:SetAfterEventTime(from - 1)
+    processor:SetNextEventCallback(function(event)
+        local info = GT.History.CopyEventInfo(event)
+        if info.isRedacted or live[info.eventId] or info.timestampS >= untilTs then return end
+        if info.eventType ~= GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD then return end
+        local start = self:WeekStart(info.timestampS)
+        weeks[start] = weeks[start] or {}
+        self:AddDetails(guildId, info, weeks[start], days)
+    end)
+    processor:SetRegisteredForFutureEventsCallback(function()
+        processor:Stop()
+        if self.sv.detailsDone[guildId] then return end
+        self.sv.detailsDone[guildId] = true
+        local function Merge(into, from)
+            for key, e in pairs(from) do
+                local t = into[key]
+                if not t then
+                    into[key] = e
+                else
+                    t.n, t.q, t.v, t.x = t.n + e.n, t.q + e.q, t.v + e.v, t.x + e.x
+                    t.l = t.l or e.l
+                end
+            end
+        end
+        for start, found in pairs(weeks) do
+            local w = self:GetWeek(guildId, start)
+            if w then
+                for _, field in ipairs({ "hours", "items", "buyers" }) do
+                    if found[field] then
+                        w[field] = w[field] or {}
+                        Merge(w[field], found[field])
+                    end
+                end
+            end
+        end
+        self.sv.days[guildId] = self.sv.days[guildId] or {}
+        Merge(self.sv.days[guildId], days[guildId] or {})
+        GT.Report:RefreshIfShown()
+    end)
+    processor:Start()
 end
 
 function TraderWeek:OnPlayerActivated()
@@ -81,9 +278,20 @@ end
 
 function TraderWeek:Prune()
     local cutoff = self:CurrentWeekStart() - (self.sv.keepWeeks - 1) * WEEK
+    local detailCutoff = self:CurrentWeekStart() - (DETAIL_WEEKS - 1) * WEEK
     for _, weeks in pairs(self.sv.weeks) do
-        for start in pairs(weeks) do
-            if start < cutoff then weeks[start] = nil end
+        for start, w in pairs(weeks) do
+            if start < cutoff then
+                weeks[start] = nil
+            elseif start < detailCutoff then
+                -- 1.34.42: items and buyers are kept for the last few weeks only (they are the big part)
+                w.items, w.buyers = nil, nil
+            end
+        end
+    end
+    for _, days in pairs(self.sv.days or {}) do
+        for day in pairs(days) do
+            if day < cutoff then days[day] = nil end
         end
     end
 end
@@ -133,6 +341,10 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
         w.tax = w.tax + info.tax
         local m = Member(w, info.sellerDisplayName)
         m.s, m.v, m.x = m.s + 1, m.v + info.price, m.x + info.tax
+        self:CountDay(guildId, info)
+        self.liveIds[guildId] = self.liveIds[guildId] or {}
+        self.liveIds[guildId][info.eventId] = true
+        self:AddDetails(guildId, info, w, self.sv.days)
 
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY then
         if info.currencyType ~= CURT_MONEY then return end
@@ -182,7 +394,11 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
     self.dirty = true
 end
 
-function TraderWeek:OnHistoryCaughtUp()
+function TraderWeek:OnHistoryCaughtUp(category)
+    if category == GUILD_HISTORY_EVENT_CATEGORY_TRADER then
+        self:StartTodayPass()
+        self:StartDetailPass()
+    end
     if self.dirty then
         self.dirty = false
         GT.Report:RefreshIfShown()
@@ -292,10 +508,16 @@ function TraderWeek:GetGuildFilter(filter)
     return nil
 end
 
+-- 1.34.42: "All guilds" means the guilds ticked in the guild settings (every guild while none is).
 function TraderWeek:GetGuildsShown(filter)
     local guildId = self:GetGuildFilter(filter)
     if guildId then return { guildId } end
-    return U.GetGuildIds()
+    if not GT:AnyAlertGuild() then return U.GetGuildIds() end
+    local list = {}
+    for _, id in ipairs(U.GetGuildIds()) do
+        if GT:IsAlertGuild(id) then list[#list + 1] = id end
+    end
+    return list
 end
 
 -- Newest first. withNext adds next week, which only holds bids placed for it so far.
@@ -825,14 +1047,28 @@ function TraderWeek:GetSummary()
     local guildId = self:GetGuildFilter()
     local nextFlip = self:CurrentWeekStart() + WEEK
     local flip = string.format("Next trader change %s (in %s).", os.date("%a %b %d %H:%M", nextFlip), U.FormatDuration(nextFlip - GetTimeStamp()))
+    -- 1.34.41: today's trader sales (since midnight on your PC's clock)
+    local todaySales, todayTax, reading = 0, 0, false
+    for _, id in ipairs(guildId and { guildId } or U.GetGuildIds()) do
+        if guildId or GT:IsAlertGuild(id) then
+            local n, tax, read = self:Today(id)
+            todaySales, todayTax = todaySales + n, todayTax + tax
+            if read ~= true and read ~= "failed" then reading = true end
+        end
+    end
+    local today = string.format(" Sales today (since midnight): %d, %s tax%s.", todaySales, U.FormatGold(todayTax), reading and " (still reading)" or "")
+    local note = self:ViewNote(self.sv.filter.view)
+    if note ~= "" then
+        return string.format("%s.%s %s", guildId and U.GuildName(guildId) or "All guilds", today, note)
+    end
     if not guildId then
-        return "All guilds. " .. flip .. " Pick a guild below to see its trader and bank gold."
+        return "All guilds." .. today .. " " .. flip .. " Pick a guild below to see its trader and bank gold."
     end
     local trader = GetGuildOwnedKioskInfo(guildId)
     local gold = self.sv.bankGold[guildId]
     local view = self.sv.filter.view == "traders" and " Each trader you held, and whether its revenue (tax plus member deposits) paid for it." or ""
-    return string.format("%s: trader %s. Bank gold %s.%s %s", U.GuildName(guildId),
-        trader and zo_strformat("<<1>>", trader) or "none this week",
+    return string.format("%s: trader %s.%s Bank gold %s.%s %s", U.GuildName(guildId),
+        trader and zo_strformat("<<1>>", trader) or "none this week", today,
         gold and string.format("%s (counted %s)", U.FormatGold(gold.amount), U.FormatAgo(gold.ts)) or "unknown until you open this guild bank",
         view, flip)
 end
@@ -867,6 +1103,7 @@ end
 
 function TraderWeek:GetExportLines()
     local lines = {}
+    if self.views[self.sv.filter.view] then return self:ViewExportLines(self.sv.filter.view) end
     if self.sv.filter.view == "traders" then
         lines[1] = "Guild\tTrader\tFirst week\tLast week ends\tWeeks\tCost\tCost complete\tSales\tSold for\tTax earned\tGold deposited\tRevenue (tax + deposits)\tRevenue minus cost\tRevenue covered %\tRevenue per week\tPrevious trader\tPrevious revenue per week"
         for _, guildId in ipairs(self:GetGuildsShown()) do
@@ -917,7 +1154,500 @@ end
 
 -- Tab ----------------------------------------------------------------------------------
 
-local VIEW_NEXT = { weeks = "traders", traders = "weeks" }
+-- 1.34.42: the View button picks one of these; each is a sortable list (click a column header).
+local VIEWS = {
+    { id = "weeks", label = "Weeks", tip = "Totals per trader week: trader, sales, tax, deposits, what the trader cost and whether revenue paid for it." },
+    { id = "traders", label = "Traders", tip = "Each trader you held, and whether its revenue (tax plus member deposits) paid for it." },
+    { id = "days", label = "Sales per day", tip = "Sales and tax per day (midnight to midnight on your PC's clock). The best day is marked. Tuesdays show the whole day, from both sides of the trader change." },
+    { id = "compare", label = "This week vs last", tip = "This trader week next to last week, for each guild. This week is still running." },
+    { id = "projection", label = "Projected week", tip = "Where this week's sales and tax end up at the pace so far, against what the trader cost." },
+    { id = "stats", label = "Average sale and sellers", tip = "Per trader week: sales, items, sellers, the average sale and the average tax per sale." },
+    { id = "sellers", label = "Top sellers", tip = "Who sold the most at your trader. Right-click a seller to whisper or mail them." },
+    { id = "items", label = "Top items", tip = "What sells at your trader, by sales, items and gold." },
+    { id = "buyers", label = "Top buyers", tip = "Who buys the most at your trader." },
+    { id = "hours", label = "Sales by hour", tip = "When your trader sells, by hour of the day on your PC's clock. Handy for timing listings." },
+}
+local VIEW_BY_ID = {}
+for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
+
+-- Views that take the Period button, and its choices.
+local USES_PERIOD = { days = true, stats = true, sellers = true, items = true, buyers = true, hours = true }
+local PERIODS = {
+    { id = "this", label = "This week" },
+    { id = "last", label = "Last week" },
+    { id = "4", label = "Last 4 weeks" },
+    { id = "all", label = "All kept weeks" },
+}
+
+-- More views (1.34.42) ----------------------------------------------------------------------
+-- Each view: columns (with sort keys), a default sort, build() -> entries, and per entry
+-- cells / tip / sort values. All sorting and the search box are handled in ViewRows.
+
+local DIM = "|cB4B0D8"
+local GOOD, BAD = "|c5EE6A0", "|cFF6B86"
+
+local function Plain(text)
+    return (tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
+local function Avg(total, n)
+    if n <= 0 then return 0 end
+    return math.floor(total / n + 0.5)
+end
+
+local function Share(part, whole)
+    local pct = Percent(part, whole)
+    return pct and (pct .. "%") or "-"
+end
+
+-- Trader week starts the Period button covers, newest first.
+function TraderWeek:PeriodStarts()
+    local cur = self:CurrentWeekStart()
+    local period = self.sv.filter.period
+    if period == "last" then return { cur - WEEK } end
+    if period == "4" then return { cur, cur - WEEK, cur - 2 * WEEK, cur - 3 * WEEK } end
+    if period == "all" then return self:GetWeekStarts() end
+    return { cur }
+end
+
+function TraderWeek:PeriodText()
+    local period = self.sv.filter.period
+    for _, p in ipairs(PERIODS) do if p.id == period then return zo_strlower(p.label) end end
+    return "this week"
+end
+
+-- Adds the { n, q, v, x } tables under field of every week in the period, per key.
+-- Returns { key = { key, g, n, q, v, x, weeks, l } }.
+function TraderWeek:SumDetails(field)
+    local out = {}
+    local showGuild = #self:GetGuildsShown() > 1
+    for _, guildId in ipairs(self:GetGuildsShown()) do
+        for _, start in ipairs(self:PeriodStarts()) do
+            local w = self:GetWeek(guildId, start)
+            for key, e in pairs(w and w[field] or {}) do
+                local id = showGuild and (guildId .. "\t" .. key) or key
+                local t = out[id]
+                if not t then
+                    t = { key = key, g = guildId, n = 0, q = 0, v = 0, x = 0, weeks = 0 }
+                    out[id] = t
+                end
+                t.n, t.q, t.v, t.x, t.weeks = t.n + e.n, t.q + (e.q or 0), t.v + e.v, t.x + e.x, t.weeks + 1
+                t.l = t.l or e.l
+            end
+        end
+    end
+    return out, showGuild
+end
+
+local function WithGuild(text, e, showGuild)
+    if showGuild then return text .. "  " .. DIM .. U.GuildName(e.g) .. "|r" end
+    return text
+end
+
+local function ToList(map)
+    local list = {}
+    for _, e in pairs(map) do list[#list + 1] = e end
+    return list
+end
+
+local function Total(list, field)
+    local total = 0
+    for _, e in ipairs(list) do total = total + e[field] end
+    return total
+end
+
+local NUM = function(field) return function(e) return e[field] end end
+local LABEL = function(e) return zo_strlower(Plain(e.label)) end
+
+TraderWeek.views = {}
+local V = TraderWeek.views
+
+-- 1: sales per day --------------------------------------------------------------------------
+V.days = {
+    sort = "label",
+    columns = {
+        { title = "Day", width = 200, sort = "label", tip = "Midnight to midnight on your PC's clock." },
+        { title = "Sales", width = 80, sort = "n" },
+        { title = "Items", width = 80, sort = "q", tip = "Items sold (a sale can be a stack)." },
+        { title = "Sold for", width = 125, sort = "v" },
+        { title = "Tax", width = 110, sort = "x", tip = "The guild's share of the sales." },
+        { title = "Average sale", width = 120, sort = "avg" },
+        { title = "Share", width = 80, sort = "x", tip = "This day's share of the tax in the list." },
+    },
+    values = { label = function(e) return e.day end, avg = function(e) return Avg(e.v, e.n) end },
+    build = function(self)
+        local starts = self:PeriodStarts()
+        local from, to = starts[#starts], starts[1] + WEEK
+        local list, guilds = {}, self:GetGuildsShown()
+        local showGuild = #guilds > 1
+        for _, guildId in ipairs(guilds) do
+            for day, e in pairs(self.sv.days[guildId] or {}) do
+                if day + 86400 > from and day < to then
+                    list[#list + 1] = { day = day, g = guildId, n = e.n, q = e.q, v = e.v, x = e.x,
+                        label = WithGuild(os.date("%a %b %d", day), { g = guildId }, showGuild) }
+                end
+            end
+        end
+        local best
+        for _, e in ipairs(list) do if not best or e.x > best.x then best = e end end
+        if best and best.x > 0 then best.best = true end
+        return list, Total(list, "x")
+    end,
+    cells = function(e, total)
+        return { e.best and (GOOD .. e.label .. "  best day|r") or e.label, tostring(e.n), tostring(e.q), GoldCell(e.v),
+            GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.x, total) }
+    end,
+    tip = function(e) return string.format("%s: %d sales (%d items) for %s, %s tax.", Plain(e.label), e.n, e.q, U.FormatGold(e.v), U.FormatGold(e.x)) end,
+}
+
+-- 2: this week against last week ------------------------------------------------------------
+local COMPARE = {
+    { "Sales", function(w) return w.sales end },
+    { "Items sold", function(w) return w.qty end },
+    { "Sold for", function(w) return w.value end, true },
+    { "Tax", function(w) return w.tax end, true },
+    { "Sellers", function(w) return Sellers(w) end },
+    { "Average sale", function(w) return Avg(w.value, w.sales) end, true },
+    { "Member deposits", function(w) return w.goldIn end, true },
+    { "Revenue (tax + deposits)", function(w) return Revenue(w) end, true },
+}
+V.compare = {
+    sort = "order",
+    columns = {
+        { title = "What", width = 260, sort = "label" },
+        { title = "This week", width = 140, sort = "now", tip = "Still running: it is not a whole week yet. See View: Projected week." },
+        { title = "Last week", width = 140, sort = "before" },
+        { title = "Change", width = 140, sort = "change" },
+        { title = "Change %", width = 100, sort = "pct" },
+    },
+    values = { order = function(e) return -e.order end, pct = function(e) return e.pct or -math.huge end },
+    build = function(self)
+        local list, guilds = {}, self:GetGuildsShown()
+        local showGuild = #guilds > 1
+        local cur = self:CurrentWeekStart()
+        local empty = { members = {}, sales = 0, qty = 0, value = 0, tax = 0, goldIn = 0 }
+        for gi, guildId in ipairs(guilds) do
+            local now = self:GetWeek(guildId, cur) or empty
+            local before = self:GetWeek(guildId, cur - WEEK) or empty
+            for i, m in ipairs(COMPARE) do
+                local a, b = m[2](now), m[2](before)
+                list[#list + 1] = { label = WithGuild(m[1], { g = guildId }, showGuild), now = a, before = b, change = a - b,
+                    pct = Percent(a - b, b), gold = m[3], order = gi * 100 + i }
+            end
+        end
+        return list
+    end,
+    cells = function(e)
+        local fmt = e.gold and GoldCell or tostring
+        local color = e.change >= 0 and GOOD or BAD
+        local change = (e.change >= 0 and "+" or "-") .. (e.gold and U.FormatGold(math.abs(e.change)) or tostring(math.abs(e.change)))
+        return { e.label, fmt(e.now), fmt(e.before), color .. change .. "|r", e.pct and string.format("%s%+d%%|r", color, e.pct) or "-" }
+    end,
+    tip = function(e) return Plain(e.label) .. ": this trader week so far against the whole of last week." end,
+}
+
+-- 3: projected week ---------------------------------------------------------------------------
+V.projection = {
+    sort = "label",
+    columns = {
+        { title = "Guild", width = 200, sort = "label" },
+        { title = "Week done", width = 100, sort = "done", tip = "How much of this trader week has passed." },
+        { title = "Sales so far", width = 110, sort = "n" },
+        { title = "Tax so far", width = 120, sort = "x" },
+        { title = "Projected sales", width = 120, sort = "pn" },
+        { title = "Projected tax", width = 125, sort = "px", tip = "The tax so far, carried on at the same pace to the end of the week." },
+        { title = "Trader cost", width = 110, sort = "cost" },
+        { title = "Projected - cost", width = 140, sort = "left", tip = "Projected tax plus the member deposits so far, minus what the trader cost." },
+    },
+    values = { left = function(e) return e.left or -math.huge end, cost = function(e) return e.cost or -1 end },
+    build = function(self)
+        local list = {}
+        local cur = self:CurrentWeekStart()
+        local elapsed = math.max(GetTimeStamp() - cur, 3600)
+        local scale = WEEK / elapsed
+        for _, guildId in ipairs(self:GetGuildsShown()) do
+            local w = self:GetWeek(guildId, cur)
+            if w then
+                local o = self:GetTraderOutcome(cur, w)
+                local e = { label = U.GuildName(guildId), g = guildId, done = math.floor(elapsed * 100 / WEEK), n = w.sales, x = w.tax,
+                    pn = math.floor(w.sales * scale + 0.5), px = math.floor(w.tax * scale + 0.5), deposits = w.goldIn }
+                if o.costKnown and not o.pending then
+                    e.cost = o.cost
+                    e.left = e.px + w.goldIn - o.cost
+                end
+                list[#list + 1] = e
+            end
+        end
+        return list
+    end,
+    cells = function(e)
+        return { e.label, e.done .. "%", tostring(e.n), GoldCell(e.x), tostring(e.pn), GoldCell(e.px),
+            e.cost and GoldCell(e.cost) or (DIM .. "?|r"), e.left and BalanceCell(e.px + e.deposits, e.cost) or "" }
+    end,
+    tip = function(e)
+        return string.format("%s: %d%% of the trader week has passed. At this pace the week ends near %d sales and %s tax.%s",
+            e.label, e.done, e.pn, U.FormatGold(e.px), e.cost and string.format(" With %s in member deposits so far, that is %s against the trader's %s.",
+                U.FormatGold(e.deposits), U.FormatGold(e.px + e.deposits), U.FormatGold(e.cost)) or " The trader cost isn't known for this week.")
+    end,
+}
+
+-- 4: average sale and sellers per week --------------------------------------------------------
+V.stats = {
+    sort = "start",
+    columns = {
+        { title = "Week", width = 230, sort = "label" },
+        { title = "Sales", width = 80, sort = "n" },
+        { title = "Items", width = 80, sort = "q" },
+        { title = "Sellers", width = 80, sort = "sellers", tip = "Members who sold at least once." },
+        { title = "Sold for", width = 130, sort = "v" },
+        { title = "Tax", width = 115, sort = "x" },
+        { title = "Average sale", width = 115, sort = "avg" },
+        { title = "Tax per sale", width = 105, sort = "avgx" },
+    },
+    values = { start = function(e) return e.start end, avg = function(e) return Avg(e.v, e.n) end, avgx = function(e) return Avg(e.x, e.n) end },
+    build = function(self)
+        local list, guilds = {}, self:GetGuildsShown()
+        local showGuild = #guilds > 1
+        for _, guildId in ipairs(guilds) do
+            for _, start in ipairs(self:PeriodStarts()) do
+                local w = self:GetWeek(guildId, start)
+                if w and w.sales > 0 then
+                    list[#list + 1] = { start = start, g = guildId, label = WithGuild(self:WeekLabel(start), { g = guildId }, showGuild),
+                        n = w.sales, q = w.qty, v = w.value, x = w.tax, sellers = Sellers(w) }
+                end
+            end
+        end
+        return list
+    end,
+    cells = function(e)
+        return { e.label, tostring(e.n), tostring(e.q), tostring(e.sellers), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), GoldCell(Avg(e.x, e.n)) }
+    end,
+    tip = function(e)
+        return string.format("%s: %d sales by %d sellers, %s on average (%s tax each).", Plain(e.label), e.n, e.sellers, U.FormatGold(Avg(e.v, e.n)), U.FormatGold(Avg(e.x, e.n)))
+    end,
+}
+
+-- 5: top sellers ------------------------------------------------------------------------------
+V.sellers = {
+    sort = "x",
+    columns = {
+        { title = "Seller", width = 230, sort = "label" },
+        { title = "Sales", width = 80, sort = "n" },
+        { title = "Sold for", width = 130, sort = "v" },
+        { title = "Tax made", width = 115, sort = "x" },
+        { title = "Share of tax", width = 110, sort = "x" },
+        { title = "Average sale", width = 115, sort = "avg" },
+        { title = "Weeks sold", width = 100, sort = "weeks", tip = "Trader weeks in the period they sold in." },
+    },
+    values = { avg = function(e) return Avg(e.v, e.n) end },
+    build = function(self)
+        local out = {}
+        local showGuild = #self:GetGuildsShown() > 1
+        for _, guildId in ipairs(self:GetGuildsShown()) do
+            for _, start in ipairs(self:PeriodStarts()) do
+                local w = self:GetWeek(guildId, start)
+                for name, m in pairs(w and w.members or {}) do
+                    if m.s > 0 then
+                        local id = guildId .. "\t" .. name
+                        local t = out[id] or { name = name, g = guildId, n = 0, v = 0, x = 0, weeks = 0 }
+                        t.n, t.v, t.x, t.weeks = t.n + m.s, t.v + m.v, t.x + m.x, t.weeks + 1
+                        out[id] = t
+                    end
+                end
+            end
+        end
+        local list = ToList(out)
+        for _, e in ipairs(list) do e.label = WithGuild(e.name, e, showGuild) end
+        return list, Total(list, "x")
+    end,
+    cells = function(e, total)
+        return { e.label, tostring(e.n), GoldCell(e.v), GoldCell(e.x), Share(e.x, total), GoldCell(Avg(e.v, e.n)), tostring(e.weeks) }
+    end,
+    tip = function(e) return string.format("%s, %s: %d sales for %s, %s tax. Right-click to whisper, mail or copy the name.", e.name, U.GuildName(e.g), e.n, U.FormatGold(e.v), U.FormatGold(e.x)) end,
+    menu = function(self, control, e) self:ContactMenu(control, { name = e.name, g = e.g }) end,
+}
+
+-- 6: top items --------------------------------------------------------------------------------
+V.items = {
+    sort = "v",
+    detail = true,
+    columns = {
+        { title = "Item", width = 290, sort = "label" },
+        { title = "Sales", width = 75, sort = "n" },
+        { title = "Items", width = 75, sort = "q" },
+        { title = "Sold for", width = 130, sort = "v" },
+        { title = "Tax", width = 105, sort = "x" },
+        { title = "Price each", width = 110, sort = "each", tip = "Average price per single item." },
+        { title = "Share", width = 80, sort = "v", tip = "Share of everything sold in the list (by gold)." },
+    },
+    values = { each = function(e) return Avg(e.v, e.q) end },
+    build = function(self)
+        local map, showGuild = self:SumDetails("items")
+        local list = ToList(map)
+        for _, e in ipairs(list) do
+            local name = e.key
+            if e.l then
+                local quality = GetItemLinkDisplayQuality(e.l)
+                local color = GetItemQualityColor(quality)
+                name = color:Colorize(name)
+            end
+            e.label = WithGuild(name, e, showGuild)
+        end
+        return list, Total(list, "v")
+    end,
+    cells = function(e, total)
+        return { e.label, tostring(e.n), tostring(e.q), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.q)), Share(e.v, total) }
+    end,
+    tip = function(e) return string.format("%s: sold %d times (%d items) for %s, %s each on average.", e.key, e.n, e.q, U.FormatGold(e.v), U.FormatGold(Avg(e.v, e.q))) end,
+}
+
+-- 7: top buyers -------------------------------------------------------------------------------
+V.buyers = {
+    sort = "v",
+    detail = true,
+    columns = {
+        { title = "Buyer", width = 250, sort = "label" },
+        { title = "Purchases", width = 100, sort = "n" },
+        { title = "Items", width = 80, sort = "q" },
+        { title = "Spent", width = 130, sort = "v" },
+        { title = "Tax it made", width = 115, sort = "x" },
+        { title = "Average buy", width = 115, sort = "avg" },
+        { title = "Member", width = 90, sort = "member", tip = "Whether they are in that guild now." },
+    },
+    values = { avg = function(e) return Avg(e.v, e.n) end, member = function(e) return e.member and 1 or 0 end },
+    build = function(self)
+        local map, showGuild = self:SumDetails("buyers")
+        local list = ToList(map)
+        for _, e in ipairs(list) do
+            e.member = U.IsMember(e.g, e.key)
+            e.label = WithGuild(e.key, e, showGuild)
+        end
+        return list
+    end,
+    cells = function(e)
+        return { e.label, tostring(e.n), tostring(e.q), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), e.member and "yes" or (DIM .. "no|r") }
+    end,
+    tip = function(e) return string.format("%s bought %d times at %s's trader for %s. Right-click to whisper or copy the name.", e.key, e.n, U.GuildName(e.g), U.FormatGold(e.v)) end,
+    menu = function(self, control, e)
+        ClearMenu()
+        AddMenuItem("Whisper " .. e.key, function() GT.Actions.Warn(e.key, "", "", "whisper") end)
+        AddMenuItem("Mail " .. e.key, function() GT.Actions.Warn(e.key, "", "", "mail") end)
+        AddMenuItem("Copy " .. e.key, function() GT.Report:ShowCopy(e.key) end)
+        ShowMenu(control)
+    end,
+}
+
+-- 8: sales by hour ----------------------------------------------------------------------------
+V.hours = {
+    sort = "hour",
+    columns = {
+        { title = "Hour", width = 200, sort = "hour", tip = "On your PC's clock." },
+        { title = "Sales", width = 80, sort = "n" },
+        { title = "Sold for", width = 130, sort = "v" },
+        { title = "Tax", width = 110, sort = "x" },
+        { title = "Average sale", width = 115, sort = "avg" },
+        { title = "Share of sales", width = 120, sort = "n" },
+        { title = "", width = 140, sort = "n", tip = "Busier hours have longer bars." },
+    },
+    values = { hour = function(e) return -e.hour end, avg = function(e) return Avg(e.v, e.n) end },
+    build = function(self)
+        local map = self:SumDetails("hours")
+        local byHour = {}
+        for _, e in pairs(map) do
+            local h = tonumber(e.key)
+            local t = byHour[h] or { hour = h, n = 0, q = 0, v = 0, x = 0 }
+            t.n, t.q, t.v, t.x = t.n + e.n, t.q + e.q, t.v + e.v, t.x + e.x
+            byHour[h] = t
+        end
+        local list = {}
+        for h = 0, 23 do
+            local e = byHour[h] or { hour = h, n = 0, q = 0, v = 0, x = 0 }
+            e.label = string.format("%02d:00 - %02d:00", h, (h + 1) % 24)
+            list[#list + 1] = e
+        end
+        local most = 0
+        for _, e in ipairs(list) do most = math.max(most, e.n) end
+        for _, e in ipairs(list) do e.most = most end
+        return list, Total(list, "n")
+    end,
+    cells = function(e, total)
+        local bar = e.most > 0 and string.rep("||", math.floor(e.n * 30 / e.most + 0.5))   -- "||" shows one bar or ""
+        return { e.label, tostring(e.n), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.n, total), "|cA08CFF" .. bar .. "|r" }
+    end,
+    tip = function(e) return string.format("%s: %d sales for %s.", e.label, e.n, U.FormatGold(e.v)) end,
+}
+
+-- The rows of a view: built, filtered by the search box, sorted by the picked column.
+function TraderWeek:ViewList(id)
+    local view = self.views[id]
+    local f = self.sv.filter
+    local list, total = view.build(self)
+    local search = zo_strlower(zo_strtrim(f.search or ""))
+    if search ~= "" then
+        local kept = {}
+        for _, e in ipairs(list) do
+            if zo_strlower(Plain(e.label or "")):find(search, 1, true) or (e.key and zo_strlower(tostring(e.key)):find(search, 1, true)) then
+                kept[#kept + 1] = e
+            end
+        end
+        list = kept
+    end
+    local sort = f.sorts[id] or { key = view.sort, desc = view.sort ~= "label" }
+    local value = (view.values and view.values[sort.key]) or (sort.key == "label" and LABEL) or NUM(sort.key)
+    table.sort(list, function(a, b)
+        local va, vb = value(a), value(b)
+        if va == vb then return LABEL(a) < LABEL(b) end
+        if sort.desc then return va > vb end
+        return va < vb
+    end)
+    return list, total
+end
+
+function TraderWeek:ViewRows(id)
+    local view = self.views[id]
+    local list, total = self:ViewList(id)
+    local rows = {}
+    for _, e in ipairs(list) do
+        local row = { cells = view.cells(e, total), tooltip = view.tip(e) }
+        if view.menu then row.OnRightClick = function(control) view.menu(self, control, e) end end
+        rows[#rows + 1] = row
+    end
+    return rows
+end
+
+function TraderWeek:ViewExportLines(id)
+    local view = self.views[id]
+    local titles = {}
+    for i, column in ipairs(view.columns) do titles[i] = column.title ~= "" and column.title or "Bar" end
+    local lines = { table.concat(titles, "\t") }
+    local list, total = self:ViewList(id)
+    for _, e in ipairs(list) do
+        local cells = {}
+        for i, cell in ipairs(view.cells(e, total)) do cells[i] = Clean(Plain(cell)) end
+        lines[#lines + 1] = table.concat(cells, "\t")
+    end
+    return lines
+end
+
+-- The words for the summary line about a view.
+function TraderWeek:ViewNote(id)
+    local view = self.views[id]
+    local search = zo_strtrim(self.sv.filter.search or "")
+    if not view then
+        if search == "" then return "" end
+        return string.format("%s |cFFC857Only rows matching \"%s\" (the search box).|r", VIEW_BY_ID[id].tip, search)
+    end
+    local parts = { VIEW_BY_ID[id].tip }
+    if USES_PERIOD[id] then parts[#parts + 1] = "Period: " .. self:PeriodText() .. "." end
+    if view.detail then
+        parts[#parts + 1] = string.format("Kept for the last %d trader weeks, for the guilds ticked in the guild settings.", DETAIL_WEEKS)
+    elseif id == "days" or id == "hours" then
+        parts[#parts + 1] = "For the guilds ticked in the guild settings."
+    end
+    if search ~= "" then parts[#parts + 1] = string.format("|cFFC857Only rows matching \"%s\" (the search box).|r", search) end
+    return table.concat(parts, " ")
+end
+
 
 -- Guild drop-down for a tab's footer; the choice is kept in that tab's filter.
 local function GuildButton(self, f)
@@ -937,8 +1667,18 @@ local function GuildButton(self, f)
 end
 
 function TraderWeek:TabRows()
-    if self.sv.filter.view == "traders" then return self:GetTraderRows() end
-    return self:GetWeekRows()
+    local view = self.sv.filter.view
+    if self.views[view] then return self:ViewRows(view) end
+    local rows = view == "traders" and self:GetTraderRows() or self:GetWeekRows()
+    -- the search box matches the first two columns (week or trader, and guild names)
+    local search = zo_strlower(zo_strtrim(self.sv.filter.search or ""))
+    if search == "" then return rows end
+    local kept = {}
+    for _, row in ipairs(rows) do
+        local text = zo_strlower(((row.cells[1] or "") .. " " .. (row.cells[2] or "")):gsub("|c%x%x%x%x%x%x", ""))
+        if text:find(search, 1, true) then kept[#kept + 1] = row end
+    end
+    return kept
 end
 
 function TraderWeek:MemberTabSort(mf, key)
@@ -951,8 +1691,11 @@ end
 
 function TraderWeek:RegisterTab()
     local f = self.sv.filter
-    if f.view ~= "traders" then f.view = "weeks" end   -- 0.4.14 and older also had a members view here
+    if not VIEW_BY_ID[f.view] then f.view = "weeks" end   -- 0.4.14 and older also had a members view here
     f.weekOffset, f.sort, f.desc = nil, nil, nil
+    f.period = f.period or "this"
+    f.sorts = f.sorts or {}
+    f.search = f.search or ""
     GT.Report:RegisterTab({
         id = "trader",
             GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Trader and sales tracking") end,
@@ -963,18 +1706,62 @@ function TraderWeek:RegisterTab()
         },
         emptyText = "No trader weeks yet. They fill in as guild history loads.",
         tip = "Trader management: what each week's trader cost, every bid, and whether revenue (tax plus member deposits) paid for it.",
-        columns = function() return f.view == "traders" and TRADER_COLUMNS or WEEK_COLUMNS end,
+        columns = function()
+            if self.views[f.view] then return self.views[f.view].columns end
+            return f.view == "traders" and TRADER_COLUMNS or WEEK_COLUMNS
+        end,
+        sortKey = function()
+            local sort = f.sorts[f.view]
+            if sort then return sort.key, sort.desc end
+            local view = self.views[f.view]
+            if view then return view.sort, view.sort ~= "label" end
+            return nil, false
+        end,
+        OnSort = function(key)
+            local view = self.views[f.view]
+            if not view then return end
+            local sort = f.sorts[f.view] or { key = view.sort, desc = view.sort ~= "label" }
+            if sort.key == key then sort.desc = not sort.desc else sort.key, sort.desc = key, key ~= "label" end
+            f.sorts[f.view] = sort
+        end,
+        searchable = true,
+        searchText = f.search,
+        OnSearchChanged = function(text) f.search = text end,
         GetSummary = function() return self:GetSummary() end,
         GetRows = function() return self:TabRows() end,
         footer = function()
-            return {
+            local buttons = {
                 GuildButton(self, f),
-                { label = f.view == "traders" and "View: traders" or "View: weeks",
-                  tip = "Click to switch between totals per trader week and each trader you held (did its revenue pay for it).", fn = function()
-                    f.view = VIEW_NEXT[f.view] or "weeks"
-                    GT.Report:Refresh()
+                { label = "View: " .. VIEW_BY_ID[f.view].label,
+                  tip = "Pick what to show: weeks, traders, sales per day, this week against last, the projected week, average sale and sellers, top sellers, top items, top buyers or sales by hour.",
+                  fn = function(button)
+                    ClearMenu()
+                    for _, v in ipairs(VIEWS) do
+                        AddMenuItem(v.id == f.view and ("|cA08CFF" .. v.label .. "|r") or v.label, function()
+                            f.view = v.id
+                            GT.Report:Refresh()
+                        end, nil, nil, nil, nil, nil, nil, nil,
+                        function(itemControl) GT.Report.ShowMenuTip(itemControl, v.tip) end, GT.Report.HideTip)
+                    end
+                    ShowMenu(button)
                 end },
             }
+            if USES_PERIOD[f.view] then
+                local current = f.period
+                local label = "This week"
+                for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
+                buttons[#buttons + 1] = { label = "Period: " .. label, tip = "Pick which trader weeks to count.", fn = function(button)
+                    ClearMenu()
+                    for _, p in ipairs(PERIODS) do
+                        AddMenuItem(p.id == current and ("|cA08CFF" .. p.label .. "|r") or p.label, function()
+                            f.period = p.id
+                            GT.Report:Refresh()
+                        end)
+                    end
+                    ShowMenu(button)
+                end }
+            end
+            return buttons
         end,
         GetExportLines = function() return self:GetExportLines() end,
     })
@@ -1048,7 +1835,7 @@ end
 
 function TraderWeek:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Trader week totals", controls = {
+    options[#options + 1] = { type = "submenu", name = "Trader week totals", state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = "Keep weekly trader and bank totals", getFunc = function() return sv.enabled end,
           tooltip = "Guild store sales and tax, trader bids, and bank gold and item donations per trader week, for every guild.",
           setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },

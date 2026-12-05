@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
 """Simple log receiver for LibConsoleLogger exports.
 
-Important: LibConsoleLogger sends data in multiple HTTP GETs (chunks). Each request's `d=` param
-is a URL-safe base64 string (RFC 4648: '-' and '_' instead of '+' and '/') that may start/end
-mid-line. This receiver MUST NOT inject extra newlines or otherwise transform the stream, or the
-reconstructed export will be corrupted.
+LibConsoleLogger sends an export as several HTTP GETs (chunks), each in one of two forms:
+
+- `z=<base64>&h=<export>.<chunk>.<chunks>[.a]` (0.8.0+, "Compress exports" on): `z` is a raw DEFLATE stream
+  (RFC 1951, no zlib header) holding whole lines; every chunk is a complete stream by itself. `h` names the
+  chunk, with `.a` when it is sent again. The receiver writes the line the library would have put in front,
+  `[LibConsoleLogger] --- export 12 chunk 3/7 ---`, then the inflated text.
+- `d=<base64>`: the text itself, which carries that line already and may start or end inside a line.
+
+Both use URL-safe base64 (RFC 4648: '-' and '_' instead of '+' and '/'). This receiver MUST NOT inject
+newlines of its own or otherwise transform the stream, or the reconstructed export will be corrupted.
 
 Optional filtering:
 - If you pass `--filter`, output becomes a filtered *view* of the stream (line-based).
 - For a faithful reconstruction, do NOT use `--filter`.
+
+`--decode` reads request URLs (or paths) from stdin, one per line, and writes what they carry to stdout
+without listening: the library's tests use it, so they exercise the code that serves a real export.
 """
 
 import argparse
@@ -17,6 +26,7 @@ import http.server
 import re
 import sys
 import urllib.parse
+import zlib
 
 parser = argparse.ArgumentParser(description="Receive LibConsoleLogger exports over HTTP.")
 parser.add_argument("port", nargs="?", type=int, default=7878, help="Port to listen on (default: 7878)")
@@ -26,11 +36,93 @@ parser.add_argument(
     default=None,
     help="Regex filter (only output lines that match). Example: --filter 'GUILD|NODE'",
 )
+parser.add_argument(
+    "--decode",
+    action="store_true",
+    help="Decode request URLs read from stdin (one per line) to stdout, then exit",
+)
 args = parser.parse_args()
 
 PORT = args.port
 FILTER_RE = re.compile(args.filter_pattern) if args.filter_pattern else None
 PENDING = ""
+NAME = "LibConsoleLogger"
+# The most text one packed chunk may inflate to. A chunk the library sends is at most ~6 KB packed, which
+# DEFLATE cannot turn into more than ~6 MB; anything past this is not an export and is not held in memory.
+MAX_CHUNK_TEXT_BYTES = 8 * 1024 * 1024
+
+
+def chunk_line(header, note=""):
+    """The line a packed chunk goes under, from its `h` parameter: export.chunk.chunks[.a]."""
+    parts = (header or "").split(".")
+    if len(parts) >= 3 and all(part.isdigit() for part in parts[:3]):
+        again = ", sent again" if "a" in parts[3:] else ""
+        return f"[{NAME}] --- export {parts[0]} chunk {parts[1]}/{parts[2]}{again}{note} ---\n"
+    return f"[{NAME}] --- export ? chunk ?/? (h={header!r}){note} ---\n"
+
+
+def decode_query(query):
+    """The text one request carries; "" when it carries none."""
+    # Parse the query string by hand so '+' from legacy (non-URL-safe) exports survives.
+    params = {}
+    for part in query.split("&"):
+        key, _, value = part.partition("=")
+        if key in ("d", "z", "h") and key not in params:
+            # Preserve '+' and only unquote %XX escapes.
+            params[key] = urllib.parse.unquote(value)
+
+    if params.get("z"):
+        try:
+            # altchars maps URL-safe '-_' to '+/'.
+            packed = base64.b64decode(params["z"], altchars=b"-_")
+            inflater = zlib.decompressobj(-15)
+            raw = inflater.decompress(packed, MAX_CHUNK_TEXT_BYTES)
+            if inflater.unconsumed_tail:
+                raise ValueError(f"it holds more than {MAX_CHUNK_TEXT_BYTES // (1024 * 1024)} MB of text")
+            text = raw.decode("utf-8", errors="replace")
+        except Exception as error:
+            # A chunk that cannot be read leaves its line behind, so the gap in the log has a reason.
+            return chunk_line(params.get("h"), f" could not be read: {error}")
+        return chunk_line(params.get("h")) + text
+
+    if params.get("d"):
+        try:
+            # Legacy '+/' input still decodes.
+            return base64.b64decode(params["d"], altchars=b"-_").decode("utf-8", errors="replace")
+        except Exception:
+            # Keep receiver resilient; a bad chunk shouldn't kill the server.
+            return ""
+    return ""
+
+
+def emit(decoded):
+    """Write decoded text WITHOUT adding a newline (or, with --filter, the full lines that match)."""
+    global PENDING
+    if not decoded:
+        return
+    if FILTER_RE is None:
+        sys.stdout.write(decoded)
+        sys.stdout.flush()
+        return
+    # Chunk boundaries can split lines; buffer and filter only on full lines.
+    PENDING += decoded
+    while True:
+        nl = PENDING.find("\n")
+        if nl < 0:
+            break
+        line = PENDING[: nl + 1]
+        PENDING = PENDING[nl + 1 :]
+        if FILTER_RE.search(line):
+            sys.stdout.write(line)
+    sys.stdout.flush()
+
+
+if args.decode:
+    for line in sys.stdin:
+        line = line.strip()
+        if line:
+            emit(decode_query(urllib.parse.urlparse(line).query))
+    sys.exit(0)
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -38,40 +130,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass  # Suppress default logging
 
     def do_GET(self):
-        global PENDING
-
-        # Parse query string manually so '+' from legacy (non-URL-safe) exports survives.
-        parsed = urllib.parse.urlparse(self.path)
-        b64 = None
-        for part in parsed.query.split("&"):
-            if part.startswith("d="):
-                # Preserve '+' and only unquote %XX escapes.
-                b64 = urllib.parse.unquote(part[2:])
-                break
-
-        # Decode and write data WITHOUT adding a newline.
-        if b64:
-            try:
-                # altchars maps URL-safe '-_' to '+/'; legacy '+/' input still decodes.
-                decoded = base64.b64decode(b64, altchars=b"-_").decode("utf-8", errors="replace")
-                if FILTER_RE is None:
-                    sys.stdout.write(decoded)
-                    sys.stdout.flush()
-                else:
-                    # Chunk boundaries can split lines; buffer and filter only on full lines.
-                    PENDING += decoded
-                    while True:
-                        nl = PENDING.find("\n")
-                        if nl < 0:
-                            break
-                        line = PENDING[: nl + 1]
-                        PENDING = PENDING[nl + 1 :]
-                        if FILTER_RE.search(line):
-                            sys.stdout.write(line)
-                    sys.stdout.flush()
-            except Exception:
-                # Keep receiver resilient; a bad chunk shouldn't kill the server.
-                pass
+        try:
+            emit(decode_query(urllib.parse.urlparse(self.path).query))
+        except Exception:
+            # Keep receiver resilient; a bad request shouldn't kill the server.
+            pass
 
         # Auto-close response (lets the in-game webview close itself per chunk)
         self.send_response(200)

@@ -80,7 +80,7 @@ function prepared.GetPreparedMasterItemList(trackedItems, activeRules, bagIds, w
     end
 
     context.MatchIndexedGroups = function(compiledRules, groupSlots)
-        local slotMatches = {}
+        local slotMatches, filterFacts = {}, {}
         for _, item in ipairs(context.inputs) do
             if context.Checkpoint then context.Checkpoint() end
             slotMatches[item] = {}
@@ -92,8 +92,11 @@ function prepared.GetPreparedMasterItemList(trackedItems, activeRules, bagIds, w
                     if context.Checkpoint then context.Checkpoint() end
                     local name = item.link and GetItemLinkName(item.link)
                     local answers = context.markerAnswers[item.bagId][item.slotIndex]
+                    if name and rule.itemFilters and filterFacts[item] == nil then
+                        filterFacts[item] = this.ItemFilters.NewFacts(item.link, item.bagId, item.slotIndex)
+                    end
                     if this.ItemMatchesCompiledRule(name and name:lower(), rule,
-                        item.bagId, item.slotIndex, answers) then
+                        item.bagId, item.slotIndex, answers, filterFacts[item]) then
                         slotMatches[item][ruleKey] = true
                     end
                 end

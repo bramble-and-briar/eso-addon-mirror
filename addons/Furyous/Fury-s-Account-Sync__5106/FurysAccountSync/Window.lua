@@ -33,6 +33,7 @@ local START = {
     { title = "3. Copy it to your other accounts", lines = {
         "Log in on another account and type /fas. Show changes lists exactly what will change; Apply to this character copies it.",
         "The game keeps settings, keybinds and chat colors per character, so each character copies once. Click At login until it says Ask me or Automatic to have that happen by itself.",
+        "It only changes other addons' settings when you tell it to: when you press Apply, or at login if you set At login to Automatic yourself. It never changes their code.",
     } },
     { title = "4. Builds", lines = {
         "Turn on Character builds in Account Sync settings > Character builds to save a character's skill bars, champion stars, quickslots and gear as a build, and load it onto any character on any account. Anything a character can't use is skipped.",
@@ -53,8 +54,7 @@ function AS.ShowStart()
 end
 
 function AS.Tip(control, text)
-    InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -4)
-    SetTooltipText(InformationTooltip, text)
+    AS.Theme.ShowTip(control, text)   -- 1.0.5: the Fury Night tip box
 end
 
 local function SetBodyText(text)
@@ -113,17 +113,17 @@ local function MakePartBoxes(builds)
             AS.SV().buildParts[part.key] = checked
         end)
         box:SetHandler("OnMouseEnter", function(self) AS.Tip(self, part.tip) end)
-        box:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+        box:SetHandler("OnMouseExit", AS.Theme.HideTip)
 
         -- the words next to the box tick it too
         local label = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBuildsPartLabel" .. index, builds, CT_LABEL)
-        label:SetFont("ZoFontGame")
+        label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetColor(AS.Theme.TEXT:UnpackRGBA())
         label:SetText(part.text)
         label:SetAnchor(LEFT, box, RIGHT, 6, 0)
         label:SetMouseEnabled(true)
         label:SetHandler("OnMouseEnter", function(self) AS.Tip(self, part.tip) end)
-        label:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+        label:SetHandler("OnMouseExit", AS.Theme.HideTip)
         label:SetHandler("OnMouseUp", function(_, button, upInside)
             if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
                 local parts = AS.SV().buildParts
@@ -372,7 +372,7 @@ function AS.InitWindow()
     bodyText = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBodyText", child, CT_LABEL)
     bodyText:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     bodyText:SetWidth(700)
-    bodyText:SetFont("ZoFontGame")
+    bodyText:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
     bodyText:SetColor(AS.Theme.TEXT:UnpackRGBA())
 
     combo = ZO_ComboBox_ObjectFromContainer(win:GetNamedChild("BuildsCombo"))
@@ -384,6 +384,7 @@ function AS.InitWindow()
     scene:AddFragment(ZO_SimpleSceneFragment:New(win))
 
     AS.Theme.Window(win)
+    AS.Theme.SkinAll(win, { [win:GetNamedChild("Apply")] = "main" })   -- 1.0.5: Fury Night buttons and text boxes
     -- 0.5.2: the same header as every Fury addon (Theme.lua): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.
     AS.Theme.SetTitle(win, AS.title, AS.version)

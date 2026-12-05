@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.8.18
+- **Summary opens without the long pause:** the first time you opened the Summary after logging in, the game froze for a moment while it made the roughly 900 labels the page uses. If you have opened the Summary before, it now makes them ahead, a few each frame, starting 20 seconds after you log in and never in combat. The page then opens without that pause. If you never open the Summary, it makes nothing.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.17
+- **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.16
+- **Fixed:** an error when you hovered over a text box that has a hover tip.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.15
+- **Off means off:** the tooltip line is now hooked into the game's tooltips the first time you turn it on, not at every login. With it off, the ledger adds nothing to tooltips. Thanks to M0R for pointing it out.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.14
+- **Resize the windows:** drag any edge or corner of the Summary or the Export / Copy window to make it wider or taller. Neither can get smaller than before or bigger than your screen, and each remembers its size. Summary tables and the chart use the extra width.
+- **Nothing new to turn on.** No setting changed. Until you drag a window, it opens at its old size.
+
+## 1.8.13
+- **Room for numbers:** number columns in the Summary tables take room from columns that have some to spare, and a big number too wide for its tile steps down a size.
+- **Search boxes:** the text you type and the grey hint in every text box use the header font too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.12
+- **Prose Antique everywhere:** lists, tables, numbers and every other text the addon draws now use the header font too, at the same sizes as before.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.11
+- **A worn, in-game look, same colors:** the windows now use a worn backdrop that fades out at the window's edges in place of a frame line, in the Fury Night colors, the same look as Fury's Quality of Life 1.0.23. Settings windows built by the shared look use the game's own check box, slider and dropdown list.
+- **One font:** window titles, headings, tabs, buttons and hover tips use the header font (Prose Antique).
+- **Softer buttons:** buttons have a faint outline that brightens under the mouse.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.8.10
+- **Summary rows** are a little taller (28 in place of 24), the same height as the lists in the other Fury addons, so the text no longer sits tight against the stripes.
+
+## 1.8.9
+- **Copy window:** with the Tab separator the columns ran together on screen, because the game's text box cannot draw a tab. They are now shown with " | " between them. What you copy has not changed: Select All, then Ctrl+C still copies it with tabs, without the | marks, so it pastes straight into Excel columns. The text turns violet while it is selected.
+
+## 1.8.8
+Fixes for the new look.
+- **Text boxes:** the game's soft frame ran into the text inside the box. Every box is now a flat dark field with a thin edge and room around the text.
+- **Prepare the Excel file** button is wider, so its words have room.
+
+## 1.8.7
+A new look, same colors. Nothing new to turn on.
+- **Its own icon:** a treasure chest, in the title bar and on the settings page.
+- **Dates and times** on screen read "Dec 2 3:05 PM", with the clock picked in Fury's Command Center settings > Dates and times (12 or 24 hour). The copy window and the Excel file keep the 2026-12-02 15:05 form, so they still sort.
+- **Buttons** are flat Fury Night buttons that light up under the mouse, and every text box looks the same: dark, with an edge that turns violet while you type.
+- **Hover tips** are drawn in the addon's own colors, in place of the game's tooltip.
+- **Confirm pop-ups** are drawn in Fury Night colors: Enter confirms, Esc cancels.
+- **Windows fade in** when they open (0.12 seconds).
+- **Settings:** the boxes are sorted A to Z, and the page title matches the windows.
+
+## 1.8.6
+- **The "You own" tooltip line is up to date right away.** After you looted, sold, banked or withdrew something, the line kept showing the old count until you opened the summary or logged out. Now it reads what changed the moment you point at an item. Nothing is read when nothing changed.
+
 ## 1.8.5
 - **Settings page in boxes:** each feature now sits in its own box that opens and closes (Copy window, Item tooltips, Scanning, Export to Excel, and Fury's Command Center when it is installed), the same look as every Fury addon. A new Start here button and Open the summary stay at the top, More from Fury stays open at the bottom. Nothing else changes: every setting keeps its value.
 

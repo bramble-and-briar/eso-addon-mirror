@@ -31,9 +31,21 @@ function BankCapacity:Initialize(sv)
     self.sv = sv
     sv.deltas = nil   -- 0.4.1 and older kept history-based estimates here
     self:RegisterTab()
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Capacity", EVENT_GUILD_BANK_ITEMS_READY, function() self:TakeSnapshot() end)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Capacity", EVENT_GUILD_BANK_ITEM_ADDED, function() self:TakeSnapshot() end)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Capacity", EVENT_GUILD_BANK_ITEM_REMOVED, function() self:TakeSnapshot() end)
+    self:Listen()
+end
+
+-- 1.34.67: the guild bank is counted only while Bank space is turned on.
+function BankCapacity:Listen()
+    local name = "FurysGuildToolset_Capacity"
+    if self.sv.enabled then
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_GUILD_BANK_ITEMS_READY, function() self:TakeSnapshot() end)
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_GUILD_BANK_ITEM_ADDED, function() self:TakeSnapshot() end)
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_GUILD_BANK_ITEM_REMOVED, function() self:TakeSnapshot() end)
+    else
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_GUILD_BANK_ITEMS_READY)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_GUILD_BANK_ITEM_ADDED)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_GUILD_BANK_ITEM_REMOVED)
+    end
 end
 
 -- Real count, only possible while the guild bank window is open.
@@ -64,7 +76,7 @@ function BankCapacity:Check(guildId)
         if not self.sv.alerted[guildId] then
             self.sv.alerted[guildId] = true
             U.Alert(zo_strformat("<<1>> guild bank is <<2>>% full (<<3>>/<<4>> slots).", U.GuildName(guildId), percent,
-                used, size))
+                used, size), { tab = "capacity", level = "warn" })
         end
     elseif percent < alertAt - REARM_BELOW_POINTS then
         self.sv.alerted[guildId] = nil
@@ -79,11 +91,41 @@ function BankCapacity:DescribeGuild(guildId)
     return string.format("|c%s%d%%|r  (%d/%d slots)  counted %s", color, percent, used, size, U.FormatAgo(ts))
 end
 
+-- 1.34.61 (Albert: the tabs should feel like Members): columns, the same look as the Members tab.
+function BankCapacity:TabColumns()
+    local columns = {
+        { title = "Guild", width = 220 },
+        { title = "Full", width = 64, tip = "How full the bank was when it was last counted." },
+        { title = "Used", width = 64, tip = "Slots in use." },
+        { title = "Slots", width = 64, tip = "Slots the bank has." },
+        { title = "Alert at", width = 84, tip = "You get an alert when the bank is this full. Set for each guild on the Guild rules settings page." },
+        { title = "Counted", width = 110, tip = "How long ago the bank was counted. The game only lets an addon count a guild bank while it is open." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used) }
+    return columns
+end
+
 function BankCapacity:TabRows()
     local rows = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
         if GT:IsAlertGuild(guildId) then
-            rows[#rows + 1] = { text = string.format("%s (alert at %d%%):  %s", U.GuildName(guildId), self:AlertAt(guildId), self:DescribeGuild(guildId)) }
+            local alertAt = self:AlertAt(guildId)
+            local used, size, ts = self:GetCount(guildId)
+            if used then
+                local percent = math.floor(used * 100 / size)
+                local over = percent >= alertAt
+                rows[#rows + 1] = {
+                    cells = { U.GuildName(guildId), (over and "|cFF6666" or "") .. percent .. "%" .. (over and "|r" or ""),
+                        tostring(used), tostring(size), alertAt .. "%", U.FormatAgo(ts),
+                        over and "|cFF6666nearly full|r" or "room to spare" },
+                    sortKeys = { [6] = -ts },
+                }
+            else
+                rows[#rows + 1] = { cells = { U.GuildName(guildId), "-", "-", "-", alertAt .. "%", "never",
+                    "|cB4B0D8not counted yet: open this guild bank once|r" } }
+            end
         end
     end
     return rows
@@ -116,6 +158,7 @@ function BankCapacity:RegisterTab()
             "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.",
         },
         GetSummary = function() return self:TabSummary() end,
+        columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
@@ -134,9 +177,9 @@ end
 
 function BankCapacity:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Guild bank space", controls = {
+    options[#options + 1] = { type = "submenu", name = "Guild bank space", state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = "Alert when a guild bank is nearly full", getFunc = function() return sv.enabled end,
-          setFunc = function(v) sv.enabled = v end, default = defaults.enabled },
+          setFunc = function(v) sv.enabled = v; self:Listen() end, default = defaults.enabled },
         { type = "description", text = "The game only shows guild bank slots while the bank is open, so the count is taken each time you open a guild bank. Between visits you see the last count and how long ago it was taken. How full counts as nearly full is set for each guild under Rules for (guild) on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where each guild's \"nearly full\" level is set."),
     } }

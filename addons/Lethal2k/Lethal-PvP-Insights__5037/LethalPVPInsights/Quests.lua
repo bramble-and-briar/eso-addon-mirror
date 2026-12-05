@@ -92,8 +92,8 @@ function Q:FoodCheck(manual)
     -- on screen (the same big text as the Break Free alert) with a sound, and / or in chat
     local how = s.foodAlert or "both"
     if how ~= "chat" then
-        local shown = LPI_PvPTools and LPI_PvPTools.ShowScreenAlert and
-            pcall(LPI_PvPTools.ShowScreenAlert, "NO FOOD BUFF!", 1, 0.55, 0.1, 4)
+        local shown = PDI.PvPTools and PDI.PvPTools.ShowScreenAlert and
+            pcall(PDI.PvPTools.ShowScreenAlert, "NO FOOD BUFF!", 1, 0.55, 0.1, 4)
         if not shown then ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, "No food buff!") end
         PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
     end

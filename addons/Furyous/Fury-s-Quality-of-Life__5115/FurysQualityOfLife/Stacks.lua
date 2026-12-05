@@ -134,7 +134,7 @@ local function MakeRow(t)
     row.boxes = {}
     for n = 1, MOST do row.boxes[n] = MakeBox(name .. "Box" .. n, row.holder, (n - 1) * (SIZE + GAP)) end
     row.timer = WINDOW_MANAGER:CreateControl(name .. "Timer", row.control, CT_LABEL)
-    row.timer:SetFont("$(BOLD_FONT)|18|thick-outline")
+    row.timer:SetFont("$(ANTIQUE_FONT)|18|thick-outline")
     row.timer:SetDimensions(TIMER_W, SIZE)
     row.timer:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     row.timer:SetHidden(true)
@@ -156,6 +156,7 @@ local function OnMoveStop()
     sv.stackX, sv.stackY = zo_round(x - cx), zo_round(win:GetTop() - GuiRoot:GetBottom())
 end
 
+local hud
 local function Make()
     win = WINDOW_MANAGER:CreateTopLevelWindow(PREFIX)
     win:SetDimensions(MOST * (SIZE + GAP) + TIMER_W, SIZE)
@@ -165,6 +166,11 @@ local function Make()
         t.row = MakeRow(t)
         t.count, t.ending, t.shown = 0, 0, 0
     end
+    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (Theme.lua, T.Hud)
+    local moveBox = WINDOW_MANAGER:CreateControl(PREFIX .. "MoveBox", win, CT_CONTROL)
+    moveBox:SetAnchor(TOPLEFT, win, TOPLEFT, -4, -4)
+    moveBox:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 4, 4)
+    hud = QOL.Theme.Hud(PREFIX, moveBox)
     QOL.Theme.Tip(win, "Fury's Quality of Life: stack tracker. Turn \"Move the stack tracker\" off in the settings when it is where you want it.")
     -- only on the game screen, never in menus
     local fragment = ZO_HUDFadeSceneFragment:New(win)
@@ -233,6 +239,7 @@ local function Layout()
             row.bar:ClearAnchors()
             row.bar:SetAnchor(TOPLEFT, row.control, TOPLEFT, 0, SIZE + 2)
             Paint(row.bar, T[t.color])
+            row.seen = nil   -- the 30-times-a-second pass below sends everything once more
             y = y + SIZE + ROW_GAP
             if sv.stackBar then y = y + BAR_H + 2 end
             local color = T[t.color]
@@ -262,6 +269,34 @@ local function Layout()
     return any
 end
 
+-- 1.0.10: what the pass below last sent to a row, so a row that looks the same sends nothing.
+local function Seen(row)
+    local seen = row.seen
+    if not seen then
+        seen = {}
+        row.seen = seen
+    end
+    return seen
+end
+
+local function HideOnce(seen, key, control, hidden)
+    if seen[key] == hidden then return end
+    seen[key] = hidden
+    control:SetHidden(hidden)
+end
+
+local function PaintOnce(seen, key, control, color)
+    if seen[key] == color then return end
+    seen[key] = color
+    Paint(control, color)
+end
+
+local function AlphaOnce(seen, key, control, alpha)
+    if seen[key] == alpha then return end
+    seen[key] = alpha
+    control:SetAlpha(alpha)
+end
+
 -- Fills, timers and pulses, while anything shows.
 local function Tick()
     local sv = QOL.SV()
@@ -272,6 +307,7 @@ local function Tick()
     for _, t in ipairs(TRACKERS) do
         local row = t.row
         if not row.control:IsHidden() then
+            local seen = Seen(row)
             for n = 1, MOST do
                 local start = row.filling[n]
                 if start then
@@ -288,26 +324,35 @@ local function Tick()
             local warning = timed and sv.stackWarn and left <= sv.stackWarnSec
             if sv.stackBar and timed and t.length and t.length > 0 then
                 local share = zo_min(1, left / t.length)
-                row.bar:SetWidth(zo_max(1, zo_round(row.width * share)))
-                if warning then Paint(row.bar, T.BAD) else Paint(row.bar, T[t.color]) end
-                row.track:SetHidden(false)
-                row.bar:SetHidden(false)
+                local barWidth = zo_max(1, zo_round(row.width * share))
+                if seen.barWidth ~= barWidth then
+                    seen.barWidth = barWidth
+                    row.bar:SetWidth(barWidth)
+                end
+                if warning then PaintOnce(seen, "barColor", row.bar, T.BAD) else PaintOnce(seen, "barColor", row.bar, T[t.color]) end
+                HideOnce(seen, "trackHidden", row.track, false)
+                HideOnce(seen, "barHidden", row.bar, false)
             else
-                row.track:SetHidden(true)
-                row.bar:SetHidden(true)
+                HideOnce(seen, "trackHidden", row.track, true)
+                HideOnce(seen, "barHidden", row.bar, true)
             end
             if sv.stackTimer and timed then
-                row.timer:SetText(Seconds(left))
-                if warning then
-                    Paint(row.timer, T.BAD)
-                    row.timer:SetAlpha(wave)
-                else
-                    Paint(row.timer, T.TEXT)
-                    row.timer:SetAlpha(1)
+                -- the number is written again only when the figure on screen changes
+                local step = left >= 10 and zo_floor(left) or -zo_floor(left * 10 + 0.5) - 1
+                if seen.step ~= step then
+                    seen.step = step
+                    row.timer:SetText(Seconds(left))
                 end
-                row.timer:SetHidden(false)
+                if warning then
+                    PaintOnce(seen, "timerColor", row.timer, T.BAD)
+                    AlphaOnce(seen, "timerAlpha", row.timer, wave)
+                else
+                    PaintOnce(seen, "timerColor", row.timer, T.TEXT)
+                    AlphaOnce(seen, "timerAlpha", row.timer, 1)
+                end
+                HideOnce(seen, "timerHidden", row.timer, false)
             else
-                row.timer:SetHidden(true)
+                HideOnce(seen, "timerHidden", row.timer, true)
             end
             if warning and not t.warned then
                 t.warned = true
@@ -315,9 +360,9 @@ local function Tick()
             end
             -- a pulse while full, or while about to run out
             if (sv.stackFullPulse and t.count >= (row.most or t.most)) or warning then
-                row.holder:SetAlpha(wave)
+                AlphaOnce(seen, "holderAlpha", row.holder, wave)
             else
-                row.holder:SetAlpha(1)
+                AlphaOnce(seen, "holderAlpha", row.holder, 1)
             end
         end
     end
@@ -346,6 +391,7 @@ local function Refresh()
     win:SetScale((sv.stackScale or 100) / 100)
     win:SetMovable(sv.stackMove)
     win:SetMouseEnabled(sv.stackMove)
+    hud.Set(false, sv.stackMove)
     local any = Layout()
     win:SetHidden(not any)
     if any and not running then

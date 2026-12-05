@@ -1,0 +1,121 @@
+-- GuildSalesLedgerTypes.lua: central type definitions (annotations only; no runtime code).
+
+---The settings, and under `worlds` the ledger itself, one per megaserver.
+---@class GuildSalesLedgerSavedVars
+---@field keepDays integer      sales older than this are dropped
+---@field tooltip boolean       the ledger's lines in item tooltips
+---@field tooltipDays integer   the days of sales those lines cover
+---@field compareTsc boolean    the ledger's average beside TSC Price Fetcher's
+---@field listing boolean       the price for one, the averages and the step buttons on the Create Listing screen
+---@field listStart boolean     a listing starts under a base
+---@field listPercent integer   by this many percent
+---@field listListed boolean    the base is the cheapest listing of another seller seen, where one is; else the lower average
+---@field listedTooltip boolean with a guild store open, tooltips say which guilds hold a listing of the item
+---@field deals boolean         mark the listings worth buying to sell on in a trader's search results
+---@field dealGoldK integer     the margin, in thousands of gold, such a listing has to leave
+---@field scan boolean          the Scan Trader button on a trader's search results
+---@field autoFetch boolean     ask the game for recent trader history
+---@field fetchDays integer     how far back such a request reaches at most
+---@field log boolean           one line per step to LibConsoleLogger
+---@field debug boolean         every slice and request too
+---@field browse GuildSalesLedgerBrowseOptions|nil what the screen was last set to
+---@field worlds table<string, GuildSalesLedgerWorld>|nil
+
+---One megaserver's ledger.
+---@class GuildSalesLedgerWorld
+---@field items string[]  every distinct item sold, as "id:subtype:level:instance;quality;name" (the key is Item.KeyOfLink's: a set piece is one item); a sale names one by position
+---@field guilds table<integer, GuildSalesLedgerGuild>
+---@field keys integer|nil  what an item's key is (StoreUtils.KEYS); a ledger under another number is read again
+---@field listed GuildSalesLedgerListedWorld|nil  the player's own listings (ListedActions)
+---@field traders table<integer, GuildSalesLedgerTrader>|nil  the trader scans kept, by guild id
+
+---One trader's listings as a scan read them (ScanUtils). Text only, in pieces under 2000 bytes.
+---@class GuildSalesLedgerTrader
+---@field name string       the guild's name
+---@field at integer        when the scan ended (seconds since 1970)
+---@field pages integer     pages read
+---@field n integer         listings held
+---@field done boolean      the scan ran to the search's last page
+---@field items string[]    every distinct item listed, as "id:subtype:level:instance;quality;name" (the key is the link's own: a set piece's every trait apart); a listing names one by position
+---@field sellers string[]  every seller; a listing names one by position
+---@field blocks string[]   listings as "item,stack,price,expiry[,seller];" one after another
+---@field bn integer[]      per block, the latest expiry (seconds since 1970)
+---@field bo integer[]      per block, the earliest expiry
+
+---One guild's sales. Text only, in pieces under 2000 bytes (a longer saved string fails the console's save).
+---@class GuildSalesLedgerGuild
+---@field name string
+---@field blocks string[]  sales as "item,quantity,price,time[,flag];" one after another, about 80 to a block
+---@field bn integer[]     per block, the time of its newest sale (seconds since 1970)
+---@field bo integer[]     per block, the time of its oldest sale
+---@field cov string[]     event ids already read, as pairs of lowest and highest (decimal text: an id is too long for a saved number)
+---@field n integer        sales held
+
+---One sale, read back from a block.
+---@class GuildSalesLedgerSale
+---@field [1] integer item (position in `items`)
+---@field [2] integer quantity
+---@field [3] integer price of the whole stack
+---@field [4] integer time (seconds since 1970)
+---@field [5] integer flag: 1 when the player was the seller, else 0
+---@field [6] integer guild id
+
+---Totals per item over a stretch of sales; every field is a list by item position.
+---@class GuildSalesLedgerTotals
+---@field count integer[]     sales
+---@field units integer[]     items sold
+---@field gold integer[]      gold paid
+---@field lo number[]         lowest price for one
+---@field hi number[]         highest price for one
+---@field last integer[]      time of the newest sale read, inside the stretch or not
+---@field lastUnit number[]   price for one at that sale
+
+---What the ledger screen shows.
+---@class GuildSalesLedgerBrowseOptions
+---@field view string         "items" (one row per item) or "sales" (one row per sale)
+---@field itemSort string     a key of BrowseUtils.ITEM_SORTS
+---@field saleSort string     a key of BrowseUtils.SALE_SORTS
+---@field days integer        the stretch shown, 0 for everything held
+---@field guildId integer|nil one guild, or nil for all
+
+---A scan over the ledger's blocks, a few milliseconds a frame.
+---@class GuildSalesLedgerJob
+---@field label string
+---@field cancelled boolean|nil
+---@field Step fun(job: GuildSalesLedgerJob, deadlineMs: integer): boolean  true once finished
+---@field Done fun(job: GuildSalesLedgerJob)|nil
+
+---The player's own listings in one guild's store.
+---@class GuildSalesLedgerListed
+---@field name string
+---@field at integer           when the game's whole list was last read; 0 where it never was
+---@field rows string[]        "key;stack;price;expiry" each (ListedUtils.Row; the key is Item.KeyOfLink's)
+
+---@class GuildSalesLedgerListedWorld
+---@field keys integer|nil  what the rows' item keys are (StoreUtils.KEYS); rows under another number are keyed anew
+---@field guilds table<integer, GuildSalesLedgerListed>
+---@field sold table<integer, table<string, string>>  guild id -> item key -> the last own sale there, "time;quantity;price"
+
+---What an item is listed for by other sellers, as far as the ledger has seen (Market.For).
+---@class GuildSalesLedgerMarket
+---@field prices number[]      prices for one, rising, the cheapest few
+---@field listings integer     the listings they were taken from
+---@field at integer           when they were seen: the page's time, or the scan's end
+---@field source "seen"|"scan"|"elsewhere"  pages seen at the store, the store's scan, or other stores' pages and scans
+---@field here boolean         they are of the store the listing goes into
+
+---The listing being made on the guild trader's Create Listing screen.
+---@class GuildSalesLedgerListing
+---@field link string
+---@field piece boolean        a set piece: its averages and listings are the piece's, in whatever trait and quality
+---@field stack integer
+---@field tsc number|nil       TSC Price Fetcher's average for one (Tooltip.TscPrice)
+---@field guild number|nil     the guilds' average for one over the tooltip's stretch
+---@field guildSales integer   the sales behind it
+---@field percent number       how far under its base a listing starts
+---@field base "listed"|"guild"|"tsc"|nil  what it starts from: the cheapest listing seen, or the lower of the two averages
+---@field market GuildSalesLedgerMarket|nil  what the item is listed for by others, as far as seen
+---@field listed number|nil    the listing the rows compare with: the price to beat, or the cheapest seen where none is
+---@field start integer|nil    the stack's start price; nil without a base
+---@field beganMs integer      game time the listing began
+---@field tscAuto number|nil   the price TSC's Auto List Average would set, while it is still watched for

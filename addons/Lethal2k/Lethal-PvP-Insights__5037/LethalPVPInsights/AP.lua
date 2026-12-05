@@ -222,6 +222,16 @@ AP.KillsKind = killsKind
 -- one change: +amount earned or -amount spent
 function AP:Record(diff, reason)
     if not diff or diff == 0 then return end
+    if not PDI.Collecting() then
+        -- nothing is recorded; the optional chat line for keeps and resources still works
+        if diff > 0 and PDI.sv.settings.apChat then
+            local text = label(self.ReasonName(reason), diff)
+            if text:find("^Capturing") or text:find("^Defending") then
+                PDI.Msg(string.format("|c66DD66+%s AP|r %s", PDI.Num(diff), text))
+            end
+        end
+        return
+    end
     local name = self.ReasonName(reason)
     if diff < 0 and not name:find("^Spent") then name = "Spent: " .. name end
     local text, kind = label(name, diff)

@@ -184,7 +184,7 @@ local function Load(ht, notes, parentLoad)
     local role = ROLE_NAMES[tonumber(l.role) or 0]
     if role then out.roles[role] = true end
     if type(l.class) == "string" and CLASS_IDS[l.class] then out.classes[CLASS_IDS[l.class]] = true end
-    -- HyperTools' "!" in front of an entry = "never when it matches" (Tony). DebuffTracker switches a whole list to
+    -- HyperTools' "!" in front of an entry = "never when it matches". DebuffTracker switches a whole list to
     -- "Never when"; a list that mixes both keeps the plain entries (a note says which were left out).
     out.never = {}
     local function Split(list, what)
@@ -224,7 +224,7 @@ local function Load(ht, notes, parentLoad)
     local sets = List(l.itemSets)
     if #sets > 0 then
         local link = sets[1]
-        if type(link) == "string" and type(GetItemLinkSetInfo) == "function" then
+        if type(link) == "string" then
             local hasSet, _, _, _, maxEquipped, setId = GetItemLinkSetInfo(link)
             if hasSet and setId then out.setId, out.setPieces = setId, tonumber(maxEquipped) or 5 end
         end

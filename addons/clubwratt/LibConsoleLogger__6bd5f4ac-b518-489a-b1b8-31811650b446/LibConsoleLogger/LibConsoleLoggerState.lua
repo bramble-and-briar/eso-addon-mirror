@@ -12,6 +12,7 @@ State.defaults = State.defaults or {
     maxLines = 4000, -- buffer cap in lines; see LibConsoleLogger:SetMaxLines
     scope = "",      -- the scope viewed and exported; "" is all scopes; see LibConsoleLogger:SetScope
     includeErrors = true, -- the game's errors show alongside the selected scope; see LibConsoleLogger:SetIncludeErrors
+    compress = true, -- an export packs its chunks (DEFLATE); see LibConsoleLogger:SetCompress
 }
 
 State.runtimeEnabled = State.runtimeEnabled or false
@@ -24,6 +25,7 @@ LibConsoleLogger._pendingChatEnabled = LibConsoleLogger._pendingChatEnabled or n
 LibConsoleLogger._pendingMaxLines = LibConsoleLogger._pendingMaxLines or nil
 LibConsoleLogger._pendingScope = LibConsoleLogger._pendingScope or nil
 LibConsoleLogger._pendingIncludeErrors = LibConsoleLogger._pendingIncludeErrors or nil
+LibConsoleLogger._pendingCompress = LibConsoleLogger._pendingCompress or nil
 
 LibConsoleLogger.savedVars = State.savedVars
 
@@ -68,6 +70,10 @@ function LibConsoleLogger:_EnsureSavedVars()
     if LibConsoleLogger._pendingIncludeErrors ~= nil then
         State.savedVars.includeErrors = LibConsoleLogger._pendingIncludeErrors
         LibConsoleLogger._pendingIncludeErrors = nil
+    end
+    if LibConsoleLogger._pendingCompress ~= nil then
+        State.savedVars.compress = LibConsoleLogger._pendingCompress
+        LibConsoleLogger._pendingCompress = nil
     end
 
     return true

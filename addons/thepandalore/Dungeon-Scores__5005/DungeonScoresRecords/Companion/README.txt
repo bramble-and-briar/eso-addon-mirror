@@ -7,6 +7,17 @@ locally without it. ESO addons cannot access the internet or launch desktop
 programs directly; the companion handles explicitly requested publication and
 public-record downloads outside the game.
 
+FILES IN THIS FOLDER
+DungeonScoresCompanion.dll is the desktop application. Its .deps.json and
+.runtimeconfig.json files are required .NET runtime metadata. The .example.json
+file is a path-only configuration example, not a credential or active setup.
+Source/ holds the complete C# source and project file for independent review
+and rebuilding. PRIVACY.txt describes local file access and public data.
+Install-DungeonScores-* scripts install and start the watcher for one user;
+Open-Controls-* scripts open its local control panel. Advanced/ contains
+manual sync and startup enable/disable scripts for each supported OS. These
+files do not run from ESO or automatically when the ZIP is unpacked.
+
 INSTALL ONCE
 
 Keep this Companion folder inside:

@@ -47,12 +47,10 @@ function P.All() Index() return P.list end
 function P.IsGear(e) return C.GEAR_PROC_KINDS[e.t] == true end
 
 function P.HasLibSets()
-    local libSets = rawget(_G, "LibSets")
-    return type(libSets) == "table" and type(libSets.GetSetName) == "function"
+    return LibSets ~= nil     -- optional library
 end
 
 local function ClientIsEnglish()
-    if type(GetCVar) ~= "function" then return true end
     local lang = GetCVar("language.2")
     return lang == nil or lang == "" or lang == "en"
 end
@@ -64,8 +62,8 @@ local function EnglishName(setId)
     if cached ~= nil then return cached or nil end
     local name
     if P.HasLibSets() then
-        local ok, n = pcall(LibSets.GetSetName, setId, "en")
-        if ok and type(n) == "string" and n ~= "" then name = n end
+        local n = LibSets.GetSetName(setId, "en")
+        if n and n ~= "" then name = n end
     end
     englishCache[setId] = name and Norm(name) or false
     return englishCache[setId] or nil
@@ -120,8 +118,8 @@ function P.IsPerfected(e)
         if e.sets then for _, id in ipairs(e.sets) do if id == setId then return false end end end
     end
     if not P.HasLibSets() then return false end
-    local ok, n = pcall(LibSets.GetSetName, setId, "en")
-    return ok and type(n) == "string" and U.Lower(n):find("^perfect") ~= nil
+    local n = LibSets.GetSetName(setId, "en")
+    return n ~= nil and U.Lower(n):find("^perfect") ~= nil
 end
 
 -- A proc's buff on you and on your group (Roaring Opportunist's Major Slayer): seconds left on you
@@ -261,7 +259,7 @@ function P.Invalidate() version = version + 1 end
 -- gameDur: the active part is the buff's duration in the game (GetAbilityDuration), like ExoY's ProcSet
 -- Timer -- always for entries taken from ExoY (gd), for every timed entry with "Buff times from the game".
 function P.GameDuration(e)
-    if e.on == "effect" or e.count or e.on == "power" or type(GetAbilityDuration) ~= "function" then return 0 end
+    if e.on == "effect" or e.count or e.on == "power" then return 0 end
     local ms = tonumber(GetAbilityDuration((e.ids or {})[1] or 0)) or 0
     return ms > 0 and ms / 1000 or 0
 end
@@ -312,8 +310,8 @@ local function StartFromTarget(e, abilityId)
     end
 end
 
--- The listeners only exist while a "My procs" tracker does (5.14.4: nothing registered for a feature
--- nobody uses). InitTargets only prepares them.
+-- The listeners only exist while a "My procs" tracker does (nothing registered for a feature nobody uses).
+-- InitTargets only prepares them.
 local targetIds, starters, targetsOn = {}, {}, false
 local allyIds = {}      -- [abilityId] = ttl (s): catalogue `allies` (Spaulder of Ruin's aura)
 function P.InitTargets()
@@ -346,7 +344,7 @@ local function SetAllyWatching(on)
                     local list = P.allies[id]
                     if not list then list = {}; P.allies[id] = list end
                     list[targetUnitId] = U.Now() + ttl
-                    if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+                    DT.Engine.RequestUpdate()
                 end)
             EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, id,
                 REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
@@ -369,8 +367,8 @@ end
 -- off unless the map and the character are the same; ExoY: off on any zone change). Entries with offOnTravel end.
 local lastMap, lastChar
 function P.OnActivated()
-    local map = type(GetMapName) == "function" and GetMapName() or ""
-    local char = type(GetUnitName) == "function" and GetUnitName("player") or ""
+    local map = GetMapName() or ""
+    local char = GetUnitName("player") or ""
     local same = lastMap ~= nil and map == lastMap and char == lastChar
     lastMap, lastChar = map, char
     if same then return end
@@ -411,7 +409,7 @@ function P.SetTargetWatching(on)
                             for _, e in ipairs(starters[id]) do StartFromTarget(e, abilityId or id) end
                         end
                     end
-                    if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
+                    DT.Engine.RequestUpdate()
                 end)
             EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, id,
                 REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
@@ -435,31 +433,30 @@ function P.TargetCount(ids, now)
     return n
 end
 
--- Roaring Opportunist: how long Major Slayer would last if it procced now -- 1 s per 600 Spell Damage or
--- per 6300 Magicka (whichever gives more), at most 12 s; Jorvuld's Guidance makes it 40% longer.
 -- How long Major Slayer would last if Roaring Opportunist procced now. The GAME computes it from your
 -- stats: GetAbilityDuration(135923) (ms) -- that's what ExoY's ProcSet Timer shows (special/opportunist.lua).
--- Jorvuld's Guidance isn't in that number any more (ExoY's own note), so x1.4 is added here. Fallback
--- without the API: the tooltip formula (1 s per 600 Spell Damage or 6300 Magicka, max 12 s).
--- Recomputed at most every 2 seconds (Tony: no need to do it every frame).
+-- That number already has Jorvuld's Guidance in it (TingleTony: 16.8 s in game, shown as 23.5 = 16.8 x 1.4 when it
+-- was added again), so x1.4 only goes on the tooltip formula used without the API (1 s per 600 Spell Damage or 6300
+-- Magicka, max 12 s). Never more than the cap (12 s, 16.8 s with Jorvuld's). Recomputed at most every 2 seconds.
 local slayerCache = { at = -1000, value = nil, full = false }
 function P.SlayerDuration(e)
     local f = e.slayer
     if not f then return nil end
     local now = U.Now()
     if now - slayerCache.at < 2 and slayerCache.value then return slayerCache.value, slayerCache.full end
-    local base
-    if type(GetAbilityDuration) == "function" then
-        local ms = tonumber(GetAbilityDuration(f.id or e.ids[1])) or 0
-        if ms > 0 then base = ms / 1000 end
-    end
-    if not base then
-        local sd = (type(GetPlayerStat) == "function" and STAT_SPELL_POWER) and (GetPlayerStat(STAT_SPELL_POWER) or 0) or 0
+    local jorvuld = P.HasJorvuld() and 1.4 or 1
+    local cap = f.cap * jorvuld
+    local v
+    local ms = tonumber(GetAbilityDuration(f.id or e.ids[1])) or 0
+    if ms > 0 then
+        v = ms / 1000
+    else
+        local sd = GetPlayerStat(STAT_SPELL_POWER) or 0
         local _, mag = GetUnitPower("player", POWERTYPE_MAGICKA)
-        base = math.min(f.cap, math.max(sd / f.sd, (mag or 0) / f.mag))
+        v = math.min(f.cap, math.max(sd / f.sd, (mag or 0) / f.mag)) * jorvuld
     end
-    local full = base >= f.cap - 0.05
-    local v = base * (P.HasJorvuld() and 1.4 or 1)
+    v = math.min(v, cap)
+    local full = v >= cap - 0.05
     slayerCache.at, slayerCache.value, slayerCache.full = now, v, full
     return v, full
 end
@@ -491,8 +488,8 @@ function P.OnLoadoutChanged()
     version = version + 1
     englishCache = {}
     -- sets worn / champion skills changed: which trackers listen may change ("set worn" loads, a proc's own tracker)
-    if DT.Engine.StandingChanged then DT.Engine.StandingChanged() end
-    if DT.Engine.RefreshCombat then DT.Engine.RefreshCombat() end
+    DT.Engine.StandingChanged()
+    DT.Engine.RefreshCombat()
 end
 
 ------------------------------------------------------------------------------

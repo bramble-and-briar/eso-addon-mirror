@@ -123,21 +123,16 @@ end
 -- the quests the character has finished: a crafting quest that is a known daily writ (by quest
 -- ID, any language) or, on an English client, is named as a craft's certification or writ. Any
 -- writ seen in the journal counts too. Walking every finished quest is slow: once per login.
-local certifiedByQuests
-local function ReadCertified(c)
-    if not certifiedByQuests then
-        certifiedByQuests = {}
-        local known = CT.sv.writQuestIds or {}
-        local questId = GetNextCompletedQuestId()
-        while questId do
-            local name, questType = GetCompletedQuestInfo(questId)
-            if questType == QUEST_TYPE_CRAFTING then
-                local craft = known[questId] or CraftFromName(name, "certification") or CraftFromName(name)
-                if craft then certifiedByQuests[craft] = true end
-            end
-            questId = GetNextCompletedQuestId(questId)
-        end
+-- 1.9.9: the walk is shared with the companion tracker (CT.WalkQuests in Core/Util.lua).
+local certifiedByQuests = {}
+CT.OnQuestWalk(function(questId, name, questType)
+    if questType == QUEST_TYPE_CRAFTING then
+        local craft = (CT.sv.writQuestIds or {})[questId] or CraftFromName(name, "certification") or CraftFromName(name)
+        if craft then certifiedByQuests[craft] = true end
     end
+end)
+local function ReadCertified(c)
+    CT.WalkQuests()
     local have = Daily.Certified(c) or {}
     local list = {}
     for _, def in ipairs(Daily.CRAFTS) do

@@ -1,0 +1,9 @@
+## Title: AutoQuestShare
+## Description: Automatically shares eligible quests with your group and accepts quests shared by group members. Includes options to enable/disable the functionalities separately.
+## Author: Merek
+## Version: 1.0.0
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0
+## SavedVariables: AutoQuestShareSavedVariables
+
+AutoQuestShare.lua

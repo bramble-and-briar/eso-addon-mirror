@@ -94,21 +94,42 @@ function Recruit:Initialize(sv)
     self.view = "zones"    -- 1.34.0: or "score" (the scoreboard)
     self:Prune()
     self:RegisterTab()
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Recruit", EVENT_CHAT_MESSAGE_CHANNEL, function(_, channel, _, text, _, fromDisplayName)
-        self:OnChat(channel, text, fromDisplayName)
-    end)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Recruit", EVENT_GUILD_MEMBER_ADDED, function(_, guildId, displayName)
-        self:OnMemberAdded(guildId, displayName)
-    end)
+    self:Listen()
+    -- The chat links serve the raffle and member anniversaries too, and only run when you click one.
     LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, self.OnLink, self)
     LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_CLICKED_EVENT, self.OnLink, self)
     -- Accepting an application from the game's Applications list.
     self.acceptedAt = {}
     ZO_PreHook("AcceptGuildApplication", function(guildId) self.acceptedAt[guildId] = GetTimeStamp() end)
-    ZO_PostHook(CHAT_SYSTEM, "ShowPlayerContextMenu", function(_, playerName, rawName)
-        self:AddPlayerMenu(playerName, rawName)
-    end)
     self:SetUpBar()
+end
+
+-- 1.34.67: listen only for what is turned on. Chat: zone ads (your own posts) and whisper leads.
+-- New members: the scoreboard, join notices and welcomes. The "Invite to" line on a name in
+-- chat is added to the game's menu the first time that switch is on (a hook can't be taken off,
+-- so it checks the switch each time). Called at login and whenever one of these switches changes.
+function Recruit:Listen()
+    local sv = self.sv
+    if sv.enabled or sv.leads then
+        EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Recruit", EVENT_CHAT_MESSAGE_CHANNEL, function(_, channel, _, text, _, fromDisplayName)
+            self:OnChat(channel, text, fromDisplayName)
+        end)
+    else
+        EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_Recruit", EVENT_CHAT_MESSAGE_CHANNEL)
+    end
+    if sv.score or sv.joinNotice or sv.welcomeChat or sv.welcomeMail then
+        EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Recruit", EVENT_GUILD_MEMBER_ADDED, function(_, guildId, displayName)
+            self:OnMemberAdded(guildId, displayName)
+        end)
+    else
+        EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_Recruit", EVENT_GUILD_MEMBER_ADDED)
+    end
+    if sv.playerMenu and not self.menuHooked then
+        self.menuHooked = true
+        ZO_PostHook(CHAT_SYSTEM, "ShowPlayerContextMenu", function(_, playerName, rawName)
+            self:AddPlayerMenu(playerName, rawName)
+        end)
+    end
 end
 
 -- Status bar -------------------------------------------------------------------
@@ -148,7 +169,7 @@ end
 -- Zones posted (on cooldown) and zones the tour can visit, leaving out zones you skip.
 function Recruit:ZoneProgress()
     local done, total = 0, 0
-    for _, zone in ipairs(self.zones or {}) do
+    for _, zone in ipairs(self:Zones()) do
         if not self.sv.skipZones[zone.id] then
             total = total + 1
             if self:CooldownLeft(zone.id) > 0 then done = done + 1 end
@@ -158,6 +179,13 @@ function Recruit:ZoneProgress()
 end
 
 function Recruit:UpdateBar()
+    -- 1.34.71: the shared floating-panel look (thin frame, violet top line, 85% fill) in place of
+    -- the old solid box, like the other panels over the game world. Made the first time the bar
+    -- shows (off means off).
+    if not self.barHud then
+        self.barHud = GT.Theme.Hud("FurysGuildToolset_RecruitBar", FurysGuildToolset_RecruitBar)
+        self.barHud.Set(true, false)
+    end
     -- No nested colors: each piece gets its own |c...|r.
     local function Gray(t) return "|cB4B0D8" .. t .. "|r" end
     local guildId = self:GuildId()
@@ -181,7 +209,7 @@ function Recruit:UpdateBar()
         parts[#parts + 1] = Gray("Whispers ") .. "|c8A86B0off|r"
     end
     self.barText:SetText(table.concat(parts, "    "))
-    FurysGuildToolset_RecruitBar:SetWidth(self.barText:GetTextWidth() + 24)
+    FurysGuildToolset_RecruitBar:SetWidth(self.barText:GetTextWidth() + 16)   -- 8 each side (1.34.71)
 end
 
 function Recruit:BarTip()
@@ -200,11 +228,23 @@ end
 
 function Recruit:OnPlayerActivated()
     self:MoveOldWelcome()
-    self:BuildZoneList()
+    -- 1.34.67: the zone list is made the first time something needs it (Zones), not at every login.
     self:RefreshBar()
-    -- Every load screen (the tour waits for the one after a jump).
+end
+
+-- Every load screen while you travel (the tour waits for the one after a jump). 1.34.67: only
+-- from your first trip on, not from login.
+function Recruit:WatchLoadScreens()
+    if self.watchingLoads then return end
+    self.watchingLoads = true
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_RecruitArrive", EVENT_PLAYER_ACTIVATED, function() self:OnArrived() end)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_RecruitArrive", EVENT_PLAYER_DEACTIVATED, function() self:OnLeaving() end)
+end
+
+-- The zones the tour can visit, made the first time they are needed.
+function Recruit:Zones()
+    if not self.zones then self:BuildZoneList() end
+    return self.zones
 end
 
 -- Roster history tells us who invited or accepted whom; only needed for welcomes.
@@ -321,6 +361,7 @@ end
 -- The zone you are standing in, as the tour counts it: the zone itself when it is on the tour
 -- list, otherwise the zone it belongs to (a delve or a city inside a zone counts as that zone).
 function Recruit:CurrentZoneId()
+    self:Zones()
     local zoneId = GetZoneId(GetUnitZoneIndex("player"))
     if self.zoneIds and self.zoneIds[zoneId] then return zoneId end
     return GetParentZoneId(zoneId)
@@ -392,16 +433,15 @@ end
 -- The next zone in list order after the one you're in that's ready, not skipped, not in
 -- exclude, and has a way in. Returns zone, ways.
 function Recruit:NextReadyZone(exclude)
-    if not self.zones then self:BuildZoneList() end
     local here = self:CurrentZoneId()
     local start = 0
-    for i, zone in ipairs(self.zones) do
+    for i, zone in ipairs(self:Zones()) do
         if zone.id == here then start = i end
     end
     local houses = self.sv.useHouses and self:OwnedHouses() or {}
-    local count = #self.zones
+    local count = #self:Zones()
     for step = 1, count do
-        local zone = self.zones[(start + step - 1) % count + 1]
+        local zone = self:Zones()[(start + step - 1) % count + 1]
         if zone.id ~= here and not self.sv.skipZones[zone.id] and not (exclude and exclude[zone.id]) and self:CooldownLeft(zone.id) == 0 then
             local ways = self:FindWaysInto(zone.id, houses)
             if #ways > 0 then return zone, ways end
@@ -626,10 +666,9 @@ function Recruit:StartTour()
         U.Print("This tour uses ad %d: \"%s\"", self:AdInUse(), Short(self:AdText()))
     end
     self.touring = true
-    if not self.zones then self:BuildZoneList() end
     self:RefreshBar()
     local waiting = {}
-    for _, zone in ipairs(self.zones) do
+    for _, zone in ipairs(self:Zones()) do
         local left = self:CooldownLeft(zone.id)
         if left > 0 and not self.sv.skipZones[zone.id] then waiting[#waiting + 1] = zone.name .. " (" .. U.FormatDuration(left) .. ")" end
     end
@@ -679,7 +718,7 @@ function Recruit:StartTrip(trip, zoneId)
     end
     if not zone then
         local soonest
-        for _, z in ipairs(self.zones or {}) do
+        for _, z in ipairs(self:Zones()) do
             if not self.sv.skipZones[z.id] then
                 local left = self:CooldownLeft(z.id)
                 if left > 0 and (not soonest or left < soonest) then soonest = left end
@@ -691,6 +730,7 @@ function Recruit:StartTrip(trip, zoneId)
         return
     end
     trip.zone, trip.ways, trip.index, trip.tries, trip.oneZone = zone, ways, 1, trip.tries or 0, zoneId ~= nil
+    self:WatchLoadScreens()
     self.trip = trip
     self:Jump(trip)
 end
@@ -1061,6 +1101,8 @@ function Recruit:OnLink(link, button, text, color, linkType, action, guildId, na
         self:OpenWelcomeMail(guildId, name)
     elseif action == "congrats" then
         GT.Milestones:FromLink(guildId, name, extra)   -- 1.34.0: member anniversaries
+    elseif action == "raffleconfirm" then
+        GT.Raffle:FromLink(guildId, name)               -- 1.34.44: raffle id, buyer
     end
     return true
 end
@@ -1094,6 +1136,7 @@ end
 
 -- The zone as the tour counts it (a delve or city counts as the zone it is in).
 function Recruit:TourZoneId(zoneId)
+    self:Zones()
     if self.zoneIds and self.zoneIds[zoneId] then return zoneId end
     return GetParentZoneId(zoneId)
 end
@@ -1205,11 +1248,10 @@ function Recruit:Score()
     end)
 end
 
--- "12 posts, 3 joins (1 in 4)"
-local function ScoreText(posts, joins)
-    local text = string.format("%d %s, %d %s", posts, posts == 1 and "post" or "posts", joins, joins == 1 and "join" or "joins")
-    if joins > 0 and posts > 0 then text = text .. string.format(" |cB4B0D8(1 join per %.1f posts)|r", posts / joins) end
-    return text
+-- 1.34.61: "4.0" posts for each join, or "-" with no joins yet.
+local function PerJoin(posts, joins)
+    if joins == 0 or posts == 0 then return "-" end
+    return string.format("%.1f", posts / joins)
 end
 
 -- Best first: more joins, then fewer posts for them, then more posts.
@@ -1249,14 +1291,12 @@ function Recruit:ScoreRows()
     end
     table.sort(list, Better)
     for _, ad in ipairs(list) do
-        local label
-        if ad.n then
-            label = string.format("|cA08CFFAd %d|r%s", ad.n, ad.n == inUse and " |c5EE6A0(in use)|r" or "")
-        else
-            label = "|c8A86B0Old wording|r"
-        end
-        local row = { text = string.format("%s  %s  \"%s\"%s", label, ScoreText(ad.posts, ad.joins), Short(ad.text, 50),
-                ad.last > 0 and ("  |cB4B0D8last posted " .. U.FormatAgo(ad.last) .. "|r") or "  |cB4B0D8never posted|r"),
+        -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+        local label = ad.n and string.format("|cA08CFFAd %d|r", ad.n) or "|c8A86B0Old wording|r"
+        local state = ad.n == inUse and "|c5EE6A0in use|r" or (ad.n and "saved" or "|c8A86B0not saved any more|r")
+        local row = { cells = { label, "\"" .. Short(ad.text, 60) .. "\"", tostring(ad.posts), tostring(ad.joins), PerJoin(ad.posts, ad.joins),
+                ad.last > 0 and U.FormatAgo(ad.last) or "never", state },
+            sortKeys = { [5] = ad.joins > 0 and ad.posts / ad.joins or math.huge, [6] = ad.last > 0 and -ad.last or math.huge },
             tooltip = ad.text .. (ad.n and "" or "\n\nThis wording isn't saved any more: you changed or removed it.") }
         if ad.n then
             rows[#rows + 1] = GT.Report.AddMenu(row, {
@@ -1273,8 +1313,9 @@ function Recruit:ScoreRows()
     table.sort(zones, Better)
     for _, z in ipairs(zones) do
         local zoneId = z.id
-        local row = { text = string.format("Zone  %s  %s%s", zoneId ~= 0 and self:ZoneName(zoneId) or "Unknown zone", ScoreText(z.posts, z.joins),
-            self.sv.skipZones[zoneId] and "  |c8A86B0skipped in the tour|r" or "") }
+        local row = { cells = { "Zone", zoneId ~= 0 and self:ZoneName(zoneId) or "Unknown zone", tostring(z.posts), tostring(z.joins),
+                PerJoin(z.posts, z.joins), "-", self.sv.skipZones[zoneId] and "|c8A86B0skipped in the tour|r" or "in the tour" },
+            sortKeys = { [5] = z.joins > 0 and z.posts / z.joins or math.huge } }
         local items = {}
         if zoneId ~= 0 then
             items[#items + 1] = { label = "Travel here", fn = function() self:TravelToZone(zoneId) end }
@@ -1340,7 +1381,7 @@ function Recruit:TabSummary()
     local line = table.concat(parts, ", ") .. "."
     if self.sv.enabled then
         local ready, total = 0, 0
-        for _, zone in ipairs(self.zones or {}) do
+        for _, zone in ipairs(self:Zones()) do
             if not self.sv.skipZones[zone.id] then
                 total = total + 1
                 if self:CooldownLeft(zone.id) == 0 then ready = ready + 1 end
@@ -1349,6 +1390,38 @@ function Recruit:TabSummary()
         line = line .. string.format("  Zones ready: %d of %d.%s", ready, total, self.touring and "  |c5EE6A0Tour on.|r" or "")
     end
     return line
+end
+
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+local function FillRow(columns)
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    return math.max(120, 1140 - used)
+end
+
+function Recruit:TabColumns()
+    if self.view == "score" and self.sv.score then
+        local columns = {
+            { title = "Kind", width = 130, tip = "A saved ad, an older wording you no longer have saved, or a zone." },
+            { title = "Ad or zone", width = 330 },
+            { title = "Posts", width = 64, tip = "How many times you posted it, over the scoreboard days." },
+            { title = "Joins", width = 64, tip = "New members it brought in, over the scoreboard days." },
+            { title = "Posts per join", width = 120, tip = "How many posts it took for each new member. Lower is better." },
+            { title = "Last posted", width = 120 },
+        }
+        columns[#columns + 1] = { title = "State", width = FillRow(columns) }
+        return columns
+    end
+    local columns = {
+        { title = "Type", width = 140, tip = "A whisper lead, a welcome mail to write, a zone in the tour, or a zone the tour can't reach." },
+        { title = "Name", width = 230, tip = "Who, or which zone." },
+        { title = "State", width = 120, tip = "Ready, on cooldown, skipped; a lead waiting; a mail to write." },
+        { title = "Ready in", width = 90, tip = "How long until the zone is ready for your ad again." },
+        { title = "Last", width = 110, tip = "How long ago: the whisper, the join, or your last ad in the zone." },
+        { title = "Joins", width = 60, tip = "New members from your ads in this zone (with the scoreboard on)." },
+    }
+    columns[#columns + 1] = { title = "Details", width = FillRow(columns) }
+    return columns
 end
 
 function Recruit:TabRows()
@@ -1360,8 +1433,10 @@ function Recruit:TabRows()
     table.sort(leads, function(a, b) return a.lead.at > b.lead.at end)
     for _, entry in ipairs(leads) do
         local name = entry.name
-        local row = { text = string.format("|c5CC2FFLead|r  %s  whispered \"%s\"  %s", name, entry.lead.text, U.FormatAgo(entry.lead.at)),
-            tooltip = "Someone whispered one of your keywords." }
+        -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+        local row = { cells = { "|c5CC2FFLead|r", name, "waiting", "-", U.FormatAgo(entry.lead.at), "-", "whispered \"" .. Short(entry.lead.text, 80) .. "\"" },
+            sortKeys = { [5] = -entry.lead.at },
+            tooltip = "Someone whispered one of your keywords:\n" .. entry.lead.text }
         local items = {
             { label = "Invite to " .. U.GuildName(guildId), fn = function() self:Invite(guildId, name) end },
         }
@@ -1370,7 +1445,8 @@ function Recruit:TabRows()
         rows[#rows + 1] = GT.Report.AddMenu(row, items)
     end
     for key, job in pairs(self.sv.mailWaiting) do
-        local row = { text = string.format("|cA08CFFWelcome mail|r  %s joined %s %s", job.name, U.GuildName(job.guildId), U.FormatAgo(job.at)),
+        local row = { cells = { "|cA08CFFWelcome mail|r", job.name, "to write", "-", U.FormatAgo(job.at), "-", "joined " .. U.GuildName(job.guildId) },
+            sortKeys = { [5] = -job.at },
             tooltip = "They joined while offline. Write them a welcome mail." }
         rows[#rows + 1] = GT.Report.AddMenu(row, {
             { label = "Write welcome mail", fn = function() self:OpenWelcomeMail(job.guildId, job.name) end },
@@ -1379,21 +1455,21 @@ function Recruit:TabRows()
     end
     if self.sv.enabled then
         local here = self:CurrentZoneId()
-        for _, zone in ipairs(self.zones or {}) do
+        for _, zone in ipairs(self:Zones()) do
             local zoneId = zone.id
-            local status
+            local status, left = nil, self:CooldownLeft(zoneId)
             if self.sv.skipZones[zoneId] then
                 status = "|c8A86B0skipped|r"
-            elseif self:CooldownLeft(zoneId) > 0 then
-                status = string.format("posted %s, ready in %s", U.FormatAgo(self.sv.posted[zoneId]), U.FormatDuration(self:CooldownLeft(zoneId)))
+            elseif left > 0 then
+                status = "on cooldown"
             else
-                status = "|c5EE6A0ready|r" .. (self.sv.posted[zoneId] and (" (posted " .. U.FormatAgo(self.sv.posted[zoneId]) .. ")") or "")
+                status = "|c5EE6A0ready|r"
             end
-            if self.sv.score then
-                local joins = self:ZoneJoins(zoneId)
-                if joins > 0 then status = status .. string.format("  |cB4B0D8%d %s|r", joins, joins == 1 and "join" or "joins") end
-            end
-            local row = { text = string.format("Zone  %s%s  %s", zone.name, zoneId == here and " |c5CC2FF(you are here)|r" or "", status) }
+            local posted = self.sv.posted[zoneId]
+            local row = { cells = { "Zone", zone.name .. (zoneId == here and " |c5CC2FF(you are here)|r" or ""), status,
+                    left > 0 and U.FormatDuration(left) or "-", posted and U.FormatAgo(posted) or "never",
+                    self.sv.score and tostring(self:ZoneJoins(zoneId)) or "-", "" },
+                sortKeys = { [4] = left > 0 and left or nil, [5] = posted and -posted or math.huge } }
             local items = {}
             if zoneId == here then
                 items[#items + 1] = { label = "Put the ad in chat", fn = function() self:PasteAd() end }
@@ -1412,7 +1488,8 @@ function Recruit:TabRows()
         end
         -- 1.31.4: zones on the world map that the tour leaves out, each with the reason.
         for _, zone in ipairs(self.leftOut or {}) do
-            rows[#rows + 1] = { text = string.format("|c8A86B0Not in the tour  %s: %s|r", zone.name, zone.why),
+            rows[#rows + 1] = { cells = { "|c8A86B0Not in the tour|r", zone.name, "|c8A86B0left out|r", "-", "-", "-", zone.why },
+                faded = true,
                 tooltip = "The tour can only go where the game lets you jump to a player." }
         end
     end
@@ -1477,7 +1554,7 @@ end
 function Recruit:ResetTimers()
     self.sv.posted = {}
     U.Print("Zone timers reset. Every zone is ready for your ad.")
-    if self.UpdateBar then self:UpdateBar() end
+    if self:BarWanted() then self:UpdateBar() end   -- 1.34.71: only while the bar shows
     GT.Report:RefreshIfShown()
 end
 
@@ -1492,7 +1569,7 @@ function Recruit:TabExportLines()
     for name, lead in pairs(self.sv.leadList) do lines[#lines + 1] = table.concat({ "Lead", name, lead.text }, "\t") end
     for _, job in pairs(self.sv.mailWaiting) do lines[#lines + 1] = table.concat({ "Welcome mail", job.name, U.GuildName(job.guildId) }, "\t") end
     if self.sv.enabled then
-        for _, zone in ipairs(self.zones or {}) do
+        for _, zone in ipairs(self:Zones()) do
             local at = self.sv.posted[zone.id]
             lines[#lines + 1] = table.concat({ "Zone", zone.name, at and U.FormatDate(at) or "never posted" }, "\t")
         end
@@ -1514,6 +1591,7 @@ function Recruit:RegisterTab()
         },
         emptyText = "No whisper leads or welcome mails are waiting.",
         GetSummary = function() return self:TabSummary() end,
+        columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
         footer = function() return self:TabFooter() end,
         GetExportLines = function() return self:TabExportLines() end,
@@ -1529,7 +1607,7 @@ function Recruit:BuildSettings(options)
         names[#names + 1] = U.GuildName(guildId)
         ids[#ids + 1] = guildId
     end
-    local refresh = function() GT.Report:RefreshIfShown() end
+    local refresh = function() self:Listen(); GT.Report:RefreshIfShown() end
     -- Which guild's welcome the boxes below edit (not saved; starts on the guild you recruit for).
     local welcomeNames, welcomeIds = {}, {}
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -1607,7 +1685,7 @@ function Recruit:BuildSettings(options)
         { type = "header", name = "Invites" },
         { type = "checkbox", name = "Invite from player names in chat",
           tooltip = "Right-click a player's name in chat for \"Invite to (guild)\", for each guild where your rank can invite.",
-          getFunc = function() return sv.playerMenu end, setFunc = function(v) sv.playerMenu = v end, default = d.playerMenu },
+          getFunc = function() return sv.playerMenu end, setFunc = function(v) sv.playerMenu = v; refresh() end, default = d.playerMenu },
         { type = "checkbox", name = "Whisper leads",
           tooltip = "When someone who isn't in the guild you recruit for whispers one of the keywords below, you get a chat line with an Invite link and a row on the Recruit tab. Nobody is invited until you click, unless you tick the option below.",
           getFunc = function() return sv.leads end, setFunc = function(v) sv.leads = v; refresh() end, default = d.leads },
@@ -1621,7 +1699,7 @@ function Recruit:BuildSettings(options)
         { type = "header", name = "New members" },
         { type = "checkbox", name = "Join notices",
           tooltip = "A chat line when someone joins the guild you recruit for, or a guild you turned welcomes on for (if your rank there can invite), with the member count and open slots. Your other guilds get nothing.",
-          getFunc = function() return sv.joinNotice end, setFunc = function(v) sv.joinNotice = v end, default = d.joinNotice },
+          getFunc = function() return sv.joinNotice end, setFunc = function(v) sv.joinNotice = v; refresh() end, default = d.joinNotice },
         { type = "slider", name = "Warn when open slots are at or below", min = 0, max = 50, step = 1,
           tooltip = "The join notice says the guild is nearly full. 0 = never.",
           getFunc = function() return sv.nearlyFull end, setFunc = function(v) sv.nearlyFull = v end, default = d.nearlyFull },
@@ -1632,7 +1710,7 @@ function Recruit:BuildSettings(options)
           getFunc = function() return sv.welcomeWho end, setFunc = function(v) sv.welcomeWho = v end, default = d.welcomeWho },
         { type = "checkbox", name = "Welcome message in guild chat", requiresReload = true,
           tooltip = "When a new member joins while online, the welcome goes into that guild's chat box and you press Enter to post it. If you're typing, or the cooldown hasn't ended, you get a [Say welcome] link instead.",
-          getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v end, default = d.welcomeChat },
+          getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v; refresh() end, default = d.welcomeChat },
         { type = "description", text = "Each guild has its own welcome message and mail. A guild only gets a welcome after you pick it below and tick \"Welcome new members in this guild\". Your other guilds get nothing." },
         { type = "dropdown", name = "Welcome settings for", choices = welcomeNames, choicesValues = welcomeIds,
           tooltip = "Pick a guild to see and edit its own welcome. This only chooses what the boxes below show.",

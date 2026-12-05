@@ -1,4 +1,4 @@
--- Group frames (5.23.0): what the "Group frames" display does besides drawing its frames (Display/Displays.lua,
+-- Group frames: what the "Group frames" display does besides drawing its frames (Display/Displays.lua,
 -- Items.frames):
 --   * places other trackers' entries on each member's frame ("On group frames": an ally missing a buff, your heal on
 --     them, a buff's time left as a thin bar along the frame), once per update after every display has drawn;
@@ -27,8 +27,7 @@ local hidGame = false
 
 local function ApplyGameFrames()
     local want = next(hiders) ~= nil
-    local container = rawget(_G, "ZO_UnitFramesGroups")
-    if not container or not container.SetHidden then return end
+    local container = ZO_UnitFramesGroups
     if want and not hidGame then
         container:SetHidden(true)
         hidGame = true
@@ -37,8 +36,6 @@ local function ApplyGameFrames()
         hidGame = false
     end
 end
-function GF.GameFramesHidden() return hidGame end
-
 function GF.FramesRendered(display, visible)
     if visible then frameDisplays[display] = true else frameDisplays[display] = nil end
     local want = visible and display.ds and display.ds.hideGameFrames == true and not DT.editorPreview and not DT.unlocked
@@ -66,8 +63,6 @@ function GF.SetActive(display, on)
         end
     end
 end
-function GF.IsActive(display) return active[display] == true end
-
 -- the group frames display an "On group frames" tracker uses: the one it names, else the first one shown
 local function FramesFor(ds)
     local want = ds.framesOf or ""
@@ -201,10 +196,8 @@ end
 -- The mouse on a frame
 ------------------------------------------------------------------------------
 
-local function Fn(name) local f = rawget(_G, name); return type(f) == "function" and f or nil end
-
 local function Line(text)
-    if InformationTooltip and InformationTooltip.AddLine then InformationTooltip:AddLine(text, "ZoFontGame") end
+    InformationTooltip:AddLine(text, "ZoFontGame")
 end
 
 -- The member's gear sets, when LibSetDetection is installed (optional): it shares each player's equipped sets with the
@@ -212,9 +205,8 @@ end
 -- front, back }, setName, maxEquip } } ("body" counts on both bars), {} while no data came from that member.
 local ACTIVE_TEXT = { [1] = "both bars", [2] = "front bar", [3] = "back bar" }
 function GF.SetLines(tag)
-    local lsd = rawget(_G, "LibSetDetection")
-    if type(lsd) ~= "table" or type(lsd.GetUnitSetData) ~= "function" or not tag then return nil end
-    local data = lsd.GetUnitSetData(tag)
+    if not LibSetDetection or not tag then return nil end     -- optional library
+    local data = LibSetDetection.GetUnitSetData(tag)
     if type(data) ~= "table" or next(data) == nil then
         return { "|c888888" .. L("No set data (they need LibSetDetection too)") .. "|r" }
     end
@@ -246,12 +238,13 @@ function GF.SetLines(tag)
     return out
 end
 
--- The effects on the member right now (the game's own list, GetUnitBuffInfo): timed ones by time left, debuffs in
--- red; "all" adds the ones without an end (passives, food, set bonuses...) after them. At most MAX_EFFECTS lines.
-local MAX_EFFECTS = 16
+-- The effects on the member right now (the game's own list, GetUnitBuffInfo), as Alternative Group Frames lists them:
+-- "all" = the permanent ones first (passives, food, set bonuses...; by name), then the timed ones by time left;
+-- "timed" leaves the permanent ones out. Debuffs in red. At most MAX_EFFECTS lines.
+local MAX_EFFECTS = 40
 local FOREVER = 4000000     -- seconds: longer than any real effect (the game uses huge end times for "no end")
 function GF.EffectLines(tag, mode)
-    if mode == "none" or not tag or type(GetNumBuffs) ~= "function" then return nil end
+    if mode == "none" or not tag then return nil end
     local now = GetFrameTimeSeconds()
     local timed, lasting = {}, {}
     for i = 1, GetNumBuffs(tag) or 0 do
@@ -266,7 +259,10 @@ function GF.EffectLines(tag, mode)
     table.sort(timed, function(a, b) return a.left < b.left end)
     table.sort(lasting, function(a, b) return a.name < b.name end)
     local list = timed
-    if mode == "all" then for _, e in ipairs(lasting) do list[#list + 1] = e end end
+    if mode == "all" then
+        list = lasting
+        for _, e in ipairs(timed) do list[#list + 1] = e end
+    end
     if #list == 0 then return { "|c888888" .. L("No effects") .. "|r" } end
     local out = {}
     for i, e in ipairs(list) do
@@ -276,7 +272,8 @@ function GF.EffectLines(tag, mode)
         end
         local text = (e.icon and e.icon ~= "" and ("|t18:18:" .. e.icon .. "|t ") or "") .. e.name
         if e.stacks > 1 then text = text .. " x" .. e.stacks end
-        if e.left > 0 and e.left < FOREVER then text = text .. "  |c9AA0A8" .. U.FormatTime(e.left, "auto") .. "|r" end
+        if e.left > 0 and e.left < FOREVER then text = text .. "  |c9AA0A8" .. U.FormatTime(e.left, "auto") .. "|r"
+        else text = text .. "  |c6E747C" .. L("permanent") .. "|r" end
         if e.debuff then text = "|cF07070" .. text .. "|r" end
         out[#out + 1] = text
     end
@@ -292,9 +289,9 @@ function GF.TooltipLines(s, ds)
         out[#out + 1] = L("Companion")
     else
         local bits = {}
-        if s.classId and s.classId ~= 0 and Fn("GetClassName") then
+        if s.classId and s.classId ~= 0 then
             local icon = DT.Group.ClassIcon(s.classId)
-            bits[#bits + 1] = (icon and ("|t20:20:" .. icon .. "|t ") or "") .. U.CleanName(GetClassName(GENDER_MALE or 1, s.classId) or "")
+            bits[#bits + 1] = (icon and ("|t20:20:" .. icon .. "|t ") or "") .. U.CleanName(GetClassName(GENDER_MALE, s.classId) or "")
         end
         local roleTex = U.ROLE_ICONS[s.role or ""]
         if roleTex then bits[#bits + 1] = "|t20:20:" .. roleTex .. "|t " .. L(({ tank = "Tank", healer = "Healer", dps = "Damage" })[s.role]) end
@@ -305,14 +302,14 @@ function GF.TooltipLines(s, ds)
     if status then
         out[#out + 1] = status
     else
-        local hp = string.format("%s / %s (%d%%)", DT.Displays.ShortNumber(s.value), DT.Displays.ShortNumber(s.max), math.floor((s.pct or 0) + 0.5))
+        local hp = string.format("%s / %s (%d%%)", U.ShortNumber(s.value), U.ShortNumber(s.max), math.floor((s.pct or 0) + 0.5))
         out[#out + 1] = L("Health: <<1>>", hp)
-        if (s.shield or 0) > 0 then out[#out + 1] = L("Damage shield: <<1>>", DT.Displays.ShortNumber(s.shield)) end
-        if (s.trauma or 0) > 0 then out[#out + 1] = L("Trauma: <<1>>", DT.Displays.ShortNumber(s.trauma)) end
+        if (s.shield or 0) > 0 then out[#out + 1] = L("Damage shield: <<1>>", U.ShortNumber(s.shield)) end
+        if (s.trauma or 0) > 0 then out[#out + 1] = L("Trauma: <<1>>", U.ShortNumber(s.trauma)) end
         if s.noHeal then out[#out + 1] = L("Can't be healed") end
         if s.inRange == false and not s.isMe then out[#out + 1] = L("Out of support range") end
     end
-    if s.unitTag and Fn("GetUnitZone") and not s.isMe then
+    if s.unitTag and not s.isMe then
         local zone = GetUnitZone(s.unitTag)
         if zone and zone ~= "" then out[#out + 1] = U.CleanName(zone) end
     end
@@ -325,7 +322,7 @@ function GF.TooltipLines(s, ds)
         end
     end
     if s.unitTag and s.online ~= false and not s.dead then
-        local effects = GF.EffectLines(s.unitTag, ds and ds.frameTipEffects or "timed")
+        local effects = GF.EffectLines(s.unitTag, ds and ds.frameTipEffects or "all")
         if effects then
             out[#out + 1] = "|cC5A572" .. L("Effects") .. "|r"
             for _, l in ipairs(effects) do out[#out + 1] = l end
@@ -335,19 +332,31 @@ function GF.TooltipLines(s, ds)
     return out
 end
 
-function GF.OnEnter(it, display)
+-- The tooltip is rebuilt twice a second while the mouse is on the frame: the effects' times count down, new ones appear,
+-- ended ones go, health and status follow. Nothing runs once the mouse leaves.
+local TIP_NS, TIP_MS = "DebuffTracker5_FrameTip", 500
+local function ShowTip(it, display)
     local s = it.state
-    if not s or not InformationTooltip or type(InitializeTooltip) ~= "function" then return end
-    if DT.unlocked then return end
+    if not s or it.control:IsHidden() or DT.unlocked then
+        GF.OnExit(it, display)
+        return
+    end
     InitializeTooltip(InformationTooltip, it.control, TOPLEFT, 0, 0, TOPRIGHT)
     local lines = GF.TooltipLines(s, display.ds)
-    if type(SetTooltipText) == "function" then SetTooltipText(InformationTooltip, lines[1]) else Line(lines[1]) end
+    SetTooltipText(InformationTooltip, lines[1])
     for i = 2, #lines do Line(lines[i]) end
+end
+
+function GF.OnEnter(it, display)
+    if not it.state or DT.unlocked then return end
     it.tooltip = true
+    ShowTip(it, display)
+    EVENT_MANAGER:RegisterForUpdate(TIP_NS, TIP_MS, function() if it.tooltip then ShowTip(it, display) end end)
 end
 
 function GF.OnExit(it, display)
-    if it.tooltip and type(ClearTooltip) == "function" and InformationTooltip then ClearTooltip(InformationTooltip) end
+    EVENT_MANAGER:UnregisterForUpdate(TIP_NS)
+    if it.tooltip then ClearTooltip(InformationTooltip) end
     it.tooltip = nil
 end
 
@@ -357,7 +366,7 @@ function GF.MenuEntries(s)
     local tag = s.unitTag
     if not tag or s.companion or s.preview then return out end
     local function Add(sid, fn)
-        local text = rawget(_G, sid) and GetString(rawget(_G, sid)) or sid
+        local text = GetString(_G[sid])
         out[#out + 1] = { text, fn, id = sid }
     end
     local isMe = s.isMe
@@ -365,14 +374,14 @@ function GF.MenuEntries(s)
     if isMe then
         Add("SI_GROUP_LIST_MENU_LEAVE_GROUP", function() ZO_Dialogs_ShowDialog("GROUP_LEAVE_DIALOG") end)
     elseif s.online ~= false then
-        if not Fn("IsChatSystemAvailableForCurrentPlatform") or IsChatSystemAvailableForCurrentPlatform() then
+        if IsChatSystemAvailableForCurrentPlatform() then
             Add("SI_SOCIAL_LIST_PANEL_WHISPER", function() StartChatInput("", CHAT_CHANNEL_WHISPER, name) end)
         end
         Add("SI_SOCIAL_MENU_JUMP_TO_PLAYER", function() JumpToGroupMember(name) end)
     end
-    local playerLeader = Fn("IsUnitGroupLeader") and IsUnitGroupLeader("player")
-    if not Fn("IsGroupModificationAvailable") or IsGroupModificationAvailable() then
-        local vote = Fn("DoesGroupModificationRequireVote") and DoesGroupModificationRequireVote()
+    local playerLeader = IsUnitGroupLeader("player")
+    if IsGroupModificationAvailable() then
+        local vote = DoesGroupModificationRequireVote()
         if playerLeader then
             if isMe then
                 if not vote then Add("SI_GROUP_LIST_MENU_DISBAND_GROUP", function() ZO_Dialogs_ShowDialog("GROUP_DISBAND_DIALOG") end) end
@@ -382,7 +391,7 @@ function GF.MenuEntries(s)
         end
         if vote and not isMe then
             Add("SI_GROUP_LIST_MENU_VOTE_KICK_FROM_GROUP", function()
-                BeginGroupElection(GROUP_ELECTION_TYPE_KICK_MEMBER, ZO_GROUP_ELECTION_DESCRIPTORS and ZO_GROUP_ELECTION_DESCRIPTORS.NONE, tag)
+                BeginGroupElection(GROUP_ELECTION_TYPE_KICK_MEMBER, ZO_GROUP_ELECTION_DESCRIPTORS.NONE, tag)
             end)
         end
     end
@@ -396,10 +405,10 @@ function GF.OnClick(it, display, button, upInside)
     if upInside == false or DT.unlocked then return end
     local s = it.state
     if not s then return end
-    local right = MOUSE_BUTTON_INDEX_RIGHT or 2
+    local right = MOUSE_BUTTON_INDEX_RIGHT
     if button == right then
         local entries = GF.MenuEntries(s)
-        if #entries == 0 or type(ClearMenu) ~= "function" then return end
+        if #entries == 0 then return end
         ClearMenu()
         for _, e in ipairs(entries) do AddMenuItem(e[1], e[2]) end
         ShowMenu(it.control)

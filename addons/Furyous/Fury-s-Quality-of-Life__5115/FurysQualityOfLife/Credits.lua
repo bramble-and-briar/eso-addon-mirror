@@ -30,6 +30,8 @@ QOL.CREDITS = {
       url = "https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html" },
     { name = "Bandits User Interface", by = "secretrob and Hoft", what = "accept the ready check",
       url = "https://www.esoui.com/downloads/info1643-BanditsUserInterface.html" },
+    { name = "Wizard's Wardrobe", by = "STUDLETON, ownedbynico and JN_Slevin", what = "auto eat, auto repair with kits and at merchants",
+      url = "https://www.esoui.com/downloads/info3170-WizardsWardrobe.html" },
 }
 
 -- "Name by authors: what we took" lines.

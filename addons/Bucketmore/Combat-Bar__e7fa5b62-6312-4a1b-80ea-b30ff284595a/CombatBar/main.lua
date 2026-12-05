@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.2.1"
+local VERSION = "3.3.0"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()
@@ -4176,6 +4176,43 @@ function CombatBar.RefreshEffectWidgets()
     end
 end
 
+-- 登録済みウィジェットの位置を初期位置(アクションバー上側)に戻す
+function CombatBar.ResetEffectWidgetPositions()
+    local widgets = GetAbilityConfigSavedVars().effectWidgets
+    local ids = {}
+    for abilityId in pairs(widgets) do
+        table.insert(ids, abilityId)
+    end
+    table.sort(ids)
+    if #ids == 0 then
+        return 0
+    end
+
+    local actionBarLeft = ACTION_BAR and ACTION_BAR:GetLeft() or 0
+    local actionBarTop = ACTION_BAR and ACTION_BAR:GetTop() or 0
+    for index, abilityId in ipairs(ids) do
+        local widget = widgets[abilityId]
+        local control = CombatBar.effectWidgetControls[abilityId]
+        local baseW, baseH = 50, 50
+        if control then
+            baseW = control:GetWidth() or baseW
+            baseH = control:GetHeight() or baseH
+        end
+        local widgetScale = tonumber(widget.scale) or 1
+        local rowIndex = (index - 1) % 6
+        local columnIndex = zo_floor((index - 1) / 6)
+        widget.x = actionBarLeft + (rowIndex * 55) + (baseW * widgetScale) / 2
+        widget.y = actionBarTop - 60 - (columnIndex * 55) + (baseH * widgetScale) / 2
+        if control then
+            control:ClearAnchors()
+            control:SetAnchor(CENTER, GuiRoot, TOPLEFT, widget.x, widget.y, control:GetResizeToFitConstrains())
+            CombatBar.SaveEffectWidgetPosition(abilityId)
+            CombatBar.UpdateSingleEffectWidget(abilityId, widget, control)
+        end
+    end
+    return #ids
+end
+
 function CombatBar.SetEffectWidgetPreview(active)
     CombatBar.effectWidgetPreview = active == true
     CombatBar.RefreshEffectWidgets()
@@ -7177,7 +7214,6 @@ function CombatBar.Initialize()
     -- PvPTargetInfoと重複する機能は設定画面から削除済み。保存データに残った有効値を無効化する
     SV.externalBuffs = false
     SV.advancedDebuff = false
-    SV.showSingleTargetInstance = false
     SV.showSoonestExpire = false
     SV.showOvertauntStacks = false
     SV.ignoreUngroupedAliies = false

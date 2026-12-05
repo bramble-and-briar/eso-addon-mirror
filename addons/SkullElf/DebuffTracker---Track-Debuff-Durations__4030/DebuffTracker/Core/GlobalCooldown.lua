@@ -98,15 +98,13 @@ local inCombat = false
 local sound = { tick = nil, tickEvent = nil, tocks = {} }
 
 local function Num(v) return tonumber(v) or 0 end
-local function Now() return U.Now() end
-local function ActiveBar() return type(GetActiveHotbarCategory) == "function" and GetActiveHotbarCategory() or 0 end
-local function Changed() if DT.Engine and DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end end
-local function Clean(s) return (U.CleanName and U.CleanName(s or "")) or s or "" end
-local function Is(result, name) local r = rawget(_G, name); return r ~= nil and result == r end
+local Now = U.Now
+local function ActiveBar() return GetActiveHotbarCategory() or 0 end
+local function Changed() DT.Engine.RequestUpdate() end
+local Clean = U.CleanName
 
 -- the game's GCD right now: remaining, duration (s); 0, 0 when none
 function G.Read()
-    if type(GetSlotCooldownInfo) ~= "function" then return 0, 0 end
     local bar = ActiveBar()
     for slot = 3, 8 do
         local remain, duration, global = GetSlotCooldownInfo(slot, bar)
@@ -116,21 +114,18 @@ function G.Read()
 end
 
 function G.Ping()
-    if type(GetLatency) ~= "function" then return 0 end
     return Num(GetLatency())
 end
 
 local function AbilityOnSlot(slot, bar)
     local id = GetSlotBoundId(slot, bar)
-    if ACTION_TYPE_CRAFTED_ABILITY and type(GetSlotType) == "function" and GetSlotType(slot, bar) == ACTION_TYPE_CRAFTED_ABILITY
-        and type(GetAbilityIdForCraftedAbilityId) == "function" then
+    if GetSlotType(slot, bar) == ACTION_TYPE_CRAFTED_ABILITY then
         id = GetAbilityIdForCraftedAbilityId(id)
     end
     return Num(id)
 end
 
 local function Crux()
-    if type(GetNumBuffs) ~= "function" then return 0 end
     for i = 1, GetNumBuffs("player") do
         local _, _, _, _, stacks, _, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
         if abilityId == G.CRUX then return Num(stacks) end
@@ -140,17 +135,14 @@ end
 
 -- what Metronome's Ability:ForId knows about a skill
 local function AbilityInfo(id)
-    local channeled, ms = false, 0
-    if type(GetAbilityCastInfo) == "function" then
-        local c, d = GetAbilityCastInfo(id)
-        channeled, ms = c == true, Num(d)
-    end
+    local c, d = GetAbilityCastInfo(id)
+    local channeled, ms = c == true, Num(d)
     if G.MEDITATE[id] then ms = 1000 end
     if G.FATECARVER[id] then ms = ms + 338 * Crux() end
     local kind = ms > 0 and (channeled and "channel" or "cast") or "skill"
-    local target = type(GetAbilityTargetDescription) == "function" and GetAbilityTargetDescription(id) or ""
-    local enemy = type(GetString) == "function" and SI_TARGETTYPE0 and target == GetString(SI_TARGETTYPE0) or false
-    local ally = type(GetString) == "function" and SI_TARGETTYPE1 and target == GetString(SI_TARGETTYPE1) or false
+    local target = GetAbilityTargetDescription(id) or ""
+    local enemy = target == GetString(SI_TARGETTYPE0)
+    local ally = target == GetString(SI_TARGETTYPE1)
     return {
         kind = kind, delay = ms, channeled = channeled, enemy = enemy,
         checkDead = ((enemy or ally) and ms > 1000) or G.MEND_WOUNDS[id] == true,
@@ -337,7 +329,7 @@ function G.Sync(now)
     now = now or Now()
     local remain, duration = G.Read()
     -- block: drops the pressed skill; ends a cast / channel / heavy still within its delay
-    local blocking = type(IsBlockActive) == "function" and IsBlockActive() == true
+    local blocking = IsBlockActive() == true
     if blocking and not blockWas then
         queued = nil
         if cur and not cur.cancelled and cur.castEnd and now < cur.castEnd then Cancel("Blocked") end
@@ -397,7 +389,7 @@ local function OnSlotUsed(_, slot)
     slot = Num(slot)
     if slot < 3 or slot > 8 then return end
     local bar = ActiveBar()
-    if type(IsSlotToggled) == "function" and IsSlotToggled(slot, bar) then return end     -- a toggle switched off
+    if IsSlotToggled(slot, bar) then return end     -- a toggle switched off
     local id = AbilityOnSlot(slot, bar)
     if id == 0 then return end
     local now = Now()
@@ -422,7 +414,7 @@ end
 
 local function OnCooldowns()
     -- a heavy attack's own slot: released (Metronome: not global and remain == duration)
-    if cur and cur.kind == "heavy" and not cur.cancelled and type(GetSlotCooldownInfo) == "function" then
+    if cur and cur.kind == "heavy" and not cur.cancelled then
         local remain = G.Read()
         if remain <= 0 then
             local hR, hD, global = GetSlotCooldownInfo(2, ActiveBar())
@@ -435,7 +427,7 @@ end
 -- your BEGIN / BEGIN_CHANNEL / EFFECT_GAINED / TARGET_DEAD (filtered by result), break free, mount, festival (by id)
 local function OnOutgoing(_, result, isError, abilityName, _, slotType, _, sourceType, _, targetType, _, _, _, _, _, targetUnitId, abilityId)
     local now = Now()
-    if abilityId == G.ROLL_DODGE and Is(result, "ACTION_RESULT_EFFECT_GAINED") then
+    if abilityId == G.ROLL_DODGE and result == ACTION_RESULT_EFFECT_GAINED then
         local remain = G.Read()
         dodgeUntil = now + remain
         queued = nil
@@ -453,12 +445,12 @@ local function OnOutgoing(_, result, isError, abilityName, _, slotType, _, sourc
     end
     if isError then return end
     -- the pressed skill's target is already dead
-    if queued and queued.id == abilityId and queued.enemy and Is(result, "ACTION_RESULT_TARGET_DEAD") then queued = nil; return end
+    if queued and queued.id == abilityId and queued.enemy and result == ACTION_RESULT_TARGET_DEAD then queued = nil; return end
     if abilityId == G.BREAK_FREE then
         pending = { source = "breakfree", id = G.BREAK_FREE, name = Describe(G.BREAK_FREE), icon = BREAK_ICON, at = now }
         return
     end
-    if G.FESTIVAL[abilityId] or ((abilityId == G.MOUNT and Is(result, "ACTION_RESULT_EFFECT_GAINED")) or (abilityId == G.DISMOUNT and Is(result, "ACTION_RESULT_BEGIN"))) then
+    if G.FESTIVAL[abilityId] or ((abilityId == G.MOUNT and result == ACTION_RESULT_EFFECT_GAINED) or (abilityId == G.DISMOUNT and result == ACTION_RESULT_BEGIN)) then
         if inCombat or cur then return end          -- (Metronome: only out of combat, nothing running)
         if G.FESTIVAL[abilityId] then
             pending = { source = "festival", id = abilityId, name = Clean(abilityName), icon = G.FESTIVAL[abilityId], at = now }
@@ -470,7 +462,7 @@ local function OnOutgoing(_, result, isError, abilityName, _, slotType, _, sourc
         return
     end
     -- the pressed skill's own BEGIN / EFFECT_GAINED ("CombatEvent" trigger)
-    if queued and queued.id == abilityId and (Is(result, "ACTION_RESULT_BEGIN") or Is(result, "ACTION_RESULT_EFFECT_GAINED")) then
+    if queued and queued.id == abilityId and (result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_EFFECT_GAINED) then
         local remain, duration = G.Read()
         if remain > 0 and duration > 0 and now >= dodgeUntil and CanFire(now) then
             local start = now + remain - duration
@@ -480,7 +472,7 @@ local function OnOutgoing(_, result, isError, abilityName, _, slotType, _, sourc
             return
         end
     end
-    if slotType == rawget(_G, "ACTION_SLOT_TYPE_HEAVY_ATTACK") and (Is(result, "ACTION_RESULT_BEGIN") or Is(result, "ACTION_RESULT_BEGIN_CHANNEL")) then
+    if slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK and (result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_BEGIN_CHANNEL) then
         if abilityId ~= AbilityOnSlot(2, ActiveBar()) then return end
         if cur and cur.kind == "heavy" and cur.id == abilityId and not cur.cancelled then return end
         -- a heavy attack ends a cast / channel in progress
@@ -517,7 +509,6 @@ local function WatchSynergyNames(on)
     end
 end
 local function OnSynergyChanged()
-    if type(GetCurrentSynergyInfo) ~= "function" then return end
     local has, name, icon = GetCurrentSynergyInfo()
     if has then synergy = { name = Clean(name), icon = icon } end
     -- (kept a moment after it's gone: the synergy's own event comes as it's used up)
@@ -529,7 +520,6 @@ local function OnSynergyChanged()
 end
 
 local function OnItemUsed()
-    if not (BAG_BACKPACK and type(GetBagSize) == "function") then return end
     itemCache = { names = {}, icons = {} }
     for i = 0, GetBagSize(BAG_BACKPACK) do
         local n = GetItemName(BAG_BACKPACK, i)
@@ -545,12 +535,11 @@ local function OnSlotUpdate(_, bagId, slotId, _, _, _, stackCountChange)
 end
 
 local function OnCollectible(_, id)
-    if type(GetCollectibleInfo) ~= "function" then return end
     local name, _, icon, _, _, _, _, cat = GetCollectibleInfo(id)
-    if cat == rawget(_G, "COLLECTIBLE_CATEGORY_TYPE_MOUNT") then
-        mountName = type(GetCollectibleNickname) == "function" and Clean(GetCollectibleNickname(id)) or ""
+    if cat == COLLECTIBLE_CATEGORY_TYPE_MOUNT then
+        mountName = Clean(GetCollectibleNickname(id)) or ""
         mountIcon = icon
-    elseif cat == rawget(_G, "COLLECTIBLE_CATEGORY_TYPE_ASSISTANT") or cat == rawget(_G, "COLLECTIBLE_CATEGORY_TYPE_COMPANION") then
+    elseif cat == COLLECTIBLE_CATEGORY_TYPE_ASSISTANT or cat == COLLECTIBLE_CATEGORY_TYPE_COMPANION then
         pending = { source = "collectible", name = Clean(name), icon = icon, at = Now() }
     end
 end
@@ -580,24 +569,24 @@ local function OnAbilityEvent(_, result, isError, _, _, _, _, sourceType, _, tar
     if not cur or cur.cancelled or abilityId ~= cur.id then return end
     local now = Now()
     if isError then
-        if Is(result, "ACTION_RESULT_ABILITY_ON_COOLDOWN") and now - cur.recorded < 0.1 then Cancel("Error") end
+        if result == ACTION_RESULT_ABILITY_ON_COOLDOWN and now - cur.recorded < 0.1 then Cancel("Error") end
         return
     end
     local mine, onMe = sourceType == COMBAT_UNIT_TYPE_PLAYER, targetType == COMBAT_UNIT_TYPE_PLAYER
-    if Is(result, "ACTION_RESULT_EFFECT_FADED") then
+    if result == ACTION_RESULT_EFFECT_FADED then
         if now - cur.start < 0.3 then return end         -- an earlier cast's effect fading as this one starts
         if (mine and cur.castEnd) or (onMe and cur.delay > 1000) then Cancel("Faded") end
         return
     end
     if mine and cur.checkDead and not cur.target then cur.target = targetUnitId end
-    if onMe and mine and Is(result, "ACTION_RESULT_SILENCED") then Cancel("Silenced"); return end
-    if Is(result, "ACTION_RESULT_NO_LOCATION_FOUND") then Cancel("Location"); return end
+    if onMe and mine and result == ACTION_RESULT_SILENCED then Cancel("Silenced"); return end
+    if result == ACTION_RESULT_NO_LOCATION_FOUND then Cancel("Location"); return end
     if cur.enemy and mine then
-        if Is(result, "ACTION_RESULT_IMMUNE") then Cancel("Immune"); return end
-        if Is(result, "ACTION_RESULT_STAGGERED") then Cancel("Stagger"); return end
-        if Is(result, "ACTION_RESULT_TARGET_DEAD") then Cancel("Dead"); return end
+        if result == ACTION_RESULT_IMMUNE then Cancel("Immune"); return end
+        if result == ACTION_RESULT_STAGGERED then Cancel("Stagger"); return end
+        if result == ACTION_RESULT_TARGET_DEAD then Cancel("Dead"); return end
     end
-    if (Is(result, "ACTION_RESULT_DIED") or Is(result, "ACTION_RESULT_DIED_XP")) and cur.checkDead and cur.target == targetUnitId then
+    if (result == ACTION_RESULT_DIED or result == ACTION_RESULT_DIED_XP) and cur.checkDead and cur.target == targetUnitId then
         Cancel("Dead")
     end
 end
@@ -612,13 +601,13 @@ function Listen(e)
     if id == listenId then return end
     if listenId then
         EM:UnregisterForEvent(NS .. "_Ability", EVENT_COMBAT_EVENT)
-        if EVENT_EFFECT_CHANGED then EM:UnregisterForEvent(NS .. "_Beam", EVENT_EFFECT_CHANGED) end
+        EM:UnregisterForEvent(NS .. "_Beam", EVENT_EFFECT_CHANGED)
     end
     listenId = id
     if not id then return end
     EM:RegisterForEvent(NS .. "_Ability", EVENT_COMBAT_EVENT, OnAbilityEvent)
     EM:AddFilterForEvent(NS .. "_Ability", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, id)
-    if G.BEAM[id] and EVENT_EFFECT_CHANGED then
+    if G.BEAM[id] then
         EM:RegisterForEvent(NS .. "_Beam", EVENT_EFFECT_CHANGED, OnBeamFaded)
         EM:AddFilterForEvent(NS .. "_Beam", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, id,
             REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
@@ -627,32 +616,29 @@ end
 
 local REGS = {}
 local function Reg(name, ev, f, ...)
-    if not ev then return end
     EVENT_MANAGER:RegisterForEvent(name, ev, f)
     if select("#", ...) > 0 then EVENT_MANAGER:AddFilterForEvent(name, ev, ...) end
     REGS[#REGS + 1] = { name, ev }
 end
 
-local CC_RESULTS = { "ACTION_RESULT_KNOCKBACK", "ACTION_RESULT_PACIFIED", "ACTION_RESULT_STAGGERED", "ACTION_RESULT_STUNNED",
-    "ACTION_RESULT_INTERRUPT", "ACTION_RESULT_FEARED", "ACTION_RESULT_LEVITATED" }
+local CC_RESULTS = { ACTION_RESULT_KNOCKBACK, ACTION_RESULT_PACIFIED, ACTION_RESULT_STAGGERED, ACTION_RESULT_STUNNED,
+    ACTION_RESULT_INTERRUPT, ACTION_RESULT_FEARED, ACTION_RESULT_LEVITATED }
 
 local function Register()
     Reg(NS .. "_Used", EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
     Reg(NS .. "_Cooldowns", EVENT_ACTION_UPDATE_COOLDOWNS, OnCooldowns)
     Reg(NS .. "_Swap", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, OnBarSwap)
-    Reg(NS .. "_Lock", rawget(_G, "EVENT_WEAPON_PAIR_LOCK_CHANGED"), OnWeaponLock)
+    Reg(NS .. "_Lock", EVENT_WEAPON_PAIR_LOCK_CHANGED, OnWeaponLock)
     Reg(NS .. "_Dead", EVENT_PLAYER_DEAD, function() queued = nil; Clear() end)
     Reg(NS .. "_Combat", EVENT_PLAYER_COMBAT_STATE, function(_, c) inCombat = c == true end)
     -- yours, filtered by result (a fight sends hundreds of your events)
-    for i, r in ipairs({ "ACTION_RESULT_BEGIN", "ACTION_RESULT_BEGIN_CHANNEL", "ACTION_RESULT_EFFECT_GAINED", "ACTION_RESULT_TARGET_DEAD" }) do
-        local v = rawget(_G, r)
-        if v then Reg(NS .. "_Out" .. i, EVENT_COMBAT_EVENT, OnOutgoing, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
-            REGISTER_FILTER_COMBAT_RESULT, v) end
+    for i, r in ipairs({ ACTION_RESULT_BEGIN, ACTION_RESULT_BEGIN_CHANNEL, ACTION_RESULT_EFFECT_GAINED, ACTION_RESULT_TARGET_DEAD }) do
+        Reg(NS .. "_Out" .. i, EVENT_COMBAT_EVENT, OnOutgoing, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+            REGISTER_FILTER_COMBAT_RESULT, r)
     end
-    for i, name in ipairs(CC_RESULTS) do
-        local r = rawget(_G, name)
-        if r then Reg(NS .. "_CC" .. i, EVENT_COMBAT_EVENT, OnCC, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
-            REGISTER_FILTER_COMBAT_RESULT, r) end
+    for i, r in ipairs(CC_RESULTS) do
+        Reg(NS .. "_CC" .. i, EVENT_COMBAT_EVENT, OnCC, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+            REGISTER_FILTER_COMBAT_RESULT, r)
     end
     -- what names a skill-less GCD (only with "cooldowns without a skill")
     if o.other then
@@ -662,19 +648,17 @@ local function Register()
             Reg(NS .. "_Festival" .. id, EVENT_COMBAT_EVENT, OnOutgoing, REGISTER_FILTER_ABILITY_ID, id,
                 REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
         end
-        Reg(NS .. "_Synergy", rawget(_G, "EVENT_SYNERGY_ABILITY_CHANGED"), OnSynergyChanged)
-        Reg(NS .. "_Item", rawget(_G, "EVENT_INVENTORY_ITEM_USED"), OnItemUsed)
+        Reg(NS .. "_Synergy", EVENT_SYNERGY_ABILITY_CHANGED, OnSynergyChanged)
+        Reg(NS .. "_Item", EVENT_INVENTORY_ITEM_USED, OnItemUsed)
         Reg(NS .. "_ItemSlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdate, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
-        Reg(NS .. "_Collectible", rawget(_G, "EVENT_COLLECTIBLE_UPDATED"), OnCollectible)
+        Reg(NS .. "_Collectible", EVENT_COLLECTIBLE_UPDATED, OnCollectible)
     end
-    inCombat = type(IsUnitInCombat) == "function" and IsUnitInCombat("player") == true
+    inCombat = IsUnitInCombat("player") == true
     -- the mount you have out (its nickname for "Mounting (Nick)")
-    if type(GetActiveCollectibleByType) == "function" and rawget(_G, "COLLECTIBLE_CATEGORY_TYPE_MOUNT") and rawget(_G, "GAMEPLAY_ACTOR_CATEGORY_PLAYER") then
-        local id = GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_MOUNT, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
-        if id and id ~= 0 then
-            mountName = type(GetCollectibleNickname) == "function" and Clean(GetCollectibleNickname(id)) or ""
-            mountIcon = type(GetCollectibleIcon) == "function" and GetCollectibleIcon(id) or nil
-        end
+    local id = GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_MOUNT, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+    if id and id ~= 0 then
+        mountName = Clean(GetCollectibleNickname(id)) or ""
+        mountIcon = GetCollectibleIcon(id) or nil
     end
 end
 

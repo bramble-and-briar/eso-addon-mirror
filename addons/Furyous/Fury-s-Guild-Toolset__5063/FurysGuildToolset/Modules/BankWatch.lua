@@ -18,7 +18,7 @@ local SEVERITY_LABEL = {
     [SEVERITY_KICK] = "|cFF6B86KICK|r",
 }
 local STATUS_LABEL = {
-    open = "|cECEAF8new|r",
+    open = "|cECEAF8open|r",
     warned = "|c5EE6A0warned|r",
     demoted = "|c5EE6A0demoted|r",
     kicked = "|c5EE6A0kicked|r",
@@ -250,12 +250,19 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
     local ts = info.timestampS
     table.insert(entries, { id = info.eventId, ts = ts, n = amount, kind = kind, link = link, qty = qty })
 
-    -- Total for this person over the day (or window) ending at this withdrawal.
-    local total = self:WindowTotal(entries, kind, ts, guildId)
+    -- Total for this person over the day (or window) this withdrawal belongs to.
+    -- 1.34.47: history can arrive late or out of order (LibHistoire hands over events it
+    -- missed earlier), so withdrawals made after this one may already be in the ledger. They
+    -- count too: the total is taken up to the newest withdrawal of that day or window, not
+    -- up to this one.
+    local total, endTs = self:PeakTotal(entries, kind, ts, guildId)
     local inWindow = {}
+    local firstTs, lastTs = ts, ts
     for _, entry in ipairs(entries) do
-        if entry.kind == kind and self:InPeriod(entry.ts, ts, guildId) then
+        if entry.kind == kind and self:InPeriod(entry.ts, endTs, guildId) then
             inWindow[#inWindow + 1] = entry
+            firstTs = math.min(firstTs, entry.ts)
+            lastTs = math.max(lastTs, entry.ts)
         end
     end
 
@@ -286,8 +293,8 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
             kind = kind,
             unit = (kind == "items" and g.countMode == "withdrawals") and "stacks" or "items",
             total = total,
-            firstTs = inWindow[1] and inWindow[1].ts or ts,
-            lastTs = ts,
+            firstTs = firstTs,
+            lastTs = lastTs,
             severity = severity,
             status = "open",
             createdAt = GetTimeStamp(),
@@ -300,8 +307,7 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
         table.insert(sv.cases, case)
         if alert then self:AlertCase(case, false) end
     end
-    -- 1.34.7: events the hole filler fetched late (info.backfilled) alert, but never auto-demote or mail (Albert).
-    if alert and not info.backfilled then self:MaybeAutoDemote(case) end
+    if alert then self:MaybeAutoDemote(case) end
     GT.Report:RefreshIfShown()
 end
 
@@ -327,10 +333,27 @@ function BankWatch:WindowTotal(entries, kind, endTs, guildId)
     return total
 end
 
--- A deposit of the same item (same item link) by the same member, within the History log's
--- return time, is matched to their earliest withdrawals of it that aren't put back yet.
+-- 1.34.47: the highest total of any day (or window) that holds a withdrawal at ts, and the
+-- time that day or window ends at. In day mode that is the whole calendar day. In rolling
+-- mode every window ending at a withdrawal made at or after ts, while ts is still inside it,
+-- is tried.
+function BankWatch:PeakTotal(entries, kind, ts, guildId)
+    local best, bestEnd = self:WindowTotal(entries, kind, ts, guildId), ts
+    for _, entry in ipairs(entries) do
+        if entry.kind == kind and entry.ts > ts and self:InPeriod(ts, entry.ts, guildId) then
+            local total = self:WindowTotal(entries, kind, entry.ts, guildId)
+            if total > best or (total == best and entry.ts > bestEnd) then best, bestEnd = total, entry.ts end
+        end
+    end
+    return best, bestEnd
+end
+
+-- A deposit of the same item (U.ItemKey: same item id for stackable items) by the same
+-- member, within the History log's return time, is matched to their earliest withdrawals of
+-- it that aren't put back yet.
 function BankWatch:OnItemDeposit(guildId, info)
     local link, ts = info.itemLink, info.timestampS
+    local itemKey = U.ItemKey(link)
     local entries = self.sv.ledger[guildId] and self.sv.ledger[guildId][info.displayName]
     if not entries or not link then return end
     for _, entry in ipairs(entries) do
@@ -339,7 +362,7 @@ function BankWatch:OnItemDeposit(guildId, info)
     local maxAge = GT:GuildSettings(GT:GetModule("log"), guildId).returnHours * 3600
     local list = {}
     for _, entry in ipairs(entries) do
-        if entry.kind == "items" and entry.link == link and entry.ts <= ts and ts - entry.ts <= maxAge
+        if entry.kind == "items" and entry.link and U.ItemKey(entry.link) == itemKey and entry.ts <= ts and ts - entry.ts <= maxAge
             and (entry.ret or 0) < (entry.qty or 1) then
             list[#list + 1] = entry
         end
@@ -445,7 +468,7 @@ end
 function BankWatch:AlertCase(case, escalated)
     U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /gt bank to review.",
         escalated and "Escalated:" or "Bank alert:", case.name, FormatAmount(case.kind, case.total, case.unit),
-        case.guildName, self:PeriodText(case)))
+        case.guildName, self:PeriodText(case)), { tab = "bank", level = "bad" })
 end
 
 function BankWatch:OnHistoryCaughtUp(category)
@@ -606,7 +629,7 @@ function BankWatch:ShowLoginSummary()
 
     table.sort(newCases, function(a, b) return a.severity > b.severity end)
     if #newCases > 0 then
-        U.Alert(zo_strformat("Guild bank: <<1>> new <<1[alert/alerts]>> since your last login.", #newCases))
+        U.Alert(zo_strformat("Guild bank: <<1>> new <<1[alert/alerts]>> since your last login.", #newCases), { tab = "bank", level = "bad" })
         for i = 1, math.min(5, #newCases) do
             local case = newCases[i]
             U.Print("%s %s took %s from %s", SEVERITY_LABEL[case.severity], case.name,
@@ -778,37 +801,36 @@ end
 function BankWatch:GetCaseRow(case)
     local g = self:G(case.guildId)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
-    -- One summary line: who, where, how much was taken, how much came back. The item list is in
-    -- the hover and the export.
+    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns, the same as the
+    -- Members tab. The item list is in the hover and the export.
     local returns = self:GetCaseReturns(case)
-    local taken
+    local took, stacks, back, partly
     if case.kind == "gold" then
-        taken = "took |cECEAF8" .. U.FormatGold(case.total) .. "|r"
-    elseif returns.stacks then
-        taken = zo_strformat("took |cECEAF8<<1>> <<1[stack/stacks]>>|r (<<2>> <<2[item/items]>>)", returns.stacks, returns.items)
-        local back = string.format("put back: |c5EE6A0%d whole|r, |cFFC857%d partly|r", returns.whole, returns.partial)
-        taken = taken .. "  " .. back
-        if case.unit == "stacks" and case.total ~= returns.stacks then
-            taken = taken .. string.format("  |cB4B0D8(counted %d)|r", case.total)
-        end
+        took, stacks, back, partly = U.FormatGold(case.total), "-", "-", "-"
     else
-        taken = string.format("took |cECEAF8%d items|r  put back: |c5EE6A0%d whole|r, |cFFC857%d partly|r", returns.items, returns.whole, returns.partial)
+        took = ZO_CommaDelimitNumber(returns.items or 0)
+        stacks = returns.stacks and tostring(returns.stacks) or "-"
+        back, partly = tostring(returns.whole), tostring(returns.partial)
     end
-    local text = string.format("%s %s  |cB4B0D8%s|r  %s  |cB4B0D8%s|r", SEVERITY_LABEL[case.severity], case.name, case.guildName, taken, U.FormatAgo(case.lastTs))
-    if not stillMember then text = text .. " |cFF6B86(left)|r" end
+    local state
+    if case.status == "rankset" and case.rankSetTo then
+        state = "|c5EE6A0set to " .. case.rankSetTo .. "|r"
+    elseif case.status == "demoted" and case.autoDemoted then
+        state = "|c5EE6A0auto-demoted to " .. (case.rankSetTo or "?") .. "|r"
+        if case.mailSending then state = state .. " |cB4B0D8(sending mail...)|r"
+        elseif case.mailPending then state = state .. " |cFFC857(mail not sent)|r"
+        elseif case.mailSentAt then state = state .. " |cB4B0D8(mail sent)|r" end
+    else
+        state = STATUS_LABEL[case.status] or case.status
+    end
+    if not stillMember then state = state .. " |cFF6B86(left)|r" end
     -- 1.26.5 (Albert): the tab title counts "new" alerts (still open), so mark which ones they are.
     -- New = open and not looked at yet. Leaving the tab (or closing the window) marks them seen.
-    if self:IsNew(case) then text = "|c5EB8FFNEW|r  " .. text end
-    if case.status == "rankset" and case.rankSetTo then
-        text = text .. "  |c5EE6A0set to " .. case.rankSetTo .. "|r"
-    elseif case.status == "demoted" and case.autoDemoted then
-        text = text .. "  |c5EE6A0auto-demoted to " .. (case.rankSetTo or "?") .. "|r"
-        if case.mailSending then text = text .. " |cB4B0D8(sending mail...)|r"
-        elseif case.mailPending then text = text .. " |cFFC857(mail not sent)|r"
-        elseif case.mailSentAt then text = text .. " |cB4B0D8(mail sent)|r" end
-    elseif case.status ~= "open" then
-        text = text .. "  " .. (STATUS_LABEL[case.status] or case.status)
-    end
+    local row = {
+        cells = { self:IsNew(case) and "|c5CC2FFNEW|r" or "", SEVERITY_LABEL[case.severity], case.name, case.guildName,
+            took, stacks, back, partly, U.FormatAgo(case.lastTs), state },
+        sortKeys = { [2] = case.severity, [9] = -(case.lastTs or 0) },
+    }
 
     local lines = {
         zo_strformat("<<1>> in <<2>>", case.name, case.guildName),
@@ -831,7 +853,8 @@ function BankWatch:GetCaseRow(case)
         end
     end
 
-    return GT.Report.AddMenu({ text = text, tooltip = table.concat(lines, "\n") }, self:CaseItems(case))
+    row.tooltip = table.concat(lines, "\n")
+    return GT.Report.AddMenu(row, self:CaseItems(case))
 end
 
 function BankWatch:KickCase(case, alsoBlacklist)
@@ -953,6 +976,25 @@ function BankWatch:CountOpen()
     return n
 end
 
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+function BankWatch:TabColumns()
+    local columns = {
+        { title = "New", width = 44, tip = "NEW = you haven't seen this alert yet. Leaving the tab marks it seen." },
+        { title = "Level", width = 70, tip = "Which of your limits they went over: WARN, DEMOTE or KICK." },
+        { title = "Member", width = 160 },
+        { title = "Guild", width = 140 },
+        { title = "Took", width = 100, tip = "Gold taken, or how many items were taken." },
+        { title = "Stacks", width = 64, tip = "How many stacks were taken." },
+        { title = "Back", width = 56, tip = "Stacks put back whole. They don't count toward your limits." },
+        { title = "Partly", width = 60, tip = "Stacks put back partly used. They still count." },
+        { title = "Last", width = 96, tip = "How long ago they last took something." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used), tip = "What has been done about it: open, warned, demoted, kicked, dismissed. (left) = no longer in the guild." }
+    return columns
+end
+
 function BankWatch:TabRows()
     local rows = {}
     for _, case in ipairs(self:GetVisibleCases()) do rows[#rows + 1] = self:GetCaseRow(case) end
@@ -979,7 +1021,7 @@ function BankWatch:TabSummary()
         if GT:IsAlertGuild(guildId) then parts[#parts + 1] = U.GuildName(guildId) .. ": " .. self:DescribeLimits(guildId) end
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
-    return table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5EB8FFNEW|r = not seen yet. Hover a row for details."
+    return table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5CC2FFNEW|r = not seen yet. Hover a row for details."
 end
 
 function BankWatch:RegisterTab()
@@ -996,6 +1038,7 @@ function BankWatch:RegisterTab()
         emptyText = "No one is over your limits.",
         OnLeave = function() self:MarkShownSeen() end,
         GetSummary = function() return self:TabSummary() end,
+        columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
         footer = {
@@ -1039,7 +1082,7 @@ function BankWatch:BuildSettings(options)
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Guild bank alerts", controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Guild bank alerts", state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's bank alert settings, inside that guild's Rules submenu.

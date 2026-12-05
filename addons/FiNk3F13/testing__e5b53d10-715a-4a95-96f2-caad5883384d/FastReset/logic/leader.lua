@@ -86,9 +86,11 @@ local function KickPlayersAndLeave()
             FastReset.ResetQueue.ExpectDeparture(sendDelay)
             FastReset.debug('Verlassen-Signal vorgemerkt. Eigene Abreise in '..tostring(sendDelay/1000)..' Sekunden.')
             local generation=FastReset.Shared.generation
+            local resetToken=FastReset.ResetQueue.GetToken()
             local origin=GetZoneId(GetUnitZoneIndex('player'))
             zo_callLater(function()
                 if FastReset.Shared.generation~=generation then return end
+                if FastReset.ResetQueue.GetToken()~=resetToken then return end
                 if GetZoneId(GetUnitZoneIndex('player'))~=origin then FastReset.ResetQueue.CancelPending(); return end
                 if FastReset.savedVariables.enabled and IsUnitGroupLeader('player') then FastReset.ExitRoute.Begin() end
             end, sendDelay)
@@ -116,17 +118,20 @@ end
 -- automatically reset the instance
 function FastReset.Leader.AutoResetInstance()
     FastReset.ResetQueue.Prepare()
+    local resetToken=FastReset.ResetQueue.GetToken()
     local generation=FastReset.Shared.generation
     local origin=GetZoneId(GetUnitZoneIndex('player'))
     FastReset.Leader.returnZone=origin
     -- register an the EVENT_PLAYER_ACTIVATED event to trigger when the player ported out of the instance
     EVENT_MANAGER:RegisterForEvent(FastReset.name .. "AutoResetInstance", EVENT_PLAYER_ACTIVATED, function()
-        if GetZoneId(GetUnitZoneIndex('player'))==origin then return end
+        local zone=GetZoneId(GetUnitZoneIndex('player'))
+        if type(zone)~='number' or zone<=0 or zone==origin then return end
         -- unregister when the event has fired
         EVENT_MANAGER:UnregisterForEvent(FastReset.name .. "AutoResetInstance", EVENT_PLAYER_ACTIVATED)
         -- reset the instance with the a delay
         zo_callLater(function()
-            if FastReset.Shared.generation==generation and FastReset.savedVariables.enabled and FastReset.ResetQueue.IsBusy() then FastReset.Leader.ResetInstance() end
+            if FastReset.Shared.generation==generation and FastReset.savedVariables.enabled
+                and FastReset.ResetQueue.GetToken()==resetToken then FastReset.Leader.ResetInstance() end
         end, FastReset.savedVariables.autoResetDelay)
     end)
 end

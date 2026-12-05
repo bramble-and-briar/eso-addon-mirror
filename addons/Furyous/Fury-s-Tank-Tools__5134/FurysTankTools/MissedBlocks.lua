@@ -47,13 +47,15 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
     if isError then return end
     if TT.SV().fightTankOnly and not TT.IsTankRole() then return end
     if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
-    local name = zo_strformat("<<1>>", abilityName)
+    -- 1.0.17: the name is cleaned once and remembered (Effects.lua), and a small hit is dropped
+    -- before its name is looked at.
     if result == ACTION_RESULT_BLOCKED_DAMAGE then
-        blockable[name] = true
+        blockable[TT.PlainName(abilityName)] = true
         return
     end
     if limit <= 0 then limit = LimitNow() end
     if hitValue < limit then return end
+    local name = TT.PlainName(abilityName)
     -- The killing hit often arrives just after the game marks you dead, and block can still read as
     -- held then. You can't block while dead, so that hit is a plain missed block.
     local blocking = IsBlockActive() and not IsUnitDead("player")
@@ -65,7 +67,7 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
         elseif blocking then
             note = " (you held block: unblockable, not counted)"
         end
-        TT.Msg(string.format("Big hit: %s %s from %s%s", name, Short(hitValue), zo_strformat("<<1>>", sourceName), note))
+        TT.Msg(string.format("Big hit: %s %s from %s%s", name, Short(hitValue), TT.PlainName(sourceName), note))
     end
     if blocking and not late then return end
     local now = GetFrameTimeMilliseconds()
@@ -84,7 +86,7 @@ end
 -- True while the meter or the Battle Box shows the line, or fights are tracked for the tank page.
 function TT.MissedTracking()
     local sv = TT.SV()
-    return sv.meterMissed or (sv.miniOn and sv.miniMissed) or sv.fightOn
+    return (sv.meterOn and sv.meterMissed) or (sv.miniOn and sv.miniMissed) or sv.fightOn
 end
 
 -- Starts or stops listening to hits. Out of combat a changed setting applies at once; in a

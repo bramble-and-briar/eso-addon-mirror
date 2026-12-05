@@ -1,0 +1,14 @@
+## Title: Confirm Button Fix
+## Author: clubwratt
+## Version: 0.3.0
+## AddOnVersion: 300
+## APIVersion: 101051 101052
+## Description: Fixes confirm buttons that stop working after an add-on has shown a prompt of its own (craft bag quantity, deposit, ready check): the buttons such a prompt leaves behind are thrown away when it closes, so the game's next prompt builds its own. Also keeps the guild trader's begin-a-listing function the game's own under TSC Price Fetcher's hook. Changes no add-on. Gamepad UI.
+## OptionalDependsOn: LibConsoleLogger
+## DevId: 820bf213-25cc-40e3-beb4-b1502ba33b95
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+ConfirmButtonFix.lua
+ConfirmButtonFixPromptButtons.lua
+ConfirmButtonFixListing.lua

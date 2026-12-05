@@ -29,36 +29,25 @@ local scales = {}       -- [trackerId] = active-part multiplier (Jorvuld's Guida
 local RESULT_SETS
 local function Results()
     if RESULT_SETS then return RESULT_SETS end
-    local function Set(names)
-        local s = {}
-        for _, n in ipairs(names) do
-            local v = _G[n]
-            if v then s[v] = true end
-        end
-        return s
-    end
-    local damage = { "ACTION_RESULT_DAMAGE", "ACTION_RESULT_CRITICAL_DAMAGE", "ACTION_RESULT_DOT_TICK",
-                     "ACTION_RESULT_DOT_TICK_CRITICAL", "ACTION_RESULT_BLOCKED_DAMAGE", "ACTION_RESULT_DAMAGE_SHIELDED" }
-    local hit = { "ACTION_RESULT_DODGED" }
-    for _, n in ipairs(damage) do hit[#hit + 1] = n end
+    local Set = DT.Util.Set
+    local DAMAGE = { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_DOT_TICK,
+                     ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DAMAGE_SHIELDED }
     RESULT_SETS = {
-        damage = Set(damage),
-        hit = Set(hit),
-        heal = Set({ "ACTION_RESULT_HEAL", "ACTION_RESULT_CRITICAL_HEAL", "ACTION_RESULT_HOT_TICK",
-                     "ACTION_RESULT_HOT_TICK_CRITICAL" }),
-        gained = Set({ "ACTION_RESULT_EFFECT_GAINED", "ACTION_RESULT_EFFECT_GAINED_DURATION" }),
-        duration = Set({ "ACTION_RESULT_EFFECT_GAINED_DURATION" }),
+        damage = Set(unpack(DAMAGE)),
+        hit = Set(ACTION_RESULT_DODGED, unpack(DAMAGE)),
+        heal = Set(ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL, ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL),
+        gained = Set(ACTION_RESULT_EFFECT_GAINED, ACTION_RESULT_EFFECT_GAINED_DURATION),
+        duration = Set(ACTION_RESULT_EFFECT_GAINED_DURATION),
         -- ExoY's ProcSet Timer starts a set's timer on these (OnCombatEvent)
-        proc = Set({ "ACTION_RESULT_EFFECT_GAINED", "ACTION_RESULT_EFFECT_GAINED_DURATION", "ACTION_RESULT_DAMAGE",
-                     "ACTION_RESULT_CRITICAL_DAMAGE" }),
-        energize = Set({ "ACTION_RESULT_POWER_ENERGIZE" }),
+        proc = Set(ACTION_RESULT_EFFECT_GAINED, ACTION_RESULT_EFFECT_GAINED_DURATION, ACTION_RESULT_DAMAGE,
+                   ACTION_RESULT_CRITICAL_DAMAGE),
+        energize = Set(ACTION_RESULT_POWER_ENERGIZE),
         -- Cooldowns' exact results (Data.lua): DAMAGE (1) only, HEAL (16) only, and Way of Fire / Tarnished
         -- Nightmare's { DAMAGE, CRITICAL_DAMAGE, BLOCKED_DAMAGE, DODGED }
-        plainDamage = Set({ "ACTION_RESULT_DAMAGE" }),
-        plainHeal = Set({ "ACTION_RESULT_HEAL" }),
-        strike = Set({ "ACTION_RESULT_DAMAGE", "ACTION_RESULT_CRITICAL_DAMAGE", "ACTION_RESULT_BLOCKED_DAMAGE",
-                       "ACTION_RESULT_DODGED" }),
-        drain = Set({ "ACTION_RESULT_POWER_DRAIN" }),
+        plainDamage = Set(ACTION_RESULT_DAMAGE),
+        plainHeal = Set(ACTION_RESULT_HEAL),
+        strike = Set(ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DODGED),
+        drain = Set(ACTION_RESULT_POWER_DRAIN),
     }
     return RESULT_SETS
 end
@@ -67,10 +56,6 @@ local function List(trackerId)
     local list = Cb.timers[trackerId]
     if not list then list = {}; Cb.timers[trackerId] = list end
     return list
-end
-
-local function Requested()
-    if DT.Engine.RequestUpdate then DT.Engine.RequestUpdate() end
 end
 
 -- When the timer is completely over (active part and cooldown).
@@ -91,8 +76,8 @@ local function Fresh(cfg, trackerId, now, abilityId, abilityName, targetName, so
         abilityId = abilityId,
         name = U.CleanName((abilityName and abilityName ~= "") and abilityName or GetAbilityName(abilityId)),
         icon = GetAbilityIcon(abilityId),
-        unitName = U.CleanName(targetName or ""),
-        sourceName = U.CleanName(sourceName or ""),
+        unitName = U.UnitName(targetName or ""),
+        sourceName = U.UnitName(sourceName or ""),
         order = now,
         stacks = 0,
     }
@@ -102,7 +87,7 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
     local cfg = configs[trackerId]
     if not cfg then return end
     -- "the ability is on cooldown" is not a proc (Cooldowns ignores it too)
-    if result ~= nil and ACTION_RESULT_ABILITY_ON_COOLDOWN and result == ACTION_RESULT_ABILITY_ON_COOLDOWN then return end
+    if result == ACTION_RESULT_ABILITY_ON_COOLDOWN then return end
     if cfg.combatResult ~= "any" and result ~= nil then   -- nil = manual test fire
         local set = Results()[cfg.combatResult]
         if set and not set[result] then return end
@@ -118,7 +103,7 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
         t = Fresh(cfg, trackerId, now, abilityId, abilityName, targetName, sourceName)
         t.expire, t.duration, t.stacks, t.count = now + 1, 1, n, true
         list[key] = t
-        Requested()
+        DT.Engine.RequestUpdate()
         return
     end
     if t and t.started then
@@ -126,14 +111,13 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
             -- the same proc's "gained" and "gained duration" events: the one carrying the length fills in
             -- an active part that's still empty (Roaring Opportunist showed only its 22 s cooldown)
             -- The longest one wins: Sul-Xan's soul sends GAINED with hit 1 (ms) and then GAINED_DURATION with
-            -- hit 6200 in the same frame (in-game /dt tabtest, 5.15.4). Before, the 1 ms "length" was kept and
-            -- the 6.2 s ignored, so the soul's icon vanished at once.
+            -- hit 6200 in the same frame.
             local ms = tonumber(hitValue) or 0
             if cfg.durationFromHit and ms > 0 and ms / 1000 > (t.hit or 0) then
                 t.duration = ms / 1000 * (scales[trackerId] or 1)
                 t.expire = t.start + t.duration
                 t.hit = ms / 1000
-                Requested()
+                DT.Engine.RequestUpdate()
             end
             -- one proc, several events (Roaring Opportunist: one per player it buffs): count them
             if cfg.burst then
@@ -144,14 +128,13 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
                     t.seen[id] = true
                     t.reached = (t.reached or 0) + 1
                 end
-                Requested()
+                DT.Engine.RequestUpdate()
             end
             return
         end
         -- A proc with a cooldown can't proc again until that cooldown is over: an event while the timer runs is the
-        -- same proc arriving late, not a new one (tutsuraki: Pillager's Profit's cooldown "renewed itself a couple times"
-        -- in DebuffTracker while HodorReflexes' 45 s was right -- group members who get its Ultimate a bit later each
-        -- send their own "gained", and every one after the first 0.5 s restarted the 45 s). The last second is left
+        -- same proc arriving late, not a new one (Pillager's Profit: group members who get its Ultimate a bit later each
+        -- send their own "gained"; HodorReflexes keeps its 45 s the same way). The last second is left
         -- open so a real next proc that beats our timer by a little still starts it.
         -- (the cooldown's end, not the active part's: a proc whose effect outlasts its cooldown can proc again sooner)
         if cfg.cdLock and (t.cdEnd or 0) - now > Cb.PROC_SLACK then return end
@@ -180,7 +163,7 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
     if t and not t.started and (t.cdEnd or 0) > (t2.cdEnd or 0) and now - t.start < 1 then t2.cdEnd = t.cdEnd end
     t2.hit = ms > 0 and ms / 1000 or nil
     list[key] = t2
-    Requested()
+    DT.Engine.RequestUpdate()
 end
 
 local function CombatHandler(trackerId)
@@ -203,7 +186,7 @@ local function EffectHandler(trackerId)
                 t.untimed = nil
                 t.expire = now
                 t.stacks = 0
-                Requested()
+                DT.Engine.RequestUpdate()
             end
             return
         end
@@ -225,8 +208,7 @@ local function EffectHandler(trackerId)
             t.untimed = nil
         elseif (cfg.duration or 0) > 0 then
             -- the game gives this buff no end time (e.g. Nothing Wasted): the duration set on the tracker is
-            -- used, and every new stack / refresh starts it again ("Restart when it fires again"). Before
-            -- 5.10.4 a new stack never extended it -- it ran down to 0 with the buff still up.
+            -- used, and every new stack / refresh starts it again ("Restart when it fires again").
             if cfg.restartOnRefresh or isNew then
                 local d = cfg.duration * (scales[trackerId] or 1)
                 t.start, t.expire, t.duration = now, now + d, d
@@ -239,7 +221,7 @@ local function EffectHandler(trackerId)
         end
         t.stacks = stackCount or 0
         if iconName and iconName ~= "" then t.icon = iconName end
-        Requested()
+        DT.Engine.RequestUpdate()
     end
 end
 
@@ -254,7 +236,7 @@ local function CooldownHandler(trackerId)
         local t = list[0]
 
         if result == ACTION_RESULT_EFFECT_FADED then
-            if t and (t.cdEnd or 0) > now then t.cdEnd = now; Requested() end
+            if t and (t.cdEnd or 0) > now then t.cdEnd = now; DT.Engine.RequestUpdate() end
             return
         end
         if result ~= ACTION_RESULT_EFFECT_GAINED_DURATION and result ~= ACTION_RESULT_EFFECT_GAINED then return end
@@ -266,7 +248,7 @@ local function CooldownHandler(trackerId)
             list[0] = t
         end
         t.cdEnd = now + ms / 1000
-        Requested()
+        DT.Engine.RequestUpdate()
     end
 end
 
@@ -283,7 +265,7 @@ local function ReachHandler(trackerId)
         t.seen = t.seen or {}
         t.seen[id] = true
         t.reached = (t.reached or 0) + 1
-        Requested()
+        DT.Engine.RequestUpdate()
     end
 end
 
@@ -301,7 +283,7 @@ local function FadeHandler(trackerId)
         if t and t.started and (t.expire or 0) > now and now - t.start >= FADE_GRACE then
             t.expire = now
             t.faded = true
-            Requested()
+            DT.Engine.RequestUpdate()
         end
     end
 end
@@ -326,7 +308,7 @@ local function EndHandler(trackerId)
         if t and (t.untimed or (t.expire or 0) > now) then
             t.untimed = nil
             t.expire = now
-            Requested()
+            DT.Engine.RequestUpdate()
         end
     end
 end

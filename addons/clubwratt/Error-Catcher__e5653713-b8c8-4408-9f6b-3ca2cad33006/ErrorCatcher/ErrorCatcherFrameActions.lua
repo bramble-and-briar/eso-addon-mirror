@@ -67,6 +67,9 @@ end
 ---and falls between two of them, and a UI load the game ends seconds in leaves only what the record holds
 ---(2026-12-01, console: add-ons switched off six seconds into a login, the last reading 27.5 of 100 MB).
 ---@param frame ErrorCatcherFrameState
+-- Guarded once: this runs every frame.
+local onPool = nil
+
 local function ReadPool(frame)
     local ok, pool = pcall(frame.readPool)
     if not ok or type(pool) ~= "number" then
@@ -77,11 +80,16 @@ local function ReadPool(frame)
     if record and (type(record.high) ~= "number" or pool >= record.high + POOL_STEP_MB) then
         record.high, record.highAge = pool, SessionActions.Age()
     end
+    -- After the record took the reading: a collection, when the pool stands far above where the last left it.
+    onPool = onPool or GameUtils.Guard("Who.OnPool", ErrorCatcher.WhoActions.OnPool)
+    onPool(pool)
 end
 
 ---Every frame: what the frame before took.
 local function OnFrame()
     local frame = Frame()
+    -- A reading of an add-on's callback left under way (the callback raised) is let go with the frame.
+    ErrorCatcher.state.who.calls.active = nil
     if frame.readPool and not frame.arrivalWritten then
         ReadPool(frame)
     end
@@ -222,8 +230,11 @@ function FrameActions.WriteLoad()
         Figure(frame.atFileScope), Figure(frame.atLoad),
         #frame.byAddon > 0 and (Figure(frame.lastLoad) .. " at the last add-on's") or "and no add-on loaded after it",
         known and string.format("; the frame its load event came in took %s in all", FrameUtils.Ms(frame.loadFrame)) or "")
-    for _, line in ipairs(FrameUtils.ByAddonLines(frame.byAddon, MIN_ADDON_MS, MAX_LINE_CHARS)) do
-        Log.Line("%s", line)
+    -- The first line holds the add-ons that took most; the rest is detail.
+    for index, line in ipairs(FrameUtils.ByAddonLines(frame.byAddon, MIN_ADDON_MS, MAX_LINE_CHARS)) do
+        if index == 1 or Log.DetailOn() then
+            Log.Line("%s", line)
+        end
     end
 end
 

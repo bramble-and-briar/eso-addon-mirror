@@ -79,100 +79,100 @@ local function MigrateSettings()
     A.saved.settingsVersion = math.max(tonumber(A.saved.settingsVersion) or 0, 1000)
 end
 
-local function NormalizeSettings()
+function A.NormalizeSettings(saved)
     -- The old pulse option was removed: no dangling UI state is needed.
-    A.saved.pulseDanger = nil
-    A.saved.showStunWarning = nil -- retired, unreleased experiments
-    A.saved.urgencyCues = nil
-    A.saved.showUnconfirmedReticle = A.saved.showUnconfirmedReticle == true
-    A.saved.x = FiniteBoundedNumber(A.saved.x, defaults.x, -10000, 10000)
-    A.saved.y = FiniteBoundedNumber(A.saved.y, defaults.y, -10000, 10000)
-    A.saved.columns = (A.saved.columns == 2) and 2 or 1
-    A.saved.limit = math.floor(FiniteBoundedNumber(A.saved.limit, defaults.limit, 4, MAX_PER_COLUMN))
-    A.saved.opacity = FiniteBoundedNumber(A.saved.opacity, defaults.opacity, 0.25, 1)
-    A.saved.width = math.floor(FiniteBoundedNumber(A.saved.width, defaults.width, 240, 360))
-    A.saved.subtleWarningBg = A.saved.subtleWarningBg ~= false
-    A.saved.showExpired = A.saved.showExpired == true
-    A.saved.showBossIcon = A.saved.showBossIcon ~= false
-    if type(A.saved.showTargetMarkers) ~= "boolean" then A.saved.showTargetMarkers = defaults.showTargetMarkers end
-    A.saved.highlightBossNames = A.saved.highlightBossNames ~= false
-    A.saved.pinBosses = A.saved.pinBosses == true
-    A.saved.bossAlertText = A.saved.bossAlertText ~= false
-    A.saved.bossAlertSound = A.saved.bossAlertSound == true
-    A.saved.bossAlertElites = A.saved.bossAlertElites == true
-    A.saved.bossAlertDuration = math.floor(
-        FiniteBoundedNumber(A.saved.bossAlertDuration, defaults.bossAlertDuration, 1, 4) * 2 + 0.5
+    saved.pulseDanger = nil
+    saved.showStunWarning = nil -- retired, unreleased experiments
+    saved.urgencyCues = nil
+    saved.showUnconfirmedReticle = saved.showUnconfirmedReticle == true
+    saved.x = FiniteBoundedNumber(saved.x, defaults.x, -10000, 10000)
+    saved.y = FiniteBoundedNumber(saved.y, defaults.y, -10000, 10000)
+    saved.columns = (saved.columns == 2) and 2 or 1
+    saved.limit = math.floor(FiniteBoundedNumber(saved.limit, defaults.limit, 4, MAX_PER_COLUMN))
+    saved.opacity = FiniteBoundedNumber(saved.opacity, defaults.opacity, 0.25, 1)
+    saved.width = math.floor(FiniteBoundedNumber(saved.width, defaults.width, 240, 360))
+    saved.subtleWarningBg = saved.subtleWarningBg ~= false
+    saved.showExpired = saved.showExpired == true
+    saved.showBossIcon = saved.showBossIcon ~= false
+    if type(saved.showTargetMarkers) ~= "boolean" then saved.showTargetMarkers = defaults.showTargetMarkers end
+    saved.highlightBossNames = saved.highlightBossNames ~= false
+    saved.pinBosses = saved.pinBosses == true
+    saved.bossAlertText = saved.bossAlertText ~= false
+    saved.bossAlertSound = saved.bossAlertSound == true
+    saved.bossAlertElites = saved.bossAlertElites == true
+    saved.bossAlertDuration = math.floor(
+        FiniteBoundedNumber(saved.bossAlertDuration, defaults.bossAlertDuration, 1, 4) * 2 + 0.5
     ) / 2
-    A.saved.bossAlertOpacity = math.floor(FiniteBoundedNumber(A.saved.bossAlertOpacity, defaults.bossAlertOpacity, 60, 100) + 0.5)
-    A.saved.bossAlertOffsetY = math.floor(FiniteBoundedNumber(A.saved.bossAlertOffsetY, defaults.bossAlertOffsetY, 50, 600))
-    if not ALERT_SOUNDS[A.saved.bossAlertSoundKey] then
-        A.saved.bossAlertSoundKey = defaults.bossAlertSoundKey
+    saved.bossAlertOpacity = math.floor(FiniteBoundedNumber(saved.bossAlertOpacity, defaults.bossAlertOpacity, 60, 100) + 0.5)
+    saved.bossAlertOffsetY = math.floor(FiniteBoundedNumber(saved.bossAlertOffsetY, defaults.bossAlertOffsetY, 50, 600))
+    if not ALERT_SOUNDS[saved.bossAlertSoundKey] then
+        saved.bossAlertSoundKey = defaults.bossAlertSoundKey
     end
-    A.saved.bossEarlySound = A.saved.bossEarlySound == true
-    if not ALERT_SOUNDS[A.saved.bossEarlySoundKey] then
-        A.saved.bossEarlySoundKey = defaults.bossEarlySoundKey
+    saved.bossEarlySound = saved.bossEarlySound == true
+    if not ALERT_SOUNDS[saved.bossEarlySoundKey] then
+        saved.bossEarlySoundKey = defaults.bossEarlySoundKey
     end
     -- Keep strict selection; the removed deadly-only tier joins the broader
     -- strong-enemy option. Existing warning preferences remain independent.
-    A.saved.bossMode = A.saved.bossMode == "strict" and "strict" or defaults.bossMode
-    A.saved.texturedTrack = A.saved.texturedTrack ~= false
-    A.saved.sortMode = nil -- the former alternative ordering has been removed
-    A.saved.showImmunity, A.saved.showTauntStacks = nil, nil -- obsolete diagnostic preferences
-    A.saved.highlightTarget = A.saved.highlightTarget ~= false
-    A.saved.reduceAnimations = A.saved.reduceAnimations == true
-    A.saved.focusStyle = nil -- obsolete visual designs; never restore their controls
-    A.saved.targetHighlightStyle = A.saved.targetHighlightStyle == "strong" and "strong" or "subtle"
-    A.saved.onlyMine = nil -- remove the obsolete tracking-mode preference
-    A.saved.trackPlayerTargets = A.saved.trackPlayerTargets == true
-    A.saved.header = nil -- obsolete status header removed
-    A.saved.rowGap = math.floor(FiniteBoundedNumber(A.saved.rowGap, defaults.rowGap, 0, 8))
-    if A.saved.rowHeightExtra ~= nil then
-        A.saved.rowHeightExtra = math.floor(FiniteBoundedNumber(A.saved.rowHeightExtra, 0, 0, 40) + 0.5)
+    saved.bossMode = saved.bossMode == "strict" and "strict" or defaults.bossMode
+    saved.texturedTrack = saved.texturedTrack ~= false
+    saved.sortMode = nil -- the former alternative ordering has been removed
+    saved.showImmunity, saved.showTauntStacks = nil, nil -- obsolete diagnostic preferences
+    saved.highlightTarget = saved.highlightTarget ~= false
+    saved.reduceAnimations = saved.reduceAnimations == true
+    saved.focusStyle = nil -- obsolete visual designs; never restore their controls
+    saved.targetHighlightStyle = saved.targetHighlightStyle == "strong" and "strong" or "subtle"
+    saved.onlyMine = nil -- remove the obsolete tracking-mode preference
+    saved.trackPlayerTargets = saved.trackPlayerTargets == true
+    saved.header = nil -- obsolete status header removed
+    saved.rowGap = math.floor(FiniteBoundedNumber(saved.rowGap, defaults.rowGap, 0, 8))
+    if saved.rowHeightExtra ~= nil then
+        saved.rowHeightExtra = math.floor(FiniteBoundedNumber(saved.rowHeightExtra, 0, 0, 40) + 0.5)
     end
     -- Legacy percentage is converted once after the selected fonts are measured.
-    if A.saved.rowHeightExtra == nil then
-        A.saved.rowHeight = FiniteBoundedNumber(A.saved.rowHeight, 100, 80, 160)
+    if saved.rowHeightExtra == nil then
+        saved.rowHeight = FiniteBoundedNumber(saved.rowHeight, 100, 80, 160)
     else
-        A.saved.rowHeight = nil
+        saved.rowHeight = nil
     end
-    A.saved.barDisplay = (A.saved.barDisplay == "full") and "full" or "compact"
-    A.saved.warningAt = math.floor(FiniteBoundedNumber(A.saved.warningAt, defaults.warningAt, 5, 12))
-    A.saved.dangerAt = math.floor(FiniteBoundedNumber(A.saved.dangerAt, defaults.dangerAt, 1, 8))
-    if A.saved.dangerAt >= A.saved.warningAt then
-        A.saved.warningAt = math.min(12, A.saved.dangerAt + 1)
+    saved.barDisplay = (saved.barDisplay == "full") and "full" or "compact"
+    saved.warningAt = math.floor(FiniteBoundedNumber(saved.warningAt, defaults.warningAt, 5, 12))
+    saved.dangerAt = math.floor(FiniteBoundedNumber(saved.dangerAt, defaults.dangerAt, 1, 8))
+    if saved.dangerAt >= saved.warningAt then
+        saved.warningAt = math.min(12, saved.dangerAt + 1)
     end
-    A.saved.removeDead = A.saved.removeDead ~= false
-    A.saved.lockPosition = A.saved.lockPosition ~= false
-    A.saved.hideInMenus = A.saved.hideInMenus ~= false
-    A.saved.showTauntList = A.saved.showTauntList ~= false
-    A.saved.mirrorTauntList = A.saved.mirrorTauntList == true
-    A.saved.highContrast = A.saved.highContrast == true
-    A.saved.bossListOnly = A.saved.bossListOnly == true
-    A.saved.reticleBossOnly = A.saved.reticleBossOnly == true
-    A.saved.reticleCombatOnly = nil -- live indicator is always combat-only
-    A.saved.reticleBossMarker = nil -- retire the unshipped visual experiment
-    if A.saved.reticleStyle ~= "circle" and A.saved.reticleStyle ~= "bar" then A.saved.reticleStyle = "off" end
+    saved.removeDead = saved.removeDead ~= false
+    saved.lockPosition = saved.lockPosition ~= false
+    saved.hideInMenus = saved.hideInMenus ~= false
+    saved.showTauntList = saved.showTauntList ~= false
+    saved.mirrorTauntList = saved.mirrorTauntList == true
+    saved.highContrast = saved.highContrast == true
+    saved.bossListOnly = saved.bossListOnly == true
+    saved.reticleBossOnly = saved.reticleBossOnly == true
+    saved.reticleCombatOnly = nil -- live indicator is always combat-only
+    saved.reticleBossMarker = nil -- retire the unshipped visual experiment
+    if saved.reticleStyle ~= "circle" and saved.reticleStyle ~= "bar" then saved.reticleStyle = "off" end
     -- Preserve an enabled shape; remember it across disable/enable without
     -- changing the existing style field or any saved size/placement.
-    if A.saved.reticleStyle ~= "off" then A.saved.reticleLastStyle = A.saved.reticleStyle
-    elseif A.saved.reticleLastStyle ~= "bar" then A.saved.reticleLastStyle = "circle" end
-    A.saved.reticleBarHeight = math.floor(FiniteBoundedNumber(A.saved.reticleBarHeight, defaults.reticleBarHeight, 2, 8) * 2 + 0.5) / 2
-    A.saved.reticleRingWeight = math.floor(FiniteBoundedNumber(A.saved.reticleRingWeight, defaults.reticleRingWeight, 2, 8) * 2 + 0.5) / 2
-    A.InitializeReticleProfiles()
-    A.saved.smartTime = A.saved.smartTime ~= false
-    A.saved.growUp = A.saved.growUp == true
-    A.saved.fitToScreen = A.saved.fitToScreen ~= false
+    if saved.reticleStyle ~= "off" then saved.reticleLastStyle = saved.reticleStyle
+    elseif saved.reticleLastStyle ~= "bar" then saved.reticleLastStyle = "circle" end
+    saved.reticleBarHeight = math.floor(FiniteBoundedNumber(saved.reticleBarHeight, defaults.reticleBarHeight, 2, 8) * 2 + 0.5) / 2
+    saved.reticleRingWeight = math.floor(FiniteBoundedNumber(saved.reticleRingWeight, defaults.reticleRingWeight, 2, 8) * 2 + 0.5) / 2
+    A.InitializeReticleProfiles(saved)
+    saved.smartTime = saved.smartTime ~= false
+    saved.growUp = saved.growUp == true
+    saved.fitToScreen = saved.fitToScreen ~= false
     -- New installs default to enabled; respect existing users who disabled it.
-    A.saved.bossEarlyWarning = A.saved.bossEarlyWarning ~= false
-    A.saved.bossEarlySeconds = math.floor(FiniteBoundedNumber(
-        A.saved.bossEarlySeconds, defaults.bossEarlySeconds, 1, 4) * 2 + 0.5) / 2
-    A.saved.scale = FiniteBoundedNumber(A.saved.scale, defaults.scale, 0.7, 1.6)
-    A.saved.fontSize = math.floor(FiniteBoundedNumber(A.saved.fontSize, defaults.fontSize, 85, 115))
-    A.saved.barHeight = math.floor(FiniteBoundedNumber(A.saved.barHeight, defaults.barHeight, 2, 6))
+    saved.bossEarlyWarning = saved.bossEarlyWarning ~= false
+    saved.bossEarlySeconds = math.floor(FiniteBoundedNumber(
+        saved.bossEarlySeconds, defaults.bossEarlySeconds, 1, 4) * 2 + 0.5) / 2
+    saved.scale = FiniteBoundedNumber(saved.scale, defaults.scale, 0.7, 1.6)
+    saved.fontSize = math.floor(FiniteBoundedNumber(saved.fontSize, defaults.fontSize, 85, 115))
+    saved.barHeight = math.floor(FiniteBoundedNumber(saved.barHeight, defaults.barHeight, 2, 6))
     -- Keep nonempty keys for providers that register later or return after an
     -- update. Media.lua supplies a temporary fallback during rendering.
     for _, key in ipairs({"fontKey", "timerFontKey", "backgroundKey", "barKey"}) do
-        if type(A.saved[key]) ~= "string" or A.saved[key] == "" then A.saved[key] = defaults[key] end
+        if type(saved[key]) ~= "string" or saved[key] == "" then saved[key] = defaults[key] end
     end
 end
 
@@ -198,6 +198,6 @@ function A.LoadSettings()
         and (tonumber(A.saved.settingsVersion) or 0) == 0
     if not firstInstall then A.saved.welcomeNoticeShown = true end
     MigrateSettings()
-    NormalizeSettings()
+    A.NormalizeSettings(A.saved)
     return firstInstall
 end

@@ -9,7 +9,7 @@ v2 is built on two libraries:
 | Library | What AntiDK2 uses it for |
 |---|---|
 | **LibFights** | The combat feed: incoming hits, DoT ticks and CC on you (`COMBAT_EVENT`), deaths with the death recap (`DEATH`), fight start/end, and its models (incoming DR %, predicted next Corrosive tick). AntiDK2 registers no `EVENT_COMBAT_EVENT` handlers of its own. |
-| **LibESQL** | Ability names, icons and durations (`abilities` table); the **DK catalog**, which looks up every ability id named after a DK skill, so all ranks and morphs mark a player as a DK; the saved table `antidk_encounters`; and the live table `antidk_threats`. |
+| **LibESQL** | The saved table `antidk_encounters` and the live table `antidk_threats`. AntiDK2 never reads LibESQL's `abilities` table, so it never starts an ability scan. Ability names, icons and durations come straight from the game API, and DK skills are recognised by name, one ability at a time, as they hit you. |
 
 ## Features
 
@@ -42,9 +42,9 @@ mouse clicks unless they're unlocked.
 | `/antidk test` | Shows every frame with sample data |
 | `/antidk unlock` / `lock` | Lets you drag the frames / locks them again |
 | `/antidk history` | Lists the DKs that did the most damage to you |
-| `/antidk status` | Shows whether LibFights, LibESQL, the catalog and history are working |
+| `/antidk status` | Shows whether LibFights, LibESQL and history are working, and how many ability ids have been learned |
 | `/antidk reset` | Clears current tracking state |
-| `/antidk catalog` | Runs the LibESQL DK skill lookup again |
+| `/antidk catalog` | Forgets the learned DK ability ids (they are learned again as they hit you) |
 
 ### SQL (ESQL window or `LibESQL.Select`)
 
@@ -64,7 +64,7 @@ LibFights if no other add-on has already started it. You can turn this off in Se
 ```
 AntiDK2.addon
 src/Core.lua        namespace, ability ids, DK skill names, themes, fonts, defaults, helpers
-src/Data.lua        LibESQL: ability info, DK catalog, history table, live table
+src/Data.lua        ability info (game API), learned DK ids, LibESQL history + live table
 src/Trackers.lua    all mechanic state (enemies, stacks, corrosive, alerts, deaths, history rows)
 src/Feed.lua        LibFights callbacks + reticle-target buff watch
 src/UI/Kit.lua      glass card / bar / pip / chip widgets, movable windows, animator

@@ -208,14 +208,14 @@ function DNL:SubmenuOption()
                 name    = "Block",
                 choices = self.blockChoices,
                 default = defaultValues,
-                tooltip = "Stops you from learning these when you use them. "
-                       .. "To learn one anyway, highlight it in your inventory and pick " .. LEARN_ANYWAY .. ".\n\n"
-                       .. "Recipes: food and drink recipes.\n"
-                       .. "Furnishing Plans: plans for every crafting type.\n"
-                       .. "Motifs: crafting motifs and their chapters.\n"
-                       .. "Scribing: grimoires and scripts.\n"
-                       .. "Collectible Items: style pages and other items that unlock a collectible.\n"
-                       .. "Runeboxes: runeboxes and other containers that unlock a collectible.",
+                tooltip = "Stops you from learning these when you use them:\n" .. AllinOne:Bullets({
+                           "Recipes: food and drink recipes",
+                           "Furnishing Plans: plans for every crafting type",
+                           "Motifs: crafting motifs and their chapters",
+                           "Scribing: grimoires and scripts",
+                           "Collectible Items: style pages and other items that unlock a collectible",
+                           "Runeboxes: runeboxes and other containers that unlock a collectible",
+                       }) .. "\n\nTo learn one anyway, highlight it in your inventory and pick " .. LEARN_ANYWAY .. ".",
                 getFunc = function()
                     local sv = SV()
                     local values = {}

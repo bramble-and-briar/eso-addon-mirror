@@ -8,6 +8,7 @@ CW.BRAND = "|cEBE4B8Common Works|r"
 ZO_CreateStringId("SI_BINDING_NAME_CW_CATEGORY",     "Common Works")
 ZO_CreateStringId("SI_BINDING_NAME_CW_TOGGLE",       "Common Works: Toggle Tracker")
 ZO_CreateStringId("SI_BINDING_NAME_CW_LT_WHEEL",     "Common Works: LarvalTear Build Wheel")
+ZO_CreateStringId("SI_BINDING_NAME_CW_DEATH_RECAP",  "Common Works: Toggle Re-Improved Death Recap")
 
 -- Live only while the wheel is held open. The layer name carries the add-on, so the
 -- two actions under it do not repeat it.
@@ -26,6 +27,8 @@ CW.L = {
     TOME_HEADER       = GetString(SI_TAMRIEL_TOMES_TRACKER_HEADER),
     UNDAUNTED   = "Undaunted",
     UNDAUNTED_DAILIES = "Undaunted Dailies",
+    UNDAUNTED_AVAILABLE = "Undaunted (Available)",
+    ABANDON_OLD_QUESTS = "Abandon old quests",
     BATTLEGROUND      = GetString("SI_QUESTTYPE", QUEST_TYPE_BATTLEGROUND),
     AVA_DAILIES       = GetString("SI_QUESTTYPE", QUEST_TYPE_AVA),
     ZONE_STORY  = zo_strformat("<<1>>", GetString(SI_ZONE_STORY_INFO_HEADER)),
@@ -116,6 +119,10 @@ CW.L = {
 
     GUILD_STORE_SHOW_TRAIT = "Show item trait instead of seller",
     GUILD_STORE_SHOW_TRAIT_TIP = "Replace seller names with item traits in AwesomeGuildStore results when a trait is available. Requires a UI reload.",
+    GUILD_STORE_GOLD_PRICES     = "Price gear as gold",
+    GUILD_STORE_GOLD_PRICES_TIP = "Master Merchant and Show TTC Price profit on guild store weapons and armor is figured from the gold-quality price, shown in gold: the lower of the two add-ons' prices, from at least 3 sales, else TTC's listing average, shown as ~figure(listings). Requires a UI reload.",
+    GUILD_STORE_GOLD_TEMPERS     = "Subtract tempering cost",
+    GUILD_STORE_GOLD_TEMPERS_TIP = "Count the tempers or platings to reach gold as part of the price, at the fewest needed with the improvement passive maxed. Shown in a paler gold when counted.",
     DF_SETTING_HEADER        = "Dungeon Finder QoL",
     DF_SETTING_DESC          = "Adds buttons to Dungeon Finder to automate selecting all incomplete quests in either Normal or Veteran difficulty. Also adds a button to check all Veteran DLC dungeons (except WGT and ICP).",
     DF_SETTING               = "Enhance Dungeon Finder",
@@ -146,6 +153,13 @@ CW.L = {
     LT_POISON_BOTH  = "POISON: BOTH BARS",
     LT_POISON_NONE  = "NO POISON",
 
+    -- Break free alert, one per hard crowd control type.
+    BREAK_FREE_STUN      = "STUN",
+    BREAK_FREE_FEAR      = "FEAR",
+    BREAK_FREE_CHARM     = "CHARM",
+    BREAK_FREE_DISORIENT = "DISORIENT",
+    BREAK_FREE_LEVITATE  = "LEVITATE",
+
     -- Light attack tracker.
     LA_STATS   = "Weave stats",
     LA_WEAVES  = "Weaves",
@@ -169,4 +183,21 @@ CW.L = {
     WRITBRIDGE_DONE           = "No more crafted master writs.",
     WRITBRIDGE_NEED_AUTOACCEPT = "Enable \"Auto Accept\" in Lazy Writ Crafter to chain master writ turn-ins.",
     WRITBRIDGE_ABORTED        = "Master writ chain stopped.",
+
+    DR_TITLE    = "Re-Improved Death Recap",
+    -- Death recap lines, after the amount.
+    DR_CRIT      = "(CRIT)",
+    DR_BLOCKED   = "(blocked)",
+    DR_ABSORBED  = "(absorbed)",
+    DR_FALL      = "Fall damage",
+    DR_ATTACKERS = "Attackers (%d)",
+    DR_ATTACKERS_NAMED = "Attackers (%d): %s",
+    DR_DAMAGE_TYPES = "Damage types: %s",
+    DR_OVERKILL = " (%s overkill)",
+    DR_DEBUFFS  = "Debuffs at death:",
+    DR_STAMINA  = "Stam %s",
+    DR_NONE     = "No deaths recorded yet.",
+    DR_COPY     = "Copy as text",
+    DR_OLDER    = "Older death",
+    DR_NEWER    = "Newer death",
 }

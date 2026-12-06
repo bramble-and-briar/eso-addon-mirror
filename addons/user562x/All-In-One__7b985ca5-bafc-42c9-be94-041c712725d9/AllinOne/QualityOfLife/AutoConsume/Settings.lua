@@ -52,7 +52,7 @@ function AC:SubmenuOption()
                     max     = 30,
                     step    = 1,
                     default = Shared.DEFAULTS.foodMinutes,
-                    tooltip = "Default is " .. Shared.DEFAULTS.foodMinutes .. ".",
+                    tooltip = AllinOne:DefaultTip(Shared.DEFAULTS.foodMinutes),
                     getFunc = function() return AC.savedVariables.foodMinutes end,
                     setFunc = function(val)
                         AC.savedVariables.foodMinutes = val
@@ -66,7 +66,7 @@ function AC:SubmenuOption()
                 {
                     type    = "dropdown",
                     name    = "Food/Drink",
-                    tooltip = "Press Scan Bag first if your item is missing.",
+                    tooltip = "Don't see your item?\n\nPress " .. ME:TipName("Scan Bag") .. " first.",
                     choices = Shared.BuildChoices(Shared.cachedFoodChoices, Shared.cachedFoodVals),
                     default = 0,
                     getFunc = function() return Shared.pending.foodID or 0 end,
@@ -88,7 +88,7 @@ function AC:SubmenuOption()
                     type       = "button",
                     name       = "|cFF8800Scan Bag|r",
                     buttonText = "Scan Bag",
-                    tooltip    = "Will ReloadUI",
+                    tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
                     func    = function() AC:ScanBagAndReload() end,
                 },
             },
@@ -113,7 +113,7 @@ function AC:SubmenuOption()
                 {
                     type    = "dropdown",
                     name    = "XP Item",
-                    tooltip = "Press Scan Bag first if your item is missing.",
+                    tooltip = "Don't see your item?\n\nPress " .. ME:TipName("Scan Bag") .. " first.",
                     choices = Shared.BuildChoices(Shared.cachedXPChoices, Shared.cachedXPVals),
                     default = 0,
                     getFunc = function() return Shared.pending.xpItemID or 0 end,
@@ -135,7 +135,7 @@ function AC:SubmenuOption()
                     type       = "button",
                     name       = "|cFF8800Scan Bag|r",
                     buttonText = "Scan Bag",
-                    tooltip    = "Will ReloadUI",
+                    tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
                     func    = function() AC:ScanBagAndReload() end,
                 },
             },
@@ -160,7 +160,7 @@ function AC:SubmenuOption()
                 {
                     type    = "dropdown",
                     name    = "AP Item",
-                    tooltip = "Press Scan Bag first if your item is missing.",
+                    tooltip = "Don't see your item?\n\nPress " .. ME:TipName("Scan Bag") .. " first.",
                     choices = Shared.BuildChoices(Shared.cachedAPChoices, Shared.cachedAPVals),
                     default = 0,
                     getFunc = function() return Shared.pending.apItemID or 0 end,
@@ -182,7 +182,7 @@ function AC:SubmenuOption()
                     type       = "button",
                     name       = "|cFF8800Scan Bag|r",
                     buttonText = "Scan Bag",
-                    tooltip    = "Will ReloadUI",
+                    tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
                     func    = function() AC:ScanBagAndReload() end,
                 },
             },
@@ -214,8 +214,7 @@ function AC:SubmenuOption()
                 {
                     type     = "toggle",
                     name     = "Preview",
-                    tooltip  = "Shows your buff icons here so you can see your changes. "
-                            .. "Stays on until you turn it off or leave the settings.",
+                    tooltip  = AllinOne:PreviewTip("your buff icons"),
                     disabled = function() return not AC.savedVariables.hudEnabled end,
                     getFunc  = function() return AC.previewing == true end,
                     setFunc  = function(val)
@@ -226,7 +225,7 @@ function AC:SubmenuOption()
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
-                    tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                    tooltip    = AllinOne:MoveTip(),
                     disabled   = function() return not AC.savedVariables.hudEnabled end,
                     func       = function() AC:StartMove() end,
                 },
@@ -250,8 +249,8 @@ function AC:SubmenuOption()
         type    = "submenu",
         name    = "AutoConsume",
         tooltip = function()
-            return "Uses your food and drinks, plus your XP and AP boosts, for you.\n\n"
-                .. Shared.OLD_ADDON_TIP .. "\n\n" .. AC:LayoutTip()
+            return "Uses these for you:\n" .. ME:Bullets({ "Food and drinks", "XP boosts", "AP boosts" })
+                .. "\n\n" .. Shared.OLD_ADDON_TIP .. "\n\n" .. AC:LayoutTip()
         end,
         options = options,
     }

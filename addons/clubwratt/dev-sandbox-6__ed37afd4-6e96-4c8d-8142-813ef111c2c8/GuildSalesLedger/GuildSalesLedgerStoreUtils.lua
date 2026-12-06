@@ -26,6 +26,7 @@ StoreUtils.BLOCK_LIMIT = 1800
 -- item, quantity, price, time, flag ("" where the sale has none)
 StoreUtils.SALE_PATTERN = "(%d+),(%d+),(%d+),(%d+),?(%d*);"
 
+local byte = string.byte
 local MAX_NAME_LENGTH = 120
 local LINK_ZEROES = string.rep("0:", 17) -- fields 4 to 20 of an item link
 -- A set piece is one item whatever its trait, quality and level (ItemActions): its key carries
@@ -78,6 +79,28 @@ function StoreUtils.LinkOfKey(key)
     return "|H1:item:" .. id .. ":" .. subtype .. ":" .. level .. ":" .. LINK_ZEROES .. instance .. "|h|h"
 end
 
+---A link with its twentieth field set: there a piece of armour has its condition (10000 is
+---whole) and a weapon its enchantment's charges. A link made from a key has 0 there, and the
+---game's tooltip then says "Armor 0/2772" over an empty bar.
+---@param link string
+---@param amount integer
+---@return string the link as it was where it has not the 21 fields of an item's
+function StoreUtils.WithCharge(link, amount)
+    local head, data, tail = string.match(link, "^(|H%d:item:)([%-%d:]+)(|h.*)$")
+    if not head then
+        return link
+    end
+    local fields = {}
+    for field in string.gmatch(data, "[^:]+") do
+        fields[#fields + 1] = field
+    end
+    if #fields ~= 21 then
+        return link
+    end
+    fields[20] = string.format("%d", amount)
+    return head .. table.concat(fields, ":") .. tail
+end
+
 ---@param name string
 ---@return string name as an item list keeps it: cut to 120 bytes
 function StoreUtils.NameText(name)
@@ -125,6 +148,97 @@ function StoreUtils.EncodeSale(item, quantity, price, time, flag)
         return string.format("%d,%d,%d,%d,%d;", item, quantity, price, time - StoreUtils.EPOCH, flag)
     end
     return string.format("%d,%d,%d,%d;", item, quantity, price, time - StoreUtils.EPOCH)
+end
+
+---Call `each(item, quantity, price, time, flag)` for every sale of a block, the numbers read
+---off the block's bytes. No string is made on the way: a pattern's captures are five strings
+---a sale, megabytes over a ledger or a trader's scan, and the console's collector leaves
+---released memory standing in the add-on pool for a long while.
+---@param block string sales (or a scan's listings, which have a sale's form) one after another
+---@param each fun(item: integer, quantity: integer, price: integer, time: integer, flag: integer) time in seconds since 1970; flag 0 where the sale has none
+function StoreUtils.EachSale(block, each)
+    local field, value, digits, sound = 1, 0, 0, true
+    local item, quantity, price, time = 0, 0, 0, 0
+    for position = 1, #block do
+        local code = byte(block, position)
+        if code >= 48 and code <= 57 then
+            value, digits = value * 10 + (code - 48), digits + 1
+        elseif code == 44 then
+            -- "," ends a field; each of the first four holds a number
+            if digits == 0 then
+                sound = false
+            elseif field == 1 then
+                item = value
+            elseif field == 2 then
+                quantity = value
+            elseif field == 3 then
+                price = value
+            elseif field == 4 then
+                time = value
+            end
+            field, value, digits = field + 1, 0, 0
+        elseif code == 59 then
+            -- ";" ends a sale: after four fields the value is the time, after five the flag
+            -- (which may be empty). A record of another form is passed over.
+            if sound then
+                if field == 4 and digits > 0 then
+                    each(item, quantity, price, value + StoreUtils.EPOCH, 0)
+                elseif field == 5 then
+                    each(item, quantity, price, time + StoreUtils.EPOCH, value)
+                end
+            end
+            field, value, digits, sound = 1, 0, 0, true
+        else
+            sound = false
+        end
+    end
+end
+
+---An item text's numbers, read off its bytes with no string made (EachSale's reason).
+---@param text string an entry of an item list, "id:subtype:level:instance;quality;name"
+---@return integer|nil itemId nil where the text does not begin with one
+---@return integer level the key's level field
+---@return integer quality
+function StoreUtils.ItemNumbers(text)
+    local field, value, digits = 1, 0, 0     -- fields 1 to 4 are the key's, 5 the quality
+    local itemId, level = nil, 0
+    for position = 1, #text do
+        local code = byte(text, position)
+        if code >= 48 and code <= 57 then
+            value, digits = value * 10 + (code - 48), digits + 1
+        elseif code == 58 or code == 59 then
+            -- ":" ends a field of the key, ";" the key and then the quality
+            if field == 1 then
+                if digits == 0 then
+                    return nil, 0, 0
+                end
+                itemId = value
+            elseif field == 3 then
+                level = value
+            elseif field == 5 then
+                return itemId, level, value
+            end
+            field = (code == 59) and 5 or (field + 1)
+            value, digits = 0, 0
+        end
+    end
+    return itemId, level, 0
+end
+
+---@param a string an entry of an item list
+---@param b string another, of whichever item list
+---@return boolean both name the same key
+function StoreUtils.SameKey(a, b)
+    for position = 1, #a do
+        local code = byte(a, position)
+        if code ~= byte(b, position) then
+            return false
+        end
+        if code == 59 then
+            return true
+        end
+    end
+    return false
 end
 
 ---@param block string

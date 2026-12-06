@@ -1,5 +1,51 @@
 ARCLIGHT TAUNT - CHANGELOG
 
+VERSION 1.5.0 | Settings Profiles & Hotkeys | 6 December 2026
+
+SETTINGS PROFILES
+
+- Save named setups in the new Profiles section below Quick settings. Each
+  profile stores its own list layout, colors, fonts, circle and bar settings,
+  boss alerts and sounds, and tracking options.
+- Your existing setup becomes the Default profile when you update. Edits are
+  saved to the active profile automatically. Profiles are shared across your
+  characters on the same account, and resetting to defaults affects only the
+  active profile.
+- Create and activate a profile from your current setup, or select a saved
+  one to load, rename, duplicate or delete. A duplicate has independent
+  settings and stays inactive until loaded. Switch away from the active
+  profile before deleting it.
+- Switch profiles during combat. Active taunts keep their countdowns, and
+  eligible live boss warnings keep their timing and sound cooldowns. You can
+  also compare visible list layouts with the preview paused. Loading a profile
+  with different warning options stops the current warning test.
+
+OPTIONAL HOTKEYS
+
+- Assign keys under ESO Controls > Arclight Taunt to cycle to the next or
+  previous profile, load your favorite, or return to the last active profile.
+  Choose your favorite in the Profiles menu.
+- Show or hide the taunt list temporarily with a separate key. Tracking, boss
+  warnings and the crosshair continue using the active settings. Loading a
+  profile restores its saved list visibility.
+- Profile switch notifications are optional. If you cycle through several
+  profiles quickly, the notification shows the final selection.
+
+COMBAT HUD & BOSS WARNING FIXES
+
+- A boss taunt that expires while a banner or sound is off no longer triggers
+  that warning when you enable it later. This applies when changing the
+  warning settings directly or through a profile.
+- Grouped boss alerts respect the banner and sound settings separately. For
+  example, a boss queued for sound only stays out of the banner even if you
+  enable the banner before the group appears.
+- Changing ESO's global UI scale now realigns the countdown bars and target
+  borders even when the Arclight HUD scale stays the same.
+- The list reapplies its current priority when you change the boss filter,
+  pinning, row capacity, expired-row settings or urgent threshold. Turning
+  off boss pinning now puts expired rows in the correct order even in a
+  paused preview. Changing only the appearance keeps expired rows in place.
+
 VERSION 1.4.0 | Interface & Quality of Life Update | 24 November 2026
 
 INTERFACE & SETTINGS

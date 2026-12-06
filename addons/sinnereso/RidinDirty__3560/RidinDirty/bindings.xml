@@ -15,7 +15,7 @@
 	<Layer name="SI_KEYBINDINGS_LAYER_SIEGE">
 		<Category name="|c6666FFRidinDirty|r">
 			<Action name="SIEGE_CAMERA_TOGGLE">
-				<Down>RidinDirty.SiegeCameraToggle()</Down>
+				<Down>RidinDirty.SiegeCamera()</Down>
 			</Action>
 		</Category>
 	</Layer>

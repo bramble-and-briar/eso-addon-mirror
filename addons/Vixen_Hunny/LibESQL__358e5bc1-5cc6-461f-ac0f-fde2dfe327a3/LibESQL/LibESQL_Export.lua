@@ -176,3 +176,88 @@ function E.ToMySQL(res, tableName, opts)
     for i, b in ipairs(blocks) do parts[i] = b.text end
     return table.concat(parts, "\n\n") .. "\n", blocks
 end
+
+---------------------------------------------------------------------------
+-- CSV and JSON text of a result (used for QR codes; handy for add-ons too)
+---------------------------------------------------------------------------
+
+local function plainText(v, clean)
+    local s = SQL.ToText(v)
+    if clean and type(v) == "string" then s = E.StripMarkup(s) end
+    return s
+end
+
+local function csvCell(v, clean)
+    if v == nil then return "" end
+    if v == true then return "true" end
+    if v == false then return "false" end
+    local s = plainText(v, clean)
+    if s:find('[,"\r\n]') or s:find("^%s") or s:find("%s$") then
+        s = '"' .. s:gsub('"', '""') .. '"'
+    end
+    return s
+end
+
+-- ToCSV(res [, opts]) -> text. RFC 4180: a header row, commas, quotes where needed,
+-- line breaks kept inside quoted cells. opts.clean removes ESO colour codes and links;
+-- opts.header = false leaves out the header row; opts.newline (default "\n").
+function E.ToCSV(res, opts)
+    opts = opts or {}
+    local n = #res.columns
+    local lines = {}
+    local function line(values)
+        local parts = {}
+        for c = 1, n do parts[c] = csvCell(values[c], opts.clean) end
+        lines[#lines + 1] = table.concat(parts, ",")
+    end
+    if opts.header ~= false then line(res.columns) end
+    for r = 1, #res.rows do
+        E.Tick()
+        line(res.rows[r])
+    end
+    return table.concat(lines, opts.newline or "\n")
+end
+
+local JSON_ESCAPES = { ['"'] = '\\"', ["\\"] = "\\\\", ["\n"] = "\\n", ["\r"] = "\\r", ["\t"] = "\\t", ["\b"] = "\\b", ["\f"] = "\\f" }
+
+local function jsonString(s)
+    return '"' .. s:gsub('[%c"\\]', function(ch)
+        return JSON_ESCAPES[ch] or format("\\u%04x", ch:byte())
+    end) .. '"'
+end
+E.JSONString = jsonString
+
+local function jsonValue(v, clean)
+    if v == nil then return "null" end
+    local t = type(v)
+    if t == "boolean" then return v and "true" or "false" end
+    if t == "number" then
+        if v ~= v or v == math.huge or v == -math.huge then return "null" end
+        return SQL.ToText(v)
+    end
+    return jsonString(plainText(v, clean))
+end
+
+-- ToJSON(res [, opts]) -> text
+-- default: { "columns": [...], "rows": [ [...], ... ] } (compact: each row an array)
+-- opts.objects = true: rows as objects, [ { "col": value, ... }, ... ]
+-- opts.name adds "table": name; opts.clean removes ESO colour codes and links
+function E.ToJSON(res, opts)
+    opts = opts or {}
+    local cols, n = res.columns, #res.columns
+    local keys = {}
+    for c = 1, n do keys[c] = jsonString(tostring(cols[c])) end
+    local rows = {}
+    for r = 1, #res.rows do
+        E.Tick()
+        local row, parts = res.rows[r], {}
+        for c = 1, n do
+            local v = jsonValue(row[c], opts.clean)
+            parts[c] = opts.objects and (keys[c] .. ":" .. v) or v
+        end
+        rows[r] = opts.objects and ("{" .. table.concat(parts, ",") .. "}") or ("[" .. table.concat(parts, ",") .. "]")
+    end
+    if opts.objects then return "[" .. table.concat(rows, ",\n") .. "]" end
+    local head = opts.name and ('"table":' .. jsonString(tostring(opts.name)) .. ",") or ""
+    return "{" .. head .. '"columns":[' .. table.concat(keys, ",") .. '],"rows":[\n' .. table.concat(rows, ",\n") .. "\n]}"
+end

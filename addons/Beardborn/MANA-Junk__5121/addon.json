@@ -22,7 +22,7 @@
     "MANAJunk"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5121/",
-  "fingerprint": "807d9b7a55ed5c125153e2f505ba588b968d023c8f3f254a14ab10e7d3b3dd30",
+  "fingerprint": "802669d91246b3ece24b55c0b38d836b58f730d8d1b4c3b504ba428ed592b97d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18826.png",
     "https://cdn-eso.mmoui.com/preview/pvw18827.png",
@@ -34,11 +34,11 @@
   "source_id": "5121",
   "source_url": "https://www.esoui.com/downloads/info5121-MANAJunk.html",
   "stats": {
-    "downloads": 22,
+    "downloads": 49,
     "favorites": 2,
-    "monthly_downloads": 19
+    "monthly_downloads": 47
   },
   "title": "MANA Junk",
-  "updated_at": 1795946754000,
-  "version": "1.0.2"
+  "updated_at": 1796556649000,
+  "version": "1.1.0"
 }

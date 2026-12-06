@@ -466,9 +466,11 @@ function CK:Options()
             name     = "Enabled",
             preset   = "YES_NO",
             default  = DEFAULTS.ckEnabled,
-            tooltip  = "Adds a list of your characters to item tooltips. A green check means they know it, "
-                    .. "a red X means they don't, and grey means they haven't been checked yet. "
-                    .. "Log in once on each character so it can be checked.",
+            tooltip  = "Adds a list of your characters to item tooltips:\n" .. AllinOne:Bullets({
+                        AllinOne:TipGood("Green check") .. ": they know it",
+                        AllinOne:TipWarn("Red X") .. ": they don't",
+                        "Grey: not checked yet",
+                    }) .. "\n\nLog in once on each character so it can be checked.",
             getFunc  = function() return SV().ckEnabled end,
             setFunc  = function(val) SV().ckEnabled = val end,
         },
@@ -478,11 +480,12 @@ function CK:Options()
             choices  = CK.typeChoices,
             default  = allTypes,
             disabled = IsCkOff,
-            tooltip  = "Which items show your characters.\n\n"
-                    .. "Scribing: grimoires and scripts.\n"
-                    .. "Recipes: food and drink recipes.\n"
-                    .. "Furnishing Plans: plans for every crafting type.\n"
-                    .. "Motifs: crafting motifs and their chapters.",
+            tooltip  = "Which items show your characters:\n" .. AllinOne:Bullets({
+                        "Scribing: grimoires and scripts",
+                        "Recipes: food and drink recipes",
+                        "Furnishing Plans: plans for every crafting type",
+                        "Motifs: crafting motifs and their chapters",
+                    }),
             getFunc  = TypeValues,
             setFunc  = SaveTypes,
         },

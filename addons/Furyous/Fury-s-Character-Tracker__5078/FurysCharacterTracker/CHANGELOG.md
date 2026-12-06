@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.25
+- **Stealth mode:** the Total row under Gold on the Wallet tab now reads ••• too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.24
+- **Stealth mode:** while LibFury's Stealth mode is on, hidden accounts are left out of the account picker (the board goes back to yours), and gold on the Wallet tab reads •••.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.9.23
+- **Shared helpers moved into a library:** the Fury Night look, tips, pop-ups and the other helpers every Fury addon shares used to be copied into each addon. They now come from one library, LibFury, so a fix there reaches every Fury addon at once. Nothing looks or works differently.
+- **New required library:** LibFury. In Minion, search for LibFury and install it (Minion 3 does not install libraries for you). Without it, the game won't load this addon.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.9.22
 - **Board opens faster, part 2:** every cell also made its own violet tile and progress bar the first time the board opened, though most cells never show one. They are now made only when a cell needs one. The hover handlers are shared by every cell instead of made per cell.
 - **Nothing new to turn on.** No setting changed.

@@ -55,6 +55,7 @@ local DIRECT_COMMIT_MS   = 1000  -- ms after the last item after which a session
 local INTERACT_POLL_MS   = 100   -- poll interval for the interaction type after pressing E
 local REOPEN_VALID_MS    = 600000 -- ms after the last loot window in which the same source can be reopened
 local REOPEN_RANGE       = 800    -- max. distance (cm) to the place of the last loot window for a reopen
+local CONTAINER_VALID_MS = 3000  -- ms between using a container from the backpack and its nameless loot window
 local LOCK_VALID_MS      = 60000 -- ms after "Unlock" in which the loot window still belongs to that lock (lockpicking takes a while)
 
 -- -----------------------------------------------------------------------------
@@ -62,7 +63,7 @@ local LOCK_VALID_MS      = 60000 -- ms after "Unlock" in which the loot window s
 -- -----------------------------------------------------------------------------
 -- WhatDropsHere is the addon's only global variable (created in lang/en.lua)
 local WDH = WhatDropsHere
-WDH.VERSION = "0.5.0-beta"  -- same as "## Version" in the manifest
+WDH.VERSION = "0.5.1-beta"  -- same as "## Version" in the manifest
 local CAT = WDH.Categories
 local WDH_STRINGS, WDH_SLOT_NAMES, WDH_CAT_NAMES = WDH.L, WDH.SLOT_NAMES, WDH.CAT_NAMES
 
@@ -129,6 +130,10 @@ local WDH_Session = nil
 -- window. The loot still arrives afterwards through LOOT_RECEIVED or CURRENCY_UPDATE
 -- and is collected here before the session is saved.
 local WDH_Pending = nil
+
+-- Container last used from the backpack (name of the item), for nameless loot windows:
+-- addons like SimpleDailyCraft empty the window before the game reports its source
+local WDH_UsedContainer = { name = nil, at = 0 }
 
 -- Last saved source, for late leads and /wdh without an argument
 local WDH_Last = {
@@ -516,8 +521,22 @@ local function IsPureReopen(session)
     return session.reopened == true
 end
 
+-- A container used from the backpack shortly before is the source of a nameless loot window
+local function NameFromContainer(session)
+    local used = WDH_UsedContainer
+    if not used.name or math.abs(used.at - session.startedAt) > CONTAINER_VALID_MS then return false end
+    session.name       = used.name
+    session.key        = RecordKey(used.name)
+    session.zoneId     = 0
+    session.targetType = INTERACT_TARGET_TYPE_ITEM
+    session.sourceType = "container"
+    used.name = nil
+    session.lines[#session.lines + 1] = string.format(WDH_STRINGS.DEBUG_FROM_CONTAINER, session.name)
+    return true
+end
+
 local function CommitSession(session)
-    if session.name == "" then
+    if session.name == "" and not NameFromContainer(session) then
         dbg(WDH_STRINGS.DEBUG_NO_NAME)
         for _, line in ipairs(session.lines) do dbg(line) end
         return
@@ -777,6 +796,12 @@ local function PollInteractionType()
     local itype = GetInteractionType()
     if itype ~= INTERACTION_NONE and itype ~= INTERACTION_LOOT and not WDH_Interact.itype then
         WDH_Interact.itype = itype
+        -- A dialog (e.g. the delivery crate of crafting writs) is no loot source: loot right after it
+        -- comes from elsewhere (reward containers opened from the inventory by a writ addon)
+        if itype == INTERACTION_CONVERSATION or itype == INTERACTION_QUEST then
+            dbg(string.format(WDH_STRINGS.DEBUG_INTERACT_DIALOG, tostring(WDH_Interact.name)))
+            WDH_Interact.name = nil
+        end
     end
     if WDH_Interact.itype or Now() - WDH_Interact.at > TYPE_VALID_MS then
         EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_InteractType")
@@ -1399,6 +1424,17 @@ local function InitSaved()
     end
 end
 
+local CONTAINER_TYPES = {
+    [ITEMTYPE_CONTAINER] = true, [ITEMTYPE_CONTAINER_CURRENCY] = true, [ITEMTYPE_CONTAINER_STACKABLE] = true,
+}
+local function OnBackpackSlotUpdate(bagId, slotIndex, previousSlotData)
+    if bagId ~= BAG_BACKPACK or not previousSlotData or not CONTAINER_TYPES[previousSlotData.itemType] then return end
+    if GetSlotStackSize(bagId, slotIndex) >= (previousSlotData.stackCount or 0) then return end
+    WDH_UsedContainer.name = FormatTargetName(previousSlotData.rawName or previousSlotData.name or "",
+        INTERACT_TARGET_TYPE_ITEM)
+    WDH_UsedContainer.at   = Now()
+end
+
 local function RegisterLootTracking()
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_LootUpdated",  EVENT_LOOT_UPDATED,  OnLootUpdated)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_LootClosed",   EVENT_LOOT_CLOSED,   OnLootClosed)
@@ -1414,6 +1450,8 @@ local function RegisterLootTracking()
     -- Remember the source for loot without a loot window. The hook returns nothing,
     -- so the interaction continues normally.
     ZO_PreHook(INTERACTIVE_WHEEL_MANAGER, "StartInteraction", OnInteractionStart)
+    -- Containers used from the backpack (previousSlotData: the slot before the update)
+    SHARED_INVENTORY:RegisterCallback("SingleSlotInventoryUpdate", OnBackpackSlotUpdate)
     -- Excavations
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_DigReady",    EVENT_ANTIQUITY_DIGGING_READY_TO_PLAY, OnDigReady)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_DigGameOver", EVENT_ANTIQUITY_DIGGING_GAME_OVER,     OnDigGameOver)

@@ -43,7 +43,10 @@ Shared.DEFAULTS = {
 local SAVED_NAME     = "AllinOne_AutoConsume"
 local OLD_SAVED_NAME = "AutoConsume_SavedVars"
 
-Shared.OLD_ADDON_TIP = "If you still have the AutoConsume addon installed, log in once with this version of All In One so your settings copy over, then uninstall it. With both installed, it can use your food and boosts twice."
+Shared.OLD_ADDON_TIP = "Still have the AutoConsume add-on installed?\n" .. ME:Bullets({
+    "Log in once with this version so your settings copy over",
+    "Then uninstall it",
+}) .. "\n\n" .. ME:TipWarn("With both installed, it can use your food and boosts twice.")
 
 --------------------------------------------------
 -- KNOWN BUFF NAMES

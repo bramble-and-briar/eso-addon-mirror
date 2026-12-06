@@ -1,0 +1,33 @@
+KNOWN LIMITATIONS - VERSION 1.0.2
+
+The catalogue contains 76 instances (61 dungeon entries and 15 trials) and
+394 encounters. 327 encounters are source-review complete; 67 retain partial
+guidance or unresolved difficulty details. This is not a claim that every
+encounter has been verified through live play. Sources may predate later patches.
+The guide labels unavailable guidance rather than inventing instructions.
+
+300 of 482 tracked boss/member identities have verified portraits. Missing or
+uncertain identities use a placeholder; text browsing remains available.
+Set lists are researched for 72 of 76 instances. Four Night Market pools,
+named unique items and some trial slot-specific reward pools are incomplete.
+
+Detection uses English encounter names and aliases. Automatic cards recognize
+supported encounters; they cannot guarantee detection of every boss or phase.
+Hard Mode guidance is selected manually and does not toggle the game's mode.
+Group-finder role selection may differ from a player's actual assignment.
+
+HUD alerts currently map 15 attacks in 9 instances, plus native English combat
+tips. These are not universal interrupt/block detection. Native previews and
+mocked event lifecycle tests passed; real cast timing, interruption cleanup
+and Cloudrest portal behavior still require dungeon combat testing.
+An unreported cast cancellation may remain visible until its duration expires.
+See HUD-ALERTS.md for the exact supported attacks and duration rules.
+
+The December 2 native UI checks used 2560x1440. Other resolutions, complete
+controller workflows and macOS have not received the same live verification.
+Saved placement survived reload; a separate logout/login pass is still pending.
+The API reference audit is not a substitute for in-game event testing.
+
+This package does not scrape websites or update mechanics itself. New content
+is delivered through subsequent add-on releases. The separate external checker
+used during development is not included in this ESOUI/Minion ZIP.

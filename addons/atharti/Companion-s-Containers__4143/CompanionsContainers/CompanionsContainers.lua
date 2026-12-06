@@ -35,7 +35,6 @@ function CC.OnLootUpdated()
 end
 
 function CC.HandleSlot(bagId, slotIndex)
-	if bagId ~= BAG_BACKPACK then return end
 	if GetNumBagFreeSlots(BAG_BACKPACK) <= 0 then return end
 
 	local itemLink = GetItemLink(bagId, slotIndex)
@@ -107,6 +106,10 @@ function CC.OnAddOnLoaded(_, addonName)
 	EM:UnregisterForEvent(CC.name, EVENT_ADD_ON_LOADED)
 
 	EM:RegisterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, CC.OnInventorySlotUpdate)
+	EM:AddFilterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+		REGISTER_FILTER_BAG_ID, BAG_BACKPACK,
+		REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+
 	EM:RegisterForEvent(CC.name, EVENT_PLAYER_COMBAT_STATE, CC.OnCombatState)
 
 	ZO_PreHook(SYSTEMS:GetObject("loot"), "UpdateLootWindow", CC.OnLootUpdated)

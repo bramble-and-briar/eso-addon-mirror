@@ -6,8 +6,8 @@
 ## Title: MANA Deals
 ## Description: Highlights guild trader listings that are cheaper than the Tamriel Trade Centre price by your percent or gold threshold, with per-item rules.
 ## Author: Beardborn
-## Version: 1.1.0
-## AddOnVersion: 10100
+## Version: 1.1.1
+## AddOnVersion: 10101
 ## APIVersion: 101051 101052
 ## SavedVariables: MANADeals_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730 TamrielTradeCentre

@@ -1,6 +1,7 @@
 -- Common Works -- tabbed shell for the settings panel.
 --
 -- Replace a LAM placeholder with fixed navigation and one page per CW.settingsTabs entry.
+-- A tab with sections instead of options gets a sub-nav at the top of its page.
 -- Parent navigation to the panel, outside its scroll child.
 
 CommonWorksUI = CommonWorksUI or {}
@@ -21,27 +22,29 @@ local tabButtons = {}
 local tabPages   = {}
 local selectedTab
 
-local function SelectTab(index)
-    selectedTab = index
-
-    -- Preview only this page's widgets to avoid overlapping stand-ins.
-    CW.SetHudPlacementMode(true, CW.SelectedSettingsTabKey())
-
-    for i, button in ipairs(tabButtons) do
+-- Press one button of a nav row and show its page; shared by the tab bar and sub-navs.
+local function Press(buttons, pages, index)
+    for i, button in ipairs(buttons) do
         button.button:SetState(i == index and BSTATE_PRESSED or BSTATE_NORMAL, i == index)
     end
-    for i, page in ipairs(tabPages) do
+    for i, page in ipairs(pages) do
         page:SetHidden(i ~= index)
     end
-
+    -- Preview only the shown page's widgets to avoid overlapping stand-ins.
+    CW.SetHudPlacementMode(true, CW.SelectedSettingsTabKey())
     ZO_Scroll_ResetToTop(CW.settingsPanel.container)
 end
 
+local function SelectTab(index)
+    selectedTab = index
+    Press(tabButtons, tabPages, index)
+end
 
--- nil before the panel is built.
+-- The open section's key on a tab with a sub-nav; nil before the panel is built.
 function CW.SelectedSettingsTabKey()
     local tab = selectedTab and CW.settingsTabs[selectedTab]
-    return tab and tab.key or nil
+    if not tab then return nil end
+    return tab.sections and tab.sections[tab.selected].key or tab.key
 end
 
 -- Keyed by the groupset's key: { getFunc, members = { key -> frame } }.
@@ -126,6 +129,68 @@ local function RefreshGroupSets()
     end
 end
 
+-- One row of LAM buttons filling width; built first, measured second, since an even
+-- split clips whichever label is longest.
+local function BuildNav(bar, width, items, onSelect)
+    local buttons, widths, total = {}, {}, 0
+    for i, item in ipairs(items) do
+        buttons[i] = LAMCreateControl.button(bar, {
+            type = "button",
+            name = item.label,
+            func = function() onSelect(i) end,
+        })
+        widths[i] = buttons[i].button:GetLabelControl():GetTextDimensions() + TAB_BUTTON_PAD
+        total = total + widths[i]
+    end
+
+    -- Distribute spare width evenly to give labels equal padding and fill the bar.
+    local extra = zo_max((width - total - TAB_BUTTON_GAP * (#items - 1)) / #items, 0)
+
+    local x = 0
+    for i, button in ipairs(buttons) do
+        local w = widths[i] + extra
+        button:ClearAnchors()
+        button:SetAnchor(TOPLEFT, bar, TOPLEFT, x, 0)
+        button:SetDimensions(w, TAB_BAR_HEIGHT)
+        button.button:ClearAnchors()
+        button.button:SetAnchor(CENTER, button, CENTER, 0, 0)
+        button.button:SetDimensions(w, TAB_BAR_HEIGHT)
+        x = x + w + TAB_BUTTON_GAP
+    end
+    return buttons
+end
+
+-- A sub-nav under the header, then one page per section; the scroll fits only the shown one.
+local function BuildSections(page, tab, header)
+    local width = page:GetWidth()
+    local nav = WM:CreateControl(nil, page, CT_CONTROL)
+    nav.panel = page.panel
+    nav.data  = { type = "container" }
+    nav:SetDimensions(width, TAB_BAR_HEIGHT)
+    nav:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, WIDGET_SPACING)
+
+    local pages = {}
+    for i, section in ipairs(tab.sections) do
+        local sub = WM:CreateControl(nil, page, CT_CONTROL)
+        sub.panel = page.panel
+        sub:SetWidth(width)
+        sub:SetAnchor(TOPLEFT, nav, BOTTOMLEFT, 0, TAB_BAR_GAP)
+        local _, height = BuildWidgets(sub, section.options)
+        sub:SetHeight(height)
+        pages[i] = sub
+    end
+
+    local buttons
+    buttons = BuildNav(nav, width, tab.sections, function(i) tab.selectSection(i) end)
+    tab.selectSection = function(i)
+        tab.selected = i
+        Press(buttons, pages, i)
+    end
+    tab.selected = 1
+    for i, sub in ipairs(pages) do sub:SetHidden(i ~= 1) end
+    buttons[1].button:SetState(BSTATE_PRESSED, true)
+end
+
 local function BuildPage(panel, tab)
     local page = WM:CreateControl("CW_SettingsPage_" .. tab.key, panel.scroll, CT_CONTROL)
     -- LAM walks .panel upward to find the owner, so widgets built here join refresh
@@ -139,7 +204,8 @@ local function BuildPage(panel, tab)
     local header = LAMCreateControl.header(page, { type = "header", name = tab.label })
     header:SetAnchor(TOPLEFT, page, TOPLEFT, 0, 0)
 
-    BuildWidgets(page, tab.options, header)
+    if tab.sections then BuildSections(page, tab, header)
+    else BuildWidgets(page, tab.options, header) end
 
     return page
 end
@@ -162,35 +228,31 @@ local function BuildTabBar(panel, tabs)
     panel.container:SetAnchor(TOPLEFT, tabBar, BOTTOMLEFT, 0, TAB_BAR_GAP)
     panel.container:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -3, -3)
 
-    -- Built first, measured second: an even split clips whichever label is longest.
-    local widths, total = {}, 0
-    for i, tab in ipairs(tabs) do
-        tabButtons[i] = LAMCreateControl.button(tabBar, {
-            type = "button",
-            name = tab.label,
-            func = function() SelectTab(i) end,
-        })
-        widths[i] = tabButtons[i].button:GetLabelControl():GetTextDimensions() + TAB_BUTTON_PAD
-        total = total + widths[i]
-    end
-
-    -- Distribute spare width evenly to give labels equal padding and fill the bar.
-    local extra = zo_max((width - total - TAB_BUTTON_GAP * (#tabs - 1)) / #tabs, 0)
-
-    local x = 0
-    for i, button in ipairs(tabButtons) do
-        local w = widths[i] + extra
-        button:ClearAnchors()
-        button:SetAnchor(TOPLEFT, tabBar, TOPLEFT, x, 0)
-        button:SetDimensions(w, TAB_BAR_HEIGHT)
-        button.button:ClearAnchors()
-        button.button:SetAnchor(CENTER, button, CENTER, 0, 0)
-        button.button:SetDimensions(w, TAB_BAR_HEIGHT)
-        x = x + w + TAB_BUTTON_GAP
-    end
+    tabButtons = BuildNav(tabBar, width, tabs, SelectTab)
 end
 
 local built = false
+local target   -- { tabKey, sectionKey } for CW.ShowSettingsAt, held until the pages exist
+
+local function GoToTarget()
+    if not target then return end
+    for i, tab in ipairs(CW.settingsTabs) do
+        if tab.key == target[1] then
+            SelectTab(i)
+            for j, section in ipairs(tab.sections) do
+                if section.key == target[2] then tab.selectSection(j) end
+            end
+        end
+    end
+    target = nil
+end
+
+-- Open the panel at one section of a sectioned tab.
+function CW.ShowSettingsAt(tabKey, sectionKey)
+    target = { tabKey, sectionKey }
+    CW.UI.ShowSettings()
+    if built then GoToTarget() end
+end
 
 local function OnPanelControlsCreated(panel)
     if built or panel ~= CW.settingsPanel then return end
@@ -214,6 +276,7 @@ local function OnPanelControlsCreated(panel)
     CM:RegisterCallback("LAM-RefreshPanel", RefreshGroupSets)
 
     SelectTab(1)
+    GoToTarget()
 end
 
 -- Called by CW.CreateSettings once the panel is registered and CW.settingsTabs filled.

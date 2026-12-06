@@ -9,7 +9,7 @@ local function SetupOverviewNavigation()
     local EMPTY_TITLE  = "Empty"
     local EMPTY_SLOT   = "Nothing is slotted here."
     local EMPTY_GEAR   = "Nothing is equipped in this slot."
-    local CLEAN_MUNDUS = "Your mundus stone can't be removed by addons, so you'll need to change it yourself."
+    local CLEAN_MUNDUS = "Add-ons can't remove your mundus stone, so you'll need to change it yourself."
     local NO_MUNDUS    = "This build doesn't have a mundus stone."
 
     local function Layout(tip, name, ...)

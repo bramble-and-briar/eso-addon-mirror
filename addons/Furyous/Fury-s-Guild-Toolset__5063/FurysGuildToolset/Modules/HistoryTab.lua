@@ -1176,7 +1176,7 @@ end
 local function Menu(button, entries, current, onPick)
     ClearMenu()
     for _, entry in ipairs(entries) do
-        AddMenuItem((entry.id == current) and (COLOR_PICK .. entry.label .. "|r") or entry.label, function() onPick(entry) end)
+        AddCustomMenuItem((entry.id == current) and (COLOR_PICK .. entry.label .. "|r") or entry.label, function() onPick(entry) end)
     end
     ShowMenu(button)
 end
@@ -1269,7 +1269,7 @@ end
 function HT:ShowQuickViews(button)
     ClearMenu()
     for _, q in ipairs(QUICK) do
-        AddMenuItem(q.label, function() self:ApplyQuick(q) end)
+        AddCustomMenuItem(q.label, function() self:ApplyQuick(q) end)
     end
     ShowMenu(button)
 end
@@ -1296,9 +1296,9 @@ end
 function HT:MoreMenu(button)
     ClearMenu()
     if #self:LiveCategories() > 0 then
-        AddMenuItem("Reload from LibHistoire", function() self:ReloadLive() end)
+        AddCustomMenuItem("Reload from LibHistoire", function() self:ReloadLive() end)
     end
-    AddMenuItem("Clear filters", function()
+    AddCustomMenuItem("Clear filters", function()
         self:ResetFilters()
         self:Redraw()
     end)

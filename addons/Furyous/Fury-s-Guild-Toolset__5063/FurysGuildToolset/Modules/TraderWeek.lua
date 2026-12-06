@@ -53,87 +53,21 @@ function TraderWeek:Initialize(sv)
     end
 end
 
--- Trader sales per calendar day (1.34.38), on your PC's clock, for the Command Center tile.
--- Kept only while you are logged in, not saved: at login one pass reads today's sales back from
--- LibHistoire's saved history (no server requests), and the regular reader adds the ones that
--- come in after. Each sale counts once (by its eventId), whichever of the two sees it first.
-TraderWeek.days = {}       -- [guildId] = { [dayStart] = { sales =, tax =, seen = { [eventId] = true } } }
-TraderWeek.todayRead = {}  -- [guildId] = true once the login pass is done
-
 -- Midnight (your PC's clock) of the day a timestamp falls on.
 function TraderWeek.DayStart(ts)
     local h, m, sec = tonumber(os.date("%H", ts)), tonumber(os.date("%M", ts)), tonumber(os.date("%S", ts))
     return ts - h * 3600 - m * 60 - sec
 end
 
-function TraderWeek:CountDay(guildId, info)
-    if info.eventType ~= GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD then return end
-    local start = self.DayStart(info.timestampS)
-    if start < self.DayStart(GetTimeStamp()) then return end   -- only today is kept
-    local byDay = self.days[guildId]
-    if not byDay then
-        byDay = {}
-        self.days[guildId] = byDay
-    end
-    local d = byDay[start]
-    if not d then
-        d = { sales = 0, tax = 0, seen = {} }
-        byDay[start] = d
-    end
-    if d.seen[info.eventId] then return end
-    d.seen[info.eventId] = true
-    d.sales = d.sales + 1
-    d.tax = d.tax + info.tax
-end
-
--- Today's sales in a guild: sales, tax, and how far the login pass is: true (done), false or nil
--- (still reading), "failed" (LibHistoire had no copy to read).
+-- Today's sales in a guild (since midnight on your PC's clock): sales, tax, and true once the
+-- trader history reader has caught up (false = still reading).
+-- 1.34.77: read from the saved per-day totals (sv.days, the Trader tab's "Sales per day"), which the
+-- regular reader keeps across logins. Before, a separate login pass counted today's sales again,
+-- kept them only in memory, and could miss the ones from earlier in the day (Command Center showed
+-- "today 0" while guild history showed 8 sales).
 function TraderWeek:Today(guildId)
-    local d = self.days[guildId] and self.days[guildId][self.DayStart(GetTimeStamp())]
-    return d and d.sales or 0, d and d.tax or 0, self.todayRead[guildId]
-end
-
--- 1.34.39: the pass starts once the Trader week reader for trader sales is live (so LibHistoire
--- has its copy of that guild's history ready), the same way the regular readers start. In 1.34.38
--- it started as the addon loaded, before LibHistoire had a copy to hand out, so it read nothing.
--- todayRead: nil = not started, false = reading, true = done, "failed" = no copy after retries.
-local TODAY_RETRY_MS, TODAY_MAX_TRIES = 30 * 1000, 10
-
-function TraderWeek:ReadToday(lib, guildId, tries)
-    tries = (tries or 0) + 1
-    self.todayRead[guildId] = false
-    local processor = lib:CreateGuildHistoryProcessor(guildId, GUILD_HISTORY_EVENT_CATEGORY_TRADER, GT.name)
-    if not processor then
-        if tries < TODAY_MAX_TRIES then
-            zo_callLater(function() self:ReadToday(lib, guildId, tries) end, TODAY_RETRY_MS)
-        else
-            self.todayRead[guildId] = "failed"
-        end
-        return
-    end
-    processor:SetAfterEventTime(self.DayStart(GetTimeStamp()) - 1)
-    processor:SetNextEventCallback(function(event)
-        local info = GT.History.CopyEventInfo(event)
-        if not info.isRedacted then self:CountDay(guildId, info) end
-    end)
-    processor:SetRegisteredForFutureEventsCallback(function()
-        -- Everything saved up to now is counted; the regular reader carries on from here.
-        self.todayRead[guildId] = true
-        processor:Stop()
-    end)
-    if not processor:Start() then self.todayRead[guildId] = "failed" end
-end
-
-function TraderWeek:StartTodayPass()
-    if self.todayStarted or not self.sv.enabled then return end
-    self.todayStarted = true
-    local lib = LibHistoire
-    if lib:IsGuildHistorySystemDisabled() then return end
-    -- 1.34.47: ticked guilds only, like every other history reader (an unticked guild's sales
-    -- are not shown anywhere, and reading them makes LibHistoire download that guild's sales).
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        if GT:IsAlertGuild(guildId) then self:ReadToday(lib, guildId) end
-    end
+    local d = self.sv.days[guildId] and self.sv.days[guildId][self.DayStart(GetTimeStamp())]
+    return d and d.n or 0, d and d.x or 0, GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, guildId, "weekly")
 end
 
 -- Sale details (1.34.42) ------------------------------------------------------------------
@@ -341,7 +275,6 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
         w.tax = w.tax + info.tax
         local m = Member(w, info.sellerDisplayName)
         m.s, m.v, m.x = m.s + 1, m.v + info.price, m.x + info.tax
-        self:CountDay(guildId, info)
         self.liveIds[guildId] = self.liveIds[guildId] or {}
         self.liveIds[guildId][info.eventId] = true
         self:AddDetails(guildId, info, w, self.sv.days)
@@ -396,7 +329,6 @@ end
 
 function TraderWeek:OnHistoryCaughtUp(category)
     if category == GUILD_HISTORY_EVENT_CATEGORY_TRADER then
-        self:StartTodayPass()
         self:StartDetailPass()
     end
     if self.dirty then
@@ -570,6 +502,9 @@ local WEEK_COLUMNS = {
 }
 
 local function GoldCell(amount)
+    -- 1.34.79: in Stealth mode every gold cell reads the same, zeros included, so a column
+    -- does not show who has an amount and who has none
+    if LibFury:HidesGold() then return LibFury.MASK_TEXT end
     if amount == 0 then return "|c8A86B00|r" end
     return U.FormatGold(amount)
 end
@@ -582,6 +517,7 @@ end
 -- Green when the tax covered the cost, red when it fell short.
 local function BalanceCell(tax, cost)
     local diff = tax - cost
+    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.79: no sign, color or percent either
     if cost == 0 and tax == 0 then return "|c8A86B00|r" end
     local pct = Percent(tax, cost)
     local text = (diff >= 0 and "+" or "-") .. U.FormatGold(math.abs(diff)) .. (pct and string.format(" (%d%%)", pct) or "")
@@ -912,8 +848,8 @@ end
 -- a congratulations mail filled in. Nothing is sent until you press Enter or Send.
 function TraderWeek:ContactMenu(control, e)
     ClearMenu()
-    AddMenuItem("Whisper " .. e.name, function() GT.Actions.Warn(e.name, "", "", "whisper") end)
-    AddMenuItem("Mail " .. e.name, function()
+    AddCustomMenuItem("Whisper " .. e.name, function() GT.Actions.Warn(e.name, "", "", "whisper") end)
+    AddCustomMenuItem("Mail " .. e.name, function()
         if e.rank then
             local subject, body = self:CongratsMail(e)
             GT.Actions.Warn(e.name, subject, body, "mail")
@@ -921,19 +857,22 @@ function TraderWeek:ContactMenu(control, e)
             GT.Actions.Warn(e.name, "", "", "mail")
         end
     end)
-    AddMenuItem("Copy " .. e.name, function() GT.Report:ShowCopy(e.name) end)
+    AddCustomMenuItem("Copy " .. e.name, function() GT.Report:ShowCopy(e.name) end)
     for _, item in ipairs({ GT.Report.TravelItem(e.name), GT.Report.HouseItem(e.name) }) do
-        AddMenuItem(item.label, function() GT.Report.HideTip(); item.fn() end, nil, nil, nil, nil, nil, nil, nil,
+        AddCustomMenuItem(item.label, function() GT.Report.HideTip(); item.fn() end, nil, nil, nil, nil, nil, nil, nil,
             function(itemControl) GT.Report.ShowMenuTip(itemControl, item.tip) end, GT.Report.HideTip)
     end
     if e.rank then
-        AddMenuItem("Shout out " .. e.name .. " in guild chat", function()
+        AddCustomMenuItem("Shout out " .. e.name .. " in guild chat", function()
             self:PostToGuild(e.g, { self:ShoutOutText(e) })
         end)
     end
     -- 1.34.24 (Albert): Kick and Kick and blacklist, as on member names in every other tab.
-    for _, item in ipairs(GT.Report.RemoveItems(e.name, { guildId = e.g })) do
-        AddMenuItem(item.label, function() GT.Report.HideTip(); item.fn() end, nil, nil, nil, nil, nil, nil, nil,
+    -- 1.34.76: under a line, apart from the everyday items.
+    local removeItems = GT.Report.RemoveItems(e.name, { guildId = e.g })
+    if #removeItems > 0 then AddCustomMenuItem("-") end
+    for _, item in ipairs(removeItems) do
+        AddCustomMenuItem(item.label, function() GT.Report.HideTip(); item.fn() end, nil, nil, nil, nil, nil, nil, nil,
             function(itemControl) GT.Report.ShowMenuTip(itemControl, item.tip) end, GT.Report.HideTip)
     end
     ShowMenu(control)
@@ -1341,6 +1280,8 @@ V.compare = {
         local fmt = e.gold and GoldCell or tostring
         local color = e.change >= 0 and GOOD or BAD
         local change = (e.change >= 0 and "+" or "-") .. (e.gold and U.FormatGold(math.abs(e.change)) or tostring(math.abs(e.change)))
+        -- 1.34.79: a hidden gold line shows no sign, color or percent either
+        if e.gold and LibFury:HidesGold() then return { e.label, fmt(e.now), fmt(e.before), LibFury.MASK_TEXT, LibFury.MASK_TEXT } end
         return { e.label, fmt(e.now), fmt(e.before), color .. change .. "|r", e.pct and string.format("%s%+d%%|r", color, e.pct) or "-" }
     end,
     tip = function(e) return Plain(e.label) .. ": this trader week so far against the whole of last week." end,
@@ -1530,9 +1471,9 @@ V.buyers = {
     tip = function(e) return string.format("%s bought %d times at %s's trader for %s. Right-click to whisper or copy the name.", e.key, e.n, U.GuildName(e.g), U.FormatGold(e.v)) end,
     menu = function(self, control, e)
         ClearMenu()
-        AddMenuItem("Whisper " .. e.key, function() GT.Actions.Warn(e.key, "", "", "whisper") end)
-        AddMenuItem("Mail " .. e.key, function() GT.Actions.Warn(e.key, "", "", "mail") end)
-        AddMenuItem("Copy " .. e.key, function() GT.Report:ShowCopy(e.key) end)
+        AddCustomMenuItem("Whisper " .. e.key, function() GT.Actions.Warn(e.key, "", "", "whisper") end)
+        AddCustomMenuItem("Mail " .. e.key, function() GT.Actions.Warn(e.key, "", "", "mail") end)
+        AddCustomMenuItem("Copy " .. e.key, function() GT.Report:ShowCopy(e.key) end)
         ShowMenu(control)
     end,
 }
@@ -1655,7 +1596,7 @@ local function GuildButton(self, f)
     return { label = "Guild: " .. (guildId and U.GuildName(guildId) or "All guilds"), tip = "Pick which guild to show.", fn = function(button)
         ClearMenu()
         local function Add(label, id)
-            AddMenuItem((id == (guildId or 0)) and ("|cA08CFF" .. label .. "|r") or label, function()
+            AddCustomMenuItem(GT.Report.Pick(label, id == (guildId or 0)), function()
                 f.guildId = id
                 GT.Report:Refresh()
             end)
@@ -1737,7 +1678,7 @@ function TraderWeek:RegisterTab()
                   fn = function(button)
                     ClearMenu()
                     for _, v in ipairs(VIEWS) do
-                        AddMenuItem(v.id == f.view and ("|cA08CFF" .. v.label .. "|r") or v.label, function()
+                        AddCustomMenuItem(GT.Report.Pick(v.label, v.id == f.view), function()
                             f.view = v.id
                             GT.Report:Refresh()
                         end, nil, nil, nil, nil, nil, nil, nil,
@@ -1753,7 +1694,7 @@ function TraderWeek:RegisterTab()
                 buttons[#buttons + 1] = { label = "Period: " .. label, tip = "Pick which trader weeks to count.", fn = function(button)
                     ClearMenu()
                     for _, p in ipairs(PERIODS) do
-                        AddMenuItem(p.id == current and ("|cA08CFF" .. p.label .. "|r") or p.label, function()
+                        AddCustomMenuItem(GT.Report.Pick(p.label, p.id == current), function()
                             f.period = p.id
                             GT.Report:Refresh()
                         end)
@@ -1797,13 +1738,13 @@ function TraderWeek:RegisterTab()
                         local oldest = self:OldestWeekStart()
                         allLabel = oldest and ("All weeks (since " .. ShortDate(oldest) .. ")") or "All weeks"
                     end
-                    AddMenuItem(selected and allLabel or ("|cA08CFF" .. allLabel .. "|r"), function()
+                    AddCustomMenuItem(GT.Report.Pick(allLabel, not selected), function()
                         mf.weekOffset = -1
                         GT.Report:Refresh()
                     end)
                     for i, start in ipairs(self:GetWeekStarts()) do
                         local label = self:WeekLabel(start)
-                        AddMenuItem((start == selected) and ("|cA08CFF" .. label .. "|r") or label, function()
+                        AddCustomMenuItem(GT.Report.Pick(label, start == selected), function()
                             mf.weekOffset = i - 1
                             GT.Report:Refresh()
                         end)
@@ -1821,7 +1762,7 @@ function TraderWeek:RegisterTab()
                     end
                     ClearMenu()
                     for _, guildId in ipairs(guilds) do
-                        AddMenuItem(U.GuildName(guildId), function() self:PostTopTen(guildId) end)
+                        AddCustomMenuItem(U.GuildName(guildId), function() self:PostTopTen(guildId) end)
                     end
                     ShowMenu(button)
                 end },

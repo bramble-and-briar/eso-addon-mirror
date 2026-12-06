@@ -1,5 +1,36 @@
 # Fury's Quality of Life changelog
 
+## 1.0.45
+- **Auto charge checks after you stop changing a setting:** Changing the charge level or "Where to charge" now checks your weapons once, 3 seconds after your last change, so dragging the slider no longer charges mid-drag. The once-a-minute check from 1.0.44 is gone: Auto charge looks only when a setting changes, a charge is used, a fight ends, you change zones or you turn it on.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.44
+- **Auto charge is calmer:** changing the charge level or "Where to charge" no longer charges a weapon at once. In 1.0.43 it could charge while you were still dragging the slider. Instead, Auto charge looks at your weapons once a minute while it is on (besides after each fight, zone change and charge used), so a new setting takes effect within a minute. A weapon already at 0% is caught the same way. `/qol chargedebug` still charges right away.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.43
+- **Fixed: Auto charge didn't charge right after you changed a setting.** It only looked again when a weapon used a charge, a fight ended or you changed zones. A weapon already at 0% uses no charges, so after switching "Where to charge" to Everywhere (or changing the charge level) nothing happened until the next fight. Changing either setting now looks at your weapons right away.
+- **Turning Auto charge on outside an instance** now says in chat when it is set to instances only.
+- **New: `/qol chargedebug`** lists each weapon's charge, the filled soul gems in your bag, and why Auto charge did or didn't charge. If a weapon needs a charge, it charges it then.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.42
+- **New: Auto charge weapons.** When an enchanted weapon you have on, front bar or back bar, drops to 20% charge (you pick the number), it is charged with a filled soul gem from your bag. Out of combat only: it waits until the fight is over. "Where to charge" picks instances only or everywhere.
+- **Crown soul gems first** (its own switch): Crown soul gems go before the ordinary ones. Off, they are used only when the ordinary ones are gone.
+- **Out of soul gems warning** (its own switch): a short flash and a chat line when a weapon needs a charge and you have no filled soul gems, or when you arrive in an instance with none.
+- **Credit:** the idea comes from Auto Recharge (and repair) by XanDDemoX and Baertram. Our code is written from scratch.
+- **New settings start turned off.** Nothing else changed.
+
+## 1.0.41
+- **Shorter Who pulled lines:** it names at most three people. When more than three go into combat at the same moment, the line says "Group pull: 12 of 12 went into combat at the same moment." instead of naming everyone. Before, a whole-group start named all twelve in one long line.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.40
+- **LibFoodDrinkBuff is now required:** Food buff reminders know nearly every food and drink from the first bite through it, for everyone. In Minion, search for LibFoodDrinkBuff. It was optional before.
+- **Shared helpers moved into a library:** the Fury Night look, tips, pop-ups and the other helpers every Fury addon shares used to be copied into each addon. They now come from one library, LibFury, so a fix there reaches every Fury addon at once. Nothing looks or works differently.
+- **New required library:** LibFury. In Minion, search for LibFury and install it (Minion 3 does not install libraries for you). Without it, the game won't load this addon.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.39
 - **Quickslot matches the ultimates:** its count is now the same size and in the same corner as the ultimate cost, so it no longer crowds the cooldown timer. While it cools down, it is shaded from the top and brightens from the bottom up, like the ultimates. The countdown stays in the middle.
 - **A flash when ready:** both ultimates and the quickslot flash for a second when they fill up and are ready to use.

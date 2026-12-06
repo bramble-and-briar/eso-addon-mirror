@@ -65,9 +65,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [rChat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/rChat__2500) | Shadowfen | PC / Mac | 2.0.7 |
 | [RdK Group Tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sordrak/RdK-Group-Tool__2475) | Sordrak | PC / Mac | 2.2.2 |
 | [RdK Group Tool Patcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phuein/RdK-Group-Tool-Patcher__2512) | Phuein | PC / Mac | 1.02 |
+| [Re-Improved Death Recap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lean/Re-Improved-Death-Recap__5164) | Lean | PC / Mac | 1.1 |
 | [Ready Check Randomiser](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/calexus1986/Ready-Check-Randomiser__2477) | calexus1986 | PC / Mac | 1.4 |
 | [Real Bound Armor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ArtOfShred/Real-Bound-Armor__1974) | ArtOfShred | PC / Mac | 2.3 |
 | [Realistic Needs and Diseases](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kreksar-gmail.com/Realistic-Needs-and-Diseases__4711) | kreksar@gmail.com | PC / Mac | 0.19.32b |
+| [Rear Opportunities (ROA)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Technyc05/Rear-Opportunities-ROA__57c23405-d766-4c31-8bd7-c1ac8898be38) | Technyc05 | Console | — |
 | [Rebar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Rebar__1e6ecfd4-9947-49dc-9392-c5fab2256ab2) | Vixen_Hunny | Console | — |
 | [Recall Rotator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ookimus/Recall-Rotator__4765) | Ookimus | PC / Mac | 1.0 |
 | [Recipe and Motif Price For Writ Worthy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alezhu/Recipe-and-Motif-Price-For-Writ-Worthy__3625) | alezhu | PC / Mac | 1.2.0 |
@@ -179,6 +181,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RP Target Frame](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/RP-Target-Frame__1371) | Phinix | PC / Mac | 1.05 |
 | [RPFlagger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwontsay/RPFlagger__1644) | iwontsay | PC / Mac | 1.1.0 |
 | [RPQuest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jerbil_X/RPQuest__5080) | Jerbil_X | PC / Mac | 1.12.0 |
+| [RSS Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/vendetta1672/RSS-Map__13b7c120-6cfa-462b-b22a-d8eb5fb5389c) | vendetta1672 | Console | — |
 | [RSS Theme Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/RSS-Theme-Bars__4957) | its_wifey | PC / Mac | 1.4.1 |
 | [RU Client Fix Font](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marvellous-Chester/RU-Client-Fix-Font__3829) | Marvellous Chester | PC / Mac | 1.2.0 |
 | [RU Patch for Asylum Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/qulilalti/RU-Patch-for-Asylum-Tracker__2636) | qulilalti | PC / Mac | 1.0 |

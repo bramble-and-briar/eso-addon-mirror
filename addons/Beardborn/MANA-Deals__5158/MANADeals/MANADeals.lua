@@ -12,7 +12,7 @@ local T = MD.T
 
 MD.name = "MANADeals"
 MD.displayName = "MANA Deals"
-MD.version = "1.1.0"
+MD.version = "1.1.1"
 MD.author = "Beardborn"
 
 local SV_VERSION = 1

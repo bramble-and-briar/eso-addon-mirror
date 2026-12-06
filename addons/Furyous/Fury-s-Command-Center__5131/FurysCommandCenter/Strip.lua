@@ -20,6 +20,7 @@ local LEVEL_COLOR = { bad = T.BAD, warn = T.WARN, good = T.GOOD }
 local VIOLET = "|c" .. T.VIOLET:ToHex()   -- the addon's name at the top of a hover text
 
 local strip, grip, divider, fragment
+local GroupCount, GroupLines, Ring   -- the grouped strip's helpers, made further down (PaintHome uses them)
 local buttons = {}     -- key -> button control, made once and reused
 local shownList = {}   -- the buttons on the strip right now, in order
 local counting = false
@@ -30,7 +31,7 @@ local function OverTexture(glyph)
     return glyph
 end
 
--- 1.0.12: the Fury Night tip box (Theme.lua). Under a row of icons, beside a column.
+-- 1.0.12: the Fury Night tip box (LibFury). Under a row of icons, beside a column.
 local function ShowTip(control, text)
     if CC.saved.across then
         T.ShowTipAt(control, text, TOP, control, BOTTOM, 0, 6)
@@ -67,6 +68,10 @@ end
 local function AddonMenu(control, entry)
     ClearMenu()
     AddMenuItem("Open " .. entry.name, entry.open)
+    -- 1.0.28: the addon's own choices (entry.menu, e.g. a switch for the whole addon)
+    if entry.menu then
+        for _, item in ipairs(entry.menu()) do AddMenuItem(item[1], item[2]) end
+    end
     if entry.settings then AddMenuItem(entry.name .. " settings", entry.settings) end
     AddMenuItem("Take this button off the strip", function() CC.SetLauncherOn(entry, false) end)
     StripItems()
@@ -80,6 +85,9 @@ local function TileMenu(control, tile)
     -- the tile's own extra choices, e.g. one per guild
     if tile.menu then
         for _, item in ipairs(tile.menu()) do AddMenuItem(item[1], item[2]) end
+    end
+    if entry and entry.menu and entry.menu ~= tile.menu then
+        for _, item in ipairs(entry.menu()) do AddMenuItem(item[1], item[2]) end
     end
     if entry and entry.settings then AddMenuItem(entry.name .. " settings", entry.settings) end
     AddMenuItem("Take this tile off the strip", function() CC.SetTileOn(tile, false) end)
@@ -124,18 +132,33 @@ end
 
 -- 1.0.8: with the inbox on, the Command Center's own icon shows how many messages are unread,
 -- and a left-click opens the Inbox tab while there are any.
+-- 1.0.27: on the grouped strip the Command Center has this one icon only. It also counts the
+-- Command Center's own lines that need you (bag, repair, weapon charge, mail), with the ring and
+-- "!" when one is urgent, as the other addons' icons do.
+local function BuiltinEntry()
+    if not CC.saved.grouped then return nil end
+    return CC.addons[CC.title]
+end
+
 local function PaintHome(button)
-    local n = CC.UnreadCount()
-    if button.furyShown == n then return end
-    button.furyShown = n
+    local n, worst = CC.UnreadCount(), nil
+    local builtin = BuiltinEntry()
+    if builtin then
+        local needs
+        needs, worst = GroupCount(builtin)
+        n = n + needs
+    end
+    if button.furyShown == n and button.furyWorst == worst then return end
+    button.furyShown, button.furyWorst = n, worst
     local count = button.furyCount
     if n > 0 then
         count:SetText(n > 99 and "99+" or tostring(n))
-        T.Paint(count, T.VIOLET)
+        T.Paint(count, worst and LEVEL_COLOR[worst] or T.VIOLET)
         count:SetHidden(false)
     else
         count:SetHidden(true)
     end
+    Ring(button, worst == "bad")
 end
 
 local function HomeButton()
@@ -152,7 +175,16 @@ local function HomeButton()
         end
     end)
     button:SetHandler("OnMouseEnter", function(self)
-        local lines = { VIOLET .. "Fury's Command Center|r", "Left-click: open it. Right-click: the strip's options.", "Drag the violet line to move the strip." }
+        local lines = { VIOLET .. "Fury's Command Center|r", "Left-click opens it, right-click for the strip's options.", "Drag the violet line to move the strip." }
+        -- 1.0.27: the Command Center's own lines that need you (grouped strip), in words
+        local builtin = BuiltinEntry()
+        if builtin then
+            for _, line in ipairs(GroupLines(builtin)) do
+                if line.level ~= "good" then
+                    lines[#lines + 1] = CC.LEVEL[line.level].word .. ": " .. CC.TileLine(line.tile)
+                end
+            end
+        end
         local n = CC.UnreadCount()
         if n > 0 then
             lines[#lines + 1] = string.format("%d unread %s in the inbox (click to read):", n, n == 1 and "message" or "messages")
@@ -175,8 +207,11 @@ end
 -- gives the menu, right-click opens the addon's settings (the menu when it has none), left-click
 -- opens.
 local function ClickHint(entry)
-    if entry and entry.settings then return "Left-click: open. Right-click: settings. Shift+click: more." end
-    return "Left-click: open. Right-click or Shift+click: more."
+    -- 1.0.28: an addon with its own menu choices gets the menu on right-click (settings are in it)
+    -- 1.0.29: shorter words
+    if entry and entry.menu then return "Left-click opens, right-click for more." end
+    if entry and entry.settings then return "Left-click opens, right-click for settings, Shift+click for more." end
+    return "Left-click opens, right-click for more."
 end
 
 local function AddonButton(entry)
@@ -185,7 +220,7 @@ local function AddonButton(entry)
     if not new then return button end
     button:SetHandler("OnClicked", function(self, mouse)
         local entry = self.furyEntry
-        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and not entry.settings) then
+        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and (entry.menu or not entry.settings)) then
             AddonMenu(self, entry)
         elseif mouse == MOUSE_BUTTON_INDEX_RIGHT then
             entry.settings()
@@ -197,6 +232,57 @@ local function AddonButton(entry)
         local entry = self.furyEntry
         ShowTip(self, VIOLET .. entry.name .. "|r\n" .. ClickHint(entry))
     end)
+    button:SetHandler("OnMouseExit", HideTip)
+    return button
+end
+
+------------------------------------------------------------------------------
+-- 1.0.30: the Stealth mode button (LibFury), right after the Command Center's own icon, once you
+-- tick "Stealth button on the strip". Left-click turns Stealth on or off. While it is on: a violet
+-- ring and the word "on", so it never relies on color alone.
+------------------------------------------------------------------------------
+local STEALTH_GLYPH = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds"
+
+local function PaintStealth(button)
+    local on = LibFury:IsStealth()
+    local count = button.furyCount
+    if on then
+        count:SetText("on")
+        T.Paint(count, T.VIOLET)
+    end
+    count:SetHidden(not on)
+    button.furyStealthRing:SetHidden(not on)
+end
+
+local function StealthTip(self)
+    local on = LibFury:IsStealth()
+    ShowTip(self, VIOLET .. (on and "Stealth mode is on" or "Stealth mode") .. "|r\n" ..
+        (on and "Hidden accounts, gold amounts and your private addons are hidden. Left-click to turn it off."
+             or "Left-click to hide hidden accounts, gold amounts and your private addons in every Fury addon, for classes and screen sharing.") ..
+        "\nRight-click for the strip's options. Its key: Controls > Keybindings > Fury's Addons. /fury stealth does the same.")
+end
+
+local function StealthButton()
+    local button, new = Button("stealth", STEALTH_GLYPH)
+    if not new then return button end
+    button.furyStealth = true
+    local ring = WINDOW_MANAGER:CreateControl("$(parent)StealthRing", button, CT_BACKDROP)
+    ring:SetAnchor(TOPLEFT, button, TOPLEFT, -2, -2)
+    ring:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 2, 2)
+    ring:SetEdgeTexture("", 1, 1, 2, 0)
+    ring:SetCenterColor(0, 0, 0, 0)
+    ring:SetEdgeColor(T.VIOLET:UnpackRGBA())
+    ring:SetHidden(true)
+    button.furyStealthRing = ring
+    button:SetHandler("OnClicked", function(self, mouse)
+        if mouse == MOUSE_BUTTON_INDEX_RIGHT then
+            HomeMenu(self)
+        else
+            LibFury:ToggleStealth()
+            StealthTip(self)
+        end
+    end)
+    button:SetHandler("OnMouseEnter", StealthTip)
     button:SetHandler("OnMouseExit", HideTip)
     return button
 end
@@ -221,7 +307,7 @@ local function TileButton(tile)
     button:SetHandler("OnClicked", function(self, mouse)
         local tile = self.furyTile
         local owner = CC.addons[tile.addon]
-        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and not (owner and owner.settings)) then
+        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and (owner and owner.menu or not (owner and owner.settings))) then
             TileMenu(self, tile)
         elseif mouse == MOUSE_BUTTON_INDEX_RIGHT then
             owner.settings()
@@ -256,7 +342,7 @@ end
 local BUILTIN_GLYPH = "EsoUI/Art/MainMenu/menuBar_character_up.dds"   -- the Command Center's own tiles: you
 
 -- How many of an addon's lines need you, and the most urgent level among them.
-local function GroupCount(entry)
+GroupCount = function(entry)
     local count, worst = 0, nil
     local list = CC.CardTiles(entry)
     for i = 1, #list do
@@ -273,7 +359,7 @@ local function GroupCount(entry)
 end
 
 -- An addon's lines for the hover list: what needs you, most urgent first, then what is good to know.
-local function GroupLines(entry)
+GroupLines = function(entry)
     local lines = {}
     for i, tile in ipairs(CC.CardTiles(entry)) do
         local n, level = CC.CountOf(tile)
@@ -290,7 +376,7 @@ local function GroupLines(entry)
 end
 
 -- The ring and the "!" on an icon with something urgent (made the first time one is needed).
-local function Ring(button, on)
+Ring = function(button, on)
     local ring = button.furyRing
     if not ring then
         if not on then return end
@@ -453,7 +539,7 @@ local function FillFlyout(entry)
     end
     local hint = ClickHint(entry)
     if #lines > shown then hint = "And " .. (#lines - shown) .. " more in the Command Center window. " .. hint end
-    fly.furyFoot:SetText("Click the icon. " .. hint)
+    fly.furyFoot:SetText(hint)
     fly:SetHeight(40 + shown * FLY_ROW + 10 + fly.furyFoot:GetTextHeight() + 8)
 end
 
@@ -483,7 +569,7 @@ local function GroupButton(entry)
     button:SetHandler("OnClicked", function(self, mouse)
         local entry = self.furyEntry
         HideFlyout()
-        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and not entry.settings) then
+        if IsShiftKeyDown() or (mouse == MOUSE_BUTTON_INDEX_RIGHT and (entry.menu or not entry.settings)) then
             AddonMenu(self, entry)
         elseif mouse == MOUSE_BUTTON_INDEX_RIGHT then
             entry.settings()
@@ -621,11 +707,17 @@ Layout = function()
 
     shownList[1] = HomeButton()
     local firstTile = 2
+    if CC.saved.stealthButton then   -- 1.0.30
+        shownList[2] = StealthButton()
+        firstTile = 3
+    end
     local grouped = CC.saved.grouped
     -- 1.0.21, grouped: one icon per addon that has tiles (or may have a plain button)
     for _, entry in ipairs(grouped and CC.AddonList() or {}) do
         local has = #CC.CardTiles(entry) > 0
-        if has or (CC.LauncherOn(entry) and not entry.builtin) then shownList[#shownList + 1] = GroupButton(entry) end
+        -- 1.0.27: not the Command Center's own card: its lines count on the home icon instead,
+        -- so the Command Center has one icon on the strip, the first one
+        if not entry.builtin and (has or CC.LauncherOn(entry)) then shownList[#shownList + 1] = GroupButton(entry) end
     end
     -- each addon by name: its tiles on the strip, which are its way in, or else its plain button
     for _, entry in ipairs(grouped and {} or CC.AddonList()) do
@@ -703,7 +795,8 @@ Layout = function()
 
     -- counts, without laying out again
     for _, button in ipairs(shownList) do
-        if button.furyTile then PaintTile(button) elseif button.furyGroup then PaintGroup(button) end
+        if button.furyTile then PaintTile(button) elseif button.furyGroup then PaintGroup(button)
+        elseif button.furyStealth then PaintStealth(button) end
     end
     PaintWords()
     HideFlyout()

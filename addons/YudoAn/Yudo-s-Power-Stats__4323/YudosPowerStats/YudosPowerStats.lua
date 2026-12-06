@@ -1,42 +1,45 @@
 --[[
-   Yudo's Power Stats v1.6.2
+   Yudo's Power Stats v1.6.3
 --]]
 
 -- Localized API functions for high-frequency updates
-local GetPlayerStat = GetPlayerStat
+local GetPlayerStat           = GetPlayerStat
 local GetCriticalStrikeChance = GetCriticalStrikeChance
-local GetAdvancedStatValue = GetAdvancedStatValue
-local GetUIMousePosition = GetUIMousePosition
+local GetAdvancedStatValue    = GetAdvancedStatValue
+local GetUIMousePosition      = GetUIMousePosition
+local IsUnitInCombat          = IsUnitInCombat
+local zo_clamp                = zo_clamp
+local zo_callLater            = zo_callLater
 
--- Fixed Math/String localizations
+-- Localized math/string/table functions
 local string_format = string.format
 local math_floor    = math.floor
--- Optimized constant: avoids recreating string objects in high-frequency loops
+local table_concat  = table.concat
 local newline       = string.char(10)
 
 -- Constants used in calculations for faster lookup
-local STAT_SPELL_POWER             = STAT_SPELL_POWER
-local STAT_POWER                   = STAT_POWER
-local STAT_SPELL_CRITICAL          = STAT_SPELL_CRITICAL
-local STAT_CRITICAL_STRIKE         = STAT_CRITICAL_STRIKE
-local STAT_PHYSICAL_RESIST         = STAT_PHYSICAL_RESIST
-local STAT_SPELL_RESIST            = STAT_SPELL_RESIST
-local STAT_CRITICAL_RESISTANCE     = STAT_CRITICAL_RESISTANCE
-local STAT_PHYSICAL_PENETRATION    = STAT_PHYSICAL_PENETRATION
-local STAT_SPELL_PENETRATION       = STAT_SPELL_PENETRATION
+local STAT_SPELL_POWER              = STAT_SPELL_POWER
+local STAT_POWER                    = STAT_POWER
+local STAT_SPELL_CRITICAL           = STAT_SPELL_CRITICAL
+local STAT_CRITICAL_STRIKE          = STAT_CRITICAL_STRIKE
+local STAT_PHYSICAL_RESIST          = STAT_PHYSICAL_RESIST
+local STAT_SPELL_RESIST             = STAT_SPELL_RESIST
+local STAT_CRITICAL_RESISTANCE      = STAT_CRITICAL_RESISTANCE
+local STAT_PHYSICAL_PENETRATION     = STAT_PHYSICAL_PENETRATION
+local STAT_SPELL_PENETRATION        = STAT_SPELL_PENETRATION
 local STAT_BONUS_OPTION_APPLY_BONUS = STAT_BONUS_OPTION_APPLY_BONUS
 
--- Table for O(1) lookup to filter relevant stat updates
+-- Table for O(1) lookup mapping stat updates directly to their SavedVars toggle
 local RELEVANT_STATS = {
-    [STAT_SPELL_POWER] = true,
-    [STAT_POWER] = true,
-    [STAT_SPELL_CRITICAL] = true,
-    [STAT_CRITICAL_STRIKE] = true,
-    [STAT_PHYSICAL_RESIST] = true,
-    [STAT_SPELL_RESIST] = true,
-    [STAT_CRITICAL_RESISTANCE] = true,
-    [STAT_PHYSICAL_PENETRATION] = true,
-    [STAT_SPELL_PENETRATION] = true,
+    [STAT_SPELL_POWER]          = "showDamage",
+    [STAT_POWER]                = "showDamage",
+    [STAT_SPELL_CRITICAL]       = "showCC",
+    [STAT_CRITICAL_STRIKE]      = "showCC",
+    [STAT_PHYSICAL_RESIST]      = "showPR",
+    [STAT_SPELL_RESIST]         = "showSR",
+    [STAT_CRITICAL_RESISTANCE]  = "showCR",
+    [STAT_PHYSICAL_PENETRATION] = "showPE",
+    [STAT_SPELL_PENETRATION]    = "showPE",
 }
 
 local YPS_addonName = "YudosPowerStats"
@@ -48,39 +51,39 @@ YPS.isInitialized = false
 local CRIT_DAMAGE_ID = 23
 local BLOCK_MITIGATION_ID = 7
 
--- Performance Cache: Tables outside the update loop to minimize garbage generation
+-- Performance Cache: Reusable tables outside update loops to minimize garbage generation
 local tagsCache = {}
 local valuesCache = {}
 
--- Throttling state
+-- Throttling & event registration state
 local isThrottled = false
 local pendingUpdate = false
+local eventsRegistered = false
+local effectEventRegistered = false
+local combatEventRegistered = false
 
--- Cache for Gatekeeper optimization
-YPS.lastP = 0
-YPS.lastPE = 0
-YPS.lastC = 0
-YPS.lastD = 0
-YPS.lastPR = 0
-YPS.lastSR = 0
-YPS.lastCR = 0
-YPS.lastBL = 0
+-- Local gatekeeper caches for independent panel dirty-checking
+local lastP, lastPE, lastC, lastD = -1, -1, -1, -1
+local lastPR, lastSR, lastCR, lastBL = -1, -1, -1, -1
 
--- Peak tracking state
+-- Peak tracking state (pre-allocated tables mutated in place)
+local inCombat = false
+local peaks = {
+    power = 0,
+    pe = 0,
+    cc = 0,
+    cd = 0,
+}
+local defPeaks = {
+    pr = 0,
+    sr = 0,
+    cr = 0,
+    bl = 0,
+}
+
 YPS.CombatData = {
-    inCombat = false,
-    peaks = { 
-        power = 0, 
-        pe = 0,
-        cc = 0, 
-        cd = 0 
-    },
-    defPeaks = {
-        pr = 0,
-        sr = 0,
-        cr = 0,
-        bl = 0
-    }
+    peaks = peaks,
+    defPeaks = defPeaks,
 }
 
 local defaults = {
@@ -119,98 +122,240 @@ local function GetValueColor(current, threshold)
     return "FFFFFF"
 end
 
+-- Shared stat getters for consistent live display and combat-start peak baselining
+local function GetPowerStat()
+    local sd = GetPlayerStat(STAT_SPELL_POWER, STAT_BONUS_OPTION_APPLY_BONUS)
+    local wd = GetPlayerStat(STAT_POWER, STAT_BONUS_OPTION_APPLY_BONUS)
+    return (sd >= wd) and sd or wd
+end
+
+local function GetPenetrationStat()
+    local sp = GetPlayerStat(STAT_SPELL_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
+    local wp = GetPlayerStat(STAT_PHYSICAL_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
+    return (sp >= wp) and sp or wp
+end
+
+local function GetCritChanceStat()
+    local sc = GetPlayerStat(STAT_SPELL_CRITICAL, STAT_BONUS_OPTION_APPLY_BONUS)
+    local wc = GetPlayerStat(STAT_CRITICAL_STRIKE, STAT_BONUS_OPTION_APPLY_BONUS)
+    local ccRaw = GetCriticalStrikeChance((sc >= wc) and sc or wc)
+    return math_floor(ccRaw * 10 + 0.5) / 10
+end
+
+local function GetCritDamageStat()
+    local _, _, bonusPct = GetAdvancedStatValue(CRIT_DAMAGE_ID)
+    return 50 + (bonusPct or 0)
+end
+
+local function GetBlockMitigationStat()
+    local _, _, blPct = GetAdvancedStatValue(BLOCK_MITIGATION_ID)
+    return blPct or 0
+end
+
+-- Zero-allocation in-place peak resets and combat-start baselining
+local function ResetPowerPeaks()
+    peaks.power = 0
+    peaks.pe = 0
+    peaks.cc = 0
+    peaks.cd = 0
+end
+
+local function ResetDefensePeaks()
+    defPeaks.pr = 0
+    defPeaks.sr = 0
+    defPeaks.cr = 0
+    defPeaks.bl = 0
+end
+
+local function BaselinePowerPeaks(sv)
+    peaks.power = sv.showDamage and GetPowerStat() or 0
+    peaks.pe    = sv.showPE and GetPenetrationStat() or 0
+    peaks.cc    = sv.showCC and GetCritChanceStat() or 0
+    peaks.cd    = sv.showCD and GetCritDamageStat() or 0
+end
+
+local function BaselineDefensePeaks(sv)
+    defPeaks.sr = sv.showSR and GetPlayerStat(STAT_SPELL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS) or 0
+    defPeaks.pr = sv.showPR and GetPlayerStat(STAT_PHYSICAL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS) or 0
+    defPeaks.cr = sv.showCR and GetPlayerStat(STAT_CRITICAL_RESISTANCE, STAT_BONUS_OPTION_APPLY_BONUS) or 0
+    defPeaks.bl = sv.showBL and GetBlockMitigationStat() or 0
+end
+
 function YPS.ShowPeakTooltip(control)
+    local sv = YPS.savedVars
+    if not sv then return end
+
     local isDefense = (control == YPS.defenseControl)
-    local showPeaks = YPS.savedVars.showPeaksOnHover
+    local showPeaks
     if isDefense then
-        showPeaks = YPS.savedVars.showDefPeaksOnHover
+        showPeaks = sv.showDefPeaksOnHover
+    else
+        showPeaks = sv.showPeaksOnHover
     end
-    
+
     if not showPeaks then return end
-    if not YPS.CombatData then return end
-    
-    local peaks = isDefense and YPS.CombatData.defPeaks or YPS.CombatData.peaks
-    if not peaks then return end
 
     if type(InitializeTooltip) == "function" and InformationTooltip then
         InitializeTooltip(InformationTooltip, control, BOTTOM, 0, 0, TOP)
-        
+
         -- Get the standard ESO "Normal" text color
         local r, g, b = ZO_NORMAL_TEXT:UnpackRGB()
 
         if isDefense then
-            if YPS.savedVars.showSR then
-                InformationTooltip:AddLine(string_format("Peak SR: %d", math_floor(peaks.sr)), "ZoFontGame", r, g, b)
+            if sv.showSR then
+                InformationTooltip:AddLine(string_format("Peak SR: %d", math_floor(defPeaks.sr)), "ZoFontGame", r, g, b)
             end
-            if YPS.savedVars.showPR then
-                InformationTooltip:AddLine(string_format("Peak PR: %d", math_floor(peaks.pr)), "ZoFontGame", r, g, b)
+            if sv.showPR then
+                InformationTooltip:AddLine(string_format("Peak PR: %d", math_floor(defPeaks.pr)), "ZoFontGame", r, g, b)
             end
-            if YPS.savedVars.showCR then
-                InformationTooltip:AddLine(string_format("Peak CR: %d", math_floor(peaks.cr)), "ZoFontGame", r, g, b)
+            if sv.showCR then
+                InformationTooltip:AddLine(string_format("Peak CR: %d", math_floor(defPeaks.cr)), "ZoFontGame", r, g, b)
             end
-            if YPS.savedVars.showBL then
-                InformationTooltip:AddLine(string_format("Peak BL: %d%%", peaks.bl), "ZoFontGame", r, g, b)
+            if sv.showBL then
+                InformationTooltip:AddLine(string_format("Peak BL: %d%%", defPeaks.bl), "ZoFontGame", r, g, b)
             end
         else
-            if YPS.savedVars.showDamage then
+            if sv.showDamage then
                 InformationTooltip:AddLine(string_format("Peak PO: %d", math_floor(peaks.power)), "ZoFontGame", r, g, b)
             end
-            if YPS.savedVars.showPE then
+            if sv.showPE then
                 InformationTooltip:AddLine(string_format("Peak PE: %d", math_floor(peaks.pe)), "ZoFontGame", r, g, b)
             end
-
-            if YPS.savedVars.showCC then
+            if sv.showCC then
                 local peakCCFormat = (peaks.cc >= 100) and "Peak CC: %d%%" or "Peak CC: %.1f%%"
                 InformationTooltip:AddLine(string_format(peakCCFormat, peaks.cc), "ZoFontGame", r, g, b)
             end
-
-            if YPS.savedVars.showCD then
+            if sv.showCD then
                 InformationTooltip:AddLine(string_format("Peak CD: %d%%", peaks.cd), "ZoFontGame", r, g, b)
             end
         end
     end
 end
 
--- Force redraw by tricking the gatekeeper
-function YPS.ForceUpdate()
-    YPS.lastP, YPS.lastPE, YPS.lastC, YPS.lastD = -1, -1, -1, -1
-    YPS.lastPR, YPS.lastSR, YPS.lastCR, YPS.lastBL = -1, -1, -1, -1
-    
-    YPS.RequestUpdate()
-end
-
 local function OnThrottledUpdate()
     isThrottled = false
-    -- 3. If stats changed AGAIN during the 200ms, sync to the final values
+    -- If stats changed again during the 200ms cooldown, sync to the final values
     if pendingUpdate then
         pendingUpdate = false
         YPS.RequestUpdate()
     end
 end
 
+-- Force immediate redraw (bypasses throttle for snappy settings changes)
+function YPS.ForceUpdate()
+    lastP, lastPE, lastC, lastD = -1, -1, -1, -1
+    lastPR, lastSR, lastCR, lastBL = -1, -1, -1, -1
+    pendingUpdate = false
+    YPS.UpdateDisplay()
+end
+
 function YPS.RequestUpdate()
-    -- 0. Optimization: If all stats are hidden, stop all logic immediately
-    local powerActive = YPS.savedVars.showDamage or YPS.savedVars.showPE or YPS.savedVars.showCC or YPS.savedVars.showCD
-    local defenseActive = YPS.savedVars.showPR or YPS.savedVars.showSR or YPS.savedVars.showCR or YPS.savedVars.showBL
-    
-    if not YPS.savedVars or not (powerActive or defenseActive) then
+    local sv = YPS.savedVars
+    if not sv then return end
+
+    local powerActive = sv.showDamage or sv.showPE or sv.showCC or sv.showCD
+    local defenseActive = sv.showPR or sv.showSR or sv.showCR or sv.showBL
+    if not (powerActive or defenseActive) then
         return
     end
 
-    -- If we are throttled, just mark that we need a refresh later and exit
-    if isThrottled then 
-        pendingUpdate = true 
-        return 
+    if isThrottled then
+        pendingUpdate = true
+        return
     end
 
-    -- 1. Run the update IMMEDIATELY (no delay for the first change)
     local didChange = YPS.UpdateDisplay()
-    
-    -- 2. Only start a cooldown if something actually updated
     if didChange then
         isThrottled = true
-        -- Use 200ms: enough to catch "burst" events, but too fast for the eye to see
-        zo_callLater(OnThrottledUpdate, 200) 
+        zo_callLater(OnThrottledUpdate, 200)
+    end
+end
+
+local function OnCombatStateChanged(_, combatState)
+    inCombat = combatState
+
+    local sv = YPS.savedVars
+    if not sv then return end
+
+    if combatState then
+        if sv.showPeaksOnHover and (sv.showDamage or sv.showPE or sv.showCC or sv.showCD) then
+            BaselinePowerPeaks(sv)
+        end
+        if sv.showDefPeaksOnHover and (sv.showPR or sv.showSR or sv.showCR or sv.showBL) then
+            BaselineDefensePeaks(sv)
+        end
+    end
+
+    YPS.RequestUpdate()
+end
+
+local function OnStatsUpdated(_, _, statId)
+    local settingKey = RELEVANT_STATS[statId]
+    if not settingKey then return end
+
+    local sv = YPS.savedVars
+    if not sv then return end
+    if not sv[settingKey] and not sv.showCD and not sv.showBL then return end
+
+    YPS.RequestUpdate()
+end
+
+local function OnStatTriggerEvent()
+    YPS.RequestUpdate()
+end
+
+function YPS.UpdateEvents()
+    local sv = YPS.savedVars
+    if not sv then return end
+
+    local powerActive = sv.showDamage or sv.showPE or sv.showCC or sv.showCD
+    local defenseActive = sv.showPR or sv.showSR or sv.showCR or sv.showBL
+    local shouldRegisterStats = powerActive or defenseActive
+
+    if shouldRegisterStats and not eventsRegistered then
+        eventsRegistered = true
+
+        -- Register for Stat Updates (Filtered for player with O(1) enabled-stat check)
+        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_STATS_UPDATED, OnStatsUpdated)
+        EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_STATS_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
+
+        -- Register for Weapon Swap
+        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, OnStatTriggerEvent)
+    elseif not shouldRegisterStats and eventsRegistered then
+        eventsRegistered = false
+        pendingUpdate = false
+
+        EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_STATS_UPDATED)
+        EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
+    end
+
+    -- Effect changes are only needed for advanced stats (Crit Damage / Block Mitigation)
+    local shouldRegisterEffect = sv.showCD or sv.showBL
+    if shouldRegisterEffect and not effectEventRegistered then
+        effectEventRegistered = true
+        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, OnStatTriggerEvent)
+        EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    elseif not shouldRegisterEffect and effectEventRegistered then
+        effectEventRegistered = false
+        EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED)
+    end
+
+    local powerPeaksActive = powerActive and sv.showPeaksOnHover
+    local defPeaksActive = defenseActive and sv.showDefPeaksOnHover
+    local shouldRegisterCombat = powerPeaksActive or defPeaksActive
+
+    if shouldRegisterCombat and not combatEventRegistered then
+        combatEventRegistered = true
+        inCombat = IsUnitInCombat("player")
+        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
+        if inCombat then
+            if powerPeaksActive then BaselinePowerPeaks(sv) end
+            if defPeaksActive then BaselineDefensePeaks(sv) end
+        end
+    elseif not shouldRegisterCombat and combatEventRegistered then
+        combatEventRegistered = false
+        inCombat = false
+        EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_PLAYER_COMBAT_STATE)
     end
 end
 
@@ -236,20 +381,20 @@ function YPS.Initialize()
     YPS.control:SetHandler("OnMoveStop", YPS.OnMoveStop)
     YPS.defenseControl:SetHandler("OnMoveStop", YPS.OnMoveStop)
 
-    YPS.resizeHandle:SetHandler("OnMouseDown", function(control, button)
+    YPS.resizeHandle:SetHandler("OnMouseDown", function(_, button)
         if button == MOUSE_BUTTON_INDEX_LEFT then YPS.OnResizeStart() end
     end)
-    YPS.defResizeHandle:SetHandler("OnMouseDown", function(control, button)
+    YPS.defResizeHandle:SetHandler("OnMouseDown", function(_, button)
         if button == MOUSE_BUTTON_INDEX_LEFT then YPS.OnResizeStart() end
     end)
 
     YPS.control:SetHandler("OnMouseEnter", function(self) YPS.ShowPeakTooltip(self) end)
-    YPS.control:SetHandler("OnMouseExit", function() 
+    YPS.control:SetHandler("OnMouseExit", function()
         if type(ClearTooltip) == "function" then ClearTooltip(InformationTooltip) end
     end)
 
     YPS.defenseControl:SetHandler("OnMouseEnter", function(self) YPS.ShowPeakTooltip(self) end)
-    YPS.defenseControl:SetHandler("OnMouseExit", function() 
+    YPS.defenseControl:SetHandler("OnMouseExit", function()
         if type(ClearTooltip) == "function" then ClearTooltip(InformationTooltip) end
     end)
 
@@ -275,201 +420,138 @@ function YPS.Initialize()
     YPS.UpdateOpacity()
     YPS.UpdateLayout()
     YPS.InitializeSettings()
-
-    -- 1. Register for Combat State
-    EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-        YPS.CombatData.inCombat = inCombat
-        if inCombat then 
-            -- Fetch current live stats to use as the initial peak baseline
-            local sd = GetPlayerStat(STAT_SPELL_POWER, STAT_BONUS_OPTION_APPLY_BONUS)
-            local wd = GetPlayerStat(STAT_POWER, STAT_BONUS_OPTION_APPLY_BONUS)
-            local power = (sd >= wd) and sd or wd
-            
-            local sp = GetPlayerStat(STAT_SPELL_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
-            local wp = GetPlayerStat(STAT_PHYSICAL_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
-            local pe = (sp >= wp) and sp or wp
-            
-            local sc = GetPlayerStat(STAT_SPELL_CRITICAL, STAT_BONUS_OPTION_APPLY_BONUS)
-            local wc = GetPlayerStat(STAT_CRITICAL_STRIKE, STAT_BONUS_OPTION_APPLY_BONUS)
-            local cc = GetCriticalStrikeChance((sc >= wc) and sc or wc)
-            
-            local _, _, bonusPct = GetAdvancedStatValue(CRIT_DAMAGE_ID)
-            local cd = 50 + (bonusPct or 0)
-
-            local pr = GetPlayerStat(STAT_PHYSICAL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
-            local sr = GetPlayerStat(STAT_SPELL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
-            local cr = GetPlayerStat(STAT_CRITICAL_RESISTANCE, STAT_BONUS_OPTION_APPLY_BONUS)
-            
-            local _, _, blPct = GetAdvancedStatValue(BLOCK_MITIGATION_ID)
-            local bl = blPct or 0
-
-            -- Reset peaks to these current values immediately instead of 0
-            YPS.CombatData.peaks = { 
-                power = power, 
-                pe = pe,
-                cc = cc, 
-                cd = cd 
-            }
-            YPS.CombatData.defPeaks = {
-                pr = pr,
-                sr = sr,
-                cr = cr,
-                bl = bl
-            }
-        end
-        YPS.RequestUpdate() 
-    end)
-
-    -- 2. Register for Stat Updates (Filtered for player with StatID check)
-    EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_STATS_UPDATED, function(_, unitTag, statId) 
-        if not RELEVANT_STATS[statId] then return end
-        YPS.RequestUpdate() 
-    end)
-    EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_STATS_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
-
-    -- 3. Register for Effect Changes (Filtered for player - Catching buffs/potions)
-    EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, function() YPS.RequestUpdate() end)
-    EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-
-    -- 4. Register for Weapon Swap
-    EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function() YPS.RequestUpdate() end)
-
-    -- Synchronize visual state immediately. Environment is guaranteed ready by EVENT_PLAYER_ACTIVATED.
+    YPS.UpdateEvents()
     YPS.UpdateDisplay()
 end
 
 function YPS.UpdateDisplay()
-    -- SAFETY CHECK: If the game hasn't finished loading the savedVars, abort the update.
-    if not YPS.savedVars then return false end
+    local sv = YPS.savedVars
+    if not sv then return false end
 
-    local powerActive = YPS.savedVars.showDamage or YPS.savedVars.showPE or YPS.savedVars.showCC or YPS.savedVars.showCD
-    local defenseActive = YPS.savedVars.showPR or YPS.savedVars.showSR or YPS.savedVars.showCR or YPS.savedVars.showBL
+    local showDamage = sv.showDamage
+    local showPE     = sv.showPE
+    local showCC     = sv.showCC
+    local showCD     = sv.showCD
+    local powerActive = showDamage or showPE or showCC or showCD
 
-    -- 0. Early exit: If everything is hidden, don't even fetch stats (fastest)
-    if not (powerActive or defenseActive) then 
+    local showSR = sv.showSR
+    local showPR = sv.showPR
+    local showCR = sv.showCR
+    local showBL = sv.showBL
+    local defenseActive = showSR or showPR or showCR or showBL
+
+    if not (powerActive or defenseActive) then
         return false
     end
 
-    -- 1. Get the current raw numbers (fast)
-    local sd = GetPlayerStat(STAT_SPELL_POWER, STAT_BONUS_OPTION_APPLY_BONUS)
-    local wd = GetPlayerStat(STAT_POWER, STAT_BONUS_OPTION_APPLY_BONUS)
-    local power = (sd >= wd) and sd or wd
+    local didChange = false
 
-    local sp = GetPlayerStat(STAT_SPELL_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
-    local wp = GetPlayerStat(STAT_PHYSICAL_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
-    local pe = (sp >= wp) and sp or wp
-    
-    local sc = GetPlayerStat(STAT_SPELL_CRITICAL, STAT_BONUS_OPTION_APPLY_BONUS)
-    local wc = GetPlayerStat(STAT_CRITICAL_STRIKE, STAT_BONUS_OPTION_APPLY_BONUS)
-    local ccRaw = GetCriticalStrikeChance((sc >= wc) and sc or wc)
-    local cc = math_floor(ccRaw * 10 + 0.5) / 10
-    
-    local _, _, bonusPct = GetAdvancedStatValue(CRIT_DAMAGE_ID)
-    local cd = 50 + (bonusPct or 0)
-
-    local pr = GetPlayerStat(STAT_PHYSICAL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
-    local sr = GetPlayerStat(STAT_SPELL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
-    local cr = GetPlayerStat(STAT_CRITICAL_RESISTANCE, STAT_BONUS_OPTION_APPLY_BONUS)
-    
-    local _, _, blPct = GetAdvancedStatValue(BLOCK_MITIGATION_ID)
-    local bl = blPct or 0
-
-    -- 2. THE GATEKEEPER: Only continue if these specific numbers changed
-    if power == YPS.lastP and pe == YPS.lastPE and cc == YPS.lastC and cd == YPS.lastD and
-       pr == YPS.lastPR and sr == YPS.lastSR and cr == YPS.lastCR and bl == YPS.lastBL then
-        return false
-    end
-    
-    -- 3. Update the "last known" values for next time
-    YPS.lastP, YPS.lastPE, YPS.lastC, YPS.lastD = power, pe, cc, cd
-    YPS.lastPR, YPS.lastSR, YPS.lastCR, YPS.lastBL = pr, sr, cr, bl
-
-    -- 4. Peak tracking (Polished grouped logic)
-    if YPS.CombatData.inCombat then
-        if YPS.savedVars.showPeaksOnHover then
-            local p = YPS.CombatData.peaks
-            if power > p.power then p.power = power end
-            if pe > p.pe then p.pe = pe end
-            if cc > p.cc then p.cc = cc end
-            if cd > p.cd then p.cd = cd end
-        end
-        if YPS.savedVars.showDefPeaksOnHover then
-            local p = YPS.CombatData.defPeaks
-            if pr > p.pr then p.pr = pr end
-            if sr > p.sr then p.sr = sr end
-            if cr > p.cr then p.cr = cr end
-            if bl > p.bl then p.bl = bl end
-        end
-    end
-
-    -- Update Power Stats
+    -- Offensive Power: lazy-fetch enabled stats and redraw only if offensive values changed
     if powerActive then
-        ZO_ClearTable(tagsCache)
-        ZO_ClearTable(valuesCache)
-        
-        if YPS.savedVars.showDamage then
-            local color = GetValueColor(power, YPS.savedVars.thresholdPower)
-            table.insert(tagsCache, "PO")
-            table.insert(valuesCache, string_format("|c%s%d|r", color, power))
-        end
+        local power = showDamage and GetPowerStat() or lastP
+        local pe    = showPE and GetPenetrationStat() or lastPE
+        local cc    = showCC and GetCritChanceStat() or lastC
+        local cd    = showCD and GetCritDamageStat() or lastD
 
-        if YPS.savedVars.showPE then
-            local color = GetValueColor(pe, YPS.savedVars.thresholdPE)
-            table.insert(tagsCache, "PE")
-            table.insert(valuesCache, string_format("|c%s%d|r", color, pe))
-        end
-        
-        if YPS.savedVars.showCC then
-            local color = GetValueColor(cc, YPS.savedVars.thresholdCC)
-            local formatStr = (cc >= 100) and "|c%s%d%%|r" or "|c%s%.1f%%|r"
-            table.insert(tagsCache, "CC")
-            table.insert(valuesCache, string_format(formatStr, color, cc))
-        end
-        
-        if YPS.savedVars.showCD then
-            local color = GetValueColor(cd, YPS.savedVars.thresholdCD)
-            table.insert(tagsCache, "CD")
-            table.insert(valuesCache, string_format("|c%s%d%%|r", color, cd))
-        end
+        if (showDamage and power ~= lastP) or
+           (showPE and pe ~= lastPE) or
+           (showCC and cc ~= lastC) or
+           (showCD and cd ~= lastD) then
+            didChange = true
 
-        YPS.tagsLabel:SetText(table.concat(tagsCache, newline))
-        YPS.valuesLabel:SetText(table.concat(valuesCache, newline))
+            if showDamage then lastP = power end
+            if showPE then lastPE = pe end
+            if showCC then lastC = cc end
+            if showCD then lastD = cd end
+
+            if inCombat and sv.showPeaksOnHover then
+                if showDamage and power > peaks.power then peaks.power = power end
+                if showPE and pe > peaks.pe then peaks.pe = pe end
+                if showCC and cc > peaks.cc then peaks.cc = cc end
+                if showCD and cd > peaks.cd then peaks.cd = cd end
+            end
+
+            local count = 0
+
+            if showDamage then
+                local color = GetValueColor(power, sv.thresholdPower)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d|r", color, power)
+            end
+            if showPE then
+                local color = GetValueColor(pe, sv.thresholdPE)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d|r", color, pe)
+            end
+            if showCC then
+                local color = GetValueColor(cc, sv.thresholdCC)
+                local formatStr = (cc >= 100) and "|c%s%d%%|r" or "|c%s%.1f%%|r"
+                count = count + 1
+                valuesCache[count] = string_format(formatStr, color, cc)
+            end
+            if showCD then
+                local color = GetValueColor(cd, sv.thresholdCD)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d%%|r", color, cd)
+            end
+
+            YPS.valuesLabel:SetText(table_concat(valuesCache, newline, 1, count))
+        end
     end
 
-    -- Update Defense Stats
+    -- Defensive Power: lazy-fetch enabled stats and redraw only if defensive values changed
     if defenseActive then
-        ZO_ClearTable(tagsCache)
-        ZO_ClearTable(valuesCache)
-        
-        if YPS.savedVars.showSR then
-            local color = GetValueColor(sr, YPS.savedVars.thresholdSR)
-            table.insert(tagsCache, "SR")
-            table.insert(valuesCache, string_format("|c%s%d|r", color, sr))
-        end
+        local sr = showSR and GetPlayerStat(STAT_SPELL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS) or lastSR
+        local pr = showPR and GetPlayerStat(STAT_PHYSICAL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS) or lastPR
+        local cr = showCR and GetPlayerStat(STAT_CRITICAL_RESISTANCE, STAT_BONUS_OPTION_APPLY_BONUS) or lastCR
+        local bl = showBL and GetBlockMitigationStat() or lastBL
 
-        if YPS.savedVars.showPR then
-            local color = GetValueColor(pr, YPS.savedVars.thresholdPR)
-            table.insert(tagsCache, "PR")
-            table.insert(valuesCache, string_format("|c%s%d|r", color, pr))
-        end
-        
-        if YPS.savedVars.showCR then
-            local color = GetValueColor(cr, YPS.savedVars.thresholdCR)
-            table.insert(tagsCache, "CR")
-            table.insert(valuesCache, string_format("|c%s%d|r", color, cr))
-        end
+        if (showSR and sr ~= lastSR) or
+           (showPR and pr ~= lastPR) or
+           (showCR and cr ~= lastCR) or
+           (showBL and bl ~= lastBL) then
+            didChange = true
 
-        if YPS.savedVars.showBL then
-            local color = GetValueColor(bl, YPS.savedVars.thresholdBL)
-            table.insert(tagsCache, "BL")
-            table.insert(valuesCache, string_format("|c%s%d%%|r", color, bl))
-        end
+            if showSR then lastSR = sr end
+            if showPR then lastPR = pr end
+            if showCR then lastCR = cr end
+            if showBL then lastBL = bl end
 
-        YPS.defTagsLabel:SetText(table.concat(tagsCache, newline))
-        YPS.defValuesLabel:SetText(table.concat(valuesCache, newline))
+            if inCombat and sv.showDefPeaksOnHover then
+                if showSR and sr > defPeaks.sr then defPeaks.sr = sr end
+                if showPR and pr > defPeaks.pr then defPeaks.pr = pr end
+                if showCR and cr > defPeaks.cr then defPeaks.cr = cr end
+                if showBL and bl > defPeaks.bl then defPeaks.bl = bl end
+            end
+
+            local count = 0
+
+            if showSR then
+                local color = GetValueColor(sr, sv.thresholdSR)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d|r", color, sr)
+            end
+            if showPR then
+                local color = GetValueColor(pr, sv.thresholdPR)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d|r", color, pr)
+            end
+            if showCR then
+                local color = GetValueColor(cr, sv.thresholdCR)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d|r", color, cr)
+            end
+            if showBL then
+                local color = GetValueColor(bl, sv.thresholdBL)
+                count = count + 1
+                valuesCache[count] = string_format("|c%s%d%%|r", color, bl)
+            end
+
+            YPS.defValuesLabel:SetText(table_concat(valuesCache, newline, 1, count))
+        end
     end
-    
-    return true -- Labels were actually updated
+
+    return didChange
 end
 
 function YPS.InitializeSettings()
@@ -481,7 +563,7 @@ function YPS.InitializeSettings()
         name = "Yudo's Power Stats",
         displayName = "Yudo's Power Stats",
         author = "YudoAn",
-        version = "1.6.2",
+        version = "1.6.3",
         website = "https://www.esoui.com/downloads/info4323-YudosPowerStats.html",
         registerForRefresh = true,
     }
@@ -492,11 +574,10 @@ function YPS.InitializeSettings()
             type = "checkbox",
             name = "Lock UI",
             getFunc = function() return YPS.savedVars.locked end,
-            setFunc = function(value) 
+            setFunc = function(value)
                 YPS.savedVars.locked = value
                 YPS.isLocked = value
                 YPS.UpdateLockState()
-                YPS.ForceUpdate()
             end,
         },
         {
@@ -504,11 +585,10 @@ function YPS.InitializeSettings()
             name = "UI Scale",
             min = 0.5, max = 2.0, step = 0.1, decimals = 1,
             getFunc = function() return YPS.savedVars.scale end,
-            setFunc = function(value) 
-                YPS.savedVars.scale = value 
+            setFunc = function(value)
+                YPS.savedVars.scale = value
                 YPS.control:SetScale(value)
                 YPS.defenseControl:SetScale(value)
-                YPS.ForceUpdate()
             end,
         },
         {
@@ -516,10 +596,9 @@ function YPS.InitializeSettings()
             name = "Opacity",
             min = 0, max = 100, step = 1,
             getFunc = function() return YPS.savedVars.opacity end,
-            setFunc = function(value) 
-                YPS.savedVars.opacity = value 
+            setFunc = function(value)
+                YPS.savedVars.opacity = value
                 YPS.UpdateOpacity()
-                YPS.ForceUpdate()
             end,
         },
         {
@@ -530,8 +609,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Power",
                     getFunc = function() return YPS.savedVars.showDamage end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showDamage = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showDamage = value
+                        if not value then peaks.power = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -540,8 +621,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Penetration",
                     getFunc = function() return YPS.savedVars.showPE end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showPE = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showPE = value
+                        if not value then peaks.pe = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -550,8 +633,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Crit Chance",
                     getFunc = function() return YPS.savedVars.showCC end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showCC = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showCC = value
+                        if not value then peaks.cc = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -560,8 +645,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Crit Damage",
                     getFunc = function() return YPS.savedVars.showCD end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showCD = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showCD = value
+                        if not value then peaks.cd = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -570,9 +657,14 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Peaks on Hover",
                     getFunc = function() return YPS.savedVars.showPeaksOnHover end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showPeaksOnHover = value 
-                        YPS.ForceUpdate()
+                    setFunc = function(value)
+                        YPS.savedVars.showPeaksOnHover = value
+                        if not value then
+                            ResetPowerPeaks()
+                        elseif IsUnitInCombat("player") then
+                            BaselinePowerPeaks(YPS.savedVars)
+                        end
+                        YPS.UpdateEvents()
                     end,
                     disabled = function() return not (YPS.savedVars.showDamage or YPS.savedVars.showPE or YPS.savedVars.showCC or YPS.savedVars.showCD) end,
                 },
@@ -595,8 +687,8 @@ function YPS.InitializeSettings()
                     name = "Power Threshold",
                     min = 0, max = 15000, step = 100,
                     getFunc = function() return YPS.savedVars.thresholdPower end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdPower = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdPower = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -605,8 +697,8 @@ function YPS.InitializeSettings()
                     name = "Penetration Threshold",
                     min = 0, max = 33100, step = 100,
                     getFunc = function() return YPS.savedVars.thresholdPE end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdPE = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdPE = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -615,8 +707,8 @@ function YPS.InitializeSettings()
                     name = "Crit Chance Threshold",
                     min = 0, max = 100, step = 1,
                     getFunc = function() return YPS.savedVars.thresholdCC end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdCC = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdCC = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -625,8 +717,8 @@ function YPS.InitializeSettings()
                     name = "Crit Damage Threshold",
                     min = 0, max = 155, step = 1,
                     getFunc = function() return YPS.savedVars.thresholdCD end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdCD = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdCD = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -640,8 +732,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Spell Resistance",
                     getFunc = function() return YPS.savedVars.showSR end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showSR = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showSR = value
+                        if not value then defPeaks.sr = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -650,8 +744,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Physical Resistance",
                     getFunc = function() return YPS.savedVars.showPR end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showPR = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showPR = value
+                        if not value then defPeaks.pr = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -660,8 +756,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Crit Resistance",
                     getFunc = function() return YPS.savedVars.showCR end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showCR = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showCR = value
+                        if not value then defPeaks.cr = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -670,8 +768,10 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Block Mitigation",
                     getFunc = function() return YPS.savedVars.showBL end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showBL = value 
+                    setFunc = function(value)
+                        YPS.savedVars.showBL = value
+                        if not value then defPeaks.bl = 0 end
+                        YPS.UpdateEvents()
                         YPS.UpdateLayout()
                         YPS.ForceUpdate()
                     end,
@@ -680,9 +780,14 @@ function YPS.InitializeSettings()
                     type = "checkbox",
                     name = "Show Peaks on Hover",
                     getFunc = function() return YPS.savedVars.showDefPeaksOnHover end,
-                    setFunc = function(value) 
-                        YPS.savedVars.showDefPeaksOnHover = value 
-                        YPS.ForceUpdate()
+                    setFunc = function(value)
+                        YPS.savedVars.showDefPeaksOnHover = value
+                        if not value then
+                            ResetDefensePeaks()
+                        elseif IsUnitInCombat("player") then
+                            BaselineDefensePeaks(YPS.savedVars)
+                        end
+                        YPS.UpdateEvents()
                     end,
                     disabled = function() return not (YPS.savedVars.showPR or YPS.savedVars.showSR or YPS.savedVars.showCR or YPS.savedVars.showBL) end,
                 },
@@ -701,8 +806,8 @@ function YPS.InitializeSettings()
                     name = "Spell Resistance Threshold",
                     min = 0, max = 33100, step = 100,
                     getFunc = function() return YPS.savedVars.thresholdSR end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdSR = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdSR = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -711,8 +816,8 @@ function YPS.InitializeSettings()
                     name = "Physical Resistance Threshold",
                     min = 0, max = 33100, step = 100,
                     getFunc = function() return YPS.savedVars.thresholdPR end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdPR = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdPR = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -721,8 +826,8 @@ function YPS.InitializeSettings()
                     name = "Crit Resistance Threshold",
                     min = 0, max = 8250, step = 50,
                     getFunc = function() return YPS.savedVars.thresholdCR end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdCR = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdCR = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -731,8 +836,8 @@ function YPS.InitializeSettings()
                     name = "Block Mitigation Threshold",
                     min = 0, max = 90, step = 1,
                     getFunc = function() return YPS.savedVars.thresholdBL end,
-                    setFunc = function(value) 
-                        YPS.savedVars.thresholdBL = value 
+                    setFunc = function(value)
+                        YPS.savedVars.thresholdBL = value
                         YPS.ForceUpdate()
                     end,
                 },
@@ -758,62 +863,63 @@ function YPS.InitializeSettings()
 end
 
 function YPS.UpdateLayout()
-    -- Power Stats Layout
+    local sv = YPS.savedVars
+    if not sv then return end
+
+    -- Power Stats Layout & Static Tags
     local powerActiveCount = 0
-    if YPS.savedVars.showDamage then powerActiveCount = powerActiveCount + 1 end
-    if YPS.savedVars.showPE then powerActiveCount = powerActiveCount + 1 end
-    if YPS.savedVars.showCC then powerActiveCount = powerActiveCount + 1 end
-    if YPS.savedVars.showCD then powerActiveCount = powerActiveCount + 1 end
-    
-    -- Use the Fragment system to handle visibility. This prevents the window 
+    if sv.showDamage then powerActiveCount = powerActiveCount + 1; tagsCache[powerActiveCount] = "PO" end
+    if sv.showPE then powerActiveCount = powerActiveCount + 1; tagsCache[powerActiveCount] = "PE" end
+    if sv.showCC then powerActiveCount = powerActiveCount + 1; tagsCache[powerActiveCount] = "CC" end
+    if sv.showCD then powerActiveCount = powerActiveCount + 1; tagsCache[powerActiveCount] = "CD" end
+
+    -- Use the Fragment system to handle visibility. This prevents the window
     -- from "flickering" back into existence when returning from menus if it's disabled.
     if YPS.powerFragment then
         YPS.powerFragment:SetHiddenForReason("Settings", powerActiveCount == 0)
     end
-    
     if powerActiveCount > 0 then
-        local targetHeight = 12 + (powerActiveCount * 22)
-        YPS.control:SetDimensions(88, targetHeight)
+        YPS.control:SetDimensions(88, 12 + (powerActiveCount * 22))
+        YPS.tagsLabel:SetText(table_concat(tagsCache, newline, 1, powerActiveCount))
     end
 
-    -- Defense Stats Layout
+    -- Defense Stats Layout & Static Tags
     local defenseActiveCount = 0
-    if YPS.savedVars.showPR then defenseActiveCount = defenseActiveCount + 1 end
-    if YPS.savedVars.showSR then defenseActiveCount = defenseActiveCount + 1 end
-    if YPS.savedVars.showCR then defenseActiveCount = defenseActiveCount + 1 end
-    if YPS.savedVars.showBL then defenseActiveCount = defenseActiveCount + 1 end
-    
+    if sv.showSR then defenseActiveCount = defenseActiveCount + 1; tagsCache[defenseActiveCount] = "SR" end
+    if sv.showPR then defenseActiveCount = defenseActiveCount + 1; tagsCache[defenseActiveCount] = "PR" end
+    if sv.showCR then defenseActiveCount = defenseActiveCount + 1; tagsCache[defenseActiveCount] = "CR" end
+    if sv.showBL then defenseActiveCount = defenseActiveCount + 1; tagsCache[defenseActiveCount] = "BL" end
+
     if YPS.defFragment then
         YPS.defFragment:SetHiddenForReason("Settings", defenseActiveCount == 0)
     end
-    
     if defenseActiveCount > 0 then
-        local targetHeight = 12 + (defenseActiveCount * 22)
-        YPS.defenseControl:SetDimensions(88, targetHeight)
+        YPS.defenseControl:SetDimensions(88, 12 + (defenseActiveCount * 22))
+        YPS.defTagsLabel:SetText(table_concat(tagsCache, newline, 1, defenseActiveCount))
     end
 end
 
-function YPS.UpdateOpacity() 
-    YPS.bg:SetAlpha(YPS.savedVars.opacity / 100) 
+function YPS.UpdateOpacity()
+    YPS.bg:SetAlpha(YPS.savedVars.opacity / 100)
     YPS.defBg:SetAlpha(YPS.savedVars.opacity / 100)
 end
 
-function YPS.OnMoveStop(control) 
+function YPS.OnMoveStop(control)
     if control == YPS.control then
-        YPS.savedVars.left = control:GetLeft() 
-        YPS.savedVars.top = control:GetTop() 
+        YPS.savedVars.left = control:GetLeft()
+        YPS.savedVars.top = control:GetTop()
     elseif control == YPS.defenseControl then
         YPS.savedVars.defLeft = control:GetLeft()
         YPS.savedVars.defTop = control:GetTop()
     end
 end
 
-function YPS.UpdateLockState() 
-    YPS.control:SetMovable(not YPS.isLocked) 
+function YPS.UpdateLockState()
+    YPS.control:SetMovable(not YPS.isLocked)
     YPS.defenseControl:SetMovable(not YPS.isLocked)
-    YPS.resizeHandle:SetHidden(YPS.isLocked) 
+    YPS.resizeHandle:SetHidden(YPS.isLocked)
     YPS.defResizeHandle:SetHidden(YPS.isLocked)
-    YPS.savedVars.locked = YPS.isLocked 
+    YPS.savedVars.locked = YPS.isLocked
 end
 
 function YPS.OnResizeStart()
@@ -842,7 +948,7 @@ function YPS.OnResizeStop()
 end
 
 -- This fires when the player is actually standing in the world
-function YPS.OnPlayerActivated(eventCode, initialCall)
+function YPS.OnPlayerActivated()
     -- Unregister immediately so zone changes don't re-run initialization
     EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_PLAYER_ACTIVATED)
 
@@ -853,10 +959,10 @@ function YPS.OnPlayerActivated(eventCode, initialCall)
 end
 
 -- This fires when the game loads your files into memory
-function YPS.OnAddOnLoaded(eventCode, loadedAddonName)
+function YPS.OnAddOnLoaded(_, loadedAddonName)
     -- Security check: only proceed if the addon being loaded is THIS one
     if loadedAddonName ~= YPS_addonName then return end
-    
+
     -- Clean up the loader event
     EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_ADD_ON_LOADED)
 

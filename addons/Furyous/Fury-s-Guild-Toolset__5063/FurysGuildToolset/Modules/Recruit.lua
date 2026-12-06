@@ -964,7 +964,7 @@ function Recruit:AddPlayerMenu(playerName, rawName)
     for _, guildId in ipairs(U.GetGuildIds()) do
         if U.HasPermission(guildId, GUILD_PERMISSION_INVITE) and not U.IsMember(guildId, name) then
             local gid = guildId
-            AddMenuItem("Invite to " .. U.GuildName(gid), function() self:Invite(gid, name) end)
+            AddCustomMenuItem("Invite to " .. U.GuildName(gid), function() self:Invite(gid, name) end)
             added = true
         end
     end

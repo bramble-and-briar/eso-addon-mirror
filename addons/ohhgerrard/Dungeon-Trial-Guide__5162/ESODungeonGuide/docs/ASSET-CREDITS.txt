@@ -1,0 +1,2708 @@
+BUNDLED ASSET CREDITS
+
+Boss portraits: Xynode Gaming. Written permission confirmed by OhhGerrard.
+No private correspondence or original photographs are included.
+Branding crown: supplied by OhhGerrard. Blizz art/mask: project-generated UI artwork.
+Native ESO fonts and fallback icons are referenced from the client, not bundled.
+
+Lightning Storm Atronach | aetherian-archive
+ID: aa-lightning
+Encounter: aa-lightning
+Texture: ESODungeonGuide/Textures/aa-lightning.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/aetherian-archive/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/lightning-storm-atronach.jpg?ssl=1
+SHA256: ed8eb54445bf1e1995b0bea2ea0bcf63329c3c7b2d1de45fdf4cded41514362f
+
+The Mage | aetherian-archive
+ID: aa-mage
+Encounter: aa-mage
+Texture: ESODungeonGuide/Textures/aa-mage.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/aetherian-archive/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/the-mage.jpg?ssl=1
+SHA256: 3e9eb75519d051b3e633838ff1a7627c4c6d1039aef19cdca3dbc6b798a73d03
+
+Foundation Stone Atronach | aetherian-archive
+ID: aa-stone
+Encounter: aa-stone
+Texture: ESODungeonGuide/Textures/aa-stone.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/aetherian-archive/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/foundation-stone-atronach.jpg?ssl=1
+SHA256: d88d565387f275f232660b27a2687cde7dd30401c17dacc462826d797f74c0b3
+
+Varlariel | aetherian-archive
+ID: aa-varlariel
+Encounter: aa-varlariel
+Texture: ESODungeonGuide/Textures/aa-varlariel.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/aetherian-archive/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/varlariel.jpg?ssl=1
+SHA256: 4e56e64d158f7653dc42518cde64473c813a04625c603e861b618b2c3dcb4e06
+
+Ancient Lurcher | arx-corinium
+ID: arx-corinium-ancient-lurcher
+Encounter: arx-corinium-ancient-lurcher
+Texture: ESODungeonGuide/Textures/arx-corinium-ancient-lurcher.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/ancient-lurcher/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ancient-lurcher.jpg?w=1200&ssl=1
+SHA256: bf7f4aa689229c47ff590d4b572dbb663c49bfac3e5438e38715ff4538ab8573
+
+Ganakton the Tempest | arx-corinium
+ID: arx-corinium-ganakton-the-tempest
+Encounter: arx-corinium-ganakton-the-tempest
+Texture: ESODungeonGuide/Textures/arx-corinium-ganakton-the-tempest.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/ganakton-the-tempest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ganakton-the-tempest.jpg?w=1200&ssl=1
+SHA256: 887759895d5fc6cd64e9705fe13059f3e43b46d549e78dffd1776f40b080a3ac
+
+Matron Ixniaa | arx-corinium
+ID: arx-corinium-matron-ixniaa
+Encounter: arx-corinium-matron-ixniaa
+Texture: ESODungeonGuide/Textures/arx-corinium-matron-ixniaa.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/matron-ixniaa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/matron-ixniaa.jpg?w=1200&ssl=1
+SHA256: f063e868382ff13bc2026efbc6b60aa1c5a73c3cbf5b0d0fff4e41f0fa1065da
+
+Sellistrix the Lamia Queen | arx-corinium
+ID: arx-corinium-sellistrix-the-lamia-queen
+Encounter: arx-corinium-sellistrix-the-lamia-queen
+Texture: ESODungeonGuide/Textures/arx-corinium-sellistrix-the-lamia-queen.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/sellistrix-the-lamia-queen/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/sellistrix.jpg?w=1200&ssl=1
+SHA256: df0d1c287227128cbc84056409efef7745e1b02a30b6b2cc9ccfe0a9a41355c3
+
+Sliklenia the Songstress | arx-corinium
+ID: arx-corinium-sliklenia-the-songstress
+Encounter: arx-corinium-sliklenia-the-songstress
+Texture: ESODungeonGuide/Textures/arx-corinium-sliklenia-the-songstress.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/sliklenia-the-songstress/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/silklenia.jpg?w=1200&ssl=1
+SHA256: 70f8c6bb23b5a1fd9cdd6217d257e2141c8bb7fc57a165ed206ad32b9d687a2c
+
+Saint Felms the Bold | asylum-sanctorium
+ID: as-felms
+Encounter: as-felms
+Texture: ESODungeonGuide/Textures/as-felms.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/asylum-sanctorium/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/saint-felms-the-bold.jpg?ssl=1
+SHA256: 1560cb59e900ecb62d261b10b9812564eb1643f191b80815c62350141d3fcc44
+
+Saint Llothis the Pious | asylum-sanctorium
+ID: as-llothis
+Encounter: as-llothis
+Texture: ESODungeonGuide/Textures/as-llothis.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/asylum-sanctorium/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/saint-llothis-the-pious.jpg?ssl=1
+SHA256: ae86a89e38f03c14960658afaee56d64ae699924a0f29f277d3ec2e91e9ddab8
+
+Saint Olms the Just | asylum-sanctorium
+ID: as-olms
+Encounter: as-olms
+Texture: ESODungeonGuide/Textures/as-olms.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/asylum-sanctorium/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/saint-olms-the-just.jpg?ssl=1
+SHA256: 1d6b23ad2fa1d2c8b61e5b6eb4b5f61d20589cd7e5067f7e9a74d0d79ad23a2e
+
+Angata the Clannfear Handler | the-banished-cells-i
+ID: bc1-angata
+Encounter: bc1-angata
+Texture: ESODungeonGuide/Textures/bc1-angata.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-i/angata-the-clannfear-handler/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/02/angata.jpg?w=1200&ssl=1
+SHA256: 366f01a217b78b1e6f76d77f0d62c891446821428d648fc083b68dd46e41da04
+
+Skeletal Destroyer | the-banished-cells-i
+ID: bc1-destroyer
+Encounter: bc1-destroyer
+Texture: ESODungeonGuide/Textures/bc1-destroyer.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-i/skeletal-destroyer/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/02/skeletal-destroyer.jpg?w=1200&ssl=1
+SHA256: c63570b551e501c4601486d2dda60b09989f35496fa5daa51e1f1444282129be
+
+Cell Haunter | the-banished-cells-i
+ID: bc1-haunter
+Encounter: bc1-haunter
+Texture: ESODungeonGuide/Textures/bc1-haunter.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-i/cell-haunter/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/02/cell-haunter.jpg?w=1200&ssl=1
+SHA256: 4479c28b73c163da973afdbd33c992715918ff5776b9691265502b38bea7d402
+
+Shadowrend | the-banished-cells-i
+ID: bc1-shadowrend
+Encounter: bc1-shadowrend
+Texture: ESODungeonGuide/Textures/bc1-shadowrend.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-i/shadowrend/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/02/shadowrend.jpg?w=1200&ssl=1
+SHA256: 19cba5545ac8faf1f9d0285304761df8cfb05325ebc32f82baebe99c5d6a77ed
+
+Avatar of Vigor | black-drake-villa
+ID: black-drake-villa-avatar-of-vigor
+Encounter: black-drake-villa-avatar-of-vigor
+Texture: ESODungeonGuide/Textures/black-drake-villa-avatar-of-vigor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/avatar-of-vigor.jpg?ssl=1
+SHA256: 280c8033f95c076e46df901d36686af5fa5affedb799ce229e79fd002b9c1a28
+
+Avatar of Zeal | black-drake-villa
+ID: black-drake-villa-avatar-of-zeal
+Encounter: black-drake-villa-avatar-of-zeal
+Texture: ESODungeonGuide/Textures/black-drake-villa-avatar-of-zeal.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/avatar-of-zeal.jpg?ssl=1
+SHA256: 924c3f9de390ccaa6aab7ffdf76434627d1c08e868d43b942b45923c6cf29790
+
+Captain Geminus | black-drake-villa
+ID: black-drake-villa-captain-geminus
+Encounter: black-drake-villa-captain-geminus
+Texture: ESODungeonGuide/Textures/black-drake-villa-captain-geminus.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/captain-geminus.jpg?ssl=1
+SHA256: d39b2f48c16a6e876ca0694147ba800199dd6d95b348a24af756f7c6c3633942
+
+Kinras Ironeye | black-drake-villa
+ID: black-drake-villa-kinras-ironeye
+Encounter: black-drake-villa-kinras-ironeye
+Texture: ESODungeonGuide/Textures/black-drake-villa-kinras-ironeye.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/kinras-ironeye.jpg?ssl=1
+SHA256: 61021d4b2ab0f9d7f476446db1fce1e5387f832b67d380d2ff08dd6a31b58e84
+
+Pyroturge Encratis | black-drake-villa
+ID: black-drake-villa-pyroturge-encratis
+Encounter: black-drake-villa-pyroturge-encratis
+Texture: ESODungeonGuide/Textures/black-drake-villa-pyroturge-encratis.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/pyroturge-encratis.jpg?ssl=1
+SHA256: 8646d4a9052f0f423c7c9315a81ef8a89eb2387fed2b14e1b4c37b8511eb3282
+
+Sentinel Aksalaz | black-drake-villa
+ID: black-drake-villa-sentinel-aksalaz
+Encounter: black-drake-villa-sentinel-aksalaz
+Texture: ESODungeonGuide/Textures/black-drake-villa-sentinel-aksalaz.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/sentinel-aksaloz.jpg?ssl=1
+SHA256: 71d6c6efd5aafab603d80a79eb261f41dc8b15191f8b75125cd5abf2938fc52d
+
+Atarus | blackheart-haven
+ID: blackheart-haven-atarus
+Encounter: blackheart-haven-atarus
+Texture: ESODungeonGuide/Textures/blackheart-haven-atarus.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/atarus/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/atarus.jpg?w=1200&ssl=1
+SHA256: b0332dff4dba7e8509e374c313ed678e9dd51e420357ce6e8723124ea9ba41cd
+
+Captain Blackheart | blackheart-haven
+ID: blackheart-haven-captain-blackheart
+Encounter: blackheart-haven-captain-blackheart
+Texture: ESODungeonGuide/Textures/blackheart-haven-captain-blackheart.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/captain-blackheart/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/captain-blackheart.jpg?w=1200&ssl=1
+SHA256: 686d6bd095a737100d7a6e7b95256ed2e8d524375ebfc9899840f1ced0fed43d
+
+First Mate Wavecutter | blackheart-haven
+ID: blackheart-haven-first-mate-wavecutter
+Encounter: blackheart-haven-first-mate-wavecutter
+Texture: ESODungeonGuide/Textures/blackheart-haven-first-mate-wavecutter.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/first-mate-wavecutter/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/first-mate-wavecutter.jpg?w=1200&ssl=1
+SHA256: 52484e0a5ee3ec0a248900d6abc6dc5b86e712ecafab053c9ac1074a5b5f6a4d
+
+Hollow Heart | blackheart-haven
+ID: blackheart-haven-hollow-heart
+Encounter: blackheart-haven-hollow-heart
+Texture: ESODungeonGuide/Textures/blackheart-haven-hollow-heart.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/hollow-heart/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/hollow-heart.jpg?w=1200&ssl=1
+SHA256: c69686382d00e667a2b3e0c8f710a3ec1b25846992d70c2d1bd409e496fc7f31
+
+Iron-Heel | blackheart-haven
+ID: blackheart-haven-iron-heel
+Encounter: blackheart-haven-iron-heel
+Texture: ESODungeonGuide/Textures/blackheart-haven-iron-heel.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/iron-heel/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/iron-heel.jpg?w=1200&ssl=1
+SHA256: a951788018010f04f46eebb6b74686178651f5e4e2620756c17ebfe5787fa6da
+
+Roost Mother | blackheart-haven
+ID: blackheart-haven-roost-mother
+Encounter: blackheart-haven-roost-mother
+Texture: ESODungeonGuide/Textures/blackheart-haven-roost-mother.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/roost-mother/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/roost-mother.jpg?w=1200&ssl=1
+SHA256: f2be467821172b1ee3495bdc24cff8828af20d602e14c8cf776ad68cd5996651
+
+Captain Thoran | blessed-crucible
+ID: blessed-crucible-captain-thoran
+Encounter: blessed-crucible-captain-thoran
+Texture: ESODungeonGuide/Textures/blessed-crucible-captain-thoran.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/captain-thoran/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/captain-thoran.jpg?w=1200&ssl=1
+SHA256: d158fde04b5b2857b4b000fb8ba76589b411a4b3cd5b4eb09a6f3f57603c1286
+
+The Troll King | blessed-crucible
+ID: blessed-crucible-the-beast-master--troll-king
+Encounter: blessed-crucible-the-beast-master
+Texture: ESODungeonGuide/Textures/blessed-crucible-the-beast-master--troll-king.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/the-beast-master/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/troll-king.jpg?w=1200&ssl=1
+SHA256: 8d29ea2df57a1a39d7e2ff1b85a4394cf67f82408fa1e1980e4c23f71ace294e
+
+The Lava Queen | blessed-crucible
+ID: blessed-crucible-the-lava-queen
+Encounter: blessed-crucible-the-lava-queen
+Texture: ESODungeonGuide/Textures/blessed-crucible-the-lava-queen.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/the-lava-queen/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/lava-queen.jpg?w=1200&ssl=1
+SHA256: b3a6cce8192675c6deebaa7aec0a537699fcd09f0e365f3acf05ece9d077814c
+
+Caillaoife | bloodroot-forge
+ID: bloodroot-forge-caillaoife
+Encounter: bloodroot-forge-caillaoife
+Texture: ESODungeonGuide/Textures/bloodroot-forge-caillaoife.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/caillaoife.jpg?ssl=1
+SHA256: 9b699df6e37014e6a4571f8ea98727e7e58b503787cbd26d4dc187eddc733d7e
+
+Earthgore Amalgam | bloodroot-forge
+ID: bloodroot-forge-earthgore-amalgam
+Encounter: bloodroot-forge-earthgore-amalgam
+Texture: ESODungeonGuide/Textures/bloodroot-forge-earthgore-amalgam.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/earthgore-amalgam.jpg?ssl=1
+SHA256: fd507a4d669a9b95750c0c4b958dc742d5a438e140a664c146b218e1ceae5434
+
+Galchobhar | bloodroot-forge
+ID: bloodroot-forge-galchobhar
+Encounter: bloodroot-forge-galchobhar
+Texture: ESODungeonGuide/Textures/bloodroot-forge-galchobhar.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/galchobhar.jpg?ssl=1
+SHA256: d3f69a147907d5b58083908e1f6243d3fa66934f178a7847ee199e60b0e8a12b
+
+Gherig Bullblood | bloodroot-forge
+ID: bloodroot-forge-gherig-bullblood-gherig-bullblood
+Encounter: bloodroot-forge-gherig-bullblood
+Texture: ESODungeonGuide/Textures/bloodroot-forge-gherig-bullblood-gherig-bullblood.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/gherig-bullblood.jpg?ssl=1
+SHA256: ebed0ff1ab4b83784c293bfc5df43255276dbfb090bb55a9c75812fa334438fb
+
+Mathgamain | bloodroot-forge
+ID: bloodroot-forge-mathgamain
+Encounter: bloodroot-forge-mathgamain
+Texture: ESODungeonGuide/Textures/bloodroot-forge-mathgamain.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/mathgamain.jpg?ssl=1
+SHA256: 8673abe4bfa7cd3df7552a1fd98a4fe2d9f5b84f941989e11b258d71110e39b2
+
+Stoneheart | bloodroot-forge
+ID: bloodroot-forge-stoneheart
+Encounter: bloodroot-forge-stoneheart
+Texture: ESODungeonGuide/Textures/bloodroot-forge-stoneheart.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/stoneheart.jpg?ssl=1
+SHA256: 02a433a67fd80a04e4d59d4920e6a98565f65d2aff5fceda6b640709ddc073c3
+
+Blood Twilight | castle-thorn
+ID: castle-thorn-blood-twilight
+Encounter: castle-thorn-blood-twilight
+Texture: ESODungeonGuide/Textures/castle-thorn-blood-twilight.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/castle-thorn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/blood-twilight.jpg?ssl=1
+SHA256: d8d86875f935d9d28dd81addb2908b06c0758fe3942b8e5a549a2a119e6921b1
+
+Dread Tindulra | castle-thorn
+ID: castle-thorn-dread-tindulra
+Encounter: castle-thorn-dread-tindulra
+Texture: ESODungeonGuide/Textures/castle-thorn-dread-tindulra.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/castle-thorn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/dread-tindulra.jpg?ssl=1
+SHA256: 123c7fcf0a6a6b9385834335d5060972c5d96ed54d26791366c5edb491a19955
+
+Lady Thorn | castle-thorn
+ID: castle-thorn-lady-thorn
+Encounter: castle-thorn-lady-thorn
+Texture: ESODungeonGuide/Textures/castle-thorn-lady-thorn.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/castle-thorn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/lady-thorn.jpg?ssl=1
+SHA256: 26d8149193607ed7f97434e8eaf84f45a1ecf232e455e4a9570ffe59f80005de
+
+Dark Ember | city-of-ash-i
+ID: city-of-ash-i-dark-ember
+Encounter: city-of-ash-i-dark-ember
+Texture: ESODungeonGuide/Textures/city-of-ash-i-dark-ember.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/dark-ember/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/dark-ember.jpg?w=1200&ssl=1
+SHA256: a8086953b05afc879bb378b208b30061eeb01524175f18fa760625387b023e90
+
+Golor the Banekin Handler | city-of-ash-i
+ID: city-of-ash-i-golor-the-banekin-handler
+Encounter: city-of-ash-i-golor-the-banekin-handler
+Texture: ESODungeonGuide/Textures/city-of-ash-i-golor-the-banekin-handler.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/golor-the-banekin-handler/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/golor-the-banekin-handler.jpg?w=1200&ssl=1
+SHA256: 6aefa7908f044ee8ef06a59c9745228c252fa621f7cf98bae9ee4d970917ac9a
+
+Infernal Guardian | city-of-ash-i
+ID: city-of-ash-i-infernal-guardian
+Encounter: city-of-ash-i-infernal-guardian
+Texture: ESODungeonGuide/Textures/city-of-ash-i-infernal-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/infernal-guardian/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/infernal-guardian.jpg?w=1200&ssl=1
+SHA256: d3963adf5c3953a602c7a1df05784d1679ae1eac09baa57cee16fead1d64adb2
+
+Razor Master Erthas | city-of-ash-i
+ID: city-of-ash-i-razor-master-erthas
+Encounter: city-of-ash-i-razor-master-erthas
+Texture: ESODungeonGuide/Textures/city-of-ash-i-razor-master-erthas.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/razor-master-erthas/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/razor-master-erthas.jpg?w=1200&ssl=1
+SHA256: fae948e1aacec4a83e57612f56a407c47db98d8bbcd129fd45279426a0a078e8
+
+Rothariel Flameheart | city-of-ash-i
+ID: city-of-ash-i-rothariel-flameheart
+Encounter: city-of-ash-i-rothariel-flameheart
+Texture: ESODungeonGuide/Textures/city-of-ash-i-rothariel-flameheart.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/rothariel-flameheart/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/rothariel-flameheart.jpg?w=1200&ssl=1
+SHA256: fb87ce5985a8760fe276cb7fcaa754583b814858e00a13409e137a91d195a235
+
+Warden of the Shrine | city-of-ash-i
+ID: city-of-ash-i-warden-of-the-shrine
+Encounter: city-of-ash-i-warden-of-the-shrine
+Texture: ESODungeonGuide/Textures/city-of-ash-i-warden-of-the-shrine.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/warden-of-the-shrine/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/warden-of-the-shrine.jpg?w=1200&ssl=1
+SHA256: f87b5020106040d04c517e538bbbb512385edf4379e7b964d1cd07fdab16b353
+
+Ash Titan | city-of-ash-ii
+ID: city-of-ash-ii-ash-titan
+Encounter: city-of-ash-ii-ash-titan
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-ash-titan.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/ash-titan/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ash-titan.jpg?w=1200&ssl=1
+SHA256: 002280cbdf0e31b517f695e19c590cac9a5b5f846274355012678f706bf182cd
+
+Horvantud the Fire Maw | city-of-ash-ii
+ID: city-of-ash-ii-horvantud-the-fire-maw
+Encounter: city-of-ash-ii-horvantud-the-fire-maw
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-horvantud-the-fire-maw.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/horvantud-the-fire-maw/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/horvantud-the-fire-maw.jpg?w=1200&ssl=1
+SHA256: a459a1908195d06dc263714cc3a23a3e2ea48a226426752832f0f92cce84a258
+
+Urata the Legion | city-of-ash-ii
+ID: city-of-ash-ii-urata-the-legion
+Encounter: city-of-ash-ii-urata-the-legion
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-urata-the-legion.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/urata-the-legion/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/urata-the-legion.jpg?w=1200&ssl=1
+SHA256: 94149309e17fe46139b695f1d43a1f153c6fa4c86c8e59beedbcde4bf93f4b04
+
+Valkyn Skoria | city-of-ash-ii
+ID: city-of-ash-ii-valkyn-skoria
+Encounter: city-of-ash-ii-valkyn-skoria
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-valkyn-skoria.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/valkyn-skoria/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/valkyn-scoria.jpg?w=1200&ssl=1
+SHA256: 9b570f6db810f1d28fbb080f464f2d23ac5190f7a239aeb5b7028e36a51b5450
+
+Xivilai Boltaic | city-of-ash-ii
+ID: city-of-ash-ii-xivilai-boltaic-and-xivilai-fulminator
+Encounter: city-of-ash-ii-xivilai-boltaic-and-xivilai-fulminator
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-xivilai-boltaic-and-xivilai-fulminator.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/fulminator-and-boltaic/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/boltaic.jpg?w=1200&ssl=1
+SHA256: 532d3e58bc3dd7231bfe42da18b9e9abf345d8585bbd107f0d7fdae937badc8f
+
+Xivilai Fulminator | city-of-ash-ii
+ID: city-of-ash-ii-xivilai-fulminator
+Encounter: city-of-ash-ii-xivilai-fulminator
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-xivilai-fulminator.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/fulminator-and-boltaic/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/fulminator.jpg?w=1200&ssl=1
+SHA256: 084ec8a8a6097553ee092e9e906001a6afd299ffca59bd6d940b1c8465655d9a
+
+Akezel | city-of-ash-ii
+ID: city-of-ash-ii-xivilai-rukhan-akezel
+Encounter: city-of-ash-ii-xivilai-rukhan
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-xivilai-rukhan-akezel.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/rukhan/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/rukhan.jpg?w=1200&ssl=1
+SHA256: 8ac74f1861a97faa8b45ea8273a83ca77444188ce86a83675671fa4bdfb864ef
+
+Marruz | city-of-ash-ii
+ID: city-of-ash-ii-xivilai-rukhan-marruz
+Encounter: city-of-ash-ii-xivilai-rukhan
+Texture: ESODungeonGuide/Textures/city-of-ash-ii-xivilai-rukhan-marruz.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/rukhan/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/rukhan.jpg?w=1200&ssl=1
+SHA256: 494365e1428a840ca761705796d1701835f17fa711e14fad0b785c06d51cc53e
+
+Shade of Galenwe | cloudrest
+ID: cloudrest-shade-of-galenwe-shade-of-falarielle-1
+Encounter: cloudrest-shade-of-galenwe-shade-of-falarielle
+Texture: ESODungeonGuide/Textures/cloudrest-shade-of-galenwe-shade-of-falarielle-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/galenwe.jpg?ssl=1
+SHA256: 332a82fe7a0593b70970b61f3a44c2b1476a8e48368e3ed008f0fa634355a583
+
+Shade of Falarielle | cloudrest
+ID: cloudrest-shade-of-galenwe-shade-of-falarielle-2
+Encounter: cloudrest-shade-of-galenwe-shade-of-falarielle
+Texture: ESODungeonGuide/Textures/cloudrest-shade-of-galenwe-shade-of-falarielle-2.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/galenwe.jpg?ssl=1
+SHA256: 92ccd6f43ee1c2d397785af79fa7fd947513f108f6948ddf0464753bd6a0fe8c
+
+Shade of Relequen | cloudrest
+ID: cloudrest-shade-of-relequen-shade-of-belanaril-1
+Encounter: cloudrest-shade-of-relequen-shade-of-belanaril
+Texture: ESODungeonGuide/Textures/cloudrest-shade-of-relequen-shade-of-belanaril-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/relequen.jpg?ssl=1
+SHA256: 9573de925df6e0a1024a5afc5bad7017d9744343f73a776e4627d4df8678e4fd
+
+Shade of Belanaril | cloudrest
+ID: cloudrest-shade-of-relequen-shade-of-belanaril-2
+Encounter: cloudrest-shade-of-relequen-shade-of-belanaril
+Texture: ESODungeonGuide/Textures/cloudrest-shade-of-relequen-shade-of-belanaril-2.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/relequen.jpg?ssl=1
+SHA256: 0e0bf77c50e648c8cc31270f61352ac48f976cd40259ce6669d992ff25b5ea5e
+
+Shade of Siroria | cloudrest
+ID: cloudrest-shade-of-siroria-shade-of-silaeda-1
+Encounter: cloudrest-shade-of-siroria-shade-of-silaeda
+Texture: ESODungeonGuide/Textures/cloudrest-shade-of-siroria-shade-of-silaeda-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/sioria.jpg?ssl=1
+SHA256: d77625cde8e5ac19d560d6891d1643f720e368c4169a219aa8b634e7b6db5787
+
+Shade of Silaeda | cloudrest
+ID: cloudrest-shade-of-siroria-shade-of-silaeda-2
+Encounter: cloudrest-shade-of-siroria-shade-of-silaeda
+Texture: ESODungeonGuide/Textures/cloudrest-shade-of-siroria-shade-of-silaeda-2.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/sioria.jpg?ssl=1
+SHA256: f9b792bfbe31190b6080f15973af0e4d924feaf4725f52b95a0854c6f95ff7e9
+
+S'zarzo the Bulwark | coral-aerie
+ID: coral-aerie-s-zarzo-the-bulwark
+Encounter: coral-aerie-s-zarzo-the-bulwark
+Texture: ESODungeonGuide/Textures/coral-aerie-s-zarzo-the-bulwark.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/szarzo-the-bulwork.jpg?ssl=1
+SHA256: f88c6d524e4e932fbcbc0ab92552c2d28368df657c16098d993b4dee3771f820
+
+Sarydil | coral-aerie
+ID: coral-aerie-sarydil
+Encounter: coral-aerie-sarydil
+Texture: ESODungeonGuide/Textures/coral-aerie-sarydil.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/sarydil.jpg?ssl=1
+SHA256: 4f41863a58e9bb4672b123c5613a7d8df1573c1de1d7f9665f5c6f19504f2a89
+
+Shield Guardian | coral-aerie
+ID: coral-aerie-shield-guardian
+Encounter: coral-aerie-shield-guardian
+Texture: ESODungeonGuide/Textures/coral-aerie-shield-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/shield-guardian.jpg?ssl=1
+SHA256: b58a07a87330f4a0cc12326a03e6975f14afc5369f6acf671c14551c8d369485
+
+Staff Guardian | coral-aerie
+ID: coral-aerie-staff-guardian
+Encounter: coral-aerie-staff-guardian
+Texture: ESODungeonGuide/Textures/coral-aerie-staff-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/staff-guardian.jpg?ssl=1
+SHA256: b709e7f213d09a8289465d82bd79c012cba4b50f2979af40b0e5224fee8d6fac
+
+Sword Guardian | coral-aerie
+ID: coral-aerie-sword-guardian
+Encounter: coral-aerie-sword-guardian
+Texture: ESODungeonGuide/Textures/coral-aerie-sword-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/sword-guardian.jpg?ssl=1
+SHA256: 7fa4e7652b9df6f17d4ab7345078186eecfb5edad6b74f25cd67a814951ba65c
+
+Varallion | coral-aerie
+ID: coral-aerie-varallion-varallion
+Encounter: coral-aerie-varallion
+Texture: ESODungeonGuide/Textures/coral-aerie-varallion-varallion.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/varallion.jpg?ssl=1
+SHA256: f5851db8028887cc77bca9bc79b8f04942ca964bdcdd341e6753af6a599f9a1c
+
+Z'baza | coral-aerie
+ID: coral-aerie-z-baza
+Encounter: coral-aerie-z-baza
+Texture: ESODungeonGuide/Textures/coral-aerie-z-baza.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/zbaza.jpg?ssl=1
+SHA256: 381356f5b826a15229f9ee4133d90be0e4f5af9a29b693c75134f48b11715429
+
+Khephidaen the Spiderkith | cradle-of-shadows
+ID: cradle-of-shadows-khephidaen-the-spiderkith
+Encounter: cradle-of-shadows-khephidaen-the-spiderkith
+Texture: ESODungeonGuide/Textures/cradle-of-shadows-khephidaen-the-spiderkith.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/cradle-of-shadows/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/khephidaen.jpg?ssl=1
+SHA256: fe6a4b9c0a0e1db7a6f71063e6c0465d3b0158b93dca9034a587ba44bc4e8d53
+
+Sithera | cradle-of-shadows
+ID: cradle-of-shadows-sithera
+Encounter: cradle-of-shadows-sithera
+Texture: ESODungeonGuide/Textures/cradle-of-shadows-sithera.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/cradle-of-shadows/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/sithera.jpg?ssl=1
+SHA256: e35d18da834431c8bd148fa36388dbcffcc8ba7f392fd93bce482b373f2185f9
+
+Velidreth | cradle-of-shadows
+ID: cradle-of-shadows-velidreth
+Encounter: cradle-of-shadows-velidreth
+Texture: ESODungeonGuide/Textures/cradle-of-shadows-velidreth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/cradle-of-shadows/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/velidreth.jpg?ssl=1
+SHA256: acf01f2f42abaa326cbc7ff98aa6dfb66a6e7fc83392b20c29f3c0e9f7cfcd5e
+
+Votary of Velidreth | cradle-of-shadows
+ID: cradle-of-shadows-votary-of-velidreth
+Encounter: cradle-of-shadows-votary-of-velidreth
+Texture: ESODungeonGuide/Textures/cradle-of-shadows-votary-of-velidreth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/cradle-of-shadows/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/votary.jpg?ssl=1
+SHA256: da14b2cf520f890d8b284d3f12f848b5db279ccb3503d5658bc2aed9e1aaefe5
+
+Archmaster Siniel | crypt-of-hearts-i
+ID: crypt-of-hearts-i-archmaster-siniel
+Encounter: crypt-of-hearts-i-archmaster-siniel
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-archmaster-siniel.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/archmaster-siniel/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/archmaster-siniel.jpg?w=1200&ssl=1
+SHA256: ad35d8787b62c6d9ddcf09069d69c8e31e8129253e9bf4bfeb894c21de5b9d84
+
+Death's Leviathan | crypt-of-hearts-i
+ID: crypt-of-hearts-i-death-s-leviathan
+Encounter: crypt-of-hearts-i-death-s-leviathan
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-death-s-leviathan.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/deaths-leviathan/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/deaths-leviathan.jpg?w=1200&ssl=1
+SHA256: f2e46f97a9781baf26cb96594cb11fca0fea599fe30e53dd7520e30c7c438871
+
+Dogas the Berserker | crypt-of-hearts-i
+ID: crypt-of-hearts-i-dogas-the-berserker
+Encounter: crypt-of-hearts-i-dogas-the-berserker
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-dogas-the-berserker.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/dogas-the-berserker/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/dogas.jpg?w=1200&ssl=1
+SHA256: 7af39c1b04999bdfd46bd63eabee64d029d278cd879692c98aab7468ba7aff7b
+
+Ilambris-Athor | crypt-of-hearts-i
+ID: crypt-of-hearts-i-ilambris-twins--athor
+Encounter: crypt-of-hearts-i-ilambris-twins
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-ilambris-twins--athor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/ilambris-twins-zaven-athor/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ilambris-zaven-and-athor.jpg?w=1200&ssl=1
+SHA256: 53ce3ab302cad208ad47c60cb131728547b8d6682dd5c320946d2459d60c1cbc
+
+Ilambris-Zaven | crypt-of-hearts-i
+ID: crypt-of-hearts-i-ilambris-twins--zaven
+Encounter: crypt-of-hearts-i-ilambris-twins
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-ilambris-twins--zaven.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/ilambris-twins-zaven-athor/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ilambris-zaven-and-athor.jpg?w=1200&ssl=1
+SHA256: 2620087ae662fde43255388c72eca5a3111c25ae9186229b2a091e2d81d31b5e
+
+The Mage Master | crypt-of-hearts-i
+ID: crypt-of-hearts-i-the-mage-master
+Encounter: crypt-of-hearts-i-the-mage-master
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-the-mage-master.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/mage-master/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/mage-master.jpg?w=1200&ssl=1
+SHA256: 0bf7341a7b816bb0a630b1bac1ae7c654ebbdc60d50b8a236c2d2d9d30adf643
+
+Uulkar Bonehand | crypt-of-hearts-i
+ID: crypt-of-hearts-i-uulkar-bonehand
+Encounter: crypt-of-hearts-i-uulkar-bonehand
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-i-uulkar-bonehand.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/uulkar-bonehand/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/uulkar-bonehand.jpg?w=1200&ssl=1
+SHA256: 0904fdfdc8d9456c2d6d896cc1f6f8368f6565311b6ee3afb0029f27634ea315
+
+Chamber Guardian | crypt-of-hearts-ii
+ID: crypt-of-hearts-ii-chamber-guardian
+Encounter: crypt-of-hearts-ii-chamber-guardian
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-ii-chamber-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/chamber-guardian/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/chamber-guardian.jpg?w=1200&ssl=1
+SHA256: 5a2a3e207f65614d4dee1084ab8168be68d38d7ef745ba31139da6b48aeb6cf3
+
+Ibelgast | crypt-of-hearts-ii
+ID: crypt-of-hearts-ii-ibelgast
+Encounter: crypt-of-hearts-ii-ibelgast
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-ii-ibelgast.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/ibelgast/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ibelgast.jpg?w=1200&ssl=1
+SHA256: cd488b48dd6f518829dcf28f640cc583de3eac26e16acdc4607fdcc91d393d8c
+
+Ilambris Amalgam | crypt-of-hearts-ii
+ID: crypt-of-hearts-ii-ilambris-amalgam--amalgam
+Encounter: crypt-of-hearts-ii-ilambris-amalgam
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-ii-ilambris-amalgam--amalgam.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/ilambris-amalgam/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ilambris-amalgam.jpg?w=1200&ssl=1
+SHA256: f41fdc5bf2f37e8406a291661c1cd8ab73792f9e8dddbb0e7f92d3f7c655aad5
+
+Mezeluth | crypt-of-hearts-ii
+ID: crypt-of-hearts-ii-mezeluth
+Encounter: crypt-of-hearts-ii-mezeluth
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-ii-mezeluth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/mezeluth/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/mezeluth.jpg?w=1200&ssl=1
+SHA256: 77b0616a1e90ce40f2042bfe8a9fa418bc69953a84e72e11ea4a85a625b11a6e
+
+Nerien'eth | crypt-of-hearts-ii
+ID: crypt-of-hearts-ii-nerien-eth
+Encounter: crypt-of-hearts-ii-nerien-eth
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-ii-nerien-eth.dds
+Credit: Xynode Gaming LTD; image watermark 2022
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/nerieneth/
+Image: https://xynodegaming.com/wp-content/uploads/2023/03/nerieneth.jpg
+SHA256: e9302bed36e2573f0f207bb20bc91af374da2d58aced7e88037fff9c7a18841f
+
+Ruzozuzalpamaz | crypt-of-hearts-ii
+ID: crypt-of-hearts-ii-ruzozuzalpamaz
+Encounter: crypt-of-hearts-ii-ruzozuzalpamaz
+Texture: ESODungeonGuide/Textures/crypt-of-hearts-ii-ruzozuzalpamaz.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/ruzozuzalpamaz/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ruzozuzalpamaz.jpg?w=1200&ssl=1
+SHA256: ec93af1c8bfbb46c3202423326e4b7134c962678397938711590c1ca8ccbe305
+
+Cavern Patriarch | darkshade-caverns-i
+ID: darkshade-caverns-i-cavern-patriarch
+Encounter: darkshade-caverns-i-cavern-patriarch
+Texture: ESODungeonGuide/Textures/darkshade-caverns-i-cavern-patriarch.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/cavern-patriarch/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/cavern-patriarch.jpg?w=1200&ssl=1
+SHA256: 5f3ad852ef2a3fc3c99ebeffe009ed7f994b9cd8f6125860f0fb30fe440b2d8f
+
+Cutting Sphere | darkshade-caverns-i
+ID: darkshade-caverns-i-cutting-sphere
+Encounter: darkshade-caverns-i-cutting-sphere
+Texture: ESODungeonGuide/Textures/darkshade-caverns-i-cutting-sphere.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/cutting-sphere/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/cutting-sphere.jpg?w=1200&ssl=1
+SHA256: b6567e89240ff79ac1aaf39342a72cfbe641fef9f1fcfc42bfe50a040918750c
+
+Foreman Llothan | darkshade-caverns-i
+ID: darkshade-caverns-i-foreman-llothan
+Encounter: darkshade-caverns-i-foreman-llothan
+Texture: ESODungeonGuide/Textures/darkshade-caverns-i-foreman-llothan.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/foreman-llothan/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/foreman-llothan.jpg?w=1200&ssl=1
+SHA256: 7407d6f622b5433ededfc439226225f5c7a43221fb5fe9ac69ecac589d38b50d
+
+Head Shepherd Neloren | darkshade-caverns-i
+ID: darkshade-caverns-i-head-shepherd-neloren
+Encounter: darkshade-caverns-i-head-shepherd-neloren
+Texture: ESODungeonGuide/Textures/darkshade-caverns-i-head-shepherd-neloren.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/head-shepherd-neloren/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/head-shepherd-neloren.jpg?w=1200&ssl=1
+SHA256: 626540d3fdc521e1d12c8b2d7eafffedd6f0fe2506777abe86adb6ef3e167d65
+
+Sentinel of Rkugamz | darkshade-caverns-i
+ID: darkshade-caverns-i-sentinel-of-rkugamz
+Encounter: darkshade-caverns-i-sentinel-of-rkugamz
+Texture: ESODungeonGuide/Textures/darkshade-caverns-i-sentinel-of-rkugamz.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/sentinel-of-rkugamz/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/sentinel-of-rkugamz.jpg?w=1200&ssl=1
+SHA256: 75865387744cb823d9c07b516b8fec0b65a59c6071407f6f8b41d12cb6a4dd5f
+
+The Hive Lord | darkshade-caverns-i
+ID: darkshade-caverns-i-the-hive-lord
+Encounter: darkshade-caverns-i-the-hive-lord
+Texture: ESODungeonGuide/Textures/darkshade-caverns-i-the-hive-lord.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/the-hive-lord/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/hive-lord.jpg?w=1200&ssl=1
+SHA256: b0d7f2ce54a28a5d73100fc43a8539906b56c6c7921c980a54efe743eb0c4284
+
+Engine Garrison | darkshade-caverns-ii
+ID: darkshade-caverns-ii-engine-garrison
+Encounter: darkshade-caverns-ii-engine-garrison
+Texture: ESODungeonGuide/Textures/darkshade-caverns-ii-engine-garrison.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/engine-garrison/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/engine-garrison.jpg?w=1200&ssl=1
+SHA256: 66944fae46a5a8d1233657bbf1eaa3f7759d9b00f20a3c8a9ddbee1849d05445
+
+Engine Guardian | darkshade-caverns-ii
+ID: darkshade-caverns-ii-engine-guardian
+Encounter: darkshade-caverns-ii-engine-guardian
+Texture: ESODungeonGuide/Textures/darkshade-caverns-ii-engine-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/engine-guardian/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/engine-guardian.jpg?w=1200&ssl=1
+SHA256: 5012879d6adfc12bc6a557e846ef44a0bb6885da505b3c63b22e903b836c6463
+
+Grobull the Transmuted | darkshade-caverns-ii
+ID: darkshade-caverns-ii-grobull-the-transmuted
+Encounter: darkshade-caverns-ii-grobull-the-transmuted
+Texture: ESODungeonGuide/Textures/darkshade-caverns-ii-grobull-the-transmuted.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/grobull-the-transmuted/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/grobull-the-transmuted.jpg?w=1200&ssl=1
+SHA256: 33b48b4b2c88fc0b3be7a4507284e400fe9fc2514553b9ac436016193a4a02ec
+
+The Fallen Foreman | darkshade-caverns-ii
+ID: darkshade-caverns-ii-the-fallen-foreman
+Encounter: darkshade-caverns-ii-the-fallen-foreman
+Texture: ESODungeonGuide/Textures/darkshade-caverns-ii-the-fallen-foreman.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/fallen-foreman/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/fallen-foreman.jpg?w=1200&ssl=1
+SHA256: 806609a07edc0b0a9b732133b1d9a3cfef42938250b8daeb9777a1eef1c884af
+
+Transmuted Alit | darkshade-caverns-ii
+ID: darkshade-caverns-ii-transmuted-alit
+Encounter: darkshade-caverns-ii-transmuted-alit
+Texture: ESODungeonGuide/Textures/darkshade-caverns-ii-transmuted-alit.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/transmuted-alit/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/transmuted-alits.jpg?w=1200&ssl=1
+SHA256: c3d98e4e0bcbad5d6e657b0bff086aa6dff4833540b1bcc709072af2f56dfa81
+
+Transmuted Hive Lord | darkshade-caverns-ii
+ID: darkshade-caverns-ii-transmuted-hive-lord
+Encounter: darkshade-caverns-ii-transmuted-hive-lord
+Texture: ESODungeonGuide/Textures/darkshade-caverns-ii-transmuted-hive-lord.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/transmuted-hive-lord/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/transmuted-hive-lord.jpg?w=1200&ssl=1
+SHA256: 8b7c4f8a113ddffac794c04f9e2225108f1bf270fce15d2ec112a37149ced720
+
+King Narilmor | depths-of-malatar
+ID: depths-of-malatar-king-narilmor
+Encounter: depths-of-malatar-king-narilmor
+Texture: ESODungeonGuide/Textures/depths-of-malatar-king-narilmor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/king-narilmor.jpg?ssl=1
+SHA256: f363dbf3e6be88ec4f3134c26325d20f1caba75d4058543fd6155496719e232a
+
+Symphony of Blades | depths-of-malatar
+ID: depths-of-malatar-symphony-of-blades
+Encounter: depths-of-malatar-symphony-of-blades
+Texture: ESODungeonGuide/Textures/depths-of-malatar-symphony-of-blades.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/symphony-of-blades.jpg?ssl=1
+SHA256: 70ed0ff2dbd71b0ca5e08be04a17c62051f5850f79f6ec63bfb23928d694302c
+
+The Dark Orb | depths-of-malatar
+ID: depths-of-malatar-the-dark-orb
+Encounter: depths-of-malatar-the-dark-orb
+Texture: ESODungeonGuide/Textures/depths-of-malatar-the-dark-orb.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/dark-orb.jpg?ssl=1
+SHA256: cada55ffa4b9fda2c61e8d545adaa94d8c116d8bb964d9ff7191ede6a269f862
+
+The Scavenging Maw | depths-of-malatar
+ID: depths-of-malatar-the-scavenging-maw
+Encounter: depths-of-malatar-the-scavenging-maw
+Texture: ESODungeonGuide/Textures/depths-of-malatar-the-scavenging-maw.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/scavenging-maw.jpg?ssl=1
+SHA256: e967e1b62f8dc97c428b134635fce7731a386a65b0aa9358fe7460e665ae3a1f
+
+The Weeping Woman | depths-of-malatar
+ID: depths-of-malatar-the-weeping-woman
+Encounter: depths-of-malatar-the-weeping-woman
+Texture: ESODungeonGuide/Textures/depths-of-malatar-the-weeping-woman.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/weeping-woman.jpg?ssl=1
+SHA256: 39c50e859d377bf733a80b97ab5b030247cc915bca68a05213dad9a029df32c8
+
+Drodda of Icereach | direfrost-keep
+ID: direfrost-keep-drodda-of-icereach
+Encounter: direfrost-keep-drodda-of-icereach
+Texture: ESODungeonGuide/Textures/direfrost-keep-drodda-of-icereach.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/drodda-of-icereach/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/drodda-of-icereach.jpg?w=1200&ssl=1
+SHA256: d660350f4bdd671dfbd5be09f3dabb911cc1b46095b43ea20aa85f3fa168f045
+
+Drodda's Apprentice | direfrost-keep
+ID: direfrost-keep-drodda-s-apprentice
+Encounter: direfrost-keep-drodda-s-apprentice
+Texture: ESODungeonGuide/Textures/direfrost-keep-drodda-s-apprentice.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/droddas-apprentice/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/droddas-apprentice.jpg?w=1200&ssl=1
+SHA256: 7e8c62b7542b6792c7972dee9dbe9e2f2924efe5a3f463d121583f534db1163d
+
+Drodda's Dreadlord | direfrost-keep
+ID: direfrost-keep-drodda-s-dreadlord
+Encounter: direfrost-keep-drodda-s-dreadlord
+Texture: ESODungeonGuide/Textures/direfrost-keep-drodda-s-dreadlord.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/droddas-dreadlord/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/droddas-dreadlord.jpg?w=1200&ssl=1
+SHA256: 05b92647dbde408a0f5c94783f9e52a8e11c085026cb416f4785ce9c1f4fd7d9
+
+Guardian of the Flame | direfrost-keep
+ID: direfrost-keep-guardian-of-the-flame
+Encounter: direfrost-keep-guardian-of-the-flame
+Texture: ESODungeonGuide/Textures/direfrost-keep-guardian-of-the-flame.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/guardian-of-the-flame/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/guardian-of-the-flame.jpg?w=1200&ssl=1
+SHA256: d28e5472124bfee7b320c230935b035418753298937bbf3b58afc999b281ec1a
+
+Iceheart | direfrost-keep
+ID: direfrost-keep-iceheart
+Encounter: direfrost-keep-iceheart
+Texture: ESODungeonGuide/Textures/direfrost-keep-iceheart.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/iceheart/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/iceheart.jpg?w=1200&ssl=1
+SHA256: 0f6aa6d1ef45afee9663f1863b499e4d114f12641151668fee6523513351fec5
+
+Teethnasher the Frostbound | direfrost-keep
+ID: direfrost-keep-teethnasher-the-frostbound
+Encounter: direfrost-keep-teethnasher-the-frostbound
+Texture: ESODungeonGuide/Textures/direfrost-keep-teethnasher-the-frostbound.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/teethnasher-the-frostbound/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/teethnasher-the-frostbound.jpg?w=1200&ssl=1
+SHA256: 8c7cae62d6918d6436b74026dddb98938f967eebb0854f230533068ec426ab88
+
+Archdruid Devyric | earthen-root-enclave
+ID: earthen-root-enclave-archdruid-devyric
+Encounter: earthen-root-enclave-archdruid-devyric
+Texture: ESODungeonGuide/Textures/earthen-root-enclave-archdruid-devyric.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/archdruid-devyric.jpg?ssl=1
+SHA256: a9896186028cb467e10244b6b44fed91cfe1f5ec9b76e43ea95085aa102c5f6e
+
+Corruption of Root | earthen-root-enclave
+ID: earthen-root-enclave-corruption-of-root
+Encounter: earthen-root-enclave-corruption-of-root
+Texture: ESODungeonGuide/Textures/earthen-root-enclave-corruption-of-root.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/corruption-of-root.jpg?ssl=1
+SHA256: c5bc8f15f6142fd78f7f38b792837aea00d160cba77acebbbf2c71c259800ad6
+
+Corruption of Stone | earthen-root-enclave
+ID: earthen-root-enclave-corruption-of-stone
+Encounter: earthen-root-enclave-corruption-of-stone
+Texture: ESODungeonGuide/Textures/earthen-root-enclave-corruption-of-stone.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/corruption-of-stone.jpg?ssl=1
+SHA256: ba3f449656bcdddeb1c55b004982369fd269779981ceedae6b991cd28e2cb79d
+
+Jodoro | earthen-root-enclave
+ID: earthen-root-enclave-jodoro
+Encounter: earthen-root-enclave-jodoro
+Texture: ESODungeonGuide/Textures/earthen-root-enclave-jodoro.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/jodora.jpg?ssl=1
+SHA256: afca57d05dbd2fa5ddeca3c0177a733afaca417f8373117a4e4d35703b6a53b0
+
+Lutea | earthen-root-enclave
+ID: earthen-root-enclave-lutea
+Encounter: earthen-root-enclave-lutea
+Texture: ESODungeonGuide/Textures/earthen-root-enclave-lutea.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/lutea.jpg?ssl=1
+SHA256: 416f29f096a4305ed971a9de56cdbfefc97d3079c010d7f07d12040ded48be84
+
+Scalded Roots | earthen-root-enclave
+ID: earthen-root-enclave-scaled-roots
+Encounter: earthen-root-enclave-scaled-roots
+Texture: ESODungeonGuide/Textures/earthen-root-enclave-scaled-roots.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/scaled-roots.jpg?ssl=1
+SHA256: 45297bd67881cc06842c5d272a79d18c143420cf3d4788f02c8936bc7a363f59
+
+Akash gra-Mal | elden-hollow-i
+ID: elden-hollow-i-akash-gra-mal
+Encounter: elden-hollow-i-akash-gra-mal
+Texture: ESODungeonGuide/Textures/elden-hollow-i-akash-gra-mal.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/akash-gra-mal/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/akash-gra-mal.jpg?w=1200&ssl=1
+SHA256: 9f5ffd9461ba20045771dd98c9bf73e4d922f9b680de364e78b14009b7003c58
+
+Ancient Spriggan | elden-hollow-i
+ID: elden-hollow-i-ancient-spriggan
+Encounter: elden-hollow-i-ancient-spriggan
+Texture: ESODungeonGuide/Textures/elden-hollow-i-ancient-spriggan.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/ancient-spriggan/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ancient-spriggan-1.jpg?w=1200&ssl=1
+SHA256: 809d5ee71e4271b629ad9ecb74223917a19cd2a592884a6ba5d7c5dfbabfea6d
+
+Canonreeve Oraneth | elden-hollow-i
+ID: elden-hollow-i-canonreeve-oraneth
+Encounter: elden-hollow-i-canonreeve-oraneth
+Texture: ESODungeonGuide/Textures/elden-hollow-i-canonreeve-oraneth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/canonreeve-oraneth/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/canonreeve-oraneth.jpg?w=1200&ssl=1
+SHA256: 3eae5497fc58230983dfd4c03a68a07f186965b687f3552e063ad8d97212ab9b
+
+Chokethorn | elden-hollow-i
+ID: elden-hollow-i-chokethorn
+Encounter: elden-hollow-i-chokethorn
+Texture: ESODungeonGuide/Textures/elden-hollow-i-chokethorn.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/chokethorn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/chokethorn.jpg?w=1200&ssl=1
+SHA256: 2b31441319dca2f50da3f2c7e48fd69501a4380f4ea9998e77e8b73af1ca5621
+
+Leafseether | elden-hollow-i
+ID: elden-hollow-i-leafseether
+Encounter: elden-hollow-i-leafseether
+Texture: ESODungeonGuide/Textures/elden-hollow-i-leafseether.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/leafseether/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/leafseether.jpg?w=1200&ssl=1
+SHA256: 1749ebac09fa6560f2779ea93fa3466dcdcd21b64b51031629506de0da1b6e4b
+
+Nenesh gro-Mal | elden-hollow-i
+ID: elden-hollow-i-nenesh-gro-mal
+Encounter: elden-hollow-i-nenesh-gro-mal
+Texture: ESODungeonGuide/Textures/elden-hollow-i-nenesh-gro-mal.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/nenesh-gro-mal/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/nenesh-gro-mal.jpg?w=1200&ssl=1
+SHA256: 43406d34d48a9311e35a6171de4865beaa713e765a3596312bd21473b5db29c4
+
+Azara the Frightener | elden-hollow-ii
+ID: elden-hollow-ii-azara-the-frightener
+Encounter: elden-hollow-ii-azara-the-frightener
+Texture: ESODungeonGuide/Textures/elden-hollow-ii-azara-the-frightener.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/azara-the-frightener/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/azara-the-frightener.jpg?w=1200&ssl=1
+SHA256: 352864f72a5566ccd7bdd73e15564837084cd8e2e342ad942821a7bd27424af0
+
+Bogdan the Nightflame | elden-hollow-ii
+ID: elden-hollow-ii-bogdan-the-nightflame
+Encounter: elden-hollow-ii-bogdan-the-nightflame
+Texture: ESODungeonGuide/Textures/elden-hollow-ii-bogdan-the-nightflame.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/bogdan-the-nightflame/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/bogdan.jpg?w=1200&ssl=1
+SHA256: a6b094f83cd914c35f0a67502b80f79c7b2098642e102ea1ab1dd9bd62ddf272
+
+Dark Root | elden-hollow-ii
+ID: elden-hollow-ii-dark-root
+Encounter: elden-hollow-ii-dark-root
+Texture: ESODungeonGuide/Textures/elden-hollow-ii-dark-root.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/dark-root/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/dark-root.jpg?w=1200&ssl=1
+SHA256: fa460d1c9fcbf99ddb8264ea80602a74f99aedc1ead18facbf58962127449500
+
+Dubroze the Infestor | elden-hollow-ii
+ID: elden-hollow-ii-dubroze-the-infestor
+Encounter: elden-hollow-ii-dubroze-the-infestor
+Texture: ESODungeonGuide/Textures/elden-hollow-ii-dubroze-the-infestor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/dubroze-the-infestor/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/dubroze-the-infestor.jpg?w=1200&ssl=1
+SHA256: 78259323dca79a0f1112adfd17d9408ce66bd89f788dd6700b1f1ed0a964a03a
+
+Murklight | elden-hollow-ii
+ID: elden-hollow-ii-murklight
+Encounter: elden-hollow-ii-murklight
+Texture: ESODungeonGuide/Textures/elden-hollow-ii-murklight.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/murklight/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/murklight.jpg?w=1200&ssl=1
+SHA256: c6778a6bc9bb62fac0bcbedcf4debc4a1ced6710027c5689f55d5e747d1451f2
+
+The Shadow Guard | elden-hollow-ii
+ID: elden-hollow-ii-the-shadow-guard
+Encounter: elden-hollow-ii-the-shadow-guard
+Texture: ESODungeonGuide/Textures/elden-hollow-ii-the-shadow-guard.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/the-shadow-guard/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/shadow-guard.jpg?w=1200&ssl=1
+SHA256: 05647e558d42d0613cdd4847842739fe8dc1ac06d42dd522ef9fa747778b06b0
+
+Cernunnon | falkreath-hold
+ID: falkreath-hold-cernunnon-cernunnon
+Encounter: falkreath-hold-cernunnon
+Texture: ESODungeonGuide/Textures/falkreath-hold-cernunnon-cernunnon.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/cernunnon.jpg?ssl=1
+SHA256: b05c70892a0ff09421b88a4d8a13257cebad4896370883a3d495a9f879cce441
+
+Mochveda | falkreath-hold
+ID: falkreath-hold-cernunnon-mochveda
+Encounter: falkreath-hold-cernunnon
+Texture: ESODungeonGuide/Textures/falkreath-hold-cernunnon-mochveda.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/machveda.jpg?ssl=1
+SHA256: 37070cdde88a44990521c4252318effa79d14071ba237164a5717caf7e8c86ae
+
+Domihaus the Bloody-Horned | falkreath-hold
+ID: falkreath-hold-domihaus-the-bloody-horned
+Encounter: falkreath-hold-domihaus-the-bloody-horned
+Texture: ESODungeonGuide/Textures/falkreath-hold-domihaus-the-bloody-horned.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/domihaus.jpg?ssl=1
+SHA256: 95bd20b064e9aaf24eb4ff9183d0496249bd77d52ba85f6919fb1f8f94ec898e
+
+Morrigh Bullblood | falkreath-hold
+ID: falkreath-hold-morrigh-bullblood
+Encounter: falkreath-hold-morrigh-bullblood
+Texture: ESODungeonGuide/Textures/falkreath-hold-morrigh-bullblood.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/morrigh-bullblood.jpg?ssl=1
+SHA256: ffcc1f483181cabe9a8869d489baf69fa55f87b119f4a0d5c260a680556304b3
+
+Siege Mammoth | falkreath-hold
+ID: falkreath-hold-siege-mammoth
+Encounter: falkreath-hold-siege-mammoth
+Texture: ESODungeonGuide/Textures/falkreath-hold-siege-mammoth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/seige-mammoth.jpg?ssl=1
+SHA256: cd29db28cb8e29c4fdcddbc46a87425293b4f8f54c5b777eed738e6d4c485ff3
+
+Thurvokun | fang-lair
+ID: fang-lair-thurvokun-orryn-the-black-thurvokun
+Encounter: fang-lair-thurvokun-orryn-the-black
+Texture: ESODungeonGuide/Textures/fang-lair-thurvokun-orryn-the-black-thurvokun.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/fang-lair/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/thurvokun.jpg?ssl=1
+SHA256: 567dd8ef55039f9e8adfd524e1529534635629c2006d0b6695ca612aa2dfd55a
+
+Ulfnor | fang-lair
+ID: fang-lair-ulfnor-sabina-cedus-ulfnor
+Encounter: fang-lair-ulfnor-sabina-cedus
+Texture: ESODungeonGuide/Textures/fang-lair-ulfnor-sabina-cedus-ulfnor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/fang-lair/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/ulfnor-2.jpg?ssl=1
+SHA256: b6c7fd9d735f6a3a975888b63c813d5cb0ee6de2ce434a03fd56f4d42aea96b5
+
+Broodbirther | fungal-grotto-i
+ID: fg1-broodbirther
+Encounter: fg1-broodbirther
+Texture: ESODungeonGuide/Textures/fg1-broodbirther.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-I/broodbirther/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/brookbirther.jpg?w=1200
+SHA256: 49a688a0782d5df335a072d51855aca1b451fb2f4bdbfee6db1fa15c6dd1e4cd
+
+Clatterclaw | fungal-grotto-i
+ID: fg1-clatterclaw
+Encounter: fg1-clatterclaw
+Texture: ESODungeonGuide/Textures/fg1-clatterclaw.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-I/clatterclaw/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/clatterclaw.jpg?w=1200&ssl=1
+SHA256: 973355c591ec91a693780ae0a1b4e52b5e91c19f040b8c604c129995277af31a
+
+War Chief Ozozai | fungal-grotto-i
+ID: fg1-ozozai
+Encounter: fg1-ozozai
+Texture: ESODungeonGuide/Textures/fg1-ozozai.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-I/war-chief-ozozai/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/war-chief-ozozai.jpg?w=1200&ssl=1
+SHA256: 1d8c8a757ef4f52e4eabfa530ebb7e14d279b6247151ecee375b6c501e40cda9
+
+Tazkad the Packmaster | fungal-grotto-i
+ID: fg1-tazkad
+Encounter: fg1-tazkad
+Texture: ESODungeonGuide/Textures/fg1-tazkad.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-I/tazkad-the-packmaster/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/tazkad-the-packmaster.jpg?w=1200&ssl=1
+SHA256: 682c8e95a8cfef2aebd8ac4b0ff8e41183c5ea1b4c982681f8003805171d7c1a
+
+Ciirenas the Shepherd | fungal-grotto-ii
+ID: fg2-ciirenas
+Encounter: fg2-ciirenas
+Texture: ESODungeonGuide/Textures/fg2-ciirenas.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/ciirenas-the-shepherd/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ciirenas-the-shepherd.jpg?w=1200&ssl=1
+SHA256: 0b1fc921f2a2a2cbdb36cef1f2fe36a68337ea863e65361c629d7d1cd07a3ed3
+
+Mephala's Fang | fungal-grotto-ii
+ID: fg2-fang
+Encounter: fg2-fang
+Texture: ESODungeonGuide/Textures/fg2-fang.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/mephalas-fang/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/merhaplas-fang.jpg?w=1200&ssl=1
+SHA256: c67d95e847bcfb9b6394930460d76b0717c08644f9538c0af923ec61629e32d4
+
+Gamyne Bandu | fungal-grotto-ii
+ID: fg2-gamyne
+Encounter: fg2-gamyne
+Texture: ESODungeonGuide/Textures/fg2-gamyne.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/gamyne-bandu/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/gaymne-bandu.jpg?w=1200&ssl=1
+SHA256: 446ec9e3cfbd7c41b16f0998f1be51f5eb87cf346fdfb16d99e39cf69938f539
+
+Reggr Dark-Dawn | fungal-grotto-ii
+ID: fg2-reggr
+Encounter: fg2-reggr
+Texture: ESODungeonGuide/Textures/fg2-reggr.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/reggr-dark-dawn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/reggr-dark-dawn-2.jpg?w=1200&ssl=1
+SHA256: b5febb8e0db652209dffd923ade5bb6be12b772587012c6779b28c7e9591c7c2
+
+Spawn of Mephala | fungal-grotto-ii
+ID: fg2-spawn
+Encounter: fg2-spawn
+Texture: ESODungeonGuide/Textures/fg2-spawn.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/spawn-of-mephala/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/spawn-of-mephala-2.jpg?w=1200&ssl=1
+SHA256: 9a75618eae09a8a6fcd8f91fc9d0bff7fa542e20de49c6173d3284f23e8b8272
+
+Vila Theran | fungal-grotto-ii
+ID: fg2-vila
+Encounter: fg2-vila
+Texture: ESODungeonGuide/Textures/fg2-vila.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/vila-theran/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/vila-theran-3.jpg?w=1200&ssl=1
+SHA256: 4464a3c76d81443735d25ade400bbc6d30ee962655d79233cc1c80b6aa0ed872
+
+Icestalker | frostvault
+ID: frostvault-icestalker
+Encounter: frostvault-icestalker
+Texture: ESODungeonGuide/Textures/frostvault-icestalker.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/icestalker.jpg?ssl=1
+SHA256: 5d411da084e5c1ffb8f212cef1ad2f2326e53b9dd1ca9d7fa265a2bfe0ec19e4
+
+Avalanche | frostvault
+ID: frostvault-rizzuk-bonechill-avalanche
+Encounter: frostvault-rizzuk-bonechill
+Texture: ESODungeonGuide/Textures/frostvault-rizzuk-bonechill-avalanche.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/rizzuk-bonechill.jpg?ssl=1
+SHA256: 942a4b41f352aa157fd96a047d8f0ace2dde03ab889f0f31f428031f5aec14a3
+
+Rizzuk Bonechill | frostvault
+ID: frostvault-rizzuk-bonechill-rizzuk
+Encounter: frostvault-rizzuk-bonechill
+Texture: ESODungeonGuide/Textures/frostvault-rizzuk-bonechill-rizzuk.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/rizzuk-bonechill.jpg?ssl=1
+SHA256: 344b1a33a01f4d4f34c480e614465a75edb04df56b7c1d2d9cbca4f619c7318a
+
+The Stonekeeper | frostvault
+ID: frostvault-the-stonekeeper
+Encounter: frostvault-the-stonekeeper
+Texture: ESODungeonGuide/Textures/frostvault-the-stonekeeper.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/stonekeeper.jpg?ssl=1
+SHA256: 538b75f56606f6924ad52d32f34fc283b544e414c7a5a9d676dd66ddc63c5953
+
+Vault Protector | frostvault
+ID: frostvault-vault-protector
+Encounter: frostvault-vault-protector
+Texture: ESODungeonGuide/Textures/frostvault-vault-protector.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/vault-protector.jpg?ssl=1
+SHA256: 68a9c72796dbb53cc4c59b81fa8d98a78a6ae2762886dd41a29d7914bfe6a6e6
+
+Warlord Tzogvin | frostvault
+ID: frostvault-warlord-tzogvin
+Encounter: frostvault-warlord-tzogvin
+Texture: ESODungeonGuide/Textures/frostvault-warlord-tzogvin.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/warlord-tzogvin.jpg?ssl=1
+SHA256: e566012eb3d6ddc4bf52fa409c7d265f7dfaca2e8dc5c2ed2c814888693319c0
+
+Chralzak, Sphere 9402-A | graven-deep
+ID: graven-deep-chralzak-sphere-9402-a
+Encounter: graven-deep-chralzak-sphere-9402-a
+Texture: ESODungeonGuide/Textures/graven-deep-chralzak-sphere-9402-a.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/chralzak.jpg?ssl=1
+SHA256: 3e65d659940e1fd29a3e5fddeeff94e2cfbd9e29a4167200b3dce1aec9a4096f
+
+Mzugru | graven-deep
+ID: graven-deep-mzugru
+Encounter: graven-deep-mzugru
+Texture: ESODungeonGuide/Textures/graven-deep-mzugru.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/mzugru.jpg?ssl=1
+SHA256: d34d7bd811c769ea976ed3887cde1682ebb7ef6e2175cb5f3c68640409152d88
+
+The Euphotic Gatekeeper | graven-deep
+ID: graven-deep-the-euphotic-gatekeeper
+Encounter: graven-deep-the-euphotic-gatekeeper
+Texture: ESODungeonGuide/Textures/graven-deep-the-euphotic-gatekeeper.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/euphotic-gatekeeper.jpg?ssl=1
+SHA256: e4b1370221aaa616b0bd4b7a0e102388f7781eaabd0a07f933943d49ddc2b382
+
+Varzunon | graven-deep
+ID: graven-deep-varzunon
+Encounter: graven-deep-varzunon
+Texture: ESODungeonGuide/Textures/graven-deep-varzunon.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/varzunon.jpg?ssl=1
+SHA256: e66d0bbcdb8b0a4cbebbf6ae6f00c1b0fb844a6bee189efd0c8e4f4a2fb49ff1
+
+Xzyviian, Defense Crawler | graven-deep
+ID: graven-deep-xzyviian-defense-crawler
+Encounter: graven-deep-xzyviian-defense-crawler
+Texture: ESODungeonGuide/Textures/graven-deep-xzyviian-defense-crawler.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/xzyviian.jpg?ssl=1
+SHA256: 0672cde6f58d4e78a57e80c11ac8b00ccf62cd68032d12958af9ed47db06a7aa
+
+Zelvraak the Unbreathing | graven-deep
+ID: graven-deep-zelvraak-the-unbreathing
+Encounter: graven-deep-zelvraak-the-unbreathing
+Texture: ESODungeonGuide/Textures/graven-deep-zelvraak-the-unbreathing.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/zelvraak-the-unbreathing.jpg?ssl=1
+SHA256: cb89b58cc589d74c71c753d58a301c6c27c469c39154cfb6b733f784e337b18a
+
+Assembly General | halls-of-fabrication
+ID: halls-of-fabrication-assembly-general
+Encounter: halls-of-fabrication-assembly-general
+Texture: ESODungeonGuide/Textures/halls-of-fabrication-assembly-general.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/halls-of-fabrication/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/assembly-general.jpg?ssl=1
+SHA256: d71cf604aba1f87790f31c82ffd05ab827b6ab0a953c56d7fbdb5fa7a827f365
+
+Hunter-Killer Positrox | halls-of-fabrication
+ID: halls-of-fabrication-hunter-killer-positrox-hunter-killer-negatrix-1
+Encounter: halls-of-fabrication-hunter-killer-positrox-hunter-killer-negatrix
+Texture: ESODungeonGuide/Textures/halls-of-fabrication-hunter-killer-positrox-hunter-killer-negatrix-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/halls-of-fabrication/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/hunter-killers.jpg?ssl=1
+SHA256: 57ef52f6b5ad554f066a52fbbbfc4d9231e2111da195b571c8a7e4b59fd5e506
+
+Hunter-Killer Negatrix | halls-of-fabrication
+ID: halls-of-fabrication-hunter-killer-positrox-hunter-killer-negatrix-2
+Encounter: halls-of-fabrication-hunter-killer-positrox-hunter-killer-negatrix
+Texture: ESODungeonGuide/Textures/halls-of-fabrication-hunter-killer-positrox-hunter-killer-negatrix-2.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/halls-of-fabrication/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/hunter-killers.jpg?ssl=1
+SHA256: aefbc0e517951f16e2b7a45eeedfa1a99c21b44fcf68bbee8ccb9362f7a2f84f
+
+Pinnacle Factotum | halls-of-fabrication
+ID: halls-of-fabrication-pinnacle-factotum
+Encounter: halls-of-fabrication-pinnacle-factotum
+Texture: ESODungeonGuide/Textures/halls-of-fabrication-pinnacle-factotum.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/halls-of-fabrication/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/pinnacle-factotum.jpg?ssl=1
+SHA256: 38405f6bba3a0d062bf2d578c569b76200be1369643eb19f2b3b60f670e922b2
+
+Ra Kotu | hel-ra-citadel
+ID: hel-ra-citadel-ra-kotu
+Encounter: hel-ra-citadel-ra-kotu
+Texture: ESODungeonGuide/Textures/hel-ra-citadel-ra-kotu.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/hel-ra-citadel/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/ra-katu.jpg?ssl=1
+SHA256: b9f2d5459eb91537b2e3b3f386ad3130fc9c0481964bf54414426b85abc14a64
+
+The Warrior | hel-ra-citadel
+ID: hel-ra-citadel-the-warrior
+Encounter: hel-ra-citadel-the-warrior
+Texture: ESODungeonGuide/Textures/hel-ra-citadel-the-warrior.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/hel-ra-citadel/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/the-warrior.jpg?ssl=1
+SHA256: 3566787fad478cf9586c95207bd9a7a870140f10da92b2d5b9e2393a47b74dbc
+
+Yokeda Kai | hel-ra-citadel
+ID: hel-ra-citadel-yokeda-kai
+Encounter: hel-ra-citadel-yokeda-kai
+Texture: ESODungeonGuide/Textures/hel-ra-citadel-yokeda-kai.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/hel-ra-citadel/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/yokeda-kai.jpg?ssl=1
+SHA256: bc8cc1fec20dc985f380374f80de3f8690310c4f1e87d9e24e6527adcf7206c2
+
+Yokeda Rok'dun | hel-ra-citadel
+ID: hel-ra-citadel-yokeda-rok-dun
+Encounter: hel-ra-citadel-yokeda-rok-dun
+Texture: ESODungeonGuide/Textures/hel-ra-citadel-yokeda-rok-dun.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/hel-ra-citadel/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/yokeda-rakdun.jpg?ssl=1
+SHA256: 73801f179987a05e891d09e639cd1f3ffc375200ac528ca60655834208851f6b
+
+Kjarg the Tuskscraper | icereach
+ID: icereach-kjarg-the-tuskscraper
+Encounter: icereach-kjarg-the-tuskscraper
+Texture: ESODungeonGuide/Textures/icereach-kjarg-the-tuskscraper.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/kjarg-the-tuskscrpaer.jpg?ssl=1
+SHA256: 4367cead7ea4d5c16e3317a913611108b8dc0ca72a901b50ce6a4336faaa384a
+
+Mother Ciannait | icereach
+ID: icereach-mother-ciannait-ciannait
+Encounter: icereach-mother-ciannait
+Texture: ESODungeonGuide/Textures/icereach-mother-ciannait-ciannait.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/mother-ciannait.jpg?ssl=1
+SHA256: ec72f4222f82c4dba560ff2f18b169c94a02f8e6e034952c3391d4c475cf1395
+
+Sister Skelga | icereach
+ID: icereach-sister-skelga
+Encounter: icereach-sister-skelga
+Texture: ESODungeonGuide/Textures/icereach-sister-skelga.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/sister-skelga.jpg?ssl=1
+SHA256: 9a16e3b11fcd4775831e6d44fe8afc46035819e6daa8342e2fde7244f81b1b37
+
+Stormborn Revenant | icereach
+ID: icereach-stormborn-revenant
+Encounter: icereach-stormborn-revenant
+Texture: ESODungeonGuide/Textures/icereach-stormborn-revenant.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/stormborn-revenant.jpg?ssl=1
+SHA256: 792023aa7b7b168b84da58e5aedc2175989f171a5d3b3df82a0805d448b98ba5
+
+Vearogh the Shambler | icereach
+ID: icereach-vearough-the-shambler
+Encounter: icereach-vearough-the-shambler
+Texture: ESODungeonGuide/Textures/icereach-vearough-the-shambler.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/vearogh-the-shambler.jpg?ssl=1
+SHA256: 61ffef19d8470d3251065c515c1275b212c17e454fb9a1c53c5d1aee715f8238
+
+Flesh Abomination | imperial-city-prison
+ID: imperial-city-prison-flesh-abomination
+Encounter: imperial-city-prison-flesh-abomination
+Texture: ESODungeonGuide/Textures/imperial-city-prison-flesh-abomination.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/flesh-abomination.jpg?ssl=1
+SHA256: f8189dde515874b5c83ed49e5fe9dfb317217448b7b535fb27385d208ce5eb6d
+
+Gravelight Sentry | imperial-city-prison
+ID: imperial-city-prison-gravelight-sentry
+Encounter: imperial-city-prison-gravelight-sentry
+Texture: ESODungeonGuide/Textures/imperial-city-prison-gravelight-sentry.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/gravelight-sentry.jpg?ssl=1
+SHA256: 0d460b0890a9a8319577bd30a7c3fe4e00a16332f434df45faca02e4a8ea45a9
+
+Ibomez the Flesh Sculptor | imperial-city-prison
+ID: imperial-city-prison-ibomez-the-flesh-sculptor
+Encounter: imperial-city-prison-ibomez-the-flesh-sculptor
+Texture: ESODungeonGuide/Textures/imperial-city-prison-ibomez-the-flesh-sculptor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ibomez-the-flesh-sculpter.jpg?ssl=1
+SHA256: 376f8fc61c6166f31545628db18413af0f37e7fd9dd622baaf4ebcb3ee0ab832
+
+Lord Warden Dusk | imperial-city-prison
+ID: imperial-city-prison-lord-warden-dusk
+Encounter: imperial-city-prison-lord-warden-dusk
+Texture: ESODungeonGuide/Textures/imperial-city-prison-lord-warden-dusk.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/lord-warden-dusk.jpg?ssl=1
+SHA256: f6b9ae5d95c82c9d63d14311e10e38deb991756f670b3f9df72e2f5fe04392f8
+
+Overfiend | imperial-city-prison
+ID: imperial-city-prison-overfiend
+Encounter: imperial-city-prison-overfiend
+Texture: ESODungeonGuide/Textures/imperial-city-prison-overfiend.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/overfiend.jpg?ssl=1
+SHA256: a8fed1fa0632fc3933015067218eacae9aef486cae7a1367c4b027b2a49d38e5
+
+Captain Vrol | kyne-s-aegis
+ID: kyne-s-aegis-captain-vrol
+Encounter: kyne-s-aegis-captain-vrol
+Texture: ESODungeonGuide/Textures/kyne-s-aegis-captain-vrol.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/kynes-aegis/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/captain-vrol.jpg?ssl=1
+SHA256: f6983b08f0ecd958a2a2431a28621bf8591e0ba131bf1bbfaa8bdb29e6b5f8e1
+
+Lord Falgravn | kyne-s-aegis
+ID: kyne-s-aegis-lord-falgravn-1
+Encounter: kyne-s-aegis-lord-falgravn
+Texture: ESODungeonGuide/Textures/kyne-s-aegis-lord-falgravn-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/kynes-aegis/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/lord-falgravn.jpg?ssl=1
+SHA256: a09a2fdac6246a9bbe9f7ccfae5ede525210618eafdfe574847c9431972090ef
+
+Azureblight Cancroid | lair-of-maarselok
+ID: lair-of-maarselok-azureblight-cancroid
+Encounter: lair-of-maarselok-azureblight-cancroid
+Texture: ESODungeonGuide/Textures/lair-of-maarselok-azureblight-cancroid.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/azureblight-cancroid.jpg?ssl=1
+SHA256: 30dcc2c1f6c311764d84bbc994830907daf32594eb1ee970a7280b6dd9826de4
+
+Azureblight Lurcher | lair-of-maarselok
+ID: lair-of-maarselok-azureblight-lurcher
+Encounter: lair-of-maarselok-azureblight-lurcher
+Texture: ESODungeonGuide/Textures/lair-of-maarselok-azureblight-lurcher.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/azureblight-lurcher.jpg?ssl=1
+SHA256: 9dc89f06f4d66273cfbc6a906fbc25e91cc9b92d8a67d544aaf12156ad9f57c2
+
+Maarselok (final encounter) | lair-of-maarselok
+ID: lair-of-maarselok-maarselok-final
+Encounter: lair-of-maarselok-maarselok-final
+Texture: ESODungeonGuide/Textures/lair-of-maarselok-maarselok-final.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/maarselok-2.jpg?ssl=1
+SHA256: f9c0a1abaf9fa860cc0cdf665fc71d54d1d72c4645ec1a1d1fecb4ffc15d2401
+
+Maarselok (first encounter) | lair-of-maarselok
+ID: lair-of-maarselok-maarselok-first
+Encounter: lair-of-maarselok-maarselok-first
+Texture: ESODungeonGuide/Textures/lair-of-maarselok-maarselok-first.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/maarselok-2.jpg?ssl=1
+SHA256: f9c0a1abaf9fa860cc0cdf665fc71d54d1d72c4645ec1a1d1fecb4ffc15d2401
+
+Selene's Claws | lair-of-maarselok
+ID: lair-of-maarselok-selene-s-claws-selene-s-fangs-1
+Encounter: lair-of-maarselok-selene-s-claws-selene-s-fangs
+Texture: ESODungeonGuide/Textures/lair-of-maarselok-selene-s-claws-selene-s-fangs-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/selenes-claw.jpg?ssl=1
+SHA256: 8dd20eaa7f6bf6cc95eec79aa90252905693c4a07874f618ac8c0c12bfa1152d
+
+Selene's Fangs | lair-of-maarselok
+ID: lair-of-maarselok-selene-s-claws-selene-s-fangs-2
+Encounter: lair-of-maarselok-selene-s-claws-selene-s-fangs
+Texture: ESODungeonGuide/Textures/lair-of-maarselok-selene-s-claws-selene-s-fangs-2.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/selenes-fang.jpg?ssl=1
+SHA256: 1e3f05bf466fcfb9889b404e3f40a9d08a4c2c6307c5492250a5b45b8cf51be9
+
+Aghaedh of the Solstice | march-of-sacrifices
+ID: march-of-sacrifices-aghaedh-of-the-solstice
+Encounter: march-of-sacrifices-aghaedh-of-the-solstice
+Texture: ESODungeonGuide/Textures/march-of-sacrifices-aghaedh-of-the-solstice.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/march-of-sacrifices/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/aghaedh-of-the-solstice.jpg?ssl=1
+SHA256: cb5ef68de1cc020731307fd8ce06f0f603d3920a8398a86819a078ff28d42dfe
+
+Dagrund the Bulky | march-of-sacrifices
+ID: march-of-sacrifices-dagrund-the-bulky
+Encounter: march-of-sacrifices-dagrund-the-bulky
+Texture: ESODungeonGuide/Textures/march-of-sacrifices-dagrund-the-bulky.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/march-of-sacrifices/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/dagrund-the-bulky.jpg?ssl=1
+SHA256: 095e2116c3dbdadec43d7a69e8da0721119d71f7afd7fe36ea52965698b04d49
+
+Tarcyr | march-of-sacrifices
+ID: march-of-sacrifices-tarcyr
+Encounter: march-of-sacrifices-tarcyr
+Texture: ESODungeonGuide/Textures/march-of-sacrifices-tarcyr.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/march-of-sacrifices/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/tarcyr.jpg?ssl=1
+SHA256: 582cb1456a09c33371bf44f7a0a38f1ef9bea92372c6ddc37178ca67ed7dc442
+
+Rakkhat | maw-of-lorkhaj
+ID: maw-of-lorkhaj-rakkhat
+Encounter: maw-of-lorkhaj-rakkhat
+Texture: ESODungeonGuide/Textures/maw-of-lorkhaj-rakkhat.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/maw-of-lorkhaj/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/rakkhat.jpg?ssl=1
+SHA256: f617b7857b817f9136cdd6f8a948276882a738eca11ffece34b9e186cdedb44c
+
+S'kinrai | maw-of-lorkhaj
+ID: maw-of-lorkhaj-vashai-and-s-kinrai--skinrai
+Encounter: maw-of-lorkhaj-vashai-and-s-kinrai
+Texture: ESODungeonGuide/Textures/maw-of-lorkhaj-vashai-and-s-kinrai--skinrai.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/maw-of-lorkhaj/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/skinrai.jpg?ssl=1
+SHA256: 902252a279605bbf4791a25ef14833135cbb755b08b115bfbdee7b29666eae3f
+
+Vashai | maw-of-lorkhaj
+ID: maw-of-lorkhaj-vashai-and-s-kinrai--vashai
+Encounter: maw-of-lorkhaj-vashai-and-s-kinrai
+Texture: ESODungeonGuide/Textures/maw-of-lorkhaj-vashai-and-s-kinrai--vashai.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/maw-of-lorkhaj/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/vashai.jpg?ssl=1
+SHA256: 575e4968399490fbac8a90e11d2883638a3c903f4f0d5dcb7986293ae484b321
+
+Archivist Ernarde | moon-hunter-keep
+ID: moon-hunter-keep-archivist-ernarde
+Encounter: moon-hunter-keep-archivist-ernarde
+Texture: ESODungeonGuide/Textures/moon-hunter-keep-archivist-ernarde.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/archivist-ernarde.jpg?ssl=1
+SHA256: d9b60aab9f18be454b56fd233b250c1b5832eb7f12dd0785a68da481baf8be5e
+
+Hedge Maze Guardian | moon-hunter-keep
+ID: moon-hunter-keep-hedge-maze-guardian
+Encounter: moon-hunter-keep-hedge-maze-guardian
+Texture: ESODungeonGuide/Textures/moon-hunter-keep-hedge-maze-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/hedge-maze-guardian.jpg?ssl=1
+SHA256: 99f03b1ae1b2a52a3ce694c2c233a5a6ae02fcb8a1be75b26ac3ebd4c4d4853d
+
+Jailer Melitus | moon-hunter-keep
+ID: moon-hunter-keep-jailer-melitus
+Encounter: moon-hunter-keep-jailer-melitus
+Texture: ESODungeonGuide/Textures/moon-hunter-keep-jailer-melitus.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/jailer-melitus.jpg?ssl=1
+SHA256: d03bb64638823da482708561c7b216b595e3ea756c2992afd934cad17f59e12d
+
+Mylenne Moon-Caller | moon-hunter-keep
+ID: moon-hunter-keep-mylenne-moon-caller
+Encounter: moon-hunter-keep-mylenne-moon-caller
+Texture: ESODungeonGuide/Textures/moon-hunter-keep-mylenne-moon-caller.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/mylenne-moon-caller.jpg?ssl=1
+SHA256: 5ee2df107580fb6131ceb4cbc0c955e57726f6d1d9a44e692b19ad200646cf05
+
+Vykosa the Ascendant | moon-hunter-keep
+ID: moon-hunter-keep-vykosa-the-ascendant-vykosa-the-ascendant
+Encounter: moon-hunter-keep-vykosa-the-ascendant
+Texture: ESODungeonGuide/Textures/moon-hunter-keep-vykosa-the-ascendant-vykosa-the-ascendant.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/vykosa-the-ascendant.jpg?ssl=1
+SHA256: 40e0d67961feb8a0ab03fdd35ff57c71a29ef74618550d478e04446120ca351b
+
+Dro'zakar | moongrave-fane
+ID: moongrave-fane-dro-zakar
+Encounter: moongrave-fane-dro-zakar
+Texture: ESODungeonGuide/Textures/moongrave-fane-dro-zakar.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/drozakar.jpg?ssl=1
+SHA256: dc82449cdc32ce4ba1d6a9bb54f59a9374a063fccb323b722e4d634f12053e51
+
+Grundwulf | moongrave-fane
+ID: moongrave-fane-grundwulf
+Encounter: moongrave-fane-grundwulf
+Texture: ESODungeonGuide/Textures/moongrave-fane-grundwulf.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/grundwulf.jpg?ssl=1
+SHA256: d6e6b128d3e32fd5fcef1407c5ef8cc86bf128734796ea4751592df3ca842056
+
+Kujo Kethba | moongrave-fane
+ID: moongrave-fane-kujo-kethba
+Encounter: moongrave-fane-kujo-kethba
+Texture: ESODungeonGuide/Textures/moongrave-fane-kujo-kethba.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/kujo-kethba.jpg?ssl=1
+SHA256: 83608f86706f17263986c380e277f14b7417230edecb04a14f30391c13e32d5b
+
+Nisaazda | moongrave-fane
+ID: moongrave-fane-nisaazda-1
+Encounter: moongrave-fane-nisaazda
+Texture: ESODungeonGuide/Textures/moongrave-fane-nisaazda-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/nisaazda.jpg?ssl=1
+SHA256: 6bbdb862594667c341e6104fa0b32020b518c7e0301343e76a63ead80acdf734
+
+Grundwulf | moongrave-fane
+ID: moongrave-fane-nisaazda-2
+Encounter: moongrave-fane-nisaazda
+Texture: ESODungeonGuide/Textures/moongrave-fane-nisaazda-2.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/grundwulf.jpg?ssl=1
+SHA256: d6e6b128d3e32fd5fcef1407c5ef8cc86bf128734796ea4751592df3ca842056
+
+Grievous Twilight | red-petal-bastion
+ID: red-petal-bastion-grevious-twilight
+Encounter: red-petal-bastion-grevious-twilight
+Texture: ESODungeonGuide/Textures/red-petal-bastion-grevious-twilight.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/red-petal-bastion/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/grevious-twilight.jpg?ssl=1
+SHA256: 0715c28096cdc0dcd38e418c20cf464529bab10a4d4a5365c5b1824ad27a3381
+
+Prior Thierric Sarazen | red-petal-bastion
+ID: red-petal-bastion-prior-thierric-sarazen
+Encounter: red-petal-bastion-prior-thierric-sarazen
+Texture: ESODungeonGuide/Textures/red-petal-bastion-prior-thierric-sarazen.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/red-petal-bastion/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/prior-thierric-sarazen.jpg?ssl=1
+SHA256: 5ea5d08d5650682e4ccc2e794a1e8805828719dcd306fa890e1cb3d9dc042f8e
+
+Rogerain the Sly | red-petal-bastion
+ID: red-petal-bastion-rogerain-the-sly
+Encounter: red-petal-bastion-rogerain-the-sly
+Texture: ESODungeonGuide/Textures/red-petal-bastion-rogerain-the-sly.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/red-petal-bastion/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/rogerain-the-sly.jpg?ssl=1
+SHA256: 6be80df984382ab8231c499cb24f10c2be43e56960220c7befe28e5d1a6795df
+
+Wraith of Crows | red-petal-bastion
+ID: red-petal-bastion-wraith-of-crows
+Encounter: red-petal-bastion-wraith-of-crows
+Texture: ESODungeonGuide/Textures/red-petal-bastion-wraith-of-crows.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/red-petal-bastion/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/wraith-of-crows.jpg?ssl=1
+SHA256: 41888851dfbd371dea14c931943503c32c93957c2ff63591f06eb2f7db09b6fb
+
+Basks-In-Snakes | rockgrove
+ID: rockgrove-basks-in-snakes-his-giant-snake-1
+Encounter: rockgrove-basks-in-snakes-his-giant-snake
+Texture: ESODungeonGuide/Textures/rockgrove-basks-in-snakes-his-giant-snake-1.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/rockgrove/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/basks-in-snakes.jpg?ssl=1
+SHA256: 51601cbf0c3f45d1906540fa75d0de591ca3ba63a2b2ee89aba8fbb790949f4c
+
+Flame-Herald Bahsei | rockgrove
+ID: rockgrove-flame-herald-bahsei
+Encounter: rockgrove-flame-herald-bahsei
+Texture: ESODungeonGuide/Textures/rockgrove-flame-herald-bahsei.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/rockgrove/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/flame-herald-bahsei.jpg?ssl=1
+SHA256: 966bf996ceed0a2f36d02e38b0f9499242d916f9344f168f507e04b47dfdf1bb
+
+Oaxiltso | rockgrove
+ID: rockgrove-oaxiltso
+Encounter: rockgrove-oaxiltso
+Texture: ESODungeonGuide/Textures/rockgrove-oaxiltso.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/rockgrove/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/oaxiltso.jpg?ssl=1
+SHA256: 29466cb5dd6a46fbd3644ab452f6028e827856d79d827058c8c652f650e4e88e
+
+Xalvakka | rockgrove
+ID: rockgrove-xalvakka
+Encounter: rockgrove-xalvakka
+Texture: ESODungeonGuide/Textures/rockgrove-xalvakka.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/rockgrove/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/xalvakka.jpg?ssl=1
+SHA256: c452a28ad60af385d46ecf035f9270c1831666042edec521e1166a55853f5de8
+
+Mighty Chudan | ruins-of-mazzatun
+ID: ruins-of-mazzatun-mighty-chudan
+Encounter: ruins-of-mazzatun-mighty-chudan
+Texture: ESODungeonGuide/Textures/ruins-of-mazzatun-mighty-chudan.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/ruins-of-mazzatun/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/mighy-chudan.jpg?ssl=1
+SHA256: 8ee1c5968fd366c9cc797569877746489dbf475b108cdc61197b61fe6e0d3371
+
+Tree-Minder Na-Kesh | ruins-of-mazzatun
+ID: ruins-of-mazzatun-tree-minder-ka-nesh
+Encounter: ruins-of-mazzatun-tree-minder-ka-nesh
+Texture: ESODungeonGuide/Textures/ruins-of-mazzatun-tree-minder-ka-nesh.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/ruins-of-mazzatun/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/tree-minder.jpg?ssl=1
+SHA256: cd9b0d092587ddd94def00c183693cce0dfb8d56a956cc578e23506232db09de
+
+Zatzu | ruins-of-mazzatun
+ID: ruins-of-mazzatun-zatzu
+Encounter: ruins-of-mazzatun-zatzu
+Texture: ESODungeonGuide/Textures/ruins-of-mazzatun-zatzu.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/ruins-of-mazzatun/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/zatzu.jpg?ssl=1
+SHA256: 1bb0be6f6b8ffe6e813ee513fed04272e9fd42863c5488bf557a1d0fadf1c780
+
+Ozara | sanctum-ophidia
+ID: sanctum-ophidia-ozara
+Encounter: sanctum-ophidia-ozara
+Texture: ESODungeonGuide/Textures/sanctum-ophidia-ozara.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sanctum-ophidia/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/ozara.jpg?ssl=1
+SHA256: aaa5b743a019adae245a0aeb901ff4f8cdc62670495cf587441c69f91b3fb6fe
+
+Possessed Manticora | sanctum-ophidia
+ID: sanctum-ophidia-possessed-manticora
+Encounter: sanctum-ophidia-possessed-manticora
+Texture: ESODungeonGuide/Textures/sanctum-ophidia-possessed-manticora.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sanctum-ophidia/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/possessed-mantikora.jpg?ssl=1
+SHA256: 7250b8946439d7f958b2e6752062d8e9271cc255cb596238385b4fa4ecd10f49
+
+Stonebreaker | sanctum-ophidia
+ID: sanctum-ophidia-stonebreaker
+Encounter: sanctum-ophidia-stonebreaker
+Texture: ESODungeonGuide/Textures/sanctum-ophidia-stonebreaker.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sanctum-ophidia/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/stonebreaker.jpg?ssl=1
+SHA256: 5c371d4dd2c8dbe3dcdc39d1a4003a45b3082ba1c8258a7b0a65184b37344423
+
+The Serpent | sanctum-ophidia
+ID: sanctum-ophidia-the-serpent
+Encounter: sanctum-ophidia-the-serpent
+Texture: ESODungeonGuide/Textures/sanctum-ophidia-the-serpent.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sanctum-ophidia/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/05/serpent.jpg?ssl=1
+SHA256: d80a38dd18a53bf3845e007998ecbd3a2a9968800da511f45e7092b0a438929f
+
+Matriarch Aldis | scalecaller-peak
+ID: scalecaller-peak-matriarch-aldis
+Encounter: scalecaller-peak-matriarch-aldis
+Texture: ESODungeonGuide/Textures/scalecaller-peak-matriarch-aldis.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scalecaller-peak/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/aldis.jpg?ssl=1
+SHA256: 0394b04df1a99dba7610d42a7d5388847c563ba61f850387a62e89e37ef5ca0c
+
+Orzun the Foul-Smelling | scalecaller-peak
+ID: scalecaller-peak-orzun-the-foul-smelling-rinaerus-the-rancid-orzun-the-foul-smelling
+Encounter: scalecaller-peak-orzun-the-foul-smelling-rinaerus-the-rancid
+Texture: ESODungeonGuide/Textures/scalecaller-peak-orzun-the-foul-smelling-rinaerus-the-rancid-orzun-the-foul-smelling.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scalecaller-peak/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/orzan.jpg?ssl=1
+SHA256: 193ef94fcce7ff2755b52bacb37b084e6a54387cbe3d36df570c137118d7ec4d
+
+Rinaerus the Rancid | scalecaller-peak
+ID: scalecaller-peak-orzun-the-foul-smelling-rinaerus-the-rancid-rinaerus-the-rancid
+Encounter: scalecaller-peak-orzun-the-foul-smelling-rinaerus-the-rancid
+Texture: ESODungeonGuide/Textures/scalecaller-peak-orzun-the-foul-smelling-rinaerus-the-rancid-rinaerus-the-rancid.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scalecaller-peak/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/orzan.jpg?ssl=1
+SHA256: 021b2f0f94cb34d5ce0f0614ae93321deca32551debb55cf1b6812e7e5c3fefd
+
+Plague Concocter Mortieu | scalecaller-peak
+ID: scalecaller-peak-plague-concocter-mortieu
+Encounter: scalecaller-peak-plague-concocter-mortieu
+Texture: ESODungeonGuide/Textures/scalecaller-peak-plague-concocter-mortieu.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scalecaller-peak/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/mortieu.jpg?ssl=1
+SHA256: f59aaa1e17463e3df93b4d774c48426851dad15ac16516739c6030e56a703993
+
+Zaan the Scalecaller | scalecaller-peak
+ID: scalecaller-peak-zaan-the-scalecaller
+Encounter: scalecaller-peak-zaan-the-scalecaller
+Texture: ESODungeonGuide/Textures/scalecaller-peak-zaan-the-scalecaller.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scalecaller-peak/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/zaan.jpg?ssl=1
+SHA256: b43b8b14e23957bd1d56b6e873dc530a2013335756a2ecbb00687a0e31ca7b9c
+
+Ozezan the Inferno | scrivener-s-hall
+ID: scrivener-s-hall-ozezan-the-inferno
+Encounter: scrivener-s-hall-ozezan-the-inferno
+Texture: ESODungeonGuide/Textures/scrivener-s-hall-ozezan-the-inferno.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scriveners-hall/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ozezan.jpg?ssl=1
+SHA256: 9e2372801a61e564d75996ff823cded6c7976ea9918d3a2272847ed9aa0fd471
+
+Riftmaster Naqri | scrivener-s-hall
+ID: scrivener-s-hall-ritemaster-naqri
+Encounter: scrivener-s-hall-ritemaster-naqri
+Texture: ESODungeonGuide/Textures/scrivener-s-hall-ritemaster-naqri.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scriveners-hall/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/naqri.jpg?ssl=1
+SHA256: 53a7d7d6cd6401503ad5bbe923fef16d8203965232aae79557b66339186f3b62
+
+Valinna | scrivener-s-hall
+ID: scrivener-s-hall-valinna-lamikhai-valinna
+Encounter: scrivener-s-hall-valinna-lamikhai
+Texture: ESODungeonGuide/Textures/scrivener-s-hall-valinna-lamikhai-valinna.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scriveners-hall/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/valinna.jpg?ssl=1
+SHA256: af3922f5dbcdeb0757c6f3f3db2c97fd8a935a4dbabf2dbefc05a90dec38cb88
+
+Foulhide | selene-s-web
+ID: selene-s-web-foulhide
+Encounter: selene-s-web-foulhide
+Texture: ESODungeonGuide/Textures/selene-s-web-foulhide.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/foulhide/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/foulhide.jpg?w=1200&ssl=1
+SHA256: 32c2dee432de335f6ca68c59376c52e9778d5f222f489e7dd3eb3b75ae8de645
+
+Longclaw | selene-s-web
+ID: selene-s-web-longclaw
+Encounter: selene-s-web-longclaw
+Texture: ESODungeonGuide/Textures/selene-s-web-longclaw.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/longclaw/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/longclaw.jpg?w=1200&ssl=1
+SHA256: 308741280b29880b4045c2fd03002c66738589794f4f368373d8bb2be1034f55
+
+Mennir Many-Legs | selene-s-web
+ID: selene-s-web-mennir-many-legs
+Encounter: selene-s-web-mennir-many-legs
+Texture: ESODungeonGuide/Textures/selene-s-web-mennir-many-legs.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/mennir-many-legs/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/mennir-many-legs.jpg?w=1200&ssl=1
+SHA256: 38c95b75c693360302a6adbfd61659f68d9ddc1a24efaf0e1a43611299f89776
+
+Queen Aklayah | selene-s-web
+ID: selene-s-web-queen-aklayah
+Encounter: selene-s-web-queen-aklayah
+Texture: ESODungeonGuide/Textures/selene-s-web-queen-aklayah.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/queen-aklayah/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/queen-aklayah.jpg?w=1200&ssl=1
+SHA256: 506b4054bbd96dfa6bd418118188356af54451bbf5cdbd5c1940c55f7f688772
+
+Selene | selene-s-web
+ID: selene-s-web-selene
+Encounter: selene-s-web-selene
+Texture: ESODungeonGuide/Textures/selene-s-web-selene.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/selene/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/selene-spiders.jpg?w=1200&ssl=1
+SHA256: b789d365ce30084d0fe195e1a168293f364099f97b567806e3d00d46192cd47b
+
+Treethane Keminn | selene-s-web
+ID: selene-s-web-treethane-keminn
+Encounter: selene-s-web-treethane-keminn
+Texture: ESODungeonGuide/Textures/selene-s-web-treethane-keminn.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/treethane-keminn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/treethane-keminn.jpg?w=1200&ssl=1
+SHA256: 5cdd19b621842b729896f88431fd8c4e021edab29d206e9b5fb4bcadec2487a8
+
+Captain Numirril | shipwright-s-regret
+ID: shipwright-s-regret-captain-numirril
+Encounter: shipwright-s-regret-captain-numirril
+Texture: ESODungeonGuide/Textures/shipwright-s-regret-captain-numirril.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/captain-numirril.jpg?ssl=1
+SHA256: 8e085b88654324559e29c14bf3c35466420ae9080afa62ce4169d8fcde902e73
+
+Foreman Bradiggan | shipwright-s-regret
+ID: shipwright-s-regret-foreman-bradiggan
+Encounter: shipwright-s-regret-foreman-bradiggan
+Texture: ESODungeonGuide/Textures/shipwright-s-regret-foreman-bradiggan.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/foreman-braddigan.jpg?ssl=1
+SHA256: c26c567ae61f62fefcc9c9a8f6b179e567664c48db6a47ed88a06010d31dc756
+
+Lost Maiden | shipwright-s-regret
+ID: shipwright-s-regret-lost-maiden
+Encounter: shipwright-s-regret-lost-maiden
+Texture: ESODungeonGuide/Textures/shipwright-s-regret-lost-maiden.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/lost-maiden.jpg?ssl=1
+SHA256: 4eaaf397ee542d5a6bff62aabaa5df5b825a8894c45e3dae8b066ebd4e259f44
+
+Shrouded Axeman | shipwright-s-regret
+ID: shipwright-s-regret-shrouded-axeman
+Encounter: shipwright-s-regret-shrouded-axeman
+Texture: ESODungeonGuide/Textures/shipwright-s-regret-shrouded-axeman.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/shrouded-axeman.jpg?ssl=1
+SHA256: 71bfc63260fb812b88749b65e1ba9456becbbd27285e4cbb5d4bdb0ce575b30a
+
+Storm-Cursed Sailor | shipwright-s-regret
+ID: shipwright-s-regret-storm-cursed-sailor
+Encounter: shipwright-s-regret-storm-cursed-sailor
+Texture: ESODungeonGuide/Textures/shipwright-s-regret-storm-cursed-sailor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/storm-cursed-sailor.jpg?ssl=1
+SHA256: 8095644b834f533c6e9f2576300bba590c97ebe996a832a92645eb032ad93a24
+
+Big Rabbu | spindleclutch-i
+ID: spindleclutch-i-big-rabbu
+Encounter: spindleclutch-i-big-rabbu
+Texture: ESODungeonGuide/Textures/spindleclutch-i-big-rabbu.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-i/big-rabbu/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/big-rabbu.jpg?w=1200&ssl=1
+SHA256: ff6d5fd7ae287d4966587f19e0810ddc6f8d65ec7c80c86272253641c06320d8
+
+Cerise the Widow-Maker | spindleclutch-i
+ID: spindleclutch-i-cerise-the-widow-maker
+Encounter: spindleclutch-i-cerise-the-widow-maker
+Texture: ESODungeonGuide/Textures/spindleclutch-i-cerise-the-widow-maker.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-i/cerise-the-widow-maker/
+Image: https://xynodegaming.com/wp-content/uploads/2023/03/cerise-the-widow-maker.jpg
+
+SHA256: 9f93df6adbb5fd455f4ffd2141d28bb686761a0c15824ce2267fabcfb2e310cc
+
+Spindlekin | spindleclutch-i
+ID: spindleclutch-i-spindlekin
+Encounter: spindleclutch-i-spindlekin
+Texture: ESODungeonGuide/Textures/spindleclutch-i-spindlekin.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-i/spindlekin/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/spindlekin.jpg?w=1200&ssl=1
+SHA256: 7b430d64ea38be423eb6796b90a1a7ddff6ae296b713a35f12d48f8ec298c8a8
+
+The Whisperer | spindleclutch-i
+ID: spindleclutch-i-the-whisperer
+Encounter: spindleclutch-i-the-whisperer
+Texture: ESODungeonGuide/Textures/spindleclutch-i-the-whisperer.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-i/the-whisperer/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/the-whisperer.jpg?w=1200&ssl=1
+SHA256: 413fad3e116fef845c71e579c41d692ea85ea996676d5cdb8afce93632805dca
+
+Bloodspawn | spindleclutch-ii
+ID: spindleclutch-ii-bloodspawn
+Encounter: spindleclutch-ii-bloodspawn
+Texture: ESODungeonGuide/Textures/spindleclutch-ii-bloodspawn.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-ii/bloodspawn/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/bloodspawn.jpg?w=1200&ssl=1
+SHA256: ba3dad530d7ae3cb9f98ba4a46fff0dac9dd4e5b64a771c31f3c1a1953104f03
+
+Flesh Atronach Trio | spindleclutch-ii
+ID: spindleclutch-ii-flesh-atronach-trio
+Encounter: spindleclutch-ii-flesh-atronach-trio
+Texture: ESODungeonGuide/Textures/spindleclutch-ii-flesh-atronach-trio.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-ii/flesh-atronach-trio/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/flesh-atronachs.jpg?w=1200&ssl=1
+SHA256: 5dc98429752f780c446be39b67e4d4e1125a8d6f910612e62f234fa95b4650c6
+
+Mad Mortine | spindleclutch-ii
+ID: spindleclutch-ii-mad-mortine
+Encounter: spindleclutch-ii-mad-mortine
+Texture: ESODungeonGuide/Textures/spindleclutch-ii-mad-mortine.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-ii/mad-mortine/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/mad-mortine.jpg?w=1200&ssl=1
+SHA256: 96330217bfe6a72419778965ea185d41fedfce09813487046073c1ca73b8bc0e
+
+Urvan Veleth | spindleclutch-ii
+ID: spindleclutch-ii-urvan-veleth
+Encounter: spindleclutch-ii-urvan-veleth
+Texture: ESODungeonGuide/Textures/spindleclutch-ii-urvan-veleth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-ii/urvan-veleth/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/urvan-veleth.jpg?w=1200&ssl=1
+SHA256: 3101211634eff9675be1d1caec853ff820dd96985695a401d6af00b8f31661e9
+
+Vorenor Winterbourne | spindleclutch-ii
+ID: spindleclutch-ii-vorenor-winterbourne
+Encounter: spindleclutch-ii-vorenor-winterbourne
+Texture: ESODungeonGuide/Textures/spindleclutch-ii-vorenor-winterbourne.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-ii/vorenor-winterbourne/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/vorenor-winterbourne.jpg?w=1200&ssl=1
+SHA256: 222d71e4ba4ffcbf4f977ad3f3db88a29f6b642c6103e9cbc09677a007cd6dce
+
+Arkasis the Mad Alchemist | stone-garden
+ID: stone-garden-arkasis-the-mad-alchemist
+Encounter: stone-garden-arkasis-the-mad-alchemist
+Texture: ESODungeonGuide/Textures/stone-garden-arkasis-the-mad-alchemist.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/stone-garden/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/arkasis.jpg?ssl=1
+SHA256: 843693c52dd3194992b4f9ead3dd39305d815fbd94a33fe9f80d8fa4c076fc9a
+
+Exarch Kraglen | stone-garden
+ID: stone-garden-exarch-kraglen
+Encounter: stone-garden-exarch-kraglen
+Texture: ESODungeonGuide/Textures/stone-garden-exarch-kraglen.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/stone-garden/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/exarch-kraglen.jpg?ssl=1
+SHA256: 666becffc1038b3fe34971112f25a72b3abe25211e00452eff1abf7dbe874f5a
+
+Stone Behemoth | stone-garden
+ID: stone-garden-stone-behemoth
+Encounter: stone-garden-stone-behemoth
+Texture: ESODungeonGuide/Textures/stone-garden-stone-behemoth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/stone-garden/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/stone-behemoth.jpg?ssl=1
+SHA256: 943b22b813710f65241968d1f1650fdaaeb6fbb5b7cd3acd27f245086a06e0f6
+
+Lokkestiiz | sunspire
+ID: sunspire-lokkestiiz
+Encounter: sunspire-lokkestiiz
+Texture: ESODungeonGuide/Textures/sunspire-lokkestiiz.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sunspire/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/lokestiiz.jpg?ssl=1
+SHA256: fb074738380fa96895e9f78aa5bea58f299643cd6964e27d1c2100dfe50a2fb0
+
+Commodore Ohmanil | tempest-island
+ID: tempest-island-commodore-ohmanil
+Encounter: tempest-island-commodore-ohmanil
+Texture: ESODungeonGuide/Textures/tempest-island-commodore-ohmanil.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/commodore-ohmanil/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/commodore-ohmanil.jpg?w=1200&ssl=1
+SHA256: c43043b6513dd31b2876b7ba78f5ddbefb6af8fddfb03e19b410ca0034d06e1a
+
+Sonolia the Matriarch | tempest-island
+ID: tempest-island-sonolia-the-matriarch
+Encounter: tempest-island-sonolia-the-matriarch
+Texture: ESODungeonGuide/Textures/tempest-island-sonolia-the-matriarch.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/sonolia-the-matriarch/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/sonolia-the-matriarch.jpg?w=1200&ssl=1
+SHA256: cae6391855fb393f7f2f75631593f78ec10762ea0763e85b545afae971281f19
+
+Stormfist | tempest-island
+ID: tempest-island-stormfist
+Encounter: tempest-island-stormfist
+Texture: ESODungeonGuide/Textures/tempest-island-stormfist.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/stormfist/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/stormfist.jpg?w=1200&ssl=1
+SHA256: 88dc65bc9c0e47af549b74e9af8393ce73d34f6235bc534d252a8bffcfd39e11
+
+Stormreeve Neidir | tempest-island
+ID: tempest-island-stormreeve-neidir
+Encounter: tempest-island-stormreeve-neidir
+Texture: ESODungeonGuide/Textures/tempest-island-stormreeve-neidir.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/stormreeve-neidir/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/stormreeve-neidir.jpg?w=1200&ssl=1
+SHA256: dcfcb1ade8c9f1647df93abbe8f7b02adb510dbe89a98c74fff46f5006e1303e
+
+Valaran Stormcaller | tempest-island
+ID: tempest-island-valaran-stormcaller
+Encounter: tempest-island-valaran-stormcaller
+Texture: ESODungeonGuide/Textures/tempest-island-valaran-stormcaller.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/valaran-stormcaller/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/valaran-stormcaller.jpg?w=1200&ssl=1
+SHA256: 9054e44112ba4c2ef4145a33a5a01c18785e3027ed161ce9d54fe03e2f895fb2
+
+Yalorasse the Speaker | tempest-island
+ID: tempest-island-yalorasse-the-speaker
+Encounter: tempest-island-yalorasse-the-speaker
+Texture: ESODungeonGuide/Textures/tempest-island-yalorasse-the-speaker.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/yalorasse-the-speaker/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/yalorasse-the-speaker.jpg?w=1200&ssl=1
+SHA256: 38bb551e1065766eeca06bdc655aa4e18f9ee1af096327fb67158cb32e76598a
+
+Keeper Areldur | the-banished-cells-ii
+ID: the-banished-cells-ii-keeper-areldur
+Encounter: the-banished-cells-ii-keeper-areldur
+Texture: ESODungeonGuide/Textures/the-banished-cells-ii-keeper-areldur.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/keeper-areldur/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/keeper-areldur.jpg?w=1200&ssl=1
+SHA256: 876aecad5a5e4418bd59426feabb5547d6a653c860e89e2807ee23416a8f1098
+
+Keeper Imiril | the-banished-cells-ii
+ID: the-banished-cells-ii-keeper-imiril
+Encounter: the-banished-cells-ii-keeper-imiril
+Texture: ESODungeonGuide/Textures/the-banished-cells-ii-keeper-imiril.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/keeper-imiril/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/keeper-imiril.jpg?w=1200&ssl=1
+SHA256: 5244b330a7b7fcaf8fe6ad191688d259f3e3b414d6264835df6142c2b72da8a4
+
+Keeper Voranil | the-banished-cells-ii
+ID: the-banished-cells-ii-keeper-voranil
+Encounter: the-banished-cells-ii-keeper-voranil
+Texture: ESODungeonGuide/Textures/the-banished-cells-ii-keeper-voranil.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/keeper-voranil/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/keeper-voranil.jpg?w=1200&ssl=1
+SHA256: 3a32549fcc963dfc319b912b20da3951b10de332403b233f1dc1de4b3aee67cc
+
+Maw of the Infernal | the-banished-cells-ii
+ID: the-banished-cells-ii-maw-of-the-infernal
+Encounter: the-banished-cells-ii-maw-of-the-infernal
+Texture: ESODungeonGuide/Textures/the-banished-cells-ii-maw-of-the-infernal.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/maw-of-the-infernal/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/maw-of-the-infernal.jpg?w=1200&ssl=1
+SHA256: 49f6de8865fdf56209833a43246b3b0a0691dbcdd81db1e5db1a6c1e23b089b5
+
+Sister Sihna | the-banished-cells-ii
+ID: the-banished-cells-ii-sister-vera-and-sister-sihna-sister-sihna
+Encounter: the-banished-cells-ii-sister-vera-and-sister-sihna
+Texture: ESODungeonGuide/Textures/the-banished-cells-ii-sister-vera-and-sister-sihna-sister-sihna.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/sister-vera-and-sister-sihna/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/sister-vera-and-sister-silhna.jpg?w=1200&ssl=1
+SHA256: b23199a054ccda60efc5d7bb151fb1ad555a56a8ac6caf6f8d263712c5572a81
+
+Sister Vera | the-banished-cells-ii
+ID: the-banished-cells-ii-sister-vera-and-sister-sihna-sister-vera
+Encounter: the-banished-cells-ii-sister-vera-and-sister-sihna
+Texture: ESODungeonGuide/Textures/the-banished-cells-ii-sister-vera-and-sister-sihna-sister-vera.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/sister-vera-and-sister-sihna/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/sister-vera-and-sister-silhna.jpg?w=1200&ssl=1
+SHA256: 5fb770202774ff3770e95bcfafe1155a0dec1f035b82adca0a1f92e6c04f3e1d
+
+Molten Guardian | the-cauldron
+ID: the-cauldron-molten-guardian
+Encounter: the-cauldron-molten-guardian
+Texture: ESODungeonGuide/Textures/the-cauldron-molten-guardian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-cauldron/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/molten-guardian.jpg?ssl=1
+SHA256: 9fc7b5d29de7b2680ab13009e5f79e0ad4d4ed44f306c137e1d668f92fc0df8e
+
+Oxblood the Depraved | the-cauldron
+ID: the-cauldron-oxblood-the-depraved
+Encounter: the-cauldron-oxblood-the-depraved
+Texture: ESODungeonGuide/Textures/the-cauldron-oxblood-the-depraved.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-cauldron/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/oxblood-the-depraved.jpg?ssl=1
+SHA256: af7b95e1e145f55ae33becb567add4e1b07ef4f8cbd65f87f4aabddf7e89f1c1
+
+Rescue Lyranth | the-cauldron
+ID: the-cauldron-rescue-lyranth
+Encounter: the-cauldron-rescue-lyranth
+Texture: ESODungeonGuide/Textures/the-cauldron-rescue-lyranth.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-cauldron/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/rescue-lyranth.jpg?ssl=1
+SHA256: 47f98db39bfefb09ceebfd7add9b1cff28cacec9fee8205db56f50c364c1f5f8
+
+Taskmaster Viccia | the-cauldron
+ID: the-cauldron-taskmaster-viccia
+Encounter: the-cauldron-taskmaster-viccia
+Texture: ESODungeonGuide/Textures/the-cauldron-taskmaster-viccia.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-cauldron/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/taskmaster-viccia.jpg?ssl=1
+SHA256: c414d40736ddd051b34a0f1f206a3968e3ecfeb72971b77c02caf96845fc9a11
+
+Cyronin Artellian | the-dread-cellar
+ID: the-dread-cellar-cyronin-artellian
+Encounter: the-dread-cellar-cyronin-artellian
+Texture: ESODungeonGuide/Textures/the-dread-cellar-cyronin-artellian.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-dread-cellar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/cyronin-artellian.jpg?ssl=1
+SHA256: 2710d41f9f866fc93e1088c2f744ccf833d2f2eb88cc3a5a706608c1cba688a6
+
+Grim Warden | the-dread-cellar
+ID: the-dread-cellar-grim-warden
+Encounter: the-dread-cellar-grim-warden
+Texture: ESODungeonGuide/Textures/the-dread-cellar-grim-warden.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-dread-cellar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/grim-defender.jpg?ssl=1
+SHA256: 3a3c241d9f3415012dcda1ee1b2de2fa823a51c38eb11b18da0a914e7fc4c6c2
+
+Purgator | the-dread-cellar
+ID: the-dread-cellar-purgator
+Encounter: the-dread-cellar-purgator
+Texture: ESODungeonGuide/Textures/the-dread-cellar-purgator.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-dread-cellar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/purgator.jpg?ssl=1
+SHA256: 1c81c0fecd67cfea89f030724d6154913a0f4a45268d2e216c3d4095c6dca917
+
+Undertaker | the-dread-cellar
+ID: the-dread-cellar-undertaker
+Encounter: the-dread-cellar-undertaker
+Texture: ESODungeonGuide/Textures/the-dread-cellar-undertaker.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-dread-cellar/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/undertaker.jpg?ssl=1
+SHA256: df7f9894319b7cc9f2c4db0f153f5a17606c57beadd06501a634565e3d1551b4
+
+Eternal Aegis | unhallowed-grave
+ID: unhallowed-grave-eternal-aegis
+Encounter: unhallowed-grave-eternal-aegis
+Texture: ESODungeonGuide/Textures/unhallowed-grave-eternal-aegis.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/eternal-aegis.jpg?ssl=1
+SHA256: feba9090b18959dfc25a0d0b4a0d9f9fef48836a20645af3df848fcc259d5923
+
+Hakgrym the Howler | unhallowed-grave
+ID: unhallowed-grave-hakgrym-the-howler
+Encounter: unhallowed-grave-hakgrym-the-howler
+Texture: ESODungeonGuide/Textures/unhallowed-grave-hakgrym-the-howler.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/hakgrym-the-howler.jpg?ssl=1
+SHA256: 9b898d90f7d5c43f6585cf43419b8ed3762e8dbd4820537768477a8a72004698
+
+Keeper of the Kiln | unhallowed-grave
+ID: unhallowed-grave-keeper-of-the-kiln
+Encounter: unhallowed-grave-keeper-of-the-kiln
+Texture: ESODungeonGuide/Textures/unhallowed-grave-keeper-of-the-kiln.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/keeper-of-the-kiln.jpg?ssl=1
+SHA256: c787acd55a59d3f3545e840e74178e906aaf38f1ffea7c25e2c01521ac3a09b5
+
+Kjalnar Tombskald | unhallowed-grave
+ID: unhallowed-grave-kjalnar-tombskald
+Encounter: unhallowed-grave-kjalnar-tombskald
+Texture: ESODungeonGuide/Textures/unhallowed-grave-kjalnar-tombskald.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/kjanar-tombskald.jpg?ssl=1
+SHA256: d7d3f56aabad29a1fcd8779d0badab5d332ef4e70e2c5aab0662d1f83a6fe421
+
+Nabor the Forgotten | unhallowed-grave
+ID: unhallowed-grave-nabor-the-forgotten
+Encounter: unhallowed-grave-nabor-the-forgotten
+Texture: ESODungeonGuide/Textures/unhallowed-grave-nabor-the-forgotten.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/nabor-the-forgotten.jpg?ssl=1
+SHA256: d389e8048b53700838d1b279bcea473e70f09309f21aa58c31b1e556798a9434
+
+Ondagore the Mad | unhallowed-grave
+ID: unhallowed-grave-ondagore-the-mad
+Encounter: unhallowed-grave-ondagore-the-mad
+Texture: ESODungeonGuide/Textures/unhallowed-grave-ondagore-the-mad.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/ondagore-the-mad.jpg?ssl=1
+SHA256: 98cafb571d0067051cb76a1f1d9835094e6c54d5eda8fdd9dc2a9b02b0abc384
+
+Voria's Masterpiece | unhallowed-grave
+ID: unhallowed-grave-voria-s-masterpiece
+Encounter: unhallowed-grave-voria-s-masterpiece
+Texture: ESODungeonGuide/Textures/unhallowed-grave-voria-s-masterpiece.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/vorias-masterpiece.jpg?ssl=1
+SHA256: 0006804341bd9713de8c412f049f27276f7576f2e898a62e916cf269f53658d0
+
+Voria the Heart-Thief | unhallowed-grave
+ID: unhallowed-grave-voria-the-heart-thief
+Encounter: unhallowed-grave-voria-the-heart-thief
+Texture: ESODungeonGuide/Textures/unhallowed-grave-voria-the-heart-thief.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/04/voria-the-heart-thief.jpg?ssl=1
+SHA256: 2e2505f23f0e434499f3d1bf7384ea9b261cd865d75c6faffe77b106ac09c249
+
+Achaeraizur | vaults-of-madness
+ID: vaults-of-madness-achaeraizur
+Encounter: vaults-of-madness-achaeraizur
+Texture: ESODungeonGuide/Textures/vaults-of-madness-achaeraizur.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/achaeraizur/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/achaeraizur.jpg?w=1200&ssl=1
+SHA256: 62264733c7ca9a47d6a7c93078091d16ba39df1b49377cd0d5915e3aed1a12fd
+
+Death's Head | vaults-of-madness
+ID: vaults-of-madness-death-s-head
+Encounter: vaults-of-madness-death-s-head
+Texture: ESODungeonGuide/Textures/vaults-of-madness-death-s-head.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/deaths-head/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/deaths-head.jpg?w=1200&ssl=1
+SHA256: a28f505a756100468eb0ffd5aad93d536e2c7b965e83aa2a7f54a645ac9c550a
+
+Iskra the Omen | vaults-of-madness
+ID: vaults-of-madness-iskra-the-omen
+Encounter: vaults-of-madness-iskra-the-omen
+Texture: ESODungeonGuide/Textures/vaults-of-madness-iskra-the-omen.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/iskra-the-omen/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/iskra-the-omen.jpg?w=1200&ssl=1
+SHA256: 678b2fb6b43eba4b934956c8e52a3a031333a66f467f445f75c222ab364f5089
+
+Mad Architect | vaults-of-madness
+ID: vaults-of-madness-mad-architect
+Encounter: vaults-of-madness-mad-architect
+Texture: ESODungeonGuide/Textures/vaults-of-madness-mad-architect.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/mad-architect/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/mad-architect.jpg?w=1200&ssl=1
+SHA256: c86af10ff49057d92c2e67dffa95515646da4c7eb59fcad8bbf0837c15d5c098
+
+The Ancient One | vaults-of-madness
+ID: vaults-of-madness-the-ancient-one
+Encounter: vaults-of-madness-the-ancient-one
+Texture: ESODungeonGuide/Textures/vaults-of-madness-the-ancient-one.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/the-ancient-one/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ancient-one.jpg?w=1200&ssl=1
+SHA256: 760744435e8f849c47c4fcbe18e3399668059facbabcc273347c8d6138d09264
+
+The Cursed One | vaults-of-madness
+ID: vaults-of-madness-the-cursed-one
+Encounter: vaults-of-madness-the-cursed-one
+Texture: ESODungeonGuide/Textures/vaults-of-madness-the-cursed-one.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/the-cursed-one/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/cursed-one.jpg?w=1200&ssl=1
+SHA256: 09933582c3186400e4c6288c6e5554c60745df05f04293982bd47523bffcf47d
+
+Ulguna Soul-Reaver | vaults-of-madness
+ID: vaults-of-madness-ulguna-soul-reaver
+Encounter: vaults-of-madness-ulguna-soul-reaver
+Texture: ESODungeonGuide/Textures/vaults-of-madness-ulguna-soul-reaver.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/ulguna-soul-reaver/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/ulguna-soul-reaver.jpg?w=1200&ssl=1
+SHA256: 4af356a268e87398127550d679f74f6b818249e07a80a88f2d4778d58df408ef
+
+Boibite | volenfell
+ID: volenfell-boibite
+Encounter: volenfell-boibite
+Texture: ESODungeonGuide/Textures/volenfell-boibite.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/boibite/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/boibite.jpg?w=1200&ssl=1
+SHA256: 62a1ea4c5ebbd19f26feffc4d90aca37f9905aa6c2ad3accaf715b3a785d1372
+
+Quintus Verres | volenfell
+ID: volenfell-quintus-verres-quintus
+Encounter: volenfell-quintus-verres
+Texture: ESODungeonGuide/Textures/volenfell-quintus-verres-quintus.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/quintus-verres/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/quintus-verres.jpg?w=1200&ssl=1
+SHA256: 7619ae3226cb81f31d3ca0edc1ac4c68ccb7d05a8611bcf8d709a1f44c014906
+
+Tremorscale | volenfell
+ID: volenfell-tremorscale
+Encounter: volenfell-tremorscale
+Texture: ESODungeonGuide/Textures/volenfell-tremorscale.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/tremorscale/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/tremorscale.jpg?w=1200&ssl=1
+SHA256: 201377f6dc79bbcaae41b45ae0c09588922fbfd134742b2cc26765ad2616c538
+
+Unstable Construct | volenfell
+ID: volenfell-unstable-construct
+Encounter: volenfell-unstable-construct
+Texture: ESODungeonGuide/Textures/volenfell-unstable-construct.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/unstable-construct/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/unstable-construct.jpg?w=1200&ssl=1
+SHA256: 79d2ea3ce71994dce9c571e6f33dadb7b1cc03efccfa0bf4646337bd3c7de2ba
+
+Allene Pellingare | wayrest-sewers-i
+ID: wayrest-sewers-i-allene-pellingare
+Encounter: wayrest-sewers-i-allene-pellingare
+Texture: ESODungeonGuide/Textures/wayrest-sewers-i-allene-pellingare.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/allene-pellingare/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/allene-pellingare.jpg?w=1200&ssl=1
+SHA256: a60092d3082754b5f69ab4d348c6dccb1268398a8c9bcad60d21f1c04359a682
+
+Investigator Garron | wayrest-sewers-i
+ID: wayrest-sewers-i-investigator-garron
+Encounter: wayrest-sewers-i-investigator-garron
+Texture: ESODungeonGuide/Textures/wayrest-sewers-i-investigator-garron.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/investigator-garron/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/investigator-garron.jpg?w=1200&ssl=1
+SHA256: 18882679f46b27e6d3676a192068fabfdfb615034a2a733ff29c0668ec633d13
+
+Slimecraw | wayrest-sewers-i
+ID: wayrest-sewers-i-slimecraw
+Encounter: wayrest-sewers-i-slimecraw
+Texture: ESODungeonGuide/Textures/wayrest-sewers-i-slimecraw.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/slimecraw/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/slimecraw.jpg?w=1200&ssl=1
+SHA256: 587093e7e8eeac85ae39a7bcb1f8135ab8cf856cf4d3f108504c2d77407191fc
+
+The Rat Whisperer | wayrest-sewers-i
+ID: wayrest-sewers-i-the-rat-whisperer
+Encounter: wayrest-sewers-i-the-rat-whisperer
+Texture: ESODungeonGuide/Textures/wayrest-sewers-i-the-rat-whisperer.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/the-rat-whisperer/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/the-rat-whisperer.jpg?w=1200&ssl=1
+SHA256: a230efc794b5befaa420baf8aa952fc874731a5a0800612c5c9ef72cd84f92b8
+
+Uulgarg the Hungry | wayrest-sewers-i
+ID: wayrest-sewers-i-uulgarg-the-hungry
+Encounter: wayrest-sewers-i-uulgarg-the-hungry
+Texture: ESODungeonGuide/Textures/wayrest-sewers-i-uulgarg-the-hungry.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/uulgarg-the-hungry/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/uularg-the-hungry.jpg?w=1200&ssl=1
+SHA256: 4bc7c6a4b9989dcc2eeef9aa19aa8f058dc7262fe398233524828b76e9eea256
+
+Varaine Pellingare | wayrest-sewers-i
+ID: wayrest-sewers-i-varaine-pellingare
+Encounter: wayrest-sewers-i-varaine-pellingare
+Texture: ESODungeonGuide/Textures/wayrest-sewers-i-varaine-pellingare.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/varaine-pellingare/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/varaine-pellingare.jpg?w=1200&ssl=1
+SHA256: 82594ec457c33fcd8da1618ceaa3adb5098e22524385c1e8bfa14ac4b30af61c
+
+Garron the Returned | wayrest-sewers-ii
+ID: wayrest-sewers-ii-garron-the-returned
+Encounter: wayrest-sewers-ii-garron-the-returned
+Texture: ESODungeonGuide/Textures/wayrest-sewers-ii-garron-the-returned.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/garron-the-returned/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/garron-the-returned.jpg?w=1200&ssl=1
+SHA256: e414cc8a07fb654bec82aebce8af3f050552ed474c4177c746454119c0612c3d
+
+Malubeth the Scourger | wayrest-sewers-ii
+ID: wayrest-sewers-ii-malubeth-the-scourger
+Encounter: wayrest-sewers-ii-malubeth-the-scourger
+Texture: ESODungeonGuide/Textures/wayrest-sewers-ii-malubeth-the-scourger.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/malubeth-the-scourger/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/maulbeth-the-scourger.jpg?w=1200&ssl=1
+SHA256: 378935356d68399651acfc8f43be1db8213bca73080ad272070a6a4b53100766
+
+Skull Reaper | wayrest-sewers-ii
+ID: wayrest-sewers-ii-skull-reaper
+Encounter: wayrest-sewers-ii-skull-reaper
+Texture: ESODungeonGuide/Textures/wayrest-sewers-ii-skull-reaper.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/skull-reaper/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/skull-reaper.jpg?w=1200&ssl=1
+SHA256: 144420bbf09d72b9e16b6e26f98d46fd66db0a0497a4ad64af9c7d08fd93fe73
+
+The Forgotten One | wayrest-sewers-ii
+ID: wayrest-sewers-ii-the-forgotten-one
+Encounter: wayrest-sewers-ii-the-forgotten-one
+Texture: ESODungeonGuide/Textures/wayrest-sewers-ii-the-forgotten-one.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/the-forgotten-one/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/forgotten-one.jpg?w=1200&ssl=1
+SHA256: 71cbf86a16e3ddf72cdd31ae13feac316840faa1ceb20126b9ec437e0ce618f9
+
+Uulgarg the Risen | wayrest-sewers-ii
+ID: wayrest-sewers-ii-uulgarg-the-risen
+Encounter: wayrest-sewers-ii-uulgarg-the-risen
+Texture: ESODungeonGuide/Textures/wayrest-sewers-ii-uulgarg-the-risen.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/uulgarg-the-risen/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/uulgarg-the-risen.jpg?w=1200&ssl=1
+SHA256: 3e02849259a0d25f4be94ec42a1040d00c921068fd5aa59eb172740fcc7a0b89
+
+Allene Pellingare | wayrest-sewers-ii
+ID: wayrest-sewers-ii-varaine-allene-pellingare-allene
+Encounter: wayrest-sewers-ii-varaine-allene-pellingare
+Texture: ESODungeonGuide/Textures/wayrest-sewers-ii-varaine-allene-pellingare-allene.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/varaine-allene-pellingare/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/allene-pellingare-2.jpg?w=1200&ssl=1
+SHA256: d605f44d626753b3942d4a856628a3b16d81a6a365338f1e8416ea9ff2cf8a1b
+
+Cordius Pontifio | white-gold-tower
+ID: white-gold-tower-elite-guard-cordius-pontifio
+Encounter: white-gold-tower-elite-guard
+Texture: ESODungeonGuide/Textures/white-gold-tower-elite-guard-cordius-pontifio.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/elite-guard.jpg?ssl=1
+SHA256: 4d998af4ad2a5d2a4dfbd5e83e7be2b427a30ed5210a67c8fa6679ca0a29e3e4
+
+Micella Carlinus | white-gold-tower
+ID: white-gold-tower-elite-guard-micella-carlinus
+Encounter: white-gold-tower-elite-guard
+Texture: ESODungeonGuide/Textures/white-gold-tower-elite-guard-micella-carlinus.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/elite-guard.jpg?ssl=1
+SHA256: 51b4ef1b8d358c5e8f8750fd8f1626893dff75c469b51977dd97c8862c36d59b
+
+Otho Numida | white-gold-tower
+ID: white-gold-tower-elite-guard-otho-numida
+Encounter: white-gold-tower-elite-guard
+Texture: ESODungeonGuide/Textures/white-gold-tower-elite-guard-otho-numida.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/elite-guard.jpg?ssl=1
+SHA256: 575e784e912a388dc183b6f2f25a7a219077e0223eeda1c729a8be9126e4853a
+
+Molag Kena | white-gold-tower
+ID: white-gold-tower-molag-kena
+Encounter: white-gold-tower-molag-kena
+Texture: ESODungeonGuide/Textures/white-gold-tower-molag-kena.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/molag-kena.jpg?ssl=1
+SHA256: c9b9013f2f66bef90cbcef4d30ee226d9fed339770af642e5ff053dcf299a97e
+
+The Adjudicator | white-gold-tower
+ID: white-gold-tower-the-adjudicator
+Encounter: white-gold-tower-the-adjudicator
+Texture: ESODungeonGuide/Textures/white-gold-tower-the-adjudicator.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/adjudicator.jpg?ssl=1
+SHA256: 4ad784db65e49dd1ff9a7f2114d890e7554c6b9a887f50a4265383dd124b4101
+
+The Planar Inhibitor | white-gold-tower
+ID: white-gold-tower-the-planar-inhibitor
+Encounter: white-gold-tower-the-planar-inhibitor
+Texture: ESODungeonGuide/Textures/white-gold-tower-the-planar-inhibitor.dds
+Credit: Xynode Gaming
+Page: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+Image: https://i0.wp.com/xynodegaming.com/wp-content/uploads/2023/03/planar-inhibitor.jpg?ssl=1
+SHA256: bfa7d169955b4850978c98f0f67a44f86e6e0a69cf77dabedffafe5b6f9f1441
+

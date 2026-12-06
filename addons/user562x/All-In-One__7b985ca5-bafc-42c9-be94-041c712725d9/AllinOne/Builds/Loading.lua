@@ -1213,9 +1213,12 @@ end
 
 function Shared.BuildDetails(build)
     if build.clean then
-        return "Refunds all your skill, attribute and champion points, empties both bars and your quickslots, "
-            .. "and takes off all your gear, like a brand-new character. Refunding champion points costs "
-            .. Shared.RespecGold() .. ".\n\nYour mundus stone can't be removed by addons, so you'll need to change it yourself."
+        return "Resets you like a brand-new character:\n" .. ME:Bullets({
+                "Refunds all your skill, attribute and champion points",
+                "Empties both bars and your quickslots",
+                "Takes off all your gear",
+            }) .. "\n\n" .. ME:TipWarn("Refunding champion points costs " .. Shared.RespecGold() .. ".")
+            .. "\n\nAdd-ons can't remove your mundus stone, so you'll need to change it yourself."
     end
     if build.saved then return "Saved: " .. GetDateStringFromTimestamp(build.saved) end
     return ""

@@ -82,7 +82,6 @@ local function Footer()
     local sec, dtps = ADK.Feed.FightClock()
     if sec then parts[#parts + 1] = ADK.Clock(sec * 1000) end
     if dtps and dtps > 0 then parts[#parts + 1] = ADK.Short(dtps) .. " DTPS" end
-    if ADK.Data.catalogState == "building" then parts[#parts + 1] = "learning DK skills" end
     if #parts == 0 then parts[1] = "Out of combat" end
     footText:SetText(table.concat(parts, ADK.Colorize(C.FAINT, "  ·  ")))
 end
@@ -169,7 +168,7 @@ end
 function M.MarkDirty()
     if panel and not polling then
         polling = true
-        EVENT_MANAGER:RegisterForUpdate(UPDATE, 200, Refresh)
+        EVENT_MANAGER:RegisterForUpdate(UPDATE, 200, ADK.Guard("Radar", Refresh))
     end
 end
 

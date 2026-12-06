@@ -1,6 +1,6 @@
 ## Title: Yudo's Power Stats
 ## Author: YudoAn
-## Version: 1.6.2
+## Version: 1.6.3
 ## APIVersion: 101051
 ## SavedVariables: YudosPowerStatsVars
 ## IsLibrary: false

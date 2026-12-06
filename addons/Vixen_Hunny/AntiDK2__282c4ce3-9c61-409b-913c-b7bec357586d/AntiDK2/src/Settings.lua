@@ -165,7 +165,7 @@ function M.Init()
         Checkbox("autoStartLibFights", "Start LibFights logging", "LibFights logs nothing until something starts it. AntiDK2 needs it running to see hits.", function(v)
             if v then ADK.Feed.EnsureLogging() end
         end),
-        Checkbox("deepCatalog", "Learn every DK skill (LibESQL)", "Find every ability id named after a DK skill, so all ranks and morphs mark a player as a DK. Runs once per game update, in the background.", function(v)
+        Checkbox("deepCatalog", "Recognise every DK skill rank", "Any ability named after a DK skill marks its caster as a DK, so every rank and morph counts. Checked only for abilities that actually hit you - no full ability scan, almost no memory.", function(v)
             if v then ADK.Data.BuildCatalog() end
         end),
         Checkbox("catalogPvPOnly", "Skill-name matches only in PvP", "Monsters share some DK skill names. Only trust name matches in Cyrodiil, Imperial City and battlegrounds."),
@@ -173,6 +173,6 @@ function M.Init()
         Slider("historyDays", "Keep history for (days)", 1, 120, 1),
         Button("Print history", "Top DKs by damage dealt to you.", function() ADK.PrintHistory() end),
         Button("Clear history", nil, function() ADK.Msg(ADK.Data.ClearHistory() .. " rows deleted.") end, "Deletes every saved encounter."),
-        Button("Rebuild DK catalog", "Run the LibESQL name lookup again.", function() ADK.Data.BuildCatalog(true) end),
+        Button("Clear DK skill cache", "Forget learned ability ids; they are learned again as they hit you.", function() ADK.Data.BuildCatalog(true) end),
     })
 end

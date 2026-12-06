@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "1.8.18"
+FIL.version = "1.8.21"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -24,9 +24,9 @@ local HOUSE_DELAY_MS = 4000      -- give placed furniture time to load after zon
 local STEP_MS = 500              -- 1.8.1: the login read does one part, then waits this long before the next
 local FIRST_STEP_MS = 2000       -- and starts this long after the loading screen
 
-local TAG = "|cA08CFF"   -- Fury Night violet (Theme.lua)
+local TAG = "|cA08CFF"   -- Fury Night violet (LibFury)
 local function Msg(text, ...)
-    FIL.Theme.Chat(zo_strformat(text, ...))   -- 1.6.4: the shared chat line (Theme.lua)
+    FIL.Theme.Chat(zo_strformat(text, ...))   -- 1.6.4: the shared chat line (LibFury)
 end
 -- A line of chat help: no zo_strformat, so "<words>" and "|" style text shows as typed.
 local function Help(text)
@@ -600,10 +600,24 @@ local function SortedContainers()
     return list
 end
 
+-- 1.8.20: in Stealth mode (LibFury) hidden accounts are left out and gold reads •••. Only the
+-- rows on screen: the Excel file keeps everything.
 local function BuildRows()
     local rows = {}
+    local stealth = FIL.Theme.Stealth()
+    local gold = LibFury:HidesGold() and Clean(zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false)))
     for _, entry in ipairs(SortedContainers()) do
-        for _, r in ipairs(entry.rows) do rows[#rows + 1] = r end
+        for _, r in ipairs(entry.rows) do
+            if not (stealth and FIL.Theme.HiddenAccount(r[1])) then
+                if gold and r[8] == "Currency" and r[5] == gold then
+                    local copy = {}
+                    for i = 1, #r do copy[i] = r[i] end
+                    copy[6] = LibFury.MASK
+                    r = copy
+                end
+                rows[#rows + 1] = r
+            end
+        end
     end
     return rows
 end
@@ -668,7 +682,7 @@ function FIL.PrepareExport()
     FlushPending()
     local count = SaveExport()
     exportPrepared = true
-    -- 1.6.4: the pop-up is the shared one (Theme.lua), the same in every Fury addon.
+    -- 1.6.4: the pop-up is the shared one (LibFury), the same in every Fury addon.
     FIL.Theme.Confirm("Fury's Inventory Ledger", zo_strformat(RELOAD_TEXT, ZO_CommaDelimitNumber(count)), "Reload now", ReloadNow, ReloadLater)
 end
 
@@ -906,7 +920,7 @@ function FIL.SetAutoExport(value)
 end
 
 -- Every feature sits in its own box that opens and closes. 1.8.7: done by the shared file
--- (Theme.lua, T.Boxes), which also sorts the boxes A to Z.
+-- (LibFury, T.Boxes), which also sorts the boxes A to Z.
 local function Boxes(options)
     return FIL.Theme.Boxes(options)
 end
@@ -1218,7 +1232,7 @@ local function OnLoaded(_, addonName)
     FIL.copyResize:Fit()
     FIL.summaryResize:Fit()
     -- The version sits beside each window title, so a build can be told apart at a glance.
-    -- 1.6.2: the same header as every Fury addon (Theme.lua): title and version, Start here
+    -- 1.6.2: the same header as every Fury addon (LibFury): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.
     local T = FIL.Theme
     T.SetTitle(FurysInventoryLedgerWindow, FIL.title .. " - Export / Copy", FIL.version)
@@ -1227,7 +1241,7 @@ local function OnLoaded(_, addonName)
         "New here? One page on how the ledger works: what it lists, when it reads, the summary and getting it into Excel.\n(also /ledger start)")
     T.CloseTip(FurysInventoryLedgerWindow:GetNamedChild("Close"))
     T.CloseTip(FurysInventoryLedgerSummary:GetNamedChild("Close"))
-    -- The other Fury addons, one click each, in the title bar (Theme.lua).
+    -- The other Fury addons, one click each, in the title bar (LibFury).
     T.TitleIcons(FurysInventoryLedgerSummary, FurysInventoryLedgerSummary:GetNamedChild("Settings"))
 
     FIL.HookTooltips()

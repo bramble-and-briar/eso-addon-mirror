@@ -1,0 +1,10 @@
+## Title: XZRO ROA - Rare Opportunities Alerts
+## Description: XZRO LLC - Combat Alerts and CrutchAlerts enhancement
+## Author: XZRO LLC
+## Version: 0.0.19
+## AddOnVersion: 19
+## APIVersion: 101051 101052
+## DependsOn: CombatAlerts LibCombatAlerts>=9020 CrutchAlerts
+## ConsoleDependsOn: LibHarvensAddonSettings>=20201
+RearOpportunities.lua
+HUD.lua

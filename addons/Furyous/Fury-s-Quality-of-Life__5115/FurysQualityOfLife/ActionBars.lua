@@ -242,7 +242,7 @@ local function Make()
     Paint(points.caption, T.SUB)
     rows[2].ult.key = KeyLabel(PREFIX .. "2_Ult", rows[2].ult, "ACTION_BUTTON_" .. ULT)
 
-    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (Theme.lua, T.Hud)
+    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
     local moveBox = WINDOW_MANAGER:CreateControl(PREFIX .. "MoveBox", body, CT_CONTROL)
     moveBox:SetAnchor(TOPLEFT, body, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, 4, 4)

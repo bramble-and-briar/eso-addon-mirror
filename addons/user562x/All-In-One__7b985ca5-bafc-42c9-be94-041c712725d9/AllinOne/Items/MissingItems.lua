@@ -267,14 +267,17 @@ function MI:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Missing Items",
-        tooltip = "Marks items you don't have yet with a red icon, in chat and in your lists.",
+        tooltip = "Marks items you don't have yet with a red icon:\n" .. AllinOne:Bullets({ "In chat", "In your lists" }),
         options = {
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.miEnabled,
-                tooltip = "Turns the game's missing-item icons red and adds a red icon after item links in chat.",
+                tooltip = AllinOne:Bullets({
+                    "Turns the game's missing-item icons red",
+                    "Adds a red icon after item links in chat",
+                }),
                 getFunc = function() return SV().miEnabled end,
                 setFunc = function(val) SV().miEnabled = val end,
             },
@@ -284,10 +287,10 @@ function MI:SubmenuOption()
                 choices  = self.typeChoices,
                 default  = DefaultValues(self.typeChoices),
                 disabled = IsOff,
-                tooltip  = "Which items count as missing.\n\n"
-                        .. "Set Items: set pieces you haven't collected yet.\n"
-                        .. "Learnable Items: recipes, motifs, style pages, runeboxes and anything else "
-                        .. "you haven't learned yet.",
+                tooltip  = "Which items count as missing:\n" .. AllinOne:Bullets({
+                            "Set Items: set pieces you haven't collected yet",
+                            "Learnable Items: recipes, motifs, style pages, runeboxes and anything else you haven't learned yet",
+                        }),
                 details  = function()
                     local sv = SV()
                     local shown = {}

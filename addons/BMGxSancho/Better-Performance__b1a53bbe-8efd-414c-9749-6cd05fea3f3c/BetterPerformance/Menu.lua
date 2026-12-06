@@ -22,11 +22,11 @@ function B:BuildMenu()
   local count=math.max(1,math.ceil(#lines/6)); pages[kind]=((pages[kind]-1+advance)%count)+1
   output(kind=='report' and 'Performance report' or 'Capability scan',lines,pages[kind])
  end
- check('Enable performance monitor','monitor'); check('Show live HUD','hud'); slider('HUD horizontal position','hudX'); slider('HUD vertical position','hudY'); button('Reset HUD position',function() B.sv.hudX=50; B.sv.hudY=5; B:PositionHUD() end); check('Adaptive cooperative optimization','adaptive')
+ check('Enable performance monitor','monitor'); check('Show live HUD','hud'); slider('HUD horizontal position','hudX'); slider('HUD vertical position','hudY'); button('Reset HUD position',function() B.sv.hudX=50; B.sv.hudY=5; B:PositionHUD() end); check('Adaptive cooperative optimization','adaptive'); check('Experimental quest tracker trim in combat','trimQuest')
  panel:AddSetting({type=lib.ST_CHECKBOX,label='30 FPS target (Fidelity mode)',getFunction=function() return B.sv.target==30 end,setFunction=function(v) B.sv.target=v and 30 or 60; B.pending=nil end})
  button('Read-only capability scan',function() B:Scan(); pages.scan=1; show('scan',0) end)
  button('Current metrics / refresh report',function() B:Tick(); pages.report=1; show('report',0) end)
- check('30 minute trial recording','longSession'); button('Start 30 minute trial now',function() B.sv.longSession=true; B:ShowReportPage('Trial',B:StartRecord() and 'Recording started. Close menu.' or 'Busy') end); check('Copy reports to chat','chatReports'); button('Start FPS session',function() B.action=B:StartRecord() and 'Recording started' or 'Busy'; B:ShowReportPage('Session',B.action) end)
+ button('Start 30 minute trial now',function() B:ShowReportPage('Trial',B:StartRecord(true) and 'Recording started. Close menu.' or 'Busy') end); check('Copy reports to chat','chatReports'); button('Start FPS session',function() B.action=B:StartRecord() and 'Recording started' or 'Busy'; B:ShowReportPage('Session',B.action) end)
  button('Stop FPS session',function() B:StopRecord(); B.action='Session stopped'; B:ShowReportPage('Session',B.action) end)
  button('Disable all monitoring and optimization',function() B.sv.monitor=false; B.sv.hud=false; B.sv.adaptive=false; B:Deactivate(); B:Refresh(); B.action='Disabled' end)
  button('View performance report',function() pages.report=1; show('report',0) end)

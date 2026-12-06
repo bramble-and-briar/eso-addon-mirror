@@ -220,12 +220,21 @@ end
 
 -- Skills and ultimates from your action bar. Slots 1 and 2 (weapon attacks, block) are left out:
 -- the game reports them oddly, so light and heavy attacks and bashes are counted from their hits.
+-- 1.0.39: the skill that opens a fight is pressed a moment before the fight starts, so it was
+-- left out. The last skill pressed outside a fight is kept, and counted when a fight starts
+-- within OPENER_MS of it (TT.DetailsNewFight).
+local OPENER_MS = 2000
+local openerName, openerAt
 local function OnSlotUsed(_, slotNum)
-    if not d.active or not TT.FightTracking() then return end
+    if not TT.FightTracking() then return end
     if slotNum < 3 then return end   -- 3 to 8: the five skills and the ultimate
     local name = Clean(GetSlotName(slotNum))
     if name == "" then return end
-    Count(d.casts, name)
+    if d.active then
+        Count(d.casts, name)
+    else
+        openerName, openerAt = name, GetFrameTimeMilliseconds()
+    end
 end
 
 -- Your hits on enemies: light attacks, heavy attacks and bashes, one count per hit that landed.
@@ -240,9 +249,9 @@ local function OnYourHit(_, result, isError, abilityName)
         if string.find(name, "^Light Attack") then
             label = "Light attacks"
         elseif string.find(name, "^Heavy Attack") then
-            label = "Heavy attacks"
+            label = "Heavy attacks (landed)"   -- 1.0.33: heavies that hit, also ones let go early
         elseif name == "Bash" then
-            label = "Bash"
+            label = "Bash (landed)"   -- 1.0.32: bashes that hit; ESO Logs counts every press
         end
         outLabel[name] = label
     end
@@ -361,6 +370,8 @@ end
 ------------------------------------------------------------------------------
 function TT.DetailsNewFight(now)
     d = NewDetails(now)
+    if openerName and GetFrameTimeMilliseconds() - openerAt <= OPENER_MS then Count(d.casts, openerName) end
+    openerName, openerAt = nil, nil
     d.sets = ReadSets()
     sampleCount = 0
     for powerType, power in pairs(d.power) do

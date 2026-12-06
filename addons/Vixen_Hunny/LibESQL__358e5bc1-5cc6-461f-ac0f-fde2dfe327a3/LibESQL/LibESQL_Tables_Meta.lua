@@ -24,8 +24,7 @@ E.RegisterTable({
             local def = E.tables[name]
             if def then
                 local cached
-                if def.kind == "scan" then cached = def.count
-                elseif def.rows then cached = #def.rows
+                if def.rows then cached = #def.rows
                 elseif def.cache then cached = #def.cache end
                 local builtin = E.IsBuiltinTable(name)
                 rows[#rows + 1] = {

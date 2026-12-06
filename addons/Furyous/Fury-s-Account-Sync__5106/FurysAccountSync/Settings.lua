@@ -9,7 +9,7 @@ local function ModeChoices()
 end
 
 -- Every feature sits in its own box that opens and closes. 1.0.5: done by the shared file
--- (Theme.lua, T.Boxes), the boxes keep their order here, because they are the steps you set up in order.
+-- (LibFury, T.Boxes), the boxes keep their order here, because they are the steps you set up in order.
 local function Boxes(options)
     return AS.Theme.Boxes(options, true)
 end
@@ -55,8 +55,8 @@ function AS.InitSettings()
         { type = "description",
           text = function()
               if not sv.main then return "No main account chosen yet. Log in on the account the others should look like and press the button." end
-              if AS.IsMain() then return "This account (" .. sv.main .. ") is the main." end
-              return "The main account is " .. sv.main .. ". Snapshot: " ..
+              if AS.IsMain() then return "This account (" .. AS.Theme.Account(sv.main) .. ") is the main." end
+              return "The main account is " .. AS.Theme.Account(sv.main) .. ". Snapshot: " ..
                      (sv.snapshot and AS.When(sv.snapshot.time) or "none yet") .. "."
           end },
         { type = "button", name = "Make this account the main",

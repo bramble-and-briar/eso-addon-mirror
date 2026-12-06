@@ -53,7 +53,14 @@ local DEBUFFS = {
     { name = "Minor Brittle",       tip = "The target takes more critical damage." },
     { name = "Minor Lifesteal",     tip = "Your group heals a little when it hits the target." },
     { name = "Minor Magickasteal",  tip = "Your group gets magicka back when it hits the target." },
+    { name = "Crusher",             tip = "Less resistance on the target, from the Crusher weapon enchantment." },
 }
+
+-- 1.0.32: tips by name, and which Battle Box line already shows which debuff.
+local DEBUFF_TIP = {}
+for _, entry in ipairs(DEBUFFS) do DEBUFF_TIP[entry.name] = entry.tip end
+local LINE_DEBUFF = { majorBreach = "Major Breach", minorBreach = "Minor Breach",
+                      minorVuln = "Minor Vulnerability", offBalance = "Off Balance" }
 
 local win, child
 local labels = {}
@@ -612,7 +619,7 @@ end
 -- and color names only, so the same drawing works for both and saved fights stay small.
 -- Saving fights is modeled on Combat Metrics by Solinur (idea only, written from scratch).
 ------------------------------------------------------------------------------
-local TAUNT_TIP = "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Dropped: how often your taunt ended while it was alive. Immune: how often it went taunt immune."
+local TAUNT_TIP = "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Not counted: time a boss was away (its health stood still for 15 seconds or more and it did not hit you), time another tank's taunt held it, and time you were dead. Dropped: how often your taunt ended while it was alive and nobody took it. Immune: how often it went taunt immune (that time is not counted either)."
 local viewIndex = 0            -- 0: the last fight (live); 1..n: FightList()
 local olderButton, newerButton, keepButton, nameButton, postButton, deleteButton
 
@@ -645,15 +652,30 @@ local function Snapshot(now)
         snap.tauntNote = string.format("%s, %s long, %d %s cast on %d %s.", going and "Going on" or "Over",
             Duration(stop - fight.startMs), fight.taunts, fight.taunts == 1 and "taunt" or "taunts",
             #list, #list == 1 and "mob" or "mobs")
+        -- 1.0.37: taunt skills that hit and did not taunt (immune mob, or the game refused it).
+        local misses = fight.misses or 0
+        if misses > 0 then
+            snap.tauntNote = snap.tauntNote .. string.format(" %d more did not land.", misses)
+        end
     end
     for index = 1, math.min(#list, 12) do
         local entry = list[index]
         local up = entry.upMs + (entry.since and (now - entry.since) or 0)
-        local span = math.max((entry.deadMs or stop) - entry.firstMs, 1)
+        local span = math.max(TT.TauntSpan(entry, stop), 1)   -- 1.0.32: less the time a boss was away
         snap.taunts[#snap.taunts + 1] = { name = entry.name, dead = entry.dead, up = zo_clamp(up / span, 0, 1),
             losses = entry.losses, immunes = entry.immunes }
     end
     snap.moreMobs = math.max(#list - 12, 0)
+    -- 1.0.32: every debuff from the page's list that was on your target, with its uptime, so a
+    -- saved fight keeps them all (the Battle Box lines keep only the ones switched on there).
+    local counts, total = TT.DebuffUptime()
+    if total > 0 then
+        snap.debuffs = {}
+        for _, entry in ipairs(DEBUFFS) do
+            local count = counts[entry.name] or 0
+            if count > 0 then snap.debuffs[#snap.debuffs + 1] = { name = entry.name, up = count / total } end
+        end
+    end
     snap.details = TT.DetailsSnapshot(now)
     -- Taunt drops, in seconds from the start of the fight (for the graph and the list).
     local base = TT.DetailsStartMs()
@@ -1011,6 +1033,24 @@ local function DrawSnapshot(snap, tips)
     end
     if #snap.missed > 0 then Note("Last missed blocks: " .. table.concat(snap.missed, ", ") .. ".") end
     if snap.biggestMissed then Note(string.format("Biggest missed block: %s.", Fmt(snap.biggestMissed))) end
+    -- 1.0.32: the debuffs on your target, the ones not already shown as a line above.
+    if snap.debuffs and #snap.debuffs > 0 then
+        local shown = {}
+        for _, line in ipairs(snap.lines) do
+            if LINE_DEBUFF[line.key] then shown[LINE_DEBUFF[line.key]] = true end
+        end
+        local first = true
+        for _, entry in ipairs(snap.debuffs) do
+            if not shown[entry.name] then
+                if first then
+                    y = y + 8
+                    Note("Debuffs on your target (uptime in this fight):")
+                    first = false
+                end
+                Row(entry.name, nil, nil, { Pct(entry.up), UptimeColor(entry.up) }, DEBUFF_TIP[entry.name])
+            end
+        end
+    end
     y = y + 8
     if #snap.taunts == 0 then
         Note("No taunts in this fight.")

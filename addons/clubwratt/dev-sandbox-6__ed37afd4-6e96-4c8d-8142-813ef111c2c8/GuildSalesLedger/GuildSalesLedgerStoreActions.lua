@@ -128,6 +128,46 @@ function Store.FindItem(key, itemId)
     return nil
 end
 
+---Where the ledger holds the item an item text of another list names (a trader scan's), found
+---without a string being made of its key.
+---@param text string an entry of an item list, "key;quality;name"
+---@param itemId integer the id its key begins with
+---@return integer|nil position
+function Store.FindItemLike(text, itemId)
+    local entry = Index()[itemId]
+    if not entry then
+        return nil
+    end
+    local items = world.items
+    if type(entry) == "number" then
+        return StoreUtils.SameKey(items[entry], text) and entry or nil
+    end
+    for _, position in ipairs(entry) do
+        if StoreUtils.SameKey(items[position], text) then
+            return position
+        end
+    end
+    return nil
+end
+
+---What the ledger holds under an item id, in whatever subtype, level and instance.
+---@param itemId integer
+---@return integer|integer[]|nil one position, the positions where the id is held in several forms (not to be changed), or nil
+function Store.HeldUnderId(itemId)
+    return Index()[itemId]
+end
+
+---@return integer ids the ledger holds under more than one key (for the log)
+function Store.IdsInSeveralForms()
+    local several = 0
+    for _, entry in pairs(Index()) do
+        if type(entry) == "table" then
+            several = several + 1
+        end
+    end
+    return several
+end
+
 ---@param key string
 ---@param quality integer
 ---@param name string
@@ -209,12 +249,32 @@ function Store.AppendSales(guildId, records, times)
     generation = generation + 1
 end
 
+---@return integer when the game was last asked for this megaserver's guild history, seconds since 1970 (0: never)
+function Store.FetchedAt()
+    return tonumber(world.fetchedAt) or 0
+end
+
+---@param time integer
+function Store.SetFetchedAt(time)
+    world.fetchedAt = time
+end
+
 ---@return table<integer, GuildSalesLedgerTrader> this megaserver's trader scans, by guild id (ScanActions keeps them)
 function Store.Traders()
     if type(world.traders) ~= "table" then
         world.traders = {}
     end
     return world.traders
+end
+
+---@return table this megaserver's listings that went: { v, traders = { [guildId] = record } } (GoneActions keeps them, GoneUtils says what a record is)
+function Store.Gone()
+    local gone = world.gone
+    if type(gone) ~= "table" or type(gone.traders) ~= "table" then
+        gone = { v = GSL.GoneUtils.VERSION, traders = {} }
+        world.gone = gone
+    end
+    return gone
 end
 
 ---@return GuildSalesLedgerListedWorld this megaserver's own listings by guild, and the last own sale per guild and item (ListedActions keeps them)

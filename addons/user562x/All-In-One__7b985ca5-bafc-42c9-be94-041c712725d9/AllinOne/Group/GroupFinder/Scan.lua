@@ -72,6 +72,7 @@ local function ResetScan()
     Shared.hadScan = false
     Shared.publishedCount = 0
     Shared.savedFilters = nil
+    Shared.categoryFilters = {}
     Shared.scanFailed = false
 end
 
@@ -101,7 +102,7 @@ Shared.BeginRestore = function()
     if not Shared.scanActive then return end
     Shared.scanPhase = "restore"
     GF:QueueStatus()
-    Shared.ApplyFilters(Shared.savedFilters)
+    Shared.RestoreFilters(Shared.categoryFilters, Shared.savedFilters)
     if not RunSearch() then FinishScan(false) end
 end
 
@@ -114,6 +115,7 @@ Shared.RunNextTask = function()
     Shared.scanPhase = "monitor"
     GF:QueueStatus()
     Shared.BroadSearch(task.category)
+    Shared.ApplyPersonal(Shared.categoryFilters[task.category])
     if task.primaryOption then SetGroupFinderFilterPrimaryOptionByIndex(task.primaryOption, true) end
     if not RunSearch() then
         Shared.scanFailed = true
@@ -167,6 +169,13 @@ local function TryStartScan()
     end
     UpdateGroupFinderFilterOptions()
     Shared.savedFilters = Shared.CaptureFilters()
+    Shared.categoryFilters = {}
+    for _, task in ipairs(Shared.baseTasks) do
+        if not Shared.categoryFilters[task.category] then
+            Shared.categoryFilters[task.category] = Shared.CaptureCategory(task.category)
+        end
+    end
+    Shared.ApplyFilters(Shared.savedFilters)
     Shared.ExpandTasks(Shared.baseTasks, Shared.scanTasks)
     local changed = Shared.PrepareTasks(Shared.scanTasks)
     Shared.taskIndex = 0
@@ -174,6 +183,7 @@ local function TryStartScan()
     for _, row in ipairs(Shared.rows) do Shared.previousRows[row.key] = row end
     Shared.ClearTable(Shared.alarmedKeys)
     Shared.scanConfig.role = sv.groupFinderRole
+    Shared.scanConfig.championPoints = GetPlayerChampionPointsEarned and GetPlayerChampionPointsEarned() or 0
     Shared.scanConfig.alarm = sv.groupFinderAlarm == true
     Shared.scanConfig.sound = sv.groupFinderAlarmSound
     Shared.scanConfig.veteranText = GetString("SI_DUNGEONDIFFICULTY", DUNGEON_DIFFICULTY_VETERAN)
@@ -219,9 +229,10 @@ end
 function Shared.AbortScan(searchAgain)
     StopTimeout()
     local filters = Shared.savedFilters
+    local categories = Shared.categoryFilters
     ResetScan()
     if filters then
-        Shared.ApplyFilters(filters)
+        Shared.RestoreFilters(categories, filters)
         Shared.ClearSearchState()
         if searchAgain then
             local manager = GROUP_FINDER_SEARCH_MANAGER

@@ -1,0 +1,10 @@
+## Title: IA DPS/Status Effect Tracker
+## Author: Poppykap
+## Version: 0.12
+## AddOnVersion: 12
+## APIVersion: 101051
+## Description: Infinite Archive DPS tracker: your and your duo partner's DPS, share of group damage, and a breakdown by skill and status effect. AI disclosure: written with the help of AI (Claude by Anthropic).
+## OptionalDependsOn: LibGroupBroadcast
+## SavedVariables: IADPSStatusTrackerSV
+
+IADPSStatusTracker.lua

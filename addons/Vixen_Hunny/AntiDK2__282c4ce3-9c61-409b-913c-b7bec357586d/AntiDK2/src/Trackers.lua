@@ -267,11 +267,42 @@ function T.OnFightStarted(id)
     fightId = id
 end
 
+-- History rows are buffered and written to LibESQL only once you are out of
+-- combat: each LibESQL insert rewrites the saved copy of the whole table, and
+-- in PvP LibFights ends a fight every few seconds.
+local pendingRows = {}
+local MAX_PENDING = 200
+local FLUSH_DELAY_MS = 8000
+local flushQueued = false
+
+function T.FlushHistory()
+    flushQueued = false
+    if #pendingRows == 0 then return end
+    local rows = pendingRows
+    pendingRows = {}
+    ADK.Data.SaveEncounters(rows)
+end
+
+--- called when you leave combat: write once you've stayed out for a while
+function T.ScheduleHistoryFlush()
+    if flushQueued or #pendingRows == 0 then return end
+    flushQueued = true
+    zo_callLater(function()
+        flushQueued = false
+        if IsUnitInCombat("player") then return end   -- next combat exit retries
+        T.FlushHistory()
+    end, FLUSH_DELAY_MS)
+end
+
 function T.OnFightEnded(id)
     local zone = zo_strformat("<<C:1>>", GetUnitZone("player"))
-    local rows, now = {}, GetTimeStamp()
+    local rows, now = pendingRows, GetTimeStamp()
     for _, e in pairs(enemies) do
         local top = TopAbility(e)
+        -- skip DKs carried over from the last fight that did nothing in this one
+        if e.damage > 0 or e.hits > 0 or e.wings > 0 or e.rocks > 0 or e.fossilize > 0
+            or (e.petrify or 0) > 0 or e.standard > 0 or e.killedMe then
+        if #rows >= MAX_PENDING then table.remove(rows, 1) end
         rows[#rows + 1] = {
             at = now, zone = zone, enemy = e.name, damage = math.floor(e.damage), hits = e.hits,
             top_ability = top and ADK.Data.Name(top) or nil,
@@ -279,8 +310,9 @@ function T.OnFightEnded(id)
             corrosive_ms = e.corrosiveMs, rocks = e.rocks, fossilize = e.fossilize,
             standard = e.standard, killed_me = e.killedMe, fight_id = id or fightId,
         }
+        end
     end
-    ADK.Data.SaveEncounters(rows)
+    if not IsUnitInCombat("player") then T.ScheduleHistoryFlush() end
     T.Reset(true)
 end
 

@@ -24,6 +24,10 @@ DC.defaults = {
     offsetY = 350,
     statusX = 100,         -- Status panel position
     statusY = 350,
+    showTarget = true,     -- Show debuffs above the enemy health bar?
+    targetAll = true,      -- Include debuffs applied by other players (false = only yours)
+    targetY = 4,           -- Vertical distance below the enemy health bar (pixels)
+    showUlt = true,        -- Show ultimate points in the status panel?
     locked = false,        -- Are the panels locked?
     showPanel = true,      -- Show the DPS panel?
     showStatus = true,     -- Show the status panel?
@@ -57,6 +61,7 @@ local heals = {}                  -- Healing done per ability
 local totalHeal = 0               -- Total healing done
 local MAX_HEAL_LINES = 5          -- How many healing abilities to show in the status panel
 local MAX_DEBUFF_LINES = 6        -- How many debuffs to show in the status panel
+local MAX_TARGET_DEBUFFS = 8      -- How many debuffs to show above the enemy health bar
 
 -- Colors by damage type (used for DoT texts and the ability list)
 local TYPE_COLOR_LIST = {
@@ -305,6 +310,59 @@ local function CreatePanel()
 end
 
 -- 10b) STATUS PANEL: health/magicka/stamina + recovery, your debuffs, healing done
+-- Ultimate gain tracking: the game tells us whenever ultimate points change.
+local ultLast = nil
+local ultGain, ultGainTime = 0, 0
+local ULT_GAIN_SHOW = 1.5          -- Seconds the "+N" stays visible
+
+local function OnUltPower(eventCode, unitTag, powerIndex, powerType, powerValue)
+    if powerType ~= POWERTYPE_ULTIMATE then return end
+    local now = GetFrameTimeSeconds()
+    if ultLast and powerValue > ultLast then
+        if now - ultGainTime > ULT_GAIN_SHOW then ultGain = 0 end   -- Start a fresh sum
+        ultGain = ultGain + (powerValue - ultLast)
+        ultGainTime = now
+    elseif ultLast and powerValue < ultLast then
+        ultGain = 0                                                 -- Ultimate was used
+    end
+    ultLast = powerValue
+end
+
+-- Ultimate points: "current/cost" (cost of the ability in your ultimate slot).
+-- If the cost can't be read, only the current amount is shown.
+local function GetUltimateText()
+    local cur = GetUnitPower("player", POWERTYPE_ULTIMATE) or 0
+    local cost
+    local slots = { 8 }
+    if ACTION_BAR_ULTIMATE_SLOT_INDEX then slots[#slots + 1] = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 end
+    for _, slot in ipairs(slots) do
+        local ok, c = pcall(GetSlotAbilityCost, slot)
+        if ok and type(c) == "number" and c > 0 then cost = c break end
+    end
+    local color = (cost and cur >= cost) and "FFD040" or "C0A060"   -- bright when ready
+    local text
+    if cost then
+        -- Never show more than the cost (points above it are hidden)
+        text = string.format("|c%sULT: %d/%d|r", color, math.min(cur, cost), cost)
+    else
+        text = string.format("|c%sULT: %d|r", color, cur)
+    end
+
+    -- Recent gain, e.g. "+3" (gains within a short time add up, then it disappears)
+    if ultGain > 0 and GetFrameTimeSeconds() - ultGainTime <= ULT_GAIN_SHOW then
+        local gain = ultGain
+        if cost then
+            -- Only count the part of the gain that is below the cost
+            local before = cur - ultGain
+            gain = math.min(ultGain, cost - before)
+        end
+        if gain > 0 then
+            text = text .. string.format("  |c80FF80+%d|r", gain)
+        end
+    end
+    return text
+end
+
 local function UpdateStatus()
     if not DC.statusLabel then return end
 
@@ -322,6 +380,10 @@ local function UpdateStatus()
         ZO_CommaDelimitNumber(hp), ZO_CommaDelimitNumber(zo_round(hpRegen)),
         ZO_CommaDelimitNumber(mg), ZO_CommaDelimitNumber(zo_round(mgRegen)),
         ZO_CommaDelimitNumber(st), ZO_CommaDelimitNumber(zo_round(stRegen)))
+
+    if DC.sv.showUlt then
+        text = text .. "\n" .. GetUltimateText()
+    end
 
     -- Debuffs on you
     local shown = 0
@@ -379,6 +441,80 @@ local function CreateStatusPanel()
     HUD_UI_SCENE:AddFragment(fragment)
 end
 
+-- 10b2) TARGET DEBUFFS: debuffs YOU applied to the enemy you are looking at,
+-- shown BELOW its health bar (so it does not overlap the compass) with the seconds left.
+local targetAnchored = false
+
+local function UpdateTarget()
+    local label = DC.targetLabel
+    if not label then return end
+
+    if not DC.sv.showTarget or not DoesUnitExist("reticleover")
+       or IsUnitDead("reticleover") or not IsUnitAttackable("reticleover") then
+        label:SetHidden(true)
+        return
+    end
+
+    -- Attach to the default enemy health bar once it exists (otherwise stay at the top of the screen)
+    if not targetAnchored and ZO_TargetUnitFramereticleover then
+        DC.targetWindow:ClearAnchors()
+        DC.targetWindow:SetAnchor(TOP, ZO_TargetUnitFramereticleover, BOTTOM, 0, DC.sv.targetY)
+        targetAnchored = true
+    end
+
+    local now = GetFrameTimeSeconds()
+    local lines = {}
+    for i = 1, GetNumBuffs("reticleover") do
+        local name, _, timeEnding, _, stack, _, _, effectType, _, _, _, _, castByPlayer =
+            GetUnitBuffInfo("reticleover", i)
+        if effectType == BUFF_EFFECT_TYPE_DEBUFF and (castByPlayer or DC.sv.targetAll) then
+            local line = zo_strformat("<<1>>", name)
+            if stack and stack > 1 then line = line .. " x" .. stack end
+            local left = timeEnding - now
+            if left > 0 then line = line .. string.format("  %.1fs", left) end
+            -- Your own debuffs are red, debuffs from other players are yellow
+            local color = castByPlayer and "FF8080" or "FFC070"
+            lines[#lines + 1] = { text = "|c" .. color .. line .. "|r", mine = castByPlayer }
+        end
+    end
+
+    -- Your own debuffs first, then the others
+    table.sort(lines, function(a, b)
+        if a.mine ~= b.mine then return a.mine and not b.mine end
+        return false
+    end)
+
+    local out = {}
+    for i = 1, math.min(#lines, MAX_TARGET_DEBUFFS) do out[i] = lines[i].text end
+
+    if #out == 0 then
+        label:SetHidden(true)
+    else
+        label:SetText(table.concat(out, "\n"))
+        label:SetHidden(false)
+    end
+end
+
+local function CreateTargetPanel()
+    local wm = WINDOW_MANAGER
+    local win = wm:CreateTopLevelWindow("DamageCritTargetWindow")
+    win:SetDimensions(260, 120)
+    win:SetAnchor(TOP, GuiRoot, TOP, 0, 110)  -- Fallback position until the enemy bar is found
+
+    local label = wm:CreateControl("DamageCritTargetLabel", win, CT_LABEL)
+    label:SetFont("ZoFontGameBold")
+    label:SetAnchor(TOP, win, TOP, 0, 0)       -- The list grows downward
+    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    label:SetHidden(true)
+
+    DC.targetWindow = win
+    DC.targetLabel = label
+
+    local fragment = ZO_SimpleSceneFragment:New(win)
+    HUD_SCENE:AddFragment(fragment)
+    HUD_UI_SCENE:AddFragment(fragment)
+end
+
 -- 10c) CHAT COMMANDS (/dc)
 local function Say(msg)
     CHAT_SYSTEM:AddMessage("|cFFAA00[DamageCrit]|r " .. msg)
@@ -417,6 +553,10 @@ local function ShowHelp()
     CHAT_SYSTEM:AddMessage("/dc panel  - toggle the DPS panel")
     CHAT_SYSTEM:AddMessage("/dc status  - toggle the status panel")
     CHAT_SYSTEM:AddMessage("/dc float  - toggle floating combat text")
+    CHAT_SYSTEM:AddMessage("/dc target  - toggle debuffs above the enemy health bar")
+    CHAT_SYSTEM:AddMessage("/dc debuffs  - switch between all debuffs and only yours")
+    CHAT_SYSTEM:AddMessage("/dc targety -200-400  - move the enemy debuff list up/down (example: /dc targety 20)")
+    CHAT_SYSTEM:AddMessage("/dc ult  - toggle the ultimate display")
     CHAT_SYSTEM:AddMessage("/dc size 0.5-3  - floating text size")
     CHAT_SYSTEM:AddMessage("/dc scale 0.5-2  - panel size")
     CHAT_SYSTEM:AddMessage("/dc crit RRGGBB  - crit color (example: /dc crit FF0000)")
@@ -448,6 +588,24 @@ local function HandleCommand(args)
     elseif cmd == "float" then
         sv.showFloat = not sv.showFloat
         Say("Floating text: " .. OnOff(sv.showFloat))
+    elseif cmd == "target" then
+        sv.showTarget = not sv.showTarget
+        Say("Target debuffs: " .. OnOff(sv.showTarget))
+    elseif cmd == "targety" then
+        local n = tonumber(value)
+        if n and n >= -200 and n <= 400 then
+            sv.targetY = n
+            targetAnchored = false   -- Re-attach with the new distance
+            Say("Enemy debuff distance below the health bar: " .. n)
+        else
+            Say("Usage: /dc targety -200 to 400 (example: /dc targety 20)")
+        end
+    elseif cmd == "debuffs" then
+        sv.targetAll = not sv.targetAll
+        Say("Enemy debuffs shown: " .. (sv.targetAll and "all players" or "only yours"))
+    elseif cmd == "ult" then
+        sv.showUlt = not sv.showUlt
+        Say("Ultimate display: " .. OnOff(sv.showUlt))
     elseif cmd == "size" then
         local n = tonumber(value)
         if n and n >= 0.5 and n <= 3 then
@@ -499,6 +657,7 @@ local function OnAddOnLoaded(eventCode, addonName)
     CreateFloatPool()
     CreatePanel()
     CreateStatusPanel()
+    CreateTargetPanel()
     ApplySettings()
     UpdateDisplay()
     UpdateStatus()
@@ -510,10 +669,17 @@ local function OnAddOnLoaded(eventCode, addonName)
 
     EVENT_MANAGER:RegisterForEvent(DC.name, EVENT_PLAYER_COMBAT_STATE, OnCombatState)
 
+    -- Watch your ultimate points to show how much each gain is
+    ultLast = GetUnitPower("player", POWERTYPE_ULTIMATE)
+    EVENT_MANAGER:RegisterForEvent(DC.name .. "Ult", EVENT_POWER_UPDATE, OnUltPower)
+    EVENT_MANAGER:AddFilterForEvent(DC.name .. "Ult", EVENT_POWER_UPDATE,
+        REGISTER_FILTER_UNIT_TAG, "player")
+
     -- Refresh both panels 4 times per second (so DPS keeps updating during a fight)
     EVENT_MANAGER:RegisterForUpdate(DC.name .. "Update", 250, function()
         UpdateDisplay()
         UpdateStatus()
+        UpdateTarget()
     end)
 
     -- Register the chat commands (/dc and the shortcut /dcreset)

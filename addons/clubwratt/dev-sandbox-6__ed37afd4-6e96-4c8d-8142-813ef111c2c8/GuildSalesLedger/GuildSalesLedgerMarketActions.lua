@@ -16,7 +16,11 @@
 -- the scan's items of the piece's name are the candidates, and only those are asked about.
 --
 -- An answer prefers the store the listing goes into: pages seen there, then its scan, then the
--- other stores' pages and scans together.
+-- other stores' pages and scans together (Market.For). Every store together, that one included,
+-- is Market.Everywhere: what the item goes for, beside the one store's competition.
+--
+-- Each price comes with when its listing was put up (a listing runs 30 days, so its time left
+-- says so): a listing above the average is a price to beat only while it is new (MarketUtils).
 local GSL = GuildSalesLedger
 local StoreUtils = GSL.StoreUtils
 local Item = GSL.Item
@@ -32,9 +36,9 @@ local SEEN_MAX_ITEMS = 2000         -- items remembered from pages; over it, the
 local SCAN_MAX_AGE_S = 7 * 86400    -- a scan older than this is no longer "now"
 local CACHE_S = 60                  -- an answer is reused this long (stack after stack of one item)
 
-local seen = {}                     -- guildId -> key -> { at, n, prices (rising) }
+local seen = {}                     -- guildId -> key -> { at, n, prices (rising), times (beside them), ids = { [a listing's id] = its price for one } }
 local seenItems = 0
-local cache = nil                   -- { key, guildId, at, answer }
+local cache = nil                   -- { key, guildId, at, here, elsewhere, all }
 
 ---@return integer|nil guildId the guild whose store is open
 local function OpenGuild()
@@ -77,6 +81,46 @@ local function Thin()
     end
 end
 
+---What tells one listing of a page from another: the game's id of it, else what it reads as.
+---@param itemData table
+---@return string
+local function ListingId(itemData)
+    local id = itemData.itemUniqueId
+    local toString = rawget(_G, "Id64ToString")
+    if id ~= nil and toString then
+        return toString(id)
+    end
+    return string.format("%s/%s/%s", tostring(itemData.sellerName), tostring(itemData.purchasePrice), tostring(itemData.stackCount))
+end
+
+---A listing the player bought: it is no price to beat any longer. Before 0.20.1 it stayed one
+---for two hours, so the start price for selling it on was 3% under what was just paid for it.
+---@param itemData table the listing as the results list held it
+function Market.Bought(itemData)
+    local guildId = OpenGuild()
+    local key = type(itemData) == "table" and Item.KeyOfLink(itemData.itemLink) or nil
+    local entry = guildId and key and seen[guildId] and seen[guildId][key] or nil
+    if not entry then
+        return
+    end
+    local id = ListingId(itemData)
+    local each = entry.ids[id]
+    if not each then
+        return
+    end
+    entry.ids[id] = nil
+    entry.n = math.max(0, entry.n - 1)
+    for index, price in ipairs(entry.prices) do
+        if price == each then
+            table.remove(entry.prices, index)
+            table.remove(entry.times, index)
+            break
+        end
+    end
+    cache = nil
+    GSL.Count("listingsSeenBought")
+end
+
 ---A page of search results the results list has just taken in.
 ---@param list table the list's item data by slot
 ---@param me string the player's account name: own listings are no competition
@@ -87,6 +131,7 @@ function Market.NotePage(list, me)
     end
     local now = GetTimeStamp()
     local currency = rawget(_G, "CURT_MONEY")
+    local runs = GSL.ListedUtils.DURATION_S
     local byKey = seen[guildId]
     local noted = 0
     for _, itemData in pairs(list) do
@@ -101,16 +146,25 @@ function Market.NotePage(list, me)
                 end
                 local entry = byKey[key]
                 if not entry then
-                    entry = { at = now, n = 0, prices = {} }
+                    entry = { at = now, n = 0, prices = {}, times = {}, ids = {} }
                     byKey[key] = entry
                     seenItems = seenItems + 1
                 elseif now - entry.at > SEEN_FRESH_S then
-                    entry.n, entry.prices = 0, {}
+                    entry.n, entry.prices, entry.times, entry.ids = 0, {}, {}, {}
                 end
                 entry.at = now
-                entry.n = entry.n + 1
-                MarketUtils.AddPrice(entry.prices, price / stack)
-                noted = noted + 1
+                -- The game hands the same page over again (after a purchase, on coming back to
+                -- the results): a listing counts once. Before 0.20.1 four listings read as eight,
+                -- which set the outlier rule going that is for five or more.
+                local id = ListingId(itemData)
+                if not entry.ids[id] then
+                    entry.ids[id] = price / stack
+                    entry.n = entry.n + 1
+                    -- When it was put up, from its time left (0: the page did not say).
+                    local left = tonumber(itemData.timeRemaining)
+                    MarketUtils.AddPrice(entry.prices, price / stack, nil, entry.times, left and math.floor(now + left - runs) or 0)
+                    noted = noted + 1
+                end
             end
         end
     end
@@ -155,41 +209,44 @@ local function ScanPositions(items, key, pieceName)
     return positions
 end
 
+Market.ScanPositions = ScanPositions
+
 ---@param guildId integer
 ---@param key string
 ---@param pieceName string|nil the item's name where it is a set piece
 ---@param now integer
 ---@param me string
 ---@return number[]|nil prices rising
+---@return integer[]|nil times when each was put up, beside the prices
 ---@return integer listings
 ---@return integer at when the scan ended
 local function ScannedAt(guildId, key, pieceName, now, me)
     local record = Store.Traders()[guildId]
     if not ScanUtils.Valid(record) or now - record.at > SCAN_MAX_AGE_S then
-        return nil, 0, 0
+        return nil, nil, 0, 0
     end
     local positions = ScanPositions(record.items, key, pieceName)
     if #positions == 0 then
-        return nil, 0, record.at
+        return nil, nil, 0, record.at
     end
     local skip = MarketUtils.SellerPosition(record.sellers, me)
-    local prices, listings = {}, 0
+    local prices, times, listings = {}, {}, 0
     for _, item in ipairs(positions) do
         for _, block in ipairs(record.blocks) do
-            listings = listings + MarketUtils.BlockPrices(block, item, now, skip, prices)
+            listings = listings + MarketUtils.BlockPrices(block, item, now, skip, prices, MarketUtils.KEEP_SCAN, times)
         end
     end
     if listings == 0 then
-        return nil, 0, record.at
+        return nil, nil, 0, record.at
     end
-    return prices, listings, record.at
+    return prices, times, listings, record.at
 end
 
----What an item is listed for by other sellers, as far as the ledger has seen.
+---Other sellers' listings of an item at one store, then at the others, then at all of them.
 ---@param itemLink string
 ---@param guildId integer|nil the store the listing goes into (the open one where nil)
----@return GuildSalesLedgerMarket|nil nil where nothing is known
-function Market.For(itemLink, guildId)
+---@return table|nil { here, elsewhere, all }, each a GuildSalesLedgerMarket or nil; nil for no item
+local function Read(itemLink, guildId)
     local key, _itemId, piece = Item.KeyOfLink(itemLink)
     if not key then
         return nil
@@ -198,49 +255,77 @@ function Market.For(itemLink, guildId)
     guildId = guildId or OpenGuild() or 0
     local now = GetTimeStamp()
     if cache and cache.key == key and cache.guildId == guildId and now - cache.at <= CACHE_S then
-        return cache.answer
+        return cache
     end
     local me = GetDisplayName()
-    local answer = nil
-    local here = SeenAt(guildId, key, now)
-    if here then
-        answer = { prices = here.prices, listings = here.n, at = here.at, source = "seen", here = true }
-    end
-    if not answer then
-        local prices, listings, at = ScannedAt(guildId, key, pieceName, now, me)
+    local here = nil
+    local seenHere = SeenAt(guildId, key, now)
+    if seenHere then
+        here = { prices = seenHere.prices, times = seenHere.times, listings = seenHere.n, at = seenHere.at, source = "seen", here = true }
+    else
+        local prices, times, listings, at = ScannedAt(guildId, key, pieceName, now, me)
         if prices then
-            answer = { prices = prices, listings = listings, at = at, source = "scan", here = true }
+            here = { prices = prices, times = times, listings = listings, at = at, source = "scan", here = true }
         end
     end
-    if not answer then
-        -- The other stores, pages and scans together: the newest of them dates the answer.
-        local prices, listings, at = {}, 0, 0
-        for otherId, byKey in pairs(seen) do
-            local entry = otherId ~= guildId and byKey[key]
-            if entry and now - entry.at <= SEEN_MAX_AGE_S then
-                for _, each in ipairs(entry.prices) do
-                    MarketUtils.AddPrice(prices, each)
-                end
-                listings, at = listings + entry.n, math.max(at, entry.at)
+    -- The other stores, pages and scans together: the newest of them dates the answer.
+    local elsewhere = nil
+    local prices, times, listings, at = {}, {}, 0, 0
+    for otherId, byKey in pairs(seen) do
+        local entry = otherId ~= guildId and byKey[key]
+        if entry and now - entry.at <= SEEN_MAX_AGE_S then
+            for index, each in ipairs(entry.prices) do
+                MarketUtils.AddPrice(prices, each, MarketUtils.KEEP_SCAN, times, entry.times[index])
             end
-        end
-        for otherId in pairs(Store.Traders()) do
-            if otherId ~= guildId then
-                local scanned, count, scanAt = ScannedAt(otherId, key, pieceName, now, me)
-                if scanned then
-                    for _, each in ipairs(scanned) do
-                        MarketUtils.AddPrice(prices, each)
-                    end
-                    listings, at = listings + count, math.max(at, scanAt)
-                end
-            end
-        end
-        if listings > 0 then
-            answer = { prices = prices, listings = listings, at = at, source = "elsewhere", here = false }
+            listings, at = listings + entry.n, math.max(at, entry.at)
         end
     end
-    cache = { key = key, guildId = guildId, at = now, answer = answer }
-    return answer
+    for otherId in pairs(Store.Traders()) do
+        if otherId ~= guildId then
+            local scanned, scannedTimes, count, scanAt = ScannedAt(otherId, key, pieceName, now, me)
+            if scanned then
+                for index, each in ipairs(scanned) do
+                    MarketUtils.AddPrice(prices, each, MarketUtils.KEEP_SCAN, times, scannedTimes[index])
+                end
+                listings, at = listings + count, math.max(at, scanAt)
+            end
+        end
+    end
+    if listings > 0 then
+        elsewhere = { prices = prices, times = times, listings = listings, at = at, source = "elsewhere", here = false }
+    end
+    -- Every store together: the one store's alone, the others' alone, or the two as one list.
+    local all = here or elsewhere
+    if here and elsewhere then
+        local both, bothTimes = {}, {}
+        for _, part in ipairs({ here, elsewhere }) do
+            for index, each in ipairs(part.prices) do
+                MarketUtils.AddPrice(both, each, MarketUtils.KEEP_SCAN, bothTimes, part.times[index])
+            end
+        end
+        all = { prices = both, times = bothTimes, listings = here.listings + elsewhere.listings, at = math.max(here.at, elsewhere.at), source = "everywhere", here = false }
+    end
+    cache = { key = key, guildId = guildId, at = now, here = here, elsewhere = elsewhere, all = all }
+    return cache
+end
+
+---What an item is listed for by other sellers, as far as the ledger has seen: at the store the
+---listing goes into where anything is known of it there, else at the others.
+---@param itemLink string
+---@param guildId integer|nil the store the listing goes into (the open one where nil)
+---@return GuildSalesLedgerMarket|nil nil where nothing is known
+function Market.For(itemLink, guildId)
+    local read = Read(itemLink, guildId)
+    return read and (read.here or read.elsewhere) or nil
+end
+
+---The same over every store known together, the one the listing goes into included.
+---@param itemLink string
+---@param guildId integer|nil
+---@return GuildSalesLedgerMarket|nil nil where nothing is known
+function Market.Everywhere(itemLink, guildId)
+    local read = Read(itemLink, guildId)
+    return read and read.all or nil
 end
 
 ---@return integer items remembered from pages seen

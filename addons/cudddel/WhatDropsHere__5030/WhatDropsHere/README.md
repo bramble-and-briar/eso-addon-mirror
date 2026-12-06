@@ -1,6 +1,6 @@
 # What Drops Here? (Beta)
 
-> **Beta-Version 0.5.0.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
+> **Beta-Version 0.5.1.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
 > Verliese und Prüfungen, Weltbosse, Taschendiebstahl, Diebstahl, Spuren, andere Auto-Loot-Addons, Gamepad-Modus.
 > Rückmeldungen sind sehr willkommen, siehe [Beta-Rückmeldung](#beta-rückmeldung).
 >
@@ -132,7 +132,8 @@ Taschendiebstahl, Diebstahl, Spuren, Gamepad-Modus und andere Auto-Loot-Addons.
 
 ## Zusammenspiel mit Auto-Loot-Addons
 
-Getestet mit *Much Smarter AutoLoot* und *Smarter AutoLoot*. Erfasst wird, was eine Quelle **angeboten** hat,
+Getestet mit *Much Smarter AutoLoot* und *Smarter AutoLoot*, für Handwerksaufträge mit *SimpleDailyCraft* und
+*Dolgubon's Lazy Writ Crafter*. Erfasst wird, was eine Quelle **angeboten** hat,
 nicht nur was genommen wurde. Die Filter deines Auto-Loot-Addons verfälschen die Statistik also nicht.
 
 ## Installation

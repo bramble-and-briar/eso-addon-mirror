@@ -33,8 +33,8 @@ local function Readable(color, background, contrast)
     return result
 end
 
-function A.NormalizePalette()
-    local saved=A.saved
+function A.NormalizePalette(saved)
+    saved = saved or A.saved
     if saved.colorProfile~="arclight" and saved.colorProfile~="custom" then
         saved.colorProfile="arclight"
     end
@@ -66,6 +66,17 @@ function A.ApplyAlertPalette(kind, alert)
         A.SetColor(alert.track,{.20,.24,.29,.60})
     end
     alert.paletteRevision,alert.paletteOpacity=A.paletteRevision,opacity
+end
+
+function A.PaletteSettingsChanged(previous)
+    local saved = A.saved
+    if previous.colorProfile ~= saved.colorProfile then return true end
+    if saved.colorProfile == "custom" then
+        for _, key in ipairs(fields) do
+            if previous[key] ~= saved[key] then return true end
+        end
+    end
+    return false
 end
 
 function A.ApplyPalette(refresh)

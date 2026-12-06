@@ -67,7 +67,7 @@ local ROWS = {
     { key = "majorBreach", label = "Major Breach", debuff = true,
       tip = UptimeTip("How much of the fight Major Breach was on your target (the boss, or with no boss the enemy under your crosshair). From anyone in your group.") },
     { key = "minorBreach", label = "Minor Breach", debuff = true,
-      tip = UptimeTip("How much of the fight Minor Breach was on your target (Crusher and others). From anyone in your group.") },
+      tip = UptimeTip("How much of the fight Minor Breach was on your target. From anyone in your group.") },
     { key = "minorVuln", label = "Minor Vuln", debuff = true,
       tip = UptimeTip("How much of the fight Minor Vulnerability was on your target. From anyone in your group.") },
     { key = "offBalance", label = "Off Balance", debuff = true,
@@ -510,7 +510,7 @@ function TT.RefreshMini()
     win:SetAnchor(CENTER, GuiRoot, CENTER, sv.miniX, sv.miniY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
-    -- 1.0.20: the shared floating panel look (Theme.lua, T.Hud): violet line on top, thin frame,
+    -- 1.0.20: the shared floating panel look (LibFury, T.Hud): violet line on top, thin frame,
     -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
     hud.Set(sv.meterBg, sv.moving)
 

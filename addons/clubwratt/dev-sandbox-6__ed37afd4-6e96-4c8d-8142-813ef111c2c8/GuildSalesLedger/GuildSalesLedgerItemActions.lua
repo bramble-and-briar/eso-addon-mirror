@@ -21,6 +21,10 @@ local Item = {}
 
 local PIECE_FUNCTIONS = { "IsItemLinkSetCollectionPiece", "GetItemLinkSetInfo", "GetItemLinkItemSetCollectionSlot", "GetNumItemSetCollectionPieces", "GetItemSetCollectionPieceInfo" }
 local KEPT_LIMIT = 10000        -- item ids whose answer is kept; over it all are dropped and asked again
+-- The item types whose link fields (subtype, level, instance) say what is paid for.
+local FIELD_TYPES = { "ITEMTYPE_WEAPON", "ITEMTYPE_ARMOR", "ITEMTYPE_POTION", "ITEMTYPE_POISON", "ITEMTYPE_GLYPH_WEAPON", "ITEMTYPE_GLYPH_ARMOR", "ITEMTYPE_GLYPH_JEWELRY",
+    "ITEMTYPE_MASTER_WRIT" }
+local fieldTypes = nil          -- those types' numbers on this client
 
 local supported = nil           -- the client has the set collection's functions
 local pieceOf, kept = {}, 0     -- item id -> the id of its piece, false where the item is no piece
@@ -139,6 +143,61 @@ function Item.IsPiece(link)
     return piece
 end
 
+---@param link string
+---@return boolean the item is a companion's gear, whatever type the game files it under
+function Item.IsCompanions(link)
+    local getCategory, companion = rawget(_G, "GetItemLinkActorCategory"), rawget(_G, "GAMEPLAY_ACTOR_CATEGORY_COMPANION")
+    if type(getCategory) ~= "function" or companion == nil then
+        return false
+    end
+    local ok, category = pcall(getCategory, link)
+    return ok and category == companion
+end
+
+---Whether an item's id alone says what it is. A link's subtype and level fields say the quality
+---and level of gear, potions, poisons and glyphs, and a master writ's fields say its task; for
+---everything else (materials, furnishings, plans, motifs, food) they say nothing a buyer pays
+---for, and the game writes them differently from one source of a link to the next (a vendor's
+---link, a sale's link). The game is asked for the item's type, so this is for an item the game
+---has already been asked about: a tooltip's, a listing's.
+---@param link string
+---@return boolean
+function Item.IdSaysItem(link)
+    local getType = rawget(_G, "GetItemLinkItemType")
+    if type(getType) ~= "function" then
+        return false
+    end
+    if not fieldTypes then
+        fieldTypes = {}
+        for _, name in ipairs(FIELD_TYPES) do
+            local itemType = rawget(_G, name)
+            if itemType ~= nil then
+                fieldTypes[itemType] = true
+            end
+        end
+    end
+    if Item.IsCompanions(link) then
+        return false
+    end
+    local ok, itemType = pcall(getType, link)
+    return ok and type(itemType) == "number" and itemType ~= (rawget(_G, "ITEMTYPE_NONE") or 0) and not fieldTypes[itemType]
+end
+
+---Whether an item goes for its own quality and level: gear, potions, poisons, glyphs and writs,
+---whose link fields say what is paid for (a set piece apart, which goes for what the piece goes
+---for: the caller's to tell). A companion's gear is the case in point: each weight and trait is
+---an item of its own, and of one item the purple one sells and the green one does not.
+---@param link string
+---@return boolean
+function Item.OwnQuality(link)
+    local getType = rawget(_G, "GetItemLinkItemType")
+    if type(getType) ~= "function" then
+        return false
+    end
+    local ok, itemType = pcall(getType, link)
+    return ok and type(itemType) == "number" and itemType ~= (rawget(_G, "ITEMTYPE_NONE") or 0) and not Item.IdSaysItem(link)
+end
+
 ---An item's name as the ledger keeps it and a trader's results show it.
 ---@param link string
 ---@return string
@@ -155,8 +214,29 @@ function Item.NameOfLink(link)
 end
 
 ---Forget every answer and ask the client again (tests).
+---A link as of the item undamaged and charged, for a tooltip laid out from a link the ledger
+---made (the user, 2026-12-06: "The armor bar that renders should not be showing 0 armor out of
+---however much. It should just be showing armor and the number"). The game's tooltip reads a
+---piece of armour's rating with its condition and says "effective/full" where they differ
+---(itemtooltips.lua:243-253), and draws the condition or the charges as a bar (:849-862).
+---@param link string
+---@return string
+function Item.Whole(link)
+    local decays, charged, most = rawget(_G, "DoesItemLinkHaveArmorDecay"), rawget(_G, "DoesItemLinkHaveEnchantCharges"), rawget(_G, "GetItemLinkMaxEnchantCharges")
+    if type(decays) == "function" and decays(link) then
+        return StoreUtils.WithCharge(link, 10000)
+    end
+    if type(charged) == "function" and type(most) == "function" and charged(link) then
+        local charges = tonumber(most(link)) or 0
+        if charges > 0 then
+            return StoreUtils.WithCharge(link, charges)
+        end
+    end
+    return link
+end
+
 function Item.Reset()
-    supported, pieceOf, keyOf, kept = nil, {}, {}, 0
+    supported, pieceOf, keyOf, kept, fieldTypes = nil, {}, {}, 0, nil
     state = "no item asked about yet"
 end
 

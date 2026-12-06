@@ -472,7 +472,8 @@ end
 -- BeamMeUp resolves friend/guild/group ports, falls back to paid wayshrines,
 -- and reports unreachable zones. Omit the entry if its API is absent.
 local function GetBMU()
-    return (BMU and BMU.sc_porting and BMU.findExactQuestLocation) and BMU or nil
+    return (BMU and BMU.sc_porting and BMU.findExactQuestLocation and BMU.isZoneOverlandZone
+        and BMU.getParentZoneId) and BMU or nil
 end
 
 local function QuestZoneId(questIndex)
@@ -482,9 +483,13 @@ end
 
 -- findExactQuestLocation reads steps for the target delve/dungeon/sub-zone, beyond the
 -- journal's filing zone; mirror BeamMeUp's portToTrackedQuestZone (core/List.lua:3513).
+-- sc_porting matches players by exact zone and pays gold only for overland, so a pledge's
+-- dungeon finds nothing: port to its parent zone instead.
 local function PortToQuest(questIndex)
     local bmu = GetBMU()
-    bmu.sc_porting(bmu.findExactQuestLocation(questIndex))
+    local zoneId = bmu.findExactQuestLocation(questIndex)
+    if not bmu.isZoneOverlandZone(zoneId) then zoneId = bmu.getParentZoneId(zoneId) end
+    bmu.sc_porting(zoneId)
 end
 
 -- `Submenu:AddItem` reads { label, callback, visible } off each.
@@ -529,12 +534,15 @@ function UI.QuestActionEntries(questIndex)
     }
 end
 
--- Menu for a single quest, opened from its title in the panel.
-function UI.ShowQuestActionMenu(questIndex, anchor)
+-- Menu for a single quest, opened from its title in the panel; `extra` is the section's own entry.
+function UI.ShowQuestActionMenu(questIndex, anchor, extra)
     ClearMenu()
-    for _, e in ipairs(UI.QuestActionEntries(questIndex)) do
-        if e.visible ~= false then AddCustomMenuItem(e.label, e.callback) end
+    if questIndex then
+        for _, e in ipairs(UI.QuestActionEntries(questIndex)) do
+            if e.visible ~= false then AddCustomMenuItem(e.label, e.callback) end
+        end
     end
+    if extra then AddCustomMenuItem(extra.label, extra.callback) end
     ShowMenu(anchor)
 end
 
@@ -681,6 +689,58 @@ function UI.PlaceQueuePop(y, h, on)
     UI.queuePopPulse:PlayFromStart()
 end
 
+-- Queue sweep
+-- A solid segment gliding along a block's own divider while it searches.
+local QUEUE_SWEEP_SEGMENT = 0.3       -- of the divider's width
+local QUEUE_SWEEP_LINE_ALPHA = 0.2    -- on top of the divider's own opacity
+local QUEUE_SWEEP_MS = 1100   -- one way
+local queueSweeps = {}
+
+local function BuildQueueSweep(i)
+    -- On the panel, not the divider: a child would inherit the divider's alpha.
+    local segment = UI.CreateSolidBar("CW_QueueSweep" .. i, UI.panel, 2)
+    segment:SetDrawLayer(DL_CONTROLS)
+
+    local glide, timeline = CreateSimpleAnimation(ANIMATION_TRANSLATE, segment, 0)
+    timeline:SetPlaybackType(ANIMATION_PLAYBACK_PING_PONG, LOOP_INDEFINITELY)
+    glide:SetAnchorIndex(0)
+    glide:SetDuration(QUEUE_SWEEP_MS)
+    glide:SetEasingFunction(ZO_EaseInOutQuadratic)
+    segment.glide, segment.timeline = glide, timeline
+    queueSweeps[i] = segment
+    return segment
+end
+
+-- Stops every sweep past the first `used`.
+function UI.StopQueueSweeps(used)
+    for i = used + 1, #queueSweeps do
+        queueSweeps[i].timeline:Stop()
+        queueSweeps[i]:SetHidden(true)
+    end
+end
+
+function UI.PlaceQueueSweep(i, line)
+    local segment = queueSweeps[i] or BuildQueueSweep(i)
+    local w, h = line:GetDimensions()
+    -- Re-anchoring resets the glide, so only for another pooled divider or a new width.
+    if segment.line ~= line or segment.lineW ~= w then
+        segment.line, segment.lineW = line, w
+        local segmentW = zo_round(w * QUEUE_SWEEP_SEGMENT)
+        segment.timeline:Stop()
+        segment:SetWidth(segmentW)
+        segment:ClearAnchors()
+        segment:SetAnchor(TOPLEFT, line, TOPLEFT, 0, 0)
+        segment.glide:SetTranslateOffsets(0, 0, w - segmentW, 0)
+    end
+    segment:SetHeight(h)
+    -- The counter color, not the divider's own, so the segment stands out.
+    local c = THEME.queue.status
+    segment:SetCenterColor(c[1], c[2], c[3], 1)
+    line:SetAlpha(zo_min((THEME.rule[4] or 1) + QUEUE_SWEEP_LINE_ALPHA, 1))
+    segment:SetHidden(false)
+    if not segment.timeline:IsPlaying() then segment.timeline:PlayFromStart() end
+end
+
 -- Build
 function UI.Create()
     -- Before any control is created. This early call only computes THEME; the re-font
@@ -747,11 +807,13 @@ function UI.Create()
           visible = function(dailies)
               return GroupOn("zoneDailies") and dailies.count > 0
           end },
+        -- Two toggles: held pledges, and today's list as a pickup reminder when none are held.
         { id = "undaunted", layout = UI.LayoutUndaunted,
-          scan = function() return GroupOn("undaunted") and CW.ReadPledges() or nil end,
+          scan = function()
+              return (GroupOn("undaunted") or GroupOn("undauntedAvailable")) and CW.ReadPledges() or nil
+          end,
           visible = function(pledges)
-              return GroupOn("undaunted") and pledges ~= nil
-                  and pledges.hasCharacterActivity == true
+              return pledges ~= nil and GroupOn(UI.UndauntedGroup(pledges))
           end },
         -- Keep empty BG dailies visible as a pickup reminder.
         { id = "battleground", layout = UI.LayoutBattleground,
@@ -776,6 +838,7 @@ function UI.Create()
         { id = "trackedQuests", defaultHidden = true,
           label = function() return CW.L.TRACKED_QUESTS end },
         { id = "undaunted",    label = function() return CW.L.UNDAUNTED     end },
+        { id = "undauntedAvailable", label = function() return CW.L.UNDAUNTED_AVAILABLE end },
         { id = "guildDailies", label = function() return CW.L.GUILD_DAILIES end },
         { id = "zoneDailies",  label = function() return CW.L.ZONE_DAILIES  end },
         { id = "battleground", label = function() return CW.L.BATTLEGROUND        end },
@@ -960,7 +1023,10 @@ function UI.Create()
     UI.BuildHealthAlert()
     UI.BuildIncomingAlert()
     UI.BuildCcImmunity()
+    UI.BuildBreakFree()
     UI.BuildNegateAlert()
+    UI.BuildBgEndAlert()
+    UI.BuildXpBoostAlert()
     UI.BuildPoisonAlert()
     UI.BuildLaStats()
     UI.BuildGcdAlert()
@@ -974,6 +1040,9 @@ local rowsUsed, iconsUsed, usedDividers = 0, 0, 0
 -- Lets DrawDivider tell "above a header" from "at the very top of the panel", where
 -- there is nothing to divide from.
 local contentTop = 0
+
+-- A section's extra menu entry, handed to every row taken while it draws.
+local rowMenu
 
 local function TakeRow()
     rowsUsed = rowsUsed + 1
@@ -992,8 +1061,8 @@ local function TakeRow()
         row:SetDrawLevel(2)
         -- Titles open the action menu, with Make Primary first.
         row:SetHandler("OnMouseUp", function(self, button, upInside)
-            if IsMenuClick(button, upInside) and self.questIndex then
-                UI.ShowQuestActionMenu(self.questIndex, self)
+            if IsMenuClick(button, upInside) and (self.questIndex or self.menu) then
+                UI.ShowQuestActionMenu(self.questIndex, self, self.menu)
             end
         end)
         -- Both paint outside StampRow, so the stamp no longer describes the row.
@@ -1013,13 +1082,14 @@ local function TakeRow()
     end
     row:SetHidden(false)
     row.questIndex = nil
+    row.menu = rowMenu
     -- Per-row: a pooled row keeps the hover it was handed last time.
     row.baseColor, row.hoverColor = nil, nil
     row:SetFont(THEME.bodyFont)          -- reset the font too (the keep age row shrinks it)
     row:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     row:SetMaxLineCount(1)              -- one line again; only placeholders ask to wrap
     row:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    row:SetMouseEnabled(false)
+    row:SetMouseEnabled(rowMenu ~= nil)
     return row
 end
 
@@ -1319,6 +1389,28 @@ local function DrawTomeMessage(text, y)
     return y + DrawRow(text, THEME.empty, y, SectionTextLeft(), THEME.objRow, true):GetHeight()
 end
 
+-- Slide a row in from the left; cache the timeline per pooled row.
+-- x,y are the row's anchor offsets: ANIMATION_TRANSLATE uses absolute offsets,
+-- so the slide must end at that position.
+local SLIDE_DISTANCE, SLIDE_MS = 48, 1000
+-- dx is where the slide starts, relative to x; keeps come in from the right.
+local function SlideIn(control, x, y, dx)
+    if not control.slide then
+        local anim, timeline = CreateSimpleAnimation(ANIMATION_TRANSLATE, control, 0)
+        anim:SetAnchorIndex(0)
+        anim:SetDuration(SLIDE_MS)
+        anim:SetEasingFunction(ZO_EaseOutQuintic)
+        control.slide, control.slideAnim = timeline, anim
+    end
+    control.slideAnim:SetTranslateOffsets(x + (dx or SLIDE_DISTANCE), y, x, y)
+    control.slide:PlayFromStart()
+end
+
+-- Challenges seen part-way, so the one that fills slides in once. Progress 0 is skipped:
+-- it is also what the API reports before tomes load.
+local tomeOpen = {}
+local TOME_SLIDE = 24
+
 -- Align rows under the headline's title; its shared type icon needs no repetition.
 local function DrawTomeRow(t, y, solo)
     local color = t.complete and THEME.active.finished or THEME.active.body
@@ -1335,7 +1427,15 @@ local function DrawTomeRow(t, y, solo)
     if t.reward > 0 then
         text = string.format("%s  +%d", text, t.reward)
     end
-    return DrawLedRow(lead, text, color, y, SectionTextLeft(), THEME.objRow):GetHeight()
+    local indent = SectionTextLeft()
+    local row, textLeft = DrawLedRow(lead, text, color, y, indent, THEME.objRow)
+    local filled = t.max > 1 and t.cur >= t.max
+    if filled and tomeOpen[t.key] then
+        SlideIn(row, textLeft, y, -TOME_SLIDE)
+        if lead ~= "" then SlideIn(UI.rows[rowsUsed], indent, y, -TOME_SLIDE) end
+    end
+    tomeOpen[t.key] = t.cur > 0 and not filled
+    return row:GetHeight()
 end
 
 -- Show recent claim receipts under their sub-group while CW.RecentTomeClaims retains them.
@@ -1453,25 +1553,10 @@ local function LayoutFilteredTomes(control, key, labelText, list, color, y, last
     return lastGroup and y or (y + THEME.subGroupSpace)
 end
 
--- Slide in newly attacked friendly keeps; cache the timeline per pooled row.
--- x,y are the row's anchor offsets: ANIMATION_TRANSLATE uses absolute offsets,
--- so the slide must end at that position.
 local PVP_INDENT = THEME.sideInset + THEME.subRowIndent
-local SLIDE_DISTANCE, SLIDE_MS = 48, 1000
 -- How long a keep or battle stays in Recent action after it goes quiet, and the most
 -- entries that section draws.
 local RECENT_MS, RECENT_MAX = 5 * 60 * 1000, 10
-local function SlideIn(control, x, y)
-    if not control.slide then
-        local anim, timeline = CreateSimpleAnimation(ANIMATION_TRANSLATE, control, 0)
-        anim:SetAnchorIndex(0)
-        anim:SetDuration(SLIDE_MS)
-        anim:SetEasingFunction(ZO_EaseOutQuintic)
-        control.slide, control.slideAnim = timeline, anim
-    end
-    control.slideAnim:SetTranslateOffsets(x + SLIDE_DISTANCE, y, x, y)
-    control.slide:PlayFromStart()
-end
 
 -- "(3m ago)", right-aligned against the panel's right padding. Grey brackets around
 -- white in the live sections, all grey in the history one.
@@ -1866,7 +1951,7 @@ local function DrawRepeatableRow(rowData, y, solo)
     local row, textLeft = DrawLedRow(lead, text, base, y, SectionTextLeft(), THEME.objRow)
     row.hoverColor = THEME.active.title
     row.questIndex = rowData.index
-    row:SetMouseEnabled(row.questIndex ~= nil)
+    row:SetMouseEnabled(row.questIndex ~= nil or row.menu ~= nil)
     local bottom = y + row:GetHeight()
     -- Underline only the title, starting in the text column after the glyph.
     -- Use first-line depth because the objective can wrap.
@@ -1965,9 +2050,21 @@ function UI.LayoutZoneDailies(section, y, dailies)
     return y
 end
 
+function UI.UndauntedGroup(pledges)
+    return pledges.hasCharacterActivity and "undaunted" or "undauntedAvailable"
+end
+
+-- Every row the section draws offers to drop pledges left unfinished from an earlier day.
+-- Journal indices are slots, so abandoning one does not shift the rest.
 function UI.LayoutUndaunted(section, y, pledges)
-    return DrawRepeatableSection(THEME.undauntedIcon, nil, "undaunted",
+    local stale = pledges.stale
+    rowMenu = #stale > 0 and { label = CW.L.ABANDON_OLD_QUESTS, callback = function()
+        for _, i in ipairs(stale) do AbandonQuest(i) end
+    end } or nil
+    y = DrawRepeatableSection(THEME.undauntedIcon, nil, UI.UndauntedGroup(pledges),
         CW.L.UNDAUNTED_DAILIES, pledges, pledges.total, y)
+    rowMenu = nil
+    return y
 end
 
 -- The status on its own; the clock trails it as an aside, bracketed the way an
@@ -2036,7 +2133,7 @@ end
 
 -- One block per queue the player is in.
 function UI.LayoutQueue(section, y, queues)
-    local top, clocks, urgent = y, nil, false
+    local top, clocks, urgent, sweeps = y, nil, false, 0
     UI.queueDrawn = true
     for i, entry in ipairs(queues) do
         local title = entry.title
@@ -2044,8 +2141,14 @@ function UI.LayoutQueue(section, y, queues)
             title = string.format("%s (%s)", title,
                 zo_strformat(CW.L.QUEUE_COUNT, entry.count))
         end
+        local dividersBefore = usedDividers
         y = DrawSectionIcon(QUEUE_ICONS[entry.kind], y, THEME.queue.name,
             nil, ColorText(THEME.queue.name, title), title)
+        -- The header draws one divider, above or below by setting, or none.
+        if entry.queuedAt and not entry.expiresAt and usedDividers > dividersBefore then
+            sweeps = sweeps + 1
+            UI.PlaceQueueSweep(sweeps, UI.dividers[usedDividers])
+        end
 
         local row = DrawRow(UI.QueueStatusText(entry), THEME.queue.status, y,
             SectionTextLeft(), THEME.objRow)
@@ -2058,6 +2161,7 @@ function UI.LayoutQueue(section, y, queues)
     end
     SetQueueClocks(clocks)
     UI.PlaceQueuePop(top, y - top, urgent)
+    UI.StopQueueSweeps(sweeps)
     return y
 end
 
@@ -2113,7 +2217,7 @@ function UI.Redraw()
     for _, header in pairs(UI.groupHeaders) do header:SetHidden(true) end
     -- Each layout claims its group's checkmark; the restore strip claims the rest.
     for _, g in ipairs(UI.toggleGroups) do g.button.groupUnavailable = true end
-    -- Nothing else stops the queue clock and pop when no queue draws.
+    -- Nothing else stops the queue clock, pop and sweep when no queue draws.
     UI.queueDrawn = false
 
     for _, s in ipairs(UI.sections) do
@@ -2128,6 +2232,7 @@ function UI.Redraw()
     if not UI.queueDrawn then
         SetQueueClocks(nil)
         UI.StopQueuePop()
+        UI.StopQueueSweeps(0)
     end
 
     -- Take back the gap the last section left behind.
@@ -2155,9 +2260,10 @@ function UI.SetPanelHidden(hidden)
     if hidden then
         -- The panel vanishing under the cursor fires no OnMouseExit.
         UI.ClearChromeHover()
-        -- No layout runs while hidden to stop the queue clock and pop.
+        -- No layout runs while hidden to stop the queue clock, pop and sweep.
         SetQueueClocks(nil)
         UI.StopQueuePop()
+        UI.StopQueueSweeps(0)
         -- Restore ESO's ready-check placement so hiding our panel cannot take it off-screen.
         CW.UndockActivityTracker()
     end
@@ -2264,6 +2370,7 @@ function UI.SyncTheme(relayout)
     UI.measure:SetFont(THEME.bodyFont)
     UI.ApplyOffBalanceTrackerStyle()
     UI.ApplyHealthAlertStyle()
+    UI.ApplyDeathRecapStyle()
 
     if relayout ~= false then UI.Redraw() end
 end

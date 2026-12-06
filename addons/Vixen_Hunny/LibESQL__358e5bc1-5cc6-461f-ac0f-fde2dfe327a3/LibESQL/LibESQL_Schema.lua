@@ -8,7 +8,6 @@
 --                         it is computed the first time a query reads it.
 --   build(rows, def)      fills `rows` (array of row tables keyed by lower-case column names)
 --   live = true           rebuild on every query (inventory, effects, ...) instead of caching
---   scan = {...}          rows come from an id scan (abilities, items); see EnsureScanned
 --   lookup(key) -> row    optional direct fetch by primary key
 --
 -- Other add-ons register their own tables the same way: LibESQL.RegisterTable(def).
@@ -88,17 +87,10 @@ function E.RegisterTable(def)
     end
     normalizeColumns(def)
     if def.key then def.key = lower(def.key) end
-    def.kind = def.kind or (def.scan and "scan") or (def.live and "live") or "static"
-    if def.scan and not def.lookup then
-        local scan = def.scan
-        def.lookup = function(id)
-            id = tonumber(id)
-            if not id or id < 1 or id ~= math.floor(id) then return nil end
-            local ok, exists = pcall(scan.exists, id)
-            if ok and exists then return scan.makeRow(id) end
-            return nil
-        end
+    if def.scan then
+        error(format("LibESQL: '%s' uses def.scan, and id-scan tables were removed (too heavy for consoles). Use build or lookup instead.", def.name), 2)
     end
+    def.kind = def.kind or (def.live and "live") or "static"
     if def.kind == "static" and def.key and not def.lookup then
         def.lookup = function(k)
             if not def.index then
@@ -134,14 +126,22 @@ function E.UnregisterTable(name)
 end
 
 function E.GetTable(name)
-    return E.tables[lower(name)]
+    local key = lower(name)
+    local def = E.tables[key]
+    -- generated sv_* tables only exist after the SavedVariables scan, which
+    -- no longer runs at login: run it now, the first time one is asked for.
+    -- (No pcall: the scan ticks, and a tick may yield inside an async query.)
+    if not def and not E.svScanned and key:sub(1, 3) == "sv_" and E.EnsureSavedVariablesScanned then
+        E.EnsureSavedVariablesScanned()
+        def = E.tables[key]
+    end
+    return def
 end
 
 ---------------------------------------------------------------------------
 -- Row access
 ---------------------------------------------------------------------------
 function E.GetRows(def)
-    if def.kind == "scan" then return E.Materialize(def) end
     if def.rows then return def.rows end -- user / temp tables
     if def.cache and not def.live then return def.cache end
     local rows = {}
@@ -154,16 +154,6 @@ end
 
 -- fn(row) returns true to stop
 function E.ForEachRow(def, fn)
-    if def.kind == "scan" then
-        E.EnsureScanned(def)
-        local ranges, makeRow = def.ranges, def.scan.makeRow
-        for i = 1, #ranges, 2 do
-            for id = ranges[i], ranges[i + 1] do
-                if fn(makeRow(id)) then return true end
-            end
-        end
-        return false
-    end
     local rows = E.GetRows(def)
     for i = 1, #rows do
         if fn(rows[i]) then return true end
@@ -171,11 +161,9 @@ function E.ForEachRow(def, fn)
     return false
 end
 
+-- every row of a table as an array
 function E.Materialize(def)
-    if def.kind ~= "scan" then return E.GetRows(def) end
-    local out = {}
-    E.ForEachRow(def, function(r) out[#out + 1] = r; E.Tick() end)
-    return out
+    return E.GetRows(def)
 end
 
 function E.RefreshTables(name)
@@ -192,109 +180,10 @@ function E.RefreshTables(name)
 end
 
 ---------------------------------------------------------------------------
--- Id scans (abilities, items)
+-- Id scans were removed: the abilities and items tables scanned about a
+-- million ids, which consoles can't handle. Kept so old callers don't break.
 ---------------------------------------------------------------------------
--- def.scan = { from, to, gap, exists(id), makeRow(id), label }
--- The id list is stored in SavedVariables per API version as a compact
--- base-36 string of (gap, run-length) pairs.
-
-local B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-local function toB36(n)
-    if n == 0 then return "0" end
-    local s = ""
-    while n > 0 do
-        local d = n % 36
-        s = B36:sub(d + 1, d + 1) .. s
-        n = (n - d) / 36
-    end
-    return s
-end
-
-function E.EncodeRangeString(ranges)
-    local parts, prev = {}, 0
-    for i = 1, #ranges, 2 do
-        parts[#parts + 1] = toB36(ranges[i] - prev) .. "." .. toB36(ranges[i + 1] - ranges[i])
-        prev = ranges[i + 1]
-    end
-    return table.concat(parts, ",")
-end
-
-function E.DecodeRangeString(s)
-    local ranges, prev = {}, 0
-    for gap, len in s:gmatch("(%w+)%.(%w+)") do
-        local a = prev + tonumber(gap, 36)
-        local b = a + tonumber(len, 36)
-        ranges[#ranges + 1] = a; ranges[#ranges + 1] = b
-        prev = b
-    end
-    return ranges
-end
-
-local function apiVersion()
-    return GetAPIVersion and GetAPIVersion() or 0
-end
-
--- after a cancelled job, no scan is running any more
-function E.ResetScanFlags()
-    for _, def in pairs(E.tables) do def.scanning = false end
-end
-
-function E.ResetScan(def)
-    def.ranges = nil
-    if E.sv and E.sv.scans then E.sv.scans[def.name] = nil end
-end
-
--- Ensure the id list exists; scans if needed. Returns the id count.
-function E.EnsureScanned(def)
-    if def.ranges then return def.count end
-    local saved = E.sv and E.sv.scans and E.sv.scans[def.name]
-    if saved and saved.api == apiVersion() and saved.ranges then
-        def.ranges = E.DecodeRangeString(saved.ranges)
-        def.count = E.CountRanges(def.ranges)
-        return def.count
-    end
-    if def.scanning then
-        if not coroutine.running() then E.SQL.Fail("%s is being indexed, try again in a moment", def.name) end
-        while def.scanning do coroutine.yield() end
-        return def.count or 0
-    end
-
-    local scan = def.scan
-    def.scanning = true
-    local ids = {}
-    local lastFound, nextReport = 0, 0.1
-    local from, to, gap = scan.from or 1, scan.to, scan.gap or 50000
-    local span = to - from + 1
-    local t0 = E.NowMs()
-    E.Print("Indexing %s ids (one time per game update)...", scan.label or def.name)
-    E.FireCallbacks("ScanProgress", def.name, 0, 0)
-    local exists = scan.exists
-    for id = from, to do
-        E.Tick()
-        local ok, yes = pcall(exists, id)
-        if ok and yes then
-            ids[#ids + 1] = id
-            lastFound = id
-        end
-        local frac = (id - from + 1) / span
-        if frac >= nextReport then
-            nextReport = nextReport + 0.1
-            E.FireCallbacks("ScanProgress", def.name, frac, #ids)
-        end
-        if id > (scan.minTo or 0) and id - lastFound > gap then break end
-    end
-    def.ranges = E.EncodeRanges(ids)
-    def.count = #ids
-    def.scanning = false
-    if E.sv then
-        E.sv.scans = E.sv.scans or {}
-        E.sv.scans[def.name] = { api = apiVersion(), ranges = E.EncodeRangeString(def.ranges), count = def.count, maxId = lastFound }
-    end
-    E.Print("Indexed %d %s (highest id %d) in %.1fs", def.count, scan.label or def.name, lastFound, (E.NowMs() - t0) / 1000)
-    E.FireCallbacks("ScanProgress", def.name, 1, def.count)
-    E.FireCallbacks("ScanDone", def.name, def.count)
-    return def.count
-end
+function E.ResetScanFlags() end
 
 ---------------------------------------------------------------------------
 -- Result tables (subqueries) and user tables (SELECT ... INTO, CREATE TABLE, INSERT)

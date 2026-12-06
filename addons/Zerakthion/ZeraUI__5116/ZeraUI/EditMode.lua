@@ -323,7 +323,8 @@ function ZeraUI.AttachEditor(A,UI)
         if not bar then return end
         local sel=self.editSelected
         local target=selectionTarget(sel)
-        if not self.editing or not target or target:IsHidden() or isDraggingAny() then
+        -- The color picker hides the handles on purpose; it is not a lost selection.
+        if not self.editing or self.editColorPickerActive or not target or target:IsHidden() or isDraggingAny() then
             bar:SetHidden(true); return
         end
         local l,t,r,b=target:GetScreenRect()
@@ -344,7 +345,7 @@ function ZeraUI.AttachEditor(A,UI)
         bar:SetHidden(false)
     end
     function A:RefreshEditReadout(force)
-        if not self.editing or not self.editStatus then return end
+        if not self.editing or self.editColorPickerActive or not self.editStatus then return end
         local sel=self.editSelected
         local target,name=selectionTarget(sel)
         if not target or target:IsHidden() then

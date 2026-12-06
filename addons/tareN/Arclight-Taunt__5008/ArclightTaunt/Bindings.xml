@@ -1,0 +1,21 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="|c40E0D0Arclight Taunt|r">
+            <Action name="ARCLIGHT_TAUNT_NEXT_PROFILE">
+                <Down>ArclightTaunt.CycleSettingsProfile(1)</Down>
+            </Action>
+            <Action name="ARCLIGHT_TAUNT_PREVIOUS_PROFILE">
+                <Down>ArclightTaunt.CycleSettingsProfile(-1)</Down>
+            </Action>
+            <Action name="ARCLIGHT_TAUNT_FAVORITE_PROFILE">
+                <Down>ArclightTaunt.LoadFavoriteSettingsProfile()</Down>
+            </Action>
+            <Action name="ARCLIGHT_TAUNT_LAST_PROFILE">
+                <Down>ArclightTaunt.LoadLastSettingsProfile()</Down>
+            </Action>
+            <Action name="ARCLIGHT_TAUNT_TOGGLE_LIST">
+                <Down>ArclightTaunt.ToggleTauntListVisibility()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

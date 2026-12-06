@@ -1,5 +1,53 @@
 # Fury's Tank Tools changelog
 
+## 1.0.39
+- **Fixed: the skill that opens a fight was missing from the casts list.** A skill pressed in the 2 seconds before the fight starts (your opening taunt) is now counted.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.38
+- **Fixed: one taunt immunity could be counted as two.** The fight's Immune count now goes up once each time a mob becomes immune.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.37
+- **Swaps are seen the moment they happen:** when another tank taunts a mob you taunted in this fight, Tank Tools now hears their taunt itself, so the mob's clock pauses with no gap and runs again the moment their taunt ends, on adds too. Before, a swap could leave a half-second taunt drop that never happened, and a swap was missed when the other tank had started the taunt counter. The boss bar read and the counter rule stay as a backup.
+- **Taunt-immune time comes off:** while a mob you taunted is taunt immune, nobody can hold it, so that time no longer counts as taunt down and is not a drop or a "Dropped". When the immunity ends it counts as down until it is taunted.
+- **Fixed: "Immune" was not counted or shown when your row had left the list.** A mob you taunted in this fight that goes immune while another tank holds it now gets its row back with "Immune" and the time left, and the fight's Immune count goes up.
+- **"No taunt":** when your taunt skill hits a mob you taunted in this fight and no taunt follows (it is immune, or the game refused the taunt), its row in the taunt list flashes orange and says "No taunt" for 3 seconds, and the fight's taunt line adds how many did not land. The game does not tell addons that a taunt failed, so Tank Tools learns which of your skills taunt: a skill you pressed that hit in the same moment your taunt landed, two times. Until then (the first two taunts after logging in or reloading) nothing is flagged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.36
+- **Another tank holding the mob doesn't count against you:** when another tank's taunt takes a mob from you (the taunt list's "Taken"), its clock pauses and it is not a taunt drop. The gap between your taunt ending and theirs landing still counts. On a boss, the pause lasts while their taunt is on it: when theirs ends and yours isn't back, it counts as down again. A taken add stays paused until you taunt it again or it dies.
+- **Time you are dead comes off:** from when your taunt ends after you die until you are back up, nothing counts as taunt down and no drop is listed. When you are back, what you had taunted counts as down until you taunt it.
+- **Fixed:** a mob that vanished with no death, a while after its taunt counter ran out, showed a long taunt drop to the end of the fight. A taunt on an ordinary mob that ends early and wasn't taken now means the mob is gone.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.35
+- **Stricter rule for a boss that is away:** a boss now counts as away only when its health has not moved for 15 seconds (was 5) and it has not hit you in that time. Then the whole stretch your taunt was down comes off taunt up and isn't a drop. A shorter stop is a lull in the fight and counts as usual, and a boss that is still hitting you is never away.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.34
+- **Time a boss is away, done right:** 1.0.32 paused the taunt clock while a boss was off the boss bar, but some bosses stay on the bar while they are gone (Ansuul in Sanity's Edge). Now the sign is the boss's health: when it has not moved for 5 seconds and your taunt is down, the boss is away. That time is left out of taunt up and isn't a taunt drop. When its health moves again, its taunt counts as down until you taunt it.
+- **Fixed (from 1.0.32):** a mob that vanishes with no death (the pieces a boss splits into) is marked died again, so the rest of the fight doesn't count against your taunt on it. Bosses are still marked died only when the game says so.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.33
+- **"Heavy attacks (landed)":** the casts list counts every heavy attack that hit, also one you let go early, so the line now says so. ESO Logs leaves some of those out, so its number can be lower.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.32
+- **Fixed: taunt up stuck at 100%.** When a mob's taunt and taunt counter ended together, Tank Tools took that as a death. A boss that leaves for a phase (Ansuul in Sanity's Edge) looks just like that, so from then on its time stopped counting while your later taunts kept adding up, and taunt up read 100%. A mob you taunt again is now alive again.
+- **Fixed: "(died)" on a boss that didn't die.** A saved fight now marks a mob as died only when the game says so (its death, or the boss bar or crosshair showing it dead), not from that guess. On a wipe, the boss no longer shows "(died)".
+- **Time a boss is away doesn't count:** while a boss you taunted is off the boss bar (gone for a phase), that time is left out of taunt up and isn't a taunt drop. When it is back, its taunt counts as down until you taunt it.
+- **Crusher:** the Crusher enchantment on your target is now read and shown in the tank page's debuff list with its uptime.
+- **Saved fights keep every debuff:** a saved fight now keeps the uptime of every debuff on your target from the tank page's list (Major and Minor Vulnerability, Maim, Brittle, Crusher and the rest), not only the four Battle Box lines.
+- **"Bash (landed)":** the casts list counts bashes that hit, so the line now says so. ESO Logs counts every press, so its number can be higher.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.31
+- **Shared helpers moved into a library:** the Fury Night look, tips, pop-ups and the other helpers every Fury addon shares used to be copied into each addon. They now come from one library, LibFury, so a fix there reaches every Fury addon at once. Nothing looks or works differently.
+- **New required library:** LibFury. In Minion, search for LibFury and install it (Minion 3 does not install libraries for you). Without it, the game won't load this addon.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.30
 - **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
 - **Nothing new to turn on.** No setting changed.

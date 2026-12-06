@@ -186,8 +186,8 @@ local function RenderRow(row, data, width, y)
 
     local inner = width - Shared.PADDING * 2 - 24
     local eyebrow = Shared.Upper(data.categoryText)
-    if data.primary ~= "" and data.primary ~= data.categoryText then
-        local primary = Shared.Upper(data.primary)
+    local primary = Shared.Upper(data.primary):gsub("^%s+", ""):gsub("%s+$", "")
+    if primary ~= "" and primary ~= eyebrow then
         local cp = ChampionText(data.minimumChampionPoints)
         if cp ~= "" then primary = primary .. "  •  " .. cp end
         eyebrow = eyebrow .. "  •  " .. primary

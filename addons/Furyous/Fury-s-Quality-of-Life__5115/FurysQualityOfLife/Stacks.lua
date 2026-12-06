@@ -166,7 +166,7 @@ local function Make()
         t.row = MakeRow(t)
         t.count, t.ending, t.shown = 0, 0, 0
     end
-    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (Theme.lua, T.Hud)
+    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
     local moveBox = WINDOW_MANAGER:CreateControl(PREFIX .. "MoveBox", win, CT_CONTROL)
     moveBox:SetAnchor(TOPLEFT, win, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 4, 4)

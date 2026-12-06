@@ -599,6 +599,7 @@ local function EffectChanged(_, changeType, _, _, unitTag, beginTime, endTime,
     if renewed then
         t.tauntGeneration = (t.tauntGeneration or 0) + 1
         t.bossWarnQueued = nil
+        t.bossLossText, t.bossLossSound = nil, nil
         t.dead = nil
         CancelPendingBossWarning(key)
         -- Also handle re-taunts after the expired entry left the HUD, but
@@ -669,7 +670,7 @@ local function RemoveDeadUnit(unitId, deferTick)
     end
 end
 
-local function SetRemoveDead(enabled)
+local function SetRemoveDead(enabled, deferTick)
     if type(enabled) ~= "boolean" then return end
     A.saved.removeDead = enabled
     if enabled then
@@ -679,7 +680,7 @@ local function SetRemoveDead(enabled)
             if target.dead then RemoveDeadUnit(key, true) end
         end
     end
-    A.Tick()
+    if not deferTick then A.Tick() end
 end
 
 -- EVENT_COMBAT_EVENT:

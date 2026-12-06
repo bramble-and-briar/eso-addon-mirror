@@ -134,12 +134,12 @@ end
 
 local function RegisterStunWatch()
     local ns = ADK.name .. "_StunCombat"
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, OnStunCombat)
+    EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, ADK.Guard("Stun watch", OnStunCombat))
     EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT,
         REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
 
     ns = ADK.name .. "_StunEffect"
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, OnStunEffect)
+    EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, ADK.Guard("Stun debuff watch", OnStunEffect))
     EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 end
 
@@ -171,42 +171,70 @@ end
 local function RegisterTargetEffects()
     for _, id in ipairs({ IDS.MOLTEN_WHIP, IDS.POWER_LASH_EFFECT }) do
         local ns = ADK.name .. "_Effect" .. id
-        EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, OnTargetEffect)
+        EVENT_MANAGER:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, ADK.Guard("Target buffs", OnTargetEffect))
         EVENT_MANAGER:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED,
             REGISTER_FILTER_ABILITY_ID, id, REGISTER_FILTER_UNIT_TAG, "reticleover")
     end
 end
 
 -- ── Logging ──────────────────────────────────────────────────────────────────
+-- LibFights' defaults are built for parsing (raw log of 20,000 events per
+-- fight, 25 fights kept in memory, target debuffs, power, casts). In
+-- Cyrodiil, where fights start and end every few seconds, that grows until
+-- the game unloads add-ons. AntiDK2 only needs hits on you, deaths and the
+-- incoming-damage model, so it starts LibFights with this lean profile.
+-- (Only applies when AntiDK2 is the one starting it.)
+local LEAN_PROFILE = {
+    rawEvents          = false,   -- no per-fight raw event log
+    trackTargetEffects = false,   -- AntiDK2 watches reticle buffs itself
+    trackPower         = false,
+    trackCasts         = false,
+    groupMode          = false,
+    saveFights         = false,
+    modelsEnabled      = true,    -- incoming DR + predicted Corrosive tick
+    buildDetail        = "basic",
+    statSampleMs       = 2000,
+    maxFightsInMemory  = 3,
+    deathRecapSize     = 12,
+}
+
 function Feed.EnsureLogging()
     if not Feed.HasLibFights() or not ADK.Get("autoStartLibFights") then return end
-    if not LF.Is_Logging() then LF.Start_Logging() end
+    if not LF.Is_Logging() then LF.Start_Logging(ZO_ShallowTableCopy(LEAN_PROFILE)) end
 end
 
 local function OnCombatState(_, inCombat)
-    if inCombat then Feed.EnsureLogging() end
+    if inCombat then
+        Feed.EnsureLogging()
+    else
+        T.ScheduleHistoryFlush()
+    end
 end
 
 function Feed.Init()
     RegisterStunWatch()   -- works with or without LibFights
+    -- write buffered history before a reload / logout / zone change
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, ADK.Guard("History", T.FlushHistory))
     if not Feed.HasLibFights() then
         ADK.Msg(ADK.Colorize(ADK.COLORS.DANGER, "LibFights is missing or out of date - combat tracking is off."))
         return false
     end
     local EV = LF.EVENTS
-    LF.RegisterCallback(EV.COMBAT_EVENT,    OnCombat)
-    LF.RegisterCallback(EV.DEATH,           OnDeath)
-    LF.RegisterCallback(EV.FIGHT_STARTED,   OnFightStarted)
-    LF.RegisterCallback(EV.FIGHT_ENDED,     OnFightEnded)
-    LF.RegisterCallback(EV.LOGGING_STARTED, OnLoggingChanged)
-    LF.RegisterCallback(EV.LOGGING_STOPPED, OnLoggingChanged)
+    -- guarded: these run inside LibFights' own handlers, so an AntiDK2 error
+    -- must never propagate into LibFights
+    LF.RegisterCallback(EV.COMBAT_EVENT,    ADK.Guard("Combat feed", OnCombat))
+    LF.RegisterCallback(EV.DEATH,           ADK.Guard("Death", OnDeath))
+    LF.RegisterCallback(EV.FIGHT_STARTED,   ADK.Guard("Fight start", OnFightStarted))
+    LF.RegisterCallback(EV.FIGHT_ENDED,     ADK.Guard("Fight end", OnFightEnded))
+    LF.RegisterCallback(EV.LOGGING_STARTED, ADK.Guard("Logging", OnLoggingChanged))
+    LF.RegisterCallback(EV.LOGGING_STOPPED, ADK.Guard("Logging", OnLoggingChanged))
 
     RegisterTargetEffects()
-    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_CombatState", EVENT_PLAYER_COMBAT_STATE, OnCombatState)
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_CombatState", EVENT_PLAYER_COMBAT_STATE, ADK.Guard("Combat state", OnCombatState))
     -- Fallback reset: LibFights only reports deaths inside a fight
-    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Dead", EVENT_PLAYER_DEAD, function()
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Dead", EVENT_PLAYER_DEAD, ADK.Guard("Death", function()
         if not Feed.CurrentFight() then T.OnPlayerDeath(nil) end
-    end)
+    end))
     return true
 end
 

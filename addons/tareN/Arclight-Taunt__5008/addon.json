@@ -18,7 +18,7 @@
     "ArclightTaunt"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5008/",
-  "fingerprint": "d8cca7798ddb99cbfbd4648dc996776ab29c185432494d04e282a78f77aeca6d",
+  "fingerprint": "77b7f09f1fe8ed9f83db19000aedf800b1c4a8b309b985b423233b53d8ba0869",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18763.png",
     "https://cdn-eso.mmoui.com/preview/pvw18764.png",
@@ -32,11 +32,11 @@
   "source_id": "5008",
   "source_url": "https://www.esoui.com/downloads/info5008-ArclightTaunt.html",
   "stats": {
-    "downloads": 299,
+    "downloads": 403,
     "favorites": 6,
-    "monthly_downloads": 266
+    "monthly_downloads": 283
   },
   "title": "Arclight Taunt",
-  "updated_at": 1795495152000,
-  "version": "1.4.0"
+  "updated_at": 1796527817000,
+  "version": "1.5.0"
 }

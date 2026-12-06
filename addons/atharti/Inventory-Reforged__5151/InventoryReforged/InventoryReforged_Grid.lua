@@ -98,4 +98,21 @@ function IR.InitGrid()
 		end)
 		IR.ConvertToGrid(list, IR.HEADER_TYPE, nil, list.dataTypes[IR.HEADER_TYPE].height, IR.SetupHeader)
 	end
+	
+	IR.InitBuyBackGrid()
+end
+
+function IR.InitBuyBackGrid()
+	local list = BUY_BACK_WINDOW and BUY_BACK_WINDOW.list
+	local dataType = 1
+	local items = list.dataTypes[dataType]
+	if items.pool.customFactoryBehavior == IR.StyleGridSlot then return end
+
+	local setup = items.setupCallback
+	items.pool:SetCustomFactoryBehavior(IR.StyleGridSlot)
+	IR.ConvertToGrid(list, dataType, SLOT_SIZE, SLOT_SIZE, function(row, data, scrollList)
+		setup(row, data, scrollList)
+		row.IR_sellPrice:SetHidden(true)
+		row.IR_backdrop:SetEdgeColor(edgeColors[data.displayQuality]:UnpackRGBA())
+	end)
 end

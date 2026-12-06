@@ -10,7 +10,7 @@ local COLS, ROWS = 4, 4
 local TILE_W, TILE_H, GAP = 219, 112, 12
 local PCT_W = 52
 
-local T = CT.Theme                    -- Fury Night colors and fonts (UI/Theme.lua)
+local T = CT.Theme                    -- Fury Night colors and fonts (LibFury)
 local VIOLET = T.RGB.VIOLET           -- the numbers and bars
 local TEXT = T.RGB.TEXT
 local DIM = T.RGB.MUTED

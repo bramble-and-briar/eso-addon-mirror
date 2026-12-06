@@ -144,11 +144,13 @@ local function GatherDemo(now, bossOnly)
     local active, lost = {}, {}
     if not A.demoEntries then
         A.demoEntries = CreateDemo()
+        A.lastVisibleItems = nil
     elseif demoPoolSize and demoPoolSize ~= PoolSize() then
         -- Capacity changes rebuild once using the same (possibly paused) clock.
         -- Keep a still-existing preview focus instead of restarting its lifetime.
         local focusId, focusUntil = A.demoFocusId, A.demoFocusUntil
         A.demoEntries = CreateDemo(nil, false, now)
+        A.lastVisibleItems = nil -- none of the previous row identities survived the new roster
         for _, target in ipairs(A.demoEntries) do
             if target.unitId == focusId then
                 A.demoFocusId, A.demoFocusUntil = focusId, focusUntil
@@ -157,6 +159,7 @@ local function GatherDemo(now, bossOnly)
         end
     elseif now - A.demoAt >= A.demoCycleLength then
         A.demoEntries = CreateDemo(nil, false, now)
+        A.lastVisibleItems = nil
     end
     for _, t in ipairs(A.demoEntries) do
         local starts, application = t.demoStarts, t.demoApplication or 1

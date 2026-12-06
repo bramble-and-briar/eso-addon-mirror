@@ -213,28 +213,13 @@ end
 -- Settings
 --------------------------------------------------
 local function Page(name, group, description, options)
-    if group then table.insert(options, 1, QoL:CharacterOption(group)) end
-    return {
-        type    = "submenu",
-        name    = name,
-        tooltip = function()
-            if group then return description .. "\n\n" .. QoL:SavedTip(group) end
-            return description
-        end,
-        options = options,
-    }
+    local page = { type = "submenu", name = name, tooltip = description, options = options }
+    if group then return QoL:AddCharacterOption(page, group) end
+    return page
 end
 
 function QoL:AddCharacterOption(submenu, group)
-    if not submenu or type(submenu.options) ~= "table" then return submenu end
-    local position = 1
-    table.insert(submenu.options, position, QoL:CharacterOption(group))
-    local description = submenu.tooltip
-    submenu.tooltip = function()
-        local text = type(description) == "function" and description() or description or ""
-        return text .. "\n\n" .. QoL:SavedTip(group)
-    end
-    return submenu
+    return ME:ScopedPage(submenu, scope, group, function() QoL:RefreshAll() end)
 end
 
 function QoL:GetOptions()
@@ -248,9 +233,10 @@ function QoL:GetOptions()
             name    = "Skip Confirmations",
             choices = self.skipChoices,
             default = ChecklistDefault(self.skipChoices, SKIP_KEYS),
-            tooltip = "Skips the pop-up asking you to confirm.\n\n"
-                   .. "Travel: when you travel or recall to a wayshrine. If you don't have enough gold for a recall, it still asks.\n"
-                   .. "Logout: when you log out from the menu.",
+            tooltip = "Skips the pop-up asking you to confirm:\n" .. ME:Bullets({
+                       "Travel: when you travel or recall to a wayshrine",
+                       "Logout: when you log out from the menu",
+                   }) .. "\n\nIf you don't have enough gold for a recall, it still asks.",
             getFunc = function() return ChecklistGet(QoL.skipChoices, SKIP_KEYS) end,
             setFunc = function(values)
                 ChecklistSet(values, SKIP_KEYS)
@@ -266,7 +252,7 @@ function QoL:GetOptions()
             name    = "Stay Mounted",
             preset  = "YES_NO",
             default = defaults.qolStayMounted,
-            tooltip = "Stops interact prompts from knocking you off your mount while you're riding. "
+            tooltip = "Stops interact prompts from knocking you off your mount while you're riding.\n\n"
                    .. "Pressing interact jumps instead, and the prompt shows \"" .. Shared.BLOCKED_TEXT .. "\"",
             getFunc = function() return Shared.SV().qolStayMounted end,
             setFunc = function(val)
@@ -279,10 +265,11 @@ function QoL:GetOptions()
             name     = "Allow While Mounted",
             choices  = self.mountChoices,
             default  = ChecklistDefault(self.mountChoices, Shared.MOUNT_KEYS),
-            tooltip  = "Prompts that still work while you're riding.\n\n"
-                    .. "Use: things you use, like levers and shrines.\n"
-                    .. "Open: things you open, like doors.\n"
-                    .. "Talk: characters you can talk to.",
+            tooltip  = "Prompts that still work while you're riding:\n" .. ME:Bullets({
+                        "Use: things you use, like levers and shrines",
+                        "Open: things you open, like doors",
+                        "Talk: characters you can talk to",
+                    }),
             disabled = MountOff,
             getFunc  = function() return ChecklistGet(QoL.mountChoices, Shared.MOUNT_KEYS) end,
             setFunc  = function(values) ChecklistSet(values, Shared.MOUNT_KEYS) end,
@@ -292,7 +279,7 @@ function QoL:GetOptions()
             name    = "Riding Reminder",
             preset  = "YES_NO",
             default = defaults.qolRidingReminder,
-            tooltip = "Tells you when your daily riding lesson is ready. It stops once your riding skills are maxed.",
+            tooltip = "Tells you when your daily riding lesson is ready.\n\nIt stops once your riding skills are maxed.",
             getFunc = function() return Shared.SV().qolRidingReminder end,
             setFunc = function(val)
                 Shared.SV().qolRidingReminder = val
@@ -307,10 +294,14 @@ function QoL:GetOptions()
             name    = "Rewards",
             choices = self.claimChoices,
             default = ChecklistDefault(self.claimChoices, CLAIM_KEYS),
-            tooltip = "Claims these rewards for you as soon as they're ready.\n\n"
-                   .. "Tome Points: finished Tamriel Tomes activities.\n"
-                   .. "Golden Pursuits: finished activities, milestones and the final reward. Rewards where you choose an item are left for you to pick.\n"
-                   .. "PvP Veterancy: your veterancy rank rewards. If a claim doesn't go through, it tries again when you reach a new rank.",
+            tooltip = "Claims these rewards for you as soon as they're ready:\n" .. ME:Bullets({
+                       "Tome Points: finished Tamriel Tomes activities",
+                       "Golden Pursuits: finished activities, milestones and the final reward",
+                       "PvP Veterancy: your veterancy rank rewards",
+                   }) .. "\n\n" .. ME:Bullets({
+                       "Golden Pursuits rewards where you choose an item are left for you to pick",
+                       "If a PvP Veterancy claim doesn't go through, it tries again when you reach a new rank",
+                   }),
             getFunc = function() return ChecklistGet(QoL.claimChoices, CLAIM_KEYS) end,
             setFunc = function(values)
                 ChecklistSet(values, CLAIM_KEYS)
@@ -326,14 +317,14 @@ function QoL:GetOptions()
             name    = "Errors",
             choices = self.errorChoices,
             default = defaults.qolLuaErrors,
-            tooltip = "What happens when an addon has an error.",
+            tooltip = "What happens when an add-on has an error.",
             details = function()
                 local mode = Shared.SV().qolLuaErrors
                 if mode == "hide" then
                     return "Error windows are hidden."
                 elseif mode == "chat" then
-                    return "Error windows are hidden, and each error is listed in chat once. "
-                        .. "Highlight it in text chat and press " .. Shared.ERROR_KEYBIND .. " to see the full error."
+                    return ME:Bullets({ "Error windows are hidden", "Each error is listed in chat once" })
+                        .. "\n\nHighlight it in text chat and press " .. Shared.ERROR_KEYBIND .. " to see the full error."
                 end
                 return "Error windows pop up like normal."
             end,
@@ -346,21 +337,28 @@ function QoL:GetOptions()
     }
 
     local options = {
-        Page("Confirmations", "confirmations", "Skips confirmation pop-ups and their countdowns.", confirmations),
-        Page("Mounts", "mounts", "Keeps you on your mount and reminds you about riding lessons.", mounts),
+        Page("Confirmations", "confirmations", "Skips:\n" .. ME:Bullets({ "Confirmation pop-ups", "Their countdowns" }), confirmations),
+        Page("Mounts", "mounts", ME:Bullets({ "Keeps you on your mount", "Reminds you about riding lessons" }), mounts),
         Page("Auto Claim", "claims", "Claims rewards for you as soon as they're ready.", claims),
     }
     if ME.AutoConsume and type(ME.AutoConsume.SubmenuOption) == "function" then
         options[#options + 1] = ME.AutoConsume:SubmenuOption()
     end
-    options[#options + 1] = Page("Lua Errors", "luaErrors", "What happens when an addon has an error.", luaErrors)
+    options[#options + 1] = Page("Lua Errors", "luaErrors", "What happens when an add-on has an error.", luaErrors)
 
     return {
         {
             type    = "submenu",
             name    = "Quality of Life",
             icon    = SUBMENU_ICON,
-            tooltip = "Skips confirmation pop-ups, keeps you on your mount, reminds you about riding lessons, claims rewards for you, uses your food and boosts for you and controls what happens when an addon has an error.",
+            tooltip = ME:Bullets({
+                "Skips confirmation pop-ups",
+                "Keeps you on your mount",
+                "Reminds you about riding lessons",
+                "Claims rewards for you",
+                "Uses your food and boosts for you",
+                "Controls what happens when an add-on has an error",
+            }),
             options = options,
         },
     }

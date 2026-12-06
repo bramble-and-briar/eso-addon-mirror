@@ -241,15 +241,7 @@ end
 -- Settings
 --------------------------------------------------
 local function AddCharacterOption(submenu, group)
-    if not submenu or type(submenu.options) ~= "table" then return submenu end
-    local position = 1
-    table.insert(submenu.options, position, DT:CharacterOption(group))
-    local description = submenu.tooltip
-    submenu.tooltip = function()
-        local text = type(description) == "function" and description() or description or ""
-        return text .. "\n\n" .. DT:SavedTip(group)
-    end
-    return submenu
+    return ME:ScopedPage(submenu, scope, group, function() DT:RefreshAll() end)
 end
 
 local function Page(name, group, description, options)
@@ -272,10 +264,10 @@ function DT:GetOptions()
             name    = "Enabled",
             preset  = "YES_NO",
             default = defaults.dungeonsHidePlayers,
-            tooltip = "Hides your group's characters so you only see yourself. "
-                   .. "They reappear after loading screens, respawns and menus, and disappear again "
-                   .. "when they bar swap or do something that updates their character.\n\n"
-                   .. "If you have a Necromancer Siphon or Tether skill slotted, they show again "
+            tooltip = "Hides your group's characters so you only see yourself.\n\n"
+                   .. "They can reappear after loading screens, respawns and menus, and disappear again when they:\n"
+                   .. ME:Bullets({ "Bar swap", "Do something that updates their character" })
+                   .. "\n\nIf you have a Necromancer Siphon or Tether skill slotted, they show again "
                    .. "when you enter combat so you can use corpses.",
             getFunc = function() return SV().dungeonsHidePlayers end,
             setFunc = function(val)
@@ -350,8 +342,16 @@ function DT:GetOptions()
             type    = "submenu",
             name    = "Group",
             icon    = SUBMENU_ICON,
-            tooltip = "Checks the Group Finder for you, sorts the Dungeon Finder, accepts queues and ready checks, "
-                   .. "hides other players and times your trials. Also has your DPS / HPS meter, group frames and Group Sharing.",
+            tooltip = ME:Bullets({
+                "Checks the Group Finder for you",
+                "Sorts the Dungeon Finder",
+                "Accepts queues and ready checks",
+                "Hides other players",
+                "Times your trials and Infinite Archive runs",
+                "Shows your DPS and HPS",
+                "Shows your own group frames",
+                "Shares info with your group, like ultimates",
+            }),
             options = options,
         },
     }

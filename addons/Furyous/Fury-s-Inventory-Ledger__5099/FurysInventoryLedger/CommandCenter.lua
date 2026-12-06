@@ -152,13 +152,16 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Currency/currency_gold.dds",
     order = 30,
     count = function() return 0 end,
-    line = function() return "Gold on all characters and in the bank: " .. Num(GoldOf(FIL.GetAccount())) end,
+    line = function() return "Gold on all characters and in the bank: " .. FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount()))) end,
     tip = function()
         local lines = { "Gold on every character of each account this addon has read, plus the bank:" }
         local keys = {}
-        for key in pairs(FIL.GetAllAccounts()) do keys[#keys + 1] = key end
+        -- 1.8.20: in Stealth mode (LibFury) hidden accounts are left out and gold reads •••
+        for key in pairs(FIL.GetAllAccounts()) do
+            if not FIL.Theme.HiddenAccount(key) then keys[#keys + 1] = key end
+        end
         table.sort(keys)
-        for _, key in ipairs(keys) do lines[#lines + 1] = key .. ": " .. Num(GoldOf(FIL.GetAllAccounts()[key])) end
+        for _, key in ipairs(keys) do lines[#lines + 1] = key .. ": " .. FIL.Theme.Secret(Num(GoldOf(FIL.GetAllAccounts()[key]))) end
         lines[#lines + 1] = "A character's gold updates when you log in on it. Click to open the summary."
         return table.concat(lines, "\n")
     end,

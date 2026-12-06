@@ -31,7 +31,7 @@ local function Checkbox(switch)
 end
 
 -- 1.9.6: every feature sits in its own box that opens and closes. 1.9.10: the shared file does
--- it (UI/Theme.lua, T.Boxes) and sorts the boxes A to Z.
+-- it (LibFury, T.Boxes) and sorts the boxes A to Z.
 local function Boxes(options)
     return CT.Theme.Boxes(options)
 end

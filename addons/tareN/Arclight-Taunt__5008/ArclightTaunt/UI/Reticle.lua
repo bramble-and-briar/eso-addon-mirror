@@ -14,9 +14,10 @@ local profileDefaults = {
         y = A.defaults.reticleOffsetY, opacity = A.defaults.reticleTrackOpacity},
     bar = {size = 28, x = 0, y = 45, opacity = A.defaults.reticleTrackOpacity},
 }
-local function Shape()
-    return A.saved.reticleStyle == "bar" and "bar"
-        or (A.saved.reticleStyle == "circle" and "circle" or A.saved.reticleLastStyle)
+local function Shape(saved)
+    saved = saved or A.saved
+    return saved.reticleStyle == "bar" and "bar"
+        or (saved.reticleStyle == "circle" and "circle" or saved.reticleLastStyle)
 end
 local function CopyProfile(profile)
     local copy = {}
@@ -61,20 +62,21 @@ local function ValidProfile(size, x, y, opacity, fallback)
         opacity = math.floor(A.FiniteBoundedNumber(opacity, fallback.opacity, 0, 100) + 0.5),
     }
 end
-function A.InitializeReticleProfiles()
-    local source = type(A.saved.reticleProfiles) == "table" and A.saved.reticleProfiles or {}
+function A.InitializeReticleProfiles(saved)
+    saved = saved or A.saved
+    local source = type(saved.reticleProfiles) == "table" and saved.reticleProfiles or {}
     local clean = {}
     for _, style in ipairs({"circle", "bar"}) do
         local p = type(source[style]) == "table" and source[style] or {}
         clean[style] = ValidProfile(p.size, p.x, p.y, p.opacity, profileDefaults[style])
     end
-    A.saved.reticleProfiles = clean
     -- Older profiles store the active geometry in flat fields. Recover missing
     -- values from the same shape's snapshot (or its own defaults).
-    local style, saved = Shape(), A.saved
+    local style = Shape(saved)
     clean[style] = ValidProfile(saved.reticleSize, saved.reticleOffsetX, saved.reticleOffsetY,
         saved.reticleTrackOpacity, clean[style])
-    LoadProfile(style)
+    saved.reticleProfiles = clean
+    for key, field in pairs(profileFields) do saved[field] = clean[style][key] end
 end
 
 local function EligibleTarget(knownPlayer)
@@ -303,7 +305,7 @@ function A.IsReticleMoving()
     return A.moving == true or A.reticleMoving == true
 end
 function A.IsReticleDraggable()
-    return A.saved.lockPosition == false and A.saved.reticleStyle ~= "off"
+    return A.saved.reticleStyle ~= "off" and (A.IsReticleMoving() or A.saved.lockPosition == false)
 end
 
 -- Legacy independent placement retains its sample clock. The persistent lock
@@ -313,13 +315,6 @@ function A.SetReticleMoveMode(moving, deferTick)
     if moving and (A.moving or A.saved.reticleStyle == "off") then return end
     if (A.reticleMoving == true) == moving then return end
     A.SaveReticlePosition()
-    if moving then
-        A.reticleMoveWasLocked = A.saved.lockPosition ~= false
-        A.saved.lockPosition = false
-    elseif A.reticleMoveWasLocked ~= nil then
-        A.saved.lockPosition = A.reticleMoveWasLocked
-        A.reticleMoveWasLocked = nil
-    end
     A.reticleMoving, A.reticleMoveAt = moving or nil, moving and A.Now() or nil
     A.reticleDirty = true -- keep the independent countdown preview while moving
     A.SetReticleMoving(A.IsReticleDraggable())

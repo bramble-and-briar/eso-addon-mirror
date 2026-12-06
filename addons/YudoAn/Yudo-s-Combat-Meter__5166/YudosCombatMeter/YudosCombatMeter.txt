@@ -1,0 +1,10 @@
+## Title: Yudo's Combat Meter
+## Author: YudoAn
+## Version: 1.0.1
+## APIVersion: 101051
+## SavedVariables: YudosCombatMeterVars
+## IsLibrary: false
+## DependsOn: LibAddonMenu-2.0>=43
+
+YudosCombatMeter.xml
+YudosCombatMeter.lua

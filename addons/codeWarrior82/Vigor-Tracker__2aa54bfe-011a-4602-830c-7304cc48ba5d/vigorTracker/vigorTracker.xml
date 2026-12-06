@@ -1,0 +1,13 @@
+<GuiXml>
+	<Controls>
+		<TopLevelControl name="vigTrack">
+			<Dimensions x="80" y="80"/>
+			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="1100" offsetY="400"/>
+			<Controls>
+				<Label name="$(parent)Text" font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="CENTER">
+					<Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+				</Label>
+			</Controls>
+		</TopLevelControl>
+	</Controls>
+</GuiXml>

@@ -18,21 +18,120 @@ local function Message(text)
     end
 end
 
--- Create settings menu
-local function CreateSettingsMenu()
-    local LAM = LibAddonMenu2
+-- Handle incoming shared quests
+local function OnQuestShared(eventCode, questId)
 
-    if not LAM then
-        Message("LibAddonMenu not found!")
+    local questName = GetOfferedQuestShareInfo(questId)
+
+    AcceptSharedQuest(questId)
+
+    if settings.shareMessages then
+        Message("Attempting to accept shared quest: " ..
+            (questName or tostring(questId)))
+    end
+end
+
+-- Handle newly accepted quests
+local function OnQuestAdded(eventCode, questIndex, questName, objectiveName)
+
+    if GetGroupSize() <= 0 then
         return
     end
+
+    -- Remember the quest name before waiting
+    local addedQuestName = questName
+
+    zo_callLater(function()
+
+        if GetGroupSize() <= 0 then
+            return
+        end
+
+        if not addedQuestName or addedQuestName == "" then
+            return
+        end
+
+        -- Find the quest again using its name
+        local matchingIndex = nil
+        local matchCount = 0
+
+        for i = 1, GetNumJournalQuests() do
+            if GetJournalQuestName(i) == addedQuestName then
+                matchingIndex = i
+                matchCount = matchCount + 1
+            end
+        end
+
+        -- Only continue if exactly one matching quest exists
+        if matchCount ~= 1 then
+            return
+        end
+
+        if GetIsQuestSharable(matchingIndex) then
+
+            ShareQuest(matchingIndex)
+
+            if settings.shareMessages then
+                Message("Requested sharing: " .. addedQuestName)
+            end
+
+        elseif settings.shareMessages then
+
+            Message("Quest cannot be shared: " .. addedQuestName)
+
+        end
+
+    end, 1000)
+end
+
+-- Update event registrations based on current settings
+local function UpdateEventRegistrations()
+
+    -- Unregister both events first
+    EVENT_MANAGER:UnregisterForEvent(
+        ADDON_NAME,
+        EVENT_QUEST_ADDED
+    )
+
+    EVENT_MANAGER:UnregisterForEvent(
+        ADDON_NAME,
+        EVENT_QUEST_SHARED
+    )
+
+    -- Register quest sharing event only when enabled
+    if settings.autoShare then
+
+        EVENT_MANAGER:RegisterForEvent(
+            ADDON_NAME,
+            EVENT_QUEST_ADDED,
+            OnQuestAdded
+        )
+
+    end
+
+    -- Register quest acceptance event only when enabled
+    if settings.autoAcceptShared then
+
+        EVENT_MANAGER:RegisterForEvent(
+            ADDON_NAME,
+            EVENT_QUEST_SHARED,
+            OnQuestShared
+        )
+
+    end
+end
+
+-- Create settings menu
+local function CreateSettingsMenu()
+
+    local LAM = LibAddonMenu2
 
     local panelData = {
         type = "panel",
         name = "AutoQuestShare",
         displayName = "AutoQuestShare",
-        author = "Custom",
-        version = "0.4",
+        author = "Merek",
+        version = "1.0.2",
         registerForRefresh = true,
         registerForDefaults = true,
     }
@@ -53,7 +152,10 @@ local function CreateSettingsMenu()
                 return settings.autoShare
             end,
             setFunc = function(value)
+
                 settings.autoShare = value
+
+                UpdateEventRegistrations()
 
                 Message("Automatic sharing " ..
                     (value and "enabled." or "disabled."))
@@ -69,7 +171,10 @@ local function CreateSettingsMenu()
                 return settings.autoAcceptShared
             end,
             setFunc = function(value)
+
                 settings.autoAcceptShared = value
+
+                UpdateEventRegistrations()
 
                 Message("Automatic quest acceptance " ..
                     (value and "enabled." or "disabled."))
@@ -94,70 +199,6 @@ local function CreateSettingsMenu()
     LAM:RegisterOptionControls(PANEL_NAME, options)
 end
 
--- Handle incoming shared quests
-local function OnQuestShared(eventCode, questId)
-
-    if not settings.autoAcceptShared then
-        return
-    end
-
-    local questName = GetOfferedQuestShareInfo(questId)
-
-    AcceptSharedQuest(questId)
-
-    if settings.shareMessages then
-        Message("Attempting to accept shared quest: " ..
-            (questName or tostring(questId)))
-    end
-end
-
--- Handle newly accepted quests
-local function OnQuestAdded(eventCode, questIndex)
-
-    if not settings.autoShare then
-        return
-    end
-
-    if GetGroupSize() <= 0 then
-        return
-    end
-
-    zo_callLater(function()
-
-        if not settings.autoShare then
-            return
-        end
-
-        if GetGroupSize() <= 0 then
-            return
-        end
-
-        if not questIndex
-            or questIndex < 1
-            or questIndex > GetNumJournalQuests() then
-            return
-        end
-
-        if GetIsQuestSharable(questIndex) then
-
-            local questName = GetJournalQuestInfo(questIndex)
-
-            ShareQuest(questIndex)
-
-            if settings.shareMessages then
-                Message("Requested sharing: " .. questName)
-            end
-
-        elseif settings.shareMessages then
-
-            local questName = GetJournalQuestInfo(questIndex)
-
-            Message("Quest cannot be shared: " .. questName)
-        end
-
-    end, 1000)
-end
-
 -- Initialize addon
 local function OnAddonLoaded(eventCode, addonName)
 
@@ -179,18 +220,8 @@ local function OnAddonLoaded(eventCode, addonName)
 
     CreateSettingsMenu()
 
-    -- Register quest events
-    EVENT_MANAGER:RegisterForEvent(
-        ADDON_NAME,
-        EVENT_QUEST_ADDED,
-        OnQuestAdded
-    )
-
-    EVENT_MANAGER:RegisterForEvent(
-        ADDON_NAME,
-        EVENT_QUEST_SHARED,
-        OnQuestShared
-    )
+    -- Register only the events required by current settings
+    UpdateEventRegistrations()
 
 end
 

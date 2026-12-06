@@ -20,7 +20,8 @@ local function Behind()
     if not (sv.main and snap) then return list end
     if AS.IsMain() then
         for account, rec in pairs(sv.accounts) do
-            if account ~= sv.main and type(rec) == "table" then
+            -- 1.0.14: hidden accounts are left out in Stealth mode (LibFury)
+            if account ~= sv.main and type(rec) == "table" and not AS.Theme.HiddenAccount(account) then
                 local current = false
                 for _, copiedAt in pairs(rec.chars or {}) do
                     if copiedAt >= snap.time then current = true end

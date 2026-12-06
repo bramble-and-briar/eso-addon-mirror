@@ -724,11 +724,15 @@ function SB:MenuOption()
         type    = "submenu",
         name    = "Shared Builds",
         icon    = SUBMENU_ICON,
-        tooltip = "Builds people in your group shared with you. To share one of yours, open it and press Share, "
-            .. "or press A on a player in chat, Friends, your guild or your group and choose All In One: Share Build. "
-            .. "You both need to be in the same group and have All In One with Builds on.\n\n"
-            .. "If someone shares the same build again, you only get it once. Up to " .. MAX_SHARED
-            .. " are kept, and the oldest is removed when it's full.",
+        tooltip = "Builds people in your group shared with you.\n\nTo share one of yours, either:\n" .. ME:Bullets({
+                "Open it and press " .. ME:TipName("Share"),
+                "Press A on a player in chat, Friends, your guild or your group and choose " .. ME:TipName("All In One: Share Build"),
+            })
+            .. "\n\nYou both need to be in the same group and have " .. ME:Brand("All In One") .. " with Builds on.\n\n"
+            .. ME:Bullets({
+                "If someone shares the same build again, you only get it once",
+                "Up to " .. MAX_SHARED .. " are kept, and the oldest is removed when it's full",
+            }),
         options = function()
             local options = {}
             local list = Store()

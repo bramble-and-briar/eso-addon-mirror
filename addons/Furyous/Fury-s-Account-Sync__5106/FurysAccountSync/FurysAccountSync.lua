@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "1.0.12",
+    version     = "1.0.14",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -146,7 +146,7 @@ local OTHER_SYNC_TEXT = "Synced Account Settings is turned on for this account. 
 -- Small helpers
 ------------------------------------------------------------------------------
 function AS.Msg(text)
-    AS.Theme.Chat(text)   -- 0.5.4: the shared chat line (Theme.lua)
+    AS.Theme.Chat(text)   -- 0.5.4: the shared chat line (LibFury)
 end
 
 function AS.When(ts)
@@ -653,7 +653,7 @@ end
 
 -- Nothing reloads the UI without asking (0.2.4, Albert): a pop-up says why, with a button
 -- to reload and Cancel. yes picks the dialog with that button text. Changing the main asks the same way.
--- 0.5.4: the pop-up is the shared one (Theme.lua), the same in every Fury addon.
+-- 0.5.4: the pop-up is the shared one (LibFury), the same in every Fury addon.
 AskReload = function(title, text, yes, onYes, onNo)
     AS.Theme.Confirm(title, text, yes, onYes, onNo)
 end
@@ -1048,7 +1048,8 @@ function AS.AccountLines(add)
     local snap = SV.snapshot
     local names = {}
     for account in pairs(SV.accounts) do
-        if account ~= SV.main then names[#names + 1] = account end
+        -- 1.0.14: hidden accounts are left out in Stealth mode (LibFury)
+        if account ~= SV.main and not AS.Theme.HiddenAccount(account) then names[#names + 1] = account end
     end
     if #names == 0 then return end
     table.sort(names)

@@ -22,19 +22,21 @@
     "NecroCatIcons"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4835/",
-  "fingerprint": "47f1e06a0e9044813540dd8b56ff04e7b9e4456782b98ee218e04814cf5aca91",
-  "images": [],
+  "fingerprint": "25d92c0304eeed15a629912102b6887f8b5a51f17f9cd6bc10dc2d1b75c22695",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw17527.png"
+  ],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "4835",
   "source_url": "https://www.esoui.com/downloads/info4835-NecroCatIconsOdySupportIcons.html",
   "stats": {
-    "downloads": 24,
+    "downloads": 245,
     "favorites": 0,
-    "monthly_downloads": 18
+    "monthly_downloads": 86
   },
   "title": "NecroCatIcons  (OdySupportIcons)",
-  "updated_at": 1789649858000,
-  "version": "1.5.3"
+  "updated_at": 1796491463000,
+  "version": "1.5.4"
 }

@@ -192,7 +192,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CombatZone](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VarietyIX/CombatZone__2061) | VarietyIX | PC / Mac | 1.9 |
 | [Coming Back Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saleand/Coming-Back-Home__1920) | Saleand | PC / Mac | 1.5.1 |
 | [Command Codex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Command-Codex__4871) | brianmit | PC / Mac | 1.0.1 |
-| [Common Works UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lean/Common-Works-UI__4838) | Lean | PC / Mac | 1.0 |
+| [Common Works UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lean/Common-Works-UI__4838) | Lean | PC / Mac | 1.1 |
 | [Community Leveling Guides](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hydra9268/Community-Leveling-Guides__2062) | Hydra9268 | PC / Mac | 1227 |
 | [Comp's Pot Swapper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/Comp-s-Pot-Swapper__3634) | Complicative | PC / Mac | 1.1.2 |
 | [Comp's Quickslot Swapper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/Comp-s-Quickslot-Swapper__3635) | Complicative | PC / Mac | 1.0.0 |
@@ -206,7 +206,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Companion Rapport Numbers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Smaxx/Companion-Rapport-Numbers__3128) | Smaxx | PC / Mac | 1.2 |
 | [Companion Sidekick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FoulMouthxAmazon/Companion-Sidekick__5072) | FoulMouthxAmazon | PC / Mac | 0.2.2-beta |
 | [Companion Stuff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VisioTempus/Companion-Stuff-Tracker__3986) | VisioTempus | PC / Mac | 1.2.3 |
-| [Companion's Containers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Companion-s-Containers__4143) | atharti | PC / Mac | 1.9 |
+| [Companion's Containers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Companion-s-Containers__4143) | atharti | PC / Mac | 2.0 |
 | [CompanionFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/CompanionFix__3677) | sinnereso | PC / Mac | 2026.03.10 |
 | [CompanionInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkOODaT/CompanionInfo__3093) | SkOODaT | PC / Mac | 101032.1 |
 | [CompanionPerkTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/CompanionPerkTracker__2ba17e7a-2f45-4f82-a82a-681663f5063e) | thewizadt | Console | — |

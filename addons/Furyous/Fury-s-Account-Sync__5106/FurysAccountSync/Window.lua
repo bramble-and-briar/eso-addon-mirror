@@ -58,7 +58,7 @@ function AS.Tip(control, text)
 end
 
 local function SetBodyText(text)
-    bodyText:SetText(text)
+    bodyText:SetText(AS.Theme.Scrub(text))   -- 1.0.14: hidden accounts read "Hidden" in Stealth mode
     ZO_Scroll_ResetToTop(body)
 end
 
@@ -221,7 +221,7 @@ end
 
 -- Shows the given text in the body, or the preview of what Apply would change when there is none.
 local function Refresh(report)
-    win:GetNamedChild("Sub"):SetText(StatusLine())
+    win:GetNamedChild("Sub"):SetText(AS.Theme.Scrub(StatusLine()))
     Layout()
     if AS.SV().builds_on then
         FillCombo()
@@ -367,6 +367,7 @@ end
 ------------------------------------------------------------------------------
 function AS.InitWindow()
     win = FurysAccountSync_Window
+    AS.Theme.OnStealth(function() AS.RefreshWindow() end)   -- 1.0.14: Stealth mode turned on or off
     body = win:GetNamedChild("Body")
     local child = body:GetNamedChild("ScrollChild")
     bodyText = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBodyText", child, CT_LABEL)
@@ -385,13 +386,13 @@ function AS.InitWindow()
 
     AS.Theme.Window(win)
     AS.Theme.SkinAll(win, { [win:GetNamedChild("Apply")] = "main" })   -- 1.0.5: Fury Night buttons and text boxes
-    -- 0.5.2: the same header as every Fury addon (Theme.lua): title and version, Start here
+    -- 0.5.2: the same header as every Fury addon (LibFury): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.
     AS.Theme.SetTitle(win, AS.title, AS.version)
     AS.Theme.StartButton(win, AS.ShowStart,
         "New here? One page on how it works: the main account, snapshots, copying to your other accounts, builds and undo.\n(also /fas start)")
     AS.Theme.CloseTip(win:GetNamedChild("Close"))
-    -- The other Fury addons, one click each, in the title bar (Theme.lua).
+    -- The other Fury addons, one click each, in the title bar (LibFury).
     AS.Theme.TitleIcons(win, win:GetNamedChild("Settings"))
 
     local place = AS.SV().window

@@ -17,7 +17,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYGMT_REPORT", "Open/close the report windo
 
 local MAX_CHAT = 350
 
--- Fury Night colors (UI/Theme.lua): violet section heads, blue on hover
+-- Fury Night colors (LibFury): violet section heads, blue on hover
 local GOLD      = { 0.627, 0.549, 1.000, 1 }   -- violet A08CFF
 local GOLD_HI   = { 0.361, 0.761, 1.000, 1 }   -- blue 5CC2FF
 local TEXT      = { 0.925, 0.918, 0.973, 1 }   -- ECEAF8

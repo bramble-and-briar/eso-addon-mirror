@@ -1,5 +1,9 @@
--- Tables: abilities, skill_lines, skills, champion_skills, crafted_abilities,
+-- Tables: skill_lines, skills, champion_skills, crafted_abilities,
 -- scribing_scripts, effects, effects_seen, combat_log, hotbar.
+--
+-- There is no table of every ability id: building it meant scanning about
+-- 600,000 ids, which consoles can't handle. Look one id up with ABILITY_NAME(id),
+-- ABILITY_DESC(id), ABILITY_ICON(id), ABILITY_DURATION(id) and ABILITY_LINK(id).
 
 local E = LibESQL
 local Try, Clean, Tick = E.Try, E.CleanName, E.Tick
@@ -14,132 +18,8 @@ end
 E.AbilityName = abilityName
 
 ---------------------------------------------------------------------------
--- abilities (every ability id in the game, found by scanning)
+-- One ability by id (SQL functions)
 ---------------------------------------------------------------------------
-local function costInfo(r)
-    if r._costDone then return end
-    r._costDone = true
-    local cost, mech, overTime = Try(GetAbilityBaseCostInfo, r.id)
-    r.cost = cost or 0
-    r.cost_mechanic = mech and EnumShort("COMBAT_MECHANIC_FLAGS_", mech) or nil
-    r.cost_over_time = overTime and true or false
-end
-
-local function castInfo(r)
-    if r._castDone then return end
-    r._castDone = true
-    local channeled, castMs = Try(GetAbilityCastInfo, r.id)
-    r.channeled = channeled and true or false
-    r.cast_ms = castMs or 0
-end
-
-local function rangeInfo(r)
-    if r._rangeDone then return end
-    r._rangeDone = true
-    local minR, maxR = Try(GetAbilityRange, r.id)
-    r.min_range = minR or 0
-    r.max_range = maxR or 0
-end
-
-local function roleInfo(r)
-    if r._roleDone then return end
-    r._roleDone = true
-    local tank, heal, dps = Try(GetAbilityRoles, r.id)
-    r.role_tank, r.role_healer, r.role_dps = tank and true or false, heal and true or false, dps and true or false
-end
-
-local function skillKeys(r)
-    if r._skillDone then return end
-    r._skillDone = true
-    local skillType, lineIndex, skillIndex, morph, rank = Try(GetSpecificSkillAbilityKeysByAbilityId, r.id)
-    if skillType and skillType ~= 0 and lineIndex and lineIndex > 0 then
-        r.skill_type = EnumShort("SKILL_TYPE_", skillType)
-        local lineId = Try(GetSkillLineId, skillType, lineIndex)
-        r.skill_line_id = lineId
-        r.skill_line = lineId and Clean(Try(GetSkillLineNameById, lineId)) or nil
-        r.skill_index = skillIndex
-        r.morph = morph
-        r.rank = rank
-        r.is_player_skill = true
-    else
-        r.is_player_skill = false
-    end
-end
-
-local function lazyField(fill, field)
-    return function(r) fill(r); return r[field] end
-end
-
--- PC keeps ability names for the session so repeated name searches are fast
--- (about 150k short strings). Console skips this to save memory.
-local nameCache = not E.isConsole and {} or nil
-
-local abilityColumns = {
-    { "id", "int", "Ability id" },
-    { "name", "text", "Ability name", function(r)
-        local cache = nameCache
-        if cache then
-            local n = cache[r.id]
-            if n == nil then n = abilityName(r.id) or false; cache[r.id] = n end
-            return n or nil
-        end
-        return abilityName(r.id) end },
-    { "description", "text", "Tooltip description", function(r) return Try(GetAbilityDescription, r.id) end },
-    { "icon", "text", "Icon texture path", function(r) return Try(GetAbilityIcon, r.id) end },
-    { "duration_ms", "int", "Duration in ms (0 = instant or none)", function(r) return Try(GetAbilityDuration, r.id) or 0 end },
-    { "cast_ms", "int", "Cast or channel time in ms", lazyField(castInfo, "cast_ms") },
-    { "channeled", "bool", "Channeled ability", lazyField(castInfo, "channeled") },
-    { "cost", "int", "Base resource cost", lazyField(costInfo, "cost") },
-    { "cost_mechanic", "text", "Resource used: magicka, stamina, health, ultimate...", lazyField(costInfo, "cost_mechanic") },
-    { "cost_over_time", "bool", "Cost is paid over time", lazyField(costInfo, "cost_over_time") },
-    { "cooldown_ms", "int", "Cooldown in ms", function(r) return Try(GetAbilityCooldown, r.id) or 0 end },
-    { "min_range", "int", "Minimum range (cm)", lazyField(rangeInfo, "min_range") },
-    { "max_range", "int", "Maximum range (cm, 2800 = 28 m)", lazyField(rangeInfo, "max_range") },
-    { "radius", "int", "Area radius (cm)", function(r) return Try(GetAbilityRadius, r.id) or 0 end },
-    { "angle", "int", "Cone angle", function(r) return Try(GetAbilityAngleDistance, r.id) or 0 end },
-    { "target", "text", "Target description (Self, Enemy, Area...)", function(r) return Try(GetAbilityTargetDescription, r.id) end },
-    { "passive", "bool", "Passive ability", function(r) return Try(IsAbilityPassive, r.id) and true or false end },
-    { "permanent", "bool", "Permanent effect", function(r) return Try(IsAbilityPermanent, r.id) and true or false end },
-    { "ultimate", "bool", "Ultimate ability", function(r) return Try(IsAbilityUltimate, r.id) and true or false end },
-    { "toggled", "bool", "Duration is a toggle", function(r) return Try(IsAbilityDurationToggled, r.id) and true or false end },
-    { "buff_type", "int", "BuffType enum value", function(r) return Try(GetAbilityBuffType, r.id) end },
-    { "buff_type_name", "text", "BuffType name (major_*, minor_*...)", function(r)
-        local v = Try(GetAbilityBuffType, r.id); return v and EnumShort("BUFF_TYPE_", v) end },
-    { "frequency_ms", "int", "Tick interval in ms", function(r) return Try(GetAbilityFrequencyMS, r.id) end },
-    { "role_tank", "bool", "Flagged as a tank ability", lazyField(roleInfo, "role_tank") },
-    { "role_healer", "bool", "Flagged as a healer ability", lazyField(roleInfo, "role_healer") },
-    { "role_dps", "bool", "Flagged as a damage ability", lazyField(roleInfo, "role_dps") },
-    { "header", "text", "Description header", function(r) return Try(GetAbilityDescriptionHeader, r.id) end },
-    { "new_effect", "text", "Morph's new effect lines", function(r) return Try(GetAbilityNewEffectLines, r.id) end },
-    { "mundus", "text", "Mundus stone this ability belongs to", function(r)
-        local v = Try(GetAbilityMundusStoneType, r.id)
-        if not v or v == 0 then return nil end
-        return EnumShort("MUNDUS_STONE_", v) end },
-    { "crafted_ability_id", "int", "Scribing grimoire id", function(r)
-        local v = Try(GetAbilityCraftedAbilityId, r.id); if v and v > 0 then return v end end },
-    { "is_player_skill", "bool", "Part of a player skill line", lazyField(skillKeys, "is_player_skill") },
-    { "skill_type", "text", "class, weapon, armor, guild, ava, racial, world, tradeskill...", lazyField(skillKeys, "skill_type") },
-    { "skill_line_id", "int", "Skill line id", lazyField(skillKeys, "skill_line_id") },
-    { "skill_line", "text", "Skill line name", lazyField(skillKeys, "skill_line") },
-    { "skill_index", "int", "Index in the skill line", lazyField(skillKeys, "skill_index") },
-    { "morph", "int", "0 = base, 1 / 2 = morphs", lazyField(skillKeys, "morph") },
-    { "rank", "int", "Skill rank", lazyField(skillKeys, "rank") },
-    { "link", "text", "Chat link", function(r) return Try(GetAbilityLink, r.id, LINK_STYLE_BRACKETS or 1) end },
-}
-
-E.RegisterTable({
-    name = "abilities",
-    desc = "Every ability id in the game (scanned once per update). Columns are read on demand.",
-    key = "id",
-    columns = abilityColumns,
-    scan = {
-        label = "ability",
-        from = 1, to = 600000, gap = 60000, minTo = 250000,
-        exists = function(id) return DoesAbilityExist(id) end,
-        makeRow = function(id) return { id = id } end,
-    },
-})
-
 FUNCS.ABILITY_NAME = function(id) id = tonumber(id); return id and abilityName(id) end
 FUNCS.ABILITY_DESC = function(id) id = tonumber(id); return id and Try(GetAbilityDescription, id) end
 FUNCS.ABILITY_ICON = function(id) id = tonumber(id); return id and Try(GetAbilityIcon, id) end

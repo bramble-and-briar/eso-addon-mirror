@@ -332,7 +332,7 @@ function Setup:TabRows()
         tooltip = "AutoRecruit by peniku8 and SirNightstorm gave me the idea for the zone tour. Thank you!" }
     rows[#rows + 1] = { cells = { "", "Baertram", "|cB4B0D8The LibHistoire setup in step 4 is Baertram's advice. LibHistoire itself is by sirinsidiator.|r" },
         tooltip = "Baertram showed me how to set up LibHistoire so it only downloads what your addons need. Thank you!" }
-    -- 1.31.2: the other Fury addons, the same lines as in every Fury addon (Theme.lua).
+    -- 1.31.2: the other Fury addons, the same lines as in every Fury addon (LibFury).
     rows[#rows + 1] = Heading(GT.Theme.MORE_TITLE, GT.Theme.MORE_FOOT .. " Click one for its ESOUI page.")
     for _, entry in ipairs(GT.Theme.More()) do
         local function Open() RequestOpenUnsafeURL(entry.url) end

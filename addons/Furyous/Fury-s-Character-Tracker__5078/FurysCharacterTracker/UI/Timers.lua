@@ -6,7 +6,7 @@ CT.Timers = Timers
 
 local ROW_TYPE = 1
 local UPDATE_MS = 30000
-local T = CT.Theme                    -- Fury Night colors and fonts (UI/Theme.lua)
+local T = CT.Theme                    -- Fury Night colors and fonts (LibFury)
 local AMBER = T.RGB.WARN              -- needs you: done or idle
 local TEXT = T.RGB.TEXT
 local DIM = T.RGB.MUTED

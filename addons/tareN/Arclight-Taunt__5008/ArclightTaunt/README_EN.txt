@@ -1,4 +1,4 @@
-ARCLIGHT TAUNT 1.4.0
+ARCLIGHT TAUNT 1.5.0
 Modern Multi-Target Taunt HUD for The Elder Scrolls Online
 Author: tareN
 In-game contact: @uhtareN (PC/EU)
@@ -49,12 +49,30 @@ SETTINGS
 ESC > Settings > Add-ons > Arclight Taunt
 - On first installation, a short chat tip points you to this menu. Start the list preview from Quick settings.
 - Quick settings: two compact button rows for preview, pause, position lock, bar style, contrast and target highlight.
+- Profiles: save and switch between your own named setups.
 - Taunt list: visibility, pinning, size, spacing, columns and position.
 - Boss warnings: warning test, banners, sounds, timing and position.
 - Crosshair: indicator, preview, reference, size and placement.
 - Appearance & text: bars, highlighting, animation, fonts and custom colors.
 - Targets & markers: ESO markers, player targets, boss detection, names and skulls.
 - Countdown & cleanup: countdown display, warning thresholds and row removal.
+
+PROFILES
+Your existing settings become the Default profile when you update. Use Create
+under Profiles to name and activate a copy of your current settings. Changes
+belong to the active profile automatically. ESO writes them to disk at its
+normal save points, such as when you reload the UI or log out.
+Select a profile to load, duplicate, rename or delete. A duplicate stays
+inactive and has its own settings. Switch away before deleting the active profile.
+Assign optional keys in ESO Controls under Arclight Taunt to cycle profiles
+in creation order, load a favorite or return to the last active profile.
+Choose your favorite in Profiles. The taunt-list hotkey switches visibility
+temporarily. Tracking, boss warnings and the crosshair keep using the active
+settings. Loading a profile restores its saved list visibility.
+Show profile notifications applies to all profiles. Defaults resets only
+the active profile.
+If you used the earlier manual-save test build, a differing earlier save
+appears as a separate profile. Your latest settings remain active.
 
 Position is locked by default. Unlock it to drag a visible list or crosshair
 indicator, then lock it again to avoid accidental moves. Use a preview to place

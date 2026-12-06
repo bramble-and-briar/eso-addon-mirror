@@ -190,7 +190,8 @@ local function reset(s)
     s.unit=nil; s.effectStart=nil; s.lastProc=nil; s.cdReducedProc=nil; s.markTarget=nil; s.markStart=nil; s.consumePending=nil; s.toggleTarget=nil; s.triggerEnd=nil; s.triggerLength=nil
     s.value=nil; s.resourcePercent=nil; s.progress=nil; s.valueReady=nil; s.toggle=nil; s.targets=nil; s.preview=nil; s.roLastDur=nil; s.roLastText=nil; s.specialAt=nil
     s.zenApplied=nil; s.zenDots=nil; s.zenEnd=nil; s.zenCountVisible=nil
-    s.ghostEnd=0; s.ghostLength=0; s.procCount=0; s.targetCDs=nil; s.phase=nil; s.wasOnCooldown=nil
+    s.ghostEnd=0; s.ghostLength=0; s.procCount=0; s.targetCDs=nil; s.phase=nil; s.wasOnCooldown=nil; s.wasReadyStacks=nil
+    s.auraHolders=nil; s.auraSeen=nil
     if s.rule.pa then s.paRecords={}; s.paTextCount=nil; s.paTextSize=nil; s.paCountText="0/"..(s.paSize or 1) end
 end
 local function available(s,bar)
@@ -361,12 +362,40 @@ local function armMarkedDeath(self,s)
     end
     if next(events) then s.deathEvents=events end
 end
+local function currentZoneAndChar()
+    local zone=GetUnitWorldPosition and GetUnitWorldPosition("player") or nil
+    local char=GetCurrentCharacterId and GetCurrentCharacterId() or nil
+    return zone,char
+end
+local function saveSelfToggleState(self,active)
+    local cfg=self.owner and self.owner.settings
+    if not cfg then return end
+    local zone,char=currentZoneAndChar()
+    if not zone then return end
+    local st=cfg.setCooldownSelfToggle
+    if type(st)~="table" then st={}; cfg.setCooldownSelfToggle=st end
+    st.active=active and true or false
+    st.zone=zone
+    st.char=char
+end
+local function canPreserveSelfToggle(self,initial)
+    if initial~=false or (IsUnitDead and IsUnitDead("player")) then return false end
+    local cfg=self.owner and self.owner.settings
+    local st=cfg and cfg.setCooldownSelfToggle
+    if type(st)~="table" or st.active~=true then return false end
+    local zone,char=currentZoneAndChar()
+    if not zone or st.zone~=zone then return false end
+    if char~=nil and st.char~=char then return false end
+    return true
+end
 function C:OnDeathStateChanged(dead)
     if not self.enabled then return end
     self:ResetPA(not dead)
     if dead then
         for _,s in pairs(self.states) do
-            if s.rule.toggle then s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.stacks=0; disarmMarkedDeath(self,s)
+            if s.rule.toggle then
+                s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.auraHolders=nil; s.stacks=0; disarmMarkedDeath(self,s)
+                if s.rule.toggle=="self" then saveSelfToggleState(self,false) end
             elseif s.rule.mark then s.activeEnd=nil; s.markTarget=nil; s.markStart=nil; disarmMarkedDeath(self,s) end
         end
         self:PaintNow()
@@ -664,12 +693,15 @@ function C:Watch(s)
                 if id~=ability then return end
                 if rule.toggle=="self" and target~=COMBAT_UNIT_TYPE_PLAYER or rule.toggle=="target" and source~=COMBAT_UNIT_TYPE_PLAYER then return end
                 if result==ACTION_RESULT_EFFECT_GAINED then
+                    if rule.toggle=="self" and IsUnitDead and IsUnitDead("player") then return end
                     s.toggle=true; s.toggleTarget=targetId
+                    if rule.toggle=="self" then saveSelfToggleState(self,true) end
                     if rule.toggle=="target" then
                         if s.toggleTarget~=nil then armMarkedDeath(self,s) else disarmMarkedDeath(self,s) end
                     end
                 elseif result==ACTION_RESULT_EFFECT_FADED and (rule.toggle=="self" or s.toggleTarget==targetId) then
-                    s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.stacks=0
+                    s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.auraHolders=nil; s.stacks=0
+                    if rule.toggle=="self" then saveSelfToggleState(self,false) end
                     if rule.toggle=="target" then disarmMarkedDeath(self,s) end
                 else return end
                 self:RequestPaint()
@@ -723,10 +755,12 @@ function C:Watch(s)
     for _,ability in ipairs(rule.recipients or {}) do
         event(ability,"aura",EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,source,_,target,_,_,_,_,_,targetId,id)
             if id~=ability or source~=COMBAT_UNIT_TYPE_PLAYER or target==COMBAT_UNIT_TYPE_PLAYER or not targetId then return end
+            if IsUnitDead and IsUnitDead("player") then return end
             local now=clock()
             if result==ACTION_RESULT_EFFECT_GAINED then
+                if s.toggle==false then return end
                 s.targets=s.targets or {}; s.targets[targetId]=now+12000
-                s.toggle=true
+                if s.toggle==nil then s.toggle=true; saveSelfToggleState(self,true) end
             elseif result==ACTION_RESULT_EFFECT_FADED then
                 local existing=s.targets and s.targets[targetId]
                 if not existing then return end
@@ -735,8 +769,71 @@ function C:Watch(s)
                 return
             else return end
             local count=0; for uid,expiry in pairs(s.targets) do if expiry>now then count=count+1 else s.targets[uid]=nil end end
-            s.stacks=count; self:RequestPaint()
+            if not s.auraSeen then s.stacks=count end
+            self:RequestPaint()
         end,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE)
+        -- Exact holders: the aura buff on each group member, from its own
+        -- gain/fade events (engine-filtered, no polling). Counts who carries
+        -- our buff now, not everyone who received a pulse in the last 12 s.
+        -- Until such an event is seen, the combat-event count above is kept.
+        if EVENT_EFFECT_CHANGED and REGISTER_FILTER_ABILITY_ID and REGISTER_FILTER_UNIT_TAG_PREFIX then
+            local function rebuildAuraHolders()
+                if not s.auraSeen then return end
+                local holders=s.auraHolders or {}
+                for k in pairs(holders) do holders[k]=nil end
+                if s.toggle~=false and GetGroupSize and GetGroupUnitTagByIndex and GetNumBuffs and GetUnitBuffInfo then
+                    for gi=1,(GetGroupSize() or 0) do
+                        local gt=GetGroupUnitTagByIndex(gi)
+                        if gt and (not AreUnitsEqual or not AreUnitsEqual("player",gt)) and (not DoesUnitExist or DoesUnitExist(gt)) then
+                            for bi=1,(GetNumBuffs(gt) or 0) do
+                                local _,_,_,_,_,_,_,_,_,_,abId,_,mine=GetUnitBuffInfo(gt,bi)
+                                if abId==ability and mine==true then holders[gt]=gt; break end
+                            end
+                        end
+                    end
+                end
+                s.auraHolders=holders
+                local count=0; for _ in pairs(holders) do count=count+1 end
+                s.stacks=count; self:RequestPaint()
+            end
+            local name=PREFIX..s.id.."_auraeff_"..ability
+            EVENT_MANAGER:RegisterForEvent(name,EVENT_EFFECT_CHANGED,function(_,change,_,_,tag,_,_,_,_,_,_,_,_,_,unit,id,source)
+                if id~=ability or type(tag)~="string" or (AreUnitsEqual and AreUnitsEqual("player",tag)) then return end
+                local hasUnit=type(unit)=="number" and unit>0
+                local key=hasUnit and unit or tag
+                local holders=s.auraHolders or {}
+                if change==EFFECT_RESULT_FADED then
+                    holders[key]=nil; holders[tag]=nil
+                    if not hasUnit then
+                        for k,v in pairs(holders) do if v==tag then holders[k]=nil end end
+                    end
+                elseif change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED then
+                    if source==COMBAT_UNIT_TYPE_PLAYER then
+                        if s.toggle==false or (IsUnitDead and IsUnitDead("player")) then return end
+                        if hasUnit and holders[tag]~=nil then holders[tag]=nil end
+                        holders[key]=tag
+                    else
+                        local dropped=holders[key]~=nil or holders[tag]~=nil
+                        holders[key]=nil; holders[tag]=nil
+                        if not hasUnit or not dropped then
+                            for k,v in pairs(holders) do if v==tag then holders[k]=nil; dropped=true end end
+                        end
+                        if not dropped then return end
+                    end
+                else return end
+                s.auraHolders=holders; s.auraSeen=true
+                local count=0; for _ in pairs(holders) do count=count+1 end
+                s.stacks=count; self:RequestPaint()
+            end)
+            EVENT_MANAGER:AddFilterForEvent(name,EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,ability)
+            EVENT_MANAGER:AddFilterForEvent(name,EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG_PREFIX,"group")
+            s.events[#s.events+1]={name,EVENT_EFFECT_CHANGED}
+            if EVENT_GROUP_MEMBER_LEFT then
+                local gname=PREFIX..s.id.."_auraleft_"..ability
+                EVENT_MANAGER:RegisterForEvent(gname,EVENT_GROUP_MEMBER_LEFT,rebuildAuraHolders)
+                s.events[#s.events+1]={gname,EVENT_GROUP_MEMBER_LEFT}
+            end
+        end
     end
     if rule.opportunist then
         for _,ability in ipairs({135924,137985}) do
@@ -982,11 +1079,19 @@ function C:Recover(recoverPA,resetToggles)
     local effects={}
     for _,s in pairs(self.states) do
         if resetToggles and s.rule.toggle then
-            -- Zoning/death turns off Spaulder & clears Bloodlord target; only
-            -- active observed player buffs below re-arm toggle="self".
+            -- Zoning/death turns off Spaulder & clears Bloodlord target; same-zone
+            -- /reloadui preserves an active toggle="self", and active observed player
+            -- buffs below can also re-arm it while alive.
             -- Do NOT wipe active toggle state when swapping an unrelated set.
-            s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.stacks=0
+            s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.auraHolders=nil; s.stacks=0
             disarmMarkedDeath(self,s)
+            if s.rule.toggle=="self" then
+                if self.preserveSelfToggle and not (IsUnitDead and IsUnitDead("player")) then
+                    s.toggle=true
+                else
+                    saveSelfToggleState(self,false)
+                end
+            end
         elseif resetToggles and s.rule.mark then
             s.activeEnd=nil; s.markTarget=nil; s.markStart=nil
             disarmMarkedDeath(self,s)
@@ -1000,7 +1105,8 @@ function C:Recover(recoverPA,resetToggles)
         local _,start,finish,_,stacks,_,_,_,_,_,id,_,mine=GetUnitBuffInfo("player",i)
         if effects[id] and mine==true then
             local s=effects[id]
-            if s.rule.toggle=="self" then s.toggle=true
+            if s.rule.toggle=="self" then
+                if not (IsUnitDead and IsUnitDead("player")) then s.toggle=true; saveSelfToggleState(self,true) end
             else
                 self:Effect(s,EFFECT_RESULT_UPDATED,"player",start,finish,stacks)
                 if s.rule.release and type(finish)=="number" and finish*1000>clock() and s.activeEnd and s.activeEnd>clock() then s.phase="armed" end
@@ -1013,7 +1119,7 @@ function C:Recover(recoverPA,resetToggles)
     end
     self:ReticleChanged()
 end
-function C:Refresh(recover)
+function C:Refresh(recover,initial)
     if not self.enabled then return end
     self.visualGen=(self.visualGen or 0)+1
     local gear,_,jFront,jBack=scanGear()
@@ -1021,7 +1127,10 @@ function C:Refresh(recover)
     self.jorvuldFront,self.jorvuldBack=jFront,jBack
     local changed=false
     for key,s in pairs(self.states) do
-        if not gear[key] then self:Unwatch(s); self.states[key]=nil; changed=true end
+        if not gear[key] then
+            if s.rule and s.rule.toggle=="self" then saveSelfToggleState(self,false) end
+            self:Unwatch(s); self.states[key]=nil; changed=true
+        end
     end
     local added,paAdded=false,false
     for key,g in pairs(gear) do
@@ -1037,7 +1146,9 @@ function C:Refresh(recover)
         end
     end
     if changed then self:RebuildOrder(); self:Layout() end
+    self.preserveSelfToggle=recover==true and canPreserveSelfToggle(self,initial) or false
     if recover or added then self:Recover(recover==true or paAdded,recover==true) end
+    self.preserveSelfToggle=nil
     if recover or changed or jChanged then self:RefreshPower() end
     self:PaintNow()
 end
@@ -1391,6 +1502,20 @@ function C:UpdateSpecial(s,now,snapshot)
                 if expiry>now then count=count+1 else s.targets[id]=nil end
             end
         end
+        if s.auraSeen then
+            count=0
+            if s.toggle==false then
+                s.auraHolders=nil
+            elseif s.auraHolders then
+                for k,tag in pairs(s.auraHolders) do
+                    if type(tag)=="string" and DoesUnitExist and (not DoesUnitExist(tag) or (IsUnitDead and IsUnitDead(tag)) or (IsUnitOnline and not IsUnitOnline(tag))) then
+                        s.auraHolders[k]=nil
+                    else
+                        count=count+1
+                    end
+                end
+            end
+        end
         s.stacks=count
     end
     if rule.zen then
@@ -1530,10 +1655,13 @@ function C:ApplyEffects(t,s,now,mode,demo,hide,isAvailable,cd,active,stacks,inCo
     local loop=false
     if animations and cfg.setCooldownBorderAnimation~=false and not hide then
         if demo then loop=mode=="ready"
-        elseif kind=="loop" then loop=inCombat and isAvailable and cd<=0 and (not r.martial or s.valueReady==true) end
+        elseif kind=="loop" then loop=inCombat and isAvailable and cd<=0 and (not r.martial or s.valueReady==true)
+            and (r.readyStacks==nil or stacks>=r.readyStacks) end
     end
     self:SetLoop(t,loop)
+    -- A stack-threshold set (e.g. Gorethief at 10) is not "ready" below its threshold.
     local auraHidden=cfg.setCooldownShowGlow==false or mode=="offbar" or mode=="value" or loop
+        or (r.readyStacks~=nil and stacks<r.readyStacks)
     if t.auraHidden~=auraHidden then t.aura:SetHidden(auraHidden); t.auraHidden=auraHidden end
     local fire=false
     if not demo then
@@ -1543,6 +1671,7 @@ function C:ApplyEffects(t,s,now,mode,demo,hide,isAvailable,cd,active,stacks,inCo
             s.fxCd=cdEnd
         elseif kind=="flash" then
             local on=(r.zen and s.valueReady==true) or (not r.zen and (active>0 or stacks>0))
+            if r.readyStacks then on=stacks>=r.readyStacks end
             fire=s.fxOn==false and on
             s.fxOn=on
         end
@@ -1594,7 +1723,7 @@ function C:Update(now,snapshot,skipSpecial)
             local phaseActive=(s.triggerEnd or 0)>now
             local active=math.max(0,math.max(s.activeEnd or 0,s.triggerEnd or 0)-now)
             local cd=math.max(0,(s.cdEnd or 0)-now)
-            local stacks=s.stacks or 0
+            local stacks=(s.rule.toggle and not s.toggle) and 0 or (s.stacks or 0)
             local ghost=math.max(0,(s.ghostEnd or 0)-now)
             if (s.activeEnd or 0)>0 and s.activeEnd<=now then
                 s.activeEnd=0
@@ -1605,7 +1734,7 @@ function C:Update(now,snapshot,skipSpecial)
             local dynamic=s.rule.power or s.rule.zen or s.rule.toggle
             local zenActive=s.rule.zen and s.zenApplied
             local mode=zenActive and ((s.zenDots or 0)>=4 and "active" or (s.zenDots or 0)>=2 and "zenMedium" or "zenLow") or
-                (active>0 or ghost>0 or (stacks>0 and not s.rule.opportunist) or s.toggle) and "active" or cd>0 and "cooldown" or not isAvailable and "offbar" or
+                (active>0 or ghost>0 or (stacks>0 and not s.rule.opportunist and not s.rule.toggle) or s.toggle) and "active" or cd>0 and "cooldown" or not isAvailable and "offbar" or
                 (s.valueReady and not s.rule.martial) and "active" or dynamic and "value" or "ready"
             self:BindTileIcon(t,s)
             local hide=not demo and ((mode=="ready" and not cfg.setCooldownReady) or (mode=="offbar" and cfg.setCooldownOffBar==false))
@@ -1614,7 +1743,15 @@ function C:Update(now,snapshot,skipSpecial)
                 local old=s.lastDisplayMode
                 s.lastDisplayMode=mode
                 if mode=="active" or mode=="cooldown" then s.wasOnCooldown=true end
-                if not self.menuOpen and old and old~=mode and not dynamic then
+                if s.rule.readyStacks then
+                    local readyNow=stacks>=s.rule.readyStacks
+                    if not self.menuOpen and s.wasReadyStacks==false and readyNow then
+                        local override=t.override
+                        self:PlayAlert(override and override.procSound or cfg.setCooldownProcSound)
+                    end
+                    s.wasReadyStacks=readyNow
+                    if mode=="ready" then s.wasOnCooldown=false end
+                elseif not self.menuOpen and old and old~=mode and not dynamic then
                     local override=t.override
                     local procSound=override and override.procSound or cfg.setCooldownProcSound
                     local readySound=override and override.readySound or cfg.setCooldownReadySound

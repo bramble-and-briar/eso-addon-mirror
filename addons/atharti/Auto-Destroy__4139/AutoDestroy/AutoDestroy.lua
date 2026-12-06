@@ -278,7 +278,6 @@ local TRASHURE = {
 	   -- [223773] = true,
 	   -- [223774] = true,
 	   -- [223772] = true,
-
 }
 
 -- =========================
@@ -388,8 +387,6 @@ function AD.OnInventoryUpdated()
 end
 
 function AD.OnSingleSlotUpdated(_, bagId, slotIndex)
-	if bagId ~= BAG_BACKPACK then return end
-
 	AD.TryOpenOrQueueContainer(bagId, slotIndex)
 	AD.DestroyItem(bagId, slotIndex)
 end
@@ -518,6 +515,10 @@ function AD.OnAddonLoaded(event, addonName)
 	AD.SetupSettings()
 
 	EM:RegisterForEvent(AD.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, AD.OnSingleSlotUpdated)
+	EM:AddFilterForEvent(AD.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+		REGISTER_FILTER_BAG_ID, BAG_BACKPACK,
+		REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+
 	EM:RegisterForEvent(AD.name, EVENT_INVENTORY_FULL_UPDATE, AD.OnInventoryUpdated)
 	EM:RegisterForEvent(AD.name, EVENT_PLAYER_COMBAT_STATE, AD.OnCombatState)
 

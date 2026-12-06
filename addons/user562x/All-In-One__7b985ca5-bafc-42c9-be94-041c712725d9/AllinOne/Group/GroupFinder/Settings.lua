@@ -17,11 +17,12 @@ local function ModeOption(name, key, what)
         name    = name,
         choices = GF.modeChoices,
         default = Shared.DEFAULTS[key],
-        tooltip = "Which " .. what .. " groups it checks.\n\n"
-               .. "Off: doesn't check them.\n"
-               .. "Normal: normal groups only.\n"
-               .. "Veteran: veteran groups only.\n"
-               .. "All: normal and veteran groups.",
+        tooltip = "Which " .. what .. " groups it checks:\n" .. ME:Bullets({
+                   "Off: doesn't check them",
+                   "Normal: normal groups only",
+                   "Veteran: veteran groups only",
+                   "All: normal and veteran groups",
+               }),
         getFunc = function() return Shared.SV()[key] end,
         setFunc = function(val)
             Shared.SV()[key] = val
@@ -62,9 +63,10 @@ function GF:SubmenuOption()
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = Shared.DEFAULTS.groupFinderShow,
-                tooltip = "Checks the Group Finder for you and lists matching groups on screen. "
-                       .. "It pauses while the Group Finder is open or while your own group is listed. "
-                       .. "You can also turn it on or off with Monitor in the Group Finder.",
+                tooltip = "Checks the Group Finder for you and lists matching groups on screen.\n\nIt pauses while:\n"
+                       .. ME:Bullets({ "The Group Finder is open", "Your own group is listed" })
+                       .. "\n\nIt uses the same filters you set in the Group Finder, so it shows the same groups you'd see there. It also hides groups that need more Champion Points than you have."
+                       .. "\n\nYou can also turn it on or off with " .. ME:TipName("Monitor") .. " in the Group Finder.",
                 getFunc = function() return Shared.SV().groupFinderShow end,
                 setFunc = function(val)
                     Shared.SV().groupFinderShow = val
@@ -74,8 +76,7 @@ function GF:SubmenuOption()
             {
                 type    = "toggle",
                 name    = "Preview",
-                tooltip = "Shows sample groups here so you can see your changes. "
-                       .. "Stays on until you turn it off or leave the settings.",
+                tooltip = ME:PreviewTip("sample groups"),
                 getFunc = function() return GF.preview end,
                 setFunc = function(val) GF:SetPreview(val) end,
             },
@@ -83,7 +84,7 @@ function GF:SubmenuOption()
                 type       = "button",
                 name       = "Move / Scale",
                 buttonText = "Move / Scale",
-                tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                tooltip    = AllinOne:MoveTip(),
                 func       = function() GF:StartMove() end,
             },
             {
@@ -100,7 +101,7 @@ function GF:SubmenuOption()
                 name    = "Role",
                 choices = self.roleChoices,
                 default = Shared.DEFAULTS.groupFinderRole,
-                tooltip = "Only shows groups that still have room for this role. Any shows every group.",
+                tooltip = "Only shows groups that still have room for this role.\n\n" .. ME:TipName("Any") .. " shows every group.",
                 getFunc = function() return Shared.SV().groupFinderRole end,
                 setFunc = function(val)
                     Shared.SV().groupFinderRole = val
@@ -149,9 +150,11 @@ function GF:SubmenuOption()
                         name    = "Enabled",
                         preset  = "YES_NO",
                         default = Shared.DEFAULTS.groupFinderAlarm,
-                        tooltip = "Plays a sound and highlights a group in red when it's one you picked below. "
-                               .. "With nothing picked, it stays quiet.\n\n"
-                               .. "It only works for groups Group Finder is checking, so turn on their category in Categories too.",
+                        tooltip = "Plays a sound and highlights a group in red when it's one you picked below.\n"
+                               .. ME:Bullets({
+                                   "With nothing picked, it stays quiet",
+                                   "It only works for groups Group Finder is checking, so turn on their category in " .. ME:TipName("Categories") .. " too",
+                               }),
                         getFunc = function() return Shared.SV().groupFinderAlarm end,
                         setFunc = function(val)
                             Shared.SV().groupFinderAlarm = val
@@ -160,19 +163,19 @@ function GF:SubmenuOption()
                         end,
                     },
                     PickOption("Dungeons", "groupFinderAlarmDungeons", self.alarmDungeonChoices,
-                        "All Dungeons covers every dungeon group. Groups that don't name a dungeon count for any dungeon you pick.\n\nDungeons also has to be on in Categories.", AlarmOff),
+                        ME:Bullets({ "All Dungeons covers every dungeon group", "Groups that don't name a dungeon count for any dungeon you pick" }) .. "\n\n" .. ME:TipName("Dungeons") .. " also has to be on in " .. ME:TipName("Categories") .. ".", AlarmOff),
                     PickOption("Trials", "groupFinderAlarmTrials", self.alarmTrialChoices,
-                        "All Trials covers every trial group. Groups that don't name a trial count for any trial you pick.\n\nTrials also has to be on in Categories.", AlarmOff),
+                        ME:Bullets({ "All Trials covers every trial group", "Groups that don't name a trial count for any trial you pick" }) .. "\n\n" .. ME:TipName("Trials") .. " also has to be on in " .. ME:TipName("Categories") .. ".", AlarmOff),
                     PickOption("Arenas", "groupFinderAlarmArenas", self.alarmArenaChoices,
-                        "All Arenas covers every arena group. Groups that don't name an arena count for any arena you pick.\n\nArenas also has to be on in Categories.", AlarmOff),
+                        ME:Bullets({ "All Arenas covers every arena group", "Groups that don't name an arena count for any arena you pick" }) .. "\n\n" .. ME:TipName("Arenas") .. " also has to be on in " .. ME:TipName("Categories") .. ".", AlarmOff),
                     PickOption("Other", "groupFinderAlarmOther", self.otherChoices,
-                        "The ones you pick also have to be checked in Other Categories.", AlarmOff),
+                        "The ones you pick also have to be checked in " .. ME:TipName("Other Categories") .. ".", AlarmOff),
                     {
                         type     = "dropdown",
                         name     = "Alarm Sound",
                         choices  = self.soundChoices,
                         default  = Shared.DEFAULTS.groupFinderAlarmSound,
-                        tooltip  = "The sound it plays. You'll hear it when you pick one.",
+                        tooltip  = "The sound it plays.\n\nYou'll hear it when you pick one.",
                         disabled = AlarmOff,
                         getFunc  = function() return Shared.SV().groupFinderAlarmSound end,
                         setFunc  = function(val)
@@ -186,13 +189,9 @@ function GF:SubmenuOption()
             {
                 type    = "submenu",
                 name    = "Appearance",
-                tooltip = "Font, size and background for your group list.",
+                tooltip = "Changes how your group list looks:\n" .. ME:Bullets({ "Font", "Size", "Background" }),
                 options = {
-                    {
-                        type    = "dropdown",
-                        name    = "Font",
-                        tooltip = "Some fonts look bigger or smaller than others. Default is Gamepad Medium.",
-                        choices = ME.FONT_CHOICES,
+                    ME:FontOption({
                         default = Shared.DEFAULTS.groupFinderFont,
                         sample  = function() return "Lair of Maarselok", Shared.SampleFont(), 1, 1, 1 end,
                         getFunc = function() return Shared.SV().groupFinderFont end,
@@ -200,13 +199,13 @@ function GF:SubmenuOption()
                             Shared.SV().groupFinderFont = val
                             GF:Render()
                         end,
-                    },
+                    }),
                     {
                         type    = "slider",
                         name    = "Width",
                         min     = Shared.WIDTH_MIN, max = Shared.WIDTH_MAX, step = 10,
                         default = Shared.DEFAULTS.groupFinderWidth,
-                        tooltip = "How wide the list is. Default is " .. Shared.DEFAULTS.groupFinderWidth .. ".",
+                        tooltip = "How wide the list is.\n\n" .. ME:DefaultTip(Shared.DEFAULTS.groupFinderWidth),
                         getFunc = function() return Shared.SV().groupFinderWidth end,
                         setFunc = function(val)
                             Shared.SV().groupFinderWidth = val
@@ -218,38 +217,31 @@ function GF:SubmenuOption()
                         name    = "Visible Listings",
                         min     = Shared.ROWS_MIN, max = Shared.ROWS_MAX, step = 1,
                         default = Shared.DEFAULTS.groupFinderRows,
-                        tooltip = "How many groups the list shows at once. Default is " .. Shared.DEFAULTS.groupFinderRows .. ".",
+                        tooltip = "How many groups the list shows at once.\n\n" .. ME:DefaultTip(Shared.DEFAULTS.groupFinderRows),
                         getFunc = function() return Shared.SV().groupFinderRows end,
                         setFunc = function(val)
                             Shared.SV().groupFinderRows = val
                             GF:Render()
                         end,
                     },
-                    {
-                        type    = "toggle",
-                        name    = "Background",
-                        preset  = "YES_NO",
+                    ME:BackgroundOption({
                         default = Shared.DEFAULTS.groupFinderBackground,
-                        tooltip = "Puts a black box behind the list so it's easier to read.",
+                        what    = "the list",
                         getFunc = function() return Shared.SV().groupFinderBackground end,
                         setFunc = function(val)
                             Shared.SV().groupFinderBackground = val
                             GF:ApplyBox()
                         end,
-                    },
-                    {
-                        type     = "slider",
-                        name     = "Background Opacity",
-                        min      = 0, max = 100, step = 5,
+                    }),
+                    ME:BackgroundOpacityOption({
                         default  = Shared.DEFAULTS.groupFinderBackgroundOpacity,
-                        tooltip  = "Default is " .. Shared.DEFAULTS.groupFinderBackgroundOpacity .. ".",
                         disabled = function() return not Shared.SV().groupFinderBackground end,
                         getFunc  = function() return Shared.SV().groupFinderBackgroundOpacity end,
                         setFunc  = function(val)
                             Shared.SV().groupFinderBackgroundOpacity = val
                             GF:ApplyBox()
                         end,
-                    },
+                    }),
                 },
             },
         },

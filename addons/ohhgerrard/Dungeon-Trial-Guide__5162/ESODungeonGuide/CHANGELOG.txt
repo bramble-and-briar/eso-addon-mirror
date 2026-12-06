@@ -1,0 +1,27 @@
+ESO DUNGEON & TRIAL GUIDE - CHANGELOG
+
+1.0.2 - Public distribution package - 2026-12-05
+- Prepared a standard single-folder ESOUI/Minion ZIP.
+- Added public README, installation help, credits and coverage limitations.
+- Excluded Windows executables, companion tooling, research files, tests,
+  private development notes and two unused decorative textures.
+- Preserved all Lua/XML runtime files, settings schema and current features.
+- Confirmed the manifest targets the current published ESO API, 101051.
+
+1.0.2 - Interface and HUD update - 2026-12-02
+- Added the optional Blizz theme and matching encounter card.
+- Improved Original with image galleries, portrait lists and crown branding.
+- Added a separate movable Settings window.
+- Simplified boss cards to View full guide and Share to group.
+- Added compact theme-aware BLOCK/INTERRUPT HUD alerts with automatic expiry,
+  preview controls and saved placement. Initial mapped coverage is limited.
+- Improved text placement, selection states and control reuse.
+
+1.0.1 - Original interface baseline - 2026-12-02
+- Established the original guide/card layout and visible version branding.
+- Included 300 verified boss/member portraits and local loot/set information.
+- Included independent manual browsing, optional automatic encounter cards,
+  role guidance and player-reviewed group-chat drafts.
+
+Version numbers describe releases, not complete encounter coverage. Some
+mechanics, difficulty differences, portraits and loot details remain partial.

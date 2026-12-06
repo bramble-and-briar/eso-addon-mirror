@@ -19,7 +19,7 @@ end
 local LIVE_MS = 60000   -- tabs with timers redraw once a minute while the board is open
 
 -- Colors: violet tile = maxed, bar = in progress, dim dash = not started, blue = your own pick.
-local T = CT.Theme                    -- Fury Night colors and fonts (UI/Theme.lua)
+local T = CT.Theme                    -- Fury Night colors and fonts (LibFury)
 local VIOLET = T.RGB.VIOLET
 local INK = T.RGB.VOID                -- text on a maxed tile
 local FONT_ON_TILE = "$(ANTIQUE_FONT)|18"   -- 1.9.17: no shadow on the light tile
@@ -207,9 +207,9 @@ function Win:Initialize()
     gear:SetHandler("OnClicked", function() CT.Settings:Open() end)
     SetTip(gear, function() return X.SETTINGS_TIP end)
 
-    -- Start here: the one-page guide, right after the title (Theme.lua), as in every Fury addon.
+    -- Start here: the one-page guide, right after the title (LibFury), as in every Fury addon.
     T.StartButton(FurysCharacterTracker_Window, function() CT.Details:ShowStart() end, X.START_TIP)
-    -- The other Fury addons, one click each, in the title bar (Theme.lua).
+    -- The other Fury addons, one click each, in the title bar (LibFury).
     T.TitleIcons(FurysCharacterTracker_Window, gear)
 
     local pos = CT.sv.window

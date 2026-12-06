@@ -1,6 +1,6 @@
 -- Common Works -- AGS listing-price stepper (+100 rounds 5421 to 5500),
--- traits in place of seller names.
--- OptionalDependsOn loads AGS first; nothing is built without it.
+-- traits in place of seller names, gold-quality MM/TTC profit on gear.
+-- OptionalDependsOn loads AGS first; the stepper and traits are not built without it.
 
 CommonWorksUI = CommonWorksUI or {}
 local CW = CommonWorksUI
@@ -174,6 +174,21 @@ function CW.InstallAGSPriceStepper()
     end
 end
 
+-- AGS marks a filter combination finished at its last page and never asks the server for it
+-- again that session, so a manual search showed stale cache. Manual searches pass true.
+function CW.InstallAGSSearchRefresh()
+    local AGS = CW.GetAGS()
+    if not (AGS and AGS.class.SearchManager) then return end
+    ZO_PreHook(AGS.class.SearchManager, "RequestSearch", function(self, manual)
+        local guildId = GetSelectedTradingHouseGuildId()
+        if not (manual and guildId) then return end
+        local history = self.searchPageHistory
+        local searches = history:GetGuildSearches(guildId)
+        local key = history:CreateKeyFromFilterState(self.activeSearch:GetFilterState())
+        if searches[key] == true then searches[key] = nil end
+    end)
+end
+
 -- Search results show the item trait where AwesomeGuildStore draws the seller name.
 function CW.InstallGuildStoreTraits()
     if not CW.SavedVars.guildStoreShowTrait then return end
@@ -202,6 +217,121 @@ function CW.InstallGuildStoreTraits()
                     label:SetColor(0.8, 0.8, 0.8, 1)
                 end
             end)
+        end, 0)
+    end)
+end
+
+-- Gold counterpart of upgradeable gear, or nil. The link's subtype steps by one per quality;
+-- a wrong guess fails the quality and level check.
+local function GoldLink(link)
+    local itemType = GetItemLinkItemType(link)
+    if itemType ~= ITEMTYPE_WEAPON and itemType ~= ITEMTYPE_ARMOR then return end
+    local steps = ITEM_FUNCTIONAL_QUALITY_LEGENDARY - GetItemLinkFunctionalQuality(link)
+    if steps <= 0 then return end
+    local gold = link:gsub("^(|H%d:item:%d+:)(%d+)", function(head, subtype) return head .. (subtype + steps) end)
+    if GetItemLinkFunctionalQuality(gold) == ITEM_FUNCTIONAL_QUALITY_LEGENDARY
+        and GetItemLinkRequiredLevel(gold) == GetItemLinkRequiredLevel(link)
+        and GetItemLinkRequiredChampionPoints(gold) == GetItemLinkRequiredChampionPoints(link) then
+        return gold
+    end
+end
+
+local COIN = " |t16:16:EsoUI/Art/currency/currency_gold.dds|t"
+
+-- Improvements per step with the passive maxed, by the quality upgraded from (normal..epic);
+-- platings match tempers (LibLazyCrafting, WritWorthy). The API follows this character's skill.
+local TEMPERS = { 2, 3, 4, 8 }
+
+local MIN_LISTINGS = 3
+local GOLD = GetItemQualityColor(ITEM_FUNCTIONAL_QUALITY_LEGENDARY)
+local PALE_GOLD = GOLD:Lerp(ZO_WHITE, 0.5)
+local MM, TTC
+
+-- The lower of MM's and TTC's sale averages, on any number of sales. Failing both, TTC's
+-- listing average, with its count, once MIN_LISTINGS ask: fewer is one seller's guess.
+-- Cached for the session, as rows redraw on scroll.
+local prices, listed = {}, {}
+local function Price(link)
+    if prices[link] ~= nil then return prices[link], listed[link] end
+    local price
+    if MM then
+        local avg, count = MM:GetAveragePriceAndCount(link, MM_GETPRICE_TYPE_DEALCALC)
+        if avg and count > 0 then price = avg end
+    end
+    local info = TTC and TTC:GetPriceInfo(link)
+    local avg = info and info.SaleAvg
+    if avg then price = math.min(price or avg, avg) end
+    if not price and info and info.EntryCount >= MIN_LISTINGS then
+        price, listed[link] = info.Avg, info.EntryCount
+    end
+    prices[link] = price or false
+    return prices[link], listed[link]
+end
+
+-- Tempers to take the item to gold, or nil when one has no price.
+local function UpgradeCost(link)
+    if not CW.SavedVars.guildStoreGoldTemperCost then return 0 end
+    local skill = GetItemLinkCraftingSkillType(link)
+    local cost = 0
+    for quality = GetItemLinkFunctionalQuality(link), ITEM_FUNCTIONAL_QUALITY_ARTIFACT do
+        local each = Price(GetSmithingImprovementItemLink(skill, quality))
+        if not each then return end
+        cost = cost + each * TEMPERS[quality]
+    end
+    return zo_round(cost)
+end
+
+-- Gold text marks a value priced as gold, paler when tempers count as part of the purchase;
+-- "~12,000(4)" marks a listing-average price from 4 listings; rows with no gold data, or a loss as gold, keep the original.
+local function ShowGold(label, result, percent)
+    local gold = GoldLink(result.itemLink)
+    local price, listings
+    if gold then price, listings = Price(gold) end
+    local cost = price and UpgradeCost(result.itemLink)
+    if not cost then return end
+    local unit = (result.purchasePrice + cost) / result.stackCount
+    if unit > price then return end
+    local text = percent and string.format("%.2f%%", (price - unit) / price * 100)
+        or ZO_CommaDelimitNumber(zo_round((price - unit) * result.stackCount))
+    if listings then text = "~" .. text .. "(" .. listings .. ")" end
+    label:SetText(percent and text or text .. COIN)
+    label:SetColor((cost > 0 and PALE_GOLD or GOLD):UnpackRGBA())
+    label:SetHidden(false)
+end
+
+local function MMGold(rowControl, result)
+    local label = rowControl:GetNamedChild("BuyingAdvice")
+    if label then ShowGold(label, result, not MM.systemSavedVariables.displayProfit) end
+end
+
+-- ShowTTCPrice's label; profit or discount is its setting we cannot read, so its text tells which.
+local function TTCGold(rowControl, result)
+    local label = rowControl:GetNamedChild("DealControl")
+    if label and not label:IsHidden() then ShowGold(label, result, label:GetText():find("%%$")) end
+end
+
+-- MM and TTC profit on search results, priced as if the item were upgraded to gold.
+function CW.InstallGuildStoreGoldPrices()
+    if not CW.SavedVars.guildStoreGoldPrices then return end
+
+    -- ShowTTCPrice hooks row setup on the first search result, and MM may load after us;
+    -- a frame later both are in place and this hook runs after ShowTTCPrice's.
+    EM:RegisterForEvent("CW_GuildStoreGold", EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, function(_, responseType, result)
+        if responseType ~= TRADING_HOUSE_RESULT_SEARCH_PENDING or result ~= TRADING_HOUSE_RESULT_SUCCESS then return end
+        EM:UnregisterForEvent("CW_GuildStoreGold", EVENT_TRADING_HOUSE_RESPONSE_RECEIVED)
+        zo_callLater(function()
+            local mm = MasterMerchant
+            if type(mm) == "table" and type(mm.AddBuyingAdvice) == "function"
+                and type(mm.GetAveragePriceAndCount) == "function" then
+                MM = mm
+                ZO_PostHook(MM, "AddBuyingAdvice", MMGold)
+            end
+            TTC = TamrielTradeCentrePrice
+            local list = TRADING_HOUSE.searchResultsList
+            if TTC then
+                SecurePostHook(ZO_ScrollList_GetDataTypeTable(list, 1), "setupCallback", TTCGold)
+            end
+            ZO_ScrollList_RefreshVisible(list)
         end, 0)
     end)
 end

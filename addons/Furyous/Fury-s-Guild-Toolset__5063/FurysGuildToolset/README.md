@@ -18,6 +18,8 @@
 
 **Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.1 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
+
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window: pending applications, new bank alerts and warn or demote due (on at install), and inactive members, watched players who joined, the raffle, anniversaries waiting and trader sales this week and today (turn them on in the Command Center's settings). With the Command Center's inbox turned on, this addon's alerts (bank alerts, automatic demotions and their mails, watched players joining, hoppers, a full guild bank, the raffle's end) also leave a line there, so you can catch up on what happened while you weren't looking.
 
 **Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.37.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.37.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
@@ -26,7 +28,7 @@
 
 ## Getting started
 
-1. Install **LibHistoire** and **LibAddonMenu-2.0** (see Requires above). The addon won't load without them.
+1. Install **LibHistoire**, **LibAddonMenu-2.0**, **LibCustomMenu** and **LibFury** (see Requires above). The addon won't load without them.
 2. Log in and type `/gt`. On a new install the window opens on the **Start here** page (later: the **Start here** button next to the window title, or `/gt start`).
 3. Click the guilds you look after (step 1 on the page). Bank, hopper, inactivity and bank space alerts only happen in these.
 4. Click the features you want (step 2). Each row says what the feature does; hover it for more, right-click it for its tab and its settings.
@@ -452,6 +454,7 @@ All free on ESOUI and in Minion.
 
 - Guild history is read through **LibHistoire** by sirinsidiator (Artistic License 2.0).
 - Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
+- Right-click menus use **LibCustomMenu** by votan.
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - Thanks to Dack for code review feedback on how guild history should be read.
 - Thanks to Baertram for the advice on setting up LibHistoire (see **Set up LibHistoire**).

@@ -18,7 +18,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Daily-Quest-Tracker__a84f8a0c-210f-481a-b8a7-6dc95bff7664) | Eldibabalo | Console | — |
 | [DailyAutoshare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sir_stroman/DailyAutoshare__1340) | sir_stroman | PC / Mac | 4.6.3 |
 | [DailyAutoShare - Solstice Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdc-nl/DailyAutoShare---Solstice-Update__4224) | tdc-nl | PC / Mac | 4.6.1 |
-| [DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VintageCorpz/DamageCrit---Floating-Damage-DPS-Meter-Resources-Debuffs-Healing__5156) | VintageCorpz | PC / Mac | 0.1.1 |
+| [DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VintageCorpz/DamageCrit---Floating-Damage-DPS-Meter-Resources-Debuffs-Healing__5156) | VintageCorpz | PC / Mac | 0.2.0 |
 | [Dark Brotherhood Spree](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chazwazer/Dark-Brotherhood-Spree__1926) | Chazwazer | PC / Mac | 1.1 |
 | [Dark Brotherhood Spree DE](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/Dark-Brotherhood-Spree-DE__3172) | tim99 | PC / Mac | 3 |
 | [Dark Brotherhood Spree U48 Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/Dark-Brotherhood-Spree-U48-Patch__4309) | sinnereso | PC / Mac | 1.5 |
@@ -33,6 +33,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [DarkScrollsUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beholder/DarkScrollsUI__4532) | Beholder | PC / Mac | 0.1.3 |
 | [DarkUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/DarkUI__1576) | Sharlikran | PC / Mac | 2.76 |
 | [Darwin Award](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tombaa/Darwin-Award__3565) | tombaa | PC / Mac | 0.1 |
+| [Data Collection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Data-Collection__bd26405b-4978-4991-a94a-fb698a45b25c) | codeWarrior82 | Console | — |
 | [DaveeKDR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DaveeMafiaa/DaveeKDR__84fad8c0-9712-446a-9fff-e8bf44ad6d40) | DaveeMafiaa | Console | — |
 | [DBGN & DCGN (Change notes for Guild members)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/DBGN-DCGN-Change-notes-for-Guild-members__1563) | ForgottenLight | PC / Mac | 1.1.9 |
 | [ddd test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/ddd-test__38a72a0a-ead2-4f70-9937-6606c3bfb580) | j.hhh | Console | — |
@@ -183,6 +184,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Duel Results](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Duel-Results__47568dd9-5328-4e2a-9862-c59932473a4b) | Vixen_Hunny | Console | — |
 | [DuelRPG](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Neferys/DuelRPG__1100) | Neferys | PC / Mac | 0.6d |
 | [DuesPaid](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TuckerScorpions/DuesPaid__2579) | TuckerScorpions | PC / Mac | 3.7 |
+| [Dungeon & Trial Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ohhgerrard/Dungeon-Trial-Guide__5162) | ohhgerrard | PC / Mac | 1.0.2 |
 | [Dungeon Boss Pull Cards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/yodased/Dungeon-Boss-Pull-Cards__4793) | yodased | PC / Mac | 0.20.0 |
 | [Dungeon Buddy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Dungeon-Buddy__c9f9f38f-e155-4e81-ab38-40b20bc1f130) | m1lkst3ak | Console | — |
 | [Dungeon Champions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scott123/Dungeon-Champions__2023) | Scott123 | PC / Mac | 1.0.16 |

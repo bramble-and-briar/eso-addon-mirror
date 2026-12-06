@@ -892,8 +892,8 @@ function BankWatch:CaseItems(case)
                 self:MailDemotion(case)
             end, DEMOTE_MAIL_NOTE)
         end })
-        Add({ label = "Set rank...", opensMenu = true, fn = function(control)
-            A.ChooseRank(control, case.guildId, case.name, function(rankName, lowered)
+        Add({ label = "Set rank", submenu = function()
+            return A.RankEntries(case.guildId, case.name, function(rankName, lowered)
                 case.rankSetTo = rankName
                 self:CloseCase(case, "rankset")
                 if lowered then self:MailDemotion(case) end

@@ -18,7 +18,7 @@
     "CommonWorksUI"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4838/",
-  "fingerprint": "ca7a18abc056f30ba5be9d73bdc42bc281199f75e2299cab665f42011f46f71f",
+  "fingerprint": "f783263e6f7d1a599353a1163afea7944640e3258280336105e8fdde18a95890",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17368.png",
     "https://cdn-eso.mmoui.com/preview/pvw17369.png",
@@ -37,11 +37,11 @@
   "source_id": "4838",
   "source_url": "https://www.esoui.com/downloads/info4838-CommonWorksUI.html",
   "stats": {
-    "downloads": 14,
-    "favorites": 1,
-    "monthly_downloads": 1
+    "downloads": 164,
+    "favorites": 2,
+    "monthly_downloads": 56
   },
   "title": "Common Works UI",
-  "updated_at": 1789509128000,
-  "version": "1.0"
+  "updated_at": 1796538457000,
+  "version": "1.1"
 }

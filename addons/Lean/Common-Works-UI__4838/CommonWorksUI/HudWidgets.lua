@@ -539,7 +539,7 @@ function UI.SetIncomingAlertPlacementMode(on)
     if UI.incomingAlertPlacement then UI.ApplyIncomingAlertText() end
     UI.ApplyIncomingAlertVisibility()
 end
-CW.RegisterHudWidget(UI.SetIncomingAlertPlacementMode, UI.ApplyIncomingAlertVisibility, "pvp")
+CW.RegisterHudWidget(UI.SetIncomingAlertPlacementMode, UI.ApplyIncomingAlertVisibility, "pvpAlerts")
 
 -- Alerts.lua calls on hit and expiry. nil hides the alert;
 -- retain the last text/icon for placement.
@@ -636,7 +636,7 @@ function UI.SetCcImmunityPlacementMode(on)
     UI.ccImmunityPlacement = on == true
     UI.ApplyCcImmunityVisibility()
 end
-CW.RegisterHudWidget(UI.SetCcImmunityPlacementMode, UI.ApplyCcImmunityVisibility, "pvp")
+CW.RegisterHudWidget(UI.SetCcImmunityPlacementMode, UI.ApplyCcImmunityVisibility, "pvpCc")
 
 -- Called by Alerts.lua on every immunity gained and on its 100ms drain tick.
 --- @param progress number  0-1
@@ -769,6 +769,88 @@ function UI.BuildExpireReminder()
     UI.ApplyExpireReminderVisibility()
 end
 
+-- ===== BREAK FREE ALERT =====
+-- See CW.UpdateBreakFreeTracking in Alerts.lua. The CC type over a disc and a ring, white
+-- textures tinted in place. Ring N is N/160 of the diameter thick (dev/make-textures.py), so
+-- a pixel border takes the nearest ring for the size.
+local BREAK_FREE_TEXTURES = "CommonWorksUI/textures/"
+local BREAK_FREE_RINGS = 10
+
+function UI.SetBreakFreeType(t)
+    local sv = CW.SavedVars
+    UI.breakFreeType = t
+    UI.breakFreeLabel:SetText(t.text)
+    UI.breakFreeLabel:SetColor(unpack(sv.breakFreeColorByType and sv[t.sv] or sv.breakFreeColor))
+end
+
+function UI.ApplyBreakFreeStyle()
+    local sv = CW.SavedVars
+    local size = zo_clamp(sv.breakFreeSize, 40, 400)
+    local width = sv.breakFreeBorderWidth
+    local ring = width > 0 and zo_clamp(zo_round(width * 160 / size), 1, BREAK_FREE_RINGS) or 0
+    UI.breakFree:SetDimensions(size, size)
+    UI.breakFreeRing:SetHidden(ring == 0)
+    if ring > 0 then UI.breakFreeRing:SetTexture(BREAK_FREE_TEXTURES .. "ring" .. ring .. ".dds") end
+    UI.breakFreeRing:SetColor(unpack(sv.breakFreeBorderColor))
+    -- A pixel under the ring each side, so no gap shows between them.
+    local fill = size - 2 * size * ring / 160 + (ring > 0 and 2 or 0)
+    UI.breakFreeFill:SetDimensions(fill, fill)
+    UI.breakFreeFill:SetColor(unpack(sv.breakFreeBgColor))
+    UI.breakFreeLabel:SetFont(WidgetFont("breakFree"))
+    UI.SetBreakFreeType(UI.breakFreeType)
+end
+
+function UI.ApplyBreakFreeVisibility()
+    if ApplyWidgetVisibility(UI.breakFree,
+        CW.SavedVars.breakFreeEnabled,
+        UI.breakFreeShowing == true,
+        UI.breakFreePlacement == true) then
+        UI.SetBreakFreeType(CW.BREAK_FREE_TYPES[1])
+    end
+end
+
+--- @param on boolean
+function UI.SetBreakFreePlacementMode(on)
+    UI.breakFreePlacement = on == true
+    UI.ApplyBreakFreeVisibility()
+end
+CW.RegisterHudWidget(UI.SetBreakFreePlacementMode, UI.ApplyBreakFreeVisibility, "pvpCc")
+
+--- @param t table  a CW.BREAK_FREE_TYPES entry
+-- Return true only when this call put it up, so a retitle or new duration stays silent.
+--- @param ms number  how long to hold it unless the stun ends first
+--- @return boolean
+function UI.ShowBreakFree(t, ms)
+    local fresh = not UI.breakFreeShowing
+    UI.SetBreakFreeType(t)
+    ShowFor("breakFreeShowing", ms, UI.ApplyBreakFreeVisibility)
+    return fresh
+end
+
+function UI.HideBreakFree()
+    HideNow("breakFreeShowing", UI.ApplyBreakFreeVisibility)
+end
+
+function UI.BuildBreakFree()
+    UI.breakFree, UI.breakFreeLabel = BuildLabelWidget("CW_BreakFree", "breakFreePosition", 3)
+    UI.breakFreeLabel:SetDrawLayer(DL_OVERLAY)
+
+    UI.breakFreeFill = WM:CreateControl("CW_BreakFreeFill", UI.breakFree, CT_TEXTURE)
+    UI.breakFreeFill:SetAnchor(CENTER, UI.breakFree, CENTER, 0, 0)
+    UI.breakFreeFill:SetTexture(BREAK_FREE_TEXTURES .. "disc.dds")
+    UI.breakFreeFill:SetDrawLayer(DL_OVERLAY)
+    UI.breakFreeFill:SetDrawLevel(1)
+
+    UI.breakFreeRing = WM:CreateControl("CW_BreakFreeRing", UI.breakFree, CT_TEXTURE)
+    UI.breakFreeRing:SetAnchorFill(UI.breakFree)
+    UI.breakFreeRing:SetDrawLayer(DL_OVERLAY)
+    UI.breakFreeRing:SetDrawLevel(2)
+
+    UI.breakFreeType = CW.BREAK_FREE_TYPES[1]
+    UI.ApplyBreakFreeStyle()
+    UI.ApplyBreakFreeVisibility()
+end
+
 -- ===== NEGATE WARNING =====
 -- See CW.UpdateNegateAlertTracking in Alerts.lua.
 -- A plain label like the health alert, held up by the effect rather than a duration.
@@ -798,7 +880,7 @@ function UI.SetNegateAlertPlacementMode(on)
     UI.negateAlertPlacement = on == true
     UI.ApplyNegateAlertVisibility()
 end
-CW.RegisterHudWidget(UI.SetNegateAlertPlacementMode, UI.ApplyNegateAlertVisibility, "pvp")
+CW.RegisterHudWidget(UI.SetNegateAlertPlacementMode, UI.ApplyNegateAlertVisibility, "pvpAlerts")
 
 function UI.HideNegateAlert()
     HideNow("negateAlertShowing", UI.ApplyNegateAlertVisibility)
@@ -822,6 +904,109 @@ function UI.BuildNegateAlert()
 
     UI.ApplyNegateAlertStyle()
     UI.ApplyNegateAlertVisibility()
+end
+
+-- ===== BATTLEGROUND ENDING =====
+-- See CW.UpdateBgEndAlertTracking in Alerts.lua. Held up for the rest of the round;
+-- blinks while visible, placement included.
+local BG_END_BLINK_TIMER = CW.name .. "BgEndBlink"
+local BG_END_BLINK_MS    = 500
+
+local function BgEndBlinkTick()
+    local label = UI.bgEndAlertLabel
+    label:SetAlpha(label:GetAlpha() > 0 and 0 or 1)
+end
+
+function UI.ApplyBgEndAlertStyle()
+    ApplyLabelStyle(UI.bgEndAlert, UI.bgEndAlertLabel, "bgEndAlert", 260, 15, 22,
+        CW.SavedVars.bgEndAlertColor)
+end
+
+function UI.ApplyBgEndAlertText()
+    UI.bgEndAlertLabel:SetText(WidgetText("bgEndAlertText"))
+end
+
+-- The blink is registered only while the frame is visible.
+function UI.ApplyBgEndAlertVisibility()
+    ApplyWidgetVisibility(UI.bgEndAlert,
+        CW.SavedVars.bgEndAlertEnabled,
+        UI.bgEndAlertShowing == true,
+        UI.bgEndAlertPlacement == true)
+    local blinking = not UI.bgEndAlert:IsHidden()
+    if blinking == UI.bgEndAlertBlinking then return end
+    UI.bgEndAlertBlinking = blinking
+    UI.bgEndAlertLabel:SetAlpha(1)
+    if blinking then
+        EM:RegisterForUpdate(BG_END_BLINK_TIMER, BG_END_BLINK_MS, BgEndBlinkTick)
+    else
+        EM:UnregisterForUpdate(BG_END_BLINK_TIMER)
+    end
+end
+
+--- @param on boolean
+function UI.SetBgEndAlertPlacementMode(on)
+    UI.bgEndAlertPlacement = on == true
+    UI.ApplyBgEndAlertVisibility()
+end
+CW.RegisterHudWidget(UI.SetBgEndAlertPlacementMode, UI.ApplyBgEndAlertVisibility, "pvpAlerts")
+
+--- @param on boolean
+function UI.SetBgEndAlert(on)
+    if UI.bgEndAlertShowing == on then return end
+    UI.bgEndAlertShowing = on
+    UI.ApplyBgEndAlertVisibility()
+end
+
+function UI.BuildBgEndAlert()
+    if UI.bgEndAlert then return end
+
+    UI.bgEndAlert, UI.bgEndAlertLabel = BuildLabelWidget("CW_BgEndAlert", "bgEndAlertPosition", 3)
+    UI.ApplyBgEndAlertText()
+
+    UI.ApplyBgEndAlertStyle()
+    UI.ApplyBgEndAlertVisibility()
+end
+
+-- ===== XP BOOST REMINDER =====
+-- See CW.UpdateXpBoostAlertTracking in Alerts.lua.
+function UI.ApplyXpBoostAlertStyle()
+    ApplyLabelStyle(UI.xpBoostAlert, UI.xpBoostAlertLabel, "xpBoostAlert", 260, 15, 22,
+        CW.SavedVars.xpBoostAlertColor)
+end
+
+function UI.ApplyXpBoostAlertText()
+    UI.xpBoostAlertLabel:SetText(WidgetText("xpBoostAlertText"))
+end
+
+function UI.ApplyXpBoostAlertVisibility()
+    ApplyWidgetVisibility(UI.xpBoostAlert,
+        CW.SavedVars.xpBoostAlertEnabled,
+        UI.xpBoostAlertShowing == true,
+        UI.xpBoostAlertPlacement == true)
+end
+
+--- @param on boolean
+function UI.SetXpBoostAlertPlacementMode(on)
+    UI.xpBoostAlertPlacement = on == true
+    UI.ApplyXpBoostAlertVisibility()
+end
+CW.RegisterHudWidget(UI.SetXpBoostAlertPlacementMode, UI.ApplyXpBoostAlertVisibility, "alerts")
+
+--- @param on boolean
+function UI.SetXpBoostAlert(on)
+    if UI.xpBoostAlertShowing == on then return end
+    UI.xpBoostAlertShowing = on
+    UI.ApplyXpBoostAlertVisibility()
+end
+
+function UI.BuildXpBoostAlert()
+    if UI.xpBoostAlert then return end
+
+    UI.xpBoostAlert, UI.xpBoostAlertLabel = BuildLabelWidget("CW_XpBoostAlert", "xpBoostAlertPosition", 3)
+    UI.ApplyXpBoostAlertText()
+
+    UI.ApplyXpBoostAlertStyle()
+    UI.ApplyXpBoostAlertVisibility()
 end
 
 -- ===== POISON BAR ALERT =====

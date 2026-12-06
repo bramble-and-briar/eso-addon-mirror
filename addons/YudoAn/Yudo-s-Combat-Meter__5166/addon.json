@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/YudoAn/Yudo-s-Combat-Meter__5166",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "YudoAn",
+  "canonical_id": "esoui:5166",
+  "category_id": "25",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5166",
+  "deleted": false,
+  "directories": [
+    "YudosCombatMeter"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5166/",
+  "fingerprint": "cabef1cb4c03ca5a2018e34348aba6e0280859dd7d2fd265f951697a09bbe3ad",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19136.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19138.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5166",
+  "source_url": "https://www.esoui.com/downloads/info5166-YudosCombatMeter.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "Yudo's Combat Meter",
+  "updated_at": 1796564321000,
+  "version": "1.0.1"
+}

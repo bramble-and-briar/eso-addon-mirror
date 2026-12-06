@@ -9,7 +9,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [I Summon Thee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/I-Summon-Thee__1582) | manavortex | PC / Mac | 0.3b |
 | [I Would Like Auto Run on Console](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/I-Would-Like-Auto-Run-on-Console__47d6c0f1-6f87-46d0-b1a3-3b896b0e2d56) | Vixen_Hunny | Console | — |
 | [I'm Calling U - Don't miss notification and chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/I-m-Calling-U---Don-t-miss-notification-and-chat__3147) | tdenc | PC / Mac | 0.6.0 |
-| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 4 |
+| [IA DPS/Status effect tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-DPS-Status-effect-tracker__5163) | poppykap | PC / Mac | 0.0.1 |
+| [IA Vision Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/poppykap/IA-Vision-Tracker__5133) | poppykap | PC / Mac | 0.0.1 |
 | [IAH Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/IAH-Test__2e7370ba-81d3-4bb3-8b0b-2bff4a943421) | Gamer_sa22 | Console | — |
 | [IC The Next Boss (Imperial City Spawn Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/IC-The-Next-Boss-Imperial-City-Spawn-Tracker__2552) | ownedbynico | PC / Mac | 1.3.0 |
 | [Iconoxe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/grovex_fr/Iconoxe__3623) | grovex_fr | PC / Mac | 4600 |
@@ -106,7 +107,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Inventory Grid View Vanilla Skin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nolan-Kotulan/Inventory-Grid-View-Vanilla-Skin__966) | Nolan Kotulan | PC / Mac | 1.0.4 |
 | [Inventory Insight](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Inventory-Insight__731) | manavortex | PC / Mac | 3.93 |
 | [Inventory Item Borders (for Update 6)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/Inventory-Item-Borders-for-Update-6__626) | Garkin | PC / Mac | 1.4 |
-| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.0 |
+| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.2 |
 | [Inventory Space Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L8Knight/Inventory-Space-Display__222) | L8Knight | PC / Mac | 1.7 |
 | [Inventory Space Warning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pachvara/Inventory-Space-Warning__3674) | Pachvara | PC / Mac | 0.4 |
 | [InventoryManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwontsay/InventoryManager__1642) | iwontsay | PC / Mac | 2.5.2 |

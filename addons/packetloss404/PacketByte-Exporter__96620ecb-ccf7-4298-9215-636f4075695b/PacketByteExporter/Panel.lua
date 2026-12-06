@@ -118,6 +118,27 @@ local function RegisterPanel()
         },
         {
             type = "button",
+            name = "Capture Armory slots",
+            tooltip = "Saved Armory builds only. Use this to check whether your combat setup is backed up before changing it.",
+            func = function() PBE.Transport.Capture("armory") end,
+            width = "half",
+        },
+        {
+            type = "button",
+            name = "Capture Rogue's Refuge progress",
+            tooltip = "Finds Get Away from It All and its criteria in an English ESO UI. Reports not found honestly on other languages. Does not collect all achievements.",
+            func = function() PBE.Transport.Capture("refuge") end,
+            width = "half",
+        },
+        {
+            type = "button",
+            name = "Capture inventory detail",
+            tooltip = "Backpack and both bank bags only. This can still create several approval chunks; use when you need item detail.",
+            func = function() PBE.Transport.Capture("inventory") end,
+            width = "half",
+        },
+        {
+            type = "button",
             name = "Capture full build snapshot",
             tooltip = "All purchased skills, points, bars, gear, stats, effects, crafting, currencies, riding, and quests. This can require many approvals.",
             func = function()

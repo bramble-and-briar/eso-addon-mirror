@@ -32,6 +32,8 @@ QOL.CREDITS = {
       url = "https://www.esoui.com/downloads/info1643-BanditsUserInterface.html" },
     { name = "Wizard's Wardrobe", by = "STUDLETON, ownedbynico and JN_Slevin", what = "auto eat, auto repair with kits and at merchants",
       url = "https://www.esoui.com/downloads/info3170-WizardsWardrobe.html" },
+    { name = "Auto Recharge (and repair)", by = "XanDDemoX and Baertram", what = "auto charge weapons",
+      url = "https://www.esoui.com/downloads/info1091-AutoRecharge.html" },
 }
 
 -- "Name by authors: what we took" lines.

@@ -159,7 +159,8 @@ function ListedUtils.Lines(guilds, now)
     end
     local lines = {}
     if #listed > 0 then
-        lines[#lines + 1] = "Listed: " .. table.concat(listed, ", ")
+        -- ("Listed:" is the scans' count of it, FinderUtils.ItemWords.)
+        lines[#lines + 1] = "Your listings: " .. table.concat(listed, ", ")
     end
     if #missing > 0 then
         lines[#lines + 1] = "Not listed: " .. table.concat(missing, ", ")

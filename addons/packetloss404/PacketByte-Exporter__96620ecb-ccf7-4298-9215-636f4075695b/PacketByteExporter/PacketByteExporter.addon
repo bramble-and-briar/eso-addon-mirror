@@ -1,8 +1,8 @@
 ## Title: PacketByte Exporter
 ## Description: Captures an ESO character snapshot and sends it in user-approved URL chunks.
 ## Author: PacketByte
-## Version: 0.1.5
-## AddOnVersion: 105
+## Version: 0.1.9
+## AddOnVersion: 109
 ## APIVersion: 101050 101051
 ## SavedVariables: PacketByteExporterSavedVariables
 ## OptionalDependsOn: LibAddonMenu-2.0

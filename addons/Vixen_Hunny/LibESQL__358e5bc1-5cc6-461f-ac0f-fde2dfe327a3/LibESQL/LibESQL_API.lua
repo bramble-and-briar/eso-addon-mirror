@@ -4,7 +4,6 @@ local E = LibESQL
 local SQL = E.SQL
 
 local DEFAULTS = {
-    scans = {},
     effectsSeen = {},
     userTables = {},
     trackEffects = false,
@@ -17,8 +16,7 @@ local DEFAULTS = {
 -- Synchronous. Returns result, or nil + error text.
 --   result = { columns = { "id", "name" }, rows = { { 1, "x" }, ... }, truncated, elapsedMs, message }
 -- opts: params = { ... } values for ? placeholders, maxRows = cap on returned rows.
--- An un-indexed scan table (abilities, items) is indexed inside this call and
--- blocks the frame; use QueryAsync the first time.
+-- Big queries block the frame; use QueryAsync for those.
 function E.Query(text, opts)
     local ok, res = E.RunSync(function() return SQL.Run(text, opts) end)
     if ok then return res end
@@ -267,22 +265,76 @@ function E.Refresh(tableName)
     return nil, SQL.ErrorText(res)
 end
 
-function E.IsScanned(tableName)
-    local def = E.GetTable(tableName)
-    if not def or def.kind ~= "scan" then return false end
-    if def.ranges then return true, def.count end
-    local saved = E.sv and E.sv.scans and E.sv.scans[def.name]
-    return saved ~= nil and saved.api == (GetAPIVersion and GetAPIVersion()), saved and saved.count
+-- The abilities and items id scans were removed (too heavy for consoles).
+-- These stay so add-ons that call them don't break: nothing is ever scanned.
+function E.IsScanned()
+    return false
 end
 
--- Build the id index of abilities / items in the background. callback(count) when done.
-function E.Scan(tableName, callback, force)
-    local def = E.GetTable(tableName)
-    assert(def and def.kind == "scan", "Scan works on: abilities, items")
-    if force then E.ResetScan(def) end
-    return E.RunAsync(function() return E.EnsureScanned(def) end, function(ok, res)
-        if callback then callback(ok and res or nil, not ok and SQL.ErrorText(res) or nil) end
-    end, "scan")
+function E.Scan(tableName, callback)
+    if callback then callback(nil, "LibESQL no longer scans ids (abilities and items tables were removed)") end
+    return nil
+end
+
+-- Removes everything the old id scans left behind, in memory and in saved data:
+--   * any abilities / items table still registered (and any other scan table),
+--     with its id list, cached rows and lookup index
+--   * the saved id index (LibESQL_SV ... scans) for every account and profile
+--     in the SavedVariables file, not only the current one
+-- then forces a full garbage collection so the memory is given back now.
+-- Your own tables are never touched, even one you named "abilities".
+-- Saved data is rewritten on the next /reloadui or logout.
+-- Returns removedTables, removedSavedIndexes, freedKB.
+E.SCAN_TABLE_NAMES = { abilities = true, items = true }
+
+function E.PurgeScanData()
+    local removedTables, removedSaved = 0, 0
+
+    -- tables in memory
+    for name, def in pairs(E.tables) do
+        if def.kind ~= "user" and (E.SCAN_TABLE_NAMES[name] or def.kind == "scan" or def.scan) then
+            def.ranges, def.count, def.scanning, def.cache, def.index, def.lookup = nil, nil, nil, nil, nil, nil
+            E.tables[name] = nil
+            for i = #E.tableOrder, 1, -1 do
+                if E.tableOrder[i] == name then table.remove(E.tableOrder, i) end
+            end
+            removedTables = removedTables + 1
+        end
+    end
+
+    -- saved id index: this account's table, then every account in the raw saved variable
+    if E.sv and E.sv.scans ~= nil then
+        E.sv.scans = nil
+        removedSaved = removedSaved + 1
+    end
+    local raw = rawget(_G, "LibESQL_SV")
+    if type(raw) == "table" then
+        for _, accounts in pairs(raw) do
+            if type(accounts) == "table" then
+                for _, scopes in pairs(accounts) do
+                    if type(scopes) == "table" then
+                        for _, data in pairs(scopes) do
+                            if type(data) == "table" and rawget(data, "scans") ~= nil then
+                                rawset(data, "scans", nil)
+                                removedSaved = removedSaved + 1
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    -- give the memory back now instead of whenever the collector gets to it
+    local freed = 0
+    if type(collectgarbage) == "function" then
+        local ok, before = pcall(collectgarbage, "count")
+        pcall(collectgarbage, "collect")
+        pcall(collectgarbage, "collect")
+        local ok2, after = pcall(collectgarbage, "count")
+        if ok and ok2 and before and after then freed = math.max(0, before - after) end
+    end
+    return removedTables, removedSaved, freed
 end
 
 function E.IsEffectTracking() return E.trackEffects == true end
@@ -298,6 +350,13 @@ local function onLoaded(_, addonName)
     E.sv = ZO_SavedVars:NewAccountWide("LibESQL_SV", 1, nil, DEFAULTS)
     for k, v in pairs(DEFAULTS) do
         if E.sv[k] == nil then E.sv[k] = type(v) == "table" and {} or v end
+    end
+    -- the old ability / item id tables and index (removed): drop them from
+    -- memory and from saved data, every time, so nothing old lingers
+    local tablesGone, savedGone, freed = E.PurgeScanData()
+    if tablesGone + savedGone > 0 then
+        E.Print("Removed the old ability and item id index (%d table(s), %d saved index(es); %.0f KB of Lua memory freed). It no longer exists, because consoles can't handle it.",
+            tablesGone, savedGone, freed)
     end
     local n = 0
     for _ in pairs(E.sv.effectsSeen) do n = n + 1 end

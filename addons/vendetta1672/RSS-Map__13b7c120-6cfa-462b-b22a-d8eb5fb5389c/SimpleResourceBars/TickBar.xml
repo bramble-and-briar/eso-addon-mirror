@@ -1,0 +1,25 @@
+<GuiXml>
+   <Controls>
+   <!-- Same layout as the original Resource Tick Indicator by bluebuiy, renamed so it can't clash with it -->
+   <TopLevelControl name="SimpleResourceBars_TickBar" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="false">
+      <Dimensions x="300" y="31" />
+      <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="0"/>
+      <OnMoveStop>
+        SimpleResourceBars.Tick.OnMoved(self)
+      </OnMoveStop>
+      <Controls>
+         <Backdrop name="$(parent)Backdrop" edgeColor="000000" centerColor="000000" alpha=".6" >
+            <Dimensions x="300" y="31" />
+            <Anchor point="TOPLEFT"  relativeTo="$(parent)" relativePoint="TOPLEFT"/>
+            <Edge edgeSize="6" />
+         </Backdrop>
+
+         <Backdrop name="$(parent)StatusBar" centerColor="08affc" alpha="1">
+            <Dimensions x="288" y="19" />
+            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="6"/>
+            <Edge edgeSize="1" />
+         </Backdrop>
+      </Controls>
+   </TopLevelControl>
+   </Controls>
+</GuiXml>

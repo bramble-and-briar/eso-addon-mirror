@@ -25,7 +25,7 @@ GT.Actions = Actions
 
 local BLACKLIST_NOTE_MAX = 150
 
--- 1.31.3: the confirm pop-up is the shared one (UI/Theme.lua), the same in every Fury addon.
+-- 1.31.3: the confirm pop-up is the shared one (LibFury), the same in every Fury addon.
 function Actions.Confirm(title, body, onConfirm)
     GT.Theme.Confirm(title, body, nil, onConfirm)
 end
@@ -367,21 +367,24 @@ function Actions.DemoteNow(guildId, displayName, targetRankIndex)
     return true, GetFinalGuildRankName(guildId, currentRank + 1), currentRank + 1, GetFinalGuildRankName(guildId, currentRank)
 end
 
--- Shows a menu of ranks under the clicked button; picking one asks for confirmation.
--- Only ranks below your own are offered (the game won't let you set others).
-function Actions.ChooseRank(owner, guildId, displayName, onDone, demoteNote)
-    if not NeedMember(guildId, displayName) then return end
+-- The ranks you may give someone, as menu entries { label, callback, disabled }; picking one
+-- asks for confirmation. Only ranks below your own are offered (the game won't let you set
+-- others). 1.34.76: a list for a LibCustomMenu submenu; when nothing can be set, one greyed-out
+-- line says why.
+function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
+    if not U.IsMember(guildId, displayName) then
+        return { { label = displayName .. " is not in " .. U.GuildName(guildId) .. " any more", disabled = true } }
+    end
     local currentRank = U.GetMemberRank(guildId, displayName)
     local myRank = U.GetMemberRank(guildId, GetDisplayName()) or 1
     if currentRank and currentRank <= myRank then
-        U.Print("%s is at or above your rank in %s.", displayName, U.GuildName(guildId))
-        return
+        return { { label = displayName .. " is at or above your rank", disabled = true } }
     end
     -- 1.34.52: only the ranks you may set are listed: higher ones need the right to promote,
     -- lower ones the right to demote. Their current rank stays in the list, as a marker.
     local canPromote = U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
     local canDemote = U.HasPermission(guildId, GUILD_PERMISSION_DEMOTE)
-    ClearMenu()
+    local entries = {}
     for rankIndex = myRank + 1, GetNumGuildRanks(guildId) do
         local allowed = rankIndex == currentRank or (currentRank ~= nil and rankIndex < currentRank and canPromote)
             or (currentRank ~= nil and rankIndex > currentRank and canDemote)
@@ -393,11 +396,23 @@ function Actions.ChooseRank(owner, guildId, displayName, onDone, demoteNote)
                 label = label .. " - no bank"
             end
             local index = rankIndex
-            AddMenuItem(label, function()
+            entries[#entries + 1] = { label = label, disabled = index == currentRank, callback = function()
                 if index == currentRank then return end
                 Actions.SetRank(guildId, displayName, index, onDone, demoteNote)
-            end)
+            end }
         end
+    end
+    if #entries == 0 then
+        entries[1] = { label = "Your rank may not promote or demote here", disabled = true }
+    end
+    return entries
+end
+
+-- The same list as a menu under the clicked button.
+function Actions.ChooseRank(owner, guildId, displayName, onDone, demoteNote)
+    ClearMenu()
+    for _, entry in ipairs(Actions.RankEntries(guildId, displayName, onDone, demoteNote)) do
+        AddCustomMenuItem(entry.label, entry.callback, nil, nil, nil, nil, nil, nil, nil, nil, nil, not entry.disabled)
     end
     ShowMenu(owner)
 end

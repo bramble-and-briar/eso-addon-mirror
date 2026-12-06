@@ -566,8 +566,8 @@ function Loot:PageOption()
         type    = "submenu",
         name    = "Loot",
         tooltip = function()
-            return "Shows loot in chat and helps you trade set pieces.\n\n"
-                .. "/tuw: links your tradeable set pieces from this trial or dungeon in group chat. Use it again for more.\n\n"
+            return AllinOne:Bullets({ "Shows loot in chat", "Helps you trade set pieces" })
+                .. "\n\nType " .. AllinOne:TipName("/tuw") .. " in chat to link your tradeable set pieces from this trial or dungeon in group chat. Use it again for more.\n\n"
                 .. ME:SavedTip(scope, "loot")
         end,
         options = {
@@ -578,9 +578,11 @@ function Loot:PageOption()
                 preset  = "YES_NO",
                 default = defaults.lootEnabled,
                 tooltip = "Shows a message in chat for each item you or your group loot.\n\n"
-                       .. "When someone in your group loots a set piece you haven't collected, the message ends with [Request]. "
-                       .. "Highlight it in text chat and press Request to whisper them asking for it. "
-                       .. "You still press send yourself.",
+                       .. "When someone in your group loots a set piece you haven't collected, the message ends with " .. AllinOne:TipName("[Request]") .. ":\n"
+                       .. AllinOne:Bullets({
+                           "Highlight it in text chat and press Request to whisper them asking for it",
+                           "You still press send yourself",
+                       }),
                 getFunc = function() return SV().lootEnabled end,
                 setFunc = function(val)
                     SV().lootEnabled = val
@@ -593,13 +595,13 @@ function Loot:PageOption()
                 choices  = self.showChoices,
                 default  = DefaultValues(self.showChoices),
                 disabled = IsOff,
-                tooltip  = "Which items show in chat.\n\n"
-                        .. "Missing Set Items: set pieces you haven't collected yet.\n"
-                        .. "Collected Set Items: set pieces you already have.\n"
-                        .. "Notable: motifs, recipes, style pages, runeboxes, scribing items, treasure maps "
-                        .. "and gold quality items.\n"
-                        .. "Materials: anything that goes in the craft bag. Also shows how many you have.\n"
-                        .. "Everything Else: all other items.",
+                tooltip  = "Which items show in chat:\n" .. AllinOne:Bullets({
+                            "Missing Set Items: set pieces you haven't collected yet",
+                            "Collected Set Items: set pieces you already have",
+                            "Notable: motifs, recipes, style pages, runeboxes, scribing items, treasure maps and gold quality items",
+                            "Materials: anything that goes in the craft bag, with how many you have",
+                            "Everything Else: all other items",
+                        }),
                 getFunc  = function() return ChecklistValues(Loot.showChoices) end,
                 setFunc  = function(values) SaveChecklist(Loot.showChoices, values) end,
             },
@@ -609,9 +611,10 @@ function Loot:PageOption()
                 choices  = self.whoChoices,
                 default  = DefaultValues(self.whoChoices),
                 disabled = IsOff,
-                tooltip  = "Whose loot shows in chat.\n\n"
-                        .. "You: what you loot.\n"
-                        .. "Group: what your group members loot.",
+                tooltip  = "Whose loot shows in chat:\n" .. AllinOne:Bullets({
+                            "You: what you loot",
+                            "Group: what your group members loot",
+                        }),
                 getFunc  = function() return ChecklistValues(Loot.whoChoices) end,
                 setFunc  = function(values) SaveChecklist(Loot.whoChoices, values) end,
             },

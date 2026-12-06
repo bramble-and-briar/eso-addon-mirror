@@ -52,9 +52,13 @@ local function HasUrgentBossWarning(now)
     if red.visibleUntil and now < red.visibleUntil then return true end
     -- Also protect the start of red audio when the visual banner is disabled.
     if A.lastAlertSoundAt and now - A.lastAlertSoundAt < 1 then return true end
-    for key, entry in pairs(A.pendingBossWarnings or {}) do
+    local pending = A.pendingBossWarnings
+    if not pending then return false end
+    local saved = A.saved
+    for key, entry in pairs(pending) do
         local target = entry.target
-        if A.targets[key] == target and (target.tauntGeneration or 0) == entry.generation
+        if (target.bossLossText and saved.bossAlertText or target.bossLossSound and saved.bossAlertSound)
+            and A.targets[key] == target and (target.tauntGeneration or 0) == entry.generation
             and A.IsLost(target, now) and EligibleForBossAlert(target) then return true end
     end
     return false
@@ -265,7 +269,7 @@ local function DismissBossAlertForTarget(unitId, kind)
     end
 end
 
-local function ShowBossWarning(count, bossName, preview, kind, subjects, previewDuration, deferPreviewRefresh)
+local function ShowBossWarning(count, bossName, preview, kind, subjects, previewDuration, deferPreviewRefresh, allowSound)
     local now = Now()
     kind = (kind == "early") and "early" or "expired"
     -- Genuine warnings supersede the whole synthetic sequence.
@@ -282,12 +286,12 @@ local function ShowBossWarning(count, bossName, preview, kind, subjects, preview
         if not A.saved.bossAlertText and not A.saved.bossAlertSound then
             return FinishBossWarningShow(nil, preview, deferPreviewRefresh)
         end
-        if A.saved.bossAlertSound and
+        if allowSound ~= false and A.saved.bossAlertSound and
             (not A.lastAlertSoundAt or now - A.lastAlertSoundAt >= ALERT_SOUND_COOLDOWN) then
             PlayBossAlertSound(false)
             A.lastAlertSoundAt = now
         end
-        if not A.saved.bossAlertText then return FinishBossWarningShow(nil, preview, deferPreviewRefresh) end
+        if not A.saved.bossAlertText or count == 0 then return FinishBossWarningShow(nil, preview, deferPreviewRefresh) end
     end
     if not alert.root then return FinishBossWarningShow(nil, preview, deferPreviewRefresh) end
     if kind == "early" and not preview and not subjects then
@@ -426,9 +430,10 @@ local function CheckEarlyBossWarnings(now)
     local alert = A.bossAlerts.early
     local subjects, count, lastName, soundNeeded
     count = 0
+    local earlySeconds = A.saved.bossEarlySeconds
     for key, target in pairs(A.targets) do
-        if EligibleForBossAlert(target) and not A.IsLost(target, now)
-            and target.endTime - now <= A.saved.bossEarlySeconds then
+        if not target.expiredAt and target.endTime - now <= earlySeconds
+            and not A.IsLost(target, now) and EligibleForBossAlert(target) then
             local previous = not alert.isPreview and alert.subjects and alert.subjects[key]
             if not previous or previous.generation ~= (target.tauntGeneration or 0)
                 or previous.target ~= target or previous.name ~= target.name then
@@ -450,25 +455,43 @@ local function CheckEarlyBossWarnings(now)
         if soundNeeded then PlayEarlyBossSound(false) end
     end
 end
--- Deduplicate per target/taunt generation; ignore expirations outside combat,
--- foreign taunts, and uncertain boss identifications by default.
-local function QueueBossLosses(lost, now)
+
+local function CaptureBossLossChannels(textEnabled, soundEnabled)
+    if not A.inCombat or not next(A.targets) then return end
+    local now = Now()
+    for _, target in pairs(A.targets) do
+        if target.bossLossText == nil and target.endTime <= now then
+            target.bossLossText, target.bossLossSound = textEnabled == true, soundEnabled == true
+        end
+    end
+end
+
+-- A generation keeps the channel choices from its first observed expiry or
+-- from just before a channel setting changes. With both channels off, only
+-- that setting-change path needs to check deadlines. Classify separately so
+-- an overdue boss or a late positive identification can still warn.
+local function QueueBossLosses(targets, now)
     if not A.inCombat then return end
-    if not A.saved.bossAlertText and not A.saved.bossAlertSound then return end
-    local checkedPlayer = false
-    for _, t in ipairs(lost) do
-        if A.targets[t.unitId] == t and EligibleForBossAlert(t) and not t.bossWarnQueued then
-            if not checkedPlayer then
-                if IsUnitDead("player") then return end
-                checkedPlayer = true
+    local textEnabled, soundEnabled = A.saved.bossAlertText == true, A.saved.bossAlertSound == true
+    local playerDead
+    for _, target in pairs(targets) do
+        if target.endTime <= now and not target.bossWarnQueued then
+            if target.bossLossText == nil then
+                target.bossLossText, target.bossLossSound = textEnabled, soundEnabled
             end
-            if A.pendingBossPreview then HideBossWarning(A.pendingBossPreview.owner, true) end
-            t.bossWarnQueued = true
-            if not A.pendingBossWarnings then
-                A.pendingBossWarnings, A.pendingFirstAt = {}, now
+            if (target.bossLossText and textEnabled or target.bossLossSound and soundEnabled)
+                and A.targets[target.unitId] == target and EligibleForBossAlert(target) then
+                if playerDead == nil then playerDead = IsUnitDead("player") end
+                if not playerDead then
+                    if A.pendingBossPreview then HideBossWarning(A.pendingBossPreview.owner, true) end
+                    target.bossWarnQueued = true
+                    if not A.pendingBossWarnings then
+                        A.pendingBossWarnings, A.pendingFirstAt = {}, now
+                    end
+                    local key = tostring(target.unitId)
+                    A.pendingBossWarnings[key] = { target = target, generation = target.tauntGeneration or 0 }
+                end
             end
-            local key = tostring(t.unitId)
-            A.pendingBossWarnings[key] = { target = t, generation = t.tauntGeneration or 0 }
         end
     end
 end
@@ -476,21 +499,28 @@ end
 local function ProcessBossWarnings(now)
     if not A.pendingBossWarnings or now - A.pendingFirstAt < ALERT_BATCH_SECONDS then return end
     local count, singleName = 0, nil
-    local subjects
+    local saved = A.saved
+    local subjects, audible
     for key, entry in pairs(A.pendingBossWarnings) do
         local target = entry.target
         -- If re-taunted or killed during the debounce window, suppress the alert.
         if A.targets[key] == target and (target.tauntGeneration or 0) == entry.generation
             and A.IsLost(target, now) and EligibleForBossAlert(target) then
-            count = count + 1
-            singleName = target.name
-            subjects = subjects or {}
-            subjects[key] = { name = target.name, generation = entry.generation }
+            if target.bossLossText and saved.bossAlertText then
+                count = count + 1
+                singleName = target.name
+                subjects = subjects or {}
+                subjects[key] = { name = target.name, generation = entry.generation }
+            elseif target.bossLossSound and saved.bossAlertSound then
+                DismissBossAlertForTarget(key, "early")
+            end
+            audible = audible or (target.bossLossSound and saved.bossAlertSound)
         end
     end
     A.pendingBossWarnings, A.pendingFirstAt = nil, nil
-    if IsUnitDead("player") then return end
-    if count > 0 and A.inCombat then ShowBossWarning(count, singleName, false, "expired", subjects) end
+    if (count > 0 or audible) and A.inCombat and not IsUnitDead("player") then
+        ShowBossWarning(count, singleName, false, "expired", subjects, nil, nil, audible == true)
+    end
 end
 
 -- Logic can retire both slots without any animation frame, including menus.
@@ -578,6 +608,7 @@ A.CanPreviewBossWarnings = CanPreviewBossWarnings
 A.HideBossWarning = HideBossWarning
 A.DismissBossAlertForTarget = DismissBossAlertForTarget
 A.CheckEarlyBossWarnings = CheckEarlyBossWarnings
+A.CaptureBossLossChannels = CaptureBossLossChannels
 A.QueueBossLosses = QueueBossLosses
 A.ProcessBossWarnings = ProcessBossWarnings
 A.UpdateBossAlert = UpdateBossAlert

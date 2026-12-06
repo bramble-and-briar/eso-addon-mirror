@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- The eye icon texture is now DXT5-compressed (smaller file, same look).
+
 ## 1.1.0
 - Watched items: every guild trader listing of an item with your rule gets an eye icon before its name, with or without a discount.
 - "Reset to defaults" button in the settings (general settings only, item rules are kept).

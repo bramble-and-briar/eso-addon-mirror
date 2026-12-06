@@ -7,7 +7,7 @@ local Lib = LibUser562
 local DELAY_SECONDS = 15
 
 local function Message()
-    local name = ME:Accent("All In One")
+    local name = ME:Brand("All In One")
     local every = Lib.Warning("EVERY")
     local broadcast = Lib.Warning("LibGroupBroadcast")
     return Lib.Warning("MyExtras is now called All In One.") .. " Same add-on, new name."

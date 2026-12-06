@@ -198,6 +198,7 @@ Shared.hadScan        = false
 Shared.publishedCount = 0
 Shared.rows           = {}
 Shared.savedFilters   = nil
+Shared.categoryFilters = {}
 Shared.completedScan  = false
 Shared.scanFailed     = false
 Shared.timerQueued    = false
@@ -247,7 +248,8 @@ local function CategoryId(definition)
 end
 
 function Shared.CategoryName(category)
-    return GetString("SI_GROUPFINDERCATEGORY", category)
+    local text = GetString("SI_GROUPFINDERCATEGORY", category)
+    return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 function Shared.ApiReady()
@@ -273,14 +275,8 @@ function Shared.IsOn()
 end
 
 function Shared.AccentColor()
-    local sv = ME.savedVariables
-    if sv and sv.settingsHighlight == "Custom" and type(sv.settingsHighlightColor) == "table" then
-        local c = sv.settingsHighlightColor
-        return { c.r or 1, c.g or 1, c.b or 1 }
-    end
-    local c = GetAllianceColor(GetUnitAlliance("player"))
-    if c then return { c.r, c.g, c.b } end
-    return { 1, 1, 1 }
+    local r, g, b = ME:AccentRGB()
+    return { r, g, b }
 end
 
 function Shared.CurrentSceneName()
@@ -350,6 +346,31 @@ function Shared.ApplyFilters(state)
     SetGroupFinderFilterAutoAcceptRequests(state.autoAccept == true)
     SetGroupFinderFilterEnforceRoles(state.enforceRoles == true)
     SetGroupFinderFilterChampionPoints(state.championPoints or 0)
+end
+
+function Shared.CaptureCategory(category)
+    SetGroupFinderFilterCategory(category, false)
+    UpdateGroupFinderFilterOptions()
+    return Shared.CaptureFilters()
+end
+
+function Shared.ApplyPersonal(state)
+    if not state then return end
+    SetGroupFinderFilterGroupSizeFlags(state.groupSizes or 0)
+    SetGroupFinderFilterPlaystyleFlags(state.playstyles or 0)
+    SetGroupFinderFilterRequiresChampion(state.champion == true)
+    SetGroupFinderFilterRequiresVOIP(state.voip == true)
+    SetGroupFinderFilterRequiresInviteCode(state.inviteCode == true)
+    SetGroupFinderFilterAutoAcceptRequests(state.autoAccept == true)
+    SetGroupFinderFilterEnforceRoles(state.enforceRoles == true)
+    SetGroupFinderFilterChampionPoints(state.championPoints or 0)
+end
+
+function Shared.RestoreFilters(categories, final)
+    if categories then
+        for _, state in pairs(categories) do Shared.ApplyFilters(state) end
+    end
+    Shared.ApplyFilters(final)
 end
 
 function Shared.BroadSearch(category)
@@ -593,6 +614,7 @@ function Shared.LoadActivityNames()
     if namesLoaded or Shared.scanActive or Shared.GroupFinderShowing() then return end
     local ok, saved = pcall(Shared.CaptureFilters)
     if not ok then return end
+    local categories = {}
     local found = 0
     for i = 1, #ALARM_LISTS do
         local list = ALARM_LISTS[i]
@@ -602,6 +624,7 @@ function Shared.LoadActivityNames()
             list.choices[1] = { name = list.all, value = ALARM_ALL }
             local unnamed = UnnamedText(category)
             local loaded = pcall(function()
+                if not categories[category] then categories[category] = Shared.CaptureCategory(category) end
                 Shared.BroadSearch(category)
                 for option = 1, GetGroupFinderFilterNumSecondaryOptions() do
                     local name = CleanText(GetGroupFinderFilterSecondaryOptionByIndex(option))
@@ -613,7 +636,7 @@ function Shared.LoadActivityNames()
             if loaded then found = found + #list.choices - 1 end
         end
     end
-    pcall(Shared.ApplyFilters, saved)
+    pcall(Shared.RestoreFilters, categories, saved)
     namesLoaded = found > 0
 end
 
@@ -641,11 +664,13 @@ function Shared.CaptureResults(task)
         local hasRoles = capacity > 0
         local enforces = hasRoles and DoesGroupFinderSearchListingEnforceRoles(index) == true
         local hasSpace, roleText = RoleData(index, capacity, hasRoles, enforces, Shared.scanConfig.role)
+        local requiredCp = 0
+        if DoesGroupFinderSearchListingRequireChampion(index) then
+            requiredCp = tonumber(GetGroupFinderSearchListingChampionPointsByIndex(index)) or 0
+        end
+        if hasSpace and requiredCp > (Shared.scanConfig.championPoints or 0) then hasSpace = false end
         if hasSpace then
-            local minimumCp = 0
-            if category == GROUP_FINDER_CATEGORY_TRIAL and DoesGroupFinderSearchListingRequireChampion(index) then
-                minimumCp = tonumber(GetGroupFinderSearchListingChampionPointsByIndex(index)) or 0
-            end
+            local minimumCp = category == GROUP_FINDER_CATEGORY_TRIAL and requiredCp or 0
             Shared.scanRows[#Shared.scanRows + 1] = {
                 key                   = string.format("%s\31%s\31%s\31%s\31%s\31%s", category, primary, secondary, leader, title, description),
                 sourceKey             = task.sourceKey,

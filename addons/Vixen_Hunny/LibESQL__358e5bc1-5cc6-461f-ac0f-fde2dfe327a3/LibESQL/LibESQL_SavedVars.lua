@@ -22,11 +22,16 @@ local E = LibESQL
 local Tick = E.Tick
 local format, lower = string.format, string.lower
 
-E.SV_MAX_NODES = E.isConsole and 30000 or 250000   -- tables visited per saved variable while looking for lists
+E.SV_MAX_NODES = E.isConsole and 30000 or 60000    -- tables visited per saved variable while looking for lists
 E.SV_MAX_VALUES = E.isConsole and 20000 or 200000  -- rows sv_values builds per query
 E.SV_MAX_COLUMNS = 60                               -- fields per generated table
 E.SV_EXCLUDE = { LibESQL_SV = true, ESQL_SV = true } -- LibESQL's own data is already queryable
 E.SV_INCLUDE_GAME = false   -- true also scans the game's own ZO_* saved variables (UI settings)
+-- The scan walks every add-on's SavedVariables, which is a large memory spike
+-- with big ones installed (HarvestMap, CombatMetrics fight data, IIfA...).
+-- It now runs the first time a query needs it (saved_variables, sv_tables,
+-- sv_values or any sv_* table). Set true to scan once at login as before.
+E.SV_AUTO_SCAN = false
 
 local WILD = {}            -- "any key" in a path pattern
 local discovered = {}      -- { info, ... } from the last scan
@@ -584,10 +589,10 @@ function E.GetSavedVariables()
     return out
 end
 
--- First scan once the world is loaded (every add-on's SavedVariables are in by then).
+-- Optional scan once the world is loaded (off by default, see E.SV_AUTO_SCAN).
 if EVENT_MANAGER and EVENT_PLAYER_ACTIVATED then
     EVENT_MANAGER:RegisterForEvent("LibESQL_SavedVars", EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent("LibESQL_SavedVars", EVENT_PLAYER_ACTIVATED)
-        if not E.svScanned then E.RescanSavedVariables() end
+        if E.SV_AUTO_SCAN and not E.svScanned then E.RescanSavedVariables() end
     end)
 end

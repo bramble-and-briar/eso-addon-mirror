@@ -111,7 +111,19 @@ local function FocusMetrics(pixelUnit)
     return padding, math.max(subtlePad, thickness + pixelUnit), thickness, pixelUnit
 end
 
-local function ApplyMedia()
+-- All profile preferences used by ApplyMedia or its font/bar geometry helpers.
+-- Pool growth, missing legacy row height and a new native scale are separate.
+local mediaSettings = {"highContrast", "fontKey", "timerFontKey", "fontSize", "backgroundKey",
+    "barKey", "barHeight", "barDisplay", "texturedTrack", "opacity", "targetHighlightStyle", "scale"}
+
+function A.MediaSettingsChanged(previous, globalScale)
+    local saved = A.saved
+    if globalScale ~= A.mediaUIScale or saved.rowHeightExtra == nil then return true end
+    for _, key in ipairs(mediaSettings) do if previous[key] ~= saved[key] then return true end end
+    return false
+end
+
+local function ApplyMedia(globalScale)
     if not A.root then return end
     local highContrast = A.saved.highContrast
     local hintFont = FontFor(12, true)
@@ -134,7 +146,8 @@ local function ApplyMedia()
     local bgPath = not highContrast and (A.saved.backgroundKey ~= MEDIA_BG_NONE)
         and (RegisteredMediaPath("background", A.saved.backgroundKey)
             or RegisteredMediaPath("background", A.MEDIA_BG_OBSIDIAN)) or nil
-    local barHeight, pixelUnit = PixelAlignedBarHeight()
+    globalScale = globalScale or GetUIGlobalScale()
+    local barHeight, pixelUnit = PixelAlignedBarHeight(nil, globalScale)
     local focusThickness
     A.focusPadding, A.focusRowGap, focusThickness, A.focusClearance = FocusMetrics(pixelUnit)
     A.capHeight = math.max(2, pixelUnit)
@@ -200,6 +213,7 @@ local function ApplyMedia()
         end
         A.saved.rowHeight = nil -- migration only; no inactive percentage setting
     end
+    A.mediaUIScale = globalScale
 end
 
 -- Public entry points used across modules.

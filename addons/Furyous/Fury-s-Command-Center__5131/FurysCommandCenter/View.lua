@@ -391,7 +391,7 @@ local function LayoutInbox()
         local entry = CC.addons[item.addon]
         row.furyIcon:SetTexture(entry and entry.glyph or FALLBACK_GLYPH)
         row.furyStripe:SetHidden(i % 2 == 1)
-        row.furyText:SetText(item.text)
+        row.furyText:SetText(T.Scrub(item.text))   -- 1.0.30: hidden accounts read "Hidden"
         T.Paint(row.furyText, item.unread and (LEVEL_COLOR[item.level] or T.WARN) or T.SUB)
         row.furyWhen:SetText(CC.WhenText(item.at))
         T.Paint(row.furyWhen, T.MUTED)

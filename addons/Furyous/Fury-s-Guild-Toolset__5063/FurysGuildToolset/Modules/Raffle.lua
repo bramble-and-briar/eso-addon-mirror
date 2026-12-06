@@ -1501,7 +1501,7 @@ end
 function Raffle:ShowSetBig(text)
     local p, L = self:ShowParts(), self.showL
     self.showBigText = text
-    p.Big:SetText(text)
+    p.Big:SetText(GT.Theme.Scrub(text))   -- 1.34.78: Stealth mode (LibFury)
     local size = L.big
     p.Big:SetFont(ShowFont(size))
     while p.Big:GetTextWidth() > L.width and size > 16 do
@@ -2639,18 +2639,21 @@ function Raffle:GiftRaffles()
     return list
 end
 
-function Raffle:GiftMenu(control, who)
+-- 1.34.76: the ticket amounts as LibCustomMenu submenu entries (Members tab, "Give raffle tickets").
+function Raffle:GiftEntries(who)
     local list = self:GiftRaffles()
     local why = "gift from " .. GetDisplayName()
-    ClearMenu()
+    local entries = {}
     for _, r in ipairs(list) do
         local prefix = #list > 1 and (self:Name(r) .. ": ") or ""
         for _, n in ipairs({ 1, 2, 5, 10 }) do
-            AddMenuItem(string.format("%sGive %d %s", prefix, n, n == 1 and "ticket" or "tickets"), function() self:AddTickets(r, who, n, why) end)
+            entries[#entries + 1] = { label = string.format("%sGive %d %s", prefix, n, n == 1 and "ticket" or "tickets"),
+                callback = function() self:AddTickets(r, who, n, why) end }
         end
-        AddMenuItem(prefix .. "Give another amount...", function() self:AskTickets(r, who, true, why) end)
+        entries[#entries + 1] = { label = prefix .. "Give another amount...", callback = function() self:AskTickets(r, who, true, why) end }
     end
-    ShowMenu(control)
+    if #entries == 0 then entries[1] = { label = "No raffle is selling tickets", disabled = true } end
+    return entries
 end
 
 -- The "New / other raffles" button: switch raffles, the Unassigned list, new raffles.
@@ -2660,24 +2663,24 @@ function Raffle:RafflesMenu(control)
     if self:Multi() then
         for _, o in ipairs(self.sv.raffles) do
             local mark = (o == r and self.view == "raffle") and "> " or ""
-            AddMenuItem(string.format("%sShow %s (%s)", mark, self:Name(o), self:StatusShort(o)), function() self:Show(o) end)
+            AddCustomMenuItem(string.format("%sShow %s (%s)", mark, self:Name(o), self:StatusShort(o)), function() self:Show(o) end)
         end
     end
     local open = self:OpenUnclear()
     if self:Multi() or #self:Routing().unclear > 0 then
-        AddMenuItem(string.format("%sUnassigned payments (%d to decide)", self.view == "unassigned" and "> " or "", open), function()
+        AddCustomMenuItem(string.format("%sUnassigned payments (%d to decide)", self.view == "unassigned" and "> " or "", open), function()
             self.view = "unassigned"
             GT.Report:RefreshIfShown()
         end)
     end
     if self:Status(r) ~= "setup" then
-        AddMenuItem(string.format("New raffle: put %s away and set up the next one", self:Name(r)), function() self:NewRaffle(r) end)
+        AddCustomMenuItem(string.format("New raffle: put %s away and set up the next one", self:Name(r)), function() self:NewRaffle(r) end)
     end
-    AddMenuItem("Add another raffle to sell at the same time", function() self:AddRaffle() end)
+    AddCustomMenuItem("Add another raffle to sell at the same time", function() self:AddRaffle() end)
     if self:Multi() and self:Status(r) == "setup" then
-        AddMenuItem(string.format("Delete %s (not started)", self:Name(r)), function() self:DeleteRaffle(r) end)
+        AddCustomMenuItem(string.format("Delete %s (not started)", self:Name(r)), function() self:DeleteRaffle(r) end)
     end
-    AddMenuItem("Raffle settings", function() self:OpenSettings() end)
+    AddCustomMenuItem("Raffle settings", function() self:OpenSettings() end)
     ShowMenu(control)
 end
 

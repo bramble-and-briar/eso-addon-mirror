@@ -161,6 +161,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.4.0 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 1.0.1 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -309,6 +310,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibUndauntedPledges](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/LibUndauntedPledges__3946) | code65536 | PC / Mac | 1.2.2 |
 | [LibUnits2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/LibUnits2__4250) | sshogrin | PC / Mac | 1.0.3 |
 | [LibUnitTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/LibUnitTracker__2815) | zelenin | PC / Mac | 0.1.5 |
+| [LibUser562](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/LibUser562__18ff75b0-417f-4d65-99dc-c7f5a842ee73) | user562x | Console | — |
 | [LibUser562](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/LibUser562__a76fc220-27fb-4174-8821-27351c50fea5) | user562x | Console | — |
 | [LibVampire](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baertram/LibVampire__2640) | Baertram | PC / Mac | 1.2 |
 | [LibVectorMath](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/LibVectorMath__4114) | DakJaniels | PC / Mac | 1.0.0 |

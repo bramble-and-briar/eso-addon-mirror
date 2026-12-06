@@ -1,7 +1,8 @@
 <GuiXml>
     <Controls>
-        <!-- The ledger screen: the stock gamepad list screen (header + parametric list in quadrant 1).
-             Wired up in GuildSalesLedgerBrowseActions.lua on first open. -->
+        <!-- The narrow list: the stock gamepad list screen (header + parametric list in quadrant 1).
+             Wired up in GuildSalesLedgerBrowseActions.lua on first open. The wide table's controls are
+             in a file of their own (GuildSalesLedgerTable.xml), so a fault in one leaves the other. -->
         <TopLevelControl name="GuildSalesLedger_GamepadTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" hidden="true" />
     </Controls>
 </GuiXml>

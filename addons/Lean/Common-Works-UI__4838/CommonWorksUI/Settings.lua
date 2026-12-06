@@ -74,6 +74,35 @@ local function VolumeOption(name, key, off, play, tooltip, max)
     }
 end
 
+-- How many times "<prefix>Sound" plays per alert, and the gap between plays.
+local function RepeatsOption(name, prefix, off, play, tooltip)
+    local key = prefix .. "Repeats"
+    return {
+        type     = "slider",
+        name     = name,
+        tooltip  = tooltip,
+        min      = 1, max = 10, step = 1,
+        getFunc  = function() return CW.SavedVars[key] end,
+        setFunc  = function(v) CW.SavedVars[key] = v; play() end,
+        disabled = off,
+        default  = CW.defaults[key],
+    }
+end
+
+local function RepeatGapOption(name, prefix, off, play)
+    local key = prefix .. "RepeatGap"
+    return {
+        type     = "slider",
+        name     = name,
+        tooltip  = "Milliseconds between repeats.",
+        min      = 100, max = 500, step = 50,
+        getFunc  = function() return CW.SavedVars[key] end,
+        setFunc  = function(v) CW.SavedVars[key] = v; play() end,
+        disabled = function() return off() or CW.SavedVars[prefix .. "Repeats"] <= 1 end,
+        default  = CW.defaults[key],
+    }
+end
+
 -- Font face and size controls; default range 14-72, with repaint on change.
 local function FontFaceOption(name, prefix, off, apply)
     return {
@@ -112,6 +141,11 @@ local function LoreBookPinsOff() return CW.SavedVars.loreBookPins ~= true end
 local function LtBuildOff() return CW.SavedVars.ltBuildDisplay ~= true end
 local function LtBuildSetsOff() return LtBuildOff() or CW.SavedVars.ltBuildSets == false end
 local function NegateAlertOff() return CW.SavedVars.negateAlertEnabled ~= true end
+local function BreakFreeOff() return CW.SavedVars.breakFreeEnabled ~= true end
+local function BreakFreeByTypeOff() return BreakFreeOff() or CW.SavedVars.breakFreeColorByType ~= true end
+local function BgEndAlertOff() return CW.SavedVars.bgEndAlertEnabled ~= true end
+local function XpBoostAlertOff() return CW.SavedVars.xpBoostAlertEnabled ~= true end
+local function KillSoundOff() return CW.SavedVars.killSoundEnabled ~= true end
 local function OffBalanceOff() return CW.SavedVars.showOffBalanceTracker ~= true end
 local function PoisonAlertOff() return CW.SavedVars.ltPoisonAlert ~= true end
 -- The icon defaults on, so an absent key is not "off".
@@ -129,7 +163,8 @@ local function IncomingAlertOption(key)
     return {
         type     = "checkbox",
         name     = entry.name,
-        tooltip  = "Warn when " .. entry.name .. " or one of its morphs damages you.",
+        tooltip  = "Warn when " .. entry.name .. " "
+            .. (entry.cast and "is cast at you." or "hits you."),
         getFunc  = function() return CW.SavedVars[entry.sv] == true end,
         setFunc  = function(v)
             CW.SavedVars[entry.sv] = v
@@ -1045,6 +1080,41 @@ local function AlertTab()
             default  = CW.defaults.offBalanceBarHeight,
         },
         ColorOption("Off balance color", "offBalanceColor", OffBalanceOff, CW.UI.ApplyOffBalanceTrackerStyle),
+
+        { type = "header", name = "XP Boost Reminder" },
+        {
+            type    = "description",
+            text    = "Warn during boss fights in an unclaimed daily random dungeon until you use an XP boost.",
+        },
+        {
+            type    = "checkbox",
+            name    = "XP boost reminder",
+            tooltip = "Show a warning until you use an XP boost.",
+            getFunc = function() return CW.SavedVars.xpBoostAlertEnabled == true end,
+            setFunc = function(v)
+                CW.SavedVars.xpBoostAlertEnabled = v
+                CW.UpdateXpBoostAlertTracking()
+                CW.UI.ApplyXpBoostAlertStyle()
+                CW.UI.SetXpBoostAlertPlacementMode(v == true and CW.UI.SettingsPanelOpen() == true)
+            end,
+            default = CW.defaults.xpBoostAlertEnabled,
+        },
+        {
+            type        = "editbox",
+            name        = "XP boost reminder text",
+            tooltip     = "Warning text; leave blank to use USE XP BOOST.",
+            getFunc     = function() return CW.SavedVars.xpBoostAlertText end,
+            setFunc     = function(v)
+                CW.SavedVars.xpBoostAlertText = zo_strtrim(v or "")
+                CW.UI.ApplyXpBoostAlertText()
+            end,
+            isMultiline = false,
+            disabled    = XpBoostAlertOff,
+            default     = CW.defaults.xpBoostAlertText,
+        },
+        FontFaceOption("XP boost reminder font", "xpBoostAlert", XpBoostAlertOff, CW.UI.ApplyXpBoostAlertStyle),
+        FontSizeOption("XP boost reminder size", "xpBoostAlert", XpBoostAlertOff, CW.UI.ApplyXpBoostAlertStyle),
+        ColorOption("XP boost reminder color", "xpBoostAlertColor", XpBoostAlertOff, CW.UI.ApplyXpBoostAlertStyle),
     }
 end
 
@@ -1135,6 +1205,24 @@ local function QolTab()
             disabled = function() return not CW.AwesomeGuildStoreAvailable() end,
             default = CW.defaults.guildStoreShowTrait,
             requiresReload = true,
+        },
+        {
+            type    = "checkbox",
+            name    = CW.L.GUILD_STORE_GOLD_PRICES,
+            tooltip = CW.L.GUILD_STORE_GOLD_PRICES_TIP,
+            getFunc = function() return CW.SavedVars.guildStoreGoldPrices end,
+            setFunc = function(v) CW.SavedVars.guildStoreGoldPrices = v end,
+            default = CW.defaults.guildStoreGoldPrices,
+            requiresReload = true,
+        },
+        {
+            type    = "checkbox",
+            name    = CW.L.GUILD_STORE_GOLD_TEMPERS,
+            tooltip = CW.L.GUILD_STORE_GOLD_TEMPERS_TIP,
+            getFunc = function() return CW.SavedVars.guildStoreGoldTemperCost end,
+            setFunc = function(v) CW.SavedVars.guildStoreGoldTemperCost = v end,
+            disabled = function() return not CW.SavedVars.guildStoreGoldPrices end,
+            default = CW.defaults.guildStoreGoldTemperCost,
         },
         {
             type    = "checkbox",
@@ -1367,13 +1455,13 @@ local function QolTab()
     }
 end
 
--- Tab: PvP -- warnings that only matter with other players on the other end.
+-- Tab: PvP -- warnings that only matter with other players on the other end, and the death recap.
 
-local function PvpTab()
+local function PvpAlertsSection()
     return {
         {
             type = "description",
-            text = "Drag the alerts to move them while this tab is open.",
+            text = "Drag the alerts to move them while this page is open.",
         },
         { type = "header", name = "Incoming Damage Alert" },
         {
@@ -1403,6 +1491,7 @@ local function PvpTab()
         IncomingAlertOption("Fatecarver"),
         IncomingAlertOption("ArcanistUlt"),
         IncomingAlertOption("DestroUlt"),
+        IncomingAlertOption("Meteor"),
         {
             type     = "checkbox",
             name     = "Overlapping warnings to chat",
@@ -1421,6 +1510,194 @@ local function PvpTab()
         SoundOption("Incoming alert sound", "incomingAlertSound", IncomingAlertOff, function() CW.PlayIncomingAlertSound() end,
             "Selecting a sound plays a preview."),
         VolumeOption("Incoming alert volume", "incomingAlertVolume", IncomingAlertOff, function() CW.PlayIncomingAlertSound() end),
+        RepeatsOption("Incoming alert sound repeats", "incomingAlert", IncomingAlertOff, function() CW.PlayIncomingAlertSound() end,
+            "Plays per alert; stops when it clears."),
+        RepeatGapOption("Incoming alert repeat interval", "incomingAlert", IncomingAlertOff, function() CW.PlayIncomingAlertSound() end),
+        { type = "header", name = "Negate Warning" },
+        {
+            type    = "description",
+            text    = "Warn when Negate Magic affects you in Cyrodiil, Imperial City or Battlegrounds.",
+        },
+        {
+            type    = "checkbox",
+            name    = "Negate warning",
+            tooltip = "Show a warning and play a sound when Negate Magic affects you.",
+            getFunc = function() return CW.SavedVars.negateAlertEnabled == true end,
+            setFunc = function(v)
+                CW.SavedVars.negateAlertEnabled = v
+                CW.UpdateNegateAlertTracking()
+                CW.UI.ApplyNegateAlertStyle()
+                CW.UI.SetNegateAlertPlacementMode(v == true and CW.UI.SettingsPanelOpen() == true)
+            end,
+            default = CW.defaults.negateAlertEnabled,
+        },
+        {
+            type        = "editbox",
+            name        = "Negate warning text",
+            tooltip     = "Warning text; leave blank to use NEGATE.",
+            getFunc     = function() return CW.SavedVars.negateAlertText end,
+            setFunc     = function(v)
+                CW.SavedVars.negateAlertText = zo_strtrim(v or "")
+                CW.UI.ApplyNegateAlertText()
+            end,
+            isMultiline = false,
+            disabled    = NegateAlertOff,
+            default     = CW.defaults.negateAlertText,
+        },
+        FontFaceOption("Negate warning font", "negateAlert", NegateAlertOff, CW.UI.ApplyNegateAlertStyle),
+        FontSizeOption("Negate warning size", "negateAlert", NegateAlertOff, CW.UI.ApplyNegateAlertStyle),
+        ColorOption("Negate warning color", "negateAlertColor", NegateAlertOff, CW.UI.ApplyNegateAlertStyle),
+        {
+            type     = "slider",
+            name     = "Negate warning timeout",
+            tooltip  = "Maximum time the warning stays visible if the game doesn't report that Negate has ended.",
+            min      = 2000, max = 20000, step = 500,
+            getFunc  = function() return CW.SavedVars.negateAlertDuration end,
+            setFunc  = function(v) CW.SavedVars.negateAlertDuration = v end,
+            disabled = NegateAlertOff,
+            default  = CW.defaults.negateAlertDuration,
+        },
+        SoundOption("Negate warning sound", "negateAlertSound", NegateAlertOff, function() CW.PlayNegateAlertSound() end,
+            "Selecting a sound plays a preview."),
+        VolumeOption("Negate warning volume", "negateAlertVolume", NegateAlertOff, function() CW.PlayNegateAlertSound() end),
+        RepeatsOption("Negate warning sound repeats", "negateAlert", NegateAlertOff, function() CW.PlayNegateAlertSound() end,
+            "Plays per warning; stops when the field drops."),
+        RepeatGapOption("Negate warning repeat interval", "negateAlert", NegateAlertOff, function() CW.PlayNegateAlertSound() end),
+
+        { type = "header", name = "Battleground Ending" },
+        {
+            type    = "description",
+            text    = "Blink a warning for the rest of a Battleground round once it has 30 seconds left or a team is nearing victory.",
+        },
+        {
+            type    = "checkbox",
+            name    = "Battleground ending warning",
+            tooltip = "Show a blinking warning while the round is about to end.",
+            getFunc = function() return CW.SavedVars.bgEndAlertEnabled == true end,
+            setFunc = function(v)
+                CW.SavedVars.bgEndAlertEnabled = v
+                CW.UpdateBgEndAlertTracking()
+                CW.UI.ApplyBgEndAlertStyle()
+                CW.UI.SetBgEndAlertPlacementMode(v == true and CW.UI.SettingsPanelOpen() == true)
+            end,
+            default = CW.defaults.bgEndAlertEnabled,
+        },
+        {
+            type        = "editbox",
+            name        = "Battleground ending text",
+            tooltip     = "Warning text; leave blank to use MATCH ENDING.",
+            getFunc     = function() return CW.SavedVars.bgEndAlertText end,
+            setFunc     = function(v)
+                CW.SavedVars.bgEndAlertText = zo_strtrim(v or "")
+                CW.UI.ApplyBgEndAlertText()
+            end,
+            isMultiline = false,
+            disabled    = BgEndAlertOff,
+            default     = CW.defaults.bgEndAlertText,
+        },
+        FontFaceOption("Battleground ending font", "bgEndAlert", BgEndAlertOff, CW.UI.ApplyBgEndAlertStyle),
+        FontSizeOption("Battleground ending size", "bgEndAlert", BgEndAlertOff, CW.UI.ApplyBgEndAlertStyle),
+        ColorOption("Battleground ending color", "bgEndAlertColor", BgEndAlertOff, CW.UI.ApplyBgEndAlertStyle),
+
+        { type = "header", name = "Killing Blow Sound" },
+        {
+            type    = "checkbox",
+            name    = "Killing blow sound",
+            tooltip = "Play a sound when you land the killing blow on an enemy player in Cyrodiil, Imperial City or Battlegrounds.",
+            getFunc = function() return CW.SavedVars.killSoundEnabled == true end,
+            setFunc = function(v)
+                CW.SavedVars.killSoundEnabled = v
+                CW.UpdateKillSoundTracking()
+            end,
+            default = CW.defaults.killSoundEnabled,
+        },
+        SoundOption("Killing blow sound", "killSoundKey", KillSoundOff, function() CW.PlayKillSound() end,
+            "Selecting a sound plays a preview."),
+        VolumeOption("Killing blow volume", "killSoundVolume", KillSoundOff, function() CW.PlayKillSound() end),
+    }
+end
+
+local function PvpCcSection()
+    return {
+        {
+            type = "description",
+            text = "Drag the alerts to move them while this page is open.",
+        },
+        { type = "header", name = "Break Free Alert" },
+        {
+            type    = "description",
+            text    = "Name the crowd control you can break free of until it ends. All zones.",
+        },
+        {
+            type    = "checkbox",
+            name    = "Break free alert",
+            tooltip = "Show a circle and play a sound when you can break free.",
+            getFunc = function() return CW.SavedVars.breakFreeEnabled == true end,
+            setFunc = function(v)
+                CW.SavedVars.breakFreeEnabled = v
+                CW.UpdateBreakFreeTracking()
+                CW.UI.SetBreakFreePlacementMode(v == true and CW.UI.SettingsPanelOpen() == true)
+            end,
+            default = CW.defaults.breakFreeEnabled,
+        },
+        {
+            type     = "slider",
+            name     = "Circle size",
+            tooltip  = "Diameter of the circle in pixels.",
+            min      = 40, max = 400, step = 10,
+            getFunc  = function() return CW.SavedVars.breakFreeSize end,
+            setFunc  = function(v)
+                CW.SavedVars.breakFreeSize = v
+                CW.UI.ApplyBreakFreeStyle()
+            end,
+            disabled = BreakFreeOff,
+            default  = CW.defaults.breakFreeSize,
+        },
+        ColorOption("Circle background", "breakFreeBgColor", BreakFreeOff, CW.UI.ApplyBreakFreeStyle,
+            "Fill color; opacity sets transparency."),
+        ColorOption("Circle border color", "breakFreeBorderColor", BreakFreeOff, CW.UI.ApplyBreakFreeStyle),
+        {
+            type     = "slider",
+            name     = "Circle border width",
+            tooltip  = "Border width in pixels; 0 removes it.",
+            min      = 0, max = 10, step = 1,
+            getFunc  = function() return CW.SavedVars.breakFreeBorderWidth end,
+            setFunc  = function(v)
+                CW.SavedVars.breakFreeBorderWidth = v
+                CW.UI.ApplyBreakFreeStyle()
+            end,
+            disabled = BreakFreeOff,
+            default  = CW.defaults.breakFreeBorderWidth,
+        },
+        FontFaceOption("Break free font", "breakFree", BreakFreeOff, CW.UI.ApplyBreakFreeStyle),
+        FontSizeOption("Break free text size", "breakFree", BreakFreeOff, CW.UI.ApplyBreakFreeStyle),
+        ColorOption("Break free text color", "breakFreeColor",
+            function() return BreakFreeOff() or CW.SavedVars.breakFreeColorByType == true end,
+            CW.UI.ApplyBreakFreeStyle),
+        {
+            type     = "checkbox",
+            name     = "Color text by type",
+            tooltip  = "A color per crowd control type.",
+            getFunc  = function() return CW.SavedVars.breakFreeColorByType == true end,
+            setFunc  = function(v)
+                CW.SavedVars.breakFreeColorByType = v
+                CW.UI.ApplyBreakFreeStyle()
+            end,
+            disabled = BreakFreeOff,
+            default  = CW.defaults.breakFreeColorByType,
+        },
+        ColorOption("Stun color", "breakFreeColorStun", BreakFreeByTypeOff, CW.UI.ApplyBreakFreeStyle),
+        ColorOption("Fear color", "breakFreeColorFear", BreakFreeByTypeOff, CW.UI.ApplyBreakFreeStyle),
+        ColorOption("Charm color", "breakFreeColorCharm", BreakFreeByTypeOff, CW.UI.ApplyBreakFreeStyle),
+        ColorOption("Disorient color", "breakFreeColorDisorient", BreakFreeByTypeOff, CW.UI.ApplyBreakFreeStyle),
+        ColorOption("Levitate color", "breakFreeColorLevitate", BreakFreeByTypeOff, CW.UI.ApplyBreakFreeStyle),
+        SoundOption("Break free sound", "breakFreeSound", BreakFreeOff, function() CW.PlayBreakFreeSound() end,
+            "Selecting a sound plays a preview."),
+        VolumeOption("Break free volume", "breakFreeVolume", BreakFreeOff, function() CW.PlayBreakFreeSound() end),
+        RepeatsOption("Break free sound repeats", "breakFree", BreakFreeOff, function() CW.PlayBreakFreeSound() end,
+            "Plays per alert; stops when you break free."),
+        RepeatGapOption("Break free repeat interval", "breakFree", BreakFreeOff, function() CW.PlayBreakFreeSound() end),
+
         { type = "header", name = "CC Immunity Bar" },
         {
             type    = "description",
@@ -1497,54 +1774,6 @@ local function PvpTab()
             disabled = CcImmunityOff,
             default  = CW.defaults.ccImmunityBarHeight,
         },
-
-        { type = "header", name = "Negate Warning" },
-        {
-            type    = "description",
-            text    = "Warn when Negate Magic affects you in Cyrodiil, Imperial City or Battlegrounds.",
-        },
-        {
-            type    = "checkbox",
-            name    = "Negate warning",
-            tooltip = "Show a warning and play a sound when Negate Magic affects you.",
-            getFunc = function() return CW.SavedVars.negateAlertEnabled == true end,
-            setFunc = function(v)
-                CW.SavedVars.negateAlertEnabled = v
-                CW.UpdateNegateAlertTracking()
-                CW.UI.ApplyNegateAlertStyle()
-                CW.UI.SetNegateAlertPlacementMode(v == true and CW.UI.SettingsPanelOpen() == true)
-            end,
-            default = CW.defaults.negateAlertEnabled,
-        },
-        {
-            type        = "editbox",
-            name        = "Negate warning text",
-            tooltip     = "Warning text; leave blank to use NEGATE.",
-            getFunc     = function() return CW.SavedVars.negateAlertText end,
-            setFunc     = function(v)
-                CW.SavedVars.negateAlertText = zo_strtrim(v or "")
-                CW.UI.ApplyNegateAlertText()
-            end,
-            isMultiline = false,
-            disabled    = NegateAlertOff,
-            default     = CW.defaults.negateAlertText,
-        },
-        FontFaceOption("Negate warning font", "negateAlert", NegateAlertOff, CW.UI.ApplyNegateAlertStyle),
-        FontSizeOption("Negate warning size", "negateAlert", NegateAlertOff, CW.UI.ApplyNegateAlertStyle),
-        ColorOption("Negate warning color", "negateAlertColor", NegateAlertOff, CW.UI.ApplyNegateAlertStyle),
-        {
-            type     = "slider",
-            name     = "Negate warning timeout",
-            tooltip  = "Maximum time the warning stays visible if the game doesn't report that Negate has ended.",
-            min      = 2000, max = 20000, step = 500,
-            getFunc  = function() return CW.SavedVars.negateAlertDuration end,
-            setFunc  = function(v) CW.SavedVars.negateAlertDuration = v end,
-            disabled = NegateAlertOff,
-            default  = CW.defaults.negateAlertDuration,
-        },
-        SoundOption("Negate warning sound", "negateAlertSound", NegateAlertOff, function() CW.PlayNegateAlertSound() end,
-            "Selecting a sound plays a preview."),
-        VolumeOption("Negate warning volume", "negateAlertVolume", NegateAlertOff, function() CW.PlayNegateAlertSound() end),
     }
 end
 
@@ -1855,7 +2084,11 @@ function CW.CreateSettings()
     CW.settingsTabs = {
         { key = "questTracker", label = "Quest Tracker", options = QuestTrackerTab() },
         { key = "alerts",       label = "Alerts",        options = AlertTab()        },
-        { key = "pvp",          label = "PvP",           options = PvpTab()          },
+        { key = "pvp",          label = "PvP",           sections = {
+            { key = "pvpAlerts",  label = "Alerts",         options = PvpAlertsSection()  },
+            { key = "pvpCc",      label = "Crowd Control",  options = PvpCcSection()      },
+            { key = "deathRecap", label = CW.L.DR_TITLE,    options = CW.DeathRecapOptions() },
+        } },
         { key = "gcdAlerts",    label = "Ability Alerts", options = GcdAlertTab()    },
         { key = "chatAlerts",   label = "Chat",          options = ChatAlertTab()    },
         { key = "qol",          label = "QOL",           options = QolTab()          },

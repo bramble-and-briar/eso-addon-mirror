@@ -15,7 +15,7 @@ QOL.ALERT_SOUNDS = {
 }
 
 -- Plays the sound (a key from ALERT_SOUNDS) and shows the text for `ms` milliseconds.
--- 1.0.19: drawn by the shared file (Theme.lua, T.Alert), so it looks the same in every Fury
+-- 1.0.19: drawn by the shared file (LibFury, T.Alert), so it looks the same in every Fury
 -- addon. level colors the short line under the text: "info" (violet, the default), "good",
 -- "warn" or "bad".
 function QOL.Alert(text, soundKey, ms, level)

@@ -27,7 +27,7 @@ end
 
 -- 1.34.32: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
 -- closed at first), the same look as every Fury addon. 1.34.48: the work is done by the shared
--- file (UI/Theme.lua, T.Boxes), which also sorts the boxes A to Z and adds "on" or "off" to the
+-- file (LibFury, T.Boxes), which also sorts the boxes A to Z and adds "on" or "off" to the
 -- name of a box whose feature has one main switch.
 function Settings:Boxes(options, keepOrder)
     return GT.Theme.Boxes(options, keepOrder)

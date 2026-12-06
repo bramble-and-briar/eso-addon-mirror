@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Lean/Re-Improved-Death-Recap__5164",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Lean",
+  "canonical_id": "esoui:5164",
+  "category_id": "25",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5164",
+  "deleted": false,
+  "directories": [
+    "ReImprovedDeathRecap"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5164/",
+  "fingerprint": "82be698798495d78654ae5d5acca4fe6b944853dd57a9babbaf1b7bab6ba135e",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19131.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19132.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19133.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5164",
+  "source_url": "https://www.esoui.com/downloads/info5164-Re-ImprovedDeathRecap.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Re-Improved Death Recap",
+  "updated_at": 1796538179000,
+  "version": "1.1"
+}

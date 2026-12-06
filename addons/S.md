@@ -72,6 +72,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Set Hunter - Gear Finder & XP Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Set-Hunter---Gear-Finder-XP-Guide__4882) | brianmit | PC / Mac | 1.1.0 |
 | [Set Junker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HerrPulaRau/Set-Junker__2572) | HerrPulaRau | PC / Mac | 1.3.1 |
 | [Set Master](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BoltActionBalrog/Set-Master__3192) | BoltActionBalrog | PC / Mac | 1.3.1 |
+| [Set Name in Inventory (Two Line)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/nerondarkiuss/Set-Name-in-Inventory-Two-Line__5167) | nerondarkiuss | PC / Mac | 1 |
 | [Set Perk Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Set-Perk-Tracker__9e3a7462-c06e-4ee2-a7da-ac5279f979c8) | SugaComa | Console | — |
 | [Set Tracker updated 2025 01](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinntarou/Set-Tracker-updated-2025-01__4019) | Shinntarou | PC / Mac | 3.2.0 |
 | [SetCollectionColoredLibrary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/SetCollectionColoredLibrary__3237) | tim99 | PC / Mac | 1 |
@@ -109,6 +110,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__8e6dc008-7b2f-4d55-8a1b-3ee825b1de0f) | sshogrin | Console | — |
 | [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__3527) | sshogrin | PC / Mac | 1.1.7 |
 | [Shopkeeper (Improved, Fixed and Updated)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dopiate/Shopkeeper-Improved-Fixed-and-Updated__864) | dopiate | PC / Mac | 1.0 (dOpiate Fix).7b |
+| [Shopping List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Shopping-List__f1ff5991-4d9f-4a14-9f81-0a1f8c323837) | clubwratt | Console | — |
 | [Shopping List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gravvy/Shopping-List__4775) | Gravvy | PC / Mac | 0.19.4 |
 | [Show All Skill Lines](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Show-All-Skill-Lines__5150) | DakJaniels | PC / Mac | 1.0.0 |
 | [Show CP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Show-CP__e6bacf32-d124-4c92-bc87-b477e7611861) | BMGxSancho | Console | — |

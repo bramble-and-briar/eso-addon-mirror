@@ -324,6 +324,10 @@ function NecroCat.TeleportToVivec()
     FastTravelToNode(284)
 end
 
+function NecroCat.TeleportToVault()
+    FastTravelToNode(640)
+end
+
 ---------------------------------------------------------
 -- AUTO-RECHARGE & AUTO-REPAIR: ПОИСК РАСХОДНИКОВ
 ---------------------------------------------------------
@@ -5224,6 +5228,23 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         SetTooltipText(InformationTooltip, GetString(SI_NC_TT_VIVEC))
     end)
     NC.VivecIcon:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+
+    -- Кнопка телепорта в Хранилище Ненайти
+    local _, _, _, _, vaultTexture = GetFastTravelNodeInfo(640)
+    NC.VaultIcon = WINDOW_MANAGER:CreateControl("NecroCatVaultTeleport", ZO_ChatWindow, CT_BUTTON)
+    NC.VaultIcon:SetDimensions(25, 25)
+    NC.VaultIcon:SetNormalTexture(vaultTexture)
+    NC.VaultIcon:SetHidden(NC.savedVars.showVaultIcon == false)
+    local vaultX = (NC.savedVars and NC.savedVars.vaultXCoord) or ((NC.savedVars and NC.savedVars.vivecXCoord or 30) + 30)
+    NC.VaultIcon:SetAnchor(TOPRIGHT, ZO_ChatWindow, TOPRIGHT, -vaultX, 10)
+    NC.VaultIcon:SetHandler("OnClicked", function()
+        NC.TeleportToVault()
+    end)
+    NC.VaultIcon:SetHandler("OnMouseEnter", function(ctrl)
+        InitializeTooltip(InformationTooltip, ctrl, TOP, 0, 5)
+        SetTooltipText(InformationTooltip, "Хранилище Ненайти")
+    end)
+    NC.VaultIcon:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
     
     NC.isReady = false
     zo_callLater(function() NC.isReady = true end, 5000) 

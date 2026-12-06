@@ -1,0 +1,45 @@
+INSTALLATION - ESO DUNGEON & TRIAL GUIDE 1.0.2
+
+MINION
+Once the ESOUI listing is approved and appears in Minion, search for the guide
+under Find More and install it. Choose the correct ESO AddOns directory in
+Minion. Use Minion's update function for later published releases.
+
+MANUAL INSTALLATION (WINDOWS / MAC)
+1. Close ESO.
+2. Extract the ZIP. It contains one folder named ESODungeonGuide.
+3. Put that folder in your active ESO AddOns directory:
+   Windows: Documents\Elder Scrolls Online\live\AddOns\
+   macOS:   ~/Documents/Elder Scrolls Online/live/AddOns/
+   If Documents is redirected to OneDrive, use that Documents location.
+4. The resulting manifest path must be:
+   .../AddOns/ESODungeonGuide/ESODungeonGuide.txt
+5. Start ESO, enable "ESO Dungeon & Raid Guide" in Add-Ons, log in and /guide.
+
+Do not place a second ESODungeonGuide folder inside the first. Start ESO once
+if its user-data directory does not exist yet. The ZIP needs no EXE or script.
+
+UPGRADING FROM A FRIENDS INSTALL OR AN EARLIER RELEASE
+Close ESO. Back up the existing ESODungeonGuide folder if desired. Replace
+only that folder with the new one, or let Minion update it once the public
+listing is available. Never merge two different copies under different names.
+Leave live/SavedVariables alone: it contains your existing guide preferences.
+The public package uses the same folder name and saved-variable schema.
+Unlike the separate friends installer, manual ZIP installation does not
+automatically create a backup. Other add-ons do not need to be removed.
+
+UNINSTALLING
+Close ESO and remove only live/AddOns/ESODungeonGuide. Settings remain in
+SavedVariables for a later reinstall unless you choose to remove them.
+
+TROUBLESHOOTING
+- Missing from Add-Ons: check the manifest path and active Documents folder.
+- No additional library dependencies are required.
+- Version support: 1.0.2 targets API 101051. Future game updates may require
+  an updated guide; changing the API number alone does not establish support.
+- Another add-on uses /guide: /esoguide also opens this guide.
+- Missing pictures: some bosses have no verified portrait; placeholders are normal.
+- No boss card: enable Encounter cards in Settings. Unsupported encounters
+  and non-English names can prevent detection.
+- No alert: only documented mapped attacks/native tips are supported.
+- Support: https://discord.gg/kegw3MteKz

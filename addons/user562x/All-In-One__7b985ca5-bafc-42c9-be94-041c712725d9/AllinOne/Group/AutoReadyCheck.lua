@@ -140,7 +140,7 @@ function ARC:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Auto Ready Check",
-        tooltip = "Accepts queues and ready checks for you.",
+        tooltip = "Accepts these for you:\n" .. ME:Bullets({ "Queues", "Ready checks" }),
         options = {
             {
                 type    = "checklist",
@@ -187,7 +187,7 @@ function ARC:SubmenuOption()
                 name    = "Group Ready Checks",
                 preset  = "YES_NO",
                 default = DEFAULTS.arcGroup,
-                tooltip = "Says you're ready when someone in your group starts a ready check. "
+                tooltip = "Says you're ready when someone in your group starts a ready check.\n\n"
                        .. "Other group votes, like kicks or a new leader, are left for you.",
                 getFunc = function() return SV().arcGroup end,
                 setFunc = function(val)

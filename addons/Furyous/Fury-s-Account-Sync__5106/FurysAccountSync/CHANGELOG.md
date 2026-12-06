@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.14
+- **Stealth mode:** while LibFury's Stealth mode is on, hidden accounts are left out of the window's account list and the Command Center tile, and read "Hidden" elsewhere.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.13
+- **Shared helpers moved into a library:** the Fury Night look, tips, pop-ups and the other helpers every Fury addon shares used to be copied into each addon. They now come from one library, LibFury, so a fix there reaches every Fury addon at once. Nothing looks or works differently.
+- **New required library:** LibFury. In Minion, search for LibFury and install it (Minion 3 does not install libraries for you). Without it, the game won't load this addon.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.12
 - **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
 - **Nothing new to turn on.** No setting changed.

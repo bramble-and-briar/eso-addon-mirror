@@ -32,7 +32,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AchievementInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Asto/AchievementInfo__350) | Asto | PC / Mac | 4.17 |
 | [Action Bar Labels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CMDRMitchcraft/Action-Bar-Labels__4348) | CMDRMitchcraft | PC / Mac | 1.0 |
 | [Action Bar Skill Styles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Anthonysc/Action-Bar-Skill-Styles__3928) | Anthonysc | PC / Mac | 0.0.4 |
-| [Action Duration Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cloudor/Action-Duration-Reminder__1536) | cloudor | PC / Mac | 3.176 |
+| [Action Duration Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cloudor/Action-Duration-Reminder__1536) | cloudor | PC / Mac | 3.177 |
 | [Action Duration Reminder ES by Kroon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KKroon/Action-Duration-Reminder-ES-by-Kroon__3706) | KKroon | PC / Mac | 3.96 |
 | [Activity Finder Plus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FirewoodDoge/Activity-Finder-Plus__4676) | FirewoodDoge | PC / Mac | 1.0.2 |
 | [Acuity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wheels/Acuity__1950) | Wheels | PC / Mac | 2.4 |
@@ -40,6 +40,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ACUS](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/ACUS__35468315-d34f-4779-b62b-ccb35919ce0f) | user562x | Console | — |
 | [AdBlock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/peniku8/AdBlock__2862) | peniku8 | PC / Mac | 1.3.7 |
 | [AdBlock Plus - Block Chat Advertisements, Spam, & More!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/scorpius2k1/AdBlock-Plus---Block-Chat-Advertisements-Spam-More__3032) | scorpius2k1 | PC / Mac | 1.7 |
+| [Add Custom Backdrops](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cloudor/Add-Custom-Backdrops__5165) | cloudor | PC / Mac | 1.0.1 |
 | [Add-On Memory Watch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khazaril/Add-On-Memory-Watch__114d9b29-d8d7-4dde-a962-edcf1670fb91) | Khazaril | Console | — |
 | [Add-on, Add-off](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chin/Add-on-Add-off__76b60fca-3420-4db5-ab1d-f9eea3bc83ed) | -Chin | Console | — |
 | [Added Info - Friend List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Added-Info---Friend-List__2629) | MrPikPik | PC / Mac | 1.3.1 |
@@ -278,7 +279,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ArchdruidTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmbrinks/ArchdruidTracker__3473) | tmbrinks | PC / Mac | 1.1.1 |
 | [Archive Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FlatBadger/Archive-Helper__3772) | FlatBadger | PC / Mac | 1.4.2 |
 | [ArchiveAdvisor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NPViral/ArchiveAdvisor__4787) | NPViral | PC / Mac | 1.0.1 |
-| [Arclight Taunt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tareN/Arclight-Taunt__5008) | tareN | PC / Mac | 1.4.0 |
+| [Arclight Taunt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tareN/Arclight-Taunt__5008) | tareN | PC / Mac | 1.5.0 |
 | [ArcTech](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/ArcTech__fd28ddff-8837-4702-8beb-110fee70b432) | Scribe_Rob | Console | — |
 | [ArcTechv2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/ArcTechv2__798e2650-33dc-48bb-80c5-8c09cabc36b5) | Scribe_Rob | Console | — |
 | [Ardy's Buff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Buff-Tracker__5021) | giga'chad | PC / Mac | 1.2.0 |
@@ -358,7 +359,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Auto Complete](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Auto-Complete__2026) | Dolgubon | PC / Mac | 1.0.2 |
 | [Auto Daily Rewards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SDPhantom/Auto-Daily-Rewards__2041) | SDPhantom | PC / Mac | 1.2 |
 | [Auto Daily Rewards - Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SDPhantom/Auto-Daily-Rewards---Notifications__2051) | SDPhantom | PC / Mac | 1.0 |
-| [Auto Destroy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Auto-Destroy__4139) | atharti | PC / Mac | 2.5 |
+| [Auto Destroy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Auto-Destroy__4139) | atharti | PC / Mac | 2.6 |
 | [Auto Eat, Recharge, Repair](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jodynn/Auto-Eat-Recharge-Repair__2198) | Jodynn | PC / Mac | 1.1 |
 | [Auto Extract](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/msetten/Auto-Extract__0763042f-816e-4f4f-baae-c50159fc5bd5) | msetten | Console | — |
 | [Auto Guild Welcome](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phobus11/Auto-Guild-Welcome__2387) | Phobus11 | PC / Mac | 0.2.0 |
@@ -415,7 +416,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Automatic Overland Difficulty (AOD)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Automatic-Overland-Difficulty-AOD__4622) | Wrynch | PC / Mac | 1.5.3 |
 | [Automatically Accept Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/marlonbrando/Automatically-Accept-Quests__1994) | marlonbrando | PC / Mac | 1.28 |
 | [AutoNomNom](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/AutoNomNom__4897) | tim-p | PC / Mac | 2026-09-30 |
-| [AutoQuestShare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Merek/AutoQuestShare__5159) | Merek | PC / Mac | 1.0.0 |
+| [AutoQuestShare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Merek/AutoQuestShare__5159) | Merek | PC / Mac | 1.0.2 |
 | [AutoReadyCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L_cky/AutoReadyCheck__be99bdeb-a9e3-4b63-abe8-9aa886190e8e) | L_cky | Console | — |
 | [AutoReadyCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SirWoach/AutoReadyCheck__3688) | SirWoach | PC / Mac | 2.4.1 |
 | [AutoRefine](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ihause/AutoRefine__2175) | ihause | PC / Mac | 0.9.1 |

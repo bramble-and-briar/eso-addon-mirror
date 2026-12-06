@@ -126,7 +126,7 @@ local function SavePosition()
     Layout()
 end
 local function IsListDraggable()
-    return A.saved.lockPosition == false
+    return A.moving == true or A.saved.lockPosition == false
 end
 local function FinishPositionDrags()
     if A.dragActive then SavePosition() end
@@ -162,10 +162,7 @@ local function SetMoving(moving)
     if (A.moving == true) == moving then return end
     if moving then
         if A.SetReticleMoveMode then A.SetReticleMoveMode(false, true) end
-        -- Legacy placement owns its temporary unlock. The persistent lock
-        -- control never enters this preview/frozen-clock path.
-        A.moveWasLocked = A.saved.lockPosition ~= false
-        A.saved.lockPosition = false
+        -- The temporary drag permission is derived from A.moving.
         A.moveStartedDemo = not A.demo
         A.moveWasPaused = A.demoPausedAt ~= nil
         if not A.demo or not A.demoEntries or #A.demoEntries == 0 then A.SetDemoEnabled(true) end
@@ -184,10 +181,16 @@ local function SetMoving(moving)
         if A.moveStartedDemo then A.SetDemoEnabled(false)
         elseif not A.moveWasPaused then A.SetDemoPaused(false) end
         A.moveStartedDemo, A.moveWasPaused = nil, nil
-        if A.moveWasLocked ~= nil then A.saved.lockPosition = A.moveWasLocked end
-        A.moveWasLocked = nil
     end
     ApplyPositionLock()
+end
+
+local function FinishPlacement()
+    local moving = A.moving or A.reticleMoving
+    FinishPositionDrags()
+    if A.moving then SetMoving(false) end
+    if A.reticleMoving then A.SetReticleMoveMode(false, true) end
+    return moving
 end
 
 local function EndDisplayPreviews(deferTick)
@@ -197,15 +200,11 @@ local function EndDisplayPreviews(deferTick)
     end
     local preview = A.demo or A.moving or A.reticlePreview or A.reticleMoving or bossPreview
     if not preview then return false end
-    local locked = A.saved.lockPosition
-    FinishPositionDrags()
-    if A.moving then SetMoving(false) end
-    if A.SetReticleMoveMode then A.SetReticleMoveMode(false, true) end
+    FinishPlacement()
     A.SetDemoEnabled(false)
     A.reticlePreview, A.reticlePreviewAt, A.reticlePreviewCrosshair = nil, nil, nil
     A.reticleDirty = true
     if A.StopBossWarningPreview then A.StopBossWarningPreview(true) end
-    A.saved.lockPosition = locked
     ApplyPositionLock()
     -- Boss samples already refresh the panel at their deferred stop edge.
     -- List/crosshair-only previews need one refresh for their live controls.
@@ -880,26 +879,11 @@ local function ObserveTargets(now)
     end
 end
 
--- Scratch list only: QueueBossLosses retains target/generation records, never
--- this array. Clear references after consumption; returned Gather lists stay owned
--- by their caller and are deliberately not recycled.
-local expiredCandidates = {}
 local function UpdateTargets(now, renderList)
     -- Catch overdue timers before Gather reaps them. A frame hitch longer
     -- than the normal two-second linger must not silently lose a boss alert.
-    if A.inCombat and (A.saved.bossAlertText or A.saved.bossAlertSound) then
-        for _, target in pairs(A.targets) do
-            if target.endTime <= now then
-                if not target.expiredAt then target.expiredAt = now end
-                if not target.bossWarnQueued then
-                    expiredCandidates[#expiredCandidates + 1] = target
-                end
-            end
-        end
-    end
-    if #expiredCandidates > 0 then
-        A.QueueBossLosses(expiredCandidates, now)
-        for i = #expiredCandidates, 1, -1 do expiredCandidates[i] = nil end
+    if A.inCombat and (A.saved.bossAlertText or A.saved.bossAlertSound) and next(A.targets) then
+        A.QueueBossLosses(A.targets, now)
     end
     -- Pending warnings still refer to their original target/generation. Process
     -- them before Gather can remove a two-second-old loss after a frame hitch.
@@ -1074,11 +1058,12 @@ local function RenderList(now, active, lost, items, saved)
     A.layoutColumnGap = GetColumnGap(resolvedScale, globalScale)
     local columnWidth = GetColumnWidth()
     local width = columnWidth * saved.columns + A.layoutColumnGap * (saved.columns - 1)
-    if A.renderScale ~= resolvedScale then
+    local scaleChanged = A.renderScale ~= resolvedScale
+    if scaleChanged then
         A.renderScale = resolvedScale
         Layout()
-        A.ApplyMedia()
     end
+    if scaleChanged or A.mediaUIScale ~= globalScale then A.ApplyMedia(globalScale) end
     local topInset = GetListTopInset()
     -- Reserve room for an external outline even if a saved profile uses zero
     -- spacing. Do not change its preference or make rows jump on target changes.
@@ -1156,7 +1141,29 @@ local function RenderList(now, active, lost, items, saved)
     A.lastVisibleItems = items
 end
 
-local function Tick()
+local listVisibilityOverride
+
+local function IsTauntListShown(saved)
+    if listVisibilityOverride ~= nil then return listVisibilityOverride end
+    return saved.showTauntList ~= false
+end
+
+function A.ClearTauntListVisibilityOverride()
+    if listVisibilityOverride == nil then return false end
+    listVisibilityOverride = nil
+    return true
+end
+
+function A.ToggleTauntListVisibility()
+    if not A.root or A.demo or A.moving then return false end
+    if not A.ClearTauntListVisibilityOverride() then
+        listVisibilityOverride = not IsTauntListShown(A.saved)
+    end
+    A.Tick()
+    return true
+end
+
+local function Tick(reselectOrder)
     if not A.root then return end
     A.effectTickPending = nil
     local now, saved = Now(), A.saved
@@ -1170,7 +1177,7 @@ local function Tick()
     ObserveTargets(now)
     -- The indicator and banners can keep the tick awake on their own.
     local canRenderList = A.demo or A.moving
-        or (saved.showTauntList ~= false and next(A.targets) ~= nil and InWorldHUD())
+        or (IsTauntListShown(saved) and next(A.targets) ~= nil and InWorldHUD())
     local active, lost = UpdateTargets(now, canRenderList)
     local hideRoot = not canRenderList or (not A.demo and not A.moving and #active + #lost == 0)
     if hideRoot and A.dragActive then SavePosition() end
@@ -1198,7 +1205,9 @@ local function Tick()
     local items = active
     if #lost > 0 or #active > capacity or saved.pinBosses then
         items = A.SelectVisible(active, lost, capacity)
-        if #lost > 0 then items = A.StabilizeVisible(items, displayNow, #active == 0) end
+        if #lost > 0 and reselectOrder ~= true then
+            items = A.StabilizeVisible(items, displayNow, #active == 0)
+        end
     end
     RenderList(displayNow, active, lost, items, saved)
     if A.UpdateReticleIndicator then A.UpdateReticleIndicator(now) end
@@ -1215,6 +1224,8 @@ A.ScreenBounds = ScreenBounds
 A.SavePosition = SavePosition
 A.IsListDraggable = IsListDraggable
 A.FinishPositionDrags = FinishPositionDrags
+A.FinishPlacement = FinishPlacement
+A.GrowRowPool = GrowRowPool
 A.ApplyPositionLock = ApplyPositionLock
 A.SetPositionLocked = SetPositionLocked
 A.EndDisplayPreviews = EndDisplayPreviews

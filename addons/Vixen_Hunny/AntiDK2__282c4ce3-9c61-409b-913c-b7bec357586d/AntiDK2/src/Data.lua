@@ -1,10 +1,11 @@
 --[[---------------------------------------------------------------------------
-    AntiDK2 - Data (LibESQL)
+    AntiDK2 - Data (ability info + LibESQL history)
 
-      Data.Ability(id)        { name, icon, durationMs } via the `abilities`
-                              table (primary-key lookup, no scan needed)
-      Data.IsDKAbility(id)    hard-coded ids + every id LibESQL found by name
-      Data.BuildCatalog()     async name -> id resolution, cached per API version
+      Data.Ability(id)        { name, icon, durationMs } straight from the game
+                              API. AntiDK2 never reads LibESQL's `abilities`
+                              table, so it can never start an ability scan.
+      Data.IsDKAbility(id)    hard-coded ids + ids learned by name as they hit you
+      Data.BuildCatalog()     clears the learned-id cache
       Data.SaveEncounters()   writes rows into the saved table antidk_encounters
       Data.History*()         SQL summaries for /antidk history
       antidk_threats          live table of the current radar, for the ESQL window
@@ -21,9 +22,9 @@ local HISTORY_COLUMNS = {
     "rocks INT", "fossilize INT", "standard INT", "killed_me BOOL", "fight_id INT",
 }
 
-Data.catalog      = {}      -- [abilityId] = true, filled by BuildCatalog
+Data.catalog      = {}      -- [abilityId] = true/false, learned as ids hit you
 Data.catalogCount = 0
-Data.catalogState = "idle"  -- idle | building | ready | failed | off
+Data.catalogState = "on demand"  -- on demand | off
 
 function Data.HasESQL()
     return type(E) == "table" and type(E.Select) == "function"
@@ -36,19 +37,12 @@ function Data.Ability(id)
     if not id then return nil end
     local c = infoCache[id]
     if c then return c end
-    local info
-    if Data.HasESQL() then
-        local rows = E.Select("SELECT name, icon, duration_ms FROM abilities WHERE id = ?", { id })
-        local r = rows and rows[1]
-        if r then info = { name = r.name, icon = r.icon, durationMs = r.duration_ms or 0 } end
-    end
-    if not info then
-        info = {
-            name       = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id) or ""),
-            icon       = GetAbilityIcon(id),
-            durationMs = GetAbilityDuration and GetAbilityDuration(id) or 0,
-        }
-    end
+    -- game API only: no LibESQL `abilities` table, no scan
+    local info = {
+        name       = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id) or ""),
+        icon       = GetAbilityIcon(id),
+        durationMs = GetAbilityDuration and GetAbilityDuration(id) or 0,
+    }
     if not info.name or info.name == "" then info.name = "#" .. tostring(id) end
     if not info.icon or info.icon == "" then info.icon = "/esoui/art/icons/icon_missing.dds" end
     infoCache[id] = info
@@ -59,58 +53,52 @@ function Data.Icon(id) local i = Data.Ability(id); return i and i.icon end
 function Data.Name(id) local i = Data.Ability(id); return i and i.name or "" end
 
 -- ── DK catalog ───────────────────────────────────────────────────────────────
+-- Learned on demand: the first time an ability id hits you, its name is
+-- checked against ADK.DK_SKILL_NAMES and the answer is cached for that id.
+-- This replaces the old "WHERE name IN (...)" query over the whole abilities
+-- table, which made LibESQL read (and, on PC, keep in memory) the name of
+-- every ability in the game. Now only ids you are actually hit by are ever
+-- looked at, so the cache stays at a few hundred entries.
+local DK_NAMES = {}
+for _, n in ipairs(ADK.DK_SKILL_NAMES) do DK_NAMES[zo_strlower(n)] = true end
+
+local MAX_CACHED = 4000        -- distinct ability ids remembered per session
+
+function Data.LearnAbility(id)
+    local known = Data.catalog[id]
+    if known ~= nil then return known end
+    local name = GetAbilityName(id)
+    local isDK = false
+    if name and name ~= "" then
+        isDK = DK_NAMES[zo_strlower(zo_strformat(SI_ABILITY_NAME, name))] == true
+    end
+    if Data.catalogCount >= MAX_CACHED then
+        Data.catalog, Data.catalogCount = {}, 0      -- PvP never gets near this; just a safety valve
+    end
+    Data.catalog[id] = isDK
+    Data.catalogCount = Data.catalogCount + 1
+    return isDK
+end
+
 -- true when the source of this ability should be treated as a Dragonknight
 function Data.IsDKAbility(id)
+    if not id then return false end
     if ADK.CORE_DK_IDS[id] then return true end
-    if Data.catalog[id] then
+    if not ADK.Get("deepCatalog") then return false end
+    if Data.LearnAbility(id) then
         return not ADK.Get("catalogPvPOnly") or ADK.InPvPZone()
     end
     return false
 end
 
-local function LoadCatalog(ids)
-    Data.catalog, Data.catalogCount = {}, 0
-    for _, id in ipairs(ids) do
-        Data.catalog[id] = true
-        Data.catalogCount = Data.catalogCount + 1
-    end
-end
-
+--- kept for the settings button / slash command: forget learned ids
 function Data.BuildCatalog(force)
-    if not ADK.Get("deepCatalog") then Data.catalogState = "off" return end
-    if not Data.HasESQL() or type(E.QueryAsync) ~= "function" then Data.catalogState = "failed" return end
-    if Data.catalogState == "building" then return end
-
-    local api   = GetAPIVersion()
-    local cache = ADK.savedVars and ADK.savedVars.catalog
-    if not force and cache and cache.api == api and type(cache.ids) == "table" then
-        LoadCatalog(cache.ids)
-        Data.catalogState = "ready"
-        return
+    if ADK.savedVars then ADK.savedVars.catalog = nil end   -- old v2.0 cache of scanned ids
+    if force then
+        Data.catalog, Data.catalogCount = {}, 0
+        ADK.Msg("DK skill cache cleared; ids are learned again as they hit you.")
     end
-
-    local names = ADK.DK_SKILL_NAMES
-    local marks = {}
-    for i = 1, #names do marks[i] = "?" end
-    local sql = "SELECT id FROM abilities WHERE name IN (" .. table.concat(marks, ", ") .. ")"
-
-    Data.catalogState = "building"
-    E.QueryAsync(sql, function(res, err)
-        if not res then
-            Data.catalogState = "failed"
-            ADK.Msg("DK catalog lookup failed: " .. tostring(err))
-            return
-        end
-        local ids = {}
-        for _, row in ipairs(res.rows or {}) do
-            if row[1] then ids[#ids + 1] = row[1] end
-        end
-        LoadCatalog(ids)
-        if ADK.savedVars then ADK.savedVars.catalog = { api = api, ids = ids } end
-        Data.catalogState = "ready"
-        ADK.Msg(string.format("DK catalog ready: %s ability ids from %d skill names.",
-            ADK.Colorize(ADK.Theme().a1, Data.catalogCount), #names))
-    end, { params = names })
+    Data.catalogState = ADK.Get("deepCatalog") and "on demand" or "off"
 end
 
 -- ── Encounter history (saved SQL table) ──────────────────────────────────────

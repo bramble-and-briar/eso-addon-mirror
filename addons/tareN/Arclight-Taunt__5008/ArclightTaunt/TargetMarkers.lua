@@ -100,9 +100,18 @@ end
 function A.ConfigureTargetMarkerEvents()
     local enabled = A.saved.showTargetMarkers
     if A.targetMarkerEventEnabled == enabled then return end
-    A.targetMarkerEventEnabled = enabled
     if enabled then A.EM:RegisterForEvent(A.ADDON .. "_TargetMarkers", EVENT_TARGET_MARKER_UPDATE, A.TargetMarkersChanged)
     else A.EM:UnregisterForEvent(A.ADDON .. "_TargetMarkers", EVENT_TARGET_MARKER_UPDATE) end
+    A.targetMarkerEventEnabled = enabled
+end
+
+function A.RefreshTargetMarkerSetting(changed)
+    if changed then A.ResetTargetMarkers() end
+    local identified = A.reticleUnitId and A.targets[A.reticleUnitId]
+    if A.saved.showTargetMarkers and identified and not identified.dead then
+        changed = ObserveTargetMarker(identified, "reticleover") or changed
+    end
+    return changed
 end
 
 function A.SetTargetMarkersEnabled(enabled)
@@ -110,12 +119,7 @@ function A.SetTargetMarkersEnabled(enabled)
     local changed = A.saved.showTargetMarkers ~= enabled
     A.saved.showTargetMarkers = enabled
     A.ConfigureTargetMarkerEvents()
-    if changed then A.ResetTargetMarkers() end
-    local identified = A.reticleUnitId and A.targets[A.reticleUnitId]
-    if enabled and identified and not identified.dead then
-        changed = ObserveTargetMarker(identified, "reticleover") or changed
-    end
-    if changed then A.Tick() end
+    if A.RefreshTargetMarkerSetting(changed) then A.Tick() end
 end
 
 A.GetTargetMarkerTexture = GetTargetMarkerTexture

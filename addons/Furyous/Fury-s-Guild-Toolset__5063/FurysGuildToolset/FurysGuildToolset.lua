@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.75"
+GT.version = "1.34.79"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -187,7 +187,7 @@ local function OnAddOnLoaded(_, addonName)
     -- Account-wide, but split per megaserver because guild ids differ between NA and EU.
     local oldMissing = ReadOldInstall()
     GT.sv = ZO_SavedVars:NewAccountWide("FuryGMT_SV", GT.savedVarsVersion, nil, BuildDefaults(), GetWorldName())
-    GT.Theme.UseSaved(GT.sv)   -- keeps the "Command Center isn't installed" panel's choice (Theme.lua)
+    GT.Theme.UseSaved(GT.sv)   -- keeps the "Command Center isn't installed" panel's choice (LibFury)
     SetUpDefaults(oldMissing)
 
     for _, id in ipairs(GT.moduleOrder) do

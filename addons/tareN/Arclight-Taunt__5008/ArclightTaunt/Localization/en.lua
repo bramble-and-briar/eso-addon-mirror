@@ -5,6 +5,9 @@
 local A = ArclightTaunt
 A.translations = A.translations or {}
 A.translations.en = {
+    ["Changes are saved automatically. Defaults only resets the active profile."] = "Changes are saved automatically. Resetting to defaults affects only the active profile.",
+    ["Copy the selected profile without loading it."] = "Copies the selected profile. Your active profile stays the same.",
+    ["Default profile"] = "Default",
     ["Welcome! Set up your HUD: ESC > Settings > Add-ons > Arclight Taunt."] = "Welcome! Open ESC > Settings > Add-ons > Arclight Taunt. Use Show preview in Quick settings to try the taunt list.",
     ["Highlights your current tracked target. Choose Subtle or Strong under Appearance & readability."] = "Highlights the tracked enemy you are aiming at. Choose Subtle or Strong under Appearance & text.",
     ["more (one)"] = "more",

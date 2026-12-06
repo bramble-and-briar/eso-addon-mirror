@@ -4,7 +4,7 @@
 
 ## Title: |cEBE4B8Common Works|r
 ## Author: Common Works
-## Version: 1.0
+## Version: 1.1
 ## APIVersion: 101050
 ## SavedVariables: CommonWorksUI_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730
@@ -14,8 +14,9 @@
 ; Credit and thanks to the authors of WritWorthy, Dolgubon's Lazy Writ Crafter,
 ; LoreBooks, CrutchAlerts, AwesomeGuildStore, Tamriel Trade Centre, Undaunted
 ; Pledges Utilities, LarvalTear, LibAddonMenu-2.0, LibCustomMenu, LibMediaProvider
-; and Solinur, whose LibCombat feeds the light attack tracker and whose
-; SimpleCastbar is where its weave grading comes from.
+; and Solinur, whose LibCombat feeds the light attack tracker, whose
+; SimpleCastbar is where its weave grading comes from, and whose Improved
+; Death Recap the death recap is built after.
 
 Localization.lua
 Bindings.xml
@@ -33,6 +34,7 @@ DungeonFinder.lua
 WritBridge.lua
 LoreBookPins.lua
 ChatAlerts.lua
+DeathRecap.lua
 LarvalTear.lua
 LightAttack.lua
 Settings.lua

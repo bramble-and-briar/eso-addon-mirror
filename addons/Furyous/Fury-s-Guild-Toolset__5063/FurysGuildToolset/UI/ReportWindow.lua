@@ -83,7 +83,7 @@ end
 
 -- Hover text --------------------------------------------------------------------
 
--- 1.34.48: the Fury Night tip box (UI/Theme.lua) in place of the game's tooltip.
+-- 1.34.48: the Fury Night tip box (LibFury) in place of the game's tooltip.
 function Report.ShowTip(control, text)
     GT.Theme.ShowTip(control, text)
 end
@@ -110,10 +110,22 @@ function Report.SetTip(control, tip)
     end
 end
 
+-- 1.34.76: the chosen line of a picker menu (guild, rank, view, period, week) gets a ticked box
+-- in front and the others an empty one, so it never shows by its violet color alone.
+local PICK_ON = "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
+local PICK_OFF = "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t "
+function Report.Pick(label, chosen)
+    if chosen then return PICK_ON .. "|cA08CFF" .. label .. "|r" end
+    return PICK_OFF .. label
+end
+
 -- Row menus ---------------------------------------------------------------------
 -- Rows have no buttons: every action for a row lives in its right-click menu, and the line at
--- the top of the tab says so. items = { { label =, fn = function(control) end,
--- opensMenu = true if fn shows a menu of its own }, ... }
+-- the top of the tab says so. items = { { label =, fn = function(control) end }, ... }
+-- 1.34.76: the menus come from LibCustomMenu (votan). An item with submenu = function() return
+-- { { label =, callback =, disabled = }, ... } end opens a list beside the menu when the mouse
+-- is over it (Set rank, Give raffle tickets); before, it closed the menu and opened a second one.
+-- divider = true draws a line above an item, and the Kick items always have a line above them.
 Report.MENU_HINT = "Right-click a row for options."
 
 function Report.AddMenu(row, items)
@@ -132,23 +144,24 @@ function Report.AddMenu(row, items)
                 shown[#shown + 1] = item
             end
         end
+        local dividerAt = #last > 0 and #shown + 1 or nil
         for _, item in ipairs(last) do shown[#shown + 1] = item end
-        for _, item in ipairs(shown) do
+        for i, item in ipairs(shown) do
+            if (i == dividerAt or item.divider) and i > 1 then AddCustomMenuItem("-") end
             -- 1.34.7: an item's tip shows beside the menu while the mouse is over it.
             local onEnter, onExit
             if item.tip then
                 onEnter = function(itemControl) Report.ShowMenuTip(itemControl, Resolve(item.tip)) end
                 onExit = Report.HideTip
             end
-            AddMenuItem(item.label, function()
-                Report.HideTip()
-                -- A menu can't open while this one is closing, so wait a moment.
-                if item.opensMenu then
-                    zo_callLater(function() item.fn(control) end, 50)
-                else
+            if item.submenu then
+                AddCustomSubMenuItem(item.label, item.submenu)
+            else
+                AddCustomMenuItem(item.label, function()
+                    Report.HideTip()
                     item.fn(control)
-                end
-            end, nil, nil, nil, nil, nil, nil, nil, onEnter, onExit)
+                end, nil, nil, nil, nil, nil, nil, nil, onEnter, onExit)
+            end
         end
         ShowMenu(control)
     end
@@ -262,10 +275,10 @@ function Report.RankItems(displayName, opts)
     for _, guildId in ipairs(found) do
         local gid = guildId
         local guild = U.GuildName(gid)
-        items[#items + 1] = { label = "Set rank" .. ((#found > 1) and (" in " .. guild) or "") .. "...", opensMenu = true,
+        items[#items + 1] = { label = "Set rank" .. ((#found > 1) and (" in " .. guild) or ""),
             tip = string.format("Pick a new rank for %s in %s (now %s). A window asks first.", displayName, guild,
                 GetFinalGuildRankName(gid, U.GetMemberRank(gid, displayName))),
-            fn = function(control) GT.Actions.ChooseRank(control, gid, displayName, onDone) end }
+            submenu = function() return GT.Actions.RankEntries(gid, displayName, onDone) end }
     end
     return items
 end
@@ -336,12 +349,14 @@ function Report:GetTab(id)
 end
 
 function Report:Initialize()
+    -- 1.34.78: Stealth mode turned on or off (LibFury): the open window is drawn again.
+    GT.Theme.OnStealth(function() self:RefreshIfShown() end)
     self.control = FurysGuildToolset_Report
     self.list = FurysGuildToolset_ReportList
     self.summary = FurysGuildToolset_ReportSummary
     self.search = FurysGuildToolset_ReportSearch
     self.searchBox = FurysGuildToolset_ReportSearchBox
-    -- 1.31.1: the version sits in the title itself, the same way in every Fury addon (Theme.lua).
+    -- 1.31.1: the version sits in the title itself, the same way in every Fury addon (LibFury).
     GT.Theme.SetTitle(FurysGuildToolset_Report, "Fury's Guild Toolset", GT.version)
     FurysGuildToolset_ReportVersion:SetText("")
     -- 1.27.0: a top line too long for the window ends in "..." and shows in full on hover.
@@ -487,7 +502,7 @@ function Report:Initialize()
     for i, tab in ipairs(self.tabs) do
         if not tab.hidden then
             slot = slot + 1
-            -- 1.31.1: Fury tabs (Theme.lua): words with a violet line under the tab you are on.
+            -- 1.31.1: Fury tabs (LibFury): words with a violet line under the tab you are on.
             local button = GT.Theme.Tab("FurysGuildToolset_ReportTab" .. i, FurysGuildToolset_ReportTabs)
             button:SetDimensions(width, 28)
             if (slot - 1) % perRow ~= 0 then
@@ -519,7 +534,7 @@ function Report:Initialize()
         Report.SetTip(start, function() return Resolve(self:GetTab(START_TAB).tip) end)
         self.startButton = start
     end
-    -- The other Fury addons, one click each, in the title bar (Theme.lua).
+    -- The other Fury addons, one click each, in the title bar (LibFury).
     -- 352: room for the widest thing a tab puts left of the gear (the Events tab's Invite by code bar).
     GT.Theme.TitleIcons(FurysGuildToolset_Report, FurysGuildToolset_ReportSettings, self.startButton, 352)
 
@@ -631,7 +646,7 @@ local function HideRowAction(button)
 end
 
 -- 1.34.48: how dates, times and gold are shown on screen, the same in every Fury addon
--- (UI/Theme.lua): "2026-12-02 15:05" becomes "Dec 2 3:05 PM" (or 15:05 with a 24-hour clock)
+-- (LibFury): "2026-12-02 15:05" becomes "Dec 2 3:05 PM" (or 15:05 with a 24-hour clock)
 -- and "12,345g" becomes the amount in gold with the coin. Only what is drawn changes: exports,
 -- chat lines and mails keep their own text.
 local MONTH_NAMES = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
@@ -658,6 +673,7 @@ end
 
 function Report.Pretty(text)
     if type(text) ~= "string" or text == "" then return text end
+    text = GT.Theme.Scrub(text)   -- 1.34.78: hidden accounts read "Hidden" in Stealth mode (LibFury)
     if text:find("%d%d%-%d%d %d%d:%d%d") then
         text = text:gsub("(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d)", LongDate)
         text = text:gsub("^(%d%d)%-(%d%d) (%d%d):(%d%d)", function(m, d, h, mi) return ShortDate("", m, d, h, mi) end)
@@ -1134,7 +1150,7 @@ function Report:Refresh()
     elseif isEmpty then
         summary = (summary ~= "" and (summary .. "  ") or "") .. (Resolve(tab.emptyText) or "Nothing to review.")
     end
-    self.summary:SetText(summary)
+    self.summary:SetText(GT.Theme.Scrub(summary))
 
     -- 1.27.0: a tab with nothing to list says what it is for instead of staying blank.
     if isEmpty and tab.about then
@@ -1354,7 +1370,9 @@ end
 -- Tabs with GetExportLines export tab-separated columns (shown as CSV by ShowExport) (they list the same rows the tab shows);
 -- the rest export the visible row text.
 function Report:GetExportLines(tab)
-    if tab.GetExportLines then return tab.GetExportLines() end
+    -- 1.34.79: while Stealth mode hides gold, Export / copy gives what the tab shows (gold as •••),
+    -- not the tab's own export with the plain numbers
+    if tab.GetExportLines and not LibFury:HidesGold() then return tab.GetExportLines() end
     return self:GetVisibleLines(tab)
 end
 
@@ -1421,7 +1439,7 @@ end
 function Report:ShowExportPart(delta)
     local parts = self.exportParts or { "" }
     self.exportIndex = zo_clamp((self.exportIndex or 1) + delta, 1, #parts)
-    FurysGuildToolset_ExportTextBox:SetText(parts[self.exportIndex])
+    FurysGuildToolset_ExportTextBox:SetText(GT.Theme.Scrub(parts[self.exportIndex]))
     -- 1.25.4: a title per part when exportTitles is set (the Events sheet examples).
     FurysGuildToolset_ExportTitle:SetText(self.exportTitles and self.exportTitles[self.exportIndex] or self.exportTitle or "Export")
     FurysGuildToolset_ExportHint:SetText(self.exportHint or EXPORT_HINT)
@@ -1438,7 +1456,7 @@ function Report:CopyExport()
     local kept = self.exportCopy
     if kept and kept.parts == self.exportParts and kept.copy[index] then
         box = CopyBox("FurysGuildToolset_ExportCopyBox", FurysGuildToolset_Export, FurysGuildToolset_ExportTextBox, EXPORT_PART_CHARS + 2000)
-        box:SetText(kept.copy[index])
+        box:SetText(GT.Theme.Scrub(kept.copy[index]))
     end
     box:TakeFocus()
     box:SelectAll()

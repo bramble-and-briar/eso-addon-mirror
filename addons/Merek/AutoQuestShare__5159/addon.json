@@ -18,7 +18,7 @@
     "AutoQuestShare"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5159/",
-  "fingerprint": "92cad164fb0d78bb64a12c83f8bd535317a82ca0be69524fb7a5be24a0e09243",
+  "fingerprint": "f49a2ac91400b29fc257cc95f57c688605eb788526088c01bf26780b9d549492",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19111.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5159",
   "source_url": "https://www.esoui.com/downloads/info5159-AutoQuestShare.html",
   "stats": {
-    "downloads": 22,
-    "favorites": 1,
-    "monthly_downloads": 6
+    "downloads": 36,
+    "favorites": 2,
+    "monthly_downloads": 32
   },
   "title": "AutoQuestShare",
-  "updated_at": 1796404981000,
-  "version": "1.0.0"
+  "updated_at": 1796487661000,
+  "version": "1.0.2"
 }

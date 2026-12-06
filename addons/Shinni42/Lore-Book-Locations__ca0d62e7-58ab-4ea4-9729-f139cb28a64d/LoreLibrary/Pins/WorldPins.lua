@@ -2,22 +2,8 @@
 local WorldPins = LoreLibrary.ProximityPinSet:Subclass()
 LoreLibrary:RegisterModule("worldPins", WorldPins)
 
---[[
-In-world (3D) pins for books near the player: acquires/releases a 3D control
-from a pool for every undiscovered book within worldPinsDistance (see
-ProximityPinSet for the shared acquire/release/distance-scan lifecycle).
-
-Each pin needs its own 3D render space, so unlike the compass pins these
-cannot be merged into a single composite control.
-
-Screen size of a fixed-size 3D control is antiproportional to its distance
-from the camera (basic projective geometry), so beyond FAR_RANGE_FRACTION of
-the current worldPinsDistance, the fast per-frame tick scales each control's
-actual size up proportionally to its distance, canceling out the perspective
-shrink so pins hold roughly the screen size they had at that threshold
-instead of dwindling to a speck near the edge of visibility. Closer than
-that, controls use their normal base size and shrink with distance as usual.
-]]--
+-- 3D pins for books within worldPinsDistance. Each needs its own render space, so no composite.
+-- Beyond FAR_RANGE_FRACTION of the range, pins grow with distance to keep a constant screen size.
 
 local WORLD_PIN_WIDTH = 1 -- meters
 local WORLD_PIN_HEIGHT = 2 -- meters
@@ -29,7 +15,7 @@ local SPAWN_INTERVAL_MS = 3000
 function WorldPins:Initialize()
 	self.pool = ZO_ControlPool:New("LL_WorldPin", LL_WorldPins, "LL_WorldPin")
 	LL_WorldPins:Create3DRenderSpace()
-	self.markerAcquired = {} -- index into self.markerLocations -> true, while shown
+	self.markerAcquired = {} -- location index to true while shown
 	self.markerLocations = {}
 	self.markerEnabled = LoreLibrary.settings:IsPinTypeEnabled(LoreLibrary.MARKER)
 
@@ -39,7 +25,7 @@ function WorldPins:Initialize()
 	LOOT_SCENE:AddFragment(self.fragment)
 
 	self:InitializeBase({
-		enabledSettingKey = "worldPinsEnabled",
+		system = LoreLibrary.settings.WORLD,
 		distanceSettingKey = "worldPinsDistance",
 		spawnUpdateName = "LoreLibrary-WorldPinsSpawn",
 		tickUpdateName = "LoreLibrary-WorldPinsUpdate",
@@ -77,12 +63,7 @@ function WorldPins:AcquireNode(pinTypeId, nodeId)
 	control:Set3DRenderSpaceUsesDepthBuffer(WORLD_PIN_USE_DEPTH)
 	control:SetTexture(layout.texture)
 	control:Set3DLocalDimensions(WORLD_PIN_BASE_SIZE, WORLD_PIN_BASE_SIZE)
-	-- an undiscovered book that's also the tracked one gets both an ambient
-	-- pin (this one) and a marker pin (see TickMarker) at the exact same 3D
-	-- origin - with depth testing off (WORLD_PIN_USE_DEPTH), whichever one
-	-- draws is otherwise a coin flip, so layout.level (MARKER is set higher
-	-- than LOREBOOK/EIDETICBOOK in Main/PinTypes.lua) breaks the tie in the
-	-- marker's favor
+	-- draw the marker above an ambient pin at the same position
 	control:SetDrawLevel(layout.level)
 	local tint = layout.tint or ZO_ColorDef:New(1, 1, 1, 1)
 	control:SetColor(tint:UnpackRGBA())
@@ -101,10 +82,7 @@ function WorldPins:ReleaseAllPins()
 	ZO_ClearTable(self.markerAcquired)
 end
 
--- releases every currently shown tracked-book 3D pin; called whenever
--- MarkerPin fires "LocationsChanged" or the MARKER filter gets disabled,
--- since a stale index left over from a previous, longer locations array
--- would otherwise never get released
+-- releases all tracked book pins, so no stale indices remain
 function WorldPins:ResetMarker()
 	for locationIndex in pairs(self.markerAcquired) do
 		self.pool:ReleaseObject("marker-" .. locationIndex)
@@ -112,8 +90,7 @@ function WorldPins:ResetMarker()
 	ZO_ClearTable(self.markerAcquired)
 end
 
--- re-orients, and rescales for the far-range effect (see file header), only
--- the controls that are currently acquired from the pool
+-- orients and scales the acquired pins
 function WorldPins:Tick()
 	if self.fragment:IsHidden() then return end
 	if not self.zoneCache then return end
@@ -141,14 +118,8 @@ function WorldPins:Tick()
 	self:TickMarker(heading)
 end
 
--- shows/hides a 3D pin for each of the tracked book's locations that match
--- the player's CURRENT zone exactly (see Pins/MarkerPin.lua). Unlike the 2D
--- map/compass, which can approximate a sub-zone location by projecting it
--- onto its parent zone's map, a 3D render space origin only makes sense
--- within the zone the player is actually standing in, so - unlike
--- CompassPins:TickMarker - there's no "parent zone" case here. Not gated by
--- worldPinsEnabled/worldPinsDistance - an explicitly tracked book always
--- shows in the world (subject to the pin type's own filter toggle).
+-- Tracked book pins for locations in the player's zone only.
+-- Not limited by distance or the 3D pin mode.
 function WorldPins:TickMarker(heading)
 	if not self.markerEnabled or #self.markerLocations == 0 then return end
 

@@ -1,6 +1,6 @@
 -- LibESQL core: namespace, printing, safe calls, callbacks, cooperative jobs.
 --
--- Long work (ability-id scans, big queries) runs inside coroutines. Code calls
+-- Long work (big queries, the SavedVariables scan) runs inside coroutines. Code calls
 -- LibESQL.Tick() in its loops; when the per-frame budget is used up the coroutine
 -- yields and resumes on the next frame, so the game never hitches.
 -- Never call Tick() inside pcall, a metamethod or a table.sort comparator:
@@ -44,8 +44,7 @@ end
 E.NULL = setmetatable({}, { __tostring = function() return "NULL" end })
 
 ---------------------------------------------------------------------------
--- Callbacks: ScanProgress(tableName, fraction, idsFound), ScanDone(tableName, count),
--- Loaded(), UserTableCreated(name), UserTableDropped(name),
+-- Callbacks: Loaded(), UserTableCreated(name), UserTableDropped(name),
 -- RowsInserted(tableName, count), RowsUpdated(tableName, count), RowsDeleted(tableName, count)
 ---------------------------------------------------------------------------
 local callbacks = {}

@@ -25,12 +25,14 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "1.0.25"
+CC.version = "1.0.30"
 
 ------------------------------------------------------------------------------
 -- What is registered
 ------------------------------------------------------------------------------
 local addons = {}      -- name -> { name, glyph, open, settings, about, order }
+-- 1.0.30: hidden accounts read "Hidden" in Stealth mode (LibFury)
+local function T_Scrub(text) return LibFury:Scrub(text) end
 local tiles = {}       -- id -> { id, addon, name, glyph, essential, count, open, tip, order }
 CC.addons, CC.tiles = addons, tiles
 
@@ -66,10 +68,18 @@ local function ListsChanged()
     tileLists = {}
 end
 
+-- 1.0.30: Stealth mode (LibFury) leaves the addons that asked to hide off every list here: the
+-- strip, the cards, the Bridge, the settings boxes made after it was turned on.
+function CC.Hidden(name)
+    return LibFury:IsStealth() and LibFury:IsPrivate(name)
+end
+
 function CC.AddonList()
     if addonList then return addonList end
     local list = {}
-    for _, entry in pairs(addons) do list[#list + 1] = entry end
+    for _, entry in pairs(addons) do
+        if not CC.Hidden(entry.name) then list[#list + 1] = entry end
+    end
     addonList = SortByName(list)
     return addonList
 end
@@ -78,7 +88,7 @@ end
 local function BuildTileList(addonName)
     local list = {}
     for _, tile in pairs(tiles) do
-        if addonName == nil or tile.addon == addonName then list[#list + 1] = tile end
+        if (addonName == nil or tile.addon == addonName) and not CC.Hidden(tile.addon) then list[#list + 1] = tile end
     end
     if addonName ~= nil then return SortByOrder(list) end
     -- every tile: grouped by addon, the addons by name
@@ -113,6 +123,8 @@ end
 --   order     no longer used: addons are sorted by name (kept so older calls still work)
 -- (`builtin` marks the Command Center's own card: it gets no plain button on the strip, and its
 -- card lists only the tiles you turned on.)
+-- 1.0.28: an entry may carry `menu`, a function returning { { "words", function }, ... }: its own
+-- choices in its strip icon's right-click menu (right-click then shows that menu, settings in it).
 function CC:RegisterAddon(entry)
     local old = addons[entry.name]
     addons[entry.name] = entry
@@ -140,7 +152,7 @@ function CC.AddonTabList()
     return first
 end
 
--- The same call, in the same shape, as Fury's Addons Menu's Register, so the shared Theme.lua
+-- The same call, in the same shape, as Fury's Addons Menu's Register, so the shared LibFury
 -- can hand its { name, glyph, open, settings } to whichever of the two is installed.
 function CC:Register(entry)
     CC:RegisterAddon(entry)
@@ -223,7 +235,7 @@ end
 
 -- The words of a tile's status line on its addon's card.
 function CC.TileLine(tile)
-    if tile.line then return tile.line() end
+    if tile.line then return T_Scrub(tile.line()) end
     return tile.name
 end
 
@@ -240,7 +252,7 @@ end
 function CC.TileTip(tile)
     local tip = tile.tip
     if type(tip) == "function" then tip = tip() end
-    return tip
+    return T_Scrub(tip)
 end
 
 ------------------------------------------------------------------------------
@@ -261,10 +273,11 @@ local DEFAULTS = {
     grouped = false,    -- 1.0.21: one icon per addon with a hover list (off: one icon per tile)
     stripWords = false, -- 1.0.21: the most urgent line in words at the end of a grouped row
     clock24 = false,    -- 1.0.12: times in every Fury addon on a 24-hour clock (off: 12-hour, 3:05 PM)
+    stealthButton = false, -- 1.0.30: the Stealth mode button on the strip (off until turned on)
 }
 CC.DEFAULTS = DEFAULTS
 
--- 1.0.12: the one clock setting for every Fury addon. Each addon's shared file (Theme.lua) asks
+-- 1.0.12: the one clock setting for every Fury addon. Each addon's shared file (LibFury) asks
 -- here how to write a time; without the Command Center they use a 12-hour clock.
 function CC.Clock24()
     return CC.saved ~= nil and CC.saved.clock24 == true
@@ -310,7 +323,7 @@ end
 
 ------------------------------------------------------------------------------
 -- The other Fury addons in a window's title bar, the same call and options as Fury's Addons
--- Menu's TitleIcons, so the shared Theme.lua can use either: a row of small icons between the
+-- Menu's TitleIcons, so the shared LibFury can use either: a row of small icons between the
 -- window's name and its version, built the first time the window shows.
 --   [glyph] Title  [icons]  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
 -- opts: skip (the calling addon's name), label (title label), version (version label),
@@ -332,8 +345,44 @@ local function TitleIcon(name, parent, entry)
             entry.open()
         end
     end)
-    CC.Theme.Tip(icon, entry.name .. "\nLeft-click: open. Right-click: settings.")
+    CC.Theme.Tip(icon, entry.name .. "\nLeft-click opens, right-click for settings.")
     return icon
+end
+
+-- 1.0.30: the icons are laid out again when Stealth mode turns on or off, so an addon that hides
+-- in Stealth leaves no gap.
+local titleRows = {}
+
+local function LayoutTitle(row)
+    local opts = row.opts
+    local previous, shown = opts.label, 0
+    for _, item in ipairs(row.icons) do
+        local hide = CC.Hidden(item.entry.name)
+        item.icon:SetHidden(hide)
+        if not hide then
+            shown = shown + 1
+            item.icon:ClearAnchors()
+            item.icon:SetAnchor(LEFT, previous, RIGHT, shown == 1 and 10 or TITLE_GAP, 0)
+            previous = item.icon
+        end
+    end
+    -- the version moves right of the icons, still on the title's baseline; Start here follows
+    opts.version:ClearAnchors()
+    if shown > 0 then
+        opts.version:SetAnchor(BOTTOMLEFT, previous, BOTTOMRIGHT, 8, -3)
+    else
+        opts.version:SetAnchor(BOTTOMLEFT, opts.label, BOTTOMRIGHT, 8, -5)
+    end
+    if row.start then
+        local offset = 8 + opts.version:GetTextWidth() + 14
+        local icons = shown > 0 and (10 + shown * (TITLE_ICON + TITLE_GAP) - TITLE_GAP) or 0
+        row.start:ClearAnchors()
+        row.start:SetAnchor(LEFT, opts.label, RIGHT, icons + offset, 0)
+    end
+end
+
+function CC.LayoutTitleIcons()
+    for _, row in ipairs(titleRows) do LayoutTitle(row) end
 end
 
 function CC:TitleIcons(win, opts)
@@ -342,33 +391,26 @@ function CC:TitleIcons(win, opts)
         if built then return end
         built = true
         local others = {}
-        for _, entry in ipairs(CC.AddonList()) do
+        for _, entry in pairs(addons) do
             if entry.name ~= opts.skip then others[#others + 1] = entry end
         end
+        SortByName(others)
         local start = opts.start or win:GetNamedChild("StartHere")
         local left = start or opts.label
         local room = opts.rightOf:GetLeft() - (opts.reserve or 0) - left:GetRight() - 24
         local count = zo_min(#others, zo_floor(room / (TITLE_ICON + TITLE_GAP)))
         if count < 1 then return end
 
-        local previous = opts.label
+        local row = { opts = opts, start = start, icons = {} }
         for i = 1, count do
             local icon = TitleIcon(win:GetName() .. "FuryIcon" .. i, win, others[i])
             icon:SetDimensions(TITLE_ICON, TITLE_ICON)
-            icon:SetAnchor(LEFT, previous, RIGHT, i == 1 and 10 or TITLE_GAP, 0)
             icon:SetDrawLayer(DL_CONTROLS)
             icon:SetDrawLevel(1)
-            previous = icon
+            row.icons[i] = { icon = icon, entry = others[i] }
         end
-
-        -- the version moves right of the icons, still on the title's baseline; Start here follows
-        opts.version:ClearAnchors()
-        opts.version:SetAnchor(BOTTOMLEFT, previous, BOTTOMRIGHT, 8, -3)
-        if start then
-            local offset = 8 + opts.version:GetTextWidth() + 14
-            start:ClearAnchors()
-            start:SetAnchor(LEFT, opts.label, RIGHT, 10 + count * (TITLE_ICON + TITLE_GAP) - TITLE_GAP + offset, 0)
-        end
+        titleRows[#titleRows + 1] = row
+        LayoutTitle(row)
     end
     ZO_PreHookHandler(win, "OnEffectivelyShown", Build)
     if not win:IsHidden() then Build() end
@@ -380,7 +422,7 @@ end
 local function Chat(text) CC.Theme.Chat(text) end
 CC.Chat = Chat
 
-local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury settings opens its page in Settings > Addons. The first two have a key in Controls > Keybindings > Fury's Addons."
+local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Keybindings > Fury's Addons."
 
 local function Slash(text)
     local word = zo_strlower(zo_strtrim(text or ""))
@@ -392,6 +434,8 @@ local function Slash(text)
         CC.OpenView("inbox")
     elseif word == "bridge" or word == "addons" then
         CC.OpenView(word)
+    elseif word == "stealth" then
+        LibFury:ToggleStealth()
     elseif word == "demo" then
         CC.Demo()
     elseif word == "help" then
@@ -410,6 +454,13 @@ local function OnActivated()
     CC.RegisterBuiltin()
     CC.PruneInbox()
     CC.InitSettings()
+    -- 1.0.30: Stealth mode turned on or off (LibFury): everything here is laid out again.
+    LibFury:OnStealth(function()
+        ListsChanged()
+        CC.LayoutTitleIcons()
+        CC.Rebuild()
+        if CC.RefreshView then CC.RefreshView() end
+    end)
     -- /fury is the Command Center's from now on, even with Fury's Addons Menu still installed.
     SLASH_COMMANDS["/fury"] = Slash
     CC.StartStrip()

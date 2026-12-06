@@ -38,8 +38,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [MaliBuu Lantern Keeper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MaliBuuGaming/MaliBuu-Lantern-Keeper__555cab61-7b0a-41ba-8fe9-4c8df0f82ed3) | MaliBuuGaming | Console | — |
 | [MANA Antiquarian](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Antiquarian__5120) | Beardborn | PC / Mac | 1.0.2 |
 | [MANA Bank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Bank__5117) | Beardborn | PC / Mac | 1.0.2 |
-| [MANA Deals](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Deals__5158) | Beardborn | PC / Mac | 1.1.0 |
-| [MANA Junk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Junk__5121) | Beardborn | PC / Mac | 1.0.2 |
+| [MANA Deals](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Deals__5158) | Beardborn | PC / Mac | 1.1.1 |
+| [MANA Junk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Junk__5121) | Beardborn | PC / Mac | 1.1.0 |
 | [MANA Recycling](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Recycling__5122) | Beardborn | PC / Mac | 1.0.3 |
 | [Mansu's HouseBookmarks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KarimAG/Mansu-s-HouseBookmarks__4909) | KarimAG | PC / Mac | 1.0.0 |
 | [Mansu's InstanceReset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KarimAG/Mansu-s-InstanceReset__4900) | KarimAG | PC / Mac | 1.0.1 |

@@ -7,7 +7,7 @@
     Data sources (v2):
       * LibFights  - the combat feed (incoming hits, deaths, fight lifecycle)
                      and its models (incoming DR, predicted incoming hits)
-      * LibESQL    - ability names / icons / durations, the DK skill catalog
+      * LibESQL    - ability names / icons / durations (primary-key lookups only)
                      (every rank and morph found by name) and the saved
                      encounter history table `antidk_encounters`
 -----------------------------------------------------------------------------]]
@@ -40,8 +40,8 @@ ADK.IDS = {
 ADK.CORE_DK_IDS = {}
 for _, id in pairs(ADK.IDS) do ADK.CORE_DK_IDS[id] = true end
 
--- Dragonknight skill names (base skills, morphs and named sub-hits). LibESQL
--- resolves these to every matching ability id once per game update, so the
+-- Dragonknight skill names (base skills, morphs and named sub-hits). Any id
+-- whose name matches is treated as a DK skill (learned per id as it hits you), so the
 -- radar recognises ranks and variants the hard-coded ids above miss.
 ADK.DK_SKILL_NAMES = {
     -- Ardent Flame
@@ -162,7 +162,7 @@ ADK.defaults = {
 
     -- data
     autoStartLibFights    = true,   -- call Start_Logging() if nobody else has
-    deepCatalog           = true,   -- resolve every DK skill id by name via LibESQL
+    deepCatalog           = true,   -- treat any ability named after a DK skill as DK (learned per id)
     catalogPvPOnly        = true,   -- name matches only count in Cyrodiil / IC / BGs
     saveHistory           = true,   -- write antidk_encounters rows at fight end
     historyDays           = 30,
@@ -188,7 +188,7 @@ ADK.defaults = {
     recapX = 0,        recapY = 180,      recapScale = 1.0,
 
     -- cache of LibESQL name lookups, per API version
-    catalog = nil,
+    catalog = nil,          -- v2.0 leftover, cleared on load
 }
 
 --- Read a setting. Numeric settings are always returned as numbers: LAM
@@ -279,6 +279,24 @@ end
 
 function ADK.Error(context, err)
     ADK.Msg(ADK.Colorize(ADK.COLORS.DANGER, context .. " error: ") .. tostring(err))
+end
+
+--- Wrap a handler so an error in it can never escape into the game or into
+--- LibFights' own event handling. Each handler reports its first error (and
+--- every 100th after that) instead of spamming chat every frame.
+local errorCounts = {}
+function ADK.Guard(label, fn)
+    return function(...)
+        local ok, err = pcall(fn, ...)
+        if not ok then
+            local n = (errorCounts[label] or 0) + 1
+            errorCounts[label] = n
+            if n == 1 or n % 100 == 0 then
+                ADK.Error(label, tostring(err) .. (n > 1 and (" (x" .. n .. ")") or ""))
+            end
+        end
+        return ok and err or nil
+    end
 end
 
 -- Sub-namespaces

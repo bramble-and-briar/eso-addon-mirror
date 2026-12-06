@@ -355,7 +355,8 @@ function PF:GetOptions()
             type    = "submenu",
             name    = "Performance",
             tooltip = function()
-                return "Shows your FPS, ping and Lua memory on screen.\n\n" .. ME:SavedTip(scope, "perf")
+                return "Shows these on screen:\n" .. ME:Bullets({ "FPS", "Ping", "Lua memory" })
+                    .. "\n\n" .. ME:SavedTip(scope, "perf")
             end,
             options = {
                 ME:CharacterOption(scope, "perf", function() PF:Refresh() end),
@@ -364,7 +365,7 @@ function PF:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = DEFAULTS.perfShow,
-                    tooltip = "Shows your FPS, ping and Lua memory on screen. They update once a second.",
+                    tooltip = "Shows your FPS, ping and Lua memory on screen.\n\nThey update once a second.",
                     getFunc = function() return SV().perfShow end,
                     setFunc = function(val)
                         SV().perfShow = val
@@ -374,8 +375,7 @@ function PF:GetOptions()
                 {
                     type    = "toggle",
                     name    = "Preview",
-                    tooltip = "Shows your FPS, ping and Lua memory here so you can see your changes. "
-                           .. "Stays on until you turn it off or leave the settings.",
+                    tooltip = AllinOne:PreviewTip("your FPS, ping and Lua memory"),
                     getFunc = function() return PF.preview end,
                     setFunc = function(val) PF:SetPreview(val) end,
                 },
@@ -383,7 +383,7 @@ function PF:GetOptions()
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
-                    tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                    tooltip    = AllinOne:MoveTip(),
                     func       = function() PF:StartMove() end,
                 },
                 {
@@ -391,11 +391,11 @@ function PF:GetOptions()
                     name     = "Show",
                     choices  = self.partChoices,
                     default  = { "fps", "ping" },
-                    tooltip  = "What it shows.\n\n"
-                            .. "FPS: your frame rate, how many frames a second the game is drawing.\n"
-                            .. "Ping: how long it takes the server to answer you, in milliseconds.\n"
-                            .. "Lua Memory: how much memory all your add-ons are using together, out of the most the console allows. "
-                            .. "If it keeps climbing over a long session, an add-on is building up memory.",
+                    tooltip  = "What it shows:\n" .. ME:Bullets({
+                                "FPS: your frame rate, how many frames a second the game is drawing",
+                                "Ping: how long the server takes to answer you, in milliseconds",
+                                "Lua Memory: how much memory all your add-ons use together, out of the most the console allows",
+                            }) .. "\n\nIf Lua memory keeps climbing over a long session, an add-on is building up memory.",
                     disabled = IsOff,
                     getFunc  = function()
                         local sv = SV()
@@ -421,13 +421,9 @@ function PF:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Appearance",
-                    tooltip = "Font, colors and background for your FPS, ping and Lua memory.",
+                    tooltip = "Changes how your FPS, ping and Lua memory look:\n" .. ME:Bullets({ "Font", "Colors", "Background" }),
                     options = {
-                        {
-                            type    = "dropdown",
-                            name    = "Font",
-                            tooltip = "Some fonts look bigger or smaller than others. Default is Gamepad Medium.",
-                            choices = ME.FONT_CHOICES,
+                        ME:FontOption({
                             default = DEFAULTS.perfFont,
                             sample  = Sample,
                             getFunc = function() return SV().perfFont end,
@@ -435,7 +431,7 @@ function PF:GetOptions()
                                 SV().perfFont = val
                                 PF:Render(true)
                             end,
-                        },
+                        }),
                         {
                             type    = "toggle",
                             name    = "Color by Value",
@@ -444,11 +440,11 @@ function PF:GetOptions()
                             tooltip = "Colors each number by how good it is.",
                             details = function()
                                 if SV().perfColorByValue then
-                                    return "|c" .. GOOD .. "Green|r: FPS 60 and up, ping under 150, Lua memory under 70% of the max.\n"
-                                        .. "|c" .. OKAY .. "Yellow|r: FPS 30 to 59, ping 150 to 299, Lua memory 70% to 89%.\n"
-                                        .. "|c" .. BAD .. "Red|r: FPS under 30, ping 300 and up, Lua memory 90% and up."
+                                    return "|c" .. GOOD .. "Green|r\n" .. ME:Bullets({ "FPS 60 and up", "Ping under 150", "Lua memory under 70% of the max" })
+                                        .. "\n\n|c" .. OKAY .. "Yellow|r\n" .. ME:Bullets({ "FPS 30 to 59", "Ping 150 to 299", "Lua memory 70% to 89%" })
+                                        .. "\n\n|c" .. BAD .. "Red|r\n" .. ME:Bullets({ "FPS under 30", "Ping 300 and up", "Lua memory 90% and up" })
                                 end
-                                return "All the numbers use your Text Color."
+                                return "All the numbers use your " .. ME:TipName("Text Color") .. "."
                             end,
                             getFunc = function() return SV().perfColorByValue end,
                             setFunc = function(val)
@@ -460,7 +456,7 @@ function PF:GetOptions()
                             type     = "colorpicker",
                             name     = ME.RainbowText("Text Color"),
                             default  = DEFAULTS.perfColor,
-                            tooltip  = "The color of your FPS, ping and Lua memory. Turn off Color by Value to use it.",
+                            tooltip  = "The color of your FPS, ping and Lua memory.\n\nTurn off " .. ME:TipName("Color by Value") .. " to use it.",
                             disabled = function() return SV().perfColorByValue end,
                             sample   = Sample,
                             getFunc  = function()
@@ -472,31 +468,25 @@ function PF:GetOptions()
                                 PF:Render(true)
                             end,
                         },
-                        {
-                            type    = "toggle",
-                            name    = "Background",
-                            preset  = "YES_NO",
+                        ME:BackgroundOption({
                             default = DEFAULTS.perfBackground,
-                            tooltip = "Puts a black box behind your FPS, ping and Lua memory so they're easier to read.",
+                            what    = "your FPS, ping and Lua memory",
+                            plural  = true,
                             getFunc = function() return SV().perfBackground end,
                             setFunc = function(val)
                                 SV().perfBackground = val
                                 PF:ApplyBox()
                             end,
-                        },
-                        {
-                            type     = "slider",
-                            name     = "Background Opacity",
-                            min      = 0, max = 100, step = 5,
+                        }),
+                        ME:BackgroundOpacityOption({
                             default  = DEFAULTS.perfBackgroundOpacity,
-                            tooltip  = "Default is " .. DEFAULTS.perfBackgroundOpacity .. ".",
                             disabled = function() return not SV().perfBackground end,
                             getFunc  = function() return SV().perfBackgroundOpacity end,
                             setFunc  = function(val)
                                 SV().perfBackgroundOpacity = val
                                 PF:ApplyBox()
                             end,
-                        },
+                        }),
                     },
                 },
             },

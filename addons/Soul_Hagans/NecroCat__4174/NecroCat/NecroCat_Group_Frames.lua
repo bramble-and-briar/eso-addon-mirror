@@ -55,6 +55,7 @@ local defaultGroupSV = {
 
     shieldColor        = { 0.25, 0.75, 0.95, 0.65 },
     traumaColor        = { 0.65, 0.12, 0.55, 0.80 },
+    colorNoHealing     = { 0.48, 0.08, 0.16, 1.0 }, -- Бордовый (Бледный орден / Иммунитет к хилу)
     textColor          = { 1.0, 1.0, 1.0, 1.0 },
     shieldTextColor    = { 0.35, 0.85, 1.0, 1.0 },
 }
@@ -754,18 +755,29 @@ function GF.UpdateUnitFrame(frame, unitTag)
     local curHealth, maxHealth = GetUnitPower(unitTag, POWERTYPE_HEALTH)
     if maxHealth <= 0 then maxHealth = 1 end
 
-    local role = GetGroupMemberSelectedRole(unitTag)
-    local r, g, b, a = GF.GetBarColor(role)
-    frame.healthBar:SetColor(r, g, b, a)
-    frame.healthBar:SetMinMax(0, maxHealth)
-    frame.healthBar:SetValue(curHealth)
-
     local shieldVal = 0
     local traumaVal = 0
+    local noHealingVal = 0
     if GetUnitAttributeVisualizerEffectInfo then
         shieldVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_POWER_SHIELDING, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
         traumaVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_TRAUMA, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
+        if ATTRIBUTE_VISUAL_NO_HEALING then
+            noHealingVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_NO_HEALING, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
+        end
     end
+
+    -- Если на игроке Бледный Орден / Запрет хила — красим в бордовый, иначе по роли
+    if noHealingVal > 0 then
+        local nhc = sv.colorNoHealing or defaultGroupSV.colorNoHealing
+        frame.healthBar:SetColor(nhc[1], nhc[2], nhc[3], nhc[4] or 1.0)
+    else
+        local role = GetGroupMemberSelectedRole(unitTag)
+        local r, g, b, a = GF.GetBarColor(role)
+        frame.healthBar:SetColor(r, g, b, a)
+    end
+
+    frame.healthBar:SetMinMax(0, maxHealth)
+    frame.healthBar:SetValue(curHealth)
 
     if shieldVal > 0 then
         local sc = sv.shieldColor or defaultGroupSV.shieldColor
@@ -1233,7 +1245,9 @@ local function OnPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerVal
 end
 
 local function OnVisualChanged(eventCode, unitTag, unitAttributeVisual, statType, attributeType, powerType, value, maxValue, sequenceId)
-    if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING or unitAttributeVisual == ATTRIBUTE_VISUAL_TRAUMA then
+    if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING 
+        or unitAttributeVisual == ATTRIBUTE_VISUAL_TRAUMA 
+        or unitAttributeVisual == ATTRIBUTE_VISUAL_NO_HEALING then
         local frame = GF.unitToFrame[unitTag]
         if frame then GF.UpdateUnitFrame(frame, unitTag) end
     end
@@ -1900,6 +1914,20 @@ function GF.GetMenuOptions()
                 setFunc = function(r, g, b, a)
                     if NecroCat.savedVars and NecroCat.savedVars.group then
                         NecroCat.savedVars.group.traumaColor = { r, g, b, a }
+                        GF.UpdateRoster()
+                    end
+                end,
+            },
+            {
+                type = "colorpicker",
+                name = "Цвет запрета хила (Бледный Орден)",
+                getFunc = function()
+                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorNoHealing) or defaultGroupSV.colorNoHealing
+                    return c[1], c[2], c[3], c[4] or 1
+                end,
+                setFunc = function(r, g, b, a)
+                    if NecroCat.savedVars and NecroCat.savedVars.group then
+                        NecroCat.savedVars.group.colorNoHealing = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,

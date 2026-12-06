@@ -83,8 +83,8 @@ end
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(ADK.name .. "_Activated", EVENT_PLAYER_ACTIVATED)
     Step("LibFights", ADK.Feed.EnsureLogging)
-    -- let the zone settle before the (cached, async) catalog lookup
-    zo_callLater(function() Step("Catalog", ADK.Data.BuildCatalog) end, 4000)
+    -- drops the v2.0 scanned-id cache from saved vars; no scan runs any more
+    Step("Catalog", ADK.Data.BuildCatalog)
 end
 
 local function OnAddOnLoaded(_, addOnName)

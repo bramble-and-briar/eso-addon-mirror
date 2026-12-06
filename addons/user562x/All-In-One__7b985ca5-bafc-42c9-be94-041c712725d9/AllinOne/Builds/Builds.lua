@@ -266,9 +266,10 @@ local function LoadOption(build)
         buttonText = "Load",
         disabled   = IsOff,
         tooltip    = function()
-            return "Loads this build. If your champion points need a respec, make sure you have " .. Shared.RespecGold()
-                .. ". Your mundus stone can't be changed by addons, so you'll get a message if you need to visit a different one.\n\n"
-                .. Shared.BuildDetails(build)
+            return "Loads this build.\n" .. ME:Bullets({
+                    "If your champion points need a respec, you need " .. Shared.RespecGold(),
+                    "Add-ons can't change your mundus stone, so you'll get a message if you need to visit a different one",
+                }) .. "\n\n" .. Shared.BuildDetails(build)
         end,
         func       = function() Builds:Load(build) end,
     }
@@ -320,7 +321,9 @@ local function BuildPage(build)
                 buttonText = "Save",
                 disabled   = IsOff,
                 confirm    = function() return "Replace " .. build.name .. " with your current setup?" end,
-                tooltip    = "Replaces this build with your current setup. Your stats are saved too, including any buffs, debuffs and food you have, so save out of combat with your usual food on.",
+                tooltip    = "Replaces this build with your current setup.\n\n"
+                    .. "Your stats are saved too, including any buffs, debuffs and food you have, so save:\n"
+                    .. ME:Bullets({ "Out of combat", "With your usual food on" }),
                 func       = function() Builds:Overwrite(build) end,
             },
             {
@@ -337,7 +340,7 @@ local function BuildPage(build)
                 buttonText = "Delete",
                 disabled   = IsOff,
                 confirm    = function() return "Delete " .. build.name .. "? This can't be undone." end,
-                tooltip    = "Deletes this build.",
+                tooltip    = "Deletes this build.\n\n" .. ME:TipWarn("This can't be undone."),
                 func       = function() Builds:Delete(build) end,
             },
             OverviewOption(build),
@@ -346,7 +349,8 @@ local function BuildPage(build)
                 name       = "Share",
                 buttonText = "Share",
                 disabled   = IsOff,
-                tooltip    = "Shares this build with everyone in your group who has All In One. They'll find it in Builds → Shared Builds.",
+                tooltip    = "Shares this build with everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
+                    .. "They'll find it in " .. ME:TipName("Builds → Shared Builds") .. ".",
                 func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
             },
         },
@@ -371,7 +375,9 @@ function Builds:PageOptions()
             type     = "editbox",
             name     = "Save New Build",
             disabled = IsOff,
-            tooltip  = "Saves your current setup as a new build. Your stats are saved too, including any buffs, debuffs and food you have, so save out of combat with your usual food on.",
+            tooltip  = "Saves your current setup as a new build.\n\n"
+                .. "Your stats are saved too, including any buffs, debuffs and food you have, so save:\n"
+                .. ME:Bullets({ "Out of combat", "With your usual food on" }),
             getFunc  = function() return "" end,
             setFunc  = function(val) Builds:SaveNew(val) end,
         },
@@ -394,9 +400,17 @@ function Builds:GetOptions()
             name    = "Builds",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Saves your skills, bars, attributes, champion points, gear and quickslots as builds you can load again, as many as you want. "
-                    .. "You can also share builds with people in your group, and see the ones they share with you in Shared Builds.\n\n"
-                    .. ME.SAVED_CHARACTER_TIP
+                return "Saves builds you can load again, as many as you want. Each build has your:\n" .. ME:Bullets({
+                        "Skills and bars",
+                        "Attributes",
+                        "Champion points",
+                        "Gear",
+                        "Quickslots",
+                    }) .. "\n\nYou can also:\n" .. ME:Bullets({
+                        "Load builds from the quickslot wheel, if you have LibRadialMenu",
+                        "Save armory builds from the Armory",
+                        "Share builds with your group, and see theirs in " .. ME:TipName("Shared Builds"),
+                    }) .. "\n\n" .. ME.SAVED_CHARACTER_TIP
             end,
             options = function() return Builds:PageOptions() end,
         }

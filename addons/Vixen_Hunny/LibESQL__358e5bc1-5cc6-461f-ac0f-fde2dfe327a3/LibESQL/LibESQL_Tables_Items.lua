@@ -1,4 +1,8 @@
--- Tables: sets, set_bonuses, set_pieces, items (scanned), inventory.
+-- Tables: sets, set_bonuses, set_pieces, inventory.
+--
+-- There is no table of every item id: building it meant scanning about
+-- 450,000 ids, which consoles can't handle. Look one id up with ITEM_NAME(id)
+-- and ITEM_LINK(id).
 
 local E = LibESQL
 local Try, Clean, Tick, EnumShort = E.Try, E.CleanName, E.Tick, E.EnumShort
@@ -238,27 +242,8 @@ E.RegisterTable({
 FUNCS.SET_NAME = function(id) id = tonumber(id); return id and Clean(Try(GetItemSetName, id)) end
 
 ---------------------------------------------------------------------------
--- items (every item id, by scanning)
+-- One item by id (SQL functions)
 ---------------------------------------------------------------------------
-E.RegisterTable({
-    name = "items",
-    desc = "Every item id in the game (scanned once per update; run SCAN items). Columns are read on demand.",
-    key = "id",
-    columns = withColumns({
-        { "id", "int", "Item id" },
-        { "link", "text", "Item link (base quality, level 1)" },
-    }, itemLinkColumns()),
-    scan = {
-        label = "item",
-        from = 1, to = 450000, gap = 40000, minTo = 230000,
-        exists = function(id)
-            local n = GetItemLinkName(itemLink(id))
-            return n ~= nil and n ~= ""
-        end,
-        makeRow = function(id) return { id = id, link = itemLink(id) } end,
-    },
-})
-
 FUNCS.ITEM_LINK = function(id) id = tonumber(id); return id and itemLink(id) end
 FUNCS.ITEM_NAME = function(v)
     if v == nil then return nil end

@@ -4,15 +4,28 @@
 ---@class GuildSalesLedgerSavedVars
 ---@field keepDays integer      sales older than this are dropped
 ---@field tooltip boolean       the ledger's lines in item tooltips
----@field tooltipDays integer   the days of sales those lines cover
+---@field tooltipDays integer   the days of sales their first row covers
+---@field wideScreen boolean    the screen is the wide table; false: the narrow list
 ---@field compareTsc boolean    the ledger's average beside TSC Price Fetcher's
 ---@field listing boolean       the price for one, the averages and the step buttons on the Create Listing screen
 ---@field listStart boolean     a listing starts under a base
 ---@field listPercent integer   by this many percent
----@field listListed boolean    the base is the cheapest listing of another seller seen, where one is; else the lower average
+---@field listListed boolean    the start prices are read from listings too; off: both are the lower average
+---@field listQuick boolean     a listing begins at the Quick Sell; off: at the Fair Price
 ---@field listedTooltip boolean with a guild store open, tooltips say which guilds hold a listing of the item
 ---@field deals boolean         mark the listings worth buying to sell on in a trader's search results
 ---@field dealGoldK integer     the margin, in thousands of gold, such a listing has to leave
+---@field fastSales integer     a fast seller: the guilds sold the item this many times in the Days counted (0: no item is one)
+---@field quickGoldK integer    the margin, in thousands of gold, a listing of a fast seller has to leave
+---@field dealAlert boolean     a scan's end says what deals the store holds
+---@field searchScans boolean   a search at a trader is read against the scan kept of that trader (SearchActions)
+---@field scanBar boolean       a bar along the top edge of the screen while a trader is scanned
+---@field dealPace integer      a deal is one only on an item that sells at least this fast: 0 any, 1 twice in four weeks, 2 in two, 3 in a week, 4 in a day
+---@field traderLedger boolean  a trader's rows have the Where Listed button (the item's listings over every scan, in the table inside the trader's screen)
+---@field traderSwap boolean    at a trader, Where Listed is the third face button pressed and Scan Trader the same button held (off: the other way round)
+---@field seenHours integer     through 0.29.0: the settings slider for what the Market showed by when it was seen (hours; 0: everything). From 0.30.0 the table has a dropdown (browse.seenWithin) and a figure here is taken over once (TableActions, SavedOptions)
+---@field scanMarket boolean    a scan of a trader shows the Market table inside the trader's screen while its pages turn
+---@field oldViews boolean      the wide screen steps through Deals, Listings and the market by price band, not the one Market table
 ---@field scan boolean          the Scan Trader button on a trader's search results
 ---@field autoFetch boolean     ask the game for recent trader history
 ---@field fetchDays integer     how far back such a request reaches at most
@@ -28,6 +41,8 @@
 ---@field keys integer|nil  what an item's key is (StoreUtils.KEYS); a ledger under another number is read again
 ---@field listed GuildSalesLedgerListedWorld|nil  the player's own listings (ListedActions)
 ---@field traders table<integer, GuildSalesLedgerTrader>|nil  the trader scans kept, by guild id
+---@field fetchedAt integer|nil  when the game was last asked for the guilds' history (CaptureActions)
+---@field gone table|nil  the listings that went between scans, and the ones bought: { v, traders = { [guildId] = { name, blocks, bn, bo, n, cmp } } } (GoneUtils)
 
 ---One trader's listings as a scan read them (ScanUtils). Text only, in pieces under 2000 bytes.
 ---@class GuildSalesLedgerTrader
@@ -36,6 +51,12 @@
 ---@field pages integer     pages read
 ---@field n integer         listings held
 ---@field done boolean      the scan ran to the search's last page
+---@field by integer|nil    what the scan takes in Lua memory, roughly, worked out when it ended
+---@field seams integer|nil times the scan was taken up again mid-store
+---@field where string|nil  where the store stood when it was scanned: "Mournhold, Deshaan" (ScanUtils.Where)
+---@field base GuildSalesLedgerTrader|nil  on a scan that stopped early: the scan it took the place of, kept until this one is whole and can be compared with it
+---@field foundAt table<string, integer>|nil  by item key: when a search here last showed a listing of it, after the scan (Scan.Found)
+---@field foundLo table<string, number>|nil   by item key: the lowest price for one that search showed of it
 ---@field items string[]    every distinct item listed, as "id:subtype:level:instance;quality;name" (the key is the link's own: a set piece's every trait apart); a listing names one by position
 ---@field sellers string[]  every seller; a listing names one by position
 ---@field blocks string[]   listings as "item,stack,price,expiry[,seller];" one after another
@@ -70,13 +91,38 @@
 ---@field last integer[]      time of the newest sale read, inside the stretch or not
 ---@field lastUnit number[]   price for one at that sale
 
+---Units sold and gold paid per item over one of the tooltip's wider stretches (30 days; everything kept where Keep is longer).
+---@class GuildSalesLedgerWide
+---@field days integer        the stretch
+---@field since integer       where it begins (seconds since 1970)
+---@field units integer[]     items sold, by item position, filled from 1 up
+---@field gold integer[]      gold paid
+
+---One item's figures over the tooltip's stretches (QueryUtils.Figures), added up over the places the ledger holds it at.
+---@class GuildSalesLedgerFigures
+---@field count integer       sales in the first stretch
+---@field units integer       items sold in it
+---@field gold integer        gold paid in it
+---@field lo number|nil       lowest price for one in it
+---@field hi number|nil       highest
+---@field last integer        time of the newest sale on record
+---@field lastUnit number     price for one at that sale
+---@field wide { days: integer, units: integer, gold: integer }[]  the wider stretches, shortest first
+
 ---What the ledger screen shows.
 ---@class GuildSalesLedgerBrowseOptions
----@field view string         "items" (one row per item) or "sales" (one row per sale)
+---@field view string         "items" (one row per item sold), "sales" (one row per sale), "deals", "listings" or "market" (the trader scans)
 ---@field itemSort string     a key of BrowseUtils.ITEM_SORTS
 ---@field saleSort string     a key of BrowseUtils.SALE_SORTS
 ---@field days integer        the stretch shown, 0 for everything held
 ---@field guildId integer|nil one guild, or nil for all
+---@field dealSort string     a member of FinderUtils.DEAL_SORTS
+---@field listingSort string  a member of FinderUtils.LISTING_SORTS
+---@field categories string[]  the wide screen's deals: the categories ticked; none ticked shows every one
+---@field marketSort string   a member of FinderUtils.MARKET_SORTS
+---@field band string         a member of FinderUtils.BANDS: the market's price band
+---@field category string     a member of FinderUtils.CATEGORIES
+---@field traderId integer|nil one scanned trader, or nil for all
 
 ---A scan over the ledger's blocks, a few milliseconds a frame.
 ---@class GuildSalesLedgerJob
@@ -99,10 +145,11 @@
 ---What an item is listed for by other sellers, as far as the ledger has seen (Market.For).
 ---@class GuildSalesLedgerMarket
 ---@field prices number[]      prices for one, rising, the cheapest few
+---@field times integer[]      when each one's listing was put up, beside the prices (0: not known)
 ---@field listings integer     the listings they were taken from
 ---@field at integer           when they were seen: the page's time, or the scan's end
----@field source "seen"|"scan"|"elsewhere"  pages seen at the store, the store's scan, or other stores' pages and scans
----@field here boolean         they are of the store the listing goes into
+---@field source "seen"|"scan"|"elsewhere"|"everywhere"  pages seen at the store, the store's scan, other stores' pages and scans, or all of them together
+---@field here boolean         they are of the store the listing goes into, and of no other
 
 ---The listing being made on the guild trader's Create Listing screen.
 ---@class GuildSalesLedgerListing
@@ -113,9 +160,13 @@
 ---@field guild number|nil     the guilds' average for one over the tooltip's stretch
 ---@field guildSales integer   the sales behind it
 ---@field percent number       how far under its base a listing starts
----@field base "listed"|"guild"|"tsc"|nil  what it starts from: the cheapest listing seen, or the lower of the two averages
----@field market GuildSalesLedgerMarket|nil  what the item is listed for by others, as far as seen
----@field listed number|nil    the listing the rows compare with: the price to beat, or the cheapest seen where none is
+---@field mode "fair"|"quick"  which of its two start prices the listing began at: `start`, `base` and `skipped` are that one's
+---@field fair table           the Fair Price: { base, start, skipped }
+---@field quick table          the Quick Sell: { base, start, skipped }
+---@field base "listed"|"market"|"guild"|"tsc"|nil  what it starts from: the cheapest listing that is a price to beat, a crowd's price over every trader, or the lower of the two averages
+---@field market GuildSalesLedgerMarket|nil  what the item is listed for by others at the store, else at the others, as far as seen
+---@field everywhere GuildSalesLedgerMarket|nil  and over every store known together
+---@field listed number|nil    the listing the rows compare with: the cheapest that is a price to beat, or the cheapest seen where none is
 ---@field start integer|nil    the stack's start price; nil without a base
 ---@field beganMs integer      game time the listing began
 ---@field tscAuto number|nil   the price TSC's Auto List Average would set, while it is still watched for

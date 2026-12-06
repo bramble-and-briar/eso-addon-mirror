@@ -8,8 +8,8 @@
   "category_id": "20",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4139",
@@ -18,7 +18,7 @@
     "AutoDestroy"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4139/",
-  "fingerprint": "b49a31cd96c01def9ca0616c5f7980d4aa37f9eeb78a6203c648debb18a5e5a4",
+  "fingerprint": "c24ffdedcec16a630344b692e09248f275510ff1ce07017ad60ee5b20a614a78",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14131.png",
     "https://cdn-eso.mmoui.com/preview/pvw14129.png",
@@ -30,11 +30,11 @@
   "source_id": "4139",
   "source_url": "https://www.esoui.com/downloads/info4139-AutoDestroy.html",
   "stats": {
-    "downloads": 2415,
+    "downloads": 2579,
     "favorites": 8,
-    "monthly_downloads": 318
+    "monthly_downloads": 175
   },
   "title": "Auto Destroy",
-  "updated_at": 1793901161000,
-  "version": "2.5"
+  "updated_at": 1796562549000,
+  "version": "2.6"
 }

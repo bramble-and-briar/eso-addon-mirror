@@ -570,8 +570,9 @@ function FS:GetOptions()
             name    = "Friends' Status",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Tells you in chat when your friends, or people you've favorited in your guilds, come online or go offline.\n\n"
-                    .. ME:SavedTip(scope, "friends")
+                return "Tells you in chat when these people come online or go offline:\n"
+                    .. ME:Bullets({ "Your friends", "People you've favorited in your guilds" })
+                    .. "\n\n" .. ME:SavedTip(scope, "friends")
             end,
             options = {
                 ME:CharacterOption(scope, "friends", function() FS:Refresh() end),
@@ -580,7 +581,7 @@ function FS:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.friendsStatusEnabled,
-                    tooltip = "Shows a message in chat when a friend or guild favorite comes online or goes offline. "
+                    tooltip = "Shows a message in chat when a friend or guild favorite comes online or goes offline.\n\n"
                        .. "Highlight one in text chat and press Select to see that player's options.",
                     getFunc = function() return SV().friendsStatusEnabled end,
                     setFunc = function(val)
@@ -593,8 +594,10 @@ function FS:GetOptions()
                     name     = "Show",
                     choices  = FS.showChoices,
                     default  = defaults.friendsStatusShow,
-                    tooltip  = "Who you get messages about. To favorite someone, highlight them in your Friends list "
-                            .. "or a Guild Roster and press the left stick. Favorites show a star next to their name.",
+                    tooltip  = "Who you get messages about.\n\nTo favorite someone:\n" .. ME:Bullets({
+                                "Highlight them in your Friends list or a Guild Roster",
+                                "Press the left stick",
+                            }) .. "\n\nFavorites show a star next to their name.",
                     details  = function()
                         if ShowFavorites() then
                             return "Only tells you about the people you've favorited in your Friends list and Guild Rosters."
@@ -635,7 +638,10 @@ function FS:GetOptions()
                     name     = "Show Character Name",
                     preset   = "YES_NO",
                     default  = defaults.friendsStatusCharacter,
-                    tooltip  = "Shows which character someone is on next to their name, and when they switch characters.",
+                    tooltip  = "Shows:\n" .. ME:Bullets({
+                                "Which character someone is on, next to their name",
+                                "When they switch characters",
+                            }),
                     sample   = function() return Sample(true) end,
                     disabled = IsOff,
                     getFunc  = function() return SV().friendsStatusCharacter end,

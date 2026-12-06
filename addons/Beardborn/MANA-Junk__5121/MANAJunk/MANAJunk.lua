@@ -12,26 +12,30 @@ local T = MJ.T
 
 MJ.name = "MANAJunk"
 MJ.displayName = "MANA Junk"
-MJ.version = "1.0.2"
+MJ.version = "1.1.0"
 MJ.author = "Beardborn"
 
 local SV_VERSION = 1
 local DEFAULTS = {
     autoOnPickup = true,
+    pickupOnly = true,      -- on pickup check only the picked-up slot, never re-mark other slots
     sellConfirm = true,
     chat = true,
     respectFCOIS = true,    -- honour FCO ItemSaver protection
+    keepIntricate = true,   -- never junk Intricate gear (MANA Recycling deconstructs it)
+    keepResearchable = true,-- never junk gear with a trait that can still be researched
+    keepBoundCrown = true,  -- never junk bound or Crown items
 
-    ornate = true,          -- Ornate trait gear (gold pouch icon)
-    treasure = true,        -- treasures (not stolen), incl. antiquity treasures
+    forSale = true,         -- everything the game marks "for sale" (gold pouch icon): Ornate gear,
+                            -- treasures, monster trophies, rare fish...
     trash = true,           -- items of type Trash
     knownRecipes = true,    -- already known recipes and blueprints
-    lowMaterials = true,    -- crafting materials below the top tier
+    lowMaterials = true,    -- crafting materials below the character's current crafting tier
     foodDrink = true,       -- food and drinks, except player-crafted
     potions = true,         -- potions and poisons, except player-crafted and Crown
 
     itemRules = {},         -- [itemId] = { stacks = n, name = "...", link = "..." }
-    categoryRules = {},     -- [itemType] = n
+    categoryRules = {},     -- [itemType or "jewelry"] = n
 }
 
 local STACK_CHOICES = { 0, 1, 2, 3, 5, 10 }
@@ -73,9 +77,9 @@ local CATEGORY_DEFS = {
     { "ITEMTYPE_BLACKSMITHING_RAW_MATERIAL",    T"Blacksmithing: Ore" },
     { "ITEMTYPE_BLACKSMITHING_MATERIAL",        T"Blacksmithing: Ingots" },
     { "ITEMTYPE_BLACKSMITHING_BOOSTER",         T"Blacksmithing: Tempers" },
-    { "ITEMTYPE_CLOTHIER_RAW_MATERIAL",         T"Clothing: Raw Materials" },
-    { "ITEMTYPE_CLOTHIER_MATERIAL",             T"Clothing: Cloth & Leather" },
-    { "ITEMTYPE_CLOTHIER_BOOSTER",              T"Clothing: Tannins" },
+    { "ITEMTYPE_CLOTHIER_RAW_MATERIAL",         T"Clothier: Raw Cloth & Hides" },
+    { "ITEMTYPE_CLOTHIER_MATERIAL",             T"Clothier: Cloth & Leather" },
+    { "ITEMTYPE_CLOTHIER_BOOSTER",              T"Clothier: Tannins" },
     { "ITEMTYPE_WOODWORKING_RAW_MATERIAL",      T"Woodworking: Raw Wood" },
     { "ITEMTYPE_WOODWORKING_MATERIAL",          T"Woodworking: Sanded Wood" },
     { "ITEMTYPE_WOODWORKING_BOOSTER",           T"Woodworking: Resins" },
@@ -125,10 +129,25 @@ local CATEGORY_DEFS = {
     { "ITEMTYPE_WEAPON",                        T"Weapons" },
 }
 
-local categoryLabels -- [itemType] = label
+local categoryLabels -- [category key] = label
+
+-- Rings and necklaces have the item type Armor in the game; they get an own category.
+local JEWELRY_KEY = "jewelry"
+local JEWELRY_EQUIP = { [EQUIP_TYPE_RING] = true, [EQUIP_TYPE_NECK] = true }
+
+-- Category key of a slot: the item type, or JEWELRY_KEY for rings and necklaces.
+function MJ.GetCategoryKey(bagId, slotIndex)
+    local itemType = GetItemType(bagId, slotIndex)
+    if itemType == ITEMTYPE_ARMOR then
+        local _, _, _, _, _, equipType = GetItemInfo(bagId, slotIndex)
+        if JEWELRY_EQUIP[equipType] then return JEWELRY_KEY end
+    end
+    return itemType
+end
 
 function MJ.GetCategoryName(itemType)
     if categoryLabels and categoryLabels[itemType] then return categoryLabels[itemType] end
+    if type(itemType) ~= "number" then return tostring(itemType) end
     local name = GetString("SI_ITEMTYPE", itemType)
     if not name or name == "" then return T"Type " .. tostring(itemType) end
     return zo_strformat("<<1>>", name)
@@ -144,12 +163,24 @@ local function BuildCategoryList()
             list[#list + 1] = { itemType = itemType, name = def[2] }
         end
     end
+    categoryLabels[JEWELRY_KEY] = T"Jewelry (rings, necklaces)"
+    list[#list + 1] = { itemType = JEWELRY_KEY, name = categoryLabels[JEWELRY_KEY] }
     table.sort(list, function(a, b) return a.name < b.name end)
     return list
 end
 
 local ORNATE_TRAITS = Set({ "ITEM_TRAIT_TYPE_ARMOR_ORNATE", "ITEM_TRAIT_TYPE_WEAPON_ORNATE",
                             "ITEM_TRAIT_TYPE_JEWELRY_ORNATE" })
+
+-- Items meant for selling: the game shows a gold pouch icon (Ornate gear, treasures,
+-- monster trophies, rare fish...). Treasures and Ornate gear are also checked directly.
+local function IsForSaleItem(bagId, slotIndex)
+    if GetItemSellInformation(bagId, slotIndex) == ITEM_SELL_INFORMATION_PRIORITY_SELL then return true end
+    local itemType = GetItemType(bagId, slotIndex)
+    if itemType == ITEMTYPE_TREASURE then return true end
+    return (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON)
+        and ORNATE_TRAITS[GetItemTrait(bagId, slotIndex)] == true
+end
 
 local MATERIAL_TYPES = Set({
     "ITEMTYPE_BLACKSMITHING_RAW_MATERIAL", "ITEMTYPE_BLACKSMITHING_MATERIAL",
@@ -193,6 +224,14 @@ local function IsProtected(bagId, slotIndex)
     if IsFCOISProtected(bagId, slotIndex, "junk") then return true end
     if IsItemStolen(bagId, slotIndex) then return true end  -- stolen goods are sold to a fence, not a merchant
     if not CanItemBeMarkedAsJunk(bagId, slotIndex) then return true end
+    local traitInfo = GetItemTraitInformation(bagId, slotIndex)
+    if sv.keepIntricate and traitInfo == ITEM_TRAIT_INFORMATION_INTRICATE then return true end
+    if sv.keepResearchable and traitInfo == ITEM_TRAIT_INFORMATION_CAN_BE_RESEARCHED then return true end
+    -- Bound / Crown protection does not apply to items meant for selling (e.g. bound rare fish).
+    if sv.keepBoundCrown and (IsItemBound(bagId, slotIndex) or IsItemFromCrownStore(bagId, slotIndex))
+        and not IsForSaleItem(bagId, slotIndex) then
+        return true
+    end
     return false
 end
 
@@ -219,34 +258,27 @@ local function GetMaterialTier(link)
     return craftType, rank
 end
 
--- The top tier for each craft is taken from what is actually
--- in the inventory and bank. Only materials below the highest tier
--- of the same craft count as old. If there are no other tiers, nothing is touched.
-local materialTopCache = nil
+-- The current tier of a craft is the rank of the character's material passive
+-- (Metalworking, Tailoring, Woodworking, Engraver). Materials below it are old;
+-- the current tier and everything above it are never junk.
+local CRAFT_SKILL_BONUS = {
+    [CRAFTING_TYPE_BLACKSMITHING]   = NON_COMBAT_BONUS_BLACKSMITHING_LEVEL,
+    [CRAFTING_TYPE_CLOTHIER]        = NON_COMBAT_BONUS_CLOTHIER_LEVEL,
+    [CRAFTING_TYPE_WOODWORKING]     = NON_COMBAT_BONUS_WOODWORKING_LEVEL,
+    [CRAFTING_TYPE_JEWELRYCRAFTING] = NON_COMBAT_BONUS_JEWELRYCRAFTING_LEVEL,
+}
 
-local function BuildMaterialTop()
-    local top = {}
-    for _, bag in ipairs({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }) do
-        if bag then
-            for slot in ZO_IterateBagSlots(bag) do
-                if MATERIAL_TYPES[GetItemType(bag, slot)] then
-                    local craftType, rank = GetMaterialTier(GetItemLink(bag, slot))
-                    if craftType and rank and rank > (top[craftType] or 0) then
-                        top[craftType] = rank
-                    end
-                end
-            end
-        end
-    end
-    return top
+local function GetCraftSkillRank(craftType)
+    local bonus = CRAFT_SKILL_BONUS[craftType]
+    if not bonus then return nil end
+    return GetNonCombatBonus(bonus)
 end
 
 local function IsLowLevelMaterial(link)
     local craftType, rank = GetMaterialTier(link)
     if not craftType or not rank or rank <= 0 then return false end
-    materialTopCache = materialTopCache or BuildMaterialTop()
-    local top = materialTopCache[craftType]
-    return top ~= nil and rank < top
+    local skill = GetCraftSkillRank(craftType)
+    return skill ~= nil and rank < skill
 end
 
 -- Reason why an item is junk by the checkbox categories, or nil.
@@ -254,12 +286,8 @@ function MJ.GetCategoryReason(bagId, slotIndex)
     local itemType = GetItemType(bagId, slotIndex)
     local link = GetItemLink(bagId, slotIndex)
 
-    if sv.ornate and (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON)
-        and ORNATE_TRAITS[GetItemTrait(bagId, slotIndex)] then
-        return T"for sale (ornate)"
-    end
-    if sv.treasure and itemType == ITEMTYPE_TREASURE then
-        return T"treasure"
+    if sv.forSale and IsForSaleItem(bagId, slotIndex) then
+        return T"for sale (gold pouch)"
     end
     if sv.trash and ITEMTYPE_TRASH and itemType == ITEMTYPE_TRASH then
         return T"trash"
@@ -286,10 +314,10 @@ end
 local function GetRule(bagId, slotIndex)
     local rule = sv.itemRules[GetItemId(bagId, slotIndex)]
     if rule then return rule.stacks, T"over the rule limit (" .. StacksText(rule.stacks) .. ")" end
-    local itemType = GetItemType(bagId, slotIndex)
-    local stacks = sv.categoryRules[itemType]
+    local key = MJ.GetCategoryKey(bagId, slotIndex)
+    local stacks = sv.categoryRules[key]
     if stacks ~= nil then
-        return stacks, T"over the category rule “" .. MJ.GetCategoryName(itemType) .. T"” (" .. StacksText(stacks) .. ")"
+        return stacks, T"over the category rule “" .. MJ.GetCategoryName(key) .. T"” (" .. StacksText(stacks) .. ")"
     end
     return nil
 end
@@ -319,7 +347,6 @@ end
 
 -- Collects everything to mark: { { slot = , reason = }, ... }
 function MJ.CollectJunk()
-    materialTopCache = nil
     local result, seenRule = {}, {}
     for slot in ZO_IterateBagSlots(BAG_BACKPACK) do
         if not IsItemJunk(BAG_BACKPACK, slot) and not IsProtected(BAG_BACKPACK, slot) then
@@ -359,7 +386,6 @@ end
 ---------------------------------------------------------------------------
 
 local function ProcessPickedSlot(slotIndex)
-    materialTopCache = nil
     if not GetItemId(BAG_BACKPACK, slotIndex) or GetItemId(BAG_BACKPACK, slotIndex) == 0 then return end
     if IsItemJunk(BAG_BACKPACK, slotIndex) or IsProtected(BAG_BACKPACK, slotIndex) then return end
 
@@ -368,7 +394,9 @@ local function ProcessPickedSlot(slotIndex)
     local list = {}
     if stacks ~= nil then
         for _, overSlot in ipairs(SlotsOverRule(itemId, stacks)) do
-            if not IsProtected(BAG_BACKPACK, overSlot) then
+            -- "Only the picked-up item": other slots are never (re-)marked on pickup.
+            local allowed = not sv.pickupOnly or overSlot == slotIndex
+            if allowed and not IsProtected(BAG_BACKPACK, overSlot) then
                 list[#list + 1] = { slot = overSlot, reason = label }
             end
         end
@@ -408,15 +436,14 @@ end
 
 -- Diagnostics: what the game reports about materials in the inventory.
 function MJ.MaterialsInfo()
-    materialTopCache = BuildMaterialTop()
-    Say(T"Materials in the inventory (craft / tier / highest found):")
+    Say(T"Materials in the inventory (craft / tier / your crafting skill rank):")
     local any = false
     for slot in ZO_IterateBagSlots(BAG_BACKPACK) do
         if MATERIAL_TYPES[GetItemType(BAG_BACKPACK, slot)] then
             local link = GetItemLink(BAG_BACKPACK, slot)
             local craftType, rank = GetMaterialTier(link)
-            d(string.format(T"  %s — craft %s, tier %s, highest %s%s", link, tostring(craftType),
-                tostring(rank), tostring(craftType and materialTopCache[craftType]),
+            d(string.format(T"  %s — craft %s, tier %s, skill %s%s", link, tostring(craftType),
+                tostring(rank), tostring(craftType and GetCraftSkillRank(craftType)),
                 IsLowLevelMaterial(link) and T" → junk" or ""))
             any = true
         end
@@ -508,6 +535,7 @@ function MJ.SetItemRule(itemId, stacks, link)
     sv.itemRules[itemId] = { stacks = stacks, name = ItemName(link), link = link }
     Say(link .. T": keep in the inventory " .. StacksText(stacks) .. T", the rest to junk")
     MJ.RefreshSettings()
+    if sv.pickupOnly then return end
     local list = {}
     for _, overSlot in ipairs(SlotsOverRule(itemId, stacks)) do
         if not IsProtected(BAG_BACKPACK, overSlot) then
@@ -528,7 +556,7 @@ function MJ.SetCategoryRule(itemType, stacks)
     sv.categoryRules[itemType] = stacks
     Say(T"Category “" .. MJ.GetCategoryName(itemType) .. T"”: keep in the inventory " .. StacksText(stacks) .. T" of each item, the rest to junk")
     MJ.RefreshSettings()
-    MarkList(MJ.CollectJunk())
+    if not sv.pickupOnly then MarkList(MJ.CollectJunk()) end
 end
 
 function MJ.RemoveCategoryRule(itemType)
@@ -571,14 +599,14 @@ local function AddContextMenu(inventorySlot)
         function(n) MJ.SetItemRule(itemId, n, link) end,
         function() MJ.RemoveItemRule(itemId) end))
 
-    local itemType = GetItemType(bagId, slotIndex)
-    if itemType and itemType ~= ITEMTYPE_NONE then
-        local catCurrent = sv.categoryRules[itemType]
-        local catTitle = T"Junk: category “" .. MJ.GetCategoryName(itemType) .. T"”"
+    local key = MJ.GetCategoryKey(bagId, slotIndex)
+    if key and key ~= ITEMTYPE_NONE then
+        local catCurrent = sv.categoryRules[key]
+        local catTitle = T"Junk: category “" .. MJ.GetCategoryName(key) .. T"”"
         if catCurrent then catTitle = catTitle .. " (" .. StacksText(catCurrent) .. ")" end
         AddCustomSubMenuItem(catTitle, BuildStackEntries(catCurrent,
-            function(n) MJ.SetCategoryRule(itemType, n) end,
-            function() MJ.RemoveCategoryRule(itemType) end))
+            function(n) MJ.SetCategoryRule(key, n) end,
+            function() MJ.RemoveCategoryRule(key) end))
     end
 end
 
@@ -662,6 +690,8 @@ local function CreateSettings()
 
         { type = "header", name = T"General" },
         Checkbox("autoOnPickup", T"Check items on pickup"),
+        Checkbox("pickupOnly", T"Only the picked-up item",
+                 T"On pickup only the new item is checked; items already in the inventory are never marked again (e.g. ones you unmarked yourself). Rules are applied to the whole inventory only with Scan now."),
         Checkbox("sellConfirm", T"Offer to sell junk at merchants",
                  T"Opening a merchant shows a window with the junk list and the total."),
         Checkbox("chat", T"Chat messages"),
@@ -671,15 +701,21 @@ local function CreateSettings()
           tooltip = T"Check the whole inventory now and mark matching items as junk.",
           func = function() MJ.Scan() end },
 
+        { type = "header", name = T"Never junk" },
+        Checkbox("keepIntricate", T"Intricate items",
+                 T"Gear with the Intricate trait — deconstruct it for extra materials (e.g. with MANA Recycling)."),
+        Checkbox("keepResearchable", T"Items with unresearched traits",
+                 T"Gear and jewelry whose trait you can still research."),
+        Checkbox("keepBoundCrown", T"Bound and Crown items",
+                 T"Bound items and items from the Crown Store — most of them cannot be sold anyway. Items with the gold pouch icon (e.g. bound rare fish) are still junked."),
+
         { type = "header", name = T"What counts as junk" },
-        Checkbox("ornate", T"Items for sale (Ornate)",
-                 T"Gear with the Ornate trait (gold pouch icon)."),
-        Checkbox("treasure", T"Treasures",
-                 T"Items of type Treasure, including antiquity treasures. Stolen items are not touched."),
+        Checkbox("forSale", T"Everything with the gold pouch icon",
+                 T"Items the game marks as meant for selling: Ornate gear, treasures (incl. antiquity treasures), monster trophies, rare fish. Stolen items are not touched."),
         Checkbox("trash", T"Trash", T"Items of type Trash — they are only good for selling."),
         Checkbox("knownRecipes", T"Known recipes and blueprints"),
         Checkbox("lowMaterials", T"Lower-tier raw and refined materials",
-                 T"Ore, ingots, cloth, leather, wood and jewelry materials below the highest tier of the same craft found in your inventory or bank."),
+                 T"Ore, ingots, cloth, leather, wood and jewelry materials (raw and refined) below the tier your character currently crafts with (the Metalworking / Tailoring / Woodworking / Engraver passive). Your current tier and higher ones are never junk."),
         Checkbox("foodDrink", T"Food and drinks", T"Except player-crafted ones."),
         Checkbox("potions", T"Potions and poisons", T"Except player-crafted and Crown Store ones."),
 
@@ -767,6 +803,11 @@ local function OnAddOnLoaded(_, addonName)
     sv = LoadSavedVars("MANAJunk_SV", SV_VERSION, DEFAULTS)
     sv.itemRules = sv.itemRules or {}
     sv.categoryRules = sv.categoryRules or {}
+    -- 1.1.0: "Ornate" and "Treasures" became one "gold pouch" checkbox; keep it off if both were off.
+    if sv.ornate ~= nil or sv.treasure ~= nil then
+        sv.forSale = (sv.ornate ~= false) or (sv.treasure ~= false)
+        sv.ornate, sv.treasure = nil, nil
+    end
 
     local em = EVENT_MANAGER
     em:RegisterForEvent(MJ.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdate)
@@ -785,6 +826,9 @@ local function OnAddOnLoaded(_, addonName)
     em:RegisterForEvent(MJ.name .. "_TradeOpen", EVENT_TRADE_INVITE_ACCEPTED, Blocker("trade", true))
     em:RegisterForEvent(MJ.name .. "_TradeClose", EVENT_TRADE_CANCELED, Blocker("trade", false))
     em:RegisterForEvent(MJ.name .. "_TradeDone", EVENT_TRADE_SUCCEEDED, Blocker("trade", false))
+    -- Crafting results (refining, deconstruction, crafted items) are not pickups.
+    em:RegisterForEvent(MJ.name .. "_CraftOpen", EVENT_CRAFTING_STATION_INTERACT, Blocker("crafting", true))
+    em:RegisterForEvent(MJ.name .. "_CraftClose", EVENT_END_CRAFTING_STATION_INTERACT, Blocker("crafting", false))
 
     if LibCustomMenu then
         LibCustomMenu:RegisterContextMenu(AddContextMenu, LibCustomMenu.CATEGORY_LATE)

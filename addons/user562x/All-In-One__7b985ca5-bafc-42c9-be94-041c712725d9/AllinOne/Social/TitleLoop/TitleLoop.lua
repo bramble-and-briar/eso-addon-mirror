@@ -444,7 +444,8 @@ function TL:GetOptions()
             name          = "Title Loop",
             icon          = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_character.dds",
             tooltip       = function()
-                return "Cycles through your favorite titles on a timer.\n\nWorks from the title list on your Character screen. Take Me There opens it for you.\n\n" .. TL:SavedTip()
+                return "Cycles through your favorite titles on a timer.\n\nWorks from the title list on your Character screen. "
+                    .. AllinOne:TipName("Take Me There") .. " opens it for you.\n\n" .. TL:SavedTip()
             end,
             options       = {
                 {
@@ -457,8 +458,11 @@ function TL:GetOptions()
                 {
                     type    = "button",
                     name    = "Take Me There",
-                    tooltip = "Opens the title list on your Character screen. From there you can Favorite titles, "
-                           .. "set the Timer, and pick Cycle Favorite Title or Random Favorite Title to start the loop.",
+                    tooltip = "Opens the title list on your Character screen. From there you can:\n" .. AllinOne:Bullets({
+                               "Favorite titles",
+                               "Set the Timer",
+                               "Pick Cycle Favorite Title or Random Favorite Title to start the loop",
+                           }),
                     func    = function() TL:TakeMeThere() end,
                 },
             },

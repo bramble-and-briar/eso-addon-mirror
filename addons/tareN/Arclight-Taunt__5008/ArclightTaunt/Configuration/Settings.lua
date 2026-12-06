@@ -49,7 +49,7 @@ end
 -- The integration does not package or modify the third-party library.
 -- Native ESO buttons in one supported LAM custom row. Equal widths and a
 -- bounded font fit keep translated actions aligned without patching LAM.
-local function ActionRow(actions, maxButtonWidth)
+local function ActionRow(actions, maxButtonWidth, managesRefresh)
     local buttons = {}
     local layout
     local function Name(action)
@@ -96,9 +96,11 @@ local function ActionRow(actions, maxButtonWidth)
                 button:SetHandler("OnClicked", function()
                     if Disabled(action) then return end
                     action.func()
-                    RefreshButtons()
-                    local util = LibAddonMenu2 and LibAddonMenu2.util
-                    if util and util.RequestRefreshIfNeeded then util.RequestRefreshIfNeeded(row) end
+                    if not managesRefresh then
+                        RefreshButtons()
+                        local util = LibAddonMenu2 and LibAddonMenu2.util
+                        if util and util.RequestRefreshIfNeeded then util.RequestRefreshIfNeeded(row) end
+                    end
                 end)
                 button:GetLabelControl():SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
                 buttons[i] = button
@@ -132,6 +134,134 @@ local function ActionRow(actions, maxButtonWidth)
         end,
     }
 end
+
+local function ProfileSection()
+    local profiles = A.saved.settingsProfiles
+    local dropdownName = A.ADDON .. "ProfileChoice"
+    local nameDialog = "ARCLIGHT_TAUNT_PROFILE_NAME"
+    local deleteDialog = "ARCLIGHT_TAUNT_PROFILE_DELETE"
+    local selected = profiles.active
+    local choice = {
+        type = "dropdown", name = T("Saved profiles"), width = "full", reference = dropdownName,
+        tooltip = T("Select a profile to load, duplicate, rename or delete."),
+        scrollable = 8,
+        getFunc = function() return selected end,
+        setFunc = function(id)
+            if A.FindSettingsProfile(id) then selected = id end
+        end,
+    }
+    local favorite = {
+        type = "dropdown", name = T("Favorite profile"), width = "full", reference = A.ADDON .. "FavoriteProfileChoice",
+        tooltip = T("Choose the profile loaded by the favorite hotkey."),
+        scrollable = 8,
+        getFunc = function() return profiles.favorite or 0 end,
+        setFunc = A.SetFavoriteSettingsProfile,
+    }
+    local function RefreshChoices()
+        local labels, ids = {}, {}
+        local names = {}
+        for i, profile in ipairs(profiles.entries) do
+            names[profile.name] = (names[profile.name] or 0) + 1
+            ids[i] = profile.id
+        end
+        for i, profile in ipairs(profiles.entries) do
+            labels[i] = names[profile.name] > 1 and string.format("%s (#%d)", profile.name, profile.id) or profile.name
+        end
+        choice.choices, choice.choicesValues = labels, ids
+        local control = _G[dropdownName]
+        if control then control:UpdateChoices(labels, ids) end
+        local favoriteLabels, favoriteIds = {T("No favorite")}, {0}
+        for i, label in ipairs(labels) do
+            favoriteLabels[i + 1], favoriteIds[i + 1] = label, ids[i]
+        end
+        favorite.choices, favorite.choicesValues = favoriteLabels, favoriteIds
+        local favoriteControl = _G[favorite.reference]
+        if favoriteControl then favoriteControl:UpdateChoices(favoriteLabels, favoriteIds) end
+    end
+    local loadRow = ActionRow({
+        {name = T("Load profile"), disabled = function() return selected == profiles.active end,
+            tooltip = T("Apply the selected profile immediately."),
+            func = function() A.LoadSettingsProfile(selected) end},
+        {name = T("Create"), tooltip = T("Save your current settings under a new name and activate it."),
+            func = function() ZO_Dialogs_ShowDialog(nameDialog, {}) end},
+        {name = T("Duplicate"), tooltip = T("Copy the selected profile without loading it."),
+            func = function()
+                local name = A.SuggestSettingsProfileCopyName(selected)
+                if name then ZO_Dialogs_ShowDialog(nameDialog, {id = selected, duplicate = true}, {initialEditText = name}) end
+            end},
+    }, nil, true)
+    local manageRow = ActionRow({
+        {name = T("Rename"), tooltip = T("Rename the selected profile."),
+            func = function()
+                local profile = A.FindSettingsProfile(selected)
+                if profile then ZO_Dialogs_ShowDialog(nameDialog, {id = selected}, {initialEditText = profile.name}) end
+            end},
+        {name = T("Delete"), tooltip = T("Delete the selected profile. Switch away before deleting the active profile."),
+            disabled = function() return not A.CanDeleteSettingsProfile(selected) end,
+            func = function()
+                local profile = A.FindSettingsProfile(selected)
+                if profile then ZO_Dialogs_ShowDialog(deleteDialog, {id = selected}, {mainTextParams = {profile.name}}) end
+            end},
+    }, 170, true)
+
+    local cancel = {text = T("Cancel"), keybind = "DIALOG_NEGATIVE"}
+    ZO_Dialogs_RegisterCustomDialog(nameDialog, {
+        title = {text = T("Profile name")},
+        mainText = {text = T("Enter a profile name.")},
+        editBox = {maxInputCharacters = 128, selectAll = true},
+        buttons = {
+            {text = function(dialog)
+                    if dialog.data.duplicate then return T("Duplicate") end
+                    return dialog.data.id and T("Rename") or T("Create")
+                end,
+                keybind = "DIALOG_PRIMARY", noReleaseOnClick = true, callback = function(dialog)
+                    local id, name = dialog.data.id, ZO_Dialogs_GetEditBoxText(dialog)
+                    local applied
+                    if dialog.data.duplicate then applied = A.DuplicateSettingsProfile(id, name)
+                    elseif id then applied = A.RenameSettingsProfile(id, name)
+                    else applied = A.CreateSettingsProfile(name) end
+                    if applied then ZO_Dialogs_ReleaseDialogOnButtonPress(dialog) end
+                end},
+            cancel,
+        },
+    })
+    ZO_Dialogs_RegisterCustomDialog(deleteDialog, {
+        title = {text = T("Delete profile")},
+        mainText = {text = T("Permanently delete the profile <<1>>?")},
+        buttons = {
+            {text = T("Delete"), keybind = "DIALOG_PRIMARY", callback = function(dialog)
+                A.DeleteSettingsProfile(dialog.data.id)
+            end},
+            cancel,
+        },
+    })
+    function A.RefreshProfileControls(catalogChanged, selectedId)
+        if selectedId then selected = selectedId end
+        if catalogChanged then RefreshChoices() end
+        if A.settingsOpen then A.RefreshSettingsPanel() end
+    end
+    RefreshChoices()
+    return {
+        type = "submenu", name = T("Profiles"), width = "full", reference = A.ADDON .. "MenuProfiles",
+        controls = {
+            {type = "description", width = "full", text = function()
+                local profile = A.FindSettingsProfile(profiles.active)
+                return string.format(T("Active profile: %s"), profile.name)
+                    .. "\n" .. T("Changes are saved automatically. Defaults only resets the active profile.")
+            end},
+            choice,
+            loadRow,
+            manageRow,
+            favorite,
+            {type = "checkbox", name = T("Show profile notifications"), width = "full",
+                getFunc = function() return A.saved.showProfileNotifications end,
+                setFunc = A.SetProfileNotifications,
+                tooltip = T("Show a short message when a profile is activated.")},
+            {type = "description", width = "full", text = T("Assign hotkeys in ESO Controls under Arclight Taunt.")},
+        },
+    }
+end
+
 local function MakeSettings()
     local LAM = LibAddonMenu2
     if not LAM then return end -- manifest dependency should normally guarantee it
@@ -149,7 +279,7 @@ local function MakeSettings()
         name = "Arclight Taunt",
         displayName = "|c2FE6C4Arclight Taunt|r",
         author = "|cF7B95BtareN|r",
-        version = "1.4.0",
+        version = "1.5.0",
         website = "https://www.esoui.com/downloads/info5008-ArclightTauntMulti-TargetTankHUD.html",
         feedback = "https://www.esoui.com/downloads/info5008-ArclightTauntMulti-TargetTankHUD.html#comments",
         registerForRefresh = true,
@@ -159,6 +289,7 @@ local function MakeSettings()
             -- preview state. Settle runtime switches after all widget defaults.
             A.FinishPositionDrags()
             A.EndDisplayPreviews(true)
+            A.ClearTauntListVisibilityOverride()
             A.saved.barDisplay, A.saved.highContrast = defaults.barDisplay, defaults.highContrast
             A.saved.highlightTarget = defaults.highlightTarget
             A.ApplyMedia()
@@ -187,13 +318,24 @@ local function MakeSettings()
     end
     local soundChoices = {}
     for i, key in ipairs(ALERT_SOUND_CHOICES) do soundChoices[i] = A.TStored(key) end
+    local selectionKeys = {pinBosses = true, bossListOnly = true, columns = true, limit = true, showExpired = true}
     local function UpdateSaved(key, value)
         if key == "barDisplay" or key == "width" then FinishListDrag() end
-        A.saved[key] = value
+        local saved = A.saved
+        local reselect = saved[key] ~= value and (selectionKeys[key]
+            or (key == "bossMode" and (saved.pinBosses or saved.bossListOnly)))
+        saved[key] = value
         if key == "reticleBossOnly" then
             A.reticleDirty = true
         end
-        A.Tick()
+        A.Tick(reselect)
+    end
+    local function ChangeBossLossChannels(textEnabled, soundEnabled)
+        local saved = A.saved
+        if saved.bossAlertText ~= textEnabled or saved.bossAlertSound ~= soundEnabled then
+            A.CaptureBossLossChannels(saved.bossAlertText, saved.bossAlertSound)
+            saved.bossAlertText, saved.bossAlertSound = textEnabled, soundEnabled
+        end
     end
     local function UpdateLayout(key, value)
         if key == "x" or key == "y" or key == "scale" or key == "width" then FinishListDrag() end
@@ -328,6 +470,7 @@ local function MakeSettings()
         { type = "header", name = T("Quick settings"), width = "full" },
         ActionRow({previewAction, pauseAction, lockAction}),
         ActionRow({barAction, contrastAction, highlightAction}),
+        ProfileSection(),
         {
             type = "submenu", name = T("Taunt list"), width = "full", reference = A.ADDON .. "MenuLayout",
             controls = {
@@ -339,9 +482,10 @@ local function MakeSettings()
                     getFunc = function() return ListDisplayMode(A.saved) end,
                     setFunc = function(value)
                         if value ~= "all" and value ~= "bosses" and value ~= "hidden" then return end
-                        A.saved.showTauntList = value ~= "hidden"
-                        if value ~= "hidden" then A.saved.bossListOnly = value == "bosses" end
-                        A.Tick()
+                        A.ClearTauntListVisibilityOverride()
+                        local saved = A.saved
+                        saved.showTauntList = value ~= "hidden"
+                        if saved.showTauntList then UpdateSaved("bossListOnly", value == "bosses") else A.Tick() end
                     end,
                     default = ListDisplayMode(defaults),
                 },
@@ -470,7 +614,11 @@ local function MakeSettings()
                     type="checkbox",name=Colored(T("Boss warning banner"),C.alertEdge),width="full",
                     tooltip=T("Banner on boss taunt expiry. Default: on. No alert after a re-taunt or combat end."),
                     getFunc=function() return A.saved.bossAlertText end,
-                    setFunc=function(value) UpdateSaved("bossAlertText",value);if not value then A.HideBossWarning("expired") end end,
+                    setFunc=function(value)
+                        ChangeBossLossChannels(value, A.saved.bossAlertSound)
+                        A.Tick()
+                        if not value then A.HideBossWarning("expired") end
+                    end,
                     default=defaults.bossAlertText,
                 },
                 {
@@ -493,7 +641,7 @@ local function MakeSettings()
                     getFunc=function() return WarningSoundMode(A.saved) end,
                     setFunc=function(value)
                         if value~="off" and value~="expired" and value~="early" and value~="both" then return end
-                        A.saved.bossAlertSound=value=="expired" or value=="both"
+                        ChangeBossLossChannels(A.saved.bossAlertText, value=="expired" or value=="both")
                         A.saved.bossEarlySound=value=="early" or value=="both"
                         A.Tick()
                     end,
@@ -850,9 +998,10 @@ local function MakeSettings()
                         min = 5, max = 12, step = 1,
                         getFunc = function() return A.saved.warningAt end,
                         setFunc = function(value)
+                            local previous = A.saved.dangerAt
                             A.saved.warningAt = math.floor(value)
                             A.saved.dangerAt = math.min(A.saved.dangerAt, A.saved.warningAt - 1)
-                            A.Tick()
+                            A.Tick(previous ~= A.saved.dangerAt)
                         end,
                         default = defaults.warningAt,
                     },
@@ -862,9 +1011,11 @@ local function MakeSettings()
                         min = 1, max = 8, step = 1,
                         getFunc = function() return A.saved.dangerAt end,
                         setFunc = function(value)
-                            A.saved.dangerAt = math.floor(value)
+                            local threshold = math.floor(value)
+                            local reselect = A.saved.dangerAt ~= threshold
+                            A.saved.dangerAt = threshold
                             A.saved.warningAt = math.max(A.saved.warningAt, A.saved.dangerAt + 1)
-                            A.Tick()
+                            A.Tick(reselect)
                         end,
                         default = defaults.dangerAt,
                     },
@@ -920,7 +1071,7 @@ local function MakeSettings()
     -- between our main sections, without spacer rows or LAM overrides.
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(opened)
         if opened ~= panel then return end
-        for _, suffix in ipairs({"Layout", "Bosses", "Crosshair", "Appearance", "Tracking"}) do
+        for _, suffix in ipairs({"Profiles", "Layout", "Bosses", "Crosshair", "Appearance", "Tracking"}) do
             local control = _G[A.ADDON .. "Menu" .. suffix]
             if control then control:SetResizeToFitPadding(0, 4) end
         end

@@ -2,7 +2,7 @@
 ## APIVersion: 101051
 ## Author: |cFFD700@Atharti|r
 ## Description: Inventory how it should be.
-## Version: 1.0
+## Version: 1.2
 ## SavedVariables: InventoryReforged_SV
 ## DependsOn: LibAddonMenu-2.0>=43
 

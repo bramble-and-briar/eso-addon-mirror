@@ -231,7 +231,9 @@ function CC.RegisterBuiltin()
     CC:RegisterAddon({
         name = NAME, glyph = CC.Theme.GLYPH, builtin = true,
         about = "Built-in tiles that need no other addon. Pick them in Settings > Addons > Fury's Command Center.",
-        open = function() CC.OpenSettings() end,
+        -- 1.0.27: "open" is the Command Center window (the Bridge), as every other addon's open is
+        -- its window; the settings stay behind the gear and right-click
+        open = function() CC.OpenView("bridge") end,
         settings = function() CC.OpenSettings() end,
     })
     for _, tile in ipairs(Tiles()) do

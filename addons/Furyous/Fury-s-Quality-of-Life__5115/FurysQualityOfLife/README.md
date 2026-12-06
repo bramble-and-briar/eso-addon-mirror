@@ -10,7 +10,9 @@ Small comforts for everyday play in The Elder Scrolls Online. Type `/qol` for it
 
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window. [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) lets the food features know nearly every food and drink (in Minion, search for LibFoodDrinkBuff).
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.0 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) by Scootworks and Baertram (version 19 or newer), so the food features know every food and drink. In Minion, search for LibFury and LibFoodDrinkBuff (Minion 3 does not install libraries for you). Without them, this addon will not load.
+
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
 ## Select all on the deconstruct screens
 
@@ -95,7 +97,7 @@ Addons can't send chat by themselves, so these only fill the group chat box: pre
 
 ## Who pulled
 
-In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. Nobody else sees it. It can also flash on screen, or go in the group chat box once the fight is over, for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee. Starts turned off.
+In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. It names up to three; when more than three go into combat at the same moment, it says "Group pull" and how many instead. Nobody else sees it. It can also flash on screen, or go in the group chat box once the fight is over, for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee. Starts turned off.
 
 ## Both bars
 
@@ -123,11 +125,15 @@ Gear that binds when equipped only goes into your Set Collection once it is boun
 
 **No food warning:** when you arrive in one of those places without a food or drink buff, "No food buff!" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick 1 to 15, or 0 for only once) until you eat or leave, but never in a fight: then it waits until the fight is over.
 
-With LibFoodDrinkBuff installed it knows nearly every food and drink; without it, only the foods it saw you eat count as food. Each starts turned off. If you use Wizard's Wardrobe, turn off its own food option so only one of them eats.
+It knows nearly every food and drink from the first bite, through LibFoodDrinkBuff. Each starts turned off. If you use Wizard's Wardrobe, turn off its own food option so only one of them eats.
 
 ## Auto repair
 
 When a piece of gear you have on drops to 25% durability (you pick 1 to 99), it is repaired with a repair kit from your bag: of the ordinary kits, the cheapest one that brings it back to 100%. A Crown Repair Kit (from the Crown Store) repairs everything you have on at once: "Crown Repair Kits first" uses them before the ordinary kits, otherwise only when the ordinary kits are gone. Group repair kits are never used. It waits while you are in combat or dead. "Gear in your bag too" also repairs damaged gear in your backpack with ordinary kits. "Repair at merchants" (works on its own) repairs everything, worn and in your bag, for gold when you talk to a merchant who repairs, with a chat line of the cost. "Where to repair" picks instances only or everywhere. "Out of kits warning" flashes "Out of repair kits!" for a second with a sound, plus a chat line, when gear needs a repair and you have no kits, or when you arrive in an instance with none. Each starts turned off. If you use Wizard's Wardrobe or PersonalAssistant, turn off their own repair-kit option so only one of them repairs.
+
+## Auto charge weapons
+
+When an enchanted weapon you have on, front bar or back bar, drops to 20% charge (you pick 1 to 99), it is charged with a filled soul gem from your bag: of the ordinary filled soul gems, the smallest one that fills it. "Crown soul gems first" uses Crown soul gems (from the Crown Store, crown crates and rewards) before the ordinary ones, otherwise only when the ordinary ones are gone. It waits while you are in combat or dead, and charges as soon as the fight is over. A chat line says what was charged and how many soul gems are left. "Where to charge" picks instances only (to begin with) or everywhere. `/qol chargedebug` lists your weapons' charge and your soul gems, and says why it did or didn't charge. "Out of soul gems warning" flashes "Out of soul gems!" for a second with a sound, plus a chat line, when a weapon needs a charge and you have no filled soul gems, or when you arrive in an instance with enchanted weapons and none. Each starts turned off. If you use Auto Recharge or PersonalAssistant, turn off their own recharge option so only one of them charges.
 
 ## Pets and companions away
 
@@ -150,6 +156,7 @@ A few of the game's own settings that its menus don't show: the frame rate limit
 | `/qol bind` | Bind your uncollected set pieces (asks first) |
 | `/qol styles` | List the look saved with each armory build |
 | `/qol fooddebug` | List your food buff and what each food in your bag gives |
+| `/qol chargedebug` | List your weapons' charge and your soul gems, and say why Auto charge did or didn't charge |
 | `/qol armorycheck` | Say why each armory build does or doesn't match what you have on |
 | `/qol help` | List the commands |
 
@@ -174,7 +181,7 @@ All free on ESOUI and in Minion.
 
 - Written by Furyous.
 - Settings page uses LibAddonMenu-2.0 by Seerah and sirinsidiator.
-- The food features use LibFoodDrinkBuff by Scootworks and Baertram when it is installed.
+- The food features use LibFoodDrinkBuff by Scootworks and Baertram (required since 1.0.40).
 - Works alongside FCO ItemSaver by Baertram and Item Saver by Randactyl: what they protect is left alone.
 - Ideas from these addons, with thanks to their authors (our code is written from scratch):
   - [DungeonOrder](https://www.esoui.com/downloads/info3701-DungeonOrder-AlphabeticalorderforDungeons.html) by KrykiZZ (Dungeon Finder A to Z)
@@ -189,5 +196,6 @@ All free on ESOUI and in Minion.
   - [Advanced Game Settings](https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html) by @code65536 (hidden game settings)
   - [Bandits User Interface](https://www.esoui.com/downloads/info1643-BanditsUserInterface.html) by secretrob and Hoft (accept the ready check)
   - [Wizard's Wardrobe](https://www.esoui.com/downloads/info3170-WizardsWardrobe.html) by STUDLETON, ownedbynico and JN_Slevin (auto eat, auto repair with kits and at merchants)
+  - [Auto Recharge (and repair)](https://www.esoui.com/downloads/info1091-AutoRecharge.html) by XanDDemoX and Baertram (auto charge weapons)
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.

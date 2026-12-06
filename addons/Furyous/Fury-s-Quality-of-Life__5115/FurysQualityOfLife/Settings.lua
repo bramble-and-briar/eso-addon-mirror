@@ -39,7 +39,7 @@ local function On(...)
 end
 
 -- Every feature sits in its own box that opens and closes. 1.0.17: done by the shared file
--- (Theme.lua, T.Boxes), which also sorts the boxes A to Z.
+-- (LibFury, T.Boxes), which also sorts the boxes A to Z.
 local function Boxes(options)
     return QOL.Theme.Boxes(options)
 end
@@ -242,7 +242,7 @@ function QOL.InitSettings()
           text = "In group dungeons, trials and arenas: the first group member to go into combat pulled. The game doesn't tell addons what other players hit, " ..
                  "so it is a good guess, not a referee: an enemy that walks into the group can make it name the wrong person." },
         Switch("pullCallout", "Who pulled",
-            "When a fight starts, one line in your own chat window says who pulled. Nobody else sees it. Starts turned off.", QOL.RefreshWhoPulled),
+            "When a fight starts, one line in your own chat window says who pulled. Up to three names; when more than three go into combat at the same moment, it says group pull and how many, with no names. Nobody else sees it. Starts turned off.", QOL.RefreshWhoPulled),
         Switch("pullFlash", "Flash it on screen",
             "Only matters when Who pulled is on. Also flashes the line across the screen, without a sound. Starts turned off."),
         Switch("pullShare", "Put it in the group chat box",
@@ -361,7 +361,7 @@ function QOL.InitSettings()
         { type = "description", title = "What it does",
           text = "Auto eat eats the same food again before its buff runs out. It finds the food in your bag that gives the buff you have, " ..
                  "like Wizard's Wardrobe does, so there is nothing to set up. Addons can only use items outside combat, so it eats when the fight is over. " ..
-                 "With LibFoodDrinkBuff installed (in Minion, search for LibFoodDrinkBuff) it knows nearly every food and drink; without it, only the foods it saw you eat." },
+                 "It knows nearly every food and drink from the first bite, through the library LibFoodDrinkBuff." },
         Switch("foodEat", "Auto eat",
             "When your food or drink buff has the minutes below or less left, the same food is eaten again from your bag. With no buff at all, it eats the food this character ate last. Never in combat or while dead. A chat line says what it ate, or that the food ran out. Starts turned off. If you use Wizard's Wardrobe, turn off its own food option so only one of them eats.", QOL.RefreshFood),
         { type = "slider", name = "Eat again with this many minutes left",
@@ -439,6 +439,43 @@ function QOL.InitSettings()
           tooltip = "Plays the sound and shows the flash once. Close the settings to see the flash on the game world.",
           func = function() QOL.OutOfKitsAlert() end },
 
+        { type = "header", name = "Auto charge weapons", state = On("chargeWeapons", "chargeWarn") },
+        { type = "description", title = "What it does",
+          text = "Charges the enchanted weapons you have on, front bar and back bar, with a filled soul gem from your bag when one drops to the charge you pick. " ..
+                 "Ordinary filled soul gems go first unless you pick Crown soul gems first. " ..
+                 "To begin with it only works in instances (dungeons, trials, arenas, the Endless Archive and battlegrounds); pick Everywhere under Where to charge for everywhere else too. " ..
+                 "It waits while you are in combat or dead." },
+        Switch("chargeWeapons", "Auto charge weapons",
+            "When an enchanted weapon you have on (front bar or back bar) drops to the charge below, it is charged with a filled soul gem from your bag: of the ordinary ones, the smallest that fills it. A chat line says what was charged and how many soul gems are left. Starts turned off. Works in instances only unless you pick Everywhere below. If you use Auto Recharge or PersonalAssistant, turn off their own recharge option so only one of them charges.", QOL.ChargeSwitched),
+        { type = "slider", name = "Charge at this weapon charge (%)",
+          tooltip = "A weapon is charged once its charge is at or below this. At 0% its enchantment does nothing.",
+          min = 1, max = 99, step = 1,
+          getFunc = function() return QOL.SV().chargeAt end,
+          setFunc = function(value) QOL.SV().chargeAt = value; QOL.ChargeSettingChanged() end,
+          disabled = function() return not QOL.SV().chargeWeapons end,
+          default = 20 },
+        Switch("chargeCrownFirst", "Crown soul gems first",
+            "On: Crown soul gems (from the Crown Store, crown crates and rewards) are used first. Off: they are used only when your ordinary filled soul gems are gone. Starts turned off."),
+        { type = "dropdown", name = "Where to charge",
+          tooltip = "Instances only (to begin with): group dungeons, trials, arenas, the Endless Archive and battlegrounds. Everywhere: wherever you are, so also out in the world and in towns.",
+          choices = { "Instances only", "Everywhere" }, choicesValues = { "instance", "always" },
+          getFunc = function() return QOL.SV().chargeWhere end,
+          setFunc = function(value) QOL.SV().chargeWhere = value; QOL.ChargeSettingChanged() end,
+          disabled = function() return not QOL.SV().chargeWeapons end,
+          default = "instance" },
+        { type = "description", title = "Warning", text = "A short flash and a chat line when you are out of filled soul gems." },
+        Switch("chargeWarn", "Out of soul gems warning",
+            "When a weapon needs a charge and you have no filled soul gems left, or you arrive in a group dungeon, trial, arena, the Endless Archive or a battleground with enchanted weapons and no filled soul gems at all, \"Out of soul gems!\" flashes for a second with the sound below, and a chat line says so. Said once, until you have soul gems again or change zones. Needs Auto charge weapons on. Starts turned off."),
+        { type = "dropdown", name = "Out of soul gems warning sound",
+          tooltip = "The sound the out of soul gems warning plays. Pick No sound for the flash alone.",
+          choices = soundNames, choicesValues = soundKeys,
+          getFunc = function() return QOL.SV().chargeSound end,
+          setFunc = function(value) QOL.SV().chargeSound = value end,
+          default = "NEW_NOTIFICATION" },
+        { type = "button", name = "Try the warning",
+          tooltip = "Plays the sound and shows the flash once. Close the settings to see the flash on the game world.",
+          func = function() QOL.OutOfGemsAlert() end },
+
         { type = "header", name = "Pets and companions away", state = On("petsAway", "companionAway") },
         { type = "description", title = "What it does",
           text = "Puts your vanity pet and your companion away when you arrive in the places below, and again if one comes out while you are there. " ..
@@ -465,7 +502,7 @@ function QOL.InitSettings()
     QOL.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysQualityOfLife_Settings", options)
     QOL.Theme.StylePanel(panel)   -- 1.0.17: glyph and Prose Antique title
-    -- 1.0.22: the main window, Start here and these settings in one (Theme.lua, T.SettingsWindow).
+    -- 1.0.22: the main window, Start here and these settings in one (LibFury, T.SettingsWindow).
     -- It is filled from this same list, so both always hold the same settings.
     local about, overview = QOL.StartGuide()
     QOL.settingsWindow = QOL.Theme.SettingsWindow(options, {

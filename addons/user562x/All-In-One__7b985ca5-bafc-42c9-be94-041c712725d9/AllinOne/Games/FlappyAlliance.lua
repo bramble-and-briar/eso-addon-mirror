@@ -576,10 +576,13 @@ function FA:SubmenuOption()
         type    = "submenu",
         name    = "Flappy Alliance",
         tooltip = function()
-            return "Fly your alliance's symbol through the gaps between columns of the other alliances' symbols. "
-                .. "Each column you pass is 1 point. Hit a column or the ground and it's over. "
-                .. "It gets faster and harder as your score goes up.\n\n"
-                .. "Best score: " .. Best() .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
+            return "Fly your alliance's symbol through the gaps between columns of the other alliances' symbols.\n"
+                .. ME:Bullets({
+                    "Each column you pass is 1 point",
+                    "Hit a column or the ground and it's over",
+                    "It gets faster and harder as your score goes up",
+                })
+                .. "\n\n" .. ME:TipGood("Best score: " .. Best()) .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
         end,
         options = {
             {
@@ -587,9 +590,10 @@ function FA:SubmenuOption()
                 name       = "Play",
                 buttonText = "Play",
                 tooltip    = function()
-                    return "Starts Flappy Alliance. Tap " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1)
-                        .. " to flap and press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit.\n\n"
-                        .. "Best score: " .. Best()
+                    return "Starts Flappy Alliance.\n" .. ME:Bullets({
+                            "Tap " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to flap",
+                            "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
+                        }) .. "\n\n" .. ME:TipGood("Best score: " .. Best())
                 end,
                 func       = function() FA:Play() end,
             },

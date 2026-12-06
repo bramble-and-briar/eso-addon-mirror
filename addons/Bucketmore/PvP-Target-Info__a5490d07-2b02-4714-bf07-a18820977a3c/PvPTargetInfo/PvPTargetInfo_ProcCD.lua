@@ -1,5 +1,5 @@
 --[[
-    PvPTargetInfo_ProcCD.lua  (v2.2.0)
+    PvPTargetInfo_ProcCD.lua  (v2.6.3)
 
     UI④ Self Proc CD: 自分の装備セットProc発動後、再発動可能になるまでの
     残り時間を縦並びで表示する。
@@ -38,6 +38,16 @@
         正常/要確認/無効候補を表示。1回の例外では何もせず、複数回の観測で判定し、原因と回数を残す。
         無効候補になったAUTO登録は検知に使わなくなるが削除はしない(ユーザーが再有効化できる)。
       ・MANUAL登録: セット・AbilityId・ICDを指定する登録(設定画面から操作。チャットコマンド不要)
+    ■ v2.6.1 追加(設定画面だけで登録を完結しやすくする。検知の仕組み自体は無変更)
+      ・装備中セットごとの対応状況(CD.FormatSetStatus)/登録候補の一覧と取り出し(CD.GetCandChoices・PickCandidate)
+      ・手動登録のICDが空欄なら、定義表または説明文から確認できたセットの既定値を使う(CD.DefaultCdForSet)
+      ・最近自分に付いた短時間バフを最大20件だけ覚える(登録候補用。新規に付いた瞬間のみ・保存しない)
+      ・不具合修正: 自動学習の候補が、間隔の揃い具合・名前一致を他セットの評価から持ち込んで、
+        別のセットに紐づくことがあった(EvaluateObs)。紐づけ先が同じ時だけ引き継ぐよう修正
+    ■ v2.6.3 追加(設定画面の簡素化。検知の仕組み自体は無変更)
+      ・セットごとの表示ON/OFF(sv.cd.disabledSets[セットkey]=true で非表示。StartCdとRenderで止める)
+      ・設定画面から手動登録・履歴・自動学習の操作を外した(内部機能とチャットコマンドは残す。既存の登録は従来通り有効)
+      ・FormatSetStatusの文言を「表示OK/待機中/表示不可/対象外/OFF」に整理
     ■ 説明文の取得(/pti cd text)とICD候補の分析(/pti cd icd)は別処理。
       textは「秒」の有無に関係なく全ボーナスの全文を出す(固定文字数での切り捨てなし)。
 
@@ -106,6 +116,11 @@ local combatOn = false           -- 名前一致方式で登録中か
 local idRegs = {}                -- AbilityId指定の戦闘イベント登録: id -> true
 local evCount, evWindow = 0, 0
 local nameCache, nameCacheN = {}, 0
+-- v2.6.1: 設定画面の「対応状況」「候補から選ぶ」用(セッション限り・保存しない)
+local seenKeys = {}               -- 今回のセッションで実際に発動を確認できたセットのkey
+local recentBuffs, recentN, recentSeq = {}, 0, 0 -- 最近自分に付いた短時間バフ(登録候補用): id -> { name, dur, seq }
+local RECENT_CAP = 20
+local lastEnsureAt = -10
 
 -- 学習モード(セッション限り。保存しない)
 local learning, learned, learnBase, learnCount = false, {}, {}, 0
@@ -478,8 +493,8 @@ local function RescanEquipped()
         local def = entryByName[s.norm]
         if def then equippedDefs[def.key] = true end
         if not equippedSets[s.norm] then
-            local cd = PickIcd(items)
-            equippedSets[s.norm] = { name = s.name, cd = cd, defKey = def and def.key or nil }
+            local cd, why = PickIcd(items)
+            equippedSets[s.norm] = { name = s.name, cd = cd, why = why, defKey = def and def.key or nil }
             local useCd = (def and type(def.cd) == "number") and def.cd or cd
             if useCd and useCd >= MIN_CD_NAME and not (def and def.origin) then combatTargets = true end
             if useCd and useCd >= LEARN_MIN_CD and not (def and def.origin) then
@@ -540,7 +555,16 @@ local function Resolve(buffName, abilityId, nmPre)
     return "n:" .. nm, { name = buffName, cd = cd, byName = nm }
 end
 
+-- v2.6.3: セットごとの表示OFF(設定画面から切替。キーは "d:定義key" / "n:正規化名")
+local function IsSetDisabled(key)
+    local sv = PTI.sv
+    local t = sv and sv.cd and sv.cd.disabledSets
+    return type(t) == "table" and t[key] == true
+end
+
 local function StartCd(key, info, startAt)
+    if IsSetDisabled(key) then return end
+    seenKeys[key] = true
     states[key] = {
         name = info.name, cd = info.cd, byName = info.byName, defKey = info.defKey,
         startAt = startAt, endAt = startAt + info.cd, ready = false,
@@ -571,6 +595,28 @@ local function LearnObserve(buffName, startTime, endTime, stacks, abilityId, now
     if l.last ~= stamp then l.seen = l.seen + 1; l.last = stamp end
 end
 
+-- v2.6.1: 登録候補用に「最近自分に付いた短時間バフ」を覚える(新規に付いた瞬間だけ・最大RECENT_CAP件)
+local function NoteRecentBuff(buffName, startTime, endTime, abilityId, now)
+    if recentBuffs[abilityId] then return end
+    if type(startTime) ~= "number" or type(endTime) ~= "number" then return end
+    local dur = endTime - startTime
+    if dur <= 0 or dur > 60 then return end          -- 常時バフ・長時間バフは対象外
+    if now - startTime > 1.5 then return end          -- 今まさに付いたものだけ
+    if entryById[abilityId] then return end           -- 登録済みは除く
+    local nm = NormName(buffName)
+    if nm == "" or barNames[nm] then return end       -- アクションバーのスキルのバフは除く
+    if recentN >= RECENT_CAP then
+        local oldId, oldSeq
+        for id, r in pairs(recentBuffs) do
+            if not oldSeq or r.seq < oldSeq then oldId, oldSeq = id, r.seq end
+        end
+        if oldId then recentBuffs[oldId] = nil; recentN = recentN - 1 end
+    end
+    recentSeq = recentSeq + 1
+    recentBuffs[abilityId] = { name = buffName, dur = dur, seq = recentSeq }
+    recentN = recentN + 1
+end
+
 local function ScanBuffs(now)
     local baseline = baselineNext
     baselineNext = false
@@ -581,6 +627,7 @@ local function ScanBuffs(now)
         local buffName, startTime, endTime, _, stackCount, _, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
         if type(buffName) == "string" and buffName ~= "" then
             if learning then LearnObserve(buffName, startTime, endTime, stackCount, abilityId, now) end
+            if type(abilityId) == "number" and abilityId > 0 and not baseline then NoteRecentBuff(buffName, startTime, endTime, abilityId, now) end
             local key, info = Resolve(buffName, abilityId)
             if key and not presentNow[key] then
                 local stamp = (type(startTime) == "number") and startTime or now
@@ -798,7 +845,8 @@ local function EvaluateObs(id, o)
     local best, bestS, bestTight, bestName
     local violated = false
     for _, S in ipairs(learnSets) do
-        local sc, viol, tight, nameEv = ScoreFor(o, S, rec and rec.tight)
+        -- v2.6.1: 「間隔が揃った」記録は、同じセットに紐づいている場合だけ引き継ぐ(他セットの評価を持ち込まない)
+        local sc, viol, tight, nameEv = ScoreFor(o, S, rec and rec.setKey == S.key and rec.tight)
         if viol then violated = true end
         if sc and (not best or sc > best) then best, bestS, bestTight, bestName = sc, S, tight, nameEv end
     end
@@ -817,10 +865,12 @@ local function EvaluateObs(id, o)
         end
     end
     o.fightCounted = fightId
+    -- v2.6.1: 紐づけ先のセットが変わった時は、tight/nameEvを前のセットのまま持ち越さない
+    local sameSet = (rec.setKey == bestS.key)
     rec.name, rec.setName, rec.setKey, rec.cd = o.name, bestS.name, bestS.key, bestS.cd
     rec.score = best
-    rec.tight = rec.tight or bestTight or false
-    rec.nameEv = rec.nameEv or bestName or false
+    rec.tight = (sameSet and rec.tight) or bestTight or false
+    rec.nameEv = (sameSet and rec.nameEv) or bestName or false
     if rec.conf ~= "AUTO" and not rec.regAt and rec.nameEv and rec.tight and (rec.n or 0) >= 5 and (rec.fights or 0) >= 2 then
         rec.conf = "AUTO"
         rec.regAt, rec.regN, rec.regFights = NowStamp(), rec.n, rec.fights
@@ -1079,7 +1129,7 @@ local function Render(now)
         for key, st in pairs(states) do
             local remain = st.endAt - now
             if remain <= 0 then st.ready = true end
-            if st.ready and not showReady then
+            if IsSetDisabled(key) or (st.ready and not showReady) then
                 states[key] = nil
             else
                 listCount = listCount + 1
@@ -1227,6 +1277,7 @@ local function Stop()
     ZO_ClearTable(ignoredIds)
     combatTargets = false
     ZO_ClearTable(states)
+    ZO_ClearTable(recentBuffs); recentN = 0
     ZO_ClearTable(pending)
     ZO_ClearTable(baselineKeys)
     ZO_ClearTable(presentPrev)
@@ -1256,6 +1307,12 @@ function CD.Initialize()
         if type(PTI.sv.cd.learnIgnore) ~= "table" then PTI.sv.cd.learnIgnore = {} end
         if type(PTI.sv.cd.history) ~= "table" then PTI.sv.cd.history = {} end
         if type(PTI.sv.cd.manual) ~= "table" then PTI.sv.cd.manual = {} end
+        if type(PTI.sv.cd.disabledSets) ~= "table" then PTI.sv.cd.disabledSets = {} end
+        -- v2.6.3: 自動学習の切替を設定画面から外したため、1回だけONに揃える(以後はコマンドでのみ変更可)
+        if not PTI.sv.cd.v263 then
+            PTI.sv.cd.v263 = true
+            PTI.sv.cd.autoLearn = true
+        end
     end
     CD.Sync()
 end
@@ -1620,6 +1677,34 @@ local function SetNameOfKey(key)
     return nil
 end
 
+-- v2.6.1: 装備情報を最新にする(設定画面から呼ぶ用。稼働中は装備変更イベントで更新済みなので再走査しない)
+local function EnsureEquipped()
+    EnsureIndex()
+    local t = GetGameTimeSeconds()
+    if equippedDirty or (not running and t - lastEnsureAt > 2) then
+        lastEnsureAt = t
+        RescanEquipped()
+    end
+end
+
+-- v2.6.1: セットkey("d:定義key" / "n:正規化名")の既定ICD。定義表の秒数 → 説明文から確認できた秒数の順。無ければnil
+function CD.DefaultCdForSet(setKey)
+    if type(setKey) ~= "string" then return nil end
+    EnsureEquipped()
+    local kind, rest = setKey:sub(1, 2), setKey:sub(3)
+    if kind == "d:" then
+        local e = PTI.CDData and PTI.CDData.byKey and PTI.CDData.byKey[rest]
+        if e and type(e.cd) == "number" and e.cd > 0 then return e.cd end
+        for _, s in pairs(equippedSets) do
+            if s.defKey == rest and s.cd then return s.cd end
+        end
+    elseif kind == "n:" then
+        local s = equippedSets[rest]
+        if s and s.cd then return s.cd end
+    end
+    return nil
+end
+
 -- 入力の検証。戻り値: ok, メッセージ, 正規化した値(table)
 function CD.ManualValidate(setKey, idText, cdText, nameText)
     if type(setKey) ~= "string" or setKey == "" or not SetNameOfKey(setKey) then
@@ -1629,8 +1714,17 @@ function CD.ManualValidate(setKey, idText, cdText, nameText)
     if not idStr:match("^%d+$") then return false, "Ability IDは数字で入力してください。" end
     local id = tonumber(idStr)
     if not id or id <= 0 or id > 999999999 then return false, "Ability IDの範囲が正しくありません。" end
-    local cd = tonumber((tostring(cdText or ""):gsub("%s+", "")))
-    if not cd or cd <= 0 then return false, "ICDは0より大きい秒数で入力してください。" end
+    local cdStr = (tostring(cdText or ""):gsub("%s+", ""))
+    local cd, cdAuto = nil, false
+    if cdStr == "" then
+        -- v2.6.1: ICD欄が空なら、そのセットの既定値(定義表または説明文から確認できた秒数)を使う
+        cd = CD.DefaultCdForSet(setKey)
+        if not cd then return false, "このセットのICDを確認できません。ICD(秒)を入力してください。" end
+        cdAuto = true
+    else
+        cd = tonumber(cdStr)
+        if not cd or cd <= 0 then return false, "ICDは0より大きい秒数で入力してください。" end
+    end
     if cd > 300 then return false, "ICDは300秒以下で入力してください。" end
     local mid = setKey .. "#" .. id
     if ManualTable()[mid] then return false, "同じセット・同じAbility IDが既にMANUAL登録されています。" end
@@ -1648,7 +1742,7 @@ function CD.ManualValidate(setKey, idText, cdText, nameText)
         local a = GetAbilityName(id)
         if type(a) == "string" and a ~= "" then name = zo_strformat("<<t:1>>", a); auto = true end
     end
-    return true, "登録できます。", { setKey = setKey, setName = SetNameOfKey(setKey), id = id, cd = cd, name = name, mid = mid, nameAuto = auto }
+    return true, "登録できます。", { setKey = setKey, setName = SetNameOfKey(setKey), id = id, cd = cd, name = name, mid = mid, nameAuto = auto, cdAuto = cdAuto }
 end
 
 function CD.ManualPreview(setKey, idText, cdText, nameText)
@@ -1658,11 +1752,11 @@ function CD.ManualPreview(setKey, idText, cdText, nameText)
         return Lines({
             "セット: " .. v.setName,
             string.format("Ability ID: %d / %s%s", v.id, (v.name ~= "") and v.name or "(名前なし)", v.nameAuto and "(自動取得)" or ""),
-            string.format("ICD: %s秒", tostring(v.cd)),
+            string.format("ICD: %s秒%s", tostring(v.cd), v.cdAuto and "(セットの既定値)" or ""),
             "→ 登録できます。「登録する」を押してください。",
         })
     end
-    if blank then return "(セット・Ability ID・ICDを入力すると、ここに確認内容が表示されます)" end
+    if blank then return "(セットとAbility IDを選ぶ/入力すると、ここに確認内容が表示されます。ICDは空欄ならセットの既定値を使います)" end
     return "× " .. msg
 end
 
@@ -1729,6 +1823,157 @@ local function SortedCandidates()
         return a.id < b.id
     end)
     return list
+end
+
+--------------------------------------------------------------------------
+-- v2.6.1: 設定画面用(チャットコマンド不要で登録できるようにする)
+--   ・登録候補の一覧(戦闘で観測した候補 + 最近自分に付いた短時間バフ)と、選んだ候補の取り出し
+--   ・装備中セットごとの「対応状況」表示
+--------------------------------------------------------------------------
+function CD.GetCandChoices()
+    EnsureIndex()
+    local labels, values = { "(候補を選ぶと、下の入力欄に自動で入ります)" }, { "" }
+    local n = 0
+    for _, c in ipairs(SortedCandidates()) do
+        if n >= 12 then break end
+        if not regIdSet[c.id] then
+            n = n + 1
+            local r = c.r
+            labels[#labels + 1] = string.format("[戦闘] %s / ID %d / %s / %d回・%d戦闘%s",
+                zo_strformat("<<t:1>>", r.name or "?"), c.id, r.setName or "?", r.n or 0, r.fights or 0,
+                r.nameEv and " / 名前一致" or "")
+            values[#values + 1] = "C:" .. c.id
+        end
+    end
+    local rb = {}
+    for id, r in pairs(recentBuffs) do rb[#rb + 1] = { id = id, r = r } end
+    table.sort(rb, function(a, b) return a.r.seq > b.r.seq end)
+    local m = 0
+    for _, it in ipairs(rb) do
+        if m >= 8 then break end
+        if not regIdSet[it.id] then
+            m = m + 1
+            labels[#labels + 1] = string.format("[バフ] %s / ID %d / %d秒", zo_strformat("<<t:1>>", it.r.name or "?"), it.id, math.floor(it.r.dur + 0.5))
+            values[#values + 1] = "B:" .. it.id
+        end
+    end
+    if n + m == 0 then labels[1] = "(候補なし。戦闘でセット効果を発動させると、ここに出ます)" end
+    return labels, values
+end
+
+-- 選んだ候補の内容を返す。戻り値: ok, セットkey(戦闘候補のみ・装備中のものだけ), Ability ID, 名前
+function CD.PickCandidate(value)
+    if type(value) ~= "string" then return false end
+    local kind, idStr = value:match("^(%u):(%d+)$")
+    local id = tonumber(idStr)
+    if not kind or not id then return false end
+    if kind == "C" then
+        local rec
+        for k, r in pairs(LearnedTable()) do
+            if tonumber(k) == id and type(r) == "table" and r.conf == "CAND" then rec = r; break end
+        end
+        if not rec then return false end
+        EnsureEquipped()
+        local setKey = rec.setKey
+        if type(setKey) == "string" and setKey:sub(1, 2) == "n:" and not equippedSets[setKey:sub(3)] then setKey = nil end
+        return true, setKey, id, zo_strformat("<<t:1>>", rec.name or "")
+    end
+    local r = recentBuffs[id]
+    if not r then return false end
+    return true, nil, id, zo_strformat("<<t:1>>", r.name or "")
+end
+
+-- 装備中セットごとの対応状況(読み取り専用の文章)
+function CD.FormatSetStatus()
+    EnsureEquipped()
+    local sets = CollectSets()
+    if #sets == 0 then return "(装備中のセットが見つかりません)" end
+    local regByKey, candByKey = {}, {}
+    for id, e in pairs(entryById) do
+        if e.reg and e.key and not regByKey[e.key] then regByKey[e.key] = { id = id, cd = e.cd } end
+    end
+    for _, r in pairs(LearnedTable()) do
+        if type(r) == "table" and r.conf == "CAND" and type(r.setKey) == "string" then
+            candByKey[r.setKey] = (candByKey[r.setKey] or 0) + 1
+        end
+    end
+    local out = {}
+    for _, st in ipairs(sets) do
+        local def = entryByName[st.norm]
+        local key = def and ("d:" .. def.key) or ("n:" .. st.norm)
+        local eq = equippedSets[st.norm]
+        local cd, src = nil, nil
+        if def and type(def.cd) == "number" and def.cd > 0 then cd, src = def.cd, "定義表"
+        elseif eq and eq.cd then cd, src = eq.cd, "説明文" end
+        local mark, text
+        local reg = regByKey[key]
+        if IsSetDisabled(key) then
+            mark, text = "OFF", "表示しない設定です(下の「セットごとの表示ON/OFF」で戻せます)"
+        elseif seenKeys[key] then
+            mark, text = "表示OK", string.format("発動を確認済み(ICD %s秒)", tostring(cd or (reg and reg.cd) or "?"))
+        elseif reg then
+            mark, text = "表示OK", string.format("検知用のIDが登録済み(ICD %s秒)・発動待ち", tostring(reg.cd))
+        elseif def and def.detect == "TARGET" then
+            mark, text = "表示不可", "対象ごとのCDのため、1つのタイマーでは表示できません"
+        elseif def and def.status == "NOICD" then
+            mark, text = "対象外", "ICDの記載がありません"
+        elseif not cd then
+            if def then
+                mark, text = "表示不可", "ICD秒数を確認できていないため表示できません"
+            elseif eq and eq.why and eq.why:find("曖昧", 1, true) then
+                mark, text = "表示不可", "説明文のICDが複数あり、秒数を決められません"
+            else
+                mark, text = "対象外", "説明文にICDの記載がありません(Proc CDの対象ではない可能性)"
+            end
+        elseif (candByKey[key] or 0) > 0 then
+            mark, text = "学習中", string.format("候補が%d件あります。発動を重ねて根拠が揃うと自動で登録されます", candByKey[key])
+        elseif cd < MIN_CD_NAME and not (def and def.detect == "BUFF") then
+            mark, text = "待機中", string.format("ICD %s秒。短いICDは名前では検知しません。自動学習で拾えた時だけ表示されます", tostring(cd))
+        elseif def and (def.detect == "COMBAT" or def.detect == "UNVERIFIED") then
+            mark, text = "待機中", string.format("ICD %s秒。戦闘で発動を検知できれば表示されます(ダメージ型は検知できない場合があります)", tostring(cd))
+        else
+            mark, text = "待機中", string.format("ICD %s秒。発動を検知できれば表示されます", tostring(cd))
+        end
+        out[#out + 1] = string.format("[%s] %s: %s", mark, st.name, text)
+    end
+    return Lines(out)
+end
+
+-- v2.6.3: セットごとの表示ON/OFF(設定画面用)
+function CD.GetToggleChoices()
+    EnsureEquipped()
+    local labels, values, seen = {}, {}, {}
+    for _, st in ipairs(CollectSets()) do
+        local def = entryByName[st.norm]
+        local key = def and ("d:" .. def.key) or ("n:" .. st.norm)
+        if not seen[key] then
+            seen[key] = true
+            labels[#labels + 1] = st.name .. (IsSetDisabled(key) and "(OFF)" or "")
+            values[#values + 1] = key
+        end
+    end
+    if #labels == 0 then labels[1], values[1] = "(装備中のセットがありません)", "" end
+    return labels, values
+end
+
+function CD.IsSetEnabled(key)
+    if type(key) ~= "string" or key == "" then return true end
+    return not IsSetDisabled(key)
+end
+
+function CD.SetSetEnabled(key, enabled)
+    if type(key) ~= "string" or key == "" then return false end
+    local sv = PTI.sv
+    if not (sv and sv.cd) then return false end
+    if type(sv.cd.disabledSets) ~= "table" then sv.cd.disabledSets = {} end
+    if enabled then
+        sv.cd.disabledSets[key] = nil
+    else
+        sv.cd.disabledSets[key] = true
+        states[key] = nil
+        pending[key] = nil
+    end
+    return true
 end
 
 function CD.PrintAutoStatus()

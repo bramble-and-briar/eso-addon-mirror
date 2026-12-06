@@ -1,0 +1,43 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/cloudor/Add-Custom-Backdrops__5165",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "cloudor",
+  "canonical_id": "esoui:5165",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5165",
+  "deleted": false,
+  "directories": [
+    "AddCustomBackdrops"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5165/",
+  "fingerprint": "81f9680d1c6f69d463e63a229851b5014a095c4f0cf6ef630a1b065cb4658c44",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19135.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19134.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5165",
+  "source_url": "https://www.esoui.com/downloads/info5165-AddCustomBackdrops.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Add Custom Backdrops",
+  "updated_at": 1796551416000,
+  "version": "1.0.1"
+}

@@ -5,8 +5,29 @@ local QueryUtils = GSL.QueryUtils
 local BrowseUtils = {}
 
 BrowseUtils.MAX_ROWS = 300          -- rows a list shows; the header says how many matched
-BrowseUtils.DAYS = { 1, 3, 7, 14, 30, 0 }  -- the stretches on offer; 0 is everything held
-BrowseUtils.VIEWS = { "items", "sales" }
+BrowseUtils.DAYS = { 1, 3, 7, 14, 30, 90, 0 }  -- the stretches on offer; 0 is everything held
+-- What the screen lists. Two pairs, the view button moving within a pair: what sold (the ledger)
+-- and what is for sale (the trader scans).
+BrowseUtils.VIEWS = { "items", "sales", "deals", "listings", "market" }
+-- "scans" is the wide screen's alone (TableUtils.VIEWS): the trader scans themselves, a row a trader.
+-- "trade" too: the market as one table, an item a row (TableUtils.VIEW.trade). Beside it the old market is the one by price band.
+BrowseUtils.VIEW_LABELS = { items = "Items", sales = "Sales", deals = "Deals", listings = "Listings", market = "Market", scans = "Scans", trade = "Market" }
+BrowseUtils.WIDE_ONLY = { scans = true, trade = true }
+-- What sold is two views, what the scans hold three: the view button goes round its own.
+local OTHER_VIEW = { items = "sales", sales = "items", deals = "listings", listings = "market", market = "deals" }
+local SCAN_VIEWS = { deals = true, market = true, listings = true }
+
+---@param view string
+---@return string the next view of its group
+function BrowseUtils.OtherView(view)
+    return OTHER_VIEW[view] or "items"
+end
+
+---@param view string
+---@return boolean the view lists what the trader scans hold, not what sold
+function BrowseUtils.IsScanView(view)
+    return SCAN_VIEWS[view] == true
+end
 
 BrowseUtils.ITEM_SORT_LABELS = {
     units = "Units Sold",
@@ -52,11 +73,26 @@ end
 function BrowseUtils.Normalize(saved)
     saved = type(saved) == "table" and saved or {}
     return {
-        view = Has(BrowseUtils.VIEWS, saved.view) and saved.view or "items",
+        view = (Has(BrowseUtils.VIEWS, saved.view) or saved.view == "trade") and saved.view or "items",
         itemSort = Has(QueryUtils.ITEM_SORTS, saved.itemSort) and saved.itemSort or "units",
         saleSort = Has(QueryUtils.SALE_SORTS, saved.saleSort) and saved.saleSort or "newest",
         days = Has(BrowseUtils.DAYS, saved.days) and saved.days or 7,
         guildId = type(saved.guildId) == "number" and saved.guildId or nil,
+        -- The scan views' own (FinderUtils puts anything unknown back to its default).
+        dealSort = saved.dealSort,
+        marketSort = saved.marketSort,
+        band = saved.band,
+        bands = saved.bands,
+        kinds = saved.kinds,
+        prices = saved.prices,
+        listingSort = saved.listingSort,
+        category = saved.category,
+        categories = saved.categories,
+        gearSplit = saved.gearSplit,
+        traderId = type(saved.traderId) == "number" and saved.traderId or nil,
+        -- The wide screen's orders, a column and a direction a view (TableUtils does the same).
+        tableSort = saved.tableSort,
+        tableColumns = saved.tableColumns,
     }
 end
 

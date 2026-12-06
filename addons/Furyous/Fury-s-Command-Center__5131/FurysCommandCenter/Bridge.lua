@@ -100,8 +100,9 @@ function CC.BridgeVitals()
     local weekly = WeeklyLeft()
     local trader = NextTraderChange()
     return {
-        { "Gold", T.Num(carried + banked),
-          "Gold on this character (" .. T.Num(carried) .. ") and in your bank (" .. T.Num(banked) .. ")." },
+        -- 1.0.30: ••• in Stealth mode (LibFury)
+        { "Gold", T.Secret(T.Num(carried + banked)),
+          "Gold on this character (" .. T.Secret(T.Num(carried)) .. ") and in your bank (" .. T.Secret(T.Num(banked)) .. ")." },
         { "Bag", bagUsed .. " of " .. bagSize, "Bag slots used on this character." },
         { "Bank", bankUsed .. " of " .. bankSize, "Bank slots used on this account." },
         { "Daily reset in", CC.Span(NextDailyReset(now) - now), "Time until writs, daily quests and daily endeavors start over." },
@@ -212,12 +213,13 @@ function CC.BridgeTimeline()
     local now = GetTimeStamp()
     local list = BuiltinTimeline(now)
     for _, source in pairs(timelines) do
-        local items = source.list()
+        -- 1.0.30: not the addons that hide in Stealth mode
+        local items = not CC.Hidden(source.addon) and source.list()
         if type(items) == "table" then
             for _, item in ipairs(items) do
                 if type(item) == "table" and type(item.at) == "number" and item.text then
-                    list[#list + 1] = { at = item.at, text = item.text, open = item.open,
-                        sub = item.sub and (source.addon .. ", " .. item.sub) or source.addon }
+                    list[#list + 1] = { at = item.at, text = T.Scrub(item.text), open = item.open,
+                        sub = T.Scrub(item.sub and (source.addon .. ", " .. item.sub) or source.addon) }
                 end
             end
         end

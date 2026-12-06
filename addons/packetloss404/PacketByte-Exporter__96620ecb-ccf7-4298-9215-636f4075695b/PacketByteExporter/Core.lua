@@ -2,7 +2,7 @@ PacketByteExporter = PacketByteExporter or {}
 local PBE = PacketByteExporter
 
 PBE.name = "PacketByteExporter"
-PBE.version = "0.1.4"
+PBE.version = "0.1.9"
 PBE.schemaVersion = 1
 PBE.chunkSize = 1350
 

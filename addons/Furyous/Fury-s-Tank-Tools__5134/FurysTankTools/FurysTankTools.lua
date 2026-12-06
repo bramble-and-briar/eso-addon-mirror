@@ -16,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "1.0.30"
+TT.version = "1.0.39"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -407,7 +407,7 @@ function TT.ShowStart()
         video:SetText("Video tutorial")
         video:SetHandler("OnClicked", function() RequestOpenUnsafeURL(VIDEO_URL) end)
         T.Tip(video, "Opens the video tutorial on YouTube in your web browser. The game asks first.")
-        -- The other Fury addons, one click each, in the title bar (Theme.lua).
+        -- The other Fury addons, one click each, in the title bar (LibFury).
         T.TitleIcons(win, gear, video)
     end
 end

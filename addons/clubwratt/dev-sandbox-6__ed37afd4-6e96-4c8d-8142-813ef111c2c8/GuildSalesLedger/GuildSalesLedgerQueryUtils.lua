@@ -3,14 +3,13 @@
 -- Every reading is a walk over block text, one block at a time, so the caller can spread it
 -- over frames. Two kinds: totals per item (sales, units, gold, lowest and highest price for
 -- one, the newest sale), and the best few hundred single sales by some order. Neither builds a
--- table per sale it does not keep.
+-- table per sale it does not keep, nor a string per sale read (StoreUtils.EachSale).
 local GSL = GuildSalesLedger
 local StoreUtils = GSL.StoreUtils
 
 local QueryUtils = {}
 
-local EPOCH = StoreUtils.EPOCH
-local TOTALS_PATTERN = "(%d+),(%d+),(%d+),(%d+)[^;]*;"
+local EachSale = StoreUtils.EachSale
 
 -- ---------------------------------------------------------------- walking blocks
 
@@ -51,7 +50,7 @@ end
 
 ---@return GuildSalesLedgerTotals
 function QueryUtils.NewTotals()
-    return { count = {}, units = {}, gold = {}, lo = {}, hi = {}, last = {}, lastUnit = {} }
+    return { count = {}, units = {}, gold = {}, lo = {}, hi = {}, last = {}, lastUnit = {}, prev = {} }
 end
 
 ---Count one sale. The newest sale is tracked whatever its age; the rest only from `since` on.
@@ -67,9 +66,17 @@ function QueryUtils.AddSale(totals, item, quantity, price, time, since)
         return false
     end
     local unit = price / quantity
-    if time > (totals.last[item] or 0) then
+    -- The newest sale and the one before it, whatever their age: how long ago the second-newest
+    -- was says how fast the item sells (DealsUtils.Tier: two sales inside a day, a week...).
+    local newest = totals.last[item] or 0
+    if time > newest then
+        if newest > 0 then
+            totals.prev[item] = newest
+        end
         totals.last[item] = time
         totals.lastUnit[item] = unit
+    elseif time > (totals.prev[item] or 0) then
+        totals.prev[item] = time
     end
     if time < since then
         return false
@@ -94,15 +101,158 @@ end
 ---@return integer counted sales inside the stretch
 function QueryUtils.AddBlock(totals, block, since, allowed)
     local counted = 0
-    for item, quantity, price, time in string.gmatch(block, TOTALS_PATTERN) do
-        item = tonumber(item)
+    EachSale(block, function(item, quantity, price, time)
         if not allowed or allowed[item] then
-            if QueryUtils.AddSale(totals, item, tonumber(quantity), tonumber(price), tonumber(time) + EPOCH, since) then
+            if QueryUtils.AddSale(totals, item, quantity, price, time, since) then
                 counted = counted + 1
             end
         end
-    end
+    end)
     return counted
+end
+
+-- ---------------------------------------------------------------- the tooltip's wider stretches
+
+---The stretches the tooltip's rows cover, in days: the Days counted, then 30 days, then
+---everything kept, each only where it is longer than the one before and within what is kept.
+---@param firstDays integer the Days counted setting
+---@param keepDays integer the Keep setting
+---@return integer[] rising: { 7, 30, 90 }, { 7, 30 }, { 7, 14 }, { 30 }
+function QueryUtils.Windows(firstDays, keepDays)
+    local days = { math.max(1, firstDays) }
+    local month = math.min(30, keepDays)
+    if month > days[#days] then
+        days[#days + 1] = month
+    end
+    if keepDays > days[#days] then
+        days[#days + 1] = keepDays
+    end
+    return days
+end
+
+---Units sold and gold paid per item over one wider stretch. Nearly every item of the ledger has
+---a sale in it, so both lists are filled from 1 up: a list without holes costs 16 bytes an
+---item, a list with holes 40.
+---
+---A stretch read again takes the lists it has: two new lists an item list long, every reading,
+---is memory the console's collector is slow to hand back.
+---@param window GuildSalesLedgerWide|nil the stretch as it was read before, emptied and used again
+---@param days integer
+---@param since integer seconds since 1970
+---@param items integer items in the ledger
+---@return GuildSalesLedgerWide
+function QueryUtils.NewWide(window, days, since, items)
+    window = window or { units = {}, gold = {} }
+    local units, gold = window.units, window.gold
+    for position = 1, items do
+        units[position], gold[position] = 0, 0
+    end
+    -- What lies past the item list (it was renumbered shorter) goes, wherever it lies: a sale
+    -- added between readings can leave a hole, which the length operator stops at.
+    for position in pairs(units) do
+        if position > items then
+            units[position], gold[position] = nil, nil
+        end
+    end
+    window.days, window.since = days, since
+    return window
+end
+
+---Count one sale in every wider stretch it falls into.
+---@param wide GuildSalesLedgerWide[]
+---@param item integer
+---@param quantity integer
+---@param price integer
+---@param time integer seconds since 1970
+function QueryUtils.AddWide(wide, item, quantity, price, time)
+    for index = 1, #wide do
+        local window = wide[index]
+        if time >= window.since then
+            window.units[item] = (window.units[item] or 0) + quantity
+            window.gold[item] = (window.gold[item] or 0) + price
+        end
+    end
+end
+
+---When the second-newest sale of an item was, over the places the ledger holds it under.
+---@param totals GuildSalesLedgerTotals
+---@param positions integer[]
+---@return integer|nil seconds since 1970; nil where fewer than two sales are known
+---@return integer|nil newest when the newest was
+function QueryUtils.Pace(totals, positions)
+    local first, second = 0, 0
+    local function Take(time)
+        if time and time > 0 then
+            if time > first then
+                first, second = time, first
+            elseif time > second then
+                second = time
+            end
+        end
+    end
+    for _, item in ipairs(positions) do
+        Take(totals.last[item])
+        Take(totals.prev[item])
+    end
+    return second > 0 and second or nil, first > 0 and first or nil
+end
+
+---A block read once for the tooltip: the totals of the first stretch and the wider stretches.
+---@param totals GuildSalesLedgerTotals
+---@param wide GuildSalesLedgerWide[]
+---@param block string
+---@param since integer where the first stretch begins
+---@return integer counted sales inside the first stretch
+function QueryUtils.AddStatsBlock(totals, wide, block, since)
+    local counted = 0
+    EachSale(block, function(item, quantity, price, time)
+        if QueryUtils.AddSale(totals, item, quantity, price, time, since) then
+            counted = counted + 1
+        end
+        if quantity > 0 then
+            QueryUtils.AddWide(wide, item, quantity, price, time)
+        end
+    end)
+    return counted
+end
+
+---One item's figures, added up over the places the ledger holds it at (one, or several where
+---its id is held under more than one key).
+---@param totals GuildSalesLedgerTotals over the first stretch
+---@param wide GuildSalesLedgerWide[]|nil
+---@param positions integer[]
+---@return GuildSalesLedgerFigures|nil nil where none of them has a sale on record
+function QueryUtils.Figures(totals, wide, positions)
+    local figures = { count = 0, units = 0, gold = 0, lo = nil, hi = nil, last = nil, lastUnit = nil, wide = {} }
+    for _, item in ipairs(positions) do
+        figures.count = figures.count + (totals.count[item] or 0)
+        figures.units = figures.units + (totals.units[item] or 0)
+        figures.gold = figures.gold + (totals.gold[item] or 0)
+        local lo, hi, last = totals.lo[item], totals.hi[item], totals.last[item]
+        if lo and (not figures.lo or lo < figures.lo) then
+            figures.lo = lo
+        end
+        if hi and (not figures.hi or hi > figures.hi) then
+            figures.hi = hi
+        end
+        if last and (not figures.last or last > figures.last) then
+            figures.last, figures.lastUnit = last, totals.lastUnit[item]
+        end
+    end
+    if not figures.last then
+        return nil
+    end
+    -- When the second-newest sale was: the item's pace (DealsUtils.Tier).
+    figures.second = (QueryUtils.Pace(totals, positions))
+    for index, window in ipairs(wide or {}) do
+        local units, gold = 0, 0
+        for _, item in ipairs(positions) do
+            units = units + (window.units[item] or 0)
+            gold = gold + (window.gold[item] or 0)
+        end
+        figures.wide[index] = { days = window.days, units = units, gold = gold }
+    end
+    return figures
 end
 
 ---@param totals GuildSalesLedgerTotals
@@ -248,24 +398,34 @@ end
 ---@param allowed table<integer, boolean>|nil only these items, where given
 function QueryUtils.AddSalesBlock(top, block, guildId, since, rankOf, wantedItem, allowed)
     local rows = top.rows
-    for item, quantity, price, time, flag in string.gmatch(block, StoreUtils.SALE_PATTERN) do
-        item, quantity, price, time = tonumber(item), tonumber(quantity), tonumber(price), tonumber(time) + EPOCH
+    EachSale(block, function(item, quantity, price, time, flag)
         if time >= since and quantity > 0 and (not wantedItem or item == wantedItem) and (not allowed or allowed[item]) then
             top.total = top.total + 1
             top.units = top.units + quantity
             top.gold = top.gold + price
             local rank = rankOf(quantity, price, time)
             if not (top.floor and rank <= top.floor) then
-                rows[#rows + 1] = { item, quantity, price, time, flag == "" and 0 or tonumber(flag), guildId, rank }
+                rows[#rows + 1] = { item, quantity, price, time, flag, guildId, rank }
                 if #rows >= 2 * top.limit then
                     QueryUtils.SettleTop(top)
                 end
             end
         end
-    end
+    end)
 end
 
 -- ---------------------------------------------------------------- names
+
+---A word with a minus before it ("-wrath") shuts out the names that hold it; the others have to
+---be in the name. The words are kept as typed, minus and all: NameMatches and WordPatterns read it.
+---@param word string
+---@return string|nil what a name must not hold; nil where the word is one a name has to hold
+local function Barred(word)
+    if #word > 1 and string.sub(word, 1, 1) == "-" then
+        return string.sub(word, 2)
+    end
+    return nil
+end
 
 ---@param text string|nil what the player typed
 ---@return string[]|nil words lower case; nil where there is nothing to search for
@@ -282,10 +442,55 @@ end
 
 ---@param lowerName string
 ---@param words string[]
----@return boolean every word is somewhere in the name
+---@return boolean every word is somewhere in the name, and none of the words with a minus before them
 function QueryUtils.NameMatches(lowerName, words)
     for _, word in ipairs(words) do
-        if not string.find(lowerName, word, 1, true) then
+        local barred = Barred(word)
+        if barred then
+            if string.find(lowerName, barred, 1, true) then
+                return false
+            end
+        elseif not string.find(lowerName, word, 1, true) then
+            return false
+        end
+    end
+    return true
+end
+
+---A pattern per word that finds it in whatever case, so a name is searched as it stands: a
+---lower-case copy of every name of an item list is a megabyte of strings a search.
+---@param words string[] lower case
+---@return string[] patterns with `barred[index]` true for a word a name must not hold
+function QueryUtils.WordPatterns(words)
+    local patterns = { barred = {} }
+    for index, word in ipairs(words) do
+        local barred = Barred(word)
+        patterns.barred[index] = barred ~= nil
+        patterns[index] = (string.gsub(barred or word, ".", function(character)
+            if string.find(character, "%a") then
+                return "[" .. string.lower(character) .. string.upper(character) .. "]"
+            elseif string.find(character, "%p") then
+                return "%" .. character
+            end
+            return character
+        end))
+    end
+    return patterns
+end
+
+---@param text string an entry of an item list, "key;quality;name"
+---@param patterns string[] QueryUtils.WordPatterns'
+---@return boolean every word is somewhere in the name
+function QueryUtils.ItemMatches(text, patterns)
+    local first = string.find(text, ";", 1, true)
+    local second = first and string.find(text, ";", first + 1, true)
+    if not second then
+        return false
+    end
+    local barred = patterns.barred
+    for index, pattern in ipairs(patterns) do
+        local found = string.find(text, pattern, second + 1) ~= nil
+        if found == (barred ~= nil and barred[index] == true) then
             return false
         end
     end
@@ -293,14 +498,14 @@ function QueryUtils.NameMatches(lowerName, words)
 end
 
 ---@param items string[] the item list
----@param words string[]
+---@param words string[] lower case
 ---@return table<integer, boolean> allowed positions of the items whose name holds every word
 ---@return integer matches
 function QueryUtils.MatchingItems(items, words)
     local allowed, matches = {}, 0
+    local patterns = QueryUtils.WordPatterns(words)
     for position, text in ipairs(items) do
-        local _key, _quality, name = StoreUtils.ReadItem(text)
-        if QueryUtils.NameMatches(string.lower(name), words) then
+        if QueryUtils.ItemMatches(text, patterns) then
             allowed[position] = true
             matches = matches + 1
         end

@@ -631,7 +631,8 @@ function Trackers:GetOptions()
             name    = "Trackers",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Shows your Crux stacks and Huntsman's Warmask mark on screen, with timers.\n\n" .. LayoutTip()
+                return "Shows these on screen, with timers:\n" .. ME:Bullets({ "Your Crux stacks", "Your Huntsman's Warmask mark" })
+                    .. "\n\n" .. LayoutTip()
             end,
             options = {
                 {
@@ -645,8 +646,7 @@ function Trackers:GetOptions()
                 {
                     type    = "toggle",
                     name    = "Preview",
-                    tooltip = "Shows your trackers here so you can see your changes. "
-                           .. "Stays on until you turn it off or leave the settings.",
+                    tooltip = AllinOne:PreviewTip("your trackers"),
                     getFunc = function() return Trackers.preview end,
                     setFunc = function(val) Trackers:SetPreview(val) end,
                 },
@@ -654,7 +654,7 @@ function Trackers:GetOptions()
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
-                    tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                    tooltip    = AllinOne:MoveTip(),
                     func       = function() Trackers:StartMove() end,
                 },
                 {
@@ -662,7 +662,7 @@ function Trackers:GetOptions()
                     name    = "Crux",
                     preset  = "YES_NO",
                     default = defaults.showCrux,
-                    tooltip = "Shows how many Crux you have and how long they last.",
+                    tooltip = "Shows how many Crux you have and how long they last.\n\nFor Arcanists.",
                     sampleIcon = function()
                         ResolveIcons()
                         if ValidIcon(icons.crux) then return icons.crux, 96 end

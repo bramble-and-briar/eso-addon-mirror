@@ -1,0 +1,16 @@
+## Title: Simple Resource Bars
+## Description: Clean stacked health, magicka and stamina bars with current / max values and percentages, a target frame and a resource tick bar, in the style of LUI Extended.
+## Author: YourNameHere
+## Version: 1.1.0
+## AddOnVersion: 110
+## APIVersion: 101051 101052
+## SavedVariables: SimpleResourceBars_SV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+ImportedTickPositions.lua
+TickBar.xml
+SimpleResourceBars.lua
+ResourceTick.lua
+Target.lua
+
+# Resource tick bar based on Resource Tick Indicator by bluebuiy.

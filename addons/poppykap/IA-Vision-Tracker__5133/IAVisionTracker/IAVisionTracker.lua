@@ -4,6 +4,7 @@ local ICON, COLW, PAD = 40, 64, 4
 local HEAD_H, PANEL_GAP = 36, 14                -- category header height, gap between you and your partner
 local VICON, MAX_VERSES = 30, 3
 local OPACITY_MIN, OPACITY_MAX = 0.1, 1.0
+local TIP_W = 360                       -- width of the description popup
 local SLIDER_X, SLIDER_BOTTOM, SLIDER_H = 80, 11, 4      -- where the opacity slider sits in the window
 local SCAN_MAX, SCAN_CHUNK, SCAN_DELAY_MS = 450000, 5000, 5
 
@@ -57,6 +58,7 @@ end
 ---------------------------------------------------------------- window
 local fragment
 local runActive = false
+local sessionRun = false              -- a run has started since you came into the Archive
 
 local function Counter(counterType)
     return GetEndlessDungeonCounterValue(counterType)
@@ -262,10 +264,13 @@ local function PlaceTop(panel, x, y, nameText, verseIds, width)
     for i, row in ipairs(panel.verses) do
         local id = verseIds[i]
         if id then
+            if row.id ~= id then row.desc = nil end                 -- a different verse: forget the old description
+            row.id, row.name, row.catTitle, row.noStacks = id, GetAbilityName(id), "Verse", true
             row.icon:SetTexture(GetAbilityIcon(id))
             row.icon:SetHidden(false)
             row.icon:ClearAnchors()
             row.icon:SetAnchor(TOPLEFT, win, TOPLEFT, x, vy)
+            row.lx, row.ly, row.ih = x, vy, VICON
             row.label:SetText(GetAbilityName(id))
             row.label:SetWidth(width - VICON - 6)
             row.label:SetHidden(false)
@@ -312,7 +317,9 @@ local function PlaceVisions(panel, x, y, stackOf, showAll)
         c.header:SetAnchor(TOPLEFT, win, TOPLEFT, cx, y)
         for i, cell in ipairs(visible) do
             cell.icon:ClearAnchors()
-            cell.icon:SetAnchor(TOPLEFT, win, TOPLEFT, cx + (COLW - ICON) / 2, y + HEAD_H + (i - 1) * (ICON + PAD))
+            local ix, iy = cx + (COLW - ICON) / 2, y + HEAD_H + (i - 1) * (ICON + PAD)
+            cell.icon:SetAnchor(TOPLEFT, win, TOPLEFT, ix, iy)
+            cell.lx, cell.ly, cell.ih = ix, iy, ICON
         end
         bottom = math.max(bottom, y + HEAD_H + #visible * (ICON + PAD))
     end
@@ -420,7 +427,14 @@ end
 -- hides it when the run is over (no threads left) or you leave the Archive.
 function IAVT.UpdateVisibility()
     if not win or SV().auto == false then return end
-    SetActive(RunIsActive())
+    local inArchive = IsInstanceEndlessDungeon()
+    if not inArchive then
+        sessionRun = false
+    elseif RunIsActive() then
+        sessionRun = true
+    end
+    -- shown from the moment a run starts until you leave the Archive; it stays on in the lobby after the run ends
+    SetActive(inArchive and sessionRun)
 end
 
 ---------------------------------------------------------------- duo sharing (LibGroupBroadcast)
@@ -663,75 +677,115 @@ local function Pack(...)
     return { n = select("#", ...), ... }
 end
 
--- Reads the scores of the listed runs, highest first. The game does not document what these calls
--- return, so the score is taken to be the biggest number in each entry and the result is checked
--- (entry 1 must be rank 1, scores must not go up, and your own entry must show your best score).
--- Anything that does not check out is thrown away, so a wrong guess shows no rank instead of a wrong one.
-local function ReadScores(getCount, getEntry, board)
-    local scores = {}
-    local count = getCount()
-    for i = 1, count do
-        local values = Pack(getEntry(i))
-        local rankValue, score
-        for k = 1, values.n do
-            local v = values[k]
-            if type(v) == "number" then
-                if not rankValue then rankValue = v end
-                if not score or v > score then score = v end
-            end
-        end
-        if not score then return nil end
-        if i == 1 and rankValue ~= 1 then return nil end
-        if i > 1 and score > scores[i - 1] then return nil end
-        scores[i] = score
+local MAX_LISTED = 200      -- the game lists at most 200 runs on each leaderboard
+
+local function IsEmptyRow(row)
+    for k = 1, row.n do
+        local v = row[k]
+        if v ~= nil and v ~= 0 and v ~= "" then return false end
     end
-    if #scores == 0 then return nil end
-    if board.rank and board.best and board.rank <= #scores and scores[board.rank] ~= board.best then return nil end
-    return scores
+    return true
 end
 
-local function LoadEntries()
-    if Frozen() then return end
+-- Reads the scores of the runs on a leaderboard, highest first.
+-- Each entry holds a rank, names, the score and more. The game does not document the order (for a solo
+-- entry it is: rank, character name, score, class, account name, ...), so the score column is found by
+-- how it behaves: it is the number that never goes up from one entry to the next and that changes.
+-- If several columns look like that, the one holding your own best score at your own rank wins.
+-- Entries are read one by one until the list ends (an empty entry or an error), so the addon does not
+-- depend on the "how many entries" call, whose arguments are only guessed.
+local function ReadScores(_, getEntry, board)
+    local rows = {}
+    for i = 1, MAX_LISTED do
+        local packed = Pack(pcall(getEntry, i))
+        if not packed[1] then break end
+        local row = { n = packed.n - 1 }
+        for k = 2, packed.n do row[k - 1] = packed[k] end
+        if IsEmptyRow(row) then break end
+        rows[i] = row
+    end
+    local count = #rows
+    if count < 1 then return nil end
+
+    local width = 0
+    for i = 1, count do
+        if rows[i].n > width then width = rows[i].n end
+    end
+    local chosen
+    for k = 1, width do
+        local usable, prev = true, nil
+        for i = 1, count do
+            local v = rows[i][k]
+            if type(v) ~= "number" or (prev and v > prev) then usable = false break end
+            prev = v
+        end
+        if usable and rows[1][k] ~= rows[count][k] then
+            local matches = (board.rank ~= nil and board.best ~= nil and board.rank <= count
+                and rows[board.rank][k] == board.best)
+            if not chosen or (matches and not chosen.matches)
+                or (matches == chosen.matches and rows[1][k] > chosen.first) then
+                chosen = { column = k, first = rows[1][k], matches = matches }
+            end
+        end
+    end
+    if not chosen then return nil end
+
+    local scores = {}
+    for i = 1, count do scores[i] = rows[i][chosen.column] end
+    -- what the list says about your own rank (shown by /iarank to check the reading)
+    board.ownScore = (board.rank and board.rank <= count) and scores[board.rank] or nil
+    return scores, chosen.column
+end
+
+
+-- The argument lists are inferred from the game's own leaderboard code, they are not documented.
+-- The weekly boards are not tied to a dungeon id, the lifetime ones are.
+local function GetReaders()
     local groupType = CurrentGroupType()
     local id = DEFAULT_ENDLESS_DUNGEON_ID
     local classId = GetUnitClassId("player")
-    local readers
     if groupType == ENDLESS_DUNGEON_GROUP_TYPE_DUO then
-        readers = {
+        return {
             overall = { function() return GetNumEndlessDungeonDuoLeaderboardEntries(id) end,
                         function(i) return GetEndlessDungeonDuoLeaderboardEntryInfo(id, i) end },
             weekly = { function() return GetNumEndlessDungeonOfTheWeekDuoLeaderboardEntries() end,
                        function(i) return GetEndlessDungeonOfTheWeekDuoLeaderboardEntryInfo(i) end },
         }
-    else
-        readers = {
-            overall = { function() return GetNumEndlessDungeonSoloLeaderboardEntries(id, classId) end,
-                        function(i) return GetEndlessDungeonSoloLeaderboardEntryInfo(id, classId, i) end },
-            weekly = { function() return GetNumEndlessDungeonOfTheWeekSoloLeaderboardEntries(classId) end,
-                       function(i) return GetEndlessDungeonOfTheWeekSoloLeaderboardEntryInfo(classId, i) end },
-        }
     end
+    return {
+        overall = { function() return GetNumEndlessDungeonSoloLeaderboardEntries(id, classId) end,
+                    function(i) return GetEndlessDungeonSoloLeaderboardEntryInfo(id, classId, i) end },
+        weekly = { function() return GetNumEndlessDungeonOfTheWeekSoloLeaderboardEntries(classId) end,
+                   function(i) return GetEndlessDungeonOfTheWeekSoloLeaderboardEntryInfo(classId, i) end },
+    }
+end
+
+-- Reads the lists of runs on the leaderboards. During a run the lobby data is kept, but a board that
+-- had nothing in the lobby is still allowed to fill in.
+local function LoadEntries()
+    local readers = GetReaders()
     for name, board in pairs(boards) do
-        -- pcall: the argument lists above are inferred from the game's own leaderboard code, not documented
-        local ok, scores = pcall(ReadScores, readers[name][1], readers[name][2], board)
-        board.entries = ok and scores or nil
+        if not (Frozen() and board.entries) then
+            -- pcall: the calls above are not documented
+            local ok, scores, column = pcall(ReadScores, readers[name][1], readers[name][2], board)
+            board.entries = ok and scores or nil
+            board.column = ok and column or nil
+        end
     end
 end
 
--- Where the run's current score would land on a board, using the lobby data.
+-- Where a run with this score would land on a board, going by the leaderboard list read in the lobby.
+-- Returns a number, "200+" (below every run on the list), or nil (no score yet, or the list was not read).
 local function ProjectedRank(board, score)
-    local rank, best = board.rank, board.best
-    if not score or score <= 0 or (best and score <= best) then return rank end
     local entries = board.entries
-    if not entries then return rank end
+    if not entries or not score or score <= 0 then return nil end
     local better = 0
     for _, s in ipairs(entries) do
         if s > score then better = better + 1 else break end
     end
-    if better >= #entries then return rank end          -- below every listed run: cannot tell
-    local projected = better + 1
-    if rank and projected > rank then projected = rank end
-    return projected
+    if better < #entries then return better + 1 end
+    if #entries < MAX_LISTED then return #entries + 1 end
+    return "200+"
 end
 
 local function RunKind()
@@ -739,14 +793,25 @@ local function RunKind()
     return groupType == ENDLESS_DUNGEON_GROUP_TYPE_DUO and "duo" or "solo"
 end
 
--- Text for the title: both ranks, with (solo) or (duo)
+local function RankString(r)
+    if type(r) == "number" then return "#" .. r end
+    return r or "--"
+end
+
+-- Text for the title: both ranks, with (solo) or (duo).
+--   * during a run: where the run's score would land on the leaderboard as it was in the lobby. It starts
+--     at "--" with the score at zero, and moves up as the score does.
+--   * in the lobby and after a run: the game's own ranks.
 function IAVT.RankText()
-    local score
-    if RunIsActive() then score = GetEndlessDungeonScore() end      -- during a run the rank follows the score
     local kind = RunKind()
-    return string.format("Ranking (%s) #%s\nWeekly Ranking (%s) #%s", kind,
-        ProjectedRank(boards.overall, score) or "--", kind,
-        ProjectedRank(boards.weekly, score) or "--")
+    local overall, weekly
+    if RunIsActive() then
+        local score = GetEndlessDungeonScore()
+        overall, weekly = ProjectedRank(boards.overall, score), ProjectedRank(boards.weekly, score)
+    else
+        overall, weekly = boards.overall.rank, boards.weekly.rank
+    end
+    return string.format("Ranking (%s) %s\nWeekly Ranking (%s) %s", kind, RankString(overall), kind, RankString(weekly))
 end
 
 local function RankWord(now, was)
@@ -770,8 +835,10 @@ end
 -- Archive (the lobby data), when you go solo <-> duo in the lobby, and after a run ends.
 function IAVT.QueryRanks(label)
     ReadPlayerRanks()
-    -- pcall: the argument of this call is not documented (the game's own screen passes the dungeon id)
+    -- pcall: the argument of this call is not documented. The game's own Leaderboards screen asks for the
+    -- lifetime boards with the dungeon id and for the weekly boards with 0, so both are requested.
     pcall(QueryEndlessDungeonLeaderboardData, DEFAULT_ENDLESS_DUNGEON_ID)
+    pcall(QueryEndlessDungeonLeaderboardData, 0)
     zo_callLater(function()
         ReadPlayerRanks()
         LoadEntries()
@@ -781,6 +848,12 @@ function IAVT.QueryRanks(label)
         IAVT.Refresh()
         if label then Announce(label) end
     end, 2500)
+    -- the weekly board can be slow: read again a little later
+    zo_callLater(function()
+        ReadPlayerRanks()
+        LoadEntries()
+        IAVT.Refresh()
+    end, 9000)
 end
 
 -- the run starts: keep the lobby data for the whole run
@@ -815,16 +888,34 @@ end
 SLASH_COMMANDS["/iarank"] = function()
     ReadPlayerRanks()
     LoadEntries()
-    local score = RunIsActive() and GetEndlessDungeonScore() or nil
+    local running = RunIsActive()
+    local score = GetEndlessDungeonScore()
     d(string.format("[IAVisionTracker] Leaderboard: %s run, score now %s, lobby data %s",
-        RunKind(), tostring(GetEndlessDungeonScore()), Frozen() and "kept for this run" or "live"))
+        RunKind(), tostring(score), Frozen() and "kept for this run" or "live"))
+    local readers = GetReaders()
     for _, name in ipairs({ "overall", "weekly" }) do
         local b = boards[name]
-        d(string.format("  %s: game rank %s, best score %s, listed runs read: %s, shown now: #%s", name,
-            tostring(b.rank or "none"), tostring(b.best or "none"), b.entries and #b.entries or "none",
-            tostring(ProjectedRank(b, score) or "--")))
+        local shown
+        if running then shown = ProjectedRank(b, score) else shown = b.rank end
+        local reported = Pack(pcall(readers[name][1]))
+        d(string.format("  %s: game rank %s, best score %s | listed runs read: %s (score column %s; the game's own count says %s) | shown now: %s",
+            name, tostring(b.rank or "none"), tostring(b.best or "none"), b.entries and #b.entries or "none",
+            tostring(b.column or "-"), tostring(reported[2]), RankString(shown)))
         if b.entries then
-            d(string.format("     top scores: %s, %s, %s", tostring(b.entries[1]), tostring(b.entries[2]), tostring(b.entries[3])))
+            d(string.format("     scores: #1 %s, #50 %s, #100 %s, #150 %s, last (#%d) %s", tostring(b.entries[1]),
+                tostring(b.entries[50]), tostring(b.entries[100]), tostring(b.entries[150]), #b.entries,
+                tostring(b.entries[#b.entries])))
+            if b.rank and b.best then
+                d(string.format("     your game rank #%d should show %d on the list; the list shows %s there",
+                    b.rank, b.best, tostring(b.ownScore or "nothing (rank is below the list)")))
+            end
+        end
+        -- what the game returns for entries 1 and 100, so the reading can be checked
+        for _, i in ipairs({ 1, 100 }) do
+            local row = Pack(pcall(readers[name][2], i))
+            local parts = {}
+            for k = 2, row.n do parts[#parts + 1] = tostring(row[k]) end
+            d(string.format("     entry %d returns: %s", i, table.concat(parts, ", ")))
         end
     end
 end
@@ -923,6 +1014,24 @@ local function BuildWindow()
 
     -- panel 1 is you, panel 2 is your duo partner (only shown when you have one)
     win.panels = { BuildPanel(groups), BuildPanel(groups) }
+
+    -- popup for the hovered Vision or Verse: name, category, stacks and the game's description.
+    -- It is a window of its own so it can follow the mouse cursor anywhere on the screen.
+    local tip = WINDOW_MANAGER:CreateTopLevelWindow("IAVT_Tip")
+    tip:SetMouseEnabled(false)
+    tip:SetHidden(true)
+    tip:SetDrawTier(DT_HIGH)
+    tip:SetDrawLayer(DL_OVERLAY)
+    local tipBg = WINDOW_MANAGER:CreateControl(nil, tip, CT_BACKDROP)
+    tipBg:SetAnchorFill(tip)
+    tipBg:SetCenterColor(0, 0, 0, 1)        -- 100% opaque
+    tipBg:SetEdgeColor(1, 1, 1, 0.6)
+    tipBg:SetEdgeTexture("", 1, 1, 1)
+    tip.label = WINDOW_MANAGER:CreateControl(nil, tip, CT_LABEL)
+    tip.label:SetFont("ZoFontGame")
+    tip.label:SetMouseEnabled(false)
+    tip.label:SetAnchor(TOPLEFT, tip, TOPLEFT, 8, 8)
+    win.tip = tip
 end
 
 ---------------------------------------------------------------- hover (cursor mode)
@@ -933,15 +1042,49 @@ local hovered
 local function ClearHover()
     hovered = nil
     if win and win.hover then win.hover:SetText("") end
-    ZO_Tooltips_HideTextTooltip()
+    if win and win.tip then win.tip:SetHidden(true) end
+end
+
+-- the game's own text for the ability (cached)
+local function Description(cell)
+    if cell.desc == nil then
+        local text = GetAbilityDescription(cell.id)
+        if text and text ~= "" then
+            cell.desc = zo_strformat("<<1>>", text)
+        else
+            cell.desc = "No description available."
+        end
+    end
+    return cell.desc
+end
+
+-- top-left corner of the popup at the bottom-right of the mouse cursor; it flips to the other side of the
+-- cursor when it would run off the screen
+local function PlaceTip(mx, my)
+    local tip = win.tip
+    local width, height = tip:GetWidth(), tip:GetHeight()
+    local x, y = mx + 22, my + 26
+    if x + width > GuiRoot:GetWidth() then x = mx - 6 - width end
+    if y + height > GuiRoot:GetHeight() then y = my - 6 - height end
+    tip:ClearAnchors()
+    tip:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, math.max(x, 0), math.max(y, 0))
 end
 
 local function ShowHover(cell)
     hovered = cell
-    local n = cell.stacks or GetStacks(cell.id)
-    win.hover:SetText(string.format("%s (%s) x%d", cell.name, cell.catTitle, n))
-    ZO_Tooltips_ShowTextTooltip(cell.icon, TOP,
-        string.format("%s\n%s  |  Stacks: %d", cell.name, cell.catTitle, n))
+    local detail = cell.catTitle
+    if not cell.noStacks then
+        detail = string.format("%s  |  Stacks: %d", cell.catTitle, cell.stacks or GetStacks(cell.id))
+    end
+    win.hover:SetText(string.format("%s (%s)", cell.name, detail))
+
+    local tip = win.tip
+    tip:SetWidth(TIP_W)
+    tip.label:SetWidth(TIP_W - 16)
+    tip.label:SetText(string.format("%s\n%s\n\n%s", cell.name, detail, Description(cell)))
+    tip:SetHeight(tip.label:GetTextHeight() + 16)
+    PlaceTip(GetUIMousePosition())
+    tip:SetHidden(false)
 end
 
 local function PollHover()
@@ -950,9 +1093,17 @@ local function PollHover()
         return
     end
     local found
+    local mx, my = GetUIMousePosition()
     if SCENE_MANAGER:IsShowing("hudui") then
-        local mx, my = GetUIMousePosition()
         for _, panel in ipairs(win.panels) do
+            for _, row in ipairs(panel.verses) do
+                local ic = row.icon
+                if row.id and not ic:IsHidden() then
+                    if mx >= ic:GetLeft() and mx <= ic:GetRight() and my >= ic:GetTop() and my <= ic:GetBottom() then
+                        found = row
+                    end
+                end
+            end
             for _, c in ipairs(panel.cats) do
                 for _, cell in ipairs(c.cells) do
                     local ic = cell.icon
@@ -967,6 +1118,8 @@ local function PollHover()
     end
     if found ~= hovered then
         if found then ShowHover(found) else ClearHover() end
+    elseif found then
+        PlaceTip(mx, my)
     end
 end
 
@@ -976,8 +1129,6 @@ end
 --   * drag a bottom corner square  -> resize (scale); the opposite top corner stays put
 local rs, mv, sl, prevDown   -- active resize / move / opacity-slider drag, and last tick's mouse button state
 
--- The slider's on-screen box. The track is measured as width x window scale, so the knob reaches
--- both ends at any window size.
 -- The slider's box on screen. Everything is worked out from the window's own screen size and the sizes
 -- stored when the window was laid out, so it is right at any window scale.
 local function SliderBounds()
@@ -1295,7 +1446,7 @@ EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, name)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_PLAYER_ACTIVATED, function()
         if not announced then
             announced = true
-            d("[IAVisionTracker] v0.31 loaded. Commands: /iarank  /iavt  /iamode  /iascale  /iaauto  /iaduo  /iascan  /iastatus  /iaclear")
+            d("[IAVisionTracker] v0.37 loaded. Commands: /iarank  /iavt  /iamode  /iascale  /iaauto  /iaduo  /iascan  /iastatus  /iaclear")
             if next(SV().catalog) == nil then IAVT.StartScan() end
         end
         if IsInstanceEndlessDungeon() then

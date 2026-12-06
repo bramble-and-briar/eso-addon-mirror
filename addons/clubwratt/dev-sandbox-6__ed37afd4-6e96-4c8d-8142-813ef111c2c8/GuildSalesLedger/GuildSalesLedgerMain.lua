@@ -14,6 +14,7 @@ local function Status()
     GSL.Chat(GSL.Fmt("listing: %s", GSL.Listing and GSL.Listing.StateText() or "module missing"))
     GSL.Chat(GSL.Fmt("deals: %s", GSL.Deals and GSL.Deals.StateText() or "module missing"))
     GSL.Chat(GSL.Fmt("scan: %s", GSL.Scan and GSL.Scan.StateText() or "module missing"))
+    GSL.Chat(GSL.Fmt("searches: %s", GSL.Search and GSL.Search.StateText() or "module missing"))
     GSL.Chat(GSL.Fmt("settings: %s", GSL.Settings and GSL.Settings.StateText() or "module missing"))
     local counters = {}
     for key, value in pairs(d.counters) do
@@ -35,7 +36,7 @@ local function Status()
 end
 
 local function Help()
-    GSL.Chat("/gsl (open the ledger; also Guild Sales Ledger in the main menu's Add-Ons list) | read (read your guilds' trader history now) | status | export (send the log)")
+    GSL.Chat("/gsl (open the Market: every item in your trader scans; also Guild Sales Ledger in the main menu's Add-Ons list) | scans (the trader scans kept, a row a trader) | read (read your guilds' trader history now) | status | export (send the log)")
 end
 
 -- Registered at file scope so "/gsl status" answers even if Initialize never runs.
@@ -47,6 +48,12 @@ local function HandleCommand(args)
             return
         end
         GSL.SafeCall("Open", GSL.Browse.Open)
+    elseif command == "deals" or command == "find" or command == "market" or command == "scans" then
+        if not GSL.Browse then
+            GSL.Chat("ledger screen module missing (file load failed); /gsl status")
+            return
+        end
+        GSL.SafeCall("Open", GSL.Browse.Open, false, command == "find" and "listings" or command)
     elseif command == "read" then
         if GSL.Capture then
             GSL.SafeCall("ReadNow", GSL.Capture.Now)
@@ -77,7 +84,7 @@ local function Initialize()
     else
         table.insert(d.initErrors, "savedVars: " .. tostring(savedVars))
     end
-    for _, moduleName in ipairs({ "StoreUtils", "Item", "Store", "QueryUtils", "Query", "CaptureUtils", "Capture", "TooltipUtils", "Tooltip", "BrowseUtils", "Browse", "ListingUtils", "Listing", "DealsUtils", "Deals", "ScanUtils", "Scan", "MarketUtils", "Market", "ListedUtils", "Listed", "Settings" }) do
+    for _, moduleName in ipairs({ "StoreUtils", "Item", "Store", "QueryUtils", "Query", "CaptureUtils", "Capture", "TooltipUtils", "Tooltip", "BrowseUtils", "Browse", "ListingUtils", "Listing", "DealsUtils", "Deals", "ScanUtils", "GoneUtils", "Gone", "SearchUtils", "Scan", "Search", "Progress", "MarketUtils", "Market", "ListedUtils", "Listed", "FinderUtils", "Finder", "Settings" }) do
         if not GSL[moduleName] then
             table.insert(d.initErrors, "module missing: " .. moduleName)
         end
@@ -89,6 +96,10 @@ local function Initialize()
         GSL.SafeCall("ListingInitialize", GSL.Listing.Initialize)
         GSL.SafeCall("DealsInitialize", GSL.Deals.Initialize)
         GSL.SafeCall("ScanInitialize", GSL.Scan.Initialize)
+        GSL.SafeCall("TableWatchTrader", GSL.Table.WatchTrader)
+        GSL.SafeCall("CardInitialize", GSL.Card.Initialize)
+        GSL.SafeCall("SearchInitialize", GSL.Search.Initialize)
+        GSL.SafeCall("ProgressInitialize", GSL.Progress.Initialize)
         GSL.SafeCall("ListedInitialize", GSL.Listed.Initialize)
         GSL.SafeCall("SettingsInitialize", GSL.Settings.Initialize)
         local sales, items, bytes = GSL.Store.Totals()

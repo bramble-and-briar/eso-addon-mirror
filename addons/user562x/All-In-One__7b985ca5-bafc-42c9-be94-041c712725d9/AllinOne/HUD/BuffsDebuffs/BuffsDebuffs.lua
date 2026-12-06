@@ -66,7 +66,10 @@ Shared.ICON_CATEGORY = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_buffsAn
 local SAVED_NAME     = "AllinOne_VerticalBuffsDebuffs"
 local OLD_SAVED_NAME = "VerticalBuffsDebuffs_SavedVars"
 
-Shared.OLD_ADDON_TIP = "If you still have the VerticalBuffsDebuffs addon installed, log in once with this version of All In One so your settings copy over, then uninstall it. With both installed, your buffs and debuffs show twice."
+Shared.OLD_ADDON_TIP = "Still have the VerticalBuffsDebuffs add-on installed?\n" .. ME:Bullets({
+    "Log in once with this version so your settings copy over",
+    "Then uninstall it",
+}) .. "\n\n" .. ME:TipWarn("With both installed, your buffs and debuffs show twice.")
 
 local MOVE_SPEED   = 500
 local SCALE_SPEED  = 10

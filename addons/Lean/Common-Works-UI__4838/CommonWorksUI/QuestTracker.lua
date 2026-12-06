@@ -340,7 +340,7 @@ function CW.ReadPledges()
     local upu, data, dayKey = GetDailyPledgeData()
     if not upu then return nil end
     local completedByGiver = EnsurePledgeState(dayKey)
-    local model = { rows = {}, accepted = 0, ready = 0, completed = 0, turnedIn = 0, progress = 0, total = #PLEDGE_GIVERS }
+    local model = { rows = {}, accepted = 0, ready = 0, completed = 0, turnedIn = 0, progress = 0, total = #PLEDGE_GIVERS, stale = {} }
     local byGiver = {}
 
     for _, giver in ipairs(PLEDGE_GIVERS) do
@@ -371,6 +371,7 @@ function CW.ReadPledges()
                 local q = CW.ReadQuest(i)
                 local ready = QuestIsReadyForTurnIn(q) or upu.ManualCompletionCheck(i)
                 local name = q and q.name or zo_strformat("<<1>>", GetJournalQuestName(i))
+                if not ready then model.stale[#model.stale + 1] = i end
                 model.rows[#model.rows + 1] = {
                     index       = i,
                     name        = name:gsub("^%s*[Pp][Ll][Ee][Dd][Gg][Ee]:%s*", ""),
@@ -637,7 +638,6 @@ function CW.GetQuestIcon(quest)
 end
 
 -- Tamriel Tomes, which ESO calls timed activities.
-CW.tomeProgressCache = CW.tomeProgressCache or {}
 
 -- Second return is the quantity; the first is the currency type, always Tome Points here.
 local function TomeReward(i)
@@ -651,7 +651,7 @@ local function TomeActivityKey(activityId, activityType, text, max, reward)
 end
 
 function CW.ReadTomes()
-    local list = {}
+    local list, seen = {}, {}
     for i = 1, GetNumTimedActivities() do
         local desc = GetTimedActivityDescription(i)
         local name = GetTimedActivityName(i)
@@ -665,13 +665,10 @@ function CW.ReadTomes()
             local description = zo_strformat("<<1>>", desc)
             local activityId = GetTimedActivityId(i)
             local activityType = GetTimedActivityType(i)
+            -- Duplicate challenges share an id; number each copy so the UI can tell them apart.
             local key = TomeActivityKey(activityId, activityType, text, max, reward)
-            local cached = CW.tomeProgressCache[key]
-            if cur == 0 and cached and cached.cur and cached.cur > 0 then
-                cur = cached.cur
-            elseif cur > 0 then
-                CW.tomeProgressCache[key] = { cur = cur, max = max }
-            end
+            seen[key] = (seen[key] or 0) + 1
+            key = key .. "#" .. seen[key]
             local hasClaims = claimable > 0
             local complete
             if hasClaims then
@@ -822,7 +819,7 @@ end
 -- Cache the activity name to keep the header visible.
 local lastQueueHeader = nil
 
--- The Activity Finder block: { kind, title, count, status, queuedAt, urgent }, or nil.
+-- The Activity Finder block: { kind, title, count, status, queuedAt, expiresAt, urgent }, or nil.
 local function ReadActivityQueue()
     local activityId, activitySetId, seeking = 0, 0, false
     if IsCurrentlySearchingForGroup() then
@@ -834,6 +831,12 @@ local function ReadActivityQueue()
 
     -- Stop pulsing once the player accepts, even while others are deciding.
     local urgent = HasLFGReadyCheckNotification() and not HasAcceptedLFGReadyCheck()
+    -- The pop's answer window, which the base UI shows only on the notification itself.
+    local expiresAt
+    if HasLFGReadyCheckNotification() then
+        local _, _, secs = GetLFGReadyCheckNotificationInfo()
+        expiresAt = GetFrameTimeMilliseconds() + secs * 1000
+    end
 
     if activityId == 0 and activitySetId == 0 then
         if CW.InLfgReadyCheck() then
@@ -844,6 +847,7 @@ local function ReadActivityQueue()
                 -- Without a cached queue name (e.g. /reloadui mid-queue), use the category.
                 title = lastQueueHeader or ACTIVITY_CATEGORY[readyType] or statusText,
                 status = statusText,
+                expiresAt = expiresAt,
                 urgent = urgent,
             }
         end
@@ -892,6 +896,7 @@ local function ReadActivityQueue()
         count = seeking and activitySetId == 0 and GetNumActivityRequests() or 0,
         status = statusText,
         queuedAt = queuedAt,
+        expiresAt = expiresAt,
         urgent = urgent,
     }
 end

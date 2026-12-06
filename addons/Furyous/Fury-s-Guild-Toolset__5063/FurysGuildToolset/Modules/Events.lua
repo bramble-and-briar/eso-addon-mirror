@@ -2565,7 +2565,7 @@ function Events:AdMenu(control, fn, missing)
     ClearMenu()
     for _, item in ipairs(items) do
         local mode = item.mode
-        AddMenuItem(item.label, function() fn(mode) end)
+        AddCustomMenuItem(item.label, function() fn(mode) end)
     end
     ShowMenu(control)
 end

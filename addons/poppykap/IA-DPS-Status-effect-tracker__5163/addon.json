@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/poppykap/IA-DPS-Status-effect-tracker__5163",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "poppykap",
+  "canonical_id": "esoui:5163",
+  "category_id": "25",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5163",
+  "deleted": false,
+  "directories": [
+    "IADPSStatusTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5163/",
+  "fingerprint": "2c4ebd1e43b67b13a4ac0f6cec627392a29b07649f9c7774a0a473390d6ee7c0",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19130.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5163",
+  "source_url": "https://www.esoui.com/downloads/info5163-IADPSStatuseffecttracker.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "IA DPS/Status effect tracker",
+  "updated_at": 1796532403000,
+  "version": "0.0.1"
+}

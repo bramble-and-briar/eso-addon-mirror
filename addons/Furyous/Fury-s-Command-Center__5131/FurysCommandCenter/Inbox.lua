@@ -65,15 +65,21 @@ function CC:Post(message)
     if CC.Recount then CC.Recount() end
 end
 
+-- 1.0.30: in Stealth mode (LibFury), without the messages of the addons that hide in it.
 function CC.InboxList()
     if not CC.saved then return {} end
-    return Saved().list
+    if not LibFury:IsStealth() then return Saved().list end
+    local list = {}
+    for _, item in ipairs(Saved().list) do
+        if not CC.Hidden(item.addon) then list[#list + 1] = item end
+    end
+    return list
 end
 
 function CC.UnreadCount()
     if not CC.InboxOn() then return 0 end
     local n = 0
-    for _, item in ipairs(Saved().list) do
+    for _, item in ipairs(CC.InboxList()) do
         if item.unread then n = n + 1 end
     end
     return n

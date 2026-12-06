@@ -1,17 +1,18 @@
 ## Title: Guild Sales Ledger
 ## Author: clubwratt
-## Version: 0.7.0
-## AddOnVersion: 700
+## Version: 0.30.0
+## AddOnVersion: 3000
 ## APIVersion: 101051 101052
-## Description: Keeps what your own guilds' traders sold, on your console only. Item tooltips say how often it sold, the average and range for one and when it last sold, beside TSC Price Fetcher's average. A screen lists the sales by item or one by one: ordered, cut to a period or a guild, searched by name (/gsl). A set piece is one item whatever its trait, quality and level: it is priced as the piece. When you list an item it shows the price for one, starts it a few percent under the cheapest listing it has seen (else under the lower of TSC's average and your guilds') and steps it a gold at a time; with a guild store open, tooltips say which of your guilds hold a listing of the item and which do not. At a guild trader it marks listings worth buying to sell on, by the gold they would leave, and Scan Trader reads a whole store's listings and keeps them. Gamepad UI.
+## Description: Keeps what your own guilds' traders sold, on your console only. Item tooltips say when it last sold and, for 7 days and 30 days (and longer where you keep longer), how many sold and the average for one, beside TSC Price Fetcher's average. A screen across the display lists the sales by item or one by one, a column for each figure, ordered by any column, cut to a period or a guild, searched by name, with the item's tooltip beside it (/gsl). A set piece is priced as the piece, whatever its trait and quality. Listing an item shows the price for one and starts it a few percent under the cheapest listing seen, else under the lower average. At a guild trader, listings worth buying to sell on are framed in gold with the gold they would leave, and Scan Trader keeps a whole store's listings; the screen then lists the deals in those scans, what is scarce in a price band, and every listing (/gsl deals, /gsl market, /gsl find). Gamepad UI.
 ## SavedVariables: GuildSalesLedgerSavedVars
 ## DevId: ed37afd4-6e96-4c8d-8142-813ef111c2c8
 ## ConsoleDependsOn: LibHarvensAddonSettings
-## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2
+## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2 PreviewAnywhere
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
 
 GuildSalesLedger.xml
+GuildSalesLedgerTable.xml
 GuildSalesLedger.lua
 GuildSalesLedgerTypes.lua
 GuildSalesLedgerStoreUtils.lua
@@ -30,10 +31,20 @@ GuildSalesLedgerListingActions.lua
 GuildSalesLedgerDealsUtils.lua
 GuildSalesLedgerDealsActions.lua
 GuildSalesLedgerScanUtils.lua
+GuildSalesLedgerGoneUtils.lua
+GuildSalesLedgerGoneActions.lua
+GuildSalesLedgerSearchUtils.lua
 GuildSalesLedgerMarketUtils.lua
 GuildSalesLedgerMarketActions.lua
 GuildSalesLedgerListedUtils.lua
 GuildSalesLedgerListedActions.lua
 GuildSalesLedgerScanActions.lua
+GuildSalesLedgerSearchActions.lua
+GuildSalesLedgerProgressActions.lua
+GuildSalesLedgerFinderUtils.lua
+GuildSalesLedgerFinderActions.lua
+GuildSalesLedgerCardActions.lua
+GuildSalesLedgerTableUtils.lua
+GuildSalesLedgerTableActions.lua
 GuildSalesLedgerSettingsActions.lua
 GuildSalesLedgerMain.lua

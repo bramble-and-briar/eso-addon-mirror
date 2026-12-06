@@ -307,8 +307,7 @@ function Gear:SettingOptions()
         {
             type     = "toggle",
             name     = "Preview",
-            tooltip  = "Shows your sets here so you can see your changes. "
-                    .. "Stays on until you turn it off or leave the settings.",
+            tooltip  = AllinOne:PreviewTip("your sets"),
             disabled = IsOff,
             getFunc  = function() return Gear.preview end,
             setFunc  = function(val) Gear:SetPreview(val) end,
@@ -317,7 +316,7 @@ function Gear:SettingOptions()
             type       = "button",
             name       = "Move / Scale",
             buttonText = "Move / Scale",
-            tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+            tooltip    = AllinOne:MoveTip(),
             disabled   = IsOff,
             func       = function() Gear:StartMove() end,
         },
@@ -326,7 +325,8 @@ function Gear:SettingOptions()
             name     = "Hide in PvP",
             preset   = "YES_NO",
             default  = defaults.gearHidePvP,
-            tooltip  = "Hides your equipped sets in Cyrodiil, Imperial City and Battlegrounds.",
+            tooltip  = "Hides your equipped sets in:\n" .. ME:Bullets({ "Cyrodiil", "Imperial City", "Battlegrounds" })
+                .. "\n\n" .. ME:DefaultTip("Yes"),
             disabled = IsOff,
             getFunc  = function() return Shared.SV().gearHidePvP end,
             setFunc  = function(val)
@@ -337,7 +337,7 @@ function Gear:SettingOptions()
         {
             type     = "submenu",
             name     = "Appearance",
-            tooltip  = "Title, font, colors and background for your sets.",
+            tooltip  = "Changes how your sets look:\n" .. ME:Bullets({ "Title", "Font", "Colors", "Background" }),
             disabled = IsOff,
             options  = {
                 {
@@ -353,11 +353,7 @@ function Gear:SettingOptions()
                         Gear:UpdateVisibility()
                     end,
                 },
-                {
-                    type    = "dropdown",
-                    name    = "Font",
-                    tooltip = "Some fonts look bigger or smaller than others. Default is Gamepad Medium.",
-                    choices = ME.FONT_CHOICES,
+                ME:FontOption({
                     default = defaults.gearFont,
                     sample  = function() return Shared.TITLE_TEXT, SampleFont(), 1, 1, 1 end,
                     getFunc = function() return Shared.SV().gearFont end,
@@ -365,7 +361,7 @@ function Gear:SettingOptions()
                         Shared.SV().gearFont = val
                         Gear:Render()
                     end,
-                },
+                }),
                 {
                     type         = "stylecolor",
                     name         = ME.RainbowText("Complete Color"),
@@ -432,31 +428,25 @@ function Gear:SettingOptions()
                         Gear:Render()
                     end,
                 },
-                {
-                    type    = "toggle",
-                    name    = "Background",
-                    preset  = "YES_NO",
+                ME:BackgroundOption({
                     default = defaults.gearBackground,
-                    tooltip = "Puts a black box behind your sets so they're easier to read.",
+                    what    = "your sets",
+                    plural  = true,
                     getFunc = function() return Shared.SV().gearBackground end,
                     setFunc = function(val)
                         Shared.SV().gearBackground = val
                         Gear:Render()
                     end,
-                },
-                {
-                    type     = "slider",
-                    name     = "Background Opacity",
-                    min      = 0, max = 100, step = 5,
+                }),
+                ME:BackgroundOpacityOption({
                     default  = defaults.gearBackgroundOpacity,
-                    tooltip  = "Default is " .. defaults.gearBackgroundOpacity .. ".",
                     disabled = function() return not Shared.SV().gearBackground end,
                     getFunc  = function() return Shared.SV().gearBackgroundOpacity end,
                     setFunc  = function(val)
                         Shared.SV().gearBackgroundOpacity = val
                         Gear:Render()
                     end,
-                },
+                }),
             },
         },
     }
@@ -474,7 +464,8 @@ function Gear:SettingOptions()
             type     = "submenu",
             name     = "Maintenance",
             tooltip  = function()
-                return "Keeps your gear repaired, charged and bound for you.\n\n" .. ME:SavedTip(careScope, "gearCare")
+                return "Keeps your gear:\n" .. ME:Bullets({ "Repaired", "Charged", "Bound" })
+                    .. "\n\n" .. ME:SavedTip(careScope, "gearCare")
             end,
             options  = {
                 ME:CharacterOption(careScope, "gearCare", function() Gear:RefreshCare() end),
@@ -483,9 +474,12 @@ function Gear:SettingOptions()
                     name    = "Auto Repair",
                     preset  = "YES_NO",
                     default = defaults.gearAutoRepair,
-                    tooltip = "Repairs your gear with a repair kit when a piece drops to your Repair Below amount. "
-                           .. "It uses regular kits first, and only uses a Crown Repair Kit when you don't have any regular ones. "
-                           .. "It waits until you're out of combat.",
+                    tooltip = "Repairs your gear with a repair kit when a piece drops to your " .. ME:TipName("Repair Below") .. " amount.\n"
+                           .. ME:Bullets({
+                               "Uses regular kits first",
+                               "Uses a Crown Repair Kit only when you're out of regular ones",
+                           })
+                           .. "\n\nWaits until you're out of combat.",
                     getFunc = function() return Shared.SV().gearAutoRepair end,
                     setFunc = function(val)
                         Shared.SV().gearAutoRepair = val
@@ -497,7 +491,7 @@ function Gear:SettingOptions()
                     name     = "Repair Below",
                     min      = 1, max = 99, step = 1,
                     default  = defaults.gearRepairBelow,
-                    tooltip  = "Default is " .. defaults.gearRepairBelow .. ".",
+                    tooltip  = AllinOne:DefaultTip(defaults.gearRepairBelow),
                     details  = function()
                         return "Repairs a piece when its durability drops to " .. Shared.SV().gearRepairBelow .. "% or lower."
                     end,
@@ -513,7 +507,7 @@ function Gear:SettingOptions()
                     name    = "Repair at Merchants",
                     preset  = "YES_NO",
                     default = defaults.gearMerchantRepair,
-                    tooltip = "Repairs all your gear at a merchant, as long as you have enough gold.",
+                    tooltip = "Repairs all your gear when you talk to a merchant, as long as you have enough gold.",
                     getFunc = function() return Shared.SV().gearMerchantRepair end,
                     setFunc = function(val)
                         Shared.SV().gearMerchantRepair = val
@@ -525,8 +519,11 @@ function Gear:SettingOptions()
                     name    = "Auto Charge",
                     preset  = "YES_NO",
                     default = defaults.gearAutoCharge,
-                    tooltip = "Recharges your weapons with a filled soul gem when their charge drops to your Charge Below amount. "
-                           .. "It uses regular soul gems before Crown soul gems.",
+                    tooltip = "Recharges your weapons with a filled soul gem when their charge drops to your " .. ME:TipName("Charge Below") .. " amount.\n"
+                           .. ME:Bullets({
+                               "Uses regular soul gems first",
+                               "Uses Crown soul gems only when you're out of regular ones",
+                           }),
                     getFunc = function() return Shared.SV().gearAutoCharge end,
                     setFunc = function(val)
                         Shared.SV().gearAutoCharge = val
@@ -538,7 +535,7 @@ function Gear:SettingOptions()
                     name     = "Charge Below",
                     min      = 1, max = 99, step = 1,
                     default  = defaults.gearChargeBelow,
-                    tooltip  = "Default is " .. defaults.gearChargeBelow .. ".",
+                    tooltip  = AllinOne:DefaultTip(defaults.gearChargeBelow),
                     details  = function()
                         return "Recharges a weapon when its charge drops to " .. Shared.SV().gearChargeBelow .. "% or lower."
                     end,
@@ -554,7 +551,8 @@ function Gear:SettingOptions()
                     name    = "Auto Bind",
                     preset  = "YES_NO",
                     default = defaults.gearAutoBind,
-                    tooltip = "Binds new set pieces you haven't collected yet. Type /bindall to bind the ones already in your bags.",
+                    tooltip = "Binds new set pieces you haven't collected yet, so they're added to your Set Collection.\n\n"
+                           .. "Type " .. ME:TipName("/bindall") .. " in chat to bind the ones already in your bags.",
                     getFunc = function() return Shared.SV().gearAutoBind end,
                     setFunc = function(val)
                         Shared.SV().gearAutoBind = val
@@ -566,7 +564,7 @@ function Gear:SettingOptions()
                     name     = "Show in Chat",
                     choices  = Gear.logChoices,
                     default  = { "repair", "charge", "bind" },
-                    tooltip  = "Tells you in chat when something is repaired, charged or bound.",
+                    tooltip  = "Tells you in chat when something is:\n" .. ME:Bullets({ "Repaired", "Charged", "Bound" }),
                     disabled = function()
                         local sv = Shared.SV()
                         return not (sv.gearAutoRepair or sv.gearMerchantRepair or sv.gearAutoCharge or sv.gearAutoBind)
@@ -613,7 +611,7 @@ function Gear:BuildPageOptions()
     options[#options + 1] = {
         type    = "submenu",
         name    = "Equipped Items",
-        tooltip = "Everything you have equipped right now. Highlight an item to see its details.",
+        tooltip = "Everything you have equipped right now.\n\nHighlight an item to see its details.",
         options = function() return Gear:EquippedOptions() end,
     }
     self.pageOptions = options
@@ -634,8 +632,11 @@ function Gear:GetOptions()
             type    = "submenu",
             name    = "Gear",
             icon    = SUBMENU_ICON,
-            tooltip = "Shows your equipped sets on screen, keeps your gear repaired, charged and bound, "
-                   .. "and lists everything you have equipped.",
+            tooltip = ME:Bullets({
+                "Shows your equipped sets on screen",
+                "Keeps your gear repaired, charged and bound",
+                "Lists everything you have equipped",
+            }),
             options = function() return Gear:PageOptions() end,
         }
     end

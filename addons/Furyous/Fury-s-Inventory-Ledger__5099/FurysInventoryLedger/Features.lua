@@ -22,7 +22,8 @@ local function EachContainer(fn, allAccounts)
     -- 1.8.1: changes are only noted while you play; read them now, before anything is shown.
     if FIL.HasPending() then FIL.FlushPending() end
     for acctKey, a in pairs(FIL.GetAllAccounts()) do
-        if allAccounts or acctKey == FIL.accountKey then
+        -- 1.8.20: hidden accounts are left out in Stealth mode (LibFury)
+        if (allAccounts or acctKey == FIL.accountKey) and not FIL.Theme.HiddenAccount(acctKey) then
             for _, ch in pairs(a.chars) do
                 for _, cont in pairs(ch.containers) do fn(cont, acctKey) end
             end
@@ -84,11 +85,15 @@ function FIL.Find(text)
     local needle = zo_strlower(zo_strtrim(text or ""))
     local found, list = {}, {}
     if needle == "" then return list end
+    -- 1.8.21: in Stealth mode (LibFury) with gold hidden, Find leaves gold out
+    local hideGold = LibFury:HidesGold() and zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
     EachContainer(function(cont, acctKey)
         local label
         for _, it in ipairs(FIL.Items(cont)) do
             local name, kind
-            if it.l then
+            if hideGold and it.cur and it.n == hideGold then
+                -- left out
+            elseif it.l then
                 local info = FIL.LinkInfo(it.l)
                 name = info.name
                 kind = (info.set and info.set ~= "") and info.set or info.itype

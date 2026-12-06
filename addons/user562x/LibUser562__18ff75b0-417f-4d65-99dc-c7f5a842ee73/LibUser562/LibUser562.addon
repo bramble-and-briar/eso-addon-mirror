@@ -1,0 +1,15 @@
+## Title: LibUser562
+## Author: user562
+## Version: 4.1
+## AddOnVersion: 32
+## APIVersion: 101048 101049 101050 101051
+## IsLibrary: true
+## OptionalDependsOn: LibGroupBroadcast
+
+LibUser562.lua
+Kit.lua
+GroupChannel.lua
+Move.lua
+Window.xml
+Window.lua
+MainMenu.lua

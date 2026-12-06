@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.30
+- **Stealth mode:** new box in Command Center settings: the switch, "Hidden accounts and characters" (one per line), "Hide gold amounts" (on) and "Stealth button on the strip" (off). /fury stealth turns it on or off.
+- **While Stealth is on:** private addons leave the strip, title bars, cards, Bridge and inbox; the Bridge's gold reads •••; hidden accounts read "Hidden" in lines and tips.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.29
+- **Shorter click hints:** the strip's hover text and the list that opens over an addon's icon now say "Left-click opens, right-click for more." (or "right-click for settings" where that is what it does) instead of the longer wording.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.28
+- **Addons can add their own choices to their strip icon:** an addon may offer a few choices of its own (a switch for the whole addon, say). They show in its icon's right-click menu, together with its settings. Addons without any work as before: right-click opens their settings.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.27
+- **One Command Center icon on the strip:** with "One icon per addon" on, the strip showed the Command Center twice: its own icon at the start, and a second icon further along for its built-in lines, which opened the settings. Now there is one, the first icon. It opens the window; the settings are behind the gear in the window and on right-click, as in every other Fury addon.
+- That first icon now also counts the Command Center's own lines that need you (bag, repair, weapon charge, mail, whichever you turned on), with the ring and "!" when one is urgent, and its hover text names them.
+- The Command Center's Open button on the Addons tab opens the Bridge, not the settings.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.26
+- **Shared helpers moved into a library:** the Fury Night look, tips, pop-ups and the other helpers every Fury addon shares used to be copied into each addon. They now come from one library, LibFury, so a fix there reaches every Fury addon at once. Nothing looks or works differently.
+- **New required library:** LibFury. In Minion, search for LibFury and install it (Minion 3 does not install libraries for you). Without it, the game won't load this addon.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.25
 - **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
 - **Nothing new to turn on.** No setting changed.

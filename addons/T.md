@@ -238,6 +238,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [True PvP Ratio](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-PvP-Ratio__309e8628-9a7c-45a6-8a1d-c87738ff8757) | Toudidef | Console | — |
 | [True Ressource Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Ressource-Bars__047a332e-1f48-4610-ac9c-72fc6b0fabc7) | Toudidef | Console | — |
 | [True Reticle 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Reticle-2.0__2e985373-cd04-4a3e-855f-4f8a4ada4d76) | Toudidef | Console | — |
+| [True Stats Displayer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Stats-Displayer__b1f4dc27-8949-4d57-8468-8e9d16d9a394) | Toudidef | Console | — |
 | [True Synergies Mover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Synergies-Mover__d16fe7aa-9938-433f-bac9-3a808f810ae7) | Toudidef | Console | — |
 | [TrueExploration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni/TrueExploration__500) | Shinni | PC / Mac | 1.10 |
 | [TrueReticle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/TrueReticle__f9506e69-c90e-42e8-bef8-115490c59348) | Toudidef | Console | — |

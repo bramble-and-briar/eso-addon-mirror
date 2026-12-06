@@ -35,23 +35,47 @@ local debugOn = false     -- /ftank tauntdebug
 -- the page" or the Battle Box is on.
 -- One entry per mob you taunted in the fight: when you first taunted it, how long your taunt was
 -- up, how often it dropped early and how often the mob went immune.
-local fight = { startMs = 0, endMs = nil, taunts = 0, mobs = {} }
+local fight = { startMs = 0, endMs = nil, taunts = 0, misses = 0, mobs = {} }
 local fightOver = true
 
 -- Starts a new summary when the last fight is over. Called when combat starts, and when you
 -- taunt (the taunt can reach us a moment before the game says you are in combat).
 local function NewFightIfOver()
     if not fightOver then return end
-    fight = { startMs = GetFrameTimeMilliseconds(), endMs = nil, taunts = 0, mobs = {} }
+    fight = { startMs = GetFrameTimeMilliseconds(), endMs = nil, taunts = 0, misses = 0, mobs = {} }
     fightOver = false
 end
+
+local playerDead = false   -- 1.0.36: you are dead (your taunt can't be up)
+-- 1.0.37, "taunt didn't land" (see OnMyHit):
+local LEARN_MS  = 50        -- a skill hit and your taunt this close together belong together
+local LAND_WAIT = 500       -- ms after a taunt skill hits before saying its taunt did not land
+local pressed = {}          -- names of the skills you pressed this session
+local tauntSkill = {}       -- skill name -> how often its hit came with your taunt (2 = taunt skill)
+local hitSkill, hitAt = {}, {}   -- unitId -> the last pressed skill that hit it, and when
+local OnBossBar   -- set below, once CleanName exists: is a mob with this name on the boss bar?
+local StartAway   -- set below: starts the once-a-second check of a taunted boss's health
 
 local function FightMob(unitId, name)
     local entry = fight.mobs[unitId]
     if not entry then
-        entry = { name = name, firstMs = GetFrameTimeMilliseconds(), upMs = 0, since = nil, losses = 0, immunes = 0,
-                  drops = {}, downAt = nil }
+        -- 1.0.34: awayMs/awayAt: time a boss was away (its health stood still while your taunt was
+        -- down), which does not count as taunt time missed. boss: this entry is tied to the boss
+        -- bar. Only the first mob of a name is (a boss that splits into pieces with its own name
+        -- keeps the tie; the pieces are counted as ordinary mobs).
+        local now = GetFrameTimeMilliseconds()
+        local boss = OnBossBar(name)
+        if boss then
+            for _, other in pairs(fight.mobs) do
+                if other.boss and other.name == name then boss = false break end
+            end
+        end
+        entry = { name = name, firstMs = now, upMs = 0, since = nil, losses = 0, immunes = 0,
+                  drops = {}, downAt = nil, boss = boss, awayMs = 0, awayAt = nil, hp = nil, hpAt = now, why = {},
+                  misses = 0 }
+        if playerDead then entry.why.dead = true end
         fight.mobs[unitId] = entry
+        if boss then StartAway() end
     end
     return entry
 end
@@ -59,10 +83,41 @@ end
 local DROP_MIN_MS = 250       -- shorter gaps are a taunt being refreshed, not a drop
 local DROP_END_MS = 3000      -- a drop this close to the end of the fight is the wipe or reset
 
+-- 1.0.36: the clock of a mob is paused while your taunt is down on it and there is a reason it
+-- is not yours to hold (entry.why): the boss is away, another tank holds it, you are dead, or
+-- (1.0.37) it is taunt immune.
+-- Paused time is not counted as taunt time missed (awayMs/awayAt) and is not a drop. Call this
+-- after anything changes: a reason, or your taunt going up or down.
+-- from: when the pause really began (may be earlier than now). minDrop: the time your taunt was
+-- down before the pause is listed as a drop only when it is at least this long.
+local function Recalc(entry, now, from, minDrop)
+    local want = next(entry.why) ~= nil and not entry.since and not entry.dead
+    if want and not entry.awayAt then
+        local start = from or now
+        if entry.downAt then
+            start = math.max(start, entry.downAt)
+            if start - entry.downAt >= (minDrop or DROP_MIN_MS) then
+                entry.drops[#entry.drops + 1] = { fromMs = entry.downAt, toMs = start }
+            end
+            entry.downAt = nil
+        end
+        entry.awayAt = start
+    elseif not want and entry.awayAt then
+        entry.awayMs = entry.awayMs + math.max(now - entry.awayAt, 0)
+        entry.awayAt = nil
+        if not entry.since and not entry.dead then entry.downAt = now end
+    end
+end
+
 local function FightUp(unitId, name)
     if not TT.FightTracking() then return end
     local entry = FightMob(unitId, name)
     local now = GetFrameTimeMilliseconds()
+    -- 1.0.32: taunted again, so it is alive (a mob can look dead when it only left for a while).
+    if entry.dead then
+        entry.dead = nil
+        entry.deadMs = nil
+    end
     if entry.downAt then
         if now - entry.downAt >= DROP_MIN_MS then
             entry.drops[#entry.drops + 1] = { fromMs = entry.downAt, toMs = now }
@@ -70,6 +125,8 @@ local function FightUp(unitId, name)
         entry.downAt = nil
     end
     if not entry.since then entry.since = now end
+    entry.why.held = nil      -- you taunted it: it is yours again
+    Recalc(entry, now)        -- your taunt is up, so any pause ends
 end
 
 local function FightDown(unitId, now)
@@ -78,7 +135,138 @@ local function FightDown(unitId, now)
         entry.upMs = entry.upMs + now - entry.since
         entry.since = nil
         entry.downAt = now
+        Recalc(entry, now)    -- a reason may already stand (you are dead, the boss is away)
     end
+end
+
+-- 1.0.36: another tank took this mob (the taunt list's "Taken"): the clock pauses from the
+-- moment their taunt landed. The gap before that still counts. Read by Sorted below.
+local function FightTaken(unitId, now, takenAt)
+    local entry = fight.mobs[unitId]
+    if not entry then return false end
+    entry.why.held = true
+    Recalc(entry, now, takenAt)
+    return true
+end
+
+-- The time from your first taunt on a mob until it died (or the fight ended), less the paused
+-- time (boss away, another tank holding it, you dead). Taunt up is your taunt time out of this.
+local function UpSpan(entry, stop)
+    local finish = entry.deadMs or stop
+    local away = entry.awayMs + (entry.awayAt and math.max(finish - entry.awayAt, 0) or 0)
+    return math.max(finish - entry.firstMs - away, 0)
+end
+TT.TauntSpan = UpSpan
+
+-- 1.0.34: some bosses leave the fight for a while (a phase) and come back, and some stay on the
+-- boss bar while they are gone. The sign that works for all of them: nobody can hurt a boss that
+-- is away, so its health stands still.
+-- 1.0.35: once a second, for each boss you taunted: when its health has not changed for
+-- AWAY_AFTER_MS, it has not hit you since its health last changed, and your taunt is down, it is
+-- away from the moment its health stopped (or your taunt ended, if that was later). That time is
+-- not counted as taunt time missed and is not a drop. A shorter stop is a lull in the fight and
+-- counts as usual. When its health moves again or it hits you, it is back, and its taunt is down
+-- until you taunt it.
+local AWAY_AFTER_MS = 15000
+local AWAY_GRACE_MS = 2000    -- a taunt that ended this close to the boss leaving is not a drop
+local AWAY_NAME = NAME .. "Away"
+local awayRunning = false
+
+local function BossTag(name)
+    for index = 1, #TT.BOSS_TAGS do
+        local tag = TT.BOSS_TAGS[index]
+        if DoesUnitExist(tag) and TT.PlainName(GetUnitName(tag)) == name then return tag end
+    end
+    return nil
+end
+
+-- A boss that hits you is in the fight. Heard only while the health check runs.
+local BOSS_HIT = {
+    [ACTION_RESULT_DAMAGE] = true, [ACTION_RESULT_CRITICAL_DAMAGE] = true,
+    [ACTION_RESULT_BLOCKED_DAMAGE] = true, [ACTION_RESULT_DAMAGE_SHIELDED] = true,
+    [ACTION_RESULT_DOT_TICK] = true, [ACTION_RESULT_DOT_TICK_CRITICAL] = true,
+}
+local function OnBossHit(_, result, isError, _, _, _, _, _, _, _, _, _, _, _, sourceUnitId)
+    if isError or not BOSS_HIT[result] then return end
+    local entry = fight.mobs[sourceUnitId]
+    if not entry or not entry.boss then return end
+    local now = GetFrameTimeMilliseconds()
+    entry.hitAt = now
+    if entry.why.away then
+        entry.why.away = nil
+        Recalc(entry, now)
+    end
+end
+
+local function StopAway()
+    if not awayRunning then return end
+    awayRunning = false
+    EVENT_MANAGER:UnregisterForUpdate(AWAY_NAME)
+    EVENT_MANAGER:UnregisterForEvent(AWAY_NAME, EVENT_COMBAT_EVENT)
+end
+
+-- 1.0.36: is anyone's taunt on this boss? Read from the boss bar while your own taunt is down,
+-- so a taunt found there is another tank's.
+local function BossTaunted(tag)
+    for index = 1, GetNumBuffs(tag) do
+        local _, _, _, _, _, _, _, _, _, _, abilityId = GetUnitBuffInfo(tag, index)
+        if abilityId == TAUNT_IDS[1] or abilityId == TAUNT_IDS[2] then return true end
+    end
+    return false
+end
+
+local function AwayTick()
+    if fightOver then StopAway() return end
+    local now = GetFrameTimeMilliseconds()
+    for _, entry in pairs(fight.mobs) do
+        if entry.boss and not entry.dead then
+            local tag = BossTag(entry.name)
+            local hp = tag and GetUnitPower(tag, POWERTYPE_HEALTH) or -1   -- off the bar: stands still
+            if hp ~= entry.hp then
+                entry.hp, entry.hpAt = hp, now
+                if entry.why.away then
+                    entry.why.away = nil
+                    Recalc(entry, now)
+                end
+            elseif not entry.why.away and not entry.since and now - entry.hpAt >= AWAY_AFTER_MS
+                and not (entry.hitAt and entry.hitAt > entry.hpAt) then
+                entry.why.away = true
+                Recalc(entry, now, entry.hpAt, AWAY_GRACE_MS)
+            end
+            -- Another tank holds it while their taunt is on it; when theirs ends it is down again.
+            if tag and not entry.since then
+                local taunted = BossTaunted(tag)
+                if taunted and not entry.why.held then
+                    entry.why.held = true
+                    Recalc(entry, now)
+                elseif not taunted and entry.why.held then
+                    entry.why.held = nil
+                    Recalc(entry, now)
+                end
+            end
+        end
+    end
+end
+
+-- 1.0.36: time you are dead comes off too. Your taunt may still run for a moment after you die;
+-- the pause starts when it ends.
+local function OnPlayerDeath(_, _, isDead)
+    playerDead = isDead
+    if fightOver then return end
+    local now = GetFrameTimeMilliseconds()
+    for _, entry in pairs(fight.mobs) do
+        entry.why.dead = isDead or nil
+        Recalc(entry, now)
+    end
+end
+
+StartAway = function()
+    if awayRunning then return end
+    awayRunning = true
+    EVENT_MANAGER:RegisterForUpdate(AWAY_NAME, 1000, AwayTick)
+    EVENT_MANAGER:RegisterForEvent(AWAY_NAME, EVENT_COMBAT_EVENT, OnBossHit)
+    EVENT_MANAGER:AddFilterForEvent(AWAY_NAME, EVENT_COMBAT_EVENT,
+        REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 end
 
 -- Every time your taunt dropped this fight, on any mob: { name, fromMs, toMs, open }, oldest first.
@@ -124,7 +312,7 @@ function TT.TauntUptime(now)
     local stop = fight.endMs or now
     for _, entry in pairs(fight.mobs) do
         up = up + entry.upMs + (entry.since and (now - entry.since) or 0)
-        span = span + math.max((entry.deadMs or stop) - entry.firstMs, 0)
+        span = span + UpSpan(entry, stop)
     end
     if span <= 0 then return nil end
     return zo_clamp(up / span, 0, 1)
@@ -136,6 +324,14 @@ end
 
 local function CleanName(name)
     return TT.PlainName(name)   -- 1.0.17: cleaned once and remembered (Effects.lua)
+end
+
+OnBossBar = function(name)
+    for index = 1, #TT.BOSS_TAGS do
+        local tag = TT.BOSS_TAGS[index]
+        if DoesUnitExist(tag) and CleanName(GetUnitName(tag)) == name then return true end
+    end
+    return false
 end
 
 -- How big a mob is, read while it is under the crosshair or in the boss bar. Unknown is 0.
@@ -190,6 +386,15 @@ local function OnTaunt(_, changeType, _, _, _, beginTime, endTime, _, _, _, _, _
     mob.fadedAt = nil
     mob.warned = nil       -- a fresh taunt: the low-time sound may play again
     mob.mine = true
+    mob.notice = nil
+    -- 1.0.37: your taunt landed. A skill of yours that hit this mob just before is a taunt skill.
+    mob.tauntAt = now
+    mob.tryAt = nil
+    local skill = hitSkill[unitId]
+    if skill and now - hitAt[unitId] <= LEARN_MS then
+        tauntSkill[skill] = (tauntSkill[skill] or 0) + 1
+        hitSkill[unitId] = nil
+    end
     if TT.FightTracking() then NewFightIfOver() end
     -- One taunt shows up as two effects (both ids), so count it once per mob within a second.
     if changeType == EFFECT_RESULT_GAINED and TT.FightTracking()
@@ -234,12 +439,93 @@ local function Debug(mob, now, verdict)
         tostring(MobLooksDeadCheck(mob)), verdict))
 end
 
+-- 1.0.37: a mob you taunted in this fight that goes taunt immune gets its row back when it had
+-- left the list, the immunity is counted also then, and its clock pauses while it is immune (no
+-- tank can hold it). When the immunity ends it counts as down until you taunt it.
 local function OnImmune(_, changeType, _, _, _, _, endTime, _, _, _, _, _, _, unitName, unitId)
     local mob = mobs[unitId]
-    if not mob then return end
-    if changeType == EFFECT_RESULT_FADED then mob.immuneEnd = 0 else mob.immuneEnd = endTime * 1000 end
-    local entry = fight.mobs[unitId]
-    if entry and changeType == EFFECT_RESULT_GAINED then entry.immunes = entry.immunes + 1 end
+    local entry = not fightOver and fight.mobs[unitId] or nil
+    local now = Now()
+    if changeType == EFFECT_RESULT_FADED then
+        if mob then mob.immuneEnd = 0 end
+        if entry and entry.why.immune then
+            entry.why.immune = nil
+            Recalc(entry, now)
+        end
+        return
+    end
+    if not mob and entry and not entry.dead then
+        mob = Mob(unitId, unitName)
+        mob.mine = true
+        mob.notice = true
+    end
+    if mob then mob.immuneEnd = endTime * 1000 end
+    if entry then
+        -- 1.0.38: counted when it becomes immune, not per event (the game can send the same
+        -- start twice, which counted one immunity as two).
+        if not entry.why.immune then
+            entry.immunes = entry.immunes + 1
+            entry.why.immune = true
+            Recalc(entry, now)
+        end
+    end
+end
+
+-- 1.0.37: another player's taunt on a mob you taunted in this fight. The game sends it the moment
+-- it lands, so the mob's clock pauses with no gap, and it runs again when their taunt ends. Also
+-- tells the list that a taunt of yours that just ended was taken.
+local function OnOtherTaunt(_, changeType, _, _, _, _, _, _, _, _, _, _, _, _, unitId, _, sourceType)
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER then return end
+    local entry = not fightOver and fight.mobs[unitId] or nil
+    local now = Now()
+    if changeType == EFFECT_RESULT_FADED then
+        -- A taunt that is renewed ends and starts in the same moment: that is not an end.
+        if entry and entry.why.held and entry.otherAt ~= now then
+            entry.why.held = nil
+            Recalc(entry, now)
+        end
+        return
+    end
+    local mob = mobs[unitId]
+    if mob then mob.otherAt = now end
+    if entry then
+        entry.otherAt = now
+        if not entry.why.held then
+            entry.why.held = true
+            Recalc(entry, now)
+        end
+    end
+end
+
+-- 1.0.37: "taunt didn't land". The game does not tell addons that a taunt failed, so it is
+-- worked out: a skill you pressed (bar slots 3 to 8) that hit a mob in the same moment your taunt
+-- landed on it, two times, is a taunt skill of yours (learned again each session, no list in this
+-- file). When that skill later hits a mob you taunted in this fight and no taunt of yours
+-- follows, the taunt did not land (the mob is immune, or the game refused it).
+local function OnSlotUsed(_, slotNum)
+    if slotNum < 3 then return end   -- 3 to 8: the five skills and the ultimate
+    local name = TT.PlainName(GetSlotName(slotNum))
+    if name ~= "" then pressed[name] = true end
+end
+
+local function OnMyHit(_, _, isError, abilityName, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    if isError then return end
+    local name = TT.PlainName(abilityName)
+    if not pressed[name] then return end
+    local now = Now()
+    if (tauntSkill[name] or 0) >= 2 then
+        local mob = mobs[targetUnitId]
+        if not mob then
+            local entry = not fightOver and fight.mobs[targetUnitId] or nil
+            if not entry or entry.dead then return end
+            mob = Mob(targetUnitId, entry.name)
+            mob.mine = true
+            mob.notice = true
+        end
+        -- The taunt can reach us just before the hit.
+        if not (mob.tauntAt and now - mob.tauntAt <= LEARN_MS) then mob.tryAt = now end
+    end
+    hitSkill[targetUnitId], hitAt[targetUnitId] = name, now
 end
 
 local function OnDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
@@ -261,10 +547,12 @@ local function OnCombat(_, inCombat)
     zo_callLater(function()
         if IsUnitInCombat("player") then return end
         mobs = {}
+        hitSkill, hitAt = {}, {}
         if not fightOver then
             for unitId in pairs(fight.mobs) do FightDown(unitId, leftAt) end
             fight.endMs = leftAt
             fightOver = true
+            StopAway()
         end
     end, 2000)
 end
@@ -360,25 +648,63 @@ local function Sorted(now)
             -- Dead: the game says so (boss bar or crosshair), or its taunt counter ended together
             -- with the taunt.
             local counterGone = mob.counterFadedAt and math.abs(mob.counterFadedAt - mob.fadedAt) <= DEATH_WAIT
-            local dead = counterGone or MobLooksDead(mob)
+            local looksDead = MobLooksDead(mob)
+            -- 1.0.36: a taunt on an ordinary mob (not a boss) that ended well before it would run
+            -- out, and was not taken by another tank: the mob is gone. Some mobs vanish with no
+            -- death event, and their counter may have run out earlier.
+            local entryNow = fight.mobs[unitId]
+            -- 1.0.37: taken is also known from the other tank's taunt itself, and a mob that went
+            -- taunt immune lost its taunt for that reason: it is neither dead nor a drop.
+            local byEvent = mob.otherAt ~= nil and math.abs(mob.otherAt - mob.fadedAt) <= DEATH_WAIT
+            local byCounter = mob.counterUpAt ~= nil and math.abs(mob.counterUpAt - mob.fadedAt) <= DEATH_WAIT
+            local taken = byEvent or byCounter
+            local immune = mob.immuneEnd > now
+            local gone = entryNow ~= nil and not entryNow.boss and not taken and mob.endMs - mob.fadedAt > DEATH_WAIT
+            local dead = looksDead or (not immune and (counterGone or gone))
             Debug(mob, now, dead and "died, removed" or "Lost")
             local fadedAt = mob.fadedAt
             mob.fadedAt = nil
             if dead then
                 mobs[unitId] = nil
+                -- 1.0.32: for a boss, the fight summary marks it died only when the game says so
+                -- (boss bar or crosshair here, or the death event). The counter guess alone also
+                -- fires when a boss leaves for a phase or the group wipes.
+                -- 1.0.34: other mobs keep the guess, since some vanish with no death event.
                 local entry = fight.mobs[unitId]
-                if entry then entry.dead = true; entry.deadMs = entry.deadMs or fadedAt or now end
+                if entry and (looksDead or not entry.boss) then entry.dead = true; entry.deadMs = entry.deadMs or fadedAt or now end
             else
                 mob.lostAt = now
                 -- 1.0.15: taken by another taunt: the counter went up close to when yours ended.
-                mob.stolen = mob.counterUpAt ~= nil and math.abs(mob.counterUpAt - fadedAt) <= DEATH_WAIT
-                local entry = fight.mobs[unitId]
-                if entry then entry.losses = entry.losses + 1 end
+                mob.stolen = taken
+                -- 1.0.36: a taken mob is not a drop of yours: its clock pauses instead.
+                -- 1.0.37: seen from their taunt, the pause is already running (OnOtherTaunt); the
+                -- counter rule stays for a taunt the game did not send us.
+                if byEvent or immune then
+                    -- not a drop
+                elseif not (byCounter and FightTaken(unitId, now, math.max(mob.counterUpAt, fadedAt))) then
+                    local entry = fight.mobs[unitId]
+                    if entry then entry.losses = entry.losses + 1 end
+                end
             end
         end
+        -- 1.0.37: a taunt skill of yours hit it a moment ago: did your taunt follow?
+        if mobs[unitId] and mob.tryAt and now - mob.tryAt > LAND_WAIT then
+            if not (mob.tauntAt and mob.tauntAt >= mob.tryAt - LEARN_MS) then
+                mob.noTauntAt = now
+                if not fightOver and fight.mobs[unitId] then
+                    fight.mobs[unitId].misses = fight.mobs[unitId].misses + 1
+                    fight.misses = fight.misses + 1
+                end
+            end
+            mob.tryAt = nil
+        end
+        local noTaunt = mob.noTauntAt ~= nil and now - mob.noTauntAt <= LOST_SHOW
         if not mobs[unitId] then
             -- removed just above
-        elseif mob.lostAt and now - mob.lostAt > LOST_SHOW then
+        elseif mob.lostAt and now - mob.lostAt > LOST_SHOW and mob.immuneEnd <= now and not noTaunt then
+            mobs[unitId] = nil
+        elseif mob.notice and mob.immuneEnd <= now and not noTaunt and not mob.tryAt then
+            -- a row that was only here for "Immune" or "No taunt"
             mobs[unitId] = nil
         elseif mob.mine then
             local big = mob.difficulty >= MONSTER_DIFFICULTY_HARD
@@ -487,6 +813,10 @@ local function Update()
         if mob.immuneEnd > now then
             local left = (mob.immuneEnd - now) / 1000
             ShowRow(index, mob.name, string.format("Immune %ds", zo_ceil(left)), 1, T.EDGE, T.BLUE)
+        elseif mob.noTauntAt and now - mob.noTauntAt <= LOST_SHOW then
+            -- 1.0.37: your taunt skill hit it and no taunt followed.
+            local on = math.floor((now - mob.noTauntAt) / 250) % 2 == 0
+            ShowRow(index, mob.name, stacks .. "No taunt", 1, on and T.ORANGE or T.STRIPE, on and T.TEXT or T.ORANGE)
         elseif mob.lostAt then
             -- Flash: the red bar pulses on and off. 1.0.15: blue and "Taken" when another taunt
             -- took it (with "Flash blue when my taunt is taken" on).
@@ -526,12 +856,18 @@ local function Unregister()
     for _, id in ipairs(TAUNT_IDS) do
         EVENT_MANAGER:UnregisterForEvent(NAME .. "Taunt" .. id, EVENT_EFFECT_CHANGED)
     end
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "Slot", EVENT_ACTION_SLOT_ABILITY_USED)
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT)
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "HitCrit", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Counter", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Immune", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Died", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "DiedXP", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Killed", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE)
+    StopAway()
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
 end
 
 local function Register()
@@ -542,6 +878,20 @@ local function Register()
             REGISTER_FILTER_ABILITY_ID, id,
             REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
     end
+    -- 1.0.37: the Taunt effect from anyone (OnOtherTaunt skips your own), and your own skill
+    -- presses and direct hits for "taunt didn't land".
+    -- Only the first Taunt id: it is the one on the mob (the second sits on the tank).
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED, OnOtherTaunt)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, TAUNT_IDS[1])
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Slot", EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT, OnMyHit)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT,
+        REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DAMAGE,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "HitCrit", EVENT_COMBAT_EVENT, OnMyHit)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "HitCrit", EVENT_COMBAT_EVENT,
+        REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_CRITICAL_DAMAGE,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Counter", EVENT_EFFECT_CHANGED, OnCounter)
     EVENT_MANAGER:AddFilterForEvent(NAME .. "Counter", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, COUNTER_ID)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Immune", EVENT_EFFECT_CHANGED, OnImmune)
@@ -553,6 +903,9 @@ local function Register()
     EVENT_MANAGER:RegisterForEvent(NAME .. "Killed", EVENT_COMBAT_EVENT, OnDied)
     EVENT_MANAGER:AddFilterForEvent(NAME .. "Killed", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE, OnCombat)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnPlayerDeath)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "PlayerDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    playerDead = IsUnitDead("player")
 end
 
 local Build
@@ -568,7 +921,7 @@ function TT.RefreshTaunts()
         win:SetAnchor(TOPLEFT, GuiRoot, CENTER, sv.listX, sv.listY)
         win:SetMouseEnabled(sv.moving)
         win:SetMovable(sv.moving)
-        -- 1.0.20: the shared floating panel look (Theme.lua, T.Hud): violet line on top, thin frame,
+        -- 1.0.20: the shared floating panel look (LibFury, T.Hud): violet line on top, thin frame,
         -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
         hud.Set(sv.meterBg, sv.moving)
     end

@@ -22,7 +22,7 @@
     "MANADeals"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5158/",
-  "fingerprint": "9391d9cfa705cf14dc4c8d30fa55b872bfffabdf3ac90271ebeac3d03676c818",
+  "fingerprint": "dfd59386dc0be342dc94eff0b7a6aeeab06481632614266305d62e93ea1c198d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19059.png",
     "https://cdn-eso.mmoui.com/preview/pvw19060.png",
@@ -35,11 +35,11 @@
   "source_id": "5158",
   "source_url": "https://www.esoui.com/downloads/info5158-MANADeals.html",
   "stats": {
-    "downloads": 3,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 13,
+    "favorites": 1,
+    "monthly_downloads": 12
   },
   "title": "MANA Deals",
-  "updated_at": 1796338696000,
-  "version": "1.1.0"
+  "updated_at": 1796556650000,
+  "version": "1.1.1"
 }

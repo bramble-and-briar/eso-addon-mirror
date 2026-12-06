@@ -33,12 +33,13 @@ local ICONS = {
     ["F"]            = "NecroCatIcons/imgs/F.dds",
     ["Loot"]         = "NecroCatIcons/imgs/Loot.dds",
     ["Tails"]        = "NecroCatIcons/imgs/tails.dds",
-    ["FoxyAnezka"]   = "NecroCatIcons/imgs/FoxyAnezka.dds",
     ["Wildmile98"]   = "NecroCatIcons/imgs/Wildmile98.dds",
-    ["ArCrass"]      = "NecroCatIcons/imgs/ArCrass.dds",
     ["UrgonianStuffs"]      = "NecroCatIcons/imgs/UrgonianStuffs.dds",
     ["s0lnywko"]            = "NecroCatIcons/imgs/s0lnywko.dds",
     ["Kilert007"]           = "NecroCatIcons/imgs/Kilert007.dds",
+    ["CrainDex"]           = "NecroCatIcons/imgs/CrainDex.dds",
+    ["AvisWhite"]           = "NecroCatIcons/imgs/Avis.dds",
+    ["andyvalua"]           = "NecroCatIcons/imgs/andyvalua.dds",
 }
 
 -- 2. Привязка иконок к аккаунтам по умолчанию
@@ -58,12 +59,16 @@ local DEFAULT_USERS = {
     ["@Primo_Kilert007"]    = ICONS["Tails"],
     ["@Jerry_Russo"]        = ICONS["Tails"],
     ["@SoulBeast"]          = ICONS["Tails"],
-    ["@FoxyAnezka"]         = ICONS["FoxyAnezka"],
     ["@Wildmile98"]         = ICONS["Wildmile98"],
-    ["@ArCrass"]            = ICONS["ArCrass"],
     ["@ArgonianStuffs"]     = ICONS["UrgonianStuffs"],
     ["@upuckiss"]           = ICONS["s0lnywko"],
     ["@Kilert007"]          = ICONS["Kilert007"],
+    ["@CrainDex"]          = ICONS["CrainDex"],
+    ["@Jengette"]          = ICONS["CrainDex"],
+    ["@Jillian-Jay"]          = ICONS["CrainDex"],
+    ["@normton"]          = ICONS["CrainDex"],
+    ["@AvisWhite"]          = ICONS["AvisWhite"],
+    ["@AndyValua25"]          = ICONS["andyvalua"],
 }
 
 -- 3. Регистрация в OSI

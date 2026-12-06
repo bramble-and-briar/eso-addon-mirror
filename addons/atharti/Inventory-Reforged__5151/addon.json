@@ -18,7 +18,7 @@
     "InventoryReforged"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5151/",
-  "fingerprint": "5fadf4cb5a04e470740897ede2d8362b4baaafa135350c17b2a1254145f377a4",
+  "fingerprint": "6eea9d59242ae2622ffde5795c11fbb830e4d58464c8197d9307bf6d1fbd9fbf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19035.png",
     "https://cdn-eso.mmoui.com/preview/pvw19036.png",
@@ -32,11 +32,11 @@
   "source_id": "5151",
   "source_url": "https://www.esoui.com/downloads/info5151-InventoryReforged.html",
   "stats": {
-    "downloads": 35,
-    "favorites": 0,
-    "monthly_downloads": 15
+    "downloads": 98,
+    "favorites": 1,
+    "monthly_downloads": 84
   },
   "title": "Inventory Reforged",
-  "updated_at": 1796306284000,
-  "version": "1.0"
+  "updated_at": 1796560207000,
+  "version": "1.2"
 }

@@ -1350,6 +1350,98 @@ local function CollectTitles()
     return titles
 end
 
+-- Scan only names across frames, then export the one achievement and its
+-- criteria. This avoids the full achievement payload in the extended profile.
+local function NewRefugeAchievementStepper()
+    local state = {
+        result = { found = false, searchName = "Get Away from It All" },
+        categoryCount = PBE.Safe(GetNumAchievementCategories) or 0,
+        categoryIndex = 1,
+        phase = "category",
+    }
+    function state:step(limit)
+        local remaining = math.max(1, limit or 1)
+        while remaining > 0 do
+            remaining = remaining - 1
+            if self.phase == "category" then
+                if self.categoryIndex > self.categoryCount then
+                    return true, self.result
+                end
+                local ok, name, subcategoryCount, achievementCount =
+                    PBE.SafeMulti(GetAchievementCategoryInfo, self.categoryIndex)
+                if ok then
+                    self.categoryName = PBE.CleanText(name)
+                    self.subcategoryCount = subcategoryCount or 0
+                    self.mainCount = achievementCount or 0
+                    self.groupIndex = 0
+                    self.phase = "group"
+                else
+                    self.categoryIndex = self.categoryIndex + 1
+                end
+            elseif self.phase == "group" then
+                if self.groupIndex > self.subcategoryCount then
+                    self.categoryIndex = self.categoryIndex + 1
+                    self.phase = "category"
+                else
+                    self.subcategoryName = nil
+                    if self.groupIndex == 0 then
+                        self.groupCount = self.mainCount
+                    else
+                        local ok, name, count = PBE.SafeMulti(
+                            GetAchievementSubCategoryInfo, self.categoryIndex, self.groupIndex
+                        )
+                        self.groupCount = ok and (count or 0) or 0
+                        if ok then self.subcategoryName = PBE.CleanText(name) end
+                    end
+                    self.entryIndex = 1
+                    self.phase = "entry"
+                end
+            else
+                if self.entryIndex > self.groupCount then
+                    self.groupIndex = self.groupIndex + 1
+                    self.phase = "group"
+                else
+                    local subcategoryIndex
+                    if self.groupIndex > 0 then subcategoryIndex = self.groupIndex end
+                    local achievementId = PBE.Safe(
+                        GetAchievementId, self.categoryIndex, subcategoryIndex, self.entryIndex
+                    )
+                    self.entryIndex = self.entryIndex + 1
+                    if achievementId then
+                        local ok, name, description, points, _, completed, date, time =
+                            PBE.SafeMulti(GetAchievementInfo, achievementId)
+                        if ok and PBE.CleanText(name) == self.result.searchName then
+                            local entry = {
+                                id = achievementId, name = PBE.CleanText(name),
+                                description = PBE.CleanText(description), points = points,
+                                completed = completed, date = date, time = time,
+                                category = self.categoryName, subcategory = self.subcategoryName,
+                                criteria = {},
+                            }
+                            local count = PBE.Safe(GetAchievementNumCriteria, achievementId) or 0
+                            for criterionIndex = 1, count do
+                                local criterionOk, label, done, required =
+                                    PBE.SafeMulti(GetAchievementCriterion, achievementId, criterionIndex)
+                                if criterionOk then
+                                    entry.criteria[#entry.criteria + 1] = {
+                                        description = PBE.CleanText(label), completed = done,
+                                        required = required,
+                                    }
+                                end
+                            end
+                            self.result.found = true
+                            self.result.entry = entry
+                            return true, self.result
+                        end
+                    end
+                end
+            end
+        end
+        return false
+    end
+    return state
+end
+
 function Collectors.GetStages(profile)
     local includeExtended = profile == "all"
     if profile == "skills" then
@@ -1372,6 +1464,44 @@ function Collectors.GetStages(profile)
             { key = "system", capture = function() return CollectSystem(profile) end },
             { key = "character", capture = CollectIdentity },
             { key = "quests", capture = CollectQuests },
+        }
+    elseif profile == "armory" then
+        return {
+            { key = "system", capture = function() return CollectSystem(profile) end },
+            { key = "character", capture = CollectIdentity },
+            { key = "armoryBuilds", capture = CollectArmory },
+        }
+    elseif profile == "inventory" then
+        return {
+            { key = "system", capture = function() return CollectSystem(profile) end },
+            { key = "character", capture = CollectIdentity },
+            { key = "inventorySummary", capture = CollectInventorySummary },
+            {
+                key = "backpack", capture = function() return CollectBagItems("BAG_BACKPACK") end,
+                newStepper = function() return NewBagItemsStepper("BAG_BACKPACK") end,
+            },
+            {
+                key = "bank", capture = function() return CollectBagItems("BAG_BANK") end,
+                newStepper = function() return NewBagItemsStepper("BAG_BANK") end,
+            },
+            {
+                key = "subscriberBank", capture = function() return CollectBagItems("BAG_SUBSCRIBER_BANK") end,
+                newStepper = function() return NewBagItemsStepper("BAG_SUBSCRIBER_BANK") end,
+            },
+        }
+    elseif profile == "refuge" then
+        return {
+            { key = "system", capture = function() return CollectSystem(profile) end },
+            { key = "character", capture = CollectIdentity },
+            {
+                key = "refugeAchievement", capture = function()
+                    local stepper = NewRefugeAchievementStepper()
+                    local done, value
+                    repeat done, value = stepper:step(24) until done
+                    return value
+                end,
+                newStepper = NewRefugeAchievementStepper,
+            },
         }
     end
     if profile == "quick" then

@@ -42,6 +42,8 @@ CW.defaults = {
     mountSprintIconPosition = { point = CENTER, relativePoint = CENTER, x = 0, y = 180 },
     ttcPromoteMenuEntries = true,  -- lifts TTC's two web actions out of its submenu
     guildStoreShowTrait = true,
+    guildStoreGoldPrices = false,  -- gear profit priced as gold; overstates deals for non-upgraders
+    guildStoreGoldTemperCost = true,
     dungeonFinderEnhance = true,
     friendlyHealthBarsInPvp   = false,  -- group + friendly bars to Injured, in PvP zones
     showOffBalanceTracker = true,
@@ -75,6 +77,7 @@ CW.defaults = {
     incomingAlertFatecarver  = true,
     incomingAlertArcanistUlt = true,
     incomingAlertDestroUlt   = true,
+    incomingAlertMeteor      = true,
     incomingAlertChat        = true,  -- overlapping warnings also go to chat
     incomingAlertFontFace    = "DM Sans Bold",
     incomingAlertFontSize    = 36,
@@ -82,6 +85,8 @@ CW.defaults = {
     incomingAlertUnderlineColor = { 1.00, 0.00, 0.00, 1.00 },
     incomingAlertSound       = "ABILITY_WEAPON_SWAP_FAIL",
     incomingAlertVolume      = 7,      -- same-tick PlaySound repeats; 0 = silent
+    incomingAlertRepeats     = 1,
+    incomingAlertRepeatGap   = 200,
     incomingAlertPosition    = { point = CENTER, relativePoint = CENTER, x = 0, y = -280 },
 
     -- CC immunity works in all zones; players look for it in the PvP tab.
@@ -96,6 +101,27 @@ CW.defaults = {
     ccImmunityBarHeight   = 7,     -- 0 hides the bar and leaves the text
     ccImmunityPosition    = { point = CENTER, relativePoint = CENTER, x = 0, y = -100 },
 
+    -- Hard CC you can break free of, all zones. Colors by type apply only when switched on.
+    breakFreeEnabled         = true,
+    breakFreeSize            = 160,    -- circle diameter, px
+    breakFreeBorderWidth     = 3,
+    breakFreeBorderColor     = { 1.00, 1.00, 1.00, 1.00 },
+    breakFreeBgColor         = { 0.00, 0.00, 0.00, 0.60 },
+    breakFreeFontFace        = "DM Sans Bold",
+    breakFreeFontSize        = 24,
+    breakFreeColor           = { 1.00, 1.00, 1.00, 1.00 },
+    breakFreeColorByType     = false,
+    breakFreeColorStun       = { 1.00, 0.84, 0.25, 1.00 },   -- gold
+    breakFreeColorFear       = { 0.78, 0.50, 1.00, 1.00 },   -- violet
+    breakFreeColorCharm      = { 1.00, 0.45, 0.78, 1.00 },   -- pink
+    breakFreeColorDisorient  = { 0.40, 0.85, 1.00, 1.00 },   -- cyan
+    breakFreeColorLevitate   = { 0.50, 1.00, 0.60, 1.00 },   -- green
+    breakFreeSound           = "DEATH_RECAP_KILLING_BLOW_SHOWN",
+    breakFreeVolume          = 3,      -- same-tick PlaySound repeats; 0 = silent
+    breakFreeRepeats         = 1,      -- plays of the sound per alert
+    breakFreeRepeatGap       = 200,    -- ms between plays
+    breakFreePosition        = { point = CENTER, relativePoint = CENTER, x = 0, y = 120 },
+
     -- Negate Magic warning. PvP zones only, like the incoming alert above.
     negateAlertEnabled  = true,
     negateAlertText     = "NEGATE",
@@ -105,7 +131,30 @@ CW.defaults = {
     negateAlertDuration = 8000,    -- ms; the field can drop you without a FADED
     negateAlertSound    = "DEFER_NOTIFICATION",
     negateAlertVolume   = 9,       -- same-tick PlaySound repeats; 0 = silent
+    negateAlertRepeats  = 1,
+    negateAlertRepeatGap = 200,
     negateAlertPosition = { point = CENTER, relativePoint = CENTER, x = 0, y = -380 },
+
+    -- Killing blow sound on enemy players, PvP zones only.
+    killSoundEnabled = false,
+    killSoundKey     = "DEATH_RECAP_KILLING_BLOW_SHOWN",
+    killSoundVolume  = 5,     -- same-tick PlaySound repeats; 0 = silent
+
+    -- Battleground ending: blinks from the last 30s or the nearing-victory score.
+    bgEndAlertEnabled  = true,
+    bgEndAlertText     = "MATCH ENDING",
+    bgEndAlertFontFace = "DM Sans Bold",
+    bgEndAlertFontSize = 40,
+    bgEndAlertColor    = { 1.00, 0.55, 0.20, 1.00 },
+    bgEndAlertPosition = { point = CENTER, relativePoint = CENTER, x = 0, y = -440 },
+
+    -- XP boost reminder: boss fights in a random dungeon whose reward is still unclaimed.
+    xpBoostAlertEnabled  = true,
+    xpBoostAlertText     = "USE XP BOOST",
+    xpBoostAlertFontFace = "DM Sans Bold",
+    xpBoostAlertFontSize = 40,
+    xpBoostAlertColor    = { 1.00, 0.85, 0.20, 1.00 },
+    xpBoostAlertPosition = { point = CENTER, relativePoint = CENTER, x = 0, y = -440 },
     -- Chat pop-up: group and whisper messages mirrored onto the HUD, newest on top.
     chatAlerts             = true,
     chatAlertsCombatOnly   = true,   -- the point of the feature
@@ -159,12 +208,32 @@ CW.defaults = {
     ltBuildFontSize   = 14,
     ltBuildColor      = { 1.00, 1.00, 1.00, 0.76 },
     ltBuildPosition   = { point = CENTER, relativePoint = CENTER, x = 0, y = 300 },
+    -- Applied build id by character: LarvalTear forgets it on reload.
+    ltBuildByChar     = {},
     -- LarvalTear builds exclude poisons; show which bar remains poisoned after a swap.
     ltPoisonAlert          = true,
     ltPoisonAlertFontFace  = "DM Sans Bold",
     ltPoisonAlertFontSize  = 36,
     ltPoisonAlertColor     = { 0.55, 0.90, 0.45, 1.00 },
     ltPoisonAlertPosition  = { point = CENTER, relativePoint = CENTER, x = 0, y = 240 },
+    -- Death recap: the hits before each death, per character id, newest first.
+    deathRecapEnabled         = true,
+    deathRecapMaxEvents       = 100,
+    deathRecapMaxDeaths       = 10,
+    deathRecapTrim            = 15,     -- seconds kept before the killing hit
+    deathRecapLocked          = false,
+    deathRecapOpacity         = 15,
+    deathRecapFontSize        = 16,
+    deathRecapShowOnDeath     = true,
+    deathRecapHideOnRevive    = true,
+    deathRecapHideDelay       = 2,      -- seconds
+    deathRecapHideInCombat    = true,
+    deathRecapShowAfterCombat = false,
+    deathRecapStamina         = 5000,   -- show stamina below this; 0 always
+    deathRecapChartHeight     = 60,
+    deathRecapSize            = { 765, 915 },
+    deathRecapPosition        = { point = BOTTOM, relativePoint = BOTTOM, x = -754, y = -430 },
+    deathRecapsByChar         = {},
     -- Light attack tracker (LibCombat): grades each cast's preceding light attack and GCD delay.
     laStats            = false,
     laStatsFontFace    = "DM Sans Medium",
@@ -366,6 +435,8 @@ local function OnPlayerActivated()
     CW.UpdateHealthAlertTracking()
     CW.UpdateIncomingAlertTracking()
     CW.UpdateNegateAlertTracking()
+    CW.UpdateBgEndAlertTracking()
+    CW.UpdateXpBoostAlertTracking()
     CW.UpdateLaStatsTracking()
     CW.UpdateFriendlyHealthBars()
     CW.ResetHealthAlertThrottle()
@@ -489,19 +560,26 @@ local function OnAddOnLoaded(_, addonName)
     CW.UpdateHealthAlertTracking()
     CW.UpdateIncomingAlertTracking()
     CW.UpdateCcImmunityTracking()
+    CW.UpdateBreakFreeTracking()
     CW.UpdateNegateAlertTracking()
+    CW.UpdateBgEndAlertTracking()
+    CW.UpdateXpBoostAlertTracking()
+    CW.UpdateKillSoundTracking()
     CW.UpdateBlastbonesTracking()
     CW.UpdateGcdAlertTracking()
     CW.UpdateChatAlerts()
+    CW.UpdateDeathRecap()
     CW.UpdateMountStaminaTracking()
     CW.UpdateLaStatsTracking()
     CW.UpdateLaHitSoundTracking()
     CW.InstallTTCContextMenuPromotion()
     CW.InstallGuildStoreTraits()
+    CW.InstallGuildStoreGoldPrices()
 
     -- Wire host callbacks now; build controls when their screen first opens.
     -- The last three are retried from OnPlayerActivated.
     CW.InstallAGSPriceStepper()
+    CW.InstallAGSSearchRefresh()
     CW.InstallStoreIgnore()
     CW.InstallPurchaseLog()
     CW.InstallFunDLCButton()

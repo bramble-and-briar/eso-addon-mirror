@@ -6,7 +6,8 @@
 -- average and against the guilds' own, the lower of the two where both are there.
 --
 -- On the results list:
---   a deal's row carries its margin after the name ("+7.9k");
+--   a deal's row is framed in gold, carries its margin after the name ("+7.9k") and has its
+--     prices in gold;
 --   the tooltip of the listing under the cursor says both margins, deal or not;
 --   Next Deal moves the cursor through the page's deals, best first;
 --   Find Deals turns the pages until one holds a deal, and stops there with the cursor on it
@@ -20,10 +21,15 @@
 -- list is Trader Filter's where that add-on is installed.
 --
 -- Turning pages serves one reader at a time: Find Deals here, the trader scan in ScanActions
--- (Deals.TurnPages). A reader is a table:
+-- (Deals.TurnPages). The turning asks for one page at a time and sees to it that the page comes
+-- or the turning ends with a reason: a page the trader refuses, does not answer, or the game
+-- never sends is asked for again (MAX_TRIES in all), and each such time is a log line that says
+-- what the game's search stood at.
+-- A reader is a table:
 --   lastPage    what reaching the last page is called, for the player
 --   plain       true: the pages are not judged for deals while they are turned
---   OnPage(turning) -> an outcome that ends the turning, or nil to turn on
+--   OnPage(turning) -> an outcome that ends the turning, or nil to turn on; a second value of
+--                      true: the results list has not taken the page in, look again
 --   OnWaiting(turning)  optional: a page has been asked for and the list is empty
 --   OnStopped()         optional: after an outcome of its own OnPage ended the turning
 --   OnEnd(turning, outcome, quiet, complete)  every end; quiet: the player's own doing;
@@ -37,12 +43,42 @@ local Deals = {}
 
 local MAX_PAGES = 300           -- a search is never followed further than this in one go
 local PAGE_SETTLE_MS = 50       -- after a page arrives: the results list has taken it in by then
+local RESETTLE_MS = 250         -- where it has not: looked at again this much later,
+local MAX_SETTLES = 8           -- this many times, before the page is asked for again
+local ANSWER_WAIT_MS = 20000    -- a page asked for that has neither come nor been refused by then is asked for again
+local RETRY_MS = 2000           -- after a refusal, before asking again: this much a try, on top of the game's cooldown
+local ASK_AGAIN_MS = 100        -- the least wait before a page is asked for again
+local MAX_TRIES = 4             -- times one page is asked for before the turning gives up
+local WATCH_MS = 1000
 local AVERAGES_LIMIT = 5000     -- links whose averages are kept while the trader is open
 local KEEP_PROBE = 1000000
+local FRAME_TEMPLATE = "ZO_GamepadWhiteOutlineHighlight"
+local FRAME_INSET = 4
 
 local state = "not set up yet"
 local page = { deals = {}, bySlot = {}, listings = 0 }   -- of the results the list holds now
-local turning = nil             -- { reader, pages, listings, fromPage (as the footer numbers it), startedMs } while pages are being turned
+local onPage = {}               -- slot -> the listing the list held there, to tell which one a purchase took
+-- The page as the list held it before it last took in a different one: { listings, atMs }. The
+-- list hears of a purchase before any add-on does (it was made first) and has built itself anew
+-- without the bought listing by the time the ledger hears the same word, so the bought listing
+-- is found here and not in onPage. (0.11.0 to 0.16.0 looked in onPage alone, and on the console
+-- no purchase was ever noticed: the user, 2026-12-05, "it's still showing that old deal".)
+local pageBefore = nil
+local SAME_WORD_MS = 500        -- the list's rebuilding and the ledger's hearing are one call; this is generous
+-- While pages are being turned: { reader, pages, listings, fromPage (as the footer numbers it), startedMs,
+--   wanted (the page asked for, the first being 0), askedMs (since when; nil once it is taken),
+--   asks (requests made, late ones told apart by it), tries (of the page wanted), settles }
+local turning = nil
+-- The ledger's own table is up inside the trader's scene (TableActions, while a scan runs or on
+-- the item of a row): the trader's results list is out of sight and not active, and pages turn
+-- on all the same. `returning`: the table was taken off and the trader's results are being made
+-- active again; until they are, the turning does not ask for it either.
+local away, returning = false, false
+
+---@return boolean pages may turn though the results list is not up
+local function Loose()
+    return away or returning
+end
 local hooked = false
 local averages, averagesCount = {}, 0
 local keepShare = nil           -- what a seller keeps of a price at this trader
@@ -71,7 +107,23 @@ end
 
 ---@return integer the margin in gold a deal starts at
 local function Threshold()
-    return math.max(1, tonumber(S().dealGoldK) or 5) * 1000
+    return math.max(1, tonumber(S().dealGoldK) or 10) * 1000
+end
+
+Deals.Threshold = Threshold
+
+---What counts as a deal: the Deal from margin, and for a fast seller (an item the guilds sold
+---Fast seller from times or more in the Days counted) the smaller Fast deal from; and only on
+---an item that sells at least as fast as Deals: sells at least asks (DealsUtils.Tier).
+---@return table { threshold, quick, fastSales, minTier }
+function Deals.Rule()
+    local saved = S()
+    return {
+        threshold = Threshold(),
+        quick = math.max(1, tonumber(saved.quickGoldK) or DealsUtils.DEFAULT_QUICK / 1000) * 1000,
+        fastSales = math.max(0, math.floor(tonumber(saved.fastSales) or DealsUtils.DEFAULT_FAST_SALES)),
+        minTier = math.max(0, math.min(DealsUtils.MAX_TIER, math.floor(tonumber(saved.dealPace) or DealsUtils.DEFAULT_MIN_TIER))),
+    }
 end
 
 local function KeepShare()
@@ -92,15 +144,15 @@ local function AveragesFor(itemLink)
     if averagesCount >= AVERAGES_LIMIT then
         averages, averagesCount = {}, 0
     end
-    local guild, guildSales = Query.GuildAverage(itemLink)
-    known = { tsc = GSL.Tooltip.TscPrice(itemLink), guild = guild, guildSales = guildSales }
+    local guild, guildSales, second = Query.GuildAverage(itemLink)
+    known = { tsc = GSL.Tooltip.TscPrice(itemLink), guild = guild, guildSales = guildSales, second = second }
     averages[itemLink] = known
     averagesCount = averagesCount + 1
     return known
 end
 
 ---@param itemData table a search result as the game's list holds it
----@return integer|nil margin, integer|nil marginTsc, integer|nil marginGuild
+---@return integer|nil margin, integer|nil marginTsc, integer|nil marginGuild, integer|nil guildSales, integer|nil tier how fast it sells (DealsUtils.Tier), integer|nil marginListed the margin, where it is by the Market's figure and less than by the item's own averages, string|nil whose that figure is ("listed", "gear": Finder.GoesFor)
 local function Judge(itemData)
     if itemData.isGuildSpecificItem or type(itemData.itemLink) ~= "string" or itemData.itemLink == "" then
         return nil
@@ -114,7 +166,29 @@ local function Judge(itemData)
         return nil
     end
     local known = AveragesFor(itemData.itemLink)
-    return DealsUtils.Judge(price, stack, known.tsc, known.guild, known.guildSales, KeepShare())
+    local margin, marginTsc, marginGuild = DealsUtils.Judge(price, stack, known.tsc, known.guild, known.guildSales, KeepShare())
+    -- Where the Market has read the scans: what the item's listings everywhere say it goes for,
+    -- where that is less than its averages (the user, 2026-12-05: "I think the deals are
+    -- compared against the TSE average, even though we have tons of data about live listings
+    -- where the price is much cheaper ... I accidentally bought something").
+    local marginListed, whose = nil, nil
+    local Finder = GSL.Finder
+    if margin and Finder then
+        if known.text == nil then
+            known.text = Finder.TextOfLink(itemData.itemLink) or false
+        end
+        local goes, why
+        if known.text then
+            goes, why = Finder.GoesFor(known.text)
+        end
+        if goes then
+            local byMarket = DealsUtils.Margin(price, stack, goes, KeepShare())
+            if byMarket < margin then
+                margin, marginListed, whose = byMarket, byMarket, why
+            end
+        end
+    end
+    return margin, marginTsc, marginGuild, known.guildSales, DealsUtils.Tier(known.second, GetTimeStamp()), marginListed, whose
 end
 
 local function RefreshButtons()
@@ -133,6 +207,13 @@ local function QueueButtons()
     end
 end
 
+---@param a table|nil a listing as the results list holds it
+---@param b table|nil
+---@return boolean the two are one listing
+local function SameListing(a, b)
+    return a ~= nil and b ~= nil and a.itemLink == b.itemLink and a.purchasePrice == b.purchasePrice and a.stackCount == b.stackCount and a.sellerName == b.sellerName
+end
+
 ---After the results list's FilterScrollList: it has just taken the results in, rows not yet set up.
 local function OnFiltered(results)
     if results ~= Results() then
@@ -140,19 +221,42 @@ local function OnFiltered(results)
     end
     local deals, bySlot, listings = {}, {}, 0
     local judged = not (turning and turning.reader.plain)
+    -- Nothing is bought while pages are turned: the page it ends on is taken in then.
+    if not turning and type(results.searchResultItemDataList) == "table" then
+        local taken, differs = {}, false
+        for slot, itemData in pairs(results.searchResultItemDataList) do
+            if not itemData.isGuildSpecificItem then
+                taken[slot] = itemData
+                if not SameListing(onPage[slot], itemData) then
+                    differs = true
+                end
+            end
+        end
+        for slot in pairs(onPage) do
+            if not taken[slot] then
+                differs = true
+            end
+        end
+        -- Built anew twice with nothing changed (the last listing bought: the list does), the
+        -- page before stays the one that held more.
+        if differs then
+            pageBefore = { listings = onPage, atMs = GetGameTimeMilliseconds() }
+        end
+        onPage = taken
+    end
     -- What the page says each item is listed for, for a listing's start price (a scan keeps its own pages).
     if judged and S().listListed == true and type(results.searchResultItemDataList) == "table" then
         GSL.Market.NotePage(results.searchResultItemDataList, GetDisplayName())
     end
     if judged and S().deals == true and type(results.searchResultItemDataList) == "table" then
-        local threshold = Threshold()
+        local rule = Deals.Rule()
         local me = GetDisplayName()
         for slot, itemData in pairs(results.searchResultItemDataList) do
             listings = listings + 1
             if itemData.sellerName ~= me then
-                local margin, marginTsc, marginGuild = Judge(itemData)
-                if margin and margin >= threshold then
-                    local deal = { data = itemData, slot = slot, margin = margin, marginTsc = marginTsc, marginGuild = marginGuild }
+                local margin, marginTsc, marginGuild, guildSales, tier = Judge(itemData)
+                if margin and margin >= DealsUtils.Floor(guildSales, rule) and DealsUtils.Sells(tier, rule) then
+                    local deal = { data = itemData, slot = slot, margin = margin, marginTsc = marginTsc, marginGuild = marginGuild, fast = DealsUtils.Fast(guildSales, rule), tier = tier }
                     deals[#deals + 1] = deal
                     bySlot[slot] = deal
                 end
@@ -167,12 +271,64 @@ local function OnFiltered(results)
     QueueButtons()
 end
 
----After the results list's SetupResultItemRow(control, itemData): a deal's name carries its margin.
-local function OnRow(_results, control, itemData)
-    local deal = itemData and page.bySlot[itemData.slotIndex]
-    if deal and deal.data == itemData and control and control.nameLabel then
-        control.nameLabel:SetText(ZO_TradingHouse_GetItemDataFormattedName(itemData) .. "  " .. DealsUtils.Mark(deal.margin))
+---The frame a deal's row is drawn in: the game's own outline (the one its cursor draws in white)
+---in the deal colour, a little inside the row so the cursor's shows around it. Made the first
+---time a row control holds a deal; the list reuses its row controls.
+---@param control table a row of the results list
+---@return table|nil
+local function Frame(control)
+    local frame = control.gslDealFrame
+    if frame == nil then
+        frame = false
+        local ok, created = pcall(CreateControlFromVirtual, "$(parent)GslDeal", control, FRAME_TEMPLATE)
+        if ok and created then
+            created:ClearAnchors()
+            created:SetAnchor(TOPLEFT, control, TOPLEFT, FRAME_INSET, FRAME_INSET)
+            created:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -FRAME_INSET, -FRAME_INSET)
+            if type(created.SetEdgeColor) == "function" then
+                created:SetEdgeColor(DealsUtils.DEAL_COLOR[1], DealsUtils.DEAL_COLOR[2], DealsUtils.DEAL_COLOR[3], 1)
+            end
+            frame = created
+        else
+            GSL.Log("deals: no frame on a row: %s", tostring(created))
+        end
+        control.gslDealFrame = frame
     end
+    return frame or nil
+end
+
+---@param label table|nil a price label of a row
+local function ColorPrice(label)
+    if label and type(label.SetColor) == "function" then
+        label:SetColor(DealsUtils.DEAL_COLOR[1], DealsUtils.DEAL_COLOR[2], DealsUtils.DEAL_COLOR[3], 1)
+    end
+end
+
+---After the results list's SetupResultItemRow(control, itemData): a deal's row is framed, its
+---name carries its margin and its prices are in the deal colour. The game has just written the
+---row afresh, so a row that is no deal only has the frame of the deal before it taken off.
+local function OnRow(_results, control, itemData)
+    if not control then
+        return
+    end
+    local deal = itemData and page.bySlot[itemData.slotIndex]
+    if deal and deal.data ~= itemData then
+        deal = nil
+    end
+    local frame = deal and Frame(control) or control.gslDealFrame
+    if frame then
+        frame:SetHidden(deal == nil)
+    end
+    if not deal then
+        return
+    end
+    if control.nameLabel then
+        control.nameLabel:SetText(ZO_TradingHouse_GetItemDataFormattedName(itemData) .. "  " .. DealsUtils.Mark(deal.margin, tonumber(itemData.purchasePrice)))
+    end
+    -- Also where the game wrote the price red for gold the character does not carry: the
+    -- player's gold is in the bank, and a deal is a deal.
+    ColorPrice(control.unitPriceLabel)
+    ColorPrice(control.priceLabel)
 end
 
 ---The lines for an item's tooltip while that item is the listing under the cursor.
@@ -190,8 +346,25 @@ function Deals.TooltipLines(itemLink)
     if type(selected) ~= "table" or selected.itemLink ~= itemLink then
         return nil
     end
-    local _, marginTsc, marginGuild = Judge(selected)
-    return DealsUtils.Lines(marginTsc, marginGuild, Threshold())
+    if selected.sellerName == GetDisplayName() then
+        return nil      -- the player's own listing: nothing to buy and sell on
+    end
+    -- Green from what makes it a deal: a fast seller's smaller margin where it is one.
+    local _, marginTsc, marginGuild, guildSales, _tier, marginListed, whose = Judge(selected)
+    return DealsUtils.Lines(marginTsc, marginGuild, DealsUtils.Floor(guildSales, Deals.Rule()), marginListed, whose)
+end
+
+---@return table|nil the listing the cursor is on at the trader's search results, as the game's list holds it
+function Deals.SelectedListing()
+    local results = Results()
+    if not (results and results.control and not results.control:IsHidden()) then
+        return nil
+    end
+    local selected = results.previewItemData or (results.GetSelectedData and results:GetSelectedData())
+    if type(selected) ~= "table" or type(selected.itemLink) ~= "string" or selected.itemLink == "" or selected.isGuildSpecificItem then
+        return nil
+    end
+    return selected
 end
 
 ---@param results table
@@ -224,6 +397,24 @@ local function ResultsUp()
     return results ~= nil and search ~= nil and results.control ~= nil and not results.control:IsHidden() and results:IsActive() == true
 end
 
+local WATCH_NAME = GSL.name .. "_DealsWatch"
+
+---What the game's search stands at, for the log line of a page that did not come.
+---@return string
+local function SearchText()
+    local search = Search()
+    if not search then
+        return "no search"
+    end
+    local remaining = rawget(_G, "GetTradingHouseCooldownRemaining")
+    local ok, leftMs = pcall(remaining or error)
+    local atTrader = type(search.IsAtTradingHouse) == "function" and search:IsAtTradingHouse()
+    return GSL.Fmt("search state %s, outcome %s, page %s, more pages %s, awaiting response %s%s, request held back %s, cooldown flag %s with %s ms left, at a trader %s, results up %s",
+        tostring(search.searchState), tostring(search.searchOutcome), tostring(search.page), tostring(search.hasMorePages), tostring(search.awaitingResponseType),
+        search.awaitingResponseTimedOut and " (timed out)" or "", tostring(search.waitingToSearch == true), tostring(search.hasSearchCooldown), ok and tostring(leftMs) or "?",
+        tostring(atTrader), tostring(ResultsUp()))
+end
+
 ---@param outcome string what ended it, for the player
 ---@param quiet boolean|nil the player's own doing
 ---@param complete boolean|nil the last page was reached
@@ -233,6 +424,7 @@ local function EndTurning(outcome, quiet, complete)
     if not ended then
         return
     end
+    EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
     -- A page asked for and not yet sent (the cooldown held it back) leaves its page number and
     -- "same filters" in the search, where the player's next search would pick them up.
     local search = Search()
@@ -248,12 +440,65 @@ local function EndTurning(outcome, quiet, complete)
     QueueButtons()
 end
 
+---Ask the game's search for a page: its own lines for another page (SearchNextPage,
+---SearchPreviousPage), with the page named, so a page that did not come can be asked for again.
+---@param pageIndex integer the first page is 0
+local function Ask(pageIndex)
+    local search = Search()
+    turning.wanted = pageIndex
+    turning.asks = turning.asks + 1
+    turning.askedMs = GetGameTimeMilliseconds()
+    turning.settles = 0
+    search.targetPage = pageIndex
+    search.useLastExecutedSearchFilters = true
+    search:DoSearch()
+end
+
+---The page wanted did not come as it should: ask for it again, or give up after MAX_TRIES.
+---@param reason string what happened, to follow "page N"
+---@param waitMs integer|nil how long to leave the trader alone first
+local function Again(reason, waitMs)
+    local current = turning
+    if not current then
+        return
+    end
+    current.tries = current.tries + 1
+    local wanted = current.wanted
+    GSL.Log("pages: page %d %s (try %d of %d, %d page(s) in); %s", wanted + 1, reason, current.tries, MAX_TRIES, current.pages, SearchText())
+    if current.tries >= MAX_TRIES then
+        EndTurning(GSL.Fmt("stopped: page %d %s, asked for %d times", wanted + 1, reason, MAX_TRIES))
+        -- A request the game still holds back would go out later, and holds the trader's screen
+        -- locked until it does: the game's own giving up of it (Back does the same).
+        local search = Search()
+        if search and search.waitingToSearch then
+            GSL.SafeCall("TurningCancel", search.CancelPendingSearch, search)
+        end
+        return
+    end
+    -- The watch counts from here: the wait and the answer both fall inside it. Whether the
+    -- results are still up is not asked: leaving them ends the turning by itself (OnDeactivated).
+    current.askedMs = GetGameTimeMilliseconds()
+    current.asks = current.asks + 1
+    local asks = current.asks
+    local function AskAgain()
+        if turning == current and current.asks == asks then
+            Ask(wanted)
+        end
+    end
+    -- Never at once: this runs inside the search's own callbacks, whose other listeners (the
+    -- trader screen unlocking its input) are still to come.
+    zo_callLater(GSL.Guard("DealsAskAgain", AskAgain), math.max(waitMs or 0, ASK_AGAIN_MS))
+end
+
 local function TurnPage()
     if not turning then
         return
     end
     local search = Search()
-    if not ResultsUp() then
+    if returning and ResultsUp() then
+        returning = false       -- the trader's screen has its results again: as before the table
+    end
+    if not ResultsUp() and not Loose() then
         EndTurning("stopped: the results were left")
     elseif not search:HasNextPage() then
         local QUIET, COMPLETE = false, true
@@ -261,7 +506,7 @@ local function TurnPage()
     elseif turning.pages >= MAX_PAGES then
         EndTurning(GSL.Fmt("stopped after %d pages", MAX_PAGES))
     else
-        search:SearchNextPage()
+        Ask(search:GetPage() + 1)
     end
 end
 
@@ -272,12 +517,28 @@ local function AfterPage()
     end
     local search = Search()
     if not search or search:GetSearchState() ~= TRADING_HOUSE_SEARCH_STATE_COMPLETE then
+        return      -- a request is under way: its page comes here again, or the watch sees that it does not
+    end
+    if search:GetPage() ~= turning.wanted then
+        -- The answer to an earlier request (one given up as unanswered, say).
+        Again(GSL.Fmt("was due and page %d came", search:GetPage() + 1))
         return
     end
     local reader = turning.reader
+    local outcome, notYet = reader.OnPage(turning)
+    if notYet then
+        turning.settles = turning.settles + 1
+        if turning.settles <= MAX_SETTLES then
+            zo_callLater(GSL.Guard("DealsAfterPage", AfterPage), RESETTLE_MS)
+        else
+            -- Asked for again, the page comes with a change of state, which rebuilds the list.
+            Again("was not taken in by the results list")
+        end
+        return
+    end
     turning.pages = turning.pages + 1
     turning.listings = turning.listings + page.listings
-    local outcome = reader.OnPage(turning)
+    turning.tries, turning.settles, turning.askedMs = 0, 0, nil
     if outcome then
         EndTurning(outcome)
         if reader.OnStopped then
@@ -286,6 +547,122 @@ local function AfterPage()
         return
     end
     TurnPage()
+end
+
+---Every second while pages are turned: a page asked for ANSWER_WAIT_MS ago that has neither come
+---nor been refused. The game has no word for that case and the turning would wait for ever.
+local function Watch()
+    local current = turning
+    if not current then
+        EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
+        return
+    end
+    if not current.askedMs or GetGameTimeMilliseconds() - current.askedMs < ANSWER_WAIT_MS then
+        return
+    end
+    local search = Search()
+    if not search then
+        EndTurning("stopped: the trader's search is gone")
+        return
+    end
+    if search:GetSearchState() == TRADING_HOUSE_SEARCH_STATE_COMPLETE and search:GetPage() == current.wanted then
+        -- The page is there and was not taken (its look fell on a moment another request was under way).
+        GSL.Log("pages: page %d is there and was not taken: taken now; %s", current.wanted + 1, SearchText())
+        current.askedMs = GetGameTimeMilliseconds()
+        AfterPage()
+        return
+    end
+    -- What holds a request back in the game's search, put right where it stands for no reason.
+    local remaining = rawget(_G, "GetTradingHouseCooldownRemaining")
+    local ok, leftMs = pcall(remaining or error)
+    if search.hasSearchCooldown and ok and leftMs == 0 then
+        search.hasSearchCooldown = false
+    end
+    if search.awaitingResponseType ~= nil and not search.awaitingResponseTimedOut then
+        search.awaitingResponseTimedOut = true
+    end
+    Again(GSL.Fmt("did not come in %d s", ANSWER_WAIT_MS / 1000))
+end
+
+---A purchase went through: the listings of the page the game no longer has are the ones bought
+---(one, as the game buys). The game is asked slot by slot, since the results list rebuilds
+---itself on the same word and may or may not have done so yet.
+local function OnPurchased()
+    local info = rawget(_G, "GetTradingHouseSearchResultItemInfo")
+    if type(info) ~= "function" or not (GSL.Scan and GSL.Scan.Bought) then
+        return
+    end
+    local function Gone(slot)
+        local _icon, name, _quality, stack = info(slot)
+        return name == nil or name == "" or (tonumber(stack) or 0) <= 0
+    end
+    local bought, seen = {}, {}
+    -- The list has not built itself anew yet: the listing is still in the page.
+    for slot, itemData in pairs(onPage) do
+        if Gone(slot) then
+            onPage[slot] = nil
+            bought[#bought + 1], seen[slot] = itemData, true
+        end
+    end
+    -- It has (the game's order): the listing is in the page as it was before, and the page now
+    -- is that one less it. The same page, so no other search's: every listing still there is
+    -- the one it was.
+    local before = pageBefore
+    local held, heldBefore = 0, 0
+    for _ in pairs(onPage) do
+        held = held + 1
+    end
+    if before then
+        local same = GetGameTimeMilliseconds() - before.atMs <= SAME_WORD_MS
+        for slot, itemData in pairs(onPage) do
+            if not SameListing(before.listings[slot], itemData) then
+                same = false
+            end
+        end
+        for slot, itemData in pairs(before.listings) do
+            heldBefore = heldBefore + 1
+            if same and not seen[slot] and onPage[slot] == nil and Gone(slot) then
+                bought[#bought + 1], seen[slot] = itemData, true
+            end
+        end
+        if same then
+            pageBefore = nil
+        end
+    end
+    for _, itemData in ipairs(bought) do
+        GSL.Scan.Bought(itemData)
+        if GSL.Market and GSL.Market.Bought then
+            GSL.Market.Bought(itemData)
+        end
+    end
+    if #bought == 0 then
+        -- For the log: a purchase the ledger could not put a listing to.
+        GSL.Log("bought: a purchase went through and no listing of the page is missing (the page holds %d, the one before it %s)", held, before and tostring(heldBefore) or "none")
+    end
+end
+
+---The search's own "OnResponseReceived": a purchase that went through; and a request the trader
+---refused, which leaves the search waiting with nothing to come (the game says why in an alert
+---and does no more).
+local function OnResponse(responseType, result)
+    if responseType == TRADING_HOUSE_RESULT_PURCHASE_PENDING and result == TRADING_HOUSE_RESULT_SUCCESS then
+        OnPurchased()
+        return
+    end
+    if not turning or responseType ~= TRADING_HOUSE_RESULT_SEARCH_PENDING or result == TRADING_HOUSE_RESULT_SUCCESS then
+        return
+    end
+    local ok, text = pcall(GetString, "SI_TRADINGHOUSERESULT", result)
+    Again(GSL.Fmt("was refused (result %s%s)", tostring(result), ok and text and text ~= "" and (": " .. tostring(text)) or ""), RETRY_MS * (turning.tries + 1))
+end
+
+---EVENT_TRADING_HOUSE_ERROR while pages are turned: for the log; the watch or the refusal acts.
+local function OnTraderError(_eventCode, errorCode)
+    if turning then
+        local ok, text = pcall(GetString, "SI_TRADINGHOUSERESULT", errorCode)
+        GSL.Log("pages: the trader reports error %s%s with page %s asked for; %s", tostring(errorCode), ok and text and text ~= "" and (" (" .. tostring(text) .. ")") or "",
+            tostring(turning.wanted and turning.wanted + 1), SearchText())
+    end
 end
 
 ---The search's own "OnSearchStateChanged".
@@ -313,41 +690,101 @@ end
 ---After the results list's Deactivate: the player backed out of the results or began another
 ---search (turning a page deactivates nothing).
 local function OnDeactivated(results)
-    if turning and results == Results() then
+    -- Hidden under the ledger's table the list is deactivated by the game: that is no leaving.
+    if turning and results == Results() and not Loose() then
         local QUIET = true      -- the player's own doing
         EndTurning("stopped: the results were left", QUIET)
     end
 end
 
+---The ledger's table goes up inside the trader's scene, or comes off it (TableActions).
+---
+---The trader's screen locks itself while a request is out (ZO_GamepadTradingHouse:LockForInput:
+---it pushes an empty state onto the button strip and pops it on the answer). That would take the
+---table's buttons off the strip for most of every three seconds of a scan, so while the table is
+---up the lock is not taken (the hook in Initialize), and a lock already held is given back before
+---the table shows, by the trader's own UnlockForInput, so push and pop stay paired.
+---And when a page comes, the trader's screen makes its results list active
+---(ZO_GamepadTradingHouse:ActivateBrowseResults, from the list's OnSearchStateChanged, whenever
+---the trader's scene is the one on show, which it stays): under the table that would put the
+---results' buttons on the strip beside the table's and have both lists follow the stick, so
+---that is not done either while the table is up (the second hook in Initialize).
+---@param on boolean
+function Deals.SetAway(on)
+    if on then
+        away, returning = true, false
+        local trader = rawget(_G, "TRADING_HOUSE_GAMEPAD")
+        if type(trader) == "table" and trader.lockedForInput and type(trader.UnlockForInput) == "function" then
+            GSL.SafeCall("DealsUnlock", trader.UnlockForInput, trader)
+        end
+    elseif away then
+        away = false
+        returning = turning ~= nil
+    end
+end
+
+---@return boolean the ledger's table is over the trader's screen
+function Deals.IsAway()
+    return away
+end
+
+---The deals of a page of listings, as the trader's rows are judged (the page's own judging is
+---left out while pages are turned for a scan): for a scan to say what it passes.
+---@param list table<integer, table> the results list's item data by slot
+---@return table[] deals { data, margin, fast, tier }, the best first: what sells fastest, and among those the highest return
+function Deals.JudgePage(list)
+    local found = {}
+    local rule = Deals.Rule()
+    local me = GetDisplayName()
+    for _, itemData in pairs(list) do
+        if itemData.sellerName ~= me and not itemData.isGuildSpecificItem then
+            local margin, _marginTsc, _marginGuild, guildSales, tier = Judge(itemData)
+            if margin and margin >= DealsUtils.Floor(guildSales, rule) and DealsUtils.Sells(tier, rule) then
+                found[#found + 1] = { data = itemData, margin = margin, fast = DealsUtils.Fast(guildSales, rule), tier = tier, rank = DealsUtils.Rank(tier, margin, tonumber(itemData.purchasePrice)) }
+            end
+        end
+    end
+    table.sort(found, function(a, b)
+        if a.rank ~= b.rank then
+            return a.rank > b.rank
+        end
+        if a.margin ~= b.margin then
+            return a.margin > b.margin
+        end
+        return tostring(a.data.name) < tostring(b.data.name)
+    end)
+    return found
+end
+
 ---Turn the pages of the search the results list holds, for a reader. One reader at a time.
 ---@param reader table see the head of this file
----@param fromFirst boolean|nil true: from the first page on, the page in hand included; otherwise from the next page on
+---@param fromPage integer|nil a page (the first is 0): from that page on, the page in hand included where it is that one; nil: from the page after the one in hand
 ---@return boolean started
-function Deals.TurnPages(reader, fromFirst)
+function Deals.TurnPages(reader, fromPage)
     local search = Search()
     if turning or not search or not ResultsUp() then
         return false
     end
-    local now = GetGameTimeMilliseconds()
-    if not fromFirst then
+    local function Begin(first)
+        turning = { reader = reader, pages = 0, listings = 0, fromPage = first + 1, startedMs = GetGameTimeMilliseconds(), wanted = first, asks = 0, tries = 0, settles = 0 }
+        EVENT_MANAGER:RegisterForUpdate(WATCH_NAME, WATCH_MS, GSL.Guard("DealsWatch", Watch))
+    end
+    if not fromPage then
         if not search:HasNextPage() then
             return false
         end
-        turning = { reader = reader, pages = 0, listings = 0, fromPage = search:GetPage() + 2, startedMs = now }
+        Begin(search:GetPage() + 1)
         TurnPage()
         return true
     end
     if search:GetSearchState() ~= TRADING_HOUSE_SEARCH_STATE_COMPLETE then
         return false
     end
-    turning = { reader = reader, pages = 0, listings = 0, fromPage = 1, startedMs = now }
-    if search:GetPage() == 0 then
+    Begin(fromPage)
+    if search:GetPage() == fromPage then
         AfterPage()
     else
-        -- The search's own lines for another page (SearchPreviousPage), with the first page as the target.
-        search.targetPage = 0
-        search.useLastExecutedSearchFilters = true
-        search:DoSearch()
+        Ask(fromPage)
     end
     return true
 end
@@ -420,6 +857,8 @@ end
 local function OnClose()
     EndTurning("stopped: the trader was left", true)
     page = { deals = {}, bySlot = {}, listings = 0 }
+    onPage, pageBefore = {}, nil
+    away, returning = false, false
     averages, averagesCount, keepShare = {}, 0, nil
 end
 
@@ -512,8 +951,36 @@ function Deals.Initialize()
     -- Deactivate is a parent class's (every gamepad list of that kind): the hook looks at the results list only.
     SecurePostHook(deactivateOwner, "Deactivate", GSL.Guard("DealsDeactivated", OnDeactivated))
     search:RegisterCallback("OnSearchStateChanged", GSL.Guard("DealsSearchState", OnSearchState))
-    search:RegisterCallback("OnResponseTimeout", GSL.Guard("DealsTimeout", function() EndTurning("stopped: the trader did not answer") end))
+    search:RegisterCallback("OnResponseTimeout", GSL.Guard("DealsTimeout", function() Again("was not answered by the trader") end))
+    search:RegisterCallback("OnResponseReceived", GSL.Guard("DealsResponse", OnResponse))
+    if rawget(_G, "EVENT_TRADING_HOUSE_ERROR") then
+        EVENT_MANAGER:RegisterForEvent(GSL.name .. "_DealsError", EVENT_TRADING_HOUSE_ERROR, GSL.Guard("DealsError", OnTraderError))
+    end
     EVENT_MANAGER:RegisterForEvent(GSL.name .. "_Deals", EVENT_CLOSE_TRADING_HOUSE, GSL.Guard("DealsClose", OnClose))
+    -- While the ledger's table is up inside the trader's scene, the trader's screen does not
+    -- lock itself and does not make its results active when a page comes (Deals.SetAway).
+    local trader = rawget(_G, "TRADING_HOUSE_GAMEPAD")
+    if type(trader) == "table" and type(trader.LockForInput) == "function" then
+        ZO_PreHook(trader, "LockForInput", function()
+            return away
+        end)
+    end
+    if type(trader) == "table" and type(trader.ActivateBrowseResults) == "function" then
+        ZO_PreHook(trader, "ActivateBrowseResults", function()
+            return away
+        end)
+    end
+    -- Nor do the trader's results lay their row's tooltip out, or clear it: it is the same
+    -- tooltip the table's row has (GAMEPAD_RIGHT_TOOLTIP), and every page that comes moves the
+    -- results' cursor (ZO_GamepadTradingHouse_BrowseResults:OnSelectionChanged). Through 0.23.0
+    -- the table laid its own out again after each page, which put a tooltip the player had
+    -- scrolled back at its top every three seconds of a scan (the user, 2026-12-05).
+    local resultsList = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS")
+    if type(resultsList) == "table" and type(resultsList.UpdateItemSelectedTooltip) == "function" then
+        ZO_PreHook(resultsList, "UpdateItemSelectedTooltip", function()
+            return away
+        end)
+    end
 
     buttons = {
         { name = function() return GSL.Fmt("Next Deal (%d)", #page.deals) end, keybind = "UI_SHORTCUT_LEFT_STICK", alignment = KEYBIND_STRIP_ALIGN_LEFT, visible = HasDeals,

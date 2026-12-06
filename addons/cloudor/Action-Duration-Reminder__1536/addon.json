@@ -22,7 +22,7 @@
     "ActionDurationReminder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1536/",
-  "fingerprint": "b0afcbe149c665c7e35ed1c7a3c565c907eb2049870a40ddb17219933a5beccf",
+  "fingerprint": "52b265c70337c466df249567c54f9eab91aa2092b125071bdfcc78c007d2144e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw5001.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw5004.jpg",
@@ -39,11 +39,11 @@
   "source_id": "1536",
   "source_url": "https://www.esoui.com/downloads/info1536-ActionDurationReminder.html",
   "stats": {
-    "downloads": 6708016,
+    "downloads": 6725012,
     "favorites": 1557,
-    "monthly_downloads": 62656
+    "monthly_downloads": 62222
   },
   "title": "Action Duration Reminder",
-  "updated_at": 1795434939000,
-  "version": "3.176"
+  "updated_at": 1796483389000,
+  "version": "3.177"
 }

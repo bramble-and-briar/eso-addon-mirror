@@ -1,9 +1,9 @@
 ## Title: |cD65AD6All In One|r
-## Author: user|c4F81BD5|r|cC2AA496|r|cDE5B4E2|r
-## Version: 17.8
+## Author: user|cD65AD6562|r
+## Version: 18.8
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
-## DependsOn: LibUser562>=27
+## DependsOn: LibUser562>=32
 ## OptionalDependsOn: LibRadialMenu AutoConsume VerticalBuffsDebuffs
 
 AllinOne.xml
@@ -76,4 +76,5 @@ QualityOfLife/InstantConfirm.lua
 Items/Items.lua
 Games/FlappyAlliance.lua
 Games/Games.lua
+Tools/CopyCharacter.lua
 WhatsNew.lua

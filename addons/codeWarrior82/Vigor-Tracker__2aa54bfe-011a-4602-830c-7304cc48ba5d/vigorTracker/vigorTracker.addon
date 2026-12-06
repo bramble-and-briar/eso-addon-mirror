@@ -1,0 +1,10 @@
+## Title: Vigor Tracker
+## Author: CodeWarrior82
+## Description: Tracks the heal from Resolving Vigor.
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=42 LibChatMessage
+## OptionalDependsOn: LibNotify
+## SavedVariables: vigorAddonVars
+
+vigorTracker.lua
+vigorTracker.xml

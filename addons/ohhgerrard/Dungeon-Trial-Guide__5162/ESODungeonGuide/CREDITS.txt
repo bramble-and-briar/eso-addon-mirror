@@ -1,0 +1,31 @@
+ESO DUNGEON & TRIAL GUIDE
+Built by OhhGerrard
+
+Development: OhhGerrard, with OpenAI Codex/ChatGPT assistance for implementation,
+research summaries, testing and custom illustrated interface assets.
+
+Boss screenshots: Xynode Gaming, https://xynodegaming.com/
+Used with written permission as confirmed by OhhGerrard. Each bundled portrait
+has an individual source page, image URL and texture hash in docs/ASSET-CREDITS.txt.
+Permission is specific to this project; this package grants no separate right
+to reuse another creator's photographs. High-resolution originals are excluded.
+
+Encounter research: Xynode Gaming's All About Mechanics, additional original
+creator walkthroughs and ESO patch information. Source URLs, retrieval dates,
+known source versions and uncertainty are retained in the local encounter data.
+Summaries are original; a retrieval date is not a guarantee of current mechanics.
+
+HUD ability/event research: LuiExtended (ArtOfShred and contributors) and
+CrutchAlerts (Kyzderp and contributors). These are references, not dependencies.
+The implementation is original. See docs/HUD-ALERTS.md for exact source links.
+https://github.com/ArtOfShred/LuiExtended
+https://github.com/Kyzderp/CrutchAlerts
+
+UI inspiration: World of Warcraft's Adventure Guide and NPC alert presentation.
+Blizz uses custom generated artwork, not extracted Blizzard texture files.
+The red crown was supplied by OhhGerrard as project branding. Native ESO fonts
+and placeholder textures are referenced from the game rather than redistributed.
+
+The Elder Scrolls Online and its game assets belong to their respective owners.
+World of Warcraft and Blizzard marks belong to their respective owners.
+This unofficial add-on is not endorsed by or affiliated with those companies.

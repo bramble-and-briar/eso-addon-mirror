@@ -3,7 +3,8 @@
 -- A hold-to-open radial wheel of the character's LarvalTear builds, and a draggable
 -- label naming the current one.
 --
--- Read builds only on wheel open; refresh the label on pointer changes (HookLarvalTear).
+-- Read builds only on wheel open; refresh the label on pointer changes (HookLarvalTear)
+-- and on skill, passive, gear, CP and attribute events (WatchBuild).
 -- Create nothing without LarvalTear.
 
 CommonWorksUI = CommonWorksUI or {}
@@ -34,25 +35,31 @@ local CANCEL_ICON_OVER = "EsoUI/Art/HUD/radialIcon_cancel_over.dds"
 local POISON_ICON = "EsoUI/Art/Tooltips/icon_poison.dds"
 local POISON_SCALE = 1.4
 local POISON_GAP = 4
-local POISON_EVENT = "CommonWorks_LTPoisonIcon"
+local WATCH_EVENT = "CommonWorks_LTWatch"
+
+-- Shown while the setup has drifted from the saved build, so unsaved edits are not lost.
+local DIRTY_COLOR = { 1.00, 0.45, 0.75, 1 }
+local PEN_ICON = "EsoUI/Art/Buttons/edit_up.dds"
 
 -- Inside the slice spacing, or neighbouring names overlap; longer ellipsises.
 local ENTRY_LABEL_WIDTH = 120
 
+-- LarvalTear's current-build pointer: what the wheel sets, and what the label reads through.
+local POINTER_SETTERS = { "SetCurrentBuildCardState", "SyncSelectedBuildCardState" }
+
 -- Check LarvalTear entry points once; incompatible versions count as absent.
+-- The pointer setters are checked at their call sites instead, so a rename there costs
+-- the label a refresh rather than the wheel and the poison alert too.
 local function LT()
     local ltm = LarvalTearMod
     if type(ltm) ~= "table" then return nil end
     local store = ltm.Modules and ltm.Modules.BuildStore
     if type(store) ~= "table" then return nil end
-    -- Validate every called method here so callers need no guards.
     if type(store.GetSelectedPageId) ~= "function"
         or type(store.GetRuntimeBuildEntriesForPage) ~= "function"
         or type(store.GetBuildById) ~= "function"
         or type(ltm.RunBuildById) ~= "function"
-        or type(ltm.GetCurrentBuildCardState) ~= "function"
-        or type(ltm.SetCurrentBuildCardState) ~= "function"
-        or type(ltm.SyncSelectedBuildCardState) ~= "function" then return nil end
+        or type(ltm.GetCurrentBuildCardState) ~= "function" then return nil end
     return ltm, store
 end
 
@@ -85,7 +92,7 @@ local function SetsFontSize()
     return zo_clamp(CW.SavedVars.ltBuildSetsFontSize, 8, 14)
 end
 
--- Every slot that can carry a set, both bars included.
+-- Every slot that can carry a set, both bars included: also every slot a build saves.
 local SET_SLOTS = {
     EQUIP_SLOT_HEAD, EQUIP_SLOT_NECK, EQUIP_SLOT_CHEST, EQUIP_SLOT_SHOULDERS,
     EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS,
@@ -135,8 +142,8 @@ local function SetLines()
     return table.concat(lines, "\n")
 end
 
-local display, label, setsLabel, poisonIcon
-local currentName
+local display, label, setsLabel, poisonIcon, penIcon
+local currentName, currentDirty
 local placementRequested = false
 
 -- Warn about missing poison only for builds named as PvP.
@@ -159,10 +166,14 @@ local function Resize()
     ApplyPoisonIcon()
     local shown = not poisonIcon:IsHidden()
     local size = zo_round(FontSize() * POISON_SCALE)
-    local iw = shown and size + POISON_GAP or 0
+    local pen = FontSize()
+    local iw = (shown and size + POISON_GAP or 0) + (currentDirty and pen + POISON_GAP or 0)
     local w = math.max(label:GetTextWidth() + iw, 40)
     local h = math.max(label:GetTextHeight(), FontSize() + 4, shown and size or 0)
     poisonIcon:SetDimensions(size, size)
+    penIcon:SetDimensions(pen, pen)
+    poisonIcon:ClearAnchors()
+    poisonIcon:SetAnchor(LEFT, currentDirty and penIcon or label, RIGHT, POISON_GAP, 0)
     -- Centred together, so the label slides left by half the icon as it appears
     -- rather than the whole box jumping.
     label:SetAnchor(CENTER, display, CENTER, -iw / 2, 0)
@@ -197,13 +208,19 @@ local function BuildDisplay()
     setsLabel:SetDrawLevel(3)
     setsLabel:SetHidden(true)
 
+    -- Icons anchor edge-midpoint to edge-midpoint, so they stay centred on the text
+    -- however tall either gets. Resize anchors the poison icon after the pen.
     poisonIcon = WM:CreateControl("CW_LTBuildPoison", display, CT_TEXTURE)
     poisonIcon:SetTexture(POISON_ICON)
-    -- Edge-midpoint to edge-midpoint, so the icon stays centred on the text however
-    -- tall either gets.
-    poisonIcon:SetAnchor(LEFT, label, RIGHT, POISON_GAP, 0)
     poisonIcon:SetDrawLevel(3)
     poisonIcon:SetHidden(true)
+
+    penIcon = WM:CreateControl("CW_LTBuildPen", display, CT_TEXTURE)
+    penIcon:SetTexture(PEN_ICON)
+    penIcon:SetColor(unpack(DIRTY_COLOR))
+    penIcon:SetAnchor(LEFT, label, RIGHT, POISON_GAP, 0)
+    penIcon:SetDrawLevel(3)
+    penIcon:SetHidden(true)
 
     UI.ApplyLarvalTearBuildPosition()
 end
@@ -219,7 +236,7 @@ end
 function UI.ApplyLarvalTearBuildStyle()
     if not label then return end
     label:SetFont(FontString(FontSize()))
-    label:SetColor(unpack(CW.SavedVars.ltBuildColor))
+    label:SetColor(unpack(currentDirty and DIRTY_COLOR or CW.SavedVars.ltBuildColor))
     setsLabel:SetFont(FontString(SetsFontSize()))
     setsLabel:SetColor(unpack(CW.SavedVars.ltBuildSetsColor))
     Resize()
@@ -235,6 +252,8 @@ function UI.ApplyLarvalTearBuildVisibility()
 
     -- SetText, never string.format: a build can be named anything, "50%" included.
     label:SetText(currentName or (placing and CW.L.LT_NO_BUILD or ""))
+    label:SetColor(unpack(currentDirty and DIRTY_COLOR or CW.SavedVars.ltBuildColor))
+    penIcon:SetHidden(not currentDirty)
 
     -- Read off the worn bag, not the build: what is actually on beats what was applied.
     local sets = currentName and CW.SavedVars.ltBuildSets and SetLines() or ""
@@ -265,23 +284,106 @@ local function PoisonText()
     return CW.L.LT_POISON_NONE
 end
 
+-- A walk of every skill line, so the result is cached per build until a skill event,
+-- apply or save clears passivesFor.
+local passivesDirty, passivesFor = false, nil
+
 -- All build-application paths hit these hooks, but loading does not; this means "just applied".
-local function OnBuildApplied()
+local function OnBuildApplied(ltm)
+    local state = ltm:GetCurrentBuildCardState()
+    CW.SavedVars.ltBuildByChar[GetCurrentCharacterId()] = state and state.buildId
+    passivesFor = nil
     if PoisonAlertEnabled() then UI.ShowPoisonAlert(PoisonText()) end
     CW.RefreshLarvalTearBuild()
 end
 
--- LarvalTear falls back from its in-memory build to the saved selection after reload.
+-- A rank missing on either side counts as 0: leveling a line adds unbought passives.
+local function PassivesDiffer(store, build)
+    if type(store.CaptureCurrentPassiveSnapshotForBuild) ~= "function" then return false end
+    local cur = store:CaptureCurrentPassiveSnapshotForBuild(build, build.id, "all", build.passiveSnapshot)
+    local a = cur and cur.lines or {}
+    local b = build.passiveSnapshot and build.passiveSnapshot.lines or {}
+    for _, pair in ipairs({ { a, b }, { b, a } }) do
+        local x, y = pair[1], pair[2]
+        for lineId, ranks in pairs(x) do
+            local other = y[lineId] or {}
+            for i, r in pairs(ranks) do
+                if r ~= (other[i] or 0) then return true end
+            end
+        end
+    end
+    return false
+end
+
+-- Uses LarvalTear's own captures, so a fresh save compares equal.
+-- Subclass and outfit are left out.
+local function Differs(store, build)
+    if type(store.CaptureCurrentSkillState) ~= "function"
+        or type(store.CaptureCurrentChampionPointsForBuild) ~= "function" then return false end
+
+    -- Both lists are sorted by bar, then slot.
+    local saved = build.skills and build.skills.slots or {}
+    local cur = store:CaptureCurrentSkillState().slots
+    if #cur ~= #saved then return true end
+    for i, c in ipairs(cur) do
+        local s = saved[i]
+        if c.hotbarCategory ~= s.hotbarCategory or c.slot ~= s.slot or c.abilityId ~= s.abilityId
+            or (c.craftedAbilityId or 0) ~= (s.craftedAbilityId or 0) then return true end
+        local cs, ss = c.scriptIds or {}, s.scriptIds or {}
+        for k = 1, 3 do
+            if (cs[k] or 0) ~= (ss[k] or 0) then return true end
+        end
+    end
+
+    -- By unique id: links change as weapons lose charge.
+    local gear = build.equipment or {}
+    for _, slot in ipairs(SET_SLOTS) do
+        local s = gear[slot]
+        if (s and s.uniqueId or "0") ~= Id64ToString(GetItemUniqueId(BAG_WORN, slot)) then return true end
+    end
+
+    local savedCp = build.championPoints or {}
+    for group, c in pairs(store:CaptureCurrentChampionPointsForBuild()) do
+        local s = savedCp[group] or {}
+        local slotted, allocated = s.slotted or {}, s.allocated or {}
+        for k = 1, 4 do
+            if (c.slotted[k] or 0) ~= (slotted[k] or 0) then return true end
+        end
+        for id, n in pairs(c.allocated) do
+            if allocated[id] ~= n then return true end
+        end
+        for id, n in pairs(allocated) do
+            if c.allocated[id] ~= n then return true end
+        end
+    end
+
+    local a = build.attributes or {}
+    return GetAttributeSpentPoints(ATTRIBUTE_HEALTH) ~= (a.health or 0)
+        or GetAttributeSpentPoints(ATTRIBUTE_MAGICKA) ~= (a.magicka or 0)
+        or GetAttributeSpentPoints(ATTRIBUTE_STAMINA) ~= (a.stamina or 0)
+end
+
+-- After a reload LarvalTear reports the card selected in its window, not the build
+-- applied, so ours comes first; its pointer covers a first run or a deleted build.
 function CW.RefreshLarvalTearBuild()
     if not (display and DisplayEnabled()) then return end
     local ltm, store = LT()
-    local name
+    local name, dirty
     if ltm then
-        local state = ltm:GetCurrentBuildCardState()
-        local build = state and state.buildId and store:GetBuildById(state.buildId)
+        local id = CW.SavedVars.ltBuildByChar[GetCurrentCharacterId()]
+        local build = id and store:GetBuildById(id)
+        if not build then
+            local state = ltm:GetCurrentBuildCardState()
+            id = state and state.buildId
+            build = id and store:GetBuildById(id)
+        end
         name = build and build.displayName
+        if build and passivesFor ~= id then
+            passivesDirty, passivesFor = PassivesDiffer(store, build), id
+        end
+        dirty = build and (passivesDirty or Differs(store, build))
     end
-    currentName = name
+    currentName, currentDirty = name, dirty
     UI.ApplyLarvalTearBuildVisibility()
 end
 
@@ -295,8 +397,9 @@ local function Apply(buildId, pageId)
     -- apply then sync, matching LarvalTear's keybind path.
     ltm:RunBuildById(buildId, function() CW.RefreshLarvalTearBuild() end,
         { pageId = pageId, source = "commonworks_wheel" })
-    ltm:SetCurrentBuildCardState(buildId, pageId)
-    ltm:SyncSelectedBuildCardState(buildId, pageId)
+    for _, name in ipairs(POINTER_SETTERS) do
+        if type(ltm[name]) == "function" then ltm[name](ltm, buildId, pageId) end
+    end
     CW.RefreshLarvalTearBuild()
 end
 
@@ -408,23 +511,53 @@ local function HookLarvalTear()
     local ltm = LT()
     if not ltm then return end
     hooked = true
-    for _, name in ipairs({ "SetCurrentBuildCardState", "SyncSelectedBuildCardState" }) do
-        ZO_PostHook(ltm, name, OnBuildApplied)
+    for _, name in ipairs(POINTER_SETTERS) do
+        if type(ltm[name]) == "function" then ZO_PostHook(ltm, name, OnBuildApplied) end
+    end
+    -- Every save and overwrite ends here, which clears the unsaved marker.
+    local _, store = LT()
+    if type(store.RefreshRuntimeCache) == "function" then
+        ZO_PostHook(store, "RefreshRuntimeCache", function()
+            passivesFor = nil
+            CW.RefreshLarvalTearBuild()
+        end)
     end
 end
 
--- Poisons get used up and re-equipped between swaps. There is no slot filter.
-local function OnWornSlot(_, _, slot)
-    if slot == EQUIP_SLOT_POISON or slot == EQUIP_SLOT_BACKUP_POISON then Resize() end
+-- A build apply fires dozens of slot events; compare once they settle.
+local function QueueRefresh()
+    EM:RegisterForUpdate(WATCH_EVENT, 300, function()
+        EM:UnregisterForUpdate(WATCH_EVENT)
+        CW.RefreshLarvalTearBuild()
+    end)
 end
 
-local function WatchWornSlots(on)
+-- Poisons get used up and re-equipped between swaps, and are not part of a build.
+local function OnWornSlot(_, _, slot)
+    if slot == EQUIP_SLOT_POISON or slot == EQUIP_SLOT_BACKUP_POISON then Resize() else QueueRefresh() end
+end
+
+local function QueuePassiveRefresh()
+    passivesFor = nil
+    QueueRefresh()
+end
+
+-- Hotbar updates cover the champion bar too. Buying or refunding a passive moves skill points.
+local WATCHED = { EVENT_HOTBAR_SLOT_UPDATED, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED,
+    EVENT_CHAMPION_PURCHASE_RESULT, EVENT_ATTRIBUTE_UPGRADE_UPDATED }
+local PASSIVE_EVENTS = { EVENT_SKILL_POINTS_CHANGED, EVENT_SKILL_RESPEC_RESULT, EVENT_SKILLS_FULL_UPDATE }
+
+local function WatchBuild(on)
     if not on then
-        EM:UnregisterForEvent(POISON_EVENT, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        EM:UnregisterForEvent(WATCH_EVENT, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        for _, e in ipairs(WATCHED) do EM:UnregisterForEvent(WATCH_EVENT, e) end
+        for _, e in ipairs(PASSIVE_EVENTS) do EM:UnregisterForEvent(WATCH_EVENT, e) end
         return
     end
-    EM:RegisterForEvent(POISON_EVENT, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnWornSlot)
-    EM:AddFilterForEvent(POISON_EVENT, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    EM:RegisterForEvent(WATCH_EVENT, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnWornSlot)
+    EM:AddFilterForEvent(WATCH_EVENT, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    for _, e in ipairs(WATCHED) do EM:RegisterForEvent(WATCH_EVENT, e, QueueRefresh) end
+    for _, e in ipairs(PASSIVE_EVENTS) do EM:RegisterForEvent(WATCH_EVENT, e, QueuePassiveRefresh) end
 end
 
 -- Called at load and again in-world, by which point the build store is populated.
@@ -433,7 +566,7 @@ function CW.UpdateLarvalTear()
 
     -- Both features listen through the same hooks, so either alone earns them.
     if DisplayEnabled() or PoisonAlertEnabled() then HookLarvalTear() end
-    WatchWornSlots(DisplayEnabled())
+    WatchBuild(DisplayEnabled())
 
     if not DisplayEnabled() then
         if display then

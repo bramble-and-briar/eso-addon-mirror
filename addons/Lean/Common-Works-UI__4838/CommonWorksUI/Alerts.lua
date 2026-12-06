@@ -203,6 +203,24 @@ local function PlaySoundRepeated(soundKey, repeats)
     end
 end
 
+-- An alert's sound plus its "<prefix>Repeats" replays; a newer play or StopAlertSound voids pending ones.
+local soundTokens = {}
+local function PlayAlertSound(prefix)
+    local sv, token = CW.SavedVars, (soundTokens[prefix] or 0) + 1
+    soundTokens[prefix] = token
+    local sound, volume = sv[prefix .. "Sound"], sv[prefix .. "Volume"]
+    PlaySoundRepeated(sound, volume)
+    for i = 1, sv[prefix .. "Repeats"] - 1 do
+        zo_callLater(function()
+            if soundTokens[prefix] == token then PlaySoundRepeated(sound, volume) end
+        end, i * sv[prefix .. "RepeatGap"])
+    end
+end
+
+local function StopAlertSound(prefix)
+    soundTokens[prefix] = (soundTokens[prefix] or 0) + 1
+end
+
 -- Shared with the feature modules that live in their own files (chat pop-up).
 CW.PlaySoundRepeated = PlaySoundRepeated
 
@@ -293,7 +311,8 @@ end
 -- groups include morphs and elemental ultimate variants. The latest hit wins.
 --
 -- Use landed damage: ACTION_RESULT_BEGIN reaches only the caster's primary target,
--- so it misses sideways hits from cones such as Fatecarver.
+-- so it misses sideways hits from cones such as Fatecarver. `cast` entries arm on BEGIN
+-- instead: Meteor targets you and lands about a second later, too late to warn.
 --
 -- Ids checked against CrutchAlerts' channel list.
 -- Exclude reveal/CC-immunity auras 55131 and 87321; they are not damage.
@@ -317,6 +336,8 @@ local INCOMING_ALERTS = {
       ids = { 83619, 83625, 83628, 83630, 83626, 83629, 83631,
               83642, 83682, 83684, 83686, 83683, 83685, 83687,
               84434, 85126, 85128, 85130, 85127, 85129, 85131 } },
+    -- Skill ids, as LibCombat and LibSkillsFactory list them.
+    { key = "Meteor",      name = "Meteor", cast = true, ids = { 16536, 40489, 40493 } },
 }
 CW.INCOMING_ALERTS = INCOMING_ALERTS
 
@@ -326,6 +347,7 @@ for _, entry in ipairs(INCOMING_ALERTS) do
 end
 
 local INCOMING_ALERT_EVENT = CW.name .. "IncomingAlert"
+local INCOMING_CAST_EVENT  = CW.name .. "IncomingCast"
 local INCOMING_ALERT_TIMER = CW.name .. "IncomingAlertTimer"
 
 -- Tick only while visible; unregister when the window expires.
@@ -336,9 +358,9 @@ local INCOMING_RESULTS = {
     ACTION_RESULT_DOT_TICK, ACTION_RESULT_DOT_TICK_CRITICAL,
 }
 
-local incomingAlertTracking = false
+local incomingAlertTracking, incomingCastTracking = false, false
 -- Rebuild enabled ids on toggles to keep disabled abilities out of the hot path.
-local incomingById = {}
+local incomingById, castById = {}, {}
 -- { entry = <INCOMING_ALERTS entry>, endMs = <ms> }, or nil.
 local incomingAlert = nil
 
@@ -360,7 +382,7 @@ function CW.IncomingAlertPreview()
 end
 
 -- Poll timers
--- Three alerts tick only while live. The flag prevents re-registering a namespace,
+-- Alerts tick only while live. The flag prevents re-registering a namespace,
 -- which replaces the pending call and restarts the cycle.
 local ticking = {}
 
@@ -378,13 +400,11 @@ end
 
 local function IncomingAlertTick()
     if incomingAlert and incomingAlert.endMs > GetFrameTimeMilliseconds() then return end
-    incomingAlert = nil
-    StopTick(INCOMING_ALERT_TIMER)
-    CW.UI.UpdateIncomingAlert(nil, nil)
+    CW.ClearIncomingAlert()
 end
 
 function CW.PlayIncomingAlertSound()
-    PlaySoundRepeated(CW.SavedVars.incomingAlertSound, CW.SavedVars.incomingAlertVolume)
+    PlayAlertSound("incomingAlert")
 end
 
 -- Engine filters match result, target and error; only the watched ability check remains.
@@ -392,8 +412,9 @@ local function OnIncomingDamage(_, _result, _isError, _abilityName, _abilityGrap
                                 _abilitySlotType, _sourceName, _sourceType, _targetName,
                                 _targetType, hitValue, _powerType, _damageType, _log,
                                 _sourceUnitId, _targetUnitId, abilityId)
-    local entry = incomingById[abilityId]
-    if not entry or hitValue <= 0 then return end
+    -- A cast carries no damage, so hitValue says nothing there.
+    local entry = castById[abilityId] or incomingById[abilityId]
+    if not entry or (hitValue <= 0 and not entry.cast) then return end
 
     local now = GetFrameTimeMilliseconds()
     -- The 200ms tick can leave an expired window here; that is replacement, not overlap.
@@ -420,6 +441,7 @@ end
 function CW.ClearIncomingAlert()
     incomingAlert = nil
     StopTick(INCOMING_ALERT_TIMER)
+    StopAlertSound("incomingAlert")
     CW.UI.UpdateIncomingAlert(nil, nil)
 end
 
@@ -428,12 +450,28 @@ end
 function CW.UpdateIncomingAlertTracking()
     local sv = CW.SavedVars
     ZO_ClearTable(incomingById)
+    ZO_ClearTable(castById)
     if sv.incomingAlertEnabled and CW.IsPvpZone() then
         for _, entry in ipairs(INCOMING_ALERTS) do
             if sv[entry.sv] then
-                for _, id in ipairs(entry.ids) do incomingById[id] = entry end
+                local byId = entry.cast and castById or incomingById
+                for _, id in ipairs(entry.ids) do byId[id] = entry end
             end
         end
+    end
+
+    local castWanted = next(castById) ~= nil
+    if castWanted ~= incomingCastTracking then
+        if castWanted then
+            EM:RegisterForEvent(INCOMING_CAST_EVENT, EVENT_COMBAT_EVENT, OnIncomingDamage)
+            EM:AddFilterForEvent(INCOMING_CAST_EVENT, EVENT_COMBAT_EVENT,
+                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+                REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN,
+                REGISTER_FILTER_IS_ERROR, false)
+        else
+            EM:UnregisterForEvent(INCOMING_CAST_EVENT, EVENT_COMBAT_EVENT)
+        end
+        incomingCastTracking = castWanted
     end
     local wanted = next(incomingById) ~= nil
 
@@ -550,6 +588,127 @@ function CW.UpdateCcImmunityTracking()
     end
 end
 
+-- Break free alert
+-- The stunned state is the fast signal and shows it in combat; the CC result names the type and
+-- the effect gained right after carries the duration, as in CrutchAlerts. Either pair or state
+-- shows it, whichever lands first. Leaving the stunned state (a break free) ends it.
+
+local BREAK_FREE_EVENT = CW.name .. "BreakFree"
+local BREAK_FREE_PAIR_MS = 100
+local BREAK_FREE_STATE_MS = 500        -- a CC result this recent names a stunned state
+local BREAK_FREE_TIMEOUT_MS = 30000    -- backstop until a duration lands or the stun ends
+local BREAK_FREE_SOUND_GAP_MS = 1000   -- the stunned state can flicker; sound it once
+
+local BREAK_FREE_TYPES = {
+    { result = ACTION_RESULT_STUNNED,     key = "Stun",      text = CW.L.BREAK_FREE_STUN },
+    { result = ACTION_RESULT_FEARED,      key = "Fear",      text = CW.L.BREAK_FREE_FEAR },
+    { result = ACTION_RESULT_CHARMED,     key = "Charm",     text = CW.L.BREAK_FREE_CHARM },
+    { result = ACTION_RESULT_DISORIENTED, key = "Disorient", text = CW.L.BREAK_FREE_DISORIENT },
+    { result = ACTION_RESULT_LEVITATED,   key = "Levitate",  text = CW.L.BREAK_FREE_LEVITATE },
+}
+CW.BREAK_FREE_TYPES = BREAK_FREE_TYPES
+
+local breakFreeByResult = {}
+for _, t in ipairs(BREAK_FREE_TYPES) do
+    t.sv = "breakFreeColor" .. t.key
+    breakFreeByResult[t.result] = t
+end
+
+-- Ids from CrutchAlerts: portals, hiding spots and DSR's Current stun you with nothing to break.
+local NOT_BREAK_FREE = {
+    [166794] = true, [194570] = true, [194571] = true, [202803] = true, [203101] = true,
+    [203125] = true, [211431] = true, [211433] = true, [75747] = true, [261608] = true, [261624] = true,
+}
+local TAILSLAP_ID = 95456   -- Thundering Tailslap stuns with no STUNNED result
+
+local breakFreeTracking = false
+local pendingId, pendingType, pendingMs = nil, nil, 0
+local stunned = false
+local lastBreakFreeSoundMs = -BREAK_FREE_SOUND_GAP_MS
+
+-- Also the settings preview. Repeats stop once you break free.
+function CW.PlayBreakFreeSound()
+    PlayAlertSound("breakFree")
+end
+
+local function ShowBreakFree(t, ms)
+    local now = GetGameTimeMilliseconds()
+    if CW.UI.ShowBreakFree(t, ms) and now - lastBreakFreeSoundMs >= BREAK_FREE_SOUND_GAP_MS then
+        lastBreakFreeSoundMs = now
+        CW.PlayBreakFreeSound()
+    end
+end
+
+-- Enemies only: a self or group source is our own cast failing under the CC.
+local function OnBreakFreeResult(_, result, _isError, _abilityName, _graphic, _slotType,
+                                 _sourceName, sourceType, _targetName, _targetType, _hitValue,
+                                 _powerType, _damageType, _log, _sourceUnitId, _targetUnitId, abilityId)
+    if NOT_BREAK_FREE[abilityId] then return end
+    if sourceType ~= COMBAT_UNIT_TYPE_NONE and sourceType ~= COMBAT_UNIT_TYPE_OTHER then return end
+    pendingId, pendingType, pendingMs = abilityId, breakFreeByResult[result], GetGameTimeMilliseconds()
+    -- Already up from the stunned state: correct the type it guessed.
+    if stunned and CW.UI.breakFreeShowing and CW.UI.breakFreeType ~= pendingType then
+        CW.UI.SetBreakFreeType(pendingType)
+    end
+end
+
+local function OnBreakFreeDuration(_, _result, _isError, _abilityName, _graphic, _slotType,
+                                   _sourceName, _sourceType, _targetName, _targetType, durationMs,
+                                   _powerType, _damageType, _log, _sourceUnitId, _targetUnitId, abilityId)
+    local t
+    if abilityId == TAILSLAP_ID then
+        t = BREAK_FREE_TYPES[1]
+    elseif abilityId == pendingId and GetGameTimeMilliseconds() - pendingMs <= BREAK_FREE_PAIR_MS then
+        t = pendingType
+    else
+        return
+    end
+    pendingId = nil
+    ShowBreakFree(t, durationMs)
+end
+
+-- Combat-gated: portals and hiding spots also stun, out of combat.
+local function OnStunnedChanged(_, isStunned)
+    stunned = isStunned
+    if not stunned then
+        StopAlertSound("breakFree")
+        CW.UI.HideBreakFree()
+    elseif IsUnitInCombat("player") and not CW.UI.breakFreeShowing then
+        local recent = GetGameTimeMilliseconds() - pendingMs <= BREAK_FREE_STATE_MS
+        ShowBreakFree(recent and pendingType or BREAK_FREE_TYPES[1], BREAK_FREE_TIMEOUT_MS)
+    end
+end
+
+function CW.UpdateBreakFreeTracking()
+    local enabled = CW.SavedVars.breakFreeEnabled
+    if enabled == breakFreeTracking then return end
+    breakFreeTracking = enabled
+
+    if enabled then
+        -- One namespace per result: REGISTER_FILTER_COMBAT_RESULT accepts one value.
+        for _, t in ipairs(BREAK_FREE_TYPES) do
+            local ns = BREAK_FREE_EVENT .. t.key
+            EM:RegisterForEvent(ns, EVENT_COMBAT_EVENT, OnBreakFreeResult)
+            EM:AddFilterForEvent(ns, EVENT_COMBAT_EVENT,
+                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+                REGISTER_FILTER_COMBAT_RESULT, t.result)
+        end
+        EM:RegisterForEvent(BREAK_FREE_EVENT, EVENT_COMBAT_EVENT, OnBreakFreeDuration)
+        EM:AddFilterForEvent(BREAK_FREE_EVENT, EVENT_COMBAT_EVENT,
+            REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+            REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED_DURATION)
+        EM:RegisterForEvent(BREAK_FREE_EVENT, EVENT_PLAYER_STUNNED_STATE_CHANGED, OnStunnedChanged)
+    else
+        for _, t in ipairs(BREAK_FREE_TYPES) do
+            EM:UnregisterForEvent(BREAK_FREE_EVENT .. t.key, EVENT_COMBAT_EVENT)
+        end
+        EM:UnregisterForEvent(BREAK_FREE_EVENT, EVENT_COMBAT_EVENT)
+        EM:UnregisterForEvent(BREAK_FREE_EVENT, EVENT_PLAYER_STUNNED_STATE_CHANGED)
+        pendingId, stunned = nil, false
+        CW.UI.HideBreakFree()
+    end
+end
+
 -- Negate warning
 -- PvP only; field effect ids differ from cast ids, so match the three cast names
 -- and cache matches per effect id.
@@ -574,6 +733,7 @@ local function OnNegateEffect(_, changeType, _slot, effectName, _unitTag, _begin
                               _statusEffectType, _unitName, _unitId, abilityId)
     if not IsNegate(abilityId, effectName) then return end
     if changeType == EFFECT_RESULT_FADED then
+        StopAlertSound("negateAlert")
         CW.UI.HideNegateAlert()
     elseif CW.UI.ShowNegateAlert() then
         CW.PlayNegateAlertSound()
@@ -582,7 +742,7 @@ end
 
 -- Also the settings preview, so picking a sound plays what a real Negate plays.
 function CW.PlayNegateAlertSound()
-    PlaySoundRepeated(CW.SavedVars.negateAlertSound, CW.SavedVars.negateAlertVolume)
+    PlayAlertSound("negateAlert")
 end
 
 function CW.UpdateNegateAlertTracking()
@@ -601,6 +761,162 @@ function CW.UpdateNegateAlertTracking()
         negateAlertTracking = false
         CW.UI.HideNegateAlert()
     end
+end
+
+-- Killing blow sound
+-- Players only, as Yudo's Kill Feed: the AvA kill feed naming us the killer, or a
+-- battleground killing blow. Both may report one kill, so a victim sounds once per 2s.
+-- Not zone-gated: both events are PvP-only, and the battleground id can land after activation.
+
+local KILL_SOUND_EVENT = CW.name .. "KillSound"
+local KILL_SOUND_DEDUPE_MS = 2000
+local killSoundTracking = false
+local lastKillSoundMs = {}
+
+function CW.PlayKillSound()
+    PlaySoundRepeated(CW.SavedVars.killSoundKey, CW.SavedVars.killSoundVolume)
+end
+
+local function OnKill(victim)
+    local now = GetFrameTimeMilliseconds()
+    if now - (lastKillSoundMs[victim] or -KILL_SOUND_DEDUPE_MS) < KILL_SOUND_DEDUPE_MS then return end
+    lastKillSoundMs[victim] = now
+    CW.PlayKillSound()
+end
+
+local function OnKillFeed(_, _location, killerDisplayName, _killerCharacter, _killerAlliance, _killerRank, victimDisplayName)
+    if killerDisplayName == GetDisplayName() then OnKill(victimDisplayName) end
+end
+
+local function OnBattlegroundKill(_, _victimCharacter, victimDisplayName, _victimTeam, _killerCharacter,
+                                  _killerDisplayName, _killerTeam, killType)
+    if killType == BATTLEGROUND_KILL_TYPE_KILLING_BLOW then OnKill(victimDisplayName) end
+end
+
+function CW.UpdateKillSoundTracking()
+    local wanted = CW.SavedVars.killSoundEnabled
+
+    if wanted and not killSoundTracking then
+        EM:RegisterForEvent(KILL_SOUND_EVENT, EVENT_PVP_KILL_FEED_DEATH, OnKillFeed)
+        EM:RegisterForEvent(KILL_SOUND_EVENT, EVENT_BATTLEGROUND_KILL, OnBattlegroundKill)
+        killSoundTracking = true
+    elseif not wanted and killSoundTracking then
+        EM:UnregisterForEvent(KILL_SOUND_EVENT, EVENT_PVP_KILL_FEED_DEATH)
+        EM:UnregisterForEvent(KILL_SOUND_EVENT, EVENT_BATTLEGROUND_KILL)
+        killSoundTracking = false
+        lastKillSoundMs = {}
+    end
+end
+
+-- Battleground ending
+-- Polled once a second: the round clock has no event. Same two cues as the native HUD,
+-- the last 30s and the nearing-victory score, but held until the round ends.
+
+local BG_END_EVENT   = CW.name .. "BgEnd"
+local BG_END_LEAD_MS = 30000
+
+local function BgEndNear()
+    if GetCurrentBattlegroundState() ~= BATTLEGROUND_STATE_RUNNING then return false end
+    if IsCurrentBattlegroundStateTimed()
+       and GetCurrentBattlegroundStateTimeRemaining() <= BG_END_LEAD_MS then return true end
+    local toWin = GetScoreToWinCurrentBattlegroundRound()
+    if toWin <= 0 then return false end
+    -- The percent is a float; the slack keeps an exact hit like 400 of 500 at 0.8 counting.
+    local near = toWin * GetCurrentBattlegroundRoundNearingVictoryPercent() - 0.001
+    local round = GetCurrentBattlegroundRoundIndex()
+    for team = BATTLEGROUND_TEAM_ITERATION_BEGIN, BATTLEGROUND_TEAM_ITERATION_END do
+        if GetCurrentBattlegroundScore(round, team) >= near then return true end
+    end
+    return false
+end
+
+local function BgEndTick()
+    CW.UI.SetBgEndAlert(BgEndNear())
+end
+
+function CW.UpdateBgEndAlertTracking()
+    local enabled = CW.SavedVars.bgEndAlertEnabled
+    -- The base HUD rechecks here too: the battleground id can land after activation.
+    if enabled then
+        EM:RegisterForEvent(BG_END_EVENT, EVENT_BATTLEGROUND_RULESET_CHANGED, CW.UpdateBgEndAlertTracking)
+    else
+        EM:UnregisterForEvent(BG_END_EVENT, EVENT_BATTLEGROUND_RULESET_CHANGED)
+    end
+    if enabled and CW.IsBattleground() then
+        StartTick(BG_END_EVENT, 1000, BgEndTick)
+    else
+        StopTick(BG_END_EVENT)
+        CW.UI.SetBgEndAlert(false)
+    end
+end
+
+-- XP boost reminder
+-- Once inside, the API cannot tell a random queue from a specific one; an unclaimed daily
+-- reward is the closest test, so a specific queue on such a day warns too.
+
+local XP_BOOST_EVENT = CW.name .. "XpBoost"
+
+-- From LuiData (named) and Bandit's UI. The last six are BUI-only, names unknown.
+local XP_BUFFS = {
+    [64210] = true,  -- Psijic Ambrosia
+    [89683] = true,  -- Aetherial Ambrosia
+    [88445] = true,  -- Mythic Aetherial Ambrosia
+    [66776] = true,  -- Crown Experience Scroll
+    [85501] = true, [85502] = true, [85503] = true,   -- Crown Crate scrolls
+    [241125] = true, -- Hero's Return Experience Scroll
+    [262221] = true, -- Tonic of Portent Favor
+    [91369] = true,  -- Pie of Misrule
+    [96118] = true,  -- Witchmother's Boon
+    [77123] = true, [118985] = true, [136348] = true, [152514] = true,   -- Anniversary
+    [84364] = true, [84365] = true, [99462] = true, [99463] = true, [167846] = true, [181478] = true,
+}
+
+local xpBoostArmed = false
+
+local function HasXpBuff()
+    for i = 1, GetNumBuffs("player") do
+        if XP_BUFFS[select(11, GetUnitBuffInfo("player", i))] then return true end
+    end
+    return false
+end
+
+local function XpRewardPending()
+    if not (IsInLFGGroup() and IsUnitInDungeon("player")) or IsCurrentLFGActivityComplete() then return false end
+    local id = GetCurrentLFGActivityId()
+    local t = id ~= 0 and GetActivityType(id)
+    return (t == LFG_ACTIVITY_DUNGEON or t == LFG_ACTIVITY_MASTER_DUNGEON) and IsActivityEligibleForDailyReward(t)
+end
+
+local function XpBoostCheck()
+    CW.UI.SetXpBoostAlert(DoesUnitExist("boss1") and not HasXpBuff())
+end
+
+local function OnXpEffect(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
+    if XP_BUFFS[abilityId] then XpBoostCheck() end
+end
+
+-- Bosses and buffs are watched only while armed, so the rest of the game pays nothing.
+function CW.UpdateXpBoostAlertTracking()
+    local enabled = CW.SavedVars.xpBoostAlertEnabled
+    if enabled then
+        EM:RegisterForEvent(XP_BOOST_EVENT, EVENT_ACTIVITY_FINDER_STATUS_UPDATE, CW.UpdateXpBoostAlertTracking)
+        EM:RegisterForEvent(XP_BOOST_EVENT, EVENT_ACTIVITY_FINDER_ACTIVITY_COMPLETE, CW.UpdateXpBoostAlertTracking)
+    else
+        EM:UnregisterForEvent(XP_BOOST_EVENT, EVENT_ACTIVITY_FINDER_STATUS_UPDATE)
+        EM:UnregisterForEvent(XP_BOOST_EVENT, EVENT_ACTIVITY_FINDER_ACTIVITY_COMPLETE)
+    end
+
+    local armed = enabled and XpRewardPending()
+    if armed and not xpBoostArmed then
+        EM:RegisterForEvent(XP_BOOST_EVENT, EVENT_BOSSES_CHANGED, XpBoostCheck)
+        EM:RegisterForEvent(XP_BOOST_EVENT, EVENT_EFFECT_CHANGED, OnXpEffect)
+        EM:AddFilterForEvent(XP_BOOST_EVENT, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    elseif not armed and xpBoostArmed then
+        EM:UnregisterForEvent(XP_BOOST_EVENT, EVENT_BOSSES_CHANGED)
+        EM:UnregisterForEvent(XP_BOOST_EVENT, EVENT_EFFECT_CHANGED)
+    end
+    xpBoostArmed = armed
+    if armed then XpBoostCheck() else CW.UI.SetXpBoostAlert(false) end
 end
 
 -- Blighted Blastbones returns after three globals; two quiet tones pace the recast.

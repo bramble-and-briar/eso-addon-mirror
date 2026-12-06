@@ -314,7 +314,7 @@ function TT.RefreshMeter()
     win:SetAnchor(CENTER, GuiRoot, CENTER, sv.meterX, sv.meterY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
-    -- 1.0.20: the shared floating panel look (Theme.lua, T.Hud): violet line on top, thin frame,
+    -- 1.0.20: the shared floating panel look (LibFury, T.Hud): violet line on top, thin frame,
     -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
     hud.Set(sv.meterBg, sv.moving)
 

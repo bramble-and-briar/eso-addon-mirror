@@ -5,7 +5,8 @@
 -- In group dungeons, trials and arenas, while you are in a group and nobody is fighting, the
 -- group's "in combat" state is checked ten times a second. The first group member to go into
 -- combat pulled, and one line in your own chat window says who (nobody else sees it). If
--- several went into combat in the same tenth of a second, all of them are named. A flash
+-- several went into combat in the same tenth of a second, up to three are named; more than
+-- three is called a group pull, with a count and no names (1.0.41). A flash
 -- across the screen (own switch), and putting the line in the group chat box for you to send
 -- (own switch), are extras. After the fight, once the whole group has been out of combat for
 -- a few seconds, it watches for the next pull.
@@ -20,6 +21,7 @@ local EVENT_NAME = QOL.name .. "WhoPulled"
 local WATCH = QOL.name .. "PullWatch"
 local REARM = QOL.name .. "PullRearm"
 local QUIET_MS = 3000   -- the group must be out of combat this long before the next pull
+local MAX_NAMES = 3      -- 1.0.41: more than this in the same tenth of a second is a group pull
 
 local quietSince = 0
 local pendingShare = nil   -- the line to put in the group chat box once the fight is over
@@ -82,9 +84,16 @@ local StartWatch
 
 local function Report(pullers)
     local sv = QOL.SV()
-    local names = table.concat(pullers, " and ")
-    local line = "Pulled by " .. names
-    if #pullers > 1 then line = line .. ", at the same moment" end
+    local line
+    if #pullers > MAX_NAMES then
+        -- 1.0.41: a whole-group start names nobody (naming 12 people filled the chat window)
+        line = "Group pull: " .. #pullers .. " of " .. math.max(GetGroupSize(), #pullers) .. " went into combat at the same moment"
+    elseif #pullers == 1 then
+        line = "Pulled by " .. pullers[1]
+    else
+        local last = table.remove(pullers)
+        line = "Pulled by " .. table.concat(pullers, ", ") .. " and " .. last .. ", at the same moment"
+    end
     QOL.Msg(line .. ".")
     if sv.pullFlash then QOL.Alert(line, "NONE", 1800) end
     -- 1.0.10: kept until the fight is over (Rearm), so the chat box never opens mid-fight

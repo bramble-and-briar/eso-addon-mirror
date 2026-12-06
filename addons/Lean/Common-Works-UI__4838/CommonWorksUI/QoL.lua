@@ -1,5 +1,6 @@
 -- Common Works -- quality-of-life tweaks that ride on other parts of the UI:
--- the TTC context menu, the usable-ability glow, mounted toggle-sprint and PvP health bars.
+-- the TTC context menu, the usable-ability glow, mounted toggle-sprint, PvP health bars,
+-- the battleground scoreboard font and the level-up rewards screen drawn above chat.
 
 CommonWorksUI = CommonWorksUI or {}
 local CW = CommonWorksUI
@@ -453,3 +454,49 @@ function CW.UpdateFriendlyHealthBars()
 
     RestoreHealthBars(sv)
 end
+
+-- Battleground scoreboard rows at 85% font size, so Better Scoreboard's longer names and
+-- extra columns fit. Rows reset their fonts on every text change, so reapply after each
+-- update. Fonts we cannot resolve are left alone, so a shrunk font is never shrunk twice.
+local SCOREBOARD_FONT_SCALE = 0.85
+
+local function ShrinkScoreboardRow(row)
+    local control = row.control
+    for i = 1, control:GetNumChildren() do
+        local label = control:GetChild(i)
+        if label:GetType() == CT_LABEL then
+            local font = label:GetFont()
+            local base = font ~= label.cwShrunkFont and _G[font]
+            if base then
+                local face, size, option = base:GetFontInfo()
+                label.cwShrunkFont = string.format("%s|%d", face, zo_round(size * SCOREBOARD_FONT_SCALE))
+                    .. (option ~= "" and "|" .. option or "")
+                label:SetFont(label.cwShrunkFont)
+            end
+        end
+    end
+end
+SecurePostHook(ZO_Battleground_Scoreboard_Player_Row_Object, "UpdateRow", ShrinkScoreboardRow)
+-- Panel height reads these, so a tighter stride fits an 8v8 team without scrolling (stock
+-- is 30 and a 10 gap). 28 + 4 covers Better Scoreboard's 32px class icon.
+ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_HEIGHT_KEYBOARD = 28
+ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_OFFSET_Y = 4
+-- Stock chains each row off the last one's real height, which Better Scoreboard's extra
+-- controls change, so rows ran past the panel into the next team. Pin them to the stride.
+SecurePostHook(ZO_Battleground_Scoreboard_Team_Panel_Object, "UpdateAnchors", function(self)
+    local stride = ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_HEIGHT_KEYBOARD + ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_OFFSET_Y
+    for i, row in ipairs(self.sortedPlayerRows) do
+        row.control:ClearAnchors()
+        row.control:SetAnchor(TOPLEFT, self.control, TOPLEFT, self.initialPlayerRowOffsetX,
+            ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_INITIAL_OFFSET_Y + (i - 1) * stride)
+    end
+end)
+
+-- Chat sits in MEDIUM tier and covers the left-anchored level-up claim screen. Lifting the
+-- screen to HIGH puts all of it above chat. PerfectPixel draws its backdrop on its own LOW
+-- window, built on its load (which may follow ours), so that is lifted on show.
+ZO_ClaimLevelUpRewardsScreen_Keyboard:SetDrawTier(DT_HIGH)
+ZO_KEYBOARD_CLAIM_LEVEL_UP_REWARDS_FRAGMENT:RegisterCallback("StateChange", function(_, newState)
+    local ppBg = ZO_ClaimLevelUpRewardsScreen_Keyboard_PP_BG
+    if newState == SCENE_FRAGMENT_SHOWING and ppBg then ppBg:SetDrawTier(DT_HIGH) end
+end)

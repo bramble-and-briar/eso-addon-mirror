@@ -8,8 +8,8 @@
   "category_id": "20",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4143",
@@ -18,7 +18,7 @@
     "CompanionsContainers"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4143/",
-  "fingerprint": "351a3753e086e507a5c47696671c9fd2bf2a6a17e68c0988b56e7f45935238da",
+  "fingerprint": "6b3e6db47b9687dd3bb1ae323c33dea3541c253aa6a736f782078fa0c12534c0",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4143",
   "source_url": "https://www.esoui.com/downloads/info4143-CompanionsContainers.html",
   "stats": {
-    "downloads": 1806,
+    "downloads": 2005,
     "favorites": 9,
-    "monthly_downloads": 89
+    "monthly_downloads": 85
   },
   "title": "Companion's Containers",
-  "updated_at": 1792156686000,
-  "version": "1.9"
+  "updated_at": 1796562834000,
+  "version": "2.0"
 }

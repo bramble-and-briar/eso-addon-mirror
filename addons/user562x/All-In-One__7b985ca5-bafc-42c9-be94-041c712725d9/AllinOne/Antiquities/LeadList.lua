@@ -175,7 +175,7 @@ function AR:BuildPageOptions()
         options[#options + 1] = {
             type    = "button",
             name    = emptyText,
-            tooltip = "Leads with less time left than your Days and Hours show up here.",
+            tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up here.",
         }
     else
         for i = 1, #list do
@@ -201,7 +201,11 @@ function AR:GetOptions()
             type    = "submenu",
             name    = "Antiquities",
             icon    = Shared.SUBMENU_ICON,
-            tooltip = "Reminds you when your leads are about to expire, lists them here and uses your Antiquarian's Eye for you.",
+            tooltip = ME:Bullets({
+                "Reminds you when your leads are about to expire",
+                "Lists your expiring leads",
+                "Uses your Antiquarian's Eye for you",
+            }),
             options = function() return AR:PageOptions() end,
         }
     end

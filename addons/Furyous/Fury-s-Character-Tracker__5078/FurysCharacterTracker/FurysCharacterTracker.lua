@@ -18,7 +18,7 @@ local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Tracker"
-CT.version = "1.9.22"
+CT.version = "1.9.25"
 -- The Windows Tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
 CT.toolsUrl = "https://github.com/AlbertHoffpauir/FurysCharacterTracker#downloads"
 
@@ -112,8 +112,10 @@ function CT.Accounts()
         if type(accounts) == "table" then
             for account, profile in pairs(accounts) do
                 local data = type(profile) == "table" and profile["$AccountWide"]
-                if type(data) == "table" and type(data.characters) == "table" and next(data.characters) then
-                    local isHome = CT.home and world == CT.home.world and account == CT.home.account
+                local isHome = CT.home and world == CT.home.world and account == CT.home.account
+                -- 1.9.24: hidden accounts are left out in Stealth mode (LibFury), except the one you are on
+                local hidden = not isHome and CT.Theme.HiddenAccount(account)
+                if not hidden and type(data) == "table" and type(data.characters) == "table" and next(data.characters) then
                     list[#list + 1] = isHome and CT.home or { world = world, account = account }
                 end
             end
@@ -130,7 +132,7 @@ end
 -- "@Furyous · NA"
 function CT.ViewLabel(entry)
     entry = entry or CT.view
-    return string.format("%s  ·  %s", entry.account, (entry.world:gsub(" Megaserver", "")))
+    return string.format("%s  ·  %s", CT.Theme.Account(entry.account), (entry.world:gsub(" Megaserver", "")))
 end
 
 -- Windows that want to redraw when the account on the board changes add themselves here.

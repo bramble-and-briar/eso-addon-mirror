@@ -8,8 +8,8 @@
   "category_id": "22",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:5133",
@@ -18,10 +18,10 @@
     "IAVisionTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5133/",
-  "fingerprint": "14859adf7f9c638ac46c4c420a8e148a8b5d45a8ca5428797e49d2cda71244a5",
+  "fingerprint": "c2baeaba0eee5fb5f85d3c3ce29ceffa8d2b81a6a05840bb600346e8764bdefc",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19112.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19121.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19121.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19122.png"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +29,11 @@
   "source_id": "5133",
   "source_url": "https://www.esoui.com/downloads/info5133-IAVisionTracker.html",
   "stats": {
-    "downloads": 61,
+    "downloads": 70,
     "favorites": 2,
-    "monthly_downloads": 55
+    "monthly_downloads": 66
   },
   "title": "IA Vision Tracker",
-  "updated_at": 1796416891000,
-  "version": "4"
+  "updated_at": 1796549050000,
+  "version": "0.0.1"
 }

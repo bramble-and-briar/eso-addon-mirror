@@ -2,22 +2,9 @@
 local LoreLibraryGamepadMenu = {}
 LoreLibrary:RegisterModule("loreLibraryGamepadMenu", LoreLibraryGamepadMenu)
 
---[[
-Gamepad equivalent of LoreLibraryMenu.lua's keyboard right-click menu. The
-gamepad Lore Library's book list screen (ZO_LoreLibraryBookSet_Gamepad) has a
-keybind strip with "Back", "Read"/UI_SHORTCUT_PRIMARY, and
-"Open in Achievements"/UI_SHORTCUT_SECONDARY (only shown for collections that
-have a linked achievement, which never applies to Lore Books/Eidetic Memory).
-Since that third keybind is otherwise unused for our tracked categories, we
-reuse the same slot: for a Lore/Eidetic book with a known map location, it
-instead reads "Show On Map: <zone name>" and jumps/zooms there, using the
-same keybind/alignment layout and localized "Show On Map" string
-(SI_QUEST_JOURNAL_SHOW_ON_MAP) as the Quest Journal's own Show On Map keybind.
-It also starts tracking that book (see Pins/MarkerPin.lua): temporary marker
-pins for every one of its locations. Useful for known books especially,
-since their regular map pin is gone once they've been read, but works the
-same for undiscovered ones too.
-]]--
+-- Gamepad version of LoreLibraryMenu.
+-- Reuses the secondary keybind of the book list (unused for our categories) as "Show On Map".
+-- It shows the first location and tracks the book (see Pins/MarkerPin.lua).
 
 local function GetSelectedBookId(screen)
 	local selectedData = screen:GetMainList():GetTargetData()
@@ -29,9 +16,7 @@ local function GetSelectedBookId(screen)
 	return bookId, selectedData.enabled
 end
 
--- returns the full array (see Data:GetBookLocations) of known locations for
--- the currently selected book, or nil if it has none / isn't one of our
--- tracked categories
+-- locations of the selected book, or nil
 local function GetSelectedBookLocations(screen)
 	local bookId = GetSelectedBookId(screen)
 	if not bookId then return nil end
@@ -57,11 +42,7 @@ function LoreLibraryGamepadMenu:Initialize()
 		end,
 		keybind = "UI_SHORTCUT_SECONDARY",
 		alignment = KEYBIND_STRIP_ALIGN_CENTER,
-		-- visible whenever there's any location at all, even one whose mapId
-		-- stayed 0 after Data:GetBookLocations' parent-zone fallback (e.g. a
-		-- zone nested deeper than one level of parenting) - ShowLocationOnMap
-		-- itself already no-ops for an invalid mapId, but the book can still
-		-- be tracked (compass/world pins only key off zoneId)
+		-- shown for any location, even without a valid mapId, since the book can still be tracked
 		visible = function()
 			local locations = GetSelectedBookLocations(screen)
 			return locations ~= nil and #locations > 0

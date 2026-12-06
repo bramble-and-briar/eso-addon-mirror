@@ -345,15 +345,14 @@ function Streamer:GetOptions()
                     type    = "toggle",
                     name    = "Show Message",
                     preset  = "YES_NO",
-                    tooltip = "Puts your message on screen. It turns itself off when your Duration runs out.",
+                    tooltip = "Puts your message on screen.\n\nIt turns itself off when your " .. ME:TipName("Duration") .. " runs out.",
                     getFunc = function() return Streamer.active end,
                     setFunc = function(val) Streamer:SetActive(val) end,
                 },
                 {
                     type    = "toggle",
                     name    = "Preview",
-                    tooltip = "Shows your message here so you can see your changes. "
-                           .. "Stays on until you turn it off or leave the settings.",
+                    tooltip = AllinOne:PreviewTip("your message"),
                     getFunc = function() return Streamer.preview end,
                     setFunc = function(val) Streamer:SetPreview(val) end,
                 },
@@ -361,14 +360,14 @@ function Streamer:GetOptions()
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
-                    tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                    tooltip    = AllinOne:MoveTip(),
                     func       = function() Streamer:StartMove() end,
                 },
                 {
                     type    = "editbox",
                     name    = "Text",
                     default = defaults.streamerText,
-                    tooltip = "Leave it empty to use the default: " .. DEFAULT_TEXT,
+                    tooltip = "Leave it empty to use the default:\n" .. DEFAULT_TEXT,
                     getFunc = function() return SV().streamerText end,
                     setFunc = function(val)
                         if val == nil or val == "" then val = DEFAULT_TEXT end
@@ -396,13 +395,9 @@ function Streamer:GetOptions()
                 {
                     type     = "submenu",
                     name     = "Appearance",
-                    tooltip  = "Font, color and background for your message.",
+                    tooltip  = "Changes how your message looks:\n" .. ME:Bullets({ "Font", "Color", "Background" }),
                     options  = {
-                        {
-                            type    = "dropdown",
-                            name    = "Font",
-                            tooltip = "Some fonts look bigger or smaller than others. Default is Gamepad Medium.",
-                            choices = ME.FONT_CHOICES,
+                        ME:FontOption({
                             default = defaults.streamerFont,
                             sample  = Sample,
                             getFunc = function() return SV().streamerFont end,
@@ -410,7 +405,7 @@ function Streamer:GetOptions()
                                 SV().streamerFont = val
                                 Streamer:ApplyStyle()
                             end,
-                        },
+                        }),
                         {
                             type    = "colorpicker",
                             name    = ME.RainbowText("Text Color"),
@@ -426,31 +421,24 @@ function Streamer:GetOptions()
                                 Streamer:ApplyStyle()
                             end,
                         },
-                        {
-                            type    = "toggle",
-                            name    = "Background",
-                            preset  = "YES_NO",
+                        ME:BackgroundOption({
                             default = defaults.streamerBackground,
-                            tooltip = "Puts a black box behind your message so it's easier to read.",
+                            what    = "your message",
                             getFunc = function() return SV().streamerBackground end,
                             setFunc = function(val)
                                 SV().streamerBackground = val
                                 Streamer:ApplyBox()
                             end,
-                        },
-                        {
-                            type     = "slider",
-                            name     = "Background Opacity",
-                            min      = 0, max = 100, step = 5,
+                        }),
+                        ME:BackgroundOpacityOption({
                             default  = defaults.streamerBackgroundOpacity,
-                            tooltip  = "Default is " .. defaults.streamerBackgroundOpacity .. ".",
                             disabled = function() return not SV().streamerBackground end,
                             getFunc  = function() return SV().streamerBackgroundOpacity end,
                             setFunc  = function(val)
                                 SV().streamerBackgroundOpacity = val
                                 Streamer:ApplyBox()
                             end,
-                        },
+                        }),
                     },
                 },
             },

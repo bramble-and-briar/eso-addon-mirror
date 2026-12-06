@@ -2,13 +2,16 @@
 ## Description: Shows burst ability countdowns (Deep Fissure, Proximity Detonation, Incinerate, Soul of Flame) for you and your group so everyone can line their damage up.
 ## Author: Fish
 ## APIVersion: 101051
-## AddOnVersion: 4
-## Version: 0.2.2
+## AddOnVersion: 15
+## Version: 0.7.1
+## OptionalDependsOn: LibHarvensAddonSettings
 ## SavedVariables: FishMapVars
 
 Data.lua
 Tracker.lua
 Display.lua
 Buffs.lua
+Timers.lua
+Compass.lua
 Settings.lua
 Main.lua

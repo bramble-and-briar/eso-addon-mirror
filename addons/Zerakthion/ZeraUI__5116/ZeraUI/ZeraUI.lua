@@ -1221,6 +1221,20 @@ local function equippedFamily(main,off)
     if oneHand(main) and oneHand(off) then return "dual" end
     return "none"
 end
+-- Oakensoul Ring (set 658, LibSets) disables weapon swapping: show one bar.
+local OAKENSOUL_SET_ID=658
+local function isOakensoulRing(slot)
+    local link=GetItemLink(BAG_WORN,slot)
+    return link~=nil and link~="" and select(6,GetItemLinkSetInfo(link,false))==OAKENSOUL_SET_ID
+end
+function A:RefreshOakensoul()
+    local sup=GetItemSetSuppressionInfo~=nil and ITEM_BONUS_SUPPRESSION_TYPE_NONE~=nil and GetItemSetSuppressionInfo(OAKENSOUL_SET_ID) or nil
+    local suppressed=sup~=nil and sup~=ITEM_BONUS_SUPPRESSION_TYPE_NONE
+    local equipped=not suppressed and GetItemLink~=nil and GetItemLinkSetInfo~=nil and (isOakensoulRing(EQUIP_SLOT_RING1) or isOakensoulRing(EQUIP_SLOT_RING2)) or false
+    local changed=self.oakensoulEquipped~=nil and self.oakensoulEquipped~=equipped
+    self.oakensoulEquipped=equipped
+    return changed
+end
 function A:RefreshWeaponLoadouts()
     self.weaponLoadouts=self.weaponLoadouts or {}
     local gear=self.weaponLoadouts
@@ -1400,7 +1414,8 @@ function A:UpdateSlotAppearance(s,slot,category,now,sample)
         -- but do not animate a blocked press or expiry.
         local recentCast=s.lastCastEvent and now-s.lastCastEvent<=750 or false
         if not s.lastCastEvent or now-s.lastCastEvent>self.settings.pressMs then clearFlash(s) end
-        self:SetProc(s,false); self:SetGoldLoop(s,false,active and recentCast or false); if not s.fillHidden then s.fillHidden=true; s.fill:SetHidden(true) end; mapSet(self.fillSlots,s,nil,"fillCount")
+        -- Only reasons known on both bars switch the glow here (see SkillLoopReady).
+        if reason=="WEAPON" or reason=="STACKS" then self:SetProc(s,false); self:SetGoldLoop(s,false,active and recentCast or false) end; if not s.fillHidden then s.fillHidden=true; s.fill:SetHidden(true) end; mapSet(self.fillSlots,s,nil,"fillCount")
     end
 end
 -- Skill tooltip durations are read only when a binding changes or a cast is
@@ -1429,7 +1444,7 @@ end
 -- Normal weapon swaps change the role of two fixed category rows, not
 -- their bindings. Keep the expensive metadata/registration pass separate.
 function A:RefreshBarPresentation()
-    self.activeRow=self.active==BACKUP and 2 or 1
+    self.activeRow=(self.categories and self.categories[2]~=nil and self.active==BACKUP) and 2 or 1
     self.otherCategory=self.active==PRIMARY and BACKUP or PRIMARY
     self.costDirty=true
     self:PositionSlotRows()
@@ -1577,7 +1592,8 @@ function A:RefreshSlots(deferBindings,snapshot)
     end
     self.active = active
     self:SyncWerewolfMode()
-    local normal = active == PRIMARY or active == BACKUP
+    if self.oakensoulEquipped==nil then self:RefreshOakensoul() end
+    local normal = (active == PRIMARY or active == BACKUP) and not self.oakensoulEquipped
     local holdBindings=deferBindings and normal and self.swapPending and self.categories and self.categories[1]==PRIMARY and self.categories[2]==BACKUP
     if holdBindings then
         -- Retain all dirty reasons until the stable category sample. Repeated
@@ -1622,7 +1638,7 @@ function A:RefreshSlots(deferBindings,snapshot)
     local cats=self.categories
     if not cats then cats={}; self.categories=cats end
     if normal then cats[1],cats[2]=PRIMARY,BACKUP else cats[1],cats[2]=active,nil end
-    self.activeRow = active==BACKUP and 2 or 1
+    self.activeRow = (normal and active==BACKUP) and 2 or 1
     self.otherCategory = other
     if layoutChanged then self:PositionElements() elseif force or categoryChanged then self:PositionSlotRows(); self:PositionArrow() end
     if fastSettle then
@@ -2252,8 +2268,13 @@ function A:SetGoldLoop(slot,active,playExit)
     end
 end
 function A:SkillLoopReady(s,stack,loopT,nw,whipKind,cat,active,procReady)
+    -- Target, range/requirement, resource and corpse checks exist on the active
+    -- bar only (ESO's usability of an off-bar slot follows the active weapon).
+    -- They darken the icon but never switch the loop, so a bar swap cannot turn
+    -- it off and on again (replaying its entry burst). Wrong weapon and focus
+    -- stacks are known on both bars and still switch it off.
     if whipKind=="balance" or whipKind=="immune" or whipKind=="cooldown" or s.noExpiryGlow or not self.settings.animations or
-        s.toggleGroup=="banner" or s.unavailable or s.iconHidden then return false end
+        s.toggleGroup=="banner" or (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS")) or s.iconHidden then return false end
     syncSlotOptions(s)
     if cat~=active and not s.optLoopInactive then return false end
     -- Power Lash charges and Crystal Fragments instant-cast proc light the golden loop.
@@ -2413,6 +2434,7 @@ function A:FlushEquipmentChanged()
     Tracker.ResetFormTrust()
     self.tracker:GearChanged()
     self:RefreshWeaponLoadouts()
+    if self:RefreshOakensoul() then self:RequestSlotRefresh() end
     self:SkillModifiersChanged(); self.setCooldowns:Refresh()
 end
 function A:EquipmentChanged(full)
@@ -2456,7 +2478,7 @@ function A:ArmoryResponse(result,buildIndex)
         return
     end
     self.characterRefreshAfterCombat=nil; self:ForgetPassives()
-    self.weaponLoadouts=nil; self.quickDirty=true
+    self.weaponLoadouts=nil; self.oakensoulEquipped=nil; self.quickDirty=true
     self.tracker:ResetRuntime(); self.effectHUD:Invalidate(); self.setCooldowns:ResetPA(false)
     self:RefreshSlots()
     self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover")
@@ -3159,6 +3181,9 @@ function A:UpdateSkillTimers(now,active)
                 else remain,duration=0,0 end
             end
             local t=remain>0 and remain/1000 or 0
+            -- A taunt that ended well before its time (taken over, enemy died) ends silently.
+            if s.expiryActive[1] and remain<=0 and tracker.tauntStolenAt and now-tracker.tauntStolenAt<500
+                and (s.targetEffect==38254 or s.sharedEffect==38254) then s.expiryActive[1]=nil end
             local expired=s.expiryActive[1] and remain<=0 and not toggled
             s.expiryActive[1]=remain>0 and not toggled
             if toggled or s.toggled~=false then self:SetToggle(s,toggled) end
@@ -3219,20 +3244,23 @@ function A:UpdateSkillTimers(now,active)
                 s.lastTargetCountVal,s.lastTargetCountGen,s.lastTargetCountFontGen,s.lastTargetCountGroup=targetVal,hudGen,fontGen,targetGroup
                 self:ShowTargetCount(s,targetVal>0 and ((numInt and numInt[targetVal]) or tostring(targetVal)) or "")
             end
-            local showProc=procActive and not s.unavailable and not (s.noStackGlow and stack>0) or false
+            local showProc=procActive and not (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS")) and not (s.noStackGlow and stack>0) or false
             if showProc or self.procSlots[s] then self:SetProc(s,showProc) end
             -- Only live timers/stacks trigger the persistent border. Zero time
             -- is handled by the existing one-shot expiry flash.
             -- A phase chain warns for its last phase, not each promotion.
             local loopT=s.chain and seconds(tracker:ChainRemaining(s,now)) or t
             local fragReady=s.fragProc and procActive or false
-            if loopT>0 or toggled or s.unavailable or s.iconHidden or not cfg.animations then
+            if loopT>0 or toggled or (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS")) or s.iconHidden or not cfg.animations then
                 s.loopExpireUntil=nil
             elseif expired and self.updating and not self.preview and not s.noExpiryGlow
                 and s.toggleGroup~="banner" and not s.focusRequired and not s.stackReadyAt
                 and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown" then
                 syncSlotOptions(s)
-                local after=s.optExpiryLoop and (s.optLoopAfter or 0) or 0
+                -- Stacked skills with an active stack loop keep only that loop;
+                -- noStackGlow, charge/target-stack, NW and stackLoop=off skills keep expiry loop.
+                local hasStackLoop=(s.stackEffect~=nil or s.targetStackEffect~=nil) and not nw and not s.isCharge and not s.noStackGlow and s.optStackLoop
+                local after=(not hasStackLoop and s.optExpiryLoop) and (s.optLoopAfter or 0) or 0
                 if after>0 then s.loopExpireUntil=now+after*1000 end
             elseif s.loopExpireUntil and now>=s.loopExpireUntil then
                 s.loopExpireUntil=nil
@@ -3240,7 +3268,7 @@ function A:UpdateSkillTimers(now,active)
             if s.loopExpireUntil then syncSlotOptions(s) end
             local loopAfter=s.loopExpireUntil~=nil and now<s.loopExpireUntil and s.optExpiryLoop and (s.optLoopAfter or 0)>0 and (cat==active or s.optLoopInactive) or false
             local loop=loopAfter
-            if not loop and cfg.animations and not toggled and not s.unavailable and not s.iconHidden and not s.noExpiryGlow
+            if not loop and cfg.animations and not toggled and not (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS")) and not s.iconHidden and not s.noExpiryGlow
                 and s.toggleGroup~="banner" and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown"
                 and (loopT>0 or stack>0 or whipKind=="charges" or fragReady) then
                 loop=self:SkillLoopReady(s,stack,loopT,nw,whipKind,cat,active,fragReady)
@@ -3249,9 +3277,9 @@ function A:UpdateSkillTimers(now,active)
             local showLoop=loop or nwWarn
             if showLoop and self.loopExits[s] and s.lastCastEvent and now-s.lastCastEvent<=340 then showLoop=false end
             if showLoop or self.loopSlots[s] then
-                if not showLoop and self.loopSlots[s]~=nil and cat~=active then syncSlotOptions(s) end
                 local exitAnim=not showLoop and self.loopSlots[s]~=nil and not self.preview and self.updating and cfg.animations
-                    and not s.iconHidden and (cat==active or s.optLoopInactive)
+                    -- Only on the bar you are on: a loop ending late after a swap just disappears.
+                    and not s.iconHidden and cat==active
                     and (s.lastCastEvent and now-s.lastCastEvent<=750) or false
                 self:SetGoldLoop(s,showLoop,exitAnim)
             end
@@ -4829,7 +4857,7 @@ function A:SyncRuntimeEvents()
     if wasInit and active and not wasActive then
         self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
         self.powerAt=nil; self.furyAt=nil; self.costDirty=true; self.quickDirty=true; self.quickCooldownDirty=true; self.resourcePools=nil
-        self:ForgetPassives(); Tracker.ResetFormTrust(); self.weaponLoadouts=nil
+        self:ForgetPassives(); Tracker.ResetFormTrust(); self.weaponLoadouts=nil; self.oakensoulEquipped=nil
         self:InvalidateNativeTimers(); self:ResetCorpseState(); self:ClearCast()
         self.tracker.syncDirty=true
         self:RefreshSlots()
@@ -4893,18 +4921,18 @@ function A:Initialize()
         end
     end)
     EVENT_MANAGER:AddFilterForEvent(ADDON,EVENT_INTERFACE_SETTING_CHANGED,REGISTER_FILTER_SETTING_SYSTEM_TYPE,SETTING_TYPE_UI)
-    register(EVENT_PLAYER_ACTIVATED,function()
+    register(EVENT_PLAYER_ACTIVATED,function(_,initial)
         if not (self.settings.enabled and not self.gamepadSuspended) then
             self:EnsureSettings()
             return
         end
         self:SyncCanvasScale(); self.armoryRestore=nil; self.gearRefreshPending=nil; self.gearRefreshGen=(self.gearRefreshGen or 0)+1; self.characterRefreshAfterCombat=nil; self:ForgetPassives()
-        if self.editing then self:FinishEdit(false) end; self:CloseTrackMenu(); self.setCooldowns:ResetPA(false); self.weaponLoadouts=nil
+        if self.editing then self:FinishEdit(false) end; self:CloseTrackMenu(); self.setCooldowns:ResetPA(false); self.weaponLoadouts=nil; self.oakensoulEquipped=nil
         self:ResetCombatSession()
         self:EnsureSettings(); self.finder:Stop("Zone changed")
         self.powerAt=nil; self.furyAt=nil; self.quickDirty=true; self.quickCooldownDirty=true; self.swapPending=nil; self.swapTimerUntil=nil
         self:RequestBannerToggle()
-        self:RefreshSlots(); self:SyncWerewolfMode(); self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover"); self:RefreshSynergy(); self:ApplyVisibility(); self.setCooldowns:Refresh(true)
+        self:RefreshSlots(); self:SyncWerewolfMode(); self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover"); self:RefreshSynergy(); self:ApplyVisibility(); self.setCooldowns:Refresh(true,initial)
     end)
     if type(SecurePostHook)=="function" and type(ZO_ActionBar_OnActionButtonDown)=="function" then
         -- Never replace or intercept a protected combat input function.

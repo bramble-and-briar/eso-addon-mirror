@@ -14,7 +14,7 @@
 --   = == != <> < <= > >=  AND OR NOT  + - * / %  ||  LIKE  IN (...)  IN (SELECT ...)
 --   BETWEEN  IS [NOT] NULL  EXISTS (SELECT ...)  (SELECT ...)  CASE  CAST(x AS INT|REAL|TEXT)
 --   COUNT SUM AVG MIN MAX TOTAL GROUP_CONCAT, plus scalar functions (see FUNCS)
---   SHOW TABLES, DESCRIBE t, DROP TABLE t, REFRESH t|ALL, SCAN abilities|items, HELP
+--   SHOW TABLES, DESCRIBE t, DROP TABLE t, REFRESH t|ALL, SCAN savedvariables, HELP
 --
 -- String comparison (=, <, ORDER BY) and LIKE are case-insensitive.
 
@@ -188,7 +188,7 @@ function P:statement()
         else node = { k = "refresh", name = (self:ident("a table name or ALL")) } end
     elseif self:isWord("SCAN") then
         self:next()
-        node = { k = "scan", name = (self:ident("abilities or items")) }
+        node = { k = "scan", name = (self:ident("savedvariables")) }
     elseif self:isWord("HELP") then
         self:next()
         node = { k = "help" }
@@ -1726,13 +1726,6 @@ local function keyHints(conjuncts, src)
                 keys[#keys + 1] = v
             end
             if okAll then return keys end
-        elseif c.k == "between" and not c.neg and isKeyCol(c.a) then
-            local ok1, lo = constValue(c.lo)
-            local ok2, hi = constValue(c.hi)
-            lo, hi = num(lo), num(hi)
-            if ok1 and ok2 and lo and hi and src.def.kind == "scan" and hi - lo <= 200000 then
-                return { range = { math.ceil(lo), floor(hi) } }
-            end
         end
     end
     return nil
@@ -1981,13 +1974,7 @@ function SQL.ExecuteSelect(q, opts)
         if i == 1 then
             local hints = keyHints(whereConj, src)
             if hints then
-                if hints.range then
-                    for id = hints.range[1], hints.range[2] do
-                        Tick()
-                        local r = def.lookup(id)
-                        if r and visit(1, r) then return true end
-                    end
-                else
+                do
                     local seen = {}
                     for _, key in ipairs(hints) do
                         local nk = normKey(key)
@@ -2019,13 +2006,7 @@ function SQL.ExecuteSelect(q, opts)
             return visit(i, r)
         end
 
-        if plan and plan.colName == def.key and def.lookup and def.kind == "scan" then
-            local kv = plan.other(ctx)
-            if kv ~= nil then
-                local r = def.lookup(kv)
-                if r and try(r) then return true end
-            end
-        elseif plan then
+        if plan then
             local h = hashes[i]
             if not h then
                 h = {}
@@ -2152,7 +2133,7 @@ end
 ---------------------------------------------------------------------------
 local HELP = {
     "SELECT cols FROM table [JOIN t2 ON ...] [WHERE ...] [GROUP BY ...] [HAVING ...] [ORDER BY ... DESC] [LIMIT n]",
-    "SHOW TABLES  |  DESCRIBE table  |  SCAN abilities|items|savedvariables  |  REFRESH table|ALL  |  DROP TABLE name",
+    "SHOW TABLES  |  DESCRIBE table  |  SCAN savedvariables  |  REFRESH table|ALL  |  DROP TABLE name",
     "Other add-ons' saved data: SELECT * FROM saved_variables / sv_tables / sv_values, and SELECT * FROM sv_<name>_<list>",
     "SELECT ... INTO name FROM ...  saves the result as a table you can query later",
     "CREATE TABLE notes (id INT, text TEXT)  |  INSERT INTO notes VALUES (1, 'hi'), (2, 'yo')  |  INSERT INTO notes (id) SELECT ...",
@@ -2164,9 +2145,10 @@ local HELP = {
     "LIKE '%100!%%' ESCAPE '!' matches a real %  |  name LIKE '%' || ESCAPE(?) || '%' ESCAPE '\\'  |  QUOTE(x)",
     "Functions: LOWER UPPER LENGTH SUBSTR REPLACE INSTR CONTAINS TRIM ROUND ABS COALESCE IIF CASE CAST PRINTF CLEAN ICON ENUM",
     "Time: NOW() = '2026-11-20 14:05:33'  CURRENT_DATE  CURRENT_TIME  UNIX_TIMESTAMP()  FROM_UNIXTIME(ts)  DATE(...)",
-    "Game lookups: ABILITY_NAME(id) ABILITY_DESC(id) ABILITY_ICON(id) SET_NAME(id) ZONE_NAME(id) ITEM_NAME(id) ITEM_LINK(id) COLLECTIBLE_NAME(id)",
+    "Game lookups: ABILITY_NAME(id) ABILITY_DESC(id) ABILITY_ICON(id) ABILITY_DURATION(id) SET_NAME(id) ZONE_NAME(id) ITEM_NAME(id) ITEM_LINK(id) COLLECTIBLE_NAME(id)",
     "Aggregates: COUNT(*) COUNT(DISTINCT x) SUM AVG MIN MAX TOTAL GROUP_CONCAT(x, ', ')",
-    "Examples: SELECT * FROM abilities WHERE name LIKE '%rune%' LIMIT 50",
+    "Examples: SELECT name, ability_id, line_name FROM skills WHERE name LIKE '%rune%'",
+    "          SELECT ABILITY_NAME(46340), ABILITY_DURATION(46340)",
     "          SELECT line_name, COUNT(*) FROM skills GROUP BY line_name ORDER BY 2 DESC",
     "          SELECT s.name, b.num_required, b.description FROM sets s JOIN set_bonuses b ON b.set_id = s.id WHERE s.name LIKE 'mother%'",
 }
@@ -2379,11 +2361,7 @@ function SQL.ExecuteStatement(stmt, opts)
             for _, sv in ipairs(E.GetSavedVariables()) do tables = tables + #sv.tables end
             return messageResult({ format("Found %d saved variable(s) from other add-ons and made %d table(s). See SELECT * FROM sv_tables", n, tables) })
         end
-        local def = E.GetTable(name)
-        if not def or not def.scan then fail("SCAN works on: abilities, items, savedvariables") end
-        E.ResetScan(def)
-        local count = E.EnsureScanned(def)
-        return messageResult({ format("%s: indexed %d ids", name, count) })
+        fail("SCAN works on: savedvariables. (The abilities and items id scans were removed: too heavy for consoles. Use ABILITY_NAME(id), ITEM_NAME(id) or the skills table.)")
     elseif k == "help" then
         return messageResult(HELP)
     elseif k == "insert" then

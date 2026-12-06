@@ -4,7 +4,7 @@
 
 local FIL = FurysInventoryLedger
 
-local T = FIL.Theme   -- Fury Night colors and fonts (Theme.lua)
+local T = FIL.Theme   -- Fury Night colors and fonts (LibFury)
 
 local BASE_WIDTH = 920      -- the page in the smallest window (980 wide)
 local CONTENT_WIDTH = 920   -- 1.8.14: the page follows the window; set each time it is drawn
@@ -43,6 +43,7 @@ end
 
 -- Gold amount with the game's own coin icon.
 local function Gold(n)
+    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.8.20: Stealth mode (LibFury)
     return ZO_Currency_FormatKeyboard(CURT_MONEY, n or 0, ZO_CURRENCY_FORMAT_AMOUNT_ICON)
 end
 
@@ -508,6 +509,7 @@ local function Draw()
     end
     local itemsText, itemsDelta = vsYesterday(r.qty, "items")
     local goldText,  goldDelta  = vsYesterday(r.gold, nil, r.goldName)
+    if LibFury:HidesGold() then goldText, goldDelta = "", nil end   -- 1.8.20: Stealth mode
     local valueText, valueDelta = vsYesterday(r.value, "value")
     Tile(1, Num(r.qty),    "Items",           itemsText, itemsDelta)
     Tile(2, Num(r.unique), "Different items", "")
@@ -565,14 +567,18 @@ local function Draw()
         local amount = isGold and T.GOLD or T.TEXT
         local changeY = dY and (c.total - dY)
         local changeW = dW and (c.total - dW)
+        -- 1.8.21: in Stealth mode the whole gold row reads ••• (characters, bank, total, both changes)
+        local secret = isGold and LibFury:HidesGold()
+        local mask = LibFury.MASK_TEXT
+        if secret then changeY, changeW = nil, nil end
         curRows[#curRows + 1] = {
             cells = {
                 c.name,
-                c.chars > 0 and Num(c.chars) or "",
-                (c.bank + c.account) > 0 and Num(c.bank + c.account) or "",
+                secret and mask or (c.chars > 0 and Num(c.chars) or ""),
+                secret and mask or ((c.bank + c.account) > 0 and Num(c.bank + c.account) or ""),
                 isGold and Gold(c.total) or Num(c.total),
-                changeY and Signed(changeY) or "",
-                changeW and Signed(changeW) or "",
+                secret and mask or (changeY and Signed(changeY) or ""),
+                secret and mask or (changeW and Signed(changeW) or ""),
             },
             colors = { [2] = amount, [3] = amount, [4] = amount, [5] = ChangeColor(changeY), [6] = ChangeColor(changeW) },
         }
@@ -821,3 +827,9 @@ end
 function FIL.SummaryToCopy()
     FIL.OpenWindow()
 end
+
+-- 1.8.20: Stealth mode turned on or off (LibFury): the open summary and list are drawn again.
+T.OnStealth(function()
+    if SCENE_MANAGER:IsShowing(FIL.SUMMARY_SCENE) then FIL.RefreshSummary() end
+    if not FurysInventoryLedgerWindow:IsHidden() then FIL.OpenWindow() end
+end)

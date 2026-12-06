@@ -201,13 +201,7 @@ function Shared.LongTime(seconds)
 end
 
 function Shared.AccentColor()
-    local sv = ME.savedVariables
-    if sv.settingsHighlight == "Custom" and type(sv.settingsHighlightColor) == "table" then
-        local c = sv.settingsHighlightColor
-        return c.r or 1, c.g or 1, c.b or 1
-    end
-    local c = GetAllianceColor(GetUnitAlliance("player"))
-    return c.r, c.g, c.b
+    return ME:AccentRGB()
 end
 
 local function RefreshPanelPages()
@@ -297,7 +291,7 @@ function AR:SettingOptions()
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
-                    tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                    tooltip    = AllinOne:MoveTip(),
                     disabled   = IsOff,
                     func       = function() AR:StartMove() end,
                 },
@@ -334,8 +328,9 @@ function AR:SettingOptions()
                     name    = "Days",
                     min     = 0, max = 30, step = 1,
                     default = defaults.antiquityDays,
-                    tooltip = "Leads with less time left than your Days and Hours show up in Expiring Leads and in the pop-up.\n\n"
-                           .. "Default is " .. defaults.antiquityDays .. ".",
+                    tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up in:\n"
+                           .. ME:Bullets({ "Expiring Leads", "The pop-up" }) .. "\n\n"
+                           .. AllinOne:DefaultTip(defaults.antiquityDays),
                     getFunc = function() return Shared.SV().antiquityDays end,
                     setFunc = function(val)
                         Shared.SV().antiquityDays = val
@@ -348,8 +343,9 @@ function AR:SettingOptions()
                     name    = "Hours",
                     min     = 0, max = 23, step = 1,
                     default = defaults.antiquityHours,
-                    tooltip = "Leads with less time left than your Days and Hours show up in Expiring Leads and in the pop-up.\n\n"
-                           .. "Default is " .. defaults.antiquityHours .. ".",
+                    tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up in:\n"
+                           .. ME:Bullets({ "Expiring Leads", "The pop-up" }) .. "\n\n"
+                           .. AllinOne:DefaultTip(defaults.antiquityHours),
                     getFunc = function() return Shared.SV().antiquityHours end,
                     setFunc = function(val)
                         Shared.SV().antiquityHours = val
@@ -363,7 +359,7 @@ function AR:SettingOptions()
                     min      = 5, max = 120, step = 5,
                     default  = defaults.antiquityTimerMinutes,
                     tooltip  = "How often it checks while you play, in minutes.\n\n"
-                            .. "Default is " .. defaults.antiquityTimerMinutes .. ".",
+                            .. AllinOne:DefaultTip(defaults.antiquityTimerMinutes),
                     disabled = function() return IsOff() or not Shared.SV().antiquityCheckTimer end,
                     getFunc  = function() return Shared.SV().antiquityTimerMinutes end,
                     setFunc  = function(val)
@@ -377,7 +373,7 @@ function AR:SettingOptions()
                     min      = 10, max = 30, step = 1,
                     default  = defaults.antiquityPopupSeconds,
                     tooltip  = "How long the pop-up stays on screen, in seconds.\n\n"
-                            .. "Default is " .. defaults.antiquityPopupSeconds .. ".",
+                            .. AllinOne:DefaultTip(defaults.antiquityPopupSeconds),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().antiquityPopupSeconds end,
                     setFunc  = function(val)
@@ -406,8 +402,10 @@ function AR:SettingOptions()
                     name    = "Auto Use",
                     preset  = "YES_NO",
                     default = defaults.antiquityAutoEye,
-                    tooltip = "Uses your Antiquarian's Eye for you when you're tracking a lead, "
-                           .. "and hides the game's prompt to use it.",
+                    tooltip = "When you're tracking a lead:\n" .. ME:Bullets({
+                               "Uses your Antiquarian's Eye for you",
+                               "Hides the game's prompt to use it",
+                           }),
                     sampleIcon = function()
                         local icon = GetCollectibleIcon(Shared.EyeId())
                         if type(icon) == "string" and icon ~= "" then return icon, 96 end

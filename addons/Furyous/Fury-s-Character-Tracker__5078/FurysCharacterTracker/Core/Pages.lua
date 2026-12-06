@@ -76,7 +76,7 @@ function Pages.Start()
         end
         sections[#sections + 1] = section
     end
-    -- 1.5.7: the other Fury addons, the same lines as in every Fury addon (UI/Theme.lua). In game only.
+    -- 1.5.7: the other Fury addons, the same lines as in every Fury addon (LibFury). In game only.
     if CT.live then
         local more = { title = "6. " .. CT.Theme.MORE_TITLE, lines = {} }
         for _, entry in ipairs(CT.Theme.More()) do
@@ -255,7 +255,7 @@ function Pages.Brag()
     local count = (n < onAccount) and string.format("%d of %d characters read%s", n, onAccount, CT.live and " (/fct unread)" or "")
                                   or U.Count(n, "character")
     return {
-        title = CT.view and CT.view.account or "",
+        title = CT.view and CT.Theme.Account(CT.view.account) or "",
         subtitle = string.format("%s  ·  %d of %d classes  ·  %s", count, #s.classOrder, CLASS_COUNT, CT.view and CT.view.world or ""),
         tiles = tiles, classes = classes, classCount = CLASS_COUNT,
         coverageTitle = everything and "Every class. Every role." or "Classes & roles",

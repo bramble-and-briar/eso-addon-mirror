@@ -14,7 +14,7 @@ end
 
 function U.Print(fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
-    GT.Theme.Chat(text)   -- 1.31.3: the shared chat line (UI/Theme.lua)
+    GT.Theme.Chat(text)   -- 1.31.3: the shared chat line (LibFury)
 end
 
 -- inbox (1.34.37, optional): { tab =, level = } also leaves the line in Fury's Command Center's
@@ -81,6 +81,7 @@ function U.FormatDate(timestamp)
 end
 
 function U.FormatGold(amount)
+    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.78: Stealth mode (LibFury)
     return ZO_CommaDelimitNumber(amount or 0) .. "g"
 end
 

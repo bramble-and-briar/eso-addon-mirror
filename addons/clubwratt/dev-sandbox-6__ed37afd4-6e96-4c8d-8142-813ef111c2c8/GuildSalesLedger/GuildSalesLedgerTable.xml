@@ -1,0 +1,131 @@
+<GuiXml>
+    <Controls>
+        <!-- The wide table (GuildSalesLedgerTableActions.lua): the game's own sortable list, the one its
+             add-on browser and guild trader results are, across quadrants 1 to 3, the item's tooltip in
+             the fourth. A row is an icon, a name and eight figures; which figures, how wide and under
+             what header is the view's (TableUtils.VIEW), set from Lua. The widths here are placeholders.
+             Row offsets: 10 to the icon, 40 of icon, 14 between columns (the stock header padding). -->
+        <Control name="GuildSalesLedger_TableRow" inherits="ZO_GamepadInteractiveSortFilterListRow" virtual="true">
+            <Dimensions y="52"/>
+            <Controls>
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="40" y="40"/>
+                    <Anchor point="LEFT" offsetX="10"/>
+                </Texture>
+                <Label name="$(parent)Name" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27">
+                    <Dimensions x="380"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C1" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C2" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C1" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C3" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C2" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C4" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C3" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C5" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C4" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C6" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C5" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C7" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C6" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)C8" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C7" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="GuildSalesLedger_TableTopLevel" inherits="ZO_AnchoredToQuadrant_1_2_3_Background ZO_GamepadInteractiveSortFilterListControl" hidden="true">
+            <Controls>
+                <Control name="$(parent)Container" override="true">
+                    <Controls>
+                        <Control name="$(parent)Headers" override="true">
+                            <Dimensions y="56"/>
+                            <Controls>
+                                <Control name="$(parent)Name" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="380" y="56"/>
+                                    <Anchor point="TOPLEFT" offsetX="64"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "Item", "name", TEXT_ALIGN_LEFT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C1" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c1", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C2" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C1" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c2", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C3" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C2" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c3", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C4" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C3" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c4", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C5" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C4" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c5", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C6" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C5" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c6", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C7" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C6" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c7", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C8" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C7" relativePoint="TOPRIGHT" offsetX="14"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c8", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

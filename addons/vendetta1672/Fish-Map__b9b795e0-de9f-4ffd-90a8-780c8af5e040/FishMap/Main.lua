@@ -15,6 +15,8 @@ local function EnsureDefaults(sv)
 end
 
 local function Slash(arg)
+	local sub, rest = string.match(arg or "", "^(%S*)%s*(.*)$")
+	if sub == "bt" then FMAP.BT.Slash(rest) return end
 	local cmd, val = string.match(arg or "", "^(%S*)%s*(%S*)$")
 	local sv = FMAP.sv
 	local num = tonumber(val)
@@ -39,13 +41,14 @@ local function Slash(arg)
 		end
 		FMAP.ApplyLayout(); FMAP.ApplyBuffLayout()
 	else
-		d("[FMAP] /fishmap test | bufftest | text N | scale N | x N | y N | reset | debug")
+		d("[FMAP] /fishmap test | bufftest | bt ... | text N | scale N | x N | y N | reset | debug")
 	end
 end
 
 local function OnPlayerActivated()
 	FMAP.Reset()
 	FMAP.BuffReset()
+	FMAP.BT.OnActivated()
 	FMAP.RegisterSettings()
 end
 
@@ -58,6 +61,8 @@ local function OnAddOnLoaded(_, name)
 	FMAP.BuildUI()
 	FMAP.InitBuffs()
 	FMAP.BuildBuffUI()
+	FMAP.BT.Init()
+	FMAP.Compass.Init()
 
 	for id in pairs(FMAP.EFFECTS) do
 		local evName = ADDON .. "Eff" .. id

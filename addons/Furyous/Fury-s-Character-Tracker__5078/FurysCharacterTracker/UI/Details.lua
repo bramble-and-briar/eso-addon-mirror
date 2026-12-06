@@ -5,7 +5,7 @@ local Pages = CT.Pages
 local Details = {}
 CT.Details = Details
 
-local T = CT.Theme                    -- Fury Night colors and fonts (UI/Theme.lua)
+local T = CT.Theme                    -- Fury Night colors and fonts (LibFury)
 local VIOLET = T.RGB.VIOLET           -- done / maxed
 local TEXT = T.RGB.TEXT
 local MUTED = T.RGB.SUB

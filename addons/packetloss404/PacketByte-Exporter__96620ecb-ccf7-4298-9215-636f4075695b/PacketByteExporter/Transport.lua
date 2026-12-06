@@ -136,7 +136,8 @@ function Transport.Capture(profile)
         return nil
     end
     if profile ~= "quick" and profile ~= "build" and profile ~= "all"
-        and profile ~= "skills" and profile ~= "crafting" and profile ~= "quests" then
+        and profile ~= "skills" and profile ~= "crafting" and profile ~= "quests"
+        and profile ~= "armory" and profile ~= "inventory" and profile ~= "refuge" then
         profile = "build"
     end
     local ok, stages = pcall(PBE.Collectors.GetStages, profile)

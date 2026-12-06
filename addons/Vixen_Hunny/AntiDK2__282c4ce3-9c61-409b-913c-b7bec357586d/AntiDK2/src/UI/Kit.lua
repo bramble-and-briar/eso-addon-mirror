@@ -235,7 +235,7 @@ Step = function()
         if f then
             local t = zo_clamp((now - f.start) / f.dur, 0, 1)
             local e = 1 - (1 - t) * (1 - t)            -- ease-out quad
-            f.ctrl:SetAlpha(f.from + (f.to - f.from) * e)
+            if not pcall(f.ctrl.SetAlpha, f.ctrl, f.from + (f.to - f.from) * e) then t = 1 end
             if t >= 1 then
                 fades[k] = nil
                 if f.onDone then nD = nD + 1; finished[nD] = f.onDone end
@@ -245,11 +245,20 @@ Step = function()
     for i = 1, nT do
         local k = tickerKeys[i]; tickerKeys[i] = nil
         local fn = tickers[k]
-        if fn and fn(now) == false and tickers[k] == fn then tickers[k] = nil end
+        if fn then
+            local ok, res = pcall(fn, now)
+            if not ok then
+                tickers[k] = nil
+                ADK.Error("Animation " .. tostring(k), res)
+            elseif res == false and tickers[k] == fn then
+                tickers[k] = nil
+            end
+        end
     end
     for i = 1, nD do
         local fn = finished[i]; finished[i] = nil
-        fn()
+        local ok, err = pcall(fn)
+        if not ok then ADK.Error("Animation", err) end
     end
     if next(fades) == nil and next(tickers) == nil then
         running = false

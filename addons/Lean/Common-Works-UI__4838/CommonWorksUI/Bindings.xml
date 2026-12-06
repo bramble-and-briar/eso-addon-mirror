@@ -4,6 +4,9 @@
             <Action name="CW_TOGGLE">
                 <Down>CommonWorksUI.TogglePanel()</Down>
             </Action>
+            <Action name="CW_DEATH_RECAP">
+                <Down>CommonWorksUI.ToggleDeathRecap()</Down>
+            </Action>
             <!-- Hold to open; release to select a build. -->
             <Action name="CW_LT_WHEEL">
                 <Down>CommonWorksUI.LarvalTearWheelDown()</Down>

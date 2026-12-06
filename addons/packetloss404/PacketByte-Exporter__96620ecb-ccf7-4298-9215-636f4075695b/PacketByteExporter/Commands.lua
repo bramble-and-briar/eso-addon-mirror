@@ -10,6 +10,9 @@ local function Help()
     PBE.Print("/pbe skills - purchased skills, passives, morphs, and scribing")
     PBE.Print("/pbe crafting - complete current trait-research status")
     PBE.Print("/pbe quests - current quest journal")
+    PBE.Print("/pbe armory - saved Armory build slots")
+    PBE.Print("/pbe inventory - backpack and bank items; may take several approvals")
+    PBE.Print("/pbe refuge - Get Away from It All achievement criteria (English UI)")
     PBE.Print("/pbe capture | build - full build, points, crafting, quests")
     PBE.Print("/pbe all - add backpack, unlocked collectibles, all achievements")
     PBE.Print("/pbe endpoint IP - set your receiver (example: /pbe endpoint 192.168.1.25)")
@@ -48,7 +51,8 @@ local function HandleCommand(text)
     command = (command or ""):lower()
     if command == "quick" then
         PBE.Transport.Capture("quick")
-    elseif command == "skills" or command == "crafting" or command == "quests" then
+    elseif command == "skills" or command == "crafting" or command == "quests"
+        or command == "armory" or command == "inventory" or command == "refuge" then
         PBE.Transport.Capture(command)
     elseif command == "capture" or command == "build" then
         PBE.Transport.Capture("build")

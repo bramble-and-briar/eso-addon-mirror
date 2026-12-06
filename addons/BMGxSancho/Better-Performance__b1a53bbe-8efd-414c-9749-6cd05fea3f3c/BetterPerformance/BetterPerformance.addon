@@ -1,7 +1,7 @@
 ## Title: Better Performance
 ## Description: Performance monitoring and opt-in cooperative optimization
-## Version: 0.0.07
-## AddOnVersion: 7
+## Version: 0.0.08
+## AddOnVersion: 8
 ## APIVersion: 101051
 ## SavedVariables: BetterPerformanceSV
 ## OptionalDependsOn: LibHarvensAddonSettings

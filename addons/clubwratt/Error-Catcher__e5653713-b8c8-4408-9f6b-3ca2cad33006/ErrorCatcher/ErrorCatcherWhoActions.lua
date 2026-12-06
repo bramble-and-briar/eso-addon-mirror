@@ -588,7 +588,7 @@ function WhoActions.OnWarning(used)
     local cpu = readCpu and readCpu() or 0
     cpu = type(cpu) == "number" and cpu or 0
     local skipped = ""
-    if sv.collect ~= false and who.collects < MAX_COLLECTS then
+    if ErrorCatcher.intrusive and sv.collect ~= false and who.collects < MAX_COLLECTS then
         if cpu >= WARN_SKIP_CPU_MS then
             skipped = string.format("; no collection, with %d ms of add-on time in the frame", cpu)
         else
@@ -615,6 +615,9 @@ function WhoActions.Begin()
     readPool = GameUtils.Global("GetTotalUserAddOnMemoryPoolUsageMB")
     readCpu = GameUtils.Global("GetTotalUserAddOnCPUTimeUsedNowMS")
     if not readPool then
+        return
+    end
+    if not ErrorCatcher.intrusive then
         return
     end
     -- Each in a pcall of its own: one the game refuses leaves the other.
@@ -647,7 +650,7 @@ function WhoActions.Start()
                 WhoUtils.Signed(files.total or 0))
         end
     end
-    who.easeFloor = readPool and readPool() or nil
+    who.easeFloor = ErrorCatcher.intrusive and readPool and readPool() or nil
     -- "/ec who off": the callbacks are left alone from here; the saved variables that say so come only now.
     if ErrorCatcher.state.savedVars.who == false then
         Uninstall()

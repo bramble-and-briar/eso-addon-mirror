@@ -46,8 +46,8 @@ function CT.WalletSummary(data)
     local a = data.account or {}
     if not a.bankGold then return "Bank: not read yet. Log in on any character of this account.", nil end
     local short = string.format("Bank: %s gold  ·  %s Tel Var  ·  %s AP  ·  %s vouchers  ·  space %d/%d",
-        U.Comma(a.bankGold), U.Comma(a.bankTelvar), U.Comma(a.bankAP), U.Comma(a.bankVouchers), a.bankUsed or 0, a.bankSize or 0)
-    local long = { "In the bank", "  Gold  " .. U.Comma(a.bankGold), "  Tel Var  " .. U.Comma(a.bankTelvar), "  Alliance Points  " .. U.Comma(a.bankAP),
+        CT.Theme.Secret(U.Comma(a.bankGold)), U.Comma(a.bankTelvar), U.Comma(a.bankAP), U.Comma(a.bankVouchers), a.bankUsed or 0, a.bankSize or 0)
+    local long = { "In the bank", "  Gold  " .. CT.Theme.Secret(U.Comma(a.bankGold)), "  Tel Var  " .. U.Comma(a.bankTelvar), "  Alliance Points  " .. U.Comma(a.bankAP),
                    "  Writ vouchers  " .. U.Comma(a.bankVouchers), string.format("  Bank space  %d / %d", a.bankUsed or 0, a.bankSize or 0) }
     local shared = {}
     for _, text in ipairs(a.wallet or {}) do
@@ -70,7 +70,17 @@ end
 local function Money(key, title, width, field, what)
     return { key = key, title = title, width = width, sum = true, head = what .. " by this character. The bottom row is the total.",
              value = function(e) return e.c[field] or 0 end,
-             display = function(v) return U.Comma(v) end, dim = function(v) return v == 0 end, tip = what }
+             -- 1.9.24: gold reads ••• in Stealth mode (LibFury)
+             display = function(v)
+                 if field == "gold" then return CT.Theme.Secret(U.Comma(v)) end
+                 return U.Comma(v)
+             end,
+             -- 1.9.25: the bottom Total row hides gold the same way
+             total = function(sum)
+                 if field == "gold" then return CT.Theme.Secret(U.Comma(sum)) end
+                 return U.Comma(sum)
+             end,
+             dim = function(v) return v == 0 end, tip = what }
 end
 
 local function Tree(e, index) return (e.c.cp or {})[index] end
@@ -122,7 +132,7 @@ CT.Track({
     sections = function(e)
         local c = e.c
         local section = { title = "Wallet & CP", items = {
-            { "Gold", U.Comma(c.gold) }, { "Tel Var", U.Comma(c.telvar) }, { "Alliance Points", U.Comma(c.ap) }, { "Writ vouchers", U.Comma(c.vouchers) },
+            { "Gold", CT.Theme.Secret(U.Comma(c.gold)) }, { "Tel Var", U.Comma(c.telvar) }, { "Alliance Points", U.Comma(c.ap) }, { "Writ vouchers", U.Comma(c.vouchers) },
             { "Bag", c.bagSize and (U.Whole(c.bagUsed) .. " / " .. U.Whole(c.bagSize)) or "-" } } }
         for _, t in ipairs(c.cp or {}) do
             section.items[#section.items + 1] = { t.name, U.Whole(t.spent) .. " / " .. U.Whole(t.spent + t.unspent), done = t.unspent == 0 and t.spent > 0 }
@@ -130,7 +140,7 @@ CT.Track({
         return { section }
     end,
     export = {
-        { "Gold", function(e) return e.c.gold end }, { "Tel Var", function(e) return e.c.telvar end },
+        { "Gold", function(e) if LibFury:HidesGold() then return LibFury.MASK end return e.c.gold end }, { "Tel Var", function(e) return e.c.telvar end },
         { "Alliance Points", function(e) return e.c.ap end }, { "Writ vouchers", function(e) return e.c.vouchers end },
         { "Bag used", function(e) return e.c.bagUsed end }, { "Bag size", function(e) return e.c.bagSize end },
     },

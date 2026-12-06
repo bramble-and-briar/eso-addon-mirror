@@ -264,10 +264,10 @@ local function onMenuClosed()
 	if hasCrystalStacks and isInCombat then
 		wardTrackAddonTextCrystal:SetHidden(false)
 	end
-	if not ward1 and isInCombat then
+	if ward1 and isInCombat then
 		wardTrackShieldTextHardened:SetHidden(false)
 	end
-	if not ward2 and isInCombat then
+	if ward2 and isInCombat then
 		wardTrackShieldTextWarding:SetHidden(false)
 	end
 end

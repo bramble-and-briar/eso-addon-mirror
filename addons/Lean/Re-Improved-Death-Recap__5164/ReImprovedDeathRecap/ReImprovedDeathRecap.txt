@@ -1,0 +1,19 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc.
+
+## Title: |cEBE4B8Re-Improved Death Recap|r
+## Author: Common Works
+## Version: 1.1
+## APIVersion: 101050
+## SavedVariables: ReImprovedDeathRecap_SV
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: CommonWorksUI
+## Description: The hits and heals before each death, with your health after each, attackers by @name and their share of the damage. The death recap from Common Works, on its own.
+
+; Built after Solinur's Improved Death Recap.
+
+Generated.lua
+Bindings.xml
+Shim.lua
+DeathRecap.lua

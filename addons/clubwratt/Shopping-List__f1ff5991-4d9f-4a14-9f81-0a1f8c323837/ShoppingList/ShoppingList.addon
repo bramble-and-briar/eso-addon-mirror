@@ -1,0 +1,22 @@
+## Title: Shopping List
+## Author: clubwratt
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## Description: Lists of items to buy, one of them active. At a guild trader, Search List looks up every item on the active list in turn, through the game's own search, and ends with a summary: which items this trader has, the cheapest of each, and which are at or under your highest price. On a trader's search results, a button puts the listing under the cursor on the active list. /shoplist opens the lists. Other add-ons can add to the lists and hear of every search (see the README). Never buys anything. Gamepad UI.
+## SavedVariables: ShoppingListSavedVars
+## DevId: f1ff5991-4d9f-4a14-9f81-0a1f8c323837
+## OptionalDependsOn: LibHarvensAddonSettings LibConsoleLogger
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+ShoppingList.xml
+ShoppingList.lua
+ShoppingListStoreUtils.lua
+ShoppingListStore.lua
+ShoppingListSearchUtils.lua
+ShoppingListSearchActions.lua
+ShoppingListTraderActions.lua
+ShoppingListScreen.lua
+ShoppingListSettings.lua
+ShoppingListMain.lua

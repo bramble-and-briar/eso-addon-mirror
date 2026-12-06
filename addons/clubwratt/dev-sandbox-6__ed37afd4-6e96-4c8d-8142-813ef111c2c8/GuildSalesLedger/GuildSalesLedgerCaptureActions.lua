@@ -25,7 +25,10 @@ local SLICE_BUDGET_MS = 3
 local SLICE_MAX_EVENTS = 100
 local SETTLE_MS = 20000
 local POOL_WAIT_MB = 80       -- add-on memory, all add-ons together, from which reading waits: the game switches them off at 90
-local FETCH_EVERY_S = 900     -- a zone change starts a fetch only this long after the last one
+-- Entering the world starts a fetch only this long after the last one, UI loads and runs of the
+-- game between included (the time is kept with the ledger): the game holds 30 days of a guild's
+-- history, so nothing is lost by asking seldom, and what it holds already is read at every arrival.
+local FETCH_EVERY_S = 3 * 3600
 local FETCH_WAIT_MS = 90000   -- a request without an answer for this long is given up
 local FETCH_MAX_ASKS = 400    -- requests per guild per fetch
 local FETCH_MAX_IDLE = 5      -- "nothing to wait for" answers in a row before a guild is left
@@ -106,7 +109,7 @@ local function ReadSlice(guildId)
             wholeStretch = true
             break
         end
-        local eventId, time, _redacted, _eventType, seller, _buyer, link, quantity, price = GetGuildHistoryTraderEventInfo(guildId, position)
+        local eventId, time, _redacted, _eventType, seller, buyer, link, quantity, price = GetGuildHistoryTraderEventInfo(guildId, position)
         if not eventId or eventId <= 0 then
             GSL.Count("unreadableEvents")
             break
@@ -116,6 +119,15 @@ local function ReadSlice(guildId)
             break
         end
         local key, itemId = StoreUtils.KeyOfLink(link)
+        -- What the player bought himself in a guild of his is no sale to price by: he buys what
+        -- is under the price, so it would pull every average down (three sold at 100,000 and one
+        -- bought at 40,000 read as 85,000) and count toward how fast the item sells. Left out
+        -- since 0.20.1 (the user, 2026-12-05: "I don't know if the price should be considered as
+        -- a legitimate sale. Probably not"); the ones kept before that age out with Keep.
+        if key and me ~= "" and buyer ~= nil and CaptureUtils.Account(buyer) == me then
+            GSL.Count("ownPurchasesLeftOut")
+            key = nil
+        end
         if key and (quantity or 0) > 0 and (price or 0) > 0 and (time or 0) >= cutoff then
             -- An item the ledger holds under the link's own key is that item, and the game is not
             -- asked. Any other is new or a set piece in one of its traits: the game says which.
@@ -356,6 +368,7 @@ function Capture.StartFetch(reason)
         return false
     end
     fetch.lastStartedS = GetTimeStamp()
+    Store.SetFetchedAt(fetch.lastStartedS)
     fetch.queue = CurrentGuilds()
     GSL.Log("fetch started (%s): %d guild(s), %d day(s) back at most", reason, #fetch.queue, tonumber(GSL.state.savedVars.fetchDays) or 7)
     FetchNext()
@@ -410,13 +423,17 @@ local function OnSettled()
     if not settledOnce then
         settledOnce = true
         Query.Upkeep()
-        Query.RebuildStats("UI load")
+        -- Not where they were read already this UI load (the Market, opened at once, reads them first).
+        Query.RefreshStatsIfOld("UI load")
     end
     for _, guildId in ipairs(guildIds) do
         Capture.MarkDirty(guildId)
     end
-    if GSL.state.savedVars.autoFetch and GetTimeStamp() - fetch.lastStartedS >= FETCH_EVERY_S then
+    local sinceS = GetTimeStamp() - math.max(fetch.lastStartedS, Store.FetchedAt())
+    if GSL.state.savedVars.autoFetch and sinceS >= FETCH_EVERY_S then
         Capture.StartFetch("entered the world")
+    elseif GSL.state.savedVars.autoFetch then
+        GSL.Log("no fetch on entering the world: the last one was %d min ago, the next is due %d h after it", math.floor(sinceS / 60), FETCH_EVERY_S / 3600)
     end
 end
 

@@ -2,14 +2,8 @@
 LoreLibrary.LOREBOOK = 1
 LoreLibrary.EIDETICBOOK = 2
 
--- temporary marker pin for the book selected via "Show On Map" (see
--- Pins/MarkerPin.lua). Listed last: unlike LOREBOOK/EIDETICBOOK, no book is
--- ever inserted into a ZoneCache under this pin type (GetPinTypeForBookId
--- below never returns it), so its block in every ZoneCache stays permanently
--- empty - keeping it last means it never has to participate in the
--- cascading-insert shuffle ZoneCache:AddBook does for the two real pin
--- types. Still listed in PINTYPES (unlike a purely private id) so it gets a
--- FilterMenu checkbox like any other pin type.
+-- Marker for the book tracked via "Show On Map" (see Pins/MarkerPin.lua).
+-- No book is added to a ZoneCache with this type, so it is listed last and its block stays empty.
 LoreLibrary.MARKER = 3
 
 LoreLibrary.PINTYPES = {
@@ -18,9 +12,7 @@ LoreLibrary.PINTYPES = {
 	LoreLibrary.MARKER,
 }
 
--- GetLoreBookIndicesFromBookId returns the lore category a book belongs to.
--- category 1 is "Shalidor's Library" (regular lore books), category 3 is "Eidetic Memory".
--- see HarvestMap's Main/Interaction.lua for reference.
+-- Lore categories. 1 is Shalidor's Library, 3 is Eidetic Memory.
 local SHALIDOR_CATEGORY = 1
 local EIDETIC_CATEGORY = 3
 local LoreCategoryIndexToPinTypeId = {
@@ -28,8 +20,7 @@ local LoreCategoryIndexToPinTypeId = {
 	[EIDETIC_CATEGORY] = LoreLibrary.EIDETICBOOK,
 }
 
--- returns nil if the bookId does not belong to a lore category we display pins for,
--- or if the book has already been discovered
+-- returns nil for other categories and for discovered books
 function LoreLibrary.GetPinTypeForBookId(bookId)
 	local categoryIndex, collectionIndex, bookIndex = GetLoreBookIndicesFromBookId(bookId)
 	if not categoryIndex then

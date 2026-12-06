@@ -657,6 +657,17 @@ RenderTabContent = function(tabId)
             currentY
         )
 
+        currentY = CreateCheckbox(scrollChild, "Кнопка телепорта в Хранилище Ненайти",
+            function() return NC.savedVars and (NC.savedVars.showVaultIcon ~= false) end,
+            function(v) 
+                if NC.savedVars then 
+                    NC.savedVars.showVaultIcon = v 
+                    if NC.VaultIcon then NC.VaultIcon:SetHidden(not v) end
+                end
+            end,
+            currentY
+        )
+
         currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_VIVEC_X), 0, 800, 1,
             function() return (NC.savedVars and NC.savedVars.vivecXCoord) or 204 end,
             function(v) 
@@ -665,6 +676,19 @@ RenderTabContent = function(tabId)
                     if NC.VivecIcon and ZO_ChatWindow then 
                         NC.VivecIcon:ClearAnchors()
                         NC.VivecIcon:SetAnchor(TOPRIGHT, ZO_ChatWindow, TOPRIGHT, -v, 10)
+                    end
+                end
+            end,
+            currentY
+        )
+        currentY = CreateSlider(scrollChild, "Позиция кнопки Хранилища (X)", 0, 800, 1,
+            function() return (NC.savedVars and NC.savedVars.vaultXCoord) or 60 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.vaultXCoord = v
+                    if NC.VaultIcon then
+                        NC.VaultIcon:ClearAnchors()
+                        NC.VaultIcon:SetAnchor(TOPRIGHT, ZO_ChatWindow, TOPRIGHT, -v, 10)
                     end
                 end
             end,
@@ -3671,6 +3695,20 @@ elseif tabId == 9 then
             function(r, g, b, a)
                 if NC.savedVars and NC.savedVars.group then
                     NC.savedVars.group.traumaColor = { r, g, b, a }
+                    if GF and GF.UpdateRoster then GF.UpdateRoster() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateColorpicker(scrollChild, "Цвет «Бледный Орден»",
+            function()
+                local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorNoHealing) or { 0.48, 0.08, 0.16, 1.0 }
+                return c[1], c[2], c[3], c[4] or 1.0
+            end,
+            function(r, g, b, a)
+                if NC.savedVars and NC.savedVars.group then
+                    NC.savedVars.group.colorNoHealing = { r, g, b, a }
                     if GF and GF.UpdateRoster then GF.UpdateRoster() end
                 end
             end,

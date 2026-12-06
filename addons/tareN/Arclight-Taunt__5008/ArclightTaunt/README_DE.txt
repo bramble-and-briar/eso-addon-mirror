@@ -1,4 +1,4 @@
-ARCLIGHT TAUNT 1.4.0
+ARCLIGHT TAUNT 1.5.0
 Modernes Multi-Target-Taunt-HUD für The Elder Scrolls Online
 Autor: tareN
 Kontakt im Spiel: @uhtareN (PC/EU)
@@ -52,12 +52,34 @@ EINSTELLUNGEN
 ESC > Einstellungen > Erweiterungen > Arclight Taunt
 - Bei der ersten Installation führt ein kurzer Chat-Hinweis zu diesem Menü. Die Listenvorschau lässt sich im Schnellzugriff starten.
 - Schnellzugriff: zwei kompakte Tastenreihen für Vorschau, Pause, Positionssperre, Balkenstil, Kontrast und Zielfokus.
+- Profile: eigene Einstellungen unter einem Namen speichern und wechseln.
 - Taunt-Liste: Sichtbarkeit, Priorität, Größe, Abstände, Spalten und Position.
 - Bosswarnungen: Warntest, Banner, Töne, Warnzeiten und Position.
 - Fadenkreuz: Anzeigeart, Vorschau, Ausrichthilfe, Größe und Position.
 - Design & Schrift: Balken, Zielhervorhebung, Animationen, Schriften und Farben.
 - Ziele & Markierungen: ESO-Zielmarkierungen, Spielerziele, Boss-Erkennung, Namen und Totenköpfe.
 - Countdown & Bereinigung: Sekundenanzeige, Warnschwellen und Entfernen von Einträgen.
+
+PROFILE
+Beim Update werden deine bisherigen Einstellungen zum Profil „Standard“.
+Mit „Erstellen“ speicherst du deine aktuellen Einstellungen unter einem neuen
+Namen und aktivierst das Profil. Änderungen gehören automatisch zum aktiven
+Profil. ESO schreibt sie wie gewohnt beim Neuladen der Benutzeroberfläche
+oder beim Ausloggen auf die Festplatte.
+Wähle ein Profil zum Laden, Duplizieren, Umbenennen oder Löschen. Eine Kopie
+bleibt inaktiv und hat eigene Einstellungen. Lade vor dem Löschen des
+aktiven Profils ein anderes.
+In der ESO-Steuerung unter „Arclight Taunt“ kannst du Tasten frei belegen.
+Damit wechselst du in Erstellungsreihenfolge, lädst ein Favoritenprofil oder
+kehrst zum zuletzt aktiven Profil zurück. Wähle den Favoriten unter „Profile“.
+Eine eigene Taste blendet die Taunt-Liste vorübergehend ein oder aus. Tracking,
+Bosswarnungen und Fadenkreuz bleiben entsprechend deinen Einstellungen aktiv.
+Beim Profilwechsel gilt wieder die gespeicherte Sichtbarkeit.
+„Profilwechsel anzeigen“ gilt für alle Profile. „Standardwerte“ setzt nur
+das aktive Profil zurück.
+Beim Wechsel vom Teststand mit manuellem Speichern wird ein abweichender zuvor
+gespeicherter Stand als eigenes Profil erhalten. Die neuesten Einstellungen
+bleiben aktiv.
 
 Die Position ist standardmäßig gesperrt. Zum Ziehen einer sichtbaren Liste oder
 Fadenkreuzanzeige entsperren und danach wieder sperren. Außerhalb des Kampfes

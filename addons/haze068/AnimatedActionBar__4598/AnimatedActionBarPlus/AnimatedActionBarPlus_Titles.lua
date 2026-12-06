@@ -9,4 +9,5 @@ AnimatedActionBarPlus_Titles = {
 	["@abstand1312"]   = { rank = "special", title = "Otternase",                       icon = 2, iconAfter = 2, color = "", titleColor = "" },
 	["@neverkillmepleb"]    = { rank = "special", title = "Pleb", icon = 7, iconAfter = 7, color = "FFFFFF", titleColor = "A00000, 000000" },
 	["@keytextv"]    = { rank = "special", title = "whats uptimes?", icon = 3, iconAfter = 3, color = "FFFFFF", titleColor = "FF0030, FF0030" },
+	["@estarossaofhate"]    = { rank = "special", title = "Hatred", icon = 9, iconAfter = 9, color = "FFFFFF", titleColor = "A70909, AF2121" },
 }

@@ -152,11 +152,15 @@ stacks(38802,{38802}); stacks(100306,{46340,46348,46356}); stacks(100474,{28591,
 stacks(117625,{117624,123699,123704}); stacks(117638,{117637,123718,123719}) -- Venom / Ricochet Skull
 stacks(122658,{20805}); stacks(38747,{38745}) -- Molten Whip (Seething Fury) / Carve
 stacks(63430,{16536,63430}); stacks(63456,{40489,63456}); stacks(63473,{40493,63473})
--- Taunt immunity stacks are target-local and can come from other players.
+-- A confirmed cast of these skills spends their own stack buff at once
+-- (Molten Whip -> Seething Fury, verified live). Used only to end the stack
+-- loop on the cast instead of when the server's zero-stack update arrives.
+R.consumeStackOnCast={[20805]=122658}
 R.targetStacks={[31816]=134340}
-for _,id in ipairs({38989,20492,20496,28306,38256,38250,39475,42056,42060,183430,186531,183165,40336,222966,217180,219972,216674}) do
-    R.targetStacks[id]=52790
-    if id~=183430 and id~=222966 and id~=217180 and id~=219972 and id~=216674 then effect(id,38254) end
+-- Taunts keep their 38254 duration and recipient count only: the target's
+-- taunt-immunity counter (52790) is not ours and is never shown as a badge.
+for _,id in ipairs({38989,20492,20496,28306,38256,38250,39475,42056,42060,186531,183165,40336}) do
+    effect(id,38254)
 end
 stacks(184220,{183261,198282,186189,198288,186191,198292,183537,198309,186193,198330,186200,198537,
     183447,198563,186207,198564,186209,198567,183241,184362,185901,185823,238174,238249,238482,

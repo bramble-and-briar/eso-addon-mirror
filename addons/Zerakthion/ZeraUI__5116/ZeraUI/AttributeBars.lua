@@ -19,8 +19,11 @@ function ZeraUI.AttachAttributes(A,UI)
             if ZO_UnitVisualizer_ShrinkExpandModule and m.IsInstanceOf and m:IsInstanceOf(ZO_UnitVisualizer_ShrinkExpandModule) then return m end
         end
     end
+    -- SecurePostHook is a C function that only accepts a table (ESOUIDocumentation:
+    -- *table* targetTable). Native controls are userdata, so control methods are
+    -- never hooked here; their visibility is guarded with ZO_PostHookHandler.
     local function post(obj,name,fn)
-        if obj and type(obj[name])=="function" and type(SecurePostHook)=="function" then
+        if type(obj)=="table" and type(obj[name])=="function" and type(SecurePostHook)=="function" then
             SecurePostHook(obj,name,fn)
             return true
         end
@@ -106,8 +109,37 @@ function ZeraUI.AttachAttributes(A,UI)
         end
         return false
     end
+    local function releasePooledGlow(c,show)
+        -- Reset only controls previously modified by us. On pool release the
+        -- parent is nil and the engine intentionally leaves the object hidden.
+        local file=A.attrGlowTextures and A.attrGlowTextures[c]
+        if file then A.attrGlowTextures[c]=nil; c:SetTexture(file) end
+        local alpha=A.attrGlowAlpha and A.attrGlowAlpha[c]
+        if alpha~=nil then A.attrGlowAlpha[c]=nil; c:SetAlpha(alpha) end
+        local hidden=A.attrGlowHidden and A.attrGlowHidden[c]
+        if A.attrGlowHidden then A.attrGlowHidden[c]=nil end
+        if show and hidden and c.SetHidden then c:SetHidden(false) end
+        if c.GetNumChildren and c.GetChild then
+            for i=1,c:GetNumChildren() do local child=c:GetChild(i); if child then releasePooledGlow(child,show) end end
+        end
+    end
     local function visitPool(pool,fields,visit)
         if not pool or not pool.ActiveObjectIterator then return end
+        -- Shared visualizer pools (Lua tables) reuse overlays across player and target
+        -- bars; restore any control we modified when the pool resets it.
+        if A.attrGlowParentHooks and not A.attrGlowParentHooks[pool] then
+            A.attrGlowParentHooks[pool]=post(pool,"ResetObject",function(_,object)
+                if not object then return end
+                if type(object)=="table" then
+                    for _,field in ipairs(fields) do
+                        local control=object[field]
+                        if control then releasePooledGlow(control,false) end
+                    end
+                else
+                    releasePooledGlow(object,false)
+                end
+            end) or true
+        end
         for _,object in pool:ActiveObjectIterator() do
             if isOwnedResource(object) then visit(object)
             elseif type(object)=="table" then
@@ -144,12 +176,6 @@ function ZeraUI.AttachAttributes(A,UI)
             local file=c:GetTextureFileName()
             if type(file)=="string" and file~="" and file:lower()~=blankGlowPath:lower() then
                 A.attrGlowTextures[c]=file
-                if not A.attrGlowTextureHooks[c] then
-                    A.attrGlowTextureHooks[c]=true
-                    post(c,"SetTexture",function(_,texture)
-                        if texture~=blankGlowPath and A.attrGlowTextures[c] and glowEnabled() and belongsToResource(c) then blankGlowArtwork(c) end
-                    end)
-                end
                 c:SetTexture(blankGlowPath)
             end
         end
@@ -178,20 +204,6 @@ function ZeraUI.AttachAttributes(A,UI)
         -- callbacks. A transparent effect texture still cannot render glow.
         blankGlowArtwork(c)
     end
-    local function releasePooledGlow(c,show)
-        -- Reset only controls previously modified by us. On pool release the
-        -- parent is nil and the engine intentionally leaves the object hidden.
-        local file=A.attrGlowTextures[c]
-        if file then A.attrGlowTextures[c]=nil; c:SetTexture(file) end
-        local alpha=A.attrGlowAlpha[c]
-        if alpha~=nil then A.attrGlowAlpha[c]=nil; c:SetAlpha(alpha) end
-        local hidden=A.attrGlowHidden[c]
-        A.attrGlowHidden[c]=nil
-        if show and hidden and c.SetHidden then c:SetHidden(false) end
-        if c.GetNumChildren and c.GetChild then
-            for i=1,c:GetNumChildren() do local child=c:GetChild(i); if child then releasePooledGlow(child,show) end end
-        end
-    end
     local function silenceGlow(m,kind)
         if not glowEnabled() then return end
         visitGlow(m,kind,function(c)
@@ -200,13 +212,7 @@ function ZeraUI.AttachAttributes(A,UI)
                 -- Native timelines may reveal these exact visual controls
                 -- after the module callback (e.g. on skin or scene changes).
                 -- Never hook general attribute, target or shield controls.
-                post(c,"SetHidden",function(_,hidden) if not hidden then hideGlowControl(c) end end)
                 if c.GetHandler and c.SetHandler then ZO_PostHookHandler(c,"OnEffectivelyShown",function() hideGlowControl(c) end) end
-            end
-            if (kind=="armor" or kind=="possession") and not A.attrGlowParentHooks[c] then
-                A.attrGlowParentHooks[c]=post(c,"SetParent",function(_,parent)
-                    if not belongsToResource(c) then releasePooledGlow(c,parent~=nil) end
-                end)
             end
             hideGlowControl(c)
         end)
@@ -242,7 +248,7 @@ function ZeraUI.AttachAttributes(A,UI)
             A.attrResourceWarningControls[control]=true
             if not A.attrGlowControlHooks[control] then
                 A.attrGlowControlHooks[control]=true
-                post(control,"SetHidden",function(_,hidden) if not hidden then hideGlowControl(control) end end)
+                if control.GetHandler and control.SetHandler then ZO_PostHookHandler(control,"OnEffectivelyShown",function() hideGlowControl(control) end) end
             end
             hideGlowControl(control)
         end

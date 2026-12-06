@@ -25,7 +25,7 @@ local ListingUtils = GSL.ListingUtils
 local Listing = {}
 
 local ROW_TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"   -- the game's own rows (Listing Fee, Profit)
-local ROW_NAMES = { "each", "listed", "tsc", "guild" }
+local ROW_NAMES = { "mode", "each", "listed", "tsc", "guild" }
 local ROW_GAP = 25
 local TSC_SETTLE_MS = 1000    -- TSC sets its price 200 ms after a listing begins
 
@@ -50,6 +50,14 @@ local function SceneShowing()
     return scene ~= nil and scene:IsShowing()
 end
 
+---The listing starts from one of its two prices: `start`, `base` and `skipped` are that one's.
+---@param listing GuildSalesLedgerListing
+---@param mode "fair"|"quick"
+local function UseMode(listing, mode)
+    local of = listing[mode]
+    listing.mode, listing.start, listing.base, listing.skipped = mode, of.start, of.base, of.skipped
+end
+
 ---What is being listed, its averages and the price it starts at.
 ---@param screen table the game's Create Listing screen, after SetupListing
 ---@return GuildSalesLedgerListing|nil
@@ -67,12 +75,18 @@ local function Describe(screen)
     local tsc = GSL.Tooltip.TscPrice(link)
     local guild, guildSales = Query.GuildAverage(link)
     local percent = math.max(0, math.min(ListingUtils.MAX_PERCENT, tonumber(S().listPercent) or 3))
-    -- What is for sale now counts before what sold: the cheapest listing seen that is a price to beat,
-    -- else the lower of the two averages (MarketUtils).
+    -- Two start prices, and the player's pick of them (MarketUtils): the Fair Price, under what
+    -- the item goes for, and the Quick Sell, under the cheapest listing out there.
     local useListings = S().listListed == true
     local market = useListings and GSL.Market.For(link) or nil
-    local average, base = GSL.MarketUtils.StartBase(market and market.prices, tsc, guild, guildSales, useListings)
-    return {
+    local all = useListings and GSL.Market.Everywhere(link) or nil
+    local fairBase, fairFrom, fairSkipped = GSL.MarketUtils.FairBase(all, tsc, guild, guildSales)
+    local quickBase, quickFrom, quickSkipped, beat = GSL.MarketUtils.QuickBase(all, tsc, guild, guildSales, GetTimeStamp())
+    local spread = market and #market.prices >= market.listings and GSL.MarketUtils.Spread(market.prices) or nil
+    local function Start(figure)
+        return figure and ListingUtils.Total(ListingUtils.StartEach(figure, percent), stack) or nil
+    end
+    local described = {
         link = link,
         piece = GSL.Item.IsPiece(link),
         stack = stack,
@@ -80,13 +94,18 @@ local function Describe(screen)
         guild = guild,
         guildSales = guildSales,
         percent = percent,
-        base = base,
         market = market,
-        -- The listing the rows compare with: the price to beat, or the cheapest seen where none is.
-        listed = base == "listed" and average or market and market.prices[1] or nil,
-        start = average and ListingUtils.Total(ListingUtils.StartEach(average, percent), stack) or nil,
+        everywhere = all,
+        -- The listings' own middle.
+        median = spread and spread.median or nil,
+        fair = { base = fairFrom, start = Start(fairBase), skipped = fairSkipped },
+        quick = { base = quickFrom, start = Start(quickBase), skipped = quickSkipped },
+        -- The listing the rows compare with: the cheapest that is a price to beat, or the cheapest seen where none is.
+        listed = beat or all and all.prices[1] or nil,
         beganMs = GetGameTimeMilliseconds(),
     }
+    UseMode(described, S().listQuick == true and "quick" or "fair")
+    return described
 end
 
 ---Three rows of the game's own template, 390 wide: a label on the left, a figure on the right.
@@ -154,6 +173,10 @@ local function RefreshRows(screen, price)
     local texts = {}
     if on then
         local each = ListingUtils.Each(price, current.stack)
+        if current.start then
+            -- Which of the two start prices this listing began at, and what that is under.
+            texts.mode = { ListingUtils.MODE_LABELS[current.mode], ListingUtils.StartLabel(current.percent, current.base) }
+        end
         if current.stack > 1 then
             texts.each = { "Price for one", ListingUtils.EachText(price, current.stack) }
         end
@@ -205,11 +228,15 @@ local function OnBegin(_selectedData, _bag, _index, gamePrice)
         GSL.Log("listing x%d of %s%s: the game's price %s, TSC average %s, guild average %s (%d sale(s)), %s; %s", current.stack, current.link,
             current.piece and " (a set piece: every trait and quality counts)" or "", tostring(gamePrice), tostring(current.tsc),
             current.guild and QueryUtils.Each(current.guild) or "none", current.guildSales,
-            market and GSL.Fmt("listed from %s by others (%d listing(s), %s, %s)", QueryUtils.Each(market.prices[1]), market.listings,
+            market and GSL.Fmt("listed from %s by others (%d listing(s), %s, %s%s%s%s%s)", QueryUtils.Each(market.prices[1]), market.listings,
                 market.source == "seen" and "pages seen here" or market.source == "scan" and "this trader's scan" or "other traders",
-                QueryUtils.Ago(GetTimeStamp() - market.at)) or "no listing of others seen",
-            starts and GSL.Fmt("starts at %d, %s for one (%s%% under %s)", current.start, ListingUtils.EachText(current.start, current.stack), tostring(current.percent),
-                ListingUtils.BaseText(current.base)) or "no start price set")
+                QueryUtils.Ago(GetTimeStamp() - market.at), current.median and GSL.Fmt(", their median %s", QueryUtils.Each(current.median)) or "",
+                (current.skipped or 0) > 0 and GSL.Fmt(", the %d cheapest out of line with the rest and passed over", current.skipped) or "",
+                (market.times[1] or 0) > 0 and GSL.Fmt(", the cheapest put up %s", QueryUtils.Ago(math.max(0, GetTimeStamp() - market.times[1]))) or "",
+                current.everywhere and GSL.Fmt("; %d over every trader known", current.everywhere.listings) or "") or "no listing of others seen",
+            starts and GSL.Fmt("starts at %d, %s for one (%s: %s%% under %s; %s would be %s)", current.start, ListingUtils.EachText(current.start, current.stack),
+                ListingUtils.MODE_LABELS[current.mode], tostring(current.percent), ListingUtils.BaseText(current.base), ListingUtils.MODE_LABELS[ListingUtils.OtherMode(current.mode)],
+                tostring(current[ListingUtils.OtherMode(current.mode)].start)) or "no start price set")
     end
     if starts then
         -- TSC's own price for this listing, should it come: its average times the stack.
@@ -259,13 +286,46 @@ local function Step(direction)
     Apply(screen, ListingUtils.Step(tonumber(screen.listingPrice) or 0, current.stack, direction))
 end
 
+---@return boolean the two start prices differ: the third button goes from the one to the other
+local function ModesDiffer()
+    return current ~= nil and current.fair.start ~= nil and current.quick.start ~= nil and current.fair.start ~= current.quick.start
+end
+
+---The third button's name: the other start price where there is one ("Quick Sell 4,924", the
+---price for one), else what the start price is under ("3% Under TSC": back to it).
+---@return string
+local function StartButtonName()
+    if not current then
+        return ListingUtils.StartLabel(0, "guild")
+    end
+    if ModesDiffer() then
+        local other = ListingUtils.OtherMode(current.mode)
+        return GSL.Fmt("%s %s", ListingUtils.MODE_LABELS[other], QueryUtils.Each(ListingUtils.Each(current[other].start, current.stack)))
+    end
+    return ListingUtils.StartLabel(current.percent, current.base)
+end
+
+---The third button: to the other start price, which is the one the next listing begins at
+---too; with one start price, back to it.
 local function ToStart()
     local screen = Screen()
     if not screen or not HasStart() then
         return
     end
+    if ModesDiffer() then
+        local mode = ListingUtils.OtherMode(current.mode)
+        S().listQuick = mode == "quick"
+        UseMode(current, mode)
+        GSL.Count("listingModeSwitched")
+        GSL.Log("listing: %s picked: %d, %s for one (%s%% under %s)", ListingUtils.MODE_LABELS[mode], current.start, ListingUtils.EachText(current.start, current.stack), tostring(current.percent),
+            ListingUtils.BaseText(current.base))
+    end
     current.tscAuto = nil
     Apply(screen, current.start)
+    RefreshRows(screen, current.start)
+    if screen.keybindStripDescriptor then
+        KEYBIND_STRIP:UpdateKeybindButtonGroup(screen.keybindStripDescriptor)
+    end
 end
 
 ---The buttons, appended once to the screen's own group (after the screen's InitializeKeybindStripDescriptors).
@@ -279,8 +339,7 @@ local function AppendButtons(screen)
     local buttons = {
         { name = "-1 Each", keybind = "UI_SHORTCUT_LEFT_STICK", visible = CanStep, callback = GSL.Guard("ListingDown", function() Step(-1) end) },
         { name = "+1 Each", keybind = "UI_SHORTCUT_RIGHT_STICK", visible = CanStep, callback = GSL.Guard("ListingUp", function() Step(1) end) },
-        { name = function() return ListingUtils.StartLabel(current and current.percent or 0, current and current.base or "guild") end, keybind = "UI_SHORTCUT_TERTIARY", visible = HasStart,
-            callback = GSL.Guard("ListingStart", ToStart) },
+        { name = StartButtonName, keybind = "UI_SHORTCUT_TERTIARY", visible = HasStart, callback = GSL.Guard("ListingStart", ToStart) },
     }
     local taken, added, skipped = {}, {}, {}
     for _, descriptor in ipairs(group) do

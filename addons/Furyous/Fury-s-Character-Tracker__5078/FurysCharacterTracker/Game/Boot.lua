@@ -58,12 +58,12 @@ end
 -- without a warning and a way to cancel.
 local function ExportConfirmed() CT.RequestExport() end
 
--- 1.5.8: the pop-up is the shared one (UI/Theme.lua), the same in every Fury addon.
+-- 1.5.8: the pop-up is the shared one (LibFury), the same in every Fury addon.
 function CT.ConfirmExport()
     CT.Theme.Confirm(X.EXPORT_TITLE, X.EXPORT_BODY, "Export and reload", ExportConfirmed)
 end
 
--- 1.5.8: in game, chat lines go through the shared chat line (UI/Theme.lua). Core/Util.lua keeps
+-- 1.5.8: in game, chat lines go through the shared chat line (LibFury). Core/Util.lua keeps
 -- its own plain version for the offline viewer, which has no theme.
 function U.Print(fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
@@ -124,7 +124,7 @@ local function OnAddOnLoaded(_, addonName)
 
     -- Account-wide, split per megaserver: NA and EU are different rosters.
     CT.sv = ZO_SavedVars:NewAccountWide("FuryCT_SV", 1, nil, CT.defaults, GetWorldName())
-    CT.Theme.UseSaved(CT.sv)   -- keeps the "Command Center isn't installed" panel's choice (Theme.lua)
+    CT.Theme.UseSaved(CT.sv)   -- keeps the "Command Center isn't installed" panel's choice (LibFury)
     CT.home = { world = GetWorldName(), account = GetDisplayName() }
     CT.view = CT.home
 
@@ -169,6 +169,15 @@ local function OnAddOnLoaded(_, addonName)
         CT.Brag:RefreshIfShown()
         CT.Timers:RefreshIfShown()
     end
+    -- 1.9.24: Stealth mode turned on or off (LibFury): back to your own account if the board shows
+    -- a hidden one, and every open window drawn again.
+    T.OnStealth(function()
+        if CT.view ~= CT.home and T.HiddenAccount(CT.view and CT.view.account) then
+            CT.SetView(CT.home)
+        else
+            for _, listener in ipairs(CT.viewListeners) do listener() end
+        end
+    end)
     CT.Settings:Build()
     SLASH_COMMANDS["/fct"] = Slash
 end

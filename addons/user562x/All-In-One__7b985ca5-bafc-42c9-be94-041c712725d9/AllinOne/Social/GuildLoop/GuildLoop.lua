@@ -435,7 +435,8 @@ function GL:GetOptions()
             name          = "Guild Loop",
             icon          = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_guilds.dds",
             tooltip       = function()
-                return "Cycles through your favorite guilds on a timer.\n\nWorks from the guild list on your Character screen. Take Me There opens it for you.\n\n" .. GL:SavedTip()
+                return "Cycles through your favorite guilds on a timer.\n\nWorks from the guild list on your Character screen. "
+                    .. AllinOne:TipName("Take Me There") .. " opens it for you.\n\n" .. GL:SavedTip()
             end,
             options       = {
                 {
@@ -448,8 +449,11 @@ function GL:GetOptions()
                 {
                     type    = "button",
                     name    = "Take Me There",
-                    tooltip = "Opens the guild list on your Character screen. From there you can Favorite guilds, "
-                           .. "set the Timer, and pick Cycle Favorite Guild to start the loop.",
+                    tooltip = "Opens the guild list on your Character screen. From there you can:\n" .. AllinOne:Bullets({
+                               "Favorite guilds",
+                               "Set the Timer",
+                               "Pick Cycle Favorite Guild to start the loop",
+                           }),
                     func    = function() GL:TakeMeThere() end,
                 },
             },

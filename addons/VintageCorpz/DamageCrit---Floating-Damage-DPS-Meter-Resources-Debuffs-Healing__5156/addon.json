@@ -18,10 +18,11 @@
     "DamageCrit"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5156/",
-  "fingerprint": "946cc6c711712778ca60595ccaa60b882d7983c02bcf817850aa648290c0cdac",
+  "fingerprint": "8d535f9441a96653c1b71cfc2a898fb65945a26e06a12e89b8909a259cdbbfad",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19054.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw19058.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19058.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19123.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +30,11 @@
   "source_id": "5156",
   "source_url": "https://www.esoui.com/downloads/info5156-DamageCrit-FloatingDamageDPSMeterResourcesDebuffsHealing.html",
   "stats": {
-    "downloads": 2,
+    "downloads": 83,
     "favorites": 1,
-    "monthly_downloads": 0
+    "monthly_downloads": 64
   },
   "title": "DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing",
-  "updated_at": 1796335747000,
-  "version": "0.1.1"
+  "updated_at": 1796515964000,
+  "version": "0.2.0"
 }

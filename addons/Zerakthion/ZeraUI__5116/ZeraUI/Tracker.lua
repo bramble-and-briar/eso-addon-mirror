@@ -24,6 +24,7 @@ local DREAD_SLOTS={[185823]=true}
 local PASSIVE_VAMPIRE={[135189]=true,[135190]=true}
 local PASSIVE_ARCANIST={[263369]=true,[268372]=true}
 local EXTERNAL_COUNTS={[61503]=61504,[61505]=61506,[61504]=61504,[61506]=61506,[40076]=40076,[40079]=40079}
+local TAUNT_EFFECT,TAUNT_STEAL_NS=38254,"ZeraUITauntSteal"
 local AMBIGUOUS_EXTERNAL={ [38254]=true,[52790]=true,[217353]=true,[217358]=true }
 for _,entries in pairs(BUILTIN.shared) do for _,rule in ipairs(entries) do AMBIGUOUS_EXTERNAL[rule.effect]=true end end
 for _,entries in pairs(BUILTIN.duration) do for _,rule in ipairs(entries) do if rule.shared then AMBIGUOUS_EXTERNAL[rule.effect]=true end end end
@@ -737,11 +738,13 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     slot.procEffect=procEffect
     slot.toggleGroup=toggleGroup
     slot.isKnife=isKnife(key,id,index,category)
+    -- A taunt (38254) shows its duration and taunted-enemy count, never a stack badge.
     slot.suppressStack=toggleGroup=="banner" or EXTERNAL_COUNTS[id]~=nil or slot.isKnife or BUILTIN.phaseBadge[id] or BUILTIN.topRightTimer[id]
+        or targetEffect==TAUNT_EFFECT
     slot.stackEffect=not slot.suppressStack and STACK_SOURCES[id] or nil
     slot.stackOnlyPrimary=(primary and BUILTIN.stackOnlyEffects[primary.effect]) or
         (not primary and BUILTIN.stackOnlyEffects[slot.stackEffect]) or false
-    slot.targetStackEffect=BUILTIN.targetStacks[id] or (isCraftedTaunt(key,id) and 52790 or nil)
+    slot.targetStackEffect=BUILTIN.targetStacks[id]
     slot.phaseStack=BUILTIN.phaseInfo[id] and id or nil
     slot.phaseBadge=BUILTIN.phaseBadge[id] or false
     slot.topRightTimer=BUILTIN.topRightTimer[id] or false
@@ -1573,6 +1576,28 @@ local function playerHasBuff(effectId,snapshot)
     end
     return false
 end
+-- A group member still carries the named buff (from any source).
+local function groupMemberHasBuff(unitTag,effectId,expectedName)
+    if not (GetNumBuffs and GetUnitBuffInfo) then return false end
+    local tag=unitTag
+    if expectedName and expectedName~="" and GetUnitName then
+        local current=tag and DoesUnitExist and DoesUnitExist(tag) and unitNameKey(GetUnitName(tag)) or ""
+        if current~=expectedName and GetGroupSize and GetGroupUnitTagByIndex then
+            tag=nil
+            for gi=1,(GetGroupSize() or 0) do
+                local candidate=GetGroupUnitTagByIndex(gi)
+                if candidate and unitNameKey(GetUnitName(candidate))==expectedName then tag=candidate; break end
+            end
+        end
+    end
+    if not tag or not (DoesUnitExist and DoesUnitExist(tag)) or (IsUnitDead and IsUnitDead(tag)) then return false end
+    local nowSec=GetGameTimeSeconds()
+    for i=1,(GetNumBuffs(tag) or 0) do
+        local _,_,buffEnd,_,_,_,_,_,_,_,abId=GetUnitBuffInfo(tag,i)
+        if abId==effectId and (not buffEnd or buffEnd==0 or buffEnd>nowSec) then return true end
+    end
+    return false
+end
 function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,abilityType,unitName,cleanName)
     if not self.sharedWanted or not self.sharedWanted[id] then return end
     if change==EFFECT_RESULT_FADED then
@@ -1582,8 +1607,10 @@ function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,a
         local now
         for _,byEffect in pairs(self.sharedRecords) do
             local bucket=byEffect[id]; local old=bucket and bucket[key]
-            if old and (not endTime or endTime==0 or endTime>=old.gameEnd-.05) then
-                if isSelf and not old.isTarget then
+            if old and (not endTime or endTime==0 or endTime>=old.gameEnd-.05)
+                and (not old.gameBegin or type(beginTime)~="number" or beginTime<=0 or beginTime>=old.gameBegin-.05) then
+                -- The same override FADED reaches buffed group members; verify them too.
+                if (isSelf and not old.isTarget) or (old.isGroup and old.groupTag) then
                     if now==nil then now=GetFrameTimeMilliseconds() end
                     if old.finish>now+500 then
                         -- External Major/Minor buff overrides (Frost Cloak, Combat Prayer,
@@ -1624,13 +1651,14 @@ function T:ObserveShared(change,id,key,beginTime,endTime,unitTag,unitId,debuff,a
     local old=bucket[key]
     if old and olderApplication(old.gameBegin,old.gameEnd,gameBegin,gameEnd) then return end
     local isTarget=((unitId and unitId>0) or groupIdentity~=nil) and unitTag~="player" and (ally or (not cast.recipient and debuff)) or false
+    local groupTag=ally and type(unitTag)=="string" and unitTag:match("^group%d+$") and unitTag or nil
     if old then
         old.finish=finish; old.duration=duration; old.gameEnd=gameEnd; old.gameBegin=gameBegin
         old.stacks=0; old.isGroup=ally; old.isDebuff=debuff; old.groupName=name; old.isTarget=isTarget
-        old.fadeVerifyAt=nil
+        old.groupTag=groupTag; old.fadeVerifyAt=nil
     else
         bucket[key]={finish=finish,duration=duration,gameEnd=gameEnd,gameBegin=gameBegin,stacks=0,
-            isGroup=ally,isDebuff=debuff,groupName=name,isTarget=isTarget}
+            isGroup=ally,isDebuff=debuff,groupName=name,isTarget=isTarget,groupTag=groupTag}
     end
     self.targetRev=(self.targetRev or 0)+1
     bumpRev(self.sharedRev,id)
@@ -1839,7 +1867,8 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
     local bucket=self.real[effectId] or {}; self.real[effectId]=bucket
     local prior=bucket[key]
     -- Ignore delayed fades for a refreshed effect before touching its stacks.
-    if change==EFFECT_RESULT_FADED and prior and endTime and endTime~=0 and endTime<prior.gameEnd-.05 then return end
+    if change==EFFECT_RESULT_FADED and prior and ((endTime and endTime~=0 and endTime<prior.gameEnd-.05)
+        or (prior.gameBegin and type(beginTime)=="number" and beginTime>0 and beginTime<prior.gameBegin-.05)) then return end
     -- A delayed gain/update of an older application must not shorten the
     -- current timer or lower its stacks.
     if gained and prior and olderApplication(prior.gameBegin,prior.gameEnd,beginTime,endTime) then return end
@@ -1865,6 +1894,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
         end
         if gained and count>0 then
             self.stackSeen[effectId]=true; self.stackZeroUntil[effectId]=nil
+            if self.stackSpent then self.stackSpent[effectId]=nil end
             if unitTag=="player" then
                 self.permanentStacks[effectId]=(not endTime or endTime<=GetGameTimeSeconds()) and count or nil
                 self.snapshotStacks[effectId]=nil
@@ -1875,6 +1905,11 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             -- the rest of the session. Unrelated zero-stack gain events
             -- must never shut down native stack tracking permanently.
             self.stackZeroUntil[effectId]=GetFrameTimeMilliseconds()+350
+            -- Remember the spent application: a later player buff snapshot can
+            -- still list its old count. Only a new positive event clears this.
+            if unitTag=="player" and type(beginTime)=="number" and beginTime>0 then
+                self.stackSpent=self.stackSpent or {}; self.stackSpent[effectId]=beginTime
+            end
             if unitTag=="player" then self.permanentStacks[effectId]=authoritative and 0 or nil; self.snapshotStacks[effectId]=nil end
             if authoritative then
                 for k in pairs(bucket) do bucket[k]=nil end
@@ -2404,6 +2439,10 @@ function T:ScanUnit(unitTag,snapshot)
     end
     for i=1,(count(unitTag) or 0) do
         local name,beginTime,endTime,effectSlot,stacks,_,_,_,_,_,ability,_,castByPlayer=info(unitTag,i)
+        local spent=unitTag=="player" and self.stackSpent and self.stackSpent[ability]
+        if spent and (stacks or 0)>0 and type(beginTime)=="number" and math.abs(beginTime-spent)<=.05 and self.stackWanted[ability] then
+            stacks=0 -- stale count of an application whose stacks were already spent
+        end
         -- A rune still on the player after a reload or zone change is primed.
         -- Only the first scan after a reset: in play the rune can still be
         -- listed for a moment after it has already triggered.
@@ -2558,6 +2597,94 @@ function T:Reconcile(plan)
     end
     if addedPlayer or addedReticle then recoverUnits(self,plan,addedPlayer,addedReticle) end
     self:ReconcileSpecialCombat()
+    self:ReconcileTauntSteal(wanted[TAUNT_EFFECT]~=nil)
+end
+
+-- A confirmed cast that spends its own stacks: show zero now. The record keeps
+-- its timer; the spent marker stops an older buff snapshot bringing them back
+-- and a new positive stack event clears it (see OnEffect / ScanUnit).
+function T:SpendStacks(id)
+    local begin
+    local realBucket=self.real[id]
+    if realBucket then
+        for _,r in pairs(realBucket) do
+            if (r.stacks or 0)>0 then begin=begin or r.gameBegin; r.stacks=0 end
+        end
+    end
+    local scanBucket=self.scan[id]
+    if scanBucket then
+        for _,r in pairs(scanBucket) do
+            if (r.stacks or 0)>0 then begin=begin or r.gameBegin; r.stacks=0 end
+        end
+    end
+    if not begin and not self.permanentStacks[id] and not self.snapshotStacks[id] then return end
+    if begin then self.stackSpent=self.stackSpent or {}; self.stackSpent[id]=begin end
+    self.permanentStacks[id]=nil; self.snapshotStacks[id]=nil
+    self.stackZeroUntil[id]=GetFrameTimeMilliseconds()+350
+    bumpRev(self.effectRev,id)
+end
+
+-- Taunt (38254) is exclusive per enemy: another player's taunt replaces ours.
+-- That replacement is invisible to the player-source filtered effect watch,
+-- so one engine-filtered (ability id only) listener drops our record for
+-- that enemy at once. Our own events keep their normal path untouched.
+function T:ReconcileTauntSteal(want)
+    want=want and self.enabled and EVENT_EFFECT_CHANGED~=nil and REGISTER_FILTER_ABILITY_ID~=nil or false
+    if want==(self.tauntStealActive==true) then return end
+    self.tauntStealActive=want
+    if want then
+        if not self.tauntStealCallback then self.tauntStealCallback=function(...) self:OnTauntChanged(...) end end
+        EVENT_MANAGER:RegisterForEvent(TAUNT_STEAL_NS,EVENT_EFFECT_CHANGED,self.tauntStealCallback)
+        EVENT_MANAGER:AddFilterForEvent(TAUNT_STEAL_NS,EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,TAUNT_EFFECT)
+    else
+        EVENT_MANAGER:UnregisterForEvent(TAUNT_STEAL_NS,EVENT_EFFECT_CHANGED)
+        self.tauntStolenAt=nil; self.tauntOwnEnd=nil; self.tauntOwnBegin=nil
+    end
+end
+
+-- The listener keeps its own start/end times per taunted enemy, so the result
+-- does not depend on which EVENT_EFFECT_CHANGED namespace the engine calls first.
+function T:OnTauntChanged(_,change,_,_,_,beginTime,endTime,_,_,_,_,_,_,_,unitId,_,sourceType)
+    if type(unitId)~="number" or unitId<=0 then return end
+    local own=self.tauntOwnEnd or {}; self.tauntOwnEnd=own
+    local ownBegin=self.tauntOwnBegin or {}; self.tauntOwnBegin=ownBegin
+    if change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED then
+        if sourceType==COMBAT_UNIT_TYPE_PLAYER then
+            if type(endTime)=="number" and endTime>0 then
+                own[unitId]=endTime
+                ownBegin[unitId]=(type(beginTime)=="number" and beginTime>0) and beginTime or nil
+            end
+        elseif own[unitId] then
+            own[unitId]=nil; ownBegin[unitId]=nil
+            self:DropStolenTaunt(unitId) -- another player's taunt replaced ours
+        end
+    elseif change==EFFECT_RESULT_FADED then
+        -- Another player's taunt fading (e.g. when we steal aggro from them) never drops ours.
+        if sourceType~=nil and sourceType~=0 and sourceType~=COMBAT_UNIT_TYPE_NONE and sourceType~=COMBAT_UNIT_TYPE_PLAYER then return end
+        local ownEnd=own[unitId]
+        if not ownEnd then return end
+        -- A delayed fade of an older application (our own recast or a replaced off-tank taunt) is ignored.
+        if type(endTime)=="number" and endTime>0 and endTime<ownEnd-.05 then return end
+        local ob=ownBegin[unitId]
+        if ob and type(beginTime)=="number" and beginTime>0 and beginTime<ob-.05 then return end
+        own[unitId]=nil; ownBegin[unitId]=nil
+        -- Well before its end (taken over, enemy died): end silently.
+        if ownEnd-GetGameTimeSeconds()>.5 then self:DropStolenTaunt(unitId) end
+    end
+end
+
+function T:DropStolenTaunt(unitId)
+    local bucket=self.real[TAUNT_EFFECT]
+    if bucket then bucket[unitId]=nil end
+    for _,byEffect in pairs(self.sharedRecords) do
+        local shared=byEffect[TAUNT_EFFECT]
+        if shared then shared[unitId]=nil end
+    end
+    -- The reticle snapshot may still hold our replaced copy; read it again.
+    if self.scan[TAUNT_EFFECT] then self.scan[TAUNT_EFFECT]=nil; self.retDirty=true end
+    self.tauntStolenAt=GetFrameTimeMilliseconds()
+    bumpRev(self.effectRev,TAUNT_EFFECT); bumpRev(self.sharedRev,TAUNT_EFFECT)
+    self.targetRev=(self.targetRev or 0)+1
 end
 
 -- Register combat events only for specific slotted mechanics. Everything
@@ -2938,6 +3065,7 @@ local function resetTrackingState(self,full)
     self.targetLearn={}; self.lastTarget={}; self.retMine=nil; self.retHostile=false; self.retDirty=true
     if not full then return end
     self.real={}; self.scan={}; self.procState={}
+    self.tauntStolenAt=nil; self.tauntOwnEnd=nil; self.tauntOwnBegin=nil; self.stackSpent=nil
     self.effectSeen={}; self.nativeFallbackScanned={}; self.phaseSeen={}; self.recoveryAt=nil; self.recoveryPending=nil; self.effectAt=nil
     self.primeRecover=true; self.syncDirty=true
     -- Skill data may not have been ready when a lookup came back empty.
@@ -3015,6 +3143,15 @@ function T:Prune(now)
         if idPruned then bumpRev(self.effectRev,id) end
     end
     if self.landslide and self.landslide.finish<=now then self.landslide=nil end
+    if self.tauntOwnEnd then
+        local cutoff=GetGameTimeSeconds()-1
+        for uid,endTime in pairs(self.tauntOwnEnd) do
+            if endTime<cutoff then
+                self.tauntOwnEnd[uid]=nil
+                if self.tauntOwnBegin then self.tauntOwnBegin[uid]=nil end
+            end
+        end
+    end
 end
 
 -- Recover once after a confirmed toggle cast if the buff event was missed.
@@ -3036,8 +3173,13 @@ function T:UpdateToggleRecovery(now,snapshot)
                     for k,r in pairs(bucket) do
                         if r.fadeVerifyAt then
                             if now>=r.fadeVerifyAt then
-                                if stillPresent==nil then stillPresent=playerHasBuff(id,snapshot) end
-                                if stillPresent and r.finish>now then
+                                local present
+                                if r.groupTag then present=groupMemberHasBuff(r.groupTag,id,r.groupName)
+                                else
+                                    if stillPresent==nil then stillPresent=playerHasBuff(id,snapshot) end
+                                    present=stillPresent
+                                end
+                                if present and r.finish>now then
                                     r.fadeVerifyAt=nil
                                 else
                                     bucket[k]=nil; idCleared=true
@@ -3114,6 +3256,8 @@ local function setSharedCast(sharedCast,pool,id,key,untilTime,recipient)
 end
 
 function T:OnCast(slot,now)
+    local spent=BUILTIN.consumeStackOnCast[slot.abilityId]
+    if self.enabled and spent and slot.stackEffect==spent then self:SpendStacks(spent) end
     if self.enabled and BUILTIN.fragProc[slot.abilityId] then
         self.real[46327]=nil; self.scan[46327]=nil; self.procState[46327]=nil; self.effectSeen[46327]=true
         self.targetRev=(self.targetRev or 0)+1

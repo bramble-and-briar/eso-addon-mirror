@@ -1,6 +1,6 @@
 BetterPerformance = {}
 local B=BetterPerformance
-B.version=7
+B.version=8
 local EM=EVENT_MANAGER
 local function call(n,...)
  local f=_G[n]; if type(f)~='function' then return nil,'missing' end
@@ -57,7 +57,7 @@ function B:Evaluate(t)
  if not f and not c and not r then self.pending=nil; return end
  if desired==self.state then self.pending=nil; return end
  if self.pending~=desired then self.pending=desired; self.pendingAt=t; return end
- if t-self.pendingAt >= (desired>self.state and 6000 or 30000) then self:SetState(desired); self.pending=nil end
+ if t-self.pendingAt >= (desired>self.state and 2000 or 20000) then self:SetState(desired>self.state and desired or math.max(desired,self.state-1)); self.pending=nil end
 end
 function B:Tick()
  self.ticks=(self.ticks or 0)+1
@@ -68,25 +68,25 @@ function B:Tick()
  if self.record then self:RecordSample(t,m); if t-self.record.start>=self.record.duration then self:StopRecord() end end
  if self.profiling and (t>=self.profileEnd or (m.memRatio and m.memRatio>=.8)) then self:StopProfile() end
  if not self.evalAt or t-self.evalAt>=2000 then self:Evaluate(t); self.evalAt=t end
- self:RefreshHUDVisibility()
- if self.hud and self.hudVisible and (not self.hudAt or t-self.hudAt>=1000) then local text=self:Status(); if text~=self.lastText then self.hud:SetText(text); self.lastText=text end; self.hudAt=t end
+ self:RefreshHUDVisibility(); self:ApplyOptionalUI()
+ if self.hud and self.hudVisible and (not self.hudAt or t-self.hudAt>=(self.state>=2 and 2000 or 1000)) then local text=self:Status(); if text~=self.lastText then self.hud:SetText(text); self.lastText=text end; self.hudAt=t end
 end
 local function fmt(v,scale) return v and string.format('%.0f',v*(scale or 1)) or 'N/A' end
 function B:Status() local m=self.metrics; return fmt(m.fps)..' FPS | '..fmt(m.ping)..' ms | CPU raw '..fmt(m.cpu)..' | MEM '..fmt(m.memRatio,100)..'% | L'..self.state end
 function B:Refresh()
  local needed=self.sv.monitor or self.sv.hud or self.sv.adaptive or self.record or self.profiling
- if needed and not self.active then EM:RegisterForUpdate('BPMonitor',500,function() local ok,err=pcall(B.Tick,B); if not ok then B.tickError=tostring(err); EM:UnregisterForUpdate('BPMonitor'); B.active=false end end); self.active=true
+ if needed and not self.active then EM:RegisterForUpdate('BPMonitor',500,function() local ok,err=pcall(B.Tick,B); if not ok then B.tickError=tostring(err); B:RestoreOptionalUI(); B:SetState(0); EM:UnregisterForUpdate('BPMonitor'); B.active=false end end); self.active=true
  elseif not needed and self.active then EM:UnregisterForUpdate('BPMonitor'); self.active=false end
- self:RefreshHUDVisibility()
+ self:RefreshHUDVisibility(); self:ApplyOptionalUI()
  if not self.sv.adaptive then self:SetState(0); self.pending=nil end
 end
-function B:StartRecord()
+function B:StartRecord(trial)
  if self.record or self.profiling then return false end
- self.record={start=now(),duration=self.sv.longSession and 1800000 or 60000,menu=0,unknown=0,levels={0,0,0,0},pingSum=0,pingN=0,n=0,sum=0,min=math.huge,combat=0,combatSum=0,peakCPU=0,cpuSum=0,cpuN=0,peakMem=0,slow=0,deltaN=0}; self:Refresh(); return true
+ self.record={start=now(),trial=trial==true,startState=self.state,adaptive=self.sv.adaptive,bands={0,0,0},combatBands={0,0,0},combatUnknown=0,lowRun=0,longestLow=0,clientPeak=0,duration=trial and 1800000 or 60000,menu=0,unknown=0,levels={0,0,0,0},pingSum=0,pingN=0,n=0,sum=0,min=math.huge,combat=0,combatSum=0,peakCPU=0,cpuSum=0,cpuN=0,peakMem=0,slow=0,deltaN=0}; self:Refresh(); return true
 end
 function B:StopRecord()
  local r=self.record; if not r then return end; self.record=nil
- local h=self.sv.history; h[#h+1]={samples=r.n,average=r.n>0 and r.sum/r.n or nil,minimum=r.n>0 and r.min or nil,elapsed=math.max(0,now()-r.start)/1000,combat=r.combat,combatAvg=r.combat>0 and r.combatSum/r.combat or nil,peakCPU=r.peakCPU,cpuAvg=r.cpuN>0 and r.cpuSum/r.cpuN or nil,peakMem=r.peakMem,startMem=r.startMem,slow=r.slow,deltaN=r.deltaN,menu=r.menu,unknown=r.unknown,levels=r.levels,pingAvg=r.pingN>0 and r.pingSum/r.pingN or nil,target=self.sv.target}; while #h>10 do table.remove(h,1) end
+ local h=self.sv.history; h[#h+1]={samples=r.n,average=r.n>0 and r.sum/r.n or nil,minimum=r.n>0 and r.min or nil,elapsed=math.max(0,now()-r.start)/1000,combat=r.combat,combatAvg=r.combat>0 and r.combatSum/r.combat or nil,peakCPU=r.peakCPU,cpuAvg=r.cpuN>0 and r.cpuSum/r.cpuN or nil,peakMem=r.peakMem,startMem=r.startMem,slow=r.slow,deltaN=r.deltaN,menu=r.menu,unknown=r.unknown,levels=r.levels,pingAvg=r.pingN>0 and r.pingSum/r.pingN or nil,target=self.sv.target}; local saved=h[#h]; saved.bands=r.bands; saved.combatBands=r.combatBands; saved.combatUnknown=r.combatUnknown; saved.longestLow=r.longestLow; saved.clientPeak=r.clientPeak; saved.adaptive=r.adaptive; saved.uiSamples=r.uiSamples or 0; saved.combatMin=r.combatMin; saved.trial=r.trial; saved.complete=now()-r.start>=r.duration; saved.reason=r.reason or (saved.complete and 'timer' or 'manual'); if r.trial then self.sv.lastTrial=saved end; while #h>10 do table.remove(h,1) end
  self:Refresh(); say('Sampled FPS session saved (not frame percentiles).')
 end
 function B:StartProfile()
@@ -100,7 +100,7 @@ function B:StopProfile()
  if not self.profiling then return end; call('StopScriptProfiler'); self.profiling=false
  self.profileSummary={'Frames: '..tostring(call('GetScriptProfilerNumFrames')),'First frame records: '..tostring(call('GetScriptProfilerFrameNumRecords',1)),'Raw capture only; attribution not validated.'}; self.sv.profileSummary=self.profileSummary; self:Refresh()
 end
-function B:Deactivate() self:StopProfile(); self:StopRecord(); self.pending=nil; self:SetState(0) end
+function B:Deactivate() self:StopProfile(); if self.record then self.record.reason="deactivated" end; self:StopRecord(); self.pending=nil; self:SetState(0) end
 function B:PositionHUD()
  local w=self.hudWindow; if not w then return end
  local width,height=GuiRoot:GetDimensions()
@@ -166,7 +166,7 @@ function B:ShowReportPage(title,text)
  if not ok then self.say('Report display error: '..tostring(err)) end
 end
 function B:Report()
- local lines={'Better Performance v0.0.07',self:Status(),'Ticks: '..tostring(self.ticks or 0)..' | Update: '..tostring(self.active),'HUD: '..(self.hud and 'created' or tostring(self.hudError or 'not created')),'Update error: '..tostring(self.tickError or 'none')}
+ local lines={'Better Performance v0.0.08',self:Status(),'Ticks: '..tostring(self.ticks or 0)..' | Update: '..tostring(self.active),'HUD: '..(self.hud and 'created' or tostring(self.hudError or 'not created')),'Update error: '..tostring(self.tickError or 'none')}
  if self.record then lines[#lines+1]='Recording: '..math.floor((now()-self.record.start)/1000)..'s / '..math.floor(self.record.duration/1000)..'s; samples '..self.record.n end
  for i,r in ipairs(self.sv.history) do lines[#lines+1]=string.format('Session %d: %d samples | avg %s | min %s',i,r.samples,fmt(r.average),fmt(r.minimum)) end
  local r=self.sv.history[#self.sv.history]; if r and r.elapsed then lines[#lines+1]=string.format('Latest: %.0fs; combat samples %d; combat avg %s',r.elapsed,r.combat,fmt(r.combatAvg)); lines[#lines+1]='CPU raw avg '..fmt(r.cpuAvg)..' peak '..fmt(r.peakCPU); lines[#lines+1]='Memory start '..fmt(r.startMem)..' MB; peak '..fmt(r.peakMem)..' MB'; lines[#lines+1]='Sampled frames >50ms: '..r.slow..' / '..r.deltaN end
@@ -177,24 +177,30 @@ function B:Report()
  return table.concat(lines,'\n')
 end
 function B:Init()
- self.sv=ZO_SavedVars:NewAccountWide('BetterPerformanceSV',1,nil,{monitor=false,hud=false,adaptive=false,target=60,history={},hudX=50,hudY=5,longSession=false,chatReports=false,graphicsLog={}})
+ self.sv=ZO_SavedVars:NewAccountWide('BetterPerformanceSV',1,nil,{monitor=false,hud=false,adaptive=false,target=60,history={},hudX=50,hudY=5,longSession=false,chatReports=false,graphicsLog={},trimQuest=false})
  if self.sv.restore then self.legacyRestore=self.sv.restore; self.sv.restore=nil end
  if self.sv.target~=30 then self.sv.target=60 end
  self:CreateHUD(); self:BindHUDScene()
   if EVENT_PLAYER_ACTIVATED then EM:RegisterForEvent('BPActivate',EVENT_PLAYER_ACTIVATED,function() B.playerActive=true; B:CreateHUD(); B:BindHUDScene(); B:Refresh() end) end
- if EVENT_PLAYER_DEACTIVATED then EM:RegisterForEvent('BPDeactivate',EVENT_PLAYER_DEACTIVATED,function() B.playerActive=false; B:RefreshHUDVisibility(); B:Deactivate() end) end
+ if EVENT_PLAYER_DEACTIVATED then EM:RegisterForEvent('BPDeactivate',EVENT_PLAYER_DEACTIVATED,function() B.playerActive=false; B:RefreshHUDVisibility(); B:RestoreOptionalUI(); B:Deactivate() end) end
+ if EVENT_PLAYER_COMBAT_STATE then EM:RegisterForEvent('BPCombat',EVENT_PLAYER_COMBAT_STATE,function(_,inCombat) B.combatEvent=inCombat end) end
  self.playerActive=true; self:Refresh(); if self.BuildMenu then self:BuildMenu() end
 end
 EM:RegisterForEvent('BPLoad',EVENT_ADD_ON_LOADED,function(_,name) if name=='BetterPerformance' then EM:UnregisterForEvent('BPLoad',EVENT_ADD_ON_LOADED); B:Init() end end)
 
 function B:RecordSample(t,m)
  local r=self.record
- local gameplay=self:IsGameplay(); if gameplay~=true then if gameplay==false then r.menu=r.menu+1 else r.unknown=r.unknown+1 end; return end
+ local gameplay=self:IsGameplay(); if gameplay~=true then r.lowRun=0; r.lastLow=nil; if gameplay==false then r.menu=r.menu+1 else r.unknown=r.unknown+1 end; return end
  r.levels[self.state+1]=r.levels[self.state+1]+1
  if m.ping then r.pingSum=r.pingSum+m.ping; r.pingN=r.pingN+1 end
  if m.fps then
   r.n=r.n+1; r.sum=r.sum+m.fps; r.min=math.min(r.min,m.fps)
-  if call('IsUnitInCombat','player')==true then r.combat=r.combat+1; r.combatSum=r.combatSum+m.fps end
+  local band=m.fps<self.sv.target*.67 and 1 or (m.fps<self.sv.target*.92 and 2 or 3)
+  r.bands[band]=r.bands[band]+1
+  local combat=call('IsUnitInCombat','player'); if combat==nil then combat=self.combatEvent end
+  if combat==true then r.combat=r.combat+1; r.combatSum=r.combatSum+m.fps; r.combatMin=math.min(r.combatMin or m.fps,m.fps); r.combatBands[band]=r.combatBands[band]+1 elseif combat==nil then r.combatUnknown=r.combatUnknown+1 end
+  if band==1 then if r.lastLow and t-r.lastLow<=1000 then r.lowRun=r.lowRun+t-r.lastLow else r.lowRun=0 end; r.lastLow=t; r.longestLow=math.max(r.longestLow,r.lowRun) else r.lowRun=0; r.lastLow=nil end
+  local count=0; for _ in pairs(self.clients) do count=count+1 end; r.clientPeak=math.max(r.clientPeak,count); if self.uiOwned and next(self.uiOwned) then r.uiSamples=(r.uiSamples or 0)+1 end
  end
  if m.cpu then r.cpuN=r.cpuN+1; r.cpuSum=r.cpuSum+m.cpu; r.peakCPU=math.max(r.peakCPU,m.cpu) end
  if m.memory then r.startMem=r.startMem or m.memory; r.peakMem=math.max(r.peakMem,m.memory) end
@@ -206,11 +212,27 @@ function B:IsGameplay()
  if not SCENE_MANAGER or type(SCENE_MANAGER.IsShowing)~='function' then return nil end
  local ok,a,b=pcall(function() return SCENE_MANAGER:IsShowing('hud'),SCENE_MANAGER:IsShowing('hudui') end)
  if not ok then return nil end
- return a==true
+ return a==true or b==true
+end
+-- Only opt-in, named native controls; never replace handlers or protected settings.
+B.uiOwned={}
+local uiTargets={trimQuest={'ZO_FocusedQuestTrackerPanel','ZO_QuestTracker'}}
+function B:RestoreOptionalUI()
+ for c in pairs(self.uiOwned) do pcall(function() if c:IsHidden() then c:SetHidden(false) end end); self.uiOwned[c]=nil end
+end
+function B:ApplyOptionalUI()
+ if not self.sv.adaptive or self.state<2 or not self:IsGameplay() or call('IsUnitInCombat','player')~=true then self:RestoreOptionalUI(); return end
+ for key,targets in pairs(uiTargets) do
+  for _,name in ipairs(targets) do local c=_G[name]; if c then
+   if not self.sv[key] and self.uiOwned[c] then pcall(function() c:SetHidden(false) end); self.uiOwned[c]=nil
+   elseif self.sv[key] and not self.uiOwned[c] then pcall(function() if not c:IsHidden() then c:SetHidden(true); self.uiOwned[c]=true end end) end
+  end end
+ end
 end
 function B:TrialPages()
- local r=self.sv.history[#self.sv.history]
+ local r=self.sv.lastTrial
  if not r or not r.levels then return {'No completed trial session.','Start a new trial recording.'} end
  local count=0; for _ in pairs(self.clients) do count=count+1 end
- return {table.concat({'Better Performance v0.0.07 | Latest session','Duration '..fmt(r.elapsed)..'s | target '..fmt(r.target)..' FPS','Gameplay samples '..r.samples..' | excluded '..(r.menu or 0)..' | unknown '..(r.unknown or 0),'FPS avg '..fmt(r.average)..' | min '..fmt(r.minimum),'Combat avg '..fmt(r.combatAvg)..' | samples '..r.combat,'Sampled frames >50ms: '..r.slow..' / '..r.deltaN},'\n'),table.concat({'Better Performance v0.0.07 | Resources','CPU raw avg '..fmt(r.cpuAvg)..' | peak '..fmt(r.peakCPU),'Memory MB start '..fmt(r.startMem)..' | peak '..fmt(r.peakMem),'Latency avg '..fmt(r.pingAvg)..' ms','Levels L0/L1/L2/L3: '..table.concat(r.levels,' / '),'Clients now '..count..' | update error: '..tostring(self.tickError or 'none'),'Graphics writes disabled | CPU units unverified'},'\n')}
+ local function bands(v) return v and table.concat(v,' / ') or 'N/A' end
+ return {table.concat({'Better Performance v0.0.08 | Dedicated trial','Duration '..fmt(r.elapsed)..'s | '..tostring(r.reason)..' | target '..fmt(r.target),'Samples '..r.samples..' | excluded '..(r.menu or 0)..' | unknown '..(r.unknown or 0),'FPS avg '..fmt(r.average)..' | min '..fmt(r.minimum),'Combat avg '..fmt(r.combatAvg)..' | min '..fmt(r.combatMin)..' | n '..r.combat,'FPS bands low/mid/near: '..bands(r.bands),'Combat bands: '..bands(r.combatBands),'Longest sampled low span '..fmt((r.longestLow or 0)/1000)..'s | combat unknown '..(r.combatUnknown or 0)},'\n'),table.concat({'Better Performance v0.0.08 | Resources','CPU raw avg '..fmt(r.cpuAvg)..' | peak '..fmt(r.peakCPU),'Memory MB start '..fmt(r.startMem)..' | peak '..fmt(r.peakMem),'Latency avg '..fmt(r.pingAvg)..' ms | >50ms '..r.slow..'/'..r.deltaN,'Levels L0/L1/L2/L3: '..table.concat(r.levels,' / '),'Peak clients '..(r.clientPeak or 0)..' | UI trim samples '..(r.uiSamples or 0),'Adaptive at start: '..tostring(r.adaptive)..' | error: '..tostring(self.tickError or 'none'),'Graphics locked | CPU units unverified'},'\n')}
 end

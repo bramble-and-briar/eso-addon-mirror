@@ -1,0 +1,40 @@
+# LibFury
+
+This library's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it. Please report any problem in the comments.
+
+The shared library of Fury's addons. It holds what they all have in common, once: the Fury Night look (colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window), numbers, dates and times, chat lines, confirm pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
+
+Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), or in Minion search for **LibFury**.
+
+You don't use it on its own. Install it because a Fury addon needs it: in Minion, search for LibFury (Minion 3 does not install libraries for you). On its own it adds nothing to your screen until you turn on Stealth mode.
+
+## Stealth mode
+
+One switch for classes, streams and screen sharing. While it is on, every Fury addon writes the accounts and characters you list as "Hidden" (or leaves them out of lists) and writes gold amounts as •••. A "Stealth on" badge shows near the top of the screen so you always know; drag it to move it. It starts turned off.
+
+- Switch: a key in Controls > Keybindings > Fury's Addons, `/furystealth`, `/fury stealth`, or Fury's Command Center settings > Stealth mode.
+- Your hidden list and the switch are saved on your PC only, in `SavedVariables/LibFury.lua`.
+- It covers Fury's addons only. The game's own windows and other addons still show what they show.
+
+Until December 2026 every Fury addon carried its own copy of this code. One library means a fix reaches every Fury addon at once.
+
+## For addon authors
+
+Each addon asks for its own set of helpers once, while it loads:
+
+```lua
+LibFury:New({
+    addon    = MyAddon,                  -- helpers go to MyAddon.Theme
+    chat     = "My Addon",               -- name before its chat lines
+    menuName = "Fury's My Addon",        -- its name in Fury's Command Center
+    icon     = "MyAddon/Art/Icon.dds",   -- its icon
+    open     = function() end,           -- opens its window
+    settings = function() end,           -- opens its settings
+})
+```
+
+The window texture is Worn.dds in the same folder as the icon. Each call gets its own set, named after that addon, so addons never get in each other's way. Manifest line: `## DependsOn: LibFury>=101`.
+
+Stealth mode for your addon: `MyAddon.Theme.Stealth()` says if it is on, `Theme.Secret(text)` gives ••• in place of a gold amount, `Theme.Scrub(text)` writes hidden names as "Hidden", and `Theme.OnStealth(fn)` calls you when the switch changes. Add `private = true` to the table above for an addon that should stay closed and quiet while Stealth mode is on.
+
+License: PolyForm Noncommercial 1.0.0.

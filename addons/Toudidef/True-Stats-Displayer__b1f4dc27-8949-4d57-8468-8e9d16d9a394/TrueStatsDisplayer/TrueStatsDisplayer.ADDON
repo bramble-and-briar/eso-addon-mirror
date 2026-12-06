@@ -1,0 +1,9 @@
+## Title: True Stats Displayer
+## Description: |cff5900Description|r                          True Stats Displayer is a lightweight, Gamepad-only real-time combat stats HUD for ESO Console. It displays your key offensive, defensive, and recovery stats directly on screen with smooth number transitions and minimal Lua memory usage.
+## Author: |cff5900To|cb16754ud|c6374a8id|c1581fcef|r
+## Version: 1.0
+## APIVersion: 101051
+## OptionalDependsOn: LibAddonMenu-2.0
+## SavedVariables: TrueStatsDisplayerSV
+
+TrueStatsDisplayer.lua

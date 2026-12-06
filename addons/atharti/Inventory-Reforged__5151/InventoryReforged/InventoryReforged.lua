@@ -29,6 +29,7 @@ IR.inventoryTypes = {
 	[INVENTORY_FURNITURE_VAULT] = true,
 	[INVENTORY_VENGEANCE] = true,
 }
+
 local crafts = {
 	SMITHING.deconstructionPanel.inventory,
 	SMITHING.improvementPanel.inventory,
@@ -41,6 +42,8 @@ local sortBars = {
 	ZO_GuildBankSortBy,
 	ZO_CraftBagSortBy,
 	ZO_BuyBackSortBy,
+	ZO_VengeanceInventorySortBy,
+	--ZO_FurnitureVaultSortBy,
 }
 local backpackLayouts = {
 	BACKPACK_DEFAULT_LAYOUT_FRAGMENT,

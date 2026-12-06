@@ -20,6 +20,7 @@
 --   GameSettings.lua  game settings the menus don't show
 --   Food.lua       eat again before the food buff runs out; warning when you arrive without food
 --   Repair.lua     repair your gear with repair kits
+--   Charge.lua     charge your weapons with soul gems
 --   Pets.lua       put your pet and companion away in trials and other group content
 --   Credits.lua    the addons we took ideas from, with their authors
 
@@ -28,7 +29,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "1.0.39"
+QOL.version = "1.0.45"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -175,6 +176,14 @@ local defaults = {
     repairBag = false,         -- also gear in the backpack (ordinary kits only)
     repairMerchant = false,    -- pay gold to repair everything at a merchant
 
+    -- Auto charge weapons with soul gems (1.0.42)
+    chargeWeapons = false,
+    chargeWhere = "instance",  -- "instance" or "always"
+    chargeAt = 20,             -- charge a weapon at or below this charge (%)
+    chargeCrownFirst = false,  -- Crown soul gems before the ordinary ones
+    chargeWarn = false,        -- pop-up and chat line when a weapon needs a charge and there is no gem
+    chargeSound = "NEW_NOTIFICATION",
+
     -- Pets and companions away
     petsAway = false,          -- put the vanity pet away
     companionAway = false,     -- put the companion away
@@ -202,7 +211,7 @@ local Say = QOL.Msg
 -- right, what it does comes first and its settings right under it. Each part of the guide below
 -- names the box of the settings page it belongs with (box), and a title when a feature has more
 -- than one part. "Overview" is the first entry of the menu. The window itself is T.SettingsWindow
--- in Theme.lua; its gear opens the game's settings page.
+-- in LibFury; its gear opens the game's settings page.
 ------------------------------------------------------------------------------
 local START_INTRO = "Small comforts for everyday play. Everything starts turned off: the addon does nothing until you turn a feature on."
 
@@ -283,7 +292,7 @@ local START_SECTIONS = {
       } },
     { box = "Who pulled",
       lines = {
-          "In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. Nobody else sees it.",
+          "In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. It names up to three; when more than three go into combat at the same moment, it says \"Group pull\" and how many instead. Nobody else sees it.",
           "It can also flash on screen, or go in the group chat box once the fight is over, for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee.",
       } },
     { box = "Both bars",
@@ -329,7 +338,7 @@ local START_SECTIONS = {
           "Addons can only use items outside combat, so it never eats in a fight or while dead: it eats as soon as the fight is over.",
           "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only, or everywhere.",
           "No food warning: when you arrive in a dungeon, trial, arena, the Endless Archive or a battleground without a food or drink buff, \"No food buff!\" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick how often, or only once) until you eat or leave, never in a fight.",
-          "With LibFoodDrinkBuff installed (in Minion, search for LibFoodDrinkBuff) it knows nearly every food and drink. Without it, only the foods it saw you eat count as food.",
+          "It knows nearly every food and drink from the first bite, through the library LibFoodDrinkBuff.",
       } },
     { box = "Auto repair",
       lines = {
@@ -341,6 +350,15 @@ local START_SECTIONS = {
           "It waits while you are in combat or dead, and repairs as soon as you can.",
           "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only, or everywhere.",
           "Out of kits warning: when gear needs a repair and you have no kits, or you arrive in one of those places with no kits at all, \"Out of repair kits!\" flashes for a second with a sound, and a chat line says so.",
+      } },
+    { box = "Auto charge weapons",
+      lines = {
+          "When an enchanted weapon you have on, on your front bar or your back bar, drops to 20% charge (you pick the number), it is charged with a filled soul gem from your bag. A chat line says what was charged and how many soul gems are left.",
+          "Ordinary filled soul gems go first: the smallest one that fills the weapon. \"Crown soul gems first\" uses Crown soul gems (from the Crown Store, crown crates and rewards) before the ordinary ones; otherwise they are used only when the ordinary ones are gone.",
+          "It waits while you are in combat or dead, and charges as soon as the fight is over.",
+          "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only (to begin with), or everywhere. Turning it on outside those places says so in chat.",
+          "/qol chargedebug lists your weapons' charge, the soul gems in your bag and why it did or didn't charge.",
+          "Out of soul gems warning: when a weapon needs a charge and you have no filled soul gems, or you arrive in one of those places with enchanted weapons and no filled soul gems at all, \"Out of soul gems!\" flashes for a second with a sound, and a chat line says so.",
       } },
     { box = "Pets and companions away",
       lines = {
@@ -400,6 +418,7 @@ local function Help()
     Say("/qol styles  the look saved with each armory build")
     Say("/qol armorycheck  why each armory build does or doesn't match what you have on")
     Say("/qol fooddebug  your food buff and what each food in your bag gives")
+    Say("/qol chargedebug  your weapons' charge, your soul gems and why Auto charge did or didn't charge")
     Say("/qol sackdebug  show each step of the heavy sack callout in chat")
     Say("/qol help  this list")
 end
@@ -426,6 +445,8 @@ local function Slash(args)
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
         QOL.ArmoryCheck()
+    elseif cmd == "chargedebug" then
+        QOL.ChargeDebug()
     elseif cmd == "fooddebug" then
         QOL.FoodDebug()
     elseif cmd == "sackdebug" then
@@ -478,6 +499,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitBind()
     QOL.InitFood()
     QOL.InitRepair()
+    QOL.InitCharge()
     QOL.InitPets()
     QOL.InitSettings()
 

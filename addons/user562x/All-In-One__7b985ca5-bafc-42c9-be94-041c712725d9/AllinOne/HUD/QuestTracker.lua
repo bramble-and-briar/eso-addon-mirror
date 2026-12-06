@@ -157,14 +157,7 @@ local function ReleaseAll(manager)
 end
 
 local function AccentColor()
-    local sv = ME.savedVariables
-    if sv and sv.settingsHighlight == "Custom" and type(sv.settingsHighlightColor) == "table" then
-        local c = sv.settingsHighlightColor
-        return c.r or 1, c.g or 1, c.b or 1
-    end
-    local c = GetAllianceColor(GetUnitAlliance("player"))
-    if c then return c.r, c.g, c.b end
-    return 1, 1, 1
+    return ME:AccentRGB()
 end
 
 --------------------------------------------------
@@ -401,15 +394,19 @@ function QT:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Quest Tracker",
-        tooltip = "Moves your quest tracker along with everything shown with it.",
+        tooltip = "Lets you move and resize your quest tracker, along with everything shown with it.",
         options = {
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.questTrackerEnabled,
-                tooltip = "Moves your quest tracker along with everything shown with it, like Infinite Archive, "
-                       .. "Golden Pursuits, Tamriel Tomes and your house info. Off puts it back where the game has it.",
+                tooltip = "Moves your quest tracker along with everything shown with it, like:\n" .. AllinOne:Bullets({
+                    "Infinite Archive",
+                    "Golden Pursuits",
+                    "Tamriel Tomes",
+                    "Your house info",
+                }) .. "\n\nNo puts it back where the game has it.",
                 getFunc = function() return SV().questTrackerEnabled end,
                 setFunc = function(val)
                     SV().questTrackerEnabled = val
@@ -419,8 +416,7 @@ function QT:SubmenuOption()
             {
                 type    = "toggle",
                 name    = "Preview",
-                tooltip = "Shows your quest tracker here so you can see your changes. "
-                       .. "Stays on until you turn it off or leave the settings.",
+                tooltip = AllinOne:PreviewTip("your quest tracker"),
                 getFunc = function() return QT.preview end,
                 setFunc = function(val) QT:SetPreview(val) end,
             },
@@ -428,7 +424,7 @@ function QT:SubmenuOption()
                 type       = "button",
                 name       = "Move / Scale",
                 buttonText = "Move / Scale",
-                tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                tooltip    = AllinOne:MoveTip(),
                 func       = function() QT:StartMove() end,
             },
         },

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+- Lower-tier materials are now counted from the character's crafting skill (Metalworking / Tailoring / Woodworking / Engraver passive) instead of the highest material in the inventory and bank: materials of your current tier and above are never junk. "/manajunk materials" shows the skill rank.
+- "Ornate" and "Treasures" checkboxes are replaced by one: "Everything with the gold pouch icon" — every item the game marks as meant for selling, incl. monster trophies and rare fish. If both old checkboxes were off, the new one is off too.
+- New option "Only the picked-up item" (on by default): on pickup only the new item is checked; items already in the inventory (e.g. ones you unmarked yourself) are never marked again. New rules no longer sweep the inventory automatically in this mode — use "Scan now".
+- New section "Never junk" (all on by default): Intricate items, items with unresearched traits, bound and Crown items (items with the gold pouch icon, e.g. bound rare fish, are still junked).
+- Rings and necklaces have an own category "Jewelry (rings, necklaces)" instead of falling under "Armor". Existing "Armor" rules no longer apply to jewelry.
+- Clothier material categories renamed for clarity: "Clothier: Raw Cloth & Hides", "Clothier: Cloth & Leather", "Clothier: Tannins".
+- Items received at a crafting station (refining, deconstruction, crafting) are not treated as pickups.
+
 ## 1.0.2
 - Code cleanup: removed defensive pcall wrappers around game and FCO ItemSaver calls.
 - Language files use a local reference to the add-on table.

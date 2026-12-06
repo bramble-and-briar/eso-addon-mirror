@@ -537,11 +537,13 @@ A.StopGloss = StopGloss
 
 -- Changing this preference settles visible decoration now. Countdown timelines
 -- retain their own lifecycle; banner logic continues on the existing 100-ms tick.
-function A.RefreshAnimationMode()
+function A.RefreshAnimationMode(deferTick)
     local enabled = not A.saved.reduceAnimations
     for _, alert in pairs(A.bossAlerts) do
         A.SetBossAlertFrameUpdates(alert, enabled and alert.visibleUntil ~= nil)
     end
-    A.Tick()
-    A.UpdateBossAlert(A.Now())
+    if not deferTick then
+        A.Tick()
+        A.UpdateBossAlert(A.Now())
+    end
 end

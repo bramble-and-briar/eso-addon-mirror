@@ -1,0 +1,26 @@
+## Title: ESO Dungeon & Raid Guide
+## Description: Dungeon and trial journal with independent encounter cards and controller navigation.
+## Author: OhhGerrard
+## Version: 1.0.2
+## AddOnVersion: 10002
+## APIVersion: 101051
+## SavedVariables: ESODungeonGuideSaved
+
+Core.lua
+Catalog.lua
+Guides.lua
+GuideBatches.lua
+Updates.lua
+UpdateData.lua
+UpdateStatus.lua
+Chat.lua
+Portraits.lua
+LootData.lua
+Loot.lua
+UI.lua
+BlizzUI.lua
+SettingsUI.lua
+HUDAlerts.lua
+Detection.lua
+Main.lua
+Bindings.xml

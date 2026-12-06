@@ -1,6 +1,5 @@
-2026.12.05
-- LOCAL CERTIFIED - Localized every single remaining control and function that could be other than saved vars, keybinds and slash commands.
-- Added the ability to left click link for popup details while editing the junk memory list & link to chat should it be useful.
-- Increased the precision of dps meter to approx 99.9%
+2026.12.05b
+- Reorganized most functions and events to streamline efficiency and readability. I tried to test and make sense of every change but keep your eyes peeled for issues.
+- Changed the function name for the siege camera toggle keybind to be inline the RidinDirty standard.
 ** POSSIBLE FUTURE OPTIONS **
-- junkmemory and settings panel need localization still.
+- bank manager toggle oddities.

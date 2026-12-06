@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/LibFury__5161",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5161",
+  "category_id": "53",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5161",
+  "deleted": false,
+  "directories": [
+    "LibFury"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5161/",
+  "fingerprint": "7171d3cd3a8c3823ce2e4c2a695c4675ef8557aa86bd148a5144e1bfc8da1085",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5161",
+  "source_url": "https://www.esoui.com/downloads/info5161-LibFury.html",
+  "stats": {
+    "downloads": 31,
+    "favorites": 0,
+    "monthly_downloads": 21
+  },
+  "title": "LibFury",
+  "updated_at": 1796526933000,
+  "version": "1.0.1"
+}

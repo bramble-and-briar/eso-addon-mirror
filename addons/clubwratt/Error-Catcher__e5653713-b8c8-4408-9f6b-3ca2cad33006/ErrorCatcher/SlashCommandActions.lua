@@ -5,6 +5,8 @@ local Log = ErrorCatcher.LogUtils
 
 local USAGE = "/ec status | mem (memory, add-on time, long frames, saves seen and the pool by scene now) | files (what each add-on's files took) | who (each add-on's work this login; who on|off follows callbacks or not) | forced (the forced UI reloads on record) | crashes (the crashes on record) | detail on|off (the lines about untrusted buttons, merchants and saves) | collect on|off (run the collector while a login lasts and at the game's low memory warning) | controls (count the UI's controls now) | order (the load order) | scan (list every untrusted game function again) | save on|off (priority saves) | export"
 
+local INTRUSIVE_OFF = "this version follows no add-on's files or callbacks and runs no collection: with them the game went down at every login (0.10.0)"
+
 ---A switch kept in the saved variables.
 ---@param key string
 ---@param argument string "on" or "off"
@@ -86,6 +88,8 @@ function SlashCommandActions.HandleCommand(args)
         if argument == "" then
             local words = ErrorCatcher.WhoActions.DescribeLogin()
             Log.Chat("%s", words and ("work by add-on this login: " .. words) or "no callback of an add-on was followed on this UI load")
+        elseif not ErrorCatcher.intrusive then
+            Log.Chat("%s", INTRUSIVE_OFF)
         else
             local enabled = SetSwitch("who", argument, "following the add-ons' callbacks at a login:")
             if enabled ~= nil then
@@ -96,6 +100,8 @@ function SlashCommandActions.HandleCommand(args)
         PrintLines(ErrorCatcher.SessionActions.DescribeForced(), "no forced UI reload on record")
     elseif command == "detail" then
         SetSwitch("detail", argument, "lines of detail")
+    elseif command == "collect" and not ErrorCatcher.intrusive then
+        Log.Chat("%s", INTRUSIVE_OFF)
     elseif command == "collect" then
         SetSwitch("collect", argument, "collections while a login lasts and at the game's low memory warning:")
     elseif command == "crashes" then

@@ -37,7 +37,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
         name    = isDebuff and "|cFF3333Debuffs|r" or "|c33FF33Buffs|r",
         icon    = Shared.ICON_CATEGORY,
         tooltip = function()
-            return "Shows your " .. nouns .. " with a minute or less left, with timers.\n\n" .. LayoutTip()
+            return "Shows your " .. nouns .. " that have a minute or less left, with timers.\n\n" .. LayoutTip()
         end,
         options = {
             {
@@ -55,8 +55,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
             {
                 type     = "toggle",
                 name     = "Preview",
-                tooltip  = "Shows your " .. nouns .. " here so you can see your changes. "
-                        .. "Stays on until you turn it off or leave the settings.",
+                tooltip  = AllinOne:PreviewTip("your " .. nouns),
                 disabled = IsOff,
                 getFunc  = function() return self[preview] == true end,
                 setFunc  = function(val)
@@ -68,7 +67,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 type       = "button",
                 name       = "Move / Scale",
                 buttonText = "Move / Scale",
-                tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                tooltip    = AllinOne:MoveTip(),
                 disabled   = IsOff,
                 func       = function() self:StartMove(isDebuff) end,
             },
@@ -88,7 +87,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 name    = "Size",
                 min     = Shared.SIZE_MIN, max = Shared.SIZE_MAX, step = 1,
                 default = self.layoutDefaults[size],
-                tooltip = "Default is " .. self.layoutDefaults[size] .. ".",
+                tooltip = AllinOne:DefaultTip(self.layoutDefaults[size]),
                 getFunc = function() return self.savedVariables[size] end,
                 setFunc = function(val)
                     self.savedVariables[size] = val
@@ -103,7 +102,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 details = function()
                     local count = tonumber(self.savedVariables[cap]) or 0
                     if count <= 0 then return "Shows every " .. noun .. "." end
-                    return string.format("Shows at most %d %ss. %ss past that are hidden.", count, noun, Noun)
+                    return string.format("Shows at most %d %ss.\n\n%ss past that are hidden.", count, noun, Noun)
                 end,
                 getFunc = function() return self.savedVariables[cap] end,
                 setFunc = function(val)
@@ -128,7 +127,7 @@ function VerticalBuffsDebuffs:GetOptions()
             type    = "submenu",
             name    = "Buffs & Debuffs",
             tooltip = function()
-                return "Shows your buffs and debuffs with a minute or less left, with timers.\n\n"
+                return "Shows your buffs and debuffs that have a minute or less left, with timers.\n\n"
                     .. Shared.OLD_ADDON_TIP .. "\n\n" .. LayoutTip()
             end,
             options = {

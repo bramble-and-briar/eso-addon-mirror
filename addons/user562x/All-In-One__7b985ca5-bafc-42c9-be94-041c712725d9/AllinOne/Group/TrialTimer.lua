@@ -700,15 +700,18 @@ function TT:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Trial & Archive Timer",
-        tooltip = "Shows your time, vitality and score on screen in trials, and your progress in the Infinite Archive.",
+        tooltip = "Shows on screen:\n" .. ME:Bullets({
+            "In trials: your time, vitality and score",
+            "In the Infinite Archive: your run and progress",
+        }),
         options = {
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerShow,
-                tooltip = "Shows your trial's time, vitality and score on screen while you're in a trial. "
-                       .. "It also works in arenas and stays up after the trial ends until you leave.",
+                tooltip = "Shows your trial's time, vitality and score on screen while you're in a trial.\n"
+                       .. ME:Bullets({ "Also works in arenas", "Stays up after the trial ends until you leave" }),
                 getFunc = function() return SV().trialTimerShow end,
                 setFunc = function(val)
                     SV().trialTimerShow = val
@@ -720,11 +723,20 @@ function TT:SubmenuOption()
                 name    = "Infinite Archive",
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerArchive,
-                tooltip = "Shows your run in the Infinite Archive: time, revives left, deaths, score, your Arc, Cycle and Stage, "
-                       .. "and how many stages until the next Cycle Boss and Arc Boss.",
-                details = "Every Cycle is 3 stages, and the 3rd is the Cycle Boss. After 5 Cycles you fight the Arc Boss, "
-                       .. ARCHIVE.arcBoss .. ". Cycle Bosses are random, so the game doesn't say which one is next. "
-                       .. "Deaths count you and your duo partner.",
+                tooltip = "Shows your Infinite Archive run:\n" .. ME:Bullets({
+                    "Time",
+                    "Revives left",
+                    "Deaths",
+                    "Score",
+                    "Your Arc, Cycle and Stage",
+                    "Stages until the next Cycle Boss and Arc Boss",
+                }),
+                details = ME:Bullets({
+                    "Every Cycle is 3 stages, and the 3rd is the Cycle Boss",
+                    "After 5 Cycles you fight the Arc Boss, " .. ARCHIVE.arcBoss,
+                    "Cycle Bosses are random, so the game doesn't say which one is next",
+                    "Deaths count you and your duo partner",
+                }),
                 getFunc = function() return SV().trialTimerArchive end,
                 setFunc = function(val)
                     SV().trialTimerArchive = val
@@ -734,8 +746,7 @@ function TT:SubmenuOption()
             {
                 type    = "toggle",
                 name    = "Preview",
-                tooltip = "Shows your timer here so you can see your changes. "
-                       .. "Stays on until you turn it off or leave the settings.",
+                tooltip = AllinOne:PreviewTip("your timer"),
                 getFunc = function() return TT.preview end,
                 setFunc = function(val) TT:SetPreview(val) end,
             },
@@ -743,16 +754,16 @@ function TT:SubmenuOption()
                 type       = "button",
                 name       = "Move / Scale Trial",
                 buttonText = "Move / Scale",
-                tooltip    = "Moves and scales your timer for trials. "
-                          .. "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                tooltip    = "Moves and scales your timer for trials.\n\n"
+                          .. AllinOne:MoveTip(),
                 func       = function() TT:StartMove("trial") end,
             },
             {
                 type       = "button",
                 name       = "Move / Scale Archive",
                 buttonText = "Move / Scale",
-                tooltip    = "Moves and scales your timer for the Infinite Archive, separately from your trial timer. "
-                          .. "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                tooltip    = "Moves and scales your timer for the Infinite Archive, separately from your trial timer.\n\n"
+                          .. AllinOne:MoveTip(),
                 func       = function() TT:StartMove("archive") end,
             },
             {
@@ -760,13 +771,14 @@ function TT:SubmenuOption()
                 name     = "Show",
                 choices  = self.partChoices,
                 default  = { "time", "vitality", "score", "best", "deaths", "progress" },
-                tooltip  = "What your timer shows.\n\n"
-                        .. "Time: how long the trial or run has been going.\n"
-                        .. "Vitality: how many revives your group has left.\n"
-                        .. "Score: your score so far.\n"
-                        .. "Best Score: your best score for this trial.\n"
-                        .. "Deaths: how many times you and your partner died this run. Infinite Archive only.\n"
-                        .. "Progress: your Arc, Cycle and Stage, and stages until the next boss. Infinite Archive only.",
+                tooltip  = "What your timer shows:\n" .. ME:Bullets({
+                            "Time: how long the trial or run has been going",
+                            "Vitality: how many revives your group has left",
+                            "Score: your score so far",
+                            "Best Score: your best score for this trial",
+                            "Deaths: how many times you and your partner died this run (Infinite Archive only)",
+                            "Progress: your Arc, Cycle and Stage, and stages until the next boss (Infinite Archive only)",
+                        }),
                 disabled = IsOff,
                 getFunc  = function()
                     local sv = SV()
@@ -794,8 +806,10 @@ function TT:SubmenuOption()
                 name     = "Hide Game's Score",
                 preset   = "YES_NO",
                 default  = DEFAULTS.trialTimerHideGameScore,
-                tooltip  = "Hides the game's own lives and score that pop up in the bottom left, and the score in your loot log, "
-                        .. "while your timer is showing. Your timer already shows them.",
+                tooltip  = "While your timer is showing, hides the game's own:\n" .. ME:Bullets({
+                            "Lives and score that pop up in the bottom left",
+                            "Score in your loot log",
+                        }) .. "\n\nYour timer already shows them.",
                 disabled = IsOff,
                 getFunc  = function() return SV().trialTimerHideGameScore end,
                 setFunc  = function(val)
@@ -808,8 +822,8 @@ function TT:SubmenuOption()
                 name     = "Hide Archive Tracker",
                 preset   = "YES_NO",
                 default  = DEFAULTS.trialTimerHideArchiveTracker,
-                tooltip  = "Hides the game's Infinite Archive section under your quest tracker, with your Arc, Cycle and Stage, "
-                        .. "while your Infinite Archive timer is showing. Your timer already shows them. Your quests still show.",
+                tooltip  = "While your Infinite Archive timer is showing, hides the game's Infinite Archive section under your quest tracker.\n\n"
+                        .. ME:Bullets({ "Your timer already shows your Arc, Cycle and Stage", "Your quests still show" }),
                 disabled = function() return not SV().trialTimerArchive end,
                 getFunc  = function() return SV().trialTimerHideArchiveTracker end,
                 setFunc  = function(val)
@@ -820,13 +834,9 @@ function TT:SubmenuOption()
             {
                 type    = "submenu",
                 name    = "Appearance",
-                tooltip = "Font, color and background for your timer.",
+                tooltip = "Changes how your timer looks:\n" .. ME:Bullets({ "Font", "Color", "Background" }),
                 options = {
-                    {
-                        type    = "dropdown",
-                        name    = "Font",
-                        tooltip = "Some fonts look bigger or smaller than others. Default is Gamepad Medium.",
-                        choices = ME.FONT_CHOICES,
+                    ME:FontOption({
                         default = DEFAULTS.trialTimerFont,
                         sample  = function()
                             local r, g, b = TextColor()
@@ -837,7 +847,7 @@ function TT:SubmenuOption()
                             SV().trialTimerFont = val
                             TT:Render(true)
                         end,
-                    },
+                    }),
                     {
                         type    = "colorpicker",
                         name    = ME.RainbowText("Text Color"),
@@ -856,31 +866,24 @@ function TT:SubmenuOption()
                             TT:Render(true)
                         end,
                     },
-                    {
-                        type    = "toggle",
-                        name    = "Background",
-                        preset  = "YES_NO",
+                    ME:BackgroundOption({
                         default = DEFAULTS.trialTimerBackground,
-                        tooltip = "Puts a black box behind your timer so it's easier to read.",
+                        what    = "your timer",
                         getFunc = function() return SV().trialTimerBackground end,
                         setFunc = function(val)
                             SV().trialTimerBackground = val
                             TT:ApplyBox()
                         end,
-                    },
-                    {
-                        type     = "slider",
-                        name     = "Background Opacity",
-                        min      = 0, max = 100, step = 5,
+                    }),
+                    ME:BackgroundOpacityOption({
                         default  = DEFAULTS.trialTimerBackgroundOpacity,
-                        tooltip  = "Default is " .. DEFAULTS.trialTimerBackgroundOpacity .. ".",
                         disabled = function() return not SV().trialTimerBackground end,
                         getFunc  = function() return SV().trialTimerBackgroundOpacity end,
                         setFunc  = function(val)
                             SV().trialTimerBackgroundOpacity = val
                             TT:ApplyBox()
                         end,
-                    },
+                    }),
                 },
             },
         },

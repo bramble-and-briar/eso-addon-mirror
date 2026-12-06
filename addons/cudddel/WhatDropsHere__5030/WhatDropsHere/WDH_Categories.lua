@@ -124,6 +124,9 @@ end
 addSpecial(SPECIALIZED_ITEMTYPE_CONTAINER_STYLE_PAGE,   "STYLE_PAGE",   DETAIL)
 addSpecial(SPECIALIZED_ITEMTYPE_TROPHY_TREASURE_MAP,    "TREASURE_MAP", DETAIL)
 addSpecial(SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT,   "SURVEY",       DETAIL)
+-- Unidentified survey reports (sealed envelopes since Update 47): itemType 75, specialized type 890
+-- (checked in game 2026-12-05; no named constant known to the addon yet)
+addSpecial(890,                                         "SURVEY",       DETAIL)
 
 local MISC = { key = "MISC", mode = COUNT }
 

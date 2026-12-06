@@ -28,8 +28,12 @@ function Items:GetOptions()
             type    = "submenu",
             name    = "Items",
             icon    = SUBMENU_ICON,
-            tooltip = "Marks items you're missing, puts your loot in chat, shows what your characters know "
-                   .. "and stops you from learning things by accident.",
+            tooltip = AllinOne:Bullets({
+                "Marks items you're missing",
+                "Puts your loot in chat",
+                "Shows what your characters know",
+                "Stops you from learning things by accident",
+            }),
             options = options,
         },
     }

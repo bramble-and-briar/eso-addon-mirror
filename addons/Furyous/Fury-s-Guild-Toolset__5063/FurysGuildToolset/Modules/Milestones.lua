@@ -255,9 +255,9 @@ function Milestones:FooterButton()
             ClearMenu()
             for _, w in ipairs(self:WaitingList()) do
                 local online = IsOnline(w.guildId, w.name)
-                AddMenuItem(string.format("%s: %s in %s%s", w.name, TimeText(w.days), U.GuildName(w.guildId), online and "" or " (offline)"), function() self:Say(w) end)
+                AddCustomMenuItem(string.format("%s: %s in %s%s", w.name, TimeText(w.days), U.GuildName(w.guildId), online and "" or " (offline)"), function() self:Say(w) end)
             end
-            AddMenuItem("Dismiss all", function()
+            AddCustomMenuItem("Dismiss all", function()
                 for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
             end)
             ShowMenu(button)

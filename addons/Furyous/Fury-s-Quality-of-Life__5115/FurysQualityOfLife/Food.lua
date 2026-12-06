@@ -8,8 +8,8 @@
 -- to set up. With no buff at all it eats the food this character ate last. It also remembers
 -- each food it sees you eat, in case the game's item data doesn't name the buff.
 --
--- Which buffs count as food: LibFoodDrinkBuff (an optional library) knows nearly every food and
--- drink; without it, only the foods the addon saw you eat count.
+-- Which buffs count as food: LibFoodDrinkBuff (a required library since 1.0.40) knows nearly every
+-- food and drink, so nothing has to be learned first. A food the addon saw you eat counts too.
 --
 -- 1.0.9: experience drinks and buffs (Psijic, Aetherial and Mythic Aetherial Ambrosia, experience
 -- scrolls, event experience buffs) are never food: such a drink is not learned, not counted as
@@ -87,8 +87,7 @@ end
 local function IsFoodBuff(abilityId)
     if IsXpBuff(abilityId) then return false end
     if QOL.SV().foodLearned[abilityId] then return true end
-    if LIB_FOOD_DRINK_BUFF then return LIB_FOOD_DRINK_BUFF:IsAbilityAFoodOrDrinkBuff(abilityId) end
-    return false
+    return LIB_FOOD_DRINK_BUFF:IsAbilityAFoodOrDrinkBuff(abilityId)
 end
 
 -- The running food buff: abilityId and seconds left, or nil.

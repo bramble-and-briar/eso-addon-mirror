@@ -21,7 +21,8 @@ function AB:GetOptions()
             name    = "Action Bar",
             icon    = Shared.SUBMENU_ICON,
             tooltip = function()
-                return "Shows both of your bars at once. Turn off any other action bar addon while this is on.\n\n" .. Shared.SavedTip()
+                return "Shows both of your bars at once.\n\n" .. ME:TipWarn("Turn off any other action bar add-on while this is on.")
+                    .. "\n\n" .. Shared.SavedTip()
             end,
             options = {
                 {
@@ -43,8 +44,7 @@ function AB:GetOptions()
                 {
                     type     = "toggle",
                     name     = "Preview",
-                    tooltip  = "Shows the action bar here so you can see your changes. "
-                            .. "Stays on until you turn it off or leave the settings.",
+                    tooltip  = ME:PreviewTip("the action bar"),
                     disabled = IsOff,
                     getFunc  = function() return AB.preview end,
                     setFunc  = function(val) AB:SetPreview(val) end,
@@ -53,7 +53,7 @@ function AB:GetOptions()
                     type       = "button",
                     name       = "Move / Scale",
                     buttonText = "Move / Scale",
-                    tooltip    = "Move it with the left stick. Right stick up and down scales it, left and right stretches it wider or narrower.",
+                    tooltip    = AllinOne:MoveTip(),
                     disabled   = IsOff,
                     func       = function() AB:StartMove() end,
                 },
@@ -61,7 +61,13 @@ function AB:GetOptions()
                     type     = "submenu",
                     name     = "Layout",
                     disabled = IsOff,
-                    tooltip  = "Where and how your action bar shows.",
+                    tooltip  = "Where and how your action bar shows:\n" .. ME:Bullets({
+                        "When it shows",
+                        "How your bars swap",
+                        "Skill buttons",
+                        "Health, magicka and stamina",
+                        "Buffs and debuffs",
+                    }),
                     options  = {
                         {
                             type     = "dropdown",
@@ -88,7 +94,7 @@ function AB:GetOptions()
                             default  = defaults.actionBarStatic,
                             details  = function()
                                 if Shared.SV().actionBarStatic then
-                                    return "Your front bar stays on top and the arrow moves to the bar you're using."
+                                    return ME:Bullets({ "Your front bar stays on top", "The arrow moves to the bar you're using" })
                                 end
                                 return "The bar you're using moves to the top when you swap."
                             end,
@@ -104,7 +110,7 @@ function AB:GetOptions()
                             name     = "Show Buttons",
                             preset   = "YES_NO",
                             default  = defaults.actionBarButtons,
-                            tooltip  = "Shows the button for each skill, your potion and your ultimate.",
+                            tooltip  = "Shows the button for:\n" .. ME:Bullets({ "Each skill", "Your potion", "Your ultimate" }),
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarButtons end,
                             setFunc  = function(val)
@@ -120,7 +126,7 @@ function AB:GetOptions()
                             disabled = IsOff,
                             details  = function()
                                 if Shared.SV().actionBarResources == "Split" then
-                                    return "Health sits above the action bar, with magicka and stamina on each side."
+                                    return ME:Bullets({ "Health sits above the action bar", "Magicka and stamina sit on each side" })
                                 end
                                 return "Health, magicka and stamina sit in a row above the action bar."
                             end,
@@ -155,7 +161,11 @@ function AB:GetOptions()
                     type     = "submenu",
                     name     = "Ultimate & Potion",
                     disabled = IsOff,
-                    tooltip  = "Your ultimate number and how your potion and ultimate rings show they're ready.",
+                    tooltip  = "Changes:\n" .. ME:Bullets({
+                        "Your ultimate number",
+                        "What shows around your potion",
+                        "How your potion and ultimate rings show they're ready",
+                    }),
                     options  = {
                         {
                             type     = "dropdown",
@@ -164,8 +174,10 @@ function AB:GetOptions()
                             default  = defaults.actionBarUltNumber,
                             details  = function()
                                 if Shared.SV().actionBarUltNumber == "Percent" then
-                                    return "Shows your ultimate as a percentage of its cost. Goes past 100% when you have more than enough, like 150%.\n\n"
-                                        .. "The small ring shows your other bar's ultimate % too, since each ultimate costs a different amount."
+                                    return "Shows your ultimate as a percentage of its cost.\n" .. ME:Bullets({
+                                        "Goes past 100% when you have more than enough, like 150%",
+                                        "The small ring shows your other bar's ultimate % too, since each ultimate costs a different amount",
+                                    })
                                 end
                                 return "Shows your ultimate points.\n\n"
                                     .. "The small ring has no number, since both bars share the same points."
@@ -221,7 +233,7 @@ function AB:GetOptions()
                             name     = "When Ready",
                             choices  = AB.readyChoices,
                             default  = { "Pulsate" },
-                            tooltip  = "How your potion and ultimate rings show they're ready to use in combat.",
+                            tooltip  = "How your potion and ultimate rings show they're ready to use in combat.\n\nPick which rings use it in " .. ME:TipName("Apply to") .. ".",
                             disabled = IsOff,
                             getFunc  = function()
                                 local values = {}
@@ -249,7 +261,7 @@ function AB:GetOptions()
                             name     = "Apply to",
                             choices  = AB.readyOnChoices,
                             default  = { "Ultimate" },
-                            tooltip  = "Which rings use your When Ready effects.",
+                            tooltip  = "Which rings use your " .. ME:TipName("When Ready") .. " effects.",
                             disabled = function() return IsOff() or not Shared.AnyReady() end,
                             getFunc  = function()
                                 local values = {}
@@ -279,8 +291,8 @@ function AB:GetOptions()
                             name     = "Pulse Speed",
                             min      = 1, max = 10, step = 1,
                             default  = defaults.actionBarPulseSpeed,
-                            tooltip  = "How fast the rings pulse. 1 is the slowest, 10 is the fastest. Default is "
-                                    .. defaults.actionBarPulseSpeed .. ".",
+                            tooltip  = "How fast the rings pulse.\n" .. ME:Bullets({ "1 is the slowest", "10 is the fastest" })
+                                    .. "\n\n" .. ME:DefaultTip(defaults.actionBarPulseSpeed),
                             disabled = function() return IsOff() or not Shared.ReadyOn("Pulsate") end,
                             getFunc  = function() return Shared.SV().actionBarPulseSpeed end,
                             setFunc  = function(val)
@@ -339,7 +351,7 @@ function AB:GetOptions()
                                     return "Your rings change to every color of the rainbow when they're ready to use."
                                 elseif style == "Alliance" then
                                     if sv.actionBarRingStyle ~= "Custom" then
-                                        return "Your rings already use your alliance color, so pick another color to see a change."
+                                        return ME:TipWarn("Your rings already use your alliance color, so pick another color to see a change.")
                                     end
                                     return "Your rings change to your alliance color when they're ready to use."
                                 end
@@ -366,7 +378,7 @@ function AB:GetOptions()
                     type     = "submenu",
                     name     = "Appearance",
                     disabled = IsOff,
-                    tooltip  = "Colors for your rings, arrow and skill timers.",
+                    tooltip  = "Colors for your:\n" .. ME:Bullets({ "Rings", "Arrow", "Skill timers" }),
                     options  = {
                         {
                             type         = "stylecolor",
@@ -378,9 +390,9 @@ function AB:GetOptions()
                             disabled     = IsOff,
                             details      = function()
                                 if Shared.SV().actionBarRingStyle == "Custom" then
-                                    return "Rings, the arrow and proc borders use your color."
+                                    return "These use your color:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
                                 end
-                                return "Rings, the arrow and proc borders use your alliance color."
+                                return "These use your alliance color:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
                             end,
                             getFunc  = function() return Shared.SV().actionBarRingStyle end,
                             setFunc  = function(val)

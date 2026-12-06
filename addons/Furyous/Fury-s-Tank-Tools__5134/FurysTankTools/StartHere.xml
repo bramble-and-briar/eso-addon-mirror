@@ -1,6 +1,6 @@
 <GuiXml>
     <Controls>
-        <!-- Start here: one page on how the addon works, filled from Lua (T.StartPage in Theme.lua).
+        <!-- Start here: one page on how the addon works, filled from Lua (T.StartPage in LibFury).
              The same window in every Fury addon. -->
         <TopLevelControl name="FurysTankTools_StartHere" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH" level="10">
             <Dimensions x="700" y="600" />

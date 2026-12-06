@@ -1,13 +1,13 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "17.8"
+AllinOne.version = "18.8"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
     settingsFontSize       = 30,
     settingsFont           = "EsoUI/Common/Fonts/FTN57.otf",
     settingsOpacity        = 100,
-    settingsHighlight      = "Custom",
+    settingsHighlight      = "Default",
     settingsHighlightColor = { r = 214 / 255, g = 90 / 255, b = 214 / 255, a = 1 },
     settingsRemember       = true,
 }
@@ -16,6 +16,9 @@ AllinOne.features = {}
 AllinOne.settingsVersion = 1
 AllinOne.pendingKeys = {}
 AllinOne.displayName = "All In One"
+AllinOne.brandColor = "D65AD6"
+AllinOne.brandLightColor = "EBA0EB"
+AllinOne.brandColorName = "pink"
 
 local CORE_KEYS = {}
 for key in pairs(AllinOne.defaults) do CORE_KEYS[#CORE_KEYS + 1] = key end
@@ -38,28 +41,9 @@ local ICON_INFO     = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_help.dds"
 
 local FRAME_GREY = { r = 0.55, g = 0.55, b = 0.55 }
 
-local DEFAULT_FONT = "EsoUI/Common/Fonts/FTN57.otf"
-
-local FONT_CHOICES = LibUser562.FONT_CHOICES
-AllinOne.FONT_CHOICES = FONT_CHOICES
-
-local RainbowText = LibUser562.RainbowText
-AllinOne.RainbowText = RainbowText
-
-local function PanelCall(method)
-    AllinOne:PanelCall(method)
-end
-
 --------------------------------------------------
 -- Features
 --------------------------------------------------
-local function AnyMoving()
-    for _, feature in ipairs(AllinOne.features) do
-        if feature.moving then return true end
-    end
-    return false
-end
-
 local function CallFeatures(method, ...)
     AllinOne:CallFeatures(method, ...)
 end
@@ -117,7 +101,13 @@ function AllinOne:HudMenu()
         type    = "submenu",
         name    = "HUD",
         icon    = ICON_HUD,
-        tooltip = "Puts your trackers, buffs and debuffs, quest tracker, FPS, ping, Lua memory and a message for your viewers on screen.",
+        tooltip = "Puts these on your screen:\n" .. AllinOne:Bullets({
+            "Trackers",
+            "Buffs and debuffs",
+            "Quest tracker",
+            "FPS, ping and Lua memory",
+            "A message for your viewers",
+        }) .. "\n\nEach one has its own page to turn it on and set it up.",
         options = options,
     }
 end
@@ -143,7 +133,12 @@ function AllinOne:SocialMenu()
         type    = "submenu",
         name    = "Social",
         icon    = ICON_SOCIAL,
-        tooltip = "Tells you when friends come online, lets you travel to people from chat, and cycles your titles and guilds.",
+        tooltip = AllinOne:Bullets({
+            "Tells you when friends come online",
+            "Lets you travel to people from chat",
+            "Cycles your titles",
+            "Cycles your guilds",
+        }) .. "\n\nEach one has its own page to turn it on and set it up.",
         options = options,
     }
 end
@@ -151,113 +146,6 @@ end
 --------------------------------------------------
 -- Settings
 --------------------------------------------------
-function AllinOne:SettingsMenu()
-    local defaults = self.defaults
-    return {
-        type    = "submenu",
-        name    = "Settings",
-        icon    = ICON_SETTINGS,
-        tooltip = "Changes how this menu looks: font size, font, opacity and accent color. Also has Remember Last Page and Reset All.\n\n" .. self.SAVED_ACCOUNT_TIP,
-        options = {
-            {
-                type    = "slider",
-                name    = "Font Size",
-                min     = 18, max = 44, step = 1,
-                default = defaults.settingsFontSize,
-                tooltip = "Default is 30.",
-                getFunc = function() return self.savedVariables.settingsFontSize end,
-                setFunc = function(val)
-                    self.savedVariables.settingsFontSize = val
-                    PanelCall("ApplyTextSize")
-                end,
-            },
-            {
-                type    = "dropdown",
-                name    = "Font",
-                choices = FONT_CHOICES,
-                default = defaults.settingsFont,
-                tooltip = "Some fonts look bigger or smaller than others, so you may need to adjust Font Size.\n\nDefault is Gamepad Medium.",
-                getFunc = function() return self.savedVariables.settingsFont end,
-                setFunc = function(val)
-                    self.savedVariables.settingsFont = val
-                    PanelCall("ApplyFont")
-                end,
-            },
-            {
-                type    = "slider",
-                name    = "Opacity",
-                min     = 0, max = 100, step = 5,
-                default = defaults.settingsOpacity,
-                tooltip = "Default is 100.",
-                getFunc = function() return self.savedVariables.settingsOpacity end,
-                setFunc = function(val)
-                    self.savedVariables.settingsOpacity = val
-                    PanelCall("ApplyOpacity")
-                end,
-            },
-            {
-                type         = "stylecolor",
-                name         = RainbowText("Accent Color"),
-                choices      = { "Alliance", "Custom" },
-                customValue  = "Custom",
-                default      = defaults.settingsHighlight,
-                colorDefault = { r = 214 / 255, g = 90 / 255, b = 214 / 255 },
-                details      = function()
-                    local what = "Colors the settings window highlights and the All In One name in chat with "
-                    if self.savedVariables.settingsHighlight == "Custom" then
-                        return what .. "your color."
-                    end
-                    return what .. "your alliance color."
-                end,
-                getFunc  = function() return self.savedVariables.settingsHighlight end,
-                setFunc  = function(val)
-                    self.savedVariables.settingsHighlight = val
-                    PanelCall("ApplyAccent")
-                end,
-                getColor = function()
-                    local c = self.savedVariables.settingsHighlightColor
-                    if type(c) == "table" then return c.r or 1, c.g or 1, c.b or 1 end
-                    return 1, 1, 1
-                end,
-                setColor = function(r, g, b)
-                    self.savedVariables.settingsHighlightColor = { r = r, g = g, b = b, a = 1 }
-                    PanelCall("ApplyAccent")
-                end,
-            },
-            {
-                type    = "toggle",
-                name    = "Remember Last Page",
-                preset  = "YES_NO",
-                default = defaults.settingsRemember,
-                tooltip = "Reopens the page where you left off.",
-                getFunc = function() return self.savedVariables.settingsRemember end,
-                setFunc = function(val) self.savedVariables.settingsRemember = val end,
-            },
-            {
-                type       = "button",
-                name       = "|cFF3333Reset All|r",
-                buttonText = "Reset All",
-                details    = "Resets every All In One setting to its default.",
-                confirm    = "Reset every All In One setting to its default? This can't be undone.",
-                func       = function() self:ResetSettings() end,
-            },
-        },
-    }
-end
-
-function AllinOne:SettingsPreviewControls()
-    local controls = {}
-    for _, feature in ipairs(self.features) do
-        if type(feature.GetPreviewControls) == "function" then
-            local list = feature:GetPreviewControls()
-            for i = 1, #list do
-                controls[#controls + 1] = list[i]
-            end
-        end
-    end
-    return controls
-end
-
 function AllinOne:CreateSettings()
     local lib = rawget(_G, "LibUser562")
     if not (lib and lib.RegisterSettings) then
@@ -305,86 +193,26 @@ function AllinOne:CreateSettings()
         end
     end
     AddFeatures(extra)
-    options[#options + 1] = self:SettingsMenu()
+    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your Flappy Alliance best score" })
+    if self.CopyCharacter then
+        table.insert(settingsPage.options, #settingsPage.options, self.CopyCharacter:Page())
+    end
+    options[#options + 1] = settingsPage
     options[#options + 1] = self:WhatsNewMenu()
     options[#options + 1] = self:InfoMenu()
 
-    local sv = self.savedVariables
-    self.settingsPanel = lib:RegisterSettings({
-        name            = "AllinOne",
-        chooseToggles   = { ["Enabled"] = true, ["Character Settings"] = true },
-        placement       = "main",
-        menuAfter       = "SOCIAL",
-        menuTitle       = AccentTitle,
-        menuIcon        = ICON_MENU,
-        title           = AccentTitle,
-        author          = AccentAuthor,
-        version         = self.version,
-        frameColor      = FRAME_GREY,
-        previewControls = function() return AllinOne:SettingsPreviewControls() end,
-        textSize        = function() return sv.settingsFontSize end,
-        textFont        = function()
-            local font = sv.settingsFont
-            if type(font) ~= "string" or font == "" or font == DEFAULT_FONT then return nil end
-            return font
-        end,
-        windowOpacity   = function() return sv.settingsOpacity end,
-        rememberPage    = function()
-            return AllinOne.forcedPage ~= nil or sv.settingsRemember == true
-                or AllinOne.keepPage == true or AnyMoving()
-        end,
-        lastPage        = function()
-            if AllinOne.forcedPage then return AllinOne.forcedPage end
-            if type(sv.settingsLastPage) ~= "table" then sv.settingsLastPage = {} end
-            return sv.settingsLastPage
-        end,
-        accentColor     = function()
-            if sv.settingsHighlight ~= "Custom" then return nil end
-            local c = sv.settingsHighlightColor
-            if type(c) ~= "table" then return nil end
-            return c.r or 1, c.g or 1, c.b or 1
-        end,
-        options         = options,
+    self:RegisterAddonSettings({
+        name          = "AllinOne",
+        chooseToggles = { ["Enabled"] = true, ["Character Settings"] = true },
+        placement     = "main",
+        menuAfter     = "SOCIAL",
+        menuTitle     = AccentTitle,
+        menuIcon      = ICON_MENU,
+        title         = AccentTitle,
+        author        = AccentAuthor,
+        frameColor    = FRAME_GREY,
+        options       = options,
     })
-    if not self.settingsPanel then
-        self.settingsUnavailable = true
-        return
-    end
-
-    local scene = self.settingsPanel.scene
-    if scene then
-        scene:RegisterCallback("StateChange", function(oldState, newState)
-            if newState == SCENE_HIDDEN and AnyMoving() then
-                AllinOne.keepPage = true
-                return
-            end
-            if newState == SCENE_SHOWN then
-                AllinOne.keepPage = nil
-            end
-            if newState == SCENE_SHOWN or newState == SCENE_HIDDEN then
-                AllinOne.forcedPage = nil
-            end
-            CallFeatures("OnSettingsState", newState)
-        end)
-    end
-end
-
-function AllinOne:OpenPage(option, row)
-    local panel = self.settingsPanel
-    if not (panel and panel.Open) then return false end
-    local categories = panel.categories
-    if type(categories) ~= "table" then return false end
-    local index
-    for i = 1, #categories do
-        if categories[i] == option then
-            index = i
-            break
-        end
-    end
-    if not index then return false end
-    self.forcedPage = { cat = index, pane = 2, rows = { row or 1 } }
-    panel:Open()
-    return true
 end
 
 --------------------------------------------------
@@ -435,6 +263,7 @@ local function OnAddonLoaded(event, addonName)
         sv.settingsHighlightColor = { r = c.r, g = c.g, b = c.b, a = 1 }
         sv.settingsAccentSwitched = true
     end
+    AllinOne:MigrateAccentDefault()
 
     AllinOne.charVariables = ZO_SavedVars:NewCharacterIdSettings(
         "AllinOne_CharVars",

@@ -3,9 +3,11 @@
 -- Two parts. Reading: whenever the game says a guild's trader history changed (the player paged
 -- through it, the game pushed new sales, a request of this add-on was answered), whatever the
 -- game holds and the ledger has not read is read, a slice every 100 ms, newest first. Fetching:
--- with the Fetch setting on, the game is asked for each guild's recent history, one guild and
--- one request at a time, the way the History screen's "Show More" asks; the answers arrive as
--- history changes and are read by the first part.
+-- the game is asked for each guild's recent history, one guild and one request at a time, the way
+-- the History screen's "Show More" asks; the answers arrive as history changes and are read by
+-- the first part. (Fetch history, a switch, and Fetch back, a slider, through 0.37.3, are fixed:
+-- on, and GSL.Fixed.fetchDays back at most. The lean pass, 2026-12-07; the owner: "the stuff that
+-- I'm using should just be the default for now unless I ask for it to be configurable".)
 --
 -- Nothing runs in the first 20 s after entering the world, when every add-on is at work, and
 -- nothing is read while add-on memory is short: a sale of an item the game has not been asked
@@ -44,7 +46,6 @@ local stepping = false
 local waiting = false     -- reading waits for add-on memory
 local readyAtMs = nil     -- game clock from which slices may run; nil before the world is entered
 local settledOnce = false
-local factsLogged = false
 
 local fetch = { queue = {}, current = nil, lastStartedS = 0, state = "not started" }
 local fetchTally = {}     -- guild id -> what a fetch of it brought, until its one line is logged
@@ -101,8 +102,12 @@ local function ReadSlice(guildId)
 
     local position = CaptureUtils.FirstAtOrBelow(numEvents, IdAt, hi)
     local deadlineMs = NowMs() + SLICE_BUDGET_MS
-    local cutoff = GetTimeStamp() - (tonumber(GSL.state.savedVars.keepDays) or 30) * 86400
+    -- As far back as the sales' lines are kept (90 days: StoreUtils.KEEP_DAYS); the Keep setting
+    -- is no longer read (the storage rework: what is older than 3 days is folded into lines).
+    local cutoff = GetTimeStamp() - StoreUtils.KEEP_DAYS * 86400
+    local foldBefore = GetTimeStamp() - StoreUtils.SINGLE_DAYS * 86400
     local records, times = {}, {}
+    local old = 0       -- sales older than 3 days: folded into their lines soon after (Query.FoldSoon), not left single until the daily pass
     local lastId, seen, wholeStretch = nil, 0, false
     while true do
         if position > numEvents then
@@ -144,9 +149,19 @@ local function ReadSlice(guildId)
                 -- The player's own sale: the listing it was is gone from that guild's store.
                 GSL.SafeCall("ListedOwnSale", GSL.Listed.OnOwnSale, guildId, key, quantity, price, time)
             end
-            records[#records + 1] = StoreUtils.EncodeSale(item, quantity, price, time, flag)
-            times[#times + 1] = time
-            Query.OnSaleAdded(item, quantity, price, time)
+            -- Written in the packed form (the storage rework), and counted as it reads back.
+            local record, said = StoreUtils.EncodePackedSale(item, quantity, price, time, flag)
+            if said then
+                GSL.Log("a sale of %s in guild %s: its %s is past what a sale holds: %s", tostring(key), tostring(guildId), said, record and "kept at the limit" or "refused")
+            end
+            if record then
+                records[#records + 1] = record
+                times[#times + 1] = StoreUtils.SaleMinute(time)
+                StoreUtils.EachSale(record, Query.OnSaleAdded)
+                if time < foldBefore then
+                    old = old + 1
+                end
+            end
         end
         lastId = eventId
         seen = seen + 1
@@ -157,14 +172,15 @@ local function ReadSlice(guildId)
     end
 
     Store.AppendSales(guildId, records, times)
+    if old > 0 then
+        Query.FoldSoon()
+    end
     if wholeStretch then
         Store.AddRange(guildId, lo, hi)
     elseif lastId then
         Store.AddRange(guildId, lastId, hi)
     end
     pass.seen, pass.stored, pass.slices = pass.seen + seen, pass.stored + #records, pass.slices + 1
-    GSL.Debug("slice guild %s: stretch %.0f..%.0f from position %d of %d, %d event(s), %d sale(s) kept%s", tostring(guildId), lo, hi, position - seen, numEvents,
-        seen, #records, wholeStretch and ", stretch done" or "")
     -- A slice that read nothing and closed nothing would come back forever.
     return seen == 0 and not wholeStretch
 end
@@ -311,7 +327,6 @@ Ask = function()
     local asks = current.asks
     local QUEUE_IF_ON_COOLDOWN = true
     local readyState = RequestMoreGuildHistoryEvents(current.requestId, QUEUE_IF_ON_COOLDOWN)
-    GSL.Debug("fetch request %d for guild %s: ready state %s", asks, tostring(current.guildId), tostring(readyState))
     if readyState == GUILD_HISTORY_DATA_READY_STATE_INVALID_REQUEST then
         return EndCurrent("the game refused the request")
     end
@@ -338,7 +353,7 @@ FetchNext = function()
         return
     end
     local now = GetTimeStamp()
-    local oldest = now - (tonumber(GSL.state.savedVars.fetchDays) or 7) * 86400
+    local oldest = now - GSL.Fixed.fetchDays * 86400
     local newestHeld = Store.NewestTime(guildId)
     if newestHeld and newestHeld > oldest then
         oldest = newestHeld
@@ -370,14 +385,14 @@ function Capture.StartFetch(reason)
     fetch.lastStartedS = GetTimeStamp()
     Store.SetFetchedAt(fetch.lastStartedS)
     fetch.queue = CurrentGuilds()
-    GSL.Log("fetch started (%s): %d guild(s), %d day(s) back at most", reason, #fetch.queue, tonumber(GSL.state.savedVars.fetchDays) or 7)
+    GSL.Log("fetch started (%s): %d guild(s), %d day(s) back at most", reason, #fetch.queue, GSL.Fixed.fetchDays)
     FetchNext()
     return true
 end
 
 -- ---------------------------------------------------------------- events
 
-local function OnHistoryUpdated(_event, guildId, eventCategory, flags)
+local function OnHistoryUpdated(_event, guildId, eventCategory)
     if eventCategory ~= category then
         return
     end
@@ -388,38 +403,11 @@ local function OnHistoryUpdated(_event, guildId, eventCategory, flags)
         current.idle = 0
         QueueAsk(current, FETCH_ASK_GAP_MS)
     end
-    GSL.Debug("history updated: guild %s flags %s", tostring(guildId), tostring(flags))
-end
-
----What the game knows about history on this client, once per UI load: the first export answers
----whether the console keeps history between sessions and whether an add-on may ask for more.
-local function LogFacts(guildIds)
-    if factsLogged then
-        return
-    end
-    factsLogged = true
-    local supported, why = RequestSupport()
-    local function Text(name, ...)
-        local fn = rawget(_G, name)
-        if type(fn) ~= "function" then
-            return "n/a"
-        end
-        local ok, result = pcall(fn, ...)
-        return ok and tostring(result) or "error"
-    end
-    GSL.Log("history on this client: requests from an add-on %s; cache days %s; request cooldown %s ms; world %s", supported and "allowed" or ("not allowed (" .. tostring(why) .. ")"),
-        Text("GetGuildHistoryCacheDefaultMaxNumDays", category), Text("GetGuildHistoryRequestMinCooldownMs"), Store.WorldName())
-    for _, guildId in ipairs(guildIds) do
-        local record = Store.Record(guildId)
-        GSL.Log("  %s: the game holds %s trader event(s) before anything was asked; ledger %d sale(s)", record and record.name or tostring(guildId),
-            Text("GetNumGuildHistoryEvents", guildId, category), record and record.n or 0)
-    end
 end
 
 ---The arrival is over: read what the game holds, and fetch where it is time.
 local function OnSettled()
     local guildIds = CurrentGuilds()
-    LogFacts(guildIds)
     if not settledOnce then
         settledOnce = true
         Query.Upkeep()
@@ -430,9 +418,9 @@ local function OnSettled()
         Capture.MarkDirty(guildId)
     end
     local sinceS = GetTimeStamp() - math.max(fetch.lastStartedS, Store.FetchedAt())
-    if GSL.state.savedVars.autoFetch and sinceS >= FETCH_EVERY_S then
+    if sinceS >= FETCH_EVERY_S then
         Capture.StartFetch("entered the world")
-    elseif GSL.state.savedVars.autoFetch then
+    else
         GSL.Log("no fetch on entering the world: the last one was %d min ago, the next is due %d h after it", math.floor(sinceS / 60), FETCH_EVERY_S / 3600)
     end
 end
@@ -457,9 +445,6 @@ function Capture.StateText()
     if current then
         local record = Store.Record(current.guildId)
         return GSL.Fmt("fetching %s (request %d), %d guild(s) to go", record and record.name or tostring(current.guildId), current.asks, #fetch.queue)
-    end
-    if not GSL.state.savedVars.autoFetch and fetch.state == "not started" then
-        return "fetching is off: page through Guild > History > Sales and it is read"
     end
     return fetch.state
 end

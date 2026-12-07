@@ -1,7 +1,7 @@
 ## Title: |cC9A35ENEW WORLD|r x ESO UI P/C
 ## Author: Kireto
-## Version: 1.4.9
-## AddOnVersion: 149
+## Version: 1.4.12
+## AddOnVersion: 1412
 ## APIVersion: 101051 101052
 ## SavedVariables: NWInterfazPCConsole_SV
 ## OptionalDependsOn: LibHarvensAddonSettings LibAddonMenu-2.0 TamrielTradeCentre TamrielTradeCentreSimplePrice
@@ -21,6 +21,7 @@ Price.lua
 ItemSlot.lua
 HUD.lua
 Group.lua
+Minimap.lua
 Inventory.lua
 Equipment.lua
 Pad.lua

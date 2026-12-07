@@ -18,6 +18,54 @@ function AC:ScanBagAndReload()
     end, 500)
 end
 
+local function ItemPage(spec)
+    local options = {
+        {
+            type    = "toggle",
+            name    = "Enabled",
+            preset  = "YES_NO",
+            default = Shared.DEFAULTS[spec.autoKey],
+            tooltip = spec.enabled,
+            getFunc = function() return AC.savedVariables[spec.autoKey] end,
+            setFunc = function(val)
+                AC.savedVariables[spec.autoKey] = val
+                if val then spec.onEnable() end
+            end,
+        },
+    }
+    if spec.extra then options[#options + 1] = spec.extra end
+    options[#options + 1] = {
+        type    = "dropdown",
+        name    = "Item",
+        tooltip = spec.itemTip .. "\n\nDon't see yours? Press " .. ME:TipName("Scan Bag") .. " first.",
+        choices = spec.choices(),
+        default = 0,
+        getFunc = function() return AC.savedVariables[spec.itemKey] or 0 end,
+        setFunc = function(val)
+            local id = (val ~= 0) and val or nil
+            if AC.savedVariables[spec.itemKey] == id then return end
+            AC.savedVariables[spec.itemKey] = id
+            Shared.pending[spec.pendKey] = id
+            Shared.Notify(spec.chatName .. " set to " .. Shared.GetItemNameByID(id) .. ".")
+            spec.check()
+        end,
+    }
+    options[#options + 1] = {
+        type       = "button",
+        name       = "Scan Bag",
+        buttonText = "Scan Bag",
+        tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
+        func       = function() AC:ScanBagAndReload() end,
+    }
+    return {
+        type    = "submenu",
+        name    = spec.name,
+        icon    = Shared.ICON_GENERIC,
+        tooltip = function() return spec.about .. "\n\n" .. AC:LayoutTip() end,
+        options = options,
+    }
+end
+
 function AC:SubmenuOption()
     local options = {
 
@@ -29,176 +77,78 @@ function AC:SubmenuOption()
             setFunc = function(val) AC:SetUseCharacterSettings(val) end,
         },
 
-        {
-            type    = "submenu",
-            name    = "Food/Drink",
-            icon    = Shared.ICON_GENERIC,
-            tooltip = function() return AC:LayoutTip() end,
-            options = {
-                {
-                    type    = "toggle",
-                    name    = "Auto Consume",
-                    default = Shared.DEFAULTS.autoFood,
-                    getFunc = function() return AC.savedVariables.autoFood end,
-                    setFunc = function(val)
-                        AC.savedVariables.autoFood = val
-                        if val then AC:ForceCheckFood() end
-                    end,
-                },
-                {
-                    type    = "slider",
-                    name    = "Minutes Left",
-                    min     = 1,
-                    max     = 30,
-                    step    = 1,
-                    default = Shared.DEFAULTS.foodMinutes,
-                    tooltip = AllinOne:DefaultTip(Shared.DEFAULTS.foodMinutes),
-                    getFunc = function() return AC.savedVariables.foodMinutes end,
-                    setFunc = function(val)
-                        AC.savedVariables.foodMinutes = val
+        ItemPage({
+            name      = "Food and Drink",
+            about     = "Eats or drinks for you so your food buff never runs out.",
+            enabled   = "Eats or drinks your pick when your food buff has your " .. ME:TipName("Minutes Left") .. " or less.",
+            autoKey   = "autoFood",
+            itemKey   = "foodID",
+            pendKey   = "foodID",
+            choices   = function() return Shared.BuildChoices(Shared.cachedFoodChoices, Shared.cachedFoodVals) end,
+            itemTip   = "The food or drink it uses.",
+            chatName  = "Food and Drink",
+            check     = function() AC:ForceCheckFood() end,
+            onEnable  = function() AC:ForceCheckFood() end,
+            extra     = {
+                type    = "slider",
+                name    = "Minutes Left",
+                min     = 1,
+                max     = 30,
+                step    = 1,
+                default = Shared.DEFAULTS.foodMinutes,
+                tooltip = "Eats or drinks when your food buff has this many minutes or less left.\n\n" .. AllinOne:DefaultTip(Shared.DEFAULTS.foodMinutes),
+                getFunc = function() return AC.savedVariables.foodMinutes end,
+                setFunc = function(val)
+                    AC.savedVariables.foodMinutes = val
+                    EVENT_MANAGER:UnregisterForUpdate("AllinOne_AutoConsumeFoodMinsChanged")
+                    EVENT_MANAGER:RegisterForUpdate("AllinOne_AutoConsumeFoodMinsChanged", 1000, function()
                         EVENT_MANAGER:UnregisterForUpdate("AllinOne_AutoConsumeFoodMinsChanged")
-                        EVENT_MANAGER:RegisterForUpdate("AllinOne_AutoConsumeFoodMinsChanged", 1000, function()
-                            EVENT_MANAGER:UnregisterForUpdate("AllinOne_AutoConsumeFoodMinsChanged")
-                            AC:CheckFood()
-                        end)
-                    end,
-                },
-                {
-                    type    = "dropdown",
-                    name    = "Food/Drink",
-                    tooltip = "Don't see your item?\n\nPress " .. ME:TipName("Scan Bag") .. " first.",
-                    choices = Shared.BuildChoices(Shared.cachedFoodChoices, Shared.cachedFoodVals),
-                    default = 0,
-                    getFunc = function() return Shared.pending.foodID or 0 end,
-                    setFunc = function(val)
-                        Shared.pending.foodID = (val == 0) and nil or val
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "|c00FF00Confirm|r",
-                    buttonText = "Confirm",
-                    func       = function()
-                        AC.savedVariables.foodID = Shared.pending.foodID
-                        Shared.Notify("Food/Drink set to " .. Shared.GetItemNameByID(Shared.pending.foodID) .. ".")
-                        AC:ForceCheckFood()
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "|cFF8800Scan Bag|r",
-                    buttonText = "Scan Bag",
-                    tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
-                    func    = function() AC:ScanBagAndReload() end,
-                },
+                        AC:CheckFood()
+                    end)
+                end,
             },
-        },
+        }),
 
-        {
-            type    = "submenu",
-            name    = "|cE6C800XP Bonus|r",
-            icon    = Shared.ICON_GENERIC,
-            tooltip = function() return AC:LayoutTip() end,
-            options = {
-                {
-                    type    = "toggle",
-                    name    = "Auto Use",
-                    default = Shared.DEFAULTS.autoXP,
-                    getFunc = function() return AC.savedVariables.autoXP end,
-                    setFunc = function(val)
-                        AC.savedVariables.autoXP = val
-                        if val then AC:CheckXP() end
-                    end,
-                },
-                {
-                    type    = "dropdown",
-                    name    = "XP Item",
-                    tooltip = "Don't see your item?\n\nPress " .. ME:TipName("Scan Bag") .. " first.",
-                    choices = Shared.BuildChoices(Shared.cachedXPChoices, Shared.cachedXPVals),
-                    default = 0,
-                    getFunc = function() return Shared.pending.xpItemID or 0 end,
-                    setFunc = function(val)
-                        Shared.pending.xpItemID = (val == 0) and nil or val
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "|c00FF00Confirm|r",
-                    buttonText = "Confirm",
-                    func       = function()
-                        AC.savedVariables.xpItemID = Shared.pending.xpItemID
-                        Shared.Notify("XP Item set to " .. Shared.GetItemNameByID(Shared.pending.xpItemID) .. ".")
-                        AC:CheckXP()
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "|cFF8800Scan Bag|r",
-                    buttonText = "Scan Bag",
-                    tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
-                    func    = function() AC:ScanBagAndReload() end,
-                },
-            },
-        },
+        ItemPage({
+            name      = "XP Boost",
+            about     = "Uses your XP boost for you whenever you don't have one on.",
+            enabled   = "Uses your pick whenever you don't have an XP boost on.",
+            autoKey   = "autoXP",
+            itemKey   = "xpItemID",
+            pendKey   = "xpItemID",
+            choices   = function() return Shared.BuildChoices(Shared.cachedXPChoices, Shared.cachedXPVals) end,
+            itemTip   = "The XP boost it uses.",
+            chatName  = "XP Boost",
+            check     = function() AC:CheckXP() end,
+            onEnable  = function() AC:CheckXP() end,
+        }),
 
-        {
-            type    = "submenu",
-            name    = "|c00FF00AP Bonus|r",
-            icon    = Shared.ICON_GENERIC,
-            tooltip = function() return AC:LayoutTip() end,
-            options = {
-                {
-                    type    = "toggle",
-                    name    = "Auto Use",
-                    default = Shared.DEFAULTS.autoAP,
-                    getFunc = function() return AC.savedVariables.autoAP end,
-                    setFunc = function(val)
-                        AC.savedVariables.autoAP = val
-                        if val then AC:CheckAP() end
-                    end,
-                },
-                {
-                    type    = "dropdown",
-                    name    = "AP Item",
-                    tooltip = "Don't see your item?\n\nPress " .. ME:TipName("Scan Bag") .. " first.",
-                    choices = Shared.BuildChoices(Shared.cachedAPChoices, Shared.cachedAPVals),
-                    default = 0,
-                    getFunc = function() return Shared.pending.apItemID or 0 end,
-                    setFunc = function(val)
-                        Shared.pending.apItemID = (val == 0) and nil or val
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "|c00FF00Confirm|r",
-                    buttonText = "Confirm",
-                    func       = function()
-                        AC.savedVariables.apItemID = Shared.pending.apItemID
-                        Shared.Notify("AP Item set to " .. Shared.GetItemNameByID(Shared.pending.apItemID) .. ".")
-                        AC:CheckAP()
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "|cFF8800Scan Bag|r",
-                    buttonText = "Scan Bag",
-                    tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
-                    func    = function() AC:ScanBagAndReload() end,
-                },
-            },
-        },
+        ItemPage({
+            name      = "AP Boost",
+            about     = "Uses your AP boost for you whenever you don't have one on.",
+            enabled   = "Uses your pick whenever you don't have an AP boost on.",
+            autoKey   = "autoAP",
+            itemKey   = "apItemID",
+            pendKey   = "apItemID",
+            choices   = function() return Shared.BuildChoices(Shared.cachedAPChoices, Shared.cachedAPVals) end,
+            itemTip   = "The AP boost it uses.",
+            chatName  = "AP Boost",
+            check     = function() AC:CheckAP() end,
+            onEnable  = function() AC:CheckAP() end,
+        }),
 
         {
             type    = "submenu",
             name    = "Buff Icons",
             icon    = Shared.ICON_GENERIC,
-            tooltip = function() return AC:LayoutTip() end,
+            tooltip = function() return "Shows your food, XP and AP buffs on screen, with timers.\n\n" .. AC:LayoutTip() end,
             options = {
                 {
                     type    = "toggle",
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = Shared.DEFAULTS.hudEnabled,
+                    tooltip = "Shows your food, XP and AP buffs on screen, with timers.",
                     getFunc = function() return AC.savedVariables.hudEnabled end,
                     setFunc = function(val)
                         AC.savedVariables.hudEnabled = val
@@ -232,6 +182,10 @@ function AC:SubmenuOption()
                 {
                     type    = "dropdown",
                     name    = "Layout",
+                    tooltip = "How your icons line up:\n" .. ME:Bullets({
+                        "Vertical: stacked in a column",
+                        "Horizontal: side by side in a row",
+                    }),
                     choices = { "Vertical", "Horizontal" },
                     default = "Vertical",
                     getFunc = function() return AC.savedVariables.hudHorizontal and "Horizontal" or "Vertical" end,

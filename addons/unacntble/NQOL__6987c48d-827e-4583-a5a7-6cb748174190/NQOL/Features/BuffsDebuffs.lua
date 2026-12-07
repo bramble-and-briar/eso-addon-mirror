@@ -72,7 +72,6 @@ local defaults = {
         monitorMinor = true,
         horizontalPosition = 0,
         verticalPosition = 30,
-        showInSettings = true,
         useGameIcons = false,
         font = NQOL.Util.GetDefaultFont(),
         fontSize = DEFAULT_FONT_SIZE,
@@ -225,12 +224,11 @@ local function IsGameplaySceneShowing()
 end
 
 local function ShouldShow()
-    local settings = GetSettings()
     if ZO_Dialogs_IsShowingDialog and ZO_Dialogs_IsShowingDialog() then
         return false
     end
 
-    if settingsPanelVisible and settings.showInSettings == true then
+    if settingsPanelVisible then
         return true
     end
 
@@ -243,7 +241,7 @@ local function IsRowEnabled(baseName)
         return false
     end
 
-    if not HasAnyMonitorEnabled() and not (settings.showInSettings == true and settingsPanelVisible) then
+    if not HasAnyMonitorEnabled() and not settingsPanelVisible then
         return false
     end
 
@@ -519,31 +517,29 @@ local function Render()
         return
     end
 
+    local settings = GetSettings()
+    local showMinorColumn = settings.monitorMinor == true
+    local showMajorColumn = settings.monitorMajor == true
+    local effectNames = GetSortedEffectNames()
     local visibleNames = {}
-    for _, baseName in ipairs(GetSortedEffectNames()) do
-        if IsRowEnabled(baseName) then
-            visibleNames[#visibleNames + 1] = baseName
+    if showMinorColumn or showMajorColumn then
+        for _, baseName in ipairs(effectNames) do
+            if IsRowEnabled(baseName) then
+                visibleNames[#visibleNames + 1] = baseName
+            end
         end
     end
 
     if #visibleNames == 0 then
-        control:SetHidden(true)
-        return
+        if not settingsPanelVisible then
+            control:SetHidden(true)
+            return
+        end
+        visibleNames[1] = effectNames[1]
+        showMajorColumn = showMajorColumn or not showMinorColumn
     end
 
-    local settings = GetSettings()
-    local indicatorColumnCount = 0
-    if settings.monitorMinor == true then
-        indicatorColumnCount = indicatorColumnCount + 1
-    end
-    if settings.monitorMajor == true then
-        indicatorColumnCount = indicatorColumnCount + 1
-    end
-
-    if indicatorColumnCount == 0 then
-        control:SetHidden(true)
-        return
-    end
+    local indicatorColumnCount = (showMinorColumn and 1 or 0) + (showMajorColumn and 1 or 0)
 
     local labelWidth = LABEL_MIN_WIDTH
     for _, baseName in ipairs(visibleNames) do
@@ -586,9 +582,6 @@ local function Render()
         SetTextureColor(row.majorSlot, EMPTY_SLOT_COLOR)
 
         local nextColumn = 0
-        local showMinorColumn = settings.monitorMinor == true
-        local showMajorColumn = settings.monitorMajor == true
-
         row.minorSlot:SetHidden(not showMinorColumn)
         row.majorSlot:SetHidden(not showMajorColumn)
 
@@ -951,6 +944,7 @@ end
 function BuffsDebuffs.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
     local settings = GetSettings()
+    settings.showInSettings = nil
     settings.selectedBuffs = NQOL.Settings.EnsureTable(settings, "selectedBuffs")
     settings.selectedDebuffs = NQOL.Settings.EnsureTable(settings, "selectedDebuffs")
     settings.selectedBuffs.Sorcery = nil
@@ -960,7 +954,6 @@ function BuffsDebuffs.InitializeSavedVariables()
     NQOL.Settings.Boolean(settings, defaults.buffsDebuffs, "enabled")
     NQOL.Settings.Boolean(settings, defaults.buffsDebuffs, "monitorMajor")
     NQOL.Settings.Boolean(settings, defaults.buffsDebuffs, "monitorMinor")
-    NQOL.Settings.Boolean(settings, defaults.buffsDebuffs, "showInSettings")
     NQOL.Settings.Boolean(settings, defaults.buffsDebuffs, "useGameIcons")
     if not NQOL.Util.IsFontChoice(settings.font) then
         settings.font = defaults.buffsDebuffs.font
@@ -980,7 +973,7 @@ end
 
 function BuffsDebuffs.Initialize()
     local settings = GetSettings()
-    if settings.enabled ~= true and not (settingsPanelVisible and settings.showInSettings == true) then
+    if settings.enabled ~= true and not settingsPanelVisible then
         return
     end
 
@@ -1005,7 +998,7 @@ end
 
 function BuffsDebuffs.SetSettingsPanelVisible(value)
     settingsPanelVisible = value == true
-    if settingsPanelVisible and GetSettings().showInSettings == true then
+    if settingsPanelVisible then
         BuffsDebuffs.Initialize()
     end
     QueueRefresh()
@@ -1026,7 +1019,7 @@ function BuffsDebuffs.SetEnabled(value)
         BuffsDebuffs.Initialize()
     else
         UnregisterEvents()
-        if settingsPanelVisible and GetSettings().showInSettings == true then
+        if settingsPanelVisible then
             BuffsDebuffs.Initialize()
             QueueRefresh()
         else
@@ -1085,18 +1078,6 @@ end
 function BuffsDebuffs.SetVerticalPosition(value)
     GetSettings().verticalPosition = Clamp(value, 0, 100)
     ApplyPosition()
-end
-
-function BuffsDebuffs.GetShowInSettings()
-    return GetSettings().showInSettings
-end
-
-function BuffsDebuffs.SetShowInSettings(value)
-    GetSettings().showInSettings = value == true
-    if settingsPanelVisible and GetSettings().showInSettings == true then
-        BuffsDebuffs.Initialize()
-    end
-    QueueRefresh()
 end
 
 function BuffsDebuffs.GetUseGameIcons()
@@ -1261,14 +1242,6 @@ end
 
 function BuffsDebuffs.GetVerticalPositionTooltip()
     return NQOL.L("features.buffs_debuffs.vertical_position_tooltip")
-end
-
-function BuffsDebuffs.GetShowInSettingsLabel()
-    return NQOL.L("features.buffs_debuffs.show_in_settings_label")
-end
-
-function BuffsDebuffs.GetShowInSettingsTooltip()
-    return NQOL.L("features.buffs_debuffs.show_in_settings_tooltip")
 end
 
 function BuffsDebuffs.GetUseGameIconsLabel()

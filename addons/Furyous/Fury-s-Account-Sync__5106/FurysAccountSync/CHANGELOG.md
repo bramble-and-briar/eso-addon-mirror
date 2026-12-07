@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.17
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.
+- **The Windows tool is unchanged** (0.2.9).
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.0.16
+- **Start here guide, friendlier:** a new "How to use it" step (what to press on the main account, what to press on the others, and how to undo), and the last step lists what is ticked to copy. Take a snapshot automatically carries a (suggested) tag; it still starts off until you click it.
+- **Settings in two groups:** In this order (1. Main account, 2. This account, 3. What to copy, 4. Which addons) and Extras, A to Z (Addons that aren't on the list, Character builds, If something goes wrong, Undo addon copies, Windows tools). One short intro in place of a long one, and Character builds says on or off after its name.
+- **The Windows tool itself is unchanged** (0.2.9). Only its box and button in the settings are now called Windows tools, as in the other Fury addons.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.** Only where things sit and what they are called.
+
+## 1.0.15
+- **Start here is now a first-time guide:** the Start here button on the /fas window opens a short walkthrough, one step at a time, with the real settings in it: the main account and automatic snapshots, how this account copies, what to copy, which addons, and the Windows tool. It opens by itself with the window the first time on a new install. Back, Next and Skip at the bottom; every choice is also in Account Sync settings.
+- **The one-page guide is still there:** it is now called "How it works" (button on the last step of Start here, or `/fas guide`).
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.14
 - **Stealth mode:** while LibFury's Stealth mode is on, hidden accounts are left out of the window's account list and the Command Center tile, and read "Hidden" elsewhere.
 - **Nothing new to turn on.** No setting changed.

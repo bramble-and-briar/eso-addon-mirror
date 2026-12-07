@@ -8,8 +8,8 @@
   "category_id": "114",
   "compatibility": [
     {
-      "name": "Echoes of Skyrim",
-      "version": "12.2.0"
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:5080",
@@ -18,7 +18,7 @@
     "RPQuest"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5080/",
-  "fingerprint": "aff5170970b3e65f0d234c5687166502408746ed8efe49599106d8dd3cf98e1a",
+  "fingerprint": "b0e749749f4eed2f028dff676cbad35920985a59b6090218a6c13d3f99baf4cd",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18649.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5080",
   "source_url": "https://www.esoui.com/downloads/info5080-RPQuest.html",
   "stats": {
-    "downloads": 119,
+    "downloads": 152,
     "favorites": 0,
-    "monthly_downloads": 114
+    "monthly_downloads": 145
   },
   "title": "RPQuest",
-  "updated_at": 1795785594000,
-  "version": "1.12.0"
+  "updated_at": 1796621108000,
+  "version": "1.14.0"
 }

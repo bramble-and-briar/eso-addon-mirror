@@ -1,0 +1,477 @@
+-- Fury's Quality of Life - fewer pop-ups and small chores (1.0.52)
+-- Ideas from Bandits User Interface (secretrob and Hoft), "Automation". Our code is written from
+-- scratch; none of theirs is used. Ten features, each with its own switch, all off to begin with:
+--   Delete mail notification       delete an empty mail without "Delete this mail?"
+--   Leave group notification        leave a group without "Leave group?" (still asks in instances, its own switch)
+--   Large group notification        invite a fifth player without the warning; hide the large/small group chat line
+--   Travel to group leader          no "Travel to group leader?" prompt when you join a group
+--   Friends notification            no "has logged on/off" chat lines for friends
+--   Wayshrine confirmation          travel at once from a wayshrine (from the map too, its own switch)
+--   Locked item confirmation        CONFIRM typed in for you when you improve, retrait or enchant a locked item
+--   Looting while sneaking          the game's Auto Loot Stolen is on only while you are hidden
+--   Close books                     books, notes and letters you find in the world close at once
+--   Open all and Fillet all         two buttons on the inventory screen; Auto fillet (1.0.53)
+--
+-- Off means off: nothing is hooked or registered until a switch is first turned on. The game's
+-- dialog functions can't be unhooked again, so the one shared hook only looks the dialog's name up
+-- in a small table and lets everything else through.
+
+local QOL = FurysQualityOfLife
+local EVENT_NAME = QOL.name .. "Automation"
+
+------------------------------------------------------------------------------
+-- Pop-ups skipped: one shared hook on the game's dialog function, made the first time any of
+-- these switches is turned on. Each entry answers true when it handled the dialog itself.
+------------------------------------------------------------------------------
+local LOCKED_DIALOGS = {
+    CONFIRM_IMPROVE_LOCKED_ITEM = true,
+    CONFIRM_RETRAIT_LOCKED_ITEM = true,
+    CONFIRM_ENCHANT_LOCKED_ITEM = true,
+}
+
+-- Leaving inside a dungeon, trial or battleground throws you out of it: the same test the game's
+-- own "Leave group?" text uses.
+local function InInstance()
+    return IsActiveWorldBattleground() or IsActiveWorldGroupOwnable()
+end
+
+local SKIP = {
+    DELETE_MAIL = function(data)
+        if not QOL.SV().mailNoAsk or not (data and data.confirmationCallback) then return false end
+        data.confirmationCallback(data.mailId)
+        return true
+    end,
+    GROUP_LEAVE_DIALOG = function()
+        local sv = QOL.SV()
+        if not sv.leaveNoAsk then return false end
+        if sv.leaveAskInstance and InInstance() then return false end
+        GroupLeave()
+        return true
+    end,
+    LARGE_GROUP_INVITE_WARNING = function(data)
+        if not QOL.SV().largeNoAsk or type(data) ~= "string" then return false end
+        GroupInviteByName(data)
+        ZO_Alert(ALERT, nil, zo_strformat(GetString("SI_GROUPINVITERESPONSE", GROUP_INVITE_RESPONSE_INVITED), ZO_FormatUserFacingDisplayName(data)))
+        return true
+    end,
+    FAST_TRAVEL_CONFIRM = function(data)
+        if not QOL.SV().wayshrineNoAsk or not (data and data.nodeIndex) then return false end
+        PlaySound(SOUNDS.MAP_WAYSHRINE_TELEPORT)
+        FastTravelToNode(data.nodeIndex)
+        SCENE_MANAGER:ShowBaseScene()
+        return true
+    end,
+    -- From the map away from a wayshrine: only when it costs plain gold you have (no cooldown);
+    -- otherwise the game's own box shows and explains.
+    RECALL_CONFIRM = function(data)
+        local sv = QOL.SV()
+        if not (sv.wayshrineNoAsk and sv.wayshrineRecall) or not (data and data.nodeIndex) then return false end
+        if GetRecallCooldown() ~= 0 then return false end
+        local cost = GetRecallCost(data.nodeIndex)
+        if cost > GetCurrencyAmount(GetRecallCurrency(data.nodeIndex), CURRENCY_LOCATION_CHARACTER) then return false end
+        FastTravelToNode(data.nodeIndex)
+        SCENE_MANAGER:ShowBaseScene()
+        return true
+    end,
+}
+
+-- Locked items: after the game shows its "type CONFIRM" box, the word is typed in. You still
+-- press Accept. Keyboard interface only (the gamepad boxes are built another way).
+local function FillConfirm(name)
+    if not (QOL.SV().lockedConfirm and LOCKED_DIALOGS[name]) then return end
+    local dialog = ZO_Dialogs_FindDialog(name)
+    local edit = dialog and dialog:GetNamedChild("EditBox")
+    if edit and not edit:IsHidden() then
+        edit:SetText(GetString(SI_PERFORM_ACTION_CONFIRMATION))
+    end
+end
+
+local dialogHooked = false
+local function HookDialogs()
+    if dialogHooked then return end
+    dialogHooked = true
+    ZO_PreHook("ZO_Dialogs_ShowDialog", function(name, data)
+        local skip = SKIP[name]
+        return skip ~= nil and skip(data) == true
+    end)
+    ZO_PostHook("ZO_Dialogs_ShowDialog", function(name)
+        if LOCKED_DIALOGS[name] then FillConfirm(name) end
+    end)
+end
+
+------------------------------------------------------------------------------
+-- Chat lines hidden. 1.0.55: the line is stopped where the game hands an event to whatever chat
+-- formatter is registered, not by wrapping the game's own formatter. Chat addons such as pChat
+-- put in their own formatter after login (they replaced our wrap, so the lines came back), and
+-- this way it works whoever formats the line. One pre-hook, made the first time a switch is on;
+-- with the switch off it lets everything through.
+------------------------------------------------------------------------------
+local hiders, chatHooked = {}, false
+local function WrapChatLine(eventCode, hide)
+    hiders[eventCode] = hide
+    if chatHooked then return end
+    chatHooked = true
+    ZO_PreHook(CHAT_ROUTER, "FormatAndAddChatMessage", function(_, eventKey, ...)
+        local hider = hiders[eventKey]
+        return hider ~= nil and hider(...) == true
+    end)
+end
+
+------------------------------------------------------------------------------
+-- No "Travel to group leader?" prompt: the game adds it to its queue of player prompts; it is
+-- taken out again right after. Group finder groups use the game's own jump and never get it.
+------------------------------------------------------------------------------
+local leaderHooked = false
+local function HookLeaderPrompt()
+    if leaderHooked then return end
+    leaderHooked = true
+    ZO_PostHook(PLAYER_TO_PLAYER, "AddPromptToIncomingQueue", function(self, interactType)
+        if interactType == ZO_INTERACT_TYPE.TRAVEL_TO_LEADER and QOL.SV().leaderNoPrompt then
+            self:RemoveFromIncomingQueue(ZO_INTERACT_TYPE.TRAVEL_TO_LEADER)
+        end
+    end)
+end
+
+------------------------------------------------------------------------------
+-- Close books: a book you open in the world closes at once (the game counts it as read when it
+-- opens). Open the same book again within 10 seconds and it stays open. Books read from the
+-- Lore Library or the inventory are left alone.
+------------------------------------------------------------------------------
+local READ_AGAIN_MS = 10000
+local lastBookId, lastBookAt = nil, 0
+
+local function OnShowBook(_, _, _, _, _, bookId)
+    local now = GetGameTimeMilliseconds()
+    if bookId == lastBookId and now - lastBookAt <= READ_AGAIN_MS then
+        lastBookId = nil
+        return
+    end
+    lastBookId, lastBookAt = bookId, now
+    -- the game's book window is shown by its own handler for the same event: close it right after
+    zo_callLater(function()
+        if SCENE_MANAGER:IsShowing("loreReaderDefault") then
+            SCENE_MANAGER:Hide("loreReaderDefault")
+        elseif SCENE_MANAGER:IsShowing("gamepad_loreReaderDefault") then
+            SCENE_MANAGER:Hide("gamepad_loreReaderDefault")
+        end
+    end, 50)
+end
+
+------------------------------------------------------------------------------
+-- Looting while sneaking (1.0.57, the way Bandits does it, at Albert's ask): the game's own
+-- "Auto Loot Stolen" setting is turned on while you are hidden (crouched with the eye closed, or
+-- invisible) and off again the moment you are not. Unlike Bandits it is also put back to off when
+-- the switch is turned off, at every load (fixing one left on by any addon) and at logout, so it
+-- can't stay stuck on. With the switch on, the game setting is ours: on only while hidden.
+------------------------------------------------------------------------------
+local HIDDEN = {
+    [STEALTH_STATE_HIDDEN] = true,
+    [STEALTH_STATE_HIDDEN_ALMOST_DETECTED] = true,
+    [STEALTH_STATE_STEALTH] = true,               -- invisible (skills, potions)
+    [STEALTH_STATE_STEALTH_ALMOST_DETECTED] = true,
+}
+
+local stolenOn = nil   -- what we last told the game: true, false, or nil (not yet)
+local function SetStolenLoot(on)
+    if stolenOn == on then return end
+    stolenOn = on
+    SetSetting(SETTING_TYPE_LOOT, LOOT_SETTING_AUTO_LOOT_STOLEN, on and "1" or "0")
+end
+
+local function OnStealthState(_, _, state)
+    SetStolenLoot(HIDDEN[state] == true)
+end
+
+local function OnDeactivated()
+    SetStolenLoot(false)   -- logout, reload or a loading screen: never leave it on
+end
+
+local function OnActivated()
+    SetStolenLoot(HIDDEN[GetUnitStealthState("player")] == true)
+end
+
+------------------------------------------------------------------------------
+-- Open all and Fillet all: one item at a time, waiting until the game has handled each one.
+-- Addons can only use items outside combat. Stops in combat, at the free bag slots you pick, when
+-- an item doesn't open, or when the button is pressed again.
+------------------------------------------------------------------------------
+local RUN_NAME = EVENT_NAME .. "Run"
+local STEP_MS = 250
+local GIVE_UP_MS = 4000
+
+local CONTAINER_TYPES = {
+    [ITEMTYPE_CONTAINER] = true,
+    [ITEMTYPE_CONTAINER_CURRENCY] = true,
+    [ITEMTYPE_CONTAINER_STACKABLE] = true,
+}
+
+local run   -- { kind, done, slot, count, startedAt, quiet }
+
+local function Wanted(kind, slot)
+    if IsItemPlayerLocked(BAG_BACKPACK, slot) then return false end
+    local itemType = GetItemType(BAG_BACKPACK, slot)
+    if kind == "open" then return CONTAINER_TYPES[itemType] == true end
+    return itemType == ITEMTYPE_FISH
+end
+
+local function CountWanted(kind)
+    local n = 0
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if Wanted(kind, slot) then n = n + GetSlotStackSize(BAG_BACKPACK, slot) end
+    end
+    return n
+end
+
+local function NextSlot(kind)
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if Wanted(kind, slot) then return slot end
+    end
+end
+
+local function Words(kind, n)
+    if kind == "open" then return n == 1 and "1 container" or n .. " containers" end
+    return n == 1 and "1 fish" or n .. " fish"
+end
+
+local function Stop(reason)
+    if not run then return end
+    EVENT_MANAGER:UnregisterForUpdate(RUN_NAME)
+    local verb = run.kind == "open" and "Opened " or "Filleted "
+    local text = verb .. Words(run.kind, run.done) .. "."
+    if reason then text = text .. " Stopped: " .. reason end
+    -- Auto fillet stays quiet unless something stopped it
+    if not run.quiet or reason then QOL.Msg(text) end
+    run = nil
+    QOL.RefreshOpenAllButtons()
+    QOL.RefreshAutoFillet()
+end
+
+local function Step()
+    if not run then return end
+    -- waiting for the item we used
+    if run.slot then
+        local waited = GetGameTimeMilliseconds() - run.startedAt
+        if IsLooting() then
+            if waited > GIVE_UP_MS then
+                EndLooting()
+                Stop("couldn't take everything from the loot window (bag full or a unique item?).")
+                return
+            end
+            LootAll()
+            return
+        end
+        local left = Wanted(run.kind, run.slot) and GetSlotStackSize(BAG_BACKPACK, run.slot) or 0
+        if left < run.count then
+            run.done = run.done + run.count - left
+            run.slot = nil
+            return   -- the next one on the next step, once the game has caught up
+        elseif waited > GIVE_UP_MS then
+            Stop(zo_strformat("<<1>> didn't open.", GetItemName(BAG_BACKPACK, run.slot)))
+            return
+        end
+        return
+    end
+    if IsUnitInCombat("player") or IsUnitDead("player") then Stop("you are in combat.") return end
+    if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then Stop("your bag is nearly full.") return end
+    local slot = NextSlot(run.kind)
+    if not slot then Stop() return end
+    run.slot, run.count, run.startedAt = slot, GetSlotStackSize(BAG_BACKPACK, slot), GetGameTimeMilliseconds()
+    if not CallSecureProtected("UseItem", BAG_BACKPACK, slot) then
+        Stop(zo_strformat("the game didn't let me use <<1>>.", GetItemName(BAG_BACKPACK, slot)))
+    end
+end
+
+local function Start(kind, quiet)
+    if run then
+        local same = run.kind == kind
+        Stop("you pressed the button again.")
+        if same then return end
+    end
+    if IsUnitInCombat("player") then QOL.Msg("Not in combat: addons can only use items outside a fight.") return end
+    if CountWanted(kind) == 0 then
+        QOL.Msg(kind == "open" and "No containers in your bag." or "No fish in your bag.")
+        return
+    end
+    run = { kind = kind, done = 0, quiet = quiet }
+    QOL.RefreshOpenAllButtons()
+    EVENT_MANAGER:RegisterForUpdate(RUN_NAME, STEP_MS, Step)
+    Step()
+end
+
+function QOL.OpenAll() Start("open") end
+function QOL.FilletAll() Start("fillet") end
+
+------------------------------------------------------------------------------
+-- Auto fillet (1.0.53): a fish landing in the bag is filleted, no button needed. It waits until
+-- you stop fishing (or anything else you are interacting with) and are out of combat, then fillets
+-- every fish in the bag quietly. Registered only while the switch is on.
+------------------------------------------------------------------------------
+local AUTO_NAME = EVENT_NAME .. "AutoFillet"
+local AUTO_WAIT_MS = 1000
+
+local function TryAutoFillet()
+    if run then return end   -- a run is going; the next check comes after it
+    if IsUnitInCombat("player") or IsUnitDead("player") or GetInteractionType() ~= INTERACTION_NONE then return end
+    EVENT_MANAGER:UnregisterForUpdate(AUTO_NAME)
+    if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then return end
+    if CountWanted("fillet") > 0 then Start("fillet", true) end
+end
+
+local function OnNewFish(_, bagId, slot, isNewItem, _, _, stackCountChange)
+    if stackCountChange <= 0 or GetItemType(bagId, slot) ~= ITEMTYPE_FISH then return end
+    EVENT_MANAGER:UnregisterForUpdate(AUTO_NAME)
+    EVENT_MANAGER:RegisterForUpdate(AUTO_NAME, AUTO_WAIT_MS, TryAutoFillet)
+end
+
+function QOL.RefreshAutoFillet()
+    if QOL.SV().autoFillet then
+        EVENT_MANAGER:RegisterForEvent(AUTO_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnNewFish)
+        EVENT_MANAGER:AddFilterForEvent(AUTO_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+    else
+        EVENT_MANAGER:UnregisterForEvent(AUTO_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        EVENT_MANAGER:UnregisterForUpdate(AUTO_NAME)
+    end
+end
+
+-- The two buttons on the inventory screen, on a small window of their own like the lock buttons,
+-- under them so both pairs fit.
+local holder, fragment, openButton, filletButton
+local INVENTORY_SCENE_NAME = "inventory"
+
+local function MakeButton(name, onClick, tip)
+    local button = WINDOW_MANAGER:CreateControlFromVirtual(name, holder, "ZO_DefaultButton")
+    button:SetDimensions(172, 28)
+    button:SetHandler("OnClicked", onClick)
+    QOL.Theme.SkinButton(button)
+    QOL.Theme.Tip(button, tip)
+    return button
+end
+
+local function ButtonText(kind)
+    if run and run.kind == kind then return "Stop" end
+    local n = CountWanted(kind)
+    if kind == "open" then return "Open all (" .. n .. ")" end
+    return "Fillet all (" .. n .. ")"
+end
+
+local function Build()
+    holder = WINDOW_MANAGER:CreateTopLevelWindow("FurysQualityOfLife_OpenAllButtons")
+    holder:SetDimensions(172, 62)
+    holder:SetAnchor(TOPLEFT, ZO_CharacterEquipmentSlotsBackupMain, BOTTOMLEFT, 0, 84)
+    holder:SetHidden(true)
+    openButton = MakeButton("FurysQualityOfLife_OpenAll", QOL.OpenAll,
+        "Fury's Quality of Life: opens every container in your bag, one after another, and takes what is inside. Locked items are skipped. Stops in combat, when your bag is nearly full, or when you press it again.")
+    openButton:SetAnchor(TOPLEFT, holder, TOPLEFT, 0, 0)
+    filletButton = MakeButton("FurysQualityOfLife_FilletAll", QOL.FilletAll,
+        "Fury's Quality of Life: fillets every fish in your bag, one after another. Locked items are skipped. Stops in combat, when your bag is nearly full, or when you press it again.")
+    filletButton:SetAnchor(TOPLEFT, openButton, BOTTOMLEFT, 0, 6)
+    fragment = ZO_SimpleSceneFragment:New(holder)
+    fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then QOL.RefreshOpenAllButtons() end
+    end)
+end
+
+-- The counts on the buttons follow the bag only while the inventory screen is open.
+local function OnBagChanged()
+    if holder and not holder:IsHidden() then
+        openButton:SetText(ButtonText("open"))
+        filletButton:SetText(ButtonText("fillet"))
+    end
+end
+
+function QOL.RefreshOpenAllButtons()
+    local on = QOL.SV().openAll
+    if not holder then
+        if not on then return end
+        Build()
+    end
+    local scene = SCENE_MANAGER:GetScene(INVENTORY_SCENE_NAME)
+    if on then
+        if not fragment.furyAdded then
+            scene:AddFragment(fragment)
+            fragment.furyAdded = true
+            EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBagChanged)
+            EVENT_MANAGER:AddFilterForEvent(EVENT_NAME .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+        end
+        openButton:SetText(ButtonText("open"))
+        filletButton:SetText(ButtonText("fillet"))
+    elseif fragment.furyAdded then
+        scene:RemoveFragment(fragment)
+        fragment.furyAdded = false
+        holder:SetHidden(true)
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    end
+end
+
+------------------------------------------------------------------------------
+-- Leave group key: shows the game's own "Leave group?" box, which the switch above may skip.
+------------------------------------------------------------------------------
+function QOL.LeaveGroupKey()
+    if not IsUnitGrouped("player") then
+        QOL.Msg("You are not in a group.")
+        return
+    end
+    ZO_Dialogs_ShowPlatformDialog("GROUP_LEAVE_DIALOG")
+end
+
+------------------------------------------------------------------------------
+-- Turning things on and off. Each Refresh does nothing until its switch is first turned on.
+------------------------------------------------------------------------------
+function QOL.RefreshPopups()
+    local sv = QOL.SV()
+    if sv.mailNoAsk or sv.leaveNoAsk or sv.largeNoAsk or sv.wayshrineNoAsk or sv.lockedConfirm then
+        HookDialogs()
+    end
+end
+
+function QOL.RefreshChatLines()
+    local sv = QOL.SV()
+    if sv.largeHideLine then
+        WrapChatLine(EVENT_GROUP_TYPE_CHANGED, function() return QOL.SV().largeHideLine end)
+    end
+    if sv.friendLines then
+        WrapChatLine(EVENT_FRIEND_PLAYER_STATUS_CHANGED, function() return QOL.SV().friendLines end)
+    end
+end
+
+function QOL.RefreshLeaderPrompt()
+    if QOL.SV().leaderNoPrompt then HookLeaderPrompt() end
+end
+
+function QOL.RefreshBooks()
+    if QOL.SV().booksClose then
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Books", EVENT_SHOW_BOOK, OnShowBook)
+    else
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Books", EVENT_SHOW_BOOK)
+    end
+end
+
+function QOL.RefreshStolenLoot()
+    local name = EVENT_NAME .. "Stealth"
+    if QOL.SV().stolenSneak then
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_STEALTH_STATE_CHANGED, OnStealthState)
+        EVENT_MANAGER:AddFilterForEvent(name, EVENT_STEALTH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEACTIVATED, OnDeactivated)
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, OnActivated)
+        stolenOn = nil
+        SetStolenLoot(HIDDEN[GetUnitStealthState("player")] == true)
+    else
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_STEALTH_STATE_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_DEACTIVATED)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_ACTIVATED)
+        if stolenOn ~= nil then
+            SetStolenLoot(false)   -- turned off by you: leave the game setting off, as before
+            stolenOn = nil
+        end
+    end
+end
+
+function QOL.InitAutomation()
+    QOL.RefreshPopups()
+    QOL.RefreshChatLines()
+    QOL.RefreshLeaderPrompt()
+    QOL.RefreshBooks()
+    QOL.RefreshStolenLoot()
+    QOL.RefreshOpenAllButtons()
+    QOL.RefreshAutoFillet()
+end

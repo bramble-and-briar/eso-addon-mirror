@@ -3,8 +3,9 @@
 -- =========================================================
 
 if not NecroCat then NecroCat = {} end
-NecroCat.Frames = NecroCat.Frames or {}
-local Frames = NecroCat.Frames
+local NC = NecroCat
+NC.Frames = NC.Frames or {}
+local Frames = NC.Frames
 
 local defaultBossSV = {
     bossEnabled          = false,
@@ -191,32 +192,30 @@ end
 
 -- 2. УПРАВЛЕНИЕ СТАНДАРТНЫМ БОСС-БАРОМ
 function Frames.UpdateDefaultBossBarsVisibility()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
     local shouldHideDefault = (sv.bossEnabled ~= false) and (sv.hideDefaultBossBar ~= false)
 
-    if ZO_BossBar then
-        if not Frames.bossBarHooked then
-            ZO_PreHook(ZO_BossBar, "SetHidden", function(self, hidden)
-                local s = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
-                if (not hidden) and (s.bossEnabled ~= false) and (s.hideDefaultBossBar ~= false) then
-                    return true
-                end
-            end)
-            Frames.bossBarHooked = true
-        end
+    if not Frames.bossBarHooked then
+        ZO_PreHook(ZO_BossBar, "SetHidden", function(self, hidden)
+            local s = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
+            if (not hidden) and (s.bossEnabled ~= false) and (s.hideDefaultBossBar ~= false) then
+                return true
+            end
+        end)
+        Frames.bossBarHooked = true
+    end
 
-        if shouldHideDefault then
-            ZO_BossBar:SetHidden(true)
-        else
-            ZO_BossBar:SetHidden(not DoesUnitExist("boss1"))
-        end
+    if shouldHideDefault then
+        ZO_BossBar:SetHidden(true)
+    else
+        ZO_BossBar:SetHidden(not DoesUnitExist("boss1"))
     end
 end
 
 -- 3. ПРИМЕНЕНИЕ ЦВЕТОВ
 function Frames.ApplyBossColors()
     if not Frames.BossHealthBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
 
     local bc = sv.bossColor or defaultBossSV.bossColor
     Frames.BossHealthBar:SetColor(bc[1], bc[2], bc[3], bc[4] or 1)
@@ -235,7 +234,7 @@ end
 
 function Frames.ApplyBossBarTexture()
     if not Frames.BossHealthBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
     local texId = sv.bossBarTexture or 1
     local cfg = Frames.BOSS_BAR_TEXTURES and Frames.BOSS_BAR_TEXTURES[texId]
     if cfg and cfg.path and texId > 1 then
@@ -248,7 +247,7 @@ end
 -- 4. ПРИМЕНЕНИЕ РАЗМЕРОВ, ШРИФТОВ И ПРИВЯЗКИ
 function Frames.ApplyBossLayout()
     if not Frames.BossFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
 
     if sv.bossEnabled == false then
         Frames.BossFrame:SetHidden(true)
@@ -395,7 +394,7 @@ end
 
 -- 5. ТЕСТОВЫЙ ПРЕДПРОСМОТР
 function Frames.ShowBossPreview()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
     Frames.BossFrame:SetHidden(false)
 
     if sv.bossShowName ~= false then
@@ -444,7 +443,7 @@ end
 -- 6. ОБНОВЛЕНИЕ ЗДОРОВЬЯ БОССА
 function Frames.UpdateBossHealth()
     if not Frames.BossFrame or not DoesUnitExist("boss1") then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
 
     local curHealth, maxHealth = GetUnitPower("boss1", POWERTYPE_HEALTH)
     if curHealth <= 0 or IsUnitDead("boss1") then
@@ -512,7 +511,7 @@ end
 -- 7. ОБНОВЛЕНИЕ ДАННЫХ БОССА
 function Frames.UpdateBossData()
     if not Frames.BossFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
 
     if sv.bossEnabled == false then
         Frames.BossFrame:SetHidden(true)
@@ -549,7 +548,7 @@ end
 -- 8. СОЗДАНИЕ UI ФРЕЙМА БОССА
 function Frames.CreateBossFrame()
     if Frames.BossFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultBossSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultBossSV
     local barW = sv.bossWidth or 600
     local barH = sv.bossHeight or 26
 
@@ -628,9 +627,9 @@ function Frames.CreateBossFrame()
     bossFrame:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.frames then
-            NecroCat.savedVars.frames.bossLeft = self:GetLeft()
-            NecroCat.savedVars.frames.bossTop  = self:GetTop()
+        if NC.savedVars and NC.savedVars.frames then
+            NC.savedVars.frames.bossLeft = self:GetLeft()
+            NC.savedVars.frames.bossTop  = self:GetTop()
         end
     end)
 
@@ -660,10 +659,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_BOSS_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossEnabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossEnabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossEnabled = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossEnabled = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                         if Frames.UpdateDefaultBossBarsVisibility then Frames.UpdateDefaultBossBarsVisibility() end
                     end
@@ -672,10 +671,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_BOSS_UNLOCK),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossLocked == false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossLocked == false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossLocked = not v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossLocked = not v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -683,10 +682,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_BOSS_HIDE_DEFAULT),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.hideDefaultBossBar ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.hideDefaultBossBar ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.hideDefaultBossBar = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.hideDefaultBossBar = v
                         if Frames.UpdateDefaultBossBarsVisibility then Frames.UpdateDefaultBossBarsVisibility() end
                     end
                 end,
@@ -696,10 +695,10 @@ function Frames.GetBossMenuOptions()
                 name = GetString(SI_NC_LAM_BOSS_POS_MODE),
                 choices = { GetString(SI_NC_LAM_BOSS_POS_COMPASS), GetString(SI_NC_LAM_BOSS_POS_CUSTOM) },
                 choicesValues = { 1, 2 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossPosMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossPosMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossPosMode = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossPosMode = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -707,10 +706,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_HEALTH_CENTER_FILL),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossHealthCenterFill end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossHealthCenterFill end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossHealthCenterFill = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossHealthCenterFill = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -718,10 +717,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_BOSS_SHOW_NAME),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossShowName ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossShowName ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossShowName = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossShowName = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -729,10 +728,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_BOSS_SHOW_SKULL),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossShowSkull ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossShowSkull ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossShowSkull = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossShowSkull = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -743,10 +742,10 @@ function Frames.GetBossMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_EXECUTE_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossExecuteEnabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossExecuteEnabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossExecuteEnabled = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossExecuteEnabled = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -755,10 +754,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_EXECUTE_THRESHOLD),
                 min = 15, max = 50, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossExecuteThreshold) or 25 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossExecuteThreshold) or 25 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossExecuteThreshold = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossExecuteThreshold = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -770,10 +769,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_BOSS_WIDTH),
                 min = 260, max = 900, step = 10,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossWidth) or 600 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossWidth) or 600 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossWidth = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossWidth = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -782,10 +781,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_BOSS_HEIGHT),
                 min = 18, max = 46, step = 2,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossHeight) or 26 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossHeight) or 26 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossHeight = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossHeight = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -794,10 +793,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_BOSS_FONT_SIZE),
                 min = 10, max = 24, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossFontSize) or 15 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossFontSize) or 15 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossFontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossFontSize = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -806,10 +805,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_BOSS_NAME_SIZE),
                 min = 12, max = 26, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossNameSize) or 16 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossNameSize) or 16 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossNameSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossNameSize = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -818,10 +817,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_SKULL_SIZE),
                 min = 20, max = 100, step = 2,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossSkullSize) or 44 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossSkullSize) or 44 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossSkullSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossSkullSize = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -830,10 +829,10 @@ function Frames.GetBossMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_SKULL_Y),
                 min = -60, max = 25, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossSkullOffsetY) or 4 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossSkullOffsetY) or 4 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossSkullOffsetY = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossSkullOffsetY = v
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -842,9 +841,9 @@ function Frames.GetBossMenuOptions()
                 type = "button",
                 name = GetString(SI_NC_LAM_BOSS_RESET_POS),
                 func = function()
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossLeft = 660
-                        NecroCat.savedVars.frames.bossTop  = 120
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossLeft = 660
+                        NC.savedVars.frames.bossTop  = 120
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -856,12 +855,12 @@ function Frames.GetBossMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_HOSTILE),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossColor) or { 0.76, 0.12, 0.12, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossColor) or { 0.76, 0.12, 0.12, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossColor = { r, g, b, a }
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -870,12 +869,12 @@ function Frames.GetBossMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_SHIELD),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossShieldColor) or { 0.25, 0.75, 0.95, 0.55 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossShieldColor) or { 0.25, 0.75, 0.95, 0.55 }
                     return c[1], c[2], c[3], c[4] or 0.55
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossShieldColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossShieldColor = { r, g, b, a }
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -884,12 +883,12 @@ function Frames.GetBossMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_TEXT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.bossTextColor) or { 1.0, 1.0, 1.0, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.bossTextColor) or { 1.0, 1.0, 1.0, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.bossTextColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.bossTextColor = { r, g, b, a }
                         if Frames.ApplyBossLayout then Frames.ApplyBossLayout() end
                     end
                 end,
@@ -904,13 +903,11 @@ local function OnBossesChanged()
 end
 
 local function OnBossPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
-    if unitTag == "boss1" and powerType == POWERTYPE_HEALTH then
-        Frames.UpdateBossHealth()
-    end
+    Frames.UpdateBossHealth()
 end
 
 local function OnBossVisualChanged(eventCode, unitTag, unitAttributeVisual, statType, attributeType, powerType, value, maxValue, sequenceId)
-    if unitTag == "boss1" and unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
+    if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
         Frames.UpdateBossHealth()
     end
 end
@@ -920,17 +917,19 @@ local function OnBossPlayerActivated()
     Frames.UpdateBossData() -- Принудительно проверяем босса при каждой смене зоны/данжа
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_Activated", EVENT_PLAYER_ACTIVATED, OnBossPlayerActivated)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Bosses_Changed", EVENT_BOSSES_CHANGED, OnBossesChanged)
+function NC.InitFrameBoss()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_Activated", EVENT_PLAYER_ACTIVATED, OnBossPlayerActivated)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Bosses_Changed", EVENT_BOSSES_CHANGED, OnBossesChanged)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_Power", EVENT_POWER_UPDATE, OnBossPowerUpdate)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_Power", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "boss1")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_Power", EVENT_POWER_UPDATE, OnBossPowerUpdate)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_Power", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "boss1", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnBossVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "boss1")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnBossVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "boss1")
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnBossVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "boss1")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnBossVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "boss1")
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnBossVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "boss1")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Boss_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnBossVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Boss_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "boss1")
+end

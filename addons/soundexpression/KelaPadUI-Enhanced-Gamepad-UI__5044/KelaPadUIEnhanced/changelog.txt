@@ -1,3 +1,10 @@
+3.1.0 - 12/06/2026
+- Provisioning: press L3 to favorite a recipe (a star marks it), and the Recipe Filters have a new Favorites only option. Favorites are shared by all your characters.
+- Alchemy and enchanting: fill the slots and press L3 to save that mix as a favorite. Open Favorites with the filter button, choose a row to fill the slots from your bags in one press, and press X to remove one. Favorites are named for the product they make. L3 gives way to writ cycling while two or more writs are active.
+- Alchemy and enchanting: a new Products entry below Create lists everything your bags can make, with a search box, the item tooltip beside the list, and each row showing how many you can make. Product Filters (level, type, aspect rune, positive and negative effects, and only what you can make now) are a menu of their own, and the level starts on your character's level. Press A to fill the slots and open Create, X to favorite, and Y to refresh the list, which is saved per character so it opens at once.
+- Ability Bar: a new optional global cooldown bar shows the cooldown in combat and changes colour when it's time to light attack. Place it with Edit HUD, which also sets it across or upright and its length. Turn it on in the Ability Bar options and reload.
+- Dashboard: European players now see the current day's Undaunted pledges after their daily reset, instead of the previous day's.
+- Antiquities: the name search in the gamepad antiquity filters now narrows the list, instead of matching everything.
 3.0.2 - 11/30/2026
 - Plays nicer with other add-ons: everything now lives in one global table, nothing leaks into the game's shared space, and settings and history save under a name of their own. Your settings, trading history and fights move over by themselves the first time you log in.
 - Follows ESOUI's add-on rules: it asks for LibSets 0.9.4 or newer, inventory listeners only wake up for the bags they need, the guild store listing and provisioning hooks no longer get in the way of other add-ons' hooks, and the description credits every add-on and source we learned from.

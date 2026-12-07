@@ -1,22 +1,21 @@
 ## Title: NGear
 ## Author: unacntble
 ## APIVersion: 101050 101051
-## AddOnVersion: 41
-## LastProdVersionCommitID: eb2eb70
-## LastDevVersionCommitID: f58b56d
+## AddOnVersion: 43
 ## Description: Item locator and Sticker Book browser.
 ## SavedVariables: NGearSavedVariables NGearLanguageSettings
 ## OptionalDependsOn: LibHarvensAddonSettings>=20109
 
-; This Add-on is not created by, affiliated with or sponsored by ZeniMax
-; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
-; registered trademarks or trademarks of ZeniMax Media Inc. in the United
-; States and/or other countries. All rights reserved.
-; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+# This Add-on is not created by, affiliated with or sponsored by ZeniMax
+# Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+# registered trademarks or trademarks of ZeniMax Media Inc. in the United
+# States and/or other countries. All rights reserved.
+# You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
 Core/Lexicon.lua
 Core/Util.lua
 Core/Settings.lua
+Core/WhatsNew.lua
 Features/ItemLocatorCodec.lua
 Features/ItemLocator.lua
 Features/StickerBook.lua

@@ -122,6 +122,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Thank You For Your Service](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/skineh/Thank-You-For-Your-Service__2886) | skineh | PC / Mac | 1.0.2 |
 | [Thatchor's Terrible Tips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thatchor/Thatchor-s-Terrible-Tips__2786) | Thatchor | PC / Mac | 1.04 |
 | [The Artaeum Angler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sehts_architect/The-Artaeum-Angler__2918facc-2603-4099-bbcd-e4e91e58c429) | sehts_architect | Console | — |
+| [The Bad Batch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RustedHulk/The-Bad-Batch__94bc4d4b-c591-40ac-9ac2-67a222c55f83) | RustedHulk | Console | — |
 | [The Elder Bar Reloaded](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SimonIllyan/The-Elder-Bar-Reloaded__3075) | SimonIllyan | PC / Mac | 12.1.3 |
 | [The Elder Cam](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldrni/The-Elder-Cam__2237) | Eldrni | PC / Mac | 1.2.1 |
 | [The Librarium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Alianym/The-Librarium__2729) | Alianym | PC / Mac | 2.32 |

@@ -158,7 +158,7 @@ AB.resourceChoices = {
 }
 
 AB.readyChoices = {
-    { name = "Pulsate",      value = "Pulsate" },
+    { name = "Pulse",        value = "Pulsate" },
     { name = "Glow",         value = "Glow"    },
     { name = "Color Change", value = "Color"   },
 }

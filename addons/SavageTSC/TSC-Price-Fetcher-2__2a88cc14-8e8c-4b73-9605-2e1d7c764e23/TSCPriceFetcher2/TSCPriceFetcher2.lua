@@ -7,7 +7,7 @@
 
 local TSC = {
     name = "TSCPriceFetcher2",
-    version = 125
+    version = 126
 }
 
 -- Local references for performance
@@ -26,7 +26,7 @@ local notificationProvider
 -- Saved variables version and update notification version
 local SAVED_VARS_VERSION = 1
 local ANNOUNCEMENT_VERSION = TSC.version
-local NOTIFICATION_MESSAGE = "TSC Price Fetcher 2 has been updated with new sales data thru Nov 23."
+local NOTIFICATION_MESSAGE = "TSC Price Fetcher 2 has been updated with new sales data thru Dec 6."
 
 -- Default settings structure
 TSC.default = {

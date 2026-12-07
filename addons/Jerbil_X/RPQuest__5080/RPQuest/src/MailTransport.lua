@@ -1,6 +1,8 @@
 -- Ref: docs/adr/0001-arquitectura-modular-zero-dependency-y-savedvars-por-personaje.md
 -- Ref: docs/adr/0009-transporte-correo-multiparte-rpqp.md
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
+-- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -20,10 +22,12 @@ local DEFAULT_MAX_BODY_CHARS = 700
 local MAX_MAIL_PARTS = 6
 local PART_HEADER_RESERVE = 16
 local QUEST_SUBJECT_PREFIX = "[RPQuest] "
+local COOP_SUBJECT_PREFIX = "[RPQuest:Coop] "
 local COMPLETION_SUBJECT_PREFIX = "[RPQuest:Done] "
 local REJECTION_SUBJECT_PREFIX = "[RPQuest:Rejected] "
 local ACCEPTANCE_SUBJECT_PREFIX = "[RPQuest:Accepted] "
 local FAILURE_SUBJECT_PREFIX = "[RPQuest:Failed] "
+local PROFILE_SUBJECT_PREFIX = "[RPQuest:Profile] "
 local MAILBOX_OPEN_TIMEOUT_MS = 10000
 local MAIL_SEND_TIMEOUT_MS = 15000
 
@@ -82,6 +86,7 @@ function MailTransport:Initialize()
                 if Addon.QuestRepository:GetSetting("autoSendCompletionMail")
                     and payload.role == Addon.Constants.QUEST_ROLE.RECEIVED
                     and not payload.isTutorial
+                    and not payload.isCoopCopy
                     and not payload.completionReported then
                     local sender = self:NormalizeDisplayName(payload.senderDisplayName)
                     if sender ~= "" then
@@ -92,7 +97,9 @@ function MailTransport:Initialize()
                     end
                 end
             elseif evType == "QUEST_REJECTED" and type(payload) == "table" then
-                if payload.role == Addon.Constants.QUEST_ROLE.RECEIVED and not payload.isTutorial then
+                if payload.role == Addon.Constants.QUEST_ROLE.RECEIVED
+                    and not payload.isTutorial
+                    and not payload.isCoopCopy then
                     local sender = self:NormalizeDisplayName(payload.senderDisplayName)
                     if sender ~= "" then
                         local ok, errKey = self:SendRejectionReport(payload)
@@ -102,7 +109,9 @@ function MailTransport:Initialize()
                     end
                 end
             elseif evType == "QUEST_ACCEPTED" and type(payload) == "table" then
-                if payload.role == Addon.Constants.QUEST_ROLE.RECEIVED and not payload.isTutorial then
+                if payload.role == Addon.Constants.QUEST_ROLE.RECEIVED
+                    and not payload.isTutorial
+                    and not payload.isCoopCopy then
                     local sender = self:NormalizeDisplayName(payload.senderDisplayName)
                     if sender ~= "" then
                         local ok, errKey = self:SendAcceptanceReport(payload)
@@ -115,6 +124,7 @@ function MailTransport:Initialize()
                 if Addon.QuestRepository:GetSetting("autoSendCompletionMail")
                     and Addon.QuestRepository:GetQuestLifecycle(payload) == Addon.Constants.QUEST_LIFECYCLE.RECEIVED
                     and not payload.isTutorial
+                    and not payload.isCoopCopy
                     and not payload.failureReported then
                     local sender = self:NormalizeDisplayName(payload.senderDisplayName)
                     if sender ~= "" then
@@ -174,15 +184,18 @@ function MailTransport:ComposeQuestMailBody(roleMessage, questCode)
     return body, #body, maxLen, (#body <= maxLen)
 end
 
-function MailTransport:BuildQuestMailPackets(roleMessage, questCode, title)
+function MailTransport:BuildQuestMailPackets(roleMessage, questCode, title, options)
     local fullBody, len, maxLen, fitsSingle = self:ComposeQuestMailBody(roleMessage, questCode)
     local cleanTitle = (type(title) == "string" and title ~= "") and title or "RPQuest"
+    local isCoop = type(options) == "table" and options.isCoop == true
+    local singlePrefix = isCoop and COOP_SUBJECT_PREFIX or QUEST_SUBJECT_PREFIX
+    local multiFmt = isCoop and "[RPQuest:Coop %d/%d] %s" or "[RPQuest %d/%d] %s"
 
     if fitsSingle then
         return {
             packets = {
                 {
-                    subject = QUEST_SUBJECT_PREFIX .. cleanTitle,
+                    subject = singlePrefix .. cleanTitle,
                     body = fullBody,
                 },
             },
@@ -218,7 +231,7 @@ function MailTransport:BuildQuestMailPackets(roleMessage, questCode, title)
         local endIdx = math.min(len, i * chunkSize)
         local chunk = string.sub(fullBody, startIdx, endIdx)
         table.insert(packets, {
-            subject = string.format("[RPQuest %d/%d] %s", i, totalParts, cleanTitle),
+            subject = string.format(multiFmt, i, totalParts, cleanTitle),
             body = string.format("RPQP:%s:%d/%d\n%s", txId, i, totalParts, chunk),
         })
     end
@@ -397,8 +410,30 @@ function MailTransport:OnMailboxClosed()
     end
 end
 
+function MailTransport:FinalizeCoopSendState()
+    local state = self._coopSendState
+    self._coopSendState = nil
+    if type(state) == "table" and state.questId and type(state.deliveredPartners) == "table" and #state.deliveredPartners > 0 then
+        Addon.QuestRepository:RecordCoopPartners(state.questId, state.deliveredPartners)
+        self:NotifyListeners("MAIL_COOP_SHARED", {
+            questId = state.questId,
+            partners = state.deliveredPartners,
+        })
+    end
+end
+
 function MailTransport:AbortSendQueue(reason)
     if not self._isSending then return end
+    if self._coopSendState then
+        if self._currentSendItem and self._currentSendItem.coopAccountKey then
+            self._coopSendState.failedAccounts[self._currentSendItem.coopAccountKey] = true
+        end
+        for _, queued in ipairs(self._sendQueue) do
+            if queued.coopAccountKey then
+                self._coopSendState.failedAccounts[queued.coopAccountKey] = true
+            end
+        end
+    end
     local remaining = #self._sendQueue + (self._currentSendItem and 1 or 0)
     if remaining > 0 then
         self._sendFailCount = self._sendFailCount + remaining
@@ -411,6 +446,7 @@ function MailTransport:AbortSendQueue(reason)
     self._waitingForMailboxOpen = false
     self._isSending = false
     self._sendGen = (self._sendGen or 0) + 1
+    self:FinalizeCoopSendState()
     self:NotifySendError(target, reason)
     self:NotifyListeners("MAIL_SEND_COMPLETE", {
         total = self._sendTotal,
@@ -485,6 +521,133 @@ function MailTransport:SendQuestToRecipients(quest, rawRecipients, roleMessage)
     return true, nil, plan.totalLen, plan.maxTotalChars
 end
 
+function MailTransport:CollectCoopGroupPartners()
+    if not IsUnitGrouped("player") then
+        return nil, "ERR_COOP_NOT_GROUPED"
+    end
+
+    local coopCfg = Addon.Constants.COOP or {}
+    local maxGroupSize = coopCfg.MAX_GROUP_SIZE or 4
+    local maxDist = coopCfg.MAX_DISTANCE_UNITS or 6000
+    local maxDistSq = maxDist * maxDist
+
+    local pZone, pX, _, pZ = GetUnitWorldPosition("player")
+    if not pZone or pZone == 0 or not pX or not pZ then
+        return nil, "ERR_COOP_PARTNER_OUT_OF_RANGE"
+    end
+
+    local groupSize = tonumber(GetGroupSize()) or 0
+    local humanCount = 0
+    local partners = {}
+    local seen = {}
+
+    for i = 1, groupSize do
+        local unitTag = GetGroupUnitTagByIndex(i)
+        if type(unitTag) == "string" and unitTag ~= "" and not IsGroupCompanionUnitTag(unitTag) then
+            humanCount = humanCount + 1
+            if humanCount > maxGroupSize then
+                return nil, "ERR_COOP_GROUP_TOO_LARGE"
+            end
+            if not AreUnitsEqual(unitTag, "player") and IsUnitOnline(unitTag) then
+                local rawCharName = GetUnitName(unitTag)
+                local charName = Addon.QuestRepository:NormalizeCharacterName(rawCharName)
+                local uZone, uX, _, uZ = GetUnitWorldPosition(unitTag)
+                local sameInst = IsGroupMemberInSameInstanceAsPlayer(unitTag) ~= false
+                if not sameInst or uZone ~= pZone or not uX or not uZ then
+                    return nil, "ERR_COOP_PARTNER_OUT_OF_RANGE", (charName ~= "" and charName or rawCharName)
+                end
+                local dx = pX - uX
+                local dz = pZ - uZ
+                if ((dx * dx) + (dz * dz)) > maxDistSq then
+                    return nil, "ERR_COOP_PARTNER_OUT_OF_RANGE", (charName ~= "" and charName or rawCharName)
+                end
+                local acc = self:NormalizeDisplayName(GetUnitDisplayName(unitTag))
+                local accKey = acc:lower()
+                if acc ~= "" and not self:IsSelfRecipient(acc) and not seen[accKey] then
+                    seen[accKey] = true
+                    table.insert(partners, {
+                        accountName = acc,
+                        characterName = (charName ~= "" and charName or acc),
+                        unitTag = unitTag,
+                    })
+                end
+            end
+        end
+    end
+
+    if #partners == 0 then
+        return nil, "ERR_COOP_NO_PARTNERS_ONLINE"
+    end
+    return partners, nil
+end
+
+function MailTransport:SendCoopQuestToGroup(quest)
+    if type(quest) ~= "table" then
+        return false, "ERR_INVALID_CODE"
+    end
+    if self._isSending then
+        return false, "ERR_MAIL_SEND_IN_PROGRESS"
+    end
+    local canShare, shareErr = Addon.QuestRepository:CanShareQuestCoop(quest)
+    if not canShare then
+        return false, shareErr
+    end
+    if not Addon.QuestRepository:HasPlayableObjectives(quest) then
+        return false, "ERR_MISSING_TARGET"
+    end
+    if Addon.QuestRepository:HasMissingDiscoveryMessage(quest) then
+        return false, "ERR_DISCOVERY_MISSING_MSG"
+    end
+
+    local partners, grpErr, grpExtra = self:CollectCoopGroupPartners()
+    if not partners then
+        return false, grpErr, grpExtra
+    end
+
+    local questCode, exportErr = Addon.QuestRepository:ExportQuestToCode(quest.id)
+    if not questCode or questCode == "" then
+        return false, exportErr or "ERR_INVALID_CODE"
+    end
+
+    local plan = self:BuildQuestMailPackets("", questCode, quest.title, { isCoop = true })
+    if not plan.fits then
+        return false, "ERR_MAIL_BODY_TOO_LONG"
+    end
+
+    self._sendQueue = {}
+    self._coopSendState = {
+        questId = quest.id,
+        failedAccounts = {},
+        deliveredPartners = {},
+    }
+    local numPackets = #plan.packets
+    for _, partner in ipairs(partners) do
+        local accKey = partner.accountName:lower()
+        for idx, pkt in ipairs(plan.packets) do
+            table.insert(self._sendQueue, {
+                to = partner.accountName,
+                subject = pkt.subject,
+                body = pkt.body,
+                coopAccountKey = accKey,
+                coopPartner = (idx == numPackets) and {
+                    accountName = partner.accountName,
+                    characterName = partner.characterName,
+                } or nil,
+            })
+        end
+    end
+
+    self._isSending = true
+    self._currentSendItem = nil
+    self._sendTotal = #self._sendQueue
+    self._sendDone = 0
+    self._sendSuccessCount = 0
+    self._sendFailCount = 0
+
+    self:StartSendQueue()
+    return true, nil, partners
+end
+
 function MailTransport:DispatchNextQueuedMail()
     if not self._isSending then return end
 
@@ -499,6 +662,7 @@ function MailTransport:DispatchNextQueuedMail()
             sent = self._sendSuccessCount,
             failed = self._sendFailCount,
         }
+        self:FinalizeCoopSendState()
         self:CloseMailboxIfOwned()
         self:NotifyListeners("MAIL_SEND_COMPLETE", summary)
         return
@@ -516,6 +680,9 @@ function MailTransport:DispatchNextQueuedMail()
 end
 
 function MailTransport:EnqueueResultMail(quest, subjectPrefix, code, resultType)
+    if type(quest) == "table" and quest.isCoopCopy == true then
+        return false, "ERR_COOP_NOT_ALLOWED"
+    end
     local recipient = self:NormalizeDisplayName(quest.senderDisplayName)
     if recipient == "" then
         return false, "ERR_MAIL_NO_RECIPIENTS"
@@ -529,10 +696,23 @@ function MailTransport:EnqueueResultMail(quest, subjectPrefix, code, resultType)
         kind = resultType and "rejected" or "completed"
     end
 
+    local body = code
+    if (kind == "accepted" or kind == "completed")
+        and Addon.WorldProfile
+        and Addon.WorldProfile.CaptureAndEncode then
+        local profileCode = Addon.WorldProfile:CaptureAndEncode()
+        if type(profileCode) == "string" and profileCode ~= "" then
+            local combined = code .. "\n" .. profileCode
+            if #combined <= self:GetMaxBodyLength() then
+                body = combined
+            end
+        end
+    end
+
     local item = {
         to = recipient,
         subject = subjectPrefix .. (quest.title or "RPQuest"),
-        body = code,
+        body = body,
         completionQuestId = (kind == "completed") and quest.id or nil,
         rejectionQuestId = (kind == "rejected") and quest.id or nil,
         acceptanceQuestId = (kind == "accepted") and quest.id or nil,
@@ -601,6 +781,53 @@ function MailTransport:SendFailureReport(quest)
     return self:EnqueueResultMail(quest, FAILURE_SUBJECT_PREFIX, rpqc1Code, "failed")
 end
 
+function MailTransport:SendWorldProfile(rawRecipient)
+    if self._isSending then
+        return false, "ERR_MAIL_SEND_IN_PROGRESS"
+    end
+    if not Addon.WorldProfile or not Addon.WorldProfile.CaptureAndEncode then
+        return false, "ERR_INVALID_CODE"
+    end
+
+    local recipients, recErr = self:ParseRecipients(rawRecipient)
+    if recErr then
+        return false, recErr
+    end
+    if self:IsSelfRecipient(recipients[1]) then
+        return false, "ERR_MAIL_SELF_RECIPIENT"
+    end
+
+    local profileCode, snapshotOrErr = Addon.WorldProfile:CaptureAndEncode()
+    if not profileCode or profileCode == "" then
+        return false, snapshotOrErr or "ERR_INVALID_CODE"
+    end
+    if #profileCode > self:GetMaxBodyLength() then
+        return false, "ERR_MAIL_BODY_TOO_LONG"
+    end
+
+    local charName = (type(snapshotOrErr) == "table" and snapshotOrErr.characterName ~= "")
+        and snapshotOrErr.characterName
+        or "WorldProfile"
+
+    self._sendQueue = {
+        {
+            to = recipients[1],
+            subject = PROFILE_SUBJECT_PREFIX .. charName,
+            body = profileCode,
+            isWorldProfile = true,
+        },
+    }
+    self._isSending = true
+    self._currentSendItem = nil
+    self._sendTotal = 1
+    self._sendDone = 0
+    self._sendSuccessCount = 0
+    self._sendFailCount = 0
+
+    self:StartSendQueue()
+    return true
+end
+
 function MailTransport:OnMailSendSuccess(_playerName)
     if not self._isSending then return end
     if self._currentSendItem and self._currentSendItem.completionQuestId then
@@ -615,6 +842,15 @@ function MailTransport:OnMailSendSuccess(_playerName)
             questId = self._currentSendItem.failureQuestId,
             to = self._currentSendItem.to,
         })
+    elseif self._currentSendItem and self._currentSendItem.isWorldProfile then
+        self:NotifyListeners("MAIL_WORLD_PROFILE_SENT", {
+            to = self._currentSendItem.to,
+        })
+    elseif self._currentSendItem and self._currentSendItem.coopPartner and self._coopSendState then
+        local accKey = self._currentSendItem.coopAccountKey
+        if not accKey or not self._coopSendState.failedAccounts[accKey] then
+            table.insert(self._coopSendState.deliveredPartners, self._currentSendItem.coopPartner)
+        end
     elseif self._currentSendItem and self._currentSendItem.sentQuestId and (self._sendFailCount or 0) == 0 then
         Addon.QuestRepository:MarkPreparedQuestSent(self._currentSendItem.sentQuestId, self._currentSendItem.to)
     end
@@ -633,6 +869,9 @@ function MailTransport:OnMailSendFailed(reason)
         self._isMailboxOpen = false
         self:StartSendQueue(true)
         return
+    end
+    if self._currentSendItem and self._currentSendItem.coopAccountKey and self._coopSendState then
+        self._coopSendState.failedAccounts[self._currentSendItem.coopAccountKey] = true
     end
     local target = (self._currentSendItem and self._currentSendItem.to) or self._currentSendTarget
     local partialInfo = nil
@@ -656,6 +895,10 @@ end
 
 function MailTransport:IsQuestMailSubject(subject)
     return Addon.MailInbox:IsQuestMailSubject(subject)
+end
+
+function MailTransport:IsCoopMailSubject(subject)
+    return Addon.MailInbox:IsCoopMailSubject(subject)
 end
 
 function MailTransport:ParseQuestPartMailBody(body)
@@ -692,4 +935,16 @@ end
 
 function MailTransport:GetReceivedMailCount()
     return Addon.MailInbox:GetReceivedMailCount()
+end
+
+function MailTransport:IsProfileMailSubject(subject)
+    return Addon.MailInbox:IsProfileMailSubject(subject)
+end
+
+function MailTransport:ParseProfileMailBody(body)
+    return Addon.MailInbox:ParseProfileMailBody(body)
+end
+
+function MailTransport:ProcessProfileMail(mailId, senderDisplayName, subject, body)
+    return Addon.MailInbox:ProcessProfileMail(mailId, senderDisplayName, subject, body)
 end

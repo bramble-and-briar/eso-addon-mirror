@@ -1,11 +1,13 @@
--- Start here (1.27.0): setup inside the report window, for someone who has just installed the
--- toolset. One page lists your guilds and every feature with a line on what it does and
--- whether it is on. Click a row to switch it; right-click it for its tab and its settings.
--- Some features only start after a reload, so the page collects those and offers one
--- "Reload to apply" button.
+-- Start here (1.34.82): a first-time walkthrough, one step at a time, in LibFury's walkthrough
+-- window. It opens once on a new install (when the report window first opens) and again with
+-- the Start here button in the report window's title bar, /gt start, or the Start here button
+-- in Guild Toolset settings. Until 1.34.81 Start here was a page inside the report window with
+-- the same switches; Albert: one place for settings, and a guide that walks you through it.
 --
--- It changes the same saved settings as the settings pages (/gtsettings); nothing here is a
--- second copy. Everything still starts turned off on a new install.
+-- Every switch here reads and writes the same saved setting as Guild Toolset settings; nothing
+-- here is a second copy. Everything still starts turned off on a new install. When you close
+-- Guild Toolset settings, or the walkthrough, with a change that needs a reload, a pop-up asks
+-- to reload (with Cancel).
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -13,7 +15,6 @@ local U = GT.Util
 local Setup = GT:RegisterModule("setup", {})
 
 local VIDEO_URL = "https://www.youtube.com/live/IoDgDIp34fA"
-local ON, OFF, WAIT, NOTE = "|c5EE6A0", "|c8A86B0", "|cFFC857", "|cFFA45C"
 
 local function Module(id)
     return GT:GetModule(id)
@@ -72,7 +73,7 @@ local FEATURES = {
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "bank", name = "Bank alerts", reload = true, perGuild = true, tab = "bank",
+        id = "bank", suggested = true, name = "Bank alerts", reload = true, perGuild = true, tab = "bank",
         text = "Lists members who take more from a guild bank in one day than your limits allow.",
         tip = "You decide what happens: warn, demote, kick or dismiss, each with your click. Stacks put back whole don't count.\nLimits and who to ignore are set for each guild on the Guild rules page.",
         get = function() return Module("bank").sv.enabled end,
@@ -80,7 +81,7 @@ local FEATURES = {
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "log", name = "History log", reload = true, tab = "log",
+        id = "log", suggested = true, name = "History log", reload = true, tab = "log",
         text = "Keeps a searchable record of bank items, bank gold and roster changes in your ticked guilds, with export.",
         tip = "Bank alerts and Bank hoppers use this log when you click Rescan, so it is worth turning on with them.\nHow long events are kept is in the settings.",
         get = function() return Module("log").sv.enabled end,
@@ -88,7 +89,7 @@ local FEATURES = {
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "inactive", name = "Inactive members", perGuild = true, tab = "inactive",
+        id = "inactive", suggested = true, name = "Inactive members", perGuild = true, tab = "inactive",
         text = "Lists members who have been offline longer than the limit for their rank, so you can free up slots.",
         tip = "Turns inactivity alerts on or off for all your guilds at once. Limits start at 30 days for officers, 21 for members and 14 for recruits.\nTo turn it on for one guild only, or to change a guild's limits, use the Guild rules page.",
         get = InactiveOn,
@@ -96,7 +97,7 @@ local FEATURES = {
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "hoppers", name = "Bank hoppers", reload = true, perGuild = true, tab = "hoppers",
+        id = "hoppers", suggested = true, name = "Bank hoppers", reload = true, perGuild = true, tab = "hoppers",
         text = "Lists people who join a guild and leave again soon after, often to empty the bank. Includes your watchlist.",
         tip = "Right-click a hopper to blacklist them or add them to your watchlist.\nHow soon counts as a hop (48 hours to start) is set for each guild on the Guild rules page.",
         get = function() return Module("hoppers").sv.enabled end,
@@ -104,7 +105,7 @@ local FEATURES = {
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "capacity", name = "Bank space", perGuild = true, tab = "capacity",
+        id = "capacity", suggested = true, name = "Bank space", perGuild = true, tab = "capacity",
         text = "Alerts you when a guild bank is nearly full.",
         tip = "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.\nHow full counts as nearly full (90% to start) is set for each guild on the Guild rules page.",
         get = function() return Module("capacity").sv.enabled end,
@@ -144,11 +145,19 @@ local FEATURES = {
         settings = function() OpenPanel(Module("raffle").panel) end,
     },
     {
-        id = "milestones", name = "Member anniversaries", reload = true, perGuild = true, tab = "members",
+        id = "milestones", suggested = true, name = "Member anniversaries", reload = true, perGuild = true, tab = "members",
         text = "When a member reaches 30, 90 or 365 days in the guild, a congratulation waits in guild chat for your Enter.",
         tip = "Uses the join dates from roster history (Time in guild on the Members tab). The milestones and the message are in the settings under Member anniversaries.",
         get = function() return Module("milestones").sv.enabled end,
         set = function(on) Module("milestones").sv.enabled = on end,
+        settings = function() GT.Settings:Open() end,
+    },
+    {
+        id = "restack", name = "Guild bank restack",
+        text = "A Restack button at the guild bank puts part stacks of the same item back together, to free bank slots.",
+        tip = "Each move shows in guild history as a withdrawal and a deposit by you; Bank alerts count a stack put back whole as returned. Items you carry stay yours.\nThe idea comes from Roomba by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. The code is my own.",
+        get = function() return Module("restack").sv.enabled end,
+        set = function(on) Module("restack").sv.enabled = on; Module("restack"):Listen() end,
         settings = function() GT.Settings:Open() end,
     },
     {
@@ -157,26 +166,6 @@ local FEATURES = {
         tip = "Always on. Open it from the Crier tab, with /crier or with a keybind.",
         settings = OpenCrierSettings,
     },
-}
-
--- 1.34.34-35: step 4 of the page, how to set up LibHistoire (sirinsidiator's guild history library),
--- following Baertram's advice: download only the guilds and categories your addons read.
--- { name, line on the page, hover tip }
-local LIBHISTOIRE_STEPS = {
-    { "1. Open it", "Open the game's Guild window (G) and its History. LibHistoire's status window opens beside it.",
-      "LibHistoire's window lists your guilds at the top and the history categories of the selected guild below." },
-    { "2. Request Mode", "In LibHistoire's window click a guild, then the gear icon at the right end of a category's row, then Request Mode.",
-      "Request Mode has three choices. Automatic: it downloads while an addon reads that category. Force off: it never downloads. Force on: it always downloads, even with no addon reading it (not needed for this Toolset)." },
-    { "3. Keep", "Roster, Bank Items, Bank Gold and Trader: Automatic, in the guilds you look after (step 1).",
-      "The Toolset reads these four: Members and Inactive, join dates, welcomes, hoppers and anniversaries (Roster), bank alerts and the History log (Bank Items and Bank Gold), the raffle (Bank Gold), and the Trader and Member sales tabs (Trader)." },
-    { "4. Cut", "Unlocks, Customization and Alliance War: Force off.",
-      "The Toolset only reads these when you pick that category on the History tab (the All list leaves them out). With Force off, those views show what LibHistoire has already saved." },
-    { "5. Other guilds", "Every category in guilds you don't look after: Force off, unless another addon of yours needs it.",
-      "For example, an addon that tracks prices may read trader sales from your trading guilds: keep Trader on Automatic there. The Toolset reads no history in a guild you haven't ticked in step 1, so it never asks LibHistoire for those." },
-    { "6. Each account", "LibHistoire saves these choices for each account. Do it once on every account you play.",
-      "An account where no addon reads a guild's history downloads nothing for it anyway." },
-    { "7. Catching up", "A category on Force off gets no new history. Set it back to Automatic when you want it again; it then catches up by itself.",
-      "A crossed-out eye next to a category's name in LibHistoire's window means Force off. Automatic categories catch up by themselves after time away; after a long break it can take a while, and LibHistoire's window shows how far along it is.\nEach server request can take minutes, so everything you cut leaves more time for the history you use." },
 }
 
 -- 1.31.0 (Albert): the report window's settings gear opens the settings of the tab you're on.
@@ -215,7 +204,6 @@ function Setup:Initialize(sv)
     for _, feature in ipairs(FEATURES) do
         if feature.reload then self.loaded[feature.id] = feature.get() == true end
     end
-    self:RegisterTab()
 end
 
 function Setup:OnPlayerActivated()
@@ -225,6 +213,7 @@ function Setup:OnPlayerActivated()
     for _, guildId in ipairs(U.GetGuildIds()) do
         self.loadedGuilds[guildId] = GT:IsAlertGuild(guildId)
     end
+    self:WatchSettings()
 end
 
 function Setup:FeatureWaits(feature)
@@ -248,154 +237,304 @@ end
 
 function Setup:ToggleGuild(guildId)
     GT:SetAlertGuild(guildId, not GT:IsAlertGuild(guildId))
-    GT.Report:Refresh()
+    GT.Report:RefreshIfShown()
 end
 
-function Setup:ToggleFeature(feature)
-    if feature.always then return end
-    feature.set(not (feature.get() == true))
-    GT.Report:Refresh()
-end
-
-local function Heading(title, text)
-    return { cells = { "", "|c5CC2FF" .. title .. "|r", "|c5CC2FF" .. text .. "|r" } }
-end
-
-function Setup:GuildRow(guildId)
-    local on = GT:IsAlertGuild(guildId)
-    local state = on and (ON .. "ON|r") or (OFF .. "OFF|r")
-    local row = {
-        cells = {
-            state,
-            U.GuildName(guildId),
-            "|cB4B0D8" .. (on and "You get alerts from this guild." or "No alerts from this guild, and its history is not read.") .. "|r",
-        },
-        tooltip = U.GuildName(guildId) .. "\nClick to turn alerts from this guild " .. (on and "off" or "on") .. "."
-            .. (self:GuildWaits(guildId) and ("\n" .. WAIT .. "Its Rules section on the Guild rules settings page " .. (on and "appears" or "goes away") .. " after a reload.|r") or ""),
-        OnClick = function() self:ToggleGuild(guildId) end,
-    }
-    return GT.Report.AddMenu(row, {
-        { label = on and "Stop alerts from this guild" or "Get alerts from this guild", fn = function() self:ToggleGuild(guildId) end },
-        { label = "Open Guild rules settings", fn = function() GT.Settings:OpenRules() end },
-    })
-end
-
-function Setup:FeatureRow(feature)
-    local on = feature.always or feature.get() == true
-    local state
-    if feature.always then
-        state = "|cB4B0D8always on|r"
-    elseif self:FeatureWaits(feature) then
-        state = WAIT .. (on and "ON after reload" or "OFF after reload") .. "|r"
-    elseif on and feature.perGuild and not GT:AnyAlertGuild() then
-        state = NOTE .. "ON, no guild|r"
-    else
-        state = on and (ON .. "ON|r") or (OFF .. "OFF|r")
-    end
-    local tooltip = feature.name .. "\n" .. feature.tip
-    if feature.perGuild then tooltip = tooltip .. "\nOnly works in the guilds turned on in step 1." end
-    if feature.reload then tooltip = tooltip .. "\nStarts or stops after a reload." end
-    if not feature.always then tooltip = tooltip .. "\nClick to turn it " .. (on and "off" or "on") .. "." end
-    local row = {
-        cells = { state, feature.name, "|cB4B0D8" .. feature.text .. "|r" },
-        tooltip = tooltip,
-    }
-    local items = {}
-    if not feature.always then
-        row.OnClick = function() self:ToggleFeature(feature) end
-        items[#items + 1] = { label = on and "Turn off" or "Turn on", fn = function() self:ToggleFeature(feature) end }
-    end
-    items[#items + 1] = { label = "Open its tab", fn = function() GT.Report:SelectTab(feature.tab) end }
-    items[#items + 1] = { label = "Open its settings", fn = feature.settings }
-    return GT.Report.AddMenu(row, items)
-end
-
-function Setup:TabRows()
-    local rows = {}
-    local guildIds = U.GetGuildIds()
-    rows[#rows + 1] = Heading("Step 1: your guilds", "Click the guilds you look after. Bank, hopper, inactivity and bank space alerts only happen in these.")
-    if #guildIds == 0 then
-        rows[#rows + 1] = { cells = { "", "No guild", "|cB4B0D8You aren't in a guild on this account.|r" } }
-    end
-    for _, guildId in ipairs(guildIds) do rows[#rows + 1] = self:GuildRow(guildId) end
-    rows[#rows + 1] = Heading("Step 2: features", "Click the ones you want. Hover a row for more, right-click it for its tab and its settings.")
-    for _, feature in ipairs(FEATURES) do rows[#rows + 1] = self:FeatureRow(feature) end
-    rows[#rows + 1] = Heading("Step 3: reload", "If anything says \"after reload\", click Reload to apply below. Then each guild's limits are on the Guild rules page.")
-    -- 1.34.34-35: how to set up LibHistoire so the history the Toolset needs comes in fast (Baertram's advice).
-    rows[#rows + 1] = Heading("Step 4: LibHistoire", "Recommended: let LibHistoire download only the history you use, so that history stays up to date faster.")
-    for _, step in ipairs(LIBHISTOIRE_STEPS) do
-        rows[#rows + 1] = { cells = { "", step[1], "|cB4B0D8" .. step[2] .. "|r" }, tooltip = step[1] .. "\n" .. step[3] }
-    end
-    -- 1.34.14: credit for the addons a feature's idea came from.
-    rows[#rows + 1] = Heading("Thanks", "Ideas and advice from others. The code is my own.")
-    rows[#rows + 1] = { cells = { "", "AutoRecruit", "|cB4B0D8The zone tour (Recruit tab) is built from the idea of AutoRecruit by peniku8 and SirNightstorm.|r" },
-        tooltip = "AutoRecruit by peniku8 and SirNightstorm gave me the idea for the zone tour. Thank you!" }
-    rows[#rows + 1] = { cells = { "", "Baertram", "|cB4B0D8The LibHistoire setup in step 4 is Baertram's advice. LibHistoire itself is by sirinsidiator.|r" },
-        tooltip = "Baertram showed me how to set up LibHistoire so it only downloads what your addons need. Thank you!" }
-    -- 1.31.2: the other Fury addons, the same lines as in every Fury addon (LibFury).
-    rows[#rows + 1] = Heading(GT.Theme.MORE_TITLE, GT.Theme.MORE_FOOT .. " Click one for its ESOUI page.")
-    for _, entry in ipairs(GT.Theme.More()) do
-        local function Open() RequestOpenUnsafeURL(entry.url) end
-        rows[#rows + 1] = { cells = { "", entry.short, "|cB4B0D8" .. entry.name .. ": " .. entry.about .. "|r" }, OnClick = Open,
-            tooltip = "Click to open the ESOUI page of " .. entry.name .. " in your web browser. The game asks first." }
-    end
-    return rows
-end
-
-function Setup:TabSummary()
-    if self:NeedsReload() then
-        return WAIT .. "Click Reload to apply (bottom left) to start what you changed.|r  Your choices are already saved."
-    end
-    local on, total, guilds = 0, 0, 0
+-- What waits for a reload, as one text, so the pop-up asks again only when it changed.
+function Setup:WaitingKey()
+    local parts = {}
     for _, feature in ipairs(FEATURES) do
-        if not feature.always then
-            total = total + 1
-            if feature.get() == true then on = on + 1 end
-        end
+        if self:FeatureWaits(feature) then parts[#parts + 1] = feature.id end
     end
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if GT:IsAlertGuild(guildId) then guilds = guilds + 1 end
+        if self:GuildWaits(guildId) then parts[#parts + 1] = tostring(guildId) end
     end
-    if on == 0 and guilds == 0 then
-        return "Everything starts turned off. Click your guilds, then the features you want. Nothing is done to a member without your click."
-    end
-    return string.format("%d of %d features are on, with alerts from %d %s. Click a row to turn it on or off; right-click it for its tab and its settings.",
-        on, total, guilds, guilds == 1 and "guild" or "guilds")
+    return table.concat(parts, ",")
 end
 
-function Setup:TabFooter()
-    local footer = {}
-    if self:NeedsReload() then
-        footer[#footer + 1] = { label = "Reload to apply", tip = "Reloads the interface (a few seconds) so the features and guilds you changed start, after a pop-up that lets you cancel. Your choices are already saved.",
-            fn = function()
-                GT.Actions.Confirm("Reload to apply", "Reload the UI now (a few seconds) so the features and guilds you changed start? Your choices are already saved.",
-                    function() ReloadUI("ingame") end)
-            end }
+function Setup:WaitingNames()
+    local names = {}
+    for _, feature in ipairs(FEATURES) do
+        if self:FeatureWaits(feature) then names[#names + 1] = feature.name end
     end
-    footer[#footer + 1] = { label = "Settings", tip = "Opens the main settings page (also /gtsettings).", fn = function() GT.Settings:Open() end }
-    footer[#footer + 1] = { label = "Guild rules", tip = "Opens the Guild rules settings page: each ticked guild's bank limits, who to ignore, inactivity limits, mail texts and more.",
-        fn = function() GT.Settings:OpenRules() end }
-    footer[#footer + 1] = { label = "Video tutorial", tip = "Opens the video tutorial in your web browser. The game asks first.",
-        fn = function() RequestOpenUnsafeURL(VIDEO_URL) end }
-    return footer
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if self:GuildWaits(guildId) then names[#names + 1] = U.GuildName(guildId) end
+    end
+    return table.concat(names, ", ")
 end
 
-function Setup:RegisterTab()
-    GT.Report:RegisterTab({
-        id = "start",
-        hidden = true,       -- its button is in the title row (UI/ReportWindow.lua)
-        noExport = true,
-        noMenuHint = true,   -- the top line says it in its own words
-        wrapRows = true,     -- 1.34.43: long lines wrap onto more lines instead of ending in "..."
-        title = "Start here",
-        tip = "Setup in one place: pick your guilds and turn features on or off. Everything starts turned off.",
-        columns = {
-            { title = "On / off", width = 130, tip = "Click a row to switch it. \"After reload\" means it starts or stops once you click Reload to apply." },
-            { title = "What", width = 230 },
-            { title = "What it does", width = 760 },
-        },
-        GetSummary = function() return self:TabSummary() end,
-        GetRows = function() return self:TabRows() end,
-        footer = function() return self:TabFooter() end,
-    })
+function Setup:Reload()
+    GT.Actions.Confirm("Reload to apply", "Reload the UI now (a few seconds) so what you changed starts? Your choices are already saved.",
+        function() ReloadUI("ingame") end)
+end
+
+-- 1.34.82: closing Guild Toolset settings (or the walkthrough) with a change that only starts
+-- after a reload asks once to reload. Cancel waits; it asks again only when something else changes.
+function Setup:AskReload()
+    if not self:NeedsReload() then return end
+    local key = self:WaitingKey()
+    if key == self.askedKey then return end
+    self.askedKey = key
+    GT.Actions.Confirm("Reload to apply",
+        "These start or stop after a reload: " .. self:WaitingNames() .. ".\nReload the UI now (a few seconds)? Your choices are already saved. Cancel to reload later.",
+        function() ReloadUI("ingame") end)
+end
+
+local function IsOurPanel(panel)
+    local name = panel and panel.data and panel.data.name
+    return type(name) == "string" and zo_plainstrfind(name, "Fury's Guild Toolset")
+end
+
+function Setup:WatchSettings()
+    if self.watching then return end
+    self.watching = true
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
+        if not IsOurPanel(panel) then return end
+        -- Moving to another Guild Toolset page (Guild rules, Raffle...) is not closing.
+        zo_callLater(function()
+            local LAM = LibAddonMenu2
+            if LAM.currentPanelOpened and IsOurPanel(LAM.currentAddonPanel) then return end
+            self:AskReload()
+        end, 200)
+    end)
+end
+
+------------------------------------------------------------------------------
+-- The walkthrough
+------------------------------------------------------------------------------
+local NOTE_FIRST = "This is a short guide to get you started. Every choice here is also in Guild Toolset settings, where you'll find all the details."
+local NOTE_GUILD = "These are only the basics. Each guild's full rules are on the Guild rules settings page; the next step shows what is there."
+local NOTE_LAST = "This guide only covered the basics. Everything else is in Guild Toolset settings."
+
+-- The guild step 3 shows: the one picked there, else the first guild you get alerts from.
+function Setup:WalkGuild()
+    if self.walkGuild and GT:IsAlertGuild(self.walkGuild) then return self.walkGuild end
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if GT:IsAlertGuild(guildId) then return guildId end
+    end
+end
+
+local function Refresh() GT.Report:RefreshIfShown() end
+
+function Setup:StepGuilds()
+    local controls = {}
+    local guildIds = U.GetGuildIds()
+    if #guildIds == 0 then
+        controls[1] = { type = "description", text = "You aren't in a guild on this account. Join one, then click Start here again." }
+    end
+    for _, guildId in ipairs(guildIds) do
+        local gid = guildId
+        controls[#controls + 1] = { type = "checkbox", name = U.GuildName(gid),
+            tooltip = "Get alerts from this guild. Its history is read only while this is on.",
+            getFunc = function() return GT:IsAlertGuild(gid) end,
+            setFunc = function() self:ToggleGuild(gid) end }
+    end
+    return { title = "Welcome to Fury's Guild Toolset", note = NOTE_FIRST,
+        intro = "Welcome, officer. A couple of minutes here and your guilds are being watched. Nothing is switched on yet. First, tick the guilds you look after: alerts happen only in these, and the toolset reads no history from the others.",
+        controls = controls }
+end
+
+function Setup:StepFeatures()
+    local controls = {}
+    for _, feature in ipairs(FEATURES) do
+        if not feature.always then
+            local f = feature
+            controls[#controls + 1] = { type = "checkbox", name = f.name, suggested = f.suggested,
+                tooltip = function()
+                    local tip = f.text
+                    if f.perGuild then tip = tip .. "\nOnly in the guilds you picked in step 1." end
+                    if f.reload then tip = tip .. "\nStarts or stops after a reload." end
+                    return tip
+                end,
+                getFunc = function() return f.get() == true end,
+                setFunc = function(v) f.set(v) Refresh() end }
+        end
+    end
+    controls[#controls + 1] = { type = "description", text = "Hover a feature to see what it does. Members and the Guild Crier are always on." }
+    return { title = "Pick your features",
+        intro = "Turn on what you want now. The ones tagged suggested are a good first setup for an officer, but every choice is yours: nothing turns on unless you click it. You can change your mind any time.",
+        controls = controls }
+end
+
+function Setup:StepOneGuild()
+    local members, bank = GT:GetModule("members"), GT:GetModule("bank")
+    local function Off() return self:WalkGuild() == nil end
+    local function M() return members:G(self:WalkGuild()) end
+    local function B() return bank:G(self:WalkGuild()) end
+    local function InactiveOff() return Off() or not M().inactiveEnabled end
+    local controls = {
+        { type = "description", text = function()
+            if Off() then return "Pick a guild in step 1 first (Back)." end
+            return "Pick the guild to set up. The others start the same way; set each one on the Guild rules page."
+          end },
+        { type = "dropdown", name = "Guild",
+          choices = function()
+              local names = {}
+              for _, guildId in ipairs(U.GetGuildIds()) do
+                  if GT:IsAlertGuild(guildId) then names[#names + 1] = U.GuildName(guildId) end
+              end
+              return names
+          end,
+          choicesValues = function()
+              local ids = {}
+              for _, guildId in ipairs(U.GetGuildIds()) do
+                  if GT:IsAlertGuild(guildId) then ids[#ids + 1] = guildId end
+              end
+              return ids
+          end,
+          getFunc = function() return self:WalkGuild() end,
+          setFunc = function(v) self.walkGuild = v end,
+          disabled = Off },
+        { type = "header", name = "Inactive members" },
+        { type = "checkbox", name = "Inactivity alerts", suggested = true, tooltip = "Lists members offline longer than the limit for their rank.",
+          getFunc = function() return not Off() and M().inactiveEnabled == true end,
+          setFunc = function(v) M().inactiveEnabled = v Refresh() end, disabled = Off },
+        { type = "slider", name = "Officers: offline after (days)", min = 1, max = 180, step = 1,
+          getFunc = function() return Off() and 30 or M().officerDays end,
+          setFunc = function(v) M().officerDays = v Refresh() end, disabled = InactiveOff },
+        { type = "slider", name = "Members: offline after (days)", min = 1, max = 180, step = 1,
+          getFunc = function() return Off() and 21 or M().memberDays end,
+          setFunc = function(v) M().memberDays = v Refresh() end, disabled = InactiveOff },
+        { type = "slider", name = "Recruits: offline after (days)", min = 1, max = 180, step = 1,
+          getFunc = function() return Off() and 14 or M().recruitDays end,
+          setFunc = function(v) M().recruitDays = v Refresh() end, disabled = InactiveOff },
+        { type = "header", name = "Bank alerts: stacks taken in one day" },
+        { type = "slider", name = "Warn at (0 = never)", min = 0, max = 200, step = 1,
+          tooltip = "Stacks a member takes from the guild bank in one day before you get a warning. Bank alerts must be on (step 2).",
+          getFunc = function() return Off() and 0 or B().warnAt end,
+          setFunc = function(v) B().warnAt = v end, disabled = Off },
+        { type = "slider", name = "Demote at (0 = never)", min = 0, max = 200, step = 1,
+          tooltip = "Stacks a member takes in one day before they are flagged for a demotion. Nothing happens without your click.",
+          getFunc = function() return Off() and 0 or B().demoteAt end,
+          setFunc = function(v) B().demoteAt = v end, disabled = Off },
+    }
+    return { title = "Set up one guild", note = NOTE_GUILD, controls = controls }
+end
+
+-- 1.34.84 (Albert: "a lot more about the per guild settings pages"): what is on the Guild
+-- rules page, part by part, in the order the page shows them.
+function Setup:StepRules()
+    local parts = {
+        { "Bank limits", "How many stacks, or how much gold, a member may take in a day before a warning, a demotion flag or a kick flag." },
+        { "Bank: who to ignore", "Ranks and people the bank alerts never flag, such as officers and your bank alts." },
+        { "Bank: actions and mail", "What Warn and Demote do, the texts they send, and auto-demote. Auto-demote is the only thing the toolset ever does by itself, and only if you turn it on." },
+        { "Bank space", "How full counts as nearly full." },
+        { "Bank hoppers and watchlist", "How soon after joining a leave counts as a hop." },
+        { "Inactive members", "Days offline for each rank, and which ranks are not checked." },
+        { "Contact texts and mails", "The whisper and mail texts for this guild, and the mail sent when you kick or blacklist." },
+    }
+    local controls = {}
+    for _, part in ipairs(parts) do
+        controls[#controls + 1] = { type = "description", title = part[1], text = part[2] }
+    end
+    controls[#controls + 1] = { type = "description", text = "Set one guild the way you like it, then use Copy rules from in the next guild's box. After changing bank limits, click Rescan alerts on that page." }
+    controls[#controls + 1] = { type = "button", name = "Open Guild rules", width = "half",
+        tooltip = "Opens the Guild rules settings page. Each guild you ticked has its own box there (a guild ticked just now gets its box after a reload).",
+        func = function() GT.Settings:OpenRules() end }
+    return { title = "Each guild has its own rules",
+        intro = "What you just set is a small part of one guild's rules. Every guild you ticked has its own full set on the Guild rules settings page, so a strict trading guild and a relaxed social guild can run side by side. Here is what is on that page for each guild.",
+        controls = controls }
+end
+
+function Setup:StepLibHistoire()
+    local lines = {
+        "1. Open the Guild window (G), then History. LibHistoire's window opens beside it.",
+        "2. Click a guild, then the gear at the right end of a category's row, then Request Mode.",
+        "3. In the guilds you look after: Roster, Bank Items, Bank Gold and Trader on Automatic.",
+        "4. Unlocks, Customization and Alliance War: Force off.",
+        "5. Guilds you don't look after: Force off, unless another addon of yours needs them.",
+        "6. LibHistoire keeps these choices for each account: do it once on every account you play.",
+    }
+    local controls = {}
+    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
+    return { title = "Set up LibHistoire (recommended)",
+        intro = "LibHistoire fetches the guild history the toolset reads. It keeps up faster when it only fetches what you use. This part happens in LibHistoire's own window, so there are no switches here.",
+        controls = controls }
+end
+
+-- 1.34.84: how to use the addon once it is set up.
+function Setup:StepUse()
+    local lines = {
+        "1. /gt opens the report window. You can also bind a key under Controls > Keybindings.",
+        "2. One tab per feature. A tab you have not turned on says so and has a Set up button.",
+        "3. Right-click any row for what you can do with that member: whisper, mail, rank, kick. Every change asks first.",
+        "4. Alerts come to you in chat and on screen while you play. Nothing ever happens to a member without your click.",
+        "5. The gear opens the settings of the tab you are on. On the Bank, Hoppers, Bank space, Inactive and Members tabs that is the Guild rules page, where each guild has its own box.",
+        "6. A guild behaving differently from the others? Its rules are different. Open Guild rules, then that guild's box.",
+    }
+    local controls = {}
+    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
+    return { title = "How to use it", intro = "The report window is where you work.", controls = controls }
+end
+
+function Setup:StepDone()
+    local controls = {
+        { type = "description", text = function()
+            local guilds, on, total = 0, 0, 0
+            for _, guildId in ipairs(U.GetGuildIds()) do
+                if GT:IsAlertGuild(guildId) then guilds = guilds + 1 end
+            end
+            for _, feature in ipairs(FEATURES) do
+                if not feature.always then
+                    total = total + 1
+                    if feature.get() == true then on = on + 1 end
+                end
+            end
+            local names = {}
+            for _, feature in ipairs(FEATURES) do
+                if not feature.always and feature.get() == true then names[#names + 1] = feature.name end
+            end
+            local text
+            if guilds == 0 and on == 0 then
+                text = "Nothing is on yet, so the toolset won't alert you about anything. The Members tab and the Guild Crier still work. Click Back to pick guilds and features, or come back later with Start here."
+            elseif on == 0 then
+                text = string.format("Alerts from %d %s, but no feature is on yet, so there is nothing to alert you about. Click Back to pick some.", guilds, guilds == 1 and "guild" or "guilds")
+            else
+                text = string.format("Alerts from %d %s. %d of %d features on: %s.", guilds, guilds == 1 and "guild" or "guilds", on, total, table.concat(names, ", "))
+                if guilds == 0 then text = text .. "\n|cFFC857No guild is ticked, so the bank, hopper, inactivity and bank space alerts have nowhere to look. Click Back to step 1.|r" end
+            end
+            if self:NeedsReload() then
+                return text .. "\n|cFFC857Waiting for a reload: " .. self:WaitingNames() .. ".|r"
+            end
+            return text .. "\nNothing is waiting for a reload."
+          end },
+        { type = "button", name = "Reload to apply", width = "half",
+          tooltip = "Reloads the interface (a few seconds) so what you changed starts, after a pop-up that lets you cancel.",
+          func = function() self:Reload() end, disabled = function() return not self:NeedsReload() end },
+        { type = "button", name = "Open the report window", width = "half",
+          tooltip = "Opens the report window (/gt), where you work: one tab per feature.",
+          func = function() GT.Report:Show() end },
+        { type = "button", name = "Open settings", width = "half",
+          tooltip = "Opens Guild Toolset settings, where every feature has its own box with all its details.",
+          func = function() GT.Settings:Open() end },
+        { type = "button", name = "Guild rules", width = "half",
+          tooltip = "Opens the Guild rules settings page: each guild's own box with its bank limits, who to ignore, inactivity limits, mail texts and more.",
+          func = function() GT.Settings:OpenRules() end },
+        { type = "button", name = "Video tutorial", width = "half",
+          tooltip = "Opens the video tutorial in your web browser. The game asks first.",
+          func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
+        { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /gt start)." },
+        { type = "description", title = "Thanks", text = "The zone tour (Recruiting) is built from the idea of AutoRecruit by peniku8 and SirNightstorm. The code is my own." },
+    }
+    return { title = "You're set", note = NOTE_LAST, controls = controls }
+end
+
+function Setup:ShowWalkthrough()
+    if not self.walk then
+        self.walk = GT.Theme.SettingsWindow(nil, {
+            title = "Fury's Guild Toolset: Start here", version = GT.version,
+            steps = { self:StepGuilds(), self:StepFeatures(), self:StepOneGuild(), self:StepRules(), self:StepLibHistoire(), self:StepUse(), self:StepDone() },
+            onDone = function()
+                GT.sv.walkthroughPending = nil
+                self:AskReload()
+            end,
+        })
+    end
+    GT.sv.walkthroughPending = nil
+    self.walk:Show(1)
+end
+
+-- A change made elsewhere (Guild Toolset settings) shows in the open walkthrough.
+function Setup:RefreshWalkthrough()
+    if self.walk then self.walk:Refresh() end
 end

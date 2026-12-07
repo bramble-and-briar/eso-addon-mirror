@@ -167,6 +167,7 @@ function AB:GetOptions()
                         "How your potion and ultimate rings show they're ready",
                     }),
                     options  = {
+                        { type = "header", name = "Ultimate" },
                         {
                             type     = "dropdown",
                             name     = "Ultimate Number",
@@ -189,6 +190,7 @@ function AB:GetOptions()
                                 if Shared.ticking then AB:Update() end
                             end,
                         },
+                        { type = "header", name = "Potion" },
                         {
                             type     = "checklist",
                             name     = "Potion Ring",
@@ -205,7 +207,11 @@ function AB:GetOptions()
                                 end
                                 return table.concat(shown, "  ")
                             end,
-                            tooltip  = "What shows in the small rings around your potion.",
+                            tooltip  = "Timers that show in the small rings around your potion:\n" .. ME:Bullets({
+                                "Food: your food or drink buff",
+                                "Delve Buff: your Cyrodiil delve buff",
+                                "Continuous Attack: your Continuous Attack buff",
+                            }) .. "\n\nDelve Buff and Continuous Attack only show in PvP.",
                             disabled = IsOff,
                             getFunc  = function()
                                 local values = {}
@@ -228,12 +234,17 @@ function AB:GetOptions()
                                 if Shared.ticking then AB:Update() end
                             end,
                         },
+                        { type = "header", name = "Ready Effect" },
                         {
                             type     = "checklist",
                             name     = "When Ready",
                             choices  = AB.readyChoices,
                             default  = { "Pulsate" },
-                            tooltip  = "How your potion and ultimate rings show they're ready to use in combat.\n\nPick which rings use it in " .. ME:TipName("Apply to") .. ".",
+                            tooltip  = "How your rings show they're ready to use in combat:\n" .. ME:Bullets({
+                                "Pulse: the ring grows and shrinks",
+                                "Glow: the ring glows in your " .. ME:TipName("Glow Color"),
+                                "Color Change: the ring turns your " .. ME:TipName("Ready Color"),
+                            }) .. "\n\nPick which rings use it in " .. ME:TipName("Apply to") .. ".",
                             disabled = IsOff,
                             getFunc  = function()
                                 local values = {}
@@ -311,7 +322,7 @@ function AB:GetOptions()
                             details      = function()
                                 local style = Shared.SV().actionBarGlowStyle
                                 if style == "Custom" then
-                                    return "Your rings glow in your color when they're ready to use."
+                                    return "Your rings glow in the color you pick when they're ready to use."
                                 elseif style == "Rainbow" then
                                     return "Your rings glow in every color of the rainbow when they're ready to use."
                                 elseif style == "Alliance" then
@@ -346,7 +357,7 @@ function AB:GetOptions()
                                 local sv = Shared.SV()
                                 local style = sv.actionBarReadyStyle
                                 if style == "Custom" then
-                                    return "Your rings change to your color when they're ready to use."
+                                    return "Your rings change to the color you pick when they're ready to use."
                                 elseif style == "Rainbow" then
                                     return "Your rings change to every color of the rainbow when they're ready to use."
                                 elseif style == "Alliance" then
@@ -390,7 +401,7 @@ function AB:GetOptions()
                             disabled     = IsOff,
                             details      = function()
                                 if Shared.SV().actionBarRingStyle == "Custom" then
-                                    return "These use your color:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
+                                    return "These use the color you pick:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
                                 end
                                 return "These use your alliance color:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
                             end,
@@ -420,7 +431,7 @@ function AB:GetOptions()
                             sample       = function() return "18", Shared.Font(40), Shared.numR, Shared.numG, Shared.numB end,
                             details      = function()
                                 if Shared.SV().actionBarNumStyle == "Custom" then
-                                    return "Skill timers use your color, then turn orange and red as they run out."
+                                    return "Skill timers use the color you pick, then turn orange and red as they run out."
                                 end
                                 return "Skill timers use your alliance color, then turn orange and red as they run out."
                             end,

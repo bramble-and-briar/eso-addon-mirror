@@ -293,7 +293,6 @@ local defaults = {
                 showNqolPlayerFrame = false,
                 showOnlyInCombat = false,
                 preset = C.CLASSIC,
-                showInSettings = true,
                 showShield = false,
                 showTrauma = false,
                 showNoHealing = false,
@@ -429,7 +428,6 @@ local defaults = {
                 showOnlyInCombat = false,
                 healthColor = { r = C.RESOURCE_COLORS[C.RESOURCE_HEALTH][1], g = C.RESOURCE_COLORS[C.RESOURCE_HEALTH][2], b = C.RESOURCE_COLORS[C.RESOURCE_HEALTH][3], a = C.RESOURCE_COLORS[C.RESOURCE_HEALTH][4] },
                 xpColor = DefaultCompanionXpColor(),
-                showInSettings = true,
                 orientation = COMPANION.HORIZONTAL,
                 horizontalPosition = 50,
                 verticalPosition = 72,
@@ -452,7 +450,6 @@ local defaults = {
                 showNqolGroupFrame = false,
                 showOnlyInCombat = false,
                 showCustomNames = false,
-                showInSettings = true,
                 showShield = false,
                 showTrauma = false,
                 showNoHealing = false,
@@ -785,7 +782,6 @@ local function GetSettings()
     NQOL.Settings.Boolean(frameSettings, frameDefaults, "showNqolPlayerFrame")
     NQOL.Settings.Boolean(frameSettings, frameDefaults, "showOnlyInCombat")
     NQOL.Settings.Choice(frameSettings, frameDefaults, "preset", C.VALID_PRESETS)
-    NQOL.Settings.Boolean(frameSettings, frameDefaults, "showInSettings")
     NQOL.Settings.Boolean(frameSettings, frameDefaults, "showShield")
     NQOL.Settings.Boolean(frameSettings, frameDefaults, "showTrauma")
     NQOL.Settings.Boolean(frameSettings, frameDefaults, "showNoHealing")
@@ -872,7 +868,6 @@ local function GetCompanionSettings()
     NQOL.Settings.Boolean(settings, companionDefaults, "showOnlyInCombat")
     PlayerBars.Group.EnsureColor(settings, companionDefaults, "healthColor")
     PlayerBars.Group.EnsureColor(settings, companionDefaults, "xpColor")
-    NQOL.Settings.Boolean(settings, companionDefaults, "showInSettings")
     NQOL.Settings.Choice(settings, companionDefaults, "orientation", COMPANION.VALID_ORIENTATIONS)
     NQOL.Settings.ClampedNumber(settings, companionDefaults, "horizontalPosition", 0, 100)
     NQOL.Settings.ClampedNumber(settings, companionDefaults, "verticalPosition", 0, 100)
@@ -906,7 +901,6 @@ function PlayerBars.Group.GetSettings()
     NQOL.Settings.Boolean(settings, groupDefaults, "showNqolGroupFrame")
     NQOL.Settings.Boolean(settings, groupDefaults, "showOnlyInCombat")
     NQOL.Settings.Boolean(settings, groupDefaults, "showCustomNames")
-    NQOL.Settings.Boolean(settings, groupDefaults, "showInSettings")
     NQOL.Settings.Boolean(settings, groupDefaults, "showShield")
     NQOL.Settings.Boolean(settings, groupDefaults, "showTrauma")
     NQOL.Settings.Boolean(settings, groupDefaults, "showNoHealing")
@@ -2069,7 +2063,7 @@ local function ShouldShowForCurrentScene()
         return true
     end
 
-    return settingsPanelVisible and GetSettings().showInSettings == true
+    return settingsPanelVisible
 end
 
 Shared.defaults = defaults
@@ -2169,7 +2163,7 @@ end
 function Shared.InitializeSavedVariables()
     playerSettings = nil
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
-    GetCompanionSettings()
-    PlayerBars.Group.GetSettings()
+    GetSettings().showInSettings = nil
+    GetCompanionSettings().showInSettings = nil
+    PlayerBars.Group.GetSettings().showInSettings = nil
 end

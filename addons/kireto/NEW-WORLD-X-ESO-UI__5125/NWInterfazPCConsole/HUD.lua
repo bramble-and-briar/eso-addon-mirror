@@ -1062,6 +1062,161 @@ local function SwapStep()
     end
 end
 
+-- ---------------------------------------------------------------------
+-- Estilo New World: la barra que entra sale de su sitio arriba (pequeña),
+-- se ilumina en blanco, baja y crece hasta la fila activa; al llegar el
+-- blanco se desvanece y la barra que sale aparece arriba, pequeña.
+-- Se dibuja con copias de los iconos (los botones del juego no se escalan)
+-- y dura ~0,36 s; solo se actualiza mientras dura.
+-- ---------------------------------------------------------------------
+local NW_FLY_MS, NW_FADE_MS = 170, 190
+local NW_WASH = 0.7                            -- blanco sobre los iconos
+local ghost                                    -- copias que vuelan
+local flash = setmetatable({}, { __mode = "k" }) -- blanco sobre cada botón
+
+local function Rect(c)
+    if not c then return nil end
+    local l, t, w, h = c:GetLeft(), c:GetTop(), c:GetWidth(), c:GetHeight()
+    if not (l and t and w and h) or w <= 0 or h <= 0 then return nil end
+    return { l, t, w, h }
+end
+
+local function Lerp(a, b, e) return a + (b - a) * e end
+
+-- Grosor del marco de una copia: de la barra de arriba (1 px) al de la fila
+-- activa (el "Borde de los iconos" de los ajustes), para que al llegar sea
+-- idéntica al botón del juego con tu diseño
+local function GhostBorder(g, th)
+    local e = g.edges
+    e[1]:SetHeight(th); e[2]:SetHeight(th); e[3]:SetWidth(th); e[4]:SetWidth(th)
+    g.icon:ClearAnchors()
+    g.icon:SetAnchor(TOPLEFT, g, TOPLEFT, th, th)
+    g.icon:SetAnchor(BOTTOMRIGHT, g, BOTTOMRIGHT, -th, -th)
+end
+
+local function GhostSlots()
+    if ghost then return ghost end
+    ghost = {}
+    for i = 1, 6 do
+        local c = CreateBackSlot(HUD.abilities, "G" .. i)
+        c.icon:SetAnchor(TOPLEFT, c, TOPLEFT, 1, 1)
+        c.icon:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -1, -1)
+        c.wash = NWUI.Tex(c, { 1, 1, 1, 1 }, 4)
+        c.wash:SetAnchorFill(c.icon)
+        c:SetHidden(true)
+        ghost[i] = c
+    end
+    return ghost
+end
+
+local function FlashOf(c)
+    local f = flash[c]
+    if not f then
+        f = NWUI.Tex(c, { 1, 1, 1, 1 }, 15)
+        f:SetAnchorFill(IconOf(c))
+        f:SetHidden(true)
+        flash[c] = f
+    end
+    return f
+end
+
+local function SetNativeAlpha(a)
+    for n = 3, 8 do
+        local c = SlotCtrl(n)
+        if c then
+            c:SetAlpha(a)
+            if frames[c] then frames[c]:SetAlpha(a) end
+        end
+    end
+end
+
+local function SetFlash(a)
+    for n = 3, 8 do
+        local c = SlotCtrl(n)
+        if c then
+            local f = FlashOf(c)
+            f:SetAlpha(a)
+            f:SetHidden(a <= 0)
+        end
+    end
+end
+
+local function NWEnd()
+    swap.t0, swap.nw = nil, nil
+    if ghost then for _, g in ipairs(ghost) do g:SetHidden(true) end end
+    SetNativeAlpha(1)
+    SetFlash(0)
+    local r = HUD.backRow
+    if r then r:SetScale(1); r:SetAlpha(1) end
+    if HUD.weaponBox then HUD.weaponBox.icon:SetAlpha(1) end
+    if r and r.weapon then r.weapon.icon:SetAlpha(1) end
+    EVENT_MANAGER:UnregisterForUpdate("NWUIC_HUD_Swap")
+end
+
+local function NWStep()
+    if not (swap.t0 and swap.nw) then return end
+    local now = GetFrameTimeMilliseconds() or 0
+    local dt = now - swap.t0
+    local r = HUD.backRow
+    if dt < NW_FLY_MS then
+        -- 1) vuela: de la fila de arriba (pequeña) a la activa, en blanco
+        local e = EaseOut(math.max(0, dt) / NW_FLY_MS)
+        for i, g in ipairs(ghost) do
+            local a, b = swap.nw.from[i], swap.nw.to[i]
+            if a and b and not g.off then
+                g:ClearAnchors()
+                g:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, Lerp(a[1], b[1], e), Lerp(a[2], b[2], e))
+                g:SetDimensions(Lerp(a[3], b[3], e), Lerp(a[4], b[4], e))
+                GhostBorder(g, Lerp(swap.nw.th0, swap.nw.th1, e))
+                g:SetHidden(false)
+            end
+        end
+        if r then r:SetAlpha(0) end
+    else
+        -- 2) ya en su sitio: se quita el blanco y aparece la barra de arriba
+        if not swap.nw.landed then
+            swap.nw.landed = true
+            for _, g in ipairs(ghost) do g:SetHidden(true) end
+            SetNativeAlpha(1)
+        end
+        local e = EaseOut(math.min(1, (dt - NW_FLY_MS) / NW_FADE_MS))
+        SetFlash(NW_WASH * (1 - e))
+        if r then r:SetAlpha(e) end
+        if dt >= NW_FLY_MS + NW_FADE_MS then NWEnd() end
+    end
+    local fe = math.min(1, math.max(0, dt / ICON_FADE_MS))
+    if HUD.weaponBox then HUD.weaponBox.icon:SetAlpha(0.25 + 0.75 * fe) end
+    if r and r.weapon then r.weapon.icon:SetAlpha(0.25 + 0.75 * fe) end
+end
+
+-- Antes de que la barra inactiva cambie de iconos: dónde estaba cada uno
+local function NWStart()
+    local r = HUD.backRow
+    local g = GhostSlots()
+    local from, to = {}, {}
+    for i, c in ipairs(r.slots) do
+        local n = i + 2
+        local native = SlotCtrl(n)
+        local icon = native and IconOf(native, SlotObj(n))
+        local tex = icon and icon:GetTextureFileName()
+        if type(tex) ~= "string" or tex == "" then tex = GetSlotTexture(n, GetActiveHotbarCategory()) end
+        from[i] = Rect(c)
+        local ir = Rect(icon)
+        -- al llegar, el marco de la copia coincide con el del botón
+        local t = NWUI.sv.hud.iconBorder or 2
+        to[i] = ir and { ir[1] - t, ir[2] - t, ir[3] + 2 * t, ir[4] + 2 * t } or nil
+        g[i].off = not (from[i] and to[i] and type(tex) == "string" and tex ~= "")
+        if not g[i].off then g[i].icon:SetTexture(tex) end
+        g[i].wash:SetAlpha(NW_WASH)
+        g[i].icon:SetHidden(g[i].off)
+        g[i]:SetHidden(true)
+    end
+    swap.nw = { from = from, to = to, th0 = NWUI.LinePx(1), th1 = math.max(NWUI.sv.hud.iconBorder or 2, 0) }
+    SetNativeAlpha(0)
+    SetFlash(NW_WASH)
+end
+HUD.NWEnd = NWEnd
+
 function HUD.SweepEnabled()
     return NWUI.BUILD_SWEEP == true and NWUI.sv.hud.swapSweep ~= false
 end
@@ -1102,6 +1257,19 @@ function HUD.PlaySwap()
     local s = NWUI.sv.hud
     local r = HUD.backRow
     if not (r and HUD.abilities) then return end
+    -- un cambio a mitad de otro: el anterior se termina al momento
+    if swap.nw then NWEnd() end
+    if s.swapAnim ~= false and s.moveActionBar and s.swapNW ~= false and not r:IsHidden() then
+        NWStart()
+        HUD.UpdateBackBar()
+        swap.dy = 0
+        ApplyActiveOffset()
+        swap.t0 = GetFrameTimeMilliseconds() or 0
+        EVENT_MANAGER:RegisterForUpdate("NWUIC_HUD_Swap", 0, NWStep)
+        NWStep()
+        StartSweeps()
+        return
+    end
     HUD.UpdateBackBar()
     if s.swapAnim ~= false and s.moveActionBar then
         local sz = s.abilitySize

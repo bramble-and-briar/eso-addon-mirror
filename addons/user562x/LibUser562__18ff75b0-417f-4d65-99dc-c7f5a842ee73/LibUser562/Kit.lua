@@ -811,7 +811,7 @@ function Kit:BackgroundOpacityOption(option)
     option.min     = option.min or 0
     option.max     = option.max or 100
     option.step    = option.step or 5
-    option.tooltip = option.tooltip or self:DefaultTip(option.default)
+    option.tooltip = option.tooltip or ("How see-through the black box is:\n" .. self:Bullets({ "0: fully clear", "100: fully solid" }) .. "\n\n" .. self:DefaultTip(option.default))
     return option
 end
 
@@ -847,7 +847,7 @@ function Kit:SettingsMenu(icon, keeps)
                 name    = "Font Size",
                 min     = 18, max = 44, step = 1,
                 default = defaults.settingsFontSize,
-                tooltip = self:DefaultTip(tostring(defaults.settingsFontSize)),
+                tooltip = "How big the text is in this menu.\n\n" .. self:DefaultTip(tostring(defaults.settingsFontSize)),
                 getFunc = function() return SV().settingsFontSize end,
                 setFunc = function(val)
                     SV().settingsFontSize = val
@@ -872,7 +872,7 @@ function Kit:SettingsMenu(icon, keeps)
                 name    = "Opacity",
                 min     = 0, max = 100, step = 5,
                 default = defaults.settingsOpacity,
-                tooltip = self:DefaultTip(tostring(defaults.settingsOpacity)),
+                tooltip = "How see-through this menu's background is:\n" .. self:Bullets({ "0: fully clear", "100: fully solid" }) .. "\n\n" .. self:DefaultTip(tostring(defaults.settingsOpacity)),
                 getFunc = function() return SV().settingsOpacity end,
                 setFunc = function(val)
                     SV().settingsOpacity = val
@@ -888,7 +888,7 @@ function Kit:SettingsMenu(icon, keeps)
                 colorDefault = { r = colorDefault.r or 1, g = colorDefault.g or 1, b = colorDefault.b or 1 },
                 details      = function()
                     local mode = SV().settingsHighlight
-                    local color = mode == "Custom" and "your color"
+                    local color = mode == "Custom" and "the color you pick"
                         or (mode == "Default" and hasBrand) and (name .. "'s " .. brandWord)
                         or "your alliance color"
                     local choices = {}
@@ -1157,6 +1157,20 @@ function Kit:WhatsNewMenu(icon)
     }
 end
 
+function Kit:WhatsNewButton()
+    local addon = self
+    local info = type(self.whatsNew) == "table" and self.whatsNew or {}
+    local version = info.version and tostring(info.version) or nil
+    return {
+        type       = "button",
+        name       = WhatsNewHeading(info),
+        buttonText = "Open",
+        tooltip    = (version and ("What changed in version " .. version .. ".") or "What changed in this version.")
+            .. "\n\nOpens the What's New message so you can read it again any time.",
+        func       = function() addon:OpenWhatsNew() end,
+    }
+end
+
 function Kit:WhatsNewCheck()
     local info = self.whatsNew
     local sv = self.savedVariables
@@ -1299,20 +1313,24 @@ local function AddOnRow(addon, entry)
     })
 end
 
-function Kit:InfoMenu(icon)
-    local options = {
+function Kit:InfoMenu(icon, withWhatsNew)
+    local options = {}
+    if withWhatsNew then options[1] = self:WhatsNewButton() end
+    local contact = {
         { type = "header", name = "Contact" },
         {
-            type = "button",
-            name = "Xbox: " .. L.CONTACT.xbox,
+            type    = "button",
+            name    = "Xbox: " .. L.CONTACT.xbox,
+            tooltip = "My gamertag. Send me a message or a friend request.",
         },
         {
             type    = "button",
             name    = "Discord: " .. L.CONTACT.discord,
-            tooltip = "The period at the end is part of the name.",
+            tooltip = "My Discord name. The period at the end is part of the name, so make sure you add it.",
         },
         { type = "header", name = "My Add-Ons" },
     }
+    for i = 1, #contact do options[#options + 1] = contact[i] end
     for i = 1, #L.MY_ADDONS do
         options[#options + 1] = AddOnRow(self, L.MY_ADDONS[i])
     end
@@ -1320,7 +1338,7 @@ function Kit:InfoMenu(icon)
         type    = "submenu",
         name    = "Info",
         icon    = icon or self.infoIcon,
-        tooltip = "Has:\n• How to contact me\n• My other add-ons",
+        tooltip = "Has:\n" .. (withWhatsNew and "• What's New in this version\n" or "") .. "• How to contact me\n• My other add-ons",
         options = options,
     }
 end

@@ -25,6 +25,8 @@
 ---@field kioskName string|nil
 ---@field traderName string|nil
 ---@field city string|nil
+---@field locationTime number|nil GetTimeStamp() of the moment trader and city were gathered (2.2.0; nil on entries 2.1.91 wrote)
+---@field locationSource string|nil "finder" (a Guild Finder search) or "kiosk" (the reticle on the trader) (2.2.0)
 
 ---@class ScanState
 ---@field active boolean

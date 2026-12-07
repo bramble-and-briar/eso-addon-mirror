@@ -121,10 +121,6 @@ function GamepadOptions.BuildGPSColorOption()
     return GamepadOptions.BuildColorOption(GPS_PANEL_ID, 6, gps.GetColorLabel(), gps.GetColorTooltip(), gps.GetColor, gps.SetColor)
 end
 
-function GamepadOptions.BuildGPSShowInSettingsOption()
-    local gps = NQOL.Features.GPS
-    return GamepadOptions.BuildCheckboxOption(GPS_PANEL_ID, 7, gps.GetShowInSettingsLabel(), gps.GetShowInSettingsTooltip(), gps.GetShowInSettings, gps.SetShowInSettings, nil, gps.GetShowInSettingsDefault)
-end
 
 function GamepadOptions.BuildGPSTextOrientationOption()
     local gps = NQOL.Features.GPS
@@ -211,10 +207,6 @@ function GamepadOptions.BuildMinimapMountedPlayerPinScaleOption()
     return GamepadOptions.BuildValueStepSliderOption(MINIMAP_PANEL_ID, 22, minimap.GetMountedPlayerPinScaleLabel(), minimap.GetMountedPlayerPinScaleTooltip(), minimap.GetPlayerPinScaleMin(), minimap.GetPlayerPinScaleMax(), "%.0f%%", minimap.GetMountedPlayerPinScale, minimap.SetMountedPlayerPinScale, 1, nil, minimap.GetMountedPlayerPinScaleDefault)
 end
 
-function GamepadOptions.BuildMinimapShowInSettingsOption()
-    local minimap = NQOL.Features.Minimap
-    return GamepadOptions.BuildCheckboxOption(MINIMAP_PANEL_ID, 2, minimap.GetShowInSettingsLabel(), minimap.GetShowInSettingsTooltip(), minimap.GetShowInSettings, minimap.SetShowInSettings, nil, minimap.GetShowInSettingsDefault)
-end
 
 function GamepadOptions.BuildMinimapShowInCombatOption()
     local minimap = NQOL.Features.Minimap
@@ -645,10 +637,6 @@ function GamepadOptions.BuildPlayerInfoEnabledOption()
     return GamepadOptions.BuildCheckboxOption(PLAYER_INFO_PANEL_ID, 1, playerInfo.GetEnabledLabel(), playerInfo.GetEnabledTooltip(), playerInfo.GetEnabled, playerInfo.SetEnabled, nil, playerInfo.GetEnabledDefault)
 end
 
-function GamepadOptions.BuildPlayerInfoShowInSettingsOption()
-    local playerInfo = NQOL.Features.UIPlayerInfo
-    return GamepadOptions.BuildCheckboxOption(PLAYER_INFO_PANEL_ID, 2, playerInfo.GetShowInSettingsLabel(), playerInfo.GetShowInSettingsTooltip(), playerInfo.GetShowInSettings, playerInfo.SetShowInSettings)
-end
 
 function GamepadOptions.BuildPlayerInfoHorizontalPositionOption()
     local playerInfo = NQOL.Features.UIPlayerInfo

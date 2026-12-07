@@ -7,7 +7,6 @@ local defaults = {
     minimap = {
         enabled = false,
         showInCombat = false,
-        showInSettings = true,
         updateFrequency = "normal",
         harvestMapCompatibility = false,
         horizontalPosition = 99,
@@ -131,7 +130,6 @@ local ownedMinimapDrawOrders = setmetatable({}, { __mode = "k" })
 local function NormalizeSettings(settings)
     NQOL.Settings.Boolean(settings, defaults.minimap, "enabled")
     NQOL.Settings.Boolean(settings, defaults.minimap, "showInCombat")
-    NQOL.Settings.Boolean(settings, defaults.minimap, "showInSettings")
     NQOL.Settings.Boolean(settings, defaults.minimap, "harvestMapCompatibility")
     NQOL.Settings.Default(settings, defaults.minimap, "updateFrequency")
     NQOL.Settings.ClampedNumber(settings, defaults.minimap, "horizontalPosition", 0, 100)
@@ -233,15 +231,8 @@ local function ShouldShowGameplayMinimap()
     return settings.enabled and (settings.showInCombat or not inCombat)
 end
 
-local function ShouldShowSettingsPreview()
-    return settingsPanelVisible and GetSettings().showInSettings
-end
-
 local function ShouldShowMinimap()
-    if IsSettingsPreviewShowing() then
-        return ShouldShowSettingsPreview()
-    end
-    return IsGameplaySceneShowing() and ShouldShowGameplayMinimap()
+    return IsSettingsPreviewShowing() or (IsGameplaySceneShowing() and ShouldShowGameplayMinimap())
 end
 
 local function GetViewSize()
@@ -1028,7 +1019,7 @@ end
 
 local function RefreshEnabledState()
     SetGameplayFragmentInstalled(ShouldShowGameplayMinimap())
-    SetSettingsFragmentInstalled(ShouldShowSettingsPreview())
+    SetSettingsFragmentInstalled(settingsPanelVisible)
 
     if ShouldShowMinimap() then
         ShowMinimap()
@@ -1227,9 +1218,7 @@ local function IsVotansMinimapActive()
 end
 
 local function ShouldInitialize()
-    local settings = GetSettings()
-    return settings.enabled == true
-        or (settingsPanelVisible and settings.showInSettings == true)
+    return settingsPanelVisible or GetSettings().enabled == true
 end
 
 local function RefreshRuntime()
@@ -1249,7 +1238,7 @@ end
 function Minimap.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
     cachedSettings = nil
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function Minimap.Initialize()
@@ -1325,19 +1314,6 @@ end
 
 function Minimap.SetSettingsPanelVisible(visible)
     settingsPanelVisible = visible == true
-    Minimap.Initialize()
-end
-
-function Minimap.GetShowInSettings()
-    return GetSettings().showInSettings
-end
-
-function Minimap.GetShowInSettingsDefault()
-    return defaults.minimap.showInSettings
-end
-
-function Minimap.SetShowInSettings(value)
-    GetSettings().showInSettings = value == true
     Minimap.Initialize()
 end
 
@@ -1802,10 +1778,6 @@ function Minimap.GetAreaLabelSizeMax()
     return AREA_LABEL_SIZE_MAX
 end
 
-function Minimap.GetShowInSettingsLabel()
-    return NQOL.L("features.minimap.show_in_settings_label")
-end
-
 function Minimap.GetShowInCombatLabel()
     return NQOL.L("features.minimap.show_in_combat_label")
 end
@@ -1828,10 +1800,6 @@ end
 
 function Minimap.GetHarvestMapCompatibilityTooltip()
     return NQOL.L("features.minimap.harvest_map_compatibility_tooltip")
-end
-
-function Minimap.GetShowInSettingsTooltip()
-    return NQOL.L("features.minimap.show_in_settings_tooltip")
 end
 
 function Minimap.GetHorizontalPositionLabel()

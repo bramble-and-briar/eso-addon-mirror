@@ -80,7 +80,7 @@ MANABank.L = {
 
     CATEGORY = {
         ITEMTYPE_STYLE_MATERIAL = "Style Materials",
-        ITEMTYPE_RAW_MATERIAL = "Raw Materials (other)",
+        ITEMTYPE_RAW_MATERIAL = "Style Materials: raw",
         ITEMTYPE_BLACKSMITHING_RAW_MATERIAL = "Blacksmithing: Ore",
         ITEMTYPE_BLACKSMITHING_MATERIAL = "Blacksmithing: Ingots",
         ITEMTYPE_BLACKSMITHING_BOOSTER = "Blacksmithing: Tempers",

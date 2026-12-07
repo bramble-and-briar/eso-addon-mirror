@@ -30,7 +30,6 @@ local defaults = {
         reminders = {
             enabled = false,
             showInGame = true,
-            showInSettings = true,
             wrapText = false,
             messages = {},
             horizontalPosition = 50,
@@ -88,7 +87,6 @@ local function GetSettings()
 
     NQOL.Settings.Boolean(settings, defaultSettings, "enabled")
     NQOL.Settings.Boolean(settings, defaultSettings, "showInGame")
-    NQOL.Settings.Boolean(settings, defaultSettings, "showInSettings")
     NQOL.Settings.Boolean(settings, defaultSettings, "wrapText")
     NQOL.Settings.EnsureTable(settings, "messages")
     NQOL.Settings.ClampedNumber(settings, defaultSettings, "horizontalPosition", 0, 100)
@@ -115,11 +113,6 @@ local function GetSettings()
     end
 
     return settings
-end
-
-local function ShouldPreviewInSettings()
-    local settings = GetSettings()
-    return settingsPanelVisible and settings.showInSettings == true
 end
 
 local function GetCurrentSceneName()
@@ -151,7 +144,7 @@ end
 
 local function ShouldShowHud()
     local settings = GetSettings()
-    if ShouldPreviewInSettings() then
+    if settingsPanelVisible then
         return true
     end
 
@@ -189,7 +182,7 @@ end
 
 local function GetDisplayMessages()
     local messages = GetSettings().messages
-    if #messages == 0 and ShouldPreviewInSettings() then
+    if #messages == 0 and settingsPanelVisible then
         return { NQOL.L("features.chat_reminders.no_reminders_1e21a6a") }
     end
 
@@ -343,7 +336,7 @@ end
 
 local function RefreshSceneCallback()
     local settings = GetSettings()
-    local shouldListen = (settingsPanelVisible and settings.showInSettings == true)
+    local shouldListen = settingsPanelVisible
         or (settings.showInGame == true and #settings.messages > 0)
     if shouldListen then
         InstallSceneCallback()
@@ -605,7 +598,7 @@ end
 
 function ChatReminders.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults, "$InstallationWide")
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function ChatReminders.Initialize()
@@ -631,8 +624,6 @@ function ChatReminders.SetEnabled(value) GetSettings().enabled = value == true; 
 function ChatReminders.GetEnabledDefault() return defaults.chat.reminders.enabled end
 function ChatReminders.GetShowInGame() return GetSettings().showInGame end
 function ChatReminders.SetShowInGame(value) GetSettings().showInGame = value == true; RefreshSceneCallback(); RefreshHud() end
-function ChatReminders.GetShowInSettings() return GetSettings().showInSettings end
-function ChatReminders.SetShowInSettings(value) GetSettings().showInSettings = value == true; RefreshSceneCallback(); RefreshHud() end
 function ChatReminders.GetWrapText() return GetSettings().wrapText end
 function ChatReminders.SetWrapText(value) GetSettings().wrapText = value == true; RefreshHud() end
 function ChatReminders.GetWrapTextDefault() return defaults.chat.reminders.wrapText end
@@ -674,8 +665,6 @@ function ChatReminders.GetClearAllLabel() return NQOL.L("features.chat_reminders
 function ChatReminders.GetClearAllTooltip() return NQOL.L("features.chat_reminders.clear_all_tooltip") end
 function ChatReminders.GetShowInGameLabel() return NQOL.L("features.chat_reminders.show_in_game_label") end
 function ChatReminders.GetShowInGameTooltip() return NQOL.L("features.chat_reminders.show_in_game_tooltip") end
-function ChatReminders.GetShowInSettingsLabel() return NQOL.L("features.chat_reminders.show_in_settings_label") end
-function ChatReminders.GetShowInSettingsTooltip() return NQOL.L("features.chat_reminders.show_in_settings_tooltip") end
 function ChatReminders.GetHorizontalPositionLabel() return NQOL.L("features.chat_reminders.horizontal_position_label") end
 function ChatReminders.GetHorizontalPositionTooltip() return NQOL.L("features.chat_reminders.horizontal_position_tooltip") end
 function ChatReminders.GetVerticalPositionLabel() return NQOL.L("features.chat_reminders.vertical_position_label") end

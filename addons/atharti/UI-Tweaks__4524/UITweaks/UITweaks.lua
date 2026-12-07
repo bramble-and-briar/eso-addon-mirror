@@ -99,7 +99,6 @@ function UIT.SetupBigMap()
 		adjustMapDimensions()
 	end
 
-	-- Hook into map mode changes
 	local originalSetMode = WORLD_MAP_MANAGER.SetMode
 	function WORLD_MAP_MANAGER:SetMode(mode, ...)
 		originalSetMode(self, mode, ...)
@@ -259,7 +258,7 @@ function UIT.OpenContainers()
 	processNext()
 end
 
-function UITweaks_Open()
+function UITweaks.Open()
 	UIT.OpenContainers()
 end
 -- =========================================================
@@ -268,7 +267,7 @@ function UIT.GuildQuitButton()
 end
 
 -- =========================================================
-function UITweaks_Fullscreen()
+function UITweaks.Fullscreen()
 	local current = tonumber(GetSetting(SETTING_TYPE_GRAPHICS, GRAPHICS_SETTING_FULLSCREEN))
 
 	if current == 1 then
@@ -357,7 +356,7 @@ function UIT.DisableContextMenuAction(actionStringId)
 	end)
 end
 
--- =========================================================
+-- ========================================================= --29lvl lesson 3 32lvl dye 3
 -- function UIT.OnLevelUpRewardUpdated()
 	-- local pendingRewards = ZO_LEVEL_UP_REWARDS_MANAGER:GetPendingLevelUpRewards()
 	-- if not pendingRewards then return end
@@ -440,6 +439,29 @@ function UIT.Initialize()
 	UIT.SV = ZO_SavedVars:NewAccountWide("UITweaks_SV", 1, nil, defaultSV)
 	UIT.RegisterLAMPanel()
 
+	EM:RegisterForEvent(UIT.name .. "_nitpicking", EVENT_PLAYER_ACTIVATED, function()
+		EM:UnregisterForEvent(UIT.name .. "_nitpicking", EVENT_PLAYER_ACTIVATED)
+
+		if GetDisplayName() == "@Atharti" then
+			UIT.Mundus()
+			
+			if LootLog then
+				ZO_PreHook(LootLog, "Msg", function(text)
+					d(text)
+					return true
+				end)
+			end	
+			
+			ZO_PreHook(ActivityFinderRoot_Manager, "UpdateLocationData", function(self) --IC telvar freeze fix
+				local zoneId = GetZoneId(GetUnitZoneIndex("player"))
+				if zoneId == 643 or zoneId == 584 then
+					return true
+				end
+				return false
+			end)
+		end
+	end)
+
 	if UIT.SV.CleanAchievementText then
 		UIT.CleanAchievement()
 	end
@@ -455,8 +477,6 @@ function UIT.Initialize()
 	if UIT.SV.HideSwap then
 		UIT.HideWeaponSwapIcon()
 	end
-
-	UIT.Mundus()
 
 	if UIT.SV.RollRawlkhaEnabled then
 		EM:RegisterForEvent(UIT.name .. "_RollRawlkha", EVENT_QUEST_ADDED, UIT.OnQuestAdded)

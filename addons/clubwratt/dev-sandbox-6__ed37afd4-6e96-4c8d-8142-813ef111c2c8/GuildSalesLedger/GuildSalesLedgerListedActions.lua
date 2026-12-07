@@ -29,10 +29,6 @@ local pendingPost = nil         -- { key, stack, price } between the request to 
 local readQueued = false
 local postHooked = false
 
-local function S()
-    return GSL.state.savedVars
-end
-
 ---@param guildId integer
 ---@return string
 local function GuildName(guildId)
@@ -238,7 +234,7 @@ end
 ---@return table[] guilds { guildId, name, read, count, each, soldAt }
 function Listed.Standing(key, now)
     local world = Store.Listed()
-    local soldSince = now - (tonumber(S().tooltipDays) or 7) * 86400
+    local soldSince = now - GSL.Fixed.tooltipDays * 86400
     local guilds = {}
     for _, guildId in ipairs(SellingGuilds()) do
         local record = Record(guildId, false)
@@ -259,7 +255,8 @@ end
 ---@param itemLink string
 ---@return string[]|nil
 function Listed.TooltipLines(itemLink)
-    if not open or S().listedTooltip ~= true then
+    -- (Where it is listed, a switch through 0.37.3, is fixed on: the lean pass, 2026-12-07.)
+    if not open then
         return nil
     end
     local key = Item.KeyOfLink(itemLink)
@@ -274,7 +271,8 @@ end
 local function Upkeep()
     local world = Store.Listed()
     local now = GetTimeStamp()
-    local cutoff = now - (tonumber(S().keepDays) or 30) * 86400
+    -- (As long as the sales' lines are kept, 90 days; through 0.32.0 the Keep setting.)
+    local cutoff = now - GSL.StoreUtils.KEEP_DAYS * 86400
     for guildId, record in pairs(world.guilds) do
         if ListedUtils.Valid(record) then
             ListedUtils.DropExpired(record.rows, now)

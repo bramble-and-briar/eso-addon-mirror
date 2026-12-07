@@ -78,22 +78,14 @@ local function OnAddonLoaded(_, addonName)
         NQOL.Features.Positioning,
         NQOL.Features.LuaGc,
         NQOL.Features.UltimateCountdown,
+        NQOL.Features.ReadyAlerts,
         NQOL.Features.TrialTimer,
-        NQOL.Features.CombatInfiniteArchive,
         NQOL.Features.CombatMiscellaneous,
         NQOL.Features.BuffsDebuffs,
         NQOL.Features.Ticker,
         NQOL.Features.Progress,
         NQOL.Features.ProgressGold,
-        NQOL.Features.ProgressDungeons,
-        NQOL.Features.ProgressSoloDungeons,
-        NQOL.Features.ProgressTrials,
-        NQOL.Features.ProgressArenas,
-        NQOL.Features.ProgressInfiniteArchive,
     }
-    if NQOL.IsDevMode() then
-        savedVariableModules[#savedVariableModules + 1] = NQOL.Features.Debug
-    end
     for index, module in ipairs(savedVariableModules) do
         AddStep("SavedVariables " .. index, module.InitializeSavedVariables)
     end
@@ -104,6 +96,14 @@ local function OnAddonLoaded(_, addonName)
         NQOL.Settings.RemovePath({ "ui", "customFrames", "companionFrame", "defaultFrame" })
         NQOL.Settings.RemovePath({ "ui", "customFrames", "groupFrame", "defaultFrame" })
         NQOL.Settings.RemovePath({ "utility", "cameraSensitivity" })
+        -- These features now use NProgress saved variables.
+        for _, name in ipairs({ "dungeons", "soloDungeons", "trials", "arenas", "infiniteArchive" }) do
+            NQOL.Settings.RemovePath({ "progress", name })
+        end
+        NQOL.Settings.RemovePath({ "combat", "infiniteArchive" })
+        for _, name in ipairs({ "dungeons", "dlcDungeons", "soloDungeons", "trials", "arenas", "baseGameDungeonAchievements", "dungeonAchievements" }) do
+            NQOL.Settings.RemovePath({ "debug", "exports", name })
+        end
     end)
     -- Install chat/error handlers before activation when possible. Their initializers
     -- also read current state, so an activation received during this phase is safe.
@@ -136,8 +136,8 @@ local function OnAddonLoaded(_, addonName)
         NQOL.Features.SkipLogoutConfirmation,
         NQOL.Features.LuaGc,
         NQOL.Features.UltimateCountdown,
+        NQOL.Features.ReadyAlerts,
         NQOL.Features.TrialTimer,
-        NQOL.Features.CombatInfiniteArchive,
         NQOL.Features.CombatMiscellaneous,
         NQOL.Features.BuffsDebuffs,
         NQOL.Features.Ticker,
@@ -146,11 +146,6 @@ local function OnAddonLoaded(_, addonName)
         NQOL.Features.GroupFinderMonitor,
         NQOL.Features.Progress,
         NQOL.Features.ProgressGold,
-        NQOL.Features.ProgressDungeons,
-        NQOL.Features.ProgressSoloDungeons,
-        NQOL.Features.ProgressTrials,
-        NQOL.Features.ProgressArenas,
-        NQOL.Features.ProgressInfiniteArchive,
     }
     if NQOL.IsDevMode() then
         featureModules[#featureModules + 1] = NQOL.Features.Debug
@@ -169,6 +164,9 @@ local function OnAddonLoaded(_, addonName)
     end, true, true)
     AddStep("Loaded", function()
         NQOL.Chat.Message(NQOL.L("addon.loaded", tostring(NQOL.version)))
+        if NQOL.Initialization.WasCharacterLogin() then
+            NQOL.Features.Antiquities.ScheduleLeadExpirationReport()
+        end
     end, true)
 
     NQOL.Initialization.Start(steps)

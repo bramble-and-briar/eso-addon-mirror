@@ -6,8 +6,8 @@
 ## Title: MANA Junk
 ## Description: Marks unwanted items as junk on pickup by smart filters and your rules, and sells junk at merchants after a confirmation with a full list.
 ## Author: Beardborn
-## Version: 1.1.0
-## AddOnVersion: 10100
+## Version: 1.1.1
+## AddOnVersion: 10101
 ## APIVersion: 101051 101052
 ## SavedVariables: MANAJunk_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730

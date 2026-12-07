@@ -29,7 +29,8 @@ end
 
 local function NameMatches(item, needle)
     local name = item:GetName()
-    return name ~= nil and zo_plainstrfind(zo_strlower(name), needle) ~= nil
+    -- zo_plainstrfind answers true or false, never nil.
+    return name ~= nil and zo_plainstrfind(zo_strlower(name), needle) and true or false
 end
 
 local function GetRewardType(item)

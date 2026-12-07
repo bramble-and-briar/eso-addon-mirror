@@ -9,6 +9,12 @@ local Widgets = Addon.JournalWidgets
 
 Widgets.PANEL_NAME = "RPQuest_JournalPanel"
 
+Widgets.VIEW_MODE = {
+    DETAIL = "DETAIL",
+    EDITOR = "EDITOR",
+    MAIL_SEND = "MAIL_SEND",
+}
+
 function Widgets.CreateStyledButton(name, parent, width, height, text, onClick)
     local btn = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
     btn:SetDimensions(width, height)
@@ -169,6 +175,20 @@ function Widgets.SetEditBoxEnabled(bg, edit, enabled)
     if bg then
         if bg.SetMouseEnabled then bg:SetMouseEnabled(isEnabled) end
         if bg.SetAlpha then bg:SetAlpha(isEnabled and 1 or 0.45) end
+    end
+end
+
+function Widgets.SetComboBoxEnabled(dropdown, comboBox, label, enabled)
+    local isEnabled = (enabled ~= false)
+    if comboBox and comboBox.SetEnabled then
+        comboBox:SetEnabled(isEnabled)
+    end
+    if dropdown then
+        if dropdown.SetMouseEnabled then dropdown:SetMouseEnabled(isEnabled) end
+        if dropdown.SetAlpha then dropdown:SetAlpha(isEnabled and 1 or 0.45) end
+    end
+    if label and label.SetAlpha then
+        label:SetAlpha(isEnabled and 1 or 0.45)
     end
 end
 

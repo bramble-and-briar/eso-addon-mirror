@@ -1776,7 +1776,7 @@ end
 
 function TraderWeek:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Trader week totals", state = function() return sv.enabled end, controls = {
+    options[#options + 1] = { type = "submenu", name = "Trader and sales", state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = "Keep weekly trader and bank totals", getFunc = function() return sv.enabled end,
           tooltip = "Guild store sales and tax, trader bids, and bank gold and item donations per trader week, for every guild.",
           setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },

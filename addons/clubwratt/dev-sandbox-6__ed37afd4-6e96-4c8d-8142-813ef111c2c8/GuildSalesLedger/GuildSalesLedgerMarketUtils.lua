@@ -77,10 +77,11 @@ end
 ---@param key string an item's key
 ---@return integer|nil position
 function MarketUtils.ItemPosition(items, key)
-    local prefix = key .. ";"
-    local length = #prefix
+    -- (A comparison of bytes, no string made a step: the one item list of the storage rework is
+    -- some 14,000 items long, where a scan's own list was a few thousand.)
+    local IsKeyOf = GSL.StoreUtils.IsKeyOf
     for position = 1, #items do
-        if string.sub(items[position], 1, length) == prefix then
+        if IsKeyOf(key, items[position]) then
             return position
         end
     end
@@ -126,10 +127,20 @@ end
 ---@param prices number[] rising; added to
 ---@param keep integer|nil how many of the cheapest to keep (MarketUtils.KEEP)
 ---@param times integer[]|nil when each listing was put up, beside the prices; added to
+---@param t0 integer|nil the scan's t0 where it is in the packed form: `item` is then a place of the one item list
 ---@return integer listings counted
-function MarketUtils.BlockPrices(block, item, now, skipSeller, prices, keep, times)
+function MarketUtils.BlockPrices(block, item, now, skipSeller, prices, keep, times, t0)
     local counted = 0
     local runs = GSL.ListedUtils.DURATION_S
+    if t0 then
+        StoreUtils.EachSale(block, function(place, stack, price, expiry, seller)
+            if place == item and stack > 0 and price > 0 and expiry >= now and (skipSeller == 0 or seller ~= skipSeller) then
+                MarketUtils.AddPrice(prices, price / stack, keep, times, expiry - runs)
+                counted = counted + 1
+            end
+        end, t0)
+        return counted
+    end
     local head = item .. ","
     local needle = ";" .. head
     local from = 1
@@ -164,24 +175,21 @@ end
 ---@param tsc number|nil
 ---@param guild number|nil
 ---@param guildSales integer
+---@param went number|nil what listings of it at other traders probably sold for (0.31.0, GoneUtils.Middle): the lowest of the three counts
 ---@return number|nil average
----@return "tsc"|"guild"|nil base
-function MarketUtils.Reference(tsc, guild, guildSales)
-    local hasTsc = type(tsc) == "number" and tsc > 0
-    local hasGuild = type(guild) == "number" and guild > 0 and (guildSales or 0) >= MarketUtils.GUILD_MIN_SALES
-    if hasTsc and hasGuild then
-        if guild < tsc then
-            return guild, "guild"
-        end
-        return tsc, "tsc"
+---@return "tsc"|"guild"|"sold"|nil base
+function MarketUtils.Reference(tsc, guild, guildSales, went)
+    local average, base = nil, nil
+    if type(tsc) == "number" and tsc > 0 then
+        average, base = tsc, "tsc"
     end
-    if hasTsc then
-        return tsc, "tsc"
+    if type(guild) == "number" and guild > 0 and (guildSales or 0) >= MarketUtils.GUILD_MIN_SALES and (not average or guild < average) then
+        average, base = guild, "guild"
     end
-    if hasGuild then
-        return guild, "guild"
+    if type(went) == "number" and went > 0 and (not average or went < average) then
+        average, base = went, "sold"
     end
-    return nil, nil
+    return average, base
 end
 
 ---A quantile of values in rising order, between two of them where it falls between (the usual
@@ -278,8 +286,8 @@ end
 ---@return number|nil figure the price for one the percentage comes off
 ---@return "market"|"tsc"|"guild"|"listed"|nil base the going price of a crowd of listings, the lower average, or (no average) the cheapest listing known
 ---@return integer skipped listings passed over as out of line with the rest
-function MarketUtils.FairBase(all, tsc, guild, guildSales)
-    local reference, base = MarketUtils.Reference(tsc, guild, guildSales)
+function MarketUtils.FairBase(all, tsc, guild, guildSales, went)
+    local reference, base = MarketUtils.Reference(tsc, guild, guildSales, went)
     if not reference then
         -- Nothing sold that counts: the cheapest listing known is all there is.
         local beat, skipped = nil, 0
@@ -307,9 +315,9 @@ end
 ---@return "listed"|"market"|"tsc"|"guild"|nil base the cheapest listing that is a price to beat, else the Fair Price's
 ---@return integer skipped listings passed over as out of line with the rest
 ---@return number|nil beat the cheapest listing that is a price to beat, whichever the base
-function MarketUtils.QuickBase(all, tsc, guild, guildSales, now)
-    local fair, base, skipped = MarketUtils.FairBase(all, tsc, guild, guildSales)
-    local reference = MarketUtils.Reference(tsc, guild, guildSales)
+function MarketUtils.QuickBase(all, tsc, guild, guildSales, now, went)
+    local fair, base, skipped = MarketUtils.FairBase(all, tsc, guild, guildSales, went)
+    local reference = MarketUtils.Reference(tsc, guild, guildSales, went)
     local beat, passed = nil, 0
     if all then
         beat, passed = MarketUtils.Beat(all.prices, reference, all.listings, all.times, now)

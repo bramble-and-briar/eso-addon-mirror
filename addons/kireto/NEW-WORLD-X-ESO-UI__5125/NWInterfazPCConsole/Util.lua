@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.4.9"
+NWUI.version = "1.4.12"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false
@@ -482,6 +482,48 @@ function NWUI.Pulse(tex, on)
     else
         pulsing[tex] = nil
         if tex.SetAlpha then tex:SetAlpha(1) end
+    end
+end
+
+-- Destello que cruza la casilla (marcas de "se puede aprender" y de pieza
+-- de conjunto sin vincular). La textura tiene una franja diagonal en el
+-- centro; se mueve la ventana de coordenadas de derecha a izquierda.
+-- Un único bucle para todas las casillas visibles.
+local sweeping = setmetatable({}, { __mode = "k" })
+local SWEEP_MS = 3500
+local SWEEP_ACTIVE = 0.35     -- parte del ciclo en la que se ve el destello
+local SWEEP_WIN = 0.25        -- ancho de la ventana (casilla cuadrada)
+local function SweepStep()
+    local now = (GetFrameTimeMilliseconds()) or 0
+    local t = (now % SWEEP_MS) / SWEEP_MS
+    local left = 0
+    if t < SWEEP_ACTIVE then
+        local p = t / SWEEP_ACTIVE
+        p = p * p * (3 - 2 * p)            -- entra y sale suave
+        left = (1 - SWEEP_WIN) * (1 - p)
+    end
+    local any = false
+    for tex in pairs(sweeping) do
+        if tex:IsControlHidden() then
+            sweeping[tex] = nil
+        else
+            any = true
+            tex:SetTextureCoords(left, left + SWEEP_WIN, 0, 1)
+        end
+    end
+    if not any then EM:UnregisterForUpdate("NWUIC_Sweep"); NWUI.sweepOn = false end
+end
+function NWUI.Sweep(tex, on)
+    if not tex then return end
+    if on then
+        sweeping[tex] = true
+        if not NWUI.sweepOn then
+            NWUI.sweepOn = true
+            EM:RegisterForUpdate("NWUIC_Sweep", 0, SweepStep)
+        end
+    else
+        sweeping[tex] = nil
+        tex:SetTextureCoords(0, SWEEP_WIN, 0, 1)
     end
 end
 

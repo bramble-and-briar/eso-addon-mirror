@@ -20,6 +20,9 @@
 -- Searching a sack takes a moment and the crosshair goes blank meanwhile, so the loot came too
 -- late. Now it keeps listening until the crosshair lands on something else (or 8 seconds pass),
 -- and /qol sackdebug prints each step in chat.
+-- 1.0.46 (Albert: "very delayed, 10 seconds or so after I looted it"): a sack looted in a fight
+-- used to be called out when the fight ended, which in a dungeon could be many seconds later.
+-- Albert's pick: a sack looted while you are in combat is never called out.
 -- 1.0.18 (Albert: "it keeps calling out the same heavy sack every time I glance at one"): a sack
 -- used to be remembered by the exact spot you stood on, and only for a minute, so one step or a
 -- look away called it out again. Now every spot where a sack was called out is remembered until
@@ -96,7 +99,6 @@ local SACK_LISTEN_MS = 8000       -- keep listening for loot this long after the
 local sackSeenAt = 0              -- GetGameTimeMilliseconds() when the crosshair was last on a sack
 local sackSpot = nil              -- { x, y, z } where you stood when you last looked at a sack
 local sackListening = false
-local sackWaiting = false         -- looted in a fight: call it out when the fight ends
 local sackWindowOpen = false      -- the loot window is open on the sack (keep listening until it closes)
 
 local function Dbg(text)
@@ -122,13 +124,6 @@ local function FillSack()
     Fill(text)
 end
 
-local function OnSackCombatState(_, inCombat)
-    if inCombat then return end
-    EVENT_MANAGER:UnregisterForEvent(SACK_LOOT .. "Fight", EVENT_PLAYER_COMBAT_STATE)
-    sackWaiting = false
-    FillSack()
-end
-
 -- You just looted the sack in front of you.
 local function SackLooted()
     local spot = sackSpot
@@ -138,11 +133,7 @@ local function SackLooted()
     if not IsUnitGrouped("player") then Dbg("not in a group, no callout") return end
     calledSacks[#calledSacks + 1] = spot
     if IsUnitInCombat("player") then
-        Dbg("in a fight, waiting until it ends")
-        if not sackWaiting then
-            sackWaiting = true
-            EVENT_MANAGER:RegisterForEvent(SACK_LOOT .. "Fight", EVENT_PLAYER_COMBAT_STATE, OnSackCombatState)
-        end
+        Dbg("looted in a fight, no callout")
         return
     end
     -- let the loot settle (and the loot window close) before the chat box opens
@@ -242,8 +233,6 @@ function QOL.RefreshCallouts()
     EVENT_MANAGER:UnregisterForUpdate(SACK_UPDATE)
     EVENT_MANAGER:UnregisterForEvent(SACK_UPDATE, EVENT_PLAYER_ACTIVATED)
     StopSackListen()
-    EVENT_MANAGER:UnregisterForEvent(SACK_LOOT .. "Fight", EVENT_PLAYER_COMBAT_STATE)
-    sackWaiting = false
     if sv.chestCallout then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_BEGIN_LOCKPICK, OnBeginLockpick)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_LOCKPICK_SUCCESS, OnLockpickDone)

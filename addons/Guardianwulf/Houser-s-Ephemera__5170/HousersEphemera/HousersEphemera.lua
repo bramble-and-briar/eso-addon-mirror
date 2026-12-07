@@ -1,0 +1,1555 @@
+-- Houser's Ephemera 0.2 (glow retest: frost and ghost split apart, /ephemera glow next)
+-- Owners mark a book (or any note, poster, menu) already in their home with an invisible tilt.
+-- Marked pieces sparkle softly; visitors press E (or /ephemera read) and the paper opens in the game's book reader.
+local HE = HousersEphemera
+HE.name = "HousersEphemera"
+HE.TEST_BUILD = false           -- release: a marked piece with no paper behind it shows nothing (true = sample pages, for testing)
+
+-- The game stores rotations in steps of 1/65536 of a turn (measured 2026-12-03).
+local STEP = 2 * math.pi / 65536
+local MARK = 90                 -- roll step (mod 256) that says "this is a paper"
+local RANGE = 250               -- how close (cm) a visitor must be for the prompt
+local function steps(a) return zo_round((a or 0) / STEP) % 65536 end
+local function check(n) return (n * 37 + 11) % 256 end   -- yaw step (mod 256) that must match the number
+
+-- move an angle by the smallest amount (at most 128 steps, about 0.7 degrees) so its step mod 256 == target
+local function nudge(a, target)
+    local s = zo_round(a / STEP)
+    local delta = (target - s) % 256
+    if delta > 128 then delta = delta - 256 end
+    return (s + delta) * STEP
+end
+
+local function say(msg) d("|c9fd6ff[Ephemera]|r " .. msg) end
+local function itemName(id) return zo_strformat("<<1>>", (GetPlacedHousingFurnitureInfo(id)) or "?") end
+
+-- The game can come back one step off (seen on yaw: asked 159, got 160), so every check allows +/-1 step,
+-- and the paper number is stored as 3 x n so a one-step slip still rounds back to the right number.
+local MAXN = 85
+local function near1(a, b) local dd = (a - b) % 256; return dd <= 1 or dd >= 255 end
+
+-- what paper number (if any) does this piece carry?
+function HE.ReadMark(id)
+    local p, y, r = HousingEditorGetFurnitureOrientation(id)
+    if not p then return nil end
+    if not near1(steps(r) % 256, MARK) then return nil end
+    local rp = steps(p) % 256
+    local n = zo_round(rp / 3)
+    if n < 1 or n > MAXN or math.abs(rp - 3 * n) > 1 then return nil end
+    if not near1(steps(y) % 256, check(n)) then return nil end
+    return n
+end
+
+local function houseKey() return (GetCurrentHouseOwner() or "?") .. "/" .. tostring(GetCurrentZoneHouseId()) end
+
+-- find the paper for number n in this house: the built-in library first, then papers you wrote,
+-- then papers you imported from someone else's code. Saved papers store only their choices;
+-- HE.Compose turns them into a full page (cached, since this is asked every frame for the glow).
+local composed = setmetatable({}, { __mode = "k" })
+local function full(spec)
+    if not spec then return nil end
+    local d = composed[spec]
+    if not d then d = HE.Compose(spec); composed[spec] = d end
+    return d
+end
+function HE.ForgetComposed(spec) composed[spec] = nil end
+function HE.GetPaperSpec(n, key)
+    key = key or houseKey()
+    local owner, house = key:match("^(.-)/(%d+)$")
+    local lib = HE.LIBRARY[owner] and HE.LIBRARY[owner][tonumber(house)]
+    if lib and lib[n] then return lib[n], "library" end
+    local mine = HE.sv.mine[key]
+    if mine and mine[n] then return mine[n], "mine" end
+    local imp = HE.sv.imported[key]
+    if imp and imp[n] then return imp[n], "imported" end
+end
+function HE.GetPaper(n)
+    local spec = HE.GetPaperSpec(n)
+    if spec then return full(spec) end
+    if HE.TEST_BUILD then
+        local key = HE.ORDER[n]
+        if key then return HE.DEMOS[key], key end
+    end
+end
+HE.HouseKey = houseKey
+
+---------------------------------------------------------------- owners: marking
+local lastTarget
+local function pollTarget()
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then
+        local id = HousingEditorGetTargetInfo()
+        if id and id ~= 0 then lastTarget = id end
+    end
+end
+
+local function canEdit()
+    return IsOwnerOfCurrentHouse() or (HasAnyEditingPermissionsForCurrentHouse and HasAnyEditingPermissionsForCurrentHouse())
+end
+
+function HE.Mark(id, n)
+    if not canEdit() then say("You can only mark papers in a home you can decorate.") return end
+    if not id then say("Open the housing editor and look at the book first (aim the crosshair at it).") return end
+    n = tonumber(n) or 1
+    if n < 1 or n > MAXN then say("Paper numbers go from 1 to " .. MAXN .. ".") return end
+    local p, y, r = HousingEditorGetFurnitureOrientation(id)
+    local key = houseKey()
+    HE.sv.marks[key] = HE.sv.marks[key] or {}
+    local ids = Id64ToString(id)
+    if not HE.sv.marks[key][ids] then HE.sv.marks[key][ids] = { p = p, y = y, r = r } end  -- remember the true original
+    local res = HousingEditorRequestChangeOrientation(id, nudge(p, 3 * n), nudge(y, check(n)), nudge(r, MARK))
+    if res ~= HOUSING_REQUEST_RESULT_SUCCESS then say("The game refused the change (" .. tostring(res) .. ").") return end
+    HE.sv.marks[key][ids].n = n
+    local paper, sample = HE.GetPaper(n)
+    say(string.format("Marked %s as paper %d%s.", itemName(id), n,
+        paper and (": " .. (paper.title ~= "" and paper.title or sample or "untitled")) or " (no text yet)"))
+    zo_callLater(HE.Scan, 1200)
+end
+
+function HE.Unmark(id)
+    if not canEdit() or not id then say("Look at the marked piece in the housing editor first.") return end
+    local key, ids = houseKey(), Id64ToString(id)
+    local saved = HE.sv.marks[key] and HE.sv.marks[key][ids]
+    local p, y, r = HousingEditorGetFurnitureOrientation(id)
+    if saved then p, y, r = saved.p, saved.y, saved.r
+    else r = nudge(r, 0) end                       -- no record: just break the mark
+    HousingEditorRequestChangeOrientation(id, p, y, r)
+    if saved then HE.sv.marks[key][ids] = nil end
+    say("Unmarked " .. itemName(id) .. (saved and ", back to exactly how it was." or "."))
+    zo_callLater(HE.Scan, 1200)
+end
+
+-- mark whatever the housing editor's crosshair was last on (used by the editor's Mark button)
+function HE.MarkAimed(n)
+    pollTarget()
+    if not lastTarget or GetHousingEditorMode() == HOUSING_EDITOR_MODE_DISABLED then return false end
+    HE.Mark(lastTarget, n)
+    return true
+end
+
+function HE.ToggleMarkOnTarget()
+    pollTarget()
+    local id = lastTarget
+    if not id then say("Open the housing editor and aim at a book first.") return end
+    if HE.ReadMark(id) then HE.Unmark(id) else HE.Mark(id, HE.sv.nextNumber or 1) end
+end
+
+-- Moving or rotating a marked piece in the housing editor saves a fresh rotation and wipes the hidden mark.
+-- In homes you can decorate, once you're out of the editor, put the mark back on the piece's new rotation.
+-- (A piece picked up into the inventory and placed again is a new piece to the game, so it can't be followed.)
+function HE.RestoreMarks()
+    if GetCurrentZoneHouseId() == 0 or not canEdit() then return end
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then return end
+    local marks = HE.sv.marks[houseKey()]
+    if not marks then return end
+    local now = GetFrameTimeSeconds()
+    for ids, rec in pairs(marks) do
+        if rec.n and (not rec.lastFix or now - rec.lastFix > 15) then
+            local id = StringToId64(ids)
+            local p, y, r = HousingEditorGetFurnitureOrientation(id)
+            if p and HE.ReadMark(id) ~= rec.n then
+                rec.lastFix = now
+                rec.p, rec.y, rec.r = p, y, r          -- its new rotation becomes the one "unmark" goes back to
+                local res = HousingEditorRequestChangeOrientation(id, nudge(p, 3 * rec.n), nudge(y, check(rec.n)), nudge(r, MARK))
+                if res == HOUSING_REQUEST_RESULT_SUCCESS then
+                    say(string.format("Restored the hidden mark on %s (paper %d).", itemName(id), rec.n))
+                end
+            end
+        end
+    end
+end
+
+---------------------------------------------------------------- visitors: finding and reading
+HE.papers = {}     -- { id, n, x, y, z }
+function HE.Scan()
+    HE.papers = {}
+    if GetCurrentZoneHouseId() == 0 then return end
+    local id = GetNextPlacedHousingFurnitureId()
+    while id do
+        local n = HE.ReadMark(id)
+        if n then
+            local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
+            table.insert(HE.papers, { id = id, n = n, x = x, y = y, z = z })
+        end
+        id = GetNextPlacedHousingFurnitureId(id)
+    end
+    HE.RestoreMarks()
+    -- remember which papers this home has (with words you can read), so the collection can say "2 of 5 found"
+    local seen = {}
+    for _, e in ipairs(HE.papers) do if HE.GetPaperSpec(e.n) then seen[e.n] = true end end
+    if next(seen) then HE.sv.seen[houseKey()] = seen end
+end
+
+local near     -- the paper you are standing next to
+local inGameView
+local function findNear()
+    if #HE.papers == 0 or IsUnitInCombat("player") then return nil end
+    local _, px, py, pz = GetUnitRawWorldPosition("player")
+    local best, bestD
+    for _, e in ipairs(HE.papers) do
+        -- measured across the floor, so posters high on a wall still count (height is allowed separately)
+        local d = zo_sqrt((e.x - px)^2 + (e.z - pz)^2)
+        if d <= RANGE and math.abs(e.y - py) <= 350 and HE.GetPaper(e.n) and (not bestD or d < bestD) then best, bestD = e, d end
+    end
+    return best
+end
+
+-- No on-screen box (it would pull attention from the house itself). Instead:
+--  * a soft glow wraps each marked piece (drawn in the 3D world, faces the camera)
+--  * walking up to one prints a single quiet line in chat
+local announced = {}   -- papers already greeted during this visit (cleared when you arrive in a zone)
+
+local world, sparkles = nil, {}
+local function makeWorld()
+    -- set up the way EHT sets up its effects window: a 1x1 anchored window that is never hidden
+    world = WINDOW_MANAGER:CreateTopLevelWindow("HousersEphemeraWorld")
+    world:SetHidden(false)
+    world:SetDimensions(1, 1)
+    world:SetMouseEnabled(false)
+    world:SetClampedToScreen(false)
+    world:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, -10, -10)
+    world:Create3DRenderSpace()
+    world:SetDrawLayer(DL_BACKGROUND)
+    world:SetDrawTier(DT_LOW)
+end
+
+-- A soft, shifting glow around each marked piece, in the style of EHT's "Ethereal Glow":
+-- three faint additive layers of the game's own highlight texture, each turning slowly
+-- at its own speed around a slightly different centre, so the light seems to breathe.
+local GLOW_TEX = HE.TEX .. "glow.dds"   -- our own soft halo with a bright core (the game's highlight was too faint)
+local ADD, MIX = TEX_BLEND_MODE_ADD, TEX_BLEND_MODE_ALPHA
+-- Glow styles. Each has three layers {r, g, b, alpha, blend}; "add" layers make light,
+-- "mix" layers paint darkness (that's how the black ooze can exist at all).
+-- pulse = how fast it breathes, depth = how much; heart = a double-beat pulse.
+HE.GLOWS = {
+    gold     = { pulse = 1.3, depth = 0.15, layers = { {1.00, 0.86, 0.58, 0.30, ADD}, {1.00, 0.78, 0.48, 0.26, ADD}, {1.00, 0.93, 0.74, 0.22, ADD} } },
+    -- ghost: pale silver-lavender, big and soft, fades almost away and back, and drifts slowly up and down
+    -- (user: "just a white spotlight") now a faint glow, with misty wisps curling up off the cover
+    ghost    = { pulse = 0.35, depth = 0.50, bob = 8, scale = 1.3, extra = "wisps", layers = { {0.75, 0.80, 1.00, 0.12, ADD}, {0.60, 0.65, 0.95, 0.08, ADD}, {0.90, 0.92, 1.00, 0.05, ADD} } },
+    sinister = { pulse = 1.1, depth = 0.40, heart = true, layers = { {1.00, 0.12, 0.08, 0.38, ADD}, {0.75, 0.03, 0.03, 0.34, ADD}, {1.00, 0.30, 0.18, 0.20, ADD} } },
+    -- ooze/mora: a sickly halo of light on the outside (biggest layer), with darkness pooling in the middle (smaller layers)
+    ooze     = { pulse = 0.45, depth = 0.25, flutter = 1, extra = "bubbles", layers = { {0.45, 0.85, 0.25, 0.28, ADD}, {0.02, 0.01, 0.03, 0.65, MIX}, {0.10, 0.02, 0.12, 0.55, MIX} } },
+    mora     = { pulse = 0.55, depth = 0.30, flutter = 3, extra = "tentacles", layers = { {0.25, 0.95, 0.45, 0.24, ADD}, {0.02, 0.05, 0.03, 0.60, MIX}, {0.45, 1.00, 0.35, 0.16, ADD} } },
+    -- frost: strong icy blue, smaller and crisper, holds steady, with quick white glints like light on ice
+    frost    = { pulse = 0.9, depth = 0.08, glint = 2, scale = 0.85, extra = "flake", layers = { {0.15, 0.65, 1.00, 0.30, ADD}, {0.60, 0.85, 1.00, 0.16, ADD}, {0.05, 0.45, 1.00, 0.16, ADD} } },
+    -- snowfall: the frost glow with tiny flakes drifting down over the book
+    -- (user: no spotlight, the snow is the star) a steady faint cool light, no pulse, no glints
+    snowfall = { pulse = 0.9, depth = 0, scale = 1.3, extra = "snow", layers = { {0.45, 0.72, 1.00, 0.12, ADD}, {0.65, 0.85, 1.00, 0.08, ADD}, {0.40, 0.65, 1.00, 0.06, ADD} } },
+    arcane   = { pulse = 1.0, depth = 0.25, layers = { {0.70, 0.40, 1.00, 0.30, ADD}, {0.45, 0.30, 1.00, 0.26, ADD}, {0.95, 0.65, 1.00, 0.18, ADD} } },
+    -- green (user, for Bosmer / Green Pact books): dappled green-gold light, vines with leaves, fireflies
+    green    = { pulse = 0.5, depth = 0.20, flutter = 2, extra = "green", scale = 1.1, layers = { {0.45, 0.85, 0.25, 0.14, ADD}, {0.85, 0.80, 0.35, 0.10, ADD}, {0.35, 0.75, 0.30, 0.08, ADD} } },
+    -- water (user idea): a puddle on the cover, a drop falling into it every few seconds, rings spreading out
+    water    = { pulse = 0.6, depth = 0.15, extra = "water", scale = 1.1, layers = { {0.30, 0.65, 0.85, 0.10, ADD}, {0.45, 0.80, 0.95, 0.07, ADD}, {0.25, 0.55, 0.80, 0.05, ADD} } },
+    -- sea (user: "a tiny galleon rocking on top of a book about sea elves"): glowing ship outline riding rolling waves
+    sea      = { pulse = 0.5, depth = 0.15, extra = "sea", scale = 1.1, layers = { {0.20, 0.65, 0.75, 0.10, ADD}, {0.35, 0.80, 0.85, 0.07, ADD}, {0.20, 0.55, 0.70, 0.05, ADD} } },
+    -- bloom (user: "a gorgeous high elf mini flower garden for love stories"): blush pink-gold light, flowers opening, drifting petals, gold pollen
+    bloom    = { pulse = 0.6, depth = 0.15, extra = "bloom", scale = 1.1, layers = { {1.00, 0.70, 0.75, 0.10, ADD}, {1.00, 0.85, 0.60, 0.07, ADD}, {1.00, 0.75, 0.85, 0.05, ADD} } },
+    -- watcher (user: "red blinking glowing eyes peering back at the guest... like the book is a witch's familiar"):
+    -- darkness pooling on the cover, a faint red glow, and a pair of eyes that watch you, blink, glance and move
+    watcher  = { pulse = 0.4, depth = 0.20, extra = "eyes", scale = 1.0, layers = { {0.55, 0.05, 0.05, 0.10, ADD}, {0.03, 0.01, 0.02, 0.55, MIX}, {0.02, 0.00, 0.01, 0.45, MIX} } },
+    -- mimic (user: "an old D&D favourite... a monster mouth opening and snapping closed"): jaws on the cover
+    mimic    = { pulse = 0.5, depth = 0.15, extra = "mimic", scale = 1.0, layers = { {0.60, 0.15, 0.10, 0.08, ADD}, {0.03, 0.01, 0.01, 0.35, MIX}, {0.45, 0.10, 0.12, 0.05, ADD} } },
+    -- fire: what festive used to be (user: "looks like fire, perfect for another glow"), now with a flame flicker
+    fire     = { pulse = 1.6, depth = 0.25, flutter = 3, extra = "embers", layers = { {1.00, 0.25, 0.06, 0.30, ADD}, {1.00, 0.55, 0.10, 0.26, ADD}, {1.00, 0.85, 0.45, 0.22, ADD} } },
+    -- festive: a soft warm twinkle, with confetti or a sparkler over the book (/ephemera festive confetti | sparkler)
+    festive  = { pulse = 2.4, depth = 0.15, extra = "festive", scale = 1.2, layers = { {1.00, 0.90, 0.70, 0.12, ADD}, {1.00, 0.95, 0.85, 0.08, ADD}, {1.00, 1.00, 0.95, 0.05, ADD} } },
+}
+HE.GLOW_ORDER = { "gold", "ghost", "sinister", "ooze", "mora", "frost", "snowfall", "arcane", "fire", "festive", "green", "water", "sea", "bloom", "watcher", "mimic" }
+local SHAPE = {   -- size (metres), turn speed and centre of each of the three layers
+    { size = 1.70, speed = 1 / 30, cx = 0.50, cy = 0.56 },
+    { size = 1.30, speed = -1 / 26, cx = 0.55, cy = 0.47 },
+    { size = 0.95, speed = 1 / 22, cx = 0.45, cy = 0.47 },
+}
+-- Turn a texture's picture by moving its corner coordinates (EHT does it this way;
+-- SetTextureRotation may not work on textures drawn in the 3D world).
+local function spin(t, theta, cx, cy)
+    local c, sn = math.cos(theta), math.sin(theta)
+    local function corner(x, y) return cx + x * c - y * sn, cy + x * sn + y * c end
+    t:SetVertexUV(1, corner(-0.5, -0.5))
+    t:SetVertexUV(2, corner(0.5, -0.5))
+    t:SetVertexUV(4, corner(-0.5, 0.5))
+    t:SetVertexUV(8, corner(0.5, 0.5))
+end
+local function unspin(t)
+    t:SetVertexUV(1, 0, 0); t:SetVertexUV(2, 1, 0); t:SetVertexUV(4, 0, 1); t:SetVertexUV(8, 1, 1)
+end
+
+local function glowFor(i)
+    local g = sparkles[i]
+    if not g then
+        g = {}
+        for k, L in ipairs(SHAPE) do
+            local t = WINDOW_MANAGER:CreateControl("HousersEphemeraGlow" .. i .. "_" .. k, world, CT_TEXTURE)
+            t:SetTexture(GLOW_TEX)
+            t:ClearAnchors()
+            t:SetAnchor(CENTER, world, CENTER, 0, 0)
+            t:SetAddressMode(TEX_MODE_CLAMP)
+            t:SetTextureReleaseOption(RELEASE_TEXTURE_AT_ZERO_REFERENCES)
+            t:SetHidden(true)
+            t:Create3DRenderSpace()
+            t:Set3DLocalDimensions(L.size, L.size)
+            t:Set3DRenderSpaceUsesDepthBuffer(true)
+            g[k] = t
+        end
+        sparkles[i] = g
+    end
+    return g
+end
+
+-- Extra effects that sit on top of a glow: a pulsing snowflake, or falling snow.
+local extras = {}
+local SNOW_N = 12
+local function make3D(name, tex)
+    local t = WINDOW_MANAGER:CreateControl(name, world, CT_TEXTURE)
+    t:SetTexture(HE.TEX .. tex)
+    t:ClearAnchors()
+    t:SetAnchor(CENTER, world, CENTER, 0, 0)
+    t:SetAddressMode(TEX_MODE_CLAMP)
+    t:SetHidden(true)
+    t:Create3DRenderSpace()
+    t:Set3DRenderSpaceUsesDepthBuffer(false)
+    t:SetBlendMode(ADD)
+    return t
+end
+local function extrasFor(i)
+    local x = extras[i]
+    if not x then
+        x = { halo = make3D("HousersEphemeraFlakeHalo" .. i, "glow.dds"), flake = make3D("HousersEphemeraFlake" .. i, "snowflake.dds"), glints = {}, snow = {} }
+        for k = 1, 6 do x.glints[k] = make3D("HousersEphemeraGlint" .. i .. "_" .. k, "glint.dds") end
+        -- festive: confetti pieces and sparkler sparks
+        local COLOURS = { {0.95, 0.15, 0.15}, {0.15, 0.80, 0.30}, {1.00, 0.80, 0.25}, {1, 1, 1}, {0.95, 0.15, 0.15}, {0.15, 0.80, 0.30} }
+        x.confetti, x.sparks = {}, {}
+        for k = 1, 16 do
+            local c = make3D("HousersEphemeraConfetti" .. i .. "_" .. k, "confetti.dds")
+            c:SetBlendMode(MIX)                               -- solid paper colours, not light
+            c.col = COLOURS[(k - 1) % #COLOURS + 1]
+            c.lane = (math.random() - 0.5); c.speed = 0.16 + math.random() * 0.10; c.phase = math.random()
+            c.spin = 3 + math.random() * 5; c.sway = math.random() * 6.28
+            x.confetti[k] = c
+        end
+        -- mora: tentacles, each a chain of soft dots; ooze: bubbles
+        x.tent, x.bubbles = {}, {}
+        for k = 1, 5 do
+            local T = { base = (k - 3) * 7 + (math.random() - 0.5) * 4, h = 28 + math.random() * 16,
+                        phase = math.random() * 6.28, speed = 1.2 + math.random() * 0.8, lean = (k - 3) * 0.12, seg = {} }
+            for j = 1, 36 do   -- 36 overlapping segments so each tentacle reads as one smooth shape
+                T.seg[j] = make3D("HousersEphemeraTent" .. i .. "_" .. k .. "_" .. j, "tentdot.dds")
+            end
+            T.spots, T.motes = {}, {}
+            for j = 1, 4 do   -- glowing spots along the length (bioluminescence)
+                T.spots[j] = make3D("HousersEphemeraSpot" .. i .. "_" .. k .. "_" .. j, "snowdot.dds")
+                T.spots[j].u = 0.22 + 0.17 * (j - 1) + (math.random() - 0.5) * 0.06
+                T.spots[j].phase = math.random() * 6.28
+            end
+            for j = 1, 2 do   -- motes that drift up off the tentacle
+                T.motes[j] = make3D("HousersEphemeraMote" .. i .. "_" .. k .. "_" .. j, "snowdot.dds")
+                T.motes[j].life = 2.5 + math.random() * 1.5; T.motes[j].phase = math.random(); T.motes[j].u = 0.3 + math.random() * 0.6
+            end
+            x.tent[k] = T
+        end
+        for k = 1, 9 do
+            local b = make3D("HousersEphemeraBubble" .. i .. "_" .. k, "snowflake.dds")
+            b:SetTexture(HE.TEX .. "bubble.dds")
+            b.side = (math.random() - 0.5) * 30; b.life = 1.8 + math.random() * 1.6; b.phase = math.random(); b.max = 0.04 + math.random() * 0.05
+            x.bubbles[k] = b
+        end
+        x.core = make3D("HousersEphemeraSparkCore" .. i, "glow.dds")
+        -- fire: embers; festive firework: a rocket with a short trail, and a burst of stars
+        -- green: vines (chains of segments) with leaves, and fireflies
+        x.vines, x.flies = {}, {}
+        x.knot = make3D("HousersEphemeraKnot" .. i, "knot.dds")
+        x.ship = make3D("HousersEphemeraShip" .. i, "galleon.dds")
+        x.eyeShadow = make3D("HousersEphemeraEyeShadow" .. i, "glow.dds"); x.eyeShadow:SetBlendMode(MIX)
+        -- mimic: dark maw, upper jaw, lower jaw (same picture turned upside down), tongue on top
+        x.maw = make3D("HousersEphemeraMaw" .. i, "tentdot.dds"); x.maw:SetBlendMode(MIX)   -- a solid dark oval, not a soft glow
+        x.jawU = make3D("HousersEphemeraJawU" .. i, "teeth.dds"); x.jawU:SetBlendMode(MIX)
+        x.jawL = make3D("HousersEphemeraJawL" .. i, "teeth.dds"); x.jawL:SetBlendMode(MIX)
+        x.jawL:SetVertexUV(1, 1, 1); x.jawL:SetVertexUV(2, 0, 1); x.jawL:SetVertexUV(4, 1, 0); x.jawL:SetVertexUV(8, 0, 0)
+        x.tongue = make3D("HousersEphemeraTongue" .. i, "tongue.dds"); x.tongue:SetBlendMode(MIX)
+        -- a snaky tongue: a chain of overlapping round segments, plus two for the forked tip
+        x.tsegs = {}
+        for k = 1, 80 do x.tsegs[k] = make3D("HousersEphemeraTSeg" .. i .. "_" .. k, "tentdot.dds"); x.tsegs[k]:SetBlendMode(MIX) end
+        x.tfork = { make3D("HousersEphemeraTForkA" .. i, "tentdot.dds"), make3D("HousersEphemeraTForkB" .. i, "tentdot.dds") }
+        for _, t in ipairs(x.tfork) do t:SetBlendMode(MIX) end
+        -- explicit layers: maw at the bottom, jaws above it, tongue on top (creation order and distance weren't enough)
+        x.maw:SetDrawLevel(1); x.jawU:SetDrawLevel(2); x.jawL:SetDrawLevel(2)
+        for _, t in ipairs(x.tsegs) do t:SetDrawLevel(4) end
+        for _, t in ipairs(x.tfork) do t:SetDrawLevel(4) end
+        -- (user ref, Dec 6 18:22) glaring almond eyes with a hot core and a red glow round them; one picture, mirrored
+        x.eyes = { make3D("HousersEphemeraEyeL" .. i, "eyeball2.dds"), make3D("HousersEphemeraEyeR" .. i, "eyeball2.dds") }
+        x.eyeGlows = { make3D("HousersEphemeraEyeGlowL" .. i, "glow.dds"), make3D("HousersEphemeraEyeGlowR" .. i, "glow.dds") }
+        x.pupils = { make3D("HousersEphemeraPupilL" .. i, "pupil2.dds"), make3D("HousersEphemeraPupilR" .. i, "pupil2.dds") }
+        for _, t in ipairs(x.pupils) do t:SetBlendMode(MIX) end
+        x.look, x.lookTarget, x.lookNext = 0, 0, 0     -- where the pupils point (-1 left .. 0 at you .. 1 right)
+        -- bloom: little flowers on stems, loose petals, pollen
+        local FCOL = { {1.00, 0.70, 0.80}, {1.00, 0.97, 0.90}, {0.85, 0.75, 1.00}, {1.00, 0.88, 0.55}, {1.00, 0.62, 0.72}, {0.98, 0.94, 1.00} }
+        x.flowers, x.petals, x.pollen = {}, {}, {}
+        for k = 1, 6 do
+            local F = { side = (k - 3.5) * 6.5 + (math.random() - 0.5) * 2.5, h = 7 + math.random() * 12, period = 8 + math.random() * 4,
+                        ph = (k - 1) / 6 + math.random() * 0.08, col = FCOL[k], size = 0.055 + math.random() * 0.025, stem = {} }
+            for j = 1, 6 do F.stem[j] = make3D("HousersEphemeraStem" .. i .. "_" .. k .. "_" .. j, "tentdot.dds"); F.stem[j]:SetBlendMode(MIX) end
+            F.bud = make3D("HousersEphemeraBud" .. i .. "_" .. k, "bud.dds"); F.bud:SetBlendMode(MIX)
+            F.flower = make3D("HousersEphemeraFlower" .. i .. "_" .. k, "flower.dds"); F.flower:SetBlendMode(MIX)
+            -- lilies mode: flat flower + flat pad (two copies of each, facing opposite ways, so one side always shows)
+            F.pad = { make3D("HousersEphemeraPadA" .. i .. "_" .. k, "lilypad.dds"), make3D("HousersEphemeraPadB" .. i .. "_" .. k, "lilypad.dds") }
+            F.lily = { make3D("HousersEphemeraLilyA" .. i .. "_" .. k, "flower.dds"), make3D("HousersEphemeraLilyB" .. i .. "_" .. k, "flower.dds") }
+            for _, t in ipairs(F.lily) do t:SetBlendMode(MIX) end
+            for _, t in ipairs(F.pad) do t:SetBlendMode(MIX) end
+            local ang = (k - 1) / 6 * 2 * math.pi + (math.random() - 0.5) * 0.5   -- scattered round the cover, not clumped
+            local rad = (k == 1) and 0 or (7 + math.random() * 5)
+            F.px, F.pz = math.cos(ang) * rad, math.sin(ang) * rad * 0.8
+            F.turn = math.random() * 6.28
+            x.flowers[k] = F
+        end
+        x.pondWet = { make3D("HousersEphemeraPondA" .. i, "puddle.dds"), make3D("HousersEphemeraPondB" .. i, "puddle.dds") }
+        x.pondRing = { make3D("HousersEphemeraPondRingA" .. i, "ring.dds"), make3D("HousersEphemeraPondRingB" .. i, "ring.dds") }
+        for k = 1, 6 do
+            local pt = make3D("HousersEphemeraPetal" .. i .. "_" .. k, "petal.dds"); pt:SetBlendMode(MIX)
+            pt.side = (math.random() - 0.5) * 50; pt.life = 5 + math.random() * 3; pt.phase = math.random(); pt.spin = 1 + math.random() * 1.5
+            pt.col = FCOL[(k - 1) % 3 + 1]
+            x.petals[k] = pt
+        end
+        for k = 1, 8 do
+            local po = make3D("HousersEphemeraPollen" .. i .. "_" .. k, "snowdot.dds")
+            po.a = math.random() * 6.28; po.b = math.random() * 6.28; po.sp = 0.2 + math.random() * 0.25
+            x.pollen[k] = po
+        end
+        x.waves = { make3D("HousersEphemeraWaveA" .. i, "wave.dds"), make3D("HousersEphemeraWaveB" .. i, "wave.dds") }
+        for _, w in ipairs(x.waves) do w:SetAddressMode(TEX_MODE_WRAP) end   -- so the wave line can scroll endlessly
+        x.knotEcho = make3D("HousersEphemeraKnotEcho" .. i, "knot.dds")
+        for k = 1, 4 do
+            local V = { base = (k - 2.5) * 9 + (math.random() - 0.5) * 3, h = 24 + math.random() * 12, phase = math.random() * 6.28,
+                        lean = (k - 2.5) * 0.18, curl = (k % 2 == 0) and 1 or -1, seg = {}, leaves = {} }
+            for j = 1, 60 do V.seg[j] = make3D("HousersEphemeraVine" .. i .. "_" .. k .. "_" .. j, "tentdot.dds"); V.seg[j]:SetBlendMode(MIX) end
+            for j = 1, 4 do
+                local lf = make3D("HousersEphemeraLeaf" .. i .. "_" .. k .. "_" .. j, "leaf.dds")
+                lf:SetBlendMode(MIX); lf.u = 0.25 + 0.2 * (j - 1); lf.side = (j % 2 == 0) and 1 or -1; lf.phase = math.random() * 6.28
+                V.leaves[j] = lf
+            end
+            x.vines[k] = V
+        end
+        for k = 1, 6 do
+            local f = make3D("HousersEphemeraFly" .. i .. "_" .. k, "snowdot.dds")
+            f.a = math.random() * 6.28; f.b = math.random() * 6.28; f.sp = 0.25 + math.random() * 0.25; f.blink = 2 + math.random() * 2.5; f.ph = math.random()
+            x.flies[k] = f
+        end
+        -- water: puddle (two copies so one side always faces up), drop, ripple rings (two-sided too), splash droplets
+        x.puddle = { make3D("HousersEphemeraPuddleA" .. i, "puddle.dds"), make3D("HousersEphemeraPuddleB" .. i, "puddle.dds") }
+        x.wet = { make3D("HousersEphemeraWetA" .. i, "puddle.dds"), make3D("HousersEphemeraWetB" .. i, "puddle.dds") }
+        x.drop = make3D("HousersEphemeraDrop" .. i, "snowdot.dds")
+        x.rings, x.splash = {}, {}
+        for k = 1, 3 do x.rings[k] = { make3D("HousersEphemeraRingA" .. i .. "_" .. k, "ring.dds"), make3D("HousersEphemeraRingB" .. i .. "_" .. k, "ring.dds") } end
+        for k = 1, 6 do local sp = make3D("HousersEphemeraSplash" .. i .. "_" .. k, "snowdot.dds"); sp.ang = math.pi * (0.15 + 0.7 * (k - 1) / 5); x.splash[k] = sp end
+        x.embers, x.rocket, x.stars, x.wisps = {}, {}, {}, {}
+        for k = 1, 7 do
+            local w = make3D("HousersEphemeraWisp" .. i .. "_" .. k, "glow.dds")
+            w.side = (k - 4) * 5 + (math.random() - 0.5) * 4; w.life = 3.5 + math.random() * 2.5; w.phase = math.random()
+            w.sway = math.random() * 6.28; w.curl = (math.random() < 0.5) and -1 or 1
+            x.wisps[k] = w
+        end
+        for k = 1, 16 do
+            local em = make3D("HousersEphemeraEmber" .. i .. "_" .. k, "snowdot.dds")
+            em.side = (math.random() - 0.5) * 34; em.life = 1.3 + math.random() * 1.2; em.phase = math.random()
+            em.sway = math.random() * 6.28; em.rise = 35 + math.random() * 25; em.sz = 0.018 + math.random() * 0.016
+            x.embers[k] = em
+        end
+        for k = 1, 6 do x.rocket[k] = make3D("HousersEphemeraRocket" .. i .. "_" .. k, "snowdot.dds") end
+        for k = 1, 28 do
+            local st = make3D("HousersEphemeraStar" .. i .. "_" .. k, "glint.dds")
+            st.ang = (k - 1) / 28 * 2 * math.pi + (math.random() - 0.5) * 0.15; st.v = 0.85 + math.random() * 0.3
+            x.stars[k] = st
+        end
+        for k = 1, 22 do
+            local sp = make3D("HousersEphemeraSpark" .. i .. "_" .. k, "glint.dds")
+            sp.ang = math.random() * 2 * math.pi; sp.v = 35 + math.random() * 35
+            sp.life = 0.45 + math.random() * 0.45; sp.phase = math.random()
+            x.sparks[k] = sp
+        end
+        for k = 1, SNOW_N do
+            x.snow[k] = make3D("HousersEphemeraSnow" .. i .. "_" .. k, "snowdot.dds")
+            -- each flake gets its own lane, speed, size and start time
+            x.snow[k].lane = (k - 0.5) / SNOW_N - 0.5 + (math.random() - 0.5) * 0.06
+            x.snow[k].speed = 0.22 + math.random() * 0.12
+            x.snow[k].phase = math.random()
+            x.snow[k].sz = 0.035 + math.random() * 0.035
+            x.snow[k].sway = math.random() * 6.28
+        end
+        extras[i] = x
+    end
+    return x
+end
+local function allExtras(fn)
+    for _, x in pairs(extras) do
+        fn(x.halo); fn(x.flake); fn(x.core)
+        for _, t in ipairs(x.confetti) do fn(t) end
+        for _, t in ipairs(x.sparks) do fn(t) end
+        for _, T in ipairs(x.tent) do
+            for _, t in ipairs(T.seg) do fn(t) end
+            for _, t in ipairs(T.spots) do fn(t) end
+            for _, t in ipairs(T.motes) do fn(t) end
+        end
+        for _, t in ipairs(x.embers) do fn(t) end
+        for _, t in ipairs(x.wisps) do fn(t) end
+        for _, V in ipairs(x.vines) do for _, t in ipairs(V.seg) do fn(t) end; for _, t in ipairs(V.leaves) do fn(t) end end
+        for _, t in ipairs(x.flies) do fn(t) end
+        fn(x.eyeShadow); fn(x.eyes[1]); fn(x.eyes[2]); fn(x.pupils[1]); fn(x.pupils[2]); fn(x.eyeGlows[1]); fn(x.eyeGlows[2])
+        fn(x.maw); fn(x.jawU); fn(x.jawL); fn(x.tongue)
+        for _, t in ipairs(x.tsegs) do fn(t) end
+        fn(x.tfork[1]); fn(x.tfork[2])
+        fn(x.knot); fn(x.knotEcho); fn(x.ship); fn(x.waves[1]); fn(x.waves[2])
+        for _, F in ipairs(x.flowers) do
+            fn(F.bud); fn(F.flower); for _, t in ipairs(F.stem) do fn(t) end
+            fn(F.lily[1]); fn(F.lily[2]); fn(F.pad[1]); fn(F.pad[2])
+        end
+        fn(x.pondWet[1]); fn(x.pondWet[2]); fn(x.pondRing[1]); fn(x.pondRing[2])
+        for _, t in ipairs(x.petals) do fn(t) end
+        for _, t in ipairs(x.pollen) do fn(t) end
+        fn(x.puddle[1]); fn(x.puddle[2]); fn(x.wet[1]); fn(x.wet[2]); fn(x.drop)
+        for _, R in ipairs(x.rings) do fn(R[1]); fn(R[2]) end
+        for _, t in ipairs(x.splash) do fn(t) end
+        for _, t in ipairs(x.rocket) do fn(t) end
+        for _, t in ipairs(x.stars) do fn(t) end
+        for _, t in ipairs(x.bubbles) do fn(t) end
+        for _, t in ipairs(x.glints) do fn(t) end
+        for _, t in ipairs(x.snow) do fn(t) end
+    end
+end
+
+-- EHT destroys and recreates its 3D render spaces every time you arrive in a zone;
+-- render spaces made before a loading screen can stop drawing, so we do the same.
+function HE.RefreshWorld()
+    if not world then return end
+    world:Destroy3DRenderSpace()
+    world:Create3DRenderSpace()
+    for i = 1, #sparkles do
+        for k, t in ipairs(sparkles[i]) do
+            t:Destroy3DRenderSpace()
+            t:Create3DRenderSpace()
+            t:Set3DLocalDimensions(SHAPE[k].size, SHAPE[k].size)
+            t:Set3DRenderSpaceUsesDepthBuffer(true)
+        end
+    end
+    allExtras(function(t) t:Destroy3DRenderSpace(); t:Create3DRenderSpace(); t:Set3DRenderSpaceUsesDepthBuffer(false) end)
+end
+
+local function glowStyle(paper)
+    return HE.GLOWS[HE.sv.glowPreview or ""] or HE.GLOWS[paper.glow or ""] or HE.GLOWS.gold
+end
+
+local function drawSparkles()
+    local show = HE.sv.sparkles ~= false and #HE.papers > 0 and inGameView()
+    if not world then return end
+    for i = 1, #sparkles do for _, t in ipairs(sparkles[i]) do t:SetHidden(true) end end
+    allExtras(function(t) t:SetHidden(true) end)
+    if not show then return end
+    local heading = GetPlayerCameraHeading()
+    local now = GetFrameTimeSeconds()
+    HE._dt = math.max(0, math.min(0.1, now - (HE._lastFrame or now))); HE._lastFrame = now
+    for i, e in ipairs(HE.papers) do
+        local paper = HE.GetPaper(e.n)
+        if paper then
+            local G = glowStyle(paper)
+            local wave = math.sin(now * G.pulse * 2 + i)
+            if G.heart then  -- lub-dub: two quick beats, then a rest
+                local ph = (now * G.pulse) % 1
+                wave = (ph < 0.12 and 1) or (ph > 0.22 and ph < 0.32 and 0.6) or -0.6
+            end
+            local breathe = 1 - G.depth + G.depth * wave
+            local _, px, _, pz = GetUnitRawWorldPosition("player")
+            local dx, dz = px - e.x, pz - e.z
+            local len = math.max(1, zo_sqrt(dx * dx + dz * dz))
+            -- with depth on, pull the glow toward you so the book/table don't bury it; with depth off, keep it centred on the book
+            local pull = HE.sv.glowDepth and math.min(40, len * 0.5) or math.min(8, len * 0.5)
+            local fade = 1 - zo_clamp((len - 500) / 700, 0, 1)   -- full within 5 m, gone by 12 m (so it can't shine across the house)
+            local lift = 15 + (G.bob or 0) * math.sin(now * 0.6 + i)   -- ghost drifts up and down
+            local x, y, z = WorldPositionToGuiRender3DPosition(e.x + dx / len * pull, e.y + lift, e.z + dz / len * pull)
+            if HE.sv.debug and now - (HE._lastGlowReport or 0) > 3 then
+                HE._lastGlowReport = now
+                say(string.format("glow %d at world %d,%d,%d -> render %.2f,%.2f,%.2f heading %.2f", i, e.x, e.y, e.z, x, y, z, heading))
+                local t1 = sparkles[i] and sparkles[i][1]
+                if t1 then
+                    local ox, oy, oz = t1:Get3DRenderSpaceOrigin()
+                    say(string.format("layer1: loaded=%s hidden=%s alpha=%.2f 3d=%s origin=%.2f,%.2f,%.2f world hidden=%s",
+                        tostring(t1:IsTextureLoaded()), tostring(t1:IsHidden()), t1:GetAlpha(), tostring(t1:Has3DRenderSpace()),
+                        ox or -1, oy or -1, oz or -1, tostring(world:IsHidden())))
+                end
+            end
+            for k, t in ipairs(glowFor(i)) do
+                local L, C = SHAPE[k], G.layers[k]
+                local mode = HE._glowTest and "test" or "glow"
+                if t._mode ~= mode then   -- only swap pictures when the mode changes
+                    t._mode = mode
+                    if mode == "test" then
+                        t:SetTexture(HE.TEX .. "sparkle.dds")
+                        t:Set3DLocalDimensions(1.5, 1.5)
+                    else
+                        t:SetTexture(GLOW_TEX)
+                    end
+                end
+                -- depth on = walls and furniture can hide the glow (normal); off = always drawn on top
+                -- depth off by default: with depth on, the table cuts the glow with a hard line.
+                -- (/ephemera glowdepth turns it back on if the glow showing through walls bothers you)
+                t:Set3DRenderSpaceUsesDepthBuffer(mode ~= "test" and HE.sv.glowDepth == true)
+                if mode ~= "test" then
+                    local sz = L.size * (HE.sv.glowSize or 1) * (G.scale or 1)
+                    t:Set3DLocalDimensions(sz, sz)
+                end
+                if mode == "test" then
+                    t:SetBlendMode(MIX)
+                    t:SetColor(k == 1 and 1 or 0.4, k == 2 and 1 or 0.4, k == 3 and 1 or 0.4, 1)  -- 1 red, 2 green, 3 blue
+                else
+                    t:SetBlendMode(C[5])
+                    t:SetColor(C[1], C[2], C[3], 1)
+                end
+                t:Set3DRenderSpaceOrigin(x, y, z)
+                if HE._glowTest then
+                    -- test three ways of facing: red = camera heading, green = the opposite way, blue = lying flat
+                    if k == 1 then t:Set3DRenderSpaceOrientation(0, heading, 0)
+                    elseif k == 2 then t:Set3DRenderSpaceOrientation(0, heading + math.pi, 0)
+                    else t:Set3DRenderSpaceOrientation(math.pi / 2, 0, 0) end
+                else
+                    t:Set3DRenderSpaceOrientation(0, heading + math.pi, 0)   -- the green star's way: facing you
+                end
+                if HE._glowTest then unspin(t)
+                else spin(t, 2 * math.pi * ((now * L.speed + i * 0.17) % 1), L.cx, L.cy) end
+                local flick = 1
+                if G.flutter == k then   -- an uneven, restless flicker on the green light
+                    flick = 0.55 + 0.45 * math.abs(math.sin(now * 6.1 + i) * math.sin(now * 2.3 + 1.7 * i))
+                elseif G.glint == k then   -- mostly dim, with brief bright glints
+                    local s = math.abs(math.sin(now * 3.3 + i) * math.sin(now * 5.9 + 2 * i))
+                    flick = 0.4 + 1.0 * s ^ 6
+                end
+                t:SetAlpha(HE._glowTest and 1 or math.min(1, C[4] * (C[5] == MIX and 1.1 or 2.2) * breathe * flick * (HE.sv.glowBright or 1)) * fade)   -- darkening layers boosted less, or they turn into a solid black disc
+                t:SetHidden(false)
+            end
+            if G.extra and not HE._glowTest then
+                local X = extrasFor(i)
+                local facing = heading + math.pi
+                local rx, rz = dz / len, -dx / len          -- sideways (left-right as you look at the book)
+                local bx, bz = e.x + dx / len * (pull + 4), e.z + dz / len * (pull + 4)   -- just in front of the glow
+                if G.extra == "flake" then
+                    -- a hollow ice snowflake resting on the cover. Modes (/ephemera flake):
+                    --   glow    = it breathes with a soft icy halo
+                    --   glisten = it holds still and tiny star glints flash on its tips, one at a time
+                    --   both    = glow + glisten (glisten is the default: user loved it, "very magical")
+                    local mode = (HE.sv.glowPreview and HE.sv.flakeMode) or (paper.glow == "frost" and paper.glowMode) or HE.sv.flakeMode or "glisten"
+                    local sz = 0.42 * (HE.sv.glowSize or 1)
+                    local cx, cy, cz = bx, e.y + 12, bz
+                    local bright = fade * (HE.sv.glowBright or 1)
+                    local beat = 0.5 + 0.5 * math.sin(now * 1.6 + i)        -- slow breath, about every 4 s
+                    local function place(t, ox, oy, size)
+                        t:Set3DLocalDimensions(size, size)
+                        t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(cx + rx * ox, cy + oy, cz + rz * ox))
+                        t:Set3DRenderSpaceOrientation(0, facing, 0)
+                        t:SetHidden(false)
+                    end
+                    local glowing = mode ~= "glisten"
+                    -- the flake itself
+                    X.flake:SetColor(0.80, 0.93, 1, 1)
+                    X.flake:SetAlpha(math.min(1, (glowing and (0.55 + 0.40 * beat) or 0.85) * bright))
+                    place(X.flake, 0, 0, sz)
+                    -- soft icy halo behind it (glow mode)
+                    if glowing then
+                        X.halo:SetColor(0.55, 0.82, 1, 1)
+                        X.halo:SetAlpha(math.min(1, (0.25 + 0.35 * beat) * bright))
+                        place(X.halo, 0, 0, sz * 1.9)
+                    end
+                    -- glints on the six tips, taking turns (glisten mode)
+                    if mode ~= "glow" then
+                        local rad = 47 * sz                              -- tips sit at 47% of the flake's width from its centre (cm)
+                        for k, g in ipairs(X.glints) do
+                            local ph = (now / 4.2 + k * 0.37 + i * 0.13) % 1
+                            if ph < 0.16 then
+                                local pop = math.sin(math.pi * ph / 0.16)   -- 0 -> 1 -> 0
+                                local ang = math.rad(90 + 60 * (k - 1))
+                                g:SetColor(1, 1, 1, 1)
+                                g:SetAlpha(math.min(1, pop * 1.2 * bright))
+                                place(g, math.cos(ang) * rad, math.sin(ang) * rad, (0.06 + 0.08 * pop) * (HE.sv.glowSize or 1))
+                            end
+                        end
+                    end
+                elseif G.extra == "festive" then
+                    local bright = fade * (HE.sv.glowBright or 1)
+                    local gs = HE.sv.glowSize or 1
+                    local fmode = (HE.sv.glowPreview and HE.sv.festiveMode) or (paper.glow == "festive" and paper.glowMode) or HE.sv.festiveMode or "confetti"
+                    if fmode == "firework" then
+                        -- a small rocket streaks up from the book, bursts into a ring of coloured stars that droop and fade;
+                        -- a new one every 3.4 seconds, in a different colour each time
+                        local PAL = { {1, 0.25, 0.2}, {0.3, 1, 0.4}, {1, 0.85, 0.3}, {0.5, 0.7, 1}, {1, 0.45, 0.9} }
+                        local cyc = now / 3.4 + i * 0.37
+                        local n0 = math.floor(cyc)
+                        local t = (cyc - n0) * 3.4
+                        local col = PAL[n0 % #PAL + 1]
+                        local col2 = PAL[(n0 + 2) % #PAL + 1]
+                        local top = 85 * gs
+                        local function put(tx, sx, sy, sz)
+                            tx:Set3DLocalDimensions(sz, sz)
+                            tx:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * sx, e.y + 5 + sy, bz + rz * sx))
+                            tx:Set3DRenderSpaceOrientation(0, facing, 0)
+                            tx:SetHidden(false)
+                        end
+                        if t < 0.7 then
+                            local h = top * (1 - (1 - t / 0.7) ^ 2)              -- fast at first, slowing at the top
+                            for k, r in ipairs(X.rocket) do                       -- head plus a fading trail of sparks
+                                local lag = (k - 1) * 0.035
+                                local hk = top * (1 - (1 - math.max(0, t - lag) / 0.7) ^ 2)
+                                r:SetColor(1, 0.9 - 0.08 * k, 0.6 - 0.08 * k, 1)
+                                r:SetAlpha(math.min(1, (1 - (k - 1) / #X.rocket) * bright))
+                                put(r, 1.5 * math.sin(k * 2.1 + now * 30), hk, (0.03 - 0.003 * k) * gs)
+                            end
+                        elseif t < 2.6 then
+                            local tb = (t - 0.7) / 1.9                            -- 0 -> 1 over the burst
+                            local spread = 32 * gs * (1 - (1 - tb) ^ 3)           -- shoots out fast, then hangs
+                            for k, st in ipairs(X.stars) do
+                                local c = (k % 3 == 0) and col2 or col
+                                st:SetColor(c[1], c[2], c[3], 1)
+                                local twinkle = tb > 0.6 and (0.6 + 0.4 * math.sin(now * 25 + k)) or 1
+                                st:SetAlpha(math.min(1, (1 - tb) ^ 1.3 * 1.4 * twinkle * bright))
+                                put(st, math.cos(st.ang) * spread * st.v, top + math.sin(st.ang) * spread * st.v - 22 * gs * tb * tb, (0.06 - 0.025 * tb) * gs)
+                            end
+                            if tb < 0.15 then                                     -- a brief flash at the burst
+                                X.core:SetColor(col[1], col[2], col[3], 1)
+                                X.core:SetAlpha(math.min(1, (1 - tb / 0.15) * 0.8 * bright))
+                                put(X.core, 0, top, 0.3 * gs)
+                            end
+                        end
+                    elseif fmode == "confetti" then
+                        -- paper confetti fluttering down from about 70 cm above the book, tumbling as it falls
+                        for _, c in ipairs(X.confetti) do
+                            local t01 = (now * c.speed + c.phase) % 1
+                            local side = c.lane * 70 * gs + 7 * math.sin(now * 1.7 + c.sway)
+                            local tumble = math.abs(math.cos(now * c.spin + c.sway))   -- edge-on and back again
+                            local a = math.min(1, t01 * 6, (1 - t01) * 5)
+                            c:SetColor(c.col[1], c.col[2], c.col[3], 1)
+                            c:SetAlpha(0.95 * a * bright)
+                            c:Set3DLocalDimensions(0.05 * gs, 0.028 * gs * (0.15 + 0.85 * tumble))
+                            c:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 75 - 70 * t01, bz + rz * side))
+                            c:Set3DRenderSpaceOrientation(0, facing, math.sin(now * c.spin * 0.5 + c.sway) * 0.8)
+                            c:SetHidden(false)
+                        end
+                    else
+                        -- a sparkler: a hot white-gold point 30 cm above the book throwing sparks that arc and fade
+                        local hx, hy, hz = bx, e.y + 30, bz
+                        local flick = 0.8 + 0.2 * math.sin(now * 23 + i) * math.sin(now * 17)
+                        X.core:SetColor(1, 0.9, 0.6, 1)
+                        X.core:SetAlpha(math.min(1, 0.9 * flick * bright))
+                        X.core:Set3DLocalDimensions(0.22 * gs, 0.22 * gs)
+                        X.core:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(hx, hy, hz))
+                        X.core:Set3DRenderSpaceOrientation(0, facing, 0)
+                        X.core:SetHidden(false)
+                        for _, sp in ipairs(X.sparks) do
+                            local t = ((now + sp.phase * sp.life * 3) % sp.life)
+                            if t < 0.02 then sp.ang = math.random() * 2 * math.pi end   -- new direction each burst
+                            local u = t / sp.life                                    -- 0 -> 1 over its life
+                            local ox = math.cos(sp.ang) * sp.v * 1.5 * t * gs
+                            local oy = math.sin(sp.ang) * sp.v * 1.5 * t * gs - 60 * t * t  -- a little gravity
+                            sp:SetColor(1, 0.95 - 0.45 * u, 0.7 - 0.6 * u, 1)        -- white-gold cooling to orange
+                            sp:SetAlpha(math.min(1, (1 - u) * 1.8 * bright))
+                            local sz = (0.09 - 0.05 * u) * gs
+                            sp:Set3DLocalDimensions(sz, sz)
+                            sp:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(hx + rx * ox, hy + oy, hz + rz * ox))
+                            sp:Set3DRenderSpaceOrientation(0, facing, 0)
+                            sp:SetHidden(false)
+                        end
+                    end
+                elseif G.extra == "tentacles" then
+                    -- tentacles rising from the cover and waving: smooth inky bodies, glowing green tips,
+                    -- bioluminescent spots along the length, and motes drifting up off them (so they read in a dark room)
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    local function dot(t, side, up, sz)
+                        t:Set3DLocalDimensions(sz, sz)
+                        t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 4 + up, bz + rz * side))
+                        t:Set3DRenderSpaceOrientation(0, facing, 0)
+                        t:SetHidden(false)
+                    end
+                    for _, T in ipairs(X.tent) do
+                        -- where along the tentacle is point u (0 = root, 1 = tip)?
+                        local function at(u)
+                            local wave = math.sin(now * T.speed - u * 3.2 + T.phase)   -- a wave travelling up, wider toward the tip
+                            return (T.base + (T.lean * T.h + 9 * wave) * u ^ 1.4) * gs, (T.h * u - 4 * u * u * math.abs(wave)) * gs
+                        end
+                        local n = #T.seg
+                        for j, sgm in ipairs(T.seg) do
+                            local u = ((j - 1) / (n - 1)) ^ 0.75             -- segments packed closer toward the thin tip
+                            local side, up = at(u)
+                            local tip = u > 0.86
+                            sgm:SetBlendMode(tip and ADD or MIX)
+                            if tip then
+                                local g = (u - 0.86) / 0.14
+                                sgm:SetColor(0.30, 1.0, 0.45, 1)
+                                sgm:SetAlpha(math.min(1, (0.35 + 0.5 * g) * (0.7 + 0.3 * math.sin(now * 3 + T.phase)) * bright))
+                            else
+                                sgm:SetColor(0.02 + 0.03 * u, 0.06 + 0.10 * u, 0.04 + 0.05 * u, 1)   -- inky black at the root, deep sickly green higher up
+                                sgm:SetAlpha(math.min(1, 0.95 * bright))
+                            end
+                            dot(sgm, side, up, (0.042 * (1 - u) ^ 0.8 + 0.009) * gs)
+                        end
+                        for _, sp in ipairs(T.spots) do
+                            local side, up = at(sp.u)
+                            local beat = 0.5 + 0.5 * math.sin(now * 1.8 + sp.phase)
+                            sp:SetBlendMode(ADD)
+                            sp:SetColor(0.35, 1.0, 0.5, 1)
+                            sp:SetAlpha(math.min(1, (0.25 + 0.6 * beat) * bright))
+                            dot(sp, side, up, (0.03 * (1 - sp.u) + 0.012) * gs)
+                        end
+                        for _, m in ipairs(T.motes) do
+                            local t01 = (now / m.life + m.phase) % 1
+                            if t01 < 0.02 then m.u = 0.3 + math.random() * 0.6 end
+                            local side, up = at(m.u)
+                            m:SetBlendMode(ADD)
+                            m:SetColor(0.45, 1.0, 0.55, 1)
+                            m:SetAlpha(math.min(1, math.min(t01 * 6, 1 - t01) * 0.8 * bright))
+                            dot(m, side + 4 * math.sin(now * 1.1 + m.phase * 9) * t01, up + 18 * t01 * gs, 0.014 * gs)
+                        end
+                    end
+                elseif G.extra == "bubbles" then
+                    -- sickly green bubbles swelling on the cover, wobbling, rising a little and popping
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    for _, b in ipairs(X.bubbles) do
+                        local u = ((now / b.life) + b.phase) % 1
+                        local size, a
+                        if u < 0.85 then size = b.max * (u / 0.85) ^ 0.6; a = 0.9
+                        else local p = (u - 0.85) / 0.15; size = b.max * (1 + 0.6 * p); a = 0.9 * (1 - p) end   -- pop: a quick swell and vanish
+                        local wob = 1 + 0.08 * math.sin(now * 9 + b.phase * 20)
+                        b:SetColor(0.55, 0.95, 0.30, 1)
+                        b:SetAlpha(math.min(1, a * bright))
+                        b:Set3DLocalDimensions(size * gs * wob, size * gs / wob)
+                        b:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * b.side * gs, e.y + 3 + 10 * u * gs + size * 50, bz + rz * b.side * gs))
+                        b:Set3DRenderSpaceOrientation(0, facing, 0)
+                        b:SetHidden(false)
+                    end
+                elseif G.extra == "green" then
+                    -- slim vines creeping up from the cover, swaying slowly and curling at the tips, leaves opening and closing,
+                    -- and fireflies drifting and blinking around the book
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    local function put(t, side, up, w, h, roll)
+                        t:Set3DLocalDimensions(w, h)
+                        t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 4 + up, bz + rz * side))
+                        t:Set3DRenderSpaceOrientation(0, facing, roll or 0)
+                        t:SetHidden(false)
+                    end
+                    local gmode = (HE.sv.glowPreview and HE.sv.greenMode) or (paper.glow == "green" and paper.glowMode) or HE.sv.greenMode or "vines"
+                    if gmode == "knot" then
+                        -- the heartwood knot of a living tree glowing on the cover; an echo of its rings
+                        -- swells slowly outward and fades, like a tree adding a year
+                        local beat = (now / 4.5 + i * 0.2) % 1
+                        local base = 0.40 * gs
+                        X.knot:SetColor(0.70, 1.0, 0.40, 1)
+                        X.knot:SetAlpha(math.min(1, (0.60 + 0.15 * math.sin(now * 1.4 + i)) * bright))
+                        put(X.knot, 0, 8, base, base)
+                        X.knotEcho:SetColor(0.85, 1.0, 0.55, 1)
+                        X.knotEcho:SetAlpha(math.min(1, (1 - beat) ^ 2 * 0.45 * bright))
+                        put(X.knotEcho, 0, 8, base * (1 + 0.25 * beat), base * (1 + 0.25 * beat))
+                    end
+                    for _, V in ipairs(gmode == "vines" and X.vines or {}) do
+                        -- walk up the vine: the direction leans, sways gently, and curls hard near the tip
+                        local n, step = #V.seg, V.h / #V.seg * gs
+                        local sx, sy, pts = V.base * gs, 0, {}
+                        for j = 1, n do
+                            local u = (j - 1) / (n - 1)
+                            local dir = V.lean + 0.25 * math.sin(now * 0.5 + V.phase - u * 1.5) * u + V.curl * 2.6 * u ^ 4
+                            sx, sy = sx + math.sin(dir) * step, sy + math.cos(dir) * step
+                            pts[j] = { sx, sy, dir }
+                            local sgm = V.seg[j]
+                            sgm:SetColor(0.30 - 0.12 * u, 0.20 + 0.40 * u, 0.10 + 0.05 * u, 1)    -- bark brown at the root to fresh green
+                            sgm:SetAlpha(math.min(1, 0.95 * bright))
+                            local sz = (0.022 * (1 - u) + 0.010) * gs
+                            put(sgm, sx, sy, sz, sz)
+                        end
+                        for _, lf in ipairs(V.leaves) do
+                            local p = pts[math.max(1, math.floor(lf.u * (n - 1)) + 1)]
+                            local open = 0.75 + 0.25 * math.sin(now * 0.7 + lf.phase)            -- slowly opening and closing
+                            local roll = -p[3] + lf.side * (0.9 * open)                          -- angled out from the stem
+                            local L = (0.05 + 0.02 * (1 - lf.u)) * gs
+                            lf:SetColor(0.25, 0.55 + 0.15 * lf.u, 0.18, 1)
+                            lf:SetAlpha(math.min(1, 0.95 * bright))
+                            put(lf, p[1] + lf.side * math.cos(p[3]) * L * 40, p[2] + L * 25, L * 0.6 * open, L, roll)
+                        end
+                    end
+                    for _, f in ipairs(X.flies) do   -- fireflies in both modes
+                        local side = 26 * gs * math.sin(now * f.sp + f.a) * math.cos(now * f.sp * 0.7 + f.b)
+                        local up = (18 + 14 * math.sin(now * f.sp * 1.3 + f.b)) * gs
+                        local ph = (now / f.blink + f.ph) % 1
+                        local on = ph < 0.45 and math.sin(math.pi * ph / 0.45) or 0                -- glow up, glow down, rest dark
+                        f:SetColor(0.85, 1.0, 0.35, 1)
+                        f:SetAlpha(math.min(1, on * 1.1 * bright))
+                        put(f, side, up, 0.035 * gs, 0.035 * gs)
+                    end
+                elseif G.extra == "mimic" then
+                    -- rests closed (teeth interlocked), twitches, slowly creaks open, tongue lolls out... then SNAPS shut and shudders
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    local P = 6.5
+                    local t = (now + i * 1.7) % P
+                    local open, shake = 0, 0
+                    if t < 3.6 then
+                        open = (t > 1.9 and t < 2.3) and 0.12 * math.sin(math.pi * (t - 1.9) / 0.4) or 0   -- a little twitch
+                    elseif t < 4.7 then
+                        local u = (t - 3.6) / 1.1; open = u * u * (3 - 2 * u)                          -- creaking open
+                    elseif t < 6.0 then
+                        open = 1 + 0.05 * math.sin((t - 4.7) * 9)                                      -- holding, breathing
+                    elseif t < 6.07 then
+                        open = 1 - (t - 6.0) / 0.07                                                    -- SNAP
+                    else
+                        open = 0; shake = 1 - (t - 6.07) / (P - 6.07)                                  -- shudder after the snap
+                    end
+                    local jx = shake > 0 and 0.9 * shake * math.sin(now * 70) or 0
+                    local cyU = 7 * gs                                                                 -- centre of the mouth above the cover (cm)
+                    local fx, fz = dx / len, dz / len                                                 -- toward the visitor
+                    local function put(tx, side, up, w, h, roll, fwd)
+                        fwd = fwd or 0                                                                 -- layers sort by distance, so nudge them apart
+                        tx:Set3DLocalDimensions(w, h)
+                        tx:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side + fx * fwd, e.y + 4 + up, bz + rz * side + fz * fwd))
+                        tx:Set3DRenderSpaceOrientation(0, facing, roll or 0)
+                        tx:SetHidden(false)
+                    end
+                    local W, H = 0.30 * gs, 0.1125 * gs                                                -- jaw picture is 256 x 96
+                    local gap = 4.2 * open * gs
+                    -- the dark of the mouth fills the whole space between the jaws (gums sit ~3 cm from the centre each side)
+                    X.maw:SetColor(0.07, 0.01, 0.02, 1)
+                    X.maw:SetAlpha(math.min(1, (open > 0.02 and 0.95 or 0) * bright))
+                    -- reaches all the way to the gums: the jaw pictures are 11.25 cm tall, gums along their outer edge
+                    -- the oval's soft edge eats ~20% of its height, so it is made generous enough to tuck under both gum lines
+                    local mawH = (2 * (3.2 * gs + gap) + 10 * gs) * math.min(1, open * 3) / 100
+                    put(X.maw, jx, cyU - 0.5 * gs, W * 0.96, mawH, 0, -3)
+                    X.jawU:SetColor(1, 1, 1, 1); X.jawL:SetColor(1, 1, 1, 1)
+                    X.jawU:SetAlpha(math.min(1, bright)); X.jawL:SetAlpha(math.min(1, bright))
+                    put(X.jawU, jx, cyU + 3.2 * gs + gap, W, H)
+                    put(X.jawL, jx, cyU - 3.2 * gs - gap, W, H)
+                    if open > 0.25 then
+                        -- the tongue slithers out: it grows with the opening, a wave runs down it, curving side to side
+                        -- wider toward the tip, and it tapers to a little forked end
+                        local u = math.min(1, (open - 0.25) / 0.6)
+                        local L = (4 + 16 * u) * gs                                   -- length in cm
+                        local n = #X.tsegs
+                        local px, py = jx, cyU
+                        local last
+                        for k, sg in ipairs(X.tsegs) do
+                            local v = (k - 1) / (n - 1)                               -- 0 at the root, 1 at the tip
+                            local side = jx + (1.0 + 5.5 * v) * math.sin(now * 5 - v * 7) * gs
+                            local down = cyU + 1.5 * gs - L * v                     -- starts inside the mouth
+                            local w = (0.032 - 0.010 * v) * gs                         -- stays thick enough at the tip to stay smooth
+                            sg:SetColor(0.45 - 0.08 * v, 0.12, 0.32 + 0.05 * v, 1)   -- deep purple, a little bluer toward the tip
+                            sg:SetAlpha(math.min(1, u * 1.4 * bright))
+                            put(sg, side, down, w, w, 0, 4)
+                            last = { side, down }
+                        end
+                        -- forked tip
+                        for f, sg in ipairs(X.tfork) do
+                            local dir = (f == 1) and -1 or 1
+                            sg:SetColor(0.38, 0.11, 0.36, 1)
+                            sg:SetAlpha(math.min(1, u * 1.4 * bright))
+                            local w = 0.014 * gs
+                            put(sg, last[1] + dir * 0.9 * gs, last[2] - 0.9 * gs, w, w, 0, 4)
+                        end
+                    end
+                elseif G.extra == "eyes" then
+                    -- a pair of glowing eyes in a pool of shadow, always facing the visitor. They blink (now and then twice),
+                    -- glance aside and back, and every 12 s close, vanish, and open again somewhere else on the cover.
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    -- (user: hopping between spots looked like footprints) it stays in one place and stares;
+                    -- every 14 s it slowly sinks shut, stays dark a moment, and wakes again in the same place
+                    local spot = { 0, 8 }
+                    local ES = 1.6                                                 -- eyes 60% bigger (user, Dec 6 17:28)
+                    local P = 14
+                    local cyc = now / P + i * 0.37
+                    local t = (cyc % 1) * P
+                    local open                                                     -- 0 closed .. 1 wide
+                    if t < 0.9 then open = t / 0.9
+                    elseif t < 11.0 then open = 1
+                    elseif t < 12.2 then open = 1 - (t - 11.0) / 1.2
+                    else open = 0 end
+                    -- blinks: one every ~3.7 s, and every third one is a quick double
+                    local bt = t % 3.7
+                    local blink = 1
+                    if bt < 0.18 then blink = math.abs(bt - 0.09) / 0.09
+                    elseif math.floor(t / 3.7) % 3 == 1 and bt > 0.30 and bt < 0.48 then blink = math.abs(bt - 0.39) / 0.09 end
+                    -- squinting: every ~9 s the eyes narrow to suspicious slits for a moment
+                    local sq = (now + i * 2.3) % 9
+                    local squint = 1
+                    if sq < 2.0 then squint = 1 - 0.55 * math.sin(math.pi * sq / 2.0) ^ 0.5 end
+                    local lid = open * blink * squint
+                    -- darting pupils: mostly on you, now and then a quick flick aside, a hold, and back
+                    if now >= X.lookNext then
+                        local r = math.random()
+                        X.lookTarget = (r < 0.45) and 0 or (r < 0.65 and -0.9 or (r < 0.85 and 0.9 or (math.random() - 0.5)))
+                        X.lookNext = now + 0.5 + math.random() * 2.2
+                    end
+                    X.look = X.look + (X.lookTarget - X.look) * math.min(1, (HE._dt or 0.016) * 18)   -- fast snap, like a cat
+                    local sx, sy = spot[1] * gs, spot[2] * gs
+                    local function put(tx, side, up, w, h)
+                        tx:Set3DLocalDimensions(w, h)
+                        tx:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 4 + up, bz + rz * side))
+                        tx:Set3DRenderSpaceOrientation(0, facing, 0)
+                        tx:SetHidden(false)
+                    end
+                    X.eyeShadow:SetColor(0.02, 0.0, 0.01, 1)
+                    X.eyeShadow:SetAlpha(math.min(1, (0.25 + 0.45 * open) * bright))
+                    put(X.eyeShadow, sx, sy, 0.36 * gs * ES, 0.16 * gs * ES)
+                    if lid > 0.02 then
+                        local glow = 0.85 + 0.15 * math.sin(now * 2.2 + i)
+                        for k, ey in ipairs(X.eyes) do
+                            local ex = sx + (k == 1 and -5.0 or 5.0) * gs * ES      -- wider apart (user, 17:14: "a bit crosseyed")
+                            local eh = 0.039 * gs * ES * lid
+                            -- the red light round each eye, breathing with it
+                            local hg = X.eyeGlows[k]
+                            hg:SetBlendMode(ADD)
+                            hg:SetColor(1, 0.06, 0.02, 1)
+                            hg:SetAlpha(math.min(1, (0.30 + 0.15 * math.sin(now * 2.2 + i)) * lid * bright))
+                            put(hg, ex, sy, 0.17 * gs * ES, 0.11 * gs * ES)
+                            ey:SetBlendMode(ADD)
+                            ey:SetColor(1, 1, 1, 1)                                  -- the picture carries its own colours now
+                            ey:SetAlpha(math.min(1, glow * bright))
+                            if k == 1 then ey:SetVertexUV(1, 1, 0); ey:SetVertexUV(2, 0, 0); ey:SetVertexUV(4, 1, 1); ey:SetVertexUV(8, 0, 1) end  -- mirrored: outer corners UP (user 18:30: the other way looked sad)
+                            put(ey, ex, sy, 0.072 * gs * ES, eh * 1.1)
+                            -- the slit pupil, sliding inside the eye; it narrows when the eye squints
+                            local pu = X.pupils[k]
+                            pu:SetColor(0, 0, 0, 1)
+                            pu:SetAlpha(math.min(1, 0.95 * bright))
+                            put(pu, ex + X.look * 1.4 * gs * ES, sy, 0.016 * gs * ES * (0.6 + 0.4 * squint), eh * 0.95)   -- a cat's slit: a lens, widest in the middle
+                        end
+                    end
+                elseif G.extra == "bloom" then
+                    -- a tiny garden on the cover: flowers on slim stems open one after another, hold, close and open again;
+                    -- loose petals drift down twirling; gold pollen floats above
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    local function put(t, side, up, w, h, roll)
+                        t:Set3DLocalDimensions(w, h)
+                        t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 4 + up, bz + rz * side))
+                        t:Set3DRenderSpaceOrientation(0, facing, roll or 0)
+                        t:SetHidden(false)
+                    end
+                    local lilies = ((HE.sv.glowPreview and HE.sv.bloomMode) or (paper.glow == "bloom" and paper.glowMode) or HE.sv.bloomMode or "garden") == "lilies"
+                    if lilies then
+                        -- a tiny lily pond on the cover: a wet sheen, pads and flowers lying flat, turning slowly,
+                        -- opening and closing, and now and then a soft ripple spreading from one of the pads
+                        local cy = e.y + 7
+                        local function flat(pair, px, pz, size, a, turn, lift)
+                            for s2, t in ipairs(pair) do
+                                t:Set3DLocalDimensions(size, size)
+                                t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(e.x + px, cy + (lift or 0), e.z + pz))
+                                t:Set3DRenderSpaceOrientation(s2 == 1 and math.pi / 2 or -math.pi / 2, turn or 0, 0)
+                                t:SetAlpha(math.min(1, a * bright))
+                                t:SetHidden(false)
+                            end
+                        end
+                        for _, t in ipairs(X.pondWet) do t:SetBlendMode(MIX); t:SetColor(0.05, 0.12, 0.18, 1) end
+                        flat(X.pondWet, 0, 0, 0.36 * gs, 0.40)
+                        for _, F in ipairs(X.flowers) do
+                            local c = (now / (F.period * 1.3) + F.ph) % 1
+                            local open
+                            if c < 0.25 then open = c / 0.25 elseif c < 0.80 then open = 1 else open = 1 - (c - 0.80) / 0.20 end
+                            open = 0.35 + 0.65 * open * open * (3 - 2 * open)          -- lilies never close all the way
+                            local turn = F.turn + now * 0.05
+                            local px, pz = F.px * gs + 0.6 * math.sin(now * 0.3 + F.ph * 5), F.pz * gs + 0.6 * math.cos(now * 0.27 + F.ph * 5)
+                            for _, t in ipairs(F.pad) do t:SetColor(0.22, 0.45, 0.20, 1) end
+                            flat(F.pad, px, pz, F.size * 1.5 * gs, 0.95, turn * 0.5, 0)
+                            for _, t in ipairs(F.lily) do t:SetColor(F.col[1], F.col[2], F.col[3], 1) end
+                            flat(F.lily, px + 0.8, pz + 0.5, F.size * 1.35 * open * gs, 1, turn, 1.2)   -- the lotus sits just above its pad
+                        end
+                        -- one soft ripple every 5 seconds, from a different pad each time
+                        local rc = now / 5 + i * 0.3
+                        local F = X.flowers[math.floor(rc) % #X.flowers + 1]
+                        local u = rc % 1
+                        if u < 0.6 then
+                            local v = u / 0.6
+                            for _, t in ipairs(X.pondRing) do t:SetBlendMode(ADD); t:SetColor(0.80, 0.92, 1, 1) end
+                            flat(X.pondRing, F.px * gs, F.pz * gs, (0.04 + 0.12 * v) * gs, (1 - v) ^ 1.5 * 0.7)
+                        end
+                    end
+                    for _, F in ipairs(lilies and {} or X.flowers) do
+                        local sway = 1.2 * math.sin(now * 0.8 + F.ph * 9)
+                        -- the stem: a few long thin pieces joined end to end (round dots never blend at this thinness)
+                        local n = #F.stem
+                        local function pt(u) return (F.side + sway * u * u) * gs, F.h * u * gs end
+                        for j, sg in ipairs(F.stem) do
+                            local u0, u1 = (j - 1) / n, j / n
+                            local x0, y0 = pt(u0)
+                            local x1, y1 = pt(u1)
+                            local len = zo_sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2)
+                            sg:SetColor(0.22, 0.42, 0.18, 1)
+                            sg:SetAlpha(math.min(1, 0.95 * bright))
+                            -- centre of the piece, stretched along the stem with a little overlap; tilted to follow the sway
+                            put(sg, (x0 + x1) / 2, (y0 + y1) / 2, 0.009 * gs, (len / 100) * 1.35, -math.atan2(x1 - x0, y1 - y0))
+                        end
+                        local tx, ty = (F.side + sway) * gs, (F.h + 1) * gs
+                        local c = (now / F.period + F.ph) % 1
+                        local open                                   -- 0 = bud, 1 = fully open
+                        if c < 0.25 then open = c / 0.25
+                        elseif c < 0.80 then open = 1
+                        else open = 1 - (c - 0.80) / 0.20 end
+                        open = open * open * (3 - 2 * open)          -- ease in and out
+                        local sz = F.size * gs
+                        F.bud:SetColor(F.col[1] * 0.9, F.col[2] * 0.85, F.col[3] * 0.85, 1)
+                        F.bud:SetAlpha(math.min(1, (1 - open) * 0.95 * bright))
+                        put(F.bud, tx, ty + 1, sz * 0.45, sz * 0.6, 0.15 * sway)
+                        F.flower:SetColor(F.col[1], F.col[2], F.col[3], 1)
+                        F.flower:SetAlpha(math.min(1, (0.15 + 0.85 * open) * open * 0.97 * bright))
+                        local fs = sz * (0.25 + 0.75 * open)
+                        put(F.flower, tx, ty + 1, fs, fs, 0.6 * (1 - open) + 0.1 * math.sin(now * 0.5 + F.ph * 7))
+                    end
+                    for _, pt in ipairs(X.petals) do
+                        local u = (now / pt.life + pt.phase) % 1
+                        local side = (pt.side + 8 * math.sin(now * 0.9 + pt.phase * 10)) * gs
+                        local tw = math.abs(math.cos(now * pt.spin + pt.phase * 6))          -- twirling edge-on and back
+                        pt:SetColor(pt.col[1], pt.col[2], pt.col[3], 1)
+                        pt:SetAlpha(math.min(1, math.min(u * 6, (1 - u) * 4) * 0.9 * bright))
+                        put(pt, side, (45 - 42 * u) * gs, 0.022 * gs * (0.25 + 0.75 * tw), 0.03 * gs, math.sin(now * pt.spin * 0.7 + pt.phase * 4) * 1.2)
+                    end
+                    for _, po in ipairs(X.pollen) do
+                        local side = 22 * gs * math.sin(now * po.sp + po.a)
+                        local up = (22 + 10 * math.sin(now * po.sp * 1.4 + po.b)) * gs
+                        po:SetColor(1, 0.85, 0.40, 1)
+                        po:SetAlpha(math.min(1, (0.4 + 0.5 * math.abs(math.sin(now * 2.3 + po.a))) * bright))
+                        put(po, side, up, 0.016 * gs, 0.016 * gs)
+                    end
+                elseif G.extra == "sea" then
+                    -- a little galleon riding the swells: it rocks and bobs, the waves roll past in two layers
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    local function put(t, side, up, w, h, roll)
+                        t:Set3DLocalDimensions(w, h)
+                        t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + up, bz + rz * side))
+                        t:Set3DRenderSpaceOrientation(0, facing, roll or 0)
+                        t:SetHidden(false)
+                    end
+                    local rock = 0.13 * math.sin(now * 1.25 + i) + 0.04 * math.sin(now * 2.9)
+                    local bob = 1.6 * math.sin(now * 1.25 + i + 1.2)
+                    X.ship:SetColor(0.70, 0.92, 1.0, 1)
+                    X.ship:SetAlpha(math.min(1, 0.9 * bright))
+                    put(X.ship, 1.5 * math.sin(now * 0.4), (20 + bob) * gs, 0.30 * gs, 0.30 * gs, rock)
+                    for k, w in ipairs(X.waves) do
+                        local off = (now * (k == 1 and 0.05 or -0.035) + k * 0.3) % 1      -- scroll the wave line sideways
+                        w:SetVertexUV(1, off, 0); w:SetVertexUV(2, off + 1, 0); w:SetVertexUV(4, off, 1); w:SetVertexUV(8, off + 1, 1)
+                        w:SetColor(k == 1 and 0.45 or 0.30, 0.85, 1.0, 1)
+                        w:SetAlpha(math.min(1, (k == 1 and 0.85 or 0.5) * bright))
+                        put(w, 0, (k == 1 and 10 or 13) * gs + 0.8 * math.sin(now * 1.25 + k), 0.46 * gs, 0.115 * gs, 0)
+                    end
+                elseif G.extra == "water" then
+                    -- a puddle lying on the cover; every 3 s a drop falls into it, rings spread out, a tiny splash
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    local cy = e.y + 7
+                    local cx0, cz0 = WorldPositionToGuiRender3DPosition(e.x, cy, e.z)
+                    local function flat(pair, size, a)
+                        -- two copies facing opposite ways: one of them always shows its face to the camera from above
+                        for s2, t in ipairs(pair) do
+                            t:Set3DLocalDimensions(size, size)
+                            t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(e.x, cy, e.z))
+                            t:Set3DRenderSpaceOrientation(s2 == 1 and math.pi / 2 or -math.pi / 2, 0, 0)
+                            t:SetAlpha(math.min(1, a * bright))
+                            t:SetHidden(false)
+                        end
+                    end
+                    -- the puddle: a dark wet sheen (darkens the cover like real water) with a faint blue shine on top
+                    for _, t in ipairs(X.wet) do t:SetBlendMode(MIX); t:SetColor(0.05, 0.12, 0.20, 1) end
+                    flat(X.wet, 0.30 * gs, 0.45)
+                    for _, t in ipairs(X.puddle) do t:SetBlendMode(ADD); t:SetColor(0.35, 0.60, 0.85, 1) end
+                    flat(X.puddle, 0.30 * gs, 0.22 + 0.05 * math.sin(now * 0.8 + i))
+                    local t = (now + i * 1.1) % 3.0
+                    local fallT = 0.45
+                    if t < fallT then
+                        local u = t / fallT
+                        X.drop:SetBlendMode(ADD)
+                        X.drop:SetColor(0.75, 0.90, 1, 1)
+                        X.drop:SetAlpha(math.min(1, 1.0 * bright))
+                        X.drop:Set3DLocalDimensions(0.024 * gs, (0.032 + 0.025 * u) * gs)   -- stretching as it speeds up
+                        X.drop:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(e.x, cy + 40 * gs * (1 - u * u), e.z))
+                        X.drop:Set3DRenderSpaceOrientation(0, facing, 0)
+                        X.drop:SetHidden(false)
+                    else
+                        local tr = t - fallT
+                        for k, R in ipairs(X.rings) do
+                            local rt = tr - (k - 1) * 0.18
+                            if rt > 0 and rt < 1.6 then
+                                local u = rt / 1.6
+                                for _, rg in ipairs(R) do rg:SetBlendMode(ADD); rg:SetColor(0.85, 0.95, 1, 1) end
+                                flat(R, (0.02 + 0.28 * (1 - (1 - u) ^ 2)) * gs, math.min(1, (1 - u) ^ 1.3 * (1.3 - 0.25 * k)))
+                            end
+                        end
+                        if tr < 0.35 then                                                       -- tiny splash droplets
+                            local u = tr / 0.35
+                            for _, sp in ipairs(X.splash) do
+                                local ox = math.cos(sp.ang) * 6 * u * gs
+                                local oy = math.sin(sp.ang) * 9 * u * gs - 30 * u * u * gs * 0.35
+                                sp:SetBlendMode(ADD); sp:SetColor(0.80, 0.92, 1, 1)
+                                sp:SetAlpha(math.min(1, (1 - u) * 0.9 * bright))
+                                sp:Set3DLocalDimensions(0.016 * gs, 0.016 * gs)
+                                sp:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(e.x + rx * ox, cy + oy, e.z + rz * ox))
+                                sp:Set3DRenderSpaceOrientation(0, facing, 0)
+                                sp:SetHidden(false)
+                            end
+                        end
+                    end
+                elseif G.extra == "wisps" then
+                    -- pale misty wisps rising slowly off the cover, stretching tall, curling to one side, fading like cold breath
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    for _, w in ipairs(X.wisps) do
+                        local u = (now / w.life + w.phase) % 1
+                        local side = (w.side + w.curl * 10 * u * u + 3 * math.sin(now * 0.9 + w.sway)) * gs
+                        w:SetColor(0.80, 0.85, 1.0, 1)
+                        w:SetAlpha(math.min(1, math.min(u * 4, (1 - u) * 1.6) * 0.38 * bright))
+                        w:Set3DLocalDimensions((0.10 + 0.08 * u) * gs, (0.18 + 0.30 * u) * gs)   -- thin at first, stretching taller as it rises
+                        w:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 10 + 40 * u * gs, bz + rz * side))
+                        w:Set3DRenderSpaceOrientation(0, facing, w.curl * 0.35 * u)              -- leaning into its curl
+                        w:SetHidden(false)
+                    end
+                elseif G.extra == "embers" then
+                    -- embers drifting up off the cover, flickering, cooling from yellow to deep red and winking out
+                    local gs, bright = HE.sv.glowSize or 1, fade * (HE.sv.glowBright or 1)
+                    for _, em in ipairs(X.embers) do
+                        local u = (now / em.life + em.phase) % 1
+                        local side = (em.side + 6 * math.sin(now * 2.2 + em.sway) * u) * gs
+                        local flick = 0.6 + 0.4 * math.abs(math.sin(now * 13 + em.sway * 7))
+                        em:SetColor(1, 0.85 - 0.6 * u, 0.35 - 0.3 * u, 1)
+                        em:SetAlpha(math.min(1, math.min(u * 8, (1 - u) * 1.5) * flick * 1.2 * bright))
+                        local sz = em.sz * (1 - 0.5 * u) * gs
+                        em:Set3DLocalDimensions(sz, sz)
+                        em:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, e.y + 6 + em.rise * u * gs, bz + rz * side))
+                        em:Set3DRenderSpaceOrientation(0, facing, 0)
+                        em:SetHidden(false)
+                    end
+                elseif G.extra == "snow" then
+                    -- tiny flakes drifting down from about 60 cm above the book, fading in at the top and out at the bottom
+                    local width = 60 * (HE.sv.glowSize or 1)
+                    for _, f in ipairs(X.snow) do
+                        local t01 = (now * f.speed + f.phase) % 1            -- 0 at the top, 1 at the bottom
+                        local side = f.lane * width + 4 * math.sin(now * 1.3 + f.sway)
+                        local fy = e.y + 65 - 60 * t01
+                        local a = math.min(1, t01 * 5, (1 - t01) * 4)
+                        f:SetColor(0.85, 0.95, 1, 1)
+                        f:SetAlpha(math.min(1, 1.1 * a * fade * (HE.sv.glowBright or 1)))
+                        f:Set3DLocalDimensions(f.sz * 1.3, f.sz * 1.3)
+                        f:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(bx + rx * side, fy, bz + rz * side))
+                        f:Set3DRenderSpaceOrientation(0, facing, 0)
+                        f:SetHidden(false)
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- only in the normal game view (not in menus, the editor or a book)
+inGameView = function()
+    return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+end
+
+---------------------------------------------------------------- E to read papers that aren't books
+-- Letters, paper stacks and posters have no Examine prompt, and the game doesn't pass E to addons when
+-- there's nothing to interact with (tested 2026-12-06). So while you stand beside one and the game has
+-- nothing else for E, we switch on our own key layer where E = Read, and show an "E Read" prompt by the
+-- crosshair in the game's style. Step away (or look at something interactive) and it switches off.
+local NEAR_LAYER = "HousersEphemeraNear"
+local layerOn, prompt = false, nil
+local function ensureEBound()
+    local ok, layer, cat, action = pcall(GetActionIndicesFromName, "HOUSERSEPHEMERA_NEAR_READ")
+    if not ok or not layer then return end
+    local key = select(1, GetActionBindingInfo(layer, cat, action, 1))
+    if key == nil or key == KEY_INVALID or key == 0 then
+        -- give it E by default; players can still rebind it under Controls > Keybindings
+        if not pcall(CreateDefaultActionBind, "HOUSERSEPHEMERA_NEAR_READ", KEY_E) then
+            pcall(BindKeyToAction, layer, cat, action, 1, KEY_E, 0, 0, 0, 0)
+        end
+    end
+end
+local function keyMarkup()
+    local ok, s = pcall(ZO_Keybindings_GetHighestPriorityBindingStringFromAction, "HOUSERSEPHEMERA_NEAR_READ", KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP)
+    if ok and s and s ~= "" then return s end
+    return "[E]"
+end
+local function showPrompt(on)
+    if on and not prompt then
+        prompt = WINDOW_MANAGER:CreateTopLevelWindow("HousersEphemeraPrompt")
+        prompt:SetDimensions(260, 40)
+        prompt:SetMouseEnabled(false)
+        prompt:SetAnchor(LEFT, GuiRoot, CENTER, 46, 52)      -- where the game puts its own interact prompt
+        prompt.label = WINDOW_MANAGER:CreateControl(nil, prompt, CT_LABEL)
+        prompt.label:SetAnchor(LEFT, prompt, LEFT, 0, 0)
+        prompt.label:SetFont("ZoInteractionPrompt")
+        prompt.label:SetColor(0.92, 0.88, 0.75, 1)
+    end
+    if prompt then
+        if on then prompt.label:SetText(keyMarkup() .. "  Read") end
+        prompt:SetHidden(not on)
+    end
+end
+local function setNearLayer(on)
+    if on == layerOn then return end
+    layerOn = on
+    if on then pcall(PushActionLayerByName, NEAR_LAYER) else pcall(RemoveActionLayerByName, NEAR_LAYER) end
+    showPrompt(on)
+end
+HE.SetNearLayer = setNearLayer
+
+local function update()
+    pollTarget()
+    local e = findNear()
+    near = e
+    -- E-to-read: only for pieces that aren't books, only in the normal game view, only when E has nothing else to do
+    local wantLayer = false
+    if e and inGameView() and not HE.sv.examinable[itemName(e.id)] then
+        local _, name = GetGameCameraInteractableActionInfo()
+        if not name then
+            local _, px, _, pz = GetUnitRawWorldPosition("player")
+            wantLayer = zo_sqrt((e.x - px)^2 + (e.z - pz)^2) <= 220
+        end
+    end
+    setNearLayer(wantLayer)
+    if HE.Button then HE.Button.Refresh() end
+    local key = e and Id64ToString(e.id)
+    if e and not announced[key] then
+        announced[key] = true
+        local paper = HE.GetPaper(e.n)
+        local title = (paper.title and paper.title ~= "" and not paper.title:find("[\128-\255]")) and paper.title or itemName(e.id)
+        -- books can be Examined (E); letters, paper stacks, posters and menus usually can't, so name the Read key instead
+        -- E works on every marked paper: books through their Examine prompt, everything else
+        -- through E when there's nothing else to interact with (stand right beside it)
+        local how = HE.sv.examinable[itemName(e.id)] and "Press E to read it." or "Step beside it and press E to read it."
+        local f = HE.sv.found[houseKey()]
+        if f and f[e.n] then
+            say("A paper lies here: " .. title .. " (already in your collection).")
+        else
+            say("A paper lies here: " .. title .. ". " .. how)
+        end
+    end
+end
+
+local function openPaper(e)
+    local paper = HE.GetPaper(e.n)
+    HE.Show(paper)
+    -- remember it in the visitor's collection
+    -- (a copy of the paper is kept, so it can be reread from the collection anywhere)
+    local key = houseKey()
+    HE.sv.found[key] = HE.sv.found[key] or {}
+    local spec = HE.GetPaperSpec(e.n) or paper
+    local copy = {}
+    for k, v in pairs(spec) do copy[k] = v end
+    local entry = HE.sv.found[key][e.n]
+    if not entry then
+        local before = HE.Collection and HE.Collection.Rank()
+        HE.sv.found[key][e.n] = { title = paper.title, t = GetTimeStamp(), spec = copy }
+        local count, total = 0, 0
+        for _ in pairs(HE.sv.found[key]) do count = count + 1 end
+        for _ in pairs(HE.sv.seen[key] or {}) do total = total + 1 end
+        if total >= count and total > 1 then
+            say(string.format("Added to your collection (%d of %d found in this home).%s", count, total,
+                count == total and " |cffd27fYou found them all!|r" or ""))
+        else
+            say(string.format("Added to your collection (%d found in this home).", count))
+        end
+        if HE.Collection then HE.Collection.CheckRankUp(before) end
+    else
+        entry.spec = copy                      -- keep the copy up to date if the houser changed the paper
+        entry.title = paper.title
+    end
+end
+
+function HE.ReadNearby()
+    local e = near or findNear()
+    if not e then say("No paper within reach.") return end
+    openPaper(e)
+end
+
+-- Books placed in a home can be Examined (E) like lore books. When the game opens one,
+-- and it's a marked piece of the same name close by, show our paper instead.
+local function markedBookNamed(title)
+    if #HE.papers == 0 then return nil end
+    local _, px, py, pz = GetUnitRawWorldPosition("player")
+    local best, bestD
+    local want = zo_strlower(zo_strformat("<<1>>", title or ""))
+    for _, e in ipairs(HE.papers) do
+        local d = zo_sqrt((e.x - px)^2 + (e.y - py)^2 + (e.z - pz)^2)
+        if d <= 600 and zo_strlower(itemName(e.id)) == want and HE.GetPaper(e.n) and (not bestD or d < bestD) then best, bestD = e, d end
+    end
+    return best
+end
+
+local swapping = false
+local function onGameBook(title, how)
+    if HE.sv.debug then say("game opened a book: '" .. tostring(title) .. "' (" .. how .. ")") end
+    if swapping then return end
+    local e = markedBookNamed(title)
+    if e then
+        zo_callLater(function() swapping = true; openPaper(e); swapping = false end, 50)
+    end
+end
+
+local lastOpen = 0
+local function interactOnMarked()
+    if GetFrameTimeMilliseconds() - lastOpen < 400 then return true end
+    local _, name = GetGameCameraInteractableActionInfo()
+    if HE.sv.debug then
+        local _, px, py, pz = GetUnitRawWorldPosition("player")
+        local p = near or (#HE.papers > 0 and HE.papers[1])
+        say(string.format("E: looking at '%s'; marked papers here %d; nearest %s", tostring(name), #HE.papers,
+            p and string.format("paper %d, %.1f m across, %.1f m up", p.n, zo_sqrt((p.x - px)^2 + (p.z - pz)^2) / 100, (p.y - py) / 100) or "none"))
+    end
+    local e = name and markedBookNamed(name)
+    if e and near and Id64ToString(e.id) == Id64ToString(near.id) or (e and not near) then
+        lastOpen = GetFrameTimeMilliseconds()
+        openPaper(e)
+        return true
+    end
+    -- letters, paper stacks, posters and menus have no Examine prompt, so E would do nothing at all:
+    -- if the game has nothing to interact with here and a marked paper is right beside you, E reads it
+    if not name and near then
+        local _, px, py, pz = GetUnitRawWorldPosition("player")
+        local dd = zo_sqrt((near.x - px)^2 + (near.z - pz)^2)          -- across the floor; height doesn't matter
+        if dd <= 220 then
+            lastOpen = GetFrameTimeMilliseconds()
+            openPaper(near)
+            return true
+        end
+    end
+end
+
+local function hookExamine()
+    EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_SHOW_BOOK, function(_, title) onGameBook(title, "event") end)
+    if LORE_READER and ZO_PostHook then
+        ZO_PostHook(LORE_READER, "Show", function(_, title) if not HE._ownShow then onGameBook(title, "reader") end end)
+    end
+    -- pressing E (interact) while looking at a marked book opens our paper
+    if FISHING_MANAGER and ZO_PreHook then
+        ZO_PreHook(FISHING_MANAGER, "StartInteraction", function()
+            if HE.sv.debug then say("E pressed (interaction hook)") end
+            return interactOnMarked()
+        end)
+    end
+    if FISHING_GAMEPAD and ZO_PreHook then
+        ZO_PreHook(FISHING_GAMEPAD, "StartInteraction", function() return interactOnMarked() end)
+    end
+    -- and say "Read" instead of "Examine" on marked books
+    if RETICLE and ZO_PostHook then
+        ZO_PostHook(RETICLE, "TryHandlingInteraction", function(self, possible)
+            if not possible then return end
+            local _, name = GetGameCameraInteractableActionInfo()
+            if name and markedBookNamed(name) then
+                HE.sv.examinable[zo_strformat("<<1>>", name)] = true
+                pcall(function() self.interactKeybindButton:SetText("Read") end)
+            end
+        end)
+    end
+end
+
+local function debug()
+    HE.Scan()
+    local _, px, py, pz = GetUnitRawWorldPosition("player")
+    local best, bestD
+    local id = GetNextPlacedHousingFurnitureId()
+    while id do
+        local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
+        if x then
+            local dd = zo_sqrt((x - px)^2 + (y - py)^2 + (z - pz)^2)
+            if not bestD or dd < bestD then best, bestD = id, dd end
+        end
+        id = GetNextPlacedHousingFurnitureId(id)
+    end
+    say(string.format("marked papers found: %d   scene: %s", #HE.papers, tostring(SCENE_MANAGER:GetCurrentScene() and SCENE_MANAGER:GetCurrentScene():GetName())))
+    if best then
+        local p, y, r = HousingEditorGetFurnitureOrientation(best)
+        say(string.format("nearest: %s, %.1f m, steps p%d y%d r%d (mod 256: %d %d %d), mark=%s",
+            itemName(best), bestD / 100, steps(p), steps(y), steps(r), steps(p) % 256, steps(y) % 256, steps(r) % 256, tostring(HE.ReadMark(best))))
+    end
+end
+
+---------------------------------------------------------------- commands
+local function list()
+    HE.Scan()
+    if #HE.papers == 0 then say("No marked papers in this home.") return end
+    for _, e in ipairs(HE.papers) do
+        local paper, sample = HE.GetPaper(e.n)
+        say(string.format("Paper %d on %s%s", e.n, itemName(e.id), paper and "" or " (no text yet)"))
+    end
+end
+
+local function help()
+    say("/ephemera write - open the page editor (/ephemera write 3 to edit paper 3)")
+    say("/ephemera collection - the papers you've found, and your collector's rank")
+    say("/ephemera share - get a code with this home's papers to post on Discord; /ephemera import - paste someone's code")
+    say("In the housing editor, aim at a book and type /ephemera mark <number> (or use the Mark key).")
+    say("/ephemera unmark - remove the mark from the book you're aiming at")
+    say("/ephemera list - marked papers in this home")
+    say("/ephemera glow - turn the glow on marked papers on or off; /ephemera glow <style> to preview a style")
+    say("/ephemera read - read the paper next to you (or press E on a marked book)")
+    say("/ephemera debug - show what the addon sees on the nearest piece")
+    say("/ephemera sample <name> - preview a sample page, /ephemera samples for the list")
+end
+
+SLASH_COMMANDS["/ephemera"] = function(arg)
+    local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
+    cmd = zo_strlower(cmd or "")
+    if cmd == "write" or cmd == "edit" then HE.Editor.Open(rest ~= "" and rest or nil)
+    elseif cmd == "export" or cmd == "share" then HE.Share.OpenExport()
+    elseif cmd == "import" then HE.Share.OpenImport()
+    elseif cmd == "readerart" then HE.DebugReaderArt()
+    elseif cmd == "collection" or cmd == "c" then HE.Collection.Open()
+    elseif cmd == "button" then
+        if rest == "reset" then HE.sv.buttonPos = nil; say("Button position reset (takes effect after /reloadui).")
+        else HE.sv.buttonHidden = not HE.sv.buttonHidden; say("On-screen button " .. (HE.sv.buttonHidden and "hidden." or "shown.")) end
+    elseif cmd == "mark" then pollTarget(); HE.Mark(lastTarget, rest ~= "" and rest or HE.sv.nextNumber)
+    elseif cmd == "unmark" then pollTarget(); HE.Unmark(lastTarget)
+    elseif cmd == "list" then list()
+    elseif cmd == "bloom" and (rest == "garden" or rest == "lilies") then
+        HE.sv.bloomMode = rest; say("Bloom effect: " .. rest .. ". (/ephemera bloom garden | lilies)")
+    elseif cmd == "green" and (rest == "vines" or rest == "knot") then
+        HE.sv.greenMode = rest; say("Green effect: " .. rest .. ". (/ephemera green vines | knot)")
+    elseif cmd == "festive" and (rest == "confetti" or rest == "sparkler" or rest == "firework") then
+        HE.sv.festiveMode = rest; say("Festive effect: " .. rest .. ". (/ephemera festive confetti | sparkler | firework)")
+    elseif cmd == "flake" and (rest == "glow" or rest == "glisten" or rest == "both") then
+        HE.sv.flakeMode = rest; say("Frost snowflake: " .. rest .. ". (/ephemera flake glow | glisten | both)")
+    elseif cmd == "glow" and zo_strlower(rest) == "next" then
+        local cur = 0
+        for i, k in ipairs(HE.GLOW_ORDER) do if k == HE.sv.glowPreview then cur = i end end
+        HE.sv.glowPreview = HE.GLOW_ORDER[cur % #HE.GLOW_ORDER + 1]
+        say("Glow " .. (cur % #HE.GLOW_ORDER + 1) .. " of " .. #HE.GLOW_ORDER .. ": " .. HE.sv.glowPreview .. "  (/ephemera glow next for the next one, /ephemera glow normal to stop)")
+    elseif cmd == "glow" and HE.GLOWS[zo_strlower(rest)] then HE.sv.glowPreview = zo_strlower(rest); say("Previewing the " .. HE.sv.glowPreview .. " glow on every marked paper. /ephemera glow normal to stop.")
+    elseif cmd == "glow" and zo_strlower(rest) == "normal" then HE.sv.glowPreview = nil; say("Each paper shows its own glow again.")
+    elseif cmd == "glow" and rest ~= "" then say("Glows: " .. table.concat(HE.GLOW_ORDER, ", "))
+    elseif cmd == "glow" or cmd == "sparkles" then HE.sv.sparkles = not (HE.sv.sparkles ~= false); say("Glow on marked papers " .. (HE.sv.sparkles and "on." or "off."))
+    elseif cmd == "read" then HE.ReadNearby()
+    elseif cmd == "bright" and tonumber(rest) then HE.sv.glowBright = tonumber(rest); say("Glow brightness x" .. rest)
+    elseif cmd == "size" and tonumber(rest) then HE.sv.glowSize = tonumber(rest); say("Glow size x" .. rest)
+    elseif cmd == "glowdepth" then HE.sv.glowDepth = not HE.sv.glowDepth; say("Glow hidden by walls and furniture: " .. (HE.sv.glowDepth and "yes (may show a hard edge)" or "no (soft, always on top, fades with distance)"))
+    elseif cmd == "glowtest" then HE._glowTest = not HE._glowTest; say("Glow test " .. (HE._glowTest and "ON: look for a red, green or blue star on the book." or "off."))
+    elseif cmd == "debug" then HE.sv.debug = true; debug(); say("Debug messages on (until /reloadui). Now press E on the book.")
+    elseif cmd == "sample" and HE.DEMOS[zo_strlower(rest)] then HE.Show(HE.DEMOS[zo_strlower(rest)])
+    elseif cmd == "samples" then
+        local t = {}
+        for i, k in ipairs(HE.ORDER) do t[#t + 1] = i .. " " .. k end
+        say("Samples (number = paper number in test builds): " .. table.concat(t, ", "))
+    else help() end
+end
+
+---------------------------------------------------------------- start up
+local function onActivated()
+    announced = {}          -- a new visit: greet each paper once again
+    setNearLayer(false)
+    HE.RefreshWorld()
+    zo_callLater(HE.Scan, 1500)
+end
+
+EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_ADD_ON_LOADED, function(_, addon)
+    if addon ~= HE.name then return end
+    EVENT_MANAGER:UnregisterForEvent(HE.name, EVENT_ADD_ON_LOADED)
+    HousersEphemera_SV = HousersEphemera_SV or {}
+    HE.sv = HousersEphemera_SV
+    HE.sv.debug = false
+    -- test previews never outlive a session: a forgotten "/ephemera glow mimic" must not hide every paper's own glow
+    HE.sv.glowPreview, HE.sv.flakeMode, HE.sv.festiveMode, HE.sv.greenMode, HE.sv.bloomMode = nil, nil, nil, nil, nil
+    HE.sv.marks = HE.sv.marks or {}
+    HE.sv.found = HE.sv.found or {}
+    HE.sv.examinable = HE.sv.examinable or {}   -- item names the game shows an Examine prompt for (learned as you play)
+    HE.sv.seen = HE.sv.seen or {}           -- seen["@owner/houseId"] = { [n] = true } (papers that home has)
+    HE.sv.mine = HE.sv.mine or {}           -- papers you wrote: mine["@owner/houseId"][n] = spec
+    HE.sv.imported = HE.sv.imported or {}   -- papers from other people's codes, same shape
+    ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_READ", "Read a paper")
+    ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_MARK", "Mark / unmark a paper (housing editor)")
+    ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_COLLECTION", "Open your collection")
+    ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_NEAR_READ", "Read (when beside a paper)")
+    HE.HookReader()
+    if HE.sv.sparkles == nil then HE.sv.sparkles = true end
+    makeWorld()
+    EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_PLAYER_ACTIVATED, onActivated)
+    hookExamine()
+    ensureEBound()
+    EVENT_MANAGER:RegisterForUpdate(HE.name .. "Tick", 250, update)
+    EVENT_MANAGER:RegisterForUpdate(HE.name .. "Sparkle", 0, drawSparkles)
+    EVENT_MANAGER:RegisterForUpdate(HE.name .. "Rescan", 5000, function() if GetCurrentZoneHouseId() ~= 0 then HE.Scan() end end)
+end)

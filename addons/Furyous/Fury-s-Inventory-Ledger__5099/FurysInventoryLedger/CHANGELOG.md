@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.24
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.8.23
+- **Start here guide, friendlier:** a new "How to use the summary" step (opening it, the totals, the Find box, currencies, Export / Copy). The tooltip switch carries a (suggested) tag; it still starts off until you click it.
+- **Settings:** a one-line intro, the Item tooltips box says on or off after its name, Export to Excel (Windows) is now called Windows tools and Fury's Command Center is now Command Center tiles (the same names as in the other Fury addons), and those two sit at the end.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.** Only where things sit and what they are called.
+
+## 1.8.22
+- **Start here is now a first-time guide:** the Start here button on the summary opens a short walkthrough, one step at a time, with the real settings in it: item tooltips, filling the list (and the bag space limit of the Command Center tile, with the Command Center installed), and the copy separator, keeping the Excel file ready and the Windows tools. It opens by itself with the summary the first time on a new install. Back, Next and Skip at the bottom; every choice is also in Inventory Ledger settings.
+- **The one-page guide is still there:** it is now called "How the ledger works" (button on the last step of Start here, or `/ledger guide`).
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.8.21
 - **Stealth mode:** in the summary's Currencies table the whole Gold row now reads ••• (on characters, bank, total and both change columns), and Find leaves gold out.
 - **Nothing new to turn on.** No setting changed.

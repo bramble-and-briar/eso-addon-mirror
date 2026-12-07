@@ -5,7 +5,7 @@
 --- @class LibCustomNames
 local lib = {
     name = "LibCustomNames",
-    version = "2026-11-30",
+    version = "2026-12-07",
     author = "@m00nyONE",
 }
 

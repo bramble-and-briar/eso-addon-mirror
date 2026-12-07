@@ -70,6 +70,7 @@ function MT:GetOptions()
                     tooltip    = AllinOne:MoveTip(),
                     func       = function() MT:StartMove() end,
                 },
+                { type = "header", name = "When It Shows" },
                 {
                     type     = "toggle",
                     name     = "Hide in PvP",
@@ -84,6 +85,18 @@ function MT:GetOptions()
                         MT:UpdateVisibility()
                     end,
                 },
+                {
+                    type     = "slider",
+                    name     = "Hide After Combat",
+                    min      = 0, max = 60, step = 1,
+                    default  = Shared.SCOPED.meterHideAfter,
+                    tooltip  = "How many seconds the meter stays on screen after combat ends, so you can read your numbers.\n\n"
+                            .. "0 hides it right away.\n\n" .. ME:DefaultTip(Shared.SCOPED.meterHideAfter),
+                    disabled = IsOff,
+                    getFunc  = function() return Shared.SV().meterHideAfter end,
+                    setFunc  = function(val) Shared.SV().meterHideAfter = val end,
+                },
+                { type = "header", name = "What It Shows" },
                 {
                     type     = "dropdown",
                     name     = "Solo Shows",
@@ -120,17 +133,6 @@ function MT:GetOptions()
                         MT:Layout()
                         MT:Render()
                     end,
-                },
-                {
-                    type     = "slider",
-                    name     = "Hide After Combat",
-                    min      = 0, max = 60, step = 1,
-                    default  = Shared.SCOPED.meterHideAfter,
-                    tooltip  = "How many seconds the meter stays on screen after combat ends, so you can read your numbers.\n\n"
-                            .. "0 hides it right away.\n\n" .. ME:DefaultTip(Shared.SCOPED.meterHideAfter),
-                    disabled = IsOff,
-                    getFunc  = function() return Shared.SV().meterHideAfter end,
-                    setFunc  = function(val) Shared.SV().meterHideAfter = val end,
                 },
                 {
                     type     = "toggle",

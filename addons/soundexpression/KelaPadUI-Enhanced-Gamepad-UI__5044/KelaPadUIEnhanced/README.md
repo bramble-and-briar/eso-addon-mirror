@@ -9,6 +9,12 @@
 
 ## At a glance
 
+New in 3.1.0: favorites at the provisioning, alchemy, and enchanting stations
+(L3), a Products screen at the alchemy and enchanting stations that lists
+everything your bags can make with search, filters, and a count per row, an
+optional global cooldown bar, correct EU pledges on the dashboard, and a fixed
+antiquity name search.
+
 New in 3.0.2: follows ESOUI's add-on rules (one global table, its own saved
 variables, filtered events, full credits), your gear on the Fight Stats
 Summary page, and an option to turn off companion rapport lines in chat.
@@ -153,6 +159,30 @@ imported. Export anything you need from them before deleting those folders.
 - Multiple selections within a group match any selected option; leaving a group
   unchecked shows all. Ingredient, skill, and quest choices are also available
   in this menu; filters set in the game's separate Options menu still apply.
+
+### Crafting favorites and Products
+
+- Provisioning: L3 stars the highlighted recipe, and the Recipe Filters menu has
+  a Favorites only option.
+- Alchemy and enchanting: fill the slots (a solvent and two or three reagents, or
+  the three runes) and press L3 to save the mix. The filter button opens
+  Favorites; choose a row to fill the slots from your bags in one press (nothing
+  is filled when an ingredient is missing), and press X to remove it. Each
+  favorite is named for the product it makes. L3 gives way to writ cycling while
+  two or more writs are active. Favorites are shared by all characters.
+- Products is an entry below Create on the alchemy and enchanting root lists. It
+  lists every product the items in your bags (backpack, bank, and craft bag) can
+  make, with a search box in the header, the item tooltip beside the list, and
+  how many you can make on each row. A (Select) fills the slots and opens Create,
+  X favorites the product, Y refreshes the list, L2 and R2 page through it, and
+  the filter button opens Product Filters: only what you can make now, level
+  (champion points count), type, aspect rune (glyphs), and effects (positive and
+  negative effects for potions and poisons). Several effects must all be on the
+  product. Filters last until you reload the UI.
+- The product list is saved for each character and opens at once; it is built
+  again only when you press Refresh list, because it depends on the traits and
+  runes that character has learned.
+- No new setting: it follows the Additional gamepad filters setting.
 
 ### Achievement filters
 
@@ -439,6 +469,9 @@ for any character on the server you are playing.
 - **Taller back row** - Raises the back row so more of each skill icon shows.
   The timer's progress bar and a seconds countdown can each be turned on or
   off.
+- **Global cooldown bar** - An optional bar that shows the global cooldown in
+  combat and turns green for a light attack window you set. Place it with the
+  game's Edit HUD, which also sets across or upright and its length.
 - **Always show back row** - Keeps every skill on your other bar visible, not
   only the ones with a running effect.
 - **Attribute bar shift** - Moves the Magicka and Stamina bars toward the
@@ -543,9 +576,13 @@ Include the add-on version from the listing or `changelog.txt`, your platform
   Combat Metrics does (both by Solinur). Buff and debuff ability ids were taken
   from Combat Metrics and HodorReflexes (@andy.s, @m00nyONE).
 - Synergy cooldown ids come from BSC's Advanced Synergy (BloodStainChild666).
+- Trial and arena achievement ids, used by the chat tools' achievement links,
+  come from Pithka's Achievement Tracker (@pithka).
 - The group dungeon test (`GetCurrentZoneDungeonDifficulty`) follows Code's
   Combat Alerts (@code65536) and CrutchAlerts (Kyzeragon); the arena zone ids
   match CrutchAlerts and Raidificator.
+- The positive and negative alchemy effects in the Products filters follow the
+  grouping of traits in PotionMaker (Facit, Khrill, and votan).
 - Antiquity lead locations are derived from the UESP Wiki
   ([Antiquities by Zone](https://en.uesp.net/wiki/Online:Antiquities_by_Zone)),
   used under [CC BY-SA 2.5](https://en.uesp.net/wiki/UESPWiki:Copyright).

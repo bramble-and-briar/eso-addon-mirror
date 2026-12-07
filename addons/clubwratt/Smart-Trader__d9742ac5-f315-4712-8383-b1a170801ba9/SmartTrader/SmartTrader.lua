@@ -2,7 +2,7 @@
 -- Type definitions are centralized in SmartTraderTypes.lua
 SmartTrader = {
     name = "SmartTrader",
-    version = "2.1.91",
+    version = "2.2.0",
     ---@type SmartTraderState
     state = nil
 }

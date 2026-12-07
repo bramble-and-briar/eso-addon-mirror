@@ -65,6 +65,8 @@ local searchText = ""
 local searchNeedle = ""
 local sortMode = C.SORT_ALPHABETICAL
 local records = {}
+local recordsById = {}
+local totalItems = 0
 local filtered = {}
 local listEntries = {}
 local recordEntryIndices = {}
@@ -598,19 +600,6 @@ local function GetBindingIcon(actionName, fallback)
     return fallback
 end
 
-local function GetBindingTextureIcon(actionName, fallback)
-    if ZO_Keybindings_GetHighestPriorityBindingStringFromAction then
-        local _, key = ZO_Keybindings_GetHighestPriorityBindingStringFromAction(
-            actionName, KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP, true, false, 100
-        )
-        if key and key ~= KEY_INVALID and GetGamepadIconPathForKeyCode and zo_iconFormat then
-            local texture = GetGamepadIconPathForKeyCode(key, false)
-            if texture and texture ~= "" then return zo_iconFormat(texture, 28, 28) end
-        end
-    end
-    return fallback
-end
-
 local function GetGamepadKeyCodeIcon(keyCode, fallback)
     if keyCode and GetGamepadIconPathForKeyCode and zo_iconFormat then
         local texture = GetGamepadIconPathForKeyCode(keyCode, false)
@@ -620,13 +609,13 @@ local function GetGamepadKeyCodeIcon(keyCode, fallback)
 end
 
 local function GetInputHint()
-    local back = GetBindingTextureIcon("UI_SHORTCUT_NEGATIVE", "B")
+    local back = GetBindingIcon("UI_SHORTCUT_NEGATIVE", "B")
     if not ItemLocator.HasData() then
         return NGear.L("item_locator.input_hint_empty", back)
     end
 
     local search = GetBindingIcon("UI_SHORTCUT_LEFT_STICK", "L3")
-    local logInChat = GetBindingTextureIcon("UI_SHORTCUT_TERTIARY", "△")
+    local logInChat = GetBindingIcon("UI_SHORTCUT_TERTIARY", "△")
     local sortLabel = NGear.L(sortMode == C.SORT_QUALITY and "item_locator.sort_quality" or "item_locator.sort_alphabetical")
     local sortHint = NGear.L(
         "item_locator.sort_hint",
@@ -643,13 +632,14 @@ local function GetInputHint()
     end
     if #categories > 1 then
         if ui and ui.visibleTabColumns == C.TAB_COLUMNS then
+            -- ESO's formatter accepts seven substitutions. Pass each button pair as one value.
             return NGear.L(
                 "item_locator.input_hint_category_columns",
                 browse,
-                GetGamepadKeyCodeIcon(KEY_GAMEPAD_RSTICK_LEFT, "R←"),
-                GetGamepadKeyCodeIcon(KEY_GAMEPAD_RSTICK_RIGHT, "R→"),
-                GetBindingIcon("UI_SHORTCUT_LEFT_SHOULDER", "L1"),
-                GetBindingIcon("UI_SHORTCUT_RIGHT_SHOULDER", "R1"),
+                GetGamepadKeyCodeIcon(KEY_GAMEPAD_RSTICK_LEFT, "R←")
+                    .. GetGamepadKeyCodeIcon(KEY_GAMEPAD_RSTICK_RIGHT, "R→"),
+                GetBindingIcon("UI_SHORTCUT_LEFT_SHOULDER", "L1")
+                    .. " " .. GetBindingIcon("UI_SHORTCUT_RIGHT_SHOULDER", "R1"),
                 search,
                 sortHint,
                 logInChat,
@@ -670,11 +660,13 @@ local function GetInputHint()
     return NGear.L("item_locator.input_hint_items", browse, search, sortHint, logInChat, back)
 end
 
-local function RefreshHeader()
-    local totalItems = 0
-    for index = 1, #records do totalItems = totalItems + records[index].total end
-    ui.title:SetText(searchText ~= "" and NGear.L("item_locator.title_search", searchText) or NGear.L("item_locator.title"))
+local function RefreshSummary()
     ui.summary:SetText(NGear.L("item_locator.summary", totalItems, #records))
+end
+
+local function RefreshHeader()
+    ui.title:SetText(searchText ~= "" and NGear.L("item_locator.title_search", searchText) or NGear.L("item_locator.title"))
+    RefreshSummary()
     ui.leftHeader:SetText(NGear.L("item_locator.items"))
     ui.rightHeader:SetText(NGear.L("item_locator.details"))
     local hasUnavailableData = ItemLocator.HasUnavailableData()
@@ -748,14 +740,14 @@ end
 
 local RefreshDirectionalInput
 
-local function RefreshBrowser(preferredId)
-    if not IsBrowserVisible() then return end
-    preferredId = preferredId or (GetSelectedRecord() and GetSelectedRecord().id)
-    ItemLocator.BuildBrowserRecords(records)
+local function RenderBrowser()
+    local selected = GetSelectedRecord()
     RemoveHiddenCategories()
+    totalItems = 0
+    for index = 1, #records do totalItems = totalItems + records[index].total end
     SortBrowserRecords()
     local preferredCategory = GetActiveCategory() and GetActiveCategory().label
-    BuildFilteredRecords(preferredId, preferredCategory)
+    BuildFilteredRecords(selected and selected.id, preferredCategory)
     RenderDetails(GetSelectedRecord())
     LayoutUI()
     RefreshHeader()
@@ -766,6 +758,39 @@ local function RefreshBrowser(preferredId)
     RefreshKeybinds()
 end
 
+local function RefreshBrowser()
+    ItemLocator.BuildBrowserRecords(records, recordsById)
+    RenderBrowser()
+end
+
+local function ApplyBrowserChanges(changes)
+    local membershipChanged, deltas = ItemLocator.ApplyBrowserChanges(recordsById, changes)
+    if membershipChanged then
+        Clear(records)
+        for _, record in pairs(recordsById) do records[#records + 1] = record end
+        RenderBrowser()
+        return
+    end
+
+    local visibleChange = false
+    for id, delta in pairs(deltas) do
+        if ItemLocator.IsCategoryVisible(recordsById[id].categoryKey) then
+            totalItems = totalItems + delta
+            visibleChange = true
+        end
+    end
+    if not visibleChange then return end
+    RefreshSummary()
+    local selected = GetSelectedRecord()
+    if selected and deltas[selected.id] then
+        RenderDetails(selected)
+        LayoutUI()
+        RenderTabs()
+        RefreshDirectionalInput()
+    end
+    RenderRows()
+end
+
 local function ReleaseBrowserData()
     ReleaseItemIcon()
     for index = 1, #(ui and ui.tabs or {}) do
@@ -774,6 +799,8 @@ local function ReleaseBrowserData()
         tab.icon:SetTexture(nil)
     end
     records = {}
+    recordsById = {}
+    totalItems = 0
     filtered = {}
     listEntries = {}
     recordEntryIndices = {}
@@ -1514,6 +1541,7 @@ function ItemLocator.OpenBrowser()
     local savedSortMode = ItemLocator.GetSortMode and ItemLocator.GetSortMode()
     sortMode = savedSortMode == C.SORT_QUALITY and C.SORT_QUALITY or C.SORT_ALPHABETICAL
     hudVisible = true
+    if ItemLocator.SetBrowserOpen then ItemLocator.SetBrowserOpen(true) end
     ui.control:SetHidden(false)
     RefreshBrowser()
     RefreshDirectionalInput()
@@ -1527,6 +1555,7 @@ HideBrowser = function()
     RefreshDirectionalInput()
     RefreshKeybinds()
     ReleaseBrowserData()
+    if ItemLocator.SetBrowserOpen then ItemLocator.SetBrowserOpen(false) end
 end
 
 function ItemLocator.SetSettingsPanelVisible(value)
@@ -1548,6 +1577,7 @@ function ItemLocator.RefreshDisplay()
     RefreshDirectionalInput()
 end
 
-ItemLocator.RefreshBrowser = function()
-    if IsBrowserVisible() then RefreshBrowser() end
+ItemLocator.RefreshBrowser = function(changes)
+    if not IsBrowserVisible() then return end
+    if changes then ApplyBrowserChanges(changes) else RefreshBrowser() end
 end

@@ -2,6 +2,8 @@
 -- Ref: docs/adr/0009-transporte-correo-multiparte-rpqp.md
 -- Ref: docs/adr/0011-flujo-solo-correo-1-a-1-y-eliminacion-codigos-manuales.md
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
+-- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -11,10 +13,12 @@ local MailInbox = Addon.MailInbox
 
 local MAX_MAIL_PARTS = 6
 local QUEST_SUBJECT_PREFIX = "[RPQuest] "
+local COOP_SUBJECT_PREFIX = "[RPQuest:Coop] "
 local COMPLETION_SUBJECT_PREFIX = "[RPQuest:Done] "
 local REJECTION_SUBJECT_PREFIX = "[RPQuest:Rejected] "
 local ACCEPTANCE_SUBJECT_PREFIX = "[RPQuest:Accepted] "
 local FAILURE_SUBJECT_PREFIX = "[RPQuest:Failed] "
+local PROFILE_SUBJECT_PREFIX = "[RPQuest:Profile] "
 
 function MailInbox:Initialize()
     self._receivedMails = {}
@@ -44,10 +48,21 @@ function MailInbox:ParseQuestMailBody(body)
     return code, roleMessage
 end
 
+function MailInbox:IsCoopMailSubject(subject)
+    if type(subject) ~= "string" then return false end
+    if string.sub(subject, 1, #COOP_SUBJECT_PREFIX) == COOP_SUBJECT_PREFIX then
+        return true
+    end
+    return string.match(subject, "^%[RPQuest:Coop %d+/%d+%] ") ~= nil
+end
+
 function MailInbox:IsQuestMailSubject(subject)
     if type(subject) ~= "string" then return false end
     if string.sub(subject, 1, #COMPLETION_SUBJECT_PREFIX) == COMPLETION_SUBJECT_PREFIX then
         return false
+    end
+    if self:IsCoopMailSubject(subject) then
+        return true
     end
     if string.sub(subject, 1, #QUEST_SUBJECT_PREFIX) == QUEST_SUBJECT_PREFIX then
         return true
@@ -87,6 +102,52 @@ function MailInbox:ParseCompletionMailBody(body)
     return code
 end
 
+function MailInbox:IsProfileMailSubject(subject)
+    if type(subject) ~= "string" then return false end
+    return string.sub(subject, 1, #PROFILE_SUBJECT_PREFIX) == PROFILE_SUBJECT_PREFIX
+end
+
+function MailInbox:ParseProfileMailBody(body)
+    if type(body) ~= "string" or body == "" then
+        return nil
+    end
+    local _, _, code = string.find(body, "(RPQW1:[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]:[^%s]+)")
+    return code
+end
+
+function MailInbox:IngestProfileFromBody(senderDisplayName, body)
+    local rpqw1Code = self:ParseProfileMailBody(body)
+    if not rpqw1Code then
+        return nil
+    end
+    if not Addon.ShareCodec or not Addon.ShareCodec.DecodeWorldProfile then
+        return nil
+    end
+    local decoded = Addon.ShareCodec:DecodeWorldProfile(rpqw1Code)
+    if not decoded then
+        return nil
+    end
+    if Addon.QuestRepository and Addon.QuestRepository.SaveWorldProfile then
+        return Addon.QuestRepository:SaveWorldProfile(senderDisplayName, decoded)
+    end
+    return nil
+end
+
+function MailInbox:ProcessProfileMail(mailId, senderDisplayName, _subject, body)
+    local idKey = tostring(mailId)
+    if self._dismissedMailIds and self._dismissedMailIds[idKey] then
+        return false
+    end
+
+    local saved = self:IngestProfileFromBody(senderDisplayName, body)
+    if not saved then
+        return false
+    end
+
+    self:DisposeMailIds({ mailId })
+    return true
+end
+
 function MailInbox:ProcessCompletionMail(mailId, senderDisplayName, _subject, body)
     local idKey = tostring(mailId)
     if self._dismissedMailIds and self._dismissedMailIds[idKey] then
@@ -98,6 +159,8 @@ function MailInbox:ProcessCompletionMail(mailId, senderDisplayName, _subject, bo
         return false
     end
 
+    self:IngestProfileFromBody(senderDisplayName, body)
+
     local preparedQuests = Addon.QuestRepository:GetQuestsByRole(Addon.Constants.QUEST_ROLE.PREPARED)
     for _, q in ipairs(preparedQuests) do
         local ok, res = Addon.QuestRepository:ValidateResultCode(q.id, rpqc1Code)
@@ -107,6 +170,12 @@ function MailInbox:ProcessCompletionMail(mailId, senderDisplayName, _subject, bo
                 local who = (type(senderDisplayName) == "string" and senderDisplayName ~= "")
                     and senderDisplayName
                     or (res.characterName or "")
+                if type(res.coopPartnerNames) == "table" and #res.coopPartnerNames > 0 then
+                    local hostLabel = (type(res.characterName) == "string" and res.characterName ~= "" and res.characterName ~= who)
+                        and (who .. " (" .. res.characterName .. ")")
+                        or who
+                    who = Addon.Locale:Get("COOP_ATTRIBUTION_FORMAT", hostLabel, table.concat(res.coopPartnerNames, ", "))
+                end
                 local alertKey = "ALERT_MAIL_DELIVERY_VALIDATED"
                 if res.resultType == "accepted" or res.accepted then
                     alertKey = "ALERT_MAIL_ACCEPTANCE_RECEIVED"
@@ -143,6 +212,7 @@ function MailInbox:IngestReceivedMail(mailId)
         status = targetStatus,
         sourceMailId = entry.idKey,
         senderCharacterName = entry.senderCharacterName,
+        isCoopCopy = (entry.isCoop == true),
     })
     if not imported and not isDuplicate then
         table.insert(self._receivedMails, entry)
@@ -170,6 +240,12 @@ function MailInbox:UpsertReceivedEntry(entry)
             self._notifiedMailIds[entry.idKey] = true
             local imported, _, _, isDuplicate = self:IngestReceivedMail(entry.idKey)
             if imported and not isDuplicate then
+                if Addon.QuestRepository and Addon.QuestRepository:GetSetting("autoOpenJournalOnReceive")
+                    and not IsUnitInCombat("player")
+                    and Addon.JournalTab then
+                    Addon.JournalTab:OpenTab()
+                    Addon.JournalTab:SelectQuest(imported.id)
+                end
                 if Addon.Announcements then
                     if Addon.QuestRepository:GetSetting("autoAcceptMail") then
                         Addon.QuestRepository:NotifyListeners("QUEST_ACCEPTED", imported)
@@ -188,12 +264,6 @@ function MailInbox:UpsertReceivedEntry(entry)
                         end
                     end
                 end
-                if Addon.QuestRepository and Addon.QuestRepository:GetSetting("autoOpenJournalOnReceive")
-                    and not IsUnitInCombat("player")
-                    and Addon.JournalTab then
-                    Addon.JournalTab:OpenTab()
-                    Addon.JournalTab:SelectQuest(imported.id)
-                end
             end
         end
     end
@@ -201,6 +271,7 @@ end
 
 function MailInbox:GetOrCreatePartGroup(mailId, idKey, txId, part, total, chunk, senderDisplayName, senderCharacterName, subject, secsSinceReceived)
     local normSender = Addon.QuestRepository:NormalizeAccountName(senderDisplayName)
+    local isCoop = self:IsCoopMailSubject(subject)
     self._partGroups = self._partGroups or {}
     local groupKey = string.format("part:%s:%s:%d", normSender:lower(), txId, total)
     local group = self._partGroups[groupKey]
@@ -212,12 +283,15 @@ function MailInbox:GetOrCreatePartGroup(mailId, idKey, txId, part, total, chunk,
             senderDisplayName = normSender,
             senderCharacterName = senderCharacterName or "",
             subject = subject or "",
+            isCoop = isCoop,
             parts = {},
             mailIds = {},
             mailIdByKey = {},
             secsSinceReceived = secsSinceReceived or 0,
         }
         self._partGroups[groupKey] = group
+    elseif isCoop then
+        group.isCoop = true
     end
 
     group.parts[part] = chunk
@@ -262,6 +336,7 @@ function MailInbox:FinalizeCompletePartGroup(groupKey, group, allMailIds)
         senderDisplayName = group.senderDisplayName,
         senderCharacterName = group.senderCharacterName,
         subject = group.subject,
+        isCoop = (group.isCoop == true),
         title = decoded.title or "",
         roleMessage = roleMessage,
         questCode = code,
@@ -287,7 +362,9 @@ function MailInbox:UpsertPartMail(mailId, idKey, senderDisplayName, senderCharac
     local receivedCount, allMailIds = self:CountReceivedParts(group)
 
     if receivedCount < total then
-        local cleanTitle = (subject or ""):gsub("^%[RPQuest %d+/%d+%]%s*", "")
+        local cleanTitle = (subject or "")
+            :gsub("^%[RPQuest:Coop %d+/%d+%]%s*", "")
+            :gsub("^%[RPQuest %d+/%d+%]%s*", "")
         self:UpsertReceivedEntry({
             mailId = groupKey,
             idKey = groupKey,
@@ -295,6 +372,7 @@ function MailInbox:UpsertPartMail(mailId, idKey, senderDisplayName, senderCharac
             senderDisplayName = group.senderDisplayName,
             senderCharacterName = group.senderCharacterName,
             subject = group.subject,
+            isCoop = (group.isCoop == true),
             title = cleanTitle,
             roleMessage = "",
             isIncomplete = true,
@@ -336,6 +414,7 @@ function MailInbox:UpsertReceivedMail(mailId, senderDisplayName, senderCharacter
         senderDisplayName = Addon.QuestRepository:NormalizeAccountName(senderDisplayName),
         senderCharacterName = senderCharacterName or "",
         subject = subject or "",
+        isCoop = self:IsCoopMailSubject(subject),
         title = decoded.title or "",
         roleMessage = roleMessage,
         questCode = code,
@@ -382,7 +461,8 @@ end
 function MailInbox:ProcessMailItem(mailId, senderDisplayName, senderCharacterName, subject, secsSinceReceived, allowRequestRead)
     local isQuest = self:IsQuestMailSubject(subject)
     local isCompletion = (not isQuest) and self:IsCompletionMailSubject(subject)
-    if not (isQuest or isCompletion) then return end
+    local isProfile = (not isQuest) and (not isCompletion) and self:IsProfileMailSubject(subject)
+    if not (isQuest or isCompletion or isProfile) then return end
 
     local body = ReadMail(mailId) or ""
     if type(body) == "string" and body ~= "" then
@@ -392,8 +472,10 @@ function MailInbox:ProcessMailItem(mailId, senderDisplayName, senderCharacterNam
                 self:ReportDecodeError(errorKey or mailId, errKey, senderDisplayName)
                 self:CleanupFailedQuestMail(mailId, errorKey)
             end
-        else
+        elseif isCompletion then
             self:ProcessCompletionMail(mailId, senderDisplayName, subject, body)
+        else
+            self:ProcessProfileMail(mailId, senderDisplayName, subject, body)
         end
     elseif allowRequestRead then
         RequestReadMail(mailId)
@@ -597,14 +679,20 @@ function MailInbox:CleanupOrphanPartGroups(entry)
 
     local entryTitle = (type(entry.title) == "string" and entry.title ~= "")
         and entry.title
-        or ((entry.subject or ""):gsub("^%[RPQuest %d+/%d+%]%s*", ""):gsub("^%[RPQuest%]%s*", ""))
+        or ((entry.subject or "")
+            :gsub("^%[RPQuest:Coop %d+/%d+%]%s*", "")
+            :gsub("^%[RPQuest:Coop%]%s*", "")
+            :gsub("^%[RPQuest %d+/%d+%]%s*", "")
+            :gsub("^%[RPQuest%]%s*", ""))
     if entryTitle == "" then return end
 
     local orphanKeys = {}
     for groupKey, group in pairs(self._partGroups) do
         if groupKey ~= entry.idKey then
             local groupSenderLower = (type(group.senderDisplayName) == "string") and group.senderDisplayName:lower() or ""
-            local groupTitle = (group.subject or ""):gsub("^%[RPQuest %d+/%d+%]%s*", "")
+            local groupTitle = (group.subject or "")
+                :gsub("^%[RPQuest:Coop %d+/%d+%]%s*", "")
+                :gsub("^%[RPQuest %d+/%d+%]%s*", "")
             if groupSenderLower == senderLower and groupTitle == entryTitle then
                 local receivedCount = self:CountReceivedParts(group)
                 if receivedCount < (group.total or 0) then

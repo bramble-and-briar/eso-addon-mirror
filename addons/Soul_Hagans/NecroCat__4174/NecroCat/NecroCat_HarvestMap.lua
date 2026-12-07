@@ -3,9 +3,10 @@
 -- =========================================================================
 
 NecroCat = NecroCat or {}
-NecroCat.Minimap = NecroCat.Minimap or {}
+local NC = NecroCat
+NC.Minimap = NC.Minimap or {}
 
-local minimap = NecroCat.Minimap
+local minimap = NC.Minimap
 
 local NECROCAT_MODE = {}
 local g_pinTypeManagerClass = nil
@@ -149,7 +150,9 @@ local function InitializeHarvestIntegration()
 end
 
 -- Моментальная инициализация при загрузке и при смене персонажа
-EVENT_MANAGER:RegisterForEvent("NecroCat_HarvestMap_Init", EVENT_PLAYER_ACTIVATED, function()
-    EVENT_MANAGER:UnregisterForEvent("NecroCat_HarvestMap_Init", EVENT_PLAYER_ACTIVATED)
-    InitializeHarvestIntegration()
-end)
+function NC.InitHarvestMap()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_HarvestMap_Init", EVENT_PLAYER_ACTIVATED, function()
+        EVENT_MANAGER:UnregisterForEvent("NecroCat_HarvestMap_Init", EVENT_PLAYER_ACTIVATED)
+        InitializeHarvestIntegration()
+    end)
+end

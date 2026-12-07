@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.9  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.12  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -72,6 +72,67 @@ CRÉDITOS
   (licencia libre, fonts/LICENSE_DejaVu.txt).
   Creado con ayuda de IA (Claude, de Anthropic).
 
+NOVEDADES 1.4.12
+  · Mando y consola: corregido el error "Attempt to access a private
+    function 'ClearSlot'" al usar "A la rueda". La rueda del juego no se puede
+    abrir desde un addon, así que ahora se abre una rueda propia encima del
+    inventario: 8 casillas con lo que ya tienes puesto, el objeto en el
+    centro y aviso si la casilla tiene algo. Eliges la casilla con el stick
+    (o la cruceta), A coloca y B cancela.
+
+NOVEDADES 1.4.11
+  · Inventario: el icono de pieza de conjunto sin vincular se ve en verde,
+    como en el juego.
+  · El recuadro que explica el icono sale en dos líneas, con el texto más
+    grande, y responde en cuanto el cursor entra o sale del icono. Mientras
+    el cursor está sobre el icono solo se ve ese recuadro (también se oculta
+    la ficha de comparación con lo que llevas equipado).
+
+NOVEDADES 1.4.10
+----------------
+  · Minimapa circular nuevo (estilo New World) con el mapa y los iconos de
+    TESO: borde dorado con luz neón, sombra interior, la N arriba y puntos
+    para este, sur y oeste. El norte siempre arriba (como el mapa del juego);
+    solo gira tu flecha. Santuarios, mazmorras, lugares de interés, servicios
+    de las ciudades, eventos de mundo, la misión que sigues, tu marca, el punto
+    de reunión y tu grupo. Se mueve suave y solo trabaja mientras se ve.
+    Ajustes: mostrar, tamaño, zoom y la misión que sigues; se mueve con
+    /nwuic mover (la rueda cambia el tamaño).
+    Al cruzar de una zona a otra carga el mapa nuevo solo (ya no se queda en
+    negro hasta abrir el mapa con M) y sigue los cambios de mapa del juego.
+    Solo se dibuja la misión que sigues (el resto de misiones, tomadas o no,
+    no salen en el minimapa): su icono del juego en blanco, 3 px más grande, y
+    si está lejos va sobre el aro (sobresale la mitad, como la N, y por
+    encima de ella) deslizándose por el borde hacia la misión. Los iconos del
+    juego se ven del tamaño de tu flecha. /nwuic minimapa muestra su estado.
+    Eventos de mundo (dragones, dólmenes y los de cada DLC con las espadas):
+    2 px menos que la misión que sigues y, si están lejos, sobre el aro
+    deslizándose hacia ellos, siempre con el icono del evento debajo de las
+    espadas (remolino, dolmen...). Los dragones se ven del mismo tamaño.
+  · Marcos de grupo: sin porcentaje de vida (solo la barra) y el icono de
+    cada bloque lleva 1, 2, 3 o 4 círculos según el número de grupo.
+    Cabecera con el título y su icono un poco más abajo y la línea más cerca.
+    Compañeros en negrita; en grupo con más jugadores se ven como
+    "Compañero/Compañera de <jugador>" (con puntos suspensivos si no cabe).
+  · Cambio de barra estilo New World: la barra de arriba se ilumina en blanco,
+    baja y crece hasta la fila activa; al llegar el blanco se desvanece y la
+    barra que sale aparece arriba, pequeña (~0,36 s). Opción "Estilo New World
+    al cambiar de barra" (desactivada: la animación anterior).
+  · Inventario y bancos: los objetos que este personaje puede aprender
+    (motivos, páginas de estilo, recetas, planos…) y las piezas de conjunto
+    que tu cuenta aún no tiene en Colecciones de conjuntos llevan el icono del
+    propio juego (pieza de rompecabezas / peto verde) abajo a la izquierda,
+    un filete blanco o verde por dentro del borde y un destello que cruza la
+    casilla cada 3,5 s. Con ratón, al poner el cursor sobre el icono sale un
+    recuadro con su significado (el texto del juego); con mando sale
+    una etiqueta debajo de la casilla seleccionada. La marca se quita sola al
+    aprender o vincular el objeto. Dos opciones para activarlas por separado.
+  · Mando y consola: "A la rueda" (botón A o menú Y) ya no coloca el objeto
+    solo en la primera casilla libre: abre la rueda de objetos rápidos del
+    juego con el objeto en el centro para elegir la casilla con el stick
+    (A asigna, B cancela) y al cerrarla vuelves al inventario, al mismo
+    objeto. Si tienes activada la rueda accesible del juego, se usa esa.
+
 NOVEDADES 1.4.9
 ---------------
   · Marcos de grupo nuevos (sustituyen a los del juego): icono del rol del
@@ -81,6 +142,9 @@ NOVEDADES 1.4.9
   · Compañeros: al invocarlos sale su barra justo debajo de quien lo invocó
     (sin icono de rol, nombre y barra más pequeños). Desaparece al retirarlo
     y no cuenta en "Miembros por grupo".
+  · Sin grupo, al invocar a tu compañero salen tú y él (como hace el juego).
+  · Las barras y líneas de los marcos de grupo se colocan en píxeles enteros
+    (con cualquier escala de la IU), para que no tiemblen al mover la cámara.
   · Ajuste "Miembros por grupo" (2, 4, 6, 8, 10 o 12): el grupo se reparte en
     bloques de ese tamaño. Por defecto 6 (12 jugadores = 2 grupos de 6).
   · Se mueven con el modo edición (/nwuic mover); sin grupo se ve una vista

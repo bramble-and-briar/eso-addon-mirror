@@ -191,6 +191,7 @@ local function needEntity(items)
     p.form.past=p.form.past or PAST[word(items,stop)];stop=stop-1
    end
    if stop>0 then p.subject=np(items,1,stop);if not p.subject or p.subject.negative then return plans end end
+   if i>=#items then return plans end
    local last=i+1
    while last<#items and not PLACE[word(items,last+1)] and not TIME[word(items,last+1)] do last=last+1 end
    local entity=np(items,i+1,last)

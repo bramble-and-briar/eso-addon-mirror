@@ -1,12 +1,13 @@
 -- Fury's Quality of Life - pets and companions away
 -- In the places you pick (trials, group dungeons, arenas, the Endless Archive), your vanity pet
--- and your companion are put away when you arrive, and again if one comes out while you are
--- there. They come back out when you leave for anywhere else. Pets wait for the end of a fight.
+-- and your companion are put away when you ARRIVE. They come back out when you leave for anywhere
+-- else. Pets wait for the end of a fight.
 --
--- In a full group the game only hides your companion, and it pops back out when someone drops
--- (link dead), then taunts or hits the wrong thing. So the companion is really dismissed, hidden
--- or not, and again whenever it comes out, including right after a fight. In combat it tries once to put the companion away (the game may refuse) and then again
--- as soon as the fight is over. Only your own companion: addons can't touch other players'.
+-- 1.0.56 (Albert: "If I summon a companion/pet after I am in a dungeon or trial, let it stay up,
+-- I only want that checked when entering"): only on arrival. For 10 seconds after arriving, one
+-- the game brings out by itself while loading is put away too; after that, what you summon
+-- stays. Dismissing really dismisses, so a companion the game only hid in a full group can't
+-- pop back out on its own. Only your own companion: addons can't touch other players'.
 
 local QOL = FurysQualityOfLife
 
@@ -61,7 +62,8 @@ local function Later(ms)
     end)
 end
 
-local triedInCombat = false
+local GRACE_S = 10      -- seconds after arriving that the game may still bring one out by itself
+local arrivedAt = nil   -- not saved: a reload inside is not an arrival, so nothing is checked then
 
 -- Only what you had out when you ARRIVED is brought back when you leave. A companion the game
 -- pops out later is put away again but never brought back, and
@@ -116,24 +118,28 @@ end
 function QOL.CheckPets()
     local sv = QOL.SV()
     if not sv.petsAway and not sv.companionAway then return end
-    if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then
-        -- a companion that pops out mid-fight is the one that causes trouble: try once now
-        if sv.companionAway and not triedInCombat and InChosenPlace() and ActiveCompanion() ~= 0 then
-            triedInCombat = true
-            UseCollectible(ActiveCompanion(), PLAYER)
-        end
-        Later(3000)
-        return
-    end
-    triedInCombat = false
+    if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then return end   -- the fight's end checks again
     local saved = Saved()
     if InChosenPlace() then
-        PutAway(not saved.inside)   -- saved.inside survives a reload, so a reload isn't an arrival
-        saved.inside = true
+        if not saved.inside then              -- saved.inside survives a reload, so a reload isn't an arrival
+            saved.inside = true
+            arrivedAt = GetFrameTimeSeconds()
+            PutAway(true)
+        elseif arrivedAt and GetFrameTimeSeconds() - arrivedAt <= GRACE_S then
+            PutAway(false)                    -- still loading in: the game brought one out by itself
+        end
     else
+        arrivedAt = nil
         if saved.inside then BringBack() end   -- part of the switch: what was out on arrival comes back
         saved.inside = nil
     end
+end
+
+-- Inside, only the arrival counts: a check is wanted while the arrival is still to be done
+-- (arrived during a fight) or within the first seconds after it.
+local function Wanted()
+    if not InChosenPlace() then return Saved().inside end
+    return not Saved().inside or (arrivedAt ~= nil and GetFrameTimeSeconds() - arrivedAt <= GRACE_S)
 end
 
 local function OnActivated()
@@ -141,11 +147,11 @@ local function OnActivated()
 end
 
 local function OnCollectibleUpdated()
-    if InChosenPlace() then Later(1000) end
+    if Wanted() then Later(1000) end
 end
 
 local function OnCombatState(_, inCombat)
-    if not inCombat then Later(1000) end
+    if not inCombat and Wanted() then Later(1000) end
 end
 
 function QOL.RefreshPets()

@@ -44,7 +44,6 @@ local defaults = {
         frontBar = {
             enabled = false,
             seconds = 30,
-            showInSettings = true,
             horizontalPosition = 45,
             verticalPosition = 42,
             font = NQOL.Util.GetDefaultFont(),
@@ -57,7 +56,6 @@ local defaults = {
         backBar = {
             enabled = false,
             seconds = 30,
-            showInSettings = true,
             horizontalPosition = 55,
             verticalPosition = 42,
             font = NQOL.Util.GetDefaultFont(),
@@ -139,7 +137,6 @@ local function GetCountdownSettings(countdownKey)
     local settings = section[countdownKey]
     NQOL.Settings.Boolean(settings, countdownDefaults, "enabled")
     NQOL.Settings.ClampedNumber(settings, countdownDefaults, "seconds", SECONDS_MIN, SECONDS_MAX, true)
-    NQOL.Settings.Boolean(settings, countdownDefaults, "showInSettings")
     NQOL.Settings.ClampedNumber(settings, countdownDefaults, "horizontalPosition", 0, 100)
     NQOL.Settings.ClampedNumber(settings, countdownDefaults, "verticalPosition", 0, 100)
     if not NQOL.Util.IsFontChoice(settings.font) then
@@ -214,8 +211,7 @@ local function IsGameplaySceneShowing()
 end
 
 local function ShouldShowPlaceholder(countdownKey)
-    local settings = GetCountdownSettings(countdownKey)
-    return settingsPanelKey == countdownKey and settings.showInSettings == true
+    return settingsPanelKey == countdownKey
 end
 
 local function HasActiveCountdown()
@@ -533,8 +529,8 @@ end
 
 function UltimateCountdown.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetCountdownSettings(FRONT_BAR)
-    GetCountdownSettings(BACK_BAR)
+    GetCountdownSettings(FRONT_BAR).showInSettings = nil
+    GetCountdownSettings(BACK_BAR).showInSettings = nil
 end
 
 function UltimateCountdown.Initialize()
@@ -578,12 +574,6 @@ function UltimateCountdown.GetSeconds(countdownKey) return GetCountdownSettings(
 function UltimateCountdown.SetSeconds(countdownKey, value)
     GetCountdownSettings(countdownKey).seconds = Clamp(Round(value), SECONDS_MIN, SECONDS_MAX)
     RefreshAfterSetting(countdownKey)
-end
-
-function UltimateCountdown.GetShowInSettings(countdownKey) return GetCountdownSettings(countdownKey).showInSettings end
-function UltimateCountdown.SetShowInSettings(countdownKey, value)
-    GetCountdownSettings(countdownKey).showInSettings = value == true
-    UpdateRuntime()
 end
 
 function UltimateCountdown.GetHorizontalPosition(countdownKey) return GetCountdownSettings(countdownKey).horizontalPosition end
@@ -679,8 +669,6 @@ function UltimateCountdown.GetEnabledLabel() return NQOL.L("features.ultimate_co
 function UltimateCountdown.GetEnabledTooltip(countdownKey) return NQOL.L("features.ultimate_countdown.enabled_tooltip_dynamic", NQOL.Util.Lower(GetCountdownName(countdownKey))) end
 function UltimateCountdown.GetSecondsLabel() return NQOL.L("features.ultimate_countdown.seconds_label") end
 function UltimateCountdown.GetSecondsTooltip() return NQOL.L("features.ultimate_countdown.seconds_tooltip") end
-function UltimateCountdown.GetShowInSettingsLabel() return NQOL.L("features.ultimate_countdown.show_in_settings_label") end
-function UltimateCountdown.GetShowInSettingsTooltip(countdownKey) return NQOL.L("features.ultimate_countdown.show_tooltip_dynamic", NQOL.Util.Lower(GetCountdownName(countdownKey))) end
 function UltimateCountdown.GetHorizontalPositionLabel() return NQOL.L("features.ultimate_countdown.horizontal_position_label") end
 function UltimateCountdown.GetHorizontalPositionTooltip(countdownKey) return NQOL.L("features.ultimate_countdown.horizontal_tooltip_dynamic", NQOL.Util.Lower(GetCountdownName(countdownKey))) end
 function UltimateCountdown.GetVerticalPositionLabel() return NQOL.L("features.ultimate_countdown.vertical_position_label") end

@@ -1,7 +1,8 @@
 ## Title: Smart Trader
 ## Author: clubwratt
-## Version: 2.1.91
-## APIVersion: 101043
+## Version: 2.2.0
+## AddOnVersion: 20200
+## APIVersion: 101051 101052
 ## Description: Changes reticle color based on trader guild size. Green = Gigantic, Yellow = Large, Red = Small/Medium. Clears trader locations on Tuesday trader flip (sizes preserved).
 ## OptionalDependsOn: LibConsoleLogger
 ## SavedVariables: SmartTraderSavedVars
@@ -28,6 +29,9 @@ MapActions.lua
 ExportActions.lua
 LookupTables.lua
 LookupActions.lua
+
+; What other add-ons read (SmartTrader.API): after everything it reads from, before Main
+SmartTraderAPI.lua
 
 ; Main orchestration
 Main.lua

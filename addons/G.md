@@ -39,6 +39,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GearTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/GearTracker__fa5da270-ccfe-454b-ba19-4599992e272a) | thewizadt | Console | — |
 | [GeldisBarsRestyle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/GeldisBarsRestyle__3968) | Geldis | PC / Mac | 1.04 |
 | [GeodeOpener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deividgp/GeodeOpener__2922) | Deividgp | PC / Mac | 0.9.3 |
+| [Geurts Build Snapshot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-Build-Snapshot__5173) | Geurtsy | PC / Mac | 1.3.8 |
+| [Geurts ESO Beast Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-Minimap__5172) | Geurtsy | PC / Mac | 1.5.57 |
+| [Geurts ESO Beast UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-UI__5171) | Geurtsy | PC / Mac | 1.0.162 |
 | [GF Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/juancar02/GF-Tracker__5128) | juancar02 | PC / Mac | 0.1.0 |
 | [ggChatEmojis](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Harven/ggChatEmojis__496) | Harven | PC / Mac | v1.18 |
 | [ggFrames iSeeDeadPeople Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Agade/ggFrames-iSeeDeadPeople-Fix__1016) | Agade | PC / Mac | 0.27 |
@@ -60,7 +63,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Go Fast Don't Die](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drezzek/Go-Fast-Don-t-Die__3332) | Drezzek | PC / Mac | 1.4 |
 | [Go Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Go-Home__1604) | static_recharge | PC / Mac | 8.0.0 |
 | [GoA_DolgubonsLazyWritCreatorUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_DolgubonsLazyWritCreatorUAPatch__4703) | Iriya_Altmer | PC / Mac | 1.7 |
-| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.15 |
+| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.19 |
 | [GoA_FCOLockpickerUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_FCOLockpickerUAPatch__4733) | Iriya_Altmer | PC / Mac | 1.0 |
 | [GoA_HarvestMapUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_HarvestMapUAPatch__4707) | Iriya_Altmer | PC / Mac | 1.1 |
 | [GoA_TamrielTradeCentreUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705) | Iriya_Altmer | PC / Mac | 1.2 |

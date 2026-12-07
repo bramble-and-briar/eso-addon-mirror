@@ -90,7 +90,7 @@ function GamepadOptions.BuildLanguageOption()
 end
 
 function GamepadOptions.BuildRootOptionsData()
-    return {
+    local options = {
         GamepadOptions.BuildScanItemsOption(),
         GamepadOptions.BuildItemLocatorEntry(),
         GamepadOptions.BuildItemCategoriesEntry(),
@@ -100,4 +100,10 @@ function GamepadOptions.BuildRootOptionsData()
             NGear.L("ui.headers.global_options")
         ),
     }
+    if NGear.IsDevMode and NGear.IsDevMode() then
+        local preview = GamepadOptions.BuildActionOption(ROOT_PANEL_ID, 16, "Trigger What's New Msg",
+            "Closes NGear settings and previews the current release notes.", NGear.WhatsNew.Preview)
+        options[#options + 1] = GamepadOptions.AddHeader(preview, "Debug")
+    end
+    return options
 end

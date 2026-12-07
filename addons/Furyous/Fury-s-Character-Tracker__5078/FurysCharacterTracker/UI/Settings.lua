@@ -49,14 +49,21 @@ function Settings:Build()
     }
     local options = {
         { type = "description",
-          text = "New here? The Start here page explains the whole board in one page. " ..
+          text = "Every character on one board. /fct opens it. New here? Start here walks you through the first setup, one step at a time. " ..
                  "Everything below starts turned off on a new install. Each feature sits in its own box: click a box to open it." },
         { type = "button", name = "Start here", width = "half",
-          tooltip = "One page on how the board works: getting your characters on it, the colors, the tabs and the alert switches.\n(also /fct start)",
-          func = function() CT.Details:ShowStart() end },
+          tooltip = "A short guide through the first setup: the alerts, what happens at login and the Windows tools.\n(also /fct start)",
+          func = function() CT.Walkthrough:Show() end },
         { type = "button", name = "Open the board", width = "half", tooltip = "Opens the character board.\n(also /fct, or a key you bind)",
           func = function() CT.Window:Show() end },
-        { type = "header", name = "Alerts while you play", tip = "Chat lines when research finishes or a riding lesson is ready, and the summary at login." },
+        -- 1.9.27: "on" while at least one of its switches is on.
+        { type = "header", name = "Alerts while you play", tip = "Chat lines when research finishes or a riding lesson is ready, and the summary at login.",
+          state = function()
+              for _, switch in ipairs(CT.TEXT.SWITCHES) do
+                  if switch.field ~= "openAtLogin" and CT.Pages.SwitchOn(switch) then return true end
+              end
+              return false
+          end },
     }
     local boardSwitches = {}
     for _, switch in ipairs(CT.TEXT.SWITCHES) do
@@ -74,28 +81,34 @@ function Settings:Build()
         { type = "description",
           text = "Key bindings for the board, the brag card and research timers: Controls > Keybindings > Fury's Character Tracker." },
 
-        { type = "header", name = "Windows Tools", tip = "The offline viewer and the export to Excel, a separate free download." },
+        { type = "header", name = "Windows tools", tip = "The offline viewer and the export to Excel, a separate free download." },
         { type = "description",
           text = "The offline viewer and the Excel export run outside the game, so ESOUI's rules keep them out of the addon download. " ..
                  "They're a separate free zip: unzip it into any folder, for example Documents\\Elder Scrolls Online." },
-        { type = "button", name = "Get the Windows Tools",
+        { type = "button", name = "Get the Windows tools",
           tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
           func = function() RequestOpenUnsafeURL(CT.toolsUrl) end },
 
         { type = "header", name = "Export to Excel (Windows)", sub = true },
         { type = "description",
-          text = "Needs the Windows Tools (button above). The easy way: open the offline viewer and click Save for Excel there. Nothing to set up, no reload. " ..
-                 "The other way: double-click Turn On Auto Export.cmd in the Windows Tools folder once (a file there, not a setting here). It starts a small helper, and after that Export to Excel here or on the board saves " ..
+          text = "Needs the Windows tools (button above). The easy way: open the offline viewer and click Save for Excel there. Nothing to set up, no reload. " ..
+                 "The other way: double-click Turn On Auto Export.cmd in the Windows tools folder once (a file there, not a setting here). It starts a small helper, and after that Export to Excel here or on the board saves " ..
                  "ESO Characters.csv in Documents\\Elder Scrolls Online a few seconds after the UI reloads." },
-        { type = "button", name = "Export to Excel now", tooltip = "Saves the board for the Windows Tools and reloads the UI. It asks first, and you can cancel.",
+        { type = "button", name = "Export to Excel now", tooltip = "Saves the board for the Windows tools and reloads the UI. It asks first, and you can cancel.",
           func = function() CT.ConfirmExport() end },
 
         { type = "header", name = "Offline viewer (Windows)", sub = true },
         { type = "description",
-          text = "Open Offline Viewer.cmd in the Windows Tools shows everything saved, for every account and megaserver on this PC, in your browser with no game running. " ..
+          text = "Open Offline Viewer.cmd in the Windows tools shows everything saved, for every account and megaserver on this PC, in your browser with no game running. " ..
                  "It has its own Start here page and a Save for Excel button. The game saves when you log out or /reloadui; run it again to see new data." },
     }
     for _, option in ipairs(rest) do options[#options + 1] = option end
+    -- 1.9.27: with Fury's Command Center installed, a box that says where this addon's tiles are set.
+    if FurysCommandCenter then
+        options[#options + 1] = { type = "header", name = "Command Center tiles", tip = "This addon's tiles on the Command Center." }
+        options[#options + 1] = { type = "description",
+            text = "This addon's tiles on the Command Center strip show what is waiting on your characters. Turn each one on or off in Command Center settings (/fury settings), in the Fury's Character Tracker box under Tiles." }
+    end
     options = Boxes(options)   -- 1.9.6: each feature in its own box
     CT.Theme.MoreOptions(options)   -- 1.5.7: the other Fury addons, at the very end (open)
     self.panel = LAM:RegisterAddonPanel("FurysCharacterTracker_Settings", panel)

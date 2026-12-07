@@ -197,6 +197,11 @@ end
 ---@return integer[] positions
 local function ScanPositions(items, key, pieceName)
     if not pieceName then
+        if items == Store.Dict() then
+            -- The one item list (a scan in the packed form): every place that holds the key (one for
+            -- each text it is held under: the first alone may be one no listing names).
+            return Store.PlacesOfKey(key, tonumber(string.match(key, "^(%d+)")) or 0)
+        end
         return { MarketUtils.ItemPosition(items, key) }
     end
     local positions = {}
@@ -216,24 +221,30 @@ Market.ScanPositions = ScanPositions
 ---@param pieceName string|nil the item's name where it is a set piece
 ---@param now integer
 ---@param me string
+---@param memo table|nil positions found already, by item list (every scan in the packed form shares one)
 ---@return number[]|nil prices rising
 ---@return integer[]|nil times when each was put up, beside the prices
 ---@return integer listings
 ---@return integer at when the scan ended
-local function ScannedAt(guildId, key, pieceName, now, me)
+local function ScannedAt(guildId, key, pieceName, now, me, memo)
     local record = Store.Traders()[guildId]
     if not ScanUtils.Valid(record) or now - record.at > SCAN_MAX_AGE_S then
         return nil, nil, 0, 0
     end
-    local positions = ScanPositions(record.items, key, pieceName)
+    local items = ScanUtils.ItemsOf(record)
+    local positions = memo and memo[items] or ScanPositions(items, key, pieceName)
+    if memo then
+        memo[items] = positions
+    end
     if #positions == 0 then
         return nil, nil, 0, record.at
     end
-    local skip = MarketUtils.SellerPosition(record.sellers, me)
+    local skip = ScanUtils.SellerPlace(record, me)
+    local t0 = ScanUtils.IsPacked(record) and record.t0 or nil
     local prices, times, listings = {}, {}, 0
     for _, item in ipairs(positions) do
         for _, block in ipairs(record.blocks) do
-            listings = listings + MarketUtils.BlockPrices(block, item, now, skip, prices, MarketUtils.KEEP_SCAN, times)
+            listings = listings + MarketUtils.BlockPrices(block, item, now, skip, prices, MarketUtils.KEEP_SCAN, times, t0)
         end
     end
     if listings == 0 then
@@ -259,11 +270,12 @@ local function Read(itemLink, guildId)
     end
     local me = GetDisplayName()
     local here = nil
+    local memo = {}
     local seenHere = SeenAt(guildId, key, now)
     if seenHere then
         here = { prices = seenHere.prices, times = seenHere.times, listings = seenHere.n, at = seenHere.at, source = "seen", here = true }
     else
-        local prices, times, listings, at = ScannedAt(guildId, key, pieceName, now, me)
+        local prices, times, listings, at = ScannedAt(guildId, key, pieceName, now, me, memo)
         if prices then
             here = { prices = prices, times = times, listings = listings, at = at, source = "scan", here = true }
         end
@@ -282,7 +294,7 @@ local function Read(itemLink, guildId)
     end
     for otherId in pairs(Store.Traders()) do
         if otherId ~= guildId then
-            local scanned, scannedTimes, count, scanAt = ScannedAt(otherId, key, pieceName, now, me)
+            local scanned, scannedTimes, count, scanAt = ScannedAt(otherId, key, pieceName, now, me, memo)
             if scanned then
                 for index, each in ipairs(scanned) do
                     MarketUtils.AddPrice(prices, each, MarketUtils.KEEP_SCAN, times, scannedTimes[index])

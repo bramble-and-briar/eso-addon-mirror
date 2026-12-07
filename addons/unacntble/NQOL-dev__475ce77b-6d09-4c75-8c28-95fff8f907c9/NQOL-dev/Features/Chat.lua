@@ -366,15 +366,13 @@ local function GetPlayerZoneId()
 end
 
 local function IsFourPlayerDungeonZone(zoneId)
-    local data = NQOL.Data and NQOL.Data.DungeonAchievements
-    return data ~= nil
-        and ((type(data.dungeons) == "table" and data.dungeons[zoneId] ~= nil)
-            or (type(data.dlcDungeons) == "table" and data.dlcDungeons[zoneId] ~= nil))
+    local zones = NQOL.Data and NQOL.Data.ActivityZones
+    return zones ~= nil and zones.dungeons[zoneId] == true
 end
 
 local function IsTrialZone(zoneId)
-    local data = NQOL.Data and NQOL.Data.DungeonAchievements
-    return data ~= nil and type(data.trials) == "table" and data.trials[zoneId] ~= nil
+    local zones = NQOL.Data and NQOL.Data.ActivityZones
+    return zones ~= nil and zones.trials[zoneId] == true
 end
 
 local function ShouldSilenceGuildChat()

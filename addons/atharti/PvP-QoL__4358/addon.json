@@ -8,8 +8,8 @@
   "category_id": "96",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4358",
@@ -18,7 +18,7 @@
     "PvPQoL"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4358/",
-  "fingerprint": "7611dc5cc16d178058af4470159fa4735ce2f5f84f9d52a086f3e1b3441ae794",
+  "fingerprint": "3040ffbca36a3e5590a6dce784030f7d976c7cd86e33c07c6943e801ae3a6423",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw15099.png",
     "https://cdn-eso.mmoui.com/preview/pvw15100.png",
@@ -30,11 +30,11 @@
   "source_id": "4358",
   "source_url": "https://www.esoui.com/downloads/info4358-PvPQoL.html",
   "stats": {
-    "downloads": 2063,
+    "downloads": 2203,
     "favorites": 5,
-    "monthly_downloads": 140
+    "monthly_downloads": 117
   },
   "title": "PvP QoL",
-  "updated_at": 1793889288000,
-  "version": "4.8"
+  "updated_at": 1796612789000,
+  "version": "5.0"
 }

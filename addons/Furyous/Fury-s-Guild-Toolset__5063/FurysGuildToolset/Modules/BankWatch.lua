@@ -1072,7 +1072,7 @@ function BankWatch:BuildSettings(options)
     local controls = {
         { type = "checkbox", name = "Enable bank alerts", getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
-        { type = "description", text = "Limits, who to ignore, mail texts and auto-demote are set for each guild under Rules for (guild) on the Guild rules page." },
+        { type = "description", text = "Limits, who to ignore, mail texts and auto-demote are set for each guild in its own box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where each guild's bank limits, ignored ranks and names, warning and demotion mails, and auto-demote are set."),
         { type = "slider", name = "Auto-demote at most per session (all guilds)", min = 1, max = 20, step = 1,
           tooltip = "A safety cap for auto-demote, counted over all your guilds together.",
@@ -1082,7 +1082,7 @@ function BankWatch:BuildSettings(options)
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Guild bank alerts", state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Bank alerts", state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's bank alert settings, inside that guild's Rules submenu.

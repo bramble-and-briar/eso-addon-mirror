@@ -31,13 +31,10 @@ function Window:Build()
     self.clear:SetAnchor(RIGHT, self.save, LEFT, -8, 0)
 end
 
--- Pop-ups draw on the high tier, and each one shown goes above the one before.
-local popupLevel = 0
+-- 1.9.28: LibFury keeps one order for every Fury window, so the pop-up is in front of them all.
 local function ShowOnTop(control)
     if control:IsHidden() then SCENE_MANAGER:ShowTopLevel(control) end
-    popupLevel = popupLevel + 1
-    control:SetDrawTier(DT_HIGH)
-    control:SetDrawLevel(popupLevel)
+    CT.Theme.OnTop(control)
 end
 
 function Window:Open(title, hint, text, maxChars, isNote)

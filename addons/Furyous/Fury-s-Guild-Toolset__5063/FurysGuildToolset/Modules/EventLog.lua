@@ -419,7 +419,7 @@ end
 
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "History log and export", controls = {
+    options[#options + 1] = { type = "submenu", name = "History log and export", state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = "Keep a history log", getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
         { type = "slider", name = "Keep events for (days)", min = 7, max = 365, step = 1,

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.9.28
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.9.27
+- **Start here guide, friendlier:** a new "How to read the board" step (the colors, hovering, sorting, the dim rows), and the last step names the switches you have on. The guide now says plainly that the board needs nothing turned on.
+- **Every choice is yours:** Research finished, Riding lesson ready and Summary at login carry a (suggested) tag in the guide; each still starts off until you click it.
+- **Settings:** the Alerts while you play box says on or off after its name, the Windows tools box is spelled the same as in the other Fury addons, and with Fury's Command Center installed a Command Center tiles box says where this addon's tiles are set.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.** Only where things sit and what they are called.
+
+## 1.9.26
+- **Start here is now a first-time guide:** the Start here button on the board opens a short walkthrough, one step at a time, with the real switches in it: the research and riding alerts, the summary at login, opening the board at login, and the Windows Tools. It opens by itself with the board the first time on a new install. Back, Next and Skip at the bottom; every choice is also in Character Tracker settings.
+- **The one-page guide is still there:** it is now called "How the board works" (button on the last step of Start here, or `/fct guide`).
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.9.25
 - **Stealth mode:** the Total row under Gold on the Wallet tab now reads ••• too.
 - **Nothing new to turn on.** No setting changed.

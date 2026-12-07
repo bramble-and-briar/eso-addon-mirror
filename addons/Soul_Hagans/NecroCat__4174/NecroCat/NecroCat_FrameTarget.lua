@@ -3,8 +3,9 @@
 -- =========================================================
 
 if not NecroCat then NecroCat = {} end
-NecroCat.Frames = NecroCat.Frames or {}
-local Frames = NecroCat.Frames
+local NC = NecroCat
+NC.Frames = NC.Frames or {}
+local Frames = NC.Frames
 
 local defaultTargetSV = {
     targetEnabled        = false,
@@ -264,13 +265,14 @@ end
 
 -- 2. СКРЫТИЕ СТАНДАРТНОЙ ЦЕЛИ ESO
 function Frames.UpdateDefaultTargetVisibility()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
     local shouldHide = (sv.targetEnabled ~= false) and (sv.hideDefaultTarget ~= false)
 
-    if ZO_TargetUnitFramereticleover then
+    local targetFrame = GetControl("ZO_TargetUnitFramereticleover")
+    if targetFrame then
         if not Frames.targetHooked then
-            ZO_PreHook(ZO_TargetUnitFramereticleover, "SetHidden", function(self, hidden)
-                local s = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+            ZO_PreHook(targetFrame, "SetHidden", function(self, hidden)
+                local s = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
                 if (not hidden) and (s.targetEnabled ~= false) and (s.hideDefaultTarget ~= false) then
                     return true
                 end
@@ -279,9 +281,9 @@ function Frames.UpdateDefaultTargetVisibility()
         end
 
         if shouldHide then
-            ZO_TargetUnitFramereticleover:SetHidden(true)
+            targetFrame:SetHidden(true)
         else
-            ZO_TargetUnitFramereticleover:SetHidden(not DoesUnitExist("reticleover"))
+            targetFrame:SetHidden(not DoesUnitExist("reticleover"))
         end
     end
 end
@@ -289,7 +291,7 @@ end
 -- 3. ПРИМЕНЕНИЕ ЦВЕТОВ
 function Frames.ApplyTargetColors()
     if not Frames.TargetHealthBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
 
     local tc = sv.textColor or defaultTargetSV.textColor
     if Frames.TargetLeftLabel then
@@ -310,7 +312,7 @@ end
 
 function Frames.ApplyTargetBarTexture()
     if not Frames.TargetHealthBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
     local texId = sv.targetBarTexture or 1
     local cfg = Frames.TARGET_BAR_TEXTURES and Frames.TARGET_BAR_TEXTURES[texId]
     if cfg and cfg.path and texId > 1 then
@@ -323,7 +325,7 @@ end
 -- 4. ПРИМЕНЕНИЕ РАЗМЕРОВ И ПОЗИЦИИ
 function Frames.ApplyTargetLayout()
     if not Frames.TargetFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
 
     if sv.targetEnabled == false then
         Frames.TargetFrame:SetHidden(true)
@@ -487,7 +489,7 @@ end
 
 -- 5. ТЕСТОВЫЙ ПРЕДПРОСМОТР
 function Frames.ShowTargetPreview()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
     Frames.TargetFrame:SetHidden(false)
 
     local baseName = "Алексиус Дрейк"
@@ -601,7 +603,7 @@ end
 -- 6. ОБНОВЛЕНИЕ ЗДОРОВЬЯ ЦЕЛИ
 function Frames.UpdateTargetHealth()
     if not Frames.TargetFrame or not DoesUnitExist("reticleover") then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
 
     local curHealth, maxHealth = GetUnitPower("reticleover", POWERTYPE_HEALTH)
     if maxHealth <= 0 then maxHealth = 1 end
@@ -609,7 +611,7 @@ function Frames.UpdateTargetHealth()
     local react = GetUnitReaction("reticleover")
     local isAttackable = IsUnitAttackable("reticleover")
     local unitType = GetUnitType and GetUnitType("reticleover")
-    local isDummy = (unitType == 12) or (unitType == UNIT_TYPE_TARGET_DUMMY)
+    local isDummy = (unitType == 12)
     local isGuard = IsUnitJusticeGuard and IsUnitJusticeGuard("reticleover")
 
     local isPlayer = IsUnitPlayer("reticleover")
@@ -694,7 +696,7 @@ end
 -- 7. ПОЛНОЕ ОБНОВЛЕНИЕ ДАННЫХ ЦЕЛИ
 function Frames.UpdateTargetData()
     if not Frames.TargetFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
 
     if sv.targetEnabled == false then
         Frames.TargetFrame:SetHidden(true)
@@ -860,7 +862,7 @@ end
 function Frames.CreateTargetFrame()
     if Frames.TargetFrame then return end
 
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
     local barW = sv.targetWidth or 240
     local barH = sv.targetHeight or 22
     local isUnlocked = (sv.targetLocked == false)
@@ -986,9 +988,9 @@ function Frames.CreateTargetFrame()
     targetFrame:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.frames then
-            NecroCat.savedVars.frames.targetLeft = self:GetLeft()
-            NecroCat.savedVars.frames.targetTop = self:GetTop()
+        if NC.savedVars and NC.savedVars.frames then
+            NC.savedVars.frames.targetLeft = self:GetLeft()
+            NC.savedVars.frames.targetTop = self:GetTop()
         end
     end)
 
@@ -1010,7 +1012,7 @@ function Frames.CreateTargetFrame()
 
     local targetFragment = ZO_SimpleSceneFragment:New(targetFrame)
     function targetFragment:Show()
-        local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultTargetSV
+        local sv = (NC.savedVars and NC.savedVars.frames) or defaultTargetSV
         local isUnlocked = (sv.targetLocked == false)
         if isUnlocked then
             Frames.ShowTargetPreview()
@@ -1063,10 +1065,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetEnabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetEnabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetEnabled = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetEnabled = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                         if Frames.UpdateDefaultTargetVisibility then Frames.UpdateDefaultTargetVisibility() end
                     end
@@ -1075,11 +1077,11 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_HIDE_DEFAULT),
-                disabled = function() return not (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetEnabled ~= false) end,
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.hideDefaultTarget ~= false end,
+                disabled = function() return not (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetEnabled ~= false) end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.hideDefaultTarget ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.hideDefaultTarget = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.hideDefaultTarget = v
                         if Frames.UpdateDefaultTargetVisibility then Frames.UpdateDefaultTargetVisibility() end
                     end
                 end,
@@ -1087,10 +1089,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_UNLOCK),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetLocked == false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetLocked == false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetLocked = not v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetLocked = not v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1101,10 +1103,10 @@ function Frames.GetTargetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_TARGET_STYLE_TT),
                 choices = styleNames,
                 choicesValues = styleIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetFrameStyle) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetFrameStyle) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetFrameStyle = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetFrameStyle = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1115,15 +1117,15 @@ function Frames.GetTargetMenuOptions()
                 choices = { GetString(SI_NC_LAM_COLOR_GREEN), GetString(SI_NC_LAM_COLOR_BLUE) },
                 choicesValues = { 1, 2 },
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.targetFrameStyle) or 1
                     local style = Frames.TARGET_STYLES and Frames.TARGET_STYLES[styleId]
                     return not (style and style.colorVariants)
                 end,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetStyleColor) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetStyleColor) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetStyleColor = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetStyleColor = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1133,10 +1135,10 @@ function Frames.GetTargetMenuOptions()
                 name = GetString(SI_NC_LAM_TARGET_TEX_BAR),
                 choices = texNames,
                 choicesValues = texIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetBarTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetBarTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetBarTexture = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetBarTexture = v
                         if Frames.ApplyTargetBarTexture then Frames.ApplyTargetBarTexture() end
                     end
                 end,
@@ -1144,10 +1146,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_HEALTH_CENTER_FILL),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.healthCenterFill end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.healthCenterFill end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.healthCenterFill = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.healthCenterFill = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1157,10 +1159,10 @@ function Frames.GetTargetMenuOptions()
                 name = GetString(SI_NC_LAM_TARGET_NAME_FORMAT),
                 choices = { GetString(SI_NC_LAM_TARGET_NAME_CHAR), GetString(SI_NC_LAM_TARGET_NAME_ID), GetString(SI_NC_LAM_TARGET_NAME_BOTH) },
                 choicesValues = { 1, 2, 3 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.nameFormat) or 3 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.nameFormat) or 3 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.nameFormat = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.nameFormat = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1168,10 +1170,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_SHOW_CLASS),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showClass ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showClass ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showClass = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showClass = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1179,10 +1181,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_SHOW_ALLIANCE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showAlliance ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showAlliance ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showAlliance = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showAlliance = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1192,10 +1194,10 @@ function Frames.GetTargetMenuOptions()
                 name = GetString(SI_NC_LAM_TARGET_LEVEL_MODE),
                 choices = { GetString(SI_NC_LAM_TARGET_LEVEL_MODE_PLAYERS), GetString(SI_NC_LAM_TARGET_LEVEL_MODE_ALL), GetString(SI_NC_LAM_TARGET_LEVEL_MODE_NONE) },
                 choicesValues = { 1, 2, 3 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.levelDisplayMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.levelDisplayMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.levelDisplayMode = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.levelDisplayMode = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1205,10 +1207,10 @@ function Frames.GetTargetMenuOptions()
                 name = GetString(SI_NC_LAM_TARGET_CP_COLOR_MODE),
                 choices = { GetString(SI_NC_LAM_TARGET_CP_MODE_TIERS), GetString(SI_NC_LAM_TARGET_CP_MODE_WHITE), GetString(SI_NC_LAM_TARGET_CP_MODE_CUSTOM) },
                 choicesValues = { 1, 2, 3 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.cpColorMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.cpColorMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.cpColorMode = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.cpColorMode = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1216,14 +1218,14 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_CP_COLOR_CUSTOM),
-                disabled = function() return ((NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.cpColorMode) or 1) ~= 3 end,
+                disabled = function() return ((NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.cpColorMode) or 1) ~= 3 end,
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.customCpColor) or { 1.0, 0.85, 0.2, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.customCpColor) or { 1.0, 0.85, 0.2, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.customCpColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.customCpColor = { r, g, b, a }
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1231,10 +1233,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_SHOW_RACE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showRace ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showRace ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showRace = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showRace = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1242,10 +1244,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_SHOW_RANK),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showRank ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showRank ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showRank = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showRank = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1253,10 +1255,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_SHOW_SKULL),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showSkull ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showSkull ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showSkull = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showSkull = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1267,10 +1269,10 @@ function Frames.GetTargetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TARGET_EXECUTE_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.executeEnabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.executeEnabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.executeEnabled = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.executeEnabled = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1279,10 +1281,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_EXECUTE_THRESHOLD),
                 min = 15, max = 50, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.executeThreshold) or 25 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.executeThreshold) or 25 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.executeThreshold = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.executeThreshold = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1294,10 +1296,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_SCALE),
                 min = 70, max = 150, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetScale) or 100 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetScale) or 100 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetScale = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetScale = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1306,23 +1308,23 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_WIDTH),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.targetFrameStyle) or 1
                     local style = Frames.TARGET_STYLES and Frames.TARGET_STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.targetFrameStyle) or 1
                     local style = Frames.TARGET_STYLES and Frames.TARGET_STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 160, max = 360, step = 10,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetWidth) or 240 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetWidth) or 240 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetWidth = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetWidth = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1331,23 +1333,23 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_HEIGHT),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.targetFrameStyle) or 1
                     local style = Frames.TARGET_STYLES and Frames.TARGET_STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.targetFrameStyle) or 1
                     local style = Frames.TARGET_STYLES and Frames.TARGET_STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 16, max = 36, step = 2,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetHeight) or 22 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetHeight) or 22 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetHeight = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetHeight = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1356,10 +1358,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_FONT_SIZE),
                 min = 10, max = 22, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.fontSize) or 14 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.fontSize) or 14 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.fontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.fontSize = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1368,10 +1370,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_TOP_FONT_SIZE),
                 min = 12, max = 22, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.topFontSize) or 15 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.topFontSize) or 15 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.topFontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.topFontSize = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1380,10 +1382,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_TOP_OFFSET_Y),
                 min = -40, max = 10, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.topOffsetY) or -4 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.topOffsetY) or -4 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.topOffsetY = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.topOffsetY = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1392,10 +1394,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_SUB_FONT_SIZE),
                 min = 10, max = 20, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.subFontSize) or 14 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.subFontSize) or 14 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.subFontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.subFontSize = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1404,10 +1406,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_SKULL_SIZE),
                 min = 16, max = 100, step = 2,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.skullSize) or 40 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.skullSize) or 40 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.skullSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.skullSize = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1416,10 +1418,10 @@ function Frames.GetTargetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TARGET_SKULL_Y),
                 min = -60, max = 40, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.skullOffsetY) or 4 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.skullOffsetY) or 4 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.skullOffsetY = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.skullOffsetY = v
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1428,9 +1430,9 @@ function Frames.GetTargetMenuOptions()
                 type = "button",
                 name = GetString(SI_NC_LAM_TARGET_RESET_POS),
                 func = function()
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetLeft = 840
-                        NecroCat.savedVars.frames.targetTop  = 650
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetLeft = 840
+                        NC.savedVars.frames.targetTop  = 650
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1442,12 +1444,12 @@ function Frames.GetTargetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_HOSTILE),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.hostileColor) or { 0.76, 0.12, 0.12, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.hostileColor) or { 0.76, 0.12, 0.12, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.hostileColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.hostileColor = { r, g, b, a }
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1456,12 +1458,12 @@ function Frames.GetTargetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_NEUTRAL),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.neutralColor) or { 0.85, 0.75, 0.15, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.neutralColor) or { 0.85, 0.75, 0.15, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.neutralColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.neutralColor = { r, g, b, a }
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1470,12 +1472,12 @@ function Frames.GetTargetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_FRIENDLY),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.friendlyColor) or { 0.14, 0.65, 0.22, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.friendlyColor) or { 0.14, 0.65, 0.22, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.friendlyColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.friendlyColor = { r, g, b, a }
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1484,12 +1486,12 @@ function Frames.GetTargetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_SHIELD),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetShieldColor) or { 0.25, 0.75, 0.95, 0.55 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetShieldColor) or { 0.25, 0.75, 0.95, 0.55 }
                     return c[1], c[2], c[3], c[4] or 0.55
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetShieldColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetShieldColor = { r, g, b, a }
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1498,12 +1500,12 @@ function Frames.GetTargetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_TEXT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.targetTextColor) or { 1.0, 1.0, 1.0, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.targetTextColor) or { 1.0, 1.0, 1.0, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.targetTextColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.targetTextColor = { r, g, b, a }
                         if Frames.ApplyTargetLayout then Frames.ApplyTargetLayout() end
                     end
                 end,
@@ -1512,12 +1514,12 @@ function Frames.GetTargetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_TARGET_COLOR_RANK),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.rankColor) or defaultTargetSV.rankColor or { 0.90, 0.77, 0.57, 1.0 }
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.rankColor) or defaultTargetSV.rankColor or { 0.90, 0.77, 0.57, 1.0 }
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.rankColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.rankColor = { r, g, b, a }
                         if Frames.ApplyTargetColors then Frames.ApplyTargetColors() end
                     end
                 end,
@@ -1532,13 +1534,11 @@ local function OnTargetChanged()
 end
 
 local function OnTargetPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
-    if unitTag == "reticleover" and powerType == POWERTYPE_HEALTH then
-        Frames.UpdateTargetHealth()
-    end
+    Frames.UpdateTargetHealth()
 end
 
 local function OnTargetVisualChanged(eventCode, unitTag, unitAttributeVisual, statType, attributeType, powerType, value, maxValue, sequenceId)
-    if unitTag == "reticleover" and unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
+    if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
         Frames.UpdateTargetHealth()
     end
 end
@@ -1548,17 +1548,19 @@ local function OnTargetPlayerActivated()
     Frames.UpdateTargetData() -- Принудительно гасим цель при входе в зону, если в прицеле никого нет
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Target_Activated", EVENT_PLAYER_ACTIVATED, OnTargetPlayerActivated)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Target_Changed", EVENT_RETICLE_TARGET_CHANGED, OnTargetChanged)
+function NC.InitFrameTarget()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Target_Activated", EVENT_PLAYER_ACTIVATED, OnTargetPlayerActivated)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Target_Changed", EVENT_RETICLE_TARGET_CHANGED, OnTargetChanged)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Target_Power", EVENT_POWER_UPDATE, OnTargetPowerUpdate)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_Power", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Target_Power", EVENT_POWER_UPDATE, OnTargetPowerUpdate)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_Power", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "reticleover", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Target_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnTargetVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Target_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnTargetVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "reticleover")
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Target_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnTargetVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Target_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnTargetVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "reticleover")
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Target_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnTargetVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Target_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnTargetVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Target_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+end

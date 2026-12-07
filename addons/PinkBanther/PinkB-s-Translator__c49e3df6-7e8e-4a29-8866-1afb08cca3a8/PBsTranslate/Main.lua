@@ -415,6 +415,45 @@ function addon:OutputTranslation(ja, category, fromDisplayName)
 	Say(line)
 end
 
+local PARTY_CATEGORIES = {}
+local GUILD_CATEGORIES = {}
+local WHISPER_CATEGORIES = {}
+Declare(PARTY_CATEGORIES, CHAT_CATEGORY_PARTY)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_GUILD_1)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_GUILD_2)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_GUILD_3)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_GUILD_4)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_GUILD_5)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_OFFICER_1)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_OFFICER_2)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_OFFICER_3)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_OFFICER_4)
+Declare(GUILD_CATEGORIES, CHAT_CATEGORY_OFFICER_5)
+Declare(WHISPER_CATEGORIES, CHAT_CATEGORY_WHISPER_INCOMING)
+Declare(WHISPER_CATEGORIES, CHAT_CATEGORY_WHISPER_OUTGOING)
+
+local function ChannelKind(category)
+	if not category then return nil end
+	if ZONE_CATEGORIES[category] then return "zone" end
+	if PARTY_CATEGORIES[category] then return "party" end
+	if GUILD_CATEGORIES[category] then return "guild" end
+	if WHISPER_CATEGORIES[category] then return "whisper" end
+	return "say"
+end
+
+function addon:SyncLiveContext(category)
+	if not T.SetContext then return end
+	local inCombat = false
+	if type(IsUnitInCombat) == "function" then
+		local ok, val = pcall(IsUnitInCombat, "player")
+		if ok then inCombat = val == true end
+	end
+	T.SetContext({
+		channel = ChannelKind(category),
+		inCombat = inCombat,
+	})
+end
+
 function addon:OnFormattedChatMessage(formattedText, category, _, fromDisplayName, rawMessageText)
 	self.diag.callbacks = self.diag.callbacks + 1
 	-- System messages, including this add-on's own lines, carry no raw text.
@@ -433,12 +472,14 @@ function addon:OnFormattedChatMessage(formattedText, category, _, fromDisplayNam
 		return
 	end
 	self.stats.seen = self.stats.seen + 1
+	self:SyncLiveContext(category)
 	local ja, reason = self:TranslateLine(rawMessageText)
 	if not ja then
 		self.stats.skipped = self.stats.skipped + 1
 		self:NoteDecision(category, fromDisplayName, rawMessageText, reason or "skipped")
 		return
 	end
+	if T.RecordChatContext then T.RecordChatContext(ChannelKind(category), rawMessageText, ja) end
 	self.stats.translated = self.stats.translated + 1
 	self:NoteDecision(category, fromDisplayName, rawMessageText, "translated")
 	self:OutputTranslation(ja, category, fromDisplayName)
@@ -481,7 +522,9 @@ function addon:ReplaceFormattedMessage(formatted, raw, category, sender, narrati
 	if self:SkipReason(category, sender) then return end
 	-- Don't alter an unfamiliar formatter layout: the callback can still add a second line.
 	if not ReplaceBody(formatted, raw, "") then return end
+	self:SyncLiveContext(category)
 	local ja, reason = self:TranslateLine(raw)
+	if ja and T.RecordChatContext then T.RecordChatContext(ChannelKind(category), raw, ja) end
 	local result = ja and ReplaceBody(formatted, raw, self:FormatTranslation(ja)) or formatted
 	local spoken = ja and (ReplaceBody(narration, raw, ja) or (narration and ja)) or narration
 	self.stats.seen = self.stats.seen + 1
@@ -918,6 +961,24 @@ function addon:UpdateDictionaryContext()
 	local inCyrodiil = type(IsInCyrodiil) == "function" and IsInCyrodiil()
 	local inImperialCity = type(IsInImperialCity) == "function" and IsInImperialCity()
 	T.SetCyrodiilPriority(inCyrodiil or inImperialCity)
+	if T.SetContext then
+		local inDungeon = false
+		if type(IsUnitInDungeon) == "function" then
+			local ok, val = pcall(IsUnitInDungeon, "player")
+			if ok then inDungeon = val == true end
+		end
+		local inBG = false
+		if type(IsActiveWorldBattleground) == "function" then
+			local ok, val = pcall(IsActiveWorldBattleground)
+			if ok then inBG = val == true end
+		end
+		T.SetContext({
+			inCyrodiil = inCyrodiil == true,
+			inImperialCity = inImperialCity == true,
+			inDungeon = inDungeon,
+			inBattleground = inBG,
+		})
+	end
 end
 
 -- Each start-up step runs by itself: one that fails (a client function refused on console,
@@ -978,6 +1039,9 @@ local function OnAddOnLoaded(_, name)
 	end)
 	Step("user words", function()
 		addon:ApplyUserWords()
+	end)
+	Step("typo index", function()
+		if T.Typo and T.Typo.Warmup then T.Typo.Warmup() end
 	end)
 	Step("settings panel", function()
 		if addon.InitSettings then

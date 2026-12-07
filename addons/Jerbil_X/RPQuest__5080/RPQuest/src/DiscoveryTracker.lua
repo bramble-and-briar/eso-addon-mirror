@@ -1,4 +1,5 @@
 -- Ref: docs/adr/0006-puntos-de-descubrimiento-ocultos.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -55,6 +56,15 @@ function DiscoveryTracker:OnUpdateTick()
     local zoneId, worldX, worldY, worldZ = GetUnitWorldPosition("player")
     if zoneId and zoneId ~= 0 and worldX and worldZ then
         self:EvaluatePlayerPosition(zoneId, worldX, worldY or 0, worldZ, activeQuest)
+    end
+    if not activeQuest.completed and not activeQuest.failed and Addon.CoopTracker then
+        local coopPositions = Addon.CoopTracker:GetInRangeCoopPositions(activeQuest)
+        for _, pos in ipairs(coopPositions) do
+            if activeQuest.completed or activeQuest.failed then
+                break
+            end
+            self:EvaluatePlayerPosition(pos.zoneId, pos.worldX, pos.worldY or 0, pos.worldZ, activeQuest)
+        end
     end
 end
 

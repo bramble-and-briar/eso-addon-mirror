@@ -8,9 +8,16 @@
 -- it takes no room from either: a dark track the width of the screen and a gold fill as far as
 -- the scan is. How far is ScanActions' to say (ScanUtils.Estimate: the listings read against
 -- what the store held when it was last read whole). A trader never read whole has no size to go
--- by: the track shows with a faint fill its whole width, which says a scan runs and no more.
--- The words (how many of how many, the time left) are in the lines the screens have already: the
--- Market table's "Scanning" line and the trader's empty results list.
+-- by: the fill is the same gold and grows with every page along a curve that never fills
+-- (ScanUtils.Creep, against the median size of the scans kept whole). Through 0.31.0 such a
+-- scan showed a faint fill the whole width, which never moved; the user, 2026-12-06: "the
+-- progress bar is literally not even working right now. I can see the numbers updating, but the
+-- progress bar somehow got removed or broken. It's also a random brown-yellow color instead of
+-- the gold color that it's always been. Maybe that's just the background." (It was the fill,
+-- see-through over the black track.)
+-- The words (how many of how many, the time left) are in the trader's empty results list (and,
+-- through 0.31.0, in the Market table's "Scanning" line, which went with the Market's other
+-- lines in 0.31.1: TableActions, RefreshStatus).
 --
 -- From the game's source; not seen on a console. The user saw no bar from 0.19.0 on
 -- (2026-12-05, 2026-12-06) and no error was logged: it was never made (Ensure, below), which
@@ -25,7 +32,6 @@ local Progress = {}
 
 local BAR_HEIGHT = 10
 local FILL = { 1, 0.84, 0.25, 1 }           -- the gold of a deal
-local FILL_NO_SIZE = { 1, 0.84, 0.25, 0.3 }  -- a scan with no size to go by
 local TRACK = { 0, 0, 0, 0.75 }
 
 local control, fill = nil, nil
@@ -86,19 +92,19 @@ local function Update()
     -- The user, 2026-12-06: "the bar on the edge of the screen is kind of pointless because it
     -- already exists in the market pane". With the table closed over a scan still running, this
     -- is the one bar there is.)
+    -- (Nor in the moment before it goes up over a scan just begun, 0.31.1: the user, 2026-12-06,
+    -- "I see the one at the top of the page show and disappear". The scan's first page is read
+    -- at the press and the Market is up a quarter of a second later; ScanActions says it is due.)
     local tableUp = GSL.Table and GSL.Table.IsShowing and GSL.Table.IsShowing()
-    if not progress or tableUp or GSL.state.savedVars.scanBar == false or not Ensure() then
+    -- (The Scan progress bar, a switch through 0.37.3, is fixed on: the lean pass, 2026-12-07.)
+    if not progress or tableUp or progress.marketDue or not Ensure() then
         Hide()
         return
     end
+    -- (As far as the scan says it shows: its share of a store with a size, a creep with none.)
     local width = GuiRoot:GetWidth()
-    if progress.fraction then
-        fill:SetColor(unpack(FILL))
-        fill:SetDimensions(math.floor(width * progress.fraction), BAR_HEIGHT)
-    else
-        fill:SetColor(unpack(FILL_NO_SIZE))
-        fill:SetDimensions(width, BAR_HEIGHT)
-    end
+    fill:SetColor(unpack(FILL))
+    fill:SetDimensions(math.floor(width * progress.shown), BAR_HEIGHT)
     control:SetHidden(false)
     if not shown then
         LogPlace()
@@ -109,6 +115,12 @@ end
 ---@return table|nil what the bar shows: { fraction (nil: a scan with no size to go by) }; nil while it is hidden
 function Progress.Shown()
     return shown
+end
+
+---The bar as the scan and the screens stand now: for whoever changes what it hangs on between
+---two pages (the Market table that was due over a scan and did not go up).
+function Progress.Refresh()
+    GSL.SafeCall("ProgressRefresh", Update)
 end
 
 ---Follow the scans. Once, when the add-on is set up.

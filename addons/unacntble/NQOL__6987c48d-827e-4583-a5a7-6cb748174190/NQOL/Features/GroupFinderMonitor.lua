@@ -53,7 +53,6 @@ local defaults = {
     groupFinderMonitor = {
         enabled = false,
         closeOnJoin = true,
-        showInSettings = true,
         role = "any",
         alarmEnabled = false,
         alarmSound = NQOL.Util.GetAlertSoundDefault(),
@@ -130,7 +129,6 @@ local function GetSettings()
     local settings = NQOL.Settings.GetSection(savedVariables, defaults, "groupFinderMonitor")
     NQOL.Settings.Boolean(settings, defaults.groupFinderMonitor, "enabled")
     NQOL.Settings.Boolean(settings, defaults.groupFinderMonitor, "closeOnJoin")
-    NQOL.Settings.Boolean(settings, defaults.groupFinderMonitor, "showInSettings")
     NQOL.Settings.Boolean(settings, defaults.groupFinderMonitor, "alarmEnabled")
     NQOL.Settings.Choice(settings, defaults.groupFinderMonitor, "alarmSound", VALID_ALARM_SOUND_CHOICES)
     if not VALID_ROLE_CHOICES[settings.role] then settings.role = defaults.groupFinderMonitor.role end
@@ -873,7 +871,7 @@ end
 local function RefreshRuntime(immediate)
     local settings = GetSettings()
     local hud = NQOL.Features.GroupFinderMonitorHud
-    local hudActive = settings.enabled == true or (settingsPanelVisible and settings.showInSettings == true)
+    local hudActive = settings.enabled == true or settingsPanelVisible
     if hud and hud.SetActive then
         hud.SetActive(hudActive)
     elseif hud and hud.Initialize and hudActive then
@@ -990,7 +988,7 @@ end
 
 function Monitor.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function Monitor.Initialize()
@@ -1036,9 +1034,6 @@ end
 function Monitor.GetCloseOnJoin() return GetSettings().closeOnJoin end
 function Monitor.GetCloseOnJoinDefault() return defaults.groupFinderMonitor.closeOnJoin end
 function Monitor.SetCloseOnJoin(value) GetSettings().closeOnJoin = value == true; RefreshRuntime(false) end
-function Monitor.GetShowInSettings() return GetSettings().showInSettings end
-function Monitor.GetShowInSettingsDefault() return defaults.groupFinderMonitor.showInSettings end
-function Monitor.SetShowInSettings(value) GetSettings().showInSettings = value == true; RefreshRuntime(false) end
 function Monitor.SetSettingsPanelVisible(value) settingsPanelVisible = value == true; RefreshRuntime(false) end
 function Monitor.GetRole() return GetSettings().role end
 function Monitor.GetRoleDefault() return defaults.groupFinderMonitor.role end
@@ -1140,8 +1135,6 @@ function Monitor.GetEnabledLabel() return NQOL.L("features.group_finder_monitor.
 function Monitor.GetEnabledTooltip() return NQOL.L("features.group_finder_monitor.enabled_tooltip") end
 function Monitor.GetCloseOnJoinLabel() return NQOL.L("features.group_finder_monitor.close_on_join_label") end
 function Monitor.GetCloseOnJoinTooltip() return NQOL.L("features.group_finder_monitor.close_on_join_tooltip") end
-function Monitor.GetShowInSettingsLabel() return NQOL.L("features.group_finder_monitor.show_in_settings_label") end
-function Monitor.GetShowInSettingsTooltip() return NQOL.L("features.group_finder_monitor.show_in_settings_tooltip") end
 function Monitor.GetRoleLabel() return NQOL.L("features.group_finder_monitor.role_label") end
 function Monitor.GetRoleTooltip() return NQOL.L("features.group_finder_monitor.role_tooltip") end
 function Monitor.GetAlarmEnabledLabel() return NQOL.L("features.group_finder_monitor.alarm_label") end

@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "18.8"
+AllinOne.version = "19"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -70,7 +70,7 @@ local function AccentTitle()
 end
 
 local function AccentAuthor()
-    return "user|c" .. AllinOne:AccentHex() .. "562|r"
+    return "user" .. AllinOne:Brand("562")
 end
 
 AllinOne.infoIcon = ICON_INFO
@@ -198,8 +198,7 @@ function AllinOne:CreateSettings()
         table.insert(settingsPage.options, #settingsPage.options, self.CopyCharacter:Page())
     end
     options[#options + 1] = settingsPage
-    options[#options + 1] = self:WhatsNewMenu()
-    options[#options + 1] = self:InfoMenu()
+    options[#options + 1] = self:InfoMenu(nil, true)
 
     self:RegisterAddonSettings({
         name          = "AllinOne",

@@ -18,7 +18,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Daily-Quest-Tracker__a84f8a0c-210f-481a-b8a7-6dc95bff7664) | Eldibabalo | Console | — |
 | [DailyAutoshare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sir_stroman/DailyAutoshare__1340) | sir_stroman | PC / Mac | 4.6.3 |
 | [DailyAutoShare - Solstice Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdc-nl/DailyAutoShare---Solstice-Update__4224) | tdc-nl | PC / Mac | 4.6.1 |
-| [DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VintageCorpz/DamageCrit---Floating-Damage-DPS-Meter-Resources-Debuffs-Healing__5156) | VintageCorpz | PC / Mac | 0.2.0 |
+| [DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VintageCorpz/DamageCrit---Floating-Damage-DPS-Meter-Resources-Debuffs-Healing__5156) | VintageCorpz | PC / Mac | 0.2.1 |
 | [Dark Brotherhood Spree](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chazwazer/Dark-Brotherhood-Spree__1926) | Chazwazer | PC / Mac | 1.1 |
 | [Dark Brotherhood Spree DE](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/Dark-Brotherhood-Spree-DE__3172) | tim99 | PC / Mac | 3 |
 | [Dark Brotherhood Spree U48 Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/Dark-Brotherhood-Spree-U48-Patch__4309) | sinnereso | PC / Mac | 1.5 |

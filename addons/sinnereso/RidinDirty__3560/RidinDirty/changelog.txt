@@ -1,5 +1,6 @@
-2026.12.05b
-- Reorganized most functions and events to streamline efficiency and readability. I tried to test and make sense of every change but keep your eyes peeled for issues.
-- Changed the function name for the siege camera toggle keybind to be inline the RidinDirty standard.
+2026.12.06
+- Several dps meter efficiency tweaks and corrected the "pre-combat 1-shot critter damage buildup" that was possible if you trained hard on bunnies before real combat.
+- Minor pvp kill feed efficencies.
 ** POSSIBLE FUTURE OPTIONS **
 - bank manager toggle oddities.
+- improve avt efficiency

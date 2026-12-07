@@ -232,7 +232,7 @@ CC:RegisterTile({
     end,
     tip = function()
         local found = Inactive()
-        if not found then return "Members offline longer than the limit for their rank. Turn on Inactivity alerts in Guild Toolset settings > Rules for each guild." end
+        if not found then return "Members offline longer than the limit for their rank. Turn on Inactivity alerts in Guild Toolset settings > Guild rules." end
         if #found.list == 0 then return "Members offline longer than the limit for their rank. None right now." end
         local lines = { "Offline longer than the limit for their rank:" }
         Lines(lines, found.list, 8, function(m)
@@ -519,7 +519,7 @@ CC:RegisterTile({
     end,
     line = function()
         local list = SalesList()
-        if not list then return "Trader week totals are turned off" end
+        if not list then return "Trader and sales are turned off" end
         if #list == 0 then return "No trader sales yet this week" end
         local parts = {}
         for _, e in ipairs(list) do
@@ -529,7 +529,7 @@ CC:RegisterTile({
     end,
     tip = function()
         local list, start = SalesList()
-        if not list then return "Sales at your guilds' traders this trader week and today. Turn them on in Guild Toolset settings > Trader week totals." end
+        if not list then return "Sales at your guilds' traders this trader week and today. Turn them on in Guild Toolset settings > Trader and sales." end
         if not GT:AnyAlertGuild() then return "Sales at your guilds' traders this trader week and today. No guild is ticked in Guild Toolset's guild settings." end
         local lines = { string.format("Sales at your guilds' traders since the trader change (%s), from guild history:", os.date("%a %b %d %H:%M", start)) }
         if #list == 0 then lines[#lines + 1] = "No sales read yet this week." end

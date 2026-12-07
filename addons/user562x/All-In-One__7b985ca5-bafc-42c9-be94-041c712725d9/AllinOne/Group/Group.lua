@@ -280,7 +280,7 @@ function DT:GetOptions()
             name     = "Hide in",
             choices  = self.placeChoices,
             default  = { "dungeons", "trials" },
-            tooltip  = "Where it hides players.",
+            tooltip  = "Where it hides players:\n" .. ME:Bullets({ "Dungeons", "Trials" }),
             disabled = IsOff,
             getFunc  = function()
                 local sv = SV()
@@ -321,21 +321,31 @@ function DT:GetOptions()
     }
 
     local options = {}
-    if ME.GroupFinder then options[#options + 1] = AddCharacterOption(ME.GroupFinder:SubmenuOption(), "groupFinder") end
-    options[#options + 1] = Page("Dungeon Finder", "dungeonFinder", "Sorts the Dungeon Finder.", dungeonFinder)
-    if ME.AutoReadyCheck and ME.QualityOfLife then
-        options[#options + 1] = ME.QualityOfLife:AddCharacterOption(ME.AutoReadyCheck:SubmenuOption(), "readyCheck")
+    local function Add(page)
+        if page then options[#options + 1] = page end
     end
-    options[#options + 1] = Page("Hide Players", "hidePlayers", "Hides your group's characters in dungeons and trials.", hidePlayers)
-    if ME.TrialTimer then options[#options + 1] = AddCharacterOption(ME.TrialTimer:SubmenuOption(), "trialTimer") end
-    local groupPages = { ME.Meter, ME.GroupFrames, ME.GroupShare }
-    for i = 1, #groupPages do
-        local feature = groupPages[i]
+    local function AddFeature(feature)
         if feature and type(feature.GetOptions) == "function" then
             local pages = feature:GetOptions()
-            for p = 1, #pages do options[#options + 1] = pages[p] end
+            for p = 1, #pages do Add(pages[p]) end
         end
     end
+
+    Add({ type = "header", name = "Finding a Group" })
+    if ME.GroupFinder then Add(AddCharacterOption(ME.GroupFinder:SubmenuOption(), "groupFinder")) end
+    Add(Page("Dungeon Finder", "dungeonFinder", "Sorts the Dungeon Finder.", dungeonFinder))
+    if ME.AutoReadyCheck and ME.QualityOfLife then
+        Add(ME.QualityOfLife:AddCharacterOption(ME.AutoReadyCheck:SubmenuOption(), "readyCheck"))
+    end
+
+    Add({ type = "header", name = "In a Group" })
+    AddFeature(ME.GroupFrames)
+    AddFeature(ME.GroupShare)
+    Add(Page("Hide Players", "hidePlayers", "Hides your group's characters in dungeons and trials.", hidePlayers))
+
+    Add({ type = "header", name = "Combat" })
+    AddFeature(ME.Meter)
+    if ME.TrialTimer then Add(AddCharacterOption(ME.TrialTimer:SubmenuOption(), "trialTimer")) end
 
     return {
         {
@@ -346,11 +356,11 @@ function DT:GetOptions()
                 "Checks the Group Finder for you",
                 "Sorts the Dungeon Finder",
                 "Accepts queues and ready checks",
-                "Hides other players",
-                "Times your trials and Infinite Archive runs",
-                "Shows your DPS and HPS",
                 "Shows your own group frames",
                 "Shares info with your group, like ultimates",
+                "Hides other players",
+                "Shows your DPS and HPS",
+                "Times your trials and Infinite Archive runs",
             }),
             options = options,
         },

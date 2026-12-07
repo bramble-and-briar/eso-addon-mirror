@@ -259,7 +259,7 @@ CC:RegisterTile({
 -- The settings for these tiles, on this addon's settings page (only with the Command Center).
 ------------------------------------------------------------------------------
 function FIL.CommandCenterOptions(options)
-    options[#options + 1] = { type = "header", name = "Fury's Command Center", tip = "This addon's tiles on the Command Center." }
+    options[#options + 1] = { type = "header", name = "Command Center tiles", fixed = true, tip = "This addon's tiles on the Command Center." }
     options[#options + 1] = { type = "description",
         text = "This addon's tiles on the Command Center: bag or bank space low, materials running low, gold on all characters, and listings ending soon. Turn each one on or off in the Command Center's settings (/fury settings)." }
     options[#options + 1] = { type = "slider", name = "Space is low at this many free slots",

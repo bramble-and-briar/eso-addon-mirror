@@ -755,6 +755,7 @@ function FIL.OpenSummary()
     FIL.NotePool()
     ZO_Scroll_ResetToTop(scroll)
     SCENE_MANAGER:Show(FIL.SUMMARY_SCENE)
+    FIL.WalkthroughIfPending()   -- 1.8.22: Start here, the first time on a new install
 end
 
 -- The Find box: redraw a moment after the last key, so typing stays smooth.

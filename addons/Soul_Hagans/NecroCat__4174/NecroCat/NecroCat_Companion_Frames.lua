@@ -3,8 +3,9 @@
 -- =========================================================
 
 if not NecroCat then NecroCat = {} end
-NecroCat.Companion = NecroCat.Companion or {}
-local CF = NecroCat.Companion
+local NC = NecroCat
+NC.Companion = NC.Companion or {}
+local CF = NC.Companion
 
 local HEADER_HEIGHT      = 18
 local BASE_TEXT_OFFSET_Y = 2
@@ -312,7 +313,7 @@ CF.rootFrame = nil
 function CF.CreateFramePool()
     if CF.rootFrame then return end
 
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.companion) or defaultCompanionSV
+    local sv = (NC.savedVars and NC.savedVars.companion) or defaultCompanionSV
     local styleId = sv.frameStyle or 1
     local style   = CF.STYLES[styleId] or CF.STYLES[1]
 
@@ -331,9 +332,9 @@ function CF.CreateFramePool()
     root:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.companion then
-            NecroCat.savedVars.companion.compLeft = self:GetLeft()
-            NecroCat.savedVars.companion.compTop  = self:GetTop()
+        if NC.savedVars and NC.savedVars.companion then
+            NC.savedVars.companion.compLeft = self:GetLeft()
+            NC.savedVars.companion.compTop  = self:GetTop()
         end
     end)
 
@@ -342,13 +343,13 @@ function CF.CreateFramePool()
     local function BindDrag(ctrl)
         ctrl:SetMouseEnabled(true)
         ctrl:SetHandler("OnMouseDown", function(self, button)
-            local s = NecroCat and NecroCat.savedVars and NecroCat.savedVars.companion
+            local s = NecroCat and NC.savedVars and NC.savedVars.companion
             if button == 1 and s and not s.locked and CF.rootFrame then
                 CF.rootFrame:StartMoving()
             end
         end)
         ctrl:SetHandler("OnMouseUp", function(self, button)
-            local s = NecroCat and NecroCat.savedVars and NecroCat.savedVars.companion
+            local s = NecroCat and NC.savedVars and NC.savedVars.companion
             if button == 1 and s and not s.locked and CF.rootFrame then
                 CF.rootFrame:StopMovingOrResizing()
                 CF.rootFrame:ClearAnchors()
@@ -486,7 +487,7 @@ end
 -- =========================================================
 function CF.LayoutColumn(activeCount)
     if not CF.rootFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.companion) or defaultCompanionSV
+    local sv = (NC.savedVars and NC.savedVars.companion) or defaultCompanionSV
     local styleId = sv.frameStyle or 1
     local style   = CF.STYLES[styleId] or CF.STYLES[1]
 
@@ -520,7 +521,7 @@ end
 
 -- Высота плашки спутника для расчёта зазоров группы
 function CF.GetTotalHeight()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.companion) or defaultCompanionSV
+    local sv = (NC.savedVars and NC.savedVars.companion) or defaultCompanionSV
     local styleId = sv.frameStyle or 1
     local style   = CF.STYLES[styleId] or CF.STYLES[1]
     local bHeight = (style.hasArt and style.barH) or sv.barHeight or 26
@@ -529,7 +530,7 @@ end
 
 -- Проверка, есть ли у юнита активный спутник для отображения в группе
 function CF.HasCompanionForUnit(unitTag)
-    local sv = NecroCat.savedVars and NecroCat.savedVars.companion
+    local sv = NC.savedVars and NC.savedVars.companion
     if not (sv and sv.enabled and sv.attachMode == 2) then return false end
     if AreUnitsEqual(unitTag, "player") then
         return HasActiveCompanion()
@@ -545,7 +546,7 @@ end
 -- =========================================================
 function CF.ApplySettings()
     if not CF.rootFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.companion) or defaultCompanionSV
+    local sv = (NC.savedVars and NC.savedVars.companion) or defaultCompanionSV
     local styleId = sv.frameStyle or 1
     local style   = CF.STYLES[styleId] or CF.STYLES[1]
 
@@ -711,7 +712,7 @@ local MOCK_COMPANIONS = {
 
 function CF.Update()
     if not CF.rootFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.companion) or defaultCompanionSV
+    local sv = (NC.savedVars and NC.savedVars.companion) or defaultCompanionSV
 
     if not sv.enabled then
         CF.rootFrame:SetHidden(true)
@@ -887,7 +888,7 @@ function CF.Update()
 
                     -- Прикрепление под плашку владельца в группе
                     if isDocked and data.ownerTag then
-                        local gf = NecroCat.GroupFrames and NecroCat.GroupFrames.unitToFrame
+                        local gf = NC.GroupFrames and NC.GroupFrames.unitToFrame
                         local ownerFrame = gf and (gf[data.ownerTag] or (AreUnitsEqual(data.ownerTag, "player") and gf["player"]))
                         if ownerFrame then
                             f:ClearAnchors()
@@ -957,7 +958,7 @@ end
 -- =========================================================
 function CF.UpdateVisibility()
     if not CF.CompanionFragment then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.companion) or defaultCompanionSV
+    local sv = (NC.savedVars and NC.savedVars.companion) or defaultCompanionSV
     local isEnabled = (sv.enabled ~= false)
     local shouldShowInMenu = sv.testMode or (not sv.locked)
     local gameMenuScene = SCENE_MANAGER:GetScene("gameMenuInGame")
@@ -993,12 +994,16 @@ end
 -- 7. СКРЫТИЕ СТАНДАРТНОЙ ПОЛОСКИ СПУТНИКА ESO
 -- =========================================================
 function CF.HideDefaultCompanionBar()
-    if ZO_CompanionUnitFramecompanion then
-        ZO_CompanionUnitFramecompanion:SetHidden(true)
-        ZO_PreHook(ZO_CompanionUnitFramecompanion, "SetHidden", function(self, hidden)
-            local sv = NecroCat and NecroCat.savedVars and NecroCat.savedVars.companion
-            if sv and sv.enabled and not hidden then return true end
-        end)
+    local frame = GetControl("ZO_CompanionUnitFramecompanion")
+    if frame then
+        frame:SetHidden(true)
+        if not CF.companionBarHooked then
+            CF.companionBarHooked = true
+            ZO_PreHook(frame, "SetHidden", function(self, hidden)
+                local sv = NecroCat and NC.savedVars and NC.savedVars.companion
+                if sv and sv.enabled and not hidden then return true end
+            end)
+        end
     end
 end
 
@@ -1017,10 +1022,10 @@ function CF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_COMP_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.enabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.enabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.enabled = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.enabled = v
                         CF.ApplySettings()
                         CF.UpdateVisibility()
                         CF.HideDefaultCompanionBar()
@@ -1030,10 +1035,10 @@ function CF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_COMP_UNLOCK),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.locked == false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.locked == false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.locked = not v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.locked = not v
                         CF.ApplySettings()
                         CF.UpdateVisibility()
                     end
@@ -1042,10 +1047,10 @@ function CF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_COMP_TEST),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.testMode end,
+                getFunc = function() return NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.testMode end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.testMode = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.testMode = v
                         CF.ApplySettings()
                         CF.UpdateVisibility()
                     end
@@ -1056,10 +1061,10 @@ function CF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_COMP_SCOPE),
                 choices = { GetString(SI_NC_LAM_COMP_SCOPE_MINE), GetString(SI_NC_LAM_COMP_SCOPE_ALL) },
                 choicesValues = { 1, 2 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.companionScope) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.companionScope) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.companionScope = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.companionScope = v
                         CF.Update()
                     end
                 end,
@@ -1070,13 +1075,13 @@ function CF.GetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_COMP_ATTACH_MODE_TT),
                 choices = { GetString(SI_NC_LAM_COMP_ATTACH_MODE_SEPARATE), GetString(SI_NC_LAM_COMP_ATTACH_MODE_GROUP) },
                 choicesValues = { 1, 2 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.attachMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.attachMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.attachMode = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.attachMode = v
                         CF.ApplySettings()
-                        if NecroCat.GroupFrames and NecroCat.GroupFrames.UpdateRoster then
-                            NecroCat.GroupFrames.UpdateRoster()
+                        if NC.GroupFrames and NC.GroupFrames.UpdateRoster then
+                            NC.GroupFrames.UpdateRoster()
                         end
                     end
                 end,
@@ -1084,10 +1089,10 @@ function CF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_COMP_SHOW_RAPPORT),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.showRapport ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.showRapport ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.showRapport = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.showRapport = v
                         CF.Update()
                     end
                 end,
@@ -1095,10 +1100,10 @@ function CF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_COMP_SHOW_PORTRAIT),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.showPortrait ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.showPortrait ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.showPortrait = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.showPortrait = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1108,10 +1113,10 @@ function CF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_TEXT_MODE),
                 choices = { GetString(SI_NC_LAM_TEXT_SPLIT), GetString(SI_NC_LAM_TEXT_CENTER_BOTH), GetString(SI_NC_LAM_TEXT_CENTER_VAL), GetString(SI_NC_LAM_TEXT_CENTER_PCT), GetString(SI_NC_LAM_TEXT_NONE) },
                 choicesValues = { 1, 2, 3, 4, 5 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.textMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.textMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.textMode = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.textMode = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1119,10 +1124,10 @@ function CF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_GROUP_SHOW_SHIELD),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.showShieldText ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.showShieldText ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.showShieldText = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.showShieldText = v
                         CF.Update()
                     end
                 end,
@@ -1133,10 +1138,10 @@ function CF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_STYLE),
                 choices = styleNames,
                 choicesValues = styleIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.frameStyle) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.frameStyle) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.frameStyle = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.frameStyle = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1146,10 +1151,10 @@ function CF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_TEXTURE),
                 choices = { "Стандартная (Гладкая)", "Кровь", "Руны" },
                 choicesValues = { 1, 2, 3 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.barTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.barTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.barTexture = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.barTexture = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1160,23 +1165,23 @@ function CF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_COMP_WIDTH),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.companion
+                    local sv = NC.savedVars and NC.savedVars.companion
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = CF.STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.companion
+                    local sv = NC.savedVars and NC.savedVars.companion
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = CF.STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 150, max = 320, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.frameWidth) or 210 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.frameWidth) or 210 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.frameWidth = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.frameWidth = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1185,23 +1190,23 @@ function CF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_COMP_BAR_HEIGHT),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.companion
+                    local sv = NC.savedVars and NC.savedVars.companion
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = CF.STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.companion
+                    local sv = NC.savedVars and NC.savedVars.companion
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = CF.STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 14, max = 50, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.barHeight) or 26 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.barHeight) or 26 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.barHeight = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.barHeight = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1210,10 +1215,10 @@ function CF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_COMP_SPACING_Y),
                 min = 0, max = 30, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.spacingY) or 4 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.spacingY) or 4 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.spacingY = v
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.spacingY = v
                         CF.ApplySettings()
                     end
                 end,
@@ -1224,12 +1229,12 @@ function CF.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COMP_COLOR_HEALTH),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.companion and NecroCat.savedVars.companion.healthColor) or defaultCompanionSV.healthColor
+                    local c = (NC.savedVars and NC.savedVars.companion and NC.savedVars.companion.healthColor) or defaultCompanionSV.healthColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.companion then
-                        NecroCat.savedVars.companion.healthColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.companion then
+                        NC.savedVars.companion.healthColor = { r, g, b, a }
                         CF.Update()
                     end
                 end,
@@ -1242,9 +1247,9 @@ end
 -- 9. ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
 -- =========================================================
 local function OnPlayerActivated()
-    if not (NecroCat.savedVars and NecroCat.savedVars.companion) then
-        if NecroCat.savedVars then
-            NecroCat.savedVars.companion = ZO_ShallowTableCopy(defaultCompanionSV)
+    if not (NC.savedVars and NC.savedVars.companion) then
+        if NC.savedVars then
+            NC.savedVars.companion = ZO_ShallowTableCopy(defaultCompanionSV)
         end
     end
 
@@ -1254,37 +1259,44 @@ local function OnPlayerActivated()
     CF.UpdateVisibility()
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-
 local function OnCompanionStateChanged()
     zo_callLater(function()
         CF.Update()
-        if NecroCat.GroupFrames and NecroCat.GroupFrames.UpdateRoster then
-            NecroCat.GroupFrames.UpdateRoster()
+        if NC.GroupFrames and NC.GroupFrames.UpdateRoster then
+            NC.GroupFrames.UpdateRoster()
         end
     end, 100)
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_CompAct",       EVENT_COMPANION_ACTIVATED,      OnCompanionStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_CompDeact",     EVENT_COMPANION_DEACTIVATED,    OnCompanionStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_RapportUpdate", EVENT_COMPANION_RAPPORT_UPDATE, CF.Update)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_Power", EVENT_POWER_UPDATE, function(event, unitTag, powerIndex, powerType)
-    if unitTag and string.match(unitTag, "companion") and powerType == POWERTYPE_HEALTH then
+local function OnGroupCompanionEvent(event, unitTag)
+    if string.find(unitTag, "companion", 1, true) then
         CF.Update()
     end
-end)
+end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_Death", EVENT_UNIT_DEATH_STATE_CHANGED, function(event, unitTag)
-    if unitTag and string.match(unitTag, "companion") then
-        CF.Update()
-    end
-end)
+function NC.InitCompanionFrames()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_CompAct",       EVENT_COMPANION_ACTIVATED,      OnCompanionStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_CompDeact",     EVENT_COMPANION_DEACTIVATED,    OnCompanionStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_RapportUpdate", EVENT_COMPANION_RAPPORT_UPDATE, CF.Update)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_GroupUpd", EVENT_GROUP_UPDATE, function()
-    zo_callLater(CF.Update, 200)
-end)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_PowerOwn", EVENT_POWER_UPDATE, function() CF.Update() end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_CF_PowerOwn", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "companion", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_CF_GroupLeft", EVENT_GROUP_MEMBER_LEFT, function()
-    zo_callLater(CF.Update, 350)
-end)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_PowerGroup", EVENT_POWER_UPDATE, OnGroupCompanionEvent)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_CF_PowerGroup", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "group", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_DeathOwn", EVENT_UNIT_DEATH_STATE_CHANGED, function() CF.Update() end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_CF_DeathOwn", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "companion")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_DeathGroup", EVENT_UNIT_DEATH_STATE_CHANGED, OnGroupCompanionEvent)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_CF_DeathGroup", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_GroupUpd", EVENT_GROUP_UPDATE, function()
+        zo_callLater(CF.Update, 200)
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_CF_GroupLeft", EVENT_GROUP_MEMBER_LEFT, function()
+        zo_callLater(CF.Update, 350)
+    end)
+end

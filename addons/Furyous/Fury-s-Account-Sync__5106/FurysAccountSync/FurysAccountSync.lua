@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "1.0.14",
+    version     = "1.0.17",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -1226,7 +1226,7 @@ local function OnFirstActivation()
     -- One line, the first time an account logs in with this addon: how to open it.
     if firstTime then
         if not SV.main then
-            AS.Msg("Welcome! Type /fas to set it up in three steps; its Start here button explains it in one page. Everything starts turned off.")
+            AS.Msg("Welcome! Type /fas to set it up. A short Start here guide opens with it the first time. Everything starts turned off.")
         elseif not AS.IsMain() and snap then
             AS.Msg(SV.main .. " has a setup this account can copy. Type /fas to see what would change. Nothing is copied until you say so.")
         elseif not AS.IsMain() then
@@ -1308,6 +1308,8 @@ local function Slash(arg)
     elseif arg == "settings" then
         AS.OpenSettings()
     elseif arg == "start" then
+        AS.ShowWalkthrough()
+    elseif arg == "guide" then
         AS.ShowStart()
     elseif arg == "" then
         AS.ToggleWindow()
@@ -1315,7 +1317,8 @@ local function Slash(arg)
         if arg ~= "help" then AS.Msg("\"/fas " .. arg .. "\" isn't a command.") end
         AS.Msg(AS.title .. " v" .. AS.version .. " commands:")
         AS.Msg("/fas  open the window (also on a key: Controls > Keybindings > Fury's Account Sync)")
-        AS.Msg("/fas start  the Start here page: how it works, in one page")
+        AS.Msg("/fas start  the Start here guide: the first setup, one step at a time")
+        AS.Msg("/fas guide  how it works, in one page")
         AS.Msg("/fas snapshot  take a snapshot on the main account")
         AS.Msg("/fas apply  copy the main's snapshot to this character")
         AS.Msg("/fas keys  on the main account: give this character the main character's keybinds")
@@ -1332,7 +1335,10 @@ local function OnLoaded(_, addonName)
     if addonName ~= AS.name then return end
     EVENT_MANAGER:UnregisterForEvent(AS.name, EVENT_ADD_ON_LOADED)
 
-    SV = AS.Theme.SavedVars("FurysAccountSync_SV")
+    local newInstall
+    SV, newInstall = AS.Theme.SavedVars("FurysAccountSync_SV")
+    -- 1.0.15: the Start here walkthrough opens with the /fas window the first time, on a new install only.
+    if newInstall then SV.walkthroughPending = true end
     Merge(SV, Defaults())
     -- 0.1.4 to 0.2.0 had the front and back bar as two choices; they are one again
     if SV.buildParts.front ~= nil or SV.buildParts.back ~= nil then

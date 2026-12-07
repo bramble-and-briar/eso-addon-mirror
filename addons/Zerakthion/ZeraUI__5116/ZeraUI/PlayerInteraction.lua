@@ -32,7 +32,11 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
     end
     local function registered(c)
         -- Yield if ESO's native HUD editor already manages this control.
-        return HUD_MANAGER and HUD_MANAGER.GetKeyboardElementForControl and not not HUD_MANAGER:GetKeyboardElementForControl(c)
+        if not HUD_MANAGER then return false end
+        if A.gamepadMode and HUD_MANAGER.GetGamepadElementForControl then
+            return not not HUD_MANAGER:GetGamepadElementForControl(c)
+        end
+        return HUD_MANAGER.GetKeyboardElementForControl and not not HUD_MANAGER:GetKeyboardElementForControl(c)
     end
     local function relativeScale(c)
         -- Control:GetScale() in ESO API 101051 includes inherited ancestor
@@ -127,10 +131,14 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
             local s=self.settings
             local t=st(self)
             local c=spec.control()
-            if not s.enabled or (IsInGamepadPreferredMode and IsInGamepadPreferredMode()) or
-                (self.IsNativeHudEditorOpen and self:IsNativeHudEditorOpen()) then
+            if not s.enabled or (self.IsNativeHudEditorOpen and self:IsNativeHudEditorOpen()) then
                 t.yielded=false; t.ready=false
                 m.release(self); return
+            end
+            local gp=self.gamepadMode==true
+            local prevState=t.anchor
+            if prevState and (prevState.control~=c or prevState.gamepadMode~=gp) then
+                m.release(self,self.editing); t.conflict=nil
             end
             local ok,cp,cr,crp,cx,cy,cc=readRaw(c)
             local managed=c and registered(c)
@@ -154,7 +162,7 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
                 if state then m.release(self) end
                 t.conflict=nil
             elseif t.conflict~=c then
-                if not state then state={control=c,original=makeAnchor(cp,cr,crp,cx,cy,cc)}; t.anchor=state end
+                if not state then state={control=c,gamepadMode=gp,original=makeAnchor(cp,cr,crp,cx,cy,cc)}; t.anchor=state end
                 local pt,relTo,relPt,ox,oy,constrains=unpackAnchor(state.original)
                 local relative=relTo or (c.GetParent and c:GetParent())
                 local scale=relativeScale(relative)
@@ -207,7 +215,7 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
             return (type(w)=="number" and w>40 and w<500) and w or 220,(type(h)=="number" and h>20 and h<200) and h or 50
         end})
     local tutorialTip=mover({prefix="tutorialTip",window="ZeraUITutorialTipEditor",
-        control=function() return ZO_TutorialHudInfoTipKeyboard end,
+        control=function() return (A.gamepadMode and ZO_TutorialHudInfoTipGamepad) or ZO_TutorialHudInfoTipKeyboard end,
         sample="Tutorial / Info Tip",managed="Tutorial tip - Managed by native HUD editor",
         notReady="Tutorial tip - Native tip not ready",conflict="Tutorial tip - Another addon changed the tip",
         size=function(c)
@@ -254,9 +262,10 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
         local win=_G.ZO_InteractWindow
         local divider=win and win.GetNamedChild and win:GetNamedChild("Divider")
         local managed=win and registered(win)
+        local gp=self.gamepadMode==true
         interactState.yielded=not not managed
-        interactState.ready=not not (divider and not managed)
-        local disabled=not s.enabled or (IsInGamepadPreferredMode and IsInGamepadPreferredMode()) or
+        interactState.ready=not not (divider and not managed and not gp)
+        local disabled=not s.enabled or gp or
             (self.IsNativeHudEditorOpen and self:IsNativeHudEditorOpen()) or not interactState.ready
         local x,y=s.interactWindowX or 0,s.interactWindowY or 0
         if disabled or (x==0 and y==0) then
@@ -296,7 +305,7 @@ function ZeraUI.AttachPlayerInteraction(A,UI)
                 interactState.lastDx,interactState.lastDy,interactState.lastW,interactState.lastH=dx,dy,uiW,uiH
             end
         end
-        if self.editing then
+        if self.editing and not gp then
             if not interactState.proxy then
                 local w=WINDOW_MANAGER:CreateTopLevelWindow("ZeraUIInteractWindowEditor")
                 w:SetDrawTier(DT_HIGH); w:SetDrawLevel(30); w:SetHidden(true)

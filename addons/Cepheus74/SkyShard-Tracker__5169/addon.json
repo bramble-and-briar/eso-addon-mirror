@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Cepheus74/SkyShard-Tracker__5169",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Cepheus74",
+  "canonical_id": "esoui:5169",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5169",
+  "deleted": false,
+  "directories": [
+    "SkyshardTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5169/",
+  "fingerprint": "afecfcc2596a051c7ab780414c3f082afa6c526829f99c18785fb7d64d3dbaf4",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5169",
+  "source_url": "https://www.esoui.com/downloads/info5169-SkyShardTracker.html",
+  "stats": {
+    "downloads": 35,
+    "favorites": 0,
+    "monthly_downloads": 8
+  },
+  "title": "SkyShard Tracker",
+  "updated_at": 1796651913000,
+  "version": "0.51.04"
+}

@@ -1,7 +1,8 @@
 NecroCat = NecroCat or {}
-NecroCat.Minimap = NecroCat.Minimap or {}
+local NC = NecroCat
+NC.Minimap = NC.Minimap or {}
 
-local minimap = NecroCat.Minimap
+local minimap = NC.Minimap
 
 local defaultSettings = {
     enabled = false,
@@ -64,8 +65,7 @@ end
 function minimap.GetCurrentZoneType()
     if GetCurrentZoneHouseId() ~= 0 then return "house" end
     
-    local isBG = (IsPlayerInBattleground and IsPlayerInBattleground()) 
-        or (IsActiveWorldBattleground and IsActiveWorldBattleground()) 
+    local isBG = (IsActiveWorldBattleground and IsActiveWorldBattleground()) 
         or (GetMapContentType() == MAP_CONTENT_BATTLEGROUND)
     if isBG then return "battleground" end
 
@@ -187,7 +187,7 @@ function minimap.RefreshMap(force)
 end
 
 function minimap.UpdatePlayerPosition(forceUpdate)
-    if WORLD_MAP_SCENE and WORLD_MAP_SCENE:IsShowing() then return end
+    if WORLD_MAP_SCENE:IsShowing() then return end
 
     local normX, normY = GetMapPlayerPosition("player")
     if not normX or not normY or (normX == 0 and normY == 0) then return end
@@ -257,7 +257,7 @@ function minimap.UpdatePlayerPosition(forceUpdate)
     NecroCat_Location_Name:SetText(locName and zo_strformat("<<C:1>>", locName) or "")
 
     local isDungeon = (GetMapContentType() == MAP_CONTENT_DUNGEON) 
-        or (IsPlayerInGroupDungeon and IsPlayerInGroupDungeon()) 
+        or (IsInGroupDungeon and IsInGroupDungeon()) 
         or (IsPlayerInRaid and IsPlayerInRaid())
 
     if isDungeon and GetCurrentZoneDungeonDifficulty and GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN then
@@ -328,14 +328,10 @@ function minimap.ApplyLayout()
     local lootTier = (cfg.lootOnTop ~= false) and DT_HIGH or DT_LOW
     local lootLayer = (cfg.lootOnTop ~= false) and DL_OVERLAY or DL_CONTROLS
 
-    if ZO_LootHistoryControl_Keyboard then
-        ZO_LootHistoryControl_Keyboard:SetDrawTier(lootTier)
-        ZO_LootHistoryControl_Keyboard:SetDrawLayer(lootLayer)
-    end
-    if ZO_LootHistoryControl_Gamepad then
-        ZO_LootHistoryControl_Gamepad:SetDrawTier(lootTier)
-        ZO_LootHistoryControl_Gamepad:SetDrawLayer(lootLayer)
-    end
+    ZO_LootHistoryControl_Keyboard:SetDrawTier(lootTier)
+    ZO_LootHistoryControl_Keyboard:SetDrawLayer(lootLayer)
+    ZO_LootHistoryControl_Gamepad:SetDrawTier(lootTier)
+    ZO_LootHistoryControl_Gamepad:SetDrawLayer(lootLayer)
     
     local width = cfg.width or 250
     local height = cfg.height or 250
@@ -363,9 +359,7 @@ local function SetupSceneFragments()
         HUD_SCENE:AddFragment(g_sceneFragment)
         HUD_UI_SCENE:AddFragment(g_sceneFragment)
         SIEGE_BAR_SCENE:AddFragment(g_sceneFragment)
-        if SIEGE_BAR_UI_SCENE then
-            SIEGE_BAR_UI_SCENE:AddFragment(g_sceneFragment)
-        end
+        SIEGE_BAR_UI_SCENE:AddFragment(g_sceneFragment)
 
         if gameMenuScene then
             if minimap.settings.previewInMenu then
@@ -378,9 +372,7 @@ local function SetupSceneFragments()
         HUD_SCENE:RemoveFragment(g_sceneFragment)
         HUD_UI_SCENE:RemoveFragment(g_sceneFragment)
         SIEGE_BAR_SCENE:RemoveFragment(g_sceneFragment)
-        if SIEGE_BAR_UI_SCENE then
-            SIEGE_BAR_UI_SCENE:RemoveFragment(g_sceneFragment)
-        end
+        SIEGE_BAR_UI_SCENE:RemoveFragment(g_sceneFragment)
         if gameMenuScene then
             gameMenuScene:RemoveFragment(g_sceneFragment)
         end
@@ -400,11 +392,8 @@ function minimap.StartEngine()
     EVENT_MANAGER:RegisterForUpdate("NecroCat_Minimap_Update", 20, OnUpdate)
 end
 
-local function OnAddOnLoaded(eventCode, addOnName)
-    if addOnName ~= "NecroCat" then return end
-    EVENT_MANAGER:UnregisterForEvent("NecroCat_Minimap_Loaded", EVENT_ADD_ON_LOADED)
-
-    local sv = NecroCat.savedVars or (NC and NC.savedVars)
+function NC.InitMinimap()
+    local sv = NC.savedVars
     if sv then
         sv.minimap = sv.minimap or {}
         for k, v in pairs(defaultSettings) do
@@ -429,53 +418,49 @@ local function OnAddOnLoaded(eventCode, addOnName)
     else
         NecroCat_Minimap_MainWindow:SetHidden(true)
     end
-end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_Loaded", EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+    CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function(wasNavigateIn)
+        if minimap.settings and minimap.settings.enabled and wasNavigateIn == nil then
+            minimap.RefreshMap(true)
+        end
+    end)
 
-CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function(wasNavigateIn)
-    if minimap.settings and minimap.settings.enabled and wasNavigateIn == nil then
-        minimap.RefreshMap(true)
-    end
-end)
-
-if WORLD_MAP_SCENE then
     WORLD_MAP_SCENE:RegisterCallback("StateChange", function(oldState, newState)
         if newState == SCENE_HIDDEN and minimap.settings and minimap.settings.enabled then
             zo_callLater(function()
                 SetMapToPlayerLocation()
-                if ZO_WorldMap_UpdateMap then ZO_WorldMap_UpdateMap() end -- ВОССТАНАВЛИВАЕТ МЕТКИ ПОСЛЕ ЗУМА НА ТАМРИЭЛЬ
+                ZO_WorldMap_UpdateMap() -- ВОССТАНАВЛИВАЕТ МЕТКИ ПОСЛЕ ЗУМА НА ТАМРИЭЛЬ
                 g_lastRefreshTime = 0
                 minimap.ApplyLayout()
                 minimap.RefreshMap()
             end, 100)
         end
     end)
-end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_Activated", EVENT_PLAYER_ACTIVATED, function()
-    if minimap.settings and minimap.settings.enabled then
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_Activated", EVENT_PLAYER_ACTIVATED, function()
+        if minimap.settings and minimap.settings.enabled then
+            minimap.RefreshMap()
+        end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_ZoneChanged", EVENT_ZONE_CHANGED, function()
+        if minimap.settings and minimap.settings.enabled then
+            minimap.RefreshMap()
+        end
+    end)
+
+    -- =========================================================================
+    -- 5. КОМАНДЫ ЧАТА И МЕНЮ НАСТРОЕК (Встроено в NecroCat)
+    -- =========================================================================
+    SLASH_COMMANDS["/ncrotate"] = function()
+        if not minimap.settings then return end
+        minimap.settings.rotate = not minimap.settings.rotate
         minimap.RefreshMap()
-    end
-end)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_ZoneChanged", EVENT_ZONE_CHANGED, function()
-    if minimap.settings and minimap.settings.enabled then
-        minimap.RefreshMap()
-    end
-end)
-
--- =========================================================================
--- 5. КОМАНДЫ ЧАТА И МЕНЮ НАСТРОЕК (Встроено в NecroCat)
--- =========================================================================
-SLASH_COMMANDS["/ncrotate"] = function()
-    if not minimap.settings then return end
-    minimap.settings.rotate = not minimap.settings.rotate
-    minimap.RefreshMap()
-    if minimap.settings.rotate then
-        d(GetString(SI_NC_MAP_ROTATE_ON))
-    else
-        d(GetString(SI_NC_MAP_ROTATE_OFF))
+        if minimap.settings.rotate then
+            d(GetString(SI_NC_MAP_ROTATE_ON))
+        else
+            d(GetString(SI_NC_MAP_ROTATE_OFF))
+        end
     end
 end
 
@@ -682,23 +667,19 @@ ZO_PreHook("ZO_AlertNoSuppression", function(category, soundId, message)
     if ShouldBlockLocationAlert(message) then return true end
 end)
 
-if CENTER_SCREEN_ANNOUNCE then
-    local function ShouldBlockCSA(category)
-        if not (minimap.settings and minimap.settings.enabled and minimap.settings.hideZoneAnnounce) then return false end
-        return category == CSA_CATEGORY_ZONE_DISPLAY 
-            or category == CSA_CATEGORY_SUBZONE_DISPLAY 
-            or category == CSA_CATEGORY_LARGE_TEXT 
-            or category == CSA_CATEGORY_MAJOR_TEXT
-    end
-
-    ZO_PreHook(CENTER_SCREEN_ANNOUNCE, "AddMessage", function(self, eventId, category, ...)
-        if ShouldBlockCSA(category) then return true end
-    end)
-
-    ZO_PreHook(CENTER_SCREEN_ANNOUNCE, "AddMessageWithParams", function(self, messageParams)
-        if messageParams then
-            local category = messageParams.GetCategory and messageParams:GetCategory() or messageParams.category
-            if ShouldBlockCSA(category) then return true end
-        end
-    end)
+local function ShouldBlockCSA(category)
+    if not (minimap.settings and minimap.settings.enabled and minimap.settings.hideZoneAnnounce) then return false end
+    return category == CSA_CATEGORY_LARGE_TEXT 
+        or category == CSA_CATEGORY_MAJOR_TEXT
 end
+
+ZO_PreHook(CENTER_SCREEN_ANNOUNCE, "AddMessage", function(self, eventId, category, ...)
+    if ShouldBlockCSA(category) then return true end
+end)
+
+ZO_PreHook(CENTER_SCREEN_ANNOUNCE, "AddMessageWithParams", function(self, messageParams)
+    if messageParams then
+        local category = messageParams.GetCategory and messageParams:GetCategory() or messageParams.category
+        if ShouldBlockCSA(category) then return true end
+    end
+end)

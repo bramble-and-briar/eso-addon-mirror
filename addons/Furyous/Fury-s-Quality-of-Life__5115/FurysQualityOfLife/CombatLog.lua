@@ -1,4 +1,4 @@
--- Fury's Quality of Life - combat log on autopilot
+-- Fury's Quality of Life - combat log
 -- Idea from Easy Stalking by muh (credited in the settings, README and ESOUI page). Our own code.
 --
 -- The game's own encounter log (the /encounterlog command) writes every hit, heal and buff of a

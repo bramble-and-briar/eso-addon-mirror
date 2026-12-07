@@ -3,8 +3,9 @@
 -- =========================================================
 
 if not NecroCat then NecroCat = {} end
-NecroCat.Frames = NecroCat.Frames or {}
-local Frames = NecroCat.Frames
+local NC = NecroCat
+NC.Frames = NC.Frames or {}
+local Frames = NC.Frames
 
 local defaultFramesSV = {
     playerEnabled     = false,
@@ -547,7 +548,7 @@ end
 -- 2. ПРИМЕНЕНИЕ ЦВЕТОВ
 function Frames.ApplyColors()
     if not Frames.PlayerHealthBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
 
     local hc = sv.healthColor or defaultFramesSV.healthColor
     Frames.PlayerHealthBar:SetColor(hc[1], hc[2], hc[3], hc[4] or 1)
@@ -600,7 +601,7 @@ end
 
 -- Применение выбранных текстур заполнения к полосам
 function Frames.ApplyBarTextures()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
 
     local function ApplyTex(bar, texId)
         if not bar then return end
@@ -622,34 +623,20 @@ end
 
 -- Управление видимостью стандартных полос ESO
 function Frames.UpdateDefaultBarsVisibility()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
     local shouldHide = (sv.playerEnabled ~= false) and (sv.hideDefaultBars ~= false)
 
     -- 1. Полное отключение через системный фрагмент сцены
-    if PLAYER_ATTRIBUTE_BARS_FRAGMENT then
-        if PLAYER_ATTRIBUTE_BARS_FRAGMENT.SetHiddenForReason then
-            PLAYER_ATTRIBUTE_BARS_FRAGMENT:SetHiddenForReason("NecroCat", shouldHide)
-        else
-            if shouldHide then
-                HUD_SCENE:RemoveFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT)
-                HUD_UI_SCENE:RemoveFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT)
-            else
-                HUD_SCENE:AddFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT)
-                HUD_UI_SCENE:AddFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT)
-            end
-        end
-    end
+    PLAYER_ATTRIBUTE_BARS_FRAGMENT:SetHiddenForReason("NecroCat", shouldHide)
 
     -- 2. Скрытие главного родительского контейнера полос
-    if PLAYER_ATTRIBUTE_BARS and PLAYER_ATTRIBUTE_BARS.control then
-        PLAYER_ATTRIBUTE_BARS.control:SetHidden(shouldHide)
-    end
+    PLAYER_ATTRIBUTE_BARS.control:SetHidden(shouldHide)
 end
 
 -- 3. ПРИМЕНЕНИЕ РАЗМЕРОВ, ШАБЛОНОВ И ФОРМАТА ТЕКСТА
 function Frames.ApplyLayout()
     if not Frames.HealthFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
 
     local styleId = sv.frameStyle or 1
     local style = Frames.STYLES[styleId] or Frames.STYLES[1]
@@ -983,7 +970,7 @@ end
 -- 4. ОБНОВЛЕНИЕ ЗДОРОВЬЯ, ЩИТА И ТРАВМЫ
 function Frames.UpdatePlayerHealth()
     if not Frames.HealthFrame or not Frames.PlayerHealthBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
     local mode = sv.textMode or 1
 
     local curHealth, maxHealth = GetUnitPower("player", POWERTYPE_HEALTH)
@@ -1063,7 +1050,7 @@ end
 -- 5. ОБНОВЛЕНИЕ МАГИИ
 function Frames.UpdatePlayerMagicka()
     if not Frames.PlayerMagBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
     local mode = sv.textMode or 1
 
     local curMag, maxMag = GetUnitPower("player", POWERTYPE_MAGICKA)
@@ -1091,7 +1078,7 @@ end
 -- 6. ОБНОВЛЕНИЕ СТАМИНЫ
 function Frames.UpdatePlayerStamina()
     if not Frames.PlayerStamBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
     local mode = sv.textMode or 1
 
     local curStam, maxStam = GetUnitPower("player", POWERTYPE_STAMINA)
@@ -1142,7 +1129,7 @@ end
 -- 6.2 ОБНОВЛЕНИЕ ОСАДНОГО ОРУДИЯ
 function Frames.UpdateSiegeBar()
     if not Frames.SiegeFrame or not Frames.PlayerSiegeBar then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
 
     if sv.siegeEnabled == false then
         Frames.SiegeFrame:SetHidden(true)
@@ -1207,7 +1194,7 @@ end
 function Frames.CreatePlayerFrame()
     if Frames.HealthFrame then return end
 
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
     local barW = sv.playerWidth or 200
     local barH = sv.playerHeight or 20
 
@@ -1269,9 +1256,9 @@ function Frames.CreatePlayerFrame()
     healthFrame:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.frames then
-            NecroCat.savedVars.frames.playerLeft = self:GetLeft()
-            NecroCat.savedVars.frames.playerTop = self:GetTop()
+        if NC.savedVars and NC.savedVars.frames then
+            NC.savedVars.frames.playerLeft = self:GetLeft()
+            NC.savedVars.frames.playerTop = self:GetTop()
         end
     end)
 
@@ -1310,9 +1297,9 @@ function Frames.CreatePlayerFrame()
     magFrame:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.frames then
-            NecroCat.savedVars.frames.magLeft = self:GetLeft()
-            NecroCat.savedVars.frames.magTop = self:GetTop()
+        if NC.savedVars and NC.savedVars.frames then
+            NC.savedVars.frames.magLeft = self:GetLeft()
+            NC.savedVars.frames.magTop = self:GetTop()
         end
     end)
 
@@ -1350,9 +1337,9 @@ function Frames.CreatePlayerFrame()
     stamFrame:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.frames then
-            NecroCat.savedVars.frames.stamLeft = self:GetLeft()
-            NecroCat.savedVars.frames.stamTop = self:GetTop()
+        if NC.savedVars and NC.savedVars.frames then
+            NC.savedVars.frames.stamLeft = self:GetLeft()
+            NC.savedVars.frames.stamTop = self:GetTop()
         end
     end)
 
@@ -1377,9 +1364,9 @@ function Frames.CreatePlayerFrame()
     siegeFrame:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.frames then
-            NecroCat.savedVars.frames.siegeLeft = self:GetLeft()
-            NecroCat.savedVars.frames.siegeTop  = self:GetTop()
+        if NC.savedVars and NC.savedVars.frames then
+            NC.savedVars.frames.siegeLeft = self:GetLeft()
+            NC.savedVars.frames.siegeTop  = self:GetTop()
         end
     end)
 
@@ -1479,7 +1466,7 @@ end
 -- Управление видимостью и привязкой к сценам
 function Frames.UpdateVisibility()
     if not Frames.HealthFragment then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.frames) or defaultFramesSV
+    local sv = (NC.savedVars and NC.savedVars.frames) or defaultFramesSV
     local isEnabled = (sv.playerEnabled ~= false)
     local gameMenuScene = SCENE_MANAGER:GetScene("gameMenuInGame")
     local siegeScene    = SCENE_MANAGER:GetScene("siegeBar")
@@ -1553,7 +1540,7 @@ end
 -- 8. МЕНЮ НАСТРОЕК LAM (АВТОНОМНОЕ)
 function Frames.GetMenuOptions()
     local texNames, texIds = Frames.GetBarTextureChoices()
-    local curLayout = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.layoutTemplate) or 1
+    local curLayout = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.layoutTemplate) or 1
     local styleNames, styleIds = GetAvailableStylesForLayout(curLayout)
     local siegeStyleNames, siegeStyleIds = Frames.GetSiegeStyleChoices()
 
@@ -1566,10 +1553,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_PLAYER_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.playerEnabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.playerEnabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.playerEnabled = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.playerEnabled = v
                         Frames.UpdateVisibility()
                         Frames.UpdateDefaultBarsVisibility()
                     end
@@ -1578,10 +1565,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_PLAYER_UNLOCK),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.playerLocked == false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.playerLocked == false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.playerLocked = not v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.playerLocked = not v
                         Frames.ApplyLayout()
                         Frames.UpdateVisibility() -- Моментально прячет или показывает в Esc!
                     end
@@ -1590,11 +1577,11 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_HIDE_DEFAULT_BARS),
-                disabled = function() return not (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.playerEnabled ~= false) end,
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.hideDefaultBars ~= false end,
+                disabled = function() return not (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.playerEnabled ~= false) end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.hideDefaultBars ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.hideDefaultBars = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.hideDefaultBars = v
                         Frames.UpdateDefaultBarsVisibility()
                     end
                 end,
@@ -1604,14 +1591,14 @@ function Frames.GetMenuOptions()
                 name = GetString(SI_NC_LAM_FRAMES_LAYOUT),
                 choices = { GetString(SI_NC_LAM_LAYOUT_PYRAMID), GetString(SI_NC_LAM_LAYOUT_VERTICAL), GetString(SI_NC_LAM_LAYOUT_HORIZONTAL), GetString(SI_NC_LAM_LAYOUT_SEPARATE) },
                 choicesValues = { 1, 2, 3, 4 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.layoutTemplate) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.layoutTemplate) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.layoutTemplate = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.layoutTemplate = v
                         -- Если текущий стиль не поддерживается новой раскладкой — сброс на Минимал
-                        local curStyle = NecroCat.savedVars.frames.frameStyle or 1
+                        local curStyle = NC.savedVars.frames.frameStyle or 1
                         if not IsStyleSupported(curStyle, v) then
-                            NecroCat.savedVars.frames.frameStyle = 1
+                            NC.savedVars.frames.frameStyle = 1
                         end
                         Frames.ApplyLayout()
                     end
@@ -1623,10 +1610,10 @@ function Frames.GetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_FRAME_STYLE_TT),
                 choices = styleNames,
                 choicesValues = styleIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.frameStyle) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.frameStyle) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.frameStyle = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.frameStyle = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1638,16 +1625,16 @@ function Frames.GetMenuOptions()
                 choices = { GetString(SI_NC_LAM_COLOR_GREEN), GetString(SI_NC_LAM_COLOR_BLUE) },
                 choicesValues = { 1, 2 },
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = Frames.STYLES[styleId]
                     -- Включаем выбор, только если вариантов расцветки БОЛЬШЕ 1:
                     return not (style and style.colorVariants and #style.colorVariants > 1)
                 end,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.styleColor) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.styleColor) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.styleColor = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.styleColor = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1655,10 +1642,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_HEALTH_CENTER_FILL),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.healthCenterFill end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.healthCenterFill end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.healthCenterFill = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.healthCenterFill = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1670,10 +1657,10 @@ function Frames.GetMenuOptions()
                 name = GetString(SI_NC_LAM_TEXT_MODE),
                 choices = { GetString(SI_NC_LAM_TEXT_MODE_SPLIT), GetString(SI_NC_LAM_TEXT_MODE_CENTER_BOTH), GetString(SI_NC_LAM_TEXT_MODE_CENTER_VAL), GetString(SI_NC_LAM_TEXT_MODE_CENTER_PCT), GetString(SI_NC_LAM_TEXT_MODE_NONE) },
                 choicesValues = { 1, 2, 3, 4, 5 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.textMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.textMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.textMode = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.textMode = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1681,10 +1668,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_SHOW_SHIELD_NUM),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showShieldText ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showShieldText ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showShieldText = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showShieldText = v
                         Frames.UpdatePlayerHealth()
                     end
                 end,
@@ -1692,10 +1679,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_SHOW_TRAUMA_NUM),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.showTraumaText ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.showTraumaText ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.showTraumaText = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.showTraumaText = v
                         Frames.UpdatePlayerHealth()
                     end
                 end,
@@ -1707,10 +1694,10 @@ function Frames.GetMenuOptions()
                 name = GetString(SI_NC_LAM_FRAME_SCALE),
                 tooltip = GetString(SI_NC_LAM_FRAME_SCALE_TT),
                 min = 70, max = 150, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.frameScale) or 100 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.frameScale) or 100 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.frameScale = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.frameScale = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1719,23 +1706,23 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_PLAYER_WIDTH),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = Frames.STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = Frames.STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 140, max = 360, step = 10,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.playerWidth) or 200 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.playerWidth) or 200 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.playerWidth = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.playerWidth = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1744,23 +1731,23 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_PLAYER_HEIGHT),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = Frames.STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = Frames.STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 14, max = 40, step = 2,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.playerHeight) or 20 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.playerHeight) or 20 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.playerHeight = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.playerHeight = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1769,10 +1756,10 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_TEXT_SIZE),
                 min = 10, max = 30, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.fontSize) or 14 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.fontSize) or 14 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.fontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.fontSize = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1784,11 +1771,11 @@ function Frames.GetMenuOptions()
                 min = -40, max = 40, step = 1,
                 default = 0,
                 getFunc = function()
-                    return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.spacingOffsetX) or 0
+                    return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.spacingOffsetX) or 0
                 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.spacingOffsetX = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.spacingOffsetX = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1800,11 +1787,11 @@ function Frames.GetMenuOptions()
                 min = -40, max = 40, step = 1,
                 default = 0,
                 getFunc = function()
-                    return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.spacingOffsetY) or 0
+                    return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.spacingOffsetY) or 0
                 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.spacingOffsetY = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.spacingOffsetY = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1813,18 +1800,18 @@ function Frames.GetMenuOptions()
                 type = "button",
                 name = GetString(SI_NC_LAM_RESET_POS),
                 func = function()
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.playerLeft = 450
-                        NecroCat.savedVars.frames.playerTop  = 650
-                        NecroCat.savedVars.frames.magLeft    = 347
-                        NecroCat.savedVars.frames.magTop     = 674
-                        NecroCat.savedVars.frames.stamLeft   = 553
-                        NecroCat.savedVars.frames.stamTop    = 674
-                        NecroCat.savedVars.frames.siegeLeft  = 450
-                        NecroCat.savedVars.frames.siegeTop   = 580
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.playerLeft = 450
+                        NC.savedVars.frames.playerTop  = 650
+                        NC.savedVars.frames.magLeft    = 347
+                        NC.savedVars.frames.magTop     = 674
+                        NC.savedVars.frames.stamLeft   = 553
+                        NC.savedVars.frames.stamTop    = 674
+                        NC.savedVars.frames.siegeLeft  = 450
+                        NC.savedVars.frames.siegeTop   = 580
                         -- Сбрасываем смещение зазоров в 0:
-                        NecroCat.savedVars.frames.spacingOffsetX = 0
-                        NecroCat.savedVars.frames.spacingOffsetY = 0
+                        NC.savedVars.frames.spacingOffsetX = 0
+                        NC.savedVars.frames.spacingOffsetY = 0
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1834,10 +1821,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_SIEGE_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeEnabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeEnabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeEnabled = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeEnabled = v
                         Frames.UpdateSiegeBar()
                     end
                 end,
@@ -1848,10 +1835,10 @@ function Frames.GetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_SIEGE_STYLE_TT),
                 choices = siegeStyleNames,
                 choicesValues = siegeStyleIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeStyle) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeStyle) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeStyle = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeStyle = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1863,15 +1850,15 @@ function Frames.GetMenuOptions()
                 choices = { GetString(SI_NC_LAM_COLOR_GREEN), GetString(SI_NC_LAM_COLOR_BLUE) },
                 choicesValues = { 1, 2 },
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local sId = (sv and sv.siegeStyle) or 1
                     local sStyle = Frames.SIEGE_STYLES[sId]
                     return not (sStyle and sStyle.colorVariants and #sStyle.colorVariants > 1)
                 end,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeStyleColor) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeStyleColor) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeStyleColor = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeStyleColor = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1880,16 +1867,16 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_SIEGE_WIDTH),
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local sId = (sv and sv.siegeStyle) or 1
                     local sStyle = Frames.SIEGE_STYLES[sId]
                     return sStyle and sStyle.hasArt
                 end,
                 min = 160, max = 500, step = 10,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeWidth) or 300 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeWidth) or 300 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeWidth = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeWidth = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1898,16 +1885,16 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_SIEGE_HEIGHT),
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+                    local sv = NC.savedVars and NC.savedVars.frames
                     local sId = (sv and sv.siegeStyle) or 1
                     local sStyle = Frames.SIEGE_STYLES[sId]
                     return sStyle and sStyle.hasArt
                 end,
                 min = 10, max = 40, step = 2,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeHeight) or 20 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeHeight) or 20 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeHeight = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeHeight = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1916,10 +1903,10 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_SIEGE_TITLE_SIZE),
                 min = 10, max = 24, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeTitleFontSize) or 14 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeTitleFontSize) or 14 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeTitleFontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeTitleFontSize = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1928,10 +1915,10 @@ function Frames.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_SIEGE_FONT_SIZE),
                 min = 10, max = 24, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeFontSize) or 13 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeFontSize) or 13 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeFontSize = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeFontSize = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1941,10 +1928,10 @@ function Frames.GetMenuOptions()
                 name = GetString(SI_NC_LAM_SIEGE_TEXT_OFFSET_Y),
                 tooltip = GetString(SI_NC_LAM_SIEGE_TEXT_OFFSET_Y_TT),
                 min = -10, max = 10, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeLabelOffsetY) or 0 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeLabelOffsetY) or 0 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeLabelOffsetY = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeLabelOffsetY = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1954,10 +1941,10 @@ function Frames.GetMenuOptions()
                 name = GetString(SI_NC_LAM_SIEGE_TEXT_MODE),
                 choices = { GetString(SI_NC_LAM_TEXT_MODE_SPLIT), GetString(SI_NC_LAM_TEXT_MODE_CENTER_BOTH), GetString(SI_NC_LAM_TEXT_MODE_CENTER_VAL), GetString(SI_NC_LAM_TEXT_MODE_CENTER_PCT), GetString(SI_NC_LAM_TEXT_MODE_NONE) },
                 choicesValues = { 1, 2, 3, 4, 5 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeTextMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeTextMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeTextMode = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeTextMode = v
                         Frames.ApplyLayout()
                     end
                 end,
@@ -1967,10 +1954,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TEST_SIEGE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.testSiege end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.testSiege end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.testSiege = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.testSiege = v
                         Frames.UpdateSiegeBar()
                     end
                 end,
@@ -1978,10 +1965,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TEST_SHIELD),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.testShield end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.testShield end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.testShield = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.testShield = v
                         Frames.UpdatePlayerHealth()
                     end
                 end,
@@ -1989,10 +1976,10 @@ function Frames.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_TEST_TRAUMA),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.testTrauma end,
+                getFunc = function() return NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.testTrauma end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.testTrauma = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.testTrauma = v
                         Frames.UpdatePlayerHealth()
                     end
                 end,
@@ -2004,10 +1991,10 @@ function Frames.GetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_TEX_HEALTH_TT),
                 choices = texNames,
                 choicesValues = texIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.healthBarTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.healthBarTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.healthBarTexture = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.healthBarTexture = v
                         Frames.ApplyBarTextures()
                     end
                 end,
@@ -2018,10 +2005,10 @@ function Frames.GetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_TEX_MAGICKA_TT),
                 choices = texNames,
                 choicesValues = texIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.magickaBarTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.magickaBarTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.magickaBarTexture = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.magickaBarTexture = v
                         Frames.ApplyBarTextures()
                     end
                 end,
@@ -2032,10 +2019,10 @@ function Frames.GetMenuOptions()
                 tooltip = GetString(SI_NC_LAM_TEX_STAMINA_TT),
                 choices = texNames,
                 choicesValues = texIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.staminaBarTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.staminaBarTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.staminaBarTexture = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.staminaBarTexture = v
                         Frames.ApplyBarTextures()
                     end
                 end,
@@ -2045,10 +2032,10 @@ function Frames.GetMenuOptions()
                 name = GetString(SI_NC_LAM_TEX_SIEGE),
                 choices = texNames,
                 choicesValues = texIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeBarTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeBarTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeBarTexture = v
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeBarTexture = v
                         Frames.ApplyBarTextures()
                     end
                 end,
@@ -2058,12 +2045,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_TEXT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.textColor) or defaultFramesSV.textColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.textColor) or defaultFramesSV.textColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.textColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.textColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2072,12 +2059,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_SHIELD_TEXT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.shieldTextColor) or defaultFramesSV.shieldTextColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.shieldTextColor) or defaultFramesSV.shieldTextColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.shieldTextColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.shieldTextColor = { r, g, b, a }
                         Frames.UpdatePlayerHealth()
                     end
                 end,
@@ -2086,12 +2073,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_TRAUMA_TEXT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.traumaTextColor) or defaultFramesSV.traumaTextColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.traumaTextColor) or defaultFramesSV.traumaTextColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.traumaTextColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.traumaTextColor = { r, g, b, a }
                         Frames.UpdatePlayerHealth()
                     end
                 end,
@@ -2100,12 +2087,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_HEALTH),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.healthColor) or defaultFramesSV.healthColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.healthColor) or defaultFramesSV.healthColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.healthColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.healthColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2114,12 +2101,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_SHIELD),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.shieldColor) or defaultFramesSV.shieldColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.shieldColor) or defaultFramesSV.shieldColor
                     return c[1], c[2], c[3], c[4] or 0.55
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.shieldColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.shieldColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2128,12 +2115,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_TRAUMA),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.traumaColor) or defaultFramesSV.traumaColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.traumaColor) or defaultFramesSV.traumaColor
                     return c[1], c[2], c[3], c[4] or 0.75
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.traumaColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.traumaColor = { r, g, b, a }
                         Frames.ApplyColors()
                         Frames.UpdatePlayerHealth()
                     end
@@ -2143,12 +2130,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_MAGICKA),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.magickaColor) or defaultFramesSV.magickaColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.magickaColor) or defaultFramesSV.magickaColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.magickaColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.magickaColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2157,12 +2144,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_STAMINA),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.staminaColor) or defaultFramesSV.staminaColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.staminaColor) or defaultFramesSV.staminaColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.staminaColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.staminaColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2171,12 +2158,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_MOUNT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.mountColor) or defaultFramesSV.mountColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.mountColor) or defaultFramesSV.mountColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.mountColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.mountColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2185,12 +2172,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_SIEGE),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeColor) or defaultFramesSV.siegeColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeColor) or defaultFramesSV.siegeColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2199,12 +2186,12 @@ function Frames.GetMenuOptions()
                 type = "colorpicker",
                 name = GetString(SI_NC_LAM_COLOR_SIEGE_TEXT),
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.frames and NecroCat.savedVars.frames.siegeTextColor) or defaultFramesSV.siegeTextColor
+                    local c = (NC.savedVars and NC.savedVars.frames and NC.savedVars.frames.siegeTextColor) or defaultFramesSV.siegeTextColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.frames then
-                        NecroCat.savedVars.frames.siegeTextColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.frames then
+                        NC.savedVars.frames.siegeTextColor = { r, g, b, a }
                         Frames.ApplyColors()
                     end
                 end,
@@ -2215,14 +2202,14 @@ end
 
 -- 9. СОБЫТИЯ
 local function OnPlayerActivated()
-    if not (NecroCat.savedVars and NecroCat.savedVars.frames) then
-        if NecroCat.savedVars then
-            NecroCat.savedVars.frames = ZO_ShallowTableCopy(defaultFramesSV)
+    if not (NC.savedVars and NC.savedVars.frames) then
+        if NC.savedVars then
+            NC.savedVars.frames = ZO_ShallowTableCopy(defaultFramesSV)
         end
     end
 
     -- Удаляем старый мусор из файла сохранений
-    local sv = NecroCat.savedVars and NecroCat.savedVars.frames
+    local sv = NC.savedVars and NC.savedVars.frames
     if sv then
         sv.spacingX = nil
         sv.spacingY = nil
@@ -2234,57 +2221,53 @@ local function OnPlayerActivated()
     Frames.UpdateSiegeBar()
 end
 
-local function OnPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
-    if unitTag ~= "player" then return end
-
-    if powerType == POWERTYPE_HEALTH then
-        Frames.UpdatePlayerHealth()
-    elseif powerType == POWERTYPE_MAGICKA then
-        Frames.UpdatePlayerMagicka()
-    elseif powerType == POWERTYPE_STAMINA then
-        Frames.UpdatePlayerStamina()
-    elseif powerType == POWERTYPE_MOUNT_STAMINA then
-        Frames.UpdateMountStamina()
-    end
-end
-
 local function OnVisualChanged(eventCode, unitTag, unitAttributeVisual, statType, attributeType, powerType, value, maxValue, sequenceId)
-    if unitTag == "player" and (unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING or unitAttributeVisual == ATTRIBUTE_VISUAL_TRAUMA) then
+    if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING or unitAttributeVisual == ATTRIBUTE_VISUAL_TRAUMA then
         Frames.UpdatePlayerHealth()
     end
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_Power", EVENT_POWER_UPDATE, OnPowerUpdate)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_Power", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
+function NC.InitFrames()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_PowerHealth", EVENT_POWER_UPDATE, function() Frames.UpdatePlayerHealth() end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_PowerHealth", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_PowerMagicka", EVENT_POWER_UPDATE, function() Frames.UpdatePlayerMagicka() end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_PowerMagicka", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_MAGICKA)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnVisualChanged)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_PowerStamina", EVENT_POWER_UPDATE, function() Frames.UpdatePlayerStamina() end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_PowerStamina", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_STAMINA)
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_Mounted", EVENT_MOUNTED_STATE_CHANGED, function()
-    Frames.UpdateMountStamina()
-end)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_PowerMount", EVENT_POWER_UPDATE, function() Frames.UpdateMountStamina() end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_PowerMount", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_MOUNT_STAMINA)
 
--- События осадного орудия
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_SiegeBegin", EVENT_BEGIN_SIEGE_CONTROL, function()
-    Frames.UpdateSiegeBar()
-end)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_VisualAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "player")
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_SiegeEnd", EVENT_END_SIEGE_CONTROL, function()
-    if Frames.SiegeFrame then
-        Frames.SiegeFrame:SetHidden(true)
-    end
-end)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_VisualUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_SiegePower", EVENT_POWER_UPDATE, function(eventCode, unitTag, powerIndex, powerType)
-    if powerType == POWERTYPE_HEALTH then
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_VisualRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "player")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_Mounted", EVENT_MOUNTED_STATE_CHANGED, function()
+        Frames.UpdateMountStamina()
+    end)
+
+    -- События осадного орудия
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_SiegeBegin", EVENT_BEGIN_SIEGE_CONTROL, function()
         Frames.UpdateSiegeBar()
-    end
-end)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_SiegePower", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "controlledsiege")
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_SiegeEnd", EVENT_END_SIEGE_CONTROL, function()
+        if Frames.SiegeFrame then
+            Frames.SiegeFrame:SetHidden(true)
+        end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Frames_SiegePower", EVENT_POWER_UPDATE, function()
+        Frames.UpdateSiegeBar()
+    end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Frames_SiegePower", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "controlledsiege", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+end

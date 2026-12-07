@@ -77,7 +77,7 @@ local function IsGameplaySceneShowing()
 end
 
 local function ShouldShow()
-    if Monitor.IsSettingsPanelVisible() and Monitor.GetShowInSettings() then return true end
+    if Monitor.IsSettingsPanelVisible() then return true end
     return Monitor.GetEnabled() and IsGameplaySceneShowing()
 end
 

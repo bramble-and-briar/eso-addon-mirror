@@ -17,6 +17,7 @@ local ADDONS_MENU_ICON = "/esoui/art/options/gamepad/gp_options_addons.dds"
 local ADDON_ENTRY_ICON = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds"
 local SHARED_ADDONS_MENU_ENTRY_ID = "LibHarvensAddonSettings"
 local FALLBACK_ADDONS_MENU_ENTRY_ID = "NGear_AddonsRoot"
+local EYES_ADDONS_MENU_ENTRY_ID = "EyesOfTheUndauntedAddons"
 local MAIN_MENU_ENTRY_ID = "NGear_Addons"
 local LANGUAGE_RELOAD_DIALOG_NAME = "NGear_LANGUAGE_RELOAD_CONFIRM"
 local DEFERRED_SLIDER_APPLY_MS = 150
@@ -623,8 +624,40 @@ local function GetMenuEntrySortName(entry)
     return NGear.Util.Lower(name)
 end
 
-local function InsertSortedMenuEntry(entries, entry)
+local function SyncSubMenu(parent)
+    local changed = false
+    if not parent.subMenu then
+        parent.subMenu = {}
+        changed = true
+    end
+
+    -- Older menus may share the same table and contain raw descriptors among their rows.
+    local rows = parent.subMenu
+    if type(parent.data.subMenu) ~= "table" or parent.data.subMenu == rows then
+        parent.data.subMenu = {}
+        changed = true
+    end
+    for index = #rows, 1, -1 do
+        if type(rows[index].data) ~= "table" then
+            table.remove(rows, index)
+            changed = true
+        end
+    end
+
+    local descriptors = parent.data.subMenu
+    for index = 1, math.max(#rows, #descriptors) do
+        local descriptor = rows[index] and rows[index].data
+        if descriptors[index] ~= descriptor then
+            descriptors[index] = descriptor
+            changed = true
+        end
+    end
+    return changed
+end
+
+local function InsertSortedMenuEntry(parent, entry)
     local entryName = GetMenuEntrySortName(entry)
+    local entries = parent.subMenu
     local insertIndex = #entries + 1
     for index, existingEntry in ipairs(entries) do
         if entryName < GetMenuEntrySortName(existingEntry) then
@@ -633,6 +666,7 @@ local function InsertSortedMenuEntry(entries, entry)
         end
     end
     table.insert(entries, insertIndex, entry)
+    table.insert(parent.data.subMenu, insertIndex, entry.data)
 end
 
 local function RefreshMainMenu()
@@ -644,7 +678,6 @@ local function RefreshMainMenu()
 end
 
 local function AddNGearEntry(addonsEntry)
-    if not addonsEntry.subMenu then addonsEntry.subMenu = {} end
     if FindMenuEntry(addonsEntry.subMenu, MAIN_MENU_ENTRY_ID) then return false end
 
     local entry = CreateMainMenuEntry(
@@ -653,8 +686,16 @@ local function AddNGearEntry(addonsEntry)
         MAIN_MENU_ENTRY_ID,
         OpenRootPanel
     )
-    InsertSortedMenuEntry(addonsEntry.subMenu, entry)
+    InsertSortedMenuEntry(addonsEntry, entry)
     return true
+end
+
+local function MergeAddonsMenu(parent, source)
+    for _, row in ipairs(source.subMenu or {}) do
+        if row.id and type(row.data) == "table" and not FindMenuEntry(parent.subMenu, row.id) then
+            InsertSortedMenuEntry(parent, row)
+        end
+    end
 end
 
 function GamepadOptions.EnsureMainMenuEntry(createFallback)
@@ -662,38 +703,31 @@ function GamepadOptions.EnsureMainMenuEntry(createFallback)
         or not SCENE_MANAGER then return false end
 
     local sharedAddonsEntry = FindMenuEntry(ZO_MENU_ENTRIES, SHARED_ADDONS_MENU_ENTRY_ID)
-    local fallbackAddonsEntry, fallbackIndex = FindMenuEntry(ZO_MENU_ENTRIES, FALLBACK_ADDONS_MENU_ENTRY_ID)
+    local fallbackAddonsEntry = FindMenuEntry(ZO_MENU_ENTRIES, FALLBACK_ADDONS_MENU_ENTRY_ID)
+    local eyesAddonsEntry = FindMenuEntry(ZO_MENU_ENTRIES, EYES_ADDONS_MENU_ENTRY_ID)
+    local addonsEntry = sharedAddonsEntry or fallbackAddonsEntry or eyesAddonsEntry
 
-    if sharedAddonsEntry then
-        local changed = AddNGearEntry(sharedAddonsEntry)
-        if fallbackIndex then
-            table.remove(ZO_MENU_ENTRIES, fallbackIndex)
-            changed = true
+    if addonsEntry then
+        local changed = SyncSubMenu(addonsEntry)
+        for index = #ZO_MENU_ENTRIES, 1, -1 do
+            local source = ZO_MENU_ENTRIES[index]
+            if source ~= addonsEntry and (source == fallbackAddonsEntry or source == eyesAddonsEntry) then
+                MergeAddonsMenu(addonsEntry, source)
+                table.remove(ZO_MENU_ENTRIES, index)
+                changed = true
+            end
         end
+        changed = AddNGearEntry(addonsEntry) or changed
         if changed then RefreshMainMenu() end
-        return true
-    end
-
-    if fallbackAddonsEntry then
-        if AddNGearEntry(fallbackAddonsEntry) then RefreshMainMenu() end
         return true
     end
 
     if not createFallback then return false end
 
-    local subMenu = {}
-    local entryData = {
-        name = GetString(SI_GAME_MENU_ADDONS),
-        icon = ADDONS_MENU_ICON,
-        customTemplate = "ZO_GamepadMenuEntryTemplateWithArrow",
-        subMenu = subMenu,
-    }
-    local entry = ZO_GamepadEntryData:New(entryData.name, entryData.icon)
-    entry:SetIconTintOnSelection(true)
-    entry:SetIconDisabledTintOnSelection(true)
-    entry.data = entryData
-    entry.id = FALLBACK_ADDONS_MENU_ENTRY_ID
-    entry.subMenu = subMenu
+    local entry = CreateMainMenuEntry(GetString(SI_GAME_MENU_ADDONS), ADDONS_MENU_ICON, FALLBACK_ADDONS_MENU_ENTRY_ID)
+    entry.data.customTemplate = "ZO_GamepadMenuEntryTemplateWithArrow"
+    entry.data.subMenu = {}
+    entry.subMenu = {}
     AddNGearEntry(entry)
 
     local _, activityFinderIndex = FindMenuEntry(ZO_MENU_ENTRIES, ZO_MENU_MAIN_ENTRIES.ACTIVITY_FINDER)

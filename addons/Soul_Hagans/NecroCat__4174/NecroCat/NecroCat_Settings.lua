@@ -286,10 +286,8 @@ local function CreateColorpicker(parent, text, getFunc, setFunc, offsetY)
             end
         end, curR, curG, curB, curA or 1, text)
 
-        if COLOR_PICKER and COLOR_PICKER.control then
-            COLOR_PICKER.control:SetDrawTier(DT_HIGH)
-            COLOR_PICKER.control:BringWindowToTop()
-        end
+        COLOR_PICKER.control:SetDrawTier(DT_HIGH)
+        COLOR_PICKER.control:BringWindowToTop()
     end)
 
     return offsetY + 36
@@ -350,8 +348,8 @@ RenderTabContent = function(tabId)
             function() return NC.savedVars and NC.savedVars.swapGroupNames end,
             function(v) 
                 if NC.savedVars then 
-                    NC.savedVars.swapGroupNames = v 
-                    if GROUP_LIST then GROUP_LIST:RefreshData() end
+                    NC.savedVars.swapGroupNames = v
+                    GROUP_LIST:RefreshData()
                 end
             end,
             currentY
@@ -481,7 +479,7 @@ RenderTabContent = function(tabId)
                     if NC.savedVars then
                         NC.savedVars.customGuildOrder = NC.savedVars.customGuildOrder or {}
                         NC.savedVars.customGuildOrder[slot] = v
-                        if GUILD_SHARED_INFO and GUILD_SHARED_INFO.UpdateGuildSelector then GUILD_SHARED_INFO:UpdateGuildSelector() end
+                        GUILD_SHARED_INFO:UpdateGuildSelector()
                         if NC.UpdateGuildBankButtons then NC.UpdateGuildBankButtons() end
                     end
                 end,
@@ -493,7 +491,7 @@ RenderTabContent = function(tabId)
             function()
                 if NC.savedVars then
                     NC.savedVars.customGuildOrder = {}
-                    if GUILD_SHARED_INFO and GUILD_SHARED_INFO.UpdateGuildSelector then GUILD_SHARED_INFO:UpdateGuildSelector() end
+                    GUILD_SHARED_INFO:UpdateGuildSelector()
                     if NC.UpdateGuildBankButtons then NC.UpdateGuildBankButtons() end
                     RenderTabContent(2)
                 end
@@ -588,9 +586,9 @@ RenderTabContent = function(tabId)
             function() return NC.savedVars and NC.savedVars.showBgZoneIcon end,
             function(v) 
                 if NC.savedVars then 
-                    NC.savedVars.showBgZoneIcon = v 
-                    if FRIENDS_LIST then FRIENDS_LIST:RefreshData() end
-                    if GUILD_ROSTER_KEYBOARD then GUILD_ROSTER_KEYBOARD:RefreshData() end
+                    NC.savedVars.showBgZoneIcon = v
+                    FRIENDS_LIST:RefreshData()
+                    GUILD_ROSTER_KEYBOARD:RefreshData()
                 end
             end,
             currentY
@@ -4409,9 +4407,6 @@ function SettingsUI.ToggleGuides()
     end
 end
 
-SLASH_COMMANDS["/ncgrid"]  = function() SettingsUI.ToggleGuides() end
-SLASH_COMMANDS["/ncguide"] = function() SettingsUI.ToggleGuides() end
-
 -- =========================================================
 -- УМНЫЙ МАСТЕР-ОВЕРЛЕЙ И ГЛОБАЛЬНЫЙ СБРОС ВСЕХ ПОЗИЦИЙ
 -- =========================================================
@@ -4821,12 +4816,12 @@ function SettingsUI.Toggle()
     win:SetHidden(not win:IsHidden())
 end
 
-SLASH_COMMANDS["/necrocatset"] = function()
-    SettingsUI.Toggle()
-end
+function NC.InitSettings()
+    SLASH_COMMANDS["/ncgrid"]      = function() SettingsUI.ToggleGuides() end
+    SLASH_COMMANDS["/ncguide"]     = function() SettingsUI.ToggleGuides() end
+    SLASH_COMMANDS["/necrocatset"] = function() SettingsUI.Toggle() end
 
--- Перехват клавиши Esc для мягкого закрытия окна
-if ZO_GameMenu_InGame then
+    -- Перехват клавиши Esc для мягкого закрытия окна
     ZO_PreHook(ZO_GameMenu_InGame, "SetHidden", function(self, hidden)
         if not hidden and SettingsUI.Window and not SettingsUI.Window:IsHidden() then
             SettingsUI.Window:SetHidden(true)

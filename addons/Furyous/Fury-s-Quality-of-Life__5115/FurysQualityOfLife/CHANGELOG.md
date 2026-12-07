@@ -1,5 +1,65 @@
 # Fury's Quality of Life changelog
 
+## 1.0.57
+- **Looting while sneaking works the way Bandits does it:** the game's own Auto Loot Stolen setting is turned on only while you are hidden and off the moment you are not. Unlike Bandits, it is also turned off at every login and logout and when you turn the switch off, so it can't stay stuck on.
+
+## 1.0.56
+- **Pets and companions away only on arrival:** your pet and companion are put away when you arrive in a trial, dungeon, arena or the Endless Archive. One you summon after that now stays out. (For 10 seconds after arriving, one the game brings out by itself while loading is still put away.)
+
+## 1.0.55
+- **Fix: Friends notification and Large group notification lines came back** when a chat addon such as pChat was on. pChat puts in its own chat line maker after login, which replaced ours. The line is now stopped before any chat addon formats it.
+
+## 1.0.54
+- **Research reminder** (new box in Upkeep): tells you when this character has an empty research slot and traits still to learn, at login and when a research finishes. Starts turned off.
+- **Riding reminder** (new box in Upkeep): tells you when this character can take a riding lesson, at login and when the wait runs out. Quiet once riding is maxed. Starts turned off.
+- Both show as a small pop-up with an OK button, or as a chat line if you untick "Show it on screen as a pop-up". Never during a fight. Fury's Character Tracker keeps its own alerts for all characters.
+
+## 1.0.53
+- **Auto fillet** (new switch in Open all and Fillet all): each fish is filleted as it lands in your bag, no button needed. It waits until you stop fishing and are out of combat. Starts turned off.
+- **Looting while sneaking only when you are hidden:** the switch is now "Take stolen items while hidden" and checks that the game says you are hidden (or invisible), not just crouched.
+- **Shorter names:** Combat log (was Combat log on autopilot), Travel to group leader (was Travel to leader notification).
+- **Other addons:** the notes that named Bandits' switches now say: if any other addons have this turned on, turn it off there.
+
+## 1.0.52
+- **Ten new features, ideas from Bandits User Interface (Automation), our own code.** Each has its own box and starts turned off: Delete mail notification, Leave group notification, Large group notification, Travel to leader notification, Friends notification, Wayshrine confirmation, Locked item confirmation, Looting while sneaking, Close books, and Open all and Fillet all.
+- **If you also use Bandits User Interface:** turn off its matching Automation switch for each one you turn on here, so only one of them does it. Each feature's page names the switch.
+- **New keys:** Open all containers, Fillet all fish and Leave group (Controls > Keybindings > Fury's Quality of Life). **New commands:** /qol openall and /qol fillet.
+- **Start here** has a new World and game step with the new switches.
+- **Nobody's saved settings change.**
+
+## 1.0.51
+- **Fixed: Start here closed the main window.** The guide now opens in front of it and the main window stays open behind, as in the other Fury addons.
+
+## 1.0.50
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.0.49
+- **Features in five groups:** Combat, Gear and bags, Groups and dungeons, Upkeep, World and game. The same groups show in the main window's menu (/qol), on the settings page and in the Start here guide, in place of one list of 20 A to Z.
+- **Start here, friendlier and shorter:** five small steps in those groups in place of two long lists, a new "How to use it" step, and a last step that names every feature you have on (or says that nothing is on yet).
+- **Every choice is yours:** no button turns on several things at once. Seven safe features carry a (suggested) tag in the guide; each still starts off until you click it.
+- **Fixed: "Bind when looted" was one click away in the guide.** It binds gear without asking, and a bound item can't be traded or sold to other players again. The guide now points to the Bind button, which asks first. The switch is still in Quality of Life settings > Bind for the Set Collection.
+- **Fixed: the guide's Stack tracker switch turned on the Crux row for every class.** It now turns on the row for the class of the character you are on.
+- **Tidier settings:** small headings inside the long boxes (Combat log, Stack tracker, Both bars, Armory style), and about 80 hover tips lost their closing "Starts turned off." The intro says it once.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.** Only where things sit and what they are called.
+
+## 1.0.48
+- **Start here is now a first-time guide:** the Start here button on the main window opens a short walkthrough, one step at a time, with every feature's main switch in it (the same switches as in the settings). On a new install it opens the first time you type /qol. Back, Next and Skip at the bottom. The Overview page is still the first entry in the main window.
+- **/qol start** opens the guide. /qol still opens the main window.
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.47
+- **Start here button:** the main window now has a Start here button in its title bar, as in every Fury addon. It opens the Overview page, the guide at the top of the list on the left.
+- **LibFury 1.0.2 or newer is needed.** In Minion, search for LibFury.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.46
+- **Heavy sack callout skips sacks looted in a fight:** a sack looted while you were in combat used to be called out when the fight ended, which in a dungeon could be 10 seconds or more after you looted it. Now a sack looted in a fight is not called out at all.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.45
 - **Auto charge checks after you stop changing a setting:** Changing the charge level or "Where to charge" now checks your weapons once, 3 seconds after your last change, so dragging the slider no longer charges mid-drag. The once-a-minute check from 1.0.44 is gone: Auto charge looks only when a setting changes, a charge is used, a fight ends, you change zones or you turn it on.
 - **Nothing new to turn on.** No setting changed.

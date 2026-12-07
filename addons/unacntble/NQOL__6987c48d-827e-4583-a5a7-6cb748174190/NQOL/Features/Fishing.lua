@@ -240,7 +240,6 @@ local defaults = {
         tracker = {
             mode = TRACKER_MODE_OFF,
             orientation = TRACKER_ORIENTATION_VERTICAL,
-            showInSettings = true,
             horizontalPosition = 78,
             verticalPosition = 48,
             font = NQOL.Util.GetDefaultFont(),
@@ -292,7 +291,6 @@ local function GetSettings()
     end
     NQOL.Settings.Choice(settings.tracker, trackerDefaults, "mode", VALID_TRACKER_MODES)
     NQOL.Settings.Choice(settings.tracker, trackerDefaults, "orientation", VALID_TRACKER_ORIENTATIONS)
-    NQOL.Settings.Boolean(settings.tracker, trackerDefaults, "showInSettings")
     NQOL.Settings.ClampedNumber(settings.tracker, trackerDefaults, "horizontalPosition", 0, 100)
     NQOL.Settings.ClampedNumber(settings.tracker, trackerDefaults, "verticalPosition", 0, 100)
     if not NQOL.Util.IsFontChoice(settings.tracker.font) then
@@ -322,7 +320,7 @@ local function IsFishingTrackerEnabled()
 end
 
 local function IsFishingTrackerSettingsPreviewActive()
-    if not trackerSettingsPanelVisible or GetSettings().tracker.showInSettings ~= true then
+    if not trackerSettingsPanelVisible then
         return false
     end
 
@@ -657,6 +655,9 @@ local function GetFishingTrackerStatus()
 end
 
 local function ShouldShowFishingTracker()
+    if GAMEPAD_OPTIONS_PANEL_SCENE and GAMEPAD_OPTIONS_PANEL_SCENE:IsShowing() then
+        return IsFishingTrackerSettingsPreviewActive()
+    end
     return IsFishingTrackerEnabled() or IsFishingTrackerSettingsPreviewActive()
 end
 
@@ -1142,7 +1143,7 @@ end
 
 function Fishing.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().tracker.showInSettings = nil
 end
 
 function Fishing.Initialize()
@@ -1292,24 +1293,6 @@ function Fishing.SetSettingsPanelVisible(value)
     trackerSettingsPanelVisible = value == true
     RefreshFishingTrackerRegistrations()
     RefreshFishingTracker()
-end
-
-function Fishing.GetFishingTrackerShowInSettings()
-    return GetSettings().tracker.showInSettings == true
-end
-
-function Fishing.SetFishingTrackerShowInSettings(value)
-    GetSettings().tracker.showInSettings = value == true
-    RefreshFishingTrackerRegistrations()
-    RefreshFishingTracker()
-end
-
-function Fishing.GetFishingTrackerShowInSettingsLabel()
-    return NQOL.L("features.fishing.fishing_tracker_show_in_settings_label")
-end
-
-function Fishing.GetFishingTrackerShowInSettingsTooltip()
-    return NQOL.L("features.fishing.fishing_tracker_show_in_settings_tooltip")
 end
 
 function Fishing.GetFishingTrackerHorizontalPosition()

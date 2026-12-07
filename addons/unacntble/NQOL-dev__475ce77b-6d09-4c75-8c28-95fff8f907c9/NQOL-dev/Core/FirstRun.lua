@@ -29,6 +29,7 @@ local function RegisterDialog()
         canQueue = true,
         gamepadInfo = {
             dialogType = GAMEPAD_DIALOG_TYPE,
+            allowShowOnNextScene = true,
         },
         title = {
             text = function()
@@ -51,7 +52,7 @@ local function RegisterDialog()
     dialogRegistered = true
 end
 
-local function ShowDialog()
+function FirstRun.ShowDialog()
     RegisterDialog()
 
     if ZO_Dialogs_ShowGamepadDialog then
@@ -76,7 +77,7 @@ function FirstRun.Initialize()
     end
 
     settings.infoPopupShown = true
-    ShowDialog()
+    FirstRun.ShowDialog()
     return true
 end
 

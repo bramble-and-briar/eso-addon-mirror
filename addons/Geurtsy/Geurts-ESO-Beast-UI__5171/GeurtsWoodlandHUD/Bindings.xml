@@ -1,0 +1,25 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Geurts ESO Beast UI">
+            <Action name="GEURTS_WOODLAND_SETTINGS"><Down>GeurtsWoodlandHUD_RunHotkey("SETTINGS")</Down></Action>
+            <Action name="GEURTS_WOODLAND_TOGGLE_MODE"><Down>GeurtsWoodlandHUD_RunHotkey("TOGGLE_MODE")</Down></Action>
+            <Action name="GEURTS_WOODLAND_FREELOOK_FOV">
+                <Down>GeurtsWoodlandHUD_RunHotkey("FREELOOK_FOV", true)</Down>
+                <Up>GeurtsWoodlandHUD_RunHotkey("FREELOOK_FOV", false)</Up>
+            </Action>
+            <Action name="GEURTS_WOODLAND_LOCK_LAYOUT"><Down>GeurtsWoodlandHUD_RunHotkey("LOCK_LAYOUT")</Down></Action>
+            <Action name="GEURTS_WOODLAND_LOOT_LOG"><Down>GeurtsWoodlandHUD_RunHotkey("LOOT_LOG")</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUEST_TRACKER"><Down>GeurtsWoodlandHUD_RunHotkey("QUEST_TRACKER")</Down></Action>
+            <Action name="GEURTS_WOODLAND_UPKEEP"><Down>GeurtsWoodlandHUD_RunHotkey("UPKEEP")</Down></Action>
+            <Action name="GEURTS_WOODLAND_MINIMAP"><Down>GeurtsWoodlandHUD_RunHotkey("MINIMAP")</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_1"><Down>GeurtsWoodlandHUD_SelectQuickslot(1)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_2"><Down>GeurtsWoodlandHUD_SelectQuickslot(2)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_3"><Down>GeurtsWoodlandHUD_SelectQuickslot(3)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_4"><Down>GeurtsWoodlandHUD_SelectQuickslot(4)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_5"><Down>GeurtsWoodlandHUD_SelectQuickslot(5)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_6"><Down>GeurtsWoodlandHUD_SelectQuickslot(6)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_7"><Down>GeurtsWoodlandHUD_SelectQuickslot(7)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_8"><Down>GeurtsWoodlandHUD_SelectQuickslot(8)</Down></Action>
+        </Category>
+    </Layer>
+</Bindings>

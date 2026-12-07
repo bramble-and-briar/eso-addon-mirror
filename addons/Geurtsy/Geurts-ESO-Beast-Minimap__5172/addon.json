@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Geurtsy/Geurts-ESO-Beast-Minimap__5172",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Geurtsy",
+  "canonical_id": "esoui:5172",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5172",
+  "deleted": false,
+  "directories": [
+    "GeurtsESOBeastMinimap"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5172/",
+  "fingerprint": "4bbcc1c562d5c4ec9c10bcc80df6ddee2229cff85806c700f8b23d090e2662a3",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19154.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5172",
+  "source_url": "https://www.esoui.com/downloads/info5172-GeurtsESOBeastMinimap.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Geurts ESO Beast Minimap",
+  "updated_at": 1796615092000,
+  "version": "1.5.57"
+}

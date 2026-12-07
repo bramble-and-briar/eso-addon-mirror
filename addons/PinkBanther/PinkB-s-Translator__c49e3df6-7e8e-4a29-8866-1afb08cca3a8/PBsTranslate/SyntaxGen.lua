@@ -82,6 +82,7 @@ function G.Form(cl, o)
 	if vg.haveto then mode = "have_to" end
 	if vg.goingto then mode = "intend" end
 	if vg.ableto then mode = "can" end
+	if vg.supposedto then mode = "supposed_to" end
 	if vg.perfect then
 		form.past = true
 		if mode == "can" and not modal then
@@ -204,6 +205,11 @@ function G.RelText(np)
 	elseif rel.kind == "subj" then
 		local cl = { cat = "CL", kind = "decl", vg = rel.vg, comps = rel.comps, implied = "i" }
 		return G.Clause(cl, { style = "rel", relative = true, subordinate = true, noSubject = true })
+	elseif rel.kind == "whose" then
+		local comps = { { kind = "np", node = rel.owned } }
+		for _, cp in ipairs(rel.comps or {}) do comps[#comps + 1] = cp end
+		local cl = { cat = "CL", kind = "decl", subj = rel.subj, vg = rel.vg, comps = comps }
+		return G.Clause(cl, { style = "rel", relative = true, subordinate = true })
 	elseif rel.kind == "obj" then
 		-- "the best run we ever had": 今までで一番いい周回
 		if np.superlative then
@@ -234,6 +240,12 @@ function G.NPText(np, role, o)
 		local pre = G.RelText(np)
 		if np.rel.kind == "inf" and np.pron and L.INF_PRON[np.pron] then
 			return pre .. L.INF_PRON[np.pron]
+		end
+		if np.pron and L.REL_PRON_HEAD and L.REL_PRON_HEAD[np.pron] then
+			return pre .. L.REL_PRON_HEAD[np.pron]
+		end
+		if np.def and np.w == "one" then
+			return pre .. "人"
 		end
 		-- "a way to change": 変える方法, not 変える道
 		if np.rel.kind == "inf" and not np.head_ja_is_changed then
@@ -288,6 +300,7 @@ function G.PPText(pp, ctx)
 		local goes = ctx.existence or ctx.motion or ctx.placing or ctx.verbParticle == "に"
 		return ja .. (goes and "に" or "で"), "place"
 	end
+	if w == "around" and DigitsOnly(ja) then return ja .. "時ごろに", "time" end
 	if G.IsTime(np) and np.count and (w == "for" or w == "over") then
 		return ja .. (ja:sub(-3) == "間" and "" or "間"), "time"
 	end
@@ -494,6 +507,7 @@ L.GER_FRAMES = {
 	mind = { "のを気にする", "s" }, miss = { "ことを惜しむ", "5" }, imagine = { "ことを想像する", "s" },
 	like = { "のが好き", "na" }, love = { "のが大好き", "na" }, hate = { "のが嫌い", "na" },
 	remember = { "のを覚えている", "1" }, forget = { "のを忘れる", "1" }, try = { "ことを試す", "5" },
+	["end up"] = { "ことになる", "5" },
 }
 
 -- Adjective + infinitive: how Japanese says "easy to use", "happy to help", "ready to go".
@@ -520,9 +534,10 @@ function G.VerbEntry(cl, c, form, o)
 		form.past = nil
 		return { ja = "持っている", class = "1", particle = "を" }
 	end
-	-- Tank callout: "hold boss" / "hold adds" / "hold aggro" -> 引きつける
-	if base == "hold" and #c.objs == 1 and ({ boss = true, adds = true, add = true, aggro = true })[c.objs[1].w or ""] then
-		return { ja = "引きつける", class = "1", particle = "を" }
+	-- Semantic ontology verb disambiguation ("run oakensoul", "what set do you run", "drop quest", "pop ult", "pull boss", "swap bar")
+	if T.Context and T.Context.ResolveVerbByObject then
+		local semanticVerb = T.Context.ResolveVerbByObject(base, c.objs[1] or (cl.wh and cl.wh.np), cl.subj)
+		if semanticVerb then return semanticVerb end
 	end
 	-- Casual "grab food/drink/potion/quest/buff" -> 取ってくる
 	if base == "grab" and #c.objs == 1 and ({ food = true, drink = true, potion = true, potions = true, pot = true, pots = true, quest = true, buff = true, buffs = true })[c.objs[1].w or ""] then
@@ -544,9 +559,15 @@ function G.VerbEntry(cl, c, form, o)
 			return { ja = "いる", class = "1", particle = "が", haveAnimate = true }
 		end
 	end
-	-- "get there" is 着く, "get ready" a state, "get the sword" 手に入れる
-	if base == "get" and (c.placeAdvs[1] or (c.pps[1] and (c.pps[1].prep == "to" or c.pps[1].prep == "from" or c.pps[1].prep == "into"))) and #c.objs == 0 then
-		return { ja = "着く", class = "5", particle = "に" }
+	-- "get there" is 着く, "get behind/inside/on <place>" is 行く/入る, "get the sword" 手に入れる
+	if base == "get" and #c.objs == 0 then
+		if c.placeAdvs[1] or (c.pps[1] and (c.pps[1].prep == "to" or c.pps[1].prep == "from" or c.pps[1].prep == "into")) then
+			return { ja = "着く", class = "5", particle = "に" }
+		elseif c.pps[1] and L.PLACE_PREP[c.pps[1].prep] then
+			local p = c.pps[1].prep
+			if p == "in" or p == "inside" then return { ja = "入る", class = "5", particle = "に" } end
+			return { ja = "行く", class = "5", particle = "に" }
+		end
 	end
 	if base == "get" and #c.objs >= 1 and not vg.passive then
 		return { ja = "手に入れる", class = "1", particle = "を" }
@@ -560,8 +581,11 @@ function G.VerbEntry(cl, c, form, o)
 	return entry
 end
 
--- "is down": a place adverb that says how a thing is
-L.STATE_ADV = { down = { ja = "ダウンしている", class = "1" } }
+-- "is down" / "is up": a place adverb that says how a thing is
+L.STATE_ADV = {
+	down = { ja = "ダウンしている", class = "1" },
+	up = { ja = "湧いている", class = "1" },
+}
 
 -- Linking verbs other than be: "look good", "get cold", "stay safe".
 local function LinkPredicate(base, adj, form, style)
@@ -631,6 +655,9 @@ function G.Pred(entry, form, style)
 	end
 	if style == "cond" and form.mode and form.mode ~= "can" and entry.class ~= "i" and entry.class ~= "na" and entry.class ~= "rel" then
 		return G.CondFromPlain(Predicate(entry, form, "plain"))
+	end
+	if style == "quote" and entry.class == "na" and not form.past and not form.negative and not form.mode then
+		return entry.ja .. "だ"
 	end
 	return Predicate(entry, form, style)
 end
@@ -1054,7 +1081,7 @@ local function TooStem(entry)
 end
 
 local COPULA_MODES = { [false] = true, must = true, have_to = true, should = true, need = true, become = true,
-	imperative = true, maybe = true }
+	imperative = true, maybe = true, supposed_to = true }
 
 function G.Copular(ctx, a)
 	local cl, c, o = ctx.cl, ctx.c, ctx.o
@@ -1186,7 +1213,7 @@ function G.Copular(ctx, a)
 			elseif category == "place" then a.placePhrases[#a.placePhrases + 1] = text
 			else a.otherPhrases[#a.otherPhrases + 1] = text end
 		end
-	elseif c.pps[1] then
+	elseif pivotPP then
 		local pp = c.pps[1]
 		local w = pp.prep
 		local np = pp.np
@@ -1221,7 +1248,8 @@ function G.Copular(ctx, a)
 			ctx.drop = a.drop
 			return
 		elseif w == "from" then
-			ctx.predicate = G.Cop(NPT(np) .. "出身", "n", form, style)
+			local personSubj = subj and (Animate(subj) or (subj.pron and ({ i = true, you = true, we = true, he = true, she = true, they = true })[subj.pron]))
+			ctx.predicate = G.Cop(NPT(np) .. (personSubj and "出身" or "のもの"), "n", form, style)
 		elseif w == "in the middle of" then
 			ctx.predicate = G.Cop(NPT(np) .. "の最中", "n", form, style)
 		elseif w == "with" then
@@ -1480,6 +1508,14 @@ function G.MergeChain(cl, o)
 		if base == "want" or base == "wish" or ((base == "like" or base == "love") and vg.modal == "would") then
 			return Merged(innerVG, { mode = "want_person", past = outerForm.past, negative = outerForm.negative or inner.vg.neg }, inner.comps)
 		elseif base == "need" then
+			-- Only merge "need <person> to <V>" when the controlled object is explicitly animate;
+			-- inanimate "need ESO Plus to play this DLC" / "need 3 more event tickets to buy" is a purpose infinitive.
+			local isPersonObj = (controlled.animate == true)
+				or (controlled.head and T.IsAnimateEntry and T.IsAnimateEntry(controlled.head))
+				or (controlled.pron and ({ me = true, us = true, you = true, him = true, her = true, them = true })[controlled.pron])
+			if not isPersonObj then
+				return nil
+			end
 			local you = controlled.pron == "you"
 			if you and not outerForm.past and not outerForm.negative and not inner.vg.neg then
 				local merged = Merged(innerVG, { mode = "want_person", past = false, negative = inner.vg.neg }, inner.comps)
@@ -2000,6 +2036,13 @@ G.SUB_FORMS = {
 	because = { style = "attr", after = "ので、", because = true },
 	since = { style = "attr", after = "ので、", because = true },
 	although = { style = "polite", after = "が、" },
+	even_if = { style = "attr", before = "たとえ", after = "としても、" },
+	even_though = { style = "attr", after = "のに、" },
+	even_when = { style = "attr", after = "ときでさえ、" },
+	whether_or_not = { style = "attr", after = "かどうかにかかわらず、" },
+	as_long_as = { style = "attr", after = "限り、" },
+	as_soon_as = { style = "attr", after = "とすぐに、" },
+	in_case = { style = "attr", after = "場合に備えて、" },
 	after = { style = "attr", after = "後で、", formOverride = { past = true } },
 	before = { style = "attr", after = "前に、" },
 	whenever = { style = "attr", after = "ときはいつでも、" },
@@ -2088,6 +2131,22 @@ function G.Utterance(best, opts)
 				prev = { conj = prev.conj, kind = prev.kind, clause = copyPrev, elliptical = prev.elliptical }
 				mains[index - 1] = prev
 				mains[index] = { conj = p.conj, kind = p.kind, clause = copyCur, elliptical = p.elliptical }
+			end
+		end
+		if p.conj == "and" and prev and prev.clause.kind == "decl" and prev.clause.vg and prev.clause.vg.past
+			and p.clause.kind == "imp" and p.clause.vg and p.clause.vg.verb and p.clause.vg.verb.infl == nil then
+			local vb = p.clause.vg.verb.base or p.clause.vg.verb.w or ""
+			local lead = vb:match("^(%S+)") or vb
+			local irr = T.irregular and T.irregular[lead]
+			if irr and irr.base == lead and irr.inflection == "past" then
+				local vPast = S.CopyState(p.clause.vg)
+				vPast.past = true
+				local copyCur = {}
+				for k, val in pairs(p.clause) do copyCur[k] = val end
+				copyCur.kind = "decl"
+				copyCur.sharedSubject = true
+				copyCur.vg = vPast
+				mains[index] = { conj = p.conj, kind = p.kind, clause = copyCur, elliptical = true }
 			end
 		end
 	end
@@ -2181,18 +2240,28 @@ local function UsesCyrodiilCall(items)
 	return false
 end
 
--- A word nothing here knows, in lower case: the old engine keeps such a line honest.
-local function HasUnknownWord(items)
+-- Allow up to 2 unknown lowercase words (e.g. an unlisted set/boss/item name) inside a
+-- structured sentence (>= 5 words, < 50% unknown) so word order, tense, and embedded clauses
+-- render cleanly while short simple sentences fall back identically to the legacy engine.
+local function TooManyUnknownWords(items)
+	local totalWords, unknownWords = 0, 0
 	for _, item in ipairs(items) do
-		if item.kind == "word" and not item.entry then
-			local w = item.w
-			local grammar = L.NUMWORD[w] or L.BE[w] or L.DO[w] or L.HAVE[w] or L.MODAL[w] or L.NEG[w] or L.ART[w] or L.CO[w] or L.SUB[w] or GRAMMAR_ONLY[w]
-			if not grammar then
-				local name = item.orig and item.orig:match("^[A-Z]") and not item.sentenceStart
-				if not name then return true end
+		if item.kind == "word" then
+			totalWords = totalWords + 1
+			if not item.entry then
+				local w = item.w
+				local grammar = L.NUMWORD[w] or L.BE[w] or L.DO[w] or L.HAVE[w] or L.MODAL[w] or L.NEG[w] or L.ART[w] or L.CO[w] or L.SUB[w] or GRAMMAR_ONLY[w]
+				if not grammar then
+					local name = item.orig and item.orig:match("^[A-Z]") and not item.sentenceStart
+					if not name then
+						unknownWords = unknownWords + 1
+					end
+				end
 			end
 		end
 	end
+	if unknownWords == 0 then return false end
+	if totalWords < 5 or unknownWords > 2 or unknownWords * 2 >= totalWords then return true end
 	return false
 end
 
@@ -2253,11 +2322,18 @@ end
 function S.Translate(items, stats, questionMark, keepSubject, isLast)
 	if not S.enabled then return nil end
 	local rest, prefix, suffix = {}, {}, {}
-	for _, item in ipairs(items) do
+	for idx, item in ipairs(items) do
 		if item.kind == "word" and item.entry and item.entry.pos == "x" then
 			local before = rest[#rest]
 			if before and before.kind == "word" and L.BE[before.w] then return nil end
-			if #rest == 0 then prefix[#prefix + 1] = item.entry.ja else suffix[#suffix + 1] = item.entry.ja end
+			-- "do hm", "try hm", "for hm": inside a clause after a verb/preposition, "hm" is the noun ハードモード.
+			if item.w == "hm" and before and before.kind == "word"
+				and before.entry and (before.entry.pos == "v" or before.entry.pos == "prep" or before.entry.pos == "n") then
+				rest[#rest + 1] = {
+					kind = "word", w = "hm", base = "hm", orig = item.orig,
+					entry = { pos = "n", ja = "ハードモード" },
+				}
+			elseif #rest == 0 then prefix[#prefix + 1] = item.entry.ja else suffix[#suffix + 1] = item.entry.ja end
 		elseif item.kind == "word" and item.w == "please" then
 			-- only makes a request politer; the command is polite already
 		elseif item.kind == "punct" then
@@ -2333,7 +2409,7 @@ function S.Translate(items, stats, questionMark, keepSubject, isLast)
 		rest = joined
 	end
 	if #rest == 0 then return nil end
-	if HasUnknownWord(rest) then return nil end
+	if TooManyUnknownWords(rest) then return nil end
 	if UsesCyrodiilCall(rest) then return nil end
 	-- "any tanks online?": the old engine reads these elliptical questions
 	if rest[1].kind == "word" and rest[1].w == "any" then return nil end

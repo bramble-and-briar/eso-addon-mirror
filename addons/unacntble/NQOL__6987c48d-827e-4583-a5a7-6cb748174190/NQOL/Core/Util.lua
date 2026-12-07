@@ -207,6 +207,10 @@ function Util.Upper(value)
     return zo_strupper and zo_strupper(text) or string.upper(text)
 end
 
+function Util.ColorizeAddonName(name)
+    return "|cff0000" .. name:sub(1, 1) .. "|r|c007fff" .. name:sub(2) .. "|r"
+end
+
 function Util.GetConsolePlatform()
     local serviceType = GetPlatformServiceType and GetPlatformServiceType() or nil
     if serviceType == PLATFORM_SERVICE_TYPE_XBL then
@@ -266,6 +270,12 @@ function Util.CreateFontString(font, size, fallbackFont)
     end
 
     return fallbackFont or "ZoFontGamepad34"
+end
+
+function Util.SetLabelTextIfChanged(label, text)
+    if label:GetText() ~= text then
+        label:SetText(text)
+    end
 end
 
 local function SetContentTextureLoadingState(textureControl, loading)

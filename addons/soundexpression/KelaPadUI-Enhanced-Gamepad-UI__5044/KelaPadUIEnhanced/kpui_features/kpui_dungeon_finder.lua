@@ -100,14 +100,18 @@ function KelaPadUI.GetPledgeReport(skipJournalScan)
 		},
 	}
 
-	-- Set the pledge cycle start day - 204 day rotation with 34 Urgarlag quests
-	-- Account for different reset times in EU (3am UTC) and NA (10am UTC)
-	local pledgecyclestartday = 1509962399 -- 2017-11-06
+	-- Set the pledge cycle start day - 204 day rotation with 34 Urgarlag quests.
+	-- Day 0 is 2017-11-06 00:00 UTC, counted in whole UTC days.
+	local pledgecyclestartday = 1509926400
 	-- The dashboard's reset boundary handles a login timer that reads 0, which
 	-- would otherwise put the start of today a day early.
 	local nextReset = KelaPadUI.GetDailyResetBoundary and KelaPadUI.GetDailyResetBoundary() or (GetTimeStamp() + GetTimeUntilNextDailyLoginRewardClaimS())
 	local currentdaystart = nextReset - 86400
-	local day = math.floor(GetDiffBetweenTimeStamps(currentdaystart, pledgecyclestartday) / 86400)
+	-- Count from the calendar day the reset period starts on, not from its exact
+	-- time: an EU reset (3am UTC) and an NA reset (10am UTC) then both pick the
+	-- rotation entry for that date. A 10am anchor put EU one day early.
+	local currentdaymidnight = currentdaystart - (currentdaystart % 86400)
+	local day = math.floor((currentdaymidnight - pledgecyclestartday) / 86400)
 	local pledgeQuests = skipJournalScan and {} or KelaGetGoalPledges() -- Get active pledges
 	local report = {}
 

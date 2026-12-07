@@ -1,9 +1,10 @@
 ## Title: Better Performance
 ## Description: Performance monitoring and opt-in cooperative optimization
-## Version: 0.0.08
-## AddOnVersion: 8
+## Version: 0.0.10
+## AddOnVersion: 10
 ## APIVersion: 101051
 ## SavedVariables: BetterPerformanceSV
 ## OptionalDependsOn: LibHarvensAddonSettings
 Core.lua
+Project60.lua
 Menu.lua

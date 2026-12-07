@@ -86,7 +86,8 @@ end
 
 function GamepadOptions.BuildDebugOptionsData()
     return {
-        GamepadOptions.BuildExportAchievementSectionsOption(),
+        GamepadOptions.BuildTriggerWelcomeMessageOption(),
+        GamepadOptions.BuildTriggerWhatsNewMessageOption(),
         GamepadOptions.BuildResetWelcomeMessageOption(),
         GamepadOptions.BuildResetWhatsNewMessageOption(),
         GamepadOptions.BuildPrintAnnotationTestItemLinksOption(),
@@ -108,7 +109,6 @@ function GamepadOptions.BuildFishingTrackerOptionsData()
     local fishing = NQOL.Features.Fishing
     return {
         GamepadOptions.BuildFiniteListOption(GamepadOptions.FISHING_TRACKER_PANEL_ID, 1, fishing.GetFishingTrackerLabel(), fishing.GetFishingTrackerTooltip(), fishing.GetFishingTrackerChoices(), fishing.GetFishingTrackerChoiceNames(), fishing.GetFishingTracker, fishing.SetFishingTracker, fishing.GetFishingTrackerDefault),
-        GamepadOptions.BuildCheckboxOption(GamepadOptions.FISHING_TRACKER_PANEL_ID, 2, fishing.GetFishingTrackerShowInSettingsLabel(), fishing.GetFishingTrackerShowInSettingsTooltip(), fishing.GetFishingTrackerShowInSettings, fishing.SetFishingTrackerShowInSettings),
         GamepadOptions.BuildFiniteListOption(GamepadOptions.FISHING_TRACKER_PANEL_ID, 3, fishing.GetFishingTrackerOrientationLabel(), fishing.GetFishingTrackerOrientationTooltip(), fishing.GetFishingTrackerOrientationChoices(), fishing.GetFishingTrackerOrientationChoiceNames(), fishing.GetFishingTrackerOrientation, fishing.SetFishingTrackerOrientation, fishing.GetFishingTrackerOrientationDefault),
         GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(GamepadOptions.FISHING_TRACKER_PANEL_ID, 4, fishing.GetFishingTrackerHorizontalPositionLabel(), fishing.GetFishingTrackerHorizontalPositionTooltip(), 0, 100, "%.0f", fishing.GetFishingTrackerHorizontalPosition, fishing.SetFishingTrackerHorizontalPosition), NQOL.L("ui.headers.position_and_appearance_346f660")),
         GamepadOptions.BuildPositionSliderOption(GamepadOptions.FISHING_TRACKER_PANEL_ID, 5, fishing.GetFishingTrackerVerticalPositionLabel(), fishing.GetFishingTrackerVerticalPositionTooltip(), 0, 100, "%.0f", fishing.GetFishingTrackerVerticalPosition, fishing.SetFishingTrackerVerticalPosition),
@@ -130,10 +130,38 @@ function GamepadOptions.BuildMountsOptionsData()
 end
 
 function GamepadOptions.BuildAntiquitiesOptionsData()
+    local antiquities = NQOL.Features.Antiquities
+    local scanLabel = NQOL.L("features.antiquities.lead_expiration.scan_label")
+    local scanTooltip = NQOL.L("features.antiquities.lead_expiration.scan_tooltip")
     return {
         GamepadOptions.BuildShowMissingActiveLeadsButtonOption(),
         GamepadOptions.BuildAutoEyeOption(),
         GamepadOptions.BuildVendorLeadIndicatorsOption(),
+        GamepadOptions.BuildCheckboxOption(
+            ANTIQUITIES_PANEL_ID, 4,
+            NQOL.L("features.antiquities.lead_expiration.toggle_label"),
+            NQOL.L("features.antiquities.lead_expiration.toggle_tooltip"),
+            antiquities.GetLeadExpirationReportEnabled, antiquities.SetLeadExpirationReportEnabled, nil, false),
+        GamepadOptions.BuildValueStepSliderOption(
+            ANTIQUITIES_PANEL_ID, 5,
+            NQOL.L("features.antiquities.lead_expiration.days_label"),
+            NQOL.L("features.antiquities.lead_expiration.days_tooltip"),
+            antiquities.LEAD_EXPIRATION_MIN_DAYS, antiquities.LEAD_EXPIRATION_MAX_DAYS, "%.0f",
+            antiquities.GetLeadExpirationDays, antiquities.SetLeadExpirationDays, 1, nil, antiquities.LEAD_EXPIRATION_DEFAULT_DAYS),
+        {
+            panel = ANTIQUITIES_PANEL_ID,
+            system = ANTIQUITIES_PANEL_ID,
+            settingId = 6,
+            controlType = OPTIONS_INVOKE_CALLBACK,
+            text = scanLabel,
+            gamepadTextOverride = scanLabel,
+            tooltipText = scanTooltip,
+            onInitializeFunction = GamepadOptions.InitializeDecorativeEntry,
+            gamepadCustomTooltipFunction = function(tooltipControl)
+                GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, scanTooltip)
+            end,
+            callback = antiquities.ScanLeadsNow,
+        },
     }
 end
 
@@ -148,10 +176,11 @@ end
 function GamepadOptions.BuildCombatOptionsData()
     return {
         GamepadOptions.BuildTrialTimerEntry(),
-        GamepadOptions.BuildCombatInfiniteArchiveEntry(),
         GamepadOptions.BuildCombatMiscellaneousEntry(),
         GamepadOptions.BuildCombatReticleEntry(),
         GamepadOptions.BuildUltimateCountdownEntry(),
+        GamepadOptions.BuildReadyAlertEntry(PanelIds.COMBAT, PanelIds.POTION_READY, 6, "potion"),
+        GamepadOptions.BuildReadyAlertEntry(PanelIds.COMBAT, PanelIds.ULTIMATE_READY, 7, "ultimate"),
     }
 end
 
@@ -210,7 +239,6 @@ end
 function GamepadOptions.BuildFriendsOptionsData()
     return {
         GamepadOptions.BuildFriendsEnabledOption(),
-        GamepadOptions.BuildFriendsShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildFriendsHorizontalPositionOption(), NQOL.L("ui.headers.position_cf1c85a")),
         GamepadOptions.BuildFriendsVerticalPositionOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildFriendsWidthOption(), NQOL.L("ui.headers.size_b715234")),
@@ -231,7 +259,6 @@ function GamepadOptions.BuildGroupFinderMonitorOptionsData()
     return {
         GamepadOptions.BuildGroupFinderMonitorEnabledOption(),
         GamepadOptions.BuildGroupFinderMonitorCloseOnJoinOption(),
-        GamepadOptions.BuildGroupFinderMonitorShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildGroupFinderMonitorRoleOption(), NQOL.L("features.group_finder_monitor.filters_header")),
         GamepadOptions.BuildGroupFinderMonitorAlarmOption(),
         GamepadOptions.BuildGroupFinderMonitorAlarmSoundOption(),
@@ -286,7 +313,6 @@ end
 function GamepadOptions.BuildGPSOptionsData()
     return {
         GamepadOptions.BuildGPSEnabledOption(),
-        GamepadOptions.BuildGPSShowInSettingsOption(),
         GamepadOptions.BuildGPSDisplayFormatOption(),
         GamepadOptions.BuildGPSUpdateFrequencyOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildGPSHorizontalPositionOption(), NQOL.L("ui.headers.position_and_appearance_346f660")),
@@ -315,7 +341,6 @@ function GamepadOptions.BuildMinimapOptionsData()
     return {
         GamepadOptions.BuildMinimapEnabledOption(),
         GamepadOptions.BuildMinimapShowInCombatOption(),
-        GamepadOptions.BuildMinimapShowInSettingsOption(),
         GamepadOptions.BuildMinimapUpdateFrequencyOption(),
         GamepadOptions.BuildMinimapHarvestMapCompatibilityOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildMinimapHorizontalPositionOption(), NQOL.L("ui.headers.position_and_appearance_346f660")),
@@ -425,7 +450,6 @@ end
 function GamepadOptions.BuildPlayerInfoOptionsData()
     return {
         GamepadOptions.BuildPlayerInfoEnabledOption(),
-        GamepadOptions.BuildPlayerInfoShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildPlayerInfoHorizontalPositionOption(), NQOL.L("ui.headers.position_cf1c85a")),
         GamepadOptions.BuildPlayerInfoVerticalPositionOption(),
         GamepadOptions.BuildPlayerInfoSeparationOption(),
@@ -547,7 +571,6 @@ function GamepadOptions.BuildCompanionFrameOptionsData()
     return {
         GamepadOptions.WithHeader(GamepadOptions.BuildShowNqolCompanionFrameOption(), NQOL.L("ui.headers.frame_91b0658")),
         GamepadOptions.BuildCompanionShowOnlyInCombatOption(),
-        GamepadOptions.BuildCompanionShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildCompanionHorizontalPositionOption(), NQOL.L("ui.headers.position_cf1c85a")),
         GamepadOptions.BuildCompanionVerticalPositionOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildCompanionOrientationOption(), NQOL.L("ui.headers.layout_972ad8d")),
@@ -575,7 +598,6 @@ function GamepadOptions.BuildGroupFrameOptionsData()
         GamepadOptions.WithHeader(GamepadOptions.BuildShowNqolGroupFrameOption(), NQOL.L("ui.headers.frame_91b0658")),
         GamepadOptions.BuildGroupShowOnlyInCombatOption(),
         GamepadOptions.BuildGroupShowCustomNamesOption(),
-        GamepadOptions.BuildGroupShowInSettingsOption(),
         GamepadOptions.BuildGroupShowShieldOption(),
         GamepadOptions.BuildGroupShowTraumaOption(),
         GamepadOptions.BuildGroupShowNoHealingOption(),

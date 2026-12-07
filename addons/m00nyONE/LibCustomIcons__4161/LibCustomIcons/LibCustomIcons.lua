@@ -5,7 +5,7 @@
 --- @class LibCustomIcons
 local lib = {
     name = "LibCustomIcons",
-    version = "2026-11-30",
+    version = "2026-12-07",
     author = "@m00nyONE",
 }
 

@@ -53,6 +53,18 @@ local function PanWorldMapToNormalizedPosition(x, y)
     end
 end
 
+local function PanToTargetIfNotSubzone(self, panX, panY)
+    if not panX or not panY or self:IsSubzoneMap() then
+        return
+    end
+    PanWorldMapToNormalizedPosition(panX, panY)
+    zo_callLater(function()
+        if IsMapSceneShowing() and not self:IsSubzoneMap() then
+            PanWorldMapToNormalizedPosition(panX, panY)
+        end
+    end, 50)
+end
+
 local function ApplyPendingMapTarget(self)
     local pending = self._pendingMapTarget
     if not pending then
@@ -63,15 +75,7 @@ local function ApplyPendingMapTarget(self)
     if self._pinsDirty then
         self:RefreshPins()
     end
-    if pending.panX and pending.panY then
-        PanWorldMapToNormalizedPosition(pending.panX, pending.panY)
-        local targetPanX, targetPanY = pending.panX, pending.panY
-        zo_callLater(function()
-            if IsMapSceneShowing() then
-                PanWorldMapToNormalizedPosition(targetPanX, targetPanY)
-            end
-        end, 50)
-    end
+    PanToTargetIfNotSubzone(self, pending.panX, pending.panY)
 end
 
 local function RegisterMapSceneCallbacks(self, scene)
@@ -1231,14 +1235,7 @@ function WorldMapArea:ShowQuestOnMap(quest, targetIndex)
         self:RefreshPins()
     end
 
-    if panX and panY then
-        PanWorldMapToNormalizedPosition(panX, panY)
-        zo_callLater(function()
-            if IsMapSceneShowing() then
-                PanWorldMapToNormalizedPosition(panX, panY)
-            end
-        end, 50)
-    end
+    PanToTargetIfNotSubzone(self, panX, panY)
 
     return true
 end

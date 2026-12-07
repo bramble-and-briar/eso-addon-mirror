@@ -1,4 +1,4 @@
--- Zera UI: PC keyboard combat HUD.
+-- Zera UI: PC keyboard & gamepad combat HUD.
 local ZeraUI = ZeraUI
 local ADDON = "ZeraUI"
 local Tracker = ZeraUI.Tracker
@@ -46,7 +46,7 @@ function A:SyncNativeTimers()
         s.nativeTimersRestore=nil
     end
     local current=GetSetting(SETTING_TYPE_UI,UI_SETTING_SHOW_ACTION_BAR_TIMERS)
-    if s.enabled and not self.gamepadSuspended then
+    if s.enabled then
         if tonumber(current)==0 then
             if s.forceTimersRestore==nil then s.forceTimersRestore=tostring(current) end
             SetSetting(SETTING_TYPE_UI,UI_SETTING_SHOW_ACTION_BAR_TIMERS,"1")
@@ -529,9 +529,8 @@ local function arc(m,f,r,g,b,a)
         color(m.arc,r,g,b,a); m.arcR,m.arcG,m.arcB,m.arcA=r,g,b,a
     end
 end
-local TOGGLE_PULSE_GROUPS={overload=true,cloak=true,frenzy=true,simmering=true,sated=true,guard=true,banner=true,mend=true,mendspirit=true,symbiosis=true,meditate=true,deepthoughts=true,introspection=true}
 function A:TogglePulseEnabled(group)
-    return TOGGLE_PULSE_GROUPS[group] and self.settings.toggleGlow and self.settings.togglePulse
+    return group and (group=="banner" or (Tracker.TOGGLE_GROUPS and Tracker.TOGGLE_GROUPS[group]~=nil)) and self.settings.toggleGlow and self.settings.togglePulse
 end
 function A:SetTogglePulse(control,active,strength)
     if active then
@@ -887,7 +886,7 @@ function A:SyncSkillTooltips()
     if not self.skillTooltipControls then return end
     local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
     local cursor=SCENE_MANAGER:IsShowing("hudui") or (IsGameCameraUIModeActive and IsGameCameraUIModeActive())
-    local allow=not not (self.settings.showSkillTooltips and self.settings.enabled and hud and cursor and not self.preview and not self.editing and not self.root:IsHidden() and not (IsInGamepadPreferredMode and IsInGamepadPreferredMode()))
+    local allow=not not (self.settings.showSkillTooltips and self.settings.enabled and hud and cursor and not self.preview and not self.editing and not self.root:IsHidden())
     if allow==self.skillTooltipMouse then return end
     self.skillTooltipMouse=allow
     if not allow then self:ClearSkillTooltip() end
@@ -904,8 +903,7 @@ local function hudScene(includeLoot)
 end
 function A:ApplyVisibility(sceneOnly)
     local hud = hudScene()
-    self.gamepadSuspended=not not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
-    local allowed=self.settings.enabled and not self.gamepadSuspended and not (self.IsNativeHudEditorOpen and self:IsNativeHudEditorOpen())
+    local allowed=self.settings.enabled and not (self.IsNativeHudEditorOpen and self:IsNativeHudEditorOpen())
     local show = not not (allowed and (hud or self.preview))
     -- Loot hides the action bar, not the player's buff/debuff display.
     -- Keep its independent scene policy and only run its tick when needed.
@@ -954,7 +952,11 @@ function A:ApplyVisibility(sceneOnly)
     if not self.settings.enabled and self.finder then self.finder:Stop("HUD disabled"); self:CloseTrackMenu() end
     self.root:SetHidden(not show)
     self:SyncSkillTooltips()
-    if self.setCooldowns then self.setCooldowns:Sync(show) end
+    if self.setCooldowns then
+        local pendingInit=self.pendingSetInitial
+        self.pendingSetInitial=nil
+        self.setCooldowns:Sync(show,pendingInit)
+    end
     if self.effectHUD then self.effectHUD:Sync(effectShow,effectShow and not show) end
     if self.SyncPlayerInteraction then self:SyncPlayerInteraction() end
     if self.SyncWidgetDrag then self:SyncWidgetDrag() end
@@ -989,16 +991,51 @@ function A:ApplyVisibility(sceneOnly)
     -- queued slot change, hand off to one named hidden-HUD update instead.
     if self.slotRefreshPending or self.swapPending or self.slotWorkDue then self:ScheduleSlotWork() end
 end
-function A:GamepadModeChanged()
-    self.gamepadSuspended=not not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
-    if self.gamepadSuspended then
-        if self.editing then self:FinishEdit(false,true) end
-        if self.preview then self:Command("preview") end
-        self:CloseTrackMenu()
-        if self.finder then self.finder:Stop("Gamepad mode") end
+local GAMEPAD_SKILL_ACTIONS={"GAMEPAD_ACTION_BUTTON_3","GAMEPAD_ACTION_BUTTON_4","GAMEPAD_ACTION_BUTTON_5","GAMEPAD_ACTION_BUTTON_6","GAMEPAD_ACTION_BUTTON_7"}
+local function formatGamepadKey(action,fallback)
+    local fn=ZO_Keybindings_GetHighestPriorityBindingStringFromAction
+    if not fn then return fallback end
+    local s=fn(action,KEYBIND_TEXT_OPTIONS_ABBREVIATED_NAME or 1,KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP or 2,true,false,100)
+    return (s and s~="") and s or fallback
+end
+function A:RefreshHotkeys()
+    if not self.skillKeys then return end
+    local gp=self.gamepadMode and (not ZO_Keybindings_ShouldShowGamepadKeybind or ZO_Keybindings_ShouldShowGamepadKeybind())
+    for i=1,5 do
+        local label=self.skillKeys[i]
+        if label then setText(label,gp and formatGamepadKey(GAMEPAD_SKILL_ACTIONS[i],tostring(i)) or tostring(i)) end
     end
-    self:ApplyVisibility()
-    self:SyncNativeTimers()
+    if self.quick and self.quick.key then
+        setText(self.quick.key,gp and formatGamepadKey("ACTION_BUTTON_9","Q") or "Q")
+    end
+    if self.ultimate and self.ultimate.key then
+        local uk=self.ultimate.key
+        if uk.SetWidth then uk:SetWidth(gp and 110 or 82) end
+        reposition(uk,self.ultimate.container,gp and -14 or 0,84)
+        setText(uk,gp and formatGamepadKey("GAMEPAD_ACTION_BUTTON_8","R") or "R")
+    end
+    if self.synergy and self.synergy.key then
+        setText(self.synergy.key,gp and formatGamepadKey("USE_SYNERGY",self.settings.synergyKey) or self.settings.synergyKey)
+    end
+end
+function A:GamepadModeChanged()
+    local gp=not not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
+    if gp==self.gamepadMode then return end
+    self.gamepadMode=gp
+    if self.slots then
+        for r=1,2 do
+            local row=self.slots[r]
+            if row then for i=1,6 do local s=row[i]; if s then s.lastKeyDown=nil; s.lastPress=nil end end end
+        end
+    end
+    if self.runtimeEventsInit then self:SyncRuntimeEvents() end
+    self:SyncCanvasScale()
+    self:RefreshHotkeys()
+    self:SyncSkillTooltips()
+    if self.SyncWidgetDrag then self:SyncWidgetDrag() end
+    if self.SyncAttributes then self:SyncAttributes(false) end
+    if self.SyncPlayerInteraction then self:SyncPlayerInteraction() end
+    if self.editing and self.UpdateEditHandles then self:UpdateEditHandles() end
 end
 local function clearEmptySlot(self,s)
     setText(s.timer,""); s.timerTextMode="zero"; s.timerWholeSec=nil; s.timerTenth=nil; s.timerVisualGen=nil
@@ -1040,7 +1077,7 @@ function A:ResetExpiryState()
     if not self.preview and not self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes() end
 end
 function A:ResetCorpseState()
-    for _,row in ipairs(self.slots) do for _,slot in ipairs(row) do slot.corpseBlocked=nil; slot.targetBlocked=nil; slot.targetBlockReason=nil; slot.resourceBlocked=nil; slot.requirementBlocked=nil; slot.appearanceHasStack=nil; slot.appearanceFocusReady=nil; slot.appearanceDirty=true end end
+    for _,row in ipairs(self.slots) do for _,slot in ipairs(row) do slot.corpseBlocked=nil; slot.targetBlocked=nil; slot.targetBlockReason=nil; slot.resourceBlocked=nil; slot.requirementBlocked=nil; slot.slotCooldownEnd=nil; slot.appearanceHasStack=nil; slot.appearanceFocusReady=nil; slot.appearanceDirty=true end end
     self.resourcePools=nil
 end
 function A:ResetReticleSkillState()
@@ -1074,13 +1111,15 @@ end
 -- Only skills that truly require a corpse may use target/requirement flags.
 -- Native no-target/requirement bits also cover ordinary offensive skills and
 -- can briefly describe the outgoing weapon when indexed by action slot.
-local CORPSE_REQUIRED={[116445]=true,[118009]=true,[118764]=true,[116450]=true,[118123]=true,[118071]=true}
-local CORPSE_NAMES={["shocking siphon"]=true,["mystic siphon"]=true,["detonating siphon"]=true,
-    ["restoring tether"]=true,["mortal coil"]=true,["braided tether"]=true,
-    ["bitter harvest"]=true,["deaden pain"]=true,["necrotic potency"]=true,["repentance"]=true}
+local CORPSE_REQUIRED={
+    [116445]=true,[118009]=true,[118764]=true, -- Shocking/Mystic/Detonating Siphon
+    [116450]=true,[118123]=true,[118071]=true, -- Restoring/Braided Tether, Mortal Coil
+    [115238]=true,[118623]=true,[118639]=true,[237565]=true, -- Bitter Harvest/Deaden Pain/Necrotic Potency (+Vengeance)
+    [26821]=true, -- Repentance
+}
 -- Use the game's target metadata, not a list of all hostile abilities.
--- Compare localized descriptions against a known enemy-target skill as well
--- as the English tooltip. Area, ground, self and cone are not strict targets.
+-- Compare localized descriptions against known enemy (117624) and ally (61511)
+-- skills as well as English fallbacks. Area, ground, self and cone are not strict targets.
 local function targetDescription(id,skipCache)
     if not id then return nil end
     if Tracker and Tracker.TargetDescription then
@@ -1091,7 +1130,6 @@ local function targetDescription(id,skipCache)
     local value=GetAbilityTargetDescription(id,nil,"player")
     return type(value)=="string" and string.lower(value:match("^%s*(.-)%s*$")) or nil
 end
-local enemyDescription
 local function targetKind(id,effective,isCrafted,description)
     if not id then return nil end
     if description==nil then
@@ -1099,9 +1137,13 @@ local function targetKind(id,effective,isCrafted,description)
         if not description and effective and effective~=id then description=targetDescription(id,isCrafted) end
     end
     if not description or description=="" then return nil end
-    if not enemyDescription then enemyDescription=targetDescription(117624) end
-    if description=="enemy" or description==enemyDescription then return "enemy" end
-    if description=="ally" or description=="target" or description=="friendly target" then return "unit" end
+    local enemy=targetDescription(117624)
+    if description=="enemy" or (enemy and description==enemy) then return "enemy" end
+    local ally=targetDescription(61511)
+    if ally and (ally==enemy or ally==targetDescription(61507) or ally==targetDescription(61503) or ally==targetDescription(33376) or ally==targetDescription(20917)) then
+        ally=nil
+    end
+    if description=="ally" or description=="target" or description=="friendly target" or (ally and description==ally) then return "unit" end
     return nil
 end
 local function nativeUsable(slot,category)
@@ -1299,21 +1341,43 @@ local function targetUnavailable(s,slot,category,validEnemy)
     end
     return false
 end
+function A.NonTargetStateFailure(_,slot,category)
+    return (ActionSlotHasStatusEffectFailure and ActionSlotHasStatusEffectFailure(slot,category))
+        or (ActionSlotHasSubzoneFailure and ActionSlotHasSubzoneFailure(slot,category))
+        or (ActionSlotHasMountedFailure and ActionSlotHasMountedFailure(slot,category))
+        or (ActionSlotHasFallingFailure and ActionSlotHasFallingFailure(slot,category))
+        or (ActionSlotHasSwimmingFailure and ActionSlotHasSwimmingFailure(slot,category))
+        or (ActionSlotHasReincarnatingFailure and ActionSlotHasReincarnatingFailure(slot,category))
+        or false
+end
 function A:SlotUnavailable(slot,category,knownSlot,now,sample)
-    if not self.settings.showUnavailable then return false end
     local s=knownSlot
     if not s then
         local row=self.categories[1]==category and 1 or self.categories[2]==category and 2
         s=row and self.slots[row][slot-2]
     end
     if not s or not s.abilityId then return false end
-    if self:WrongWeapon(s,category) then return true,"WEAPON" end
     now=now or GetFrameTimeMilliseconds()
     -- Keep the last trustworthy corpse state attached to the skill's own
     -- hotbar, not the physical active button. Inactive native usability
     -- can refer to the active weapon, so don't sample it across a swap.
     local swapGuard=self.swapPending and now<self.swapPending.untilTime
     local stable=category==self.active and not swapGuard and slotMatches(s,slot,category,sample)
+    -- Non-global slot cooldown (e.g. Lucent Citadel puzzle / temporary bar /
+    -- per-ability cooldown): native ActionButton:UpdateCooldown sets
+    -- showingCooldown when duration > 0 and not global and desaturates to 1.
+    if stable and GetSlotCooldownInfo then
+        local rem,dur,global=GetSlotCooldownInfo(slot,category)
+        if (dur or 0)>0 and (rem or 0)>0 and not global then
+            s.slotCooldownEnd=now+rem
+            return true,"COOLDOWN"
+        end
+        s.slotCooldownEnd=nil
+    elseif category~=self.active then
+        s.slotCooldownEnd=nil
+    end
+    if not self.settings.showUnavailable then return false end
+    if self:WrongWeapon(s,category) then return true,"WEAPON" end
     if s.focusRequired then
         local count=self.tracker:GetStack(s,now) or 0
         if count<s.focusRequired then return true,"STACKS" end
@@ -1385,6 +1449,21 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
     if not s.corpseRequired and activeVerified and ActionSlotHasRequirementFailure and ActionSlotHasRequirementFailure(slot,category) then
         s.requirementBlocked=true
     end
+    if not s.corpseRequired and not s.requirementBlocked and activeVerified then
+        if self:NonTargetStateFailure(slot,category) then
+            s.requirementBlocked=true
+        elseif category~=PRIMARY and category~=BACKUP then
+            -- Temporary/special bars (e.g. Lucent Citadel puzzle, siege, quest):
+            -- respect native button/slot usability (excluding 1s GCD) without
+            -- using the blunt non-cost aggregate flag (Issue 2.6).
+            local nu=nativeUsable(slot,category)
+            local blocked=nu==false or (nu==nil and type(IsSlotUsable)=="function" and IsSlotUsable(slot,category)==false)
+            if blocked then
+                local rem,_,global=GetSlotCooldownInfo and GetSlotCooldownInfo(slot,category)
+                if not (global and (rem or 0)>0) then s.requirementBlocked=true end
+            end
+        end
+    end
     if s.resourceBlocked then return true,"RESOURCE" end
     if s.corpseBlocked then return true,"CORPSE" end
     if s.requirementBlocked then return true,"REQUIREMENT" end
@@ -1406,7 +1485,9 @@ function A:UpdateSlotAppearance(s,slot,category,now,sample)
     s.unavailable=disabled
     local tint=disabled and self.settings.unavailableTint or 1
     if s.iconTint~=tint then s.icon:SetColor(tint,tint,tint,1); s.iconTint=tint end
-    self:StyleIcon(s,active and 0 or (disabled and 1 or self.settings.inactiveDesaturation),
+    local desat=(disabled and (reason=="COOLDOWN" or (category~=PRIMARY and category~=BACKUP))) and 1
+        or (active and 0 or (disabled and 1 or self.settings.inactiveDesaturation))
+    self:StyleIcon(s,desat,
         disabled and self.settings.unavailableAlpha or (active and 1 or self.settings.inactiveAlpha),changed or self.swapPending~=nil)
     if disabled and changed then
         -- A real cast may consume the last corpse or Bound Armaments stacks.
@@ -1537,14 +1618,14 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
             s.nativeTimer=nil
         end
         if not s.abilityId then clearEmptySlot(self,s) end
-        if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil end
+        if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil end
         s.boundCategory=category
         s.boundRaw=raw
         s.weaponFamily=self:SkillWeaponFamily(s,i+2,category,raw)
         local name=s.abilityId and GetSlotName(i+2,category) or ""
         if s.corpseName~=name or s.corpseAbility~=s.abilityId then
             s.corpseName,s.corpseAbility=name,s.abilityId
-            s.corpseRequired=s.abilityId and (CORPSE_REQUIRED[s.abilityId] or CORPSE_NAMES[string.lower(name or "")]) or false
+            s.corpseRequired=s.abilityId and CORPSE_REQUIRED[s.abilityId] or false
             local detonating=GetAbilityName and GetAbilityName(118764)
             s.suppressFill=s.abilityId==118764 or name=="Detonating Siphon" or (detonating and detonating~="" and name==detonating)
         end
@@ -1670,7 +1751,7 @@ function A:RefreshSlots(deferBindings,snapshot)
                     bindingsUpdated=true
                     self:CacheSkillDuration(state)
                     state.nativeTimer=nil
-                    state.durationCategory=category; state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
+                    state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
                 end
                 if state.nativeTimer then state.nativeTimer.valid=false end
             end
@@ -1688,7 +1769,7 @@ function A:RefreshSlots(deferBindings,snapshot)
                     if self:RefreshSlot(s,i,category,forceBind,settled,verifyList and not marked,raw) then bindingsUpdated=true
                     elseif modifierDirty then self:CacheSkillDuration(s) end
                 end
-            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; s.loopExpireUntil=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
+            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; s.loopExpireUntil=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
         end
         local state=self.slots[row][6]
         if category then
@@ -1707,11 +1788,11 @@ function A:RefreshSlots(deferBindings,snapshot)
                     bindingsUpdated=true
                     self:CacheSkillDuration(state)
                     state.nativeTimer=nil
-                    state.durationCategory=category; state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
+                    state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
                 elseif modifierDirty then self:CacheSkillDuration(state) end
                 if settled and state.nativeTimer then state.nativeTimer.valid=false end
             end
-        else state.track=nil; state.trackKey=nil; state.skillDuration=nil; state.nativeTimer=nil; state.durationCategory=nil; state.expiryActive={}; state.weaponFamily=nil; state.boundRaw=nil end
+        else state.track=nil; state.trackKey=nil; state.skillDuration=nil; state.nativeTimer=nil; state.expiryActive={}; state.weaponFamily=nil; state.boundRaw=nil end
     end
     end
     if not self.swapPending and not self.bannerTogglePending then
@@ -1898,6 +1979,47 @@ function A:InvalidateNativeTimers()
         end
     end
 end
+function A:ClearNativeTimers()
+    for row=1,2 do
+        local slots=self.slots[row]
+        if slots then
+            for i=1,6 do
+                local s=slots[i]
+                if s then s.nativeTimer=nil end
+            end
+        end
+    end
+end
+
+-- Verify whether a self-target skill's own player-cast buff is still live on
+-- the player when ESO's native action-slot timer drops to 0 mid-duration
+-- (e.g. Skeletal Archer / Betty Netch when a raid buff overwrites Major
+-- Brutality/Sorcery). Never keeps broken damage shields running.
+function A.PlayerHasSkillBuff(_,s,now)
+    if not (GetNumBuffs and GetUnitBuffInfo) then return nil end
+    local count=GetNumBuffs("player") or 0
+    if count<=0 then return nil end
+    local gameNow=GetGameTimeSeconds()
+    local aid,eff,mname=s.abilityId,s.bindingEffective,s.matchName
+    local bestEnd,bestDur
+    for i=1,count do
+        local bName,bStart,bEnd,_,_,_,_,_,_,_,bId,_,mine=GetUnitBuffInfo("player",i)
+        if mine and type(bEnd)=="number" and bEnd>gameNow+.25 then
+            local match=(aid and bId==aid) or (eff and bId==eff)
+            if not match and mname and mname~="" and type(bName)=="string" and bName~="" then
+                local clean=bName:gsub("%^.*$",""):lower():gsub("’","'")
+                if clean==mname then match=true end
+            end
+            if match and (not bestEnd or bEnd>bestEnd) then
+                bestEnd=bEnd
+                local span=type(bStart)=="number" and bStart>0 and (bEnd-bStart)*1000 or 0
+                bestDur=span>0 and span or (bEnd-gameNow)*1000
+            end
+        end
+    end
+    if bestEnd then return now+(bestEnd-gameNow)*1000,bestDur end
+    return nil
+end
 
 -- Native slot timers are event-driven (EVENT_ACTION_SLOT_EFFECT_UPDATE +
 -- EVENT_ACTION_SLOT_EFFECTS_CLEARED) and expire locally on the frame clock,
@@ -1921,8 +2043,32 @@ local function readNativeCached(self,s,slot,category,now,filterShort)
     -- slot-8 ultimates retain stale duration after remain hits 0).
     local duration=remain>0 and GetActionSlotEffectDuration and (GetActionSlotEffectDuration(slot,category) or 0) or 0
     -- Native slot effects can echo the global one-second cast lock. The
-    -- cast bar already represents it and it is not a skill effect.
-    if remain<=0 or (filterShort and duration>0 and duration<=1500) then
+    -- cast bar already represents it and it is not a skill effect. Match
+    -- ESOUI actionbar.lua:101-105: never wipe an already-running countdown
+    -- on a short <=1500 ms echo, and re-sample once the echo clears.
+    if filterShort and remain>0 and duration>0 and duration<=1500 then
+        if cached and cached.finish>now then
+            return cached.finish-now,cached.duration
+        end
+        return 0,0
+    end
+    if remain<=0 then
+        if cached and cached.finish>now+500 and not s.toggleGroup then
+            -- Placed ground AoEs and inactive backbar non-enemy timers do not
+            -- expire early on bar swaps; ESO can transiently report 0 on the
+            -- inactive bar or after a raid buff override.
+            if s.groundTimer or (category~=self.active and s.timerTargetScope~="enemy") then
+                cached.valid=true
+                return cached.finish-now,cached.duration
+            end
+            if s.timerTargetScope=="self" then
+                local bf,bd=self:PlayerHasSkillBuff(s,now)
+                if bf then
+                    cached.finish,cached.duration,cached.valid=bf,bd or cached.duration,true
+                    return bf-now,cached.duration
+                end
+            end
+        end
         remain,duration=0,0
     end
     cached=cached or {}; s.nativeTimer=cached
@@ -1977,19 +2123,22 @@ function A:SyncWerewolfMode()
     else changeNative(native,false) end
 end
 -- Ulfsild's Contingency fires on the next ability "with a cost".
-local COST_MECHANICS={"COMBAT_MECHANIC_FLAGS_MAGICKA","COMBAT_MECHANIC_FLAGS_STAMINA","COMBAT_MECHANIC_FLAGS_HEALTH","COMBAT_MECHANIC_FLAGS_ULTIMATE"}
+local COST_MECHANICS
 function A:SlotHasCost(slot,category)
     if not GetSlotAbilityCost then return true end
-    local known=false
-    for _,name in ipairs(COST_MECHANICS) do
-        local mechanic=_G[name]
+    if not COST_MECHANICS then
+        local m,s,h,u=COMBAT_MECHANIC_FLAGS_MAGICKA,COMBAT_MECHANIC_FLAGS_STAMINA,COMBAT_MECHANIC_FLAGS_HEALTH,COMBAT_MECHANIC_FLAGS_ULTIMATE
+        if not (m or s or h or u) then return true end
+        COST_MECHANICS={m,s,h,u}
+    end
+    for i=1,4 do
+        local mechanic=COST_MECHANICS[i]
         if mechanic then
-            known=true
             local cost=GetSlotAbilityCost(slot,mechanic,category)
             if (tonumber(cost) or 0)>0 then return true end
         end
     end
-    return not known
+    return false
 end
 function A:PressedSlot(slot)
     if not self.settings.enabled or self.preview or not self.updating then return end
@@ -2014,7 +2163,7 @@ function A:PressedSlot(slot)
     target.lastPress=now
     if slot<8 then startPress(target) end
     if target.lastCastEvent and now-target.lastCastEvent<90 then return end
-    if not (slot<8 and self.loopSlots[target]) then flash(target) end
+    if not (slot<8 and (self.loopSlots[target] or self.loopExits[target])) then flash(target) end
 end
 function A:OnCast(slot)
     if not self.settings.enabled or self.preview then return end
@@ -2029,7 +2178,7 @@ function A:OnCast(slot)
         self.rampageEnd=now+20000; self.furyReadyUntil=nil; self.furyPower=0; self.furyAt=nil
     end
     local trackingSlot=slot<8 and target or self.slots[self.activeRow][6]
-    if trackingSlot and trackingSlot.nativeTimer then trackingSlot.nativeTimer.valid=false end
+    if trackingSlot and trackingSlot.nativeTimer and trackingSlot.nativeTimer.finish<=now then trackingSlot.nativeTimer.valid=false end
     -- A transient outgoing binding must not assign a cast to the wrong
     -- morph, Scribing combination or shared buff recipient bucket.
     local abilityKey,abilityId=Tracker.IdentifySlot(slot,actual)
@@ -2037,7 +2186,7 @@ function A:OnCast(slot)
     -- Ulfsild's rune off makes the game report the rune's slot as used
     -- again, without a key press. That is the rune going off: start its
     -- phases, but show no second cast and prime no new rune.
-    if slot<8 and trackingSlot.chain and trackingSlot.chain.trigger=="contingency" and trackingSlot.abilityKey==abilityKey
+    if not self.gamepadMode and slot<8 and trackingSlot.chain and trackingSlot.chain.trigger=="contingency" and trackingSlot.abilityKey==abilityKey
         and target.lastKeyDown and target.lastCastEvent and target.lastCastEvent>=target.lastKeyDown then
         local p=self.tracker.primed
         if p and p.key==abilityKey then self.tracker:TriggerPrimed(now) end
@@ -2052,20 +2201,23 @@ function A:OnCast(slot)
         self:CacheSkillDuration(trackingSlot)
         self.tracker:OnCast(trackingSlot,now)
     end
-    -- Consuming an instant-cast Crystal Fragments proc or stack-ready bow/dagger
-    -- skill (Merciless Resolve / Relentless Focus / Bound Armaments) exits the
+    -- Consuming an instant-cast Crystal Fragments proc, stack-ready bow/dagger
+    -- skill (Merciless Resolve / Relentless Focus / Bound Armaments), or a
+    -- cast-consumed stack skill (Molten Whip spending Seething Fury) exits the
     -- golden loop immediately at 0 ms with the giant 2.22x outward ring shockwave.
-    local consumedGoldLoop=slot<8 and trackingSlot.abilityKey==abilityKey and self.loopSlots[target]~=nil and (trackingSlot.fragProc or trackingSlot.stackReadyAt~=nil)
+    local consumedGoldLoop=slot<8 and trackingSlot.abilityKey==abilityKey and self.loopSlots[target]~=nil
+        and (trackingSlot.fragProc or trackingSlot.stackReadyAt~=nil or (ZeraUI.SkillRules and ZeraUI.SkillRules.consumeStackOnCast[abilityId]~=nil))
     if consumedGoldLoop then
         if self.procSlots[target] and not self.tracker:ProcActive(trackingSlot,now) then self:SetProc(target,false) end
         self:SetGoldLoop(target,false,true)
     end
     -- A successful cast must not restart the animation already started on key down.
     if not target.lastPress or now-target.lastPress>500 then
-        if not consumedGoldLoop and not (slot<8 and self.loopSlots[target]) then flash(target) end
+        if not consumedGoldLoop and not (slot<8 and (self.loopSlots[target] or self.loopExits[target])) then flash(target) end
         if slot<8 then startPress(target) end
     end
     target.lastCastEvent=now
+    if not self.settings.showGCD and not exhausting and not self.castExhaustingSlot then return end
     local channel,duration
     -- U46+ tooltip API returns (isChanneled, durationMS), not the old
     -- three-value signature. Query only the confirmed cast, never per frame.
@@ -2082,8 +2234,9 @@ function A:OnCast(slot)
     else
         nextMode="gcd"
     end
-    local castName=GetSlotName(slot,self.active) or ""
-    local castIcon=GetSlotTexture and GetSlotTexture(slot,self.active) or nil
+    local cachedSlot=slot<8 and abilityKey~=nil and trackingSlot and trackingSlot.abilityKey==abilityKey
+    local castName=(cachedSlot and trackingSlot.bindingName and trackingSlot.bindingName~="" and trackingSlot.bindingName) or GetSlotName(slot,self.active) or ""
+    local castIcon=(cachedSlot and trackingSlot.iconPath) or (GetSlotTexture and GetSlotTexture(slot,self.active)) or nil
     -- When a skill is pressed while the previous cast/GCD still has time left,
     -- ESO queues it. Keep the outgoing bar intact and reuse the pre-allocated
     -- pending buffer until EVENT_ACTION_UPDATE_COOLDOWNS (GCD) or
@@ -2273,12 +2426,12 @@ function A:SkillLoopReady(s,stack,loopT,nw,whipKind,cat,active,procReady)
     -- They darken the icon but never switch the loop, so a bar swap cannot turn
     -- it off and on again (replaying its entry burst). Wrong weapon and focus
     -- stacks are known on both bars and still switch it off.
-    if whipKind=="balance" or whipKind=="immune" or whipKind=="cooldown" or s.noExpiryGlow or not self.settings.animations or
+    if whipKind=="immune" or whipKind=="cooldown" or s.noExpiryGlow or not self.settings.animations or
         s.toggleGroup=="banner" or (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS")) or s.iconHidden then return false end
     syncSlotOptions(s)
     if cat~=active and not s.optLoopInactive then return false end
-    -- Power Lash charges and Crystal Fragments instant-cast proc light the golden loop.
-    if whipKind=="charges" or procReady then return true end
+    -- Power Lash charges, Flame Lash's green Off Balance trigger window, and Crystal Fragments instant-cast proc light the golden loop.
+    if whipKind=="charges" or (whipKind=="balance" and loopT>0) or procReady then return true end
     if s.stackReadyAt then
         return not nw and not s.isCharge and stack>=s.stackReadyAt
     end
@@ -2499,7 +2652,11 @@ function A:EnforceTrackingLocks()
                 local mode=(i==6 or lock) and "all" or (self:MiddleBlocked(s) and "middle" or false)
                 if (s.ruleLock or false)~=mode then
                     self.tracker:Bind(s,i<=5 and i+2 or 8,category,false,mode)
-                    if i<6 then s.timerWholeSec=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil end
+                    if i<6 then
+                        s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.timerVisualGen=nil
+                        s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil
+                        self:PrepareSlotControls(s)
+                    end
                 end
             end
         end end
@@ -3051,6 +3208,7 @@ function A:UpdateSkillTimers(now,active)
                 s.appearanceEnemy=sample.enemy
             end
             if s.appearanceDirty or targetChanged
+                or (s.slotCooldownEnd and now>=s.slotCooldownEnd)
                 or (cat==active and s.focusRequired and s.appearanceFocusReady and s.focusTarget and cfg.showUnavailable and (not s.appearanceCheckAt or now>=s.appearanceCheckAt))
                 or cat==active and not s.focusRequired and
                     (not s.appearanceCheckAt or cfg.showUnavailable and
@@ -3080,7 +3238,7 @@ function A:UpdateSkillTimers(now,active)
                 if fl~=nil then
                     remain,duration,estimated,nativeRead=fl,fd,false,false
                     targetFollowed=true
-                    if s.stackEffect and s.track and s.track[1] and s.track[1].effect==s.stackEffect then
+                    if (s.stackEffect or s.targetStackEffect) and s.track and s.track[1] and s.track[1].effect==(s.stackEffect or s.targetStackEffect) then
                         stack=fst or 0
                     elseif s.hasTrackerPrimary and not (s.suppressStack or s.stackEffect~=nil or s.chargeId or s.shieldCharges or s.targetStackEffect or s.phaseStack) then
                         local _,_,st=tracker:Get(s,now)
@@ -3128,10 +3286,11 @@ function A:UpdateSkillTimers(now,active)
                 local charge
                 if s.deviceParent then
                     charge=stack or 0
-                elseif s.chargeId or s.shieldCharges or s.targetStackEffect or s.phaseStack then
+                elseif s.chargeId or s.shieldCharges or (s.targetStackEffect and not targetFollowed) or s.phaseStack then
                     charge=tracker:GetCharge(s,now)
                 end
                 if charge~=nil then stack=charge; s.isCharge=true
+                elseif targetFollowed and s.targetStackEffect then s.isCharge=true
                 else
                     -- Never fall back to unowned GetActionSlotEffectStackCount: ESO can
                     -- retain an outgoing skill's stack count on a physical slot across
@@ -3184,6 +3343,10 @@ function A:UpdateSkillTimers(now,active)
             -- A taunt that ended well before its time (taken over, enemy died) ends silently.
             if s.expiryActive[1] and remain<=0 and tracker.tauntStolenAt and now-tracker.tauntStolenAt<500
                 and (s.targetEffect==38254 or s.sharedEffect==38254) then s.expiryActive[1]=nil end
+            -- Casting a stack-consuming skill (e.g. Molten Whip spending Seething Fury)
+            -- consumes its own buff on cast; that fade must not trigger expiry flash/linger.
+            if s.expiryActive[1] and remain<=0 and s.lastCastEvent and now-s.lastCastEvent<=1000
+                and ZeraUI.SkillRules and ZeraUI.SkillRules.consumeStackOnCast[s.abilityId] then s.expiryActive[1]=nil end
             local expired=s.expiryActive[1] and remain<=0 and not toggled
             s.expiryActive[1]=remain>0 and not toggled
             if toggled or s.toggled~=false then self:SetToggle(s,toggled) end
@@ -3269,7 +3432,7 @@ function A:UpdateSkillTimers(now,active)
             local loopAfter=s.loopExpireUntil~=nil and now<s.loopExpireUntil and s.optExpiryLoop and (s.optLoopAfter or 0)>0 and (cat==active or s.optLoopInactive) or false
             local loop=loopAfter
             if not loop and cfg.animations and not toggled and not (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS")) and not s.iconHidden and not s.noExpiryGlow
-                and s.toggleGroup~="banner" and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown"
+                and s.toggleGroup~="banner" and whipKind~="immune" and whipKind~="cooldown"
                 and (loopT>0 or stack>0 or whipKind=="charges" or fragReady) then
                 loop=self:SkillLoopReady(s,stack,loopT,nw,whipKind,cat,active,fragReady)
             end
@@ -3309,9 +3472,9 @@ function A:UpdateSkillTimers(now,active)
                 if label.vabVisible~=visible then labelHidden(label,not visible); label.vabVisible=visible end
                 if visible then
                     local extraSec=left and left>0 and left/1000 or 0
-                    local value,sample
+                    local value,fitSample
                     if phase then
-                        value=phase; sample="[1/2]"
+                        value=phase; fitSample="[1/2]"
                         label.extraMode="phase"; label.extraWhole=nil; label.extraTenth=nil
                     elseif extraSec<=decSec then
                         local tenth=math.floor(extraSec*10+.5)
@@ -3326,7 +3489,7 @@ function A:UpdateSkillTimers(now,active)
                             end
                             label.extraMode="fine"; label.extraTenth=tenth; label.extraWhole=nil; label.extraApprox=approxFlag; label.extraGen=hudGen; label.extraText=value
                         end
-                        if tenth<=99 then sample=approxFlag and "~9.9" or "9.9" end
+                        if tenth<=99 then fitSample=approxFlag and "~9.9" or "9.9" end
                     else
                         local w=wholeSeconds(extraSec,extraDuration)
                         local approxFlag=approx and true or false
@@ -3340,18 +3503,18 @@ function A:UpdateSkillTimers(now,active)
                             end
                             label.extraMode="whole"; label.extraWhole=w; label.extraTenth=nil; label.extraApprox=approxFlag; label.extraGen=hudGen; label.extraText=value
                         end
-                        if w<=99 then sample=approxFlag and "~99" or "99" end
+                        if w<=99 then fitSample=approxFlag and "~99" or "99" end
                     end
                     setText(label,value)
                     -- Long decimals or unusually high saved values are fitted
                     -- into their own half of the icon, never over the neighbor.
                     local desired=boundedSize(index==2 and cfg.extraLeftSize or cfg.extraRightSize,cfg.extraSize or 16,10,22)
                     if phase then desired=math.min(14,desired) end
-                    local fitKey=sample or value
+                    local fitKey=fitSample or value
                     if label.extraFitText~=fitKey or label.extraFitSize~=desired or label.extraFitGeneration~=fontGen then
                         local font=self.effectiveFont or self:ResolveFont(cfg.fontFace)
                         local room=phase and 42 or s.extraTimerWidths and s.extraTimerWidths[index] or 30
-                        self:FitCounterText(label,font,cfg.fontStyle,nil,value,desired,room,room,false,sample)
+                        self:FitCounterText(label,font,cfg.fontStyle,nil,value,desired,room,room,false,fitSample)
                         label.extraFitText,label.extraFitSize,label.extraFitGeneration=fitKey,desired,fontGen
                     end
                     local col=index==2 and cfg.secondColor or cfg.thirdColor
@@ -3367,7 +3530,7 @@ function A:UpdateSkillTimers(now,active)
             end
             -- Transition only: refreshes, empty slots, bar swaps and rule edits
             -- never continuously trigger expiry glow.
-            if expired and self.updating and not s.unavailable and s.toggleGroup~="banner" and not s.noExpiryGlow and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown" and not s.focusRequired and not s.stackReadyAt then flash(s,true) end
+            if expired and self.updating and not s.unavailable and not self.loopExits[s] and s.toggleGroup~="banner" and not s.noExpiryGlow and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown" and not s.focusRequired and not s.stackReadyAt then flash(s,true) end
             if hideIdle then
                 local stackVisible=stack>0 and (s.isCharge and cfg.showCharges or not s.isCharge and cfg.showStacks) or false
                 local hasDisplay=(remain>0 or extraVisible or stackVisible or toggled or showProc or showLoop or self.loopSlots[s]~=nil or targetVal>0 or auxVisible or passiveVisible or testing or (cat~=active and s.lastCastEvent~=nil and now-s.lastCastEvent<=150)) and true or false
@@ -4308,7 +4471,7 @@ function A:ApplyLayout()
     reposition(self.synergy.container,self.root,left+width/2-100*s.synergyScale+s.synergyX,top+2*s.skillSize+s.gapY+12+s.synergyY)
     font(self.synergy.name,s.synergyTextSize); font(self.synergy.key,s.synergyKeySize)
     labelHidden(self.synergy.name,not s.synergyName); labelHidden(self.synergy.key,not s.synergyShowKey)
-    setText(self.synergy.key,s.synergyKey)
+    self:RefreshHotkeys()
     if self.lastSynergy or self.preview then
         self.synergy.container:SetAlpha(s.synergyOpacity); self.synergy.visual:SetScale(1); self.synergy.visualScale=1; self.synergy.transition=nil
     end
@@ -4402,6 +4565,7 @@ function A:ApplySettings()
         if not self.settings.animations or (slot.abilityKey and not self:SkillOption(slot,slot.flashExpiry and "expiryGlow" or "pressFlash")) then clearFlash(slot) end
     end
     if not self.settings.synergyPressFlash or not self.settings.animations then clearFlash(self.synergy); self.synergy.offer=nil; self:WatchSynergy(nil) end
+    if not self.settings.showGCD and not self.hasExhaustingSlot and (self.castEnd or self.castMode=="indefinite") then self:ClearCast() end
     if not self.settings.enabled then self.preview=false; self.previewWasDisabled=nil end
     if self.preview then self:UpdatePreview() end
     self:RefreshSlots(); self:SyncInactiveSlotBoxes(); self:RefreshSynergy(); self:ApplyVisibility()
@@ -4410,7 +4574,7 @@ function A:ApplySettings()
     if self.effectHUD then self.effectHUD:ApplyConfig() end
     self:SyncWidgetScales()
     self:SyncNativeTimers()
-    if not self.gamepadSuspended then self:Tick() end
+    self:Tick()
 end
 -- Scoped visual refresh for live Edit Mode controls: avoids rebuilding unrelated
 -- subsystems (e.g., gear scans or action-slot rebinds) while dragging sliders.
@@ -4455,7 +4619,7 @@ function A:ApplyScopedVisual(scope)
                 if cat and self.slots[r] then for i=1,5 do self:UpdateSlotAppearance(self.slots[r][i],i+2,cat) end end
             end
             if not self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes()
-            elseif self.updating and not self.gamepadSuspended then self:Tick() end
+            elseif self.updating then self:Tick() end
         end
         self:SyncWidgetScales()
         if self.editing and self.UpdateEditHandles then self:UpdateEditHandles() end
@@ -4510,7 +4674,7 @@ function A:RefreshExternalIcons()
 end
 function A:ResetCombatSession()
     self:ClearCast()
-    self:InvalidateNativeTimers()
+    self:ClearNativeTimers()
     self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
     self.synergy.offer=nil; self:WatchSynergy(nil); self:HideSynergyImmediate()
     self.tracker:ResetRuntime(); self:ResetExpiryState(); self:ResetCorpseState()
@@ -4519,7 +4683,7 @@ end
 function A:SyncRuntimeEvents()
     local wasInit=self.runtimeEventsInit
     local wasActive=self.runtimeEventsActive==true
-    local active=self.settings.enabled and not self.gamepadSuspended and true or false
+    local active=self.settings.enabled and true or false
     local function reg(ev,fn) if ev then EM:RegisterForEvent(ADDON,ev,fn) end end
     local function unreg(ev) if ev then EM:UnregisterForEvent(ADDON,ev) end end
     if (not wasInit and active) or active~=wasActive then
@@ -4543,6 +4707,22 @@ function A:SyncRuntimeEvents()
             self.cooldownEvents=true
             reg(EVENT_ACTION_UPDATE_COOLDOWNS,function()
                 self.quickCooldownDirty=true
+                if self.updating and not self.preview and self.categories and self.activeRow and GetSlotCooldownInfo then
+                    local cat=self.categories[self.activeRow]
+                    local row=cat and self.slots[self.activeRow]
+                    if row then
+                        for i=1,5 do
+                            local s=row[i]
+                            if s and s.abilityId then
+                                local rem,dur,global=GetSlotCooldownInfo(i+2,cat)
+                                local cooling=(dur or 0)>0 and (rem or 0)>0 and not global
+                                if cooling or s.slotCooldownEnd~=nil or s.unavailableReason=="COOLDOWN" then
+                                    s.appearanceDirty=true
+                                end
+                            end
+                        end
+                    end
+                end
                 if self.updating and (self.lastCastSlot or self.pendingCast) then
                     self:OnCastCooldownsUpdated(GetFrameTimeMilliseconds())
                 end
@@ -4623,13 +4803,38 @@ function A:SyncRuntimeEvents()
                 -- Preserve the last per-bar countdown during the swap transition;
                 -- an early effect event may still describe the outgoing bar.
                 local now=GetFrameTimeMilliseconds()
-                if self.swapTimerUntil and now<self.swapTimerUntil then return end
+                local inSwap=self.swapTimerUntil and now<self.swapTimerUntil
                 for row=1,2 do
                     if self.categories[row]==category and slot>=3 and slot<=8 then
                         local s=slot==8 and self.slots[row][6] or self.slots[row][slot-2]
                         if s then
-                            if s.nativeTimer then s.nativeTimer.valid=false end
-                            if slot<=7 and s.flameSlot then self.tracker:ObservePowerLashSlot(slot,category,now,category==self.active) end
+                            if inSwap then
+                                -- A rapid (<=100 ms) cast->bar-swap can receive the server's
+                                -- positive effect confirmation inside the 300 ms swap guard.
+                                -- Capture a verified positive timer without ever zeroing or
+                                -- shortening an existing countdown during the transition.
+                                local castAt=slot==8 and self.ultimate and self.ultimate.lastCastEvent or s.lastCastEvent
+                                if castAt and now-castAt<=600 and s.abilityId and not s.noNativeTimer and not self.preview
+                                    and s.boundRaw and GetSlotBoundId and GetSlotBoundId(slot,category)==s.boundRaw
+                                    and GetActionSlotEffectTimeRemaining then
+                                    local rem=GetActionSlotEffectTimeRemaining(slot,category) or 0
+                                    if rem>0 then
+                                        local dur=GetActionSlotEffectDuration and (GetActionSlotEffectDuration(slot,category) or 0) or 0
+                                        if slot==8 or dur==0 or dur>1500 then
+                                            local cached=s.nativeTimer or {}; s.nativeTimer=cached
+                                            if not cached.finish or now+rem>=cached.finish-100 then
+                                                cached.finish,cached.duration,cached.valid=now+rem,dur,true
+                                            end
+                                        end
+                                    end
+                                end
+                            else
+                                if s.nativeTimer then s.nativeTimer.valid=false end
+                                -- Sample immediately before a rapid (<=100 ms) bar swap locks
+                                -- swapTimerUntil, matching ESOUI HandleSlotEffectUpdated.
+                                if s.abilityId and not s.noNativeTimer and not self.preview and GetActionSlotEffectTimeRemaining then readNativeCached(self,s,slot,category,now,slot<=7) end
+                                if slot<=7 and s.flameSlot then self.tracker:ObservePowerLashSlot(slot,category,now,category==self.active) end
+                            end
                         end
                     end
                 end
@@ -4853,18 +5058,43 @@ function A:SyncRuntimeEvents()
             unreg(EVENT_WEAPON_PAIR_LOCK_CHANGED)
         end
     end
+    local wantHotkeys=active and self.gamepadMode and (self.settings.showHotkeys or self.settings.synergyShowKey) and true or false
+    if wantHotkeys~=(self.hotkeyEventsActive==true) then
+        self.hotkeyEventsActive=wantHotkeys
+        local gpKeyEvents={EVENT_INPUT_TYPE_CHANGED,EVENT_KEYBIND_DISPLAY_MODE_CHANGED,EVENT_KEYBINDING_SET,EVENT_KEYBINDING_CLEARED,EVENT_KEYBINDINGS_LOADED,EVENT_MOST_RECENT_GAMEPAD_TYPE_CHANGED}
+        if wantHotkeys then
+            local onKeyChange=function() self:RefreshHotkeys() end
+            for i=1,6 do local ev=gpKeyEvents[i]; if ev then reg(ev,onKeyChange) end end
+        else
+            for i=1,6 do local ev=gpKeyEvents[i]; if ev then unreg(ev) end end
+        end
+    end
     self.runtimeEventsInit=true
     if wasInit and active and not wasActive then
-        self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
+        local hadZone,hadInitial=self.pendingActivated,self.pendingActivatedInitial
+        self.pendingActivated,self.pendingActivatedInitial=nil,nil
+        if hadZone or self.canvasScale==nil then self:SyncCanvasScale() end
+        if hadZone then
+            if self.editing then self:FinishEdit(false) end
+            self:CloseTrackMenu()
+            if self.setCooldowns then self.setCooldowns:ResetPA(false) end
+            self:ResetCombatSession()
+            self:RequestBannerToggle()
+        else
+            self.weaponPairLocked=GetActiveWeaponPairInfo and select(2,GetActiveWeaponPairInfo())==true or false
+            self:InvalidateNativeTimers(); self:ResetCorpseState(); self:ClearCast()
+        end
         self.powerAt=nil; self.furyAt=nil; self.costDirty=true; self.quickDirty=true; self.quickCooldownDirty=true; self.resourcePools=nil
         self:ForgetPassives(); Tracker.ResetFormTrust(); self.weaponLoadouts=nil; self.oakensoulEquipped=nil
-        self:InvalidateNativeTimers(); self:ResetCorpseState(); self:ClearCast()
         self.tracker.syncDirty=true
         self:RefreshSlots()
         self:SyncWerewolfMode()
         self.tracker:RefreshGroupNames()
         self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover")
-        if self.setCooldowns then self.setCooldowns:Refresh(true) end
+        if self.setCooldowns then
+            if self.setCooldowns.enabled then self.setCooldowns:Refresh(true,hadInitial)
+            elseif hadZone then self.pendingSetInitial=hadInitial end
+        end
         self:RefreshSynergy()
     end
 end
@@ -4922,11 +5152,17 @@ function A:Initialize()
     end)
     EVENT_MANAGER:AddFilterForEvent(ADDON,EVENT_INTERFACE_SETTING_CHANGED,REGISTER_FILTER_SETTING_SYSTEM_TYPE,SETTING_TYPE_UI)
     register(EVENT_PLAYER_ACTIVATED,function(_,initial)
-        if not (self.settings.enabled and not self.gamepadSuspended) then
+        self.armoryRestore=nil; self.gearRefreshPending=nil; self.gearRefreshGen=(self.gearRefreshGen or 0)+1
+        self.characterRefreshAfterCombat=nil; self:ForgetPassives()
+        if not self.settings.enabled then
+            self.pendingActivated=true
+            if self.pendingActivatedInitial~=true then self.pendingActivatedInitial=initial==true end
+            if self.finder then self.finder:Stop("Zone changed") end
             self:EnsureSettings()
             return
         end
-        self:SyncCanvasScale(); self.armoryRestore=nil; self.gearRefreshPending=nil; self.gearRefreshGen=(self.gearRefreshGen or 0)+1; self.characterRefreshAfterCombat=nil; self:ForgetPassives()
+        self.pendingActivated=nil; self.pendingActivatedInitial=nil; self.pendingSetInitial=nil
+        self:SyncCanvasScale()
         if self.editing then self:FinishEdit(false) end; self:CloseTrackMenu(); self.setCooldowns:ResetPA(false); self.weaponLoadouts=nil; self.oakensoulEquipped=nil
         self:ResetCombatSession()
         self:EnsureSettings(); self.finder:Stop("Zone changed")
@@ -4956,7 +5192,7 @@ function A:Initialize()
     SLASH_COMMANDS["/zera"]=function(input) self:Command(input) end
     SLASH_COMMANDS["/zeraui"]=SLASH_COMMANDS["/zera"]
     self:EnsureSettings()
-    self.gamepadSuspended=not not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
+    self.gamepadMode=not not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
     self:SyncRuntimeEvents()
     self:ApplySettings()
 end

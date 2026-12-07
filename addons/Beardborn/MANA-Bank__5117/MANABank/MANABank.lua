@@ -12,7 +12,7 @@ local L = BR.L
 
 BR.name = "MANABank"
 BR.displayName = "MANA Bank"
-BR.version = "1.0.2"
+BR.version = "1.0.3"
 BR.author = "Beardborn"
 
 local SV_VERSION = 1

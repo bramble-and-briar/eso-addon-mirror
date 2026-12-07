@@ -41,6 +41,7 @@ local function OnAddonLoaded(_, addonName)
     NGear.Lexicon.Initialize()
 
     NGear.Settings.InitializeAccountWide()
+    NGear.WhatsNew.InitializeSavedVariables()
     NGear.ItemLocator.InitializeSavedVariables()
     NGear.Features.StickerBook.InitializeSavedVariables()
 
@@ -50,6 +51,7 @@ local function OnAddonLoaded(_, addonName)
         NGear.ItemLocator.Initialize()
         NGear.Features.StickerBook.Initialize()
         NGear.GamepadOptions.Initialize()
+        NGear.WhatsNew.ShowUnread()
     end)
 end
 

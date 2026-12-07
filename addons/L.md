@@ -122,11 +122,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibCraftText](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ziggr/LibCraftText__2184) | ziggr | PC / Mac | 5.3.1 |
 | [LibCrypto](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/akamatsu02/LibCrypto__4010) | akamatsu02 | PC / Mac | 1.1 |
 | [LibCustomDialog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/LibCustomDialog__2708) | MrPikPik | PC / Mac | 0.3 |
-| [LibCustomIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/LibCustomIcons__4161) | m00nyONE | PC / Mac | 2026-11-30 |
+| [LibCustomIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/LibCustomIcons__4161) | m00nyONE | PC / Mac | 2026-12-07 |
 | [LibCustomMenu](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mYoda01/LibCustomMenu__fff7f7e3-b518-4545-9e96-a4f6c2a28dea) | mYoda01 | Console | — |
 | [LibCustomMenu](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/votan/LibCustomMenu__1146) | votan | PC / Mac | 7.3.0 |
 | [LibCustomNames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/LibCustomNames__5eaa0d91-47f8-4c5e-8673-db3ab518a752) | m00nyONE | Console | — |
-| [LibCustomNames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/LibCustomNames__4155) | m00nyONE | PC / Mac | 2026-11-30 |
+| [LibCustomNames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/LibCustomNames__4155) | m00nyONE | PC / Mac | 2026-12-07 |
 | [LibDailyReset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/LibDailyReset__4424) | atharti | PC / Mac | 2.0 |
 | [LibDataEncode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Solinur/LibDataEncode__3980) | Solinur | PC / Mac | 2 |
 | [LibDataPacker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/LibDataPacker__4082) | imPDA | PC / Mac | v5 |
@@ -161,7 +161,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.4.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 1.0.1 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 1.0.7 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -345,6 +345,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LocalizatorRUS](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Adeptichhhe/LocalizatorRUS__4740) | Adeptichhhe | PC / Mac | 3.7 |
 | [Lock Weapon Swap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Lock-Weapon-Swap__2865) | andy.s | PC / Mac | 0.2 |
 | [Lock Weapon Swap Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/batrada/Lock-Weapon-Swap-Updated__4013) | batrada | PC / Mac | 1.0 |
+| [Locked Gear](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/Locked-Gear__5168) | alinayan | PC / Mac | 1.4.1 |
 | [Locked Items Tab](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/quietly-confident/Locked-Items-Tab__3420) | quietly-confident | PC / Mac | 1.3 |
 | [Locker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SamwellTarly/Locker__1882) | SamwellTarly | PC / Mac | 3 |
 | [LockpickNotifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rednas/LockpickNotifier__3085) | Rednas | PC / Mac | 1.6 |
@@ -382,6 +383,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LoreTooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomkolp/LoreTooltips__4460) | tomkolp | PC / Mac | 1.0.1 |
 | [Lost Treasure](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CrazyDutchGuy/Lost-Treasure__561) | CrazyDutchGuy | PC / Mac | 34 |
 | [LostPassives](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/necco889/LostPassives__3733) | necco889 | PC / Mac | 0.0.2 |
+| [Loud Lockpick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Loud-Lockpick__5174) | lousytourist | PC / Mac | 26.12.07 |
 | [LovelyEmotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes__1890) | ShinyBones | PC / Mac | 5.2 |
 | [LovelyEmotes - EmoteModification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes---EmoteModification__3934) | ShinyBones | PC / Mac | 1.0 |
 | [LT's sorting version of Votans keybinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-sorting-version-of-Votans-keybinder__5118) | lousytourist | PC / Mac | 26.1.28 |

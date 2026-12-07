@@ -28,11 +28,11 @@ function COMPANION.ShouldShowForCurrentScene()
         return true
     end
 
-    return COMPANION.settingsPanelVisible and GetCompanionSettings().showInSettings == true
+    return COMPANION.settingsPanelVisible
 end
 
 function COMPANION.IsPreviewVisible()
-    return COMPANION.settingsPanelVisible and GetCompanionSettings().showInSettings == true
+    return COMPANION.settingsPanelVisible
 end
 
 function COMPANION.IsRuntimeActive()

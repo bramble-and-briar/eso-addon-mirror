@@ -1,5 +1,64 @@
 # Fury's Tank Tools changelog
 
+## 1.0.50
+- **Test window says what the card shows:** a new "What it shows" part says the test is for veteran trials only (hard modes and trifectas need far more than one test can show) and what Basic, Advanced and Expert say about you.
+- **Fixed on the test window:** the Turn it on button sat over the Encounter log line and ran out of the window; it now sits at the right end of that line. Long lines (Not alone: ...) wrap instead of being cut.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.49
+- **Fixed: a set finished on the back bar was missed.** The card checked which set bonuses were on using only the bar you were on when the clock started, so Powerful Assault on necklace, rings and a back bar staff looked like 3 pieces and its group buff didn't count. Pieces are now counted over both bars (a two-handed weapon counts as 2), and perfected and normal pieces of a set count together.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.48
+- **Group buffs count on the card:** a Major or Minor buff on you counts when the skill or set that gives it reaches your group, like Major Resolve from Expansive Frost Cloak ("you and your grouped allies"). The test is solo, so the addon decides from the text of your slotted skills (both bars) and worn sets: text that says group or allies counts. Buffs that are for you alone don't count, and set buffs that only go on you no longer count either. Debuffs on the boss count as before.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.47
+- **Sets that limit an effect are judged fairly:** when a worn set says its effect can happen only once every so many seconds, the card judges that effect against the most it can be up. Stonehulk Domination's Major Vulnerability lasts 12 seconds, once every 15, so it can be up 80% of the time; being up 64% of the fight now counts as 80%. The addon reads this from the set's own bonus text in the game, so no list of sets is kept.
+- **Tighter for everything else:** effects you can put up any time are judged on the whole fight. Earlier builds could treat a debuff you let drop and re-cast on a rhythm as if it had a cooldown.
+- **Nothing new is turned on.** No setting changed. Cards you already have keep their numbers.
+
+## 1.0.46
+- **Why not the next tier:** the card now says what was missing, for example "Not Expert: it needs 5 buffs and debuffs at 80% or more, you had 3. Closest: Minor Breach 74%, ...". Copy text has the same line. Cards you already have show it too.
+- **Fixed on the card:** the tier name was cut short (ADVANCED showed as ADVANCE), a solid gold block covered the top instead of a soft glow, and the verify code ran under the Close button. The buttons now sit one above the other on the right.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.45
+- **Out of the way while you test:** pressing Start qualification test shrinks the test window to a small box with the clock and a Stop the test button. Drag the box anywhere; the place is remembered. When the test fails or you stop it, the test window comes back with what happened.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.44
+- **Tank test button on the tank page:** a Tank test button in the tank page's title bar opens the Qualification test (same as /ftank test).
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.43
+- **New: Qualification test** (/ftank test, or Tank Tools settings > Qualification test). Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone (no group, no companion out), with your taunt up the whole time and without dying. Nothing runs until you press Start qualification test, and the encounter log must be on (the window has a button for it). Your first taunt on the boss starts the clock.
+- **The test fails** when you die, your taunt on the boss is down for more than half a second, someone joins you, the encounter log goes off, or the fight ends before 10:00.
+- **Pass and you get a Qualification Card:** Basic; Advanced with 3 of your buffs and debuffs up 50% or more of the time they could be up; Expert with 5 of them up 80% or more. Only effects you put up count: Major and Minor debuffs, Crusher and Off Balance on the boss, and your sets' own effects. A set that procs only every so often is judged on the time it could be up (time on cooldown doesn't count against you).
+- **The card** is a window made for a screenshot, with Copy text for Discord. /ftank card opens your last one.
+- **Check a card:** /ftank verify CODE @account shows what a card's code says. It catches an edited card. The encounter log of the fight is the real proof.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.42
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.0.41
+- **Start here guide, friendlier:** a new "How to use it" step says what the icon, the taunt list and the meter colors are telling you, and the last step names what you have on (or says that nothing is on yet).
+- **Every choice is yours:** no button turns on several things at once. The main switches, and every "Only when my group role is Tank" switch, carry a (suggested) tag; each still starts off until you click it. The Battle Box is not suggested: it is a lot on screen, so the guide says to try it later.
+- **Battle Box on a new install** starts set to Only in combat, Only in boss fights and Only when my group role is Tank. It is still off until you turn it on. If you already have Tank Tools, your Battle Box settings stay exactly as they are.
+- **Fixed: "Move them" stayed on after the guide,** so the pieces stayed unlocked and always showing. The guide now locks them again when it closes.
+- **Settings page in two groups:** On screen while you play (Crosshair warning, Place on screen, Tank meter, Taunt list) and Numbers about the fight (After a fight, Battle Box, Missed blocks, Tank page and fights). Start here and Open the tank page sit side by side at the top, and each box with a main switch says on or off after its name.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.**
+
+## 1.0.40
+- **Start here is now a first-time guide:** the Start here button on the tank page opens a short walkthrough, one step at a time, with the real switches in it: the crosshair warning, the taunt list and its sound, the Tank meter and its parts, the Battle Box, moving them, and fight tracking. It opens by itself with the tank page the first time on a new install. Back, Next and Skip at the bottom; every choice is also in Tank Tools settings.
+- **The old Start here page is still there:** it is now "What each feature does" (button on the last step of Start here, or /ftank guide).
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.39
 - **Fixed: the skill that opens a fight was missing from the casts list.** A skill pressed in the 2 seconds before the fight starts (your opening taunt) is now counted.
 - **Nothing new to turn on.** No setting changed.

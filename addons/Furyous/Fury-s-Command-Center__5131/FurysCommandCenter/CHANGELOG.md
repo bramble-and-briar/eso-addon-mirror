@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.33
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.0.32
+- **Start here guide, friendlier:** a new "How to use it" step: what a number on a tile means, what left-click and right-click do, /fury, and moving the strip.
+- **Settings:** Start here and Open the Command Center sit side by side at the top, as in every Fury addon. Open the inbox moved into the Inbox box. The strip, Inbox and Stealth mode say on or off after their names, and the boxes of tiles sit under a Tiles heading.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.** Only where things sit and what they are called.
+
+## 1.0.31
+- **Start here:** the window now has a Start here button in its title bar, as in every Fury addon. It opens a short first-time guide, one step at a time, with the real switches in it: the strip, the built-in tiles and the inbox, and Stealth mode. It opens by itself with the window the first time on a new install. Back, Next and Skip at the bottom; every choice is also in Command Center settings.
+- **/fury start** opens the guide.
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
 ## 1.0.30
 - **Stealth mode:** new box in Command Center settings: the switch, "Hidden accounts and characters" (one per line), "Hide gold amounts" (on) and "Stealth button on the strip" (off). /fury stealth turns it on or off.
 - **While Stealth is on:** private addons leave the strip, title bars, cards, Bridge and inbox; the Bridge's gold reads •••; hidden accounts read "Hidden" in lines and tips.

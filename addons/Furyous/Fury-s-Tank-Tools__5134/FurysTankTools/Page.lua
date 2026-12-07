@@ -1473,7 +1473,7 @@ local function Setup()
     T.SetTitle(win, TT.title, TT.version)
     local close = win:GetNamedChild("Close")
     T.CloseTip(close)
-    T.StartButton(win, TT.ShowStart, "Start here: what each feature does and how to turn it on (also /ftank start)")
+    T.StartButton(win, function() TT.ShowWalkthrough() end, "New here? A short guide through the first setup: the crosshair warning, taunt list, meter, Battle Box and fight tracking.\n(also /ftank start)")
     local gear = T.Gear(win, close, TT.OpenSettings, "Settings: turn features on and off (also /ftank settings)")
     pinButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Pin", win, "ZO_DefaultButton"))
     pinButton:SetDimensions(90, 28)
@@ -1481,6 +1481,11 @@ local function Setup()
     pinButton:SetHandler("OnClicked", TogglePin)
     T.Tip(pinButton, "Pin: the page stays on screen while you play, like the meter: you can move and look around. Press the mouse-cursor key to click or scroll it. Close it with the X, /ftank or its key.\nUnpin: it opens like a menu again (the cursor comes on, Esc closes it).")
     PinText()
+    -- 1.0.44 (Albert): the Qualification test, one click from the tank page.
+    local testButton = T.Button(NAME .. "Test", win, "Tank test", function() TT.Qualify.ShowTest() end,
+        "Opens the Qualification test: hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying, and get a Qualification Card to show for it. Nothing runs until you press Start in its window.\n(also /ftank test)")
+    testButton:SetDimensions(110, 28)
+    testButton:SetAnchor(RIGHT, pinButton, LEFT, -8, 0)
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneChanged)
     pageScene = ZO_Scene:New(PAGE_SCENE, SCENE_MANAGER)
     pageScene:AddFragment(ZO_SimpleSceneFragment:New(win))
@@ -1490,7 +1495,7 @@ local function Setup()
     EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, ChampionChanged)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Champion", EVENT_PLAYER_ACTIVATED, ChampionChanged)
     win:SetHandler("OnEffectivelyHidden", StopLoop)
-    T.TitleIcons(win, pinButton)
+    T.TitleIcons(win, testButton)
     -- 1.0.26 (Albert, as in the Guild Toolset): drag the top or bottom edge to make the page
     -- taller, so more of it shows without scrolling. Never shorter than before; remembered.
     pageResize = T.Resizable(win, {
@@ -1617,6 +1622,7 @@ function TT.ShowPage()
     else
         ShowMenu()
     end
+    TT.WalkthroughIfPending()   -- 1.0.40: Start here, the first time on a new install
 end
 
 function TT.HidePage()

@@ -251,9 +251,10 @@ end
 ---@param spec table the search's filters (its price range is judged here)
 ---@param now integer seconds since 1970
 ---@param passes (fun(item: integer): boolean)|nil whether an item of the scan passes the search's other filters; nil: nothing is called gone
+---@param t0 integer|nil the scan's t0 where it is in the packed form (StoreUtils.EachSale)
 ---@return table[] gone { item, stack, price, expiry, seller } of the listings that should be among the results and are not
 ---@return integer stayed listings of the scan that are among the results
-function SearchUtils.Compare(blocks, rowsByItem, cover, spec, now, passes)
+function SearchUtils.Compare(blocks, rowsByItem, cover, spec, now, passes, t0)
     local gone, stayed = {}, 0
     local judging = cover ~= nil and passes ~= nil
     local function Each(item, stack, price, expiry, seller)
@@ -273,7 +274,7 @@ function SearchUtils.Compare(blocks, rowsByItem, cover, spec, now, passes)
         end
     end
     for index = 1, #blocks do
-        StoreUtils.EachSale(blocks[index], Each)
+        StoreUtils.EachSale(blocks[index], Each, t0)
     end
     return gone, stayed
 end

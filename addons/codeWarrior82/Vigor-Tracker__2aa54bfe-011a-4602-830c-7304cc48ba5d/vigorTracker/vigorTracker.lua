@@ -115,7 +115,6 @@ local function onPlayerCombatState(event, inCombat)
 
     --if player is not in combat hide text area
     if not inCombat then
-        wardTrackShieldTextWarding:SetHidden(true)
         vigTrackText:SetHidden(true)
     end
 end

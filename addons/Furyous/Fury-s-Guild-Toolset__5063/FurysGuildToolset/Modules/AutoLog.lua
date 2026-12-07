@@ -449,8 +449,16 @@ end
 
 function AutoLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Automatic actions", controls = {
-        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in the Auto tab (/gt auto). Whether each guild auto-demotes and sends the demotion mail is set under Rules for (guild) on the Guild rules page." },
+    options[#options + 1] = { type = "submenu", name = "Automatic actions",
+      -- 1.34.84: "on" while at least one guild you get alerts from auto-demotes.
+      state = function()
+          local bank = GT:GetModule("bank")
+          for _, guildId in ipairs(GT.Util.GetGuildIds()) do
+              if GT:IsAlertGuild(guildId) and bank:G(guildId).autoDemote then return true end
+          end
+          return false
+      end, controls = {
+        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in the Auto tab (/gt auto). Whether each guild auto-demotes and sends the demotion mail is set in each guild's box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where auto-demote and the automatic demotion mail are turned on or off for each guild."),
         { type = "checkbox", name = "Alert window for auto-demotes",
           tooltip = "Opens a big alert window when someone is auto-demoted. It stays on screen until you close it with its Close button, the X or Esc. Several demotions in a row are listed in the same window. Off: a short notice that fades by itself instead.",

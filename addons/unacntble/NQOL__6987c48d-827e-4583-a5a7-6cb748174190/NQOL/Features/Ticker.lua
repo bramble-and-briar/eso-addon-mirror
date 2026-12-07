@@ -85,7 +85,6 @@ local defaults = {
         enabled = false,
         horizontalPosition = 100,
         verticalPosition = 0,
-        showInSettings = true,
         coloredIcons = true,
         alignment = ALIGNMENT_CENTER,
         font = NQOL.Util.GetDefaultFont(),
@@ -1016,7 +1015,6 @@ local function GetSettings()
     NQOL.Settings.Boolean(settings, defaultSettings, "enabled")
     NQOL.Settings.ClampedNumber(settings, defaultSettings, "horizontalPosition", 0, 100)
     NQOL.Settings.ClampedNumber(settings, defaultSettings, "verticalPosition", 0, 100)
-    NQOL.Settings.Boolean(settings, defaultSettings, "showInSettings")
     NQOL.Settings.Boolean(settings, defaultSettings, "coloredIcons")
     NQOL.Settings.Choice(settings, defaultSettings, "alignment", VALID_ALIGNMENTS)
     if not NQOL.Util.IsFontChoice(settings.font) then
@@ -1105,7 +1103,7 @@ local function ShouldShowForCurrentScene()
         return true
     end
 
-    return settingsPanelVisible and GetSettings().showInSettings == true
+    return settingsPanelVisible
 end
 
 local function ResolveIcon(definition)
@@ -1461,7 +1459,11 @@ Refresh = function()
         visibleRows = #rows[rowIndex] > 0 and visibleRows + 1 or visibleRows
     end
 
-    if visibleRows == 0 then
+    if visibleRows == 0 and settingsPanelVisible then
+        local clock = entryByKey.clock
+        local time = clock.getValue()
+        AddEntryToRow(ROW_1, clock, time ~= "" and time or NQOL.L("common.preview"))
+    elseif visibleRows == 0 then
         HideTicker()
         return
     end
@@ -1588,11 +1590,8 @@ UpdateUpdateLoop = function()
     end
 
     local settings = GetSettings()
-    local hasEnabledEntry = HasEnabledEntry()
-    local shouldRun = hasEnabledEntry and (
-        (settings.enabled == true and IsGameplaySceneShowing())
-        or (settingsPanelVisible and settings.showInSettings == true)
-    )
+    local shouldRun = settingsPanelVisible
+        or (settings.enabled == true and IsGameplaySceneShowing() and HasEnabledEntry())
 
     if shouldRun ~= updateLoopRunning then
         EVENT_MANAGER:UnregisterForUpdate(EVENT_NAMESPACE)
@@ -1614,7 +1613,7 @@ end
 
 function Ticker.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function Ticker.Initialize()
@@ -1627,7 +1626,7 @@ function Ticker.Initialize()
         return
     end
 
-    if settings.enabled ~= true and not (settingsPanelVisible and settings.showInSettings == true) then
+    if settings.enabled ~= true and not settingsPanelVisible then
         return
     end
 
@@ -1694,7 +1693,7 @@ function Ticker.SetEnabled(value)
         UpdateUpdateLoop()
     else
         UnregisterInventoryEvents()
-        if settingsPanelVisible and GetSettings().showInSettings == true then
+        if settingsPanelVisible then
             Ticker.Initialize()
         end
         if initialized then UpdateUpdateLoop() else HideTicker() end
@@ -1781,22 +1780,6 @@ function Ticker.GetBackgroundOpacityMax()
     return BACKGROUND_OPACITY_MAX
 end
 
-function Ticker.GetShowInSettings()
-    return GetSettings().showInSettings
-end
-
-function Ticker.GetShowInSettingsDefault()
-    return defaults.ticker.showInSettings
-end
-
-function Ticker.SetShowInSettings(value)
-    GetSettings().showInSettings = value == true
-    if settingsPanelVisible and GetSettings().showInSettings == true then
-        Ticker.Initialize()
-    end
-    if initialized then UpdateUpdateLoop() else HideTicker() end
-end
-
 function Ticker.GetColoredIcons()
     return GetSettings().coloredIcons
 end
@@ -1812,7 +1795,7 @@ end
 
 function Ticker.SetSettingsPanelVisible(value)
     settingsPanelVisible = value == true
-    if settingsPanelVisible and GetSettings().showInSettings == true then
+    if settingsPanelVisible then
         Ticker.Initialize()
     end
     if initialized then UpdateUpdateLoop() else HideTicker() end
@@ -1840,14 +1823,6 @@ end
 
 function Ticker.GetFontSizeTooltip()
     return NQOL.L("features.ticker.font_size_tooltip")
-end
-
-function Ticker.GetShowInSettingsLabel()
-    return NQOL.L("features.ticker.show_in_settings_label")
-end
-
-function Ticker.GetShowInSettingsTooltip()
-    return NQOL.L("features.ticker.show_in_settings_tooltip")
 end
 
 function Ticker.GetColoredIconsLabel()

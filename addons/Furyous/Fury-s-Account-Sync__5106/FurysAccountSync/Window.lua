@@ -48,9 +48,11 @@ local START = {
     } },
 }
 
+-- 1.0.15: this page is now "How it works" (last step of Start here, /fas guide).
 function AS.ShowStart()
     AS.Theme.StartPage(FurysAccountSync_StartHere,
         AS.title .. " v" .. AS.version .. ": set up one account, and every other account on your PC matches it.", START)
+    FurysAccountSync_StartHereTitle:SetText("How it works")
 end
 
 function AS.Tip(control, text)
@@ -255,6 +257,7 @@ function AS.OpenWindow(message)
     local report = rec.report
     rec.report = nil
     Refresh(report)
+    AS.WalkthroughIfPending()   -- 1.0.15: Start here, the first time on a new install
 end
 
 function AS.CloseWindow()
@@ -389,8 +392,8 @@ function AS.InitWindow()
     -- 0.5.2: the same header as every Fury addon (LibFury): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.
     AS.Theme.SetTitle(win, AS.title, AS.version)
-    AS.Theme.StartButton(win, AS.ShowStart,
-        "New here? One page on how it works: the main account, snapshots, copying to your other accounts, builds and undo.\n(also /fas start)")
+    AS.Theme.StartButton(win, AS.ShowWalkthrough,
+        "New here? A short guide through the first setup: the main account, what to copy, which addons and how to use it.\n(also /fas start)")
     AS.Theme.CloseTip(win:GetNamedChild("Close"))
     -- The other Fury addons, one click each, in the title bar (LibFury).
     AS.Theme.TitleIcons(win, win:GetNamedChild("Settings"))

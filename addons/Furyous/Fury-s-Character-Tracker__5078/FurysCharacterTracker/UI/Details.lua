@@ -118,8 +118,8 @@ function Details:Show(id)
     self:Fill(title, subtitle, Pages.Details(e))
 end
 
--- The one-page guide (button on the board, /fct start). It opens by itself with the board the
--- first time on a new install. `keepScroll`: redraw after a switch was clicked, without jumping
+-- The one-page guide, "How the board works" (last step of Start here, /fct guide). 1.9.26: the
+-- Start here button opens the walkthrough (UI/Walkthrough.lua) instead. `keepScroll`: redraw after a switch was clicked, without jumping
 -- back to the top.
 function Details:ShowStart(keepScroll)
     local title, subtitle = Pages.StartHeader()

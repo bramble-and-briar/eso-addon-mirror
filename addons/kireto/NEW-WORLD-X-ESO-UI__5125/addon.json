@@ -22,16 +22,18 @@
     "NWInterfazPCConsole"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5125/",
-  "fingerprint": "2d7424c39d0c370f64ed8f75d5766efeabca11b62ec5268c0211c219f8398ec6",
+  "fingerprint": "ab23fa0a0cc75b8ed0a755032b1b966eed9f19e86b468ee3da7f8b8b8f51acdf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18965.png",
     "https://cdn-eso.mmoui.com/preview/pvw18966.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19143.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19144.png",
     "https://cdn-eso.mmoui.com/preview/pvw18967.png",
     "https://cdn-eso.mmoui.com/preview/pvw18968.png",
     "https://cdn-eso.mmoui.com/preview/pvw18969.png",
     "https://cdn-eso.mmoui.com/preview/pvw18970.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18971.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18972.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18972.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18971.png"
   ],
   "platform": "pc",
   "published": true,
@@ -39,11 +41,11 @@
   "source_id": "5125",
   "source_url": "https://www.esoui.com/downloads/info5125-NEWWORLDXESOUI.html",
   "stats": {
-    "downloads": 169,
+    "downloads": 222,
     "favorites": 1,
-    "monthly_downloads": 162
+    "monthly_downloads": 212
   },
   "title": "NEW WORLD X ESO UI",
-  "updated_at": 1796433179000,
-  "version": "1.4.9"
+  "updated_at": 1796618657000,
+  "version": "1.4.12"
 }

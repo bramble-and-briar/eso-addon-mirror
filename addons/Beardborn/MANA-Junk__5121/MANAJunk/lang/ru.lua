@@ -12,7 +12,7 @@ end
 MANAJunk.STRINGS = {
     ["0 (all to junk)"] = "0 (всё в хлам)",
     ["Style Materials"] = "Стилевые материалы",
-    ["Raw Materials (other)"] = "Сырьё (прочее)",
+    ["Style Materials: raw"] = "Стилевые материалы: сырьё",
     ["Blacksmithing: Ore"] = "Кузнечное дело: руда",
     ["Blacksmithing: Ingots"] = "Кузнечное дело: слитки",
     ["Blacksmithing: Tempers"] = "Кузнечное дело: улучшители",

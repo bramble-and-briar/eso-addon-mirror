@@ -22,7 +22,7 @@
     "MANABank"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5117/",
-  "fingerprint": "2b90430f1907ce5df4e9d69eb1ce202ed58fd41cf8fd77d0735338185e9aa0bc",
+  "fingerprint": "ac8909137c9053fd1327ac2106b105583216df77e7fee7393d9af1d6662e50c3",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5117",
   "source_url": "https://www.esoui.com/downloads/info5117-MANABank.html",
   "stats": {
-    "downloads": 17,
+    "downloads": 46,
     "favorites": 2,
-    "monthly_downloads": 16
+    "monthly_downloads": 43
   },
   "title": "MANA Bank",
-  "updated_at": 1795946756000,
-  "version": "1.0.2"
+  "updated_at": 1796646086000,
+  "version": "1.0.3"
 }

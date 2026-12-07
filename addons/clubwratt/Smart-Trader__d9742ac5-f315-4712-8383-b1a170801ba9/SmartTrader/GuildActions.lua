@@ -49,6 +49,15 @@ function GuildActions.CacheGuildData(guildId, guildName, traderName, city)
             end
         end
 
+        -- When and how this place was gathered, for SmartTrader.API's week rule (SmartTraderAPI.lua).
+        -- the user, 2026-12-06: "the Smart Trader add-on that we created needs to expose the
+        -- information about the guilds that it has gathered so that other add-ons can use it."
+        if (traderName and traderName ~= "") or (city and city ~= "") then
+            existingEntry.locationTime = GetTimeStamp()
+            existingEntry.locationSource = "kiosk"
+            if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("kiosk", guildId) end -- last: nothing above waits on a consumer
+        end
+
         return
     end
 
@@ -63,6 +72,10 @@ function GuildActions.CacheGuildData(guildId, guildName, traderName, city)
     local cacheEntry = GuildUtils.CreateCacheEntry(
         guildId, guildName, kioskAttribute, memberCount, traderName, city
     )
+    if (traderName and traderName ~= "") or (city and city ~= "") then
+        cacheEntry.locationTime = GetTimeStamp() -- as above: when, and that the kiosk said so
+        cacheEntry.locationSource = "kiosk"
+    end
 
     -- Store by ID if we have it
     if guildId then
@@ -73,6 +86,8 @@ function GuildActions.CacheGuildData(guildId, guildName, traderName, city)
     if traderName and traderName ~= "" then
         guildDataByTraderName[traderName] = cacheEntry
     end
+
+    if guildId and cacheEntry.locationTime and SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("kiosk", guildId) end
 end
 
 ---Cache guild data from Guild Finder result (MUTATES state)
@@ -94,6 +109,10 @@ function GuildActions.CacheFromGuildFinder(guildId)
     local cacheEntry = GuildUtils.CreateCacheEntry(
         guildId, guildName, kioskAttribute, memberCount, traderName, city
     )
+    if traderName or city then
+        cacheEntry.locationTime = GetTimeStamp() -- when, and that the Guild Finder said so (see CacheGuildData)
+        cacheEntry.locationSource = "finder"
+    end
 
     -- Store in BOTH lookups
     SmartTrader.state.savedVars.guildDataById[guildId] = cacheEntry
@@ -121,6 +140,8 @@ function GuildActions.ClearTraderLocationsPreserveGuilds()
                     data.traderName = nil
                     data.city = nil
                     data.kioskName = nil
+                    data.locationTime = nil -- the place's time and source go with the place
+                    data.locationSource = nil
                 end
             end
         end
@@ -139,6 +160,7 @@ function GuildActions.ClearTraderLocationsPreserveGuilds()
     end
 
     CL:Log("[SmartTrader] Trader locations cleared (guild sizes preserved)")
+    if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("flip") end
 end
 
 ---Clear all cached guild data (MUTATES state)
@@ -166,6 +188,7 @@ function GuildActions.ClearAllCache()
     end
 
     CL:Log("[SmartTrader] Cache cleared")
+    if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("clear") end
 end
 
 SmartTrader.GuildActions = GuildActions

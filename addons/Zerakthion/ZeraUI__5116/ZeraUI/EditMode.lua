@@ -652,7 +652,7 @@ function ZeraUI.AttachEditor(A,UI)
         if self.RefreshEditInspector then self:RefreshEditInspector() end
     end
     function A:WidgetDragAllowed(prefix)
-        if self.gamepadSuspended or self.editColorPickerActive then return false end
+        if self.editColorPickerActive then return false end
         if prefix=="playerInteraction" or prefix=="instanceKick" or prefix=="reticleInteract" or prefix=="tutorialTip" or prefix=="interactWindow" then
             if not self.editing then return false end
             if self.PlayerInteractionDragAllowed and not self:PlayerInteractionDragAllowed(prefix) then return false end
@@ -1277,7 +1277,6 @@ function ZeraUI.AttachEditor(A,UI)
     end
     function A:BeginEdit()
         if self.editing then return end
-        if self.gamepadSuspended then return end
         if self:IsNativeHudEditorOpen() then d("Zera UI: exit ESO's HUD editor first."); return end
         if IsUnitInCombat and IsUnitInCombat("player") then d("Zera UI: leave combat before editing the HUD."); return end
         if self.CloseTrackMenu then self:CloseTrackMenu() end

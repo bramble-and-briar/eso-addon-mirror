@@ -24,6 +24,8 @@ local levelOptions =
 local initialized = false
 local retryRegistered = false
 local queues = {}
+-- Favorites are stored per station; both provisioning and furnishing use this one.
+local FAVORITE_STATION = "provisioning"
 
 local function AnySelected(selections)
     return next(selections) ~= nil
@@ -47,7 +49,7 @@ end
 
 local function HasFilters(state, screen)
     local savedVars = screen.savedVars
-    return state.text ~= "" or AnySelected(state.qualities) or AnySelected(state.levels)
+    return state.text ~= "" or state.favoritesOnly == true or AnySelected(state.qualities) or AnySelected(state.levels)
         or (savedVars and (savedVars.haveIngredientsChecked or savedVars.haveSkillsChecked or savedVars.questsOnlyChecked))
 end
 
@@ -65,6 +67,9 @@ local function MatchesRecipe(recipe, state, furnishing, screen)
         if type(name) ~= "string" or not zo_plainstrfind(zo_strlower(name), zo_strlower(state.text)) then
             return false
         end
+    end
+    if state.favoritesOnly and not KelaPadUI.CraftFavorites.IsFavorite(FAVORITE_STATION, recipe.resultItemId) then
+        return false
     end
     if AnySelected(state.qualities) and not state.qualities[recipe.displayQuality or recipe.quality] then
         return false
@@ -206,6 +211,7 @@ local function RegisterDialog(screen)
                     narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
                 },
             })
+            table.insert(entries, MakeCheckbox(KELA_RECIPE_FILTER_FAVORITES, draft.state, "favoritesOnly", nil, Refresh))
             for index, option in ipairs(qualityOptions) do
                 table.insert(entries, MakeCheckbox(option.label, draft.qualities, option.id,
                     index == 1 and KELA_RECIPE_FILTER_QUALITY_HEADER or nil, Refresh, option.id))
@@ -233,6 +239,7 @@ local function RegisterDialog(screen)
                         state.text = ""
                         ZO_ClearTable(state.qualities)
                         ZO_ClearTable(state.levels)
+                        state.favoritesOnly = nil
                         local savedVars = screen.savedVars
                         if savedVars then
                             savedVars.haveIngredientsChecked = false
@@ -317,6 +324,41 @@ function KelaPadUI.SetupRecipeFilters()
             })
         end,
     })
+    -- Favorite toggle on the recipe list.  The recipe is the entry's data source.
+    table.insert(screen.mainKeybindStripDescriptor,
+    {
+        keybind = "UI_SHORTCUT_LEFT_STICK",
+        name = function()
+            local recipe = screen:GetRecipeData()
+            local source = recipe and recipe.dataSource
+            local isFavorite = source ~= nil and KelaPadUI.CraftFavorites.IsFavorite(FAVORITE_STATION, source.resultItemId)
+            return GetString(isFavorite and KELA_CRAFT_FAVORITE_REMOVE or KELA_CRAFT_FAVORITE_ADD)
+        end,
+        visible = function()
+            return GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing() and not ZO_CraftingUtils_IsPerformingCraftProcess()
+                and screen:GetRecipeData() ~= nil and not KelaPadUI.CraftFavorites.WritCycleOwnsLeftStick()
+        end,
+        callback = function()
+            local recipe = screen:GetRecipeData()
+            local source = recipe and recipe.dataSource
+            if source and source.resultItemId then
+                KelaPadUI.CraftFavorites.Toggle(FAVORITE_STATION, source.resultItemId)
+                screen:DirtyRecipeList()
+                KEYBIND_STRIP:UpdateKeybindButtonGroup(screen.mainKeybindStripDescriptor)
+            end
+        end,
+    })
+    -- Star before the name of each favorite row.  RefreshRecipeList adds rows through
+    -- AddEntry, so the name is set before the row is first drawn.  The hook is on the
+    -- list class (a global) and does nothing for any other list.
+    local favoriteMarker = zo_iconFormat("EsoUI/Art/Collections/Favorite_StarOnly.dds", 24, 24) .. " "
+    ZO_PreHook(ZO_GamepadVerticalItemParametricScrollList, "AddEntry", function(list, _, data)
+        if list == screen.recipeList and data and type(data.text) == "string" and data.dataSource
+            and KelaPadUI.CraftFavorites.IsFavorite(FAVORITE_STATION, data.dataSource.resultItemId) then
+            data.text = favoriteMarker .. data.text
+        end
+        return false
+    end)
     -- Generic dialogs restore their saved keybind state after their own hidden
     -- callbacks.  Refresh only once that restoration has completed, for both
     -- Apply and Cancel, and only while the recipe list is active.

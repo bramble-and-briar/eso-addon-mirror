@@ -22,7 +22,7 @@
     "FurysCommandCenter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5131/",
-  "fingerprint": "6f003ca05ca3c143b3ae9d3eac6ed1f427624120cba5d8a105bb6379d5ca8272",
+  "fingerprint": "dd8a48b75a8d9acd75a44da61b0a0890b15f66e0a51639f0f284cedb8973caf0",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19108.png",
     "https://cdn-eso.mmoui.com/preview/pvw19109.png",
@@ -35,11 +35,11 @@
   "source_id": "5131",
   "source_url": "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html",
   "stats": {
-    "downloads": 130,
+    "downloads": 163,
     "favorites": 2,
-    "monthly_downloads": 121
+    "monthly_downloads": 137
   },
   "title": "Fury's Command Center",
-  "updated_at": 1796527019000,
-  "version": "1.0.30"
+  "updated_at": 1796612439000,
+  "version": "1.0.33"
 }

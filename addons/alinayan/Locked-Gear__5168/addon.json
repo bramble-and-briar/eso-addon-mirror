@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/alinayan/Locked-Gear__5168",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "alinayan",
+  "canonical_id": "esoui:5168",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5168",
+  "deleted": false,
+  "directories": [
+    "LockedGear"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5168/",
+  "fingerprint": "6c1aa8f7dd22cad86c560d085c44fbe3f9bfdcafd6bc5f0d16701b517200215b",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19141.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19140.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5168",
+  "source_url": "https://www.esoui.com/downloads/info5168-LockedGear.html",
+  "stats": {
+    "downloads": 8,
+    "favorites": 1,
+    "monthly_downloads": 6
+  },
+  "title": "Locked Gear",
+  "updated_at": 1796573439000,
+  "version": "1.4.1"
+}

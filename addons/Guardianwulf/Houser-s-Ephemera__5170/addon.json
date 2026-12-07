@@ -1,0 +1,45 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Guardianwulf/Houser-s-Ephemera__5170",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Guardianwulf",
+  "canonical_id": "esoui:5170",
+  "category_id": "160",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5170",
+  "deleted": false,
+  "directories": [
+    "HousersEphemera"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5170/",
+  "fingerprint": "16783f9fa62c7bfcce8a2de3cf9e3eb27edc9fe068c0f9180049faeae7a6ae8b",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19145.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19153.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19152.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19150.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19149.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19151.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19148.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19147.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5170",
+  "source_url": "https://www.esoui.com/downloads/info5170-HousersEphemera.html",
+  "stats": {
+    "downloads": 49,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Houser's Ephemera",
+  "updated_at": 1796604562000,
+  "version": "1.0.0"
+}

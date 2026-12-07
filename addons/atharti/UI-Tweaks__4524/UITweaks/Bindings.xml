@@ -2,10 +2,10 @@
 	<Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
 		<Category name="|cFFD700UI Tweaks|r">
 			<Action name="UITWEAKS_CONTAINERS">
-				<Down>UITweaks_Open()</Down>
+				<Down>UITweaks.Open()</Down>
 			</Action>
 			<Action name="UITWEAKS_FULLSCREEN">
-				<Down>UITweaks_Fullscreen()</Down>
+				<Down>UITweaks.Fullscreen()</Down>
 			</Action>
 			<Action name="UITWEAKS_RELOAD">
 				<Down>ReloadUI()</Down>

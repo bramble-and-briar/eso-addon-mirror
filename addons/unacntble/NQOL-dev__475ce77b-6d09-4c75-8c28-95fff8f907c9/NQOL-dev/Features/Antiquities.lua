@@ -15,12 +15,25 @@ local AUTO_EYE_INTERVAL_MS = 1000
 local AUTO_EYE_FALLBACK_COLLECTIBLE_ID = 8006
 local VENDOR_LEAD_OWNED_ICON = ZO_TIMER_ICON_64 or "EsoUI/Art/Miscellaneous/timer_64.dds"
 local VENDOR_LEAD_EXCAVATED_ICON = "EsoUI/Art/Miscellaneous/check_icon_64.dds"
+local LEAD_REPORT_UPDATE = "NQOL_Antiquities_LeadReport"
+local LEAD_REPORT_DELAY_MS = 5000
+local LEAD_REPORT_INTERVAL_MS = 50
+local LEAD_REPORT_BATCH_SIZE = 32
+local LEAD_REPORT_SLICE_MS = 1
+local LEAD_REPORT_SHARED_BUDGET_RATIO = 0.8
+local SECONDS_PER_DAY = 24 * 60 * 60
+
+Antiquities.LEAD_EXPIRATION_MIN_DAYS = 1
+Antiquities.LEAD_EXPIRATION_MAX_DAYS = 15
+Antiquities.LEAD_EXPIRATION_DEFAULT_DAYS = 7
 
 local defaults = {
     antiquities = {
         showMissingActiveLeadsButton = false,
         autoEye = false,
         vendorLeadIndicators = false,
+        leadExpirationReportEnabled = false,
+        leadExpirationDays = Antiquities.LEAD_EXPIRATION_DEFAULT_DAYS,
     },
 }
 
@@ -33,6 +46,7 @@ local vendorHookInstalled = false
 local autoEyeRunning = false
 local autoEyeDigging = false
 local autoEyeEventsRegistered = false
+local leadReport
 
 local function GetSettings()
     local settings = NQOL.Settings.GetSection(savedVariables, defaults, "antiquities")
@@ -41,6 +55,164 @@ local function GetSettings()
     NQOL.Settings.Default(settings, defaults.antiquities, "vendorLeadIndicators")
 
     return settings
+end
+
+function Antiquities.GetLeadExpirationReportEnabled()
+    return GetSettings().leadExpirationReportEnabled == true
+end
+
+local function NormalizeLeadExpirationDays(value)
+    local days = tonumber(value) or Antiquities.LEAD_EXPIRATION_DEFAULT_DAYS
+    return NQOL.Util.Clamp(NQOL.Util.Round(days), Antiquities.LEAD_EXPIRATION_MIN_DAYS, Antiquities.LEAD_EXPIRATION_MAX_DAYS)
+end
+
+function Antiquities.GetLeadExpirationDays()
+    return NormalizeLeadExpirationDays(GetSettings().leadExpirationDays)
+end
+
+function Antiquities.SetLeadExpirationDays(value)
+    GetSettings().leadExpirationDays = NormalizeLeadExpirationDays(value)
+end
+
+local function StopLeadReport()
+    EVENT_MANAGER:UnregisterForUpdate(LEAD_REPORT_UPDATE)
+    leadReport = nil
+end
+
+function Antiquities.SetLeadExpirationReportEnabled(value)
+    GetSettings().leadExpirationReportEnabled = value == true
+    if leadReport and not leadReport.manual and value ~= true then
+        StopLeadReport()
+    end
+end
+
+local function CanScheduleAutomaticLeadReport()
+    if not savedVariables or not Antiquities.GetLeadExpirationReportEnabled() then
+        return false
+    end
+    local lastPrintedAt = savedVariables.lastAntiquityLeadReportAt
+    return type(lastPrintedAt) ~= "number" or GetTimeStamp() - lastPrintedAt >= SECONDS_PER_DAY
+end
+
+local function HasLeadReportBudget(started)
+    if started and GetGameTimeMilliseconds() - started >= LEAD_REPORT_SLICE_MS then
+        return false
+    end
+    if GetTotalUserAddOnCPUTimeAvailableEachFrameMS and GetTotalUserAddOnCPUTimeUsedNowMS then
+        local available = GetTotalUserAddOnCPUTimeAvailableEachFrameMS()
+        if available and available > 0 then
+            return GetTotalUserAddOnCPUTimeUsedNowMS() < available * LEAD_REPORT_SHARED_BUDGET_RATIO
+        end
+    end
+    return true
+end
+
+local function GetExpiringLeadTime(antiquityId, threshold)
+    if DoesAntiquityHaveLead(antiquityId) then
+        local remaining = GetAntiquityLeadTimeRemainingSeconds(antiquityId)
+        if remaining > 0 and remaining <= threshold then
+            return remaining
+        end
+    end
+end
+
+local function SortLeadExpirations(left, right)
+    if left.expiresAt == right.expiresAt then
+        return left.id < right.id
+    end
+    return left.expiresAt < right.expiresAt
+end
+
+local function ScanLeadBatch(report, started)
+    local frameTime = GetFrameTimeSeconds()
+    for _ = 1, LEAD_REPORT_BATCH_SIZE do
+        if not HasLeadReportBudget(started) then return end
+        local id = GetNextAntiquityId(report.lastAntiquityId)
+        if not id then
+            table.sort(report.matches, SortLeadExpirations)
+            report.nextMatch = 1
+            return
+        end
+        report.lastAntiquityId = id
+        local remaining = GetExpiringLeadTime(id, report.threshold)
+        if remaining then
+            report.matches[#report.matches + 1] = { id = id, expiresAt = frameTime + remaining }
+        end
+    end
+end
+
+local function PrintLeadReportLine(report, message)
+    NQOL.Chat.Message(message, NQOL.L("ui.navigation.antiquities_20f1518"))
+    if not report.printed then
+        report.printed = true
+        -- This is report history. Settings resets only touch registered defaults.
+        savedVariables.lastAntiquityLeadReportAt = GetTimeStamp()
+        local manager = GetAddOnManager and GetAddOnManager()
+        if manager and manager.RequestAddOnSavedVariablesPrioritySave then
+            manager:RequestAddOnSavedVariablesPrioritySave(NQOL.name or "NQOL")
+        end
+    end
+end
+
+local function UpdateLeadReport()
+    local report = leadReport
+    if not report.manual and not Antiquities.GetLeadExpirationReportEnabled() then
+        StopLeadReport()
+        return
+    end
+    if not NQOL.Initialization.IsReady() or not IsPlayerActivated() then return end
+    local started = GetGameTimeMilliseconds and GetGameTimeMilliseconds()
+    if not HasLeadReportBudget(started) then return end
+
+    if not report.threshold then
+        report.threshold = Antiquities.GetLeadExpirationDays() * SECONDS_PER_DAY
+    end
+    if not report.nextMatch then
+        ScanLeadBatch(report, started)
+        return
+    end
+
+    local match = report.matches[report.nextMatch]
+    if match then
+        local remaining = GetExpiringLeadTime(match.id, report.threshold)
+        if remaining then
+            local name = ZO_CachedStrFormat(SI_ANTIQUITY_NAME_FORMATTER, GetAntiquityName(match.id))
+            PrintLeadReportLine(report, NQOL.L("features.antiquities.lead_expiration.line", name, ZO_FormatAntiquityLeadTime(remaining)))
+        end
+        report.nextMatch = report.nextMatch + 1
+    end
+
+    if report.nextMatch > #report.matches then
+        if report.manual and not report.printed then
+            PrintLeadReportLine(report, NQOL.L("features.antiquities.lead_expiration.empty"))
+        end
+        StopLeadReport()
+    end
+end
+
+local function StartLeadReportUpdates()
+    EVENT_MANAGER:UnregisterForUpdate(LEAD_REPORT_UPDATE)
+    leadReport.waiting = false
+    EVENT_MANAGER:RegisterForUpdate(LEAD_REPORT_UPDATE, LEAD_REPORT_INTERVAL_MS, UpdateLeadReport)
+end
+
+function Antiquities.ScheduleLeadExpirationReport()
+    if leadReport or not CanScheduleAutomaticLeadReport() then return end
+    leadReport = { waiting = true, matches = {} }
+    EVENT_MANAGER:RegisterForUpdate(LEAD_REPORT_UPDATE, LEAD_REPORT_DELAY_MS, StartLeadReportUpdates)
+end
+
+function Antiquities.ScanLeadsNow()
+    if not savedVariables then return end
+    if leadReport then
+        leadReport.manual = true
+        if leadReport.waiting then
+            StartLeadReportUpdates()
+        end
+        return
+    end
+    leadReport = { manual = true, matches = {} }
+    StartLeadReportUpdates()
 end
 
 local function IsPlayerBusyForAutoEye()

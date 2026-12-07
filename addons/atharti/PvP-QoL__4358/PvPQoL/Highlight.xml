@@ -7,7 +7,6 @@
 					<AnchorFill/>
 					<Center file="EsoUI/Art/HUD/UITelvarOverlayCenter.dds" />
 					<Edge file="PvPQoL/Textures/flash.dds"
-						  edgeColor="FFFFFF"
 						  edgeFileWidth="2048"
 						  edgeFileHeight="256" />
 					<Insets left="512" top="512" right="-512" bottom="-512"/>

@@ -43,22 +43,6 @@ function PlayerBars.GetGroupShowCustomNamesTooltip()
     return NQOL.L("features.player_bars.group_show_custom_names_tooltip")
 end
 
-function PlayerBars.GetCompanionShowInSettingsLabel()
-    return NQOL.L("features.player_bars.companion_show_in_settings_label")
-end
-
-function PlayerBars.GetCompanionShowInSettingsTooltip()
-    return NQOL.L("features.player_bars.companion_show_in_settings_tooltip")
-end
-
-function PlayerBars.GetGroupShowInSettingsLabel()
-    return NQOL.L("features.player_bars.group_show_in_settings_label")
-end
-
-function PlayerBars.GetGroupShowInSettingsTooltip()
-    return NQOL.L("features.player_bars.group_show_in_settings_tooltip")
-end
-
 function PlayerBars.GetGroupShowShieldLabel()
     return NQOL.L("features.player_bars.group_show_shield_label")
 end
@@ -473,14 +457,6 @@ end
 
 function PlayerBars.GetShieldBarColorTooltip()
     return NQOL.L("features.player_bars.shield_bar_color_tooltip")
-end
-
-function PlayerBars.GetShowInSettingsLabel()
-    return NQOL.L("features.player_bars.show_in_settings_label")
-end
-
-function PlayerBars.GetShowInSettingsTooltip()
-    return NQOL.L("features.player_bars.show_in_settings_tooltip")
 end
 
 function PlayerBars.GetShowTraumaLabel()

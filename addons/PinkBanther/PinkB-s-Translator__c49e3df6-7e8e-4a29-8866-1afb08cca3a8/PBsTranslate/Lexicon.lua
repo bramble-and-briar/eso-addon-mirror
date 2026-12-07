@@ -302,6 +302,16 @@ function T.DefineAlt(pos, block)
 	end
 end
 
+-- Add entries only when no definition exists yet, preserving all earlier defaults.
+function T.DefineIfMissing(pos, block)
+	for line in (block .. "\n"):gmatch("(.-)\r?\n") do
+		local key, entry = ParseLine(pos, line)
+		if key and entry.ja and entry.ja ~= "" and not lexicon[key] then
+			Add(key, entry, lexicon)
+		end
+	end
+end
+
 function T.SetCyrodiilPriority(enabled)
 	T.cyrodiilPriority = enabled == true
 end
@@ -404,8 +414,10 @@ local SUFFIX_RULES = {
 	{ "es", { "", "e" }, { n = "plural", v = "third" } },
 	{ "s", { "" }, { n = "plural", v = "third", x = "plural" } },
 	{ "ied", { "y" }, { v = "past" } },
+	{ "cked", { "c" }, { v = "past" } },
 	{ "ed", { "", "e", "double" }, { v = "past" } },
 	{ "ying", { "ie" }, { v = "ing" } },
+	{ "cking", { "c" }, { v = "ing" } },
 	{ "ing", { "", "e", "double" }, { v = "ing" } },
 	{ "iest", { "y" }, { a = "superlative" } },
 	{ "est", { "", "e", "double" }, { a = "superlative" } },

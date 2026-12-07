@@ -8,7 +8,7 @@
 --       about = { "line", ... },                       -- optional (1.27.0): what the tab is for, listed while it has no rows
 --       about = { lines } or function, aboutTitle = "..." or function,  -- optional: shown while the tab has no rows
 --       emptyText = "..." or function,                 -- optional (1.27.0): the top line's note while it has no rows
---       hidden = true,                                 -- optional (1.27.0): no tab button (the Start here page has its own button)
+--       hidden = true,                                 -- optional (1.27.0): no tab button
 --       GetRows = function() return { { text=, tooltip=, actions={ {label=, fn=}, ... } } } end,
 --       footer = { { label = "Dismiss all", tip = "Hover text", fn = function() end }, ... },  -- optional
 --       searchable = true,                             -- optional: shows the search box, tab.searchText holds it
@@ -55,7 +55,6 @@ local EXPORT_PART_CHARS = 20000
 local REFRESH_DELAY_MS = 100   -- 1.27.0: redraw requests from events are collected and done once
 local SEARCH_DELAY_MS = 250    -- 1.27.0: the list is searched once you pause typing
 local SEARCH_TIMER = "FurysGuildToolset_ReportSearchWait"
-local START_TAB = "start"
 -- The copy window's hint for exports; Copy for Discord sets its own (Report.exportHint).
 local EXPORT_HINT = "One line per row. The | marks are only on screen: press Select all, then Ctrl+C, and it is copied with tabs, so Excel and Google Sheets split it into columns."
 
@@ -523,15 +522,16 @@ function Report:Initialize()
         end
     end
 
-    -- 1.27.0: the Start here page (Modules/Setup.lua) has its button in the title row, next to
-    -- the version, so the tab rows keep their width. Above the title glow, like the search box.
-    if self:GetTab(START_TAB) then
+    -- 1.27.0: Start here has its button in the title row, next to the version, so the tab rows
+    -- keep their width. Above the title glow, like the search box. 1.34.82: it opens the
+    -- first-time walkthrough (Modules/Setup.lua) instead of a page in this window.
+    do
         local start = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportStart", FurysGuildToolset_Report, "ZO_DefaultButton"))
         start:SetDimensions(124, 28)
         start:SetAnchor(LEFT, FurysGuildToolset_ReportTitle, RIGHT, GT.Theme.StartOffset(FurysGuildToolset_Report), 0)
         start:SetText("Start here")
-        start:SetHandler("OnClicked", function() self:SelectTab(START_TAB) end)
-        Report.SetTip(start, function() return Resolve(self:GetTab(START_TAB).tip) end)
+        start:SetHandler("OnClicked", function() GT:GetModule("setup"):ShowWalkthrough() end)
+        Report.SetTip(start, "A short guide to get you started: your guilds, the features you want, one guild's basics and LibHistoire. Every choice is also in Guild Toolset settings, with the details. Also /gt start.")
         self.startButton = start
     end
     -- The other Fury addons, one click each, in the title bar (LibFury).
@@ -573,12 +573,10 @@ function Report:Initialize()
     self.resize:Fit()
 
     -- Reopen on the tab you last used.
-    -- 1.27.0: a new install that hasn't picked a tab yet opens on Start here.
     local first
     for _, tab in ipairs(self.tabs) do
         if not tab.hidden then first = tab.id; break end
     end
-    if GT.sv.defaultsOff and self:GetTab(START_TAB) then first = START_TAB end
     self.currentTab = (GT.sv.lastTab and self:GetTab(GT.sv.lastTab)) and GT.sv.lastTab or first
 end
 
@@ -1077,10 +1075,13 @@ function Report:SelectTab(id)
     self:Refresh()
 end
 
--- Footer button that opens the Start here page, shown on a tab whose feature is turned off.
-local function SetUpButton()
-    return { label = "Set up", width = 110, tip = "Opens the Start here page, where you pick your guilds and turn features on or off.",
-        fn = function() Report:SelectTab(START_TAB) end }
+-- Footer button shown on a tab whose feature is turned off. 1.34.82: it opens that feature's
+-- settings page (the game's settings menu can open a page, not one box on it).
+local function SetUpButton(tabId)
+    local setup = GT:GetModule("setup")
+    return { label = "Set up", width = 110,
+        tip = function() return "Opens " .. setup:SettingsPageForTab(tabId) .. ", where you turn this feature on and set it up." end,
+        fn = function() setup:OpenSettingsForTab(tabId) end }
 end
 
 function Report:Refresh()
@@ -1100,7 +1101,6 @@ function Report:Refresh()
             GT.Theme.TabActive(button, tab.id == self.currentTab)
         end
     end
-    if self.startButton then self.startButton:SetEnabled(self.currentTab ~= START_TAB) end
 
     local tab = self:GetTab(self.currentTab)
     if not tab then return end
@@ -1207,7 +1207,7 @@ function Report:Refresh()
     local footer = {}
     -- 1.27.0: while the feature is off, Set up comes first. Export / copy always keeps its place,
     -- so a tab with a full row of its own buttons loses its last one instead.
-    if offText and tab.id ~= START_TAB and self:GetTab(START_TAB) then footer[#footer + 1] = SetUpButton() end
+    if offText then footer[#footer + 1] = SetUpButton(tab.id) end
     for _, action in ipairs(Resolve(tab.footer) or {}) do
         if #footer < MAX_FOOTER_BUTTONS - 1 then footer[#footer + 1] = action end
     end
@@ -1265,6 +1265,8 @@ function Report:Show(tabId)
         SCENE_MANAGER:ShowTopLevel(self.control)
     end
     self:Refresh()
+    -- 1.34.82: a new install's first open shows the Start here walkthrough on top, once.
+    if GT.sv.walkthroughPending then GT:GetModule("setup"):ShowWalkthrough() end
 end
 
 function Report:Hide()

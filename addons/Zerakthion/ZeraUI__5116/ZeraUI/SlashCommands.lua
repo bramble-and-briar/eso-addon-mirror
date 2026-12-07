@@ -11,8 +11,8 @@ function ZeraUI.AttachCommands(A,UI)
     local function trackHelp()
         d("Zera UI: /zera track  - open custom tracking menu")
         d("/zera track front 2 martial  |  /zera track back 4 status")
-        d("/zera track front 2 217353 5 auto  |  /zera track back 4 217358 10 cast")
-        d("/zera track front 2 217353 0 effect  |  /zera untrack front 2  |  /zera ids")
+        d("/zera track front 2 217358 5 auto  |  /zera track back 4 217353 10 cast")
+        d("/zera track front 2 217358 0 effect  |  /zera untrack front 2  |  /zera ids")
     end
     local function barCategory(bar)
         if bar=="front" or bar=="f" then return PRIMARY end
@@ -108,7 +108,6 @@ function ZeraUI.AttachCommands(A,UI)
         elseif cmd=="scale" and tonumber(arg) then self:SetHudSize("scale",math.max(.5,math.min(1.6,tonumber(arg)))); self:ApplySettings(); return
         elseif cmd=="y" and tonumber(arg) then self.settings.y=tonumber(arg); self:AnchorHudRoot()
         elseif cmd=="preview" then
-            if self.gamepadSuspended and not self.preview then return end
             self.preview=not self.preview
             self:ResetExpiryState()
             if self.preview then

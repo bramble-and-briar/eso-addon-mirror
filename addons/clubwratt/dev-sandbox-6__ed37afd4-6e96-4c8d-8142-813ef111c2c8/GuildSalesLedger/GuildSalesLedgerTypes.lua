@@ -1,36 +1,14 @@
 -- GuildSalesLedgerTypes.lua: central type definitions (annotations only; no runtime code).
 
----The settings, and under `worlds` the ledger itself, one per megaserver.
+---What is saved: the settings a player has, and under `worlds` the ledger itself, one per megaserver.
+---A setting that is fixed (GSL.Fixed, GuildSalesLedger.lua) has no field here: a key of one saved
+---through 0.37.3 stays in the saved data and is read by nothing.
 ---@class GuildSalesLedgerSavedVars
----@field keepDays integer      sales older than this are dropped
----@field tooltip boolean       the ledger's lines in item tooltips
----@field tooltipDays integer   the days of sales their first row covers
----@field wideScreen boolean    the screen is the wide table; false: the narrow list
----@field compareTsc boolean    the ledger's average beside TSC Price Fetcher's
----@field listing boolean       the price for one, the averages and the step buttons on the Create Listing screen
----@field listStart boolean     a listing starts under a base
----@field listPercent integer   by this many percent
----@field listListed boolean    the start prices are read from listings too; off: both are the lower average
----@field listQuick boolean     a listing begins at the Quick Sell; off: at the Fair Price
----@field listedTooltip boolean with a guild store open, tooltips say which guilds hold a listing of the item
----@field deals boolean         mark the listings worth buying to sell on in a trader's search results
----@field dealGoldK integer     the margin, in thousands of gold, such a listing has to leave
----@field fastSales integer     a fast seller: the guilds sold the item this many times in the Days counted (0: no item is one)
----@field quickGoldK integer    the margin, in thousands of gold, a listing of a fast seller has to leave
----@field dealAlert boolean     a scan's end says what deals the store holds
----@field searchScans boolean   a search at a trader is read against the scan kept of that trader (SearchActions)
----@field scanBar boolean       a bar along the top edge of the screen while a trader is scanned
----@field dealPace integer      a deal is one only on an item that sells at least this fast: 0 any, 1 twice in four weeks, 2 in two, 3 in a week, 4 in a day
----@field traderLedger boolean  a trader's rows have the Where Listed button (the item's listings over every scan, in the table inside the trader's screen)
----@field traderSwap boolean    at a trader, Where Listed is the third face button pressed and Scan Trader the same button held (off: the other way round)
----@field seenHours integer     through 0.29.0: the settings slider for what the Market showed by when it was seen (hours; 0: everything). From 0.30.0 the table has a dropdown (browse.seenWithin) and a figure here is taken over once (TableActions, SavedOptions)
----@field scanMarket boolean    a scan of a trader shows the Market table inside the trader's screen while its pages turn
----@field oldViews boolean      the wide screen steps through Deals, Listings and the market by price band, not the one Market table
----@field scan boolean          the Scan Trader button on a trader's search results
----@field autoFetch boolean     ask the game for recent trader history
----@field fetchDays integer     how far back such a request reaches at most
----@field log boolean           one line per step to LibConsoleLogger
----@field debug boolean         every slice and request too
+---@field packChecked table|nil the packed-text check (ConvertActions): { ok, at, strings, chars, differ? }; ok false keeps the conversion from beginning
+---@field previewAtTrader boolean    Preview on a row of the Market table inside a trader's screen: the game's 3D preview in the trader's own scene
+---@field listQuick boolean     a listing begins at the Quick Sell; off: at the Fair Price (set by the Create Listing screen's third button)
+---(The seven keys of fixed settings that stood here, tooltip, tooltipDays, wideScreen, oldViews, scanMarket, log and
+---debug, are read by nothing and have no field: GSL.Fixed has the values. gsl-close, 2026-12-07.)
 ---@field browse GuildSalesLedgerBrowseOptions|nil what the screen was last set to
 ---@field worlds table<string, GuildSalesLedgerWorld>|nil
 
@@ -42,35 +20,46 @@
 ---@field listed GuildSalesLedgerListedWorld|nil  the player's own listings (ListedActions)
 ---@field traders table<integer, GuildSalesLedgerTrader>|nil  the trader scans kept, by guild id
 ---@field fetchedAt integer|nil  when the game was last asked for the guilds' history (CaptureActions)
----@field gone table|nil  the listings that went between scans, and the ones bought: { v, traders = { [guildId] = { name, blocks, bn, bo, n, cmp } } } (GoneUtils)
+---@field dict string[]|nil  the one item list of scans and gone listings (the storage rework): an item as "key;quality;name" at a place a listing, a gone listing and a gone line name in three digits; a freed place is "" and given to the next new item (Store.AddPlace, the daily pass's tidying: Daily.TidyItems)
+---@field scansDropped table<integer, integer>|nil  guild id -> when the scan of its trader that was dropped to make room had ended (Store.SetScanDropped; forgotten when a scan of the trader is kept again)
+---@field passDay integer|nil  the day the daily pass last ended (DailyActions: Daily.Today, days since 1970 by the console's midnight), written last: a pass cut short runs again at the next load
+---@field gone table|nil  the listings that went between scans, and the ones bought: { v, traders = { [guildId] = { name, blocks, bn, bo, n, cmp, v? (2: packed), old? (today's form: { blocks, bn, bo, n }) } }, days? = { [day] = blocks of lines }, weeks? = { [week] = blocks of lines } } (GoneUtils)
 
 ---One trader's listings as a scan read them (ScanUtils). Text only, in pieces under 2000 bytes.
 ---@class GuildSalesLedgerTrader
+---@field v integer|nil      2: the packed form (the storage rework; ScanUtils.NewRecord); nil: today's form, read until the conversion (ConvertActions) has written it again
+---@field t0 integer|nil     the packed form: a whole minute at or before the scan's start; a listing's end is kept in minutes after it
+---@field ni integer|nil     the packed form: items named (listings name them by place in the world's one item list, `dict`)
+---@field ns integer|nil     the packed form: sellers named
 ---@field name string       the guild's name
 ---@field at integer        when the scan ended (seconds since 1970)
 ---@field pages integer     pages read
 ---@field n integer         listings held
+---@field ended integer|nil the packed form: listings shed by the daily pass (run out past 3 days: ScanUtils.Shed); a comparison counts them as there before and run out, a reader of the listings never counted them (ScanUtils.ReadCount: n + ended, what the scan read)
 ---@field done boolean      the scan ran to the search's last page
 ---@field by integer|nil    what the scan takes in Lua memory, roughly, worked out when it ended
 ---@field seams integer|nil times the scan was taken up again mid-store
----@field where string|nil  where the store stood when it was scanned: "Mournhold, Deshaan" (ScanUtils.Where)
+---@field where string|nil  through 0.32.0, where the player stood when the scan began ("Mournhold, Deshaan"; at a banker, the banker's city): from now on neither written nor read, a trader's place being Smart Trader's, asked when shown (GSL.Place); a later conversion drops it
 ---@field base GuildSalesLedgerTrader|nil  on a scan that stopped early: the scan it took the place of, kept until this one is whole and can be compared with it
 ---@field foundAt table<string, integer>|nil  by item key: when a search here last showed a listing of it, after the scan (Scan.Found)
 ---@field foundLo table<string, number>|nil   by item key: the lowest price for one that search showed of it
----@field items string[]    every distinct item listed, as "id:subtype:level:instance;quality;name" (the key is the link's own: a set piece's every trait apart); a listing names one by position
----@field sellers string[]  every seller; a listing names one by position
----@field blocks string[]   listings as "item,stack,price,expiry[,seller];" one after another
+---@field items string[]|nil    today's form only: every distinct item listed, as "id:subtype:level:instance;quality;name" (the key is the link's own: a set piece's every trait apart); a listing names one by position
+---@field sellers string[]  every seller; a listing names one by position (the packed form: names joined by ";" in strings under 1,800 bytes, a name's ";" kept as ",")
+---@field blocks string[]   listings as "item,stack,price,expiry[,seller];" one after another (the packed form: 15 bytes each, StoreUtils.EncodeListing)
 ---@field bn integer[]      per block, the latest expiry (seconds since 1970)
 ---@field bo integer[]      per block, the earliest expiry
 
 ---One guild's sales. Text only, in pieces under 2000 bytes (a longer saved string fails the console's save).
 ---@class GuildSalesLedgerGuild
 ---@field name string
----@field blocks string[]  sales as "item,quantity,price,time[,flag];" one after another, about 80 to a block
+---@field v integer|nil     2: every block of it in the packed form (StoreUtils.EncodePackedSale, 15 bytes, 120 a block; the storage rework, step 4); nil: blocks of today's text may be among them, read by each block's own last byte until the conversion's stage "sales" has written them again
+---@field blocks string[]  single sales (3 days old or newer and among their item's newest 100), packed; until converted also today's "item,quantity,price,time[,flag];" one after another, about 80 to a block
+---@field days table<integer, string[]>|nil   lines of the sales folded, a day's (since StoreUtils.EPOCH): item 3, sales 2, units 3, gold 6, 128 a block in the order of the items, to 14 days (StoreActions' fold)
+---@field weeks table<integer, string[]>|nil  the same a week's, past 14 days, dropped once the week is wholly past 90 days
 ---@field bn integer[]     per block, the time of its newest sale (seconds since 1970)
 ---@field bo integer[]     per block, the time of its oldest sale
 ---@field cov string[]     event ids already read, as pairs of lowest and highest (decimal text: an id is too long for a saved number)
----@field n integer        sales held
+---@field n integer        sales held, single or in a line
 
 ---One sale, read back from a block.
 ---@class GuildSalesLedgerSale
@@ -90,6 +79,7 @@
 ---@field hi number[]         highest price for one
 ---@field last integer[]      time of the newest sale read, inside the stretch or not
 ---@field lastUnit number[]   price for one at that sale
+---@field pace number[]       how fast it sells: the packed sell rate (QueryUtils.PaceAddSale, PaceRead; DealsUtils.Tier). Through 0.37.2 packed counts of 24 hours, 3, 7, 14 and 28 days
 
 ---Units sold and gold paid per item over one of the tooltip's wider stretches (30 days; everything kept where Keep is longer).
 ---@class GuildSalesLedgerWide
@@ -128,6 +118,8 @@
 ---@class GuildSalesLedgerJob
 ---@field label string
 ---@field cancelled boolean|nil
+---@field tidy boolean|nil  two collections when it ends, whatever the pool did over it (QueryActions' Tidy)
+---@field Tidied fun(job: GuildSalesLedgerJob, pair: table)|nil  told of a collection after it: { pool, heap, poolAfter, heapAfter, ms }
 ---@field Step fun(job: GuildSalesLedgerJob, deadlineMs: integer): boolean  true once finished
 ---@field Done fun(job: GuildSalesLedgerJob)|nil
 

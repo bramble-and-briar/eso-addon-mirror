@@ -10,7 +10,7 @@ with running currency totals, copy it in game, or export it to Excel.
 
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.1 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -105,7 +105,8 @@ Each feature sits in its own box: click a box to open it.
 ## Commands
 
 - `/ledger` open the summary
-- `/ledger start` the Start here page: how the ledger works, in one page
+- `/ledger start` the Start here guide: the first setup, one step at a time
+- `/ledger guide` how the ledger works, in one page
 - `/ledger find <words>` where an item or set is, across every character and account
 - `/ledger copy` open the copy window
 - `/ledger export` prepare the full Excel file for the Windows tools (asks before it reloads)

@@ -200,6 +200,9 @@ local function ReadItem(bag, slot, kind)
         d.slotType = SLOT_TYPE_ITEM
     end
     d.companion = GetItemActorCategory(bag, slot) == GAMEPLAY_ACTOR_CATEGORY_COMPANION
+    -- marcas del juego: se puede aprender / pieza de conjunto sin vincular
+    d.canLearn = CanItemBeUsedToLearn(bag, slot)
+    d.setLocked = IsItemLockedSetPiece(bag, slot)
     d.searchName = zo_strlower(d.name)
     if kind ~= "guild" then d.isNew, d.age = NewInfo(bag, slot) end
     return d
@@ -2409,6 +2412,12 @@ function INV.Init()
     end
     NWUI.On("NWUIC_Inv_CurView", "EVENT_CURRENCY_UPDATE", ViewRefresh("currency"))
     NWUI.On("NWUIC_Inv_Full", "EVENT_INVENTORY_FULL_UPDATE", INV.SoftRefreshAll)
+    -- al aprender un motivo, página, receta... o desbloquear una pieza de
+    -- conjunto, las demás copias dejan de llevar la marca
+    for _, ev in ipairs({ "EVENT_STYLE_LEARNED", "EVENT_RECIPE_LEARNED", "EVENT_MULTIPLE_RECIPES_LEARNED",
+                          "EVENT_ITEM_SET_COLLECTION_UPDATED", "EVENT_COLLECTIBLES_UNLOCK_STATE_CHANGED" }) do
+        NWUI.On("NWUIC_Inv_Learn_" .. ev, ev, INV.SoftRefreshAll)
+    end
     -- espacio comprado: nueva capacidad y el icono de la bolsa se oculta al máximo
     NWUI.On("NWUIC_Inv_BagBought", "EVENT_INVENTORY_BOUGHT_BAG_SPACE", INV.SoftRefreshAll)
     NWUI.On("NWUIC_Inv_Cap", "EVENT_INVENTORY_BAG_CAPACITY_CHANGED", INV.SoftRefreshAll)

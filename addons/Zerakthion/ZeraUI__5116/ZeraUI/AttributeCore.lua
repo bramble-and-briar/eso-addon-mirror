@@ -481,7 +481,7 @@ function ZeraUI.AttachAttributeCore(A,UI)
         if not sceneOnly and self.NormalizeAttributeLayout then self:NormalizeAttributeLayout() end
         local s=self.settings
         local hud=self:IsAttributeScene()
-        local blocked=not s.enabled or not s.attrEnabled or not hud or self:IsNativeHudEditorOpen() or (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
+        local blocked=not s.enabled or not s.attrEnabled or not hud or self:IsNativeHudEditorOpen()
         local target
         if not blocked then
             if s.attrMode=="Custom" and s.attrLayout=="Curved" then target="curved"
@@ -553,11 +553,24 @@ function ZeraUI.AttachAttributeCore(A,UI)
         end
         A.attrEditorGuard=opening and closing
     end
+    local inPlatformStyle=false
+    preHook(PLAYER_ATTRIBUTE_BARS,"OnGamepadPreferredModeChanged",function()
+        inPlatformStyle=true
+        if A.attrOwned and A.RestoreAttributeGlow then A:RestoreAttributeGlow() end
+    end)
+    postHook(PLAYER_ATTRIBUTE_BARS,"OnGamepadPreferredModeChanged",function()
+        inPlatformStyle=false
+        if A:IsNativeHudEditorOpen() then return end
+        if A.attrOwned then A:SyncAttributes()
+        elseif A.IsCustomBarsActive and A:IsCustomBarsActive() and A.RehangCustomSmallBars then
+            A:RehangCustomSmallBars()
+        end
+    end)
     for _,method in ipairs({"ApplyStyle","OnScreenResized"}) do
         postHook(PLAYER_ATTRIBUTE_BARS,method,function()
-            if A:IsNativeHudEditorOpen() then return end
+            if inPlatformStyle or A:IsNativeHudEditorOpen() then return end
             if A.attrOwned then A:SyncAttributes()
-            elseif A.IsCustomBarsActive and A:IsCustomBarsActive() and not (IsInGamepadPreferredMode and IsInGamepadPreferredMode()) and A.RehangCustomSmallBars then
+            elseif A.IsCustomBarsActive and A:IsCustomBarsActive() and A.RehangCustomSmallBars then
                 A:RehangCustomSmallBars()
             end
         end)

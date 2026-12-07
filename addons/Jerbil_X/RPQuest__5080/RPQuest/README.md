@@ -1,7 +1,7 @@
 # RPQuest
 
 [![Build](https://github.com/JerbilX/RPQuests/actions/workflows/ci.yml/badge.svg)](https://github.com/JerbilX/RPQuests/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-1.12.0-blue)
+![Version](https://img.shields.io/badge/version-1.14.0-blue)
 ![ESO API](https://img.shields.io/badge/ESO%20API-101051-orange)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Languages](https://img.shields.io/badge/i18n-EN%20%7C%20DE%20%7C%20ES%20%7C%20FR%20%7C%20JP%20%7C%20RU%20%7C%20ZH-informational)
@@ -14,23 +14,23 @@ A native, **zero-dependency** add-on for **The Elder Scrolls Online** (`APIVersi
 
 ---
 
+## Quick Start
+
+1. **Create a Quest:** Open the Quest Journal (`J`), switch to the **RPQuests** tab, and click **+ New**. Add a title and story, aim at NPCs with your capture keybind (or add hidden discovery spots and NPC dialogues), and save or test it locally with **Test Quest**.
+2. **Send to a Player:** Enter the recipient's `@AccountName` in the editor and click **Send Quest** to mail it directly in-game (same megaserver and client language required).
+3. **Play & Auto-Report:** The recipient accepts or rejects the quest from **Pending**. Tracking, alerts, and optional map markers run automatically, and results mail back to the Quest Master on completion or failure.
+
+---
+
 ## Key Features
 
-- **Native Quest Journal Integration (`J`):** Adds a dedicated **RPQuests** tab inside the standard Quest Journal (`QUEST_JOURNAL_KEYBOARD`) with exclusive accordion sections for **Pending** offers, active **Quests**, **Completed** missions, **Preparing** (unsent drafts), and **Sent** (dispatched contracts with live status and completion results)—keeping an active section expanded whenever quests exist and remembering the last open section and selected quest across sessions—plus native Journal shortcuts for **Show on Map** and **Abandon**.
-- **Reticle NPC & Player Duel Target Capture:** Aim at any living NPC (or another player for a duel objective) and press your **Capture Target Under Reticle (NPC)** keybind to register objectives automatically. Capturing the same NPC or player name multiple times stacks into `Imp x3` or `PlayerName (Duel) x2`; different targets are tracked individually in the editor's target dropdown (with per-target delete and clear-all buttons), per-target **Map Search Area Size** (`Tiny` / `Small` / `Medium` / `Large` / `Huge`), an **Optional target** checkbox (enabling manual quest completion once mandatory objectives are done), per-target **Location** conditions (**Required** within `Tiny` / `Small` / `Medium` / `Large` / `Huge` (`8m` / `23m` / `39m` / `54m` / `70m`) or optional—eliminating a **Required** target outside its radius fails the quest), and two optional **Elimination Message** fields (**On elimination** and **On elimination (location met)**).
-- **Hidden Discovery Points:** Stand at an exploration spot and click the **+** icon button (**Add point**) in the editor's **Hidden Discovery Points (Optional)** accordion with a configurable trigger radius dropdown (`Tiny` / `Small` / `Medium` / `Large` / `Huge` — `8m`, `23m`, `39m`, `54m`, `70m`), a **Required** checkbox per point (`[Req]` in the dropdown), up/down arrow buttons to reorder points, a **Sequential order (unlock points one by one)** checkbox (gating both `DiscoveryTracker` proximity evaluation and player map pin visibility until the preceding point is discovered, while creators see all points), and a required **Discovery Point Message**. Creators automatically see purple discovery areas on the map (with discovery index and message summary tooltips), while players keep them hidden by default with an optional spoiler-free **Discovery** checkbox in **MAP MARKERS**.
-- **Stealth / Undetected Condition (Disabled / Optional / Required) & Completion Message:** Choose via dropdown whether staying undetected (no Justice bounty, infamy, or failed pickpocket in the quest area) is **Disabled**, **Optional** (records detection without failing), or **Required** (immediately fails the quest if detected), and optionally configure a **Completion Message (Optional)** shown when the quest finishes.
-- **Quest Icons:** Optionally assign an icon (**Black Hand**, **Search**, or **Steal**) in the quest editor to visually identify the quest theme in the journal list, quest details, and shared quests.
-- **World Map Search, Location & Discovery Areas (`M`):** Supports per-target emerald-green search circles on the World Map (`ZO_WorldMap_GetPinManager():AddCustomPin`) with a brief initial pulse, deterministic fixed random offset, and automatic radius scaling on city/subzone maps, optional soft-orange captured target location circles (both layers clear per target as each objective is completed), and purple discovery point circles (automatically shown for creators in Edit/Preparing/Sent and hidden by default for players, clearing each point as it is discovered). In the editor's **Mission Settings** accordion, **Recommend no map markers to player** (enabled by default on new drafts) displays **Show map markers: not recommended** inside **MISSION DETAILS**; for players, the **MAP MARKERS** section shows applicable **Search Areas**, **Location**, and **Discovery** checkboxes (all off by default) that can be toggled independently per quest (while **Show on Map** remains available whenever a map/area is defined). When zoomed out to a parent zone or Tamriel world map, displays a medium pulsing emerald reference area with a deterministic offset (keeping the objective inside without revealing its exact spot), and automatically hides it when zooming back into the target map or upon completion/deactivation.
-- **Native NPC Dialogue Injection & Objectives:** Open dialogue (`E`) with up to 4 native ESO NPCs and click **+ Last NPC** in the editor to bind custom RPQuest dialogue lines, per-NPC player response options, and an optional **Required** toggle per NPC (`[Req]`), injected seamlessly into the native interaction window without altering original NPC options. Dialogue execution is persisted across `/reloadui` in SavedVariables, displays spoiler-free progress in **TASKS**, and automatically completes dialogue-only quests (`0` targets, `0` discoveries, `>= 1` dialogues) once all dialogues are executed.
-- **Combat, Duel & Discovery Tracking + Native Alerts:** Tracks NPC kills (`EVENT_COMBAT_EVENT`), player duel victories (`EVENT_DUEL_FINISHED`), and exploration proximity, triggering native `CENTER_SCREEN_ANNOUNCE` banners and official quest sounds (`SOUNDS.QUEST_COMPLETED`), plus a gold/amber **Compass Area Glow** around `ZO_Compass` when inside a pending active target's search area or exact location (regardless of map marker toggles, excluding hidden discovery points).
-- **Local Quest Master Testing, Reset & Migration:** Test any **Preparing** or **Sent** quest locally with **Test Quest** / **Stop Testing**, restart a prepared, `Failed`, or tutorial quest with **Reset**, or update older quest schemas with **Migrate**.
-- **Built-in Progressive Tutorial Pack (Daggerfall):** First-time players start with **Tutorial I** in **Pending** (peaceful NPC dialogue around Daggerfall Wayshrine), unlocking **Tutorial II** (sequential discovery trail + optional stealth) and **Tutorial III** (mandatory + optional combat contract) one by one upon completion. All three pills are strictly optional (never re-seeded if abandoned or deleted, and never send mail) and can be cloned into **Preparing** with **Copy** as editable templates or replayed via **Reset**.
-- **1-to-1 In-Game Mail Flow (Zero Copy/Paste):**
-  - Assign a single `@AccountName` recipient (and optional `To (Character)` / `From (Character)` account-character selector) in the quest editor and click **Send Quest** from the quest detail pane—sending directly when `@AccountName` is already set, or opening the Mail Send pane with an **Optional Roleplay Message** and a live 1–6 part counter via `RPQP` over `ShareCodec` when no recipient is set (works within the same megaserver, e.g. PC-NA to PC-NA, and ESO prevents sending mail to your own account). Both `From:` and `To:` character names are displayed below `Status:` in the quest details (preserving the selected sender character across mail delivery).
-  - **Auto-Ingested Pending Quests:** Incoming quest mails are automatically ingested into the player's **Pending** list with a visible alert and **Accept** / **Reject** actions directly in the RPQuests Journal (mismatched-language quest mails are automatically rejected with an error alert).
-  - **Automatic Acceptance, Completion, Failure & Rejection Reports:** Accepting, completing, failing, or rejecting a received quest automatically sends an `RPQC1` result mail back to the Quest Master, updating the `Sent` quest's resolution (`Accepted` / `Completed` / `Failed` / `Rejected`) while keeping its lifecycle (`Draft` / `Sent` / `Received`) separate.
-- **Account-Wide Persistence & Auto-Localization:** Stores quests, progress, and last open Journal section / selected quest account-wide via `ZO_SavedVars:NewAccountWide` (matching ESO's account-wide mail, with automatic non-destructive migration from legacy per-character data) and auto-detects all 7 official ESO client languages (`en`, `de`, `es`, `fr`, `jp`, `ru`, `zh`).
+- **Native Quest Journal Integration (`J`):** Adds a dedicated **RPQuests** tab with organized sections for **Quests**, **Pending**, **Preparing**, **Sent**, and **Completed**.
+- **NPC, Duel & Discovery Objectives:** Capture NPCs or duel targets under your reticle, or mark hidden exploration points with optional sequential order and custom messages.
+- **Native NPC Dialogue Injection:** Bind custom dialogue lines, unlockable parchment notes, and player responses to up to 4 ESO NPCs without altering their original options.
+- **Parchment Reader & Custom Icons:** Present quests as optional parchment notes (11 native styles) in ESO's Lore Reader, require stealth (**Undetected**), and tag quests with **Black Hand**, **Search**, or **Steal** themes.
+- **Spoiler-Free Map Areas & Compass Glow:** Toggle per-quest search, location, and discovery areas on the World Map, plus an amber compass glow when inside an active target area.
+- **Automatic 1-to-1 In-Game Mail & Co-op Sharing:** Send quests and receive live accept, complete, fail, and reject reports via in-game mail, with optional 2–4 player co-op group sharing.
+- **Built-in Tutorial Pack & Zero Dependencies:** Includes a 3-part Daggerfall tutorial, local **Test Quest** mode, account-wide persistence, and 7 supported ESO client languages with no external libraries.
 
 ---
 
@@ -46,22 +46,6 @@ A native, **zero-dependency** add-on for **The Elder Scrolls Online** (`APIVersi
 
 ---
 
-## Quick Start
-
-1. **Create a Quest (Quest Master):**
-   - Open the Quest Journal (`J`) and switch to the **RPQuests** tab (or press your **Open / Close Custom Quests Tab** keybind).
-   - Click **+ New** (which immediately creates a **New Quest** draft in **Preparing** and opens it in the editor), use the single-open animated accordion form sections (with `Tab` / `Shift+Tab` field navigation) to set **Title**, **Description / Story:**, **Quest Icon** (*None*, *Black Hand*, *Search*, or *Steal*), per-target **Map Search Area Size**, **Optional target**, **Location**, and optional **On elimination** / **On elimination (location met)** messages in **Target (NPC) & Search Area**, plus **Completion Message**, **Undetected Stealth Condition** (`Disabled`, `Optional`, or `Required`), and **Recommend no map markers to player** in **Mission Settings**, as well as optional **NPC Dialogues**.
-   - In the world, aim at NPCs and press your **Capture Target Under Reticle (NPC)** keybind, or stand at a location and click the **+** icon button (**Add point**) in **Hidden Discovery Points (Optional)** (each discovery point requires a **Discovery Point Message**). In-progress edits are automatically preserved when switching quests or closing the journal, or click **Save Draft** to save and finish editing (free-form and dialogue-only quests without NPC targets or discovery points can also be tested and sent; use **Abandon** in the bottom keybind strip to delete a draft).
-2. **Send to a Player (1-to-1 Mail):**
-   - Set the target `@AccountName` (and optional `To (Character)` name) in the quest editor, save, and click **Send Quest** from the prepared quest details.
-   - The player receives an alert and sees the quest under **Pending** in their **RPQuests** tab to **Accept** or **Reject**.
-   - **Same-language requirement:** Quests must be played on a game client using the same language as the creator so NPC names and dialogue targets match; mismatched-language mails are rejected automatically.
-3. **Play & Auto-Report:**
-   - Accepting the quest activates tracking and any injected NPC dialogues immediately; map markers are off by default and can be toggled independently per quest in the **MAP MARKERS** section (**Search Areas** / **Location** / **Discovery**).
-   - Accepting, completing, failing, or rejecting the quest automatically mails the result back to the Quest Master, keeping the contract in **Sent** with its live resolution (`Sent`, `Accepted`, `Rejected`, `Completed`, `Failed`) and completion/failure results (such as `Undetected` vs `Detected` and optional objective outcomes).
-
----
-
 ## How to Use / Guide
 
 ### 1. Roles: Quest Master vs. Player
@@ -70,24 +54,27 @@ A native, **zero-dependency** add-on for **The Elder Scrolls Online** (`APIVersi
 
 ### 2. Journal Sections (Exclusive Accordion)
 The **RPQuests** tab inside the Quest Journal (`J`) uses an exclusive accordion—expanding one section collapses the others (one active section stays expanded whenever quests exist, and your last open section and selected quest are restored across sessions):
-- **Pending:** Incoming quest offers waiting for you to **Accept** or **Reject**.
-- **Quests:** Your currently accepted and active quests (including `Failed` quests that can be restarted with **Reset**). Select a quest to view **MISSION DETAILS** and **TASKS**, toggle applicable **MAP MARKERS** (**Search Areas** / **Location** / **Discovery**), toggle tracking, jump to the map (**Show on Map**), **Abandon**, or manually complete it via **Complete** (for pure *free-form* quests with no targets/discoveries/dialogues, or once all mandatory targets are done; missing any **Required** discovery or dialogue at resolution fails the quest).
-- **Completed:** Archive of finished quests you have played, including final stealth and optional objective outcomes.
-- **Preparing:** Unsent quest drafts you are creating or editing as a Quest Master. You can also copy any **Preparing** or **Sent** quest into **Preparing** to create a fresh editable draft, test it locally (**Test Quest**), or update older schemas (**Migrate**).
-- **Sent:** Contracts you have already mailed to players, showing `From:` / `To:` names, lifecycle and live resolution (`Sent`, `Accepted`, `Rejected`, `Completed`, `Failed`), and automatic completion/failure results (such as `Undetected` vs `Detected` and optional objectives).
+- **Quests:** Always visible at the top of the list (displaying a clear message when no quests have been received yet). Shows your currently accepted and active quests (including `Failed` quests that can be restarted with **Reset**). Select a quest to view **MISSION DETAILS** and **TASKS**, toggle applicable **MAP MARKERS** (**Search Areas** / **Location** / **Discovery**), toggle tracking, jump to the map (**Show on Map**), **Abandon**, or manually complete it via **Complete** (for pure *free-form* quests with no targets/discoveries/dialogues, or once all mandatory targets are done; missing any **Required** discovery or dialogue at resolution fails the quest).
+- **Pending:** Incoming quest offers waiting for you to **Accept** or **Reject** (hidden when empty).
+- **Preparing:** Unsent quest drafts you are creating or editing as a Quest Master (hidden when empty). You can also copy any **Preparing** or **Sent** quest into **Preparing** to create a fresh editable draft, test it locally (**Test Quest**), or update older schemas (**Migrate**).
+- **Sent:** Contracts you have already mailed to players (hidden when empty), showing `From:` / `To:` names, lifecycle and live resolution (`Sent`, `Accepted`, `Rejected`, `Completed`, `Failed`), and automatic completion/failure results (such as `Undetected` vs `Detected` and optional objectives).
+- **Completed:** Archive of finished quests you have played (hidden when empty), including final stealth and optional objective outcomes.
 
 ### 3. Quest Building Blocks
 - **Targets (NPC Elimination & Player Duels):** Aim at any living NPC or another player and press your **Capture Target Under Reticle (NPC)** keybind. Player targets are registered as duel objectives (`EVENT_DUEL_FINISHED`, counting local victories and opponent forfeits while ignoring defeats). Capturing the same target name multiple times stacks into a count (e.g. `Imp x3`); different targets become separate objectives managed from the target dropdown (with delete selected and delete all buttons). For each target, you can set **Map Search Area Size** (`Tiny` / `Small` / `Medium` / `Large` / `Huge`), toggle **Optional target** (allowing the player to finish the quest once all mandatory objectives are complete), configure **Location** (**Capture Loc**, `Tiny` / `Small` / `Medium` / `Large` / `Huge` (`8m` / `23m` / `39m` / `54m` / `70m`) radius, and the **Required** checkbox—unchecked means optional/anywhere, checked fails the quest if eliminated outside the radius), and enter optional **On elimination** and **On elimination (location met)** messages.
-- **Hidden Discovery Points:** Stand at an exploration spot and click the **+** icon button (**Add point**) in the **Hidden Discovery Points (Optional)** accordion. You can configure the trigger radius (`Tiny` / `Small` / `Medium` / `Large` / `Huge` — `8m`, `23m`, `39m`, `54m`, or `70m`), mark points as **Required** (`[Req]`), reorder them with the up/down arrow buttons, toggle **Sequential order (unlock points one by one)** so locked points stay hidden and inactive until the previous point is discovered, and must write a **Discovery Point Message** before saving, testing, or sending. Discovery points remain hidden on the map and compass by default for players to avoid spoilers (creators see purple discovery areas automatically, and players can toggle **Discovery** in **MAP MARKERS**).
+- **Hidden Discovery Points:** Stand at an exploration spot and click the **+** icon button (**Add point**) in the **Discoveries** tab of the quest editor. You can configure the trigger radius (`Tiny` / `Small` / `Medium` / `Large` / `Huge` — `8m`, `23m`, `39m`, `54m`, or `70m`), mark points as **Required** (`[Req]`), reorder them with the up/down arrow buttons, toggle **Sequential order (unlock points one by one)** so locked points stay hidden and inactive until the previous point is discovered, and must write a **Discovery Point Message** before saving, testing, or sending. Discovery points remain hidden on the map and compass by default for players to avoid spoilers (creators see purple discovery areas automatically, and players can toggle **Discovery** in **MAP MARKERS**).
 - **Stealth (`Undetected`) & Completion Message:** Use the **Undetected Stealth Condition** dropdown in the quest editor (`Disabled`, `Optional`, or `Required`) to track stealth as a bonus condition or fail the quest immediately upon detection. You can also set a **Completion Message (Optional)** displayed when the quest finishes.
 - **World Map Search, Location & Discovery Areas (`M`):** Displays per-target approximate search circles using a fixed random offset (with automatic radius scaling on city/subzone maps) and optional soft-orange captured target location circles; circles clear per target as each objective is completed (as well as when the quest is completed or deactivated). All three map layers (Search Areas, Location, and Discovery) are off by default for players and can be toggled independently per quest in **MAP MARKERS** (while any **Show map markers: not recommended** note from **Recommend no map markers to player** appears in **MISSION DETAILS**); **Show on Map** (**M**) remains available whenever a map/area is defined.
-- **NPC Dialogues:** Open dialogue (`E`) with up to 4 native ESO NPCs and click **+ Last NPC** to capture them into the quest's **NPC Dialogues** section, optionally mark each as **Required** (`[Req]`), and write a custom player response option and NPC reply for each. When the player speaks to those NPCs, your custom line is injected seamlessly into the native dialogue window without modifying original game options; execution state persists across reloads, live progress appears in **TASKS**, and dialogue-only quests auto-complete when all dialogues are executed.
+- **NPC Dialogues & Unlockable Parchments:** Open dialogue (`E`) with up to 4 native ESO NPCs and click **+ Last NPC** to capture them into the quest's **Dialogues** tab, optionally mark each as **Required** (`[Req]`), write a custom player response option and NPC reply, optionally attach an unlockable parchment note (title + body delivered upon speaking), and customize the per-NPC **Announcement Message** (defaults to `Dialogue (<NPC>)`, or clear the field to suppress the banner text while keeping the sound). When the player speaks to those NPCs, your custom line is injected seamlessly into the native dialogue window without modifying original game options (with a Stage 4 Vampire refusal warning if an NPC refuses to speak); execution state persists across reloads, spoken NPCs and their dialogue responses appear in a collapsible **SPOKEN DIALOGUES** section without revealing total or remaining counts, and dialogue-only quests auto-complete when all dialogues are executed.
+- **Parchment Reader (`LORE_READER`):** Enable parchment mode in the **Presentation** tab and pick from 11 native ESO parchment styles (`Scroll`, `Letter`, `Note`, `Yellowed Paper`, `Bloody Paper`, `Stone Tablet`, `Elven Scroll`, `Animal Skin`, `Metal Tablet`, `Rubbing Paper`, `Metal Plate`). Players can open the quest briefing or any unlocked dialogue parchment via **Read Parchment** or the **Open / Cycle Quest Parchments** keybind.
+- **Co-op Group Sharing:** Enable **Allow co-op group sharing** in the **Rules & Gameplay** tab so a player can click **Share with Group** to share an active quest with 2–4 party members. Group members stay linked within a 60m proximity tether (with a 15-second grace warning if separated); leaving or disconnecting transitions the quest cleanly to individual continuation.
 
 ### 4. In-Game Mail Flow (Automatic)
 - **Sending:** Enter the recipient's `@AccountName` (and optional `To (Character)` name) in the quest editor, save, and click **Send Quest** in the quest detail pane. When `@AccountName` is already set in the editor, clicking **Send Quest** sends directly; if no recipient is set, the Mail Send pane opens with an **Optional Roleplay Message** field and a live part counter (1–6 parts via `RPQP`). Both players must be on the same megaserver (e.g. PC-NA or PC-EU) and use the same client language, and ESO blocks sending mail to your own account.
 - **Arrival Announcement & Auto-Open:** When a quest mail arrives, RPQuest ingests it automatically and displays an on-screen announcement alerting the player that a new quest is waiting in **Pending** (or rejects and alerts if the quest language does not match the client). By default, **Auto-open RPQuests journal when receiving a new quest** is enabled to automatically open the **RPQuests** tab and select the newly received quest (skipped if you are in combat), and can be toggled off at the bottom of the quest list panel.
 - **Accepting & Rejecting:** Clicking **Accept** activates the quest and NPC dialogues (map markers remain off by default until toggled in the quest details), and notifies the Quest Master. Clicking **Reject** declines the offer and notifies the Quest Master.
 - **Completion & Failure Reporting:** When the player finishes all objectives (or manually completes a *free-form* quest or one with only optional targets remaining), or fails a required condition (such as stealth, target location, or a **Required** discovery/dialogue missed at resolution), RPQuest automatically mails the `RPQC1` report back to the Quest Master and updates the contract's resolution in **Sent**.
+- **World Profile Sync & Compatibility Checks:** Click **Share World Profile** at the top of the quest list to send your `@Account` DLC access and `Character` discovered POI snapshot (`RPQW1`) to a `@Master`; acceptance and completion reports also piggyback your updated profile silently when fitting within ESO's 700-character mail limit. The Quest Master's editor shows a live non-blocking indicator (green: compatible, yellow: missing profile or different map phasing, red: missing DLC access) and non-blocking capture alerts, while the player's Journal runs a local pre-flight check on Pending/Active quests to warn about missing DLCs or map phasing mismatches (suggesting switching characters).
 
 ---
 
@@ -97,6 +84,7 @@ The **RPQuests** tab inside the Quest Journal (`J`) uses an exclusive accordion�
 | :--- | :--- |
 | **Capture Target Under Reticle (NPC)** | Captures the living NPC currently under your reticle into the quest draft. |
 | **Open / Close Custom Quests Tab** | Opens or closes the Quest Journal directly on the **RPQuests** tab. |
+| **Open / Cycle Quest Parchments** | Opens or cycles through unlocked quest parchments in ESO's Lore Reader. |
 
 ---
 
@@ -130,32 +118,46 @@ RPQuest/
 │   ├── Constants.lua            # Constants, radii, and metadata
 │   ├── Locale.lua               # Client language selector & i18n
 │   ├── BinaryCodec.lua          # Base85, Base64Url, LZSS, and Varint binary primitives
-│   ├── ShareCodec.lua           # RPQ3 & RPQC1 quest/result serialization
+│   ├── ShareCodec.lua           # RPQ3, RPQC1 & RPQW1 quest/result/world-profile serialization
+│   ├── WorldProfile.lua         # Account DLC & character POI bitmask scanner/codec
 │   ├── MailInbox.lua            # Inbox scanning, RPQP multipart reassembly & ingestion
 │   ├── MailTransport.lua        # In-game quest & completion mail transport
 │   ├── QuestDraftStore.lua      # Draft authoring state & objective normalization
 │   ├── QuestMigration.lua       # Non-destructive SavedVars & quest schema migration
-│   ├── QuestRepository.lua      # Account-wide CRUD, quest storage & runtime tracking
+│   ├── QuestRecord.lua          # Identity normalization, formatting & quest record cloning
+│   ├── QuestLifecycle.lua       # Lifecycle, resolution & objective completion rules
+│   ├── QuestExchange.lua        # ShareCodec import/export, mail deliveries & world profiles
+│   ├── QuestRuntime.lua         # Live combat/discovery/dialogue progress & spatial queries
+│   ├── QuestRepository.lua      # Account-wide SavedVars, CRUD, settings & repository facade
 │   ├── TutorialQuest.lua        # Built-in 3-pill progressive Daggerfall tutorial pack
 │   ├── Announcements.lua        # CENTER_SCREEN_ANNOUNCE & sound alerts
 │   ├── TargetCapture.lua        # Reticle NPC & discovery point capture
+│   ├── CoopTracker.lua          # Co-op group proximity tether (60m + 15s grace) & group positions
 │   ├── CombatTracker.lua        # Kill & stealth tracking (EVENT_COMBAT_EVENT)
 │   ├── DiscoveryTracker.lua     # Hidden discovery proximity polling
 │   ├── DialogueInjector.lua     # Native NPC dialogue injection
 │   ├── WorldMapArea.lua         # Emerald search & zoom-out areas, soft-orange location & purple discovery circles on ZO_WorldMap
 │   ├── CompassAreaGlow.lua      # Gold/amber compass border glow inside active target areas
 │   ├── JournalWidgets.lua       # Reusable UI widget & formatting helpers for JournalTab
+│   ├── JournalModeBar.lua       # Native Quest Journal mode bar & scene integration
+│   ├── JournalAccordion.lua     # Left-column exclusive accordion controls, rows & animations
+│   ├── JournalQuestList.lua     # Left-column quest list bucketing, native scroll & UI state
+│   ├── JournalActions.lua       # Quest lifecycle actions, listener & editor/draft sync
 │   ├── JournalDetailPane.lua    # Quest detail pane & action button builders/refresh
-│   ├── JournalEditorSections.lua# Accordion section & field builders for quest editor
-│   ├── JournalEditorPane.lua    # Multi-section quest editor pane layout/refresh
+│   ├── JournalEditorSections.lua# Tabbed section & field builders for quest editor
+│   ├── JournalEditorPane.lua    # 6-tab quest editor pane layout/refresh
 │   ├── JournalMailSendPane.lua  # In-game mail send pane & transport event UI
-│   └── JournalTab.lua           # Native Quest Journal tab coordinator
+│   └── JournalTab.lua           # Native Quest Journal tab facade & refresh coordinator
 ├── scripts/
 │   ├── bump-version.sh          # Synchronized SemVer version bumper
+│   ├── check.sh                 # Full verification entrypoint (tests, luacheck, ESOUI)
 │   ├── check-esoui.sh           # ESOUI compliance & retired-term checker
+│   ├── install-hooks.sh         # Local git post-merge hook installer
+│   ├── hooks/                   # Git hook scripts (auto-bump & dev packaging)
 │   └── package.sh               # Clean ZIP packager
 ├── docs/
 │   ├── esoui-description.bbcode # ESOUI addon page BBCode description
+│   ├── release-checklist.md     # Pre-release & promotion checklist
 │   ├── roadmap-references.md    # Feature & UX reference notes
 │   └── adr/                     # Architecture Decision Records (MADR)
 └── tests/

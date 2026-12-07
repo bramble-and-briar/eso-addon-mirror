@@ -37,7 +37,6 @@ local VALID_ORIENTATIONS = { vertical = true, horizontal = true }
 local defaults = {
     gps = {
         enabled = false,
-        showInSettings = true,
         displayFormat = "text",
         advancedData = false,
         updateInterval = 1000,
@@ -104,7 +103,6 @@ local function GetSettings()
     local gpsDefaults = defaults.gps
 
     NQOL.Settings.Boolean(settings, gpsDefaults, "enabled")
-    NQOL.Settings.Boolean(settings, gpsDefaults, "showInSettings")
     NQOL.Settings.Boolean(settings, gpsDefaults, "advancedData")
     NQOL.Settings.Choice(settings, gpsDefaults, "displayFormat", VALID_FORMATS)
     NQOL.Settings.ClampedNumber(settings, gpsDefaults, "updateInterval", UPDATE_INTERVAL_MIN_MS, UPDATE_INTERVAL_MAX_MS, true)
@@ -159,11 +157,11 @@ local function IsGameplaySceneShowing()
 end
 
 local function ShouldShow()
-    if not GetLibGPS() then
-        return false
-    end
     if settingsPanelVisible then
-        return GetSettings().showInSettings == true
+        return true
+    end
+    if not GetLibGPS() or (GAMEPAD_OPTIONS_PANEL_SCENE and GAMEPAD_OPTIONS_PANEL_SCENE:IsShowing()) then
+        return false
     end
     local settings = GetSettings()
     if settings.enabled ~= true then
@@ -433,7 +431,10 @@ local function RefreshDisplay(force)
     local displayFormat = settings.displayFormat
     local displayValue
 
-    if not csvValue then
+    if not GetLibGPS() then
+        displayFormat = "message"
+        displayValue = NQOL.L("features.gps.unavailable_libgps")
+    elseif not csvValue then
         displayFormat = "message"
         displayValue = NQOL.L("features.gps.location_unavailable")
     elseif displayFormat == "text" then
@@ -480,7 +481,7 @@ end
 
 local function UpdateRuntime()
     local active = initialized and ShouldShow()
-    if active and EVENT_MANAGER then
+    if active and GetLibGPS() and EVENT_MANAGER then
         local updateInterval = GetSettings().updateInterval
         if not updateRegistered or registeredUpdateInterval ~= updateInterval then
             if updateRegistered then
@@ -549,7 +550,7 @@ end
 
 function GPS.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function GPS.Initialize()
@@ -602,19 +603,6 @@ end
 
 function GPS.SetEnabled(value)
     GetSettings().enabled = value == true and GPS.IsAvailable()
-    UpdateRuntime()
-end
-
-function GPS.GetShowInSettings()
-    return GetSettings().showInSettings
-end
-
-function GPS.GetShowInSettingsDefault()
-    return defaults.gps.showInSettings
-end
-
-function GPS.SetShowInSettings(value)
-    GetSettings().showInSettings = value == true
     UpdateRuntime()
 end
 
@@ -806,8 +794,6 @@ function GPS.GetEnabledTooltip()
     end
     return NQOL.L("features.gps.enabled_tooltip")
 end
-function GPS.GetShowInSettingsLabel() return NQOL.L("features.gps.show_in_settings_label") end
-function GPS.GetShowInSettingsTooltip() return NQOL.L("features.gps.show_in_settings_tooltip") end
 function GPS.GetDisplayFormatLabel() return NQOL.L("features.gps.display_format_label") end
 function GPS.GetDisplayFormatTooltip() return NQOL.L("features.gps.display_format_tooltip") end
 function GPS.GetUpdateFrequencyLabel() return NQOL.L("features.gps.update_frequency_label") end

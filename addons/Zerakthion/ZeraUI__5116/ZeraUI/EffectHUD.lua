@@ -1416,13 +1416,6 @@ function H:ContextMenu(t)
     end)
     ShowMenu(t.p)
 end
-function H:RestoreNative()
-    for control,alpha in pairs(self.native) do
-        control:SetAlpha((type(alpha)=="number" and alpha>0) and alpha or 1)
-        self.native[control]=nil
-    end
-    for control in pairs(self.nativePaused) do control:SetHidden(false); self.nativePaused[control]=nil end
-end
 local NATIVE_CONTAINERS={[SELF]="SelfContainer",[TARGET]="TargetContainer"}
 function H:SyncNative()
     local want=self.nativeWant
@@ -1515,7 +1508,7 @@ function H:Sync(show,standalone)
     local enabled=c.enabled and (selfEnabled or targetEnabled or balance)
     if not balance then self.obFallback=nil; self.obActive=nil; self.obImmune=nil end
     local demo=self.demo or self.owner.editing
-    self.visible=enabled and not self.owner.gamepadSuspended and (show or self.demo and self.menuOpen) and (demo or c.effectOutsideCombat or not IsUnitInCombat or IsUnitInCombat(SELF)) and true or false
+    self.visible=enabled and (show or self.demo and self.menuOpen) and (demo or c.effectOutsideCombat or not IsUnitInCombat or IsUnitInCombat(SELF)) and true or false
     local live=self.visible and not demo
     self.lastLive=live
     -- Hidden while the cursor is shown: keep the target's last icons, so

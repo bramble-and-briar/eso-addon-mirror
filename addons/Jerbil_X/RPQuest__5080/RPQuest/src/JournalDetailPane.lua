@@ -3,6 +3,9 @@
 -- Ref: docs/adr/0011-flujo-solo-correo-1-a-1-y-eliminacion-codigos-manuales.md
 -- Ref: docs/adr/0014-areas-por-objetivo-mensajes-eliminacion-y-visibilidad-mapa.md
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
+-- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -100,6 +103,29 @@ local function BuildDetailHeaderAndBody(tab, pane, panelName)
     if objText.SetColor then objText:SetColor(1, 1, 1, 1) end
     tab.detailObjText = objText
 
+    local dialoguesHeader = WINDOW_MANAGER:CreateControl(panelName .. "_DetailDialoguesHeader", contentParent, CT_BUTTON)
+    dialoguesHeader:SetDimensions(500, 26)
+    dialoguesHeader:SetAnchor(TOPLEFT, objText, BOTTOMLEFT, -25, 14)
+    if dialoguesHeader.SetFont then dialoguesHeader:SetFont("ZoFontWinH3") end
+    if dialoguesHeader.SetHorizontalAlignment then
+        dialoguesHeader:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+    end
+    if dialoguesHeader.SetVerticalAlignment then
+        dialoguesHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    end
+    dialoguesHeader:SetHandler("OnClicked", function()
+        PlaySound(SOUNDS.DEFAULT_CLICK)
+        tab.detailDialoguesCollapsed = (tab.detailDialoguesCollapsed == false)
+        DetailPane.Refresh(tab)
+    end)
+    dialoguesHeader:SetHidden(true)
+    tab.detailDialoguesHeader = dialoguesHeader
+
+    local dialoguesText = CreateDetailLabel(contentParent, panelName .. "_DetailDialoguesText", 495, 24, "ZoFontWinH4", dialoguesHeader, BOTTOMLEFT, 25, 8)
+    if dialoguesText.SetColor then dialoguesText:SetColor(1, 1, 1, 1) end
+    dialoguesText:SetHidden(true)
+    tab.detailDialoguesText = dialoguesText
+
     local completionHeader = CreateDetailLabel(contentParent, panelName .. "_DetailCompletionHeader", 500, 24, "ZoFontWinH3", objText, BOTTOMLEFT, -25, 14)
     if completionHeader.SetColor then completionHeader:SetColor(1, 1, 1, 1) end
     if completionHeader.SetModifyTextType then completionHeader:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE) end
@@ -159,6 +185,30 @@ local function BuildDetailMapControls(tab, contentParent, panelName)
     mapHeader:SetHidden(true)
     tab.detailMapMarkersHeader = mapHeader
 
+    local dlgParchHeader = CreateDetailLabel(contentParent, panelName .. "_DetailDlgParchmentsHeader", 500, 24, "ZoFontWinH3", objText, BOTTOMLEFT, -25, 14)
+    if dlgParchHeader.SetColor then dlgParchHeader:SetColor(1, 1, 1, 1) end
+    if dlgParchHeader.SetModifyTextType then dlgParchHeader:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE) end
+    dlgParchHeader:SetText(Addon.Locale:Get("LABEL_UNLOCKED_PARCHMENTS_HEADER"))
+    dlgParchHeader:SetHidden(true)
+    tab.detailDlgParchmentsHeader = dlgParchHeader
+
+    tab.detailDlgParchmentButtons = {}
+    local maxNpcs = (Addon.Constants and Addon.Constants.DIALOGUE and Addon.Constants.DIALOGUE.MAX_NPCS) or 4
+    for i = 1, maxNpcs do
+        local btn
+        btn = Addon.JournalWidgets.CreateStyledButton(panelName .. "_BtnDlgParchment" .. i, contentParent, 280, 28, "", function()
+            if not tab.selectedQuestId then return end
+            local q = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
+            local dlgIdx = btn._rpqDialogueIndex
+            local dlg = q and q.dialogues and dlgIdx and q.dialogues[dlgIdx]
+            if q and dlg and dlg.parchmentEnabled == true and dlg.parchmentUnlocked == true and Addon.Announcements and Addon.Announcements.ShowDialogueParchment then
+                Addon.Announcements:ShowDialogueParchment(q, dlg, { autoOpen = false })
+            end
+        end)
+        btn:SetHidden(true)
+        tab.detailDlgParchmentButtons[i] = btn
+    end
+
     tab.mapMarkerSearchRow = CreateMapMarkerRow(
         tab, contentParent, panelName .. "_MapMarkerSearchRow",
         Addon.Locale:Get("MAP_MARKER_ROW_SEARCH"), "showSearchAreas"
@@ -187,6 +237,12 @@ local function BuildDetailActionButtons(tab, contentParent, panelName)
     end)
     tab.btnComplete:SetAnchor(TOPLEFT, tab.btnActivate, TOPRIGHT, 12, 0)
     tab.btnComplete:SetHidden(true)
+
+    tab.btnShareCoop = CreateStyledButton(panelName .. "_BtnShareCoop", contentParent, 160, 32, Addon.Locale:Get("BTN_SHARE_COOP"), function()
+        tab:ShareSelectedQuestWithGroup()
+    end)
+    tab.btnShareCoop:SetAnchor(TOPLEFT, tab.btnActivate, TOPRIGHT, 12, 0)
+    tab.btnShareCoop:SetHidden(true)
 
     tab.btnEdit = CreateStyledButton(panelName .. "_BtnEdit", contentParent, 160, 32, Addon.Locale:Get("BTN_EDIT"), function()
         tab:OpenEditEditor(tab.selectedQuestId)
@@ -237,6 +293,16 @@ local function BuildDetailActionButtons(tab, contentParent, panelName)
     end)
     tab.btnRejectOffered:SetAnchor(TOPLEFT, tab.btnAcceptOffered, TOPRIGHT, 12, 0)
     tab.btnRejectOffered:SetHidden(true)
+
+    tab.btnReadParchment = CreateStyledButton(panelName .. "_BtnReadParchment", contentParent, 160, 32, Addon.Locale:Get("BTN_READ_PARCHMENT"), function()
+        if not tab.selectedQuestId then return end
+        local q = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
+        if q and Addon.Announcements and Addon.Announcements.ShowQuestParchment then
+            Addon.Announcements:ShowQuestParchment(q, { autoOpen = false })
+        end
+    end)
+    tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnReset, BOTTOMLEFT, 0, 10)
+    tab.btnReadParchment:SetHidden(true)
 end
 
 local function ResolveShowOnMapTarget(tab, detailMode, editorMode)
@@ -362,6 +428,10 @@ local function FormatPreparedStatusText(quest)
     elseif resolution == "completed" and type(pInfo) == "table" then
         local who = (pInfo.senderDisplayName and pInfo.senderDisplayName ~= "") and pInfo.senderDisplayName or recLabel
         local charPart = (pInfo.characterName and pInfo.characterName ~= "") and (" (" .. pInfo.characterName .. ")") or ""
+        local actorLabel = who .. charPart
+        if type(pInfo.coopPartnerNames) == "table" and #pInfo.coopPartnerNames > 0 then
+            actorLabel = Addon.Locale:Get("COOP_ATTRIBUTION_FORMAT", actorLabel, table.concat(pInfo.coopPartnerNames, ", "))
+        end
         local stealthPart = ""
         if pInfo.wasDetected == false then
             stealthPart = " " .. Addon.Locale:Get("VALIDATE_STEALTH_UNDETECTED")
@@ -389,12 +459,16 @@ local function FormatPreparedStatusText(quest)
                 optionalPart = Addon.Locale:Get("VALIDATE_OPTIONAL_NONE", totalOpt)
             end
         end
-        return Addon.Locale:Get("PREPARED_STATUS_COMPLETED", who .. charPart .. stealthPart .. optionalPart)
+        return Addon.Locale:Get("PREPARED_STATUS_COMPLETED", actorLabel .. stealthPart .. optionalPart)
     elseif resolution == "failed" and type(pInfo) == "table" then
         local who = (pInfo.senderDisplayName and pInfo.senderDisplayName ~= "") and pInfo.senderDisplayName or recLabel
         local charPart = (pInfo.characterName and pInfo.characterName ~= "") and (" (" .. pInfo.characterName .. ")") or ""
+        local actorLabel = who .. charPart
+        if type(pInfo.coopPartnerNames) == "table" and #pInfo.coopPartnerNames > 0 then
+            actorLabel = Addon.Locale:Get("COOP_ATTRIBUTION_FORMAT", actorLabel, table.concat(pInfo.coopPartnerNames, ", "))
+        end
         local stealthPart = (pInfo.wasDetected == true) and (" " .. Addon.Locale:Get("VALIDATE_STEALTH_DETECTED")) or ""
-        return Addon.Locale:Get("PREPARED_STATUS_FAILED", who .. charPart .. stealthPart)
+        return Addon.Locale:Get("PREPARED_STATUS_FAILED", actorLabel .. stealthPart)
     elseif resolution == "accepted" and type(pInfo) == "table" then
         local who = (pInfo.senderDisplayName and pInfo.senderDisplayName ~= "") and pInfo.senderDisplayName or recLabel
         local charPart = (pInfo.characterName and pInfo.characterName ~= "") and (" (" .. pInfo.characterName .. ")") or ""
@@ -438,6 +512,19 @@ local function ApplyDetailStatusAndActivateLabel(tab, selectedQuest, isOffered, 
         else
             tab.detailStatus:SetText(Addon.Locale:Get("STATUS_AVAILABLE"))
             tab.btnActivate:SetText(activateLabel)
+        end
+    end
+
+    if not isPrepared and Addon.WorldProfile and Addon.WorldProfile.ValidateQuestForLocalPlayer then
+        local resolution = Addon.QuestRepository:GetQuestResolution(selectedQuest)
+        local isPendingOrActive = isOffered or isCurrentActive or (not selectedQuest.completed and not selectedQuest.failed and resolution ~= "completed" and resolution ~= "failed")
+        if isPendingOrActive then
+            local preflight = Addon.WorldProfile:ValidateQuestForLocalPlayer(selectedQuest)
+            if preflight and preflight.status == "red" then
+                tab.detailStatus:SetText((tab.detailStatus:GetText() or "") .. "\n|cFF5555" .. Addon.Locale:Get("PREFLIGHT_WARN_MISSING_DLC") .. "|r")
+            elseif preflight and preflight.status == "yellow" and preflight.reason == "phasing_mismatch" then
+                tab.detailStatus:SetText((tab.detailStatus:GetText() or "") .. "\n|cFFD700" .. Addon.Locale:Get("PREFLIGHT_WARN_PHASING_MISMATCH") .. "|r")
+            end
         end
     end
 end
@@ -523,6 +610,33 @@ local function BuildMissionDetailLines(selectedQuest, bullet)
     if stealthKey then
         table.insert(lines, bullet .. Addon.Locale:Get(stealthKey))
     end
+    if type(selectedQuest.coopPartners) == "table" and #selectedQuest.coopPartners > 0 then
+        local activeNames = {}
+        for _, p in ipairs(selectedQuest.coopPartners) do
+            if type(p) == "table" and p.detached ~= true then
+                local pName = (type(p.characterName) == "string" and p.characterName ~= "") and p.characterName or p.accountName
+                if type(pName) == "string" and pName ~= "" then
+                    table.insert(activeNames, pName)
+                end
+            end
+        end
+        if #activeNames > 0 then
+            table.insert(lines, bullet .. Addon.Locale:Get("DETAIL_COOP_PARTNERS", table.concat(activeNames, ", ")))
+        else
+            table.insert(lines, bullet .. Addon.Locale:Get("DETAIL_COOP_INDIVIDUAL"))
+        end
+    elseif selectedQuest.isCoopCopy == true then
+        if selectedQuest.coopDetached == true then
+            table.insert(lines, bullet .. Addon.Locale:Get("DETAIL_COOP_INDIVIDUAL"))
+        else
+            local hostLabel = (type(selectedQuest.sharedByCharacterName) == "string" and selectedQuest.sharedByCharacterName ~= "")
+                and selectedQuest.sharedByCharacterName
+                or (selectedQuest.sharedByAccount or "?")
+            table.insert(lines, bullet .. Addon.Locale:Get("DETAIL_COOP_SHARED_BY", hostLabel))
+        end
+    elseif selectedQuest.allowCoop == true and not Addon.QuestRepository:IsPreparedQuest(selectedQuest) then
+        table.insert(lines, bullet .. Addon.Locale:Get("DETAIL_COOP_ALLOWED"))
+    end
     return lines
 end
 
@@ -546,27 +660,6 @@ local function AppendExtraObjectiveLines(objLines, selectedQuest, isMasterSummar
     end
 
     local dialogues = selectedQuest.dialogues or {}
-    if not isMasterSummary and #dialogues > 0 then
-        local executedCount = 0
-        for _, dlg in ipairs(dialogues) do
-            if dlg.executed == true then
-                executedCount = executedCount + 1
-            end
-        end
-        local progressLine = Addon.Locale:Get("DIALOGUE_PROGRESS_FORMAT", executedCount, #dialogues):gsub("^•%s*", bullet)
-        if executedCount == #dialogues then
-            progressLine = progressLine .. Addon.Locale:Get("OBJECTIVE_COMPLETED_SUFFIX")
-        end
-        table.insert(objLines, progressLine)
-        for _, dlg in ipairs(dialogues) do
-            if dlg.executed == true then
-                local spokenLine = Addon.Locale:Get("DIALOGUE_SPOKEN_FORMAT", dlg.npcName or ""):gsub("^•%s*", bullet)
-                    .. Addon.Locale:Get("OBJECTIVE_COMPLETED_SUFFIX")
-                table.insert(objLines, spokenLine)
-            end
-        end
-    end
-
     if isMasterSummary then
         local modes = Addon.Constants.STEALTH_MODE
         local stealthMode = Addon.QuestDraftStore:NormalizeStealthMode(selectedQuest.stealthMode, selectedQuest.requireUndetected)
@@ -595,6 +688,9 @@ local function AppendExtraObjectiveLines(objLines, selectedQuest, isMasterSummar
         local mapRecKey = hideRecommended and "MASTER_MAP_MARKERS_HIDE" or "MASTER_MAP_MARKERS_SHOW"
         local mapRecLine = Addon.Locale:Get(mapRecKey):gsub("^•%s*", bullet)
         table.insert(objLines, mapRecLine)
+        if selectedQuest.allowCoop == true then
+            table.insert(objLines, bullet .. Addon.Locale:Get("MASTER_COOP_ALLOWED"))
+        end
     end
 end
 
@@ -633,9 +729,130 @@ local function EstimateWrappedTextHeight(text)
     return math.max(24, totalLines * 24)
 end
 
-local function UpdateCompletionMessageSection(tab, selectedQuest)
+local function UpdateSpokenDialoguesSection(tab, selectedQuest, isMasterSummary, bullet, anchorControl, offsetX, offsetY)
+    local baseAnchor = anchorControl or tab.detailObjText
+    local baseOffsetX = offsetX or -25
+    local baseOffsetY = offsetY or 14
+
+    if not tab.detailDialoguesHeader or not tab.detailDialoguesText then
+        return baseAnchor, baseOffsetX, baseOffsetY, 0
+    end
+
+    local spokenLines = {}
+    if not isMasterSummary then
+        for _, dlg in ipairs(selectedQuest.dialogues or {}) do
+            if dlg.executed == true then
+                local npcName = dlg.npcName or ""
+                local response = type(dlg.response) == "string"
+                    and dlg.response:gsub("^%s+", ""):gsub("%s+$", "")
+                    or ""
+                if response ~= "" then
+                    table.insert(spokenLines, bullet .. "|cE8D5A0" .. npcName .. ":|r " .. response)
+                else
+                    local spokenLine = Addon.Locale:Get("DIALOGUE_SPOKEN_FORMAT", npcName):gsub("^•%s*", bullet)
+                    table.insert(spokenLines, spokenLine)
+                end
+            end
+        end
+    end
+
+    if #spokenLines == 0 then
+        tab.detailDialoguesHeader:SetHidden(true)
+        tab.detailDialoguesText:SetText("")
+        tab.detailDialoguesText:SetHidden(true)
+        return baseAnchor, baseOffsetX, baseOffsetY, 0
+    end
+
+    local isCollapsed = (tab.detailDialoguesCollapsed ~= false)
+    local arrowTex = isCollapsed and "/esoui/art/buttons/tree_closed_up.dds" or "/esoui/art/buttons/tree_open_up.dds"
+    local titleColor = isCollapsed and "|cC5C29E" or "|cFFFFFF"
+    local headerText = string.format("|t22:22:%s|t %s%s|r", arrowTex, titleColor, Addon.Locale:Get("LABEL_SPOKEN_DIALOGUES_HEADER", #spokenLines))
+
+    tab.detailDialoguesHeader:ClearAnchors()
+    tab.detailDialoguesHeader:SetAnchor(TOPLEFT, baseAnchor, BOTTOMLEFT, baseOffsetX, baseOffsetY)
+    tab.detailDialoguesHeader:SetText(headerText)
+    tab.detailDialoguesHeader:SetHidden(false)
+
+    if isCollapsed then
+        tab.detailDialoguesText:SetText("")
+        tab.detailDialoguesText:SetHidden(true)
+        return tab.detailDialoguesHeader, 0, 14, 38
+    end
+
+    local bodyText = table.concat(spokenLines, "\n")
+    tab.detailDialoguesText:SetDimensions(495, 0)
+    tab.detailDialoguesText:SetText(bodyText)
+    local textHeight = tab.detailDialoguesText.GetTextHeight and tab.detailDialoguesText:GetTextHeight()
+    local boxHeight = textHeight and (textHeight + 12) or EstimateWrappedTextHeight(bodyText)
+    boxHeight = math.max(24, boxHeight)
+    tab.detailDialoguesText:SetDimensions(495, boxHeight)
+    tab.detailDialoguesText:SetHidden(false)
+
+    return tab.detailDialoguesText, -25, 14, 38 + boxHeight
+end
+
+local function UpdateUnlockedParchmentsSection(tab, selectedQuest, isMasterSummary, anchorControl, offsetX, offsetY)
+    local baseAnchor = anchorControl or tab.detailObjText
+    local baseOffsetX = offsetX or -25
+    local baseOffsetY = offsetY or 14
+
+    if not tab.detailDlgParchmentsHeader or type(tab.detailDlgParchmentButtons) ~= "table" then
+        return baseAnchor, baseOffsetX, baseOffsetY, 0
+    end
+
+    local unlocked = {}
+    if not isMasterSummary then
+        for idx, dlg in ipairs(selectedQuest.dialogues or {}) do
+            if dlg.parchmentEnabled == true and dlg.parchmentUnlocked == true then
+                table.insert(unlocked, { index = idx, dialogue = dlg })
+            end
+        end
+    end
+
+    for _, btn in ipairs(tab.detailDlgParchmentButtons) do
+        btn._rpqDialogueIndex = nil
+        btn:SetHidden(true)
+    end
+
+    if #unlocked == 0 then
+        tab.detailDlgParchmentsHeader:SetHidden(true)
+        return baseAnchor, baseOffsetX, baseOffsetY, 0
+    end
+
+    tab.detailDlgParchmentsHeader:ClearAnchors()
+    tab.detailDlgParchmentsHeader:SetAnchor(TOPLEFT, baseAnchor, BOTTOMLEFT, baseOffsetX, baseOffsetY)
+    tab.detailDlgParchmentsHeader:SetHidden(false)
+
+    local prevControl = tab.detailDlgParchmentsHeader
+    for i, entry in ipairs(unlocked) do
+        local btn = tab.detailDlgParchmentButtons[i]
+        if not btn then break end
+        local dlg = entry.dialogue
+        local label = (type(dlg.parchmentTitle) == "string" and dlg.parchmentTitle ~= "")
+            and dlg.parchmentTitle
+            or (dlg.npcName or Addon.Locale:Get("BTN_READ_PARCHMENT"))
+        btn._rpqDialogueIndex = entry.index
+        btn:SetText(label)
+        btn:ClearAnchors()
+        if i == 1 then
+            btn:SetAnchor(TOPLEFT, tab.detailDlgParchmentsHeader, BOTTOMLEFT, 25, 8)
+        else
+            btn:SetAnchor(TOPLEFT, prevControl, BOTTOMLEFT, 0, 6)
+        end
+        btn:SetHidden(false)
+        prevControl = btn
+    end
+
+    return prevControl, -25, 14, 38 + (#unlocked * 34)
+end
+
+local function UpdateCompletionMessageSection(tab, selectedQuest, anchorControl, offsetX, offsetY)
+    local baseAnchor = anchorControl or tab.detailObjText
+    local baseOffsetX = offsetX or -25
+    local baseOffsetY = offsetY or 14
+
     if not tab.detailCompletionHeader or not tab.detailCompletionText then
-        return tab.detailObjText, -25, 14, 0
+        return baseAnchor, baseOffsetX, baseOffsetY, 0
     end
     local resolution = Addon.QuestRepository:GetQuestResolution(selectedQuest)
     local isCompleted = (resolution == "completed")
@@ -648,11 +865,11 @@ local function UpdateCompletionMessageSection(tab, selectedQuest)
         tab.detailCompletionHeader:SetHidden(true)
         tab.detailCompletionText:SetText("")
         tab.detailCompletionText:SetHidden(true)
-        return tab.detailObjText, -25, 14, 0
+        return baseAnchor, baseOffsetX, baseOffsetY, 0
     end
 
     tab.detailCompletionHeader:ClearAnchors()
-    tab.detailCompletionHeader:SetAnchor(TOPLEFT, tab.detailObjText, BOTTOMLEFT, -25, 14)
+    tab.detailCompletionHeader:SetAnchor(TOPLEFT, baseAnchor, BOTTOMLEFT, baseOffsetX, baseOffsetY)
     tab.detailCompletionHeader:SetHidden(false)
 
     tab.detailCompletionText:SetDimensions(495, 0)
@@ -740,11 +957,14 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
     local needsMigration = isPrepared and (selectedQuest.needsMigration == true)
     local isTutorial = (selectedQuest.isTutorial == true)
     local canCopy = (isPrepared and not needsMigration) or isTutorial
+    local canReadParchment = (not needsMigration) and (selectedQuest.parchmentEnabled == true)
     if tab.btnAcceptOffered then tab.btnAcceptOffered:SetHidden(not isOffered) end
     if tab.btnRejectOffered then tab.btnRejectOffered:SetHidden((not isOffered) or isTutorial) end
     if tab.btnSendDirect then tab.btnSendDirect:SetHidden((not isPrepared) or needsMigration) end
     if tab.btnCopy then tab.btnCopy:SetHidden(not canCopy) end
     if tab.btnMigrate then tab.btnMigrate:SetHidden(not needsMigration) end
+    if tab.btnShareCoop then tab.btnShareCoop:SetHidden(true) end
+    if tab.btnReadParchment then tab.btnReadParchment:SetHidden(not canReadParchment) end
 
     if isOffered then
         tab.btnActivate:SetHidden(true)
@@ -754,6 +974,14 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
         if tab.btnCopy and canCopy then
             tab.btnCopy:ClearAnchors()
             tab.btnCopy:SetAnchor(TOPLEFT, tab.btnAcceptOffered, BOTTOMLEFT, 0, 10)
+        end
+        if tab.btnReadParchment and canReadParchment then
+            tab.btnReadParchment:ClearAnchors()
+            if tab.btnCopy and canCopy then
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnCopy, TOPRIGHT, 12, 0)
+            else
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnAcceptOffered, BOTTOMLEFT, 0, 10)
+            end
         end
     elseif needsMigration then
         tab.btnActivate:SetHidden(true)
@@ -773,15 +1001,33 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
             tab.btnCopy:ClearAnchors()
             tab.btnCopy:SetAnchor(TOPLEFT, tab.btnReset, BOTTOMLEFT, 0, 10)
         end
+        if tab.btnReadParchment and canReadParchment then
+            tab.btnReadParchment:ClearAnchors()
+            if tab.btnCopy and canCopy then
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnCopy, TOPRIGHT, 12, 0)
+            else
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnReset, BOTTOMLEFT, 0, 10)
+            end
+        end
     else
         local showCompletion = selectedQuest.completed and true or false
         local showFailed = selectedQuest.failed and true or false
         local showReset = showFailed or isTutorial
         local canManualComplete = Addon.QuestRepository:CanManuallyCompleteQuest(selectedQuest)
+        local canShareCoop = Addon.QuestRepository:CanShareQuestCoop(selectedQuest)
         tab.btnActivate:SetHidden(showCompletion or showFailed)
         if tab.btnComplete then tab.btnComplete:SetHidden(not canManualComplete) end
         tab.btnEdit:SetHidden(true)
         tab.btnReset:SetHidden(not showReset)
+        if tab.btnShareCoop and canShareCoop then
+            tab.btnShareCoop:ClearAnchors()
+            if canManualComplete then
+                tab.btnShareCoop:SetAnchor(TOPLEFT, tab.btnActivate, BOTTOMLEFT, 0, 10)
+            else
+                tab.btnShareCoop:SetAnchor(TOPLEFT, tab.btnActivate, TOPRIGHT, 12, 0)
+            end
+            tab.btnShareCoop:SetHidden(false)
+        end
         if showReset then
             tab.btnReset:ClearAnchors()
             if showCompletion or showFailed then
@@ -798,6 +1044,26 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
                 tab.btnCopy:SetAnchor(TOPLEFT, anchorControl, BOTTOMLEFT, offsetX, offsetY)
             else
                 tab.btnCopy:SetAnchor(TOPLEFT, tab.btnActivate, BOTTOMLEFT, 0, 10)
+            end
+        end
+        if tab.btnReadParchment and canReadParchment then
+            tab.btnReadParchment:ClearAnchors()
+            if showCompletion or showFailed then
+                if showReset then
+                    tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnReset, TOPRIGHT, 12, 0)
+                elseif tab.btnCopy and canCopy then
+                    tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnCopy, TOPRIGHT, 12, 0)
+                else
+                    tab.btnReadParchment:SetAnchor(TOPLEFT, anchorControl, BOTTOMLEFT, offsetX, offsetY)
+                end
+            elseif tab.btnCopy and canCopy then
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnCopy, TOPRIGHT, 12, 0)
+            elseif showReset then
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnReset, TOPRIGHT, 12, 0)
+            elseif canShareCoop and canManualComplete then
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnShareCoop, TOPRIGHT, 12, 0)
+            else
+                tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnActivate, BOTTOMLEFT, 0, 10)
             end
         end
     end
@@ -829,6 +1095,11 @@ local function RenderEmptyDetailPane(tab)
         tab.detailMissionText:SetText("")
         tab.detailMissionText:SetHidden(true)
     end
+    if tab.detailDialoguesHeader then tab.detailDialoguesHeader:SetHidden(true) end
+    if tab.detailDialoguesText then
+        tab.detailDialoguesText:SetText("")
+        tab.detailDialoguesText:SetHidden(true)
+    end
     if tab.detailCompletionHeader then tab.detailCompletionHeader:SetHidden(true) end
     if tab.detailCompletionText then
         tab.detailCompletionText:SetText("")
@@ -840,6 +1111,7 @@ local function RenderEmptyDetailPane(tab)
     if tab.mapMarkerDiscoveryRow then tab.mapMarkerDiscoveryRow:SetHidden(true) end
     tab.btnActivate:SetHidden(true)
     if tab.btnComplete then tab.btnComplete:SetHidden(true) end
+    if tab.btnShareCoop then tab.btnShareCoop:SetHidden(true) end
     if tab.btnAcceptOffered then tab.btnAcceptOffered:SetHidden(true) end
     if tab.btnRejectOffered then tab.btnRejectOffered:SetHidden(true) end
     tab.selectedQuestId = nil
@@ -961,18 +1233,45 @@ function DetailPane.Refresh(tab, selectedQuest, activeQuest)
     tab.detailDescBody:SetText(descText)
 
     local objLines = BuildObjectiveLines(selectedQuest, isPrepared, isCurrentActive)
-    tab.detailObjText:SetDimensions(495, 0)
-    tab.detailObjText:SetText(table.concat(objLines, "\n"))
-    local textHeight = tab.detailObjText.GetTextHeight and tab.detailObjText:GetTextHeight()
-    local objHeight = textHeight and (textHeight + 16) or (#objLines * 24)
-    tab.detailObjText:SetDimensions(495, math.max(32, objHeight))
-    local completionAnchor, completionOffsetX, completionOffsetY, completionHeight = UpdateCompletionMessageSection(tab, selectedQuest)
+    local objAnchor, objOffsetX, objOffsetY, objHeight
+    if #objLines > 0 then
+        tab.detailObjHeader:SetHidden(false)
+        tab.detailObjText:SetDimensions(495, 0)
+        tab.detailObjText:SetText(table.concat(objLines, "\n"))
+        local textHeight = tab.detailObjText.GetTextHeight and tab.detailObjText:GetTextHeight()
+        objHeight = textHeight and (textHeight + 16) or (#objLines * 24)
+        tab.detailObjText:SetDimensions(495, math.max(32, objHeight))
+        tab.detailObjText:SetHidden(false)
+        objAnchor, objOffsetX, objOffsetY = tab.detailObjText, -25, 14
+    else
+        tab.detailObjHeader:SetHidden(true)
+        tab.detailObjText:SetText("")
+        tab.detailObjText:SetDimensions(495, 0)
+        tab.detailObjText:SetHidden(true)
+        objHeight = 0
+        if missionHeight > 0 and tab.detailMissionText then
+            objAnchor, objOffsetX, objOffsetY = tab.detailMissionText, -25, 14
+        else
+            objAnchor, objOffsetX, objOffsetY = tab.detailDivider, 0, 14
+        end
+    end
+
+    local isMasterSummary = isPrepared and not isCurrentActive
+    local dlgAnchor, dlgOffsetX, dlgOffsetY, dialoguesHeight = UpdateSpokenDialoguesSection(
+        tab, selectedQuest, isMasterSummary, bullet, objAnchor, objOffsetX, objOffsetY
+    )
+    local parchAnchor, parchOffsetX, parchOffsetY, parchmentsHeight = UpdateUnlockedParchmentsSection(
+        tab, selectedQuest, isMasterSummary, dlgAnchor, dlgOffsetX, dlgOffsetY
+    )
+    local completionAnchor, completionOffsetX, completionOffsetY, completionHeight = UpdateCompletionMessageSection(
+        tab, selectedQuest, parchAnchor, parchOffsetX, parchOffsetY
+    )
     local anchorControl, offsetX, offsetY, extraMapHeight = UpdateDetailMapControls(
         tab, selectedQuest, isOffered, isPrepared, isCurrentActive,
         completionAnchor, completionOffsetX, completionOffsetY
     )
     UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepared, anchorControl, offsetX, offsetY)
     if tab.detailScrollChild and tab.detailScrollChild.SetDimensions then
-        tab.detailScrollChild:SetDimensions(526, math.max(650, 715 + missionHeight + objHeight + completionHeight + math.max(0, statusHeight - 24) + extraMapHeight))
+        tab.detailScrollChild:SetDimensions(526, math.max(650, 715 + missionHeight + objHeight + dialoguesHeight + parchmentsHeight + completionHeight + math.max(0, statusHeight - 24) + extraMapHeight))
     end
 end

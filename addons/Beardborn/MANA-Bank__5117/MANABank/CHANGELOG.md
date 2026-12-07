@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3
+- Category "Raw Materials (other)" renamed to "Style Materials: raw": the game uses this item type for raw style materials (e.g. Malachite Shard, Viridian Dust) that are refined into style materials. Existing rules are kept.
+
 ## 1.0.2
 - Character-bound check now uses the documented API (IsItemBound / GetItemBindType).
 - Code cleanup: no defensive pcall around FCO ItemSaver calls, local reference to the add-on table in language files.

@@ -6,6 +6,10 @@
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
 -- Ref: docs/adr/0016-limites-texto-y-entidades-presupuesto-correo.md
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
+-- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
+-- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -14,11 +18,18 @@ Addon.Constants = {
     METADATA = {
         NAME = "RPQuest",
         TITLE = "RPQuest",
-        VERSION = "1.12.0",
+        VERSION = "1.14.0",
         AUTHOR = "JerbilX",
     },
     QUEST_SCHEMA = {
-        CURRENT_VERSION = 6,
+        CURRENT_VERSION = 9,
+    },
+    COOP = {
+        MAX_GROUP_SIZE = 4,
+        MAX_PARTNERS = 3,
+        MAX_DISTANCE_UNITS = 6000,
+        GRACE_SECONDS = 15,
+        POLL_INTERVAL_MS = 1000,
     },
     STEALTH_MODE = {
         DISABLED = "disabled",
@@ -42,6 +53,19 @@ Addon.Constants = {
             texture = "/esoui/art/inventory/inventory_stolenitem_icon.dds",
         },
     },
+    PARCHMENT_MEDIUMS = {
+        { id = "scroll", wireId = 1, localeKey = "PARCHMENT_MEDIUM_SCROLL", medium = BOOK_MEDIUM_SCROLL },
+        { id = "letter", wireId = 2, localeKey = "PARCHMENT_MEDIUM_LETTER", medium = BOOK_MEDIUM_LETTER },
+        { id = "note", wireId = 3, localeKey = "PARCHMENT_MEDIUM_NOTE", medium = BOOK_MEDIUM_NOTE },
+        { id = "yellowed_paper", wireId = 4, localeKey = "PARCHMENT_MEDIUM_YELLOWED_PAPER", medium = BOOK_MEDIUM_YELLOWED_PAPER },
+        { id = "bloody_yellowed_paper", wireId = 5, localeKey = "PARCHMENT_MEDIUM_BLOODY_YELLOWED_PAPER", medium = BOOK_MEDIUM_BLOODY_YELLOWED_PAPER },
+        { id = "stone_tablet", wireId = 6, localeKey = "PARCHMENT_MEDIUM_STONE_TABLET", medium = BOOK_MEDIUM_STONE_TABLET },
+        { id = "elven_scroll", wireId = 7, localeKey = "PARCHMENT_MEDIUM_ELVEN_SCROLL", medium = BOOK_MEDIUM_ELVEN_SCROLL },
+        { id = "animal_skin", wireId = 8, localeKey = "PARCHMENT_MEDIUM_ANIMAL_SKIN", medium = BOOK_MEDIUM_ANIMAL_SKIN },
+        { id = "metal_tablet", wireId = 9, localeKey = "PARCHMENT_MEDIUM_METAL_TABLET", medium = BOOK_MEDIUM_METAL_TABLET },
+        { id = "rubbing_paper", wireId = 10, localeKey = "PARCHMENT_MEDIUM_RUBBING_PAPER", medium = BOOK_MEDIUM_RUBBING_PAPER },
+        { id = "metal", wireId = 11, localeKey = "PARCHMENT_MEDIUM_METAL", medium = BOOK_MEDIUM_METAL },
+    },
     SAVED_VARS = {
         NAME = "RPQuest_SavedVariables",
         VERSION = 1,
@@ -49,6 +73,8 @@ Addon.Constants = {
     SHARE_CODEC = {
         PREFIX = "RPQ3",
         COMPLETION_PREFIX = "RPQC1",
+        WORLD_PROFILE_PREFIX = "RPQW1",
+        WORLD_PROFILE_VERSION = 1,
         VERSION = 3,
     },
     TARGET = {
@@ -68,6 +94,8 @@ Addon.Constants = {
         SHORT_MESSAGE = 100,
         DIALOGUE_OPTION = 60,
         DIALOGUE_RESPONSE = 150,
+        DIALOGUE_PARCHMENT_TITLE = 60,
+        DIALOGUE_PARCHMENT_BODY = 200,
         MAIL_ROLE_MESSAGE = 300,
     },
     QUEST_ROLE = {
@@ -130,5 +158,49 @@ Addon.Constants = {
         ICON_TAB_DISABLED = "EsoUI/Art/Journal/journal_quests_tabIcon_disabled.dds",
         ICON_QUEST = "EsoUI/Art/Compass/quest_icon_assisted.dds",
         DIVIDER_TEXTURE = "EsoUI/Art/Quest/questJournal_divider.dds",
+        EDITOR_TABS = {
+            {
+                key = "general",
+                localeKey = "LABEL_EDITOR_TAB_GENERAL",
+                normal = "/esoui/art/journal/journal_tabicon_quest_up.dds",
+                pressed = "/esoui/art/journal/journal_tabicon_quest_down.dds",
+                over = "/esoui/art/journal/journal_tabicon_quest_over.dds",
+            },
+            {
+                key = "target",
+                localeKey = "LABEL_EDITOR_TAB_TARGETS",
+                normal = "/esoui/art/worldmap/map_indexicon_locations_up.dds",
+                pressed = "/esoui/art/worldmap/map_indexicon_locations_down.dds",
+                over = "/esoui/art/worldmap/map_indexicon_locations_over.dds",
+            },
+            {
+                key = "discovery",
+                localeKey = "LABEL_EDITOR_TAB_DISCOVERIES",
+                normal = "/esoui/art/journal/journal_tabicon_antiquities_up.dds",
+                pressed = "/esoui/art/journal/journal_tabicon_antiquities_down.dds",
+                over = "/esoui/art/journal/journal_tabicon_antiquities_over.dds",
+            },
+            {
+                key = "dialogue",
+                localeKey = "LABEL_EDITOR_TAB_DIALOGUES",
+                normal = "/esoui/art/chatwindow/chat_cs_up.dds",
+                pressed = "/esoui/art/chatwindow/chat_cs_down.dds",
+                over = "/esoui/art/chatwindow/chat_cs_over.dds",
+            },
+            {
+                key = "rules",
+                localeKey = "LABEL_EDITOR_TAB_RULES",
+                normal = "/esoui/art/skillsadvisor/advisor_tabicon_settings_up.dds",
+                pressed = "/esoui/art/skillsadvisor/advisor_tabicon_settings_down.dds",
+                over = "/esoui/art/skillsadvisor/advisor_tabicon_settings_over.dds",
+            },
+            {
+                key = "presentation",
+                localeKey = "LABEL_EDITOR_TAB_PRESENTATION",
+                normal = "/esoui/art/journal/journal_tabicon_lorelibrary_up.dds",
+                pressed = "/esoui/art/journal/journal_tabicon_lorelibrary_down.dds",
+                over = "/esoui/art/journal/journal_tabicon_lorelibrary_over.dds",
+            },
+        },
     },
 }

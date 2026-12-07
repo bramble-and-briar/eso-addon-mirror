@@ -144,7 +144,7 @@ function BankCapacity:TabExportLines()
 end
 
 function BankCapacity:TabSummary()
-    return "Counted each time you open a guild bank. Each guild's alert level is on the Guild rules settings page (Guild Toolset settings > Rules for each guild box > Open Guild rules settings)."
+    return "Counted each time you open a guild bank. Each guild's alert level is on the Guild rules settings page (Guild Toolset settings > Guild rules > Open Guild rules settings)."
 end
 
 function BankCapacity:RegisterTab()
@@ -177,10 +177,10 @@ end
 
 function BankCapacity:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Guild bank space", state = function() return sv.enabled end, controls = {
+    options[#options + 1] = { type = "submenu", name = "Bank space", state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = "Alert when a guild bank is nearly full", getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v; self:Listen() end, default = defaults.enabled },
-        { type = "description", text = "The game only shows guild bank slots while the bank is open, so the count is taken each time you open a guild bank. Between visits you see the last count and how long ago it was taken. How full counts as nearly full is set for each guild under Rules for (guild) on the Guild rules page." },
+        { type = "description", text = "The game only shows guild bank slots while the bank is open, so the count is taken each time you open a guild bank. Between visits you see the last count and how long ago it was taken. How full counts as nearly full is set for each guild in its own box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where each guild's \"nearly full\" level is set."),
     } }
 end

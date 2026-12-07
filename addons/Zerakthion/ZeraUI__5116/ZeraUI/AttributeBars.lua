@@ -11,7 +11,7 @@ function ZeraUI.AttachAttributes(A,UI)
     }
     local function scale(c)
         if not c then return 1 end
-        return (c.GetEffectiveScale and c:GetEffectiveScale()) or (c.GetScale and c:GetScale()) or 1
+        return (c.GetScale and c:GetScale()) or 1
     end
     local function findModule()
         local v=PLAYER_ATTRIBUTE_BARS and PLAYER_ATTRIBUTE_BARS.attributeVisualizer
@@ -310,7 +310,6 @@ function ZeraUI.AttachAttributes(A,UI)
         self.attrGlowHidden=self.attrGlowHidden or {}
         self.attrGlowAlpha=self.attrGlowAlpha or {}
         self.attrGlowTextures=self.attrGlowTextures or {}
-        self.attrGlowTextureHooks=self.attrGlowTextureHooks or {}
         self.attrGlowDetached=self.attrGlowDetached or {}
         self.attrGlowControlHooks=self.attrGlowControlHooks or {}
         self.attrGlowParentHooks=self.attrGlowParentHooks or {}
@@ -435,16 +434,22 @@ function ZeraUI.AttachAttributes(A,UI)
         if not self.attrOwned then return end
         self.attrOwned=false
         local m=self.attrModule
-        local gamepad=IsInGamepadPreferredMode and IsInGamepadPreferredMode()
+        local gamepad=IsInGamepadPreferredMode and IsInGamepadPreferredMode() or false
         self:RestoreAttributeGlow()
         for _,e in ipairs(entries) do
             local c,old=e.bar,e.old
             UI.hidden(e.number,true)
-            -- When switching to gamepad mode, HUD_MANAGER has already applied
-            -- gamepad anchors; do not overwrite them with keyboard anchors.
-            -- PLAYER_ATTRIBUTE_BARS:ApplyStyle does not reset scale or
-            -- dimensions, so always restore those from the snapshot.
-            if not gamepad then core.RestoreAnchors(c,old.anchors) end
+            -- Restore captured anchors in the same UI mode; across a Keyboard <-> Gamepad
+            -- switch, ask HUD_MANAGER for that mode's native anchor so neither mode inherits
+            -- the other's offsets.
+            if old.gamepad==gamepad then
+                core.RestoreAnchors(c,old.anchors)
+            else
+                local el=HUD_MANAGER and (gamepad and HUD_MANAGER.GetGamepadElementForControl and HUD_MANAGER:GetGamepadElementForControl(c)
+                    or (not gamepad and HUD_MANAGER.GetKeyboardElementForControl and HUD_MANAGER:GetKeyboardElementForControl(c)))
+                if el and el.RevertOffsetModifications then el:RevertOffsetModifications()
+                elseif not gamepad then core.RestoreAnchors(c,old.anchors) end
+            end
             local width=old.width
             local info=m and m.barInfo and m.barInfo[_G[e.stat]]
             if info and info.state~=old.state then
@@ -513,7 +518,7 @@ function ZeraUI.AttachAttributes(A,UI)
                 local a=core.SaveAnchors(c); if not a or #a==0 then A.attrStatus="Waiting for native attribute anchors"; return end
                 local l=c.resourceNumbersLabel
                 local info=m.barInfo and m.barInfo[_G[e.stat]]
-                e.bar=c; e.old={anchors=a,width=c:GetWidth(),height=c:GetHeight(),scale=c:GetScale(),bgWidth=c.bgContainer and c.bgContainer:GetWidth(),label=l,alpha=l and l:GetAlpha(),state=info and info.state}
+                e.bar=c; e.old={anchors=a,gamepad=A.gamepadMode==true,width=c:GetWidth(),height=c:GetHeight(),scale=c:GetScale(),bgWidth=c.bgContainer and c.bgContainer:GetWidth(),label=l,alpha=l and l:GetAlpha(),state=info and info.state}
             end
             A.attrModule=m
             if A.attrHookedModule~=m then

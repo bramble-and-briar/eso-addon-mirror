@@ -142,7 +142,12 @@ function ListedUtils.Lines(guilds, now)
     for _, guild in ipairs(guilds) do
         if (guild.count or 0) > 0 then
             worthSaying = true
-            listed[#listed + 1] = string.format("%s%s (%s)", guild.name, guild.count > 1 and (" x" .. guild.count) or "", QueryUtils.Each(guild.each))
+            -- (The one formatter of gold, 2026-12-06, part D. gsl-same, 2026-12-07: how many LISTINGS the guild holds of it is said
+            -- in words, after the price for one: "x2" and brackets after a price mean a stack's count everywhere else, and here "x2"
+            -- was a number of listings. Through 0.39.0 "Trade Winds x2 (342)". The owner, 2026-12-07: "making sure all the values
+            -- are correct and the same everywhere.")
+            listed[#listed + 1] = guild.count > 1 and string.format("%s (%s, %d listings)", guild.name, QueryUtils.Gold(guild.each), guild.count)
+                or string.format("%s (%s)", guild.name, QueryUtils.Gold(guild.each))
         else
             local why = ""
             if guild.soldAt then

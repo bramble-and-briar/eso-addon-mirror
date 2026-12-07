@@ -18,35 +18,35 @@
 
 **Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.1 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window: pending applications, new bank alerts and warn or demote due (on at install), and inactive members, watched players who joined, the raffle, anniversaries waiting and trader sales this week and today (turn them on in the Command Center's settings). With the Command Center's inbox turned on, this addon's alerts (bank alerts, automatic demotions and their mails, watched players joining, hoppers, a full guild bank, the raffle's end) also leave a line there, so you can catch up on what happened while you weren't looking.
 
 **Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.37.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.37.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
-**Contents:** [Getting started](#getting-started) · [Set up LibHistoire](#set-up-libhistoire) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
+**Contents:** [Getting started](#getting-started) · [Set up LibHistoire](#set-up-libhistoire) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Guild bank restack](#guild-bank-restack) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
 
 ## Getting started
 
 1. Install **LibHistoire**, **LibAddonMenu-2.0**, **LibCustomMenu** and **LibFury** (see Requires above). The addon won't load without them.
-2. Log in and type `/gt`. On a new install the window opens on the **Start here** page (later: the **Start here** button next to the window title, or `/gt start`).
-3. Click the guilds you look after (step 1 on the page). Bank, hopper, inactivity and bank space alerts only happen in these.
-4. Click the features you want (step 2). Each row says what the feature does; hover it for more, right-click it for its tab and its settings.
-5. If a row says "after reload", click **Reload to apply** (step 3).
-6. Click **Guild rules** and set the rules for each of your guilds: bank limits, who to ignore, inactivity limits and so on. **Copy rules from** gives a guild the same rules as another in one click.
-7. Each feature has its own tab. A tab with nothing to list yet tells you what it is for. Everything on the Start here page is also in the settings (`/gtsettings`), with more detail.
-8. Recommended: set up LibHistoire so it downloads only the history you use (step 4 on the Start here page, and [Set up LibHistoire](#set-up-libhistoire) below).
+2. Log in and type `/gt`. On a new install the **Start here** guide opens with the window (later: the **Start here** button next to the window title, or `/gt start`). It is a short guide to get you started; every choice in it is also in Guild Toolset settings (`/gtsettings`), with all the details.
+3. Step 1: tick the guilds you look after. Bank, hopper, inactivity and bank space alerts only happen in these.
+4. Step 2: turn on the features you want. Hover one for what it does. A few are tagged (suggested): a good first setup, but nothing turns on unless you click it.
+5. Step 3: set up one guild's basics: inactivity limits for each rank and the bank warn and demote levels. Each guild's full rules are on the Guild rules settings page; **Copy rules from** gives a guild the same rules as another in one click.
+6. Step 4: read what is on the Guild rules page for each guild; its button opens the page. Step 5: set up LibHistoire so it downloads only the history you use (also [Set up LibHistoire](#set-up-libhistoire) below).
+7. Step 6 is a short how to use it. Step 7: the guide names what you turned on; if something waits for a reload, click **Reload to apply** (it asks first). Closing Guild Toolset settings with such a change asks too.
+8. Each feature has its own tab. A tab with nothing to list yet tells you what it is for, and its **Set up** button opens that feature's settings.
 
 ## Set up LibHistoire
 
-**LibHistoire** (by sirinsidiator) downloads guild history for every addon that uses it. Out of the box it downloads every guild and category some addon reads, and each server request can take minutes. Tell it to download only what you use and the history that matters to you stays up to date much faster. This is recommended, not required. Thanks to Baertram for this advice.
+**LibHistoire** (by sirinsidiator) downloads guild history for every addon that uses it. Out of the box it downloads every guild and category some addon reads, and each server request can take minutes. Tell it to download only what you use and the history that matters to you stays up to date much faster. This is recommended, not required.
 
 1. Open the game's Guild window (**G**) and its **History**. LibHistoire's status window opens beside it: your guilds at the top, the selected guild's history categories below.
 2. Click a guild in LibHistoire's window, then the gear icon at the right end of a category's row, then **Request Mode**. There are three choices:
    1. **Automatic**: it downloads while an addon reads that category.
    2. **Force off**: it never downloads.
    3. **Force on**: it always downloads, even with no addon reading it. Not needed for this Toolset.
-3. In the guilds you look after (step 1 on the Start here page), keep **Roster**, **Bank Items**, **Bank Gold** and **Trader** on **Automatic**. The Toolset reads these four:
+3. In the guilds you look after (step 1 of the Start here guide), keep **Roster**, **Bank Items**, **Bank Gold** and **Trader** on **Automatic**. The Toolset reads these four:
    1. **Roster**: Members and Inactive, join dates, welcomes, hoppers and member anniversaries.
    2. **Bank Items** and **Bank Gold**: bank alerts, auto-demote and the History log.
    3. **Bank Gold**: the raffle.
@@ -62,7 +62,7 @@
 
 - `/gt` opens it; `/gt bank`, `/gt members`, `/gt raffle` and so on open a tab directly (see Commands).
 - The tabs are grouped by job: the top row is your people and your trader (Members, Inactive, Recruit, Events, Raffle, Trader, Member sales), the bottom row is the bank and the Crier (Bank alerts, Bank space, Bank hoppers, Blacklist, Auto, History, Crier).
-- A tab whose feature is turned off has a dimmed name. Open it for what it does and a **Set up** button that takes you to the **Start here** page.
+- A tab whose feature is turned off has a dimmed name. Open it for what it does and a **Set up** button that opens that feature's settings.
 - **Right-click any row** for what you can do with it: whisper, mail, set rank, kick, dismiss and more. The line at the top of each tab reminds you.
 - On every tab, a member's right-click menu ends with **Kick** and **Kick and blacklist** when they are in your guild, you are allowed to remove members and their rank is below yours. Someone who already left still gets **Kick and blacklist**: it just blacklists them. Both ask first. If they are in more than one of your guilds, each guild gets its own line.
 - To copy someone's @name, right-click their row > **Copy @name**. The name shows up selected in a small window; press Ctrl+C.
@@ -76,15 +76,15 @@
 ### The settings pages
 
 - Esc > Settings > Add-Ons, or `/gtsettings`. There are six pages, all starting with "Fury's Guild Toolset":
-- **Fury's Guild Toolset** (main page): guilds to get alerts from, bank alerts, members, hoppers, history, automatic actions, bank space and trader week totals. It has a button that opens each of the other pages.
-- **- Guild rules:** a **Rules for (guild)** section for each ticked guild.
+- **Fury's Guild Toolset** (main page): four groups of boxes. Set up first (1. Guilds to get alerts from, 2. First scan and rescan), Bank, Members and trader, and Pages of their own, with a button that opens each of the other pages.
+- **- Guild rules:** a **Rules for (guild)** box for each ticked guild, with the same nine numbered parts in every box, and Rescan alerts at the top.
 - **- Recruiting**, **- Raffle**, **- Events** and **- Crier:** everything for those features.
-- On every page each feature sits in its own box: click a box to open or close it. The Start here button sits at the top of the main page, and More from Fury stays open at the bottom.
+- On every page each feature sits in its own box: click a box to open or close it. The Start here button (the guide) sits at the top of the main page, and More from Fury stays open at the bottom.
 
 ### Commands
 
 - `/gt`: open or close the report window.
-- `/gt start`: open the Start here page (pick your guilds, turn features on or off).
+- `/gt start`: open the Start here guide (your guilds, your features, one guild's basics, LibHistoire).
 - `/gt bank`, `hoppers`, `watchlist`, `history`, `space`, `members`, `inactive`, `trader`, `sales`, `auto`, `recruit`, `raffle`, `events`, `crier`: open that tab.
 - `/gtsettings` (or `/gt settings`): open the settings.
 - `/gt tour`: start or stop the recruiting zone tour.
@@ -98,7 +98,7 @@
 
 ### Keybinds
 
-- Controls > Keybindings > Fury's Guild Toolset: open or close the report window, open or close the Crier menu, post the next Crier message, put the zone ad in chat, start or stop the zone tour, and travel to the next ready zone.
+- Controls > Keybindings > Fury's Guild Toolset: open or close the report window, open or close the Crier menu, post the next Crier message, put the zone ad in chat, start or stop the zone tour, travel to the next ready zone, and restack the guild bank.
 
 ## Bank alerts
 
@@ -106,7 +106,7 @@ Catch members who take more from the guild bank than your rules allow.
 
 ### Turn it on
 
-- On the **Start here** page, click your guilds and then **Bank alerts**, and reload. (The same switches are on the main settings page: **Guilds to get alerts from** and **Guild bank alerts > Enable bank alerts**.)
+- In Guild Toolset settings, tick your guilds under **Guilds to get alerts from** and turn on **Bank alerts > Enable bank alerts**, and reload. (The Start here guide has the same switches.)
 - On the **Guild rules** page, set each guild's limits with the **Items: warn at**, **demote at** and **kick at** sliders: X stacks per day (0 = never). Demote starts at 50; warn and kick start turned off.
 - Add your bankers and restocking officers under **Ignore rank names** or **Ignore @names**. The top 2 ranks are ignored from the start.
 - Optional: gold withdrawals, with their own **Gold: warn at**, **demote at** and **kick at** sliders (all start at 0, which means gold is not watched), counting items instead of stacks, or a rolling window of hours instead of midnight to midnight.
@@ -143,7 +143,7 @@ Optional: let the addon demote someone the moment they reach a guild's demote li
 ### Good to know
 
 - Only withdrawals after you turn it on count. It never touches anyone at or above your rank or on your ignore lists.
-- At most 5 per session over all guilds (change it under **Guild bank alerts**).
+- At most 5 per session over all guilds (change it under **Bank alerts**).
 - Kick and blacklist always need your click. The addon never kicks anyone by itself.
 
 ## Members and Inactive
@@ -163,7 +163,7 @@ See your whole roster, and who has been offline too long.
 
 ### Member anniversaries
 
-- Turn on **Member anniversaries** on the main settings page (or on the Start here page) and reload. It starts turned off.
+- Turn on **Member anniversaries** on the main settings page (or in the Start here guide) and reload. It starts turned off.
 - When a member of a guild you get alerts from reaches 30, 90 or 365 days in the guild (your own list of days, plus every year after if you like), a congratulation goes in that guild's chat box for you to press Enter. While you're typing you get a [Say congrats] link instead.
 - By default it waits until the member is online, so they see it. Waiting congratulations are on the **Anniversaries** button on the Members tab, and `/gt congrats` (or a keybind) puts the next one in chat.
 - Write your own message: `{member}`, `{guild}`, `{time}` ("30 days" or "1 year") and `{days}` are filled in.
@@ -240,12 +240,34 @@ Know when a guild bank is getting full.
 
 ### Turn it on
 
-- Turn on **Guild bank space > Alert when a guild bank is nearly full** (main settings page). Each guild's alert level (90% to start with) is on the **Guild rules** page.
+- Turn on **Bank space > Alert when a guild bank is nearly full** (main settings page). Each guild's alert level (90% to start with) is on the **Guild rules** page.
 
 ### Use it
 
 - Open each guild bank once. The game only shows how full a bank is while it's open, so the count updates every time you open it.
 - The **Bank space** tab (`/gt space`) shows each bank and how long ago it was counted.
+
+## Guild bank restack
+
+Put part stacks of the same item back together, so a guild bank holds 1 full stack where it held 3 small ones.
+
+### Turn it on
+
+- Turn on **Guild bank restack > Restack button at the guild bank** (main settings page). It starts off.
+- Works in guilds where your rank can both take out and put in at the guild bank. Keep 2 bag slots free while it runs.
+
+### Use it
+
+- Open a guild bank. A **Restack** button shows on the key strip at the bottom, with how many items and stacks can be put together (greyed out when there is nothing to restack). Click it (or give it a key in Controls > Keybindings > Fury's Guild Toolset).
+- It asks first (turn **Ask before starting** off to skip that), then works one item at a time with a small progress window. **Stop** finishes the item in hand, so nothing from the bank stays in your bag.
+- **Lite mode** (off to start): after you put an item in yourself, its part stacks are put together right away.
+
+### Good to know
+
+- The game can't move items inside a guild bank, so each item is taken out into your bag and put back as full stacks. Every move shows in guild history as a withdrawal and a deposit by you. Bank alerts count a stack put back whole as returned.
+- Items you carry (bag or craft bag) stay yours. The toolset counts what you had before it starts, puts back exactly what came out of the bank, and splits a merged stack first.
+- If the bank closes or the game stops answering, it stops and names in chat anything from the bank still in your bag.
+- Roomba can stay installed: it has its own button and key, and nothing runs until you click one.
 
 ## Trader and Member sales
 
@@ -253,7 +275,7 @@ Weekly trader results, and what each member sold.
 
 ### Turn it on
 
-- Turn on **Trader week totals > Keep weekly trader and bank totals** (main settings page). 12 weeks are kept to start with (up to 52).
+- Turn on **Trader and sales > Keep weekly trader and bank totals** (main settings page). 12 weeks are kept to start with (up to 52).
 
 ### Trader tab
 
@@ -304,8 +326,8 @@ Advertise in zones, invite, and welcome new members. Every part is off until you
 ### Recruit scoreboard
 
 - Turn on **Turn on the recruit scoreboard** on the Recruiting page. It counts your ad posts and the new members they bring in.
-- A join counts for your ad when you posted it in the zone the new member is in, or when you invited or accepted them, within 30 minutes (you can change it). Other joins are counted separately.
-- **Scoreboard** on the Recruit tab lists your ads and zones, best first: posts, joins and how many posts each join took. Right-click an ad to use it. Change an ad's words and the new wording gets its own score, so you can see which one works.
+- A join counts for your ad in one of two ways. Zone match: you posted it in the zone the new member is in, within 30 minutes before they joined (you can change it). By time: you invited them or accepted their application, and it was your last post within those minutes before they first whispered you or you invited them, even if they accept hours later. Other joins are counted separately.
+- **Scoreboard** on the Recruit tab lists your ads and zones, best first: posts, joins, how each join was credited (zone match or by time) and how many posts each join took. Hover over a row to see who joined. Right-click an ad to use it. Change an ad's words and the new wording gets its own score, so you can see which one works.
 - The zone list also shows each zone's joins. It covers the last 30 days to start with (up to 90).
 
 ### Zone ads and the zone tour
@@ -429,7 +451,7 @@ Addons can't send chat messages. Press Enter to send it. Mails open filled in an
 Add their rank name or @name to the ignore lists in that guild's rules (Guild rules page), then type `/gt reset`.
 
 **I don't see a Rules for section for my guild.**  
-Turn the guild on in step 1 of the Start here page (or tick it under Guilds to get alerts from on the main settings page) and reload. The Rules for sections are on the Guild rules page.
+Tick it under Guilds to get alerts from in Guild Toolset settings (or in step 1 of the Start here guide) and reload. The Rules for sections are on the Guild rules page.
 
 **Why is the Bank space tab empty?**  
 The game only shows how full a guild bank is while it's open. Open each guild bank once.
@@ -457,8 +479,8 @@ All free on ESOUI and in Minion.
 - Right-click menus use **LibCustomMenu** by votan.
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
 - Thanks to Dack for code review feedback on how guild history should be read.
-- Thanks to Baertram for the advice on setting up LibHistoire (see **Set up LibHistoire**).
 - The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
+- Guild bank restack is built from the idea of **Roomba** by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes ([ESOUI](https://www.esoui.com/downloads/info402-Roomba.html)). The code is my own; thank you for the idea.
 - The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
 - License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 

@@ -30,6 +30,7 @@ local defaults = {
         backBar = true,
         weaponIcon = true,
         swapAnim = true,
+        swapNW = true,
         swapSweep = true,
         swapSweepMs = 1000,
         consumablesEnabled = true,
@@ -39,6 +40,12 @@ local defaults = {
         hideBanditsQuickslots = true,
         iconBorder = 2,
         barBorder = "dark",
+    },
+    minimap = {
+        enabled = true,
+        questActive = true,
+        size = 250,
+        zoom = 100,
     },
     group = {
         enabled = true,
@@ -68,6 +75,8 @@ local defaults = {
         priceMin = 10000,
         priceShowLow = true,
         priceStack = false,
+        markLearn = true,
+        markSet = true,
     },
 }
 
@@ -173,6 +182,7 @@ local function OnLoaded(_, addonName)
     NWUI.started = true
     InitModule(NWUI.HUD)
     InitModule(NWUI.Group)
+    InitModule(NWUI.Minimap)
     InitModule(NWUI.Inventory)
     InitModule(NWUI.Equipment)
     InitModule(NWUI.Pad)
@@ -206,6 +216,10 @@ local function OnLoaded(_, addonName)
         elseif arg == "arma" or arg == "weapon" then
             if NWUI.HUD and NWUI.HUD.DiagWeapon then
                 for _, line in ipairs(NWUI.HUD.DiagWeapon()) do d("|cC9A35E[NEW WORLD x ESO UI P/C]|r " .. line) end
+            end
+        elseif arg == "minimapa" or arg == "minimap" then
+            if NWUI.Minimap and NWUI.Minimap.Diag and NWUI.Minimap.root then
+                for _, line in ipairs(NWUI.Minimap.Diag()) do d("|cC9A35E[NEW WORLD x ESO UI P/C]|r " .. line) end
             end
         elseif arg == "diag" then
             NWUI.PrintDiag()

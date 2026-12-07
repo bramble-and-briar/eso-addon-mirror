@@ -371,7 +371,7 @@ function Gear:SettingOptions()
                     colorDefault = { r = 1, g = 1, b = 1 },
                     details      = function()
                         if Shared.SV().gearCompleteStyle == "Custom" then
-                            return "Complete sets use your color."
+                            return "Complete sets use the color you pick."
                         end
                         return "Complete sets use your alliance color."
                     end,
@@ -404,7 +404,7 @@ function Gear:SettingOptions()
                     colorDefault = { r = 0.7, g = 0.7, b = 0.7 },
                     details      = function()
                         if Shared.SV().gearPartialStyle == "Custom" then
-                            return "Incomplete sets use your color."
+                            return "Incomplete sets use the color you pick."
                         end
                         return "Incomplete sets use your alliance color."
                     end,
@@ -469,6 +469,7 @@ function Gear:SettingOptions()
             end,
             options  = {
                 ME:CharacterOption(careScope, "gearCare", function() Gear:RefreshCare() end),
+                { type = "header", name = "Repair" },
                 {
                     type    = "toggle",
                     name    = "Auto Repair",
@@ -514,6 +515,7 @@ function Gear:SettingOptions()
                         Gear:RefreshCare()
                     end,
                 },
+                { type = "header", name = "Weapon Charge" },
                 {
                     type    = "toggle",
                     name    = "Auto Charge",
@@ -546,6 +548,7 @@ function Gear:SettingOptions()
                         Gear:CareSoon()
                     end,
                 },
+                { type = "header", name = "Other" },
                 {
                     type    = "toggle",
                     name    = "Auto Bind",

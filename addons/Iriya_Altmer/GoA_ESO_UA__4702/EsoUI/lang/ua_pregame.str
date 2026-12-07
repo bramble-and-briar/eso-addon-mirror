@@ -4420,7 +4420,7 @@
 [SI_PLAYERSTATUS1] = "У мережі"
 [SI_PLAYERSTATUS2] = "Не на місці"
 [SI_PLAYERSTATUS3] = "Не турбувати"
-[SI_PLAYERSTATUS4] = "Поза мережею"
+[SI_PLAYERSTATUS4] = "Офлайн"
 [SI_PLAYERS_MET_TITLE_DUEL] = "У двобої з"
 [SI_PLAYERS_MET_TITLE_GROUP] = "Учасники групи"
 [SI_PLAYERS_MET_TITLE_KILL] = "Убито або було вбито"

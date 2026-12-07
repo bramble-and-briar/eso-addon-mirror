@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- Category "Raw Materials (other)" renamed to "Style Materials: raw": the game uses this item type for raw style materials (e.g. Malachite Shard, Viridian Dust) that are refined into style materials. Existing rules are kept.
+
 ## 1.1.0
 - Lower-tier materials are now counted from the character's crafting skill (Metalworking / Tailoring / Woodworking / Engraver passive) instead of the highest material in the inventory and bank: materials of your current tier and above are never junk. "/manajunk materials" shows the skill rank.
 - "Ornate" and "Treasures" checkboxes are replaced by one: "Everything with the gold pouch icon" — every item the game marks as meant for selling, incl. monster trophies and rare fish. If both old checkboxes were off, the new one is off too.

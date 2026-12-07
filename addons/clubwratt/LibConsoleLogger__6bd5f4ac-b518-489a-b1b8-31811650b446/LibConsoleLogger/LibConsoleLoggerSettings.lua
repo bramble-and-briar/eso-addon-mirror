@@ -321,7 +321,13 @@ function Settings.Initialize()
         return false
     end
 
-    local panel = LAS:AddAddon("LibConsoleLogger", { allowRefresh = true })
+    -- The name the console's add-on settings list shows, and sorts by (LibHarvensAddonSettings sorts the names with
+    -- "<"), so the page sits near the top of that list, before "Cooldown Tracker". The owner, 2026-12-07: "can you
+    -- have a worker update the lib console logger so that its name in the add-on thing is just console logger and
+    -- that it sits near the top of those because it's in alphabetical order? It'd be before the cooldown tracker
+    -- add-on that I have loaded." Only this name changed: the add-on, its manifest Title, the global and the saved
+    -- variables keep the name LibConsoleLogger, which other add-ons depend on.
+    local panel = LAS:AddAddon("Console Logger", { allowRefresh = true })
     if not panel then
         return false
     end
@@ -334,9 +340,32 @@ function Settings.Initialize()
 
     local webExport = GetWebExport()
 
+    -- The export button is the page's first control, above every submenu: on the console each section is a submenu
+    -- and the rows before the first one stand on the page itself, so the page opens on this button and one press
+    -- starts the export. The owner, 2026-12-07: "I want the very top button to be the export button when I'm in that
+    -- menu. Honestly, even above the submenus, you can rename the folder for the nested menu. I want to go to the
+    -- add-on settings for console logger and just click a button and start the export, 99% of the time."
+    -- (It stood in the "Export" submenu, after "View logs", until 0.8.0.)
+    panel:AddSetting({
+        type = LAS.ST_BUTTON,
+        label = "Export buffered logs",
+        buttonText = "Export",
+        clickHandler = function()
+            if LibConsoleLogger and LibConsoleLogger.Export then
+                LibConsoleLogger:Export()
+                return
+            end
+            if webExport and webExport.SubmitBuffered then
+                webExport.SubmitBuffered(nil)
+            end
+        end,
+    })
+
+    -- Named "Export" until 0.8.0; renamed, the owner's leave above ("you can rename the folder for the nested menu"),
+    -- since the export itself is now the button above it and this submenu holds the switches and the address.
     panel:AddSetting({
         type = LAS.ST_SECTION,
-        label = "Export",
+        label = "Logging and export",
     })
 
     panel:AddSetting({
@@ -459,21 +488,6 @@ function Settings.Initialize()
         buttonText = "View",
         clickHandler = function()
             ShowLogDialog()
-        end,
-    })
-
-    panel:AddSetting({
-        type = LAS.ST_BUTTON,
-        label = "Export buffered logs",
-        buttonText = "Export",
-        clickHandler = function()
-            if LibConsoleLogger and LibConsoleLogger.Export then
-                LibConsoleLogger:Export()
-                return
-            end
-            if webExport and webExport.SubmitBuffered then
-                webExport.SubmitBuffered(nil)
-            end
         end,
     })
 

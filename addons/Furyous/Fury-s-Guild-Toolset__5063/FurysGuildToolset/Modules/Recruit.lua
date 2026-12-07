@@ -77,6 +77,7 @@ Recruit.defaults = {
     skipZones = {},           -- [zoneId] = true: the tour never goes there
     leadList = {},            -- ["@name"] = { at =, text = }
     invited = {},             -- ["guildId:@name"] = when you invited them
+    contactAt = {},           -- 1.34.80: ["guildId:@name"] = when they first whispered you or you invited them (scoreboard credit)
     mailWaiting = {},         -- ["guildId:@name"] = { guildId =, name =, at = }
 }
 
@@ -265,6 +266,9 @@ function Recruit:Prune()
     end
     for key, at in pairs(self.sv.invited) do
         if now - at > INVITE_KEEP_SECONDS then self.sv.invited[key] = nil end
+    end
+    for key, at in pairs(self.sv.contactAt) do
+        if now - at > INVITE_KEEP_SECONDS then self.sv.contactAt[key] = nil end
     end
     for key, job in pairs(self.sv.mailWaiting) do
         if now - job.at > MAIL_KEEP_SECONDS then self.sv.mailWaiting[key] = nil end
@@ -911,6 +915,7 @@ function Recruit:Invite(guildId, name)
     end
     GuildInvite(guildId, name)
     self.sv.invited[guildId .. ":" .. name] = GetTimeStamp()
+    self:NoteContact(guildId, name)
     self.sv.leadList[name] = nil
     U.Print("Invited %s to %s.", name, U.GuildName(guildId))
     GT.Report:RefreshIfShown()
@@ -942,6 +947,7 @@ function Recruit:CheckLead(name, text)
     if not hit then return end
     local guildId = self:GuildId()
     if U.IsMember(guildId, name) then return end
+    self:NoteContact(guildId, name)
     if self.sv.leadsAutoInvite and U.HasPermission(guildId, GUILD_PERMISSION_INVITE) then
         -- One invite per person: a second whisper while the invite is still open does nothing.
         local sent = self.sv.invited[guildId .. ":" .. name]
@@ -1157,27 +1163,54 @@ function Recruit:BroughtInByYou(guildId, name)
     return at ~= nil and GetTimeStamp() - at <= 60
 end
 
+-- 1.34.80: when they first reached you (keyword whisper or your invite), kept for the
+-- scoreboard. The first contact counts: a second whisper doesn't move it.
+function Recruit:NoteContact(guildId, name)
+    local key = guildId .. ":" .. name
+    if not self.sv.contactAt[key] then self.sv.contactAt[key] = GetTimeStamp() end
+end
+
+-- Newest post at or before a moment, no older than the window. With zoneId, only posts there.
+function Recruit:PostBefore(moment, zoneId)
+    local window = self.sv.scoreMinutes * 60
+    local posts = self.sv.adPosts
+    for i = #posts, 1, -1 do
+        local ts, postZone = SplitPost(posts[i])
+        if ts and ts <= moment then
+            if moment - ts > window then return nil end
+            if not zoneId or postZone == zoneId then return posts[i] end
+        end
+    end
+end
+
 function Recruit:CountJoin(guildId, name)
     local index = GetGuildMemberIndexFromDisplayName(guildId, name)
     if not index then return end
     local now = GetTimeStamp()
-    local window = self.sv.scoreMinutes * 60
     local _, _, _, _, _, _, _, theirZone = GetGuildMemberCharacterInfo(guildId, index)
     if theirZone and theirZone ~= 0 then theirZone = self:TourZoneId(theirZone) else theirZone = nil end
-    local mine = self:BroughtInByYou(guildId, name)
-    local posts = self.sv.adPosts
+    local key = guildId .. ":" .. name
     local found, how
-    for i = #posts, 1, -1 do
-        local ts, zoneId = SplitPost(posts[i])
-        if ts and now - ts > window then break end
-        if ts and theirZone and zoneId == theirZone then found, how = posts[i], "zone"; break end
-        if ts and mine and not found then found, how = posts[i], "invite" end
+    -- Zone match: your ad in the zone they are in, within the window before the join.
+    if theirZone then
+        found = self:PostBefore(now, theirZone)
+        if found then how = "zone" end
     end
+    -- By time (1.34.80): you brought them in, so your last post before they first whispered
+    -- you or you invited them gets the join, even if they accept hours later. For an accepted
+    -- application the game gives no arrival time, so the accept counts as the contact.
+    if not found and self:BroughtInByYou(guildId, name) then
+        local contact = self.sv.contactAt[key] or self.sv.invited[key] or now
+        found = self:PostBefore(contact)
+        if found then how = "time" end
+    end
+    self.sv.contactAt[key] = nil
     local line
     if found then
-        local _, zoneId, key = SplitPost(found)
-        line = string.format("%d:%d:%s:%s:%s", now, zoneId, key, how, name)
-        U.Print("Scoreboard: %s's join counts for your ad in %s.", name, self:ZoneName(zoneId))
+        local _, zoneId, adKey = SplitPost(found)
+        line = string.format("%d:%d:%s:%s:%s", now, zoneId, adKey, how, name)
+        U.Print("Scoreboard: %s's join counts for your ad in %s (%s).", name, self:ZoneName(zoneId),
+            how == "zone" and "zone match" or "by time")
     else
         line = string.format("%d:%d::other:%s", now, theirZone or 0, name)
     end
@@ -1214,11 +1247,11 @@ function Recruit:Score()
         local since = GetTimeStamp() - self.sv.scoreDays * 86400
         local zones, ads = {}, {}
         local function Zone(zoneId)
-            zones[zoneId] = zones[zoneId] or { id = zoneId, posts = 0, joins = 0 }
+            zones[zoneId] = zones[zoneId] or { id = zoneId, posts = 0, joins = 0, zone = 0, time = 0, list = {} }
             return zones[zoneId]
         end
         local function Ad(key)
-            ads[key] = ads[key] or { key = key, posts = 0, joins = 0, last = 0 }
+            ads[key] = ads[key] or { key = key, posts = 0, joins = 0, last = 0, zone = 0, time = 0, list = {} }
             return ads[key]
         end
         local total = { posts = 0, joins = 0, other = 0 }
@@ -1233,13 +1266,19 @@ function Recruit:Score()
             end
         end
         for _, line in ipairs(self.sv.adJoins) do
-            local ts, zoneId, key, how = SplitJoin(line)
+            local ts, zoneId, key, how, name = SplitJoin(line)
             if ts and ts >= since then
                 if how == "other" then
                     total.other = total.other + 1
                 else
-                    Zone(zoneId).joins = Zone(zoneId).joins + 1
-                    Ad(key).joins = Ad(key).joins + 1
+                    -- 1.34.80: how each join was credited ("invite" in older lines = by time).
+                    local kind = how == "zone" and "zone" or "time"
+                    local join = { ts = ts, name = name, kind = kind }
+                    for _, s in ipairs({ Zone(zoneId), Ad(key) }) do
+                        s.joins = s.joins + 1
+                        s[kind] = s[kind] + 1
+                        s.list[#s.list + 1] = join
+                    end
                     total.joins = total.joins + 1
                 end
             end
@@ -1253,6 +1292,28 @@ local function PerJoin(posts, joins)
     if joins == 0 or posts == 0 then return "-" end
     return string.format("%.1f", posts / joins)
 end
+
+-- 1.34.80: "3 zone match, 1 by time", or "-" with no joins yet.
+local function HowCredited(s)
+    local parts = {}
+    if s.zone > 0 then parts[#parts + 1] = s.zone .. " zone match" end
+    if s.time > 0 then parts[#parts + 1] = s.time .. " by time" end
+    return #parts > 0 and table.concat(parts, ", ") or "-"
+end
+
+-- 1.34.80: the joins behind a row, newest first, for its hover tip.
+local function JoinList(s)
+    if #s.list == 0 then return "" end
+    table.sort(s.list, function(a, b) return a.ts > b.ts end)
+    local lines = { "Joins:" }
+    for i, j in ipairs(s.list) do
+        if i > 15 then lines[#lines + 1] = string.format("and %d more", #s.list - 15) break end
+        lines[#lines + 1] = string.format("%s, %s, %s", j.name, j.kind == "zone" and "zone match" or "by time", U.FormatAgo(j.ts))
+    end
+    return table.concat(lines, "\n")
+end
+
+local HOW_TIP = "Zone match: you posted the ad in the zone they were in when they joined. By time: you invited them or accepted their application, and this was your last post before they first whispered you or you invited them (for an application, before you accepted it)."
 
 -- Best first: more joins, then fewer posts for them, then more posts.
 local function Better(a, b)
@@ -1280,13 +1341,13 @@ function Recruit:ScoreRows()
         if self:HasAd(guildId, n) then
             local key = AdKey(self:AdText(n))
             seen[key] = true
-            local s = score.ads[key] or { posts = 0, joins = 0, last = 0 }
-            list[#list + 1] = { n = n, key = key, posts = s.posts, joins = s.joins, last = s.last, text = self:AdText(n) }
+            local s = score.ads[key] or { posts = 0, joins = 0, last = 0, zone = 0, time = 0, list = {} }
+            list[#list + 1] = { n = n, key = key, posts = s.posts, joins = s.joins, last = s.last, text = self:AdText(n), s = s }
         end
     end
     for key, s in pairs(score.ads) do
         if not seen[key] then
-            list[#list + 1] = { key = key, posts = s.posts, joins = s.joins, last = s.last, text = self.sv.adNames[key] or "?" }
+            list[#list + 1] = { key = key, posts = s.posts, joins = s.joins, last = s.last, text = self.sv.adNames[key] or "?", s = s }
         end
     end
     table.sort(list, Better)
@@ -1294,10 +1355,11 @@ function Recruit:ScoreRows()
         -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
         local label = ad.n and string.format("|cA08CFFAd %d|r", ad.n) or "|c8A86B0Old wording|r"
         local state = ad.n == inUse and "|c5EE6A0in use|r" or (ad.n and "saved" or "|c8A86B0not saved any more|r")
-        local row = { cells = { label, "\"" .. Short(ad.text, 60) .. "\"", tostring(ad.posts), tostring(ad.joins), PerJoin(ad.posts, ad.joins),
+        local joins = JoinList(ad.s)
+        local row = { cells = { label, "\"" .. Short(ad.text, 60) .. "\"", tostring(ad.posts), tostring(ad.joins), HowCredited(ad.s), PerJoin(ad.posts, ad.joins),
                 ad.last > 0 and U.FormatAgo(ad.last) or "never", state },
-            sortKeys = { [5] = ad.joins > 0 and ad.posts / ad.joins or math.huge, [6] = ad.last > 0 and -ad.last or math.huge },
-            tooltip = ad.text .. (ad.n and "" or "\n\nThis wording isn't saved any more: you changed or removed it.") }
+            sortKeys = { [6] = ad.joins > 0 and ad.posts / ad.joins or math.huge, [7] = ad.last > 0 and -ad.last or math.huge },
+            tooltip = ad.text .. (ad.n and "" or "\n\nThis wording isn't saved any more: you changed or removed it.") .. (joins ~= "" and "\n\n" .. joins or "") }
         if ad.n then
             rows[#rows + 1] = GT.Report.AddMenu(row, {
                 { label = ad.n == inUse and "In use" or "Use this ad", fn = function() self:UseAd(ad.n) end },
@@ -1313,9 +1375,11 @@ function Recruit:ScoreRows()
     table.sort(zones, Better)
     for _, z in ipairs(zones) do
         local zoneId = z.id
+        local joins = JoinList(z)
         local row = { cells = { "Zone", zoneId ~= 0 and self:ZoneName(zoneId) or "Unknown zone", tostring(z.posts), tostring(z.joins),
-                PerJoin(z.posts, z.joins), "-", self.sv.skipZones[zoneId] and "|c8A86B0skipped in the tour|r" or "in the tour" },
-            sortKeys = { [5] = z.joins > 0 and z.posts / z.joins or math.huge } }
+                HowCredited(z), PerJoin(z.posts, z.joins), "-", self.sv.skipZones[zoneId] and "|c8A86B0skipped in the tour|r" or "in the tour" },
+            sortKeys = { [6] = z.joins > 0 and z.posts / z.joins or math.huge },
+            tooltip = joins ~= "" and joins or nil }
         local items = {}
         if zoneId ~= 0 then
             items[#items + 1] = { label = "Travel here", fn = function() self:TravelToZone(zoneId) end }
@@ -1331,15 +1395,15 @@ function Recruit:ScoreRows()
 end
 
 function Recruit:ScoreExportLines()
-    local lines = { "Type\tName\tPosts\tJoins" }
+    local lines = { "Type\tName\tPosts\tJoins\tZone match\tBy time" }
     local score = self:Score()
     for key, s in pairs(score.ads) do
-        lines[#lines + 1] = table.concat({ "Ad", self.sv.adNames[key] or key, s.posts, s.joins }, "\t")
+        lines[#lines + 1] = table.concat({ "Ad", self.sv.adNames[key] or key, s.posts, s.joins, s.zone, s.time }, "\t")
     end
     for zoneId, z in pairs(score.zones) do
-        lines[#lines + 1] = table.concat({ "Zone", zoneId ~= 0 and self:ZoneName(zoneId) or "Unknown zone", z.posts, z.joins }, "\t")
+        lines[#lines + 1] = table.concat({ "Zone", zoneId ~= 0 and self:ZoneName(zoneId) or "Unknown zone", z.posts, z.joins, z.zone, z.time }, "\t")
     end
-    lines[#lines + 1] = table.concat({ "Other joins", "", "", score.total.other }, "\t")
+    lines[#lines + 1] = table.concat({ "Other joins", "", "", score.total.other, "", "" }, "\t")
     return lines
 end
 
@@ -1403,9 +1467,10 @@ function Recruit:TabColumns()
     if self.view == "score" and self.sv.score then
         local columns = {
             { title = "Kind", width = 130, tip = "A saved ad, an older wording you no longer have saved, or a zone." },
-            { title = "Ad or zone", width = 330 },
+            { title = "Ad or zone", width = 270 },
             { title = "Posts", width = 64, tip = "How many times you posted it, over the scoreboard days." },
-            { title = "Joins", width = 64, tip = "New members it brought in, over the scoreboard days." },
+            { title = "Joins", width = 64, tip = "New members it brought in, over the scoreboard days. Hover over a row to see who." },
+            { title = "How credited", width = 190, tip = HOW_TIP },
             { title = "Posts per join", width = 120, tip = "How many posts it took for each new member. Lower is better." },
             { title = "Last posted", width = 120 },
         }
@@ -1672,7 +1737,7 @@ function Recruit:BuildSettings(options)
           getFunc = function() return sv.useHouses end, setFunc = function(v) sv.useHouses = v end, default = d.useHouses },
         { type = "header", name = "Recruit scoreboard" },
         { type = "checkbox", name = "Turn on the recruit scoreboard",
-          tooltip = "Counts your ad posts, and which of them bring in new members of the guild you recruit for, by zone and by ad. A join counts for your ad when you posted it in the zone the new member is in, or when you invited or accepted them, within the minutes below. See it with the Scoreboard button on the Recruit tab.",
+          tooltip = "Counts your ad posts, and which of them bring in new members of the guild you recruit for, by zone and by ad. A join counts for your ad when you posted it in the zone the new member is in (zone match), or when you invited or accepted them and it was your last post before they first whispered you or you invited them (by time), within the minutes below. See it with the Scoreboard button on the Recruit tab.",
           getFunc = function() return sv.score end, setFunc = function(v) sv.score = v; if not v then self.view = "zones" end; refresh() end, default = d.score },
         { type = "slider", name = "A join counts for an ad posted up to (minutes) before", min = 5, max = 120, step = 5,
           tooltip = "How long after an ad post a new member still counts for that ad.",
@@ -1747,7 +1812,7 @@ function Recruit:BuildSettings(options)
     -- 1.10.0: on a page of its own, "Fury's Guild Toolset - Recruiting"; the main page points to it.
     self.panel = GT.Settings:AddPage("Recruit", "Recruiting", controls, true)
     GT.Settings:AddPointer(options, "Recruiting", "Zone ads, the zone tour, welcomes, whisper leads, the status bar and the rest of recruiting are on their own page: \"Fury's Guild Toolset - Recruiting\" in the Add-Ons list.",
-        function() self:OpenSettings() end)
+        function() self:OpenSettings() end, function() return self.sv.enabled end)
 end
 
 function Recruit:OpenSettings()

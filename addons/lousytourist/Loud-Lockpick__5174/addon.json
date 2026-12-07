@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/lousytourist/Loud-Lockpick__5174",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "lousytourist",
+  "canonical_id": "esoui:5174",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5174",
+  "deleted": false,
+  "directories": [
+    "LoudLockpick"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5174/",
+  "fingerprint": "48b6cd71c7cd8089a9484e057ad4c4c237537c286e02ae301ea3fc94c32205ef",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5174",
+  "source_url": "https://www.esoui.com/downloads/info5174-LoudLockpick.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Loud Lockpick",
+  "updated_at": 1796649581000,
+  "version": "26.12.07"
+}

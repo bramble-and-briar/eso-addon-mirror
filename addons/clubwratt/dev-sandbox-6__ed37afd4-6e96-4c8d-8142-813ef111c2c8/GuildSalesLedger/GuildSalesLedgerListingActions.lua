@@ -14,9 +14,16 @@
 -- gone while the price is being typed, as the game's are).
 --
 -- TSC Price Fetcher sets its own price (the average) 200 ms after a listing begins, where its
--- Auto List Average is on. While the start price setting is on here, that one price is replaced
--- by the start price; whatever is set afterwards, by a button of either add-on or by typing,
--- stands.
+-- Auto List Average is on. That one price is replaced by the start price; whatever is set
+-- afterwards, by a button of either add-on or by typing, stands.
+--
+-- The lean pass, 2026-12-07 (the owner: "the stuff that I'm using should just be the default for
+-- now unless I ask for it to be configurable"): all of it is fixed on, as his console has it. The
+-- settings Price for one when listing, Start price and Cheapest listing first were switches
+-- through 0.37.3 and Percent under a slider; their guards went, with the branch that read the
+-- start prices off the averages alone (Cheapest listing first off), and the percent is
+-- GSL.Fixed.listPercent. Which start price a listing begins at is still the player's, set by the
+-- screen's third button (savedVars.listQuick).
 local GSL = GuildSalesLedger
 local Query = GSL.Query
 local QueryUtils = GSL.QueryUtils
@@ -25,7 +32,10 @@ local ListingUtils = GSL.ListingUtils
 local Listing = {}
 
 local ROW_TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"   -- the game's own rows (Listing Fee, Profit)
-local ROW_NAMES = { "mode", "each", "listed", "tsc", "guild" }
+-- (gsl-flowbuild, 2026-12-07: `wait`, `ahead`, `trend` and `now` are the item's flow at the price shown, Finder.FlowRows,
+-- after the rows of before, which stay where they were. NOT SEEN ON A CONSOLE: with every row shown there are nine of 50
+-- under Profit, and whether the last of them clear the screen's foot is not known.)
+local ROW_NAMES = { "mode", "each", "listed", "tsc", "guild", "wait", "ahead", "trend", "now" }
 local ROW_GAP = 25
 local TSC_SETTLE_MS = 1000    -- TSC sets its price 200 ms after a listing begins
 
@@ -59,29 +69,74 @@ local function UseMode(listing, mode)
 end
 
 ---What is being listed, its averages and the price it starts at.
----@param screen table the game's Create Listing screen, after SetupListing
----@return GuildSalesLedgerListing|nil
-local function Describe(screen)
-    local bag, index = screen.itemBag, screen.itemIndex
-    if bag == nil or index == nil then
-        return nil
-    end
-    local link = GetItemLink(bag, index)
-    if type(link) ~= "string" or link == "" then
-        return nil
-    end
-    local stack = screen.selectedData and tonumber(screen.selectedData.stackCount) or tonumber((GetSlotStackSize(bag, index))) or 1
-    stack = math.max(1, stack)
+---@param link string the item being listed
+---@param stack integer how many
+---@return GuildSalesLedgerListing
+function Listing.Describe(link, stack)
+    stack = math.max(1, tonumber(stack) or 1)
     local tsc = GSL.Tooltip.TscPrice(link)
     local guild, guildSales = Query.GuildAverage(link)
-    local percent = math.max(0, math.min(ListingUtils.MAX_PERCENT, tonumber(S().listPercent) or 3))
+    local percent = GSL.Fixed.listPercent
     -- Two start prices, and the player's pick of them (MarketUtils): the Fair Price, under what
     -- the item goes for, and the Quick Sell, under the cheapest listing out there.
-    local useListings = S().listListed == true
-    local market = useListings and GSL.Market.For(link) or nil
-    local all = useListings and GSL.Market.Everywhere(link) or nil
-    local fairBase, fairFrom, fairSkipped = GSL.MarketUtils.FairBase(all, tsc, guild, guildSales)
-    local quickBase, quickFrom, quickSkipped, beat = GSL.MarketUtils.QuickBase(all, tsc, guild, guildSales, GetTimeStamp())
+    local market = GSL.Market.For(link)
+    local all = GSL.Market.Everywhere(link)
+    -- And what listings of it at other traders probably sold for (0.31.0, GoneActions).
+    local key = GSL.StoreUtils.KeyOfLink(link)
+    local went = key and GSL.Gone and GSL.Gone.Figure(key) or nil
+    -- (2026-12-06, part C; the user, 2026-12-06: "Everywhere throughout our add-on should definitely be
+    -- using the same prices, whether it's the fair price or the lowest price".) The Fair Price is THE
+    -- price, the Market's row's (Finder.ItemPrice: the index's where it is in hand, else one item's read
+    -- of the scans kept). The Quick Sell stays its own named thing, the price to beat (MarketUtils.Beat:
+    -- a bargain, a listing out of line with the rest, or one over the average up a day are no price to
+    -- beat), cut from the same current listings the Fair Price is made of. The lowest price is the one
+    -- lowest, the cheapest listing of another seller in the scans kept, with when it was seen. Through
+    -- part B the screen had its own rule (MarketUtils.FairBase: the third cheapest under the average of
+    -- scans of 7 days and pages seen in 2 hours, its fence, its averages by the link) and said 704 where
+    -- the Market said 510, 867 where it said 320, 700 where it was blank. What goes: that crowd rule,
+    -- the 7 days and the pages seen for the two prices (the pages and this store's scan still make the
+    -- log's words and the median); the fence stays, for the price to beat only, being its own rule of
+    -- what is out of line.
+    local fairBase, fairFrom, fairSkipped, quickBase, quickFrom, quickSkipped, beat = nil, nil, 0, nil, nil, 0, nil
+    local lowest, lowestSeen = nil, nil
+    local Finder = GSL.Finder
+    local text = Finder and Finder.ItemPrice and Finder.TextOfLink(link) or nil
+    if text then
+        local one = Finder.ItemPrice(text)
+        local read = one.prices and one or Finder.ReadItem(text, one.clock)
+        fairBase = one.price
+        if one.how == "average" and one.anchored then
+            -- The median of its known sales is the price (sales first, 2026-12-06): its base is "Sales".
+            -- (The merge of 0.35.0 into sales-first, gap 2 of the sales-first report: until then the base
+            -- was named by MarketUtils.Reference, "TSC" or "Guild", where the anchor was the figure.)
+            fairFrom = "sales"
+        elseif one.how == "average" then
+            -- (TSC's figure set aside, sales-first part 2: no base is named by it, and where it alone
+            -- prices the item the base is the Market's price, which that is. Gap 2, as above.)
+            local _reference, named = GSL.MarketUtils.Reference((not one.tscAside) and tsc or nil, guild, guildSales, went)
+            fairFrom = named or (one.tscAside and "market") or "tsc"
+        elseif one.how then
+            fairFrom = "market"
+        end
+        local passed
+        beat, passed = GSL.MarketUtils.Beat(read.prices, one.average or read.average, #read.prices, read.times, GetTimeStamp())
+        quickSkipped = passed
+        if beat and (not fairBase or beat < fairBase) then
+            quickBase, quickFrom = beat, "listed"
+        else
+            quickBase, quickFrom, quickSkipped = fairBase, fairFrom, 0
+        end
+        lowest, lowestSeen = one.lo, one.loSeen
+    else
+        -- (TSC's figure of any kind by the key, with no read to say more, is no base: live-price part 2. Until then counted.)
+        local trusted = tsc
+        if tsc and key and GSL.FinderUtils and GSL.FinderUtils.TscPart(key, tsc, nil) then
+            trusted = nil
+        end
+        fairBase, fairFrom, fairSkipped = GSL.MarketUtils.FairBase(all, trusted, guild, guildSales, went)
+        quickBase, quickFrom, quickSkipped, beat = GSL.MarketUtils.QuickBase(all, trusted, guild, guildSales, GetTimeStamp(), went)
+        lowest = beat or all and all.prices[1] or nil
+    end
     local spread = market and #market.prices >= market.listings and GSL.MarketUtils.Spread(market.prices) or nil
     local function Start(figure)
         return figure and ListingUtils.Total(ListingUtils.StartEach(figure, percent), stack) or nil
@@ -100,12 +155,34 @@ local function Describe(screen)
         median = spread and spread.median or nil,
         fair = { base = fairFrom, start = Start(fairBase), skipped = fairSkipped },
         quick = { base = quickFrom, start = Start(quickBase), skipped = quickSkipped },
-        -- The listing the rows compare with: the cheapest that is a price to beat, or the cheapest seen where none is.
-        listed = beat or all and all.prices[1] or nil,
+        -- The two prices for one before the percentage comes off (for the log and the checks).
+        fairEach = fairBase,
+        quickEach = quickBase,
+        -- The listing the rows compare with: the one lowest price and when it was seen (2026-12-06, part C;
+        -- through part B the cheapest that is a price to beat, or the cheapest seen where none is).
+        listed = lowest,
+        lowest = lowest,
+        lowestSeen = lowestSeen,
         beganMs = GetGameTimeMilliseconds(),
     }
     UseMode(described, S().listQuick == true and "quick" or "fair")
     return described
+end
+
+---What is being listed on the game's Create Listing screen (Listing.Describe).
+---@param screen table the game's Create Listing screen, after SetupListing
+---@return GuildSalesLedgerListing|nil
+local function Describe(screen)
+    local bag, index = screen.itemBag, screen.itemIndex
+    if bag == nil or index == nil then
+        return nil
+    end
+    local link = GetItemLink(bag, index)
+    if type(link) ~= "string" or link == "" then
+        return nil
+    end
+    local stack = screen.selectedData and tonumber(screen.selectedData.stackCount) or tonumber((GetSlotStackSize(bag, index))) or 1
+    return Listing.Describe(link, stack)
 end
 
 ---Three rows of the game's own template, 390 wide: a label on the left, a figure on the right.
@@ -158,7 +235,7 @@ local function RefreshRows(screen, price)
     if rows == false then
         return
     end
-    local on = S().listing == true and current ~= nil
+    local on = current ~= nil
     if not rows then
         if not on or not screen.isInitialized or not screen.listingProfitControl then
             return
@@ -181,13 +258,25 @@ local function RefreshRows(screen, price)
             texts.each = { "Price for one", ListingUtils.EachText(price, current.stack) }
         end
         if current.listed then
-            texts.listed = { "Listed from " .. QueryUtils.Each(current.listed), ListingUtils.Against(each, current.listed) }
+            -- (The one lowest price, with when it was seen: 2026-12-06, part C.)
+            local when = current.lowestSeen and (" " .. QueryUtils.Ago(math.max(0, GetTimeStamp() - current.lowestSeen))) or ""
+            texts.listed = { "Low Price " .. QueryUtils.Each(current.listed) .. when, ListingUtils.Against(each, current.listed) }
         end
         if current.tsc then
-            texts.tsc = { "TSC avg " .. QueryUtils.Each(current.tsc), ListingUtils.Against(each, current.tsc) }
+            -- (gsl-close, 2026-12-07, the values audit's V8 and V4: the rows are headed as every other surface names the
+            -- two figures, Low Price and TSC Price; "Lowest" and "TSC avg" through 0.40.0. The TSC figure itself is still
+            -- the one the start price is worked from (Tooltip.TscPrice, Listing.Describe), so "3% Under TSC" above and
+            -- this row never disagree; where an item's two TSC averages differ it is not the tooltip's (Tooltip.TscShown).)
+            texts.tsc = { "TSC Price " .. QueryUtils.Each(current.tsc), ListingUtils.Against(each, current.tsc) }
         end
         if current.guild then
             texts.guild = { "Guild avg " .. QueryUtils.Each(current.guild), ListingUtils.Against(each, current.guild) }
+        end
+        if current.flow then
+            -- (gsl-flowbuild, 2026-12-07: the wait at this price, those ahead of it, the price's trend. Worked from the flow in hand.)
+            for name, text in pairs(GSL.Finder.FlowRows(current.flow, each)) do
+                texts[name] = text
+            end
         end
     end
     ShowRows(screen, texts)
@@ -218,10 +307,18 @@ local function OnBegin(_selectedData, _bag, _index, gamePrice)
     if not screen then
         return
     end
-    if S().listing == true then
-        current = Describe(screen)
+    current = Describe(screen)
+    -- (gsl-flowbuild, 2026-12-07: the item's flow, read once as its listing begins; its rows follow every price shown.)
+    local begun = current
+    if begun and GSL.Finder and GSL.Finder.FlowOfLink then
+        GSL.Finder.FlowOfLink(begun.link, function(flow)
+            if current == begun then
+                begun.flow = flow
+                RefreshRows(screen, tonumber(screen.listingPrice) or 0)
+            end
+        end)
     end
-    local starts = current ~= nil and S().listStart == true and current.start ~= nil
+    local starts = current ~= nil and current.start ~= nil
     if current then
         GSL.Count("listings")
         local market = current.market
@@ -269,11 +366,11 @@ local function OnPrice(screen, price, isPreview)
 end
 
 local function CanStep()
-    return S().listing == true and current ~= nil and current.stack > 1
+    return current ~= nil and current.stack > 1
 end
 
 local function HasStart()
-    return S().listing == true and current ~= nil and current.start ~= nil
+    return current ~= nil and current.start ~= nil
 end
 
 ---@param direction integer -1 or 1

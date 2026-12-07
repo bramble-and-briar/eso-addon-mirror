@@ -4,13 +4,13 @@
 
 > **New:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) is out (optional): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each. In Minion, search for Fury's Command Center. Fury's Addons Menu is retired: you can uninstall it.
 
-Small comforts for everyday play in The Elder Scrolls Online. Type `/qol` for its main window: the features A to Z on the left, each marked On or Off; pick one and what it does comes first on the right, with its settings right under it. The same settings are also in Settings > Addons > Fury's Quality of Life (the gear at the top right of the window, or `/qol settings`).
+Small comforts for everyday play in The Elder Scrolls Online. Type `/qol` for its main window: the features on the left in five groups (Combat, Gear and bags, Groups and dungeons, Upkeep, World and game), each marked On or Off; pick one and what it does comes first on the right, with its settings right under it. The same settings are also in Settings > Addons > Fury's Quality of Life (the gear at the top right of the window, or `/qol settings`). New here? **Start here** in the window's title bar (or `/qol start`) is a short guide through the features, with each one's main switch; on a new install it opens the first time you type `/qol`.
 
 **Everything starts turned off.** The addon does nothing until you turn a feature on.
 
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.0 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) by Scootworks and Baertram (version 19 or newer), so the food features know every food and drink. In Minion, search for LibFury and LibFoodDrinkBuff (Minion 3 does not install libraries for you). Without them, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) by Scootworks and Baertram (version 19 or newer), so the food features know every food and drink. In Minion, search for LibFury and LibFoodDrinkBuff (Minion 3 does not install libraries for you). Without them, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -69,7 +69,7 @@ If you carry both baits for that water, the one you have the most of is used. Wi
 
 When the dungeon finder, a battleground queue or another group finder queue asks if you are ready, a sound and "Your queue is ready!" across the screen tell you. You still accept it yourself, unless Accept the ready check is on. It has its own sound choice and a button to try it. Starts turned off.
 
-**Accept the ready check** (its own switch): when the queue pops, it is accepted for you after a short wait, 3 seconds unless you change it (0 to 10). Decline it in that time to stay out. It waits while you are in combat, and a chat line says when it accepted. Works with or without the alert. Starts turned off. If you use Bandits User Interface, untick its "Auto confirm" box (on the queue timer while you are queued) so only one of them accepts.
+**Accept the ready check** (its own switch): when the queue pops, it is accepted for you after a short wait, 3 seconds unless you change it (0 to 10). Decline it in that time to stay out. It waits while you are in combat, and a chat line says when it accepted. Works with or without the alert. Starts turned off. If any other addons have an auto accept turned on, turn it off there so only one of them accepts.
 
 ## Lock what I'm wearing
 
@@ -79,7 +79,7 @@ One click puts the game's own lock on every piece of gear the character has on, 
 
 **Dungeons in A to Z order** puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top. **DLC dungeons in gold** makes dungeons that come with a DLC or chapter stand out. Both start turned off.
 
-## Combat log on autopilot
+## Combat log
 
 The game's own combat log (`/encounterlog`) writes every hit, heal and buff of a fight to `Documents\Elder Scrolls Online\live\Logs\Encounter.log`, for combat log websites. Pick the places (group dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial City): the log turns on when you arrive and off again when you leave. Only a log this addon started is turned off; one you started yourself is left alone. Group dungeons, trials and arenas each have a **normal or veteran** choice: both, veteran only, or normal only. **When you arrive** picks Automatically or **Ask each time** (a small pop-up). A movable **LOG marker** shows while it records. `/qol log` and a key turn it on or off by hand. The file grows fast, hundreds of MB over an evening of trials, so delete old logs now and then. Every switch starts turned off.
 
@@ -135,9 +135,57 @@ When a piece of gear you have on drops to 25% durability (you pick 1 to 99), it 
 
 When an enchanted weapon you have on, front bar or back bar, drops to 20% charge (you pick 1 to 99), it is charged with a filled soul gem from your bag: of the ordinary filled soul gems, the smallest one that fills it. "Crown soul gems first" uses Crown soul gems (from the Crown Store, crown crates and rewards) before the ordinary ones, otherwise only when the ordinary ones are gone. It waits while you are in combat or dead, and charges as soon as the fight is over. A chat line says what was charged and how many soul gems are left. "Where to charge" picks instances only (to begin with) or everywhere. `/qol chargedebug` lists your weapons' charge and your soul gems, and says why it did or didn't charge. "Out of soul gems warning" flashes "Out of soul gems!" for a second with a sound, plus a chat line, when a weapon needs a charge and you have no filled soul gems, or when you arrive in an instance with enchanted weapons and none. Each starts turned off. If you use Auto Recharge or PersonalAssistant, turn off their own recharge option so only one of them charges.
 
+## Research reminder
+
+A few seconds after you log in, it tells you when this character has an empty research slot and still has traits to learn in that craft (blacksmithing, clothing, woodworking, jewelry). A craft with every trait learned is never named. When a research finishes while you play, it says which one and what is empty now. Each shows as a small pop-up with an OK button ("Show it on screen as a pop-up", on to begin with), or as a chat line when unticked. Never during a fight: it waits until the fight is over. At login both share one pop-up. Try it shows it now. Starts turned off. Fury's Character Tracker has its own research and riding alerts for all your characters. If both are on, you get two reminders.
+
+## Riding reminder
+
+A few seconds after you log in, and again the moment the wait runs out while you play, it tells you when this character can take a riding lesson. Once speed, stamina and carry are all maxed, it stays quiet for good. Pop-up or chat line, the same as the research reminder. Starts turned off.
+
 ## Pets and companions away
 
-In trials (and, if you tick them, group dungeons, arenas and the Endless Archive), your vanity pet and your companion are put away when you arrive, and again if one comes out while you are there. Pet and companion each have their own switch. In a full group the game only hides your companion, and it pops back out when someone drops (for example goes link dead), then taunts or hits the wrong thing. This really dismisses it, hidden or not, so it can't pop back out. The companion is put away whenever it comes out, again right after a fight if it came out during one. It can only put away your own companion, not other players'. When you leave for anywhere else, the pet and companion you had out when you arrived come back out (as soon as you are somewhere they are allowed, and not in combat). One you dismissed yourself stays away. Pets wait until a fight is over. A chat line says what was put away or brought back. Each starts turned off.
+In trials (and, if you tick them, group dungeons, arenas and the Endless Archive), your vanity pet and your companion are put away when you arrive. One you summon after that stays out. Pet and companion each have their own switch. In a full group the game only hides your companion, and it pops back out when someone drops (for example goes link dead), then taunts or hits the wrong thing. This really dismisses it, hidden or not, so it can't pop back out. If you arrive during a fight, it waits until the fight is over. It can only put away your own companion, not other players'. When you leave for anywhere else, the pet and companion you had out when you arrived come back out (as soon as you are somewhere they are allowed, and not in combat). One you dismissed yourself stays away. Pets wait until a fight is over. A chat line says what was put away or brought back. Each starts turned off.
+
+## Delete mail notification
+
+Deleting a mail with nothing attached happens at once, with no "Delete this mail?" box. Mail that still holds items or gold keeps the game's own warning. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Leave group notification
+
+Leave group, from the group window or a menu, leaves at once without the "Leave group?" box. Leaving inside a dungeon, trial or battleground throws you out of it, so there it still asks while "Still ask inside dungeons, trials and battlegrounds" is on (it is to begin with). A Leave group key under Controls > Keybindings > Fury's Quality of Life, unbound until you set it. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Large group notification
+
+Inviting a fifth player sends the invite at once, without the "Large Group Conversion" box. Its own switch hides the chat lines "Your group is now a large group." and "...a small group." If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Travel to group leader
+
+When you join a group whose leader is somewhere else, the "Travel to group leader?" prompt is hidden. Group finder groups use the game's own jump and are not touched. You can still travel from the group window. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Friends notification
+
+Hides the chat lines that say a friend has logged on or off. Your friends list still shows who is online. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Wayshrine confirmation
+
+At a wayshrine, picking a place on the map takes you there at once, without the "Travel to ...?" box. Travel from the map away from a wayshrine costs gold, so it still asks unless you turn on "Also from the map anywhere". With a travel cooldown, or not enough gold, the game's own box shows as always. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Locked item confirmation
+
+When you improve, retrait or enchant a locked item, the game makes you type CONFIRM. This types it in for you. You still press Accept yourself. Keyboard interface only. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Looting while sneaking
+
+While you are hidden (crouched with the eye closed, or invisible), the game's own "Auto Loot Stolen" setting is turned on, so stolen items are looted the way the game auto loots. The moment you are seen or stand up, it is turned off again. It is also turned off at logout and when you turn this off, so it can never stay stuck on. The game's "Auto Loot" must be on for it to work. Taking stolen items can earn a bounty if someone sees you. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Close books
+
+Books, notes and letters you open in the world close at once. You still learn them: lore books and skill-line books count the moment they open. Open the same book again within 10 seconds and it stays open. Books read from the Lore Library or your bag are left alone. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+
+## Open all and Fillet all
+
+Two buttons on the inventory screen, under your weapons: Open all opens every container in your bag, one after another, and takes what is inside. Fillet all fillets every fish. The number on each says how many are in your bag. Press again to stop. They stop by themselves in combat, when your bag has 5 free slots or fewer (you pick the number), or when an item doesn't open. Locked items are skipped. One chat line at the end says what was done. Also /qol openall, /qol fillet and keys you can bind. Auto fillet (its own switch) fillets each fish as it lands in your bag, no button needed, once you stop fishing and are out of combat. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
 
 ## Hidden game settings
 
@@ -148,12 +196,15 @@ A few of the game's own settings that its menus don't show: the frame rate limit
 | Command | What it does |
 | --- | --- |
 | `/qol` | Open or close the main window: what each feature does, with its settings |
+| `/qol start` | The Start here guide: every feature with its main switch, one step at a time |
 | `/qol settings` | Open the settings in the game's Settings > Addons |
 | `/qol select` | Select all on the deconstruct screen you have open |
 | `/qol lock` | Lock everything you are wearing |
 | `/qol unlock` | Unlock everything you are wearing |
 | `/qol log` | Turn the combat log on or off |
 | `/qol bind` | Bind your uncollected set pieces (asks first) |
+| `/qol openall` | Open every container in your bag |
+| `/qol fillet` | Fillet every fish in your bag |
 | `/qol styles` | List the look saved with each armory build |
 | `/qol fooddebug` | List your food buff and what each food in your bag gives |
 | `/qol chargedebug` | List your weapons' charge and your soul gems, and say why Auto charge did or didn't charge |
@@ -162,7 +213,7 @@ A few of the game's own settings that its menus don't show: the frame rate limit
 
 `/furyqol` does the same, in case another addon uses `/qol`.
 
-Under Controls > Keybindings > Fury's Quality of Life you can give the main window, Select all, Lock, Unlock, the combat log and Bind for the Set Collection their own keys.
+Under Controls > Keybindings > Fury's Quality of Life you can give the main window, Select all, Lock, Unlock, the combat log, Bind for the Set Collection, Open all, Fillet all and Leave group their own keys.
 
 The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.
 
@@ -185,7 +236,7 @@ All free on ESOUI and in Minion.
 - Works alongside FCO ItemSaver by Baertram and Item Saver by Randactyl: what they protect is left alone.
 - Ideas from these addons, with thanks to their authors (our code is written from scratch):
   - [DungeonOrder](https://www.esoui.com/downloads/info3701-DungeonOrder-AlphabeticalorderforDungeons.html) by KrykiZZ (Dungeon Finder A to Z)
-  - [Easy Stalking](https://www.esoui.com/downloads/info2332-EasyStalking-Encounterlog.html) by muh (combat log on autopilot)
+  - [Easy Stalking](https://www.esoui.com/downloads/info2332-EasyStalking-Encounterlog.html) by muh (combat log)
   - [Group User ID](https://www.esoui.com/downloads/info2589-GroupUserID.html) by @Jarva and @Masteroshi430 (@names in groups)
   - [Lockpick Notifier](https://www.esoui.com/downloads/info3085-LockpickNotifier.html) by Rednas (chest callout)
   - Who Pulled by @Duesentrieb (who pulled)
@@ -194,7 +245,7 @@ All free on ESOUI and in Minion.
   - [Armory Style Manager](https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html) by @CyberOnEso, @Dekakaruk and loosej (armory style, saved-look icons and build lock)
   - [AutoBind](https://www.esoui.com/downloads/info3217-AutoBind.html) by ShinyBones (bind for the Set Collection)
   - [Advanced Game Settings](https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html) by @code65536 (hidden game settings)
-  - [Bandits User Interface](https://www.esoui.com/downloads/info1643-BanditsUserInterface.html) by secretrob and Hoft (accept the ready check)
+  - [Bandits User Interface](https://www.esoui.com/downloads/info1643-BanditsUserInterface.html) by secretrob and Hoft (accept the ready check; delete mail, leave group, large group, travel to leader, friends, wayshrine and locked item notifications, looting while sneaking, close books, open all and fillet all)
   - [Wizard's Wardrobe](https://www.esoui.com/downloads/info3170-WizardsWardrobe.html) by STUDLETON, ownedbynico and JN_Slevin (auto eat, auto repair with kits and at merchants)
   - [Auto Recharge (and repair)](https://www.esoui.com/downloads/info1091-AutoRecharge.html) by XanDDemoX and Baertram (auto charge weapons)
 - Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.

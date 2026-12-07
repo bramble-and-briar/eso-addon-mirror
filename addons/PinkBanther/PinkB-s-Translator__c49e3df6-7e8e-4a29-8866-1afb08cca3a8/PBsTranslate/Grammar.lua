@@ -206,6 +206,13 @@ local CONJUNCTIONS = {
 	since = { kind = "sub", form = {}, after = "から、" },
 	although = { kind = "sub", form = {}, after = "が、" },
 	though = { kind = "sub", form = {}, after = "が、" },
+	["even if"] = { kind = "sub", form = { plain = true }, before = "たとえ", after = "としても、" },
+	["even though"] = { kind = "sub", form = { plain = true }, after = "のに、" },
+	["even when"] = { kind = "sub", form = { plain = true }, after = "ときでさえ、" },
+	["whether or not"] = { kind = "sub", form = { plain = true }, after = "かどうかにかかわらず、" },
+	["as long as"] = { kind = "sub", form = { plain = true }, after = "限り、" },
+	["as soon as"] = { kind = "sub", form = { plain = true }, after = "とすぐに、" },
+	["in case"] = { kind = "sub", form = { plain = true }, after = "場合に備えて、" },
 	["if"] = { kind = "sub", form = { conditional = true }, before = "もし", after = "、" },
 	-- "unless you hurry" -> 急がなかったら
 	unless = { kind = "sub", form = { conditional = true }, invertNegation = true, after = "、" },
@@ -300,6 +307,46 @@ local function Tag(tokens)
 									entry, inflection = candidate, firstInflection
 									base = table.concat(words, " ")
 								end
+							elseif not T.Exact(words[1]) then
+								-- Phrasal verbs whose head word is normally a noun ("spaced out", "tagged along",
+								-- "geared up", "queued up") still inflect as verbs in multi-word entries.
+								local w1 = words[1]
+								local stemRules = {
+									{ "ied", { "y" }, "past" },
+									{ "cked", { "c" }, "past" },
+									{ "ed", { "", "e", "double" }, "past" },
+									{ "ying", { "ie" }, "ing" },
+									{ "cking", { "c" }, "ing" },
+									{ "ing", { "", "e", "double" }, "ing" },
+									{ "ies", { "y" }, "third" },
+									{ "es", { "", "e" }, "third" },
+									{ "s", { "" }, "third" },
+								}
+								for _, rule in ipairs(stemRules) do
+									local suf, ends, inflKind = rule[1], rule[2], rule[3]
+									if #w1 > #suf + 1 and w1:sub(-#suf) == suf then
+										local st = w1:sub(1, #w1 - #suf)
+										for _, endStr in ipairs(ends) do
+											local candBase
+											if endStr == "double" then
+												if #st >= 3 and st:sub(-1) == st:sub(-2, -2) then candBase = st:sub(1, -2) end
+											else
+												candBase = st .. endStr
+											end
+											if candBase then
+												words[1] = candBase
+												local candKey = table.concat(words, " ")
+												local candidate = T.As(T.Exact(candKey), "v")
+												if candidate then
+													entry, inflection, base = candidate, inflKind, candKey
+													break
+												end
+											end
+										end
+										words[1] = w1
+										if entry then break end
+									end
+								end
 							end
 						end
 						-- "daily quests": a noun phrase of the dictionary with its last word in the plural
@@ -332,6 +379,9 @@ local function Tag(tokens)
 								-- Preserve the conjugatable reading in "do not hard stack".
 								entry = entry.alts and (entry.alts.v or entry.alts.n) or nil
 							end
+						end
+						if entry and entry.pos == "wh" and key == "what time" and tokens[i + length] and tokens[i + length].w == "zone" then
+							entry = nil
 						end
 						if entry then
 							items[#items + 1] = {
@@ -430,7 +480,8 @@ local function Disambiguate(items)
 		-- Negative determiners/pronouns are grammar, not stand-alone interjections.
 		-- Keep a user's explicit replacement authoritative.
 		if not T.userLexicon[item.w] then
-			if item.w == "no" and following and following.kind == "word" then
+			local nextLead = following and following.kind == "word" and (following.w:match("^(%S+)") or following.w)
+			if item.w == "no" and following and following.kind == "word" and not SUBJECT_PRONOUNS[nextLead] then
 				item.entry = { pos = "det", ja = "", negative = true }
 			elseif item.w == "nobody" or item.w == "no one" or item.w == "nothing" or item.w == "none" then
 				item.entry = { pos = "pn", ja = item.w == "none" and "どれも" or item.w ~= "nothing" and "誰も" or "何も", negative = true }
@@ -473,8 +524,15 @@ local function Disambiguate(items)
 			local perfectAux = items[auxIndex] and HAVE[items[auxIndex].w]
 			local atStart = not previous or previous.kind == "punct"
 				or (previous.kind == "word" and CONJUNCTIONS[previous.w])
-			if item.w == "still" and entry.alts.adv and following and following.entry
-				and (following.entry.pos == "v" or following.entry.pos == "a" or following.entry.pos == "x") then
+			if item.w == "still" and entry.alts.adv and following and following.kind == "word"
+				and ((following.entry and (following.entry.pos == "v" or following.entry.pos == "a" or following.entry.pos == "x"))
+					or (previous and previous.kind == "word" and BE[previous.w])) then
+				wantPos = "adv"
+			elseif item.w == "almost" and entry.alts.adv and following and (following.kind == "num" or (following.kind == "word"
+				and following.entry and (following.entry.pos == "pn" or following.entry.pos == "det" or following.entry.pos == "a" or following.entry.pos == "v"))) then
+				wantPos = "adv"
+			elseif item.w == "pretty" and entry.alts.adv and following and following.kind == "word"
+				and following.entry and following.entry.pos == "a" then
 				wantPos = "adv"
 			elseif item.w == "bash" and entry.alts.v and following and following.kind == "word"
 				and (following.entry and (T.As(following.entry, "n") or following.entry.pos == "pn" or following.entry.pos == "det") or ARTICLES[following.w]) then
@@ -490,7 +548,7 @@ local function Disambiguate(items)
 			elseif item.infl == "ing" and previous and (previous.base == "keep" or previous.base == "stop") and T.As(entry, "v") then
 				wantPos = "v"
 			elseif following and following.kind == "word" and following.infl == "ing"
-				and (item.base == "keep" or item.base == "stop") and T.As(entry, "v") then
+				and (item.base == "keep" or item.base == "stop" or item.base == "try") and T.As(entry, "v") then
 				wantPos = "v"
 			elseif previous and previous.kind == "word" and previous.entry and previous.entry.pos == "n"
 				and following and following.kind == "word" and SUBJECT_ONLY_VERBS[following.w] and entry.alts.n then
@@ -518,6 +576,9 @@ local function Disambiguate(items)
 				wantPos = "v"
 			elseif previous and previous.kind == "num" then
 				wantPos = "n"
+			elseif previous and previous.kind == "word" and previous.w == "to" and T.As(entry, "n")
+				and items[index - 2] and items[index - 2].kind == "word" and items[index - 2].base == "swap" then
+				wantPos = "n"
 			elseif previous and previous.kind == "word" then
 				local w = previous.w
 				if BE[w] and entry.alts.pn then
@@ -527,6 +588,11 @@ local function Disambiguate(items)
 					and not IsStateVerb(entry)) then
 					-- "it's ok", "I am new": an expression or verb after "be" is its adjective.
 					wantPos = "a"
+				elseif (ARTICLES[w] or w == "'s" or DEMONSTRATIVE_DET[w])
+					and entry.pos == "v" and entry.alts.a
+					and following and following.kind == "word" and following.entry and T.As(following.entry, "n") then
+					-- "the wrong key": an adjective reading inside "det + adj + noun"
+					wantPos = "a"
 				elseif ARTICLES[w] or w == "'s" or DEMONSTRATIVE_DET[w] then
 					wantPos = "n"
 				elseif (HAVE[w] or BE[w]) and (item.infl == "past" or item.infl == "ing") and (entry.pos == "v" or entry.alts.v) then
@@ -535,6 +601,11 @@ local function Disambiguate(items)
 				elseif SUBJECT_PRONOUNS[w] or MODALS[w] or VERB_CONTEXT_WORDS[w] or DO[w]
 					or previous.entry and previous.entry.pos == "pn" and previous.entry.negative then
 					wantPos = "v"
+				elseif previous.entry and previous.entry.pos == "v" and not BE[w]
+					and entry.pos == "a" and entry.alts.adv
+					and not (following and following.kind == "word" and following.entry and T.As(following.entry, "n")) then
+					-- "go downstairs", "come upstairs", "stay outside": adverb reading after a verb
+					wantPos = "adv"
 				elseif previous.entry and NOUN_CONTEXT_POS[previous.entry.pos]
 					and not (previous.entry.pos == "v" and entry.pos == "a") then
 					wantPos = "n"

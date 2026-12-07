@@ -89,7 +89,8 @@ function Pages.Start()
 end
 
 function Pages.StartHeader()
-    return "Start here", "Fury's Character Tracker v" .. CT.version .. "  ·  open this page again with the Start here button on the board" .. (CT.live and ", or /fct start" or "")
+    -- 1.9.26: in game, Start here is the walkthrough; this page is "How the board works".
+    return CT.live and "How the board works" or "Start here", "Fury's Character Tracker v" .. CT.version .. "  ·  " .. (CT.live and "open this page again from the last step of Start here, or /fct guide" or "open this page again with the Start here button on the board")
 end
 
 -- Research timers -----------------------------------------------------------------------------

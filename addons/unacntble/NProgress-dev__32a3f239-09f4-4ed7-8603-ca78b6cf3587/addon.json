@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/unacntble/NProgress-dev__32a3f239-09f4-4ed7-8603-ca78b6cf3587",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "unacntble",
+  "canonical_id": "bethesda:32a3f239-09f4-4ed7-8603-ca78b6cf3587",
+  "content_id": "32a3f239-09f4-4ed7-8603-ca78b6cf3587",
+  "deleted": false,
+  "fingerprint": "21387193c3d4614f7f4c6dfea44e6947f7385ed4aec70252d017dcfacfbb1f30",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "32a3f239-09f4-4ed7-8603-ca78b6cf3587",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/32a3f239-09f4-4ed7-8603-ca78b6cf3587",
+  "title": "NProgress-dev"
+}

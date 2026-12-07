@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.79"
+GT.version = "1.34.87"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -117,6 +117,7 @@ local function SetUpDefaults(oldMissing)
     else
         sv.defaultsOff = true    -- new install: every feature starts turned off
         sv.alertGuildsOptIn = true
+        sv.walkthroughPending = true   -- 1.34.82: the Start here walkthrough opens with the window, once
     end
 end
 
@@ -210,7 +211,7 @@ local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED)
     GT.Settings:Build()
     if GT.sv.defaultsOff then
-        GT.Theme.Welcome(GT.sv, "welcomeShown", "Everything starts turned off. Type /gt to get started: the Start here page lets you pick your guilds and turn on the features you want.")
+        GT.Theme.Welcome(GT.sv, "welcomeShown", "Everything starts turned off. Type /gt to get started: a short Start here guide helps you pick your guilds and turn on the features you want.")
     end
     GT:ForEachModule("OnPlayerActivated")
     GT.History:Start()
@@ -263,7 +264,7 @@ function GT.RegisterSlashCommands()
         if arg == "" or arg == "show" then
             GT.Report:Toggle()
         elseif arg == "start" or arg == "setup" then
-            GT.Report:Show("start")
+            GT:GetModule("setup"):ShowWalkthrough()
         elseif arg == "crier" then
             if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print("The Guild Crier is paused while the standalone Fury's Guild Crier addon is enabled.") end
         elseif arg == "blacklist" then
@@ -302,13 +303,13 @@ function GT.RegisterSlashCommands()
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
                 GT.Util.Print("%s: alerts %s", GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and "|c5EE6A0on|r" or "|cFF6B86off|r")
             end
-            GT.Util.Print("Change this in Guild Toolset settings > Guilds to get alerts from (/gtsettings).")
+            GT.Util.Print("Change this in Guild Toolset settings > 1. Guilds to get alerts from (/gtsettings).")
         elseif arg == "settings" then
             GT.Settings:Open()
         else
             GT.Util.Print("Fury's Guild Toolset v%s commands:", GT.version)
             GT.Util.Print("/gt  open the report window")
-            GT.Util.Print("/gt start  open the Start here page: pick your guilds and turn features on or off")
+            GT.Util.Print("/gt start  open the Start here guide: your guilds, your features and the first settings")
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
             GT.Util.Print("/gt bank, /gt hoppers, /gt blacklist, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
             GT.Util.Print("/gt tour  start or stop the recruiting zone tour")

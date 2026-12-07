@@ -27,7 +27,9 @@ effects({[23806]=256798,[20805]=122658,[20668]=44369,[20917]=31102,
     [29043]=258658,[31874]=258666,[31888]=258661,[31816]=134340})
 -- These delayed bursts run on the caster, not on the enemy interrupted by
 -- Soul of Flame. Keep the countdown independent of reticle debuff matching.
-R.selfCastNames={ ["core of flame"]=4,["soul of flame"]=4,["heart of flame"]=4 }
+for _,id in ipairs({31837,32785,32792,237641}) do
+    R.duration["a:"..id]={{effect=id,mode="cast",duration=4}}
+end
 -- Sorcerer: pets' activated skills, Dark Exchange, Atronachs, Liquid Lightning.
 effects({[24584]=114903,[24589]=114909,[24595]=114908,[77182]=77187,[23316]=77187,
     [77140]=77354,[24636]=77354,[108840]=108842,[23304]=108844,
@@ -270,7 +272,7 @@ R.stackOnlyEffects={[267744]=true} -- Blood Hunger: stack badge, never a duratio
 R.authoritativeStacks={[267744]=true,[122585]=true,[122586]=true,[122587]=true,[184220]=true,[203447]=true}
 R.fragProc={[46324]=true,[114716]=true}
 R.noDurationFill={[46331]=true,[46324]=true,[114716]=true,[24165]=true,
-    [256798]=true,[20824]=true}
+    [256798]=true,[20824]=true,[20805]=true}
 for id in pairs(R.focusRequired) do R.noDurationFill[id]=true end
 R.duration["a:46331"]={{effect=46331,mode="auto",duration=6,castDurationAPI=true}}
 R.phaseBadge={[24330]=true}

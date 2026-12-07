@@ -1,9 +1,9 @@
 ## Title: DamageCrit
-## Author: Enes
-## Version: 0.2.0
-## AddOnVersion: 15
+## Author: VintageCorpz
+## Version: 0.2.1
+## AddOnVersion: 16
 ## APIVersion: 101051 101052
-## Description: Floating damage text with DoT colors, per-ability DPS breakdown, resources with recovery, ultimate points, your debuffs on the enemy with timers, and healing. Type /dc for commands.
+## Description: AI-assisted addon. Floating damage text with DoT colors, per-ability DPS breakdown, resources with recovery, ultimate points, enemy debuffs with timers, and healing. Type /dc for commands.
 ## SavedVariables: DamageCritSV
 
 DamageCrit.lua

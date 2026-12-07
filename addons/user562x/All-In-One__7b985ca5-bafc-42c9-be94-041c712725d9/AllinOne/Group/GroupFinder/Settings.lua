@@ -92,7 +92,7 @@ function GF:SubmenuOption()
                 name    = "Close on Join",
                 preset  = "YES_NO",
                 default = Shared.DEFAULTS.groupFinderCloseOnJoin,
-                tooltip = "Turns Group Finder off when you join a group.",
+                tooltip = "Turns off " .. ME:Brand("All In One") .. "'s group list when you join a group, so it stops checking.",
                 getFunc = function() return Shared.SV().groupFinderCloseOnJoin end,
                 setFunc = function(val) Shared.SV().groupFinderCloseOnJoin = val end,
             },
@@ -117,7 +117,7 @@ function GF:SubmenuOption()
                 name    = "Other Categories",
                 choices = self.otherChoices,
                 default = {},
-                tooltip = "Other groups it checks.",
+                tooltip = "Other groups it checks:\n" .. ME:Bullets({ "Infinite Archive", "PvP", "Zone", "Custom" }),
                 getFunc = function()
                     local sv = Shared.SV()
                     local values = {}

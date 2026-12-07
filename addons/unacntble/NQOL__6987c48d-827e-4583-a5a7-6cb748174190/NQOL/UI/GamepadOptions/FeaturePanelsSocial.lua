@@ -10,10 +10,6 @@ function GamepadOptions.BuildFriendsEnabledOption()
     return GamepadOptions.BuildCheckboxOption(FRIENDS_PANEL_ID, 1, friends.GetEnabledLabel(), friends.GetEnabledTooltip(), friends.GetEnabled, friends.SetEnabled, nil, friends.GetEnabledDefault)
 end
 
-function GamepadOptions.BuildFriendsShowInSettingsOption()
-    local friends = NQOL.Features.Friends
-    return GamepadOptions.BuildCheckboxOption(FRIENDS_PANEL_ID, 2, friends.GetShowInSettingsLabel(), friends.GetShowInSettingsTooltip(), friends.GetShowInSettings, friends.SetShowInSettings, nil, friends.GetShowInSettingsDefault)
-end
 
 function GamepadOptions.BuildFriendsHorizontalPositionOption()
     local friends = NQOL.Features.Friends
@@ -90,10 +86,6 @@ function GamepadOptions.BuildGroupFinderMonitorCloseOnJoinOption()
     return GamepadOptions.BuildCheckboxOption(GROUP_FINDER_MONITOR_PANEL_ID, 17, monitor.GetCloseOnJoinLabel(), monitor.GetCloseOnJoinTooltip(), monitor.GetCloseOnJoin, monitor.SetCloseOnJoin, nil, monitor.GetCloseOnJoinDefault)
 end
 
-function GamepadOptions.BuildGroupFinderMonitorShowInSettingsOption()
-    local monitor = NQOL.Features.GroupFinderMonitor
-    return GamepadOptions.BuildCheckboxOption(GROUP_FINDER_MONITOR_PANEL_ID, 2, monitor.GetShowInSettingsLabel(), monitor.GetShowInSettingsTooltip(), monitor.GetShowInSettings, monitor.SetShowInSettings, nil, monitor.GetShowInSettingsDefault)
-end
 
 function GamepadOptions.BuildGroupFinderMonitorRoleOption()
     local monitor = NQOL.Features.GroupFinderMonitor

@@ -88,11 +88,16 @@ function BrowseUtils.Normalize(saved)
         listingSort = saved.listingSort,
         category = saved.category,
         categories = saved.categories,
+        -- (The Market's Seen choice, 0.30.0. Until 0.32.0 it was not taken over here, so it was lost
+        -- at every UI load: found in review, 2026-12-06. FinderUtils.Normalize keeps a known choice.)
+        seenWithin = saved.seenWithin,
         gearSplit = saved.gearSplit,
         traderId = type(saved.traderId) == "number" and saved.traderId or nil,
         -- The wide screen's orders, a column and a direction a view (TableUtils does the same).
         tableSort = saved.tableSort,
         tableColumns = saved.tableColumns,
+        salesColumns = saved.salesColumns,     -- (the Sales pages' columns' mark, gsl-cols, 2026-12-07: TableUtils.SALES_COLUMNS)
+        listingsColumns = saved.listingsColumns,     -- (a trader's Listings' columns' mark, gsl-pages, 2026-12-07: TableUtils.LISTINGS_COLUMNS)
     }
 end
 
@@ -134,9 +139,9 @@ function BrowseUtils.NextGuild(guildIds, current)
 end
 
 ---@param seconds number
----@return string "now", "5 min", "3 h", "2 d"
+---@return string "just now", "5 min", "3 h", "2 d" (QueryUtils.Span)
 local function ShortAgo(seconds)
-    return (string.gsub(QueryUtils.Ago(seconds), " ago$", ""))
+    return QueryUtils.Span(seconds)
 end
 
 ---An item row: the figure the list is ordered by, then the name.
@@ -154,10 +159,10 @@ function BrowseUtils.ItemLabel(mode, totals, item, name, now)
     local text
     if mode == "recent" then
         text = ShortAgo(now - figure)
-    elseif mode == "average" or mode == "cheapest" then
-        text = QueryUtils.Each(figure)
-    elseif mode == "gold" then
-        text = QueryUtils.Short(figure)
+    elseif mode == "average" or mode == "cheapest" or mode == "gold" then
+        -- (The one formatter of gold, as the wide table's cells: gsl-same, 2026-12-07; the owner, 2026-12-07: "there should be a focus on consistency: pretty much looking for where values surface in different places, making sure all the values are correct and the same everywhere." The values audit's V10.
+        -- Through 0.39.0 QueryUtils.Each and QueryUtils.Short here: "49,975", "12k", and "1000k" for 999,500.)
+        text = QueryUtils.Gold(figure)
     else
         text = QueryUtils.Number(figure)
     end
@@ -172,25 +177,29 @@ end
 ---@return string
 function BrowseUtils.SaleLabel(mode, sale, name, now)
     local quantity, price, time = sale[2], sale[3], sale[4]
-    local unit = price / math.max(1, quantity)
-    local stack
+    if sale.line then
+        -- A line of sales folded (QueryUtils.AddSalesBlock): its span, how many sales, the units and the average for one.
+        -- (Sales and units each by their name, QueryUtils.Sold; through 0.39.0 "12 sales, 2,340 x 571".)
+        return string.format("%s  %s, %s avg%s", QueryUtils.SpanWords(sale.line.from, sale.line.to, now), QueryUtils.Sold(sale.line.sales, quantity),
+            QueryUtils.Gold(price / math.max(1, quantity)), name and ("  " .. name) or "")
+    end
+    -- (gsl-same, 2026-12-07, the values audit's V5 and V10: the stack by the one notation, the price for one then the
+    -- count in brackets (QueryUtils.Stack), and gold by the one formatter. Through 0.39.0 "20 x Rosin" and "20 x 500"
+    -- with the stack's price in full, "10,000".)
+    local stack = QueryUtils.Stack(QueryUtils.Gold(price / math.max(1, quantity)), quantity)
     if name then
-        stack = QueryUtils.Number(quantity) .. " x " .. name
-    else
-        stack = QueryUtils.Number(quantity) .. " x " .. QueryUtils.Each(unit)
+        stack = stack .. "  " .. name
+    end
+    if quantity <= 1 and (mode == "price" or mode == "unitHigh" or mode == "unitLow" or mode == "quantity") then
+        return stack        -- one alone: its price for one is the stack's price, said once
     end
     if mode == "price" then
-        return QueryUtils.Number(price) .. "  " .. stack
-    elseif mode == "unitHigh" or mode == "unitLow" then
-        if name then
-            return QueryUtils.Each(unit) .. "  " .. stack
-        end
-        return stack .. "  = " .. QueryUtils.Number(price)
-    elseif mode == "quantity" then
+        return QueryUtils.Gold(price) .. "  " .. stack
+    elseif mode == "unitHigh" or mode == "unitLow" or mode == "quantity" then
         if name then
             return stack
         end
-        return stack .. "  = " .. QueryUtils.Number(price)
+        return stack .. "  = " .. QueryUtils.Gold(price)
     end
     return ShortAgo(now - time) .. "  " .. stack
 end

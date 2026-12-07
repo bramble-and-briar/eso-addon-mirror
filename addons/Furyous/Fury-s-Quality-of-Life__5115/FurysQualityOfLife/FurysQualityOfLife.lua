@@ -22,6 +22,9 @@
 --   Repair.lua     repair your gear with repair kits
 --   Charge.lua     charge your weapons with soul gems
 --   Pets.lua       put your pet and companion away in trials and other group content
+--   Reminders.lua  research and riding reminders for this character (1.0.54)
+--   Automation.lua fewer pop-ups (mail, leave group, large group, travel to leader, wayshrine, locked items),
+--                  friend chat lines, looting while sneaking, close books, Open all and Fillet all
 --   Credits.lua    the addons we took ideas from, with their authors
 
 FurysQualityOfLife = {}
@@ -29,7 +32,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "1.0.45"
+QOL.version = "1.0.57"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -69,7 +72,7 @@ local defaults = {
     dungeonSort = false,       -- A to Z order
     dungeonDlcGold = false,    -- DLC and chapter dungeons in gold
 
-    -- Combat log on autopilot: the places it turns the log on in
+    -- Combat log: the places it turns the log on in
     logDungeons = false,
     logTrials = false,
     logArenas = false,
@@ -193,6 +196,27 @@ local defaults = {
     petsEndless = false,
     repairWarn = false,        -- pop-up and chat line when gear needs a repair and there is no kit
     repairSound = "NEW_NOTIFICATION",
+
+    -- 1.0.52: ideas from Bandits User Interface ("Automation")
+    mailNoAsk = false,         -- delete an empty mail without "Delete this mail?"
+    leaveNoAsk = false,        -- leave a group without "Leave group?"
+    leaveAskInstance = true,   -- ...but still ask inside dungeons, trials and battlegrounds
+    largeNoAsk = false,        -- invite a fifth player without the large group warning
+    largeHideLine = false,     -- hide "Your group is now a large/small group."
+    leaderNoPrompt = false,    -- no "Travel to group leader?" prompt
+    friendLines = false,       -- hide friends' "has logged on/off" lines
+    wayshrineNoAsk = false,    -- travel at once from a wayshrine
+    wayshrineRecall = false,   -- ...and from the map anywhere (costs gold)
+    lockedConfirm = false,     -- type CONFIRM for locked items
+    stolenSneak = false,       -- take stolen items too while hidden
+    booksClose = false,        -- close books found in the world at once
+    openAll = false,           -- Open all and Fillet all buttons on the inventory screen
+    openAllSlots = 5,          -- stop at this many free bag slots
+    autoFillet = false,        -- 1.0.53: fillet each fish as it lands
+    researchRemind = false,    -- 1.0.54: empty research slots with traits left to learn
+    researchPopup = true,      -- 1.0.54: as a pop-up (unticked: a chat line)
+    ridingRemind = false,      -- 1.0.54: riding lesson ready
+    ridingPopup = true,
 }
 
 local sv
@@ -271,7 +295,7 @@ local START_SECTIONS = {
           "Puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top.",
           "Its own switch shows dungeons that come with a DLC or chapter in gold.",
       } },
-    { box = "Combat log on autopilot",
+    { box = "Combat log",
       lines = {
           "The game's own combat log writes every hit, heal and buff to Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, for combat log websites.",
           "Pick the places in the settings: group dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial City. The log turns on when you arrive and off again when you leave. A log you started yourself is left alone.",
@@ -340,6 +364,17 @@ local START_SECTIONS = {
           "No food warning: when you arrive in a dungeon, trial, arena, the Endless Archive or a battleground without a food or drink buff, \"No food buff!\" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick how often, or only once) until you eat or leave, never in a fight.",
           "It knows nearly every food and drink from the first bite, through the library LibFoodDrinkBuff.",
       } },
+    { box = "Research reminder",
+      lines = {
+          "A few seconds after you log in, it tells you when this character has an empty research slot and still has traits to learn in that craft. A craft with every trait learned is never named.",
+          "When a research finishes while you play, it says which one, and which slots are now empty.",
+          "It shows as a small pop-up with an OK button, or as a chat line if you untick \"Show it on screen as a pop-up\". Never during a fight: it waits until the fight is over. Try it shows it now.",
+      } },
+    { box = "Riding reminder",
+      lines = {
+          "A few seconds after you log in, and again the moment the wait runs out while you play, it tells you when this character can take a riding lesson. Once speed, stamina and carry are all maxed, it stays quiet for good.",
+          "Pop-up or chat line, the same as the research reminder. At login both share one pop-up.",
+      } },
     { box = "Auto repair",
       lines = {
           "When a piece of gear you have on drops to 25% durability (you pick the number), it is repaired with a repair kit from your bag. A chat line says what was repaired and how many kits are left.",
@@ -362,15 +397,70 @@ local START_SECTIONS = {
       } },
     { box = "Pets and companions away",
       lines = {
-          "In trials (and, if you pick them, group dungeons, arenas and the Endless Archive), your vanity pet and your companion are put away when you arrive, and again if one comes out while you are there. Pet and companion each have their own switch.",
-          "In a full group the game only hides your companion, and it pops back out when someone drops (for example goes link dead), then taunts or hits the wrong thing. This really dismisses it, hidden or not, so it can't pop back out. The companion is put away whenever it comes out, again right after a fight if it came out during one. It can only put away your own companion, not other players'.",
+          "In trials (and, if you pick them, group dungeons, arenas and the Endless Archive), your vanity pet and your companion are put away when you arrive. One you summon after that stays out. Pet and companion each have their own switch.",
+          "In a full group the game only hides your companion, and it pops back out when someone drops (for example goes link dead), then taunts or hits the wrong thing. This really dismisses it, hidden or not, so it can't pop back out. If you arrive during a fight, it waits until the fight is over. It can only put away your own companion, not other players'.",
           "When you leave for anywhere else, the pet and companion you had out when you arrived come back out (as soon as you are somewhere they are allowed, and not in combat). One you dismissed yourself stays away. A chat line says what was put away or brought back.",
+      } },
+    { box = "Delete mail notification",
+      lines = {
+          "Deleting a mail with nothing attached happens at once, with no \"Delete this mail?\" box. Mail that still holds items or gold keeps the game's own warning; that one is never touched.",
+      } },
+    { box = "Leave group notification",
+      lines = {
+          "Leave group, from the group window or a menu, leaves at once without the \"Leave group?\" box.",
+          "Leaving inside a dungeon, trial or battleground throws you out of it, so there the game still asks while \"Still ask inside dungeons, trials and battlegrounds\" is on (it is to begin with).",
+          "There is also a Leave group key under Controls > Keybindings > Fury's Quality of Life, unbound until you set it.",
+      } },
+    { box = "Large group notification",
+      lines = {
+          "Inviting a fifth player sends the invite at once, without the \"Large Group Conversion\" box that warns some dungeons only allow four.",
+          "Its own switch hides the chat lines \"Your group is now a large group.\" and \"Your group is now a small group.\"",
+      } },
+    { box = "Travel to group leader",
+      lines = {
+          "When you join a group whose leader is somewhere else, the game asks \"Travel to group leader?\". This hides that prompt.",
+          "Group finder groups use the game's own jump and are not touched. You can still travel to the leader from the group window.",
+      } },
+    { box = "Friends notification",
+      lines = {
+          "Hides the chat lines that say a friend has logged on or off. Your friends list still shows who is online.",
+      } },
+    { box = "Wayshrine confirmation",
+      lines = {
+          "At a wayshrine, picking a place on the map takes you there at once, without the \"Travel to ...?\" box.",
+          "Travel from the map away from a wayshrine costs gold, so it still asks unless you turn on \"Also from the map anywhere\". With a travel cooldown, or not enough gold, the game's own box shows as always.",
+      } },
+    { box = "Locked item confirmation",
+      lines = {
+          "When you improve, retrait or enchant a locked item, the game makes you type CONFIRM. This types the word in for you. You still press Accept yourself, so the lock still stops accidents.",
+          "Keyboard interface only.",
+      } },
+    { box = "Looting while sneaking",
+      lines = {
+          "While you are hidden (crouched with the eye closed, or invisible), the game's own \"Auto Loot Stolen\" setting is turned on, so stolen items are looted the way the game auto loots. The moment you are seen or stand up, it is turned off again. It is also turned off at logout and when you turn this off, so it can never stay stuck on. The game's \"Auto Loot\" must be on for it to work.",
+          "Taking stolen items can earn a bounty if someone sees you.",
+      } },
+    { box = "Close books",
+      lines = {
+          "Books, notes and letters you open in the world close at once. You still learn them: lore books and skill-line books count the moment they open.",
+          "Want to read one? Open the same book again within 10 seconds and it stays open. Books you read from the Lore Library or your bag are left alone.",
+      } },
+    { box = "Open all and Fillet all",
+      lines = {
+          "Two buttons on the inventory screen, under your weapons (and under the lock buttons if those are on). Open all opens every container in your bag, one after another, and takes what is inside. Fillet all fillets every fish. The number on each button says how many are in your bag.",
+          "Press the button again to stop. They stop by themselves in combat, when your bag has 5 free slots or fewer (you pick the number), or when an item doesn't open. Locked items are skipped. One chat line at the end says what was done.",
+          "Also /qol openall, /qol fillet and keys you can bind. Addons can only use items outside combat.",
+          "Auto fillet (its own switch): each fish is filleted as it lands in your bag, no button needed. It waits until you stop fishing and are out of combat.",
+      } },
+    { box = "Overview", title = "If other addons do the same",
+      lines = {
+          "If any other addons have the same thing turned on, turn it off there so only one of them does it. Each feature's page says so where it matters.",
       } },
     { box = "Overview", title = "Commands and keys",
       lines = {
           "/qol opens or closes this window. /qol settings opens the game's settings page. /qol help lists the commands. /furyqol does the same if another addon uses /qol.",
-          "/qol log turns the combat log on or off. /qol bind binds your uncollected set pieces (it asks first). /qol styles lists the look saved with each armory build. /qol armorycheck says why a build does or doesn't count as the one you have on.",
-          "Under Controls > Keybindings > Fury's Quality of Life you can give this window, Select all, Lock, Unlock, the combat log and Bind for the Set Collection their own keys.",
+          "/qol log turns the combat log on or off. /qol openall and /qol fillet open your containers and fillet your fish. /qol bind binds your uncollected set pieces (it asks first). /qol styles lists the look saved with each armory build. /qol armorycheck says why a build does or doesn't count as the one you have on.",
+          "Under Controls > Keybindings > Fury's Quality of Life you can give this window, Select all, Lock, Unlock, the combat log, Bind for the Set Collection, Open all, Fillet all and Leave group their own keys.",
           "The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.",
       } },
 }
@@ -391,7 +481,9 @@ function QOL.StartGuide()
 end
 
 -- /qol, the Start here key, Command Center and the sidebar all open the main window.
+-- 1.0.48: the first time on a new install, the Start here walkthrough opens instead (Walkthrough.lua).
 function QOL.ShowStart()
+    if sv.walkthroughPending then QOL.ShowWalkthrough() return end
     QOL.settingsWindow:Show()
 end
 
@@ -400,6 +492,7 @@ function QOL.HideStart()
 end
 
 function QOL.ToggleStart()
+    if sv.walkthroughPending then QOL.ShowWalkthrough() return end
     QOL.settingsWindow:Toggle()
 end
 
@@ -409,12 +502,15 @@ end
 local function Help()
     Say(QOL.title .. " v" .. QOL.version .. " commands:")
     Say("/qol  open or close the main window (what each feature does, and its settings)")
+    Say("/qol start  the Start here guide: the first setup, one step at a time")
     Say("/qol settings  open the settings in the game's Settings > Addons")
     Say("/qol select  Select all on the deconstruct screen you have open")
     Say("/qol lock  lock everything you are wearing")
     Say("/qol unlock  unlock everything you are wearing")
     Say("/qol log  turn the combat log on or off")
     Say("/qol bind  bind your uncollected set pieces (asks first)")
+    Say("/qol openall  open every container in your bag")
+    Say("/qol fillet  fillet every fish in your bag")
     Say("/qol styles  the look saved with each armory build")
     Say("/qol armorycheck  why each armory build does or doesn't match what you have on")
     Say("/qol fooddebug  your food buff and what each food in your bag gives")
@@ -427,7 +523,9 @@ local function Slash(args)
     local cmd = zo_strlower(args or "")
     cmd = string.gsub(cmd, "^%s+", "")
     cmd = string.gsub(cmd, "%s+$", "")
-    if cmd == "" or cmd == "guide" or cmd == "start" then
+    if cmd == "start" then
+        QOL.ShowWalkthrough()
+    elseif cmd == "" or cmd == "guide" then
         QOL.ToggleStart()
     elseif cmd == "settings" or cmd == "options" then
         QOL.OpenSettings()
@@ -439,6 +537,10 @@ local function Slash(args)
         QOL.UnlockWorn()
     elseif cmd == "log" then
         QOL.ToggleCombatLog()
+    elseif cmd == "openall" then
+        QOL.OpenAll()
+    elseif cmd == "fillet" then
+        QOL.FilletAll()
     elseif cmd == "bind" then
         QOL.BindForCollection()
     elseif cmd == "styles" then
@@ -463,7 +565,10 @@ end
 ------------------------------------------------------------------------------
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(QOL.name, EVENT_PLAYER_ACTIVATED)
-    QOL.Theme.Welcome(sv, "welcomed", "Welcome! Everything starts turned off. Type /qol to see what it can do and to turn on what you want.")
+    -- 1.0.48: on a new install the first /qol opens the Start here walkthrough.
+    if QOL.Theme.Welcome(sv, "welcomed", "Welcome! Everything starts turned off. Type /qol: a short Start here guide walks you through what it can do.") then
+        sv.walkthroughPending = true
+    end
 end
 
 local function OnAddOnLoaded(_, name)
@@ -481,6 +586,9 @@ local function OnAddOnLoaded(_, name)
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK", "Unlock what I'm wearing")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG", "Combat log on/off")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND", "Bind set pieces for the Set Collection")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL", "Open all containers")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL", "Fillet all fish")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP", "Leave group")
 
     QOL.InitSelectAll()
     QOL.InitFishing()
@@ -501,6 +609,8 @@ local function OnAddOnLoaded(_, name)
     QOL.InitRepair()
     QOL.InitCharge()
     QOL.InitPets()
+    QOL.InitAutomation()
+    QOL.InitReminders()
     QOL.InitSettings()
 
     SLASH_COMMANDS["/qol"] = Slash

@@ -3,13 +3,11 @@ local U = {}
 GT.Util = U
 
 -- Shows a pop-up window (export/copy, confirm, text box, alert) in front of the Toolset
--- window (1.14.1). Pop-ups draw on the high tier, and each one shown goes above the one before.
-local popupLevel = 0
+-- window (1.14.1). 1.34.85: LibFury keeps one order for every Fury window, so the pop-up is in
+-- front of them all.
 function U.ShowOnTop(control)
     if control:IsHidden() then SCENE_MANAGER:ShowTopLevel(control) end
-    popupLevel = popupLevel + 1
-    control:SetDrawTier(DT_HIGH)
-    control:SetDrawLevel(popupLevel)
+    GT.Theme.OnTop(control)
 end
 
 function U.Print(fmt, ...)

@@ -8,6 +8,10 @@
 -- Ref: docs/adr/0016-limites-texto-y-entidades-presupuesto-correo.md
 -- Ref: docs/adr/0017-objetivos-duelo-jugadores-y-event-duel-finished.md
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
+-- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
+-- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -165,6 +169,9 @@ local function EncodeDialoguesList(dialogues)
             if d.required == true then
                 table.insert(parts, "1")
             end
+            if type(d.announcementMessage) == "string" then
+                table.insert(parts, "m:" .. EscapeField(d.announcementMessage))
+            end
             table.insert(items, table.concat(parts, "~"))
         end
     end
@@ -253,11 +260,23 @@ local function BuildQuestPayloadString(quest)
 
     local questIcon = Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeQuestIcon(quest.icon) or nil
     local seqDisc = (quest.sequentialDiscoveries == true)
-    if questIcon or seqDisc then
+    local allowCoop = (quest.allowCoop == true)
+    local parchmentEnabled = (quest.parchmentEnabled == true)
+    local parchmentMedium = parchmentEnabled
+        and (Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeParchmentMedium(quest.parchmentMedium) or "scroll")
+        or nil
+    if questIcon or seqDisc or allowCoop or parchmentEnabled then
         table.insert(fields, questIcon and EscapeField(questIcon) or "")
     end
-    if seqDisc then
+    if seqDisc or allowCoop or parchmentEnabled then
+        table.insert(fields, seqDisc and "1" or "0")
+    end
+    if allowCoop or parchmentEnabled then
+        table.insert(fields, allowCoop and "1" or "0")
+    end
+    if parchmentEnabled then
         table.insert(fields, "1")
+        table.insert(fields, EscapeField(parchmentMedium))
     end
 
     return table.concat(fields, "|")
@@ -378,6 +397,67 @@ local function HasAnyFlagTrue(items, field)
     return false
 end
 
+local function HasAnyStringField(items, field)
+    if type(items) ~= "table" then return false end
+    for i = 1, #items do
+        if type(items[i]) == "table" and type(items[i][field]) == "string" then
+            return true
+        end
+    end
+    return false
+end
+
+local function HasAnyPoiFingerprint(items)
+    if type(items) ~= "table" then return false end
+    for i = 1, #items do
+        local pIdx = type(items[i]) == "table" and tonumber(items[i].poiIndex) or nil
+        if pIdx and pIdx > 0 then
+            return true
+        end
+    end
+    return false
+end
+
+local function PackPoiFingerprintBlock(buf, items)
+    if type(items) ~= "table" or #items == 0 then return end
+    local hasBits = {}
+    local compBits = {}
+    for i = 1, #items do
+        local item = items[i]
+        local pIdx = type(item) == "table" and math.floor(tonumber(item.poiIndex) or 0) or 0
+        hasBits[i] = (pIdx > 0)
+        compBits[i] = (pIdx > 0 and item.masterPoiCompleted == true)
+    end
+    BinaryCodec:WriteBitset(buf, hasBits, #items)
+    BinaryCodec:WriteBitset(buf, compBits, #items)
+    for i = 1, #items do
+        if hasBits[i] then
+            BinaryCodec:WriteUVarint(buf, math.floor(tonumber(items[i].poiIndex)))
+        end
+    end
+end
+
+local function UnpackPoiFingerprintBlock(data, pos, len, items)
+    if type(items) ~= "table" or #items == 0 then
+        return true, pos
+    end
+    local hasBits, nextPos = BinaryCodec:ReadBitset(data, pos, len, #items)
+    if not hasBits then return nil, nextPos end
+    local compBits
+    compBits, nextPos = BinaryCodec:ReadBitset(data, nextPos, len, #items)
+    if not compBits then return nil, nextPos end
+    for i = 1, #items do
+        if hasBits[i] then
+            local poiIdx
+            poiIdx, nextPos = BinaryCodec:ReadUVarint(data, nextPos, len)
+            if not poiIdx then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
+            items[i].poiIndex = math.floor(poiIdx)
+            items[i].masterPoiCompleted = (compBits[i] == true)
+        end
+    end
+    return true, nextPos
+end
+
 local function PackQuestBinary(quest)
     if type(quest) ~= "table" then return nil, "ERR_INVALID_CODE" end
     local targets = quest.targets or {}
@@ -432,7 +512,18 @@ local function PackQuestBinary(quest)
     local seqDisc = (quest.sequentialDiscoveries == true)
     local hasDiscReq = HasAnyFlagTrue(discoveries, "required")
     local hasDlgReq = HasAnyFlagTrue(dialogues, "required")
-    local hasExtFlags = isStealthRequired or hasIcon or seqDisc or hasDiscReq or hasDlgReq
+    local hasDlgAnnouncements = HasAnyStringField(dialogues, "announcementMessage")
+    local hasPoiFingerprints = HasAnyPoiFingerprint(targets)
+        or HasAnyPoiFingerprint(discoveries)
+        or HasAnyPoiFingerprint(dialogues)
+    local allowCoop = (quest.allowCoop == true)
+    local parchmentEnabled = (quest.parchmentEnabled == true)
+    local hasDlgParchments = HasAnyFlagTrue(dialogues, "parchmentEnabled")
+    local extFlags2 = (allowCoop and 1 or 0)
+        + (parchmentEnabled and 2 or 0)
+        + (hasDlgParchments and 4 or 0)
+    local hasExtFlags2 = (extFlags2 > 0)
+    local hasExtFlags = isStealthRequired or hasIcon or seqDisc or hasDiscReq or hasDlgReq or hasPoiFingerprints or hasDlgAnnouncements or hasExtFlags2
     local hasTrailing = hasCharNames or hasExtFlags
 
     if #dialogues > 0 then
@@ -450,6 +541,9 @@ local function PackQuestBinary(quest)
             + (seqDisc and 4 or 0)
             + (hasDiscReq and 8 or 0)
             + (hasDlgReq and 16 or 0)
+            + (hasPoiFingerprints and 32 or 0)
+            + (hasDlgAnnouncements and 64 or 0)
+            + (hasExtFlags2 and 128 or 0)
         BinaryCodec:WriteByte(buf, extFlags)
         if hasIcon then
             BinaryCodec:WriteStr(buf, questIcon)
@@ -459,6 +553,41 @@ local function PackQuestBinary(quest)
         end
         if hasDlgReq then
             BinaryCodec:WriteBitset(buf, dialogues, #dialogues, "required")
+        end
+        if hasPoiFingerprints then
+            PackPoiFingerprintBlock(buf, targets)
+            PackPoiFingerprintBlock(buf, discoveries)
+            PackPoiFingerprintBlock(buf, dialogues)
+        end
+        if hasDlgAnnouncements then
+            local msgBits = {}
+            for i = 1, #dialogues do
+                msgBits[i] = (type(dialogues[i].announcementMessage) == "string")
+            end
+            BinaryCodec:WriteBitset(buf, msgBits, #dialogues)
+            for i = 1, #dialogues do
+                if msgBits[i] then
+                    BinaryCodec:WriteStr(buf, dialogues[i].announcementMessage)
+                end
+            end
+        end
+        if hasExtFlags2 then
+            BinaryCodec:WriteByte(buf, extFlags2)
+            if parchmentEnabled then
+                local wireId = Addon.QuestDraftStore and Addon.QuestDraftStore:GetParchmentMediumWireId(quest.parchmentMedium) or 1
+                BinaryCodec:WriteByte(buf, wireId)
+            end
+            if hasDlgParchments and #dialogues > 0 then
+                BinaryCodec:WriteBitset(buf, dialogues, #dialogues, "parchmentEnabled")
+                for i = 1, #dialogues do
+                    if dialogues[i].parchmentEnabled == true then
+                        local dWireId = Addon.QuestDraftStore and Addon.QuestDraftStore:GetParchmentMediumWireId(dialogues[i].parchmentMedium) or 1
+                        BinaryCodec:WriteByte(buf, dWireId)
+                        BinaryCodec:WriteStr(buf, dialogues[i].parchmentTitle or "")
+                        BinaryCodec:WriteStr(buf, dialogues[i].parchmentBody or "")
+                    end
+                end
+            end
         end
     end
 
@@ -718,6 +847,9 @@ local function UnpackQuestBinary(data)
     local stealthMode = requireUndetected and modes.OPTIONAL or modes.DISABLED
     local icon = nil
     local sequentialDiscoveries = false
+    local allowCoop = false
+    local parchmentEnabled = false
+    local parchmentMedium = Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeParchmentMedium(nil) or "scroll"
     if pos <= len then
         local extFlags, nextPos = BinaryCodec:ReadByte(data, pos, len)
         pos = nextPos or (pos + 1)
@@ -747,12 +879,86 @@ local function UnpackQuestBinary(data)
                 end
             end
             if floor(extFlags / 16) % 2 == 1 and #decodedDialogues > 0 then
-                local dlgReqBits = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
+                local dlgReqBits
+                dlgReqBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
                 if not dlgReqBits then
                     return nil, "ERR_IMPORT_INCOMPLETE_DATA"
                 end
                 for i = 1, #decodedDialogues do
                     decodedDialogues[i].required = (dlgReqBits[i] == true)
+                end
+            end
+            if floor(extFlags / 32) % 2 == 1 then
+                local okPoi
+                okPoi, pos = UnpackPoiFingerprintBlock(data, pos, len, decodedTargets)
+                if not okPoi then return nil, pos end
+                okPoi, pos = UnpackPoiFingerprintBlock(data, pos, len, decodedDiscoveries)
+                if not okPoi then return nil, pos end
+                okPoi, pos = UnpackPoiFingerprintBlock(data, pos, len, decodedDialogues)
+                if not okPoi then return nil, pos end
+            end
+            if floor(extFlags / 64) % 2 == 1 and #decodedDialogues > 0 then
+                local msgBits
+                msgBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
+                if not msgBits then
+                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                end
+                for i = 1, #decodedDialogues do
+                    if msgBits[i] then
+                        local msg
+                        msg, pos = BinaryCodec:ReadStr(data, pos, len)
+                        if not msg then
+                            return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                        end
+                        decodedDialogues[i].announcementMessage = msg
+                    end
+                end
+            end
+            if floor(extFlags / 128) % 2 == 1 then
+                local extFlags2
+                extFlags2, pos = BinaryCodec:ReadByte(data, pos, len)
+                if not extFlags2 then
+                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                end
+                if (extFlags2 % 2) == 1 then
+                    allowCoop = true
+                end
+                if floor(extFlags2 / 2) % 2 == 1 then
+                    parchmentEnabled = true
+                    local wireId
+                    wireId, pos = BinaryCodec:ReadByte(data, pos, len)
+                    if not wireId then
+                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                    end
+                    if Addon.QuestDraftStore and Addon.QuestDraftStore.ResolveParchmentMediumByWireId then
+                        parchmentMedium = Addon.QuestDraftStore:ResolveParchmentMediumByWireId(wireId)
+                    end
+                end
+                if floor(extFlags2 / 4) % 2 == 1 and #decodedDialogues > 0 then
+                    local dlgParchBits
+                    dlgParchBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
+                    if not dlgParchBits then
+                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                    end
+                    for i = 1, #decodedDialogues do
+                        if dlgParchBits[i] then
+                            local dWireId
+                            dWireId, pos = BinaryCodec:ReadByte(data, pos, len)
+                            local pTitle
+                            pTitle, pos = BinaryCodec:ReadStr(data, pos, len)
+                            local pBody
+                            pBody, pos = BinaryCodec:ReadStr(data, pos, len)
+                            if not dWireId or not pTitle or not pBody then
+                                return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                            end
+                            decodedDialogues[i].parchmentEnabled = true
+                            decodedDialogues[i].parchmentMedium = (Addon.QuestDraftStore and Addon.QuestDraftStore.ResolveParchmentMediumByWireId)
+                                and Addon.QuestDraftStore:ResolveParchmentMediumByWireId(dWireId)
+                                or "scroll"
+                            decodedDialogues[i].parchmentTitle = pTitle
+                            decodedDialogues[i].parchmentBody = pBody
+                        end
+                    end
                 end
             end
         end
@@ -783,6 +989,9 @@ local function UnpackQuestBinary(data)
         targetX = (#decodedTargets > 0) and (targetsResult.targetX or areaCenterX) or nil,
         targetY = (#decodedTargets > 0) and (targetsResult.targetY or areaCenterY) or nil,
         recommendHideMapAreas = hideMapArea,
+        allowCoop = allowCoop,
+        parchmentEnabled = parchmentEnabled,
+        parchmentMedium = parchmentMedium,
         stealthMode = stealthMode,
         icon = icon,
         language = (sourceLanguage ~= "" and sourceLanguage) or nil,
@@ -947,14 +1156,32 @@ local function EncodeResultCode(quest, characterName, timestamp, resultType)
     elseif kind == "failed" then
         resultFlag = "3"
     end
-    local rawPayload = table.concat({
+    local coopItems = {}
+    if (kind == "completed" or kind == "failed") and type(quest.coopPartners) == "table" then
+        local seenPartners = {}
+        for _, p in ipairs(quest.coopPartners) do
+            if type(p) == "table" and p.detached ~= true and type(p.characterName) == "string" then
+                local pName = p.characterName:gsub("^%s+", ""):gsub("%s+$", "")
+                local pKey = pName:lower()
+                if pName ~= "" and not seenPartners[pKey] then
+                    seenPartners[pKey] = true
+                    table.insert(coopItems, EscapeField(pName))
+                end
+            end
+        end
+    end
+    local payloadFields = {
         signature,
         EscapeField(cleanName),
         resultFlag,
         tostring(ts),
         stealthFlag,
         optionalFlag,
-    }, "|")
+    }
+    if #coopItems > 0 then
+        table.insert(payloadFields, table.concat(coopItems, ";"))
+    end
+    local rawPayload = table.concat(payloadFields, "|")
 
     local prefix = Addon.Constants.SHARE_CODEC.COMPLETION_PREFIX
     local checksum = ComputeChecksum16(rawPayload)
@@ -1040,6 +1267,20 @@ function ShareCodec:DecodeCompletion(codeString)
             optionalTargets[i] = (string.sub(rawOpt, i, i) == "1")
         end
     end
+    local coopPartnerNames = nil
+    local rawCoop = fields[7]
+    if type(rawCoop) == "string" and rawCoop ~= "" then
+        local parsedCoop = {}
+        for _, rawToken in ipairs(SplitByChar(rawCoop, ";")) do
+            local pName = UnescapeField(rawToken):gsub("^%s+", ""):gsub("%s+$", "")
+            if pName ~= "" then
+                table.insert(parsedCoop, pName)
+            end
+        end
+        if #parsedCoop > 0 then
+            coopPartnerNames = parsedCoop
+        end
+    end
 
     if not questSignature or not string.match(questSignature, "^[0-9A-Fa-f]+$") or #questSignature ~= 8 then
         return nil, "VALIDATE_ERR_INVALID_CODE"
@@ -1059,6 +1300,7 @@ function ShareCodec:DecodeCompletion(codeString)
         completedAt = math.max(0, math.floor(completedAt)),
         wasDetected = wasDetected,
         optionalTargets = optionalTargets,
+        coopPartnerNames = coopPartnerNames,
     }
 end
 
@@ -1091,4 +1333,101 @@ function ShareCodec:ValidateCompletionForQuest(quest, codeString)
     end
 
     return true, resOrErr
+end
+
+function ShareCodec:EncodeWorldProfile(snapshot)
+    if type(snapshot) ~= "table" then
+        return nil, "ERR_INVALID_CODE"
+    end
+
+    local version = Addon.Constants.SHARE_CODEC.WORLD_PROFILE_VERSION or 1
+    local prefix = Addon.Constants.SHARE_CODEC.WORLD_PROFILE_PREFIX or "RPQW1"
+    local numZones = math.max(0, math.floor(tonumber(snapshot.numZones) or 0))
+    local totalPois = math.max(0, math.floor(tonumber(snapshot.totalPois) or 0))
+    local flags = (snapshot.esoPlus == true) and 1 or 0
+    local charName = tostring(snapshot.characterName or "")
+
+    local dlcBits = snapshot.dlcBits
+    if type(dlcBits) ~= "table" and type(snapshot.dlcMask) == "string" and snapshot.dlcMask ~= "" then
+        dlcBits = BinaryCodec:DecodeBitsetBase85(snapshot.dlcMask, numZones) or {}
+    end
+    local poiBits = snapshot.poiBits
+    if type(poiBits) ~= "table" and type(snapshot.poiMask) == "string" and snapshot.poiMask ~= "" then
+        poiBits = BinaryCodec:DecodeBitsetBase85(snapshot.poiMask, totalPois) or {}
+    end
+
+    local buf = {}
+    BinaryCodec:WriteByte(buf, version)
+    BinaryCodec:WriteByte(buf, flags)
+    BinaryCodec:WriteStr(buf, charName)
+    BinaryCodec:WriteUVarint(buf, numZones)
+    BinaryCodec:WriteBitset(buf, dlcBits or {}, numZones)
+    BinaryCodec:WriteUVarint(buf, totalPois)
+    BinaryCodec:WriteBitset(buf, poiBits or {}, totalPois)
+
+    local compressed = BinaryCodec:CompressLZSS(table.concat(buf))
+    local checksum = ComputeChecksum16(compressed)
+    local encoded = BinaryCodec:Base85Encode(compressed)
+    return string.format("%s:%s:%s", prefix, checksum, encoded)
+end
+
+function ShareCodec:DecodeWorldProfile(codeString)
+    if type(codeString) ~= "string" then
+        return nil, "ERR_INVALID_CODE"
+    end
+
+    local prefix = Addon.Constants.SHARE_CODEC.WORLD_PROFILE_PREFIX or "RPQW1"
+    local trimmed = codeString:gsub("^%s+", ""):gsub("%s+$", "")
+    local pfx, checksum, encodedPayload = string.match(trimmed, "^([A-Z0-9]+):([0-9A-Fa-f]+):([^%s]+)$")
+    if pfx ~= prefix or not checksum or #checksum ~= 4 or not encodedPayload then
+        return nil, "ERR_INVALID_CODE"
+    end
+
+    local rawCompressed = BinaryCodec:Base85Decode(encodedPayload)
+    if not rawCompressed then
+        return nil, "ERR_INVALID_CODE"
+    end
+
+    local expectedChecksum = ComputeChecksum16(rawCompressed)
+    if checksum:upper() ~= expectedChecksum:upper() then
+        return nil, "ERR_INVALID_CODE"
+    end
+
+    local raw = BinaryCodec:DecompressLZSS(rawCompressed)
+    if not raw then
+        return nil, "ERR_INVALID_CODE"
+    end
+
+    local len = #raw
+    local pos = 1
+    local version, flags, charName, numZones, dlcBits, totalPois, poiBits
+
+    version, pos = BinaryCodec:ReadByte(raw, pos, len)
+    if version ~= (Addon.Constants.SHARE_CODEC.WORLD_PROFILE_VERSION or 1) then
+        return nil, "ERR_INVALID_CODE"
+    end
+    flags, pos = BinaryCodec:ReadByte(raw, pos, len)
+    if not flags then return nil, "ERR_INVALID_CODE" end
+    charName, pos = BinaryCodec:ReadStr(raw, pos, len)
+    if not charName or charName == "" then return nil, "ERR_INVALID_CODE" end
+    numZones, pos = BinaryCodec:ReadUVarint(raw, pos, len)
+    if not numZones then return nil, "ERR_INVALID_CODE" end
+    dlcBits, pos = BinaryCodec:ReadBitset(raw, pos, len, numZones)
+    if not dlcBits then return nil, "ERR_INVALID_CODE" end
+    totalPois, pos = BinaryCodec:ReadUVarint(raw, pos, len)
+    if not totalPois then return nil, "ERR_INVALID_CODE" end
+    poiBits = BinaryCodec:ReadBitset(raw, pos, len, totalPois)
+    if not poiBits then return nil, "ERR_INVALID_CODE" end
+
+    return {
+        version = version,
+        esoPlus = (flags % 2) == 1,
+        characterName = charName,
+        numZones = numZones,
+        dlcBits = dlcBits,
+        dlcMask = BinaryCodec:EncodeBitsetBase85(dlcBits, numZones),
+        totalPois = totalPois,
+        poiBits = poiBits,
+        poiMask = BinaryCodec:EncodeBitsetBase85(poiBits, totalPois),
+    }
 end

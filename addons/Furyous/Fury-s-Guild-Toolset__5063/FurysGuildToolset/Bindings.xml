@@ -25,6 +25,9 @@
             <Action name="FURYGMT_CONGRATS">
                 <Down>FurysGuildToolset.Milestones.KeyCongrats()</Down>
             </Action>
+            <Action name="FURYGMT_RESTACK">
+                <Down>FurysGuildToolset.Restack.KeyPressed()</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

@@ -149,6 +149,7 @@ function ST.Init()
         check(NWUI.T("o_backbar"), "hud", "backBar", Relayout),
         check(NWUI.T("o_weapicon"), "hud", "weaponIcon", Relayout),
         check(NWUI.T("o_swapanim"), "hud", "swapAnim"),
+        check(NWUI.T("o_swapnw"), "hud", "swapNW", nil, nil, NWUI.T("o_swapnw_tip")),
         NWUI.BUILD_SWEEP and check(NWUI.T("o_sweep"), "hud", "swapSweep") or nil,
         NWUI.BUILD_SWEEP and slider(NWUI.T("o_sweepms"), "hud", "swapSweepMs", 300, 2000, 50) or nil,
 
@@ -157,6 +158,28 @@ function ST.Init()
         slider(NWUI.T("o_consn"), "hud", "consumableCount", 1, 8, 1, Relayout),
         slider(NWUI.T("o_conss"), "hud", "consumableSize", 30, 80, 1, Relayout),
         slider(NWUI.T("o_qss"), "hud", "quickslotSize", 30, 90, 1, Relayout),
+
+        { type = "header", name = NWUI.T("h_minimap") },
+        check(NWUI.T("o_minimap"), "minimap", "enabled", nil, true, NWUI.T("o_minimap_tip")),
+        {
+            type = "slider", name = NWUI.T("o_mmsize"), min = 160, max = 400, step = 10,
+            getFunc = function() return NWUI.sv.minimap.size end,
+            setFunc = function(v)
+                NWUI.sv.minimap.size = v
+                if NWUI.started and NWUI.Minimap and NWUI.Minimap.Layout then NWUI.Minimap.Layout() end
+            end,
+            default = 250,
+        },
+        {
+            type = "slider", name = NWUI.T("o_mmzoom"), min = 50, max = 200, step = 10,
+            getFunc = function() return NWUI.sv.minimap.zoom end,
+            setFunc = function(v)
+                NWUI.sv.minimap.zoom = v
+                if NWUI.started and NWUI.Minimap and NWUI.Minimap.Layout then NWUI.Minimap.Layout() end
+            end,
+            default = 100,
+        },
+        check(NWUI.T("o_mmq_active"), "minimap", "questActive", function() if NWUI.started and NWUI.Minimap.RefreshDyn then NWUI.Minimap.RefreshDyn() end end, nil, NWUI.T("o_mmq_active_tip")),
 
         { type = "header", name = NWUI.T("h_group") },
         check(NWUI.T("o_group"), "group", "enabled", nil, true, NWUI.T("o_group_tip")),
@@ -197,6 +220,8 @@ function ST.Init()
         end),
         check(NWUI.T("o_eq"), "inv", "equipment", nil, true),
         check(NWUI.T("o_eqbank"), "inv", "equipmentInBank", nil, true),
+        check(NWUI.T("o_marklearn"), "inv", "markLearn", ResizeInventory, false, NWUI.T("o_marklearn_tip")),
+        check(NWUI.T("o_markset"), "inv", "markSet", ResizeInventory, false, NWUI.T("o_markset_tip")),
 
         { type = "header", name = NWUI.T("h_price") },
         check(NWUI.T("o_price"), "inv", "showPrices", ResizeInventory),

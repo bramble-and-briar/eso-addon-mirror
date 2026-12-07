@@ -8,13 +8,14 @@
 --   * Chat commands: type /dc in chat
 -- Every section is commented (lines starting with --) to explain what it does.
 --
+-- Written with the help of an AI assistant (Claude by Anthropic) and reviewed/tested by the author.
+--
 -- This addon is not created by, affiliated with, or sponsored by ZeniMax Media
 -- Inc. or its affiliates. The Elder Scrolls Online is a trademark of ZeniMax.
 -- =====================================================================
 
 -- 1) The addon's "box". All settings and functions live inside it.
-DamageCrit = {}
-local DC = DamageCrit
+local DC = {}
 
 DC.name = "DamageCrit"
 
@@ -316,7 +317,6 @@ local ultGain, ultGainTime = 0, 0
 local ULT_GAIN_SHOW = 1.5          -- Seconds the "+N" stays visible
 
 local function OnUltPower(eventCode, unitTag, powerIndex, powerType, powerValue)
-    if powerType ~= POWERTYPE_ULTIMATE then return end
     local now = GetFrameTimeSeconds()
     if ultLast and powerValue > ultLast then
         if now - ultGainTime > ULT_GAIN_SHOW then ultGain = 0 end   -- Start a fresh sum
@@ -333,11 +333,9 @@ end
 local function GetUltimateText()
     local cur = GetUnitPower("player", POWERTYPE_ULTIMATE) or 0
     local cost
-    local slots = { 8 }
-    if ACTION_BAR_ULTIMATE_SLOT_INDEX then slots[#slots + 1] = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 end
-    for _, slot in ipairs(slots) do
-        local ok, c = pcall(GetSlotAbilityCost, slot)
-        if ok and type(c) == "number" and c > 0 then cost = c break end
+    for _, slot in ipairs({ 8, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 }) do
+        local c = GetSlotAbilityCost(slot)
+        if c and c > 0 then cost = c break end
     end
     local color = (cost and cur >= cost) and "FFD040" or "C0A060"   -- bright when ready
     local text
@@ -663,9 +661,20 @@ local function OnAddOnLoaded(eventCode, addonName)
     UpdateStatus()
 
     -- Listen for combat events, but only those where YOU (the player) are the source
-    EVENT_MANAGER:RegisterForEvent(DC.name, EVENT_COMBAT_EVENT, OnCombatEvent)
-    EVENT_MANAGER:AddFilterForEvent(DC.name, EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    -- One registration per result type, so the game filters events before they reach Lua
+    local results = { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_DOT_TICK,
+                      ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL,
+                      ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL }
+    for i = 1, 8 do
+        local result = results[i]
+        if result then
+            local ns = DC.name .. "Combat" .. result
+            EVENT_MANAGER:RegisterForEvent(ns, EVENT_COMBAT_EVENT, OnCombatEvent)
+            EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result)
+            EVENT_MANAGER:AddFilterForEvent(ns, EVENT_COMBAT_EVENT,
+                REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        end
+    end
 
     EVENT_MANAGER:RegisterForEvent(DC.name, EVENT_PLAYER_COMBAT_STATE, OnCombatState)
 
@@ -674,6 +683,8 @@ local function OnAddOnLoaded(eventCode, addonName)
     EVENT_MANAGER:RegisterForEvent(DC.name .. "Ult", EVENT_POWER_UPDATE, OnUltPower)
     EVENT_MANAGER:AddFilterForEvent(DC.name .. "Ult", EVENT_POWER_UPDATE,
         REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:AddFilterForEvent(DC.name .. "Ult", EVENT_POWER_UPDATE,
+        REGISTER_FILTER_POWER_TYPE, POWERTYPE_ULTIMATE)
 
     -- Refresh both panels 4 times per second (so DPS keeps updating during a fight)
     EVENT_MANAGER:RegisterForUpdate(DC.name .. "Update", 250, function()

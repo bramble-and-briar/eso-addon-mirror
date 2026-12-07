@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "1.0.30"
+CC.version = "1.0.33"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -422,7 +422,7 @@ end
 local function Chat(text) CC.Theme.Chat(text) end
 CC.Chat = Chat
 
-local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Keybindings > Fury's Addons."
+local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury start opens the Start here guide, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Keybindings > Fury's Addons."
 
 local function Slash(text)
     local word = zo_strlower(zo_strtrim(text or ""))
@@ -436,6 +436,8 @@ local function Slash(text)
         CC.OpenView(word)
     elseif word == "stealth" then
         LibFury:ToggleStealth()
+    elseif word == "start" then
+        CC.ShowWalkthrough()
     elseif word == "demo" then
         CC.Demo()
     elseif word == "help" then
@@ -464,6 +466,8 @@ local function OnActivated()
     -- /fury is the Command Center's from now on, even with Fury's Addons Menu still installed.
     SLASH_COMMANDS["/fury"] = Slash
     CC.StartStrip()
+    -- 1.0.31: on a new install the Start here walkthrough opens with the window the first time.
+    if CC.saved.welcomed ~= true then CC.saved.walkthroughPending = true end
     CC.Theme.Welcome(CC.saved, "welcomed", "Welcome to Fury's Command Center. The strip shows your Fury addons and what needs you; left-click an icon to open, right-click for that addon's settings, Shift+click for more. " .. HELP)
 end
 

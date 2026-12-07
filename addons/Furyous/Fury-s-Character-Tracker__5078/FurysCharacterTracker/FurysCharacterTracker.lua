@@ -10,7 +10,7 @@
 --   UI/          the windows
 --
 -- A file whose first line is "-- shared" makes no game calls while it loads. The offline viewer
--- (Windows Tools) runs those same files in the browser, so the viewer shows what the board shows
+-- (Windows tools) runs those same files in the browser, so the viewer shows what the board shows
 -- without a second copy of the rules.
 
 FurysCharacterTracker = {}
@@ -18,8 +18,8 @@ local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Tracker"
-CT.version = "1.9.25"
--- The Windows Tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
+CT.version = "1.9.28"
+-- The Windows tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
 CT.toolsUrl = "https://github.com/AlbertHoffpauir/FurysCharacterTracker#downloads"
 
 -- Saved per account, split per megaserver. Characters are saved under the game's own character ID
@@ -30,7 +30,7 @@ CT.defaults = {
     order = {},        -- character ids in your board order
     hidden = {},       -- [character id] = true: characters you took off the board
     history = {},      -- [character id] = one short text per day played (see Core/History.lua)
-    exportRows = {},   -- "FCT|..." lines for the Windows Tools, written at logout and when you export
+    exportRows = {},   -- "FCT|..." lines for the Windows tools, written at logout and when you export
     exportRequestedAt = 0,  -- set by the Export button; AutoExport.ps1 writes the CSV when it sees a new one
     exportPending = false,
     lastView = "overview",

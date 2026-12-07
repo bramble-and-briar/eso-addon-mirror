@@ -196,10 +196,6 @@ function GamepadOptions.BuildRadialFlyingAnimationFontSizeOption()
     return GamepadOptions.BuildValueStepSliderOption(GamepadOptions.PLAYER_FRAME_RADIAL_PANEL_ID, 23, p.GetRadialFlyingAnimationFontSizeLabel(), p.GetRadialFlyingAnimationFontSizeTooltip(), p.GetRadialFlyingAnimationFontSizeMin(), p.GetRadialFlyingAnimationFontSizeMax(), "%.0f", p.GetRadialFlyingAnimationFontSize, p.SetRadialFlyingAnimationFontSize, 1)
 end
 
-function GamepadOptions.BuildPlayerBarsShowInSettingsOption()
-    local playerBars = NQOL.Features.PlayerBars
-    return GamepadOptions.BuildCheckboxOption(GamepadOptions.PLAYER_FRAME_PANEL_ID, 3, playerBars.GetShowInSettingsLabel(), playerBars.GetShowInSettingsTooltip(), playerBars.GetShowInSettings, playerBars.SetShowInSettings)
-end
 
 function GamepadOptions.BuildPlayerBarsShowTraumaOption()
     local playerBars = NQOL.Features.PlayerBars
@@ -216,15 +212,7 @@ function GamepadOptions.BuildPlayerBarsShowNoHealingOption()
     return GamepadOptions.BuildCheckboxOption(GamepadOptions.PLAYER_FRAME_PANEL_ID, 5, playerBars.GetShowNoHealingLabel(), playerBars.GetShowNoHealingTooltip(), playerBars.GetShowNoHealing, playerBars.SetShowNoHealing)
 end
 
-function GamepadOptions.BuildCompanionShowInSettingsOption()
-    local playerBars = NQOL.Features.PlayerBars
-    return GamepadOptions.BuildCheckboxOption(GamepadOptions.COMPANION_FRAME_PANEL_ID, 3, playerBars.GetCompanionShowInSettingsLabel(), playerBars.GetCompanionShowInSettingsTooltip(), playerBars.GetCompanionShowInSettings, playerBars.SetCompanionShowInSettings)
-end
 
-function GamepadOptions.BuildGroupShowInSettingsOption()
-    local playerBars = NQOL.Features.PlayerBars
-    return GamepadOptions.BuildCheckboxOption(GamepadOptions.GROUP_FRAME_PANEL_ID, 3, playerBars.GetGroupShowInSettingsLabel(), playerBars.GetGroupShowInSettingsTooltip(), playerBars.GetGroupShowInSettings, playerBars.SetGroupShowInSettings)
-end
 
 function GamepadOptions.BuildGroupShowShieldOption()
     local playerBars = NQOL.Features.PlayerBars

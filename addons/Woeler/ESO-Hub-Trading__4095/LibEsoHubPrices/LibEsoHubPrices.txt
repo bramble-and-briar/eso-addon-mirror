@@ -1,7 +1,7 @@
 ## Title: LibEsoHubPrices
 ## APIVersion: 101051
 ## Author: Solinur
-## Version: 2026.11.30.02.55
+## Version: 2026.12.07.02.55
 ## AddOnVersion: 20
 ## IsLibrary: true
 ## Description: This Library supplies EsoHub price recommendations for items
@@ -27,4 +27,4 @@ PriceDataNA1.lua
 PriceDataNA2.lua
 PriceDataNA3.lua
 PriceDataNA4.lua
-## IntVersion: 1796007333
+## IntVersion: 1796612108

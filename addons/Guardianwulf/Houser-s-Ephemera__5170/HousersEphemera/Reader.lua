@@ -1,0 +1,644 @@
+-- Houser's Ephemera: the page engine (grown from the House Stories Lab).
+-- Shows a paper in the game's own book reader, with our own page art, overlays, seals and fonts.
+HousersEphemera = HousersEphemera or {}
+local HE = HousersEphemera
+local FONTS = "HousersEphemera/fonts/"
+local TEX = "HousersEphemera/textures/"
+HE.TEX = TEX
+
+local d_ = d
+-- the paper inside each game paper picture (left, top, right, bottom as fractions to trim); start at none and
+-- tune from /ephemera fitdebug + screenshots
+HE.GAME_PAPER_INSET = HE.GAME_PAPER_INSET or {}
+local function font(name, size, effect)
+    return FONTS .. name .. ".slug|" .. size .. (effect and ("|" .. effect) or "")
+end
+
+-- Nord runes: each Latin letter swapped for an Elder Futhark rune
+local RUNES = { a="ᚨ", b="ᛒ", c="ᚲ", d="ᛞ", e="ᛖ", f="ᚠ", g="ᚷ", h="ᚺ", i="ᛁ", j="ᛃ", k="ᚲ", l="ᛚ", m="ᛗ",
+    n="ᚾ", o="ᛟ", p="ᛈ", q="ᚲ", r="ᚱ", s="ᛊ", t="ᛏ", u="ᚢ", v="ᚹ", w="ᚹ", x="ᚲᛊ", y="ᛃ", z="ᛉ", [" "]=" • " }
+function HE.Runes(text)
+    return (string.lower(text):gsub(".", function(ch) return RUNES[ch] or ch end))
+end
+
+-- one texture laid UNDER the words (between the page picture and the text)
+local function under()
+    if not HE._under then
+        local book = ZO_LoreReaderBookContainer
+        HE._under = WINDOW_MANAGER:CreateControl("HousersEphemeraUnder", book, CT_TEXTURE)
+        HE._under:SetDrawLevel(1)
+    end
+    return HE._under
+end
+
+-- a small wax seal tucked into a corner of the page (its own layer, so it can sit alongside an overlay)
+-- corners are measured on our single custom pages (540 x 960, centred); x/y can override for the game's own styles
+local CORNERS = { topright = { 195, -395 }, topleft = { -195, -395 }, bottomright = { 195, 395 }, bottomleft = { -195, 395 } }
+local function sealLayer()
+    if not HE._seal then
+        HE._seal = WINDOW_MANAGER:CreateControl("HousersEphemeraSeal", ZO_LoreReaderBookContainer, CT_TEXTURE)
+        HE._seal:SetDrawLevel(4)
+    end
+    return HE._seal
+end
+
+-- Our custom pages get their OWN title and text labels; the game's pages are hidden while one is open.
+-- The game's own text area is never moved or resized, so its books always look exactly as the game made them.
+-- Offsets are from the book's centre; our pages are about 540 x 960 (top edge at -480).
+local BOX = { left = -215, right = 215, top = -400 }
+local function ownText()
+    if not HE._ownTitle then
+        local book = ZO_LoreReaderBookContainer
+        HE._ownTitle = WINDOW_MANAGER:CreateControl("HousersEphemeraTitle", book, CT_LABEL)
+        HE._ownBody = WINDOW_MANAGER:CreateControl("HousersEphemeraBody", book, CT_LABEL)
+        HE._ownTitle:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        HE._ownTitle:SetDrawLevel(5)
+        HE._ownBody:SetDrawLevel(5)
+    end
+    return HE._ownTitle, HE._ownBody
+end
+-- Illuminated pages: the first letter big in a gold-framed coloured panel, the opening lines beside it,
+-- the rest below (user idea Dec 2, built Dec 6 2026). Field picture is tinted per paper; the gold frame isn't.
+local function illumParts()
+    if not HE._illumField then
+        local book = ZO_LoreReaderBookContainer
+        HE._illumField = WINDOW_MANAGER:CreateControl("HousersEphemeraIllumField", book, CT_TEXTURE)
+        HE._illumField:SetDrawLevel(2)
+        HE._illumFrame = WINDOW_MANAGER:CreateControl("HousersEphemeraIllumFrame", book, CT_TEXTURE)
+        HE._illumFrame:SetDrawLevel(3)
+        HE._illumLetter = WINDOW_MANAGER:CreateControl("HousersEphemeraIllumLetter", book, CT_LABEL)
+        HE._illumLetter:SetDrawLevel(6)
+        HE._illumLetter:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        HE._illumLetter:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        HE._illumSide = WINDOW_MANAGER:CreateControl("HousersEphemeraIllumSide", book, CT_LABEL)
+        HE._illumSide:SetDrawLevel(5)
+    end
+    return HE._illumField, HE._illumFrame, HE._illumLetter, HE._illumSide
+end
+local function hideIllum()
+    if HE._illumField then
+        HE._illumField:SetHidden(true); HE._illumFrame:SetHidden(true)
+        HE._illumLetter:SetHidden(true); HE._illumSide:SetHidden(true)
+    end
+end
+local function hideOwn()
+    hideIllum()
+    if HE._ownTitle then
+        HE._ownTitle:SetHidden(true)
+        HE._ownBody:SetHidden(true)
+    end
+    LORE_READER.firstPage:SetHidden(false)
+    LORE_READER.secondPage:SetHidden(false)
+end
+
+-- our own page picture, drawn in place of the game's page art.
+-- Most pages are stored cropped to the paper (512 x 1024 texels) and shown 640 x 1024, centred;
+-- a few that spill past the paper (ink puddles, torn posters) keep the full 1024 x 1024 square.
+local WIDE = { ["page_wanted.dds"] = true, ["page_mora.dds"] = true, ["page_mora2.dds"] = true }
+local function pageLayer()
+    if not HE._page then
+        HE._page = WINDOW_MANAGER:CreateControl("HousersEphemeraPage", ZO_LoreReaderBookContainer, CT_TEXTURE)
+        HE._page:SetDrawLevel(0)
+    end
+    return HE._page
+end
+
+-- On our own pages, every game picture in the book reader is hidden (its paper can sit under ours in
+-- more than one control), then shown again when the book closes. Our own controls are left alone.
+local hiddenGame = {}     -- control -> was it hidden before we touched it
+local caught = {}         -- game art we actually caught showing (for /ephemera readerart)
+local function isOurs(c)
+    local n = c.GetName and c:GetName() or ""
+    return n:find("^HousersEphemera") ~= nil
+end
+local function hideGameArt(root, depth)
+    if not root or depth > 5 or not root.GetNumChildren then return end
+    for i = 1, root:GetNumChildren() do
+        local c = root:GetChild(i)
+        if c and not isOurs(c) then
+            if c:GetType() == CT_TEXTURE then
+                if hiddenGame[c] == nil then hiddenGame[c] = c:IsHidden() end
+                if not c:IsHidden() then caught[c] = true end
+                c:SetHidden(true)
+            end
+            hideGameArt(c, depth + 1)
+        end
+    end
+end
+local function restoreGameArt()
+    for c, was in pairs(hiddenGame) do c:SetHidden(was) end
+    hiddenGame = {}
+end
+-- the game shows its paper a moment AFTER the book opens, so keep hiding it for the first second
+local watcher
+local function watchGameArt()
+    if not watcher then watcher = WINDOW_MANAGER:CreateControl("HousersEphemeraArtWatch", ZO_LoreReader, CT_CONTROL) end
+    local stop = GetFrameTimeSeconds() + 1.2
+    watcher:SetHandler("OnUpdate", function(self)
+        pcall(hideGameArt, ZO_LoreReader, 1)
+        if GetFrameTimeSeconds() > stop then self:SetHandler("OnUpdate", nil) end
+    end)
+end
+local function stopWatching() if watcher then watcher:SetHandler("OnUpdate", nil) end end
+function HE.DebugReaderArt()
+    local names = {}
+    for c in pairs(caught) do
+        local tex = c.GetTextureFileName and c:GetTextureFileName() or "?"
+        names[#names + 1] = (c:GetName() ~= "" and c:GetName() or "(unnamed)") .. " = " .. tostring(tex)
+    end
+    d("|c9fd6ff[Ephemera]|r game art caught behind our pages: " .. (#names > 0 and table.concat(names, "; ") or "none"))
+end
+
+-- put everything back the way the game had it
+function HE.Reset()
+    stopWatching()
+    pcall(restoreGameArt)
+    local r = LORE_READER
+    pcall(function() r.mediumBg:SetColor(1, 1, 1, 1) end)
+    pcall(function() r.mediumBg:SetAlpha(1) end)
+    pcall(function() r.mediumBg:SetHidden(false) end)
+    if HE._page then HE._page:SetHidden(true) end
+    if HE._under then HE._under:SetHidden(true) end
+    if HE._seal then HE._seal:SetHidden(true) end
+    if HE._emblem then HE._emblem:SetHidden(true); HE._emblemLit:SetHidden(true); HE._emblemLit:SetHandler("OnUpdate", nil) end
+    if nav and not HE._turning then nav:SetHidden(true) end
+    if not HE._turning and HE.HideGuildLine then HE.HideGuildLine() end
+    if not HE._turning and HE.HideStoryLine then HE.HideStoryLine() end
+    pcall(hideOwn)
+end
+
+-- Multi-page papers: a line with just --- in the text starts a new page. The title shows on the first page;
+-- "< Previous  Page 1 of 3  Next >" sits at the foot of the page.
+local nav
+local function navBar()
+    if nav then return nav end
+    local book = ZO_LoreReaderBookContainer
+    nav = WINDOW_MANAGER:CreateControl("HousersEphemeraNav", book, CT_CONTROL)
+    nav:SetDimensions(460, 40)
+    nav:SetAnchor(CENTER, book, CENTER, 0, 452)
+    nav:SetDrawLevel(6)
+    local function link(name, text, anchor, fn)
+        local l = WINDOW_MANAGER:CreateControl("HousersEphemeraNav" .. name, nav, CT_LABEL)
+        l:SetFont("ZoFontWinH4"); l:SetText(text); l:SetAnchor(anchor, nav, anchor, 0, 0)
+        l:SetColor(0.30, 0.20, 0.12, 1); l:SetMouseEnabled(true); l:SetDrawLevel(6)
+        l:SetHandler("OnMouseEnter", function(self) self:SetColor(0.55, 0.32, 0.10, 1) end)
+        l:SetHandler("OnMouseExit", function(self) self:SetColor(0.30, 0.20, 0.12, 1) end)
+        l:SetHandler("OnMouseUp", function(_, _, upInside) if upInside then fn() end end)
+        return l
+    end
+    nav.prev = link("Prev", "< Previous", LEFT, function() HE.ShowPage(HE._pageIndex - 1) end)
+    nav.next = link("Next", "Next >", RIGHT, function() HE.ShowPage(HE._pageIndex + 1) end)
+    nav.label = WINDOW_MANAGER:CreateControl("HousersEphemeraNavLabel", nav, CT_LABEL)
+    nav.label:SetFont("ZoFontWinH5"); nav.label:SetAnchor(CENTER, nav, CENTER, 0, 0); nav.label:SetColor(0.35, 0.25, 0.16, 1)
+    nav.label:SetDrawLevel(6)
+    return nav
+end
+
+function HE.SplitPages(body)
+    local pages, cur = {}, {}
+    for line in ((body or "") .. "\n"):gmatch("(.-)\n") do
+        if line:match("^%s*%-%-%-+%s*$") then pages[#pages + 1] = table.concat(cur, "\n"); cur = {}
+        else cur[#cur + 1] = line end
+    end
+    pages[#pages + 1] = table.concat(cur, "\n")
+    -- trim blank lines at the edges of each page
+    for i, p in ipairs(pages) do pages[i] = p:gsub("^%s*\n", ""):gsub("\n%s*$", "") end
+    return pages
+end
+
+local showOne
+function HE.ShowPage(i)
+    local pages = HE._pages
+    if not pages then return end
+    i = math.max(1, math.min(#pages, i))
+    HE._pageIndex = i
+    local d = {}
+    for k, v in pairs(HE._pageDoc) do d[k] = v end
+    d.body = pages[i]
+    if i > 1 then d.title = "" end
+    local showGuild = d.guild and i == #pages and (d.isPreview or not inGuild(d.guild))
+    local showStory = d.story and i == #pages
+    -- the lines at the foot of the last page, bottom up: the story link, then "Apply to join" above it
+    local nLines = (showGuild and 1 or 0) + (showStory and 1 or 0)
+    local storyY, lineY
+    if nLines > 0 then
+        local base
+        if d.page then                                   -- on our pages: just above the paper's foot, text kept clear of it
+            local bottom = d.textBottom or 400
+            base = bottom - 10
+            d.textBottom = bottom - 8 - 28 * nLines
+        else
+            base = (#pages > 1) and 418 or 446
+        end
+        if showStory then storyY = base; base = base - 28 end
+        if showGuild then lineY = base end
+    end
+    HE._turning = true
+    showOne(d)
+    HE._turning = false
+    if showGuild then
+        local g = guildBar()
+        g.guildId, g.guildName = d.guild, d.guildName
+        g.base = (d.page and d.ink) or { 0.42, 0.24, 0.06 }               -- in the paper's own ink (chalk on a chalkboard)
+        g:SetFont(d.bodyFont and font(d.bodyFont, 26) or "ZoFontBookPaper")   -- and its own voice (18:50: the UI font was chunky)
+        g:SetColor(g.base[1], g.base[2], g.base[3], 1)
+        g:SetText(string.format("Apply to join %s \226\128\186", (d.guildName and d.guildName ~= "") and d.guildName or "the guild"))
+        g:ClearAnchors(); g:SetAnchor(CENTER, ZO_LoreReaderBookContainer, CENTER, 0, lineY)
+        g:SetHidden(false)
+    else
+        HE.HideGuildLine()
+    end
+    if showStory then HE.ShowStoryLine(d, storyY) elseif HE.HideStoryLine then HE.HideStoryLine() end
+    local n = navBar()
+    n:SetHidden(#pages < 2)
+    if #pages > 1 then
+        n.prev:SetHidden(i == 1); n.next:SetHidden(i == #pages)
+        n.label:SetText(string.format("Page %d of %d", i, #pages))
+    end
+end
+
+---------------------------------------------------------------- "Apply to join <guild> ›" (Dec 6 2026)
+-- A paper can carry one of the writer's guilds. On its last page a small line opens that guild's own
+-- Guild Finder listing, exactly as clicking a guild link in chat does, where the visitor can read about it
+-- and apply. Hidden from people already in the guild.
+local guildLine
+local function inGuild(id)
+    for k = 1, GetNumGuilds() do if GetGuildId(k) == id then return true end end
+    return false
+end
+function HE.OpenGuildListing(id, name)
+    if not id then return end
+    local link
+    if ZO_LinkHandler_CreateLinkWithoutBrackets and GUILD_LINK_TYPE then
+        link = ZO_LinkHandler_CreateLinkWithoutBrackets(name or "", nil, GUILD_LINK_TYPE, id)
+    else
+        link = string.format("|H1:guild:%d|h%s|h", id, name or "")
+    end
+    SCENE_MANAGER:ShowBaseScene()                       -- close the book first
+    zo_callLater(function()
+        local ok = pcall(ZO_LinkHandler_OnLinkClicked, link, MOUSE_BUTTON_INDEX_LEFT)
+        if not ok and GUILD_BROWSER_GUILD_INFO_KEYBOARD and GUILD_BROWSER_GUILD_INFO_KEYBOARD.ShowWithGuild then
+            pcall(GUILD_BROWSER_GUILD_INFO_KEYBOARD.ShowWithGuild, GUILD_BROWSER_GUILD_INFO_KEYBOARD, id)
+        end
+    end, 250)
+end
+local function guildBar()
+    if guildLine then return guildLine end
+    local book = ZO_LoreReaderBookContainer
+    guildLine = WINDOW_MANAGER:CreateControl("HousersEphemeraGuildLine", book, CT_LABEL)
+    guildLine:SetFont("ZoFontWinH4")
+    guildLine:SetDrawLevel(7)
+    guildLine:SetMouseEnabled(true)
+    guildLine.base = { 0.42, 0.24, 0.06 }
+    guildLine:SetHandler("OnMouseEnter", function(self)
+        self:SetColor(0.70, 0.40, 0.08, 1)
+        InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -6)
+        SetTooltipText(InformationTooltip, "Opens this guild's Guild Finder listing, where you can apply.")
+    end)
+    guildLine:SetHandler("OnMouseExit", function(self) local c = self.base; self:SetColor(c[1], c[2], c[3], 1); ClearTooltip(InformationTooltip) end)
+    guildLine:SetHandler("OnMouseUp", function(self, _, upInside)
+        if upInside then PlaySound(SOUNDS.DEFAULT_CLICK); HE.OpenGuildListing(self.guildId, self.guildName) end
+    end)
+    return guildLine
+end
+function HE.HideGuildLine() if guildLine then guildLine:SetHidden(true) end end
+
+---------------------------------------------------------------- "Continue the story on AO3 ›" (Dec 6 2026)
+-- Opens only Archive of Our Own: the paper keeps just the work number and we rebuild the address, and the game
+-- asks before it opens the browser. The AO3 rating is shown; Mature and Not rated need a second click;
+-- Explicit links stay hidden until the reader turns them on (/ephemera explicit), with a note saying so.
+local storyLine
+local RATING = { n = "Not rated", g = "General", t = "Teen", m = "Mature", e = "Explicit" }
+function HE.HideStoryLine() if storyLine then storyLine:SetHidden(true) end end
+function HE.ShowStoryLine(d, y)
+    if not storyLine then
+        storyLine = WINDOW_MANAGER:CreateControl("HousersEphemeraStoryLine", ZO_LoreReaderBookContainer, CT_LABEL)
+        storyLine:SetFont("ZoFontWinH5")
+        storyLine:SetDrawLevel(7)
+        storyLine:SetMouseEnabled(true)
+        storyLine:SetHandler("OnMouseEnter", function(self)
+            if not self.clickable then return end
+            self:SetColor(0.70, 0.40, 0.08, 1)
+            InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -6)
+            SetTooltipText(InformationTooltip, "Opens this story on Archive of Our Own (AO3) in your browser. The game asks first.\nRated " .. (RATING[self.rating] or "Not rated") .. " on AO3; check its tags before you read.")
+        end)
+        storyLine:SetHandler("OnMouseExit", function(self) local c = self.base; self:SetColor(c[1], c[2], c[3], 1); ClearTooltip(InformationTooltip) end)
+        storyLine:SetHandler("OnMouseUp", function(self, _, upInside)
+            if not upInside or not self.clickable then return end
+            PlaySound(SOUNDS.DEFAULT_CLICK)
+            if (self.rating == "m" or self.rating == "n") and not self.armed then          -- a second click to be sure
+                self.armed = true
+                self:SetText(string.format("Rated %s. Click again to open \226\128\186", RATING[self.rating]))
+                return
+            end
+            local url = "https://archiveofourown.org/works/" .. self.story
+            if RequestOpenUnsafeURL then RequestOpenUnsafeURL(url) end
+        end)
+    end
+    local L = storyLine
+    L.story, L.rating, L.armed = d.story, d.storyRating or "n", false
+    L.base = (d.page and d.ink) or { 0.42, 0.24, 0.06 }
+    L:SetColor(L.base[1], L.base[2], L.base[3], 1)
+    -- in the paper's own voice, not the chunky game-UI font (user, Dec 6 18:50)
+    L:SetFont(d.bodyFont and font(d.bodyFont, 24) or "ZoFontBookPaper")
+    if L.rating == "e" and not (HE.sv and HE.sv.showExplicit) and not d.isPreview then
+        L.clickable = false
+        L:SetText("1 explicit story link hidden (/ephemera explicit to show)")
+        L:SetAlpha(0.6)
+    else
+        L.clickable = true
+        L:SetAlpha(1)
+        L:SetText(string.format("Continue the story on AO3 \226\128\186  (%s)", RATING[L.rating] or "Not rated"))
+    end
+    L:ClearAnchors(); L:SetAnchor(CENTER, ZO_LoreReaderBookContainer, CENTER, 0, y)
+    L:SetHidden(false)
+end
+
+function HE.Show(d)
+    HE._pageDoc = d
+    HE._pages = HE.SplitPages(d.body)
+    HE.ShowPage(1)
+end
+
+local function layoutIllum(d, title, b)
+    local field, frame, L, side = illumParts()
+    local book = ZO_LoreReaderBookContainer
+    local left, right, top = d.textLeft or BOX.left, d.textRight or BOX.right, d.textTop or BOX.top
+    local bottom = d.textBottom or 400
+    local w = right - left
+    local lead, letter, rest = (d.body or ""):match("^(%s*)([%z\1-\127\194-\244][\128-\191]*)(.*)$")
+    if not letter or letter:match("%s") then hideIllum(); return false end
+    local PS, gap = 100, 3           -- the opening words tuck right up against the panel (user, Dec 6)
+    local y0 = ((d.title or "") ~= "") and (top + title:GetTextHeight() + 18) or top
+    local c = d.illum
+    for _, t in ipairs({ field, frame }) do
+        t:SetDimensions(PS, PS); t:ClearAnchors(); t:SetAnchor(TOPLEFT, book, CENTER, left, y0); t:SetHidden(false)
+    end
+    field:SetTexture(TEX .. "illum_field.dds"); field:SetColor(c[1], c[2], c[3], 1)
+    frame:SetTexture(TEX .. "illum_frame.dds"); frame:SetColor(1, 1, 1, 1)
+    L:SetFont(font(d.titleFont or "Cinzel", 64, "soft-shadow-thick"))
+    L:SetColor(1, 0.85, 0.42, 1)
+    L:SetDimensions(PS, PS); L:ClearAnchors(); L:SetAnchor(CENTER, field, CENTER, 0, 3)
+    L:SetText(letter); L:SetHidden(false)
+    -- only the FIRST line sits beside the big letter (centred on the panel); everything from the second line
+    -- on starts under the box, so the opening reads as its own line (user, Dec 6)
+    local firstLine, after = rest:match("^([^\n]*)\n?(.*)$")
+    local words = {}
+    for wd in (firstLine or ""):gmatch("[^ ]+") do words[#words + 1] = wd end
+    side:SetColor(b:GetColor())
+    side:SetWidth(w - PS - gap)
+    local function fill(size)
+        if d.bodyFont then local f = font(d.bodyFont, size, d.effect); side:SetFont(f); b:SetFont(f)
+        else side:SetFont(b:GetFont()) end
+        side:SetText("Ag")
+        local lh = side:GetTextHeight()
+        local k = 0
+        for n = 1, #words do                          -- as many words as fit on ONE line beside the letter
+            side:SetText(table.concat(words, " ", 1, n))
+            if side:GetTextHeight() > lh * 1.3 then break end
+            k = n
+        end
+        side:SetText(table.concat(words, " ", 1, k))
+        side:ClearAnchors(); side:SetAnchor(LEFT, field, RIGHT, gap, 0)
+        local restLine = table.concat(words, " ", k + 1)
+        local below = (restLine ~= "") and (restLine .. "\n" .. (after or "")) or (after or ""):gsub("^%s*\n", "")   -- no blank line under the box
+        b:ClearAnchors(); b:SetAnchor(TOPLEFT, book, CENTER, left, y0 + PS + 8); b:SetWidth(w)
+        b:SetText(below)
+        return y0 + PS + 8 + b:GetTextHeight() <= bottom
+    end
+    local size = d.bodySize or 28
+    while not fill(size) and d.bodyFont and size > 14 do size = size - 2 end
+    side:SetHidden(false)
+    return true
+end
+
+-- d = { title, body, medium, page, tint, overlay, size, x, y, titleFont, titleSize, bodyFont, bodySize, ink, titleInk, effect, styleColor }
+showOne = function(d)
+    local r = LORE_READER
+    local book = ZO_LoreReaderBookContainer
+    hideIllum()
+    for _, c in ipairs({ r.firstPage, r.secondPage, r.title, r.firstPage.body, r.secondPage.body }) do c:SetDrawLevel(5) end
+    HE._ownShow = true
+    r:Show(d.title, d.body, d.medium or 1, true)
+    HE._ownShow = false
+    local title, bodies
+    local pg = pageLayer()
+    if d.page then
+        r.mediumBg:SetAlpha(0)
+        r.mediumBg:SetHidden(true)          -- hidden, not just clear: the game fades its alpha back in, which showed through see-through pages
+        pcall(hideGameArt, ZO_LoreReader, 1)
+        watchGameArt()
+        pg:SetTexture(TEX .. d.page)
+        local sc = d.pageScale or 1
+        pg:SetDimensions((WIDE[d.page] and 1024 or 640) * sc, 1024 * sc)
+        pg:ClearAnchors()
+        pg:SetAnchor(CENTER, book, CENTER, 0, d.pageY or 0)
+        pg:SetColor(unpack(d.tint or { 1, 1, 1, 1 }))
+        pg:SetHidden(false)
+        local t, b = ownText()
+        -- start from the game's own look for this style, then apply ours below
+        t:SetFont(r.title:GetFont())
+        b:SetFont(r.firstPage.body:GetFont())
+        t:SetColor(r.title:GetColor())
+        b:SetColor(r.firstPage.body:GetColor())
+        local left, right, top = d.textLeft or BOX.left, d.textRight or BOX.right, d.textTop or BOX.top
+        local w = right - left
+        t:ClearAnchors()
+        t:SetAnchor(TOP, book, CENTER, (left + right) / 2, top)
+        t:SetWidth(w)
+        t:SetText(d.title or "")
+        b:ClearAnchors()
+        if (d.title or "") == "" then
+            b:SetAnchor(TOPLEFT, book, CENTER, left, top)
+        else
+            b:SetAnchor(TOPLEFT, t, BOTTOMLEFT, 0, 18)
+        end
+        b:SetWidth(w)
+        b:SetText(d.body or "")
+        t:SetHidden((d.title or "") == "")
+        b:SetHidden(false)
+        r.firstPage:SetHidden(true)
+        r.secondPage:SetHidden(true)
+        title, bodies = t, { b }
+    else
+        stopWatching()
+        pcall(restoreGameArt)
+        r.mediumBg:SetAlpha(1)
+        r.mediumBg:SetHidden(false)
+        pg:SetHidden(true)
+        hideOwn()
+        title, bodies = r.title, { r.firstPage.body, r.secondPage.body }
+    end
+    r.mediumBg:SetColor(unpack(d.tint or { 1, 1, 1, 1 }))
+    local u = under()
+    if d.overlay then
+        u:SetTexture(TEX .. d.overlay)
+        u:SetDimensions(d.overlayW or d.size or 440, d.overlayH or d.size or 440)
+        u:ClearAnchors()
+        u:SetAnchor(CENTER, book, CENTER, d.x or 0, d.y or 0)
+        u:SetHidden(false)
+        -- whole-page overlays on the game's own paper styles (Scrap, Old journal, ...): fit them to the game's
+        -- paper picture, read from the reader itself, so drips hang from its top edge (user, Dec 6 18:16)
+        if d.overlayFull and not d.page then
+            local function fitToGamePaper()
+                local bg = r.mediumBg
+                local l, t, rr, b = bg:GetLeft(), bg:GetTop(), bg:GetRight(), bg:GetBottom()
+                local bl, bt, br, bb = book:GetLeft(), book:GetTop(), book:GetRight(), book:GetBottom()
+                if not l or rr - l < 50 or b - t < 50 then return end
+                local M = HE.GAME_PAPER_INSET[d.medium or 0] or { 0, 0, 0, 0 }   -- the paper inside the game's picture
+                local w, h = rr - l, b - t
+                l, rr, t, b = l + M[1] * w, rr - M[3] * w, t + M[2] * h, b - M[4] * h
+                u:SetDimensions(rr - l, b - t)
+                u:ClearAnchors()
+                u:SetAnchor(CENTER, book, CENTER, (l + rr) / 2 - (bl + br) / 2, (t + b) / 2 - (bt + bb) / 2)
+                if HE.sv and HE.sv.fitDebug then
+                    d_(string.format("|c9fd6ff[Ephemera]|r game paper (medium %s): %.0f x %.0f at %.0f,%.0f from the book's centre",
+                        tostring(d.medium), rr - l, b - t, (l + rr) / 2 - (bl + br) / 2, (t + b) / 2 - (bt + bb) / 2))
+                end
+            end
+            fitToGamePaper()
+            zo_callLater(fitToGamePaper, 80)                       -- again once the reader has laid itself out
+        end
+    else
+        u:SetHidden(true)
+    end
+    local sl = sealLayer()
+    if d.seal then
+        local c = CORNERS[d.sealCorner or "topright"] or CORNERS.topright
+        local size = d.sealSize or 130
+        sl:SetTexture(TEX .. d.seal)
+        sl:SetDimensions(size, size)
+        sl:SetTextureRotation(d.sealTilt or 0)
+        sl:ClearAnchors()
+        sl:SetAnchor(CENTER, book, CENTER, d.sealX or c[1], d.sealY or c[2])
+        sl:SetHidden(false)
+    else
+        sl:SetHidden(true)
+    end
+    -- an emblem pressed into the wax: a pale lower-right edge, then the emblem in darker wax on top
+    if not HE._emblem then
+        HE._emblemLit = WINDOW_MANAGER:CreateControl("HousersEphemeraEmblemLit", book, CT_TEXTURE)
+        HE._emblemLit:SetDrawLevel(5)
+        HE._emblem = WINDOW_MANAGER:CreateControl("HousersEphemeraEmblem", book, CT_TEXTURE)
+        HE._emblem:SetDrawLevel(6)
+    end
+    local path = d.seal and d.sealEmblem and HE.EMBLEMS and HE.EMBLEMS[d.sealEmblem] and HE.EMBLEMS[d.sealEmblem]()
+    if path then
+        local c = CORNERS[d.sealCorner or "topright"] or CORNERS.topright
+        local size = d.sealSize or 130
+        local es = zo_round(size * 0.33)
+        local x, y = d.sealX or c[1], (d.sealY or c[2]) - size * 0.02
+        local w = d.sealWax or { 0.5, 0.5, 0.5 }
+        for _, t in ipairs({ HE._emblemLit, HE._emblem }) do
+            t:SetTexture(path); t:SetDimensions(es, es); t:ClearAnchors()
+            pcall(function() t:SetDesaturation(1) end)
+            t:SetHidden(false)
+        end
+        HE._emblemLit:SetAnchor(CENTER, book, CENTER, x + 1.5, y + 1.5)
+        HE._emblemLit:SetColor(math.min(1, w[1] * 1.6 + 0.15), math.min(1, w[2] * 1.6 + 0.15), math.min(1, w[3] * 1.6 + 0.15), 0.55)
+        HE._emblem:SetAnchor(CENTER, book, CENTER, x, y)
+        local glow = d.sealEmblemGlow
+        for _, t in ipairs({ HE._emblemLit, HE._emblem }) do
+            t:SetBlendMode(glow and TEX_BLEND_MODE_ADD or TEX_BLEND_MODE_ALPHA)
+            t:SetHandler("OnUpdate", nil)
+        end
+        if glow then              -- e.g. the Mages Guild eye: arcane light with a soft halo, slowly pulsing
+            HE._emblemLit:SetDimensions(es * 1.35, es * 1.35)
+            HE._emblemLit:ClearAnchors(); HE._emblemLit:SetAnchor(CENTER, book, CENTER, x, y)
+            HE._emblem:SetColor(glow[1], glow[2], glow[3], 1)
+            HE._emblemLit:SetHandler("OnUpdate", function(self)
+                local a = 0.30 + 0.18 * math.sin(GetFrameTimeSeconds() * 2.2)
+                self:SetColor(glow[1], glow[2], glow[3], a)
+                HE._emblem:SetColor(glow[1], glow[2], glow[3], 0.80 + a * 0.4)
+            end)
+        elseif d.sealEmblemInk then   -- e.g. the Undaunted's silver on black wax
+            local k, edge = d.sealEmblemInk, d.sealEmblemEdge
+            if edge then HE._emblemLit:SetColor(edge[1], edge[2], edge[3], 0.6)   -- gold wax: a bright rim, a deep pressed emblem
+            else HE._emblemLit:SetColor(0, 0, 0, 0.6) end
+            HE._emblem:SetColor(k[1], k[2], k[3], 0.95)
+        else
+            HE._emblem:SetColor(w[1] * 0.45, w[2] * 0.45, w[3] * 0.45, 0.9)
+        end
+    else
+        HE._emblem:SetHidden(true); HE._emblemLit:SetHidden(true)
+    end
+    if d.titleFont then title:SetFont(font(d.titleFont, d.titleSize or 40, d.effect)) end
+    if d.bodyFont then
+        for _, c in ipairs(bodies) do c:SetFont(font(d.bodyFont, d.bodySize or 28, d.effect)) end
+        if HE.sv and HE.sv.fitDebug then
+            d_(string.format("|c9fd6ff[Ephemera]|r %s: body font %s at size %s (title %s)", d.page and "our page" or ("game paper, medium " .. tostring(d.medium)),
+                tostring(d.bodyFont), tostring(d.bodySize), tostring(d.titleSize)))
+        end
+    end
+    if d.ink then
+        for _, c in ipairs(bodies) do c:SetColor(unpack(d.ink)) end
+        title:SetColor(unpack(d.titleInk or d.ink))
+    elseif d.titleInk then
+        title:SetColor(unpack(d.titleInk))
+    end
+    if d.styleColor then
+        title:SetStyleColor(unpack(d.styleColor))
+        for _, c in ipairs(bodies) do c:SetStyleColor(unpack(d.styleColor)) end
+    end
+    -- on the game's own book styles the reader splits the text across its pages using ITS font, before we
+    -- swap in ours; with a bigger font a line fell into the gap between the pages (text ran off the edge).
+    -- So once our font is on, ask the reader to lay the pages out again (Dec 6 2026).
+    if not d.page and (d.bodyFont or d.titleFont) and r.LayoutText then
+        pcall(r.LayoutText, r)
+    end
+    -- on our own pages, shrink the text until it fits above the page's bottom edge
+    -- (notices with tear-away tabs stop above the tabs; other pages near the bottom of the paper)
+    if d.page and d.illum and (HE._pageIndex or 1) == 1 and layoutIllum(d, title, bodies[1]) then
+        -- laid out (and shrunk to fit) by layoutIllum
+    elseif d.page and d.bodyFont then
+        hideIllum()
+        local top = d.textTop or BOX.top
+        local bottom = d.textBottom or 400
+        local titleH = ((d.title or "") ~= "") and (title:GetTextHeight() + 18) or 0
+        local avail = bottom - top - titleH
+        local want = d.bodySize or 28
+        local b = bodies[1]
+        -- Find the biggest size (up to the chosen one) that fits. The game only re-measures a label's text on
+        -- the next frame after its font changes, so measuring right after SetFont gave stale heights and the
+        -- writer's Text size seemed to do nothing (user, Dec 6 16:47 and 17:09). So: try a size, look at it
+        -- on the next frame, and home in (a few frames, while the page fades in).
+        HE._fitToken = (HE._fitToken or 0) + 1
+        local token = HE._fitToken
+        local lo, hi, test = 14, want, want
+        b:SetFont(font(d.bodyFont, test, d.effect))
+        local frames, waited, lastH = 0, 0, nil
+        b:SetHandler("OnUpdate", function(self)
+            frames = frames + 1
+            if HE._fitToken ~= token or self:IsHidden() or frames > 120 then self:SetHandler("OnUpdate", nil); return end
+            -- only judge a size once its measured height has held steady for two frames in a row (a single
+            -- early read could be stale and shrank Largest below Smallest: user's report, Dec 6 18:27)
+            waited = waited + 1
+            local h = self:GetTextHeight()
+            if waited < 3 or h ~= lastH then lastH = h; return end
+            waited, lastH = 0, nil
+            local tH = ((d.title or "") ~= "") and (title:GetTextHeight() + 18) or 0
+            local fits = h <= (bottom - top - tH)
+            if fits then lo = test else hi = test - 1 end
+            if lo >= hi then
+                self:SetHandler("OnUpdate", nil)
+                self:SetFont(font(d.bodyFont, math.max(lo, 14), d.effect))
+                if HE.sv and HE.sv.fitDebug then
+                    d_("|c9fd6ff[Ephemera]|r text size: chose " .. tostring(want) .. ", fits at " .. tostring(lo) .. " (room " .. tostring(bottom - top - tH) .. ")")
+                end
+                return
+            end
+            test = math.ceil((lo + hi) / 2)
+            self:SetFont(font(d.bodyFont, test, d.effect))
+        end)
+    end
+end
+
+
+-- after any book closes, put everything back so the game's own books look normal
+function HE.HookReader()
+    if ZO_PostHookHandler and ZO_LoreReader then ZO_PostHookHandler(ZO_LoreReader, "OnHide", function()
+        if HE._turning then return end
+        HE.Reset()
+        if HE.OnReaderClosed then HE.OnReaderClosed() end   -- e.g. the page editor comes back after a Preview
+    end) end
+end

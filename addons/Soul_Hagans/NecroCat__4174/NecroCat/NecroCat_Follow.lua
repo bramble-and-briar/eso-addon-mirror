@@ -1,24 +1,25 @@
 NecroCat = NecroCat or {}
-NecroCat.Follow = NecroCat.Follow or {}
-local FM = NecroCat.Follow
+local NC = NecroCat
+NC.Follow = NC.Follow or {}
+local FM = NC.Follow
 
 ---------------------------------------------------------
 -- 1. ФУНКЦИИ (Будут вызваны через Bindings.xml)
 ---------------------------------------------------------
 
-function NecroCat.Follow.AcceptDialog()
-    if NecroCat.Follow.Dialog and not NecroCat.Follow.Dialog:IsHidden() then
-        if NecroCat.Follow.Dialog.leader then
-            JumpToGroupMember(NecroCat.Follow.Dialog.leader)
-            d(zo_strformat(GetString(SI_NC_FOLLOW_JUMPING), NecroCat.Follow.Dialog.leader))
+function NC.Follow.AcceptDialog()
+    if NC.Follow.Dialog and not NC.Follow.Dialog:IsHidden() then
+        if NC.Follow.Dialog.leader then
+            JumpToGroupMember(NC.Follow.Dialog.leader)
+            d(zo_strformat(GetString(SI_NC_FOLLOW_JUMPING), NC.Follow.Dialog.leader))
         end
         FM.CloseDialog()
     end
 end
 
-function NecroCat.Follow.CloseDialog()
-    if NecroCat.Follow.Dialog then
-        NecroCat.Follow.Dialog:SetHidden(true)
+function NC.Follow.CloseDialog()
+    if NC.Follow.Dialog then
+        NC.Follow.Dialog:SetHidden(true)
     end
 end
 
@@ -29,14 +30,14 @@ end
 local function CreateDialog()
     local frame = WINDOW_MANAGER:CreateTopLevelWindow("NecroCat_FollowDialog")
     frame:SetDimensions(350, 220)
-    frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, NecroCat.savedVars.followDialogLeft or 500, NecroCat.savedVars.followDialogTop or 300)
+    frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, NC.savedVars.followDialogLeft or 500, NC.savedVars.followDialogTop or 300)
     frame:SetHidden(true)
     frame:SetMouseEnabled(true)
     frame:SetMovable(true)
 
     frame:SetHandler("OnMoveStop", function(self)
-        NecroCat.savedVars.followDialogLeft = self:GetLeft()
-        NecroCat.savedVars.followDialogTop = self:GetTop()
+        NC.savedVars.followDialogLeft = self:GetLeft()
+        NC.savedVars.followDialogTop = self:GetTop()
     end)
 
     local bg = WINDOW_MANAGER:CreateControl("$(parent)BG", frame, CT_BACKDROP)
@@ -58,7 +59,7 @@ local function CreateDialog()
     btnYes:SetNormalTexture("/esoui/art/buttons/btn_up.dds")
     btnYes:SetText(GetString(SI_NC_FOLLOW_YES))
     btnYes:SetFont("ZoFontWinH3")
-    btnYes:SetHandler("OnClicked", NecroCat.Follow.AcceptDialog)
+    btnYes:SetHandler("OnClicked", NC.Follow.AcceptDialog)
 
     local btnNo = WINDOW_MANAGER:CreateControl("$(parent)BtnNo", frame, CT_BUTTON)
     btnNo:SetDimensions(100, 30)
@@ -66,10 +67,10 @@ local function CreateDialog()
     btnNo:SetNormalTexture("/esoui/art/buttons/btn_up.dds")
     btnNo:SetText(GetString(SI_NC_FOLLOW_NO))
     btnNo:SetFont("ZoFontWinH3")
-    btnNo:SetHandler("OnClicked", NecroCat.Follow.CloseDialog)
+    btnNo:SetHandler("OnClicked", NC.Follow.CloseDialog)
 
-    NecroCat.Follow.Dialog = frame
-    NecroCat.Follow.Label = label
+    NC.Follow.Dialog = frame
+    NC.Follow.Label = label
 end
 
 ---------------------------------------------------------
@@ -77,14 +78,14 @@ end
 ---------------------------------------------------------
 
 function FM.OpenDialog(leader, zone)
-    local frame = NecroCat.Follow.Dialog
-    if not frame then CreateDialog() frame = NecroCat.Follow.Dialog end
+    local frame = NC.Follow.Dialog
+    if not frame then CreateDialog() frame = NC.Follow.Dialog end
 
     local header = GetString(SI_NC_FOLLOW_DIALOG_HEADER)
     local question = GetString(SI_NC_FOLLOW_DIALOG_QUESTION)
     local text = header .. "\n\n" .. leader .. "\n" .. zone .. "\n\n" .. question
 
-    NecroCat.Follow.Label:SetText(text)
+    NC.Follow.Label:SetText(text)
 
     frame.leader = leader
     frame:SetHidden(false)
@@ -109,9 +110,9 @@ local function OnChatMessage(eventCode, channelType, fromName, messageText, isCu
     local cleanFromName = zo_strformat("<<1>>", fromName or "")
     local senderIsSelf = (cleanFromName == myChar)
 
-    if senderIsSelf and not NecroCat.savedVars.followShowOwn then return end
+    if senderIsSelf and not NC.savedVars.followShowOwn then return end
 
-    if NecroCat.savedVars.followAutoAccept then
+    if NC.savedVars.followAutoAccept then
         JumpToGroupMember(leader)
     else
         FM.OpenDialog(leader, zone)
@@ -120,10 +121,10 @@ end
 
 -- Переключение авторежима
 function FM.ToggleAutoPrepare()
-    NecroCat.savedVars.followAutoPrepare = not NecroCat.savedVars.followAutoPrepare
+    NC.savedVars.followAutoPrepare = not NC.savedVars.followAutoPrepare
     FM.UpdateChatButtonColor()
 
-    if NecroCat.savedVars.followAutoPrepare then
+    if NC.savedVars.followAutoPrepare then
         d(GetString(SI_NC_FOLLOW_AUTO_ON))
     else
         d(GetString(SI_NC_FOLLOW_AUTO_OFF))
@@ -134,7 +135,7 @@ function FM.UpdateChatButtonColor()
     if not FM.ChatButton then return end
     FM.ChatButton:SetNormalTexture("/esoui/art/buttons/accept_up.dds")
 
-    if NecroCat.savedVars.followAutoPrepare then
+    if NC.savedVars.followAutoPrepare then
         FM.ChatButton:SetAlpha(1.0)
     else
         FM.ChatButton:SetAlpha(0.35)
@@ -146,7 +147,7 @@ local isChatHooked = false
 
 local function OnPlayerActivated(eventCode)
     -- Глушим чат, когда он уже 100% проснулся в мире
-    if not isChatHooked and CHAT_SYSTEM and CHAT_SYSTEM.primaryContainer then
+    if not isChatHooked then
         ZO_PreHook(CHAT_SYSTEM.primaryContainer, "AddEventMessageToContainer", function(self, message)
             if type(message) == "string" and message:find("FM:") then
                 return true
@@ -160,7 +161,7 @@ local function OnPlayerActivated(eventCode)
         return
     end
 
-    if not (NecroCat.savedVars and NecroCat.savedVars.followAutoPrepare) then return end
+    if not (NC.savedVars and NC.savedVars.followAutoPrepare) then return end
     if not IsUnitGrouped("player") then return end
 
     zo_callLater(function()
@@ -168,25 +169,24 @@ local function OnPlayerActivated(eventCode)
     end, 500)
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Follow_Load", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-
 -- Обновление позиции кнопки в чате
 function FM.UpdateButtonPosition()
     if not FM.ChatButton then return end
-    local x = (NecroCat.savedVars and NecroCat.savedVars.followButtonX) or 177
+    local x = (NC.savedVars and NC.savedVars.followButtonX) or 177
     FM.ChatButton:ClearAnchors()
     FM.ChatButton:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, x, 10)
 end
 
 -- Сброс позиции кнопки на 177
 function FM.ResetButtonPosition()
-    if not NecroCat.savedVars then return end
-    NecroCat.savedVars.followButtonX = 177
+    if not NC.savedVars then return end
+    NC.savedVars.followButtonX = 177
     FM.UpdateButtonPosition()
 end
 
 function FM.Init()
     CreateDialog()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Follow_Load", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForEvent("NecroCat_Follow", EVENT_CHAT_MESSAGE_CHANNEL, OnChatMessage)
     SLASH_COMMANDS["/fm"] = function() FM.SendBeacon() end
     SLASH_COMMANDS["/fmdemo"] = function()
@@ -195,7 +195,7 @@ function FM.Init()
 
     local btn = WINDOW_MANAGER:CreateControl("NecroCat_FollowChatBtn", ZO_ChatWindow, CT_BUTTON)
     btn:SetDimensions(28, 28)
-    btn:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, NecroCat.savedVars.followButtonX or 177, 10)
+    btn:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, NC.savedVars.followButtonX or 177, 10)
     btn:SetNormalTexture("/esoui/art/buttons/accept_up.dds")
 
     btn:SetHandler("OnMouseUp", function(self, button, upInside)
@@ -208,7 +208,7 @@ function FM.Init()
         end
     end)
 
-    btn:SetHidden(not NecroCat.savedVars.followShowButton)
+    btn:SetHidden(not NC.savedVars.followShowButton)
     FM.ChatButton = btn
 
     FM.UpdateChatButtonColor()

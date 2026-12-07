@@ -300,7 +300,11 @@ function AR:SettingOptions()
                     name     = "Check When",
                     choices  = self.checkChoices,
                     default  = { "login" },
-                    tooltip  = "When it checks your leads.",
+                    tooltip  = "When it checks your leads:\n" .. ME:Bullets({
+                        "Login: when you log in",
+                        "Zone Change: after each loading screen",
+                        "Timer: every " .. ME:TipName("Timer Interval") .. " while you play",
+                    }),
                     disabled = IsOff,
                     getFunc = function()
                         local sv = Shared.SV()
@@ -359,6 +363,7 @@ function AR:SettingOptions()
                     min      = 5, max = 120, step = 5,
                     default  = defaults.antiquityTimerMinutes,
                     tooltip  = "How often it checks while you play, in minutes.\n\n"
+                            .. "Only used when " .. ME:TipName("Timer") .. " is checked in " .. ME:TipName("Check When") .. ".\n\n"
                             .. AllinOne:DefaultTip(defaults.antiquityTimerMinutes),
                     disabled = function() return IsOff() or not Shared.SV().antiquityCheckTimer end,
                     getFunc  = function() return Shared.SV().antiquityTimerMinutes end,

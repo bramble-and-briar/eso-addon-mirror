@@ -48,7 +48,6 @@ local AUTO_BOUND_PANEL_ID = PanelIds.AUTO_BOUND
 local AUTO_CHARGE_PANEL_ID = PanelIds.AUTO_CHARGE
 local AUTO_REPAIR_PANEL_ID = PanelIds.AUTO_REPAIR
 local COMBAT_PANEL_ID = PanelIds.COMBAT
-local COMBAT_INFINITE_ARCHIVE_PANEL_ID = PanelIds.COMBAT_INFINITE_ARCHIVE
 local COMBAT_MISCELLANEOUS_PANEL_ID = PanelIds.COMBAT_MISCELLANEOUS
 local TRIAL_TIMER_PANEL_ID = PanelIds.TRIAL_TIMER
 local ULTIMATE_COUNTDOWN_PANEL_ID = PanelIds.ULTIMATE_COUNTDOWN
@@ -160,6 +159,26 @@ function GamepadOptions.BuildUltimateCountdownEntry()
     }
 end
 
+function GamepadOptions.BuildReadyAlertEntry(parentPanelId, panelId, settingId, key)
+    local alerts = NQOL.Features.ReadyAlerts
+    local label = parentPanelId == PanelIds.ULTIMATE_READY and alerts.GetBarLabel(key) or alerts.GetLabel(key)
+    return {
+        panel = parentPanelId,
+        system = parentPanelId,
+        settingId = settingId,
+        controlType = OPTIONS_INVOKE_CALLBACK,
+        text = label,
+        gamepadTextOverride = label,
+        onInitializeFunction = GamepadOptions.InitializeNavigationEntry,
+        gamepadCustomTooltipFunction = function(tooltipControl)
+            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, alerts.GetTooltip(key))
+        end,
+        callback = function()
+            GamepadOptions.ShowPanel(panelId)
+        end,
+    }
+end
+
 function GamepadOptions.BuildTrialTimerEntry()
     return {
         panel = COMBAT_PANEL_ID,
@@ -176,26 +195,6 @@ function GamepadOptions.BuildTrialTimerEntry()
         end,
         callback = function()
             GamepadOptions.ShowPanel(TRIAL_TIMER_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildCombatInfiniteArchiveEntry()
-    return {
-        panel = COMBAT_PANEL_ID,
-        system = COMBAT_PANEL_ID,
-        settingId = 4,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.infinite_archive_52c9059"),
-        gamepadTextOverride = NQOL.L("ui.navigation.infinite_archive_52c9059"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.track_infinite_archive_solo_and_duo_personal_bests_a_db5419b"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(COMBAT_INFINITE_ARCHIVE_PANEL_ID)
         end,
     }
 end
@@ -286,26 +285,6 @@ function GamepadOptions.BuildDebugEntry()
     }
 end
 
-function GamepadOptions.BuildExportAchievementSectionsOption()
-    local debugFeature = NQOL.Features.Debug
-
-    return {
-        panel = DEBUG_PANEL_ID,
-        system = DEBUG_PANEL_ID,
-        settingId = 1,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = debugFeature.GetExportAchievementSectionsLabel(),
-        gamepadTextOverride = debugFeature.GetExportAchievementSectionsLabel(),
-        onInitializeFunction = GamepadOptions.InitializeDecorativeEntry,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, debugFeature.GetExportAchievementSectionsTooltip())
-        end,
-        callback = function()
-            debugFeature.ExportAchievementSections()
-        end,
-    }
-end
-
 function GamepadOptions.BuildResetWelcomeMessageOption()
     return {
         panel = DEBUG_PANEL_ID,
@@ -340,6 +319,39 @@ function GamepadOptions.BuildResetWhatsNewMessageOption()
             NQOL.WhatsNew.ResetMessage()
         end,
     }
+end
+
+local function BuildTriggerMessageOption(settingId, label, tooltip, showDialog)
+    return {
+        panel = DEBUG_PANEL_ID,
+        system = DEBUG_PANEL_ID,
+        settingId = settingId,
+        controlType = OPTIONS_INVOKE_CALLBACK,
+        text = label,
+        gamepadTextOverride = label,
+        onInitializeFunction = GamepadOptions.InitializeDecorativeEntry,
+        gamepadCustomTooltipFunction = function(tooltipControl)
+            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, tooltip)
+        end,
+        callback = function()
+            SCENE_MANAGER:ShowBaseScene()
+            zo_callLater(showDialog, 0)
+        end,
+    }
+end
+
+function GamepadOptions.BuildTriggerWelcomeMessageOption()
+    return BuildTriggerMessageOption(6, "Trigger Welcome Msg",
+        "Closes NQOL settings and shows the welcome message.", function()
+            NQOL.FirstRun.ShowDialog()
+        end)
+end
+
+function GamepadOptions.BuildTriggerWhatsNewMessageOption()
+    return BuildTriggerMessageOption(7, "Trigger What's New Msg",
+        "Closes NQOL settings and shows the current release notes.", function()
+            NQOL.WhatsNew.Preview()
+        end)
 end
 
 function GamepadOptions.BuildPrintAnnotationTestItemLinksOption()
@@ -946,126 +958,6 @@ function GamepadOptions.BuildXpTimersEntry()
         end,
         callback = function()
             GamepadOptions.ShowPanel(XP_TIMERS_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildBaseDungeonsEntry()
-    return {
-        panel = PROGRESS_PANEL_ID,
-        system = PROGRESS_PANEL_ID,
-        settingId = 3,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.base_dungeons_98c539e"),
-        gamepadTextOverride = NQOL.L("ui.navigation.base_dungeons_98c539e"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.list_base_game_dungeon_progress_in_a_dedicated_progr_0061935"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(GamepadOptions.DUNGEONS_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildDlcDungeonsEntry()
-    return {
-        panel = PROGRESS_PANEL_ID,
-        system = PROGRESS_PANEL_ID,
-        settingId = 4,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.dlc_dungeons_d2c30fd"),
-        gamepadTextOverride = NQOL.L("ui.navigation.dlc_dungeons_d2c30fd"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.list_dlc_dungeon_progress_in_a_dedicated_progress_di_19c2102"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(GamepadOptions.DLC_DUNGEONS_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildTrialsEntry()
-    return {
-        panel = PROGRESS_PANEL_ID,
-        system = PROGRESS_PANEL_ID,
-        settingId = 5,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.trials_3dcdcaf"),
-        gamepadTextOverride = NQOL.L("ui.navigation.trials_3dcdcaf"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.list_trial_progress_in_a_dedicated_progress_display_f9f979a"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(GamepadOptions.TRIALS_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildArenasEntry()
-    return {
-        panel = PROGRESS_PANEL_ID,
-        system = PROGRESS_PANEL_ID,
-        settingId = 6,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.arenas_05bb528"),
-        gamepadTextOverride = NQOL.L("ui.navigation.arenas_05bb528"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.list_arena_progress_in_a_dedicated_progress_display_7d19d8c"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(GamepadOptions.ARENAS_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildSoloDungeonsEntry()
-    return {
-        panel = PROGRESS_PANEL_ID,
-        system = PROGRESS_PANEL_ID,
-        settingId = 8,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.solo_dungeons"),
-        gamepadTextOverride = NQOL.L("ui.navigation.solo_dungeons"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.solo_dungeons_tooltip"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(GamepadOptions.SOLO_DUNGEONS_PANEL_ID)
-        end,
-    }
-end
-
-function GamepadOptions.BuildInfiniteArchiveEntry()
-    return {
-        panel = PROGRESS_PANEL_ID,
-        system = PROGRESS_PANEL_ID,
-        settingId = 7,
-        controlType = OPTIONS_INVOKE_CALLBACK,
-        text = NQOL.L("ui.navigation.infinite_archive_52c9059"),
-        gamepadTextOverride = NQOL.L("ui.navigation.infinite_archive_52c9059"),
-        onInitializeFunction = function(control)
-            GamepadOptions.InitializeNavigationEntry(control)
-        end,
-        gamepadCustomTooltipFunction = function(tooltipControl)
-            GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(tooltipControl, NQOL.L("ui.navigation.list_infinite_archive_achievement_progress_and_the_h_fe80591"))
-        end,
-        callback = function()
-            GamepadOptions.ShowPanel(GamepadOptions.INFINITE_ARCHIVE_PANEL_ID)
         end,
     }
 end

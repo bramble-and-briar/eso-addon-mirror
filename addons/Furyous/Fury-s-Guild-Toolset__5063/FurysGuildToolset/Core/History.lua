@@ -415,6 +415,6 @@ function History:PrintStatus()
         U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or " |cFF6B86(not ticked)|r",
             #parts > 0 and table.concat(parts, ", ")
             or (GT:IsAlertGuild(guildId) and "|cFF6B86no reader (LibHistoire has no cache for this guild)|r"
-                or "|cB4B0D8no history read. Tick it in Guild Toolset settings > Guilds to get alerts from.|r"))
+                or "|cB4B0D8no history read. Tick it in Guild Toolset settings > 1. Guilds to get alerts from.|r"))
     end
 end

@@ -16,6 +16,15 @@
             <Action name="FURYSQUALITYOFLIFE_BIND">
                 <Down>FurysQualityOfLife.BindForCollection()</Down>
             </Action>
+            <Action name="FURYSQUALITYOFLIFE_OPEN_ALL">
+                <Down>FurysQualityOfLife.OpenAll()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_FILLET_ALL">
+                <Down>FurysQualityOfLife.FilletAll()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_LEAVE_GROUP">
+                <Down>FurysQualityOfLife.LeaveGroupKey()</Down>
+            </Action>
             <Action name="FURYSQUALITYOFLIFE_GUIDE">
                 <Down>FurysQualityOfLife.ToggleStart()</Down>
             </Action>

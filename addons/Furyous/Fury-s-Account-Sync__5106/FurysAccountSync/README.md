@@ -9,7 +9,7 @@ and window layout, plus character builds you can load onto any character on any 
 
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.1 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -81,14 +81,15 @@ Turn on **Character builds** in Account Sync settings to get a builds section in
 
 A separate Windows tool copies addon settings with the game closed. Use it for addons that aren't turned on
 for an account or aren't on this addon's list, and when you want a full backup first. Get it from
-**Get the Windows tool** in Account Sync settings > Windows tool, or from the link on the ESOUI page. It backs up first, shows
+**Get the Windows tools** in Account Sync settings > Windows tools, or from the link on the ESOUI page. It backs up first, shows
 exactly what will change, never copies addon data (inventories, knowledge, guild history and the like), and
 can undo.
 
 ## Commands
 
 - `/fas` open the window
-- `/fas start` the Start here page: how it works, in one page
+- `/fas start` the Start here guide: the first setup, one step at a time
+- `/fas guide` how it works, in one page
 - `/fas snapshot` take a snapshot (main account)
 - `/fas apply` apply the main's snapshot to this character
 - `/fas keys` on the main account: give this character the main character's keybinds

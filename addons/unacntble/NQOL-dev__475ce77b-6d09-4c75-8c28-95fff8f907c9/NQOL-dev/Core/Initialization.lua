@@ -9,6 +9,7 @@ local MAX_STEPS_PER_FRAME = 4
 local tasks
 local nextTask = 1
 local playerActive = false
+local firstActivationWasLogin
 local updateRegistered = false
 local lastFrame
 local status = "idle"
@@ -105,7 +106,12 @@ function Initialization.Start(steps)
     end
     tasks = steps
     -- Latch activation even if it happens before the saved-variable steps finish.
-    EVENT_MANAGER:RegisterForEvent(UPDATE_NAMESPACE, EVENT_PLAYER_ACTIVATED, function()
+    EVENT_MANAGER:RegisterForEvent(UPDATE_NAMESPACE, EVENT_PLAYER_ACTIVATED, function(_, initial)
+        -- ESO also sets initial on zone transitions. Only the first activation
+        -- following add-on load distinguishes character login from UI reload.
+        if firstActivationWasLogin == nil then
+            firstActivationWasLogin = initial == true
+        end
         playerActive = true
         Wake()
     end)
@@ -117,6 +123,10 @@ end
 
 function Initialization.IsReady()
     return status == "ready"
+end
+
+function Initialization.WasCharacterLogin()
+    return firstActivationWasLogin == true
 end
 
 function Initialization.GetStatus()

@@ -1,10 +1,5 @@
 local PQ = PvPQoL
 
-local ICON_SUCCESS = "PvPQoL/Textures/yes.dds"
-
--- =========================
--- Daily Quest Auto-Abandon
--- =========================
 local IC_QUESTS_TO_ABANDON = {
 	[5226] = true, --AD DK
 	[6392] = true, --AD necro
@@ -79,7 +74,7 @@ function PQ.OnQuestAdded(eventCode, journalQuestIndex)
 	if PQ.SV.helpIC and not PQ.SV.todayIC then
 		if IC_GOOD_QUESTS[questId] then
 			PQ.SV.todayIC = true
-			d(string.format("|cFFFFFF[AvA]|r |t20:20:%s|t", ICON_SUCCESS))
+			d(string.format("|cFFFFFF[AvA]|r |t20:20:%s|t", PQ.ICON_SUCCESS))
 			return
 		elseif IC_QUESTS_TO_ABANDON[questId] then
 			if CanAbandonJournalQuest(journalQuestIndex) then
@@ -95,7 +90,7 @@ function PQ.OnQuestAdded(eventCode, journalQuestIndex)
 	if PQ.SV.helpBG and not PQ.SV.todayBG then
 		if questId == BG_GOOD_QUEST_ID then
 			PQ.SV.todayBG = true
-			d(string.format("|cFFFFFF[BG]|r |t20:20:%s|t", ICON_SUCCESS))
+			d(string.format("|cFFFFFF[BG]|r |t20:20:%s|t", PQ.ICON_SUCCESS))
 
 			 -- zo_callLater(function()
 				-- SCENE_MANAGER:ShowBaseScene()
@@ -122,7 +117,7 @@ function PQ.OnQuestAdded(eventCode, journalQuestIndex)
 	if PQ.SV.helpCYRO and not PQ.SV.todayCYRO then
 		if CYRO_GOOD_QUESTS[questId] then
 			PQ.SV.todayCYRO = true
-			d(string.format("|cFFFFFF[AvA]|r |t20:20:%s|t", ICON_SUCCESS))
+			d(string.format("|cFFFFFF[AvA]|r |t20:20:%s|t", PQ.ICON_SUCCESS))
 			EndInteraction(GetInteractionType())
 			return
 		elseif CYRO_QUESTS_TO_ABANDON[questId] then

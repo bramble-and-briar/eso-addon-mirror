@@ -88,7 +88,7 @@ local ru = {
 
     CATEGORY = {
         ITEMTYPE_STYLE_MATERIAL = "Стилевые материалы",
-        ITEMTYPE_RAW_MATERIAL = "Сырьё (прочее)",
+        ITEMTYPE_RAW_MATERIAL = "Стилевые материалы: сырьё",
         ITEMTYPE_BLACKSMITHING_RAW_MATERIAL = "Кузнечное дело: руда",
         ITEMTYPE_BLACKSMITHING_MATERIAL = "Кузнечное дело: слитки",
         ITEMTYPE_BLACKSMITHING_BOOSTER = "Кузнечное дело: улучшители",

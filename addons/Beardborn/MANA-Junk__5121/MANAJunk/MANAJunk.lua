@@ -12,7 +12,7 @@ local T = MJ.T
 
 MJ.name = "MANAJunk"
 MJ.displayName = "MANA Junk"
-MJ.version = "1.1.0"
+MJ.version = "1.1.1"
 MJ.author = "Beardborn"
 
 local SV_VERSION = 1
@@ -73,7 +73,7 @@ end
 -- word "Material" for several types). Constants unknown to the game version are skipped.
 local CATEGORY_DEFS = {
     { "ITEMTYPE_STYLE_MATERIAL",                T"Style Materials" },
-    { "ITEMTYPE_RAW_MATERIAL",                  T"Raw Materials (other)" },
+    { "ITEMTYPE_RAW_MATERIAL",                  T"Style Materials: raw" },
     { "ITEMTYPE_BLACKSMITHING_RAW_MATERIAL",    T"Blacksmithing: Ore" },
     { "ITEMTYPE_BLACKSMITHING_MATERIAL",        T"Blacksmithing: Ingots" },
     { "ITEMTYPE_BLACKSMITHING_BOOSTER",         T"Blacksmithing: Tempers" },

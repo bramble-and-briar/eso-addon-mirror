@@ -208,7 +208,7 @@ function Win:Initialize()
     SetTip(gear, function() return X.SETTINGS_TIP end)
 
     -- Start here: the one-page guide, right after the title (LibFury), as in every Fury addon.
-    T.StartButton(FurysCharacterTracker_Window, function() CT.Details:ShowStart() end, X.START_TIP)
+    T.StartButton(FurysCharacterTracker_Window, function() CT.Walkthrough:Show() end, X.START_TIP)
     -- The other Fury addons, one click each, in the title bar (LibFury).
     T.TitleIcons(FurysCharacterTracker_Window, gear)
 
@@ -257,10 +257,10 @@ function Win:Show(viewId)
     SCENE_MANAGER:ShowTopLevel(FurysCharacterTracker_Window)
     CT.Raise(FurysCharacterTracker_Window)
     self:Refresh()
-    -- New install: the Start here page opens with the board, once.
+    -- New install: the Start here walkthrough opens with the board, once (1.9.26).
     if not CT.sv.startShown then
         CT.sv.startShown = true
-        CT.Details:ShowStart()
+        CT.Walkthrough:Show()
     end
 end
 

@@ -1,8 +1,9 @@
 ## Title: Data Collection
 ## Author: codeWarrior82
-## Description: Data collector.
-## Version: 1.0.0
+## Description: Data collector with gamepad Journal viewer.
+## Version: 1.1.0
 ## APIVersion: 101051
 ## DependsOn: LibChatMessage
-
+## SavedVariables: DataCollectionSavedVariables
+DataCollectionJournalViewer.xml
 DataCollection.lua

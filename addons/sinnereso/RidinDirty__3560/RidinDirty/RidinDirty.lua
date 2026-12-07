@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.05",
+	version = "2026.12.06",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -28,18 +28,17 @@ local HAS_PASSENGER = false
 local PASSENGER_NAME = ""
 local CHAT_HOOK = false
 local TRADER_HOOK = false
-
 local AVP_PROCESSING = false
-local AVP_DATA = {
-	allianceGained = 0,
-	telvarDifference = 0,
-	veterancyGained = 0,
-	}
 local TICK_REASON = nil
 local REASON_INFO = nil
+local AVP_DATA = {
+	apGain = 0,
+	telvDiff = 0,
+	vetGain = 0,
+	}
 local TRADE_LINK_TABLE = {}
 local CRAFT_SEARCH_TABLE = {}
-local DPS_STATS = { damageDone = 0 }
+local DPS_STATS = {}
 local DPS_RESULTS = {
     [ACTION_RESULT_DAMAGE] = true,
     [ACTION_RESULT_CRITICAL_DAMAGE] = true,
@@ -853,8 +852,8 @@ end
 ------- TELEPORT FUNCTIONS --
 ---------------------------------------------
 -- Teleport to Your Primary Home --
-local function QueueDeathState()
-	if IsUnitDead("player") then
+local function QueueDeathState(eventCode, unitTag, isDead)
+	if isDead then
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
 		HourGlass:SetAlpha(0)
@@ -862,12 +861,14 @@ local function QueueDeathState()
 	end
 end
 
-local function TeleportHomeQueue()
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-	HourGlass:SetAlpha(0)
-	HourGlass.animation:Stop()
-	TravelToHome()
+local function TeleportHomeQueue(eventCode, inCombat)
+	if inCombat == false then
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
+		HourGlass:SetAlpha(0)
+		HourGlass.animation:Stop()
+		TravelToHome()
+	end
 end
 
 local function TeleportHomeQueueOn()
@@ -912,17 +913,18 @@ function TravelToHome()--> pre-declared local
 			df(RD_LOGO .. "Traveling to " .. tostring(GetCollectibleNickname(GetCollectibleIdForHouse(GetHousingPrimaryHouse()))))
 		end
 		RequestJumpToHouse(GetHousingPrimaryHouse(), travelOutside)
-		SCENE_MANAGER:Show("hud")
 		return
 	end
 end
 -- Teleport to Saved Player or Same Zone --
-local function TeleportPlayerQueue()
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-	HourGlass:SetAlpha(0)
-	HourGlass.animation:Stop()
-	RD.TravelToPlayer()
+local function TeleportPlayerQueue(eventCode, inCombat)
+	if inCombat == false then
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
+		HourGlass:SetAlpha(0)
+		HourGlass.animation:Stop()
+		RD.TravelToPlayer()
+	end
 end
 
 local function TeleportPlayerQueueOn(playerName)
@@ -987,7 +989,6 @@ function RD.TravelToPlayer()-->> Global Keybind
 				if spInGroup then targetLocation = zoneName end
 				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. targetLocation)
 				JumpToGroupMember(playerDisplayName)
-				SCENE_MANAGER:Show("hud")
 				return
 			end
 		end
@@ -1010,7 +1011,6 @@ function RD.TravelToPlayer()-->> Global Keybind
 				if IsMounted() then CallSecureProtected("ToggleMount") end
 				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in zone")
 				JumpToFriend(friendName)
-				SCENE_MANAGER:Show("hud")
 				return
 			end
 		end
@@ -1037,24 +1037,24 @@ function RD.TravelToPlayer()-->> Global Keybind
 					if IsMounted() then CallSecureProtected("ToggleMount") end
 					df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in zone")
 					JumpToGuildMember(memberName)
-					SCENE_MANAGER:Show("hud")
 					return
 				end
 			end
 		end
 	end
 	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "No player found in zone.")
-	SCENE_MANAGER:Show("hud")
 end
 -- Teleport to All Zones or Houses --
-local function TeleportZoneQueue()
-	local value1 = TP_PLAYER
-	local value2 = TP_HOUSE
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-	HourGlass:SetAlpha(0)
-	HourGlass.animation:Stop()
-	TeleportZone(value1, value2)
+local function TeleportZoneQueue(eventCode, inCombat)
+	if inCombat == false then
+		local value1 = TP_PLAYER
+		local value2 = TP_HOUSE
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
+		HourGlass:SetAlpha(0)
+		HourGlass.animation:Stop()
+		TeleportZone(value1, value2)
+	end
 end
 
 local function TeleportZoneQueueOn(value1, value2)
@@ -1109,13 +1109,11 @@ function TeleportZone(value1, value2)--> pre-declared local
 					if IsMounted() then CallSecureProtected("ToggleMount") end
 					df(RD_LOGO .. "Traveling to your " .. GetHousingLink(GetHouseID(value2), ""))
 					RequestJumpToHouse(GetHouseID(value2), travelOutside)
-					SCENE_MANAGER:Show("hud")
 					return
 				else
 					if IsMounted() then CallSecureProtected("ToggleMount") end
 					df(RD_LOGO .. "Traveling to preview " .. GetHousingLink(GetHouseID(value2), ""))
 					RequestJumpToHouse(GetHouseID(value2), travelOutside)
-					SCENE_MANAGER:Show("hud")
 					return
 				end
 			end
@@ -1134,7 +1132,6 @@ function TeleportZone(value1, value2)--> pre-declared local
 				if IsMounted() then CallSecureProtected("ToggleMount") end
 				df(RD_LOGO .. "Traveling to " .. GetHousingLink(GetHouseID(value2), value1))
 				JumpToSpecificHouse(value1, GetHouseID(value2))
-				SCENE_MANAGER:Show("hud")
 				return
 			end
 		end
@@ -1163,7 +1160,6 @@ function TeleportZone(value1, value2)--> pre-declared local
 				if IsMounted() then CallSecureProtected("ToggleMount") end
 				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. memberZone)
 				JumpToGroupMember(memberName)
-				SCENE_MANAGER:Show("hud")
 				return
 			end
 		end
@@ -1187,7 +1183,6 @@ function TeleportZone(value1, value2)--> pre-declared local
 				if IsMounted() then CallSecureProtected("ToggleMount") end
 				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. friendZone)
 				JumpToFriend(friendName)
-				SCENE_MANAGER:Show("hud")
 				return
 			end
 		end
@@ -1215,14 +1210,12 @@ function TeleportZone(value1, value2)--> pre-declared local
 					if IsMounted() then CallSecureProtected("ToggleMount") end
 					df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. memberZone)
 					JumpToGuildMember(memberName)
-					SCENE_MANAGER:Show("hud")
 					return
 				end
 			end
 		end
 	end
 	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("No player found anywhere matching: " .. value1 .. "."))
-	SCENE_MANAGER:Show("hud")
 end
 ---------------------------------------------
 ------ AUTO BANK & STORAGE STACKER --
@@ -1388,7 +1381,7 @@ end
 --end
 
 local function WithdrawReturn(bagId, slotIndex, targetSlot)
-	return function(eventCode, _bagId, _slotIndex, isNewItem, itemSoundCategory, updateReason, stackChange)
+	return function(eventCode, _bagId, _slotIndex, isNewItem, itemSoundCategory, reason, stackChange)
 		if not (targetSlot == _slotIndex) then return end
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_Withdraw", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 		TransferToGuildBank(bagId, slotIndex)
@@ -1396,7 +1389,7 @@ local function WithdrawReturn(bagId, slotIndex, targetSlot)
 end
 
 local function WithdrawSplit(itemId, quantity, amount)
-	return function(eventCode, bagId, slotIndex, isNewItem, itemSoundCategory, updateReason, stackChange)
+	return function(eventCode, bagId, slotIndex, isNewItem, itemSoundCategory, reason, stackChange)
 		if not (bagId == BAG_BACKPACK) then return end
 		local itemLink = GetItemLink(bagId, slotIndex)
 		local _itemId = GetItemLinkItemId(itemLink)
@@ -1507,7 +1500,7 @@ end
 -------- JUNK MANAGER --
 ---------------------------------------------
 --ZO_SharedInventoryManager:ClearNewStatus(bagId, slotIndex)--ITEMTYPE_CONTAINER_STACKABLE--SPECIALIZED_ITEMTYPE_CONTAINER_STACKABLE
-local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory, updateReason, stackChange, byCharacterName, byDisplayName, isLastUpdate, bonusDropSource)
+local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory, reason, stackChange, byCharacterName, byDisplayName, isLastUpdate, bonusDropSource)
 	local itemId = GetItemId(bagId, slotIndex)
 	local itemLink = GetItemLink(bagId, slotIndex, LINK_STYLE_BRACKETS)
 	local itemType, specialType = GetItemType(bagId, slotIndex)
@@ -1947,12 +1940,12 @@ end
 -------- AP, VET & TELVAR LOG TO CHAT --
 ---------------------------------------------
 local function OutputAVPData()
-	local dataReady = AVP_DATA.allianceGained > RD.acctVars.minimumAVT or
-		AVP_DATA.telvarDifference > RD.acctVars.minimumAVT or AVP_DATA.telvarDifference < -RD.acctVars.minimumAVT or
-			AVP_DATA.veterancyGained > RD.acctVars.minimumAVT
+	local dataReady = AVP_DATA.apGain > RD.acctVars.minimumAVT or
+		AVP_DATA.telvDiff > RD.acctVars.minimumAVT or AVP_DATA.telvDiff < -RD.acctVars.minimumAVT or
+			AVP_DATA.vetGain > RD.acctVars.minimumAVT
 	local formattedText = ""
 	local tickReason = "Gained: "
-	if dataReady and AVP_DATA.allianceGained ~= 0 then
+	if dataReady and AVP_DATA.apGain ~= 0 then
 		if TICK_REASON and REASON_INFO and TICK_REASON == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD then
 			tickReason = (GetKeepName(REASON_INFO) .. " Capture: ")
 		elseif TICK_REASON and REASON_INFO and TICK_REASON == CURRENCY_CHANGE_REASON_DEFENSIVE_KEEP_REWARD then
@@ -1961,24 +1954,24 @@ local function OutputAVPData()
 			tickReason = (GetKeepName(REASON_INFO) .. " Repair: ")
 		end
 		tickReason = tickReason:gsub("Castle ", ""):gsub("Fort ", ""):gsub(" Keep", ""):gsub(" Outpost", ""):gsub(" District", "")
-		formattedText = tostring(RD_LOGO .. tickReason .. AP_ICON .. "|c339933" .. ZO_LocalizeDecimalNumber(AVP_DATA.allianceGained) .. "|r")
+		formattedText = tostring(RD_LOGO .. tickReason .. AP_ICON .. "|c339933" .. ZO_LocalizeDecimalNumber(AVP_DATA.apGain) .. "|r")
 	end
-	if dataReady and AVP_DATA.telvarDifference ~= 0 then
+	if dataReady and AVP_DATA.telvDiff ~= 0 then
 		if formattedText == "" then
-			if AVP_DATA.telvarDifference > 0 then
-				formattedText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvarDifference) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+			if AVP_DATA.telvDiff > 0 then
+				formattedText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
 			else
-				formattedText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. "|ccc0000" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvarDifference) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+				formattedText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. "|ccc0000" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
 			end
 		else
-			if AVP_DATA.telvarDifference > 0 then
-				formattedText = tostring(formattedText .. " " .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvarDifference) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+			if AVP_DATA.telvDiff > 0 then
+				formattedText = tostring(formattedText .. " " .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
 			else
-				formattedText = tostring(formattedText .. " " .. TELVAR_ICON .. "|ccc0000" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvarDifference) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+				formattedText = tostring(formattedText .. " " .. TELVAR_ICON .. "|ccc0000" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
 			end
 		end
 	end
-	if dataReady and AVP_DATA.veterancyGained ~= 0 then
+	if dataReady and AVP_DATA.vetGain ~= 0 then
 		local trackType = REWARD_TRACK_TYPE_AVA_VETERANCY
 		local _, currTierIndex, currProgress = GetInfoForRewardTrack(trackType, GetActiveReferenceTrackIdsForRewardTrackType(trackType))
 		local rewardTrackId = GetRewardTrackIdFromReferenceTrackId(trackType, GetActiveReferenceTrackIdsForRewardTrackType(trackType))
@@ -1998,32 +1991,32 @@ local function OutputAVPData()
 		else
 			PlaySound("AlliancePoint_Transact")
 		end
-		AVP_DATA.allianceGained = 0
-		AVP_DATA.telvarDifference = 0
-		AVP_DATA.veterancyGained = 0
+		AVP_DATA.apGain = 0
+		AVP_DATA.telvDiff = 0
+		AVP_DATA.vetGain = 0
 		TICK_REASON = nil
 		REASON_INFO = nil
 		df(tostring(formattedText))
 		AVP_PROCESSING = false
 	else
-		AVP_DATA.allianceGained = 0
-		AVP_DATA.telvarDifference = 0
-		AVP_DATA.veterancyGained = 0
+		AVP_DATA.apGain = 0
+		AVP_DATA.telvDiff = 0
+		AVP_DATA.vetGain = 0
 		TICK_REASON = nil
 		REASON_INFO = nil
 		AVP_PROCESSING = false
 	end
 end
---ZO_ClearTable(AVP_DATA)--AVP_DATA.veterancyGained % totalNeeded == 0-----if percent > 100 then percent = percent - (math.floor(percent / 100) * 100) end
-local function CollectAVPData(allianceGained, telvarDifference, veterancyGained)
-	if allianceGained then
-		AVP_DATA.allianceGained = AVP_DATA.allianceGained + allianceGained
+--ZO_ClearTable(AVP_DATA)--AVP_DATA.vetGain % totalNeeded == 0-----if percent > 100 then percent = percent - (math.floor(percent / 100) * 100) end
+local function CollectAVPData(apGain, telvDiff, vetGain)
+	if apGain then
+		AVP_DATA.apGain = AVP_DATA.apGain + apGain
 	end
-	if telvarDifference then
-		AVP_DATA.telvarDifference = AVP_DATA.telvarDifference + telvarDifference
+	if telvDiff then
+		AVP_DATA.telvDiff = AVP_DATA.telvDiff + telvDiff
 	end
-	if veterancyGained then
-		AVP_DATA.veterancyGained = AVP_DATA.veterancyGained + veterancyGained
+	if vetGain then
+		AVP_DATA.vetGain = AVP_DATA.vetGain + vetGain
 	end
 	if not AVP_PROCESSING then
         AVP_PROCESSING = true
@@ -2031,40 +2024,40 @@ local function CollectAVPData(allianceGained, telvarDifference, veterancyGained)
     end
 end
 
-local function ApLog(eventCode, _, _, currencyAmount, changeReason, reasonInfo)
-	if changeReason ~= CURRENCY_CHANGE_REASON_BANK_DEPOSIT and changeReason ~= CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL and changeReason ~= CURRENCY_CHANGE_REASON_VENDOR then
-		if changeReason == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD then
+local function ApLog(eventCode, _, _, apAmount, reason, reasonInfo)
+	if reason ~= CURRENCY_CHANGE_REASON_BANK_DEPOSIT and reason ~= CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL and reason ~= CURRENCY_CHANGE_REASON_VENDOR then
+		if reason == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD then
 			TICK_REASON = CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD
 			REASON_INFO = reasonInfo
-		elseif changeReason == CURRENCY_CHANGE_REASON_DEFENSIVE_KEEP_REWARD then
+		elseif reason == CURRENCY_CHANGE_REASON_DEFENSIVE_KEEP_REWARD then
 			TICK_REASON = CURRENCY_CHANGE_REASON_DEFENSIVE_KEEP_REWARD
 			REASON_INFO = reasonInfo
-		elseif changeReason == CURRENCY_CHANGE_REASON_KEEP_REPAIR and not TICK_REASON then
+		elseif reason == CURRENCY_CHANGE_REASON_KEEP_REPAIR and not TICK_REASON then
 			TICK_REASON = CURRENCY_CHANGE_REASON_KEEP_REPAIR
 			REASON_INFO = reasonInfo
 		end
-		CollectAVPData(currencyAmount, nil, nil)
+		CollectAVPData(apAmount, nil, nil)
 	end
 end
 
-local function TelvarLog(eventCode, newStones, oldStones, updateReason)
-	if updateReason ~= CURRENCY_CHANGE_REASON_PVP_KILL_TRANSFER and updateReason ~= CURRENCY_CHANGE_REASON_LOOT and
-		updateReason ~= CURRENCY_CHANGE_REASON_LOOT_CURRENCY_CONTAINER and updateReason ~= CURRENCY_CHANGE_REASON_DEATH then return end
-	local difference = newStones - oldStones
-	CollectAVPData(nil, difference, nil)
+local function TelvarLog(eventCode, newStones, oldStones, reason)
+	if reason ~= CURRENCY_CHANGE_REASON_PVP_KILL_TRANSFER and reason ~= CURRENCY_CHANGE_REASON_LOOT and
+		reason ~= CURRENCY_CHANGE_REASON_LOOT_CURRENCY_CONTAINER and reason ~= CURRENCY_CHANGE_REASON_DEATH then return end
+	local telvDiff = newStones - oldStones
+	CollectAVPData(nil, telvDiff, nil)
 end
 
 local function VetLog(eventCode, trackType, trackId, prevTierIndex, tierIndex, newProgress)
 	if trackType ~= REWARD_TRACK_TYPE_AVA_VETERANCY then return end
 	local rewardTrackId = GetRewardTrackIdFromReferenceTrackId(REWARD_TRACK_TYPE_AVA_VETERANCY, GetActiveReferenceTrackIdsForRewardTrackType(REWARD_TRACK_TYPE_AVA_VETERANCY))
 	local totalNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, tierIndex)
-	local veterancyGained = newProgress - RD.charVars.veterancyProgress
-	if veterancyGained < 0 then
+	local vetGain = newProgress - RD.charVars.veterancyProgress
+	if vetGain < 0 then
 		local totalPrevNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, prevTierIndex)
-		veterancyGained = newProgress + (totalPrevNeeded - RD.charVars.veterancyProgress)
+		vetGain = newProgress + (totalPrevNeeded - RD.charVars.veterancyProgress)
 	end
 	RD.charVars.veterancyProgress = newProgress
-	CollectAVPData(nil, nil, veterancyGained)
+	CollectAVPData(nil, nil, vetGain)
 end
 
 local function AVTLogToggle(toggle)
@@ -2099,42 +2092,42 @@ end
 ---------------------------------------------
 --------- PVP PERSONAL / GROUP KILL FEED ----GetDate() = "20231009"--GetTimeString() >= "06:00:00"
 ---------------------------------------------
-local function PvpKillFeed(eventCode, killLocation, killerDisplayName, killerCharacterName, killerAlliance, killerRank, victomDisplayName, victomCharacterName, victomAlliance, victomRank, isKillLocation)
-	if (GetUnitDisplayName('player') == killerDisplayName or IsPlayerInGroup(killerDisplayName)) and not isKillLocation then
-		if GetUnitDisplayName('player') == killerDisplayName then RD.acctVars.pvpKills = (RD.acctVars.pvpKills + 1) end
+local function PvpKillFeed(eventCode, killLoc, killDispName, killCharName, killAlliance, killRank, vicDispName, vicCharName, vicAlliance, vicRank, isKillLoc)
+	if (GetUnitDisplayName('player') == killDispName or IsPlayerInGroup(killDispName)) and not isKillLoc then
+		if GetUnitDisplayName('player') == killDispName then RD.acctVars.pvpKills = (RD.acctVars.pvpKills + 1) end
 		PlaySound("Ability_Companion_Ultimate_Ready_Sound")
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
 		if not ZO_ShouldPreferUserId() then
-			victomCharacterName = zo_strformat("<<1>>", victomCharacterName)--<< Strip gemders
-			killerCharacterName = zo_strformat("<<1>>", killerCharacterName)--<< Strip gemders
-			if GetUnitDisplayName('player') == killerDisplayName then
-				df(RD_LOGO .. " |cCC6600You killed " .. tostring(victomCharacterName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
+			vicCharName = zo_strformat("<<1>>", vicCharName)--<< Strip gemders
+			killCharName = zo_strformat("<<1>>", killCharName)--<< Strip gemders
+			if GetUnitDisplayName('player') == killDispName then
+				df(RD_LOGO .. " |cCC6600You killed " .. tostring(vicCharName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
 			else
-				df(RD_LOGO .. " |cCC6600" .. killerCharacterName .. " killed " .. tostring(victomCharacterName) .. "|r")
+				df(RD_LOGO .. " |cCC6600" .. killCharName .. " killed " .. tostring(vicCharName) .. "|r")
 			end
 		else
-			if GetUnitDisplayName('player') == killerDisplayName then
-				df(RD_LOGO .. " |cCC6600You killed " .. tostring(victomDisplayName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
+			if GetUnitDisplayName('player') == killDispName then
+				df(RD_LOGO .. " |cCC6600You killed " .. tostring(vicDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
 			else
-				df(RD_LOGO .. " |cCC6600" .. killerDisplayName .. " killed " .. tostring(victomDisplayName) .. "|r")
+				df(RD_LOGO .. " |cCC6600" .. killDispName .. " killed " .. tostring(vicDispName) .. "|r")
 			end
 		end
-	elseif (GetUnitDisplayName('player') == victomDisplayName or IsPlayerInGroup(victomDisplayName)) and not isKillLocation then
-		if GetUnitDisplayName('player') == victomDisplayName then RD.acctVars.pvpDeaths = (RD.acctVars.pvpDeaths + 1) end
+	elseif (GetUnitDisplayName('player') == vicDispName or IsPlayerInGroup(vicDispName)) and not isKillLoc then
+		if GetUnitDisplayName('player') == vicDispName then RD.acctVars.pvpDeaths = (RD.acctVars.pvpDeaths + 1) end
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
 		if not ZO_ShouldPreferUserId() then
-			killerCharacterName = zo_strformat("<<1>>", killerCharacterName)--<< Strip genders
-			victomCharacterName = zo_strformat("<<1>>", victomCharacterName)--<< Strip genders
-			if GetUnitDisplayName('player') == victomDisplayName then
-				df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killerCharacterName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
+			killCharName = zo_strformat("<<1>>", killCharName)--<< Strip genders
+			vicCharName = zo_strformat("<<1>>", vicCharName)--<< Strip genders
+			if GetUnitDisplayName('player') == vicDispName then
+				df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killCharName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
 			else
-				df(RD_LOGO .. "|cCC6600" .. victomCharacterName .. " killed by " .. tostring(killerCharacterName) .. "|r")
+				df(RD_LOGO .. "|cCC6600" .. vicCharName .. " killed by " .. tostring(killCharName) .. "|r")
 			end
 		else
-			if GetUnitDisplayName('player') == victomDisplayName then
-				df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killerDisplayName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
+			if GetUnitDisplayName('player') == vicDispName then
+				df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
 			else
-				df(RD_LOGO .. "|cCC6600" .. victomDisplayName .. " killed by " .. tostring(killerDisplayName) .. "|r")
+				df(RD_LOGO .. "|cCC6600" .. vicDispName .. " killed by " .. tostring(killDispName) .. "|r")
 			end
 		end
 	end
@@ -2263,7 +2256,7 @@ end
 -------- CHAT NOTIFICATIONS --
 ---------------------------------------------------------
 --or IsFriend(fromDisplayName)
-local function ChatNotify(eventId, channelType, fromName, chatText, isCustomerService, fromDisplayName)
+local function ChatNotify(eventCode, channelType, fromName, chatText, isCustomerService, fromDisplayName)
 	if (channelType == CHAT_CHANNEL_WHISPER or channelType == CHAT_CHANNEL_PARTY or channelType == CHAT_CHANNEL_YELL) and fromDisplayName ~= GetUnitDisplayName("player") then
 		PlaySound(RD.acctVars.chatNotify)
 	end
@@ -2313,7 +2306,7 @@ local function CompanionReSummon()-->> TESTING
 end
 --and IsUnitInCombat("player") then
 local function CompanionDeathState(eventCode, unitTag, isDead)
-	if IsUnitDead("companion") then
+	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
 		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", ("|ccc0000WARNING! " .. companionName .. " DIED...|r"), nil, nil, nil, nil, nil, 5000, nil)
 		if InAlphaList(GetUnitDisplayName("player")) and not IsUnitDeadOrReincarnating("player") then-->> TESTING
@@ -2327,7 +2320,7 @@ local function CompanionDeathState(eventCode, unitTag, isDead)
 	end
 end
 --/script df(tostring(COMPANION_SUMMON_RESULT_SUMMON_REQUESTED))
-local function CompanionSummonResult(eventID, summonResult, companionId)-->> TESTING
+local function CompanionSummonResult(eventCode, summonResult, companionId)-->> TESTING
 	--df("SUMMONING COMPANION - " .. tostring(summonResult) .. " - " .. tostring(companionId))
 	if summonResult == 4 or summonResult == 11 or IsUnitDeadOrReincarnating("player") then
 		EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_CompRevive")
@@ -2471,7 +2464,7 @@ local function GetRepairKitSlot()
 	end
 end
 --if IsItemChargeable(BAG_WORN, slotIndex) or DoesItemHaveDurability(BAG_WORN, slotIndex) then df(tostring(GetItemName(BAG_WORN, slotIndex))) end
-local function AutoRepair(_, bagId, slotIndex, _, _, updateReason)
+local function AutoRepair(eventCode, bagId, slotIndex, _, _, reason)
 	if SCENE_MANAGER:IsShowing("store") then return end
 	local minDura = 10--100 max
 	if DoesItemHaveDurability(bagId, slotIndex) and GetItemCondition(bagId, slotIndex) <= minDura and not IsUnitDeadOrReincarnating("player") then
@@ -2485,7 +2478,7 @@ local function AutoRepair(_, bagId, slotIndex, _, _, updateReason)
 	end
 end
 
-local function AutoRecharge(_, bagId, slotIndex, _, _, updateReason)
+local function AutoRecharge(eventCode, bagId, slotIndex, _, _, reason)
 	local minCharge = 50--500 max
 	local charge, maxCharge = GetChargeInfoForItem(bagId, slotIndex)
 	if IsItemChargeable(bagId, slotIndex) and charge <= minCharge and not IsUnitDeadOrReincarnating("player") then
@@ -2569,15 +2562,14 @@ end
 local function CollectDamage(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
 	sourceName, sourceUnitType, targetName, targetUnitType, hitValue, powerType, damageType, somelog, sourceUnitId, targetUnitId, abilityId, overflow)
 		if not InPvpZone() then
-			if targetType == COMBAT_UNIT_TYPE_PLAYER or isError or not DPS_RESULTS[result] then return end
-			if DPS_STATS.damageDone == 0 then DPS_STATS.startTime = GetGameTimeMilliseconds() end
-			DPS_STATS.damageDone = DPS_STATS.damageDone + hitValue
-			DPS_STATS.endTime = GetGameTimeMilliseconds()
+			if targetType == COMBAT_UNIT_TYPE_PLAYER or isError or not DPS_RESULTS[result] or (overflow > 0 and not IsUnitInCombat("player")) then return end
+			if DPS_STATS.damageDone == nil then DPS_STATS.startTime = GetGameTimeMilliseconds() else DPS_STATS.endTime = GetGameTimeMilliseconds() end
+			DPS_STATS.damageDone = (DPS_STATS.damageDone or 0) + hitValue
 		end
 end
 
 local function UpdateDPS()
-	if DPS_STATS.startTime and DPS_STATS.damageDone > 0 then
+	if (DPS_STATS.damageDone or 0) > 0 then
 		DPSMeter.label:SetText("DPS: " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / (GetGameTimeMilliseconds() - DPS_STATS.startTime), 0.1))) .. "K")
 	end
 end
@@ -2586,11 +2578,11 @@ local function ShutDownDPS()
 	DPSMeter.label:SetText("")
 	EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeterOff")
 end
---GetGameTimeMilliseconds()--GetTimeStamp()
-local function CombatState()
-	if IsUnitInCombat("player") and not IsUnitDead("player") then
+
+local function CombatState(eventCode, inCombat)
+	if inCombat == nil then return end
+	if inCombat and not IsUnitDead("player") then
 		if not InPvpZone() then
-			--DPS_STATS.startTime = GetGameTimeMilliseconds()
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeterOff")
 			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_CombatReticle", 500, CombatReticle)
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED, CombatReticle)
@@ -2603,18 +2595,15 @@ local function CombatState()
 		end
 	else
 		if not InPvpZone() then
-			--DPS_STATS.endTime = GetGameTimeMilliseconds()
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeter")
-			if not IsUnitDead("player") and DPS_STATS.startTime and DPS_STATS.endTime and DPS_STATS.damageDone > 0 then
-				DPSMeter.label:SetText("DPS: " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / (DPS_STATS.endTime - DPS_STATS.startTime), 0.1))) .. "K")
+			if not IsUnitDead("player") and (DPS_STATS.damageDone or 0) > 0 then
+				DPSMeter.label:SetText("DPS: " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / ((DPS_STATS.endTime or DPS_STATS.startTime + 1000) - DPS_STATS.startTime), 0.1))) .. "K")
 				DPSMeter.label:SetColor(0,128,0,0.8)
 				EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_DpsMeterOff", 8000, ShutDownDPS)
 			else
 				DPSMeter.label:SetText("")
 			end
-			DPS_STATS.damageDone = 0
-			DPS_STATS.startTime = nil
-			DPS_STATS.endTime = nil
+			ZO_ClearTable(DPS_STATS)
 			EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED)
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_CombatReticle")
 		end
@@ -2648,7 +2637,7 @@ end
 ---------------------------------------------
 --------- FURNISHING CRAFTING SEARCH BAR --
 ---------------------------------------------
-local function CraftingModeSelector(eventId, stationType, sameStation, craftMode)
+local function CraftingModeSelector(eventCode, stationType, sameStation, craftMode)
 	if not sameStation and CraftSearchBox:GetText() ~= "" then
 		if stationType == CRAFTING_TYPE_ALCHEMY then
 			ZO_MenuBar_SelectDescriptor(ALCHEMY.modeBar, ZO_ALCHEMY_MODE_RECIPES)

@@ -57,7 +57,6 @@ local defaults = {
     progress = {
         gold = {
             enabled = false,
-            showInSettings = true,
             horizontalPosition = 78,
             verticalPosition = 48,
             font = NQOL.Util.GetDefaultFont(),
@@ -80,6 +79,7 @@ local sceneCallbackInstalled = false
 local eventsRegistered = false
 local updateLoopRunning = false
 local currencyRefreshQueued = false
+local layoutDirty = true
 local control
 local headerLabel
 local amountLabel
@@ -92,6 +92,7 @@ local sampleQueue = { values = {}, head = 1, tail = 0 }
 local rateScratch = { requests = {}, results = {} }
 local chartBuckets = {}
 local chartCurrentMinute
+local chartDirty = true
 local lastBalance
 local fontStringCache = {}
 local InstallSceneCallback
@@ -100,6 +101,7 @@ local UninstallSceneCallback
 local Clamp = NQOL.Util.Clamp
 local Round = NQOL.Util.Round
 local FormatNumber = NQOL.Util.FormatNumber
+local SetLabelTextIfChanged = NQOL.Util.SetLabelTextIfChanged
 
 local VALID_GOLD_SOURCES = {}
 for _, source in ipairs(GOLD_SOURCES) do VALID_GOLD_SOURCES[source.key] = true end
@@ -111,7 +113,6 @@ local function GetSettings()
 
     local settings = progress.gold
     NQOL.Settings.Boolean(settings, goldDefaults, "enabled")
-    NQOL.Settings.Boolean(settings, goldDefaults, "showInSettings")
     NQOL.Settings.ClampedNumber(settings, goldDefaults, "horizontalPosition", 0, 100)
     NQOL.Settings.ClampedNumber(settings, goldDefaults, "verticalPosition", 0, 100)
     if not NQOL.Util.IsFontChoice(settings.font) then settings.font = goldDefaults.font end
@@ -173,8 +174,7 @@ local function GetEnabledWindows()
     return enabledWindows
 end
 
-local function AreAnyHudSectionsEnabled()
-    local settings = GetSettings()
+local function AreAnyHudSectionsEnabled(settings)
     return settings.showGoldAmount == true or settings.showTrackers == true or settings.showChart == true
 end
 local function GetEmptyMessageHeight() return GetLineHeight(-3) end
@@ -199,7 +199,7 @@ end
 
 local function GetHudHeight()
     local settings = GetSettings()
-    if not AreAnyHudSectionsEnabled() then return HUD_PADDING + GetEmptyMessageHeight() + HUD_PADDING end
+    if not AreAnyHudSectionsEnabled(settings) then return HUD_PADDING + GetEmptyMessageHeight() + HUD_PADDING end
     local height = HUD_PADDING
     if settings.showGoldAmount == true then height = height + GetHeaderHeight() end
     if settings.showTrackers == true then
@@ -269,14 +269,18 @@ local function ShiftChartBuckets(count)
         for index = 1, CHART_BAR_COUNT - 1 do chartBuckets[index] = chartBuckets[index + 1] or 0 end
         chartBuckets[CHART_BAR_COUNT] = 0
     end
+    chartDirty = true
 end
 
 local function AdvanceChartToMinute(minute)
     minute = tonumber(minute)
     if not minute then return end
-    EnsureChartBuckets()
-    if not chartCurrentMinute then chartCurrentMinute = minute return end
-    if minute > chartCurrentMinute then ShiftChartBuckets(minute - chartCurrentMinute) chartCurrentMinute = minute elseif minute < chartCurrentMinute then chartCurrentMinute = minute end
+    if not chartCurrentMinute then
+        EnsureChartBuckets()
+    elseif minute > chartCurrentMinute then
+        ShiftChartBuckets(minute - chartCurrentMinute)
+    end
+    chartCurrentMinute = minute
 end
 local function AdvanceChartToNow() AdvanceChartToMinute(math.floor(GetNow() / 60)) end
 
@@ -289,6 +293,7 @@ local function AddSample(amount)
     PruneSamples(now)
     AdvanceChartToMinute(math.floor(now / 60))
     chartBuckets[CHART_BAR_COUNT] = (chartBuckets[CHART_BAR_COUNT] or 0) + amount
+    chartDirty = true
 end
 
 local function ResetRuntimeTimers(resetBalance)
@@ -297,6 +302,7 @@ local function ResetRuntimeTimers(resetBalance)
     sampleQueue.tail = 0
     for index = #chartBuckets, 1, -1 do chartBuckets[index] = nil end
     chartCurrentMinute = nil
+    chartDirty = true
     if resetBalance ~= false then lastBalance = GetCurrentGoldAmount() end
     EnsureChartBuckets()
     AdvanceChartToNow()
@@ -386,7 +392,7 @@ end
 local function IsGameplaySceneShowing() if not SCENE_MANAGER then return true end return GAMEPLAY_SCENES[GetCurrentSceneName()] == true end
 local function ShouldShow()
     local settings = GetSettings()
-    if settingsPanelVisible and settings.showInSettings == true then return true end
+    if settingsPanelVisible then return true end
     return settings.enabled == true and IsGameplaySceneShowing()
 end
 
@@ -404,8 +410,11 @@ local function ApplyPosition()
     local screenWidth, screenHeight = GetScreenDimensions()
     local x = (screenWidth - control:GetWidth()) * (settings.horizontalPosition / 100)
     local y = (screenHeight - control:GetHeight()) * (settings.verticalPosition / 100)
-    control:ClearAnchors()
-    control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+    if control.nqolX ~= x or control.nqolY ~= y then
+        control:ClearAnchors()
+        control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+        control.nqolX, control.nqolY = x, y
+    end
 end
 
 local function CreateLabel(parent, fontOffset, color)
@@ -502,13 +511,12 @@ local function ApplyChartLayout()
         local nextX = index * barWidth
         local width = math.max(1, Round(nextX) - Round(x))
         bar:ClearAnchors()
-        bar.nqolWidth = width
-        bar:SetDimensions(width, CHART_MIN_BAR_HEIGHT)
+        bar:SetWidth(width)
         bar:SetAnchor(BOTTOMLEFT, chartArea, BOTTOMLEFT, Round(x), 1)
     end
 end
 
-local function ApplyLayout()
+local function ApplyLayout(sectionsEnabled)
     if not control then return end
     local headerHeight = GetHeaderHeight()
     local cardHeight = GetCardHeight()
@@ -518,13 +526,17 @@ local function ApplyLayout()
     control:SetDimensions(hudWidth, GetHudHeight())
 
     emptyMessageLabel:ClearAnchors()
+    emptyMessageLabel:SetFont(ResolveFont(-3))
+    emptyMessageLabel:SetHidden(sectionsEnabled)
     emptyMessageLabel:SetDimensions(hudWidth - (HUD_PADDING * 2), GetEmptyMessageHeight())
     emptyMessageLabel:SetAnchor(TOPLEFT, control, TOPLEFT, HUD_PADDING, HUD_PADDING)
 
     headerLabel:ClearAnchors()
+    headerLabel:SetFont(ResolveFont(4))
     headerLabel:SetDimensions(math.floor((hudWidth - (HUD_PADDING * 2)) * 0.45), headerHeight)
     headerLabel:SetAnchor(TOPLEFT, control, TOPLEFT, HUD_PADDING, HUD_PADDING)
     amountLabel:ClearAnchors()
+    amountLabel:SetFont(ResolveFont(-4))
     amountLabel:SetDimensions(math.floor((hudWidth - (HUD_PADDING * 2)) * 0.55), headerHeight)
     amountLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, HUD_PADDING)
     headerLabel:SetHidden(settings.showGoldAmount ~= true)
@@ -555,12 +567,16 @@ local function ApplyLayout()
             card.accent:SetAnchor(TOPLEFT, card, TOPLEFT, 0, 4)
             card.accent:SetAnchor(BOTTOMLEFT, card, BOTTOMLEFT, 0, -4)
             card.timeLabel:ClearAnchors()
+            card.timeLabel:SetFont(ResolveFont(-4))
+            card.timeLabel:SetText(WINDOWS[index].hudLabel)
             card.timeLabel:SetDimensions(cardWidth - 12, GetLineHeight(-4))
             card.timeLabel:SetAnchor(TOPLEFT, card, TOPLEFT, 10, 4)
             card.gainLabel:ClearAnchors()
+            card.gainLabel:SetFont(ResolveFont(2))
             card.gainLabel:SetDimensions(cardWidth - 16, GetLineHeight(2))
             card.gainLabel:SetAnchor(TOPLEFT, card.timeLabel, BOTTOMLEFT, 0, 0)
             card.rateLabel:ClearAnchors()
+            card.rateLabel:SetFont(ResolveFont(-5))
             card.rateLabel:SetDimensions(cardWidth - 16, GetLineHeight(-5))
             card.rateLabel:SetAnchor(TOPLEFT, card.gainLabel, BOTTOMLEFT, 0, 0)
         end
@@ -568,7 +584,11 @@ local function ApplyLayout()
     ApplyChartLayout()
 end
 
-local function HideControl() if control then control:SetHidden(true) end end
+local function HideControl()
+    if control and not control:IsHidden() then
+        control:SetHidden(true)
+    end
+end
 local function FormatGainText(value) value = Round(value or 0) return value <= 0 and "+0" or "+" .. FormatNumber(value) end
 local function FormatRateText(value) return NQOL.L("features.progress_gold.gold_rate", FormatNumber(Round(value or 0))) end
 local function FormatHeaderText()
@@ -577,20 +597,22 @@ local function FormatHeaderText()
 end
 
 local function RenderChart()
-    if not chartArea then return end
-    if GetSettings().showChart ~= true then chartArea:SetHidden(true) return end
     AdvanceChartToNow()
-    EnsureChartBuckets()
+    if not chartDirty then return end
+    chartDirty = false
     local maxGain = 0
     for index = 1, CHART_BAR_COUNT do maxGain = math.max(maxGain, chartBuckets[index] or 0) end
     for index, bar in ipairs(chartBars) do
         local gain = chartBuckets[index] or 0
-        if gain <= 0 or maxGain <= 0 then
-            bar:SetHidden(true)
-        else
+        local hidden = gain <= 0
+        if bar:IsHidden() ~= hidden then
+            bar:SetHidden(hidden)
+        end
+        if not hidden then
             local height = math.max(CHART_MIN_BAR_HEIGHT, Round((gain / maxGain) * (CHART_HEIGHT - 3)))
-            bar:SetHidden(false)
-            bar:SetDimensions(bar.nqolWidth or 1, height)
+            if bar:GetHeight() ~= height then
+                bar:SetHeight(height)
+            end
         end
     end
 end
@@ -599,57 +621,57 @@ local function Render()
     if not ShouldShow() then HideControl() return end
     EnsureControls()
     if not control then return end
-    local currentGold = GetSettings().enabled == true and DetectGoldGain() or GetCurrentGoldAmount()
-    ApplyLayout()
-    ApplyBackgroundOpacity()
-    local sectionsEnabled = AreAnyHudSectionsEnabled()
-    emptyMessageLabel:SetHidden(sectionsEnabled)
-    if not sectionsEnabled then
-        emptyMessageLabel:SetFont(ResolveFont(-3))
+    local settings = GetSettings()
+    local currentGold = settings.enabled == true and DetectGoldGain() or GetCurrentGoldAmount()
+    local sectionsEnabled = AreAnyHudSectionsEnabled(settings)
+    if layoutDirty then
+        ApplyLayout(sectionsEnabled)
+        ApplyBackgroundOpacity()
+        if settings.showGoldAmount == true then
+            headerLabel:SetText(FormatHeaderText())
+        end
+        layoutDirty = false
+    end
+    ApplyPosition()
+    if control:IsHidden() then
         control:SetHidden(false)
-        ApplyPosition()
-        return
     end
-    if GetSettings().showGoldAmount == true then
-        headerLabel:SetFont(ResolveFont(4))
-        headerLabel:SetText(FormatHeaderText())
-        amountLabel:SetFont(ResolveFont(-4))
-        amountLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-        amountLabel:SetText(FormatNumber(currentGold))
+    if not sectionsEnabled then return end
+    if settings.showGoldAmount == true then
+        SetLabelTextIfChanged(amountLabel, FormatNumber(currentGold))
     end
-    if GetSettings().showTrackers == true then
-        local settings = GetSettings()
+    if settings.showTrackers == true then
         local rateResults = ComputeRateWindows(settings)
         for index, window in ipairs(WINDOWS) do
             if settings.timers[window.key] == true then
                 local result = rateResults[window.key]
                 local card = cards[index]
-                card.timeLabel:SetFont(ResolveFont(-4))
-                card.gainLabel:SetFont(ResolveFont(2))
-                card.rateLabel:SetFont(ResolveFont(-5))
-                card.timeLabel:SetText(window.hudLabel)
-                card.gainLabel:SetText(FormatGainText(result and result.gain or 0))
-                card.rateLabel:SetText(FormatRateText(result and result.rate or 0))
+                SetLabelTextIfChanged(card.gainLabel, FormatGainText(result and result.gain or 0))
+                SetLabelTextIfChanged(card.rateLabel, FormatRateText(result and result.rate or 0))
             end
         end
     end
-    RenderChart()
-    control:SetHidden(false)
-    ApplyPosition()
+    if settings.showChart == true then
+        RenderChart()
+    end
 end
 
-local function Refresh() Render() end
+local function RefreshLayout()
+    layoutDirty = true
+    Render()
+end
+
 local function UpdateLoop()
     if not EVENT_MANAGER then return end
     local settings = GetSettings()
     local shouldRun = (settings.enabled == true and IsGameplaySceneShowing())
-        or (settingsPanelVisible and settings.showInSettings == true)
+        or settingsPanelVisible
     if shouldRun == updateLoopRunning then return shouldRun end
 
     EVENT_MANAGER:UnregisterForUpdate(EVENT_NAMESPACE)
     updateLoopRunning = false
     if shouldRun then
-        EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, UPDATE_INTERVAL_MS, Refresh)
+        EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, UPDATE_INTERVAL_MS, Render)
         updateLoopRunning = true
     end
     return shouldRun
@@ -657,7 +679,7 @@ end
 
 local function FlushCurrencyRefresh()
     currencyRefreshQueued = false
-    if ShouldShow() then Refresh() end
+    if ShouldShow() then Render() end
 end
 
 local function OnCurrencyChanged()
@@ -685,7 +707,12 @@ local function RegisterEvents()
     RegisterCurrencyEvent(EVENT_MONEY_UPDATE, "_Money")
     RegisterCurrencyEvent(EVENT_CARRIED_CURRENCY_UPDATE, "_CarriedCurrency")
     RegisterCurrencyEvent(EVENT_BANKED_CURRENCY_UPDATE, "_BankedCurrency")
-    if EVENT_PLAYER_ACTIVATED then EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "_Activated", EVENT_PLAYER_ACTIVATED, function() lastBalance = GetCurrentGoldAmount() if ShouldShow() then Refresh() end end) end
+    if EVENT_PLAYER_ACTIVATED then
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "_Activated", EVENT_PLAYER_ACTIVATED, function()
+            lastBalance = GetCurrentGoldAmount()
+            Render()
+        end)
+    end
     if EVENT_SCREEN_RESIZED then EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "_ScreenResized", EVENT_SCREEN_RESIZED, ApplyPosition) end
 end
 
@@ -706,16 +733,16 @@ local function UpdateRuntimeState()
         lastBalance = GetCurrentGoldAmount()
         RegisterEvents()
         UpdateLoop()
-        Refresh()
+        RefreshLayout()
         return
     end
 
     UnregisterEvents()
     ResetRuntimeState()
     UpdateLoop()
-    if settingsPanelVisible and GetSettings().showInSettings == true then
+    if settingsPanelVisible then
         InstallSceneCallback()
-        Refresh()
+        Render()
     else
         UninstallSceneCallback()
         HideControl()
@@ -724,7 +751,7 @@ end
 
 local function OnSceneStateChanged()
     UpdateLoop()
-    if ShouldShow() then Refresh() else HideControl() end
+    Render()
 end
 
 InstallSceneCallback = function()
@@ -741,7 +768,7 @@ end
 
 function ProgressGold.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 function ProgressGold.Initialize()
     if initialized then return end
@@ -759,11 +786,6 @@ function ProgressGold.SetGoldEnabled(value)
     GetSettings().enabled = value == true
     UpdateRuntimeState()
 end
-function ProgressGold.GetGoldShowInSettings() return GetSettings().showInSettings end
-function ProgressGold.SetGoldShowInSettings(value)
-    GetSettings().showInSettings = value == true
-    UpdateRuntimeState()
-end
 function ProgressGold.GetGoldHorizontalPosition() return GetSettings().horizontalPosition end
 function ProgressGold.SetGoldHorizontalPosition(value) GetSettings().horizontalPosition = Clamp(value, 0, 100) ApplyPosition() end
 function ProgressGold.GetGoldVerticalPosition() return GetSettings().verticalPosition end
@@ -771,30 +793,60 @@ function ProgressGold.SetGoldVerticalPosition(value) GetSettings().verticalPosit
 function ProgressGold.GetGoldFontChoices() return NQOL.Util.GetFontChoices() end
 function ProgressGold.GetGoldFontChoiceNames() return NQOL.Util.GetFontChoiceNames() end
 function ProgressGold.GetGoldFont() return GetSettings().font end
-function ProgressGold.SetGoldFont(value) if not NQOL.Util.IsFontChoice(value) then value = NQOL.Util.GetDefaultFont() end GetSettings().font = value Refresh() end
+function ProgressGold.SetGoldFont(value)
+    if not NQOL.Util.IsFontChoice(value) then value = NQOL.Util.GetDefaultFont() end
+    GetSettings().font = value
+    RefreshLayout()
+end
 function ProgressGold.GetGoldFontSize() return GetSettings().fontSize end
-function ProgressGold.SetGoldFontSize(value) GetSettings().fontSize = Clamp(Round(value), FONT_SIZE_MIN, FONT_SIZE_MAX) Refresh() end
+function ProgressGold.SetGoldFontSize(value)
+    GetSettings().fontSize = Clamp(Round(value), FONT_SIZE_MIN, FONT_SIZE_MAX)
+    RefreshLayout()
+end
 function ProgressGold.GetGoldFontSizeMin() return FONT_SIZE_MIN end
 function ProgressGold.GetGoldFontSizeMax() return FONT_SIZE_MAX end
 function ProgressGold.GetGoldBackgroundOpacity() return GetSettings().backgroundOpacity end
-function ProgressGold.SetGoldBackgroundOpacity(value) GetSettings().backgroundOpacity = Clamp(Round(value), BACKGROUND_OPACITY_MIN, BACKGROUND_OPACITY_MAX) Refresh() end
+function ProgressGold.SetGoldBackgroundOpacity(value)
+    GetSettings().backgroundOpacity = Clamp(Round(value), BACKGROUND_OPACITY_MIN, BACKGROUND_OPACITY_MAX)
+    ApplyBackgroundOpacity()
+end
 function ProgressGold.GetGoldBackgroundOpacityMin() return BACKGROUND_OPACITY_MIN end
 function ProgressGold.GetGoldBackgroundOpacityMax() return BACKGROUND_OPACITY_MAX end
 function ProgressGold.GetGoldSourceChoices() local choices = {} for index, source in ipairs(GOLD_SOURCES) do choices[index] = source.key end return choices end
 function ProgressGold.GetGoldSourceChoiceNames() local names = {} for index, source in ipairs(GOLD_SOURCES) do names[index] = source.label end return names end
 function ProgressGold.GetGoldSource() return GetSettings().goldSource end
-function ProgressGold.SetGoldSource(value) if VALID_GOLD_SOURCES[value] ~= true then value = DEFAULT_GOLD_SOURCE end GetSettings().goldSource = value lastBalance = GetCurrentGoldAmount() Refresh() end
+function ProgressGold.SetGoldSource(value)
+    if VALID_GOLD_SOURCES[value] ~= true then value = DEFAULT_GOLD_SOURCE end
+    GetSettings().goldSource = value
+    lastBalance = GetCurrentGoldAmount()
+    Render()
+end
 function ProgressGold.GetGoldAmountVisible() return GetSettings().showGoldAmount end
-function ProgressGold.SetGoldAmountVisible(value) GetSettings().showGoldAmount = value == true Refresh() end
+function ProgressGold.SetGoldAmountVisible(value)
+    GetSettings().showGoldAmount = value == true
+    RefreshLayout()
+end
 function ProgressGold.GetGoldTrackersVisible() return GetSettings().showTrackers end
-function ProgressGold.SetGoldTrackersVisible(value) GetSettings().showTrackers = value == true Refresh() end
+function ProgressGold.SetGoldTrackersVisible(value)
+    GetSettings().showTrackers = value == true
+    RefreshLayout()
+end
 function ProgressGold.GetGoldChartVisible() return GetSettings().showChart end
-function ProgressGold.SetGoldChartVisible(value) GetSettings().showChart = value == true Refresh() end
+function ProgressGold.SetGoldChartVisible(value)
+    GetSettings().showChart = value == true
+    RefreshLayout()
+end
 function ProgressGold.GetGoldTimers() return WINDOWS end
 function ProgressGold.GetGoldTimerEnabled(timerKey) return GetSettings().timers[timerKey] == true end
-function ProgressGold.SetGoldTimerEnabled(timerKey, value) GetSettings().timers[timerKey] = value == true Refresh() end
+function ProgressGold.SetGoldTimerEnabled(timerKey, value)
+    GetSettings().timers[timerKey] = value == true
+    RefreshLayout()
+end
 
-function ProgressGold.ResetGoldTimers() ResetRuntimeTimers() Refresh() end
+function ProgressGold.ResetGoldTimers()
+    ResetRuntimeTimers()
+    Render()
+end
 function ProgressGold.GetGoldResetTimersLabel() return NQOL.L("features.progress_gold.gold_reset_timers_label") end
 function ProgressGold.GetGoldResetTimersTooltip() return NQOL.L("features.progress_gold.gold_reset_timers_tooltip") end
 
@@ -803,8 +855,6 @@ function ProgressGold.GetGoldTimersTooltip() return NQOL.L("features.progress_go
 function ProgressGold.GetGoldTimerTooltip(timerLabel) return NQOL.L("features.progress_gold.timer_tooltip", tostring(timerLabel)) end
 function ProgressGold.GetGoldEnabledLabel() return NQOL.L("features.progress_gold.gold_enabled_label") end
 function ProgressGold.GetGoldEnabledTooltip() return NQOL.L("features.progress_gold.gold_enabled_tooltip") end
-function ProgressGold.GetGoldShowInSettingsLabel() return NQOL.L("features.progress_gold.gold_show_in_settings_label") end
-function ProgressGold.GetGoldShowInSettingsTooltip() return NQOL.L("features.progress_gold.gold_show_in_settings_tooltip") end
 function ProgressGold.GetGoldHorizontalPositionLabel() return NQOL.L("features.progress_gold.gold_horizontal_position_label") end
 function ProgressGold.GetGoldHorizontalPositionTooltip() return NQOL.L("features.progress_gold.gold_horizontal_position_tooltip") end
 function ProgressGold.GetGoldVerticalPositionLabel() return NQOL.L("features.progress_gold.gold_vertical_position_label") end

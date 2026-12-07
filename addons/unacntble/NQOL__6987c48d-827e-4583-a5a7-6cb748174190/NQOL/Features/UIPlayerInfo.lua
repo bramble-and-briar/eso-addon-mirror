@@ -86,7 +86,6 @@ local defaults = {
     ui = {
         playerInfo = {
             enabled = false,
-            showInSettings = true,
             horizontalPosition = 50,
             verticalPosition = 8,
             separation = 160,
@@ -165,7 +164,6 @@ local function GetSettings()
     local defaultSettings = defaults.ui.playerInfo
 
     NQOL.Settings.Boolean(settings, defaultSettings, "enabled")
-    NQOL.Settings.Boolean(settings, defaultSettings, "showInSettings")
     NQOL.Settings.Boolean(settings, defaultSettings, "xpBar")
     NQOL.Settings.Boolean(settings, defaultSettings, "xpBarProgress")
     NQOL.Settings.Boolean(settings, defaultSettings, "enlightenmentBar")
@@ -268,21 +266,11 @@ local function IsGameplaySceneShowing()
 end
 
 local function ShouldShowHud()
-    local settings = GetSettings()
-
-    if not HasEnabledField() then
-        return false
-    end
-
     if settingsPanelVisible then
-        return settings.showInSettings == true
+        return true
     end
 
-    if settings.enabled ~= true then
-        return false
-    end
-
-    return IsGameplaySceneShowing()
+    return GetSettings().enabled == true and IsGameplaySceneShowing() and HasEnabledField()
 end
 
 local function GetHud()
@@ -854,6 +842,11 @@ local function ApplyHud()
     local font = GetFont()
     local leftItems = BuildRenderItems(LEFT_SIDE)
     local rightItems = BuildRenderItems(RIGHT_SIDE)
+    if settingsPanelVisible and #leftItems == 0 and #rightItems == 0 then
+        local field = FIELD_DEFINITIONS[1]
+        local value = GetFieldValue(field)
+        leftItems[1] = { field = field, value = IsNonEmptyString(value) and value or NQOL.L("common.preview") }
+    end
     local leftWidth = MeasureItems(leftItems, font, settings)
     local rightWidth = MeasureItems(rightItems, font, settings)
     local separation = leftWidth > 0 and rightWidth > 0 and settings.separation or 0
@@ -1006,13 +999,7 @@ local function UnregisterRefreshEvents()
 end
 
 local function ShouldRun()
-    if not HasEnabledField() then
-        return false
-    end
-
-    local settings = GetSettings()
-    return settings.enabled == true
-        or (settingsPanelVisible and settings.showInSettings == true)
+    return settingsPanelVisible or (GetSettings().enabled == true and HasEnabledField())
 end
 
 local function UpdateRuntime()
@@ -1031,7 +1018,7 @@ end
 
 function PlayerInfo.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function PlayerInfo.Initialize()
@@ -1051,8 +1038,6 @@ end
 function PlayerInfo.GetEnabled() return GetSettings().enabled end
 function PlayerInfo.SetEnabled(value) GetSettings().enabled = value == true; UpdateRuntime() end
 function PlayerInfo.GetEnabledDefault() return defaults.ui.playerInfo.enabled end
-function PlayerInfo.GetShowInSettings() return GetSettings().showInSettings end
-function PlayerInfo.SetShowInSettings(value) GetSettings().showInSettings = value == true; UpdateRuntime() end
 function PlayerInfo.GetXpBar() return GetSettings().xpBar end
 function PlayerInfo.SetXpBar(value) GetSettings().xpBar = value == true; QueueApply() end
 function PlayerInfo.GetXpBarDefault() return defaults.ui.playerInfo.xpBar end
@@ -1208,8 +1193,6 @@ function PlayerInfo.GetThinBarHeightPixelsMax() return THIN_BAR_HEIGHT_PIXELS_MA
 
 function PlayerInfo.GetEnabledLabel() return NQOL.L("features.ui_player_info.enabled_label") end
 function PlayerInfo.GetEnabledTooltip() return NQOL.L("features.ui_player_info.enabled_tooltip") end
-function PlayerInfo.GetShowInSettingsLabel() return NQOL.L("features.ui_player_info.show_in_settings_label") end
-function PlayerInfo.GetShowInSettingsTooltip() return NQOL.L("features.ui_player_info.show_in_settings_tooltip") end
 function PlayerInfo.GetXpBarLabel() return NQOL.L("features.ui_player_info.xp_bar_label") end
 function PlayerInfo.GetXpBarTooltip() return NQOL.L("features.ui_player_info.xp_bar_tooltip") end
 function PlayerInfo.GetXpBarColorLabel() return NQOL.L("features.ui_player_info.xp_bar_color_label") end

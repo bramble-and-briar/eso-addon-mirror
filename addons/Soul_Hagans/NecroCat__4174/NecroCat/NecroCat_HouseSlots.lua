@@ -127,13 +127,5 @@ function NC.InitHouseSlotsInfo()
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_HouseSlots_Removed", EVENT_HOUSING_FURNITURE_REMOVED, OnFurnitureChanged)
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_HouseSlots_Editor", EVENT_HOUSING_EDITOR_MODE_CHANGED, OnHouseStateChanged)
 
-    if not HOUSING_BOOK_KEYBOARD then
-        return
-    end
-
-    if HOUSING_BOOK_KEYBOARD.initialized then
-        SetupHouseSlotsHook()
-    else
-        ZO_PostHook(HOUSING_BOOK_KEYBOARD, "OnDeferredInitialize", SetupHouseSlotsHook)
-    end
+    ZO_PostHook(HOUSING_BOOK_KEYBOARD, "OnDeferredInitialize", SetupHouseSlotsHook)
 end

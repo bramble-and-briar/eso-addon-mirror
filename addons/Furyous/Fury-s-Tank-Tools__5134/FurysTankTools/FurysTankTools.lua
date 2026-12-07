@@ -16,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "1.0.39"
+TT.version = "1.0.50"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -307,6 +307,7 @@ local START_INTRO = "Tools for tanks. Everything starts turned off: the addon do
 
 -- 1.0.12: the intro video, opened from the Video tutorial button in this page's title row.
 local VIDEO_URL = "https://youtube.com/live/JoKIYP2f_t8"
+TT.videoUrl = VIDEO_URL   -- 1.0.40: the Start here walkthrough has the button too
 
 local START_SECTIONS = {
     { title = "1. Turn on what you want",
@@ -376,12 +377,18 @@ local START_SECTIONS = {
           "With \"Hold my last boss fight\" on, your last boss fight is held for you until the next boss fight takes its place. With \"Keep my last fights\" on, your last few fights (boss fights only, or all) are kept too, the oldest dropping off. Save keeps any of them for good.",
           "Compare gear: \"Save for compare\" keeps your numbers; change gear and the page shows what got better (green) or worse (red).",
       } },
-    { title = "8. Commands and keys",
+    { title = "8. Qualification test",
       lines = {
-          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank move unlocks or locks the icon and the meter. /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
+          "A tank test you can show off: hold the boss in veteran Asylum Sanctorium for 10 minutes, alone (no group, no companion out), with your taunt up the whole time and without dying. Type /ftank test. Nothing is recorded until you press Start qualification test, and the encounter log must be on (the window has a button for it).",
+          "Pass and you get a Qualification Card: Basic, or Advanced with 3 of your buffs and debuffs up 50% or more of the time they could be up, or Expert with 5 of them up 80% or more. Only effects you put up count: Major and Minor debuffs, Crusher and Off Balance on the boss, your sets' debuffs on the boss, and buffs on you that your skills or sets give the whole group (like Major Resolve from Expansive Frost Cloak). Buffs that are for you alone don't count. When a worn set says an effect can happen only once every so many seconds, it is judged against the most it can be up: Stonehulk Domination's Major Vulnerability (12 seconds, once every 15) can be up 80% of the time, so 80% of that is enough.",
+          "Take a screenshot of the card, and use Copy text to paste it in Discord. Anyone with Tank Tools can check a card with /ftank verify CODE @account. The code catches an edited card; the encounter log of the fight is the real proof, so keep it until nobody doubts the card.",
+      } },
+    { title = "9. Commands and keys",
+      lines = {
+          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank test opens the Qualification test, /ftank card your last card, /ftank verify CODE @account checks someone's card. /ftank move unlocks or locks the icon and the meter. /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
           "Under Controls > Keybindings > Fury's Tank Tools you can give the tank page, this page, Move and putting the boxes away after a fight their own keys.",
       } },
-    { title = "9. Thanks",
+    { title = "10. Thanks",
       lines = {
           "Fury's Tank Tools takes its ideas from these addons. Thank you to their authors:",
           "Branddi's Taunt Helper by Branddi (the taunt list, taunt counter and immunity), Dryzler's Taunt Helper by dryzler (the crosshair warning), Meterskull by bibik92 and Resist-O-Meter by Complicative (the tank meter and the resistance cap colors), Combat Metrics by Solinur (saving your fights and the fight details).",
@@ -430,8 +437,12 @@ end
 local function Help()
     Say(TT.title .. " v" .. TT.version .. " commands:")
     Say("/ftank  open or close the tank page")
-    Say("/ftank start  open or close the Start here page")
+    Say("/ftank start  the Start here guide: the first setup, one step at a time")
+    Say("/ftank guide  open or close the page on what each feature does")
     Say("/ftank settings  open the settings")
+    Say("/ftank test  the Qualification test (vAS, solo, 10 minutes)")
+    Say("/ftank card  your last Qualification Card")
+    Say("/ftank verify CODE @account  check someone's Qualification Card")
     Say("/ftank move  unlock or lock the crosshair icon, the meter and the taunt list")
     Say("/ftank close  put the meter and the Battle Box away after a fight (when they stay up after fights)")
     Say("/ftank target  turn on or off a watch that reports in chat what the game says about the mob under your crosshair (for testing)")
@@ -447,12 +458,24 @@ local function Slash(args)
     local cmd = zo_strlower(args or "")
     cmd = string.gsub(cmd, "^%s+", "")
     cmd = string.gsub(cmd, "%s+$", "")
+    -- 1.0.43: /ftank verify CODE @account keeps the rest of the line as typed.
+    local first, rest = string.match(args or "", "^%s*(%S+)%s*(.-)%s*$")
+    if first and zo_strlower(first) == "verify" then
+        TT.Qualify.Verify(rest)
+        return
+    end
     if cmd == "" or cmd == "page" then
         TT.TogglePage()
-    elseif cmd == "guide" or cmd == "start" then
+    elseif cmd == "start" then
+        TT.ShowWalkthrough()
+    elseif cmd == "guide" then
         TT.ToggleStart()
     elseif cmd == "settings" then
         TT.OpenSettings()
+    elseif cmd == "test" then
+        TT.Qualify.ShowTest()
+    elseif cmd == "card" then
+        TT.Qualify.ShowLastCard()
     elseif cmd == "move" then
         TT.ToggleMove()
     elseif cmd == "close" then
@@ -479,15 +502,25 @@ end
 ------------------------------------------------------------------------------
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_PLAYER_ACTIVATED)
-    TT.Theme.Welcome(sv, "welcomed", "Welcome! Everything starts turned off. Type /ftank to see what it can do and to turn on what you want.")
+    -- 1.0.40: on a new install the Start here walkthrough opens with the tank page the first time.
+    if TT.Theme.Welcome(sv, "welcomed", "Welcome! Everything starts turned off. Type /ftank: a short Start here guide walks you through what it can do.") then
+        sv.walkthroughPending = true
+    end
 end
 
 local function OnAddOnLoaded(_, name)
     if name ~= TT.name then return end
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_ADD_ON_LOADED)
 
-    shared = TT.Theme.SavedVars("FurysTankTools_SV")
+    local newInstall
+    shared, newInstall = TT.Theme.SavedVars("FurysTankTools_SV")
     sv = shared
+    -- 1.0.41 (Albert): the Battle Box is a lot on screen, so on a brand-new install it starts set
+    -- to show only in combat, only in boss fights and only while your group role is Tank. It is
+    -- still off until you turn it on. Settings that exist already are never changed.
+    if newInstall then
+        shared.miniCombatOnly, shared.miniBossOnly, shared.miniTankOnly = true, true, true
+    end
     -- A character that picked "This character only" uses its own copy. Nobody has one until
     -- they pick it, so existing settings stay exactly as they were.
     local own = shared.charSettings and shared.charSettings[GetCurrentCharacterId()]
@@ -505,7 +538,7 @@ local function OnAddOnLoaded(_, name)
     sv.moving = false
 
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_PAGE", "Open/close the tank page")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE", "Open/close the Start here page")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE", "Open/close What each feature does")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Unlock/lock the crosshair icon, the meter and the taunt list")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE", "Put the meter and Battle Box away after a fight")
 

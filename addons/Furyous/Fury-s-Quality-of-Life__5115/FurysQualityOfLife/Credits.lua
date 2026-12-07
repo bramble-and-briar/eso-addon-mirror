@@ -10,7 +10,7 @@ QOL.CREDITS_INTRO = "Ideas from these addons, with thanks to their authors. Our 
 QOL.CREDITS = {
     { name = "DungeonOrder", by = "KrykiZZ", what = "Dungeon Finder A to Z",
       url = "https://www.esoui.com/downloads/info3701-DungeonOrder-AlphabeticalorderforDungeons.html" },
-    { name = "Easy Stalking", by = "muh", what = "combat log on autopilot",
+    { name = "Easy Stalking", by = "muh", what = "combat log",
       url = "https://www.esoui.com/downloads/info2332-EasyStalking-Encounterlog.html" },
     { name = "Group User ID", by = "@Jarva and @Masteroshi430", what = "@names in the group window and leaderboards",
       url = "https://www.esoui.com/downloads/info2589-GroupUserID.html" },
@@ -28,7 +28,7 @@ QOL.CREDITS = {
       url = "https://www.esoui.com/downloads/info3217-AutoBind.html" },
     { name = "Advanced Game Settings", by = "@code65536", what = "hidden game settings",
       url = "https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html" },
-    { name = "Bandits User Interface", by = "secretrob and Hoft", what = "accept the ready check",
+    { name = "Bandits User Interface", by = "secretrob and Hoft", what = "accept the ready check, and the pop-up and chore switches: delete mail, leave group, large group, travel to leader, friends, wayshrine, locked items, looting while sneaking, close books, open all and fillet all",
       url = "https://www.esoui.com/downloads/info1643-BanditsUserInterface.html" },
     { name = "Wizard's Wardrobe", by = "STUDLETON, ownedbynico and JN_Slevin", what = "auto eat, auto repair with kits and at merchants",
       url = "https://www.esoui.com/downloads/info3170-WizardsWardrobe.html" },

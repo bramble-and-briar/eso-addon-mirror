@@ -76,6 +76,7 @@ local function ExecuteSearch(searchParams)
         scanState.active = false
         scanState.cancelled = true
         scanState.searchQueue = {}
+        if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: a scan the game refused has ended too
     end
 end
 
@@ -119,6 +120,7 @@ local function ProcessNextSearch()
         end
 
         scanState.active = false
+        if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: the scan has ended
         return
     end
 
@@ -164,6 +166,17 @@ function ScanActions.StartFullScan()
     local savedVars = SmartTrader.state.savedVars
     local now = GetTimeStamp()
     if savedVars and ((not savedVars.nextFlipTime) or (now >= savedVars.nextFlipTime)) then
+        -- SmartTrader.API: this moves a past cache time on without emptying last week's places. An
+        -- entry 2.1.91 wrote has no time of its own and the API lets the cache's time speak for it,
+        -- so it is given the time 0 here: older than any flip. Nothing else reads the field.
+        -- the user, 2026-12-06: "We want to use the Smart Trader add-on to determine the actual locations"
+        if savedVars.nextFlipTime and type(savedVars.guildDataById) == "table" then
+            for _, data in pairs(savedVars.guildDataById) do
+                if type(data) == "table" and data.traderName and type(data.locationTime) ~= "number" then
+                    data.locationTime = 0
+                end
+            end
+        end
         local GuildUtils = SmartTrader.GuildUtils
         local baseFlip = GuildUtils.GetNextTraderFlipTime(GetWorldName(), now)
         local grace = 15 * 60 + math.random(0, 15 * 60)
@@ -199,7 +212,9 @@ function ScanActions.CancelScan()
 
     if scanState.active then
         CL:Log("[SmartTrader] Cancelling scan...")
+        local alreadyStopped = scanState.cancelled -- a stopped scan stays `active`, and a clearing stops it again
         scanState.cancelled = true
+        if not alreadyStopped and SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: stopped is ended too
     else
         CL:Log("[SmartTrader] No scan is currently running.")
     end
@@ -256,6 +271,7 @@ function ScanActions.OnSearchComplete(searchId)
     else
         if cached > 0 then
             CL:Log(string.format("[SmartTrader] Cached %d guild%s", cached, cached == 1 and "" or "s"))
+            if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: a search of the player's own
         end
     end
 end

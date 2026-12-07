@@ -57,7 +57,6 @@ local defaults = {
     progress = {
         xp = {
             enabled = false,
-            showInSettings = true,
             horizontalPosition = 78,
             verticalPosition = 35,
             font = NQOL.Util.GetDefaultFont(),
@@ -84,6 +83,8 @@ local settingsPanelVisible = false
 local sceneCallbackInstalled = false
 local eventsRegistered = false
 local updateLoopRunning = false
+local layoutDirty = true
+local layoutShowsEnlightenment
 local control
 local headerLabel
 local progressLabel
@@ -105,6 +106,7 @@ local timerStartedAt = {}
 local goalStartedAt
 local chartBuckets = {}
 local chartCurrentMinute
+local chartDirty = true
 local lastProgress
 local lastSampledProgress = {}
 local fontStringCache = {}
@@ -112,6 +114,7 @@ local fontStringCache = {}
 local Clamp = NQOL.Util.Clamp
 local Round = NQOL.Util.Round
 local FormatNumber = NQOL.Util.FormatNumber
+local SetLabelTextIfChanged = NQOL.Util.SetLabelTextIfChanged
 
 local VALID_WINDOW_KEYS = {}
 for _, window in ipairs(WINDOWS) do
@@ -128,7 +131,6 @@ local function GetSettings()
 
     local settings = progress.xp
     NQOL.Settings.Boolean(settings, xpDefaults, "enabled")
-    NQOL.Settings.Boolean(settings, xpDefaults, "showInSettings")
     NQOL.Settings.ClampedNumber(settings, xpDefaults, "horizontalPosition", 0, 100)
     NQOL.Settings.ClampedNumber(settings, xpDefaults, "verticalPosition", 0, 100)
     if not NQOL.Util.IsFontChoice(settings.font) then
@@ -326,10 +328,9 @@ local function GetChartTop(timerRows)
     return top
 end
 
-local function AreAnyHudSectionsEnabled()
-    local settings = GetSettings()
+local function AreAnyHudSectionsEnabled(settings, showEnlightenment)
     return settings.showXpBar == true
-        or ShouldRenderEnlightenment()
+        or showEnlightenment
         or settings.showGoal == true
         or settings.showTrackers == true
         or settings.showChart == true
@@ -409,7 +410,7 @@ end
 
 local function GetHudHeight()
     local settings = GetSettings()
-    if not AreAnyHudSectionsEnabled() then
+    if not AreAnyHudSectionsEnabled(settings, ShouldRenderEnlightenment()) then
         return HUD_PADDING + GetEmptyMessageHeight() + HUD_PADDING
     end
 
@@ -558,6 +559,7 @@ local function ShiftChartBuckets(count)
         end
         chartBuckets[CHART_BAR_COUNT] = 0
     end
+    chartDirty = true
 end
 
 local function AdvanceChartToMinute(minute)
@@ -566,9 +568,8 @@ local function AdvanceChartToMinute(minute)
         return
     end
 
-    EnsureChartBuckets()
-
     if not chartCurrentMinute then
+        EnsureChartBuckets()
         chartCurrentMinute = minute
         return
     end
@@ -593,6 +594,7 @@ local function AddChartGain(amount, now)
 
     AdvanceChartToMinute(math.floor((now or GetNow()) / 60))
     chartBuckets[CHART_BAR_COUNT] = (chartBuckets[CHART_BAR_COUNT] or 0) + amount
+    chartDirty = true
 end
 
 local function GetWindowByKey(windowKey)
@@ -657,6 +659,7 @@ local function ClearChartHistory()
     end
 
     chartCurrentMinute = nil
+    chartDirty = true
 end
 
 local function ResetRuntimeTimers()
@@ -870,7 +873,7 @@ end
 
 local function ShouldShow()
     local settings = GetSettings()
-    if settingsPanelVisible and settings.showInSettings == true then
+    if settingsPanelVisible then
         return true
     end
 
@@ -901,8 +904,11 @@ local function ApplyPosition()
     local x = (screenWidth - control:GetWidth()) * (settings.horizontalPosition / 100)
     local y = (screenHeight - control:GetHeight()) * (settings.verticalPosition / 100)
 
-    control:ClearAnchors()
-    control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+    if control.nqolX ~= x or control.nqolY ~= y then
+        control:ClearAnchors()
+        control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+        control.nqolX, control.nqolY = x, y
+    end
 end
 
 local function CreateLabel(parent, fontOffset, color)
@@ -1103,13 +1109,12 @@ local function ApplyChartLayout()
         local nextX = index * barWidth
         local width = math.max(1, Round(nextX) - Round(x))
         bar:ClearAnchors()
-        bar.nqolWidth = width
-        bar:SetDimensions(width, CHART_MIN_BAR_HEIGHT)
+        bar:SetWidth(width)
         bar:SetAnchor(BOTTOMLEFT, chartArea, BOTTOMLEFT, Round(x), 1)
     end
 end
 
-local function ApplyLayout()
+local function ApplyLayout(showEnlightenment, sectionsEnabled)
     if not control then
         return
     end
@@ -1117,21 +1122,28 @@ local function ApplyLayout()
     local headerHeight = GetHeaderHeight()
     local cardHeight = GetCardHeight()
     local hudWidth = GetHudWidth()
+    local contentWidth = hudWidth - (HUD_PADDING * 2)
     local cardWidth = math.floor((hudWidth - (HUD_PADDING * 2) - (CARD_GAP * (CARD_COLUMNS - 1))) / CARD_COLUMNS)
     local settings = GetSettings()
 
     control:SetDimensions(hudWidth, GetHudHeight())
 
     emptyMessageLabel:ClearAnchors()
+    emptyMessageLabel:SetFont(ResolveFont(-3))
+    emptyMessageLabel:SetHidden(sectionsEnabled)
     emptyMessageLabel:SetDimensions(hudWidth - (HUD_PADDING * 2), GetEmptyMessageHeight())
     emptyMessageLabel:SetAnchor(TOPLEFT, control, TOPLEFT, HUD_PADDING, HUD_PADDING)
 
+    local headerWidth = math.max(HEADER_MIN_WIDTH, Round(contentWidth * 0.42))
+    local progressWidth = math.max(contentWidth - headerWidth - HEADER_PROGRESS_GAP, 48)
     headerLabel:ClearAnchors()
-    headerLabel:SetDimensions(96, headerHeight)
+    headerLabel:SetFont(ResolveFont(4))
+    headerLabel:SetDimensions(headerWidth, headerHeight)
     headerLabel:SetAnchor(TOPLEFT, control, TOPLEFT, HUD_PADDING, HUD_PADDING)
 
     progressLabel:ClearAnchors()
-    progressLabel:SetDimensions(hudWidth - (HUD_PADDING * 2) - 104, headerHeight)
+    progressLabel:SetFont(ResolveFont(-4))
+    progressLabel:SetDimensions(progressWidth, headerHeight)
     progressLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, HUD_PADDING)
 
     progressTrack:ClearAnchors()
@@ -1140,7 +1152,6 @@ local function ApplyLayout()
     progressTrack:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, HUD_PADDING + headerHeight + UNDERLINE_GAP)
 
     progressFill:ClearAnchors()
-    progressFill:SetDimensions(1, UNDERLINE_HEIGHT)
     progressFill:SetAnchor(TOPLEFT, progressTrack, TOPLEFT, 0, 0)
     headerLabel:SetHidden(settings.showXpBar ~= true)
     progressLabel:SetHidden(settings.showXpBar ~= true)
@@ -1149,6 +1160,7 @@ local function ApplyLayout()
 
     local enlightenmentTop = GetEnlightenmentTop()
     enlightenmentValueLabel:ClearAnchors()
+    enlightenmentValueLabel:SetFont(ResolveFont(-4))
     enlightenmentValueLabel:SetDimensions(hudWidth - (HUD_PADDING * 2), headerHeight)
     enlightenmentValueLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, enlightenmentTop)
 
@@ -1158,22 +1170,21 @@ local function ApplyLayout()
     enlightenmentTrack:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, enlightenmentTop + headerHeight + UNDERLINE_GAP)
 
     enlightenmentFill:ClearAnchors()
-    enlightenmentFill:SetDimensions(1, UNDERLINE_HEIGHT)
     enlightenmentFill:SetAnchor(TOPLEFT, enlightenmentTrack, TOPLEFT, 0, 0)
 
-    local showEnlightenment = ShouldRenderEnlightenment()
     enlightenmentValueLabel:SetHidden(not showEnlightenment)
     enlightenmentTrack:SetHidden(not showEnlightenment)
     enlightenmentFill:SetHidden(not showEnlightenment)
 
-    local contentWidth = hudWidth - (HUD_PADDING * 2)
     local goalTop = GetGoalTop()
 
     goalNameLabel:ClearAnchors()
+    goalNameLabel:SetFont(ResolveFont(-4))
     goalNameLabel:SetDimensions(math.floor(contentWidth * 0.48), GetGoalHeight())
     goalNameLabel:SetAnchor(TOPLEFT, control, TOPLEFT, HUD_PADDING, goalTop)
 
     goalEstimateLabel:ClearAnchors()
+    goalEstimateLabel:SetFont(ResolveFont(-5))
     goalEstimateLabel:SetDimensions(math.floor(contentWidth * 0.52), GetGoalHeight())
     goalEstimateLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, goalTop)
 
@@ -1212,14 +1223,18 @@ local function ApplyLayout()
             card.accent:SetAnchor(BOTTOMLEFT, card, BOTTOMLEFT, 0, -4)
 
             card.timeLabel:ClearAnchors()
+            card.timeLabel:SetFont(ResolveFont(-4))
+            card.timeLabel:SetText(WINDOWS[index].hudLabel)
             card.timeLabel:SetDimensions(cardWidth - 12, GetLineHeight(-4))
             card.timeLabel:SetAnchor(TOPLEFT, card, TOPLEFT, 10, 4)
 
             card.gainLabel:ClearAnchors()
+            card.gainLabel:SetFont(ResolveFont(2))
             card.gainLabel:SetDimensions(cardWidth - 16, GetLineHeight(2))
             card.gainLabel:SetAnchor(TOPLEFT, card.timeLabel, BOTTOMLEFT, 0, 0)
 
             card.rateLabel:ClearAnchors()
+            card.rateLabel:SetFont(ResolveFont(-5))
             card.rateLabel:SetDimensions(cardWidth - 16, GetLineHeight(-5))
             card.rateLabel:SetAnchor(TOPLEFT, card.gainLabel, BOTTOMLEFT, 0, 0)
         end
@@ -1228,27 +1243,8 @@ local function ApplyLayout()
     ApplyChartLayout()
 end
 
-local function ApplyHeaderTextLayout()
-    if not headerLabel or not progressLabel then
-        return
-    end
-
-    local hudWidth = GetHudWidth()
-    local headerHeight = GetHeaderHeight()
-    local headerWidth = math.max(HEADER_MIN_WIDTH, Round((hudWidth - (HUD_PADDING * 2)) * 0.42))
-    local progressWidth = math.max(hudWidth - (HUD_PADDING * 2) - headerWidth - HEADER_PROGRESS_GAP, 48)
-
-    headerLabel:ClearAnchors()
-    headerLabel:SetDimensions(headerWidth, headerHeight)
-    headerLabel:SetAnchor(TOPLEFT, control, TOPLEFT, HUD_PADDING, HUD_PADDING)
-
-    progressLabel:ClearAnchors()
-    progressLabel:SetDimensions(progressWidth, headerHeight)
-    progressLabel:SetAnchor(TOPRIGHT, control, TOPRIGHT, -HUD_PADDING, HUD_PADDING)
-end
-
 local function HideControl()
-    if control then
+    if control and not control:IsHidden() then
         control:SetHidden(true)
     end
 end
@@ -1317,18 +1313,24 @@ local function GetProgressPercent(progress)
     return Clamp((progress.current / progress.maximum) * 100, 0, 100)
 end
 
+local function RenderProgressFill(fill, progress)
+    local trackWidth = GetHudWidth() - (HUD_PADDING * 2)
+    local fillWidth = Round(trackWidth * (GetProgressPercent(progress) / 100))
+    local hidden = fillWidth <= 0
+    if fill:IsHidden() ~= hidden then
+        fill:SetHidden(hidden)
+    end
+    if not hidden and fill:GetWidth() ~= fillWidth then
+        fill:SetWidth(fillWidth)
+    end
+end
+
 local function RenderChart()
-    if not chartArea then
-        return
-    end
-
-    if GetSettings().showChart ~= true then
-        chartArea:SetHidden(true)
-        return
-    end
-
     AdvanceChartToNow()
-    EnsureChartBuckets()
+    if not chartDirty then
+        return
+    end
+    chartDirty = false
 
     local maxGain = 0
     for index = 1, CHART_BAR_COUNT do
@@ -1337,30 +1339,26 @@ local function RenderChart()
 
     for index, bar in ipairs(chartBars) do
         local gain = chartBuckets[index] or 0
-        if gain <= 0 or maxGain <= 0 then
-            bar:SetHidden(true)
-        else
+        local hidden = gain <= 0
+        if bar:IsHidden() ~= hidden then
+            bar:SetHidden(hidden)
+        end
+        if not hidden then
             local height = math.max(CHART_MIN_BAR_HEIGHT, Round((gain / maxGain) * (CHART_HEIGHT - 3)))
-            bar:SetHidden(false)
-            bar:SetDimensions(bar.nqolWidth or 1, height)
+            if bar:GetHeight() ~= height then
+                bar:SetHeight(height)
+            end
         end
     end
 end
 
 local function RenderGoal(goal, rateResult)
-    if not goalNameLabel or not goalEstimateLabel then
-        return
+    local hidden = goal == nil
+    if goalNameLabel:IsHidden() ~= hidden then
+        goalNameLabel:SetHidden(hidden)
+        goalEstimateLabel:SetHidden(hidden)
     end
-
-    if GetSettings().showGoal ~= true then
-        goalNameLabel:SetHidden(true)
-        goalEstimateLabel:SetHidden(true)
-        return
-    end
-
     if not goal then
-        goalNameLabel:SetHidden(true)
-        goalEstimateLabel:SetHidden(true)
         return
     end
 
@@ -1372,70 +1370,51 @@ local function RenderGoal(goal, rateResult)
         estimateText = "0m"
     end
 
-    goalNameLabel:SetHidden(false)
-    goalEstimateLabel:SetHidden(false)
-    goalNameLabel:SetFont(ResolveFont(-4))
-    goalEstimateLabel:SetFont(ResolveFont(-5))
-    goalNameLabel:SetText(goal.name)
-    goalEstimateLabel:SetText(goal.target .. "  " .. estimateText)
+    SetLabelTextIfChanged(goalNameLabel, goal.name)
+    SetLabelTextIfChanged(goalEstimateLabel, goal.target .. "  " .. estimateText)
 end
 
 local function Render()
-    EnsureControls()
-    if not control then
-        return
-    end
-
     if not ShouldShow() then
         HideControl()
         return
     end
 
-    ApplyLayout()
-    ApplyBackgroundOpacity()
+    EnsureControls()
+    if not control then
+        return
+    end
 
-    local sectionsEnabled = AreAnyHudSectionsEnabled()
-    emptyMessageLabel:SetHidden(sectionsEnabled)
-    if not sectionsEnabled then
-        emptyMessageLabel:SetFont(ResolveFont(-3))
+    local settings = GetSettings()
+    local showEnlightenment = ShouldRenderEnlightenment()
+    local sectionsEnabled = AreAnyHudSectionsEnabled(settings, showEnlightenment)
+    if layoutDirty or layoutShowsEnlightenment ~= showEnlightenment then
+        ApplyLayout(showEnlightenment, sectionsEnabled)
+        ApplyBackgroundOpacity()
+        layoutDirty = false
+        layoutShowsEnlightenment = showEnlightenment
+    end
+    ApplyPosition()
+    if control:IsHidden() then
         control:SetHidden(false)
-        ApplyPosition()
+    end
+    if not sectionsEnabled then
         return
     end
 
     local progress = GetProgress()
-    local progressText = FormatProgressText(progress)
-
-    if GetSettings().showXpBar == true then
-        headerLabel:SetFont(ResolveFont(4))
-        headerLabel:SetText(FormatHeaderText(progress))
-        progressLabel:SetFont(ResolveFont(-4))
-        progressLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-        progressLabel:SetText(progressText)
-        ApplyHeaderTextLayout()
+    if settings.showXpBar == true then
+        SetLabelTextIfChanged(headerLabel, FormatHeaderText(progress))
+        SetLabelTextIfChanged(progressLabel, FormatProgressText(progress))
+        RenderProgressFill(progressFill, progress)
     end
 
-    if progressFill and GetSettings().showXpBar == true then
-        local trackWidth = GetHudWidth() - (HUD_PADDING * 2)
-        local progressPercent = GetProgressPercent(progress)
-        local fillWidth = Round(trackWidth * (progressPercent / 100))
-        progressFill:SetHidden(fillWidth <= 0)
-        progressFill:SetDimensions(math.max(fillWidth, 1), UNDERLINE_HEIGHT)
-    end
-
-    if ShouldRenderEnlightenment() then
+    if showEnlightenment then
         local enlightenment = GetEnlightenmentProgress()
-        local enlightenmentPercent = GetProgressPercent(enlightenment)
-        local trackWidth = GetHudWidth() - (HUD_PADDING * 2)
-        local fillWidth = Round(trackWidth * (enlightenmentPercent / 100))
-
-        enlightenmentValueLabel:SetFont(ResolveFont(-4))
-        enlightenmentValueLabel:SetText(FormatProgressText(enlightenment))
-        enlightenmentFill:SetHidden(fillWidth <= 0)
-        enlightenmentFill:SetDimensions(math.max(fillWidth, 1), UNDERLINE_HEIGHT)
+        SetLabelTextIfChanged(enlightenmentValueLabel, FormatProgressText(enlightenment))
+        RenderProgressFill(enlightenmentFill, enlightenment)
     end
 
-    local settings = GetSettings()
     local goal = settings.showGoal == true and GetActiveGoal(progress) or nil
     local rateResults = ComputeRateWindows(settings, goal ~= nil)
     RenderGoal(goal, rateResults.goal)
@@ -1448,23 +1427,19 @@ local function Render()
                 local gain = result and result.gain or 0
                 local rate = result and result.rate or 0
                 local card = cards[index]
-                card.timeLabel:SetFont(ResolveFont(-4))
-                card.gainLabel:SetFont(ResolveFont(2))
-                card.rateLabel:SetFont(ResolveFont(-5))
-                card.timeLabel:SetText(window.hudLabel)
-                card.gainLabel:SetText(FormatGainText(gain))
-                card.rateLabel:SetText(FormatRateText(rate))
+                SetLabelTextIfChanged(card.gainLabel, FormatGainText(gain))
+                SetLabelTextIfChanged(card.rateLabel, FormatRateText(rate))
             end
         end
     end
 
-    RenderChart()
-
-    control:SetHidden(false)
-    ApplyPosition()
+    if settings.showChart == true then
+        RenderChart()
+    end
 end
 
-local function Refresh()
+local function RefreshLayout()
+    layoutDirty = true
     Render()
 end
 
@@ -1501,7 +1476,7 @@ local function UpdateLoop()
 
     local settings = GetSettings()
     local shouldRun = (settings.enabled == true and IsGameplaySceneShowing())
-        or (settingsPanelVisible and settings.showInSettings == true)
+        or settingsPanelVisible
     if shouldRun == updateLoopRunning then
         return shouldRun
     end
@@ -1509,7 +1484,7 @@ local function UpdateLoop()
     EVENT_MANAGER:UnregisterForUpdate(EVENT_NAMESPACE)
     updateLoopRunning = false
     if shouldRun then
-        EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, UPDATE_INTERVAL_MS, Refresh)
+        EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, UPDATE_INTERVAL_MS, Render)
         updateLoopRunning = true
     end
     return shouldRun
@@ -1525,7 +1500,7 @@ local function OnExperienceGain(_, _, _, previousExperience, currentExperience)
     end
 
     lastProgress = progress
-    if ShouldShow() then Refresh() end
+    Render()
 end
 
 local function UpdateExperienceGainListener()
@@ -1551,7 +1526,7 @@ local function OnProgressUpdated()
     end
 
     lastProgress = progress
-    if ShouldShow() then Refresh() end
+    Render()
 end
 
 local function RegisterEvents()
@@ -1584,7 +1559,7 @@ local function RegisterEvents()
     if EVENT_PLAYER_ACTIVATED then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "_Activated", EVENT_PLAYER_ACTIVATED, function()
             lastProgress = GetProgress()
-            if ShouldShow() then Refresh() end
+            Render()
         end)
     end
 
@@ -1600,15 +1575,15 @@ local function UpdateRuntimeState()
         EnsureGoalStartTime()
         RegisterEvents()
         UpdateLoop()
-        Refresh()
+        RefreshLayout()
         return
     end
 
     UnregisterEvents()
     ResetRuntimeState()
     UpdateLoop()
-    if settingsPanelVisible and GetSettings().showInSettings == true then
-        Refresh()
+    if settingsPanelVisible then
+        RefreshLayout()
     else
         HideControl()
     end
@@ -1622,17 +1597,13 @@ local function InstallSceneCallback()
     sceneCallbackInstalled = true
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", function()
         UpdateLoop()
-        if ShouldShow() then
-            Refresh()
-        else
-            HideControl()
-        end
+        Render()
     end)
 end
 
 function Progress.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function Progress.Initialize()
@@ -1648,11 +1619,7 @@ end
 function Progress.SetSettingsPanelVisible(value)
     settingsPanelVisible = value == true
     UpdateLoop()
-    if GetSettings().enabled == true or (settingsPanelVisible and GetSettings().showInSettings == true) then
-        Refresh()
-    else
-        HideControl()
-    end
+    Render()
 end
 
 function Progress.GetXpEnabled()
@@ -1662,20 +1629,6 @@ end
 function Progress.SetXpEnabled(value)
     GetSettings().enabled = value == true
     UpdateRuntimeState()
-end
-
-function Progress.GetXpShowInSettings()
-    return GetSettings().showInSettings
-end
-
-function Progress.SetXpShowInSettings(value)
-    GetSettings().showInSettings = value == true
-    UpdateLoop()
-    if GetSettings().enabled == true or (settingsPanelVisible and GetSettings().showInSettings == true) then
-        Refresh()
-    else
-        HideControl()
-    end
 end
 
 function Progress.GetXpHorizontalPosition()
@@ -1714,7 +1667,7 @@ function Progress.SetXpFont(value)
     end
 
     GetSettings().font = value
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpFontSize()
@@ -1723,7 +1676,7 @@ end
 
 function Progress.SetXpFontSize(value)
     GetSettings().fontSize = Clamp(Round(value), FONT_SIZE_MIN, FONT_SIZE_MAX)
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpFontSizeMin()
@@ -1740,7 +1693,7 @@ end
 
 function Progress.SetXpBackgroundOpacity(value)
     GetSettings().backgroundOpacity = Clamp(Round(value), BACKGROUND_OPACITY_MIN, BACKGROUND_OPACITY_MAX)
-    Refresh()
+    ApplyBackgroundOpacity()
 end
 
 function Progress.GetXpBackgroundOpacityMin()
@@ -1788,7 +1741,7 @@ function Progress.SetXpProgressEstimator(value)
         goalStartedAt = GetNow()
         PruneSamples(goalStartedAt)
     end
-    Refresh()
+    Render()
 end
 
 function Progress.GetXpBarVisible()
@@ -1797,7 +1750,7 @@ end
 
 function Progress.SetXpBarVisible(value)
     GetSettings().showXpBar = value == true
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpEnlightenmentVisible()
@@ -1806,7 +1759,7 @@ end
 
 function Progress.SetXpEnlightenmentVisible(value)
     GetSettings().showEnlightenment = value == true
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpGoalVisible()
@@ -1834,7 +1787,7 @@ function Progress.SetXpGoalVisible(value)
     end
 
     UpdateExperienceGainListener()
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpTrackersVisible()
@@ -1843,7 +1796,7 @@ end
 
 function Progress.SetXpTrackersVisible(value)
     GetSettings().showTrackers = value == true
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpChartVisible()
@@ -1868,7 +1821,7 @@ function Progress.SetXpChartVisible(value)
     end
 
     UpdateExperienceGainListener()
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.GetXpTimers()
@@ -1907,12 +1860,12 @@ function Progress.SetXpTimerEnabled(timerKey, value)
     end
 
     UpdateExperienceGainListener()
-    Refresh()
+    RefreshLayout()
 end
 
 function Progress.ResetXpTimers()
     ResetRuntimeTimers()
-    Refresh()
+    Render()
 end
 
 function Progress.GetXpResetTimersLabel()
@@ -1941,14 +1894,6 @@ end
 
 function Progress.GetXpEnabledTooltip()
     return NQOL.L("features.progress.xp_enabled_tooltip")
-end
-
-function Progress.GetXpShowInSettingsLabel()
-    return NQOL.L("features.progress.xp_show_in_settings_label")
-end
-
-function Progress.GetXpShowInSettingsTooltip()
-    return NQOL.L("features.progress.xp_show_in_settings_tooltip")
 end
 
 function Progress.GetXpHorizontalPositionLabel()

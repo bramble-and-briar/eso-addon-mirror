@@ -108,6 +108,22 @@ function MailSendPane.OnTransportEvent(tab, evType, payload)
         if tab.viewMode == tab.VIEW_MODE.DETAIL then
             tab:RefreshDetailPane()
         end
+    elseif evType == "MAIL_WORLD_PROFILE_SENT" and type(payload) == "table" then
+        Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_WORLD_PROFILE_SENT", payload.to or ""), false)
+    elseif evType == "MAIL_COOP_SHARED" and type(payload) == "table" then
+        local names = {}
+        for _, p in ipairs(payload.partners or {}) do
+            if type(p) == "table" then
+                local label = (type(p.characterName) == "string" and p.characterName ~= "") and p.characterName or p.accountName
+                if type(label) == "string" and label ~= "" then
+                    table.insert(names, label)
+                end
+            end
+        end
+        Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_SHARED_SENT", table.concat(names, ", ")), false)
+        if tab.viewMode == tab.VIEW_MODE.DETAIL then
+            tab:RefreshDetailPane()
+        end
     end
 end
 

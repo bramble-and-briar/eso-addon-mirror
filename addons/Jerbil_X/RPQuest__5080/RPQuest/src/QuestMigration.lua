@@ -3,6 +3,9 @@
 -- Ref: docs/adr/0014-areas-por-objetivo-mensajes-eliminacion-y-visibilidad-mapa.md
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
+-- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -197,6 +200,52 @@ QuestMigration.SCHEMA_MIGRATORS[5] = function(quest)
             if type(dialogue) == "table" then
                 dialogue.required = (dialogue.required == true)
                 dialogue.executed = (dialogue.executed == true)
+            end
+        end
+    end
+    return true
+end
+
+QuestMigration.SCHEMA_MIGRATORS[6] = function(quest)
+    if type(quest) ~= "table" then
+        return true
+    end
+    quest.allowCoop = (quest.allowCoop == true)
+    quest.isCoopCopy = (quest.isCoopCopy == true)
+    return true
+end
+
+QuestMigration.SCHEMA_MIGRATORS[7] = function(quest)
+    if type(quest) ~= "table" then
+        return true
+    end
+    quest.parchmentEnabled = (quest.parchmentEnabled == true)
+    local store = Addon.QuestDraftStore
+    if store and store.NormalizeParchmentMedium then
+        quest.parchmentMedium = store:NormalizeParchmentMedium(quest.parchmentMedium)
+    elseif type(quest.parchmentMedium) ~= "string" or quest.parchmentMedium == "" then
+        quest.parchmentMedium = "scroll"
+    end
+    return true
+end
+
+QuestMigration.SCHEMA_MIGRATORS[8] = function(quest)
+    if type(quest) ~= "table" then
+        return true
+    end
+    local store = Addon.QuestDraftStore
+    if type(quest.dialogues) == "table" then
+        for _, dialogue in ipairs(quest.dialogues) do
+            if type(dialogue) == "table" then
+                dialogue.parchmentEnabled = (dialogue.parchmentEnabled == true)
+                dialogue.parchmentTitle = type(dialogue.parchmentTitle) == "string" and dialogue.parchmentTitle or ""
+                dialogue.parchmentBody = type(dialogue.parchmentBody) == "string" and dialogue.parchmentBody or ""
+                if store and store.NormalizeParchmentMedium then
+                    dialogue.parchmentMedium = store:NormalizeParchmentMedium(dialogue.parchmentMedium)
+                elseif type(dialogue.parchmentMedium) ~= "string" or dialogue.parchmentMedium == "" then
+                    dialogue.parchmentMedium = "scroll"
+                end
+                dialogue.parchmentUnlocked = (dialogue.parchmentUnlocked == true)
             end
         end
     end

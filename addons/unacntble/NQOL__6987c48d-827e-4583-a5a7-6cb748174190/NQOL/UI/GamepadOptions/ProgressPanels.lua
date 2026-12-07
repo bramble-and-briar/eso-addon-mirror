@@ -29,7 +29,6 @@ function GamepadOptions.BuildPlayerFrameOptionsData()
     return {
         GamepadOptions.WithHeader(GamepadOptions.BuildShowNqolPlayerFrameOption(), NQOL.L("ui.headers.frame_91b0658")),
         GamepadOptions.BuildPlayerShowOnlyInCombatOption(),
-        GamepadOptions.BuildPlayerBarsShowInSettingsOption(),
         GamepadOptions.BuildPlayerBarsShowShieldOption(),
         GamepadOptions.BuildPlayerBarsShowTraumaOption(),
         GamepadOptions.BuildPlayerBarsShowNoHealingOption(),
@@ -233,7 +232,6 @@ function GamepadOptions.BuildChatRemindersOptionsData()
         GamepadOptions.BuildChatRemindersEnabledOption(),
         GamepadOptions.BuildChatRemindersClearAllOption(),
         GamepadOptions.BuildChatRemindersShowInGameOption(),
-        GamepadOptions.BuildChatRemindersShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildChatRemindersHorizontalPositionOption(), NQOL.L("ui.headers.position_and_appearance_346f660")),
         GamepadOptions.BuildChatRemindersVerticalPositionOption(),
         GamepadOptions.BuildChatRemindersWidthOption(),
@@ -266,7 +264,6 @@ end
 function GamepadOptions.BuildTickerOptionsData()
     local options = {
         GamepadOptions.BuildTickerEnabledOption(),
-        GamepadOptions.BuildTickerShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildTickerHorizontalPositionOption(), NQOL.L("ui.headers.position_and_appearance_346f660")),
         GamepadOptions.BuildTickerVerticalPositionOption(),
         GamepadOptions.BuildTickerAlignmentOption(),
@@ -301,10 +298,6 @@ end
 
 function GamepadOptions.BuildProgressOptionsData()
     return {
-        GamepadOptions.BuildArenasEntry(),
-        GamepadOptions.BuildBaseDungeonsEntry(),
-        GamepadOptions.BuildDlcDungeonsEntry(),
-        GamepadOptions.BuildSoloDungeonsEntry(),
         {
             panel = PROGRESS_PANEL_ID,
             system = PROGRESS_PANEL_ID,
@@ -322,95 +315,7 @@ function GamepadOptions.BuildProgressOptionsData()
                 GamepadOptions.ShowPanel(GamepadOptions.GOLD_TRACKER_PANEL_ID)
             end,
         },
-        GamepadOptions.BuildInfiniteArchiveEntry(),
-        GamepadOptions.BuildTrialsEntry(),
         GamepadOptions.BuildXpTrackerEntry(),
-    }
-end
-
-function GamepadOptions.BuildBaseDungeonsOptionsData()
-    local dungeons = NQOL.Features.ProgressDungeons
-
-    return {
-        GamepadOptions.BuildFiniteListOption(GamepadOptions.DUNGEONS_PANEL_ID, 3, dungeons.GetDungeonsDetailLevelLabel(), dungeons.GetDungeonsDetailLevelTooltip(), dungeons.GetDungeonsDetailLevelChoices(), dungeons.GetDungeonsDetailLevelChoiceNames(), dungeons.GetBaseDungeonsDetailLevel, dungeons.SetBaseDungeonsDetailLevel),
-        GamepadOptions.BuildCheckboxOption(GamepadOptions.DUNGEONS_PANEL_ID, 4, dungeons.GetDungeonsShowWatermarkLabel(), dungeons.GetDungeonsShowWatermarkTooltip(), dungeons.GetBaseDungeonsShowWatermark, dungeons.SetBaseDungeonsShowWatermark, nil, dungeons.GetBaseDungeonsShowWatermarkDefault),
-        GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(GamepadOptions.DUNGEONS_PANEL_ID, 6, dungeons.GetDungeonsHorizontalPositionLabel(), dungeons.GetBaseDungeonsHorizontalPositionTooltip(), 0, 100, "%.0f", dungeons.GetBaseDungeonsHorizontalPosition, dungeons.SetBaseDungeonsHorizontalPosition), NQOL.L("ui.headers.position_cf1c85a")),
-        GamepadOptions.BuildPositionSliderOption(GamepadOptions.DUNGEONS_PANEL_ID, 7, dungeons.GetDungeonsVerticalPositionLabel(), dungeons.GetBaseDungeonsVerticalPositionTooltip(), 0, 100, "%.0f", dungeons.GetBaseDungeonsVerticalPosition, dungeons.SetBaseDungeonsVerticalPosition),
-        GamepadOptions.WithHeader(GamepadOptions.BuildFiniteListOption(GamepadOptions.DUNGEONS_PANEL_ID, 9, dungeons.GetDungeonsFontLabel(), dungeons.GetDungeonsFontTooltip(), dungeons.GetDungeonsFontChoices(), dungeons.GetDungeonsFontChoiceNames(), dungeons.GetBaseDungeonsFont, dungeons.SetBaseDungeonsFont), NQOL.L("ui.headers.appearance_41def7a")),
-        GamepadOptions.BuildValueStepSliderOption(GamepadOptions.DUNGEONS_PANEL_ID, 10, dungeons.GetDungeonsFontSizeLabel(), dungeons.GetDungeonsFontSizeTooltip(), dungeons.GetDungeonsFontSizeMin(), dungeons.GetDungeonsFontSizeMax(), "%.0f", dungeons.GetBaseDungeonsFontSize, dungeons.SetBaseDungeonsFontSize, 1),
-        GamepadOptions.BuildSliderOption(GamepadOptions.DUNGEONS_PANEL_ID, 11, dungeons.GetDungeonsBackgroundOpacityLabel(), dungeons.GetDungeonsBackgroundOpacityTooltip(), dungeons.GetDungeonsBackgroundOpacityMin(), dungeons.GetDungeonsBackgroundOpacityMax(), "%.0f", dungeons.GetBaseDungeonsBackgroundOpacity, dungeons.SetBaseDungeonsBackgroundOpacity, 1, nil, dungeons.GetBaseDungeonsBackgroundOpacityDefault),
-    }
-end
-
-function GamepadOptions.BuildDlcDungeonsOptionsData()
-    local dungeons = NQOL.Features.ProgressDungeons
-
-    return {
-        GamepadOptions.BuildFiniteListOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 3, dungeons.GetDungeonsDetailLevelLabel(), dungeons.GetDungeonsDetailLevelTooltip(), dungeons.GetDungeonsDetailLevelChoices(), dungeons.GetDungeonsDetailLevelChoiceNames(), dungeons.GetDlcDungeonsDetailLevel, dungeons.SetDlcDungeonsDetailLevel),
-        GamepadOptions.BuildCheckboxOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 4, dungeons.GetDungeonsShowWatermarkLabel(), dungeons.GetDungeonsShowWatermarkTooltip(), dungeons.GetDlcDungeonsShowWatermark, dungeons.SetDlcDungeonsShowWatermark, nil, dungeons.GetDlcDungeonsShowWatermarkDefault),
-        GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 6, dungeons.GetDungeonsHorizontalPositionLabel(), dungeons.GetDlcDungeonsHorizontalPositionTooltip(), 0, 100, "%.0f", dungeons.GetDlcDungeonsHorizontalPosition, dungeons.SetDlcDungeonsHorizontalPosition), NQOL.L("ui.headers.position_cf1c85a")),
-        GamepadOptions.BuildPositionSliderOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 7, dungeons.GetDungeonsVerticalPositionLabel(), dungeons.GetDlcDungeonsVerticalPositionTooltip(), 0, 100, "%.0f", dungeons.GetDlcDungeonsVerticalPosition, dungeons.SetDlcDungeonsVerticalPosition),
-        GamepadOptions.WithHeader(GamepadOptions.BuildFiniteListOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 9, dungeons.GetDungeonsFontLabel(), dungeons.GetDungeonsFontTooltip(), dungeons.GetDungeonsFontChoices(), dungeons.GetDungeonsFontChoiceNames(), dungeons.GetDlcDungeonsFont, dungeons.SetDlcDungeonsFont), NQOL.L("ui.headers.appearance_41def7a")),
-        GamepadOptions.BuildValueStepSliderOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 10, dungeons.GetDungeonsFontSizeLabel(), dungeons.GetDungeonsFontSizeTooltip(), dungeons.GetDungeonsFontSizeMin(), dungeons.GetDungeonsFontSizeMax(), "%.0f", dungeons.GetDlcDungeonsFontSize, dungeons.SetDlcDungeonsFontSize, 1),
-        GamepadOptions.BuildSliderOption(GamepadOptions.DLC_DUNGEONS_PANEL_ID, 11, dungeons.GetDungeonsBackgroundOpacityLabel(), dungeons.GetDungeonsBackgroundOpacityTooltip(), dungeons.GetDungeonsBackgroundOpacityMin(), dungeons.GetDungeonsBackgroundOpacityMax(), "%.0f", dungeons.GetDlcDungeonsBackgroundOpacity, dungeons.SetDlcDungeonsBackgroundOpacity, 1, nil, dungeons.GetDlcDungeonsBackgroundOpacityDefault),
-    }
-end
-
-function GamepadOptions.BuildTrialsOptionsData()
-    local trials = NQOL.Features.ProgressTrials
-
-    return {
-        GamepadOptions.BuildFiniteListOption(GamepadOptions.TRIALS_PANEL_ID, 3, trials.GetTrialsDetailLevelLabel(), trials.GetTrialsDetailLevelTooltip(), trials.GetTrialsDetailLevelChoices(), trials.GetTrialsDetailLevelChoiceNames(), trials.GetTrialsDetailLevel, trials.SetTrialsDetailLevel),
-        GamepadOptions.BuildCheckboxOption(GamepadOptions.TRIALS_PANEL_ID, 4, trials.GetTrialsShowWatermarkLabel(), trials.GetTrialsShowWatermarkTooltip(), trials.GetTrialsShowWatermark, trials.SetTrialsShowWatermark, nil, trials.GetTrialsShowWatermarkDefault),
-        GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(GamepadOptions.TRIALS_PANEL_ID, 6, trials.GetTrialsHorizontalPositionLabel(), trials.GetTrialsHorizontalPositionTooltip(), 0, 100, "%.0f", trials.GetTrialsHorizontalPosition, trials.SetTrialsHorizontalPosition), NQOL.L("ui.headers.position_cf1c85a")),
-        GamepadOptions.BuildPositionSliderOption(GamepadOptions.TRIALS_PANEL_ID, 7, trials.GetTrialsVerticalPositionLabel(), trials.GetTrialsVerticalPositionTooltip(), 0, 100, "%.0f", trials.GetTrialsVerticalPosition, trials.SetTrialsVerticalPosition),
-        GamepadOptions.WithHeader(GamepadOptions.BuildFiniteListOption(GamepadOptions.TRIALS_PANEL_ID, 9, trials.GetTrialsFontLabel(), trials.GetTrialsFontTooltip(), trials.GetTrialsFontChoices(), trials.GetTrialsFontChoiceNames(), trials.GetTrialsFont, trials.SetTrialsFont), NQOL.L("ui.headers.appearance_41def7a")),
-        GamepadOptions.BuildValueStepSliderOption(GamepadOptions.TRIALS_PANEL_ID, 10, trials.GetTrialsFontSizeLabel(), trials.GetTrialsFontSizeTooltip(), trials.GetTrialsFontSizeMin(), trials.GetTrialsFontSizeMax(), "%.0f", trials.GetTrialsFontSize, trials.SetTrialsFontSize, 1),
-        GamepadOptions.BuildSliderOption(GamepadOptions.TRIALS_PANEL_ID, 11, trials.GetTrialsBackgroundOpacityLabel(), trials.GetTrialsBackgroundOpacityTooltip(), trials.GetTrialsBackgroundOpacityMin(), trials.GetTrialsBackgroundOpacityMax(), "%.0f", trials.GetTrialsBackgroundOpacity, trials.SetTrialsBackgroundOpacity, 1, nil, trials.GetTrialsBackgroundOpacityDefault),
-    }
-end
-
-function GamepadOptions.BuildArenasOptionsData()
-    local arenas = NQOL.Features.ProgressArenas
-
-    return {
-        GamepadOptions.BuildFiniteListOption(GamepadOptions.ARENAS_PANEL_ID, 3, arenas.GetArenasDetailLevelLabel(), arenas.GetArenasDetailLevelTooltip(), arenas.GetArenasDetailLevelChoices(), arenas.GetArenasDetailLevelChoiceNames(), arenas.GetArenasDetailLevel, arenas.SetArenasDetailLevel),
-        GamepadOptions.BuildCheckboxOption(GamepadOptions.ARENAS_PANEL_ID, 4, arenas.GetArenasShowWatermarkLabel(), arenas.GetArenasShowWatermarkTooltip(), arenas.GetArenasShowWatermark, arenas.SetArenasShowWatermark, nil, arenas.GetArenasShowWatermarkDefault),
-        GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(GamepadOptions.ARENAS_PANEL_ID, 6, arenas.GetArenasHorizontalPositionLabel(), arenas.GetArenasHorizontalPositionTooltip(), 0, 100, "%.0f", arenas.GetArenasHorizontalPosition, arenas.SetArenasHorizontalPosition), NQOL.L("ui.headers.position_cf1c85a")),
-        GamepadOptions.BuildPositionSliderOption(GamepadOptions.ARENAS_PANEL_ID, 7, arenas.GetArenasVerticalPositionLabel(), arenas.GetArenasVerticalPositionTooltip(), 0, 100, "%.0f", arenas.GetArenasVerticalPosition, arenas.SetArenasVerticalPosition),
-        GamepadOptions.WithHeader(GamepadOptions.BuildFiniteListOption(GamepadOptions.ARENAS_PANEL_ID, 9, arenas.GetArenasFontLabel(), arenas.GetArenasFontTooltip(), arenas.GetArenasFontChoices(), arenas.GetArenasFontChoiceNames(), arenas.GetArenasFont, arenas.SetArenasFont), NQOL.L("ui.headers.appearance_41def7a")),
-        GamepadOptions.BuildValueStepSliderOption(GamepadOptions.ARENAS_PANEL_ID, 10, arenas.GetArenasFontSizeLabel(), arenas.GetArenasFontSizeTooltip(), arenas.GetArenasFontSizeMin(), arenas.GetArenasFontSizeMax(), "%.0f", arenas.GetArenasFontSize, arenas.SetArenasFontSize, 1),
-        GamepadOptions.BuildSliderOption(GamepadOptions.ARENAS_PANEL_ID, 11, arenas.GetArenasBackgroundOpacityLabel(), arenas.GetArenasBackgroundOpacityTooltip(), arenas.GetArenasBackgroundOpacityMin(), arenas.GetArenasBackgroundOpacityMax(), "%.0f", arenas.GetArenasBackgroundOpacity, arenas.SetArenasBackgroundOpacity, 1, nil, arenas.GetArenasBackgroundOpacityDefault),
-    }
-end
-
-function GamepadOptions.BuildSoloDungeonsOptionsData()
-    local soloDungeons = NQOL.Features.ProgressSoloDungeons
-    local panelId = GamepadOptions.SOLO_DUNGEONS_PANEL_ID
-
-    return {
-        GamepadOptions.BuildFiniteListOption(panelId, 3, soloDungeons.GetSoloDungeonsDetailLevelLabel(), soloDungeons.GetSoloDungeonsDetailLevelTooltip(), soloDungeons.GetSoloDungeonsDetailLevelChoices(), soloDungeons.GetSoloDungeonsDetailLevelChoiceNames(), soloDungeons.GetSoloDungeonsDetailLevel, soloDungeons.SetSoloDungeonsDetailLevel),
-        GamepadOptions.BuildCheckboxOption(panelId, 4, soloDungeons.GetSoloDungeonsShowWatermarkLabel(), soloDungeons.GetSoloDungeonsShowWatermarkTooltip(), soloDungeons.GetSoloDungeonsShowWatermark, soloDungeons.SetSoloDungeonsShowWatermark, nil, soloDungeons.GetSoloDungeonsShowWatermarkDefault),
-        GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(panelId, 6, soloDungeons.GetSoloDungeonsHorizontalPositionLabel(), soloDungeons.GetSoloDungeonsHorizontalPositionTooltip(), 0, 100, "%.0f", soloDungeons.GetSoloDungeonsHorizontalPosition, soloDungeons.SetSoloDungeonsHorizontalPosition), NQOL.L("ui.headers.position_cf1c85a")),
-        GamepadOptions.BuildPositionSliderOption(panelId, 7, soloDungeons.GetSoloDungeonsVerticalPositionLabel(), soloDungeons.GetSoloDungeonsVerticalPositionTooltip(), 0, 100, "%.0f", soloDungeons.GetSoloDungeonsVerticalPosition, soloDungeons.SetSoloDungeonsVerticalPosition),
-        GamepadOptions.WithHeader(GamepadOptions.BuildFiniteListOption(panelId, 9, soloDungeons.GetSoloDungeonsFontLabel(), soloDungeons.GetSoloDungeonsFontTooltip(), soloDungeons.GetSoloDungeonsFontChoices(), soloDungeons.GetSoloDungeonsFontChoiceNames(), soloDungeons.GetSoloDungeonsFont, soloDungeons.SetSoloDungeonsFont), NQOL.L("ui.headers.appearance_41def7a")),
-        GamepadOptions.BuildValueStepSliderOption(panelId, 10, soloDungeons.GetSoloDungeonsFontSizeLabel(), soloDungeons.GetSoloDungeonsFontSizeTooltip(), soloDungeons.GetSoloDungeonsFontSizeMin(), soloDungeons.GetSoloDungeonsFontSizeMax(), "%.0f", soloDungeons.GetSoloDungeonsFontSize, soloDungeons.SetSoloDungeonsFontSize, 1),
-        GamepadOptions.BuildSliderOption(panelId, 11, soloDungeons.GetSoloDungeonsBackgroundOpacityLabel(), soloDungeons.GetSoloDungeonsBackgroundOpacityTooltip(), soloDungeons.GetSoloDungeonsBackgroundOpacityMin(), soloDungeons.GetSoloDungeonsBackgroundOpacityMax(), "%.0f", soloDungeons.GetSoloDungeonsBackgroundOpacity, soloDungeons.SetSoloDungeonsBackgroundOpacity, 1, nil, soloDungeons.GetSoloDungeonsBackgroundOpacityDefault),
-    }
-end
-
-function GamepadOptions.BuildInfiniteArchiveOptionsData()
-    local archive = NQOL.Features.ProgressInfiniteArchive
-    local panelId = GamepadOptions.INFINITE_ARCHIVE_PANEL_ID
-
-    return {
-        GamepadOptions.BuildFiniteListOption(panelId, 1, archive.GetDetailLevelLabel(), archive.GetDetailLevelTooltip(), archive.GetDetailLevelChoices(), archive.GetDetailLevelChoiceNames(), archive.GetDetailLevel, archive.SetDetailLevel),
-        GamepadOptions.BuildCheckboxOption(panelId, 2, archive.GetShowWatermarkLabel(), archive.GetShowWatermarkTooltip(), archive.GetShowWatermark, archive.SetShowWatermark, nil, archive.GetShowWatermarkDefault),
-        GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(panelId, 3, archive.GetHorizontalPositionLabel(), archive.GetHorizontalPositionTooltip(), 0, 100, "%.0f", archive.GetHorizontalPosition, archive.SetHorizontalPosition), NQOL.L("ui.headers.position_cf1c85a")),
-        GamepadOptions.BuildPositionSliderOption(panelId, 4, archive.GetVerticalPositionLabel(), archive.GetVerticalPositionTooltip(), 0, 100, "%.0f", archive.GetVerticalPosition, archive.SetVerticalPosition),
-        GamepadOptions.WithHeader(GamepadOptions.BuildFiniteListOption(panelId, 5, archive.GetFontLabel(), archive.GetFontTooltip(), archive.GetFontChoices(), archive.GetFontChoiceNames(), archive.GetFont, archive.SetFont), NQOL.L("ui.headers.appearance_41def7a")),
-        GamepadOptions.BuildValueStepSliderOption(panelId, 6, archive.GetFontSizeLabel(), archive.GetFontSizeTooltip(), archive.GetFontSizeMin(), archive.GetFontSizeMax(), "%.0f", archive.GetFontSize, archive.SetFontSize, 1),
-        GamepadOptions.BuildSliderOption(panelId, 7, archive.GetBackgroundOpacityLabel(), archive.GetBackgroundOpacityTooltip(), archive.GetBackgroundOpacityMin(), archive.GetBackgroundOpacityMax(), "%.0f", archive.GetBackgroundOpacity, archive.SetBackgroundOpacity, 1, nil, archive.GetBackgroundOpacityDefault),
     }
 end
 
@@ -419,7 +324,6 @@ function GamepadOptions.BuildXpTrackerOptionsData()
 
     return {
         GamepadOptions.BuildXpTrackerEnabledOption(),
-        GamepadOptions.BuildXpTrackerShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildXpTrackerHorizontalPositionOption(), NQOL.L("ui.headers.position_and_appearance_346f660")),
         GamepadOptions.BuildXpTrackerVerticalPositionOption(),
         GamepadOptions.BuildXpTrackerFontOption(),
@@ -470,7 +374,6 @@ function GamepadOptions.BuildGoldTrackerOptionsData()
 
     return {
         GamepadOptions.BuildCheckboxOption(GamepadOptions.GOLD_TRACKER_PANEL_ID, 1, gold.GetGoldEnabledLabel(), gold.GetGoldEnabledTooltip(), gold.GetGoldEnabled, gold.SetGoldEnabled),
-        GamepadOptions.BuildCheckboxOption(GamepadOptions.GOLD_TRACKER_PANEL_ID, 2, gold.GetGoldShowInSettingsLabel(), gold.GetGoldShowInSettingsTooltip(), gold.GetGoldShowInSettings, gold.SetGoldShowInSettings),
         GamepadOptions.WithHeader(GamepadOptions.BuildPositionSliderOption(GamepadOptions.GOLD_TRACKER_PANEL_ID, 4, gold.GetGoldHorizontalPositionLabel(), gold.GetGoldHorizontalPositionTooltip(), 0, 100, "%.0f", gold.GetGoldHorizontalPosition, gold.SetGoldHorizontalPosition), NQOL.L("ui.headers.position_and_appearance_346f660")),
         GamepadOptions.BuildPositionSliderOption(GamepadOptions.GOLD_TRACKER_PANEL_ID, 5, gold.GetGoldVerticalPositionLabel(), gold.GetGoldVerticalPositionTooltip(), 0, 100, "%.0f", gold.GetGoldVerticalPosition, gold.SetGoldVerticalPosition),
         GamepadOptions.BuildFiniteListOption(GamepadOptions.GOLD_TRACKER_PANEL_ID, 6, gold.GetGoldFontLabel(), gold.GetGoldFontTooltip(), gold.GetGoldFontChoices(), gold.GetGoldFontChoiceNames(), gold.GetGoldFont, gold.SetGoldFont),
@@ -540,7 +443,6 @@ end
 function GamepadOptions.BuildBuffsDebuffsOptionsData()
     return {
         GamepadOptions.BuildBuffsDebuffsEnabledOption(),
-        GamepadOptions.BuildBuffsDebuffsShowInSettingsOption(),
         GamepadOptions.WithHeader(GamepadOptions.BuildBuffsDebuffsMajorMonitorOption(), NQOL.L("ui.headers.tracking_and_appearance_d440d31")),
         GamepadOptions.BuildBuffsDebuffsMinorMonitorOption(),
         GamepadOptions.BuildBuffsDebuffsStackOption(),

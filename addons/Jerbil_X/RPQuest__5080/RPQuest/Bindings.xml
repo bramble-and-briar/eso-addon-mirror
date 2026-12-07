@@ -15,6 +15,13 @@
                     end
                 </Down>
             </Action>
+            <Action name="RPQUEST_CYCLE_PARCHMENTS">
+                <Down>
+                    if RPQuest and RPQuest.OnCycleParchmentsKeybind then
+                        RPQuest:OnCycleParchmentsKeybind()
+                    end
+                </Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

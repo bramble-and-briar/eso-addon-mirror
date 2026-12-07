@@ -269,7 +269,7 @@ end
 function Milestones:BuildSettings(options)
     local sv, d = self.sv, self.defaults
     local controls = {
-        { type = "description", text = "Starts turned off. When a member of a guild you get alerts from reaches a milestone in the guild, a congratulation goes in that guild's chat box for you to press Enter (or you get a [Say congrats] link while you're typing). The join date comes from roster history, the same as Time in guild on the Members tab, so members who joined before your oldest roster history are left out." },
+        { type = "description", text = "When a member of a guild you get alerts from reaches a milestone in the guild, a congratulation goes in that guild's chat box for you to press Enter (or you get a [Say congrats] link while you're typing). The join date comes from roster history, the same as Time in guild on the Members tab, so members who joined before your oldest roster history are left out." },
         { type = "checkbox", name = "Turn on member anniversaries", requiresReload = true,
           tooltip = "Looks for milestones at login and every 10 minutes, in the guilds ticked under Guilds to get alerts from. Each milestone is offered once, on the day or up to 3 days later.",
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = d.enabled },
@@ -294,5 +294,5 @@ function Milestones:BuildSettings(options)
           getFunc = function() return sv.text end, setFunc = function(v) sv.text = v end, default = d.text,
           disabled = function() return not sv.enabled end },
     }
-    options[#options + 1] = { type = "submenu", name = "Member anniversaries", controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Member anniversaries", state = function() return sv.enabled end, controls = controls }
 end

@@ -89,11 +89,11 @@ local function ShouldShowForCurrentScene()
         return true
     end
 
-    return settingsPanelVisible and GetSettings().showInSettings == true
+    return settingsPanelVisible
 end
 
 local function IsPreviewVisible()
-    return settingsPanelVisible and GetSettings().showInSettings == true
+    return settingsPanelVisible
 end
 
 function PlayerBar.IsRuntimeActive()
@@ -163,7 +163,7 @@ end
 
 function PlayerBars.UpdateHealthVisualValues(force)
     local settings = GetSettings()
-    local shouldPreviewHealthVisuals = settingsPanelVisible and settings.showInSettings == true
+    local shouldPreviewHealthVisuals = settingsPanelVisible
     local shield = 0
     local showShield = settings.showShield == true
     local trauma = 0

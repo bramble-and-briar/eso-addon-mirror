@@ -754,7 +754,7 @@ function Screen:RefreshTarget()
         local key = Store.Item(data.item)
         local link = key and StoreUtils.LinkOfKey(key)
         if link and GSL.Tooltip then
-            tscAverage = GSL.Tooltip.TscAverage(link)
+            tscAverage = (GSL.Tooltip.TscShown(link))     -- (gsl-close, 2026-12-07, the values audit's V4: the figure every line headed TSC shows, as Tooltip.TscAverage read it since flowmkt; the merge had left Tooltip.TscPrice here, the link's own quality first)
         end
         text = TooltipUtils.ItemDetails(result.totals, data.item, now, tscAverage)
     end
@@ -943,7 +943,8 @@ function Browse.Open(fromMenu, view)
         return false
     end
     -- The wide table, unless the Wide screen setting is off or it could not be made: then this list.
-    if GSL.state.savedVars.wideScreen ~= false and GSL.Table then
+    -- (Fixed on, GSL.Fixed: the lean pass, 2026-12-07, its hand-off 3, taken by gsl-same; through 0.39.0 the saved key was read here.)
+    if GSL.Fixed.wideScreen and GSL.Table then
         if GSL.Table.Open(fromMenu, view) then
             return true
         end

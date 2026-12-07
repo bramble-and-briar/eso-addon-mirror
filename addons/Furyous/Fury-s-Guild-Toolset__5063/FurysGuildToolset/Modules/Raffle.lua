@@ -2957,7 +2957,7 @@ end
 function Raffle:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Raffle", "Raffle", self:SettingsControls(), false)
     GT.Settings:AddPointer(options, "Raffle", "Turning the raffle on, prizes, ticket price, sale times and running several raffles are on their own page: \"Fury's Guild Toolset - Raffle\" in the Add-Ons list. The Raffle settings button on the Raffle tab (/gt raffle) opens it too.",
-        function() self:OpenSettings() end)
+        function() self:OpenSettings() end, function() return self.sv.enabled end)
 end
 
 function Raffle:OpenSettings()

@@ -1,4 +1,5 @@
 -- Ref: docs/adr/0007-dialogos-inyectados-en-npcs-nativos.md
+-- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -7,7 +8,9 @@ Addon.DialogueInjector = {}
 local DialogueInjector = Addon.DialogueInjector
 
 local LISTENER_NAME = "RPQuest_DialogueInjector"
+local VAMPIRE_WARNING_COOLDOWN_SEC = 5
 local seenDialogues = {}
+local vampireWarningCooldowns = {}
 
 local function GetSeenDialogueKey(match)
     if not match then return nil end
@@ -89,6 +92,9 @@ local function HookInteractionClass(cls)
                         Addon.Announcements:AnnounceQuestCompleted(quest)
                     else
                         Addon.Announcements:AnnounceDialogueProgress(quest, triggeredDialogue)
+                    end
+                    if not questFailed and triggeredDialogue and triggeredDialogue.parchmentEnabled == true and Addon.Announcements.ShowDialogueParchment then
+                        Addon.Announcements:ShowDialogueParchment(quest, triggeredDialogue, { autoOpen = true, allowDuringInteraction = true })
                     end
                 end
             end
@@ -213,7 +219,9 @@ function DialogueInjector:OnChatterBegin()
         return nil
     end
     local zoneId = GetCurrentPlayerZoneId()
-    return Addon.QuestRepository:SetLastInteractedNpc(npcName, zoneId)
+    local px, py = GetMapPlayerPosition("player")
+    local poiIndex, masterPoiCompleted = Addon.WorldProfile:FindNearestZonePOI(zoneId, px, py)
+    return Addon.QuestRepository:SetLastInteractedNpc(npcName, zoneId, poiIndex, masterPoiCompleted)
 end
 
 function DialogueInjector:InstallHooks()
@@ -229,6 +237,40 @@ function DialogueInjector:ClearSeenDialoguesForQuest(questId)
             seenDialogues[key] = nil
         end
     end
+    for key in pairs(vampireWarningCooldowns) do
+        if key:sub(1, #prefix) == prefix then
+            vampireWarningCooldowns[key] = nil
+        end
+    end
+end
+
+function DialogueInjector:OnClientInteractResult(result, interactTargetName)
+    if result ~= CLIENT_INTERACT_RESULT_FEARFUL_VAMPIRE
+        and result ~= CLIENT_INTERACT_RESULT_SHUNNED_FEARFUL_VAMPIRE then
+        return false
+    end
+    if type(interactTargetName) ~= "string" or interactTargetName == "" then
+        return false
+    end
+
+    local zoneId = GetCurrentPlayerZoneId()
+    local match = Addon.QuestRepository:FindDialogueForActiveQuest(interactTargetName, zoneId)
+    if not match or match.executed == true then
+        return false
+    end
+
+    local cooldownKey = GetSeenDialogueKey(match)
+    local now = GetTimeStamp() or 0
+    local lastWarnedAt = cooldownKey and vampireWarningCooldowns[cooldownKey] or nil
+    if lastWarnedAt and (now - lastWarnedAt) < VAMPIRE_WARNING_COOLDOWN_SEC then
+        return false
+    end
+
+    if cooldownKey then
+        vampireWarningCooldowns[cooldownKey] = now
+    end
+    Addon.Announcements:AnnounceVampireInteractRefusal()
+    return true
 end
 
 function DialogueInjector:Initialize()
@@ -239,6 +281,10 @@ function DialogueInjector:Initialize()
 
     EVENT_MANAGER:RegisterForEvent(LISTENER_NAME, EVENT_CHATTER_BEGIN, function()
         self:OnChatterBegin()
+    end)
+
+    EVENT_MANAGER:RegisterForEvent(LISTENER_NAME, EVENT_CLIENT_INTERACT_RESULT, function(_eventCode, result, interactTargetName)
+        self:OnClientInteractResult(result, interactTargetName)
     end)
 
     if Addon.QuestRepository and Addon.QuestRepository.RegisterListener then

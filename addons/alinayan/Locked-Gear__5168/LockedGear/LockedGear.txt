@@ -1,0 +1,10 @@
+## Title: |cAA88FFLocked Gear v1.4.1|r
+## Description: Toggle visibility of locked backpack items (lock + / -). By alinayan.
+## Author: alinayan
+## Version: 1.4.1
+## AddOnVersion: 6
+## APIVersion: 101051
+## DependsOn: LibFilters-3.0>=350
+## SavedVariables: LockedGearToggleSaved
+
+LockedGear.lua

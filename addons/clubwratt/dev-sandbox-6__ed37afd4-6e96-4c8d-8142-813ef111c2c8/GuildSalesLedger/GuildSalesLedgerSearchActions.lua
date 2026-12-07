@@ -54,10 +54,6 @@ local index = nil               -- the scan read against, its items and sellers 
 local last = nil                -- what the search in hand has told so far, for Summary: { name, text, cover, noCover, stayed, gone, new, why, scanAt }
 local logged = 0
 
-local function S()
-    return GSL.state.savedVars
-end
-
 local function TraderSearch()
     local search = rawget(_G, "TRADING_HOUSE_SEARCH")
     return type(search) == "table" and search or nil
@@ -200,20 +196,12 @@ end
 ---@param record GuildSalesLedgerTrader
 ---@return table index the scan's items by key and sellers by name, made once a scan and kept in step as listings are added
 local function IndexOf(record)
-    if index and index.record == record and index.count == #record.items then
+    -- (A scan the conversion replaced is another record: read again. ScanUtils.ItemCount, either form.)
+    if index and index.record == record and index.count == GSL.ScanUtils.ItemCount(record) then
         return index
     end
-    local items, sellers = {}, {}
-    for position, text in ipairs(record.items) do
-        local key = StoreUtils.KeyOfItem(text)
-        if key then
-            items[key] = position
-        end
-    end
-    for position, name in ipairs(record.sellers) do
-        sellers[name] = position
-    end
-    index = { record = record, items = items, sellers = sellers, count = #record.items }
+    local items, sellers = Scan.IndexOf(record)
+    index = { record = record, items = items, sellers = sellers, count = GSL.ScanUtils.ItemCount(record) }
     return index
 end
 
@@ -227,7 +215,7 @@ local function Passes(record, item)
         return known
     end
     local passed = false
-    local text = record.items[item]
+    local text = GSL.ScanUtils.ItemsOf(record)[item]
     if text and not visit.why then
         if not visit.filtered then
             passed = true
@@ -346,7 +334,8 @@ local function TakePage()
             row.used = false
             local item = held_.items[row.key]
             if item then
-                row.seller = row.sellerName and (held_.sellers[row.sellerName] or -1) or 0
+                -- (A packed scan holds a name with a semicolon in it with a comma: ScanUtils.PackName.)
+                row.seller = row.sellerName and (held_.sellers[row.sellerName] or held_.sellers[GSL.ScanUtils.PackName(row.sellerName)] or -1) or 0
                 local list_ = rowsByItem[item]
                 if not list_ then
                     list_ = {}
@@ -363,7 +352,7 @@ local function TakePage()
             return Passes(record, item)
         end
     end
-    local gone, stayed = SearchUtils.Compare(record.blocks, rowsByItem, cover, visit.spec, now, passes)
+    local gone, stayed = SearchUtils.Compare(record.blocks, rowsByItem, cover, visit.spec, now, passes, GSL.ScanUtils.IsPacked(record) and record.t0 or nil)
     -- A failure while asking stops the judging: what was called gone before it is let be.
     if visit.why then
         gone = {}
@@ -381,12 +370,12 @@ local function TakePage()
     local went = 0
     for _, listing in ipairs(gone) do
         local cheaper, reposted = false, false
-        local sellerName = record.sellers[listing.seller]
+        local sellerName = GSL.ScanUtils.SellerName(record, listing.seller)
         for _, row in ipairs(rowsByItem[listing.item] or {}) do
             if row.price / row.stack < listing.price / listing.stack then
                 cheaper = true
             end
-            if row.fresh and sellerName and row.sellerName == sellerName then
+            if row.fresh and sellerName and row.sellerName and (row.sellerName == sellerName or GSL.ScanUtils.PackName(row.sellerName) == sellerName) then
                 reposted = true
             end
         end
@@ -395,7 +384,7 @@ local function TakePage()
         end
     end
     local added = Scan.Add(guildId, fresh, held_.items, held_.sellers)
-    held_.count = #record.items
+    held_.count = GSL.ScanUtils.ItemCount(record)
     -- The listings of the scan this page showed again were seen now (Scan.Found; the new ones
     -- are stamped as they are added). Not the player's own, nor one he bought since.
     do
@@ -481,8 +470,9 @@ local function OnState(searchState, outcome)
         return
     end
     visit.expecting, visit.requested = false, false
-    -- A scan under way keeps its own pages; and with the setting off a search is only known for what it is.
-    if Scan.IsScanning() or S().searchScans == false then
+    -- A scan under way keeps its own pages. (Searches update scans, a switch through 0.37.3, is fixed on:
+    -- GSL.Fixed.searchScans, the lean pass, 2026-12-07; off, a search is only known for what it is.)
+    if Scan.IsScanning() or not GSL.Fixed.searchScans then
         return
     end
     TakePage()
@@ -508,6 +498,13 @@ function Search.Initialize()
     end
     state = "a trader's searches are read against the scan kept of it"
     return true
+end
+
+---@param guildId integer the trader whose store is open
+---@return boolean the search in hand has a price range or a level range set: filters the game's search by an item leaves as the player set them, and which can hide a listing of that item (HandoffActions)
+function Search.Ranged(guildId)
+    local spec = visit and visit.guildId == guildId and visit.spec or nil
+    return type(spec) == "table" and (spec.priceMin ~= nil or spec.priceMax ~= nil or spec.levels == true)
 end
 
 ---@param guildId integer the trader whose store is open

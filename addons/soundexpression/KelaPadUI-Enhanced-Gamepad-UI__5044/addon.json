@@ -18,7 +18,7 @@
     "KelaPadUIEnhanced"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5044/",
-  "fingerprint": "160c84e58055642a99c8572cd67936dac1b938ff944f4e6ea6c50fe200d9b92d",
+  "fingerprint": "aa804682e9c053a048f90245e239007bd3395faf75c9cbe24e17159557abf10a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18397.png",
     "https://cdn-eso.mmoui.com/preview/pvw18398.png",
@@ -37,11 +37,11 @@
   "source_id": "5044",
   "source_url": "https://www.esoui.com/downloads/info5044-KelaPadUIEnhancedGamepadUI.html",
   "stats": {
-    "downloads": 286,
+    "downloads": 425,
     "favorites": 5,
-    "monthly_downloads": 253
+    "monthly_downloads": 404
   },
   "title": "KelaPadUI Enhanced Gamepad UI",
-  "updated_at": 1796049597000,
-  "version": "3.0.2"
+  "updated_at": 1796592188000,
+  "version": "3.1.0"
 }

@@ -247,6 +247,8 @@ function PAD.UpdateMarker()
         SetHL(c, true)
         PAD.hlCtrl = c
     end
+    -- etiqueta "se puede aprender" / "pieza sin vincular" bajo la casilla
+    NWUI.Slot.PadMark(PAD.hlCtrl)
 end
 
 -- ---------------------------------------------------------------------
@@ -536,23 +538,201 @@ local function SelectWheelTarget(d)
     end
 end
 
--- Pociones y otros objetos que solo se usan desde la rueda: A los coloca en
--- la rueda de objetos rápidos (primera casilla libre o la casilla activa).
+-- Pociones y otros objetos que solo se usan desde la rueda: A abre una rueda
+-- de objetos rápidos encima del inventario para elegir la casilla con el
+-- stick (o la cruceta); A la coloca y B cancela.
+-- La rueda es del addon: la del juego (escena "gamepad_quickslot") no se
+-- puede abrir desde un addon, porque al mostrarse llama a funciones privadas
+-- del juego (ClearSlot) y da el error "Attempt to access a private function".
 local function CanWheel(d)
     return d and d.kind == "item" and d.bagId ~= nil and IsValidItemForSlot(d.bagId, d.slotIndex, 1, QS_CAT)
 end
 
-local function WheelSlotFor(d)
-    for i = 1, 8 do
-        if not IsSlotUsed(i, QS_CAT) and IsValidItemForSlot(d.bagId, d.slotIndex, i, QS_CAT) then return i end
+local QS_MAP = { 4, 3, 2, 1, 8, 7, 6, 5 }   -- casillas en el orden en que se ven: arriba y en el sentido del reloj
+local WHEEL_R, WHEEL_S, WHEEL_D = 158, 64, 452
+local MM_TEX = "NWInterfazPCConsole/textures/"
+
+local function WheelPos(k)
+    local a = math.rad((k - 1) * 45)
+    return math.sin(a) * WHEEL_R, -math.cos(a) * WHEEL_R
+end
+
+local function CreateWheel()
+    local w = WM:CreateTopLevelWindow("NWUIC_PadWheel")
+    w:SetHidden(true)
+    w:SetDrawTier(DT_HIGH)
+    w:SetDrawLayer(DL_OVERLAY)
+    w:SetDimensions(WHEEL_D, WHEEL_D)
+    w:SetAnchor(CENTER, GuiRoot, CENTER, 0, -30)
+    -- el inventario queda atenuado detrás
+    local dim = NWUI.Tex(w, { 0, 0, 0, 0.35 }, 0)
+    dim:SetAnchorFill(GuiRoot)
+    local glow = NWUI.Tex(w, NWUI.Accent("gold", 0.28), 1)
+    glow:SetTexture(MM_TEX .. "nw_mm_glow.dds")
+    glow:SetDimensions(WHEEL_D + 60, WHEEL_D + 60)
+    glow:SetAnchor(CENTER, w, CENTER, 0, 0)
+    local disc = NWUI.Tex(w, { 0.055, 0.06, 0.07, 0.93 }, 2)
+    disc:SetTexture(MM_TEX .. "nw_mm_disc.dds")
+    disc:SetAnchorFill(w)
+    local ring = NWUI.Tex(w, C.gold, 3)
+    ring:SetTexture(MM_TEX .. "nw_mm_ring.dds")
+    ring:SetAnchorFill(w)
+    w.slots = {}
+    for k = 1, 8 do
+        local x, y = WheelPos(k)
+        local c = WM:CreateControl(nil, w, CT_CONTROL)
+        c:SetDimensions(WHEEL_S, WHEEL_S)
+        c:SetAnchor(CENTER, w, CENTER, x, y)
+        NWUI.FlatBox(c, { 0.11, 0.11, 0.12, 1 }, { 0.29, 0.29, 0.32, 1 }, 1)
+        c.icon = NWUI.Tex(c, nil, 3)
+        c.icon:SetDimensions(WHEEL_S - 14, WHEEL_S - 14)
+        c.icon:SetAnchor(CENTER, c, CENTER, 0, 0)
+        c.num = NWUI.Label(c, NWUI.F.tiny, C.dim or C.text, tostring(k))
+        c.num:SetAnchor(TOPLEFT, c, TOPLEFT, 4, 1)
+        c.count = NWUI.Label(c, NWUI.F.count, C.text, "")
+        c.count:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -3, 1)
+        w.slots[k] = c
     end
-    return GetCurrentQuickslot()
+    -- marco dorado de la casilla elegida
+    w.sel = WM:CreateControl(nil, w, CT_CONTROL)
+    w.sel:SetDimensions(WHEEL_S + 10, WHEEL_S + 10)
+    w.selGlow = NWUI.Tex(w.sel, NWUI.Accent("gold", 0.45), 4)
+    w.selGlow:SetTexture(MM_TEX .. "nw_mm_glow.dds")
+    w.selGlow:SetDimensions(WHEEL_S + 56, WHEEL_S + 56)
+    w.selGlow:SetAnchor(CENTER, w.sel, CENTER, 0, 0)
+    for i = 1, 4 do
+        local e = NWUI.Tex(w.sel, C.gold, 6)
+        if i == 1 then e:SetAnchor(TOPLEFT, w.sel, TOPLEFT); e:SetAnchor(TOPRIGHT, w.sel, TOPRIGHT); e:SetHeight(2)
+        elseif i == 2 then e:SetAnchor(BOTTOMLEFT, w.sel, BOTTOMLEFT); e:SetAnchor(BOTTOMRIGHT, w.sel, BOTTOMRIGHT); e:SetHeight(2)
+        elseif i == 3 then e:SetAnchor(TOPLEFT, w.sel, TOPLEFT); e:SetAnchor(BOTTOMLEFT, w.sel, BOTTOMLEFT); e:SetWidth(2)
+        else e:SetAnchor(TOPRIGHT, w.sel, TOPRIGHT); e:SetAnchor(BOTTOMRIGHT, w.sel, BOTTOMRIGHT); e:SetWidth(2) end
+    end
+    -- centro: el objeto que se va a colocar
+    w.item = WM:CreateControl(nil, w, CT_CONTROL)
+    w.item:SetDimensions(72, 72)
+    w.item:SetAnchor(CENTER, w, CENTER, 0, -26)
+    NWUI.FlatBox(w.item, { 0.11, 0.11, 0.12, 1 }, C.gold, 1)
+    w.itemIcon = NWUI.Tex(w.item, nil, 3)
+    w.itemIcon:SetDimensions(58, 58)
+    w.itemIcon:SetAnchor(CENTER, w.item, CENTER, 0, 0)
+    w.name = NWUI.Label(w, "$(STONE_TABLET_FONT)|20|soft-shadow-thick", C.text, "")
+    w.name:SetAnchor(TOP, w.item, BOTTOM, 0, 10)
+    w.name:SetWidth(200)
+    w.name:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    w.name:SetMaxLineCount(2)
+    w.info = NWUI.Label(w, NWUI.F.small, C.text, "")
+    w.info:SetAnchor(TOP, w.name, BOTTOM, 0, 4)
+    w.info:SetWidth(190)
+    w.info:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    w.info:SetMaxLineCount(2)
+    PAD.wheel = w
+end
+
+-- Elige la casilla k (1..8 en el orden en que se ven)
+function PAD.WheelSelect(k)
+    local w = PAD.wheel
+    k = ((k - 1) % 8) + 1
+    if w.index == k then return end
+    w.index = k
+    local x, y = WheelPos(k)
+    w.sel:ClearAnchors()
+    w.sel:SetAnchor(CENTER, w, CENTER, x, y)
+    local slot = QS_MAP[k]
+    if IsSlotUsed(slot, QS_CAT) then
+        w.info:SetText(zo_strformat(T("pad_wheel_replace"), GetSlotName(slot, QS_CAT)))
+        w.info:SetColor(0.85, 0.64, 0.64, 1)
+    else
+        w.info:SetText(T("pad_wheel_empty"))
+        w.info:SetColor(0.64, 0.61, 0.56, 1)
+    end
+    PlaySound(SOUNDS.GAMEPAD_MENU_DOWN)
+end
+
+local function RefreshWheelSlots()
+    local w = PAD.wheel
+    for k, c in ipairs(w.slots) do
+        local slot = QS_MAP[k]
+        local used = IsSlotUsed(slot, QS_CAT)
+        c.icon:SetHidden(not used)
+        if used then c.icon:SetTexture(GetSlotTexture(slot, QS_CAT)) end
+        local n = used and GetSlotItemCount(slot, QS_CAT) or 0
+        c.count:SetText(n and n > 1 and tostring(n) or "")
+    end
 end
 
 local function ToWheel(d)
     if IsUnitInCombat("player") then Alert(T("pad_combat")) return end
-    if NWUI.Inventory then NWUI.Inventory.AssignQuickslot(d.bagId, d.slotIndex, WheelSlotFor(d)) end
-    ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GAMEPAD_MENU_FORWARD, T("pad_wheel_done"))
+    if not PAD.wheel then CreateWheel() end
+    local w = PAD.wheel
+    w.d = d
+    w.index = nil
+    w.itemIcon:SetTexture(d.icon)
+    w.name:SetText(d.name or "")
+    -- nombre con el color de su calidad (más claro, para que se lea)
+    local q = NWUI.QUALITY[d.quality or 1] or NWUI.QUALITY[1]
+    w.name:SetColor(math.min(1, q[1] * 1.9 + 0.12), math.min(1, q[2] * 1.9 + 0.12), math.min(1, q[3] * 1.9 + 0.12), 1)
+    RefreshWheelSlots()
+    -- empieza en la primera casilla vacía (o en la que está activa)
+    local start = 1
+    for k, slot in ipairs(QS_MAP) do
+        if not IsSlotUsed(slot, QS_CAT) then start = k break end
+        if slot == GetCurrentQuickslot() then start = k end
+    end
+    PAD.WheelSelect(start)
+    w:SetHidden(false)
+    PAD.wheelOpen = true
+    PAD.held = nil
+    PAD.wheelState = KEYBIND_STRIP:PushKeybindGroupState()
+    KEYBIND_STRIP:AddKeybindButtonGroup(PAD.wheelKeys, PAD.wheelState)
+    KEYBIND_STRIP:AddKeybindButtonGroup(PAD.dpadKeys, PAD.wheelState)
+    PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+end
+PAD.ToWheel = ToWheel
+
+function PAD.CloseWheel(place)
+    local w = PAD.wheel
+    if not (w and PAD.wheelOpen) then return end
+    w:SetHidden(true)
+    PAD.wheelOpen = false
+    PAD.held = nil
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(PAD.wheelKeys, PAD.wheelState)
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(PAD.dpadKeys, PAD.wheelState)
+    KEYBIND_STRIP:PopKeybindGroupState()
+    PAD.wheelState = nil
+    if place and w.d and w.index then
+        if IsUnitInCombat("player") then
+            Alert(T("pad_combat"))
+        elseif NWUI.Inventory then
+            NWUI.Inventory.AssignQuickslot(w.d.bagId, w.d.slotIndex, QS_MAP[w.index])
+            PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
+        end
+    else
+        PlaySound(SOUNDS.GAMEPAD_MENU_BACK)
+    end
+    w.d = nil
+    PAD.UpdateKeybinds()
+end
+
+-- Stick: la casilla hacia la que apunta (8 sectores, el primero arriba)
+local function WheelStick()
+    local x, y = GetGamepadLeftStickX(true) or 0, GetGamepadLeftStickY(true) or 0
+    if math.sqrt(x * x + y * y) < 0.5 then return end
+    local ang = math.deg(math.atan2(x, y)) % 360
+    PAD.WheelSelect(math.floor(((ang + 22.5) % 360) / 45) + 1)
+end
+PAD.WheelStick = WheelStick
+
+-- Vuelve a poner la selección en un objeto concreto (al volver de la rueda)
+function PAD.FocusItem(bagId, slotIndex)
+    for _, ct in ipairs(Containers()) do
+        for _, it in ipairs(Items(ct)) do
+            if it.d and it.d.bagId == bagId and it.d.slotIndex == slotIndex and it.d.kind == "item" then
+                PAD.SetFocus(it, true)
+                return true
+            end
+        end
+    end
+    return false
 end
 
 -- Objetos rápidos: A coloca el objeto en la casilla elegida y el destino
@@ -1426,6 +1606,20 @@ PAD.keysRight = {
     },
 }
 
+PAD.wheelKeys = {
+    alignment = KEYBIND_STRIP_ALIGN_LEFT,
+    {
+        name = function() return T("pad_wheel_place") end,
+        keybind = "UI_SHORTCUT_PRIMARY",
+        callback = function() PAD.CloseWheel(true) end,
+    },
+    {
+        name = function() return T("pad_back") end,
+        keybind = "UI_SHORTCUT_NEGATIVE",
+        callback = function() PAD.CloseWheel(false) end,
+    },
+}
+
 PAD.menuKeys = {
     alignment = KEYBIND_STRIP_ALIGN_LEFT,
     {
@@ -1455,6 +1649,11 @@ local REPEAT_DELAY, REPEAT_RATE, REPEAT_FAST = 320, 95, 55
 
 local function Step(dir)
     local v = DIRS[dir]
+    if PAD.wheelOpen then
+        -- cruceta: derecha / abajo = siguiente casilla; izquierda / arriba = anterior
+        PAD.WheelSelect(PAD.wheel.index + ((dir == "right" or dir == "down") and 1 or -1))
+        return
+    end
     if PAD.menuOpen then
         if v[2] ~= 0 then
             PAD.MenuSelect(PAD.menu.index + v[2])
@@ -1493,6 +1692,16 @@ end
 
 function PAD.PollInput()
     if not PAD.active then return end
+    if PAD.wheelOpen then
+        local h = PAD.held
+        if h and h.src == "dpad" and GetFrameTimeMilliseconds() >= h.next then
+            Step(h.dir)
+            h.n = h.n + 1
+            h.next = GetFrameTimeMilliseconds() + REPEAT_DELAY
+        end
+        WheelStick()
+        return
+    end
     local h = PAD.held
     if not (h and h.src == "dpad") then
         local dir = StickDir(h and h.dir)
@@ -1548,13 +1757,18 @@ function PAD.Activate(mode)
     -- en el banco se empieza por el banco; en el inventario, por la mochila
     local first = (mode == "bank" or mode == "housebank") and "bank" or (mode == "guildbank" and "guild") or "backpack"
     zo_callLater(function()
-        if PAD.active and not PAD.cur then PAD.FocusFirst(first) end
+        if not PAD.active or PAD.cur then return end
+        local r = PAD.restore
+        PAD.restore = nil
+        if r and PAD.FocusItem(r.bagId, r.slotIndex) then return end
+        PAD.FocusFirst(first)
     end, 50)
 end
 
 function PAD.Deactivate()
     if not PAD.active then return end
     if PAD.menuOpen then PAD.CloseMenu(false) end
+    if PAD.wheelOpen then PAD.CloseWheel(false) end
     if PAD.editing then PAD.editing:LoseFocus() end
     PAD.active = false
     PAD.held = nil

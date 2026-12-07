@@ -726,7 +726,7 @@ function SB:MenuOption()
         icon    = SUBMENU_ICON,
         tooltip = "Builds people in your group shared with you.\n\nTo share one of yours, either:\n" .. ME:Bullets({
                 "Open it and press " .. ME:TipName("Share"),
-                "Press A on a player in chat, Friends, your guild or your group and choose " .. ME:TipName("All In One: Share Build"),
+                "Highlight a player in chat, Friends, your guild or your group, open their options and pick " .. ME:TipName("All In One: Share Build"),
             })
             .. "\n\nYou both need to be in the same group and have " .. ME:Brand("All In One") .. " with Builds on.\n\n"
             .. ME:Bullets({

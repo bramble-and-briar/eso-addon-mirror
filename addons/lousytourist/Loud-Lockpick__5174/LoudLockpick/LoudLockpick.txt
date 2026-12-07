@@ -1,0 +1,9 @@
+## Title: Loud Lockpick
+## Author: Lousy Tourist
+## Version: 26.12.07
+## APIVersion: 101051 101052
+## SavedVariables: LoudLockpickVars
+## OptionalDependsOn: LibAddonMenu-2.0
+
+LoudLockpick.lua
+

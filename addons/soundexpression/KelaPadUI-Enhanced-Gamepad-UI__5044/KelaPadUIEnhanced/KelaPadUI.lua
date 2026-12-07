@@ -185,6 +185,8 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupAntiquityFilters()
 		KelaPadUI.SetupMenuFilters()
 		KelaPadUI.SetupRecipeFilters()
+		KelaPadUI.SetupAlchemyFavorites()
+		KelaPadUI.SetupEnchantingFavorites()
 		KelaPadUI.SetupAchievementFilters()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_BG_U51) then
@@ -234,6 +236,9 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaPadUI.SetupAccountSettings()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED) then
 		KelaPadUI.SetupActionBar()
+	end
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED) then
+		KelaPadUI.SetupGCDBar()
 	end
 	-- Always set up: it does nothing while the shift is 0.
 	KelaPadUI.SetupResourceBars()

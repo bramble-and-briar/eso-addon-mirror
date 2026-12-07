@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 33          -- the version of the shared code, carried on from Theme.lua (LIB 1 to 32)
+L.LIB = 39          -- the version of the shared code, carried on from Theme.lua (LIB 1 to 32)
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 
 function L:New(cfg)
@@ -506,8 +506,8 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     -- LIB 30 (Albert: "I really like the resize option"): T.Resizable(win, opts) lets a window be
     -- resized by dragging its edges and corners, like Fury's Guild Toolset 1.34.59. The faded
-    -- backdrop reaches past the window's own edge, so the grips sit on the edge you see: 12 pixels
-    -- outside it and 6 inside, with the game's resize mouse pointer.
+    -- backdrop reaches past the window's own edge, so the grips sit on the edge you see, in the
+    -- faded border outside the window's own bounds (see LIB 39 below), with the game's resize mouse pointer.
     --   opts.minW, opts.minH   smallest size (default: the window's size now, its old fixed size)
     --   opts.sides             "both" (default), "width" or "height"
     --   opts.get()             the saved size { w =, h = } or nil (nil opens at the smallest size)
@@ -518,7 +518,15 @@ function L:New(cfg)
     -- Returns a handle: handle:Fit() puts the saved size back inside the screen (call it before
     -- showing the window: the UI scale changes the screen size); handle:SetMinHeight(h).
     ------------------------------------------------------------------------------
-    local GRIP_OUT, GRIP_IN = 12, 6
+    -- LIB 38: the grips sat 6 pixels inside the window, across the top of the title bar, so a drag
+    -- by the title bar started a resize.
+    -- LIB 39: the edge you see is the faded backdrop, SOFT_OUT pixels OUTSIDE the window's own
+    -- bounds, and the game only sends the mouse to a window's children inside those bounds: the
+    -- part of a grip that reached outside never worked, so the only place that resized was the
+    -- strip inside the real corner. The grips now belong to a frame window of their own that is
+    -- GRIP_OUT pixels larger than the window on every side. The frame itself lets the mouse
+    -- through; only its grips, in the faded border, take it. Nothing reaches inside the window.
+    local GRIP_OUT, GRIP_IN = SOFT_OUT, 0
     local GRIP_DEFS = {   -- name, x side (-1 left, 1 right), y side (-1 top, 1 bottom), pointer
         { "L", -1, 0, "MOUSE_CURSOR_RESIZE_EW" }, { "R", 1, 0, "MOUSE_CURSOR_RESIZE_EW" },
         { "T", 0, -1, "MOUSE_CURSOR_RESIZE_NS" }, { "B", 0, 1, "MOUSE_CURSOR_RESIZE_NS" },
@@ -593,10 +601,26 @@ function L:New(cfg)
             if opts.onSize then opts.onSize() end
         end
 
+        -- LIB 39: the frame the grips live in. It follows the window: shown and hidden with it,
+        -- and T.OnTop gives it the window's place in the order.
+        local frame = WINDOW_MANAGER:CreateTopLevelWindow(win:GetName() .. "FuryGripFrame")
+        frame:SetMouseEnabled(false)
+        frame:SetDrawTier(DT_HIGH)
+        frame:SetDrawLevel(win:GetDrawLevel())
+        frame:SetAnchor(TOPLEFT, win, TOPLEFT, -GRIP_OUT, -GRIP_OUT)
+        frame:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, GRIP_OUT, GRIP_OUT)
+        frame:SetHidden(win:IsHidden())
+        win.furyGripFrame = frame
+        win:SetHandler("OnEffectivelyShown", function() frame:SetHidden(false) end, "FuryGrip")
+        win:SetHandler("OnEffectivelyHidden", function()
+            if handle.grip then Stop() end
+            frame:SetHidden(true)
+        end, "FuryGrip")
+
         for _, def in ipairs(GRIP_DEFS) do
             local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
             if (sx == 0 or useX) and (sy == 0 or useY) then
-                local grip = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryGrip" .. name, win, CT_CONTROL)
+                local grip = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryGrip" .. name, frame, CT_CONTROL)
                 grip:SetMouseEnabled(true)
                 -- Corners are squares; sides run between the corners.
                 local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
@@ -691,6 +715,45 @@ function L:New(cfg)
                 T.SkinAll(child, kinds)
             end
         end
+    end
+
+    ------------------------------------------------------------------------------
+    -- LIB 37: the window you just opened is in front of every other Fury window, whichever addon
+    -- it belongs to. One list for all the addons (it lives on the library, not on one addon's
+    -- copy of T): the open windows in the order they were shown, numbered upward from
+    -- TOP_BASE. Only open windows are counted, so the numbers stay far below 140, where the game
+    -- puts its tooltips and dropdown lists (ZO_HIGH_TIER_TOOLTIPS).
+    ------------------------------------------------------------------------------
+    local TOP_BASE = 20
+    L.open = L.open or {}
+
+    function T.OnTop(win)
+        local list, kept = L.open, {}
+        for i = 1, #list do
+            local other = list[i]
+            if other ~= win and not other:IsHidden() then kept[#kept + 1] = other end
+        end
+        kept[#kept + 1] = win
+        L.open = kept
+        win:SetDrawTier(DT_HIGH)
+        for i = 1, #kept do
+            local w = kept[i]
+            w:SetDrawLevel(TOP_BASE + i)
+            -- LIB 39: the window's resize frame keeps the window's place in the order.
+            if w.furyGripFrame then
+                w.furyGripFrame:SetDrawTier(DT_HIGH)
+                w.furyGripFrame:SetDrawLevel(TOP_BASE + i)
+            end
+        end
+        win:BringWindowToTop()
+    end
+
+    -- Every time the window shows, and when you click it.
+    function T.KeepOnTop(win)
+        if win.furyOnTop then return end
+        win.furyOnTop = true
+        win:SetHandler("OnEffectivelyShown", function(self) T.OnTop(self) end, "FuryOnTop")
+        win:SetHandler("OnMouseDown", function(self) T.OnTop(self) end, "FuryOnTop")
     end
 
     ------------------------------------------------------------------------------
@@ -892,6 +955,7 @@ function L:New(cfg)
     function T.Window(win, opts)
         opts = opts or {}
         if PRIVATE then L:GuardWindow(win) end   -- LIB 33: won't stay open in Stealth mode
+        T.KeepOnTop(win)                          -- LIB 37: opens in front of the other Fury windows
         local bar = opts.bar or (opts.small and TITLE_BAR_SMALL or TITLE_BAR)
         if not opts.still then T.FadeIn(win) end
 
@@ -1253,6 +1317,8 @@ function L:New(cfg)
     --   it, never across it. fixed = true on a header or box keeps that one where it is. Pass
     --   keepOrder = true when the order matters for the whole page (steps you do in order).
     --   state = function() return true/false end on a header or box adds "on" or "off" to its name.
+    --   group = true on a header (LIB 36) makes it a group heading: it stays a plain heading and the
+    --   boxes under it, up to the next group heading, are sorted A to Z among themselves.
     -- Only where the controls sit changes: the saved settings stay the same.
     ------------------------------------------------------------------------------
     local BOX_TIP = "Click to open or close this box."
@@ -1302,7 +1368,12 @@ function L:New(cfg)
             box = nil
         end
         for _, option in ipairs(options) do
-            if option.type == "header" and not option.sub then
+            if option.type == "header" and option.group then
+                -- LIB 36: a group heading. It stays a plain heading and splits the page: the boxes
+                -- under it are sorted among themselves, up to the next group heading.
+                Close()
+                boxed[#boxed + 1] = option
+            elseif option.type == "header" and not option.sub then
                 Close()
                 header = option
                 box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
@@ -1493,7 +1564,14 @@ function L:New(cfg)
     -- Supported option types: checkbox, slider, dropdown, editbox, button (width "half" pairs up),
     -- description (with title), header (a small heading inside an entry) and submenu (an entry).
     ------------------------------------------------------------------------------
+    -- LIB 35: steps = { { title, note, intro, controls = { options as above } }, ... } turns the
+    -- window into a first-time walkthrough instead: one step at a time, no menu, with Back, Next
+    -- and Skip at the bottom. note = a line in the warning color at the top of that step;
+    -- intro = plain words under it. A description whose text is a function is refreshed with
+    -- the step. onDone() runs when the walkthrough closes (Close, Skip, the X, Esc or sw:Hide()).
+    -- sw:Show(1) opens it on step 1.
     local SW_W, SW_H, SW_MENU, SW_PAD, SW_ROW = 900, 660, 250, 18, 30
+    local WK_W, WK_H = 760, 640   -- LIB 35: the walkthrough window
     local SW_WIDGET = 230   -- room on the right of a row for its check box, slider or list
 
     local function Value(x)
@@ -1534,6 +1612,10 @@ function L:New(cfg)
                 current = nil
                 list[#list + 1] = { title = Plain(Value(option.furyPlain or option.name)), state = option.state,
                                     controls = option.controls or {} }
+            elseif option.type == "header" and option.group then
+                -- LIB 36: a group heading is a small label in the menu, not a page.
+                current = nil
+                list[#list + 1] = { title = Plain(Value(option.name)), group = true, controls = {} }
             elseif option.type == "header" and not option.sub then
                 current = { title = Plain(Value(option.name)), state = option.state, controls = {} }
                 list[#list + 1] = current
@@ -1555,10 +1637,15 @@ function L:New(cfg)
         return list
     end
 
-    local function TipOf(option)
+    local function TipOf(option, inWalk)
         local name, text = Plain(Value(option.name)), Value(option.tooltip)
         local extra = {}
         if text and text ~= "" then extra[#extra + 1] = text end
+        -- LIB 36: a walkthrough's suggestion. It is only a word: the switch stays as it is until
+        -- you click it yourself.
+        if inWalk and option.suggested then
+            extra[#extra + 1] = "Suggested for a first setup. It stays off until you turn it on yourself."
+        end
         local warning = Value(option.warning)
         if warning and warning ~= "" then extra[#extra + 1] = "Note: " .. warning end
         if option.requiresReload then extra[#extra + 1] = "Needs a UI reload to take effect." end
@@ -1573,8 +1660,18 @@ function L:New(cfg)
 
     function T.SettingsWindow(options, opts)
         opts = opts or {}
-        local sw = { entries = Entries(options, opts), pages = {}, rows = {} }
-        local name = ADDON_NAME .. "FurySettings"
+        local walk = opts.steps ~= nil   -- LIB 35: a first-time walkthrough
+        local sw = { pages = {}, rows = {} }
+        if walk then
+            sw.entries = {}
+            for index, step in ipairs(opts.steps) do
+                sw.entries[index] = { title = step.title, note = step.note, intro = step.intro,
+                                      controls = step.controls or {}, words = "" }
+            end
+        else
+            sw.entries = Entries(options, opts)
+        end
+        local name = ADDON_NAME .. (walk and "FuryWalk" or "FurySettings")
         local win, menu, menuChild, body, bodyChild, search, popup, catcher
 
         ---------------------------------------------------------------- after a change
@@ -1593,7 +1690,7 @@ function L:New(cfg)
         end
 
         ---------------------------------------------------------------- one page
-        local width = SW_W - SW_MENU - 3 * SW_PAD - 28   -- room for the scroll bar
+        local width = walk and (WK_W - 2 * SW_PAD - 28) or (SW_W - SW_MENU - 3 * SW_PAD - 28)   -- room for the scroll bar
         local count = 0
         local function NewName() count = count + 1 return name .. "C" .. count end
 
@@ -1628,13 +1725,30 @@ function L:New(cfg)
             line:SetDimensions(width, 2)
             T.FadeRight(line, T.VIOLET)
             Place(line, 2, 6)
+            -- LIB 35: a walkthrough step's note (warning color) and its plain words.
+            if entry.note then
+                local note = Label(page, T.FONT_BODY, T.WARN, width)
+                note:SetText(entry.note)
+                Place(note, note:GetTextHeight(), 10)
+            end
+            if entry.intro then
+                local intro = Label(page, T.FONT_BODY, T.SUB, width)
+                intro:SetText(entry.intro)
+                Place(intro, intro:GetTextHeight(), 10)
+            end
 
             -- A row: the name on the left (wraps when long) and the widget on the right.
             local function Row(option, widgetHeight)
                 local row = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
                 row:SetMouseEnabled(true)
                 local label = Label(row, T.FONT_BODY, T.TEXT, width - SW_WIDGET - 16)
-                label:SetText(Plain(Value(option.name)))
+                -- LIB 36: "suggested" after the name, in a walkthrough only. A word, not a color alone.
+                -- LIB 37: set before the row is measured, so a name that wraps gets its full height.
+                if walk and option.suggested and option.type == "checkbox" then
+                    label:SetText(Plain(Value(option.name)) .. "   |cA08CFF(suggested)|r")
+                else
+                    label:SetText(Plain(Value(option.name)))
+                end
                 label:SetAnchor(LEFT, row, LEFT, 0, 0)
                 local h = zo_max(SW_ROW, label:GetTextHeight() + 8, widgetHeight or 0)
                 row:SetDimensions(width, h)
@@ -1645,7 +1759,7 @@ function L:New(cfg)
                 light:SetHidden(true)
                 row:SetHandler("OnMouseEnter", function(self)
                     light:SetHidden(false)
-                    local tipText = TipOf(option)
+                    local tipText = TipOf(option, walk)
                     if tipText then T.ShowTipAt(self, tipText, BOTTOMLEFT, label, TOPLEFT, 0, -4) end
                 end)
                 row:SetHandler("OnMouseExit", function() light:SetHidden(true) T.HideTip() end)
@@ -1820,6 +1934,10 @@ function L:New(cfg)
                     local label = Label(page, T.FONT_BODY, T.SUB, width)
                     label:SetText(text)
                     Place(label, label:GetTextHeight(), 6)
+                    -- LIB 35: words that change (a walkthrough's last step) are read again.
+                    if type(option.text) == "function" then
+                        page.refresh[#page.refresh + 1] = function() label:SetText(Value(option.text)) end
+                    end
                 end
             end
 
@@ -1914,10 +2032,27 @@ function L:New(cfg)
             for _, refresh in ipairs(page.refresh) do refresh() end
             for _, row in ipairs(sw.rows) do row.Refresh() end
             ZO_Scroll_ResetToTop(body)
-            if T.saved then T.saved.furySettingsPage = entry.title end
+            if T.saved and not walk then T.saved.furySettingsPage = entry.title end
+        end
+
+        -- LIB 36: a group heading in the menu: a small blue label with a thin line, not clickable.
+        local function GroupRow(entry, index)
+            local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
+            local label = Label(row, T.FONT_SMALL, T.BLUE, SW_MENU - 24)
+            label:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, 6, -4)
+            label:SetText(zo_strupper(entry.title))
+            local line = T.Rect(row:GetName() .. "Line", row, T.EDGE, DL_BACKGROUND, 2)
+            line:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, 6, 0)
+            line:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, -6, 0)
+            line:SetHeight(1)
+            row:SetDimensions(SW_MENU - 12, 32)
+            function row.Refresh() end
+            row.entry = entry
+            return row
         end
 
         local function MenuRow(entry, index)
+            if entry.group then return GroupRow(entry, index) end
             local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
             row:SetMouseEnabled(true)
             local light = T.Rect(row:GetName() .. "Light", row, T.VIOLET, DL_BACKGROUND, 2)
@@ -1968,8 +2103,22 @@ function L:New(cfg)
         local function Filter()
             local words = zo_strlower(search and search:GetText() or "")
             local previous, first
+            -- LIB 36: a group heading shows while at least one entry under it does.
+            local groupShows, group = {}, nil
             for _, row in ipairs(sw.rows) do
-                local show = words == "" or zo_plainstrfind(row.entry.words, words)
+                if row.entry.group then
+                    group = row
+                elseif group and (words == "" or zo_plainstrfind(row.entry.words, words)) then
+                    groupShows[group] = true
+                end
+            end
+            for _, row in ipairs(sw.rows) do
+                local show
+                if row.entry.group then
+                    show = groupShows[row] == true
+                else
+                    show = words == "" or zo_plainstrfind(row.entry.words, words)
+                end
                 row:SetHidden(not show)
                 row:ClearAnchors()
                 if show then
@@ -1979,7 +2128,7 @@ function L:New(cfg)
                         row:SetAnchor(TOPLEFT, menuChild, TOPLEFT, 0, 0)
                     end
                     previous = row
-                    first = first or row
+                    if not row.entry.group then first = first or row end
                 end
             end
             sw.empty:SetHidden(previous ~= nil)
@@ -1987,6 +2136,76 @@ function L:New(cfg)
             if first and sw.selected and words ~= "" and not zo_plainstrfind(sw.selected.words, words) then
                 Select(first.entry)
             end
+        end
+
+        ---------------------------------------------------------------- the walkthrough (LIB 35)
+        local stepLabel, back, nextButton, skip
+        local function Finish()
+            -- LIB 36: onDone runs from the window's OnHide, so Esc and sw:Hide() count as closing too.
+            if win then SCENE_MANAGER:HideTopLevel(win) end
+        end
+        local function GoTo(index)
+            index = zo_clamp(index, 1, #sw.entries)
+            sw.index = index
+            Select(sw.entries[index])
+            stepLabel:SetText(string.format("Step %d of %d", index, #sw.entries))
+            back:SetHidden(index == 1)
+            skip:SetHidden(index == #sw.entries)
+            nextButton:SetText(index == #sw.entries and "Close" or "Next")
+        end
+        local function BuildWalk()
+            win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+            win:SetDimensions(WK_W, WK_H)
+            win:SetDrawTier(DT_HIGH)
+            win:SetMouseEnabled(true)
+            win:SetMovable(true)
+            win:SetClampedToScreen(true)
+            win:SetHidden(true)
+            win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+            win:SetHandler("OnHide", function()
+                ClosePopup() T.HideTip()
+                if opts.onDone then opts.onDone() end
+            end)
+            local bg = WINDOW_MANAGER:CreateControl(name .. "Bg", win, CT_BACKDROP)
+            bg:SetAnchorFill(win)
+            bg:SetEdgeTexture("", 1, 1, 2)
+            local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
+            title:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 14)
+            local close = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Close", win, "ZO_CloseButton")
+            close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
+            close:SetHandler("OnClicked", Finish)
+            T.Window(win)
+            T.CloseTip(close)
+            T.SetTitle(win, opts.title or MENU_NAME, opts.version or "")
+
+            -- Bottom: which step, then Skip, Back and Next.
+            nextButton = T.Button(name .. "Next", win, "Next", function()
+                if sw.index >= #sw.entries then Finish() else GoTo(sw.index + 1) end
+            end, "The next step. On the last step, closes this guide.", "main")
+            nextButton:SetDimensions(120, 30)
+            nextButton:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD)
+            back = T.Button(name .. "Back", win, "Back", function() GoTo(sw.index - 1) end, "The step before.")
+            back:SetDimensions(110, 30)
+            back:SetAnchor(RIGHT, nextButton, LEFT, -10, 0)
+            skip = T.Button(name .. "Skip", win, "Skip", Finish,
+                "Closes this guide. What you picked so far is saved. Start here, in the title bar, brings it back.")
+            skip:SetDimensions(110, 30)
+            skip:SetAnchor(RIGHT, back, LEFT, -10, 0)
+            stepLabel = Label(win, T.FONT_BODY, T.MUTED, 160)
+            stepLabel:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD + 4, -SW_PAD - 4)
+            local split = T.Rect(name .. "Split", win, T.EDGE, DL_BACKGROUND, 2)
+            split:SetAlpha(0.7)
+            split:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD, -SW_PAD - 42)
+            split:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD - 42)
+            split:SetHeight(1)
+
+            body = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Body", win, "ZO_ScrollContainer")
+            body:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, 46 + 14)
+            body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD - 52)
+            bodyChild = body:GetNamedChild("ScrollChild")
+            sw.holder = WINDOW_MANAGER:CreateControl(name .. "Holder", win, CT_CONTROL)
+            sw.holder:SetHidden(true)
+            SCENE_MANAGER:RegisterTopLevel(win, false)
         end
 
         ---------------------------------------------------------------- the window
@@ -2031,7 +2250,16 @@ function L:New(cfg)
             T.SetTitle(win, opts.title or MENU_NAME, opts.version or "")
             local start, gear
             if opts.start then
-                start = T.StartButton(win, opts.start, "What each feature does, in plain words.")
+                -- LIB 34: start = true makes Start here open this window's first page (the
+                -- Overview), with the search box cleared so the whole menu shows.
+                local onStart = opts.start
+                if onStart == true then
+                    onStart = function()
+                        if search and search:GetText() ~= "" then search:SetText("") end
+                        if sw.entries[1] then Select(sw.entries[1]) end
+                    end
+                end
+                start = T.StartButton(win, onStart, opts.startTip or "What each feature does, in plain words.")
             end
             if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or "Settings") end
             -- The other Fury addons, one click each, in the title bar.
@@ -2086,16 +2314,28 @@ function L:New(cfg)
             SCENE_MANAGER:RegisterTopLevel(win, false)
             Filter()
             local wanted = T.saved and T.saved.furySettingsPage
-            local chosen = sw.entries[1]
+            local chosen
             for _, entry in ipairs(sw.entries) do
-                if entry.title == wanted then chosen = entry end
+                if not entry.group then
+                    chosen = chosen or entry
+                    if entry.title == wanted then chosen = entry end
+                end
             end
             if chosen then Select(chosen) end
         end
 
-        function sw:Show()
+        function sw:Show(step)
+            if walk then
+                -- LIB 35: the walkthrough opens on the step asked for (step 1 by default).
+                if not win then BuildWalk() end
+                SCENE_MANAGER:ShowTopLevel(win)
+                T.OnTop(win)   -- LIB 37: also when it was already open behind another window
+                GoTo(step or 1)
+                return
+            end
             if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
             SCENE_MANAGER:ShowTopLevel(win)
+            T.OnTop(win)
             -- Settings may have changed on the game's settings page or by a key since last time.
             if sw.current then for _, refresh in ipairs(sw.current.refresh) do refresh() end end
             for _, row in ipairs(sw.rows) do row.Refresh() end
@@ -2103,6 +2343,11 @@ function L:New(cfg)
 
         function sw:Hide()
             if win then SCENE_MANAGER:HideTopLevel(win) end
+        end
+
+        -- LIB 35: redraws the step you are on (after a change made outside the walkthrough).
+        function sw:Refresh()
+            if win and not win:IsHidden() then Changed() end
         end
 
         function sw:Toggle()

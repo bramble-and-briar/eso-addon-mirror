@@ -12,6 +12,62 @@ local Addon = RPQuest
 Addon.JournalEditorPane = {}
 local EditorPane = Addon.JournalEditorPane
 
+local EDITOR_SCROLL_HEIGHT = 382
+
+local function BuildTabBar(tab, pane, panelName)
+    local tabBar = WINDOW_MANAGER:CreateControl(panelName .. "_EditorTabBar", pane, CT_CONTROL)
+    tabBar:SetDimensions(510, 38)
+    tabBar:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 50)
+    tab.editorTabBar = tabBar
+    tab.editorTabButtons = {}
+
+    local tabDefs = Addon.Constants.UI.EDITOR_TABS or {}
+    for i, tabDef in ipairs(tabDefs) do
+        local btn = WINDOW_MANAGER:CreateControl(panelName .. "_EdTabBtn_" .. tabDef.key, tabBar, CT_BUTTON)
+        btn:SetDimensions(36, 36)
+        btn:SetAnchor(TOPLEFT, tabBar, TOPLEFT, (i - 1) * 44, 1)
+        btn:SetMouseEnabled(true)
+        if btn.SetNormalTexture then btn:SetNormalTexture(tabDef.normal) end
+        if btn.SetPressedTexture then btn:SetPressedTexture(tabDef.pressed or tabDef.normal) end
+        if btn.SetMouseOverTexture then btn:SetMouseOverTexture(tabDef.over or tabDef.normal) end
+
+        local bg = WINDOW_MANAGER:CreateControl(panelName .. "_EdTabBg_" .. tabDef.key, btn, CT_BACKDROP)
+        bg:SetDimensions(36, 36)
+        bg:SetAnchor(TOPLEFT, btn, TOPLEFT, 0, 0)
+        bg:SetCenterColor(0.06, 0.06, 0.08, 0.65)
+        bg:SetEdgeColor(0.45, 0.39, 0.24, 0.45)
+        btn._bg = bg
+        btn._tabDef = tabDef
+
+        btn:SetHandler("OnMouseEnter", function(ctrl)
+            local draft = Addon.QuestRepository and Addon.QuestRepository:GetDraft() or {}
+            local badge = EditorPane.GetSectionBadge(draft, tabDef.key)
+            ZO_Tooltips_ShowTextTooltip(ctrl, TOP, Addon.Locale:Get(tabDef.localeKey) .. badge)
+        end)
+        btn:SetHandler("OnMouseExit", function()
+            ZO_Tooltips_HideTextTooltip()
+        end)
+        btn:SetHandler("OnClicked", function()
+            PlaySound(SOUNDS.DEFAULT_CLICK)
+            tab:SelectEditorTab(tabDef.key)
+        end)
+
+        tab.editorTabButtons[tabDef.key] = btn
+    end
+
+    local activeTabLabel = WINDOW_MANAGER:CreateControl(panelName .. "_EditorActiveTabLabel", pane, CT_LABEL)
+    activeTabLabel:SetDimensions(510, 22)
+    activeTabLabel:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 92)
+    if activeTabLabel.SetFont then activeTabLabel:SetFont("ZoFontGameBold") end
+    tab.editorActiveTabLabel = activeTabLabel
+
+    local activeTabDivider = WINDOW_MANAGER:CreateControl(panelName .. "_EditorActiveTabDivider", pane, CT_TEXTURE)
+    activeTabDivider:SetDimensions(512, 4)
+    activeTabDivider:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 116)
+    activeTabDivider:SetTexture(Addon.Constants.UI.DIVIDER_TEXTURE)
+    tab.editorActiveTabDivider = activeTabDivider
+end
+
 function EditorPane.Build(tab, parent)
     local EditorSections = Addon.JournalEditorSections
     local panelName = Addon.JournalWidgets.PANEL_NAME
@@ -27,15 +83,25 @@ function EditorPane.Build(tab, parent)
     if header.SetColor then header:SetColor(0.95, 0.88, 0.65, 1) end
     tab.editorHeader = header
 
+    local worldProfileStatus = WINDOW_MANAGER:CreateControl(panelName .. "_WorldProfileStatus", pane, CT_LABEL)
+    worldProfileStatus:SetDimensions(526, 20)
+    worldProfileStatus:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 2)
+    if worldProfileStatus.SetFont then worldProfileStatus:SetFont("ZoFontGameSmall") end
+    worldProfileStatus:SetHidden(true)
+    tab.lblWorldProfileStatus = worldProfileStatus
+
+    tab.activeEditorTab = tab.activeEditorTab or "general"
+    BuildTabBar(tab, pane, panelName)
+
     local formParent = pane
     local scrollContainer = WINDOW_MANAGER.CreateControlFromVirtual
         and WINDOW_MANAGER:CreateControlFromVirtual(panelName .. "_EditorScroll", pane, "ZO_ScrollContainer")
     if scrollContainer then
-        scrollContainer:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 32)
-        scrollContainer:SetDimensions(550, 474)
+        scrollContainer:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 124)
+        scrollContainer:SetDimensions(550, EDITOR_SCROLL_HEIGHT)
         local scrollChild = scrollContainer.GetNamedChild and scrollContainer:GetNamedChild("ScrollChild")
         if scrollChild then
-            scrollChild:SetDimensions(526, 474)
+            scrollChild:SetDimensions(526, EDITOR_SCROLL_HEIGHT)
             formParent = scrollChild
             tab.editorScrollChild = scrollChild
         end
@@ -46,23 +112,31 @@ function EditorPane.Build(tab, parent)
     tab.editorSections = {}
     tab.editorSectionsByKey = {}
 
-    local headerSec = EditorSections.CreateAccordionSection(tab, formParent, panelName, "header", "LABEL_HEADER_SECTION", 284)
-    EditorSections.BuildBaseFields(tab, headerSec.body, panelName)
+    local tabDefsByKey = {}
+    for _, def in ipairs(Addon.Constants.UI.EDITOR_TABS or {}) do
+        tabDefsByKey[def.key] = def
+    end
 
-    local optionsSec = EditorSections.CreateAccordionSection(tab, formParent, panelName, "options", "LABEL_OPTIONS_SECTION", 186)
-    EditorSections.BuildOptionsSection(tab, optionsSec.body, panelName)
+    local generalSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.general, 284)
+    EditorSections.BuildBaseFields(tab, generalSec.body, panelName)
 
-    local targetSec = EditorSections.CreateAccordionSection(tab, formParent, panelName, "target", "LABEL_TARGET_SECTION", 364)
+    local targetSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.target, 364)
     EditorSections.BuildTargetAreaControls(tab, targetSec.body, panelName)
     EditorSections.BuildTargetConfigControls(tab, targetSec.body, panelName)
 
-    local discoverySec = EditorSections.CreateAccordionSection(tab, formParent, panelName, "discovery", "LABEL_DISCOVERY_SECTION", 184)
+    local discoverySec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.discovery, 184)
     EditorSections.BuildDiscoveryControls(tab, discoverySec.body, panelName)
     EditorSections.BuildDiscoveryInputs(tab, discoverySec.body, panelName)
 
-    local dialogueSec = EditorSections.CreateAccordionSection(tab, formParent, panelName, "dialogue", "LABEL_DIALOGUE_SECTION", 300)
+    local dialogueSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.dialogue, 594)
     EditorSections.BuildDialogueControls(tab, dialogueSec.body, panelName)
     EditorSections.BuildDialogueInputs(tab, dialogueSec.body, panelName)
+
+    local rulesSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.rules, 140)
+    EditorSections.BuildRulesSection(tab, rulesSec.body, panelName)
+
+    local presSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.presentation, 170)
+    EditorSections.BuildPresentationSection(tab, presSec.body, panelName)
 
     EditorPane.LayoutSections(tab)
     EditorSections.BuildFooterButtons(tab, pane, panelName)
@@ -72,15 +146,18 @@ function EditorPane.Build(tab, parent)
         tab.descEdit,
         tab.recipientEdit,
         tab.recipientCharEdit,
-        tab.completionEdit,
         tab.targetCustomEdit,
         tab.discoveryMsgEdit,
         tab.clueEdit,
         tab.dlgResponseEdit,
+        tab.dlgAnnouncementEdit,
+        tab.dlgParchmentTitleEdit,
+        tab.dlgParchmentBodyEdit,
+        tab.completionEdit,
     }, tab.editorScroll)
 end
 
-local function GetSectionBadge(draft, key)
+function EditorPane.GetSectionBadge(draft, key)
     if key == "target" then
         local count = #(draft.targets or {})
         local maxTargets = (Addon.Constants and Addon.Constants.TARGET and Addon.Constants.TARGET.MAX_TARGETS) or 4
@@ -104,10 +181,15 @@ local function GetSectionBadge(draft, key)
             return "  |c33FF33[*]|r"
         end
         return ""
-    elseif key == "options" then
+    elseif key == "rules" then
         local modes = Addon.Constants.STEALTH_MODE
         local stealthMode = draft.stealthMode or modes.DISABLED
-        if (draft.completionMessage or "") ~= "" or stealthMode ~= modes.DISABLED or draft.recommendHideMapAreas == false then
+        if stealthMode ~= modes.DISABLED or draft.recommendHideMapAreas == false or draft.allowCoop == true then
+            return "  |c33FF33[*]|r"
+        end
+        return ""
+    elseif key == "presentation" then
+        if (draft.completionMessage or "") ~= "" or draft.parchmentEnabled == true then
             return "  |c33FF33[*]|r"
         end
         return ""
@@ -118,110 +200,58 @@ end
 function EditorPane.LayoutSections(tab)
     if not tab.editorSections or not tab.editorFormParent then return end
     local draft = Addon.QuestRepository and Addon.QuestRepository:GetDraft() or {}
-    local collapsedMap = tab.editorSectionsCollapsed or {}
-    local y = 0
+    local activeKey = tab.activeEditorTab or "general"
+    local activeSec = tab.editorSectionsByKey and tab.editorSectionsByKey[activeKey]
+    if not activeSec then
+        activeKey = "general"
+        activeSec = tab.editorSectionsByKey and tab.editorSectionsByKey[activeKey]
+    end
 
     for _, sec in ipairs(tab.editorSections) do
-        local isCollapsed = collapsedMap[sec.key] and true or false
-        local arrowTex = isCollapsed and "/esoui/art/buttons/tree_closed_up.dds" or "/esoui/art/buttons/tree_open_up.dds"
-        local titleColor = isCollapsed and "|cC5C29E" or "|cFFFFFF"
-        local badge = GetSectionBadge(draft, sec.key)
-
-        sec.divider:ClearAnchors()
-        sec.divider:SetAnchor(TOPLEFT, tab.editorFormParent, TOPLEFT, 0, y)
-
-        sec.headerBtn:ClearAnchors()
-        sec.headerBtn:SetAnchor(TOPLEFT, tab.editorFormParent, TOPLEFT, 0, y + 8)
-        sec.headerBtn:SetText(string.format(" |t22:22:%s|t %s%s|r%s", arrowTex, titleColor, Addon.Locale:Get(sec.localeKey), badge))
-
-        local openPct = sec.openPercentage
-        if openPct == nil then
-            openPct = isCollapsed and 0 or 1
-        end
-        local currentHeight = math.floor((sec.bodyHeight or 0) * openPct + 0.5)
-        if currentHeight <= 0 then
-            sec.body:SetDimensions(510, 0)
-            sec.body:SetHidden(true)
-            y = y + 54
-        else
-            local extraPad = math.floor(12 * openPct + 0.5)
-            sec.body:SetDimensions(510, currentHeight)
-            sec.body:SetHidden(false)
-            y = y + 54 + currentHeight + extraPad
+        local isActive = (sec.key == activeKey)
+        sec.body:SetHidden(not isActive)
+        local btn = tab.editorTabButtons and tab.editorTabButtons[sec.key]
+        if btn then
+            local tabDef = btn._tabDef
+            if isActive then
+                if btn.SetNormalTexture and tabDef then
+                    btn:SetNormalTexture(tabDef.pressed or tabDef.normal)
+                end
+                if btn.SetAlpha then btn:SetAlpha(1) end
+                if btn._bg then
+                    btn._bg:SetCenterColor(0.18, 0.14, 0.06, 0.90)
+                    btn._bg:SetEdgeColor(0.95, 0.85, 0.50, 1.0)
+                end
+            else
+                if btn.SetNormalTexture and tabDef then
+                    btn:SetNormalTexture(tabDef.normal)
+                end
+                if btn.SetAlpha then btn:SetAlpha(0.75) end
+                if btn._bg then
+                    btn._bg:SetCenterColor(0.06, 0.06, 0.08, 0.65)
+                    btn._bg:SetEdgeColor(0.45, 0.39, 0.24, 0.45)
+                end
+            end
         end
     end
 
-    if tab.editorScrollChild then
-        tab.editorScrollChild:SetDimensions(526, math.max(474, y + 8))
+    if tab.editorActiveTabLabel and activeSec then
+        local badge = EditorPane.GetSectionBadge(draft, activeKey)
+        tab.editorActiveTabLabel:SetText(string.format("|cFFFFFF%s|r%s", Addon.Locale:Get(activeSec.localeKey), badge))
+    end
+
+    if tab.editorScrollChild and activeSec then
+        tab.editorScrollChild:SetDimensions(526, math.max(EDITOR_SCROLL_HEIGHT, (activeSec.bodyHeight or 0) + 8))
     end
 end
 
-local function SetSectionOpenPercentage(tab, sec, openPercentage)
-    sec.openPercentage = openPercentage
-    EditorPane.LayoutSections(tab)
-end
-
-local function SnapSectionState(sec, targetOpen)
-    local timeline = sec.timeline
-    if timeline and timeline:IsPlaying() then
-        timeline:Stop()
-    end
-    sec.isOpen = targetOpen
-    sec.openPercentage = targetOpen and 1 or 0
-    sec.body:SetAlpha(sec.openPercentage)
-end
-
-local function AnimateSection(tab, sec, targetOpen)
-    local timeline = sec.timeline
-    local isHidden = (tab.panel and tab.panel:IsHidden()) or (tab.editorPane and tab.editorPane:IsHidden())
-    if not timeline or isHidden or (sec.bodyHeight or 0) == 0 then
-        SnapSectionState(sec, targetOpen)
+function EditorPane.SelectTab(tab, tabKey)
+    if not tabKey or not (tab.editorSectionsByKey and tab.editorSectionsByKey[tabKey]) then
         return
     end
-
-    sec.isOpen = targetOpen
-    if timeline:IsPlaying() then
-        if targetOpen then
-            timeline:PlayForward()
-        else
-            timeline:PlayBackward()
-        end
-    else
-        local customAnim = timeline:GetFirstAnimation()
-        customAnim:SetUpdateFunction(function(_, progress)
-            SetSectionOpenPercentage(tab, sec, progress)
-        end)
-        local numAnimations = timeline:GetNumAnimations()
-        for i = 2, numAnimations do
-            timeline:GetAnimation(i):SetAnimatedControl(sec.body)
-        end
-        if targetOpen then
-            customAnim:SetEasingFunction(ZO_EaseOutQuadratic)
-            timeline:PlayFromStart()
-        else
-            customAnim:SetEasingFunction(ZO_EaseInQuadratic)
-            timeline:PlayFromEnd()
-        end
-    end
-end
-
-function EditorPane.ToggleSection(tab, sectionKey)
-    if not sectionKey then return end
-    tab.editorSectionsCollapsed = tab.editorSectionsCollapsed or {}
-    local willOpen = tab.editorSectionsCollapsed[sectionKey] and true or false
-    if willOpen then
-        for _, sec in ipairs(tab.editorSections or {}) do
-            tab.editorSectionsCollapsed[sec.key] = (sec.key ~= sectionKey)
-        end
-    else
-        tab.editorSectionsCollapsed[sectionKey] = true
-    end
-
-    for _, sec in ipairs(tab.editorSections or {}) do
-        local targetOpen = not tab.editorSectionsCollapsed[sec.key]
-        if targetOpen ~= sec.isOpen then
-            AnimateSection(tab, sec, targetOpen)
-        end
+    tab.activeEditorTab = tabKey
+    if tab.editorScroll and tab.editorScroll.scroll and tab.editorScroll.scroll.SetVerticalScroll then
+        tab.editorScroll.scroll:SetVerticalScroll(0)
     end
     EditorPane.LayoutSections(tab)
 end
@@ -527,6 +557,18 @@ local function RefreshEditorDialoguesAndOptions(tab, draft)
     local selectedDlg = tab.selectedDialogueIndex and dialogues[tab.selectedDialogueIndex] or nil
     SyncUnfocusedEdit(tab.clueEdit, selectedDlg and (selectedDlg.clue or "") or "")
     SyncUnfocusedEdit(tab.dlgResponseEdit, selectedDlg and (selectedDlg.response or "") or "")
+    if tab.dlgAnnouncementBg and tab.dlgAnnouncementEdit then
+        Addon.JournalWidgets.SetEditBoxEnabled(tab.dlgAnnouncementBg, tab.dlgAnnouncementEdit, selectedDlg ~= nil)
+    end
+    local dlgAnnText = ""
+    if selectedDlg then
+        if type(selectedDlg.announcementMessage) == "string" then
+            dlgAnnText = selectedDlg.announcementMessage
+        else
+            dlgAnnText = Addon.Locale:Get("CSA_DIALOGUE_PROGRESS", selectedDlg.npcName or "")
+        end
+    end
+    SyncUnfocusedEdit(tab.dlgAnnouncementEdit, dlgAnnText)
 
     if tab.lblSelectedNpc then
         if selectedDlg then
@@ -544,11 +586,42 @@ local function RefreshEditorDialoguesAndOptions(tab, draft)
         ZO_CheckButton_SetCheckState(tab.chkDialogueRequired, selectedDlg and selectedDlg.required == true or false)
         ZO_CheckButton_SetEnableState(tab.chkDialogueRequired, selectedDlg ~= nil)
     end
+    local dlgParchEnabled = (selectedDlg ~= nil and selectedDlg.parchmentEnabled == true)
+    if tab.chkDlgParchmentEnabled then
+        ZO_CheckButton_SetCheckState(tab.chkDlgParchmentEnabled, dlgParchEnabled)
+        ZO_CheckButton_SetEnableState(tab.chkDlgParchmentEnabled, selectedDlg ~= nil)
+    end
+    if tab.dlgParchmentTitleBg and tab.dlgParchmentTitleEdit then
+        Addon.JournalWidgets.SetEditBoxEnabled(tab.dlgParchmentTitleBg, tab.dlgParchmentTitleEdit, dlgParchEnabled)
+    end
+    SyncUnfocusedEdit(tab.dlgParchmentTitleEdit, selectedDlg and (selectedDlg.parchmentTitle or "") or "")
+    if tab.dlgParchmentBodyBg and tab.dlgParchmentBodyEdit then
+        Addon.JournalWidgets.SetEditBoxEnabled(tab.dlgParchmentBodyBg, tab.dlgParchmentBodyEdit, dlgParchEnabled)
+    end
+    SyncUnfocusedEdit(tab.dlgParchmentBodyEdit, selectedDlg and (selectedDlg.parchmentBody or "") or "")
+    if tab.dlgParchmentMediumComboBox then
+        local targetDlgMedium = Addon.QuestDraftStore:NormalizeParchmentMedium(selectedDlg and selectedDlg.parchmentMedium)
+        local selectedItem = tab.dlgParchmentMediumComboBox:GetSelectedItemData()
+        if not selectedItem or selectedItem.parchmentMedium ~= targetDlgMedium then
+            tab.dlgParchmentMediumComboBox:SetSelectedItemByEval(function(item)
+                return item.parchmentMedium == targetDlgMedium
+            end, true)
+        end
+    end
+    Addon.JournalWidgets.SetComboBoxEnabled(
+        tab.dlgParchmentMediumDropdown,
+        tab.dlgParchmentMediumComboBox,
+        tab.lblDlgParchmentMedium,
+        dlgParchEnabled
+    )
     if tab.lblInputClue then
         tab.lblInputClue:SetText(selectedDlg and Addon.Locale:Get("DIALOGUE_OPTION_FOR_NPC_FORMAT", selectedDlg.npcName or "") or Addon.Locale:Get("LABEL_INPUT_CLUE"))
     end
     if tab.lblDlgResponse then
         tab.lblDlgResponse:SetText(selectedDlg and Addon.Locale:Get("DIALOGUE_RESPONSE_FOR_NPC_FORMAT", selectedDlg.npcName or "") or Addon.Locale:Get("LABEL_DIALOGUE_RESPONSE"))
+    end
+    if tab.lblDlgAnnouncement then
+        tab.lblDlgAnnouncement:SetText(selectedDlg and Addon.Locale:Get("DIALOGUE_ANNOUNCEMENT_FOR_NPC_FORMAT", selectedDlg.npcName or "") or Addon.Locale:Get("LABEL_DIALOGUE_ANNOUNCEMENT"))
     end
 
     local showDlgSel = totalDlg > 0
@@ -590,24 +663,72 @@ local function RefreshEditorDialoguesAndOptions(tab, draft)
         local recHide = (draft.recommendHideMapAreas ~= nil) and (draft.recommendHideMapAreas == true) or (draft.hideMapArea == true)
         ZO_CheckButton_SetCheckState(tab.chkHideMapArea, recHide)
     end
+    if tab.chkAllowCoop then
+        ZO_CheckButton_SetCheckState(tab.chkAllowCoop, draft.allowCoop == true)
+    end
+    local questParchEnabled = (draft.parchmentEnabled == true)
+    if tab.chkParchmentEnabled then
+        ZO_CheckButton_SetCheckState(tab.chkParchmentEnabled, questParchEnabled)
+    end
+    if tab.parchmentMediumComboBox then
+        local targetMedium = Addon.QuestDraftStore:NormalizeParchmentMedium(draft.parchmentMedium)
+        local selected = tab.parchmentMediumComboBox:GetSelectedItemData()
+        if not selected or selected.parchmentMedium ~= targetMedium then
+            tab.parchmentMediumComboBox:SetSelectedItemByEval(function(item)
+                return item.parchmentMedium == targetMedium
+            end, true)
+        end
+    end
+    Addon.JournalWidgets.SetComboBoxEnabled(
+        tab.parchmentMediumDropdown,
+        tab.parchmentMediumComboBox,
+        tab.lblParchmentMedium,
+        questParchEnabled
+    )
+end
+
+function EditorPane.RefreshWorldProfileStatus(tab, draft)
+    if not tab or not tab.lblWorldProfileStatus then return end
+    if not Addon.WorldProfile or not Addon.WorldProfile.ValidateQuestForMaster then
+        tab.lblWorldProfileStatus:SetHidden(true)
+        return
+    end
+    draft = draft or (Addon.QuestRepository and Addon.QuestRepository:GetDraft())
+    if not draft then
+        tab.lblWorldProfileStatus:SetHidden(true)
+        return
+    end
+
+    local res = Addon.WorldProfile:ValidateQuestForMaster(draft, draft.recipientAccount, draft.recipientCharacterName)
+    if not res or res.status == "none" then
+        tab.lblWorldProfileStatus:SetText("")
+        tab.lblWorldProfileStatus:SetHidden(true)
+        return
+    end
+
+    local text
+    if res.status == "green" then
+        text = "|c33FF33" .. Addon.Locale:Get("WORLD_PROFILE_STATUS_GREEN", res.accountName or "") .. "|r"
+    elseif res.status == "red" then
+        text = "|cFF5555" .. Addon.Locale:Get("WORLD_PROFILE_STATUS_RED_DLC", res.accountName or "") .. "|r"
+    elseif res.reason == "phasing_mismatch" then
+        text = "|cFFD700" .. Addon.Locale:Get("WORLD_PROFILE_STATUS_YELLOW_PHASING", res.characterName or res.accountName or "") .. "|r"
+    elseif res.reason == "no_char_profile" then
+        text = "|cFFD700" .. Addon.Locale:Get("WORLD_PROFILE_STATUS_YELLOW_NO_CHAR", res.characterName or "") .. "|r"
+    else
+        text = "|cFFD700" .. Addon.Locale:Get("WORLD_PROFILE_STATUS_YELLOW_NO_PROFILE", res.accountName or "") .. "|r"
+    end
+
+    tab.lblWorldProfileStatus:SetText(text)
+    tab.lblWorldProfileStatus:SetHidden(false)
 end
 
 function EditorPane.Refresh(tab)
     local draft = Addon.QuestRepository:GetDraft()
     RefreshEditorBaseAndArea(tab, draft)
+    EditorPane.RefreshWorldProfileStatus(tab, draft)
     RefreshEditorTargetConfig(tab, draft)
     RefreshEditorDiscoveries(tab, draft)
     RefreshEditorDialoguesAndOptions(tab, draft)
-
-    local collapsedMap = tab.editorSectionsCollapsed or {}
-    for _, sec in ipairs(tab.editorSections or {}) do
-        local targetOpen = not collapsedMap[sec.key]
-        if targetOpen ~= sec.isOpen then
-            SnapSectionState(sec, targetOpen)
-        elseif not (sec.timeline and sec.timeline:IsPlaying()) then
-            sec.openPercentage = targetOpen and 1 or 0
-            sec.body:SetAlpha(sec.openPercentage)
-        end
-    end
     EditorPane.LayoutSections(tab)
 end

@@ -24,7 +24,6 @@ local GAMEPLAY_SCENES = {
 local defaults = {
     trialTimer = {
         enabled = false,
-        showInSettings = true,
         showElapsedTime = true,
         showVitality = true,
         showLiveScore = true,
@@ -90,7 +89,6 @@ local function GetSettings()
     local trialDefaults = defaults.trialTimer
 
     NQOL.Settings.Boolean(settings, trialDefaults, "enabled")
-    NQOL.Settings.Boolean(settings, trialDefaults, "showInSettings")
     NQOL.Settings.Boolean(settings, trialDefaults, "showElapsedTime")
     NQOL.Settings.Boolean(settings, trialDefaults, "showVitality")
     NQOL.Settings.Boolean(settings, trialDefaults, "showLiveScore")
@@ -137,9 +135,8 @@ local function GetPlayerZoneId()
 end
 
 local function IsTrialZone()
-    local data = NQOL.Data and NQOL.Data.DungeonAchievements
-    local trials = data and data.trials
-    return type(trials) == "table" and trials[GetPlayerZoneId()] ~= nil
+    local zones = NQOL.Data and NQOL.Data.ActivityZones
+    return zones ~= nil and zones.trials[GetPlayerZoneId()] == true
 end
 
 local function IsActiveTrial()
@@ -267,20 +264,20 @@ local function FormatScore(score, bestScore, showLiveScore, showBestScore)
     return nil
 end
 
-local function BuildDisplayText(durationMs, remaining, starting, score, bestScore)
+local function BuildDisplayText(durationMs, remaining, starting, score, bestScore, isPreview)
     local settings = GetSettings()
     local fontSize = settings.fontSize
     local iconSize = math.max(16, Round(fontSize * 0.85))
     local parts = {}
+    local scoreText = FormatScore(score, bestScore, settings.showLiveScore, settings.showBestScore)
 
-    if settings.showElapsedTime then
+    if settings.showElapsedTime or (isPreview and not settings.showVitality and not scoreText) then
         parts[#parts + 1] = FormatComponent(FormatIcon(TIMER_TEXTURE, iconSize), FormatTime(durationMs))
     end
     if settings.showVitality then
         parts[#parts + 1] = FormatComponent(FormatIcon(VITALITY_TEXTURE, iconSize), FormatRevives(remaining, starting))
     end
 
-    local scoreText = FormatScore(score, bestScore, settings.showLiveScore, settings.showBestScore)
     if scoreText then
         parts[#parts + 1] = FormatComponent(FormatIcon(SCORE_TEXTURE, iconSize), scoreText)
     end
@@ -293,7 +290,7 @@ local function BuildDisplayText(durationMs, remaining, starting, score, bestScor
 end
 
 local function GetPreviewText()
-    return BuildDisplayText(754000, 32, 36, 87420, 105630)
+    return BuildDisplayText(754000, 32, 36, 87420, 105630, true)
 end
 
 local function ApplyAppearance(text)
@@ -338,11 +335,6 @@ local function Hide()
     end
 end
 
-local function ShouldShowPreview()
-    local settings = GetSettings()
-    return settingsPanelVisible and settings.showInSettings == true
-end
-
 local function ShouldShowRun()
     return GetSettings().enabled == true
         and (run.running or run.finished)
@@ -351,7 +343,7 @@ end
 
 local function Refresh()
     local text
-    if ShouldShowPreview() then
+    if settingsPanelVisible then
         text = GetPreviewText()
     elseif ShouldShowRun() then
         text = BuildDisplayText(run.durationMs, run.remainingRevives, run.startingRevives, run.score, run.bestScore)
@@ -668,7 +660,7 @@ local function UpdateRuntime()
         stoppedForGroupLeave = false
         ClearRun()
         UpdateUpdateLoop()
-        if ShouldShowPreview() then
+        if settingsPanelVisible then
             InstallSceneCallback()
         else
             UninstallSceneCallback()
@@ -684,7 +676,8 @@ end
 
 function TrialTimer.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    local settings = GetSettings()
+    settings.showInSettings = nil
 end
 
 function TrialTimer.Initialize()
@@ -707,13 +700,6 @@ function TrialTimer.SetEnabled(value)
     GetSettings().enabled = value == true
     UpdateRuntime()
 end
-
-function TrialTimer.GetShowInSettings() return GetSettings().showInSettings end
-function TrialTimer.SetShowInSettings(value)
-    GetSettings().showInSettings = value == true
-    UpdateRuntime()
-end
-
 
 function TrialTimer.GetShowElapsedTime() return GetSettings().showElapsedTime end
 function TrialTimer.SetShowElapsedTime(value)
@@ -799,8 +785,6 @@ function TrialTimer.GetBackgroundOpacityMax() return BACKGROUND_OPACITY_MAX end
 
 function TrialTimer.GetEnabledLabel() return NQOL.L("features.trial_timer.enabled_label") end
 function TrialTimer.GetEnabledTooltip() return NQOL.L("features.trial_timer.enabled_tooltip") end
-function TrialTimer.GetShowInSettingsLabel() return NQOL.L("features.trial_timer.show_in_settings_label") end
-function TrialTimer.GetShowInSettingsTooltip() return NQOL.L("features.trial_timer.show_in_settings_tooltip") end
 function TrialTimer.GetShowElapsedTimeLabel() return NQOL.L("features.trial_timer.show_elapsed_time_label") end
 function TrialTimer.GetShowElapsedTimeTooltip() return NQOL.L("features.trial_timer.show_elapsed_time_tooltip") end
 function TrialTimer.GetShowVitalityLabel() return NQOL.L("features.trial_timer.show_vitality_label") end

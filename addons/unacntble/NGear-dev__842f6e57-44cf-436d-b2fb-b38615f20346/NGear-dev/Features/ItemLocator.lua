@@ -15,10 +15,12 @@ local C = {
     BANK_SCAN_UPDATE = "NGear_ItemLocator_BankScan",
     CHARACTER_SCAN_UPDATE = "NGear_ItemLocator_CharacterScan",
     STORAGE_SCAN_UPDATE = "NGear_ItemLocator_StorageScan",
+    COMPACTION_UPDATE = "NGear_ItemLocator_Compaction",
     FLUSH_DELAY_MS = 250,
     RESCAN_DELAY_MS = 100,
     SCAN_BUDGET_MS = 2,
     SCAN_MAX_SLOTS_PER_FRAME = 8,
+    COMPACTION_MAX_STEPS_PER_FRAME = 128,
     -- PS5 can corrupt the add-on save with strings well below ESO's nominal limit.
     PAYLOAD_CHUNK_LENGTH = 240,
     DISPLAY_SCALE_MIN = 50,
@@ -54,6 +56,7 @@ NGear.Settings.RegisterAccountWideDefaults(C.NAMESPACE, defaults)
 
 local savedVariables
 local initialized = false
+local playerActive = false
 local eventsRegistered = false
 local bankOpen = false
 local furnitureVaultOpen = false
@@ -63,7 +66,11 @@ local furnitureVaultCacheReady = false
 local houseBankCacheReady = false
 local characterCacheReady = false
 local catalogLookupReady = false
-local catalogCompactionNeeded = true
+local catalogLookupNextId = 1
+local catalogCompactionNeeded = false
+local catalogCompaction
+local browserOpen = false
+local browserChanges
 local unavailableData = false
 -- The identity itself is the lookup key. This keeps lookups exact while avoiding
 -- the former second unpack/API/identity pass required to verify every hash hit.
@@ -76,9 +83,9 @@ local codecBuffer = {}
 local codecIds = {}
 local codecFields = {}
 local decodeScratch = {}
-local remapScratch = {}
 local identityParts = {}
-local CompactCatalog
+local ScheduleCompaction
+local CancelCompaction
 local CancelCharacterScan
 local CancelStorageScan
 local StartCharacterScan
@@ -341,23 +348,7 @@ local function AddCatalogLookup(identity, catalogId)
     if catalogIdentityToId[identity] == nil then catalogIdentityToId[identity] = catalogId end
 end
 
-local function RebuildCatalogLookup()
-    Clear(catalogIdentityToId)
-    local catalog = savedVariables and savedVariables.c or nil
-    if not catalog then return end
-
-    for catalogId = 1, #catalog do
-        local itemLink, flags = Codec.UnpackVariant(catalog[catalogId], codecFields)
-        if itemLink then
-            local identity = BuildVariantIdentity(itemLink, flags)
-            AddCatalogLookup(identity, catalogId)
-        end
-    end
-    catalogLookupReady = true
-end
-
 local function GetOrCreateCatalogId(bagId, slotIndex, itemLink)
-    if not catalogLookupReady then RebuildCatalogLookup() end
     local flags = GetSlotFlags(bagId, slotIndex, itemLink)
     local identity = BuildVariantIdentity(itemLink, flags)
     local catalogId = FindCatalogId(identity)
@@ -368,7 +359,6 @@ local function GetOrCreateCatalogId(bagId, slotIndex, itemLink)
     local catalog = savedVariables.c
     catalogId = #catalog + 1
     catalog[catalogId] = packed
-    catalogCompactionNeeded = true
     AddCatalogLookup(identity, catalogId)
     return catalogId
 end
@@ -415,7 +405,8 @@ local function ReadSlot(bagId, slotIndex)
     if itemLink == "" then return nil, 0 end
     local count = GetSlotStackSize and Number(GetSlotStackSize(bagId, slotIndex)) or 1
     if count <= 0 then return nil, 0 end
-    return GetOrCreateCatalogId(bagId, slotIndex, itemLink), count
+    local catalogId = GetOrCreateCatalogId(bagId, slotIndex, itemLink)
+    return catalogId, catalogId and count or 0
 end
 
 local function EncodeLocation(location)
@@ -424,9 +415,7 @@ local function EncodeLocation(location)
     )
 end
 
-local function SaveLocation(record, key, location)
-    -- Identical rescans update timestamps without rewriting payloads or forcing
-    -- another account-wide compaction on the next zone transition.
+local function SaveLocation(record, key, location, bagId, checkRemovedIds)
     local payload = EncodeLocation(location)
     local previous = record[key]
     local changed = type(previous) ~= "table" or #previous ~= #payload
@@ -435,14 +424,49 @@ local function SaveLocation(record, key, location)
             if previous[index] ~= payload[index] then changed = true break end
         end
     end
-    if changed then
-        record[key] = payload
-        catalogCompactionNeeded = true
+    if not changed then return end
+
+    record[key] = payload
+    local collectBrowserChanges = browserOpen and browserChanges ~= false
+    if not checkRemovedIds and not collectBrowserChanges then return end
+
+    local oldCounts = Codec.DecodeCounts(previous, decodeScratch)
+    if not oldCounts then
+        if browserOpen then browserChanges = false end
+        return
+    end
+    local counts = aggregates[location]
+    local changedCounts = collectBrowserChanges and {} or nil
+    for id, oldCount in pairs(oldCounts) do
+        local count = counts[id]
+        if checkRemovedIds and not count then catalogCompactionNeeded = true end
+        if changedCounts and oldCount ~= count then changedCounts[id] = count or 0 end
+    end
+    if changedCounts then
+        for id, count in pairs(counts) do
+            if not oldCounts[id] then changedCounts[id] = count end
+        end
+        if next(changedCounts) then
+            browserChanges = browserChanges or {}
+            browserChanges[#browserChanges + 1] = {
+                source = record,
+                kind = location == "h" and ("h" .. tostring(bagId)) or location,
+                name = bagId and GetHouseStorageName(bagId) or GetCharacterName(record.n),
+                counts = changedCounts,
+            }
+        end
     end
 end
 
+local function NotifyLocationChanges()
+    local changes = browserChanges
+    browserChanges = nil
+    if changes ~= nil and ItemLocator.RefreshBrowser then ItemLocator.RefreshBrowser(changes) end
+    ScheduleCompaction()
+end
+
 local function NotifyDataChanged()
-    if type(ItemLocator.RefreshBrowser) == "function" then ItemLocator.RefreshBrowser() end
+    if ItemLocator.RefreshBrowser then ItemLocator.RefreshBrowser() end
 end
 
 local function FlushDirty()
@@ -455,9 +479,9 @@ local function FlushDirty()
     if dirty.k then SaveLocation(savedVariables.k, "p", "k") end
     if dirty.m then SaveLocation(savedVariables.m, "p", "m") end
     if dirty.f then SaveLocation(savedVariables.f, "p", "f") end
-    if dirty.h and houseBankBag then SaveLocation(GetHouseBankRecord(houseBankBag), "p", "h") end
+    if dirty.h and houseBankBag then SaveLocation(GetHouseBankRecord(houseBankBag), "p", "h", houseBankBag) end
     dirty.b, dirty.w, dirty.k, dirty.m, dirty.f, dirty.h = false, false, false, false, false, false
-    NotifyDataChanged()
+    NotifyLocationChanges()
 end
 
 local function CancelUpdate(name)
@@ -480,126 +504,134 @@ local function ScheduleFlush()
     EVENT_MANAGER:RegisterForUpdate(C.FLUSH_UPDATE, C.FLUSH_DELAY_MS, OnFlushUpdate)
 end
 
-local function ValidatePayloads(liveIds)
-    Clear(liveIds)
-    for _, record in pairs(savedVariables.p) do
-        if type(record) == "table" then
-            for _, key in ipairs({ "b", "w" }) do
-                local decoded = Codec.DecodeCounts(record[key] or {}, decodeScratch)
-                if not decoded then unavailableData = true return false end
-                for catalogId in pairs(decoded) do liveIds[catalogId] = true end
-            end
-        end
-    end
-    local decoded = Codec.DecodeCounts(savedVariables.k.p or {}, decodeScratch)
-    if not decoded then unavailableData = true return false end
-    for catalogId in pairs(decoded) do liveIds[catalogId] = true end
-    decoded = Codec.DecodeCounts(savedVariables.m.p or {}, decodeScratch)
-    if not decoded then unavailableData = true return false end
-    for catalogId in pairs(decoded) do liveIds[catalogId] = true end
-    decoded = Codec.DecodeCounts(savedVariables.f.p or {}, decodeScratch)
-    if not decoded then unavailableData = true return false end
-    for catalogId in pairs(decoded) do liveIds[catalogId] = true end
-    for _, record in pairs(savedVariables.h) do
-        decoded = Codec.DecodeCounts(record.p or {}, decodeScratch)
-        if not decoded then unavailableData = true return false end
-        for catalogId in pairs(decoded) do liveIds[catalogId] = true end
-    end
-    return true
-end
-
-local function RemapMap(values, remap)
-    Clear(remapScratch)
-    for oldId, count in pairs(values) do
-        local newId = remap[oldId]
-        if newId then remapScratch[newId] = (remapScratch[newId] or 0) + count end
-    end
-    Clear(values)
-    for newId, count in pairs(remapScratch) do values[newId] = count end
-end
-
-local function RemapRuntime(remap)
-    RemapMap(aggregates.b, remap)
-    RemapMap(aggregates.w, remap)
-    RemapMap(aggregates.k, remap)
-    RemapMap(aggregates.m, remap)
-    RemapMap(aggregates.f, remap)
-    RemapMap(aggregates.h, remap)
-    for _, ids in pairs(slotIds) do
-        for slotIndex, oldId in pairs(ids) do ids[slotIndex] = remap[oldId] end
-    end
-end
-
-CompactCatalog = function()
-    if not catalogCompactionNeeded then return true end
-    local liveIds = {}
-    if not ValidatePayloads(liveIds) then return false end
-
-    local identityRecords = {}
-    local oldIdentity = {}
-    for oldId in pairs(liveIds) do
-        local packed = savedVariables.c[oldId]
-        local itemLink, flags = Codec.UnpackVariant(packed, codecFields)
-        if not itemLink then return false end
-        local identity = BuildVariantIdentity(itemLink, flags)
-        oldIdentity[oldId] = identity
-        local existing = identityRecords[identity]
-        if not existing or packed < existing then identityRecords[identity] = packed end
-    end
-
-    local identities = {}
-    for identity in pairs(identityRecords) do identities[#identities + 1] = identity end
-    table.sort(identities)
-    local newCatalog, identityToNew, remap = {}, {}, {}
-    for newId = 1, #identities do
-        local identity = identities[newId]
-        newCatalog[newId] = identityRecords[identity]
-        identityToNew[identity] = newId
-    end
-    for oldId, identity in pairs(oldIdentity) do remap[oldId] = identityToNew[identity] end
-
-    for _, record in pairs(savedVariables.p) do
-        if type(record) == "table" then
-            record.b = Codec.ChunkString(
-                Codec.RemapCounts(record.b or {}, remap, decodeScratch, remapScratch) or "",
-                C.PAYLOAD_CHUNK_LENGTH
-            )
-            record.w = Codec.ChunkString(
-                Codec.RemapCounts(record.w or {}, remap, decodeScratch, remapScratch) or "",
-                C.PAYLOAD_CHUNK_LENGTH
-            )
-        end
-    end
-    savedVariables.k.p = Codec.ChunkString(
-        Codec.RemapCounts(savedVariables.k.p or {}, remap, decodeScratch, remapScratch) or "",
-        C.PAYLOAD_CHUNK_LENGTH
-    )
-    savedVariables.m.p = Codec.ChunkString(
-        Codec.RemapCounts(savedVariables.m.p or {}, remap, decodeScratch, remapScratch) or "",
-        C.PAYLOAD_CHUNK_LENGTH
-    )
-    savedVariables.f.p = Codec.ChunkString(
-        Codec.RemapCounts(savedVariables.f.p or {}, remap, decodeScratch, remapScratch) or "",
-        C.PAYLOAD_CHUNK_LENGTH
-    )
-    for _, record in pairs(savedVariables.h) do
-        record.p = Codec.ChunkString(
-            Codec.RemapCounts(record.p or {}, remap, decodeScratch, remapScratch) or "",
-            C.PAYLOAD_CHUNK_LENGTH
-        )
-    end
-    savedVariables.c = newCatalog
-    RemapRuntime(remap)
-    catalogIdentityToId = identityToNew
-    catalogLookupReady = true
-    catalogCompactionNeeded = false
-    return true
-end
-
 local function GetScanTimeMilliseconds()
     if GetGameTimeMilliseconds then return Number(GetGameTimeMilliseconds()) end
     if GetFrameTimeMilliseconds then return Number(GetFrameTimeMilliseconds()) end
     return 0
+end
+
+local function PrepareCompaction()
+    local startedAt = GetScanTimeMilliseconds()
+    local processed = 0
+    local function Checkpoint()
+        processed = processed + 1
+        if processed >= C.COMPACTION_MAX_STEPS_PER_FRAME
+            or GetScanTimeMilliseconds() - startedAt >= C.SCAN_BUDGET_MS then
+            coroutine.yield()
+            startedAt, processed = GetScanTimeMilliseconds(), 0
+        end
+    end
+
+    local locations = {}
+    local function AddLocation(record, key)
+        locations[#locations + 1] = { record = record, key = key, payload = record[key] }
+    end
+    for _, record in pairs(savedVariables.p) do
+        AddLocation(record, "b")
+        AddLocation(record, "w")
+    end
+    AddLocation(savedVariables.k, "p")
+    AddLocation(savedVariables.m, "p")
+    AddLocation(savedVariables.f, "p")
+    for _, record in pairs(savedVariables.h) do AddLocation(record, "p") end
+
+    local catalog = savedVariables.c
+    local liveIds, counts, liveCount = {}, {}, 0
+    for _, location in ipairs(locations) do
+        if not Codec.DecodeCounts(location.payload, counts, Checkpoint) then return end
+        for id in pairs(counts) do
+            if type(catalog[id]) ~= "string" then return end
+            if not liveIds[id] then
+                liveCount = liveCount + 1
+                liveIds[id] = true
+            end
+            Checkpoint()
+        end
+    end
+    if liveCount == #catalog then return end
+
+    local newCatalog, lookup, remap, fields = {}, {}, {}, {}
+    for id = 1, #catalog do
+        if liveIds[id] then
+            local packed = catalog[id]
+            local itemLink, flags = Codec.UnpackVariant(packed, fields)
+            if not itemLink then return end
+            local newId = #newCatalog + 1
+            newCatalog[newId], remap[id] = packed, newId
+            local identity = BuildVariantIdentity(itemLink, flags)
+            if not lookup[identity] then lookup[identity] = newId end
+        end
+        Checkpoint()
+    end
+
+    local newCounts, buffer, ids = {}, {}, {}
+    for _, location in ipairs(locations) do
+        Codec.DecodeCounts(location.payload, counts, Checkpoint)
+        Clear(newCounts)
+        local changed = false
+        for id, count in pairs(counts) do
+            local newId = remap[id]
+            newCounts[newId] = count
+            if newId ~= id then changed = true end
+            Checkpoint()
+        end
+        if changed then
+            location.replacement = Codec.EncodeCountChunks(newCounts, C.PAYLOAD_CHUNK_LENGTH, buffer, ids, Checkpoint)
+        end
+    end
+
+    local newAggregates, newSlotIds = {}, {}
+    for location, oldCounts in pairs(aggregates) do
+        local mapped = {}
+        for id, count in pairs(oldCounts) do
+            if remap[id] then mapped[remap[id]] = count end
+            Checkpoint()
+        end
+        newAggregates[location] = mapped
+    end
+    for bagId, oldIds in pairs(slotIds) do
+        local mapped = {}
+        for slot, id in pairs(oldIds) do
+            mapped[slot] = remap[id]
+            Checkpoint()
+        end
+        newSlotIds[bagId] = mapped
+    end
+
+    -- Inventory changes cancel preparation. Commit only complete replacements in this tick.
+    for _, location in ipairs(locations) do
+        if location.replacement then location.record[location.key] = location.replacement end
+    end
+    savedVariables.c = newCatalog
+    aggregates, slotIds, catalogIdentityToId = newAggregates, newSlotIds, lookup
+end
+
+CancelCompaction = function()
+    if not catalogCompaction then return end
+    CancelUpdate(C.COMPACTION_UPDATE)
+    catalogCompaction = nil
+end
+
+local function OnCompactionUpdate()
+    local ok, failure = coroutine.resume(catalogCompaction)
+    if not ok or coroutine.status(catalogCompaction) == "dead" then
+        CancelCompaction()
+        catalogCompactionNeeded = false
+        if not ok then error(failure) end
+    end
+end
+
+ScheduleCompaction = function()
+    if not catalogCompactionNeeded or catalogCompaction or not playerActive or not savedVariables.e
+        or not catalogLookupReady or browserOpen or characterScanJob or storageScanJob
+        or dirty.b or dirty.w or dirty.k or dirty.m or dirty.f or dirty.h then return end
+    catalogCompaction = coroutine.create(PrepareCompaction)
+    EVENT_MANAGER:RegisterForUpdate(C.COMPACTION_UPDATE, 0, OnCompactionUpdate)
+end
+
+function ItemLocator.SetBrowserOpen(open)
+    browserOpen = open
+    if open then CancelCompaction() else ScheduleCompaction() end
 end
 
 local function IsScanAccessible(job)
@@ -611,11 +643,13 @@ local function IsScanAccessible(job)
     return houseBankBag == job.targetBag
 end
 
-local function ScanContainsBag(job, bagId)
-    for index = 1, #job.bags do
-        if job.bags[index] == bagId then return true end
+local function TrackChangedSlot(job, bagId, slotIndex)
+    local slots = job.changedSlots[bagId]
+    if not slots then
+        slots = {}
+        job.changedSlots[bagId] = slots
     end
-    return false
+    slots[slotIndex] = true
 end
 
 local function BeginNextScanBag(job)
@@ -643,6 +677,7 @@ local function BeginNextScanBag(job)
 end
 
 local function GetNextScanSlot(job)
+    if job.bagIndex > #job.bags then return nil end
     while job.currentBag or BeginNextScanBag(job) do
         local bagId = job.currentBag
         if job.sparseApi then
@@ -662,6 +697,15 @@ local function GetNextScanSlot(job)
 end
 
 local function ProcessScanSlot(job, bagId, slotIndex)
+    local refs = job.slotRefs[bagId]
+    local counts = job.slotCounts[bagId]
+    local refCounts = job.refCounts[job.bagLocations[bagId]]
+    local oldRef = refs[slotIndex]
+    if oldRef then
+        local remaining = refCounts[oldRef] - counts[slotIndex]
+        refCounts[oldRef] = remaining > 0 and remaining or nil
+        refs[slotIndex], counts[slotIndex] = nil, nil
+    end
     local itemLink = GetItemLink and GetItemLink(bagId, slotIndex, LINK_STYLE_DEFAULT) or ""
     if itemLink == "" then return end
     local count = GetSlotStackSize and Number(GetSlotStackSize(bagId, slotIndex)) or 1
@@ -683,32 +727,24 @@ local function ProcessScanSlot(job, bagId, slotIndex)
             return
         end
     end
-    local location = job.bagLocations[bagId]
-    local refCounts = job.refCounts[location]
     refCounts[ref] = (refCounts[ref] or 0) + count
-    job.slotRefs[bagId][slotIndex] = ref
-    job.slotCounts[bagId][slotIndex] = count
+    refs[slotIndex], counts[slotIndex] = ref, count
 end
 
 local function CommitScanRuntime(job)
     local refToCatalogId = {}
-    for ref = 1, #job.identities do
-        local catalogId = job.catalogIds[ref]
-        if not catalogId then catalogId = FindCatalogId(job.identities[ref]) end
-        if not catalogId then
-            catalogId = #savedVariables.c + 1
-            savedVariables.c[catalogId] = job.packed[ref]
-            catalogCompactionNeeded = true
-            AddCatalogLookup(job.identities[ref], catalogId)
-        end
-        refToCatalogId[ref] = catalogId
-    end
-
     for index = 1, #job.locations do
         local location = job.locations[index]
         Clear(aggregates[location])
         for ref, count in pairs(job.refCounts[location]) do
-            aggregates[location][refToCatalogId[ref]] = count
+            local catalogId = refToCatalogId[ref] or job.catalogIds[ref] or FindCatalogId(job.identities[ref])
+            if not catalogId then
+                catalogId = #savedVariables.c + 1
+                savedVariables.c[catalogId] = job.packed[ref]
+                AddCatalogLookup(job.identities[ref], catalogId)
+            end
+            refToCatalogId[ref] = catalogId
+            aggregates[location][catalogId] = count
         end
     end
     for index = 1, #job.bags do
@@ -727,17 +763,17 @@ local function CommitCharacterScan(job)
     local timestamp = GetTimeStamp and Number(GetTimeStamp()) or 0
     local record = GetCharacterRecord()
     record.t = timestamp
-    SaveLocation(record, "b", "b")
-    SaveLocation(record, "w", "w")
+    SaveLocation(record, "b", "b", nil, true)
+    SaveLocation(record, "w", "w", nil, true)
     dirty.b, dirty.w = false, false
     if job.refCounts.m then
         savedVariables.m.t = timestamp
-        SaveLocation(savedVariables.m, "p", "m")
+        SaveLocation(savedVariables.m, "p", "m", nil, true)
         dirty.m = false
     end
     characterCacheReady = true
     RequestPrioritySave()
-    NotifyDataChanged()
+    NotifyLocationChanges()
 end
 
 local function CommitStorageScan(job)
@@ -747,23 +783,23 @@ local function CommitStorageScan(job)
     local location = job.location
     if location == "k" then
         savedVariables.k.t = timestamp
-        SaveLocation(savedVariables.k, "p", "k")
+        SaveLocation(savedVariables.k, "p", "k", nil, true)
         dirty.k = false
         bankCacheReady = bankOpen
     elseif location == "f" then
         savedVariables.f.t = timestamp
-        SaveLocation(savedVariables.f, "p", "f")
+        SaveLocation(savedVariables.f, "p", "f", nil, true)
         dirty.f = false
         furnitureVaultCacheReady = furnitureVaultOpen
     else
         local record = GetHouseBankRecord(job.targetBag)
         record.t = timestamp
-        SaveLocation(record, "p", "h")
+        SaveLocation(record, "p", "h", job.targetBag, true)
         dirty.h = false
         houseBankCacheReady = houseBankBag == job.targetBag
     end
     RequestPrioritySave()
-    NotifyDataChanged()
+    NotifyLocationChanges()
 end
 
 local function CreateScanJob(kind, bags, bagLocations, targetBag)
@@ -781,6 +817,7 @@ local function CreateScanJob(kind, bags, bagLocations, targetBag)
         refCounts = {},
         slotRefs = {},
         slotCounts = {},
+        changedSlots = {},
     }
     for index = 1, #bags do
         local location = bagLocations[bags[index]]
@@ -795,9 +832,36 @@ end
 local function ProcessScanUpdate(job)
     local startedAt = GetScanTimeMilliseconds()
     local processed = 0
+    local catalog = savedVariables.c
+    while not catalogLookupReady do
+        if catalogLookupNextId > #catalog then
+            catalogLookupReady = true
+        else
+            local itemLink, flags = Codec.UnpackVariant(catalog[catalogLookupNextId], codecFields)
+            if itemLink then AddCatalogLookup(BuildVariantIdentity(itemLink, flags), catalogLookupNextId) end
+            catalogLookupNextId = catalogLookupNextId + 1
+            processed = processed + 1
+            if processed >= C.SCAN_MAX_SLOTS_PER_FRAME or GetScanTimeMilliseconds() - startedAt >= C.SCAN_BUDGET_MS then
+                return false
+            end
+        end
+    end
     while processed < C.SCAN_MAX_SLOTS_PER_FRAME do
         local bagId, slotIndex = GetNextScanSlot(job)
-        if not bagId then return true end
+        if bagId then
+            local changedSlots = job.changedSlots[bagId]
+            if changedSlots then
+                changedSlots[slotIndex] = nil
+                if not next(changedSlots) then job.changedSlots[bagId] = nil end
+            end
+        else
+            local changedSlots
+            bagId, changedSlots = next(job.changedSlots)
+            if not bagId then return true end
+            slotIndex = next(changedSlots)
+            changedSlots[slotIndex] = nil
+            if not next(changedSlots) then job.changedSlots[bagId] = nil end
+        end
         ProcessScanSlot(job, bagId, slotIndex)
         processed = processed + 1
         if GetScanTimeMilliseconds() - startedAt >= C.SCAN_BUDGET_MS then return false end
@@ -823,9 +887,8 @@ local function OnCharacterScanUpdate()
     end
     if not ProcessScanUpdate(job) then return end
 
-    local needsRescan = job.needsRescan
     CancelCharacterScan()
-    if needsRescan then StartCharacterScan() else CommitCharacterScan(job) end
+    CommitCharacterScan(job)
 end
 
 local function OnStorageScanUpdate()
@@ -836,21 +899,15 @@ local function OnStorageScanUpdate()
     end
     if not ProcessScanUpdate(job) then return end
 
-    local location, targetBag, needsRescan = job.location, job.targetBag, job.needsRescan
     CancelStorageScan()
-    if needsRescan and ((location == "k" and bankOpen) or (location == "f" and furnitureVaultOpen)
-        or (location == "h" and houseBankBag == targetBag)) then
-        StartStorageScan(location, targetBag)
-    else
-        CommitStorageScan(job)
-    end
+    CommitStorageScan(job)
 end
 
 StartCharacterScan = function()
+    CancelCompaction()
     CancelCharacterScan()
     characterCacheReady = false
     if not savedVariables or not savedVariables.e then return end
-    if not catalogLookupReady then RebuildCatalogLookup() end
 
     local bags, bagLocations = {}, {}
     if BAG_BACKPACK ~= nil then
@@ -873,9 +930,9 @@ StartCharacterScan = function()
 end
 
 StartStorageScan = function(location, targetBag)
+    CancelCompaction()
     CancelStorageScan()
     if not savedVariables or not savedVariables.e then return end
-    if not catalogLookupReady then RebuildCatalogLookup() end
     local bags = {}
     if location == "k" then
         for index = 1, #BANK_BAGS do bags[index] = BANK_BAGS[index] end
@@ -907,18 +964,17 @@ local function ScanHouseBank()
 end
 
 local function OnInventorySlotUpdate(_, bagId, slotIndex)
-    if not savedVariables.e then return end
+    if not savedVariables.e or slotIndex == nil then return end
     local location = TRACKED_BAGS[bagId]
     if not location or (location == "k" and not bankOpen)
         or (location == "f" and not furnitureVaultOpen)
         or (location == "h" and bagId ~= houseBankBag) then return end
-    if characterScanJob and ScanContainsBag(characterScanJob, bagId) then
-        characterScanJob.needsRescan = true
+    if characterScanJob and characterScanJob.bagLocations[bagId] then
+        TrackChangedSlot(characterScanJob, bagId, slotIndex)
         return
     end
-    if storageScanJob and storageScanJob.location == location
-        and ScanContainsBag(storageScanJob, bagId) then
-        storageScanJob.needsRescan = true
+    if storageScanJob and storageScanJob.bagLocations[bagId] then
+        TrackChangedSlot(storageScanJob, bagId, slotIndex)
         return
     end
     if (location == "k" and not bankCacheReady)
@@ -930,11 +986,18 @@ local function OnInventorySlotUpdate(_, bagId, slotIndex)
     local counts = slotCounts[bagId] or {}
     slotIds[bagId], slotCounts[bagId] = ids, counts
     local oldId, oldCount = ids[slotIndex], counts[slotIndex] or 0
-    if oldId then AdjustCount(location, oldId, -oldCount) end
-
     local newId, newCount = ReadSlot(bagId, slotIndex)
+    if oldId == newId and oldCount == newCount then return end
+
+    CancelCompaction()
     ids[slotIndex], counts[slotIndex] = newId, newId and newCount or nil
-    if newId then AdjustCount(location, newId, newCount) end
+    if oldId == newId then
+        AdjustCount(location, newId, newCount - oldCount)
+    else
+        AdjustCount(location, oldId, -oldCount)
+        AdjustCount(location, newId, newCount)
+        if oldId and not aggregates[location][oldId] then catalogCompactionNeeded = true end
+    end
     dirty[location] = true
     ScheduleFlush()
 end
@@ -949,6 +1012,10 @@ end
 
 local function OnInventoryFullUpdate()
     if not savedVariables.e then return end
+    CancelCompaction()
+    CancelCharacterScan()
+    CancelStorageScan()
+    characterCacheReady, bankCacheReady, furnitureVaultCacheReady, houseBankCacheReady = false, false, false, false
     CancelUpdate(C.FULL_SCAN_UPDATE)
     EVENT_MANAGER:RegisterForUpdate(C.FULL_SCAN_UPDATE, C.RESCAN_DELAY_MS, OnFullScanUpdate)
 end
@@ -998,6 +1065,7 @@ local function OnOpenBank(_, bankBag)
     if not savedVariables.e then return end
     CancelStorageScan()
     if dirty.k or dirty.f or dirty.h then FlushDirty() end
+    CancelCompaction()
     SetOpenBankBag(bankBag)
     CancelUpdate(C.BANK_SCAN_UPDATE)
     if bankOpen or furnitureVaultOpen or houseBankBag then
@@ -1010,6 +1078,7 @@ local function OnCloseBank()
     CancelUpdate(C.BANK_SCAN_UPDATE)
     CancelStorageScan()
     if dirty.k or dirty.f or dirty.h then FlushDirty() end
+    CancelCompaction()
     Clear(aggregates.k)
     Clear(aggregates.f)
     Clear(aggregates.h)
@@ -1019,12 +1088,14 @@ local function OnCloseBank()
     bankOpen, furnitureVaultOpen = false, false
     houseBankBag = nil
     bankCacheReady, furnitureVaultCacheReady, houseBankCacheReady = false, false, false
+    ScheduleCompaction()
 end
 
 local function OnPlayerDeactivated()
     -- Preserve the last complete snapshots until activation can finish a new
     -- baseline. Slot events during loading must not write partial aggregates.
-    characterCacheReady = false
+    playerActive, characterCacheReady = false, false
+    CancelCompaction()
     CancelCharacterScan()
     CancelStorageScan()
     CancelUpdate(C.FLUSH_UPDATE)
@@ -1032,11 +1103,11 @@ local function OnPlayerDeactivated()
     CancelUpdate(C.BANK_SCAN_UPDATE)
     if dirty.b or dirty.w or dirty.k or dirty.m or dirty.f or dirty.h then FlushDirty() end
     OnCloseBank()
-    CompactCatalog()
 end
 
 local function OnPlayerActivated()
     if not savedVariables or not savedVariables.e then return end
+    playerActive = true
     RefreshOpenBankBag()
     StartCharacterScan()
     if bankOpen then ScanBank() end
@@ -1075,6 +1146,7 @@ local function ClearRuntime()
     characterCacheReady = false
     CancelCharacterScan()
     CancelStorageScan()
+    CancelCompaction()
     Clear(aggregates.b)
     Clear(aggregates.w)
     Clear(aggregates.k)
@@ -1086,6 +1158,7 @@ local function ClearRuntime()
     Clear(slotCounts)
     Clear(catalogIdentityToId)
     catalogLookupReady = false
+    catalogLookupNextId = 1
     dirty.b, dirty.w, dirty.k, dirty.m, dirty.f, dirty.h = false, false, false, false, false, false
     bankOpen, furnitureVaultOpen = false, false
     houseBankBag = nil
@@ -1141,45 +1214,130 @@ local function GetItemCategory(itemLink, categoryIdsByLabel)
     return category, categoryId ~= nil and ("g" .. tostring(categoryId)) or ("i" .. tostring(itemType))
 end
 
-local function AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, characterName, kind, scannedAt)
-    if count <= 0 then return end
+local function CreateBrowserRecord(catalogId, categoryIdsByLabel)
+    local itemLink, flags = Codec.UnpackVariant(savedVariables.c[catalogId], codecFields)
+    if not itemLink then
+        unavailableData = true
+        return nil
+    end
+    local name = FormatItemName(itemLink)
+    local category, categoryKey = GetItemCategory(itemLink, categoryIdsByLabel)
+    return {
+        id = catalogId,
+        link = itemLink,
+        flags = flags,
+        name = name,
+        needle = NGear.Util.Lower(name),
+        category = category,
+        categoryKey = categoryKey,
+        quality = SafeNumber(GetItemLinkDisplayQuality, itemLink),
+        total = 0,
+        locations = {},
+    }
+end
+
+local function AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, name, kind, source, trackSources)
     local record = recordsById[catalogId]
     if not record then
-        local itemLink, flags = Codec.UnpackVariant(savedVariables.c[catalogId], codecFields)
-        if not itemLink then unavailableData = true return end
-        local name = FormatItemName(itemLink)
-        local category, categoryKey = GetItemCategory(itemLink, categoryIdsByLabel)
-        record = {
-            id = catalogId,
-            link = itemLink,
-            flags = flags,
-            name = name,
-            needle = NGear.Util.Lower(name),
-            category = category,
-            categoryKey = categoryKey,
-            quality = SafeNumber(GetItemLinkDisplayQuality, itemLink),
-            total = 0,
-            locations = {},
-        }
+        record = CreateBrowserRecord(catalogId, categoryIdsByLabel)
+        if not record then return end
+        if trackSources then record.sources = {} end
         recordsById[catalogId] = record
     end
     record.total = record.total + count
     local locations = record.locations
-    locations[#locations + 1] = characterName
-    locations[#locations + 1] = kind
-    locations[#locations + 1] = count
-    locations[#locations + 1] = Number(scannedAt)
+    local offset = #locations
+    locations[offset + 1], locations[offset + 2] = name, kind
+    locations[offset + 3], locations[offset + 4] = count, Number(source.t)
+    if trackSources then record.sources[#record.sources + 1] = source end
+end
+
+local LOCATION_ORDER = { b = 1, w = 1, k = 2, m = 3, f = 4 }
+
+local function LocationPrecedes(leftName, leftKind, rightName, rightKind)
+    local leftOrder, rightOrder = LOCATION_ORDER[leftKind] or 5, LOCATION_ORDER[rightKind] or 5
+    if leftOrder ~= rightOrder then return leftOrder < rightOrder end
+    if leftOrder == 1 then
+        local left, right = NGear.Util.Lower(leftName), NGear.Util.Lower(rightName)
+        if left ~= right then return left < right end
+        return leftKind < rightKind
+    end
+    if leftOrder == 5 then return Number(leftKind:sub(2)) < Number(rightKind:sub(2)) end
+    return false
+end
+
+local function UpdateBrowserLocation(record, change, count)
+    local locations, sources = record.locations, record.sources
+    local insertion = #sources + 1
+    for index = 1, #sources do
+        local offset = (index - 1) * 4
+        local kind = locations[offset + 2]
+        if sources[index] == change.source and kind == change.kind then
+            local delta = count - locations[offset + 3]
+            if count > 0 then
+                locations[offset + 1], locations[offset + 3], locations[offset + 4] = change.name, count, Number(change.source.t)
+            else
+                table.remove(sources, index)
+                for _ = 1, 4 do table.remove(locations, offset + 1) end
+            end
+            return delta
+        end
+        if insertion > #sources and LocationPrecedes(change.name, change.kind, locations[offset + 1], kind) then
+            insertion = index
+        end
+    end
+    if count > 0 then
+        local offset = (insertion - 1) * 4
+        table.insert(sources, insertion, change.source)
+        table.insert(locations, offset + 1, change.name)
+        table.insert(locations, offset + 2, change.kind)
+        table.insert(locations, offset + 3, count)
+        table.insert(locations, offset + 4, Number(change.source.t))
+    end
+    return count
+end
+
+function ItemLocator.ApplyBrowserChanges(recordsById, changes)
+    local deltas, categoryIdsByLabel = {}, nil
+    local membershipChanged = false
+    for _, change in ipairs(changes) do
+        for id, count in pairs(change.counts) do
+            local record = recordsById[id]
+            if not record and count > 0 then
+                categoryIdsByLabel = categoryIdsByLabel or BuildGamepadCategoryIdsByLabel()
+                record = CreateBrowserRecord(id, categoryIdsByLabel)
+                if record then
+                    record.sources = {}
+                    recordsById[id] = record
+                    membershipChanged = true
+                end
+            end
+            if record then
+                local delta = UpdateBrowserLocation(record, change, count)
+                record.total = record.total + delta
+                deltas[id] = (deltas[id] or 0) + delta
+            end
+        end
+    end
+    -- A move can remove and then re-add the same variant within one batch.
+    for id in pairs(deltas) do
+        if recordsById[id].total == 0 then
+            recordsById[id] = nil
+            membershipChanged = true
+        end
+    end
+    return membershipChanged, deltas
 end
 
 function ItemLocator.InitializeSavedVariables()
     savedVariables = NGear.Settings.GetAccountWideSection(C.NAMESPACE)
     EnsureSchema()
-    catalogCompactionNeeded = true
 end
 
 function ItemLocator.Initialize()
     if initialized then return end
     initialized = true
+    playerActive = true
     BuildBagLists()
     if savedVariables.e then
         RegisterEvents()
@@ -1201,6 +1359,7 @@ function ItemLocator.SetEnabled(value)
     if savedVariables.e == value then return end
     savedVariables.e = value
     if value then
+        playerActive = true
         BuildBagLists()
         RegisterEvents()
         RefreshOpenBankBag()
@@ -1212,7 +1371,6 @@ function ItemLocator.SetEnabled(value)
         CancelUpdate(C.FLUSH_UPDATE)
         if dirty.b or dirty.w or dirty.k or dirty.m or dirty.f or dirty.h then FlushDirty() end
         UnregisterEvents()
-        CompactCatalog()
         ClearRuntime()
         NotifyDataChanged()
     end
@@ -1439,12 +1597,13 @@ function ItemLocator.GetRosterTooltip()
     return table.concat(lines, "\n")
 end
 
-function ItemLocator.BuildBrowserRecords(output)
+function ItemLocator.BuildBrowserRecords(output, browserIndex)
     output = output or {}
     Clear(output)
     if not savedVariables then return output end
     unavailableData = false
-    local recordsById = {}
+    local recordsById = browserIndex or {}
+    Clear(recordsById)
     local categoryIdsByLabel = BuildGamepadCategoryIdsByLabel()
     local characters = {}
     for key, record in pairs(savedVariables.p) do
@@ -1458,20 +1617,20 @@ function ItemLocator.BuildBrowserRecords(output)
     for index = 1, #characters do
         local character = characters[index]
         DecodeLocation(character.r.b, function(catalogId, count)
-            AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, character.n, "b", character.r.t)
+            AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, character.n, "b", character.r, browserIndex)
         end)
         DecodeLocation(character.r.w, function(catalogId, count)
-            AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, character.n, "w", character.r.t)
+            AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, character.n, "w", character.r, browserIndex)
         end)
     end
     DecodeLocation(savedVariables.k.p, function(catalogId, count)
-        AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, "", "k", savedVariables.k.t)
+        AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, "", "k", savedVariables.k, browserIndex)
     end)
     DecodeLocation(savedVariables.m.p, function(catalogId, count)
-        AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, "", "m", savedVariables.m.t)
+        AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, "", "m", savedVariables.m, browserIndex)
     end)
     DecodeLocation(savedVariables.f.p, function(catalogId, count)
-        AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, "", "f", savedVariables.f.t)
+        AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, "", "f", savedVariables.f, browserIndex)
     end)
     local houseRecords = {}
     for bagId, record in pairs(savedVariables.h) do
@@ -1483,11 +1642,12 @@ function ItemLocator.BuildBrowserRecords(output)
         if house.b > 0 then
             local storageName = GetHouseStorageName(house.b)
             DecodeLocation(house.r.p, function(catalogId, count)
-                AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, storageName, "h" .. tostring(house.b), house.r.t)
+                AddBrowserLocation(recordsById, categoryIdsByLabel, catalogId, count, storageName, "h" .. tostring(house.b), house.r, browserIndex)
             end)
         end
     end
     for _, record in pairs(recordsById) do output[#output + 1] = record end
+    if browserIndex then return output end
     table.sort(output, function(left, right)
         if left.category ~= right.category then return left.category < right.category end
         if left.name ~= right.name then return left.name < right.name end
@@ -1540,7 +1700,6 @@ function ItemLocator.BuildCategoryList(output)
     return output
 end
 
-ItemLocator._CompactCatalog = CompactCatalog
 ItemLocator._BuildVariantIdentity = BuildVariantIdentity
 ItemLocator._FormatRosterDate = FormatRosterDate
 ItemLocator.GetHouseStorageName = GetHouseStorageName

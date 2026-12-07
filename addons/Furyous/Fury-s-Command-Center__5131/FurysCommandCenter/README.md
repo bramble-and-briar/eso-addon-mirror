@@ -6,7 +6,7 @@ One place for all of **Fury's addons** in The Elder Scrolls Online.
 
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.1 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 - **The strip.** A small bar you can drag anywhere, as a row or a column: your Fury addons A to Z, each one as its tiles (a number for the things that need you) or, when it has no tile on the strip, a plain button. Icons only; hover one to see what it is. Left-click opens the addon right where the tile points, right-click opens that addon's settings, Shift+click gives a menu (the tile's extra choices, take it off the strip, the strip's options). It hides in combat.
 - **One icon per addon (optional).** Settings > Addons > Fury's Command Center > The strip > "One icon per addon" swaps the tiles for one icon per Fury addon, with the number of its lines that need you. An addon with something urgent gets a ring and a "!". Hover an icon for that addon's lines, each with its own button. The Command Center keeps one icon, the first: it counts its own built-in lines too and opens the window. "Name the top item in words" writes the most urgent line at the end of the row. Both start turned off.
@@ -22,6 +22,7 @@ The strip and its most useful tiles are on as soon as you install it: installing
 ## Commands and keys
 
 - `/fury` opens or closes the Command Center.
+- `/fury start` opens the Start here guide: the first setup, one step at a time (also the Start here button in the window's title bar).
 - `/fury strip` shows or hides the strip.
 - `/fury inbox` opens the Inbox tab.
 - `/fury settings` opens Settings > Addons > Fury's Command Center.

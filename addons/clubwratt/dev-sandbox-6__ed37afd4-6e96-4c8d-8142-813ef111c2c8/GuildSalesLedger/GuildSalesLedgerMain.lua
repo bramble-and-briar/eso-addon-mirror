@@ -10,6 +10,8 @@ local function Status()
         end
     end
     GSL.Chat(GSL.Fmt("items: %s", GSL.Item and GSL.Item.StateText() or "module missing"))
+    GSL.Chat(GSL.Fmt("answers: %s", GSL.Answers and GSL.Answers.StateText() or "module missing"))
+    GSL.Chat(GSL.Fmt("tsc: %s", GSL.Tsc and GSL.Tsc.StateText() or "module missing"))
     GSL.Chat(GSL.Fmt("tooltips: %s", GSL.Tooltip and GSL.Tooltip.StateText() or "module missing"))
     GSL.Chat(GSL.Fmt("listing: %s", GSL.Listing and GSL.Listing.StateText() or "module missing"))
     GSL.Chat(GSL.Fmt("deals: %s", GSL.Deals and GSL.Deals.StateText() or "module missing"))
@@ -84,7 +86,7 @@ local function Initialize()
     else
         table.insert(d.initErrors, "savedVars: " .. tostring(savedVars))
     end
-    for _, moduleName in ipairs({ "StoreUtils", "Item", "Store", "QueryUtils", "Query", "CaptureUtils", "Capture", "TooltipUtils", "Tooltip", "BrowseUtils", "Browse", "ListingUtils", "Listing", "DealsUtils", "Deals", "ScanUtils", "GoneUtils", "Gone", "SearchUtils", "Scan", "Search", "Progress", "MarketUtils", "Market", "ListedUtils", "Listed", "FinderUtils", "Finder", "Settings" }) do
+    for _, moduleName in ipairs({ "StoreUtils", "AnswersUtils", "Answers", "Item", "Store", "QueryUtils", "Query", "CaptureUtils", "Capture", "TooltipUtils", "Tooltip", "BrowseUtils", "Browse", "ListingUtils", "Listing", "DealsUtils", "Deals", "ScanUtils", "GoneUtils", "Gone", "SearchUtils", "Scan", "Search", "Progress", "MarketUtils", "Market", "ListedUtils", "Listed", "FinderUtils", "TscUtils", "Tsc", "Finder", "Settings", "Convert", "Daily" }) do
         if not GSL[moduleName] then
             table.insert(d.initErrors, "module missing: " .. moduleName)
         end
@@ -102,11 +104,33 @@ local function Initialize()
         GSL.SafeCall("ProgressInitialize", GSL.Progress.Initialize)
         GSL.SafeCall("ListedInitialize", GSL.Listed.Initialize)
         GSL.SafeCall("SettingsInitialize", GSL.Settings.Initialize)
+        -- The packed-text check that lets the conversion of what was saved before begin (ConvertActions).
+        GSL.SafeCall("ConvertInitialize", GSL.Convert.Initialize)
+        -- The ways into the Market from the game's own screens (2026-12-06), each a module of its
+        -- own and none of them needed by the rest: one that did not load is said in the log, and
+        -- the add-on runs on without it.
+        for _, part in ipairs({ { "Menu", "market menu" }, { "Handoff", "handoff" }, { "Lookup", "lookup" }, { "Shortlist", "shortlist" } }) do
+            local module = GSL[part[1]]
+            if type(module) == "table" and type(module.Initialize) == "function" then
+                GSL.SafeCall(part[1] .. "Initialize", module.Initialize)
+            else
+                GSL.Log("%s: not set up: its file did not load", part[2])
+            end
+        end
         local sales, items, bytes = GSL.Store.Totals()
         local scans, listings, scanBytes = GSL.Scan.Totals()
         GSL.Log("loaded v%s on %s: %d sale(s) of %d item(s) kept, about %.2f MB; %d trader scan(s) with %d listing(s), about %.2f MB; %s; listing: %s; deals: %s; scan: %s; %s; %s", GSL.version,
             GSL.Store.WorldName(), sales, items, bytes / (1024 * 1024), scans, listings, scanBytes / (1024 * 1024),
             GSL.Tooltip.StateText(), GSL.Listing.StateText(), GSL.Deals.StateText(), GSL.Scan.StateText(), GSL.Listed.StateText(), GSL.MemText())
+        -- What the game said of items in earlier UI loads (AnswersActions): looked at here once, so a store
+        -- of another version, of the form or of the game, is dropped at load and said.
+        GSL.SafeCall("AnswersState", function() GSL.Log("answers: %s", GSL.Answers.StateText()) end)
+        -- The copy of TSC's averages as it stands (TscActions). (Through 0.37.3 a second line, "catalog:
+        -- ...", said at every load what add-on code may read of the game's add-on catalog: settled,
+        -- private on a console, and gone with the in-game check it was for; the lean pass, 2026-12-07.)
+        GSL.SafeCall("TscState", function()
+            GSL.Log("TSC copy: %s", GSL.Tsc.StateText())
+        end)
     end
     for _, err in ipairs(d.initErrors) do
         GSL.Log("  initError: %s", err)
@@ -115,6 +139,63 @@ local function Initialize()
     if #d.initErrors > 0 then
         GSL.Chat(GSL.Fmt("v%s loaded with %d init error(s); /gsl status for details", GSL.version, #d.initErrors))
     end
+end
+
+-- The arrival's memory, for the log (0.31.2): the add-on pool and the Lua heap as the world is
+-- entered and 5 and 20 s on, when every add-on has done its work on arrival. His logs had 25 MB
+-- arrive between this add-on's load line and the first scan, with nothing to say whose (the
+-- user, 2026-12-06: "after a scan ... the memory usage is definitely going way, way up").
+-- The first entry of a UI load only: a zone change is no arrival of the add-ons.
+local ARRIVAL_S = { 0, 5, 20 }
+local function Arrival(seconds)
+    GSL.Log("arrival: add-on pool %.2f MB, Lua heap %.1f MB, %d s after the world was entered", GSL.PoolMb() or 0, GSL.HeapMb(), seconds)
+end
+if rawget(_G, "EVENT_PLAYER_ACTIVATED") then
+    EVENT_MANAGER:RegisterForEvent(GSL.name .. "_Arrival", EVENT_PLAYER_ACTIVATED, GSL.Guard("Arrival", function()
+        EVENT_MANAGER:UnregisterForEvent(GSL.name .. "_Arrival", EVENT_PLAYER_ACTIVATED)
+        -- The conversion of what was saved before waits 30 s from here (ConvertActions).
+        if GSL.Convert then
+            GSL.SafeCall("ConvertArrived", GSL.Convert.Arrived)
+        end
+        -- The copy of TSC's averages is looked at 30 s from here (TscActions).
+        if GSL.Tsc then
+            GSL.SafeCall("TscArrived", GSL.Tsc.Arrived)
+        end
+        for _, seconds in ipairs(ARRIVAL_S) do
+            if seconds == 0 then
+                Arrival(0)
+            else
+                zo_callLater(GSL.Guard("ArrivalLater", function() Arrival(seconds) end), seconds * 1000)
+            end
+        end
+    end))
+end
+
+-- DIAGNOSTIC (crash-0227), to remove once the cause is settled. One line as the UI goes (the
+-- player deactivated: a loading screen, a UI reload, one the game forces included): the add-on
+-- pool read at that moment, the scene on show, and where a Market opening outside a trader is
+-- under way, how long since it began, the highest pool its jobs read since and the jobs under
+-- way. The forced UI reload of 2026-12-07 02:27 came in the second the Market's own scene was
+-- pushed over the inventory, with the last pool on record older than that moment, so whether
+-- memory spilled over or the push itself ended the UI is not known (the user, 2026-12-07: "it
+-- looks like it crashed when I tried to open the market from the tooltip of the item. Hopefully
+-- that's in the logs too, but I don't know."). Its saved write reaches the disk: Error Catcher's
+-- own deactivation note, "left Elden Root", is on the record of that very reload. Nothing runs
+-- between two such moments: no timer, no table per frame (QueryActions, Query.marketOpenedMs).
+local function UiGoes()
+    local scene = SCENE_MANAGER and SCENE_MANAGER:GetCurrentScene()
+    local sceneName = scene and scene.GetName and scene:GetName() or "no scene"
+    local Query = GSL.Query
+    local opening = "no Market opening outside a trader under way"
+    if Query and Query.marketOpenedMs then
+        opening = GSL.Fmt("the Market opened outside a trader %.1f s before: the highest pool its jobs read since: %s; jobs under way: %s",
+            (GetGameTimeMilliseconds() - Query.marketOpenedMs) / 1000,
+            Query.marketPoolHighestMb and string.format("%.2f MB", Query.marketPoolHighestMb) or "none read", Query.LabelsText())
+    end
+    GSL.Log("the UI goes (player deactivated): %s, scene %s; %s", GSL.MemText(), sceneName, opening)
+end
+if rawget(_G, "EVENT_PLAYER_DEACTIVATED") then
+    EVENT_MANAGER:RegisterForEvent(GSL.name .. "_UiGoes", EVENT_PLAYER_DEACTIVATED, GSL.Guard("UiGoes", UiGoes))
 end
 
 EVENT_MANAGER:RegisterForEvent(GSL.name .. "_Loaded", EVENT_ADD_ON_LOADED, function(_event, addonName)

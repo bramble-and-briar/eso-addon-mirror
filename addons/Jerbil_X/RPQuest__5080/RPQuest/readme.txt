@@ -10,39 +10,36 @@ Manual Installation:
    ...\AddOns\RPQuest\RPQuest.txt
 4. Launch ESO, open Add-Ons at the character select screen, and enable RPQuest.
 
-Usage:
-- Open the Quest Journal (J) and select the RPQuests tab in the top-right icons.
-- New players start with a built-in 3-pill progressive Tutorial Pack in
-  Daggerfall (Tutorial I in Pending, unlocking II and III on completion;
-  optional, never re-seeded after being abandoned or deleted, replayable via
-  "Reset", and copyable into Preparing as editable templates).
-- Aim at any living NPC or another player and press your "Capture Target Under
-  Reticle (NPC)" keybind to add NPC elimination or player duel objectives.
-- Click "+ New" to create a quest (optionally assigning a Quest Icon: Black Hand,
-  Search, or Steal; creating pure free-form quests completed manually via
-  "Complete"; configuring Required discovery points, Sequential order,
-  reordering discovery points, or Required NPC dialogues whose execution
-  persists across reloads, auto-completes dialogue-only quests, and fails
-  quests on resolution if any Required objective was missed), navigate form
-  fields with Tab / Shift+Tab, or use "Test Quest" / "Reset" on prepared quests.
-- Assign a recipient (@AccountName), optional To (Character), and optionally
-  choose a From (Character) from your account characters in the editor, then
-  click "Send Quest" in the quest details pane to send via in-game mail.
-- Incoming quests appear automatically in Pending (Accept or Reject), and
-  Accepted, Rejected, Completed, and Failed results are reported back to the
-  Quest Master automatically via mail (separately from Draft/Sent/Received
-  lifecycle). "Auto-open RPQuests journal when receiving a new quest" is
-  enabled by default (skipped in combat) and can be toggled off at the
-  bottom of the quest list panel.
-- In the quest details pane, view any Master map-hiding recommendation notice,
-  independently toggle "Search Areas", "Location", and "Discovery" in
-  MAP MARKERS (all off by default for players, while creators see discovery
-  areas in purple automatically and search/zoomed-out reference areas render
-  in pulsing emerald green with deterministic offsets), or use "Show on Map"
-  whenever a map/area is defined. Entering a pending active target's search area
-  or exact location also illuminates the compass border in gold/amber
-  (independent of map toggles, excluding hidden discovery points).
-- Bind keys under Settings -> Controls -> RPQuest - Custom Quests.
+Quick Start:
+1. Create a Quest: Open the Quest Journal (J), switch to the RPQuests tab,
+   and click "+ New". Add a title and story, aim at NPCs with your capture
+   keybind (or add hidden discovery spots and NPC dialogues), and save or test
+   it locally with "Test Quest".
+2. Send to a Player: Enter the recipient's @AccountName in the editor and
+   click "Send Quest" to mail it directly in-game (same megaserver and client
+   language required).
+3. Play & Auto-Report: The recipient accepts or rejects the quest from
+   Pending. Tracking, alerts, and optional map markers run automatically, and
+   results mail back to the Quest Master on completion or failure.
+
+Key Features:
+- Native Quest Journal Integration (J): Dedicated RPQuests tab with Quests,
+  Pending, Preparing, Sent, and Completed sections.
+- NPC, Duel & Discovery Objectives: Capture NPCs or duel targets under your
+  reticle, or mark hidden exploration points with optional sequential order.
+- Native NPC Dialogue Injection: Bind custom dialogue lines, unlockable
+  parchment notes, and player responses to up to 4 ESO NPCs without altering
+  original options.
+- Parchment Reader & Custom Icons: Present quests as optional parchment notes
+  (11 native styles) in ESO's Lore Reader, require staying undetected, and tag
+  quests with Black Hand, Search, or Steal icons.
+- Spoiler-Free Map Areas & Compass Glow: Toggle per-quest search, location,
+  and discovery areas on the World Map, plus an amber compass border glow.
+- Automatic 1-to-1 In-Game Mail & Co-op Sharing: Mail quests and receive
+  accept/complete/fail/reject reports, with optional 2-4 player co-op sharing.
+- Built-in Tutorial Pack & Zero Dependencies: Includes a 3-part Daggerfall
+  tutorial, local Test Quest mode, account-wide persistence, and 7 languages.
+- Keybinds: Bind keys under Settings -> Controls -> RPQuest - Custom Quests.
 
 Supported Languages:
 - English (en), German (de), Spanish (es), French (fr), Japanese (jp), Russian (ru), Simplified Chinese (zh)

@@ -206,6 +206,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Skyrim Merchant Marines Guildhall teleport button](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doomzday/Skyrim-Merchant-Marines-Guildhall-teleport-button__3847) | Doomzday | PC / Mac | 1.0 |
 | [Skyrim Style UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Half-Dead/Skyrim-Style-UI__1511) | Half-Dead | PC / Mac | 1.34 |
 | [Skyrim Style Vibration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doodlezoid/Skyrim-Style-Vibration__2448) | Doodlezoid | PC / Mac | 1.0 |
+| [SkyShard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/SkyShard-Tracker__5169) | Cepheus74 | PC / Mac | 0.51.04 |
 | [SkyShards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AssemblerManiac/SkyShards__128) | AssemblerManiac | PC / Mac | 10.64 |
 | [Skyshards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Skyshards__e0335eb7-8445-4bde-9db4-1a4ace8ee8b1) | Sharlikran | Console | — |
 | [SkyShardStatus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkOODaT/SkyShardStatus__651) | SkOODaT | PC / Mac | 101032.1 |

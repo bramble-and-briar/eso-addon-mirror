@@ -23,28 +23,254 @@ ScanUtils.MAX_AGE_S = 30 * 86400
 -- where the game switches the add-ons off, and he would rather hold a round than be held to
 -- 3 MB): about a third of 36 full stores, what is kept being loaded at every UI load. The
 -- oldest scan goes first; the stores of the player's own guilds are the ones he asked to
--- search, so one of his own goes only when no other trader's is left to go. The two counts are
--- bounds no round is expected to reach.
+-- search, so one of his own goes only when no other trader's is left to go.
+-- No scan goes for the number of them kept (the user, 2026-12-06 about 21:52: "Okay, let's not
+-- have a limit on the amount of traders that we can store."; through 0.33.4 at most 60 were kept,
+-- MAX_SCANS and MAX_OTHERS, and he met `LAST SCANNED never` at traders scanned the day before).
+-- The room they take is the one bound (the user, 2026-12-06: "it's fine to have safeguards in the
+-- code against hitting the limit"): in the packed form a scan of 4,300 listings takes about
+-- 0.07 MB, so some 230 of that size fit where about 70 did.
 ScanUtils.MAX_BYTES = 16 * 1024 * 1024
-ScanUtils.MAX_SCANS = 60
-ScanUtils.MAX_OTHERS = 60
 
 local MAX_NAME_LENGTH = 60
 
+-- From the storage rework (the user, 2026-12-06 15:20: "our main priority is going to be the
+-- memory usage"), a scan is written in the packed form (StoreUtils.EncodeListing), marked v = 2:
+--   { v = 2, name, at, t0 (its start, a whole minute: each listing's end is kept in minutes after
+--     it), pages, n, done, seams?, ni (items it was written with), ns (sellers), blocks, bn, bo
+--     (per block the latest and earliest end), sellers = { "name;name;...", ... } (packed text
+--     under 1,800 bytes, a name's place its order), base?, foundAt?, foundLo?, by? }
+-- Its listings name an item by its place in the one item list (Store.Dict) and keep no list of
+-- their own, nor any place where the store stood (the user, 2026-12-06 15:50: "we shouldn't be
+-- storing the city that we found a listing in"). A scan in today's form (items and sellers as
+-- lists of their own) is read as it always was until the conversion (ConvertActions) has
+-- replaced it; nothing writes that form any more.
+
+---@param record any
+---@return boolean the record is in the packed form
+function ScanUtils.IsPacked(record)
+    return type(record) == "table" and record.v == 2
+end
+
 ---@param name string the guild's name
----@return GuildSalesLedgerTrader an empty scan
-function ScanUtils.NewRecord(name)
+---@param t0 integer when the scan begins (seconds since 1970): its listings' ends are kept in minutes after it
+---@return GuildSalesLedgerTrader an empty scan in the packed form
+function ScanUtils.NewRecord(name, t0)
     name = tostring(name or "")
     if #name > MAX_NAME_LENGTH then
         name = string.sub(name, 1, MAX_NAME_LENGTH)
     end
-    return { name = name, at = 0, pages = 0, n = 0, done = false, items = {}, sellers = {}, blocks = {}, bn = {}, bo = {} }
+    t0 = math.floor(tonumber(t0) or 0)
+    return { v = 2, name = name, at = 0, t0 = t0 - t0 % 60, pages = 0, n = 0, done = false, ni = 0, ns = 0, sellers = {}, blocks = {}, bn = {}, bo = {} }
+end
+
+---@param record GuildSalesLedgerTrader
+---@return string[] the item list its listings name items by: the one item list for a scan in the packed form, its own for one in today's form
+function ScanUtils.ItemsOf(record)
+    if record.v == 2 then
+        return GSL.Store.Dict()
+    end
+    return record.items
+end
+
+---@param record GuildSalesLedgerTrader
+---@return integer items it was written with
+function ScanUtils.ItemCount(record)
+    if record.v == 2 then
+        return record.ni or 0
+    end
+    return #record.items
+end
+
+---@param record GuildSalesLedgerTrader
+---@return integer sellers
+function ScanUtils.SellerCount(record)
+    if record.v == 2 then
+        return record.ns or 0
+    end
+    return #record.sellers
+end
+
+---@param name string a seller's name
+---@return string the name as packed text holds it: a semicolon, which ends a name there, becomes a comma
+function ScanUtils.PackName(name)
+    return (string.gsub(name, ";", ","))
+end
+
+---Add names to a scan's packed sellers: the last string is filled first, none passes 1,800 bytes.
+---@param sellers string[] the scan's packed text, changed in place
+---@param names string[] names, packed (PackName)
+function ScanUtils.AppendSellers(sellers, names)
+    if #names == 0 then
+        return
+    end
+    local k = #sellers
+    local parts, size = {}, 0
+    if k > 0 then
+        parts[1], size = sellers[k], #sellers[k]
+    else
+        k = 1
+    end
+    for _, name in ipairs(names) do
+        local entry = name .. ";"
+        if size > 0 and size + #entry > StoreUtils.BLOCK_LIMIT then
+            sellers[k] = table.concat(parts)
+            k, parts, size = k + 1, {}, 0
+        end
+        parts[#parts + 1] = entry
+        size = size + #entry
+    end
+    sellers[k] = table.concat(parts)
+end
+
+---@param list string[] names, as today's form keeps them
+---@return string[] the same as packed text
+function ScanUtils.PackNames(list)
+    local names = {}
+    for index, name in ipairs(list) do
+        names[index] = ScanUtils.PackName(tostring(name))
+    end
+    local sellers = {}
+    ScanUtils.AppendSellers(sellers, names)
+    return sellers
+end
+
+---Call `each(place, name)` for every seller of a scan, in place order.
+---@param record GuildSalesLedgerTrader
+---@param each fun(place: integer, name: string)
+function ScanUtils.EachSeller(record, each)
+    if record.v ~= 2 then
+        for place, name in ipairs(record.sellers) do
+            each(place, name)
+        end
+        return
+    end
+    local place = 0
+    for _, block in ipairs(record.sellers) do
+        for name in string.gmatch(block, "([^;]*);") do
+            place = place + 1
+            each(place, name)
+        end
+    end
+end
+
+---@param block string packed names
+---@return integer names in it
+local function NamesIn(block)
+    local count, from = 0, 1
+    while true do
+        local stop = string.find(block, ";", from, true)
+        if not stop then
+            return count
+        end
+        count, from = count + 1, stop + 1
+    end
+end
+
+---@param record GuildSalesLedgerTrader
+---@param place integer
+---@return string|nil the seller's name at that place
+function ScanUtils.SellerName(record, place)
+    if record.v ~= 2 then
+        return record.sellers[place]
+    end
+    if type(place) ~= "number" or place < 1 then
+        return nil
+    end
+    local count = 0
+    for _, block in ipairs(record.sellers) do
+        local from = 1
+        while true do
+            local stop = string.find(block, ";", from, true)
+            if not stop then
+                break
+            end
+            count = count + 1
+            if count == place then
+                return string.sub(block, from, stop - 1)
+            end
+            from = stop + 1
+        end
+    end
+    return nil
+end
+
+---A name's place among a scan's sellers (the player's own, to leave his listings out): in the
+---packed form a search of a few strings, nothing made a name.
+---@param record GuildSalesLedgerTrader
+---@param name string|nil
+---@return integer place 0 where the name is not among them
+function ScanUtils.SellerPlace(record, name)
+    if type(name) ~= "string" or name == "" then
+        return 0
+    end
+    if record.v ~= 2 then
+        for place, each in ipairs(record.sellers) do
+            if each == name then
+                return place
+            end
+        end
+        return 0
+    end
+    local needle, base = ScanUtils.PackName(name) .. ";", 0
+    for _, block in ipairs(record.sellers) do
+        local from = 1
+        while true do
+            local first = string.find(block, needle, from, true)
+            if not first then
+                break
+            end
+            if first == 1 or string.byte(block, first - 1) == 59 then
+                return base + NamesIn(string.sub(block, 1, first - 1)) + 1
+            end
+            from = first + 1
+        end
+        base = base + NamesIn(block)
+    end
+    return 0
+end
+
+---Call `each(item, stack, price, end, seller)` for every listing of a scan, in either form.
+---@param record GuildSalesLedgerTrader
+---@param each function
+function ScanUtils.EachListing(record, each)
+    local t0 = record.v == 2 and record.t0 or nil
+    for _, block in ipairs(record.blocks) do
+        StoreUtils.EachSale(block, each, t0)
+    end
+end
+
+---Call `each(item, text)` for every item a scan lists, an item once (its own list in today's form;
+---in the packed form read off its listings' first three digits).
+---@param record GuildSalesLedgerTrader
+---@param each fun(item: integer, text: string)
+function ScanUtils.EachItem(record, each)
+    if record.v ~= 2 then
+        for item, text in ipairs(record.items) do
+            each(item, text)
+        end
+        return
+    end
+    local dict, met = GSL.Store.Dict(), {}
+    for _, block in ipairs(record.blocks) do
+        for p = 1, #block - 14, 15 do
+            local item = StoreUtils.ReadDigits(block, p, 3)
+            if not met[item] then
+                met[item] = true
+                local text = dict[item]
+                if type(text) == "string" and text ~= "" then
+                    each(item, text)
+                end
+            end
+        end
+    end
 end
 
 local MAX_WHERE_LENGTH = 60
 
----Where a store was scanned, from what the game calls the place and its zone.
----@param place string|nil the place the player stands in ("Mournhold")
+---A place and its zone as one text: where a trader stands, from Smart Trader's city and zone (GSL.Place;
+---through 0.32.0 where the player stood when a scan began, from what the game called the place and its zone).
+---@param place string|nil the city ("Mournhold")
 ---@param zone string|nil its zone ("Deshaan")
 ---@return string|nil "Mournhold, Deshaan"; the one name where there is one or both are the same; nil where there is none
 function ScanUtils.Where(place, zone)
@@ -85,21 +311,33 @@ function ScanUtils.Label(name, where)
     return place and (place .. " - " .. name) or name
 end
 
----A trader as a tooltip's line of its own names it (0.30.0; the user, 2026-12-06: "For location,
----you can remove the prefix, so just show the city: guild name").
+---A trader as a tooltip, or the words beside a row, names it: two lines of their own, the place
+---and under it the guild's name, with no label and no colon (0.32.0; the user, 2026-12-06: "Also,
+---when we're rendering tooltips, the location still takes up 2 lines, so I'm thinking just format
+---it with the location on one line and the guild name on the next line."). Each is a line the
+---caller adds by itself, so the tooltip lays each out as a row of its own (the game's
+---ZO_TooltipSection:AddLine makes a label a call, set under the last). Through 0.31.0 it was one
+---line, "Mournhold: Kiosk Kings" (ScanUtils.PlaceLine; the user, 2026-12-06: "For location, you
+---can remove the prefix, so just show the city: guild name"), which a console's tooltip broke
+---in two wherever its width ran out: superseded by the words above for how it is written, and
+---still what says there is no "Location:" before it.
 ---@param name string the guild's name
 ---@param where string|nil
----@return string "Mournhold: Kiosk Kings"; the name alone where no place is known
-function ScanUtils.PlaceLine(name, where)
+---@return string[] { "Mournhold", "Kiosk Kings" }; the name alone, one line, where no place is known
+function ScanUtils.PlaceLines(name, where)
     local place = ScanUtils.Place(where)
-    return place and (place .. ": " .. name) or name
+    if place then
+        return { place, name }
+    end
+    return { name }
 end
 
 ---@param record any what the saved variables hold for a trader
 ---@return boolean it has a scan's shape
 function ScanUtils.Valid(record)
-    return type(record) == "table" and type(record.items) == "table" and type(record.sellers) == "table" and type(record.blocks) == "table"
+    return type(record) == "table" and type(record.sellers) == "table" and type(record.blocks) == "table"
         and type(record.bn) == "table" and type(record.bo) == "table" and type(record.n) == "number" and type(record.at) == "number"
+        and ((record.v == 2 and type(record.t0) == "number") or (record.v == nil and type(record.items) == "table"))
 end
 
 ---@param name any a seller's name as the game gives it
@@ -126,7 +364,123 @@ function ScanUtils.Keeps(new, old)
     if not old or new.done then
         return true
     end
-    return new.n >= (old.n or 0)
+    -- (As read: a scan the daily pass shed holds fewer than it read, ScanUtils.ReadCount.)
+    return ScanUtils.ReadCount(new) >= ScanUtils.ReadCount(old)
+end
+
+-- ---------------------------------------------------------------- an old scan sheds what has run out
+-- The daily pass (DailyActions; the user, 2026-12-06 15:20: "occasional (daily) migrations where
+-- we discard old data"; 15:44: "the bulk of our data is tracking the listings that haven't sold
+-- yet in Traders, so that subsequent scans can infer whether the item sold or not"). A scan of
+-- the last FRESH_S is whole: it is what the price rule reads as current listings. An older one
+-- keeps every listing that still runs and, once SHED_SHARE of what it holds has run out, is
+-- written again without the ones that have: no reader counts a run-out listing (each skips a
+-- listing whose end is past: FinderActions' `time < now`, FinderUtils' and MarketUtils'
+-- `>= now`), and a comparison with the store's next scan counts it as ran out, never as gone
+-- (GoneUtils.Compare), so their number is kept as `ended` and a comparison adds it back.
+ScanUtils.FRESH_S = 3 * 86400       -- the price rule's fresh line (the design study's FRESH_S)
+ScanUtils.SHED_SHARE = 0.15
+-- Shed only what ran out this long before the pass: a comparison matches a listing to one of the
+-- later scan whose end lies within an hour of it (GoneUtils.TOLERANCE_S), and a scan stopped
+-- early may be taken up and ended within half an hour (ScanActions' RESUME_S) with pages read
+-- before the pass. A listing past both can match nothing a later scan holds: shedding it leaves
+-- every comparison as it was.
+ScanUtils.SHED_MARGIN_S = 2 * 3600
+
+---@param record GuildSalesLedgerTrader
+---@return integer the listings the scan read (less what the player bought from it): what it holds, and what the daily pass shed of it
+function ScanUtils.ReadCount(record)
+    return (record.n or 0) + (record.ended or 0)
+end
+
+---@param record GuildSalesLedgerTrader in the packed form
+---@param cut integer seconds since 1970
+---@return integer listings whose end is before `cut`, read off their three digits (nothing is made)
+function ScanUtils.Ended(record, cut)
+    if record.v ~= 2 then
+        return 0
+    end
+    local R, t0, ended = StoreUtils.ReadDigits, record.t0, 0
+    for _, block in ipairs(record.blocks) do
+        for p = 1, #block - 14, 15 do
+            if t0 + R(block, p + 10, 3) * 60 < cut then
+                ended = ended + 1
+            end
+        end
+    end
+    return ended
+end
+
+---@param record any
+---@param now integer
+---@param cut integer|nil where its listings count as run out (now less SHED_MARGIN_S where nil)
+---@return boolean a scan in the packed form past FRESH_S with SHED_SHARE or more of what it holds run out
+function ScanUtils.Sheds(record, now, cut)
+    if not (ScanUtils.Valid(record) and record.v == 2) or now - record.at <= ScanUtils.FRESH_S or (record.n or 0) <= 0 then
+        return false
+    end
+    local ended = ScanUtils.Ended(record, cut or (now - ScanUtils.SHED_MARGIN_S))
+    return ended > 0 and ended >= ScanUtils.SHED_SHARE * record.n
+end
+
+---Write a scan's blocks again without the listings whose end is before `cut`, their number added
+---to `ended`; each block's latest and earliest end read off what stays. Its size is sealed by its
+---caller (a base's is part of the scan that carries it).
+---CLEANUP PASS (the drop of master writs saved before 0.34.0, DailyActions): with `places`, the
+---listings whose item's place it names leave too, counted apart and not as run out (`ended` is
+---what a comparison counts as there before and run out).
+---@param record GuildSalesLedgerTrader in the packed form, changed in place
+---@param cut integer|nil nil: no listing is shed for its end
+---@param places table<integer, any>|nil places of the one item list whose listings leave
+---@return integer shed
+---@return integer dropped the listings of `places`
+function ScanUtils.Shed(record, cut, places)
+    local R, t0, size, per = StoreUtils.ReadDigits, record.t0, 15, 120
+    local blocks, bn, bo = {}, {}, {}
+    local parts, count, newest, oldest, shed, dropped = {}, 0, nil, nil, 0, 0
+    for _, block in ipairs(record.blocks) do
+        local runFrom = nil
+        for p = 1, #block - size + 1, size do
+            local ending = t0 + R(block, p + 10, 3) * 60
+            local drop = places ~= nil and places[R(block, p, 3)] ~= nil
+            if drop or (cut and ending < cut) then
+                if runFrom then
+                    parts[#parts + 1] = string.sub(block, runFrom, p - 1)
+                    runFrom = nil
+                end
+                if drop then
+                    dropped = dropped + 1
+                else
+                    shed = shed + 1
+                end
+            else
+                runFrom = runFrom or p
+                count = count + 1
+                newest = (newest and newest > ending) and newest or ending
+                oldest = (oldest and oldest < ending) and oldest or ending
+                if count == per then
+                    parts[#parts + 1] = string.sub(block, runFrom, p + size - 1)
+                    blocks[#blocks + 1], bn[#bn + 1], bo[#bo + 1] = table.concat(parts), newest, oldest
+                    parts, count, newest, oldest, runFrom = {}, 0, nil, nil, nil
+                end
+            end
+        end
+        if runFrom then
+            parts[#parts + 1] = string.sub(block, runFrom)
+        end
+    end
+    if count > 0 then
+        blocks[#blocks + 1], bn[#bn + 1], bo[#bo + 1] = table.concat(parts), newest, oldest
+    end
+    if shed + dropped == 0 then
+        return 0, 0
+    end
+    record.blocks, record.bn, record.bo = blocks, bn, bo
+    record.n = math.max(0, (record.n or 0) - shed - dropped)
+    if shed > 0 then
+        record.ended = (record.ended or 0) + shed
+    end
+    return shed, dropped
 end
 
 ---@param traders table<integer, GuildSalesLedgerTrader>
@@ -145,13 +499,11 @@ end
 
 ---@param traders table<integer, GuildSalesLedgerTrader>
 ---@param keepId integer the trader just scanned, never dropped
----@param maxOthers integer scans to keep of traders that are not the player's own guilds
 ---@param own table<integer, boolean>|nil the player's own guilds
----@param maxAll integer|nil scans to keep in all (no limit where nil)
----@param maxBytes integer|nil what the scans kept may take in all (no limit where nil)
+---@param maxBytes integer|nil what the scans kept may take in all (no limit where nil: none goes)
 ---@param bytesOf (fun(record: GuildSalesLedgerTrader): integer)|nil what a scan takes
 ---@return integer[] the traders to drop: other traders' scans, the oldest first, then the player's own guilds', the oldest first
-function ScanUtils.Overflow(traders, keepId, maxOthers, own, maxAll, maxBytes, bytesOf)
+function ScanUtils.Overflow(traders, keepId, own, maxBytes, bytesOf)
     own = own or {}
     local others, owns = {}, {}
     for guildId in pairs(traders) do
@@ -169,7 +521,6 @@ function ScanUtils.Overflow(traders, keepId, maxOthers, own, maxAll, maxBytes, b
     end
     table.sort(others, older)
     table.sort(owns, older)
-    local kept = #others + #owns + 1
     local bytes = 0
     if maxBytes and bytesOf then
         for _, record in pairs(traders) do
@@ -177,23 +528,20 @@ function ScanUtils.Overflow(traders, keepId, maxOthers, own, maxAll, maxBytes, b
         end
     end
     local function tooMany()
-        return (maxAll and kept > maxAll) or (maxBytes and bytesOf and bytes > maxBytes) or false
+        return (maxBytes and bytesOf and bytes > maxBytes) or false
     end
     local drop = {}
     local function take(guildId)
         drop[#drop + 1] = guildId
-        kept = kept - 1
         if maxBytes and bytesOf then
             bytes = bytes - bytesOf(traders[guildId])
         end
     end
-    local overOthers = #others + (own[keepId] and 0 or 1) - maxOthers
     for _, guildId in ipairs(others) do
-        if overOthers <= 0 and not tooMany() then
+        if not tooMany() then
             break
         end
         take(guildId)
-        overOthers = overOthers - 1
     end
     for _, guildId in ipairs(owns) do
         if not tooMany() then
@@ -218,15 +566,15 @@ function ScanUtils.StateText(record, resumePage)
 end
 
 ---What the scans' table says beside a trader's row.
----@param row table { name, record, own: boolean, resumePage: integer|nil, bytes: integer, compared: table|nil the last comparison with an earlier scan (GoneUtils) }
+---@param row table { name, record, where: string|nil (Smart Trader's place, Scan.Rows), own: boolean, resumePage: integer|nil, bytes: integer, compared: table|nil the last comparison with an earlier scan (GoneUtils) }
 ---@param now integer
 ---@return string
 function ScanUtils.Details(row, now)
     local record = row.record
     local lines = {
-        string.format("Scanned %s%s", QueryUtils.Ago(now - (record.at or now)), record.where and (" in " .. record.where) or ""),
-        string.format("%s listing(s) on %s page(s)", QueryUtils.Number(record.n or 0), QueryUtils.Number(record.pages or 0)),
-        string.format("%s item(s), %s seller(s)", QueryUtils.Number(#record.items), QueryUtils.Number(#record.sellers)),
+        string.format("Scanned %s%s", QueryUtils.Ago(now - (record.at or now)), row.where and (" in " .. row.where) or ""),
+        string.format("%s listing(s) on %s page(s)", QueryUtils.Number(ScanUtils.ReadCount(record)), QueryUtils.Number(record.pages or 0)),
+        string.format("%s item(s), %s seller(s)", QueryUtils.Number(ScanUtils.ItemCount(record)), QueryUtils.Number(ScanUtils.SellerCount(record))),
         string.format("About %.2f MB of add-on memory", row.bytes / (1024 * 1024)),
         "",
     }
@@ -248,8 +596,12 @@ function ScanUtils.Details(row, now)
     else
         lines[#lines + 1] = "The first scan of this store: the next one says what has gone from it since."
     end
+    -- (gsl-demand part 3, 2026-12-07: the trader's traffic, Scan.Rows' words of Gone.Traffic, from every rescan kept of it.)
+    if row.trafficWords then
+        lines[#lines + 1] = row.trafficWords
+    end
     lines[#lines + 1] = ""
-    lines[#lines + 1] = "Its Listings shows what the scan holds."
+    lines[#lines + 1] = "View Listings shows what the scan holds."
     return table.concat(lines, "\n")
 end
 
@@ -276,7 +628,7 @@ end
 ---@param record GuildSalesLedgerTrader
 ---@return string "12,340 listing(s) on 124 page(s)"
 function ScanUtils.Size(record)
-    return string.format("%s listing(s) on %s page(s)", QueryUtils.Number(record.n or 0), QueryUtils.Number(record.pages or 0))
+    return string.format("%s listing(s) on %s page(s)", QueryUtils.Number(ScanUtils.ReadCount(record)), QueryUtils.Number(record.pages or 0))
 end
 
 ---One line about a scan kept, for the Status row.
@@ -312,6 +664,34 @@ end
 ---@param seller integer the seller's position in the scan's seller list; 0: none
 ---@return boolean removed
 function ScanUtils.Remove(record, item, stack, price, seller)
+    if record.v == 2 then
+        -- In the packed form: the listing whose item, stack and price (its first ten bytes) and
+        -- seller (its last two) are those, at a listing's start.
+        local text = StoreUtils.EncodeListing(item, stack, price, record.t0, seller, record.t0)
+        if not text then
+            return false
+        end
+        local head, tail = string.sub(text, 1, 10), string.sub(text, 14, 15)
+        for index, block in ipairs(record.blocks) do
+            local from = 1
+            while true do
+                local first = string.find(block, head, from, true)
+                if not first then
+                    break
+                end
+                if (first - 1) % 15 == 0 and string.sub(block, first + 13, first + 14) == tail then
+                    record.blocks[index] = string.sub(block, 1, first - 1) .. string.sub(block, first + 15)
+                    record.n = math.max(0, (record.n or 1) - 1)
+                    if type(record.by) == "number" then
+                        record.by = math.max(0, record.by - 15)
+                    end
+                    return true
+                end
+                from = first + 1
+            end
+        end
+        return false
+    end
     local prefix = string.format("%d,%d,%d,", item, stack, price)
     for index, block in ipairs(record.blocks) do
         local from = 1
@@ -351,7 +731,10 @@ function ScanUtils.Bytes(record)
     if type(record.by) == "number" then
         return record.by
     end
-    local bytes = StoreUtils.BytesOf(record.items) + StoreUtils.BytesOf(record.sellers) + StoreUtils.BytesOf(record.blocks) + 32 * #record.blocks
+    -- In the packed form its listings, its sellers' text and each block's two times (16 bytes a
+    -- slot), with its four tables; its items are the one item list's, counted once (Store.Totals).
+    local bytes = record.v == 2 and StoreUtils.BytesOf(record.sellers) + StoreUtils.BytesOf(record.blocks) + 32 * #record.blocks + 4 * 64
+        or StoreUtils.BytesOf(record.items) + StoreUtils.BytesOf(record.sellers) + StoreUtils.BytesOf(record.blocks) + 32 * #record.blocks
     -- A scan that stopped early carries the scan it took the place of (ScanActions).
     if ScanUtils.Valid(record.base) then
         bytes = bytes + ScanUtils.Bytes(record.base)
@@ -364,6 +747,79 @@ end
 function ScanUtils.Seal(record)
     record.by = nil
     record.by = ScanUtils.Bytes(record)
+end
+
+---A scan in today's form written again in the packed form: what a fresh writing of the same
+---listings would write (an item's place as its first listing meets it, the sellers in their
+---order, each end to the minute), with its base where it carries one, and no place where it
+---stood (a `where` saved before is dropped).
+---@param old GuildSalesLedgerTrader a scan in today's form
+---@param placeOf fun(text: string): integer|nil an item text's place in the one item list (added where new)
+---@return GuildSalesLedgerTrader|nil new nil where a listing names no item of its list (the store does not convert)
+---@return table remap the scan's own item positions -> places
+---@return table read what was read from it: { n, stack, price, seller, ends, said (fields past their limit) }
+function ScanUtils.Convert(old, placeOf)
+    local t0 = nil
+    for k = 1, #old.bo do
+        local ending = old.bo[k]
+        if type(ending) == "number" and (not t0 or ending < t0) then
+            t0 = ending
+        end
+    end
+    t0 = t0 or old.at or 0
+    local new = ScanUtils.NewRecord(old.name, t0)
+    new.at, new.pages, new.done, new.seams = old.at, old.pages, old.done, old.seams
+    new.foundAt, new.foundLo = old.foundAt, old.foundLo
+    new.ni, new.ns = #old.items, #old.sellers
+    new.sellers = ScanUtils.PackNames(old.sellers)
+    local remap, read = {}, { n = 0, stack = 0, price = 0, seller = 0, ends = 0, said = 0 }
+    local records, times, count, sound = {}, {}, 0, true
+    local items, EncodeListing = old.items, StoreUtils.EncodeListing
+    t0 = new.t0
+    local function Take(item, stack, price, expiry, seller)
+        local place = remap[item]
+        if place == nil then
+            local text = items[item]
+            place = type(text) == "string" and placeOf(text) or false
+            remap[item] = place
+        end
+        read.n, read.stack, read.price, read.seller = read.n + 1, read.stack + stack, read.price + price, read.seller + seller
+        local record, ending, said = nil, nil, nil
+        if place then
+            record, ending, said = EncodeListing(place, stack, price, expiry, seller, t0)
+        end
+        if not record then
+            sound = false
+            return
+        end
+        if said then
+            read.said = read.said + 1
+        end
+        read.ends = read.ends + ending
+        count = count + 1
+        records[count], times[count] = record, ending
+    end
+    for _, block in ipairs(old.blocks) do
+        StoreUtils.EachSale(block, Take)
+        if count >= 120 then
+            StoreUtils.Pack(new.blocks, new.bn, new.bo, records, times)
+            records, times, count = {}, {}, 0
+        end
+    end
+    StoreUtils.Pack(new.blocks, new.bn, new.bo, records, times)
+    if not sound then
+        return nil, remap, read
+    end
+    local listings = 0
+    for _, block in ipairs(new.blocks) do
+        listings = listings + StoreUtils.CountRecords(block, 15)
+    end
+    new.n = listings
+    if ScanUtils.Valid(old.base) then
+        new.base = old.base.v == 2 and old.base or ScanUtils.Convert(old.base, placeOf)
+    end
+    ScanUtils.Seal(new)
+    return new, remap, read
 end
 
 -- Listings a page of search results holds.
@@ -390,6 +846,29 @@ function ScanUtils.Estimate(read, expected, pagesRun, elapsedMs)
         secondsLeft = math.floor(pagesLeft * (elapsedMs / pagesRun) / 1000 + 0.5)
     end
     return fraction, secondsLeft
+end
+
+-- A store's size where no scan kept says it and none can be asked of the game (a search's
+-- results say their page and whether more follow, never a total).
+ScanUtils.TYPICAL_LISTINGS = 3000
+-- The least the yardstick of such a scan is, whatever the scans kept whole hold: against one
+-- small store kept whole (40 listings) the bars stood nearly full at the first page and still
+-- from the second (review, 2026-12-06).
+ScanUtils.TYPICAL_LEAST = 1000
+
+---How far the bars show a scan of a store whose size nothing says: it grows with every page and
+---never fills (a store of the typical size ends at four fifths, one twice that at 96%; from
+---about three times that it stands at 99%, where a known store's share stops too:
+---ScanUtils.Estimate). 0.31.1;
+---the user, 2026-12-06, of the faint fill the whole width that stood there before: "the progress
+---bar is literally not even working right now. I can see the numbers updating, but the progress
+---bar somehow got removed or broken. It's also a random brown-yellow color instead of the gold
+---color that it's always been."
+---@param read integer listings read so far
+---@param typical integer listings a store usually holds
+---@return number fraction 0 to 0.99
+function ScanUtils.Creep(read, typical)
+    return math.min(0.99, 1 - 0.2 ^ (math.max(0, read) / math.max(1, typical)))
 end
 
 ---@param expected integer|nil

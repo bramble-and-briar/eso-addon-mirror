@@ -8,8 +8,8 @@
   "category_id": "17",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4524",
@@ -18,7 +18,7 @@
     "UITweaks"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4524/",
-  "fingerprint": "c0b7e8cde0f8a142d18c24b73ae6a877e80161960093d0deda1731c1fcdf4bc5",
+  "fingerprint": "57c06f2bccd035f7e684c5a733013fe4e13dac54a382e62e78a5ca0c92ec624d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17778.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4524",
   "source_url": "https://www.esoui.com/downloads/info4524-UITweaks.html",
   "stats": {
-    "downloads": 1150,
-    "favorites": 4,
-    "monthly_downloads": 207
+    "downloads": 1276,
+    "favorites": 5,
+    "monthly_downloads": 106
   },
   "title": "UI Tweaks",
-  "updated_at": 1793889002000,
-  "version": "2.7"
+  "updated_at": 1796588976000,
+  "version": "2.8"
 }

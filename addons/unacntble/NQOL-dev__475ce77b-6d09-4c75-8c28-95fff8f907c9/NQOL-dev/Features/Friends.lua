@@ -40,7 +40,6 @@ local GAMEPLAY_SCENES = {
 local defaults = {
     friends = {
         enabled = false,
-        showInSettings = true,
         horizontalPosition = 100,
         verticalPosition = 18,
         width = DEFAULT_WIDTH,
@@ -113,7 +112,6 @@ local function GetSettings()
     local settings = NQOL.Settings.GetSection(savedVariables, defaults, "friends")
 
     NQOL.Settings.Boolean(settings, defaults.friends, "enabled")
-    NQOL.Settings.Boolean(settings, defaults.friends, "showInSettings")
     NQOL.Settings.Boolean(settings, defaults.friends, "showCharacterName")
     NQOL.Settings.Boolean(settings, defaults.friends, "showZone")
     NQOL.Settings.Boolean(settings, defaults.friends, "showStatusIcon")
@@ -148,7 +146,7 @@ end
 
 local function ShouldShow()
     local settings = GetSettings()
-    if settingsPanelVisible and settings.showInSettings == true then
+    if settingsPanelVisible then
         return true
     end
 
@@ -575,25 +573,13 @@ local function BuildFriendRows()
         return rows
     end
 
-    local settings = GetSettings()
-    local detailsEnabled = settings.showCharacterName == true or settings.showZone == true
     for friendIndex = 1, GetNumFriends() do
         local displayName, _, status = GetFriendInfo(friendIndex)
         if status and status ~= PLAYER_STATUS_OFFLINE then
-            local characterName, zoneName = "", ""
-            if detailsEnabled then
-                characterName, zoneName = ResolveFriendDetails(
-                    friendIndex,
-                    displayName,
-                    settings.showCharacterName == true,
-                    settings.showZone == true
-                )
-            end
-
             rows[#rows + 1] = {
                 displayName = FormatDisplayName(displayName),
-                characterName = FormatCharacterName(characterName),
-                zoneName = FormatZoneName(zoneName),
+                accountName = displayName,
+                friendIndex = friendIndex,
                 status = status,
             }
         end
@@ -606,29 +592,36 @@ local function BuildFriendRows()
     return rows
 end
 
-local function BuildDetailText(friend)
-    local settings = GetSettings()
-    local parts = {}
+local function BuildDetailText(friend, settings)
+    local showCharacter = settings.showCharacterName == true
+    local showZone = settings.showZone == true
+    if not showCharacter and not showZone then
+        return ""
+    end
 
-    if settings.showCharacterName == true and settings.showZone == true then
-        local characterName = friend.characterName ~= "" and friend.characterName or NQOL.L("features.friends.character_unavailable")
-        local zoneName = friend.zoneName ~= "" and friend.zoneName or NQOL.L("features.friends.zone_unavailable")
+    local characterName, zoneName = ResolveFriendDetails(friend.friendIndex, friend.accountName, showCharacter, showZone)
+    if showCharacter then
+        characterName = FormatCharacterName(characterName)
+    end
+    if showZone then
+        zoneName = FormatZoneName(zoneName)
+    end
 
-        if friend.characterName == "" and friend.zoneName == "" then
-            return NQOL.L("features.friends.details_unavailable")
-        end
+    if showCharacter and showZone and characterName == "" and zoneName == "" then
+        return NQOL.L("features.friends.details_unavailable")
+    end
 
+    if showCharacter and characterName == "" then
+        characterName = NQOL.L("features.friends.character_unavailable")
+    end
+    if showZone and zoneName == "" then
+        zoneName = NQOL.L("features.friends.zone_unavailable")
+    end
+
+    if showCharacter and showZone then
         return characterName .. " - " .. zoneName
     end
-
-    if settings.showCharacterName == true then
-        parts[#parts + 1] = friend.characterName ~= "" and friend.characterName or NQOL.L("features.friends.character_unavailable")
-    end
-    if settings.showZone == true then
-        parts[#parts + 1] = friend.zoneName ~= "" and friend.zoneName or NQOL.L("features.friends.zone_unavailable")
-    end
-
-    return table.concat(parts, " - ")
+    return showCharacter and characterName or zoneName
 end
 
 local function HideUnusedRows(startIndex)
@@ -699,7 +692,7 @@ local function Render()
         for index = 1, visibleRows do
             local row = GetRowControl(index)
             local friend = rows[index]
-            local detailText = BuildDetailText(friend)
+            local detailText = BuildDetailText(friend, settings)
             local activeRowHeight = detailText == "" and nameOnlyRowHeight or rowHeight
             local y = contentTop + ((index - 1) * (contentRowHeight + rowGap))
             local nameWidth = settings.width - (PADDING * 2)
@@ -939,7 +932,7 @@ end
 
 function Friends.InitializeSavedVariables()
     savedVariables = NQOL.Settings.NewAccountWide(defaults)
-    GetSettings()
+    GetSettings().showInSettings = nil
 end
 
 function Friends.Initialize()
@@ -948,7 +941,7 @@ function Friends.Initialize()
     end
 
     local settings = GetSettings()
-    if settings.enabled ~= true and not (settingsPanelVisible and settings.showInSettings == true) then
+    if settings.enabled ~= true and not settingsPanelVisible then
         return
     end
 
@@ -962,9 +955,6 @@ end
 function Friends.GetEnabled() return GetSettings().enabled end
 function Friends.GetEnabledDefault() return defaults.friends.enabled end
 function Friends.SetEnabled(value) GetSettings().enabled = value == true; UpdateRuntime() end
-function Friends.GetShowInSettings() return GetSettings().showInSettings end
-function Friends.GetShowInSettingsDefault() return defaults.friends.showInSettings end
-function Friends.SetShowInSettings(value) GetSettings().showInSettings = value == true; UpdateRuntime() end
 function Friends.GetHorizontalPosition() return GetSettings().horizontalPosition end
 function Friends.SetHorizontalPosition(value) GetSettings().horizontalPosition = Clamp(value, 0, 100); ApplyPosition() end
 function Friends.GetVerticalPosition() return GetSettings().verticalPosition end
@@ -1010,8 +1000,6 @@ function Friends.GetEntryLabel() return NQOL.L("features.friends.entry_label") e
 function Friends.GetEntryTooltip() return NQOL.L("features.friends.entry_tooltip") end
 function Friends.GetEnabledLabel() return NQOL.L("features.friends.enabled_label") end
 function Friends.GetEnabledTooltip() return NQOL.L("features.friends.enabled_tooltip") end
-function Friends.GetShowInSettingsLabel() return NQOL.L("features.friends.show_in_settings_label") end
-function Friends.GetShowInSettingsTooltip() return NQOL.L("features.friends.show_in_settings_tooltip") end
 function Friends.GetHorizontalPositionLabel() return NQOL.L("features.friends.horizontal_position_label") end
 function Friends.GetHorizontalPositionTooltip() return NQOL.L("features.friends.horizontal_position_tooltip") end
 function Friends.GetVerticalPositionLabel() return NQOL.L("features.friends.vertical_position_label") end

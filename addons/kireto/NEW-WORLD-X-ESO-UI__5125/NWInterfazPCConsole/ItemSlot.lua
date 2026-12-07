@@ -210,16 +210,228 @@ function Slot.ClearNew(c)
     SHARED_INVENTORY:ClearNewStatus(d.bagId, d.slotIndex)
 end
 
+-- ---------------------------------------------------------------------
+-- Marcas "se puede aprender" y "pieza de conjunto sin vincular"
+-- Las mismas texturas y textos que usa el inventario del juego
+-- (esoui/ingame/inventory/inventory.lua e inventoryslot.lua). La casilla
+-- lleva además un filete interior y un destello que la cruza.
+-- ---------------------------------------------------------------------
+local SHINE_TEX = "NWInterfazPCConsole/textures/nw_inv_brillo.dds"
+local MARK = {
+    learn = {
+        kb = "EsoUI/Art/Inventory/inventory_can_learn_icon.dds",
+        gp = "EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_can_learn.dds",
+        str = SI_INVENTORY_ITEM_NOT_LEARNED_ITEM_TOOLTIP,
+        edge = { 0.95, 0.93, 0.85, 0.55 },
+        text = { 0.93, 0.90, 0.84, 1 },
+        tint = { 1, 1, 1, 1 },
+    },
+    set = {
+        kb = "EsoUI/Art/Inventory/inventory_locked_set_piece_icon.dds",
+        gp = "EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_locked_set_piece.dds",
+        str = SI_INVENTORY_LOCKED_SET_PIECE_ITEM_TOOLTIP,
+        edge = { 0.37, 0.86, 0.43, 0.60 },
+        text = { 0.48, 0.88, 0.50, 1 },
+        -- la textura del juego es blanca: el juego la pinta de verde
+        tint = { 0.37, 0.86, 0.43, 1 },
+    },
+}
+local MARK_SIZE = 24 / 54     -- tamaño del icono respecto a la casilla (24 px en 54)
+local TIP_ICON = 30
+local TIP_FONT = NWUI.FM .. "|19|soft-shadow-thin"
+local TIP_PAD = 12
+
+-- ¿Qué marca lleva el objeto? (nil si ninguna o si está desactivada)
+function Slot.MarkOf(d)
+    if not (d and d.hasItem) then return nil end
+    local s = NWUI.sv and NWUI.sv.inv
+    if d.canLearn and not (s and s.markLearn == false) then return "learn" end
+    if d.setLocked and not (s and s.markSet == false) then return "set" end
+    return nil
+end
+
+local function MarkTexture(kind)
+    local m = MARK[kind]
+    return IsInGamepadPreferredMode() and m.gp or m.kb
+end
+
+-- Texto del juego para cada marca (sale en el idioma del juego)
+function Slot.MarkText(kind)
+    return GetString(MARK[kind].str)
+end
+
+function Slot.SetMark(c, kind)
+    if not c.mark then return end
+    if c.markKind ~= kind and Slot.padMarkCtrl == c then Slot.padMarkCtrl = false end
+    c.markKind = kind
+    local on = kind ~= nil
+    for i = 1, 4 do c.edge[i]:SetHidden(not on) end
+    c.shine:SetHidden(not on)
+    c.mark:SetHidden(not on)
+    if not on then
+        NWUI.Sweep(c.shine, false)
+        return
+    end
+    local m = MARK[kind]
+    local r, g, b, a = m.edge[1], m.edge[2], m.edge[3], m.edge[4]
+    for i = 1, 4 do c.edge[i]:SetColor(r, g, b, a) end
+    c.shine:SetColor(r, g, b, a)
+    c.mark:SetTexture(MarkTexture(kind))
+    c.mark:SetColor(m.tint[1], m.tint[2], m.tint[3], m.tint[4])
+    local s = NWUI.PixelSnap(c:GetWidth() * MARK_SIZE)
+    c.mark:SetDimensions(s, s)
+    NWUI.Sweep(c.shine, true)
+end
+
+-- Recuadro pequeño con el significado del icono: con ratón al ponerlo
+-- encima del icono; con mando, debajo de la casilla seleccionada.
+local markTip
+local function MarkTip()
+    if markTip then return markTip end
+    local t = WM:CreateTopLevelWindow("NWUIC_MarkTip")
+    t:SetDrawTier(DT_HIGH)
+    t:SetDrawLayer(DL_OVERLAY)
+    t:SetMouseEnabled(false)
+    t:SetClampedToScreen(true)
+    t:SetHidden(true)
+    NWUI.FlatBox(t, { 0.055, 0.06, 0.07, 0.95 }, { 0.29, 0.29, 0.32, 1 }, 1)
+    t.icon = NWUI.Tex(t, nil, 3)
+    t.icon:SetDimensions(TIP_ICON, TIP_ICON)
+    t.icon:SetAnchor(LEFT, t, LEFT, TIP_PAD, 0)
+    t.label = NWUI.Label(t, TIP_FONT, C.text, "")
+    t.label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+    t.label:SetAnchor(LEFT, t.icon, RIGHT, 10, 0)
+    markTip = t
+    return t
+end
+
+-- Parte el texto en dos líneas por el espacio más cercano a la mitad
+function Slot.TwoLines(text)
+    local half = #text / 2
+    local best
+    for i in text:gmatch("() ") do
+        if not best or math.abs(i - half) < math.abs(best - half) then best = i end
+    end
+    if not best then return text, text, nil end
+    local a, b = text:sub(1, best - 1), text:sub(best + 1)
+    return a .. "\n" .. b, a, b
+end
+
+function Slot.ShowMarkTip(kind, target, point, relPoint, ox, oy)
+    local t = MarkTip()
+    local m = MARK[kind]
+    t.icon:SetTexture(MarkTexture(kind))
+    t.icon:SetColor(m.tint[1], m.tint[2], m.tint[3], m.tint[4])
+    local full, a, b = Slot.TwoLines(Slot.MarkText(kind))
+    local L = t.label
+    -- ancho de la línea más larga
+    L:SetText(a)
+    local w = L:GetTextWidth()
+    if b then
+        L:SetText(b)
+        w = math.max(w, L:GetTextWidth())
+    end
+    L:SetText(full)
+    L:SetColor(m.text[1], m.text[2], m.text[3], m.text[4])
+    local h = L:GetFontHeight() * (b and 2 or 1)
+    L:SetDimensions(w + 2, h)
+    t:SetDimensions(TIP_PAD + TIP_ICON + 10 + w + 2 + TIP_PAD, math.max(TIP_ICON, h) + 2 * TIP_PAD)
+    t:ClearAnchors()
+    t:SetAnchor(point, target, relPoint, ox, oy)
+    t:SetHidden(false)
+end
+
+function Slot.HideMarkTip()
+    if markTip then markTip:SetHidden(true) end
+end
+
+-- Con ratón: mientras el cursor está sobre la casilla se mira si está
+-- encima del icono. Allí se oculta la información del objeto y sale solo el
+-- recuadro pequeño; fuera del icono vuelve la información de siempre.
+local hoverSlot
+local function SetItemTipsAlpha(a)
+    ItemTooltip:SetAlpha(a)
+    ComparativeTooltip1:SetAlpha(a)
+    ComparativeTooltip2:SetAlpha(a)
+end
+
+local function StopHover()
+    local c = hoverSlot
+    hoverSlot = nil
+    EVENT_MANAGER:UnregisterForUpdate("NWUIC_MarkHover")
+    if c and c.tipShown then
+        c.tipShown = false
+        SetItemTipsAlpha(1)
+        Slot.HideMarkTip()
+    end
+end
+
+-- Zona del icono: su recuadro (la textura del juego no trae margen visible
+-- en estos iconos, así que el recuadro es el dibujo)
+local function OverMark(c)
+    local x, y = GetUIMousePosition()
+    local m = c.mark
+    return x >= m:GetLeft() and x <= m:GetRight() and y >= m:GetTop() and y <= m:GetBottom()
+end
+
+local function HoverStep()
+    local c = hoverSlot
+    if not c or c:IsHidden() or not c.markKind then
+        StopHover()
+        return
+    end
+    if OverMark(c) then
+        -- encima del icono solo se ve el recuadro: las fichas del objeto (y
+        -- la de comparación, que el juego muestra un momento después) se
+        -- mantienen ocultas mientras el cursor siga ahí
+        SetItemTipsAlpha(0)
+        if not c.tipShown then
+            c.tipShown = true
+            Slot.ShowMarkTip(c.markKind, c.mark, RIGHT, LEFT, -8, 0)
+        end
+    elseif c.tipShown then
+        c.tipShown = false
+        SetItemTipsAlpha(1)
+        Slot.HideMarkTip()
+    end
+end
+
+local function StartHover(c)
+    StopHover()
+    if not c.markKind then return end
+    hoverSlot = c
+    -- cada fotograma: responde en cuanto el cursor entra o sale del icono
+    EVENT_MANAGER:RegisterForUpdate("NWUIC_MarkHover", 0, HoverStep)
+    HoverStep()
+end
+
+-- Con mando: etiqueta debajo de la casilla seleccionada (la llama
+-- NWUI.Pad cada fotograma; solo cambia algo si cambió la selección).
+Slot.padMarkCtrl = false
+function Slot.PadMark(c)
+    local kind = c and not c:IsHidden() and c.markKind or nil
+    if not kind then c = false end
+    if c == Slot.padMarkCtrl then return end
+    Slot.padMarkCtrl = c
+    if c then
+        Slot.ShowMarkTip(kind, c, TOP, BOTTOM, 0, 6)
+    elseif not hoverSlot then
+        Slot.HideMarkTip()
+    end
+end
+
 -- nativeTooltip: el juego ya muestra su información emergente (botón seguro)
 function Slot.OnEnter(c, nativeTooltip)
     c.hl:SetHidden(false)
     if not nativeTooltip then Slot.ShowTooltip(c) end
     Slot.ClearNew(c)
+    if not (NWUI.Pad and NWUI.Pad.active) then StartHover(c) end
 end
 
 -- nativeTooltip: la información emergente la quita el propio juego
 function Slot.OnExit(c, nativeTooltip)
     c.hl:SetHidden(true)
+    if hoverSlot == c then StopHover() end
     if not nativeTooltip then Slot.HideTooltip() end
 end
 
@@ -451,6 +663,36 @@ function Slot.Create(parent)
     c.newBadge:SetAnchor(TOPLEFT, c, TOPLEFT, 1, 1)
     c.newBadge:SetHidden(true)
 
+    -- marca de "se puede aprender" / pieza sin vincular: filete interior,
+    -- destello y el icono del juego abajo a la izquierda
+    c.edge = {}
+    for i = 1, 4 do
+        c.edge[i] = NWUI.Tex(c, nil, 4)
+        c.edge[i]:SetHidden(true)
+    end
+    local e = c.edge
+    e[1]:SetAnchor(TOPLEFT, c, TOPLEFT, lw, lw)
+    e[1]:SetAnchor(TOPRIGHT, c, TOPRIGHT, -lw, lw)
+    e[1]:SetHeight(lw)
+    e[2]:SetAnchor(BOTTOMLEFT, c, BOTTOMLEFT, lw, -lw)
+    e[2]:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -lw, -lw)
+    e[2]:SetHeight(lw)
+    e[3]:SetAnchor(TOPLEFT, c, TOPLEFT, lw, lw)
+    e[3]:SetAnchor(BOTTOMLEFT, c, BOTTOMLEFT, lw, -lw)
+    e[3]:SetWidth(lw)
+    e[4]:SetAnchor(TOPRIGHT, c, TOPRIGHT, -lw, lw)
+    e[4]:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -lw, -lw)
+    e[4]:SetWidth(lw)
+    c.shine = NWUI.Tex(c, nil, 5)
+    c.shine:SetTexture(SHINE_TEX)
+    c.shine:SetBlendMode(TEX_BLEND_MODE_ADD)
+    c.shine:SetAnchor(TOPLEFT, c, TOPLEFT, lw, lw)
+    c.shine:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, -lw, -lw)
+    c.shine:SetHidden(true)
+    c.mark = NWUI.Tex(c, nil, 7)
+    c.mark:SetAnchor(BOTTOMLEFT, c, BOTTOMLEFT, 1, -5)
+    c.mark:SetHidden(true)
+
     c.price = NWUI.Label(c, F.price, C.text, "")
     c.price:SetHidden(true)
 
@@ -541,6 +783,7 @@ function Slot.Setup(c, d)
         itemType = d.itemType, equipType = d.equipType, quality = d.quality,
         displayQuality = d.quality, name = d.name, iconFile = d.icon,
     } }
+    Slot.SetMark(c, Slot.MarkOf(d))
     if d.slotType then ZO_Inventory_BindSlot(c, d.slotType, d.slotIndex, d.bagId) end
     SetupSecureButton(c, d)
     SetupWheelButton(c, d)

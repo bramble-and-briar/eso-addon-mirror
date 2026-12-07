@@ -1,6 +1,6 @@
 {
   "archive_format": "zip",
-  "archive_path": "addons/Soul_Hagans/NecroCatIcons-OdySupportIcons__4835",
+  "archive_path": "addons/Soul_Hagans/NecroCatIcons-Iconpack-for-OdySupportIcons__4835",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
   "archived": true,
   "author": "Soul_Hagans",
@@ -22,7 +22,7 @@
     "NecroCatIcons"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4835/",
-  "fingerprint": "25d92c0304eeed15a629912102b6887f8b5a51f17f9cd6bc10dc2d1b75c22695",
+  "fingerprint": "c20044f31e3443ad9c58155bc284929e28f4ab388866306d28bc738c01a637bf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17527.png"
   ],
@@ -30,13 +30,13 @@
   "published": true,
   "source": "esoui",
   "source_id": "4835",
-  "source_url": "https://www.esoui.com/downloads/info4835-NecroCatIconsOdySupportIcons.html",
+  "source_url": "https://www.esoui.com/downloads/info4835-NecroCatIconsIconpackforOdySupportIcons.html",
   "stats": {
-    "downloads": 245,
+    "downloads": 255,
     "favorites": 0,
-    "monthly_downloads": 86
+    "monthly_downloads": 92
   },
-  "title": "NecroCatIcons  (OdySupportIcons)",
-  "updated_at": 1796491463000,
-  "version": "1.5.4"
+  "title": "NecroCatIcons  (Iconpack for OdySupportIcons)",
+  "updated_at": 1796636084000,
+  "version": "1.5.5"
 }

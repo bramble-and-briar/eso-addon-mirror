@@ -66,30 +66,31 @@ function ListingUtils.EachText(price, stack)
     return QueryUtils.Number(whole) .. string.sub(string.format("%.2f", cut - whole), 2)
 end
 
+---How a listing's price for one lies against an average, by the one writer of a price against another
+---(QueryUtils.Against; gsl-same, 2026-12-07; the owner, 2026-12-07: "there should be a focus on consistency:
+---pretty much looking for where values surface in different places, making sure all the values are correct and
+---the same everywhere."): whole percent, a half away from zero, under and over. Through 0.39.0 this screen alone
+---wrote one decimal and "below" / "above" ("3.1% below"), where a tooltip said "20% under".
 ---@param each number the listing's price for one
 ---@param average number|nil the average it is set against
----@return string|nil "3.1% below", "0.4% above", "level"; nil without an average
+---@return string|nil "3% under", "2% over", "level"; nil without an average
 function ListingUtils.Against(each, average)
-    if type(average) ~= "number" or average <= 0 then
-        return nil
-    end
-    local percent = (each - average) / average * 100
-    if math.abs(percent) < 0.05 then
-        return "level"
-    end
-    local figure = string.gsub(string.format("%.1f", math.abs(percent)), "%.0$", "")
-    return figure .. "% " .. (percent > 0 and "above" or "below")
+    return QueryUtils.Against(each, average)
 end
 
----The start price's button, naming what it starts from: "3% Under Listed", "3% Under Market",
+---The start price's button, naming what it starts from: "3% Under Listed", "3% Under Fair Price",
 ---"3% Under Guild", "3% Under TSC".
+---(gsl-same, 2026-12-07: the base "market" is the Fair Price, and is named so here as on every tooltip, the card and
+---this screen's own first row; through 0.39.0 "3% Under Market" and "At Market Price", the one place that called the
+---Fair Price "Market". The owner, 2026-12-07: "making sure all the values are correct and the same everywhere.")
 ---@param percent number
 ---@param base "listed"|"market"|"guild"|"tsc"
 ---@return string
 function ListingUtils.StartLabel(percent, base)
-    local name = base == "listed" and "Listed" or base == "market" and "Market" or base == "tsc" and "TSC" or "Guild"
+    -- ("sales": the median of its known sales, sales first; "3% Under Sales", "At Sales Price". The merge of 0.35.0 into sales-first, gap 2.)
+    local name = base == "listed" and "Listed" or base == "market" and "Fair Price" or base == "tsc" and "TSC" or base == "sold" and "Sold" or base == "sales" and "Sales" or "Guild"
     if percent <= 0 then
-        return base == "listed" and "At Cheapest Listed" or base == "market" and "At Market Price" or "At " .. name .. " Avg"
+        return base == "listed" and "At Cheapest Listed" or base == "market" and "At Fair Price" or base == "sales" and "At Sales Price" or "At " .. name .. " Avg"
     end
     return string.format("%d%% Under %s", math.floor(percent), name)
 end
@@ -105,11 +106,21 @@ end
 ---@param base "listed"|"market"|"guild"|"tsc"|nil
 ---@return string what a start price is under, for the log
 function ListingUtils.BaseText(base)
+    -- (2026-12-06, part C: the Fair Price is the Market's price, from the current listings over every
+    -- trader known, and the Quick Sell the price to beat among them. Through part B "market" was "the
+    -- third-cheapest listing over every trader known, a crowd under the average" and "listed" "the
+    -- cheapest listing seen".)
     if base == "listed" then
-        return "the cheapest listing seen"
+        return "the price to beat among the current listings"
     end
     if base == "market" then
-        return "the third-cheapest listing over every trader known, a crowd under the average"
+        return "the Market's price, from the current listings over every trader known"
+    end
+    if base == "sold" then
+        return "what listings of it at other traders probably sold for"
+    end
+    if base == "sales" then
+        return "the median of its known sales"
     end
     return base == "guild" and "the guild average" or "the TSC average"
 end

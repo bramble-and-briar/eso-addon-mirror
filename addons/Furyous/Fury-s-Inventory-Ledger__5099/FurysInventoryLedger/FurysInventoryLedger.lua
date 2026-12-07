@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "1.8.21"
+FIL.version = "1.8.24"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -470,7 +470,7 @@ local function OnPlayerActivated()
         zo_callLater(FIL.WarmSummary, WARM_DELAY_MS)
         -- 1.6.2: one line on a new install, like every Fury addon.
         if FIL.newInstall then
-            FIL.Theme.Welcome(SV, "welcomeShown", "Welcome! Type /ledger for the summary of everything you own; its Start here button explains it in one page. Everything starts turned off.")
+            FIL.Theme.Welcome(SV, "welcomeShown", "Welcome! Type /ledger for the summary of everything you own. A short Start here guide opens with it the first time. Everything starts turned off.")
         end
     end
     if GetCurrentZoneHouseId() ~= 0 and IsOwnerOfCurrentHouse() then
@@ -938,11 +938,11 @@ local function BuildSettings()
     })
     local options = {
         { type = "description",
-          text = "The summary shows totals by item type, quality and location, currencies with changes since yesterday and the last 7 days, your most-owned items and every character. /ledger opens it. " ..
+          text = "Every item you own in one list. /ledger opens the summary. New here? Start here walks you through the first setup. " ..
                  "Everything starts turned off. Each feature below sits in its own box: click a box to open it." },
         { type = "button", name = "Start here", width = "half",
-          tooltip = "Opens the Start here page (/ledger start): how the ledger works, in one page.",
-          func = function() FIL.ShowStart() end },
+          tooltip = "A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /ledger start)",
+          func = function() FIL.ShowWalkthrough() end },
         { type = "button", name = "Open the summary", width = "half",
           tooltip = "Opens the summary window. /ledger does the same, and you can bind a key under Controls > Addon Keybinds.",
           func = function() FIL.OpenSummary() end },
@@ -957,7 +957,8 @@ local function BuildSettings()
           tooltip = "Opens the whole list as text you can copy and paste into Excel. /ledger copy does the same.",
           func = function() FIL.OpenWindow() end },
 
-        { type = "header", name = "Item tooltips", tip = "How many of an item you own, on its tooltip." },
+        { type = "header", name = "Item tooltips", tip = "How many of an item you own, on its tooltip.",
+          state = function() return SV.settings.tooltip == true end },
         { type = "checkbox", name = "Show what I own on item tooltips",
           tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read. Starts turned off.",
           getFunc = function() return SV.settings.tooltip end,
@@ -974,7 +975,12 @@ local function BuildSettings()
           text = "The addon reads the character you are on. Log in once on each character to add it. Open each storage coffer and the Furniture Vault once, and visit each house you own. " ..
                  "The summary lists what is still to read. /ledger forget <name> drops a deleted character." },
 
-        { type = "header", name = "Export to Excel (Windows)", tip = "One spreadsheet file with every item, made with the separate Windows tools." },
+    }
+    -- 1.8.3: the Command Center tiles' settings, when the Command Center is installed (CommandCenter.lua)
+    if FIL.CommandCenterOptions then FIL.CommandCenterOptions(options) end
+    -- 1.8.23: the Windows tools box (it was "Export to Excel (Windows)") sits last, after the tiles.
+    local windowsTools = {
+        { type = "header", name = "Windows tools", fixed = true, tip = "One spreadsheet file with every item, made with the separate Windows tools." },
         { type = "description",
           text = "For one spreadsheet file with every item: click Prepare the Excel file, then run ExportToExcel.cmd from the Windows tools. " ..
                  "The tools run outside the game, so ESOUI's rules keep them out of the addon download: they're a separate free zip. Unzip it into any folder." },
@@ -989,8 +995,7 @@ local function BuildSettings()
           tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
           func = function() RequestOpenUnsafeURL(FIL.toolsUrl) end },
     }
-    -- 1.8.3: the Command Center tiles' settings, when the Command Center is installed (CommandCenter.lua)
-    if FIL.CommandCenterOptions then FIL.CommandCenterOptions(options) end
+    for _, option in ipairs(windowsTools) do options[#options + 1] = option end
     options = Boxes(options)   -- 1.8.5: each feature in its own box
     FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysInventoryLedgerSettings", options)
@@ -1064,9 +1069,122 @@ local START = {
     } },
 }
 
+-- 1.8.22: this page is now "How the ledger works" (last step of Start here, /ledger guide).
 function FIL.ShowStart()
     FIL.Theme.StartPage(FurysInventoryLedger_StartHere,
         FIL.title .. " v" .. FIL.version .. ": every item you own in one list, on every character and account.", START)
+    FurysInventoryLedger_StartHereTitle:SetText("How the ledger works")
+end
+
+------------------------------------------------------------------------------
+-- Start here (1.8.22): a first-time walkthrough with the real settings in it (LibFury, LIB 35).
+-- It opens with the summary the first time on a new install; the Start here button on the
+-- summary, the settings page and /ledger start bring it back.
+------------------------------------------------------------------------------
+local NOTE_FIRST = "This is a short guide to get you started. Every choice here is also in Inventory Ledger settings, where you'll find all the details."
+local NOTE_EXCEL = "Only the basics here. The Copy window and Windows tools boxes in Inventory Ledger settings have the details."
+local NOTE_LAST = "This guide only covered the basics. Everything else is in Inventory Ledger settings."
+local walk
+
+local function StepWelcome()
+    return { title = "Welcome to Fury's Inventory Ledger", note = NOTE_FIRST,
+        intro = "Let's find out what you actually own. The ledger lists every item on every character, in the bank, the craft bag, your houses and the Furniture Vault, plus your currencies. It needs nothing turned on. One extra is worth having; it is tagged suggested, and it stays off until you click it.",
+        controls = {
+            { type = "header", name = "Item tooltips" },
+            { type = "checkbox", name = "Show what I own on item tooltips", suggested = true,
+              tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read.",
+              getFunc = function() return SV.settings.tooltip end,
+              setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
+        } }
+end
+
+local function StepFill()
+    local controls = {
+        { type = "description", text = "1. Log in on each character once. The ledger reads its bags, gear and wallet, the bank and the craft bag by itself." },
+        { type = "description", text = "2. Open and close each house storage coffer and the Furniture Vault once." },
+        { type = "description", text = "3. Enter each house you own once to count the furniture placed there." },
+        { type = "description", text = "The summary's Still to read section lists what is missing. It disappears when nothing is left." },
+    }
+    -- With Fury's Command Center: the bag and bank space tile's limit (CommandCenter.lua).
+    if FIL.CommandCenterOptions then
+        local cc = {}
+        FIL.CommandCenterOptions(cc)
+        for _, option in ipairs(cc) do
+            if option.type == "slider" then
+                controls[#controls + 1] = { type = "header", name = "Bag and bank space (Command Center tile)" }
+                controls[#controls + 1] = option
+            end
+        end
+    end
+    return { title = "Fill the list", intro = "Nothing to click: the ledger reads as you play. A few things it can only read when you visit them.", controls = controls }
+end
+
+-- 1.8.23: how to use the summary, in four lines (the long version is "How the ledger works").
+local function StepUse()
+    local lines = {
+        "1. /ledger opens the summary, or bind a key under Controls > Keybindings.",
+        "2. Totals by item type, quality and place, your most owned items and every character. The Find box (top right) tells you how many of an item you own and where.",
+        "3. Currencies show what changed since yesterday and over the last 7 days.",
+        "4. Export / Copy opens the whole list as text: Select All, Ctrl+C, paste into Excel.",
+    }
+    local controls = {}
+    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
+    return { title = "How to use the summary", intro = "The summary is the ledger's main window.", controls = controls }
+end
+
+local function StepExcel()
+    return { title = "Get it into Excel (optional)", note = NOTE_EXCEL,
+        intro = "Export / Copy on the summary opens the whole list as text: Select All, Ctrl+C, paste into Excel. For one full file, the free Windows tools do it.",
+        controls = {
+            { type = "dropdown", name = "Separator",
+              tooltip = "How columns are separated in the text you copy. Tab pastes straight into Excel columns; comma makes CSV.",
+              choices = { "Tab", "Comma" }, choicesValues = { "tab", "comma" },
+              getFunc = function() return SV.settings.sep end,
+              setFunc = function(value) SV.settings.sep = value end },
+            { type = "checkbox", name = "Keep the Excel file ready",
+              tooltip = "On: when you log out or reload, the full list is saved again if anything you own changed, so the Windows tools always have it. This about doubles the size of the addon's saved file. Off: the list is only saved when you click Prepare the Excel file.",
+              getFunc = function() return SV.settings.autoExport end,
+              setFunc = function(value) FIL.SetAutoExport(value) end },
+            { type = "button", name = "Get the Windows tools",
+              tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
+              func = function() RequestOpenUnsafeURL(FIL.toolsUrl) end },
+        } }
+end
+
+local function StepDone()
+    return { title = "You're set", note = NOTE_LAST,
+        controls = {
+            { type = "description", text = function()
+                return string.format("Item tooltips: %s. Copy separator: %s. Excel file kept ready: %s. Nothing here needs a reload.",
+                    SV.settings.tooltip and "on" or "off", SV.settings.sep == "comma" and "comma" or "tab", SV.settings.autoExport and "on" or "off")
+              end },
+            { type = "button", name = "Open the summary", width = "half",
+              tooltip = "Opens the summary of everything you own.\n(also /ledger, or a key you bind)",
+              func = function() walk:Hide() FIL.OpenSummary() end },
+            { type = "button", name = "Open settings", width = "half",
+              tooltip = "Opens Inventory Ledger settings, where every feature has its own box with all its details.",
+              func = function() walk:Hide() FIL.OpenSettings() end },
+            { type = "button", name = "How the ledger works", width = "half",
+              tooltip = "One page on how the ledger works: what it lists, the summary and getting it out of the game.\n(also /ledger guide)",
+              func = function() walk:Hide() FIL.ShowStart() end },
+            { type = "description", text = "Start here, in the summary's title bar, brings this guide back at any time (also /ledger start)." },
+        } }
+end
+
+function FIL.ShowWalkthrough()
+    SV.walkthroughPending = nil
+    if not walk then
+        walk = FIL.Theme.SettingsWindow(nil, {
+            title = "Fury's Inventory Ledger: Start here", version = FIL.version,
+            steps = { StepWelcome(), StepFill(), StepUse(), StepExcel(), StepDone() },
+        })
+    end
+    walk:Show(1)
+end
+
+-- The first time the summary opens on a new install.
+function FIL.WalkthroughIfPending()
+    if SV.walkthroughPending then zo_callLater(FIL.ShowWalkthrough, 200) end
 end
 
 local function Slash(args)
@@ -1086,6 +1204,8 @@ local function Slash(args)
         Msg("Rescanned this character, bank, craft bag and readable storage.")
         if ok then Msg("Counted <<1>> placed furniture in <<2>>.", count, house) end
     elseif cmd == "start" then
+        FIL.ShowWalkthrough()
+    elseif cmd == "guide" then
         FIL.ShowStart()
     elseif cmd == "settings" then
         FIL.OpenSettings()
@@ -1105,7 +1225,8 @@ local function Slash(args)
     else
         Help(FIL.title .. " v" .. FIL.version .. " commands:")
         Help("/ledger  open the summary")
-        Help("/ledger start  the Start here page: how the ledger works, in one page")
+        Help("/ledger start  the Start here guide: the first setup, one step at a time")
+        Help("/ledger guide  how the ledger works, in one page")
         Help("/ledger find WORDS  where an item or set is, across every character and account")
         Help("/ledger copy  open the copy window (Excel-ready)")
         Help("/ledger export  prepare the full Excel file for the Windows tools (asks before it reloads)")
@@ -1170,6 +1291,8 @@ local function OnLoaded(_, addonName)
     -- New in 1.5.0. Installs from before it always kept the Excel list, so they keep doing so;
     -- new installs start with it turned off.
     if SV.settings.autoExport == nil then SV.settings.autoExport = not newInstall end
+    -- 1.8.22: the Start here walkthrough opens with the summary the first time, on a new install only.
+    if newInstall then SV.walkthroughPending = true end
     -- A list prepared by hand is dropped a day later, so it does not stay in the file for good.
     if not SV.settings.autoExport and SV.export and GetTimeStamp() - (SV.exportBuilt or 0) > 86400 then
         SV.export, SV.exportBuilt = nil, nil
@@ -1237,8 +1360,8 @@ local function OnLoaded(_, addonName)
     local T = FIL.Theme
     T.SetTitle(FurysInventoryLedgerWindow, FIL.title .. " - Export / Copy", FIL.version)
     T.SetTitle(FurysInventoryLedgerSummary, FIL.title, FIL.version)
-    T.StartButton(FurysInventoryLedgerSummary, FIL.ShowStart,
-        "New here? One page on how the ledger works: what it lists, when it reads, the summary and getting it into Excel.\n(also /ledger start)")
+    T.StartButton(FurysInventoryLedgerSummary, FIL.ShowWalkthrough,
+        "New here? A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /ledger start)")
     T.CloseTip(FurysInventoryLedgerWindow:GetNamedChild("Close"))
     T.CloseTip(FurysInventoryLedgerSummary:GetNamedChild("Close"))
     -- The other Fury addons, one click each, in the title bar (LibFury).

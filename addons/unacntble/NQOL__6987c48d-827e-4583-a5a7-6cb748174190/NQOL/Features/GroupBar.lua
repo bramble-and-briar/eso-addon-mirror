@@ -27,11 +27,11 @@ function PlayerBars.Group.ShouldShowForCurrentScene()
         return true
     end
 
-    return PlayerBars.Group.settingsPanelVisible and PlayerBars.Group.GetSettings().showInSettings == true
+    return PlayerBars.Group.settingsPanelVisible
 end
 
 function PlayerBars.Group.IsPreviewVisible()
-    return PlayerBars.Group.settingsPanelVisible and PlayerBars.Group.GetSettings().showInSettings == true
+    return PlayerBars.Group.settingsPanelVisible
 end
 
 function PlayerBars.Group.IsRuntimeActive()

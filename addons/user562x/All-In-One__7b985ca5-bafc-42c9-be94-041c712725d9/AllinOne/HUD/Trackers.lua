@@ -694,6 +694,10 @@ function Trackers:GetOptions()
                     name    = "Layout",
                     choices = Trackers.layoutChoices,
                     default = defaults.trackerLayout,
+                    tooltip = "How your trackers line up when more than one is on:\n" .. ME:Bullets({
+                        "Vertical: stacked in a column",
+                        "Horizontal: side by side in a row",
+                    }),
                     details = function()
                         local sv = SV()
                         ResolveIcons()

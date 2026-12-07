@@ -24,12 +24,10 @@ function CT.FitWindows()
     end
 end
 
--- The window you open or click comes to the front: each raise puts it one draw level above the last.
-local topLevel = 10
+-- The window you open or click comes to the front. 1.9.28: LibFury keeps one order for every
+-- Fury window, so it is in front of the other addons' windows too.
 function CT.Raise(control)
-    topLevel = topLevel + 1
-    control:SetDrawLevel(topLevel)
-    control:BringWindowToTop()
+    CT.Theme.OnTop(control)
 end
 
 -- Redraws whatever is open, after a read or a change.
@@ -46,7 +44,7 @@ end
 
 -- Export --------------------------------------------------------------------------------------
 -- The game only writes saved data on a reload or logout, so save and reload in one go.
--- AutoExport.ps1 (Windows Tools, turned on with "Turn On Auto Export.cmd") sees the new request and writes the CSV.
+-- AutoExport.ps1 (Windows tools, turned on with "Turn On Auto Export.cmd") sees the new request and writes the CSV.
 function CT.RequestExport()
     CT.Roster:BuildExportRows()
     CT.sv.exportRequestedAt = GetTimeStamp()
@@ -97,7 +95,9 @@ local function Slash(arg)
         CT.ConfirmExport()
     elseif arg == "settings" then
         CT.Settings:Open()
-    elseif arg == "start" or arg == "help" then
+    elseif arg == "start" then
+        CT.Walkthrough:Show()
+    elseif arg == "guide" or arg == "help" then
         CT.Details:ShowStart()
     elseif arg == "tools" then
         RequestOpenUnsafeURL(CT.toolsUrl)
@@ -129,7 +129,7 @@ local function OnAddOnLoaded(_, addonName)
     CT.view = CT.home
 
     -- A brand-new install has nothing saved by any account on this PC. Everything starts turned
-    -- off there, and the Start here page opens with the board the first time. Anyone who already
+    -- off there, and the Start here walkthrough opens with the board the first time. Anyone who already
     -- used the addon keeps their settings exactly as they were.
     local sv = CT.sv
     local isNewInstall = sv.dataVersion == nil and #CT.Accounts() == 0

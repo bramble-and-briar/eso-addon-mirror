@@ -1,3 +1,4 @@
+local NC = NecroCat
 local function RegisterNecroCatIcons()
     if not Harvest or not Harvest.settings or not Harvest.settings.RegisterPreset then return end
     if Harvest.settings.presets and Harvest.settings.presets["NecroCat Icons"] then return end
@@ -29,7 +30,9 @@ local function RegisterNecroCatIcons()
 end
 
 -- Регистрируем пресет при входе в мир
-EVENT_MANAGER:RegisterForEvent("NecroCat_HarvestInit", EVENT_PLAYER_ACTIVATED, function()
-    EVENT_MANAGER:UnregisterForEvent("NecroCat_HarvestInit", EVENT_PLAYER_ACTIVATED)
-    RegisterNecroCatIcons()
-end)
+function NC.InitHarvestIcons()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_HarvestInit", EVENT_PLAYER_ACTIVATED, function()
+        EVENT_MANAGER:UnregisterForEvent("NecroCat_HarvestInit", EVENT_PLAYER_ACTIVATED)
+        RegisterNecroCatIcons()
+    end)
+end

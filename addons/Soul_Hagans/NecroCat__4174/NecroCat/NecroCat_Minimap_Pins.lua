@@ -1,9 +1,11 @@
 NecroCat = NecroCat or {}
-NecroCat.Minimap = NecroCat.Minimap or {}
-NecroCat.Minimap.Pins = {}
+local NC = NecroCat
+NC.Minimap = NC.Minimap or {}
+NC.Minimap.Pins = {}
 
-local minimap = NecroCat.Minimap
+local minimap = NC.Minimap
 local pins = minimap.Pins
+local OSI = OSI
 
 local g_pinPool = {}
 local g_activePins = {}
@@ -399,12 +401,6 @@ function pins.RefreshWaypoints()
     end
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_MapPingEvent", EVENT_MAP_PING, function(_, pingEventType, pinType, _, x, y)
-    if pins.RefreshWaypoints then
-        pins.RefreshWaypoints()
-    end
-end)
-
 -- =========================================================================
 -- 4. СТАТИЧЕСКИЕ ИГРОВЫЕ МЕТКИ
 -- =========================================================================
@@ -643,9 +639,8 @@ function pins.RefreshCyrodiil()
         if keepId and keepId > 0 then
             local keepName = GetKeepName(keepId)
             local isVault = keepName and (string.find(keepName, "Хранилище") or string.find(keepName, "Vault"))
-            local hasArtifact = GetKeepHasArtifact and GetKeepHasArtifact(keepId)
 
-            if not isVault or hasArtifact then
+            if not isVault then
                 local pinType, normX, normY = GetKeepPinInfo(keepId, bgContext)
                 
                 if pinType and pinType ~= MAP_PIN_TYPE_INVALID and normX and normY and normX > 0 and normY > 0 and normX < 1 and normY < 1 then
@@ -657,8 +652,7 @@ function pins.RefreshCyrodiil()
                     end
 
                     if icon and icon ~= "" then
-                        local keepType = GetKeepType and GetKeepType(keepId)
-                        local isResource = (keepType == KEEP_TYPE_RESOURCE)
+                        local isResource = GetKeepResourceType and (GetKeepResourceType(keepId) > 0)
                         local size = isResource and 22 or 28
 
                         -- 1. Если замок/ресурс/район в осаде — рисуем аккуратную звезду штурма НА ЗАДНЕМ ПЛАНЕ (слой 10)
@@ -705,8 +699,7 @@ function pins.RefreshCyrodiil()
 end
 
 function pins.RefreshBattleground()
-    local isBG = (IsPlayerInBattleground and IsPlayerInBattleground()) 
-        or (IsActiveWorldBattleground and IsActiveWorldBattleground()) 
+    local isBG = (IsActiveWorldBattleground and IsActiveWorldBattleground()) 
         or (GetMapContentType() == MAP_CONTENT_BATTLEGROUND)
     if not isBG then return end
 
@@ -893,7 +886,7 @@ function pins.UpdateGroupPinsRealtime()
     end
 
     -- 2. Живые реликвии БГ и Свитки Сиродила
-    local isBG = (GetMapContentType() == MAP_CONTENT_BATTLEGROUND) or (IsPlayerInBattleground and IsPlayerInBattleground())
+    local isBG = (GetMapContentType() == MAP_CONTENT_BATTLEGROUND) or (IsActiveWorldBattleground and IsActiveWorldBattleground())
     local isAvA = (IsInAvAZone and IsInAvAZone()) or (GetMapContentType() == MAP_CONTENT_AVA)
 
     if isBG or isAvA then
@@ -966,24 +959,24 @@ local function HandleCustomPinCreation(pinType, pinTag, xLoc, yLoc)
         return
     end
 
-    if ZO_MapPin and ZO_MapPin.IsQuestPinType and ZO_MapPin.IsQuestPinType(pinType) then return end
+    if ZO_MapPin.QUEST_PIN_TYPES[pinType] then return end
     if pinType == MAP_PIN_TYPE_PLAYER_WAYPOINT or pinType == MAP_PIN_TYPE_RALLY_POINT or pinType == MAP_PIN_TYPE_PING then return end
-    if ZO_MapPin and ZO_MapPin.POI_PIN_TYPES and ZO_MapPin.POI_PIN_TYPES[pinType] then return end
-    if ZO_MapPin and ZO_MapPin.FAST_TRAVEL_WAYSHRINE_PIN_TYPES and ZO_MapPin.FAST_TRAVEL_WAYSHRINE_PIN_TYPES[pinType] then return end
+    if ZO_MapPin.POI_PIN_TYPES[pinType] then return end
+    if ZO_MapPin.FAST_TRAVEL_WAYSHRINE_PIN_TYPES[pinType] then return end
     if pinType == MAP_PIN_TYPE_LOCATION then return end
     -- Глушим создание штрихкода для меток 233 (мы зажигаем сам Дольмен синим!)
-    if pinType == 233 or (ZO_MapPin and ZO_MapPin.WORLD_EVENT_POI_PIN_TYPES and ZO_MapPin.WORLD_EVENT_POI_PIN_TYPES[pinType]) then return end
+    if pinType == 233 or ZO_MapPin.WORLD_EVENT_POI_PIN_TYPES[pinType] then return end
     -- ЗАПРЕЩАЕМ КЛОНИРОВАНИЕ СОПАРТИЙЦЕВ И ИГРОКОВ (ими управляет только живой трекер!):
     if pinType == MAP_PIN_TYPE_GROUP or pinType == MAP_PIN_TYPE_PLAYER then return end
-    if ZO_MapPin and ZO_MapPin.GROUP_PIN_TYPES and ZO_MapPin.GROUP_PIN_TYPES[pinType] then return end
-    if ZO_MapPin and ZO_MapPin.UNIT_PIN_TYPES and ZO_MapPin.UNIT_PIN_TYPES[pinType] then return end
+    if ZO_MapPin.GROUP_PIN_TYPES[pinType] then return end
+    if ZO_MapPin.UNIT_PIN_TYPES[pinType] then return end
 
     local lmp = LibMapPins
     if lmp and lmp.IsEnabled and pinType and lmp:IsEnabled(pinType) == false then return end
 
     local layout = nil
     if lmp and lmp.GetLayoutData then layout = lmp:GetLayoutData(pinType) end
-    if not layout and ZO_MapPin and ZO_MapPin.PIN_DATA then layout = ZO_MapPin.PIN_DATA[pinType] end
+    if not layout then layout = ZO_MapPin.PIN_DATA[pinType] end
 
     if layout then
         local icon = layout.texture or layout[1]
@@ -1224,25 +1217,6 @@ local function UpdateDragonsRealtime()
     end
 end
 
-EVENT_MANAGER:RegisterForUpdate("NecroCat_Minimap_DragonUpdate", 500, UpdateDragonsRealtime)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId)
-    if bagId == BAG_BACKPACK then
-        EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_InvDebounce")
-        EVENT_MANAGER:RegisterForUpdate("NecroCat_Minimap_InvDebounce", 250, function()
-            EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_InvDebounce")
-            g_customPinsList = {}
-            if pins.RefreshAll then
-                pins.RefreshAll()
-            end
-            if minimap.UpdatePlayerPosition then
-                minimap.UpdatePlayerPosition(true)
-            end
-        end)
-    end
-end)
-EVENT_MANAGER:AddFilterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
-
 local function OnQuestStateChanged()
     if not g_isPlayerActivated then return end
     EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_QuestDebounce")
@@ -1251,33 +1225,6 @@ local function OnQuestStateChanged()
         if pins.RefreshAll then pins.RefreshAll() end
     end)
 end
-
-if WORLD_MAP_QUEST_BREADCRUMBS then
-    WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestAvailable", OnQuestStateChanged)
-    WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestRemoved", OnQuestStateChanged)
-end
-
-if FOCUSED_QUEST_TRACKER then
-    FOCUSED_QUEST_TRACKER:RegisterCallback("QuestTrackerAssistStateChanged", OnQuestStateChanged)
-end
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestAdv", EVENT_QUEST_ADVANCED, OnQuestStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestCond", EVENT_QUEST_CONDITION_COUNTER_CHANGED, OnQuestStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestComp", EVENT_QUEST_COMPLETE, OnQuestStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestRem", EVENT_QUEST_REMOVED, OnQuestStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestAdd", EVENT_QUEST_ADDED, OnQuestStateChanged)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_ForwardCamps", EVENT_FORWARD_CAMPS_UPDATED, function()
-    if pins.RefreshCyrodiil then
-        pins.RefreshCyrodiil()
-    end
-end)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_PinTeleport", EVENT_PLAYER_ACTIVATED, function()
-    g_isPlayerActivated = true
-    ClearOldZonePins()
-    if pins.RefreshAll then pins.RefreshAll() end
-end)
 
 local function OnBattlegroundObjectivesChanged()
     if not g_isPlayerActivated then return end
@@ -1293,9 +1240,6 @@ local function OnBattlegroundObjectivesChanged()
     end)
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_BGObjectives", EVENT_OBJECTIVES_UPDATED, OnBattlegroundObjectivesChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_BGControl", EVENT_OBJECTIVE_CONTROL_STATE, OnBattlegroundObjectivesChanged)
-
 local function OnAntiquitiesStateChanged()
     if not g_isPlayerActivated then return end
     EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_AntiquityDebounce")
@@ -1309,9 +1253,6 @@ local function OnAntiquitiesStateChanged()
         end
     end)
 end
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_DigSites", EVENT_ANTIQUITY_DIG_SITES_UPDATED, OnAntiquitiesStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_Antiquities", EVENT_ANTIQUITIES_UPDATED, OnAntiquitiesStateChanged)
 
 local function OnCyrodiilStateChanged()
     if not g_isPlayerActivated then return end
@@ -1327,6 +1268,64 @@ local function OnCyrodiilStateChanged()
     end)
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_KeepAttack", EVENT_KEEP_UNDER_ATTACK_CHANGED, OnCyrodiilStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_KeepOwner", EVENT_KEEP_ALLIANCE_OWNER_CHANGED, OnCyrodiilStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_KeepInit", EVENT_KEEPS_INITIALIZED, OnCyrodiilStateChanged)
+function NC.InitMinimapPins()
+    EVENT_MANAGER:RegisterForUpdate("NecroCat_Minimap_DragonUpdate", 500, UpdateDragonsRealtime)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_MapPingEvent", EVENT_MAP_PING, function(_, pingEventType, pinType, _, x, y)
+        if pins.RefreshWaypoints then
+            pins.RefreshWaypoints()
+        end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+        EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_InvDebounce")
+        EVENT_MANAGER:RegisterForUpdate("NecroCat_Minimap_InvDebounce", 250, function()
+            EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_InvDebounce")
+            g_customPinsList = {}
+            if pins.RefreshAll then
+                pins.RefreshAll()
+            end
+            if minimap.UpdatePlayerPosition then
+                minimap.UpdatePlayerPosition(true)
+            end
+        end)
+    end)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+
+    if WORLD_MAP_QUEST_BREADCRUMBS then
+        WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestAvailable", OnQuestStateChanged)
+        WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestRemoved", OnQuestStateChanged)
+    end
+
+    if FOCUSED_QUEST_TRACKER then
+        FOCUSED_QUEST_TRACKER:RegisterCallback("QuestTrackerAssistStateChanged", OnQuestStateChanged)
+    end
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestAdv", EVENT_QUEST_ADVANCED, OnQuestStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestCond", EVENT_QUEST_CONDITION_COUNTER_CHANGED, OnQuestStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestComp", EVENT_QUEST_COMPLETE, OnQuestStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestRem", EVENT_QUEST_REMOVED, OnQuestStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestAdd", EVENT_QUEST_ADDED, OnQuestStateChanged)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_ForwardCamps", EVENT_FORWARD_CAMPS_UPDATED, function()
+        if pins.RefreshCyrodiil then
+            pins.RefreshCyrodiil()
+        end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_PinTeleport", EVENT_PLAYER_ACTIVATED, function()
+        g_isPlayerActivated = true
+        ClearOldZonePins()
+        if pins.RefreshAll then pins.RefreshAll() end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_BGObjectives", EVENT_OBJECTIVES_UPDATED, OnBattlegroundObjectivesChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_BGControl", EVENT_OBJECTIVE_CONTROL_STATE, OnBattlegroundObjectivesChanged)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_DigSites", EVENT_ANTIQUITY_DIG_SITES_UPDATED, OnAntiquitiesStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_Antiquities", EVENT_ANTIQUITIES_UPDATED, OnAntiquitiesStateChanged)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_KeepAttack", EVENT_KEEP_UNDER_ATTACK_CHANGED, OnCyrodiilStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_KeepOwner", EVENT_KEEP_ALLIANCE_OWNER_CHANGED, OnCyrodiilStateChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_KeepInit", EVENT_KEEPS_INITIALIZED, OnCyrodiilStateChanged)
+end

@@ -1,8 +1,8 @@
 -- GuildSalesLedgerDealsActions.lua: a guild trader's search results (gamepad), read for listings
 -- worth buying to sell on.
 --
--- A deal is a listing that, bought and sold again at the average, leaves at least the Deal from
--- setting in gold after the listing fee and the trader's cut: against TSC Price Fetcher's
+-- A deal is a listing that, bought and sold again at the average, leaves at least 5,000 gold
+-- (GSL.Fixed.dealGoldK; Deals.Rule, below) after the listing fee and the trader's cut: against TSC Price Fetcher's
 -- average and against the guilds' own, the lower of the two where both are there.
 --
 -- On the results list:
@@ -72,7 +72,7 @@ local turning = nil
 -- The ledger's own table is up inside the trader's scene (TableActions, while a scan runs or on
 -- the item of a row): the trader's results list is out of sight and not active, and pages turn
 -- on all the same. `returning`: the table was taken off and the trader's results are being made
--- active again; until they are, the turning does not ask for it either.
+-- active again; until they are, the turning does not ask for it either (it ends with the turning).
 local away, returning = false, false
 
 ---@return boolean pages may turn though the results list is not up
@@ -84,10 +84,6 @@ local averages, averagesCount = {}, 0
 local keepShare = nil           -- what a seller keeps of a price at this trader
 local buttons = nil
 local buttonsQueued = false
-
-local function S()
-    return GSL.state.savedVars
-end
 
 local function Results()
     local results = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS")
@@ -105,25 +101,29 @@ local function Alert(text)
     end
 end
 
+-- What counts as a deal is fixed (the lean pass, 2026-12-07; the owner: "There are also tons of
+-- settings that I don't even mess with. I think we have to stay with the happy path there, and the
+-- stuff that I'm using should just be the default for now unless I ask for it to be configurable"):
+-- the four figures are GSL.Fixed's, what his console used in every line of his log, and Deals at
+-- traders is on. Through 0.37.3 they were the settings Deal from (saved 5 on his console; the
+-- code's default had become 10, which a saved key never sees), Deals: sells at least, Fast seller
+-- from and Fast deal from, read from the saved data here and clamped to their sliders' ranges, and
+-- the switch Deals at traders stood before every marking, button and tooltip line.
+
 ---@return integer the margin in gold a deal starts at
 local function Threshold()
-    return math.max(1, tonumber(S().dealGoldK) or 10) * 1000
+    return GSL.Fixed.dealGoldK * 1000
 end
 
 Deals.Threshold = Threshold
 
----What counts as a deal: the Deal from margin, and for a fast seller (an item the guilds sold
----Fast seller from times or more in the Days counted) the smaller Fast deal from; and only on
----an item that sells at least as fast as Deals: sells at least asks (DealsUtils.Tier).
+---What counts as a deal: the margin a deal starts at, and for a fast seller (an item the guilds
+---sold GSL.Fixed.fastSales times or more in the Days counted) the smaller one; and only on an item
+---that sells at least as fast as GSL.Fixed.dealPace asks (DealsUtils.Tier).
 ---@return table { threshold, quick, fastSales, minTier }
 function Deals.Rule()
-    local saved = S()
-    return {
-        threshold = Threshold(),
-        quick = math.max(1, tonumber(saved.quickGoldK) or DealsUtils.DEFAULT_QUICK / 1000) * 1000,
-        fastSales = math.max(0, math.floor(tonumber(saved.fastSales) or DealsUtils.DEFAULT_FAST_SALES)),
-        minTier = math.max(0, math.min(DealsUtils.MAX_TIER, math.floor(tonumber(saved.dealPace) or DealsUtils.DEFAULT_MIN_TIER))),
-    }
+    local fixed = GSL.Fixed
+    return { threshold = Threshold(), quick = fixed.quickGoldK * 1000, fastSales = fixed.fastSales, minTier = fixed.dealPace }
 end
 
 local function KeepShare()
@@ -135,8 +135,9 @@ local function KeepShare()
 end
 
 ---@param itemLink string
+---@param quality integer|nil the quality the result is shown in (its displayQuality, as a scan keeps it): TSC's average is read by it off the ledger's copy where TSC is off, with no question to the game
 ---@return table { tsc, guild, guildSales }
-local function AveragesFor(itemLink)
+local function AveragesFor(itemLink, quality)
     local known = averages[itemLink]
     if known then
         return known
@@ -145,10 +146,19 @@ local function AveragesFor(itemLink)
         averages, averagesCount = {}, 0
     end
     local guild, guildSales, second = Query.GuildAverage(itemLink)
-    known = { tsc = GSL.Tooltip.TscPrice(itemLink), guild = guild, guildSales = guildSales, second = second }
+    -- (Its key is kept for what listings of it at other traders probably sold for, 0.31.0: that
+    -- is asked each time, since a scan's end changes it and these are kept through scans.)
+    known = { tsc = GSL.Tooltip.TscPrice(itemLink, quality), guild = guild, guildSales = guildSales, second = second, key = (GSL.StoreUtils.KeyOfLink(itemLink)) or false }
     averages[itemLink] = known
     averagesCount = averagesCount + 1
     return known
+end
+
+---A search result's averages, read by the quality it is shown in.
+---@param itemData table a search result as the game's list holds it
+---@return table AveragesFor's
+local function AveragesOf(itemData)
+    return AveragesFor(itemData.itemLink, tonumber(itemData.displayQuality))
 end
 
 ---@param itemData table a search result as the game's list holds it
@@ -165,31 +175,56 @@ local function Judge(itemData)
     if itemData.currencyType ~= nil and currency ~= nil and itemData.currencyType ~= currency then
         return nil
     end
-    local known = AveragesFor(itemData.itemLink)
-    local margin, marginTsc, marginGuild = DealsUtils.Judge(price, stack, known.tsc, known.guild, known.guildSales, KeepShare())
+    local known = AveragesOf(itemData)
+    local went = known.key and GSL.Gone and GSL.Gone.Figure(known.key) or nil
+    local Finder = GSL.Finder
+    if Finder and known.text == nil then
+        known.text = Finder.TextOfRow(itemData) or false
+    end
+    -- (TSC's figure set aside, sales-first part 2: it takes no part in a trader's results' judging either,
+    -- as in the index's (Finder.TscAsideOf: the index's mark of the item, else of any kind by its key). The
+    -- merge of 0.35.0 into sales-first, point A: until then a listing whose Market price was made by few
+    -- listings was judged here against TSC's figure the Market had set aside.)
+    local tsc = known.tsc
+    if tsc and Finder and Finder.TscAsideOf and known.text and Finder.TscAsideOf(known.text) then
+        tsc = nil
+    elseif tsc and not Finder and known.key and GSL.FinderUtils and GSL.FinderUtils.TscPart(known.key, tsc, nil) then
+        -- (With no Market's code: of any kind by the key alone, by the same rule. Live-price part 2.)
+        tsc = nil
+    end
+    local margin, marginTsc, marginGuild, marginWent = DealsUtils.Judge(price, stack, tsc, known.guild, known.guildSales, KeepShare(), went)
     -- Where the Market has read the scans: what the item's listings everywhere say it goes for,
     -- where that is less than its averages (the user, 2026-12-05: "I think the deals are
     -- compared against the TSE average, even though we have tons of data about live listings
     -- where the price is much cheaper ... I accidentally bought something").
+    -- (2026-12-06, part C: the Market's price wherever it has one, above the averages as well as
+    -- below them, and where the item has no average but five or more listings priced it: one price
+    -- on every surface; the user, 2026-12-06: "Everywhere throughout our add-on should definitely be
+    -- using the same prices". A price made by "few" is not handed over, so it marks nothing. Through
+    -- part B the Market's figure was taken only where it left less than the item's averages did.)
     local marginListed, whose = nil, nil
-    local Finder = GSL.Finder
-    if margin and Finder then
-        if known.text == nil then
-            known.text = Finder.TextOfLink(itemData.itemLink) or false
-        end
+    if Finder then
         local goes, why
         if known.text then
             goes, why = Finder.GoesFor(known.text)
         end
         if goes then
             local byMarket = DealsUtils.Margin(price, stack, goes, KeepShare())
-            if byMarket < margin then
-                margin, marginListed, whose = byMarket, byMarket, why
-            end
+            margin, marginListed, whose = byMarket, byMarket, why
         end
     end
-    return margin, marginTsc, marginGuild, known.guildSales, DealsUtils.Tier(known.second, GetTimeStamp()), marginListed, whose
+    -- How fast it sells as the Market has it: listings a rescan found gone count as sales beside the
+    -- guilds' (review R1 of 0.33.0, blocker 1; the owner, 2026-12-06 19:40, on 0.32.0: "It looked
+    -- like a good deal, so I went back to the trader to find the item. The item did not have the
+    -- gold outline or the profit-in-percent information on it."). Until then the guilds' sales
+    -- alone: an item the Market showed in gold under Deals had no mark here.
+    -- (A pace is counts from the storage rework on: the faster of the two by its rank, DealsUtils.FasterPace.)
+    local second = DealsUtils.FasterPace(Finder and known.text and Finder.PaceOf(known.text) or nil, known.second)
+    return margin, marginTsc, marginGuild, known.guildSales, DealsUtils.Tier(second), marginListed, whose, marginWent
 end
+-- The same judging, for an item's account in the log (gsl-explain, part B): its verdict is this
+-- function's, never a copy of it.
+Deals.JudgeListing = Judge
 
 local function RefreshButtons()
     buttonsQueued = false
@@ -215,14 +250,15 @@ local function SameListing(a, b)
 end
 
 ---After the results list's FilterScrollList: it has just taken the results in, rows not yet set up.
-local function OnFiltered(results)
+---@param again boolean|nil the page the list holds judged once more (Deals.JudgeAgain): taken in and noted already
+local function OnFiltered(results, again)
     if results ~= Results() then
         return
     end
     local deals, bySlot, listings = {}, {}, 0
     local judged = not (turning and turning.reader.plain)
     -- Nothing is bought while pages are turned: the page it ends on is taken in then.
-    if not turning and type(results.searchResultItemDataList) == "table" then
+    if not turning and not again and type(results.searchResultItemDataList) == "table" then
         local taken, differs = {}, false
         for slot, itemData in pairs(results.searchResultItemDataList) do
             if not itemData.isGuildSpecificItem then
@@ -245,17 +281,18 @@ local function OnFiltered(results)
         onPage = taken
     end
     -- What the page says each item is listed for, for a listing's start price (a scan keeps its own pages).
-    if judged and S().listListed == true and type(results.searchResultItemDataList) == "table" then
+    -- (Cheapest listing first, a switch through 0.37.3, is fixed on: the lean pass, 2026-12-07.)
+    if judged and not again and type(results.searchResultItemDataList) == "table" then
         GSL.Market.NotePage(results.searchResultItemDataList, GetDisplayName())
     end
-    if judged and S().deals == true and type(results.searchResultItemDataList) == "table" then
+    if judged and type(results.searchResultItemDataList) == "table" then
         local rule = Deals.Rule()
         local me = GetDisplayName()
         for slot, itemData in pairs(results.searchResultItemDataList) do
             listings = listings + 1
             if itemData.sellerName ~= me then
                 local margin, marginTsc, marginGuild, guildSales, tier = Judge(itemData)
-                if margin and margin >= DealsUtils.Floor(guildSales, rule) and DealsUtils.Sells(tier, rule) then
+                if DealsUtils.IsDeal(margin, guildSales, tier, rule) then
                     local deal = { data = itemData, slot = slot, margin = margin, marginTsc = marginTsc, marginGuild = marginGuild, fast = DealsUtils.Fast(guildSales, rule), tier = tier }
                     deals[#deals + 1] = deal
                     bySlot[slot] = deal
@@ -265,10 +302,30 @@ local function OnFiltered(results)
         DealsUtils.Sort(deals)
     end
     page = { deals = deals, bySlot = bySlot, listings = listings }
-    if #deals > 0 then
+    if #deals > 0 and not again then
         GSL.Count("dealsSeen", #deals)
     end
     QueueButtons()
+end
+
+---The Market's index has just become right (built, or put right after a scan or a listing found):
+---the page of the trader's results taken in since the trader was opened is judged again by it, and
+---its rows in sight are drawn again (ZO_SortFilterList:RefreshVisible runs SetupResultItemRow on
+---each, and OnRow frames a deal). While the index is put right, or with none held, the results
+---have no figure of the Market's and judge by the averages; a page judged then kept that verdict
+---until a new page came, so an item the Market showed in gold had no mark there (review R1 of
+---0.33.0, blocker 2; the owner, 2026-12-06 19:40, on 0.32.0: "It looked like a good deal, so I went
+---back to the trader to find the item. The item did not have the gold outline or the
+---profit-in-percent information on it."). Not while pages are turned: the turning judges its own.
+function Deals.JudgeAgain()
+    local results = Results()
+    if turning or not results or next(onPage) == nil then
+        return
+    end
+    OnFiltered(results, true)
+    if type(results.RefreshVisible) == "function" then
+        results:RefreshVisible()
+    end
 end
 
 ---The frame a deal's row is drawn in: the game's own outline (the one its cursor draws in white)
@@ -315,9 +372,12 @@ local function OnRow(_results, control, itemData)
     if deal and deal.data ~= itemData then
         deal = nil
     end
-    local frame = deal and Frame(control) or control.gslDealFrame
+    -- The listing a handoff from the Market looked for and found (HandoffActions, 2026-12-06) is
+    -- framed as a deal is, deal or not: the frame alone, the row's words as the game wrote them.
+    local found = deal == nil and itemData ~= nil and GSL.Handoff ~= nil and GSL.Handoff.IsFound(itemData) == true
+    local frame = (deal or found) and Frame(control) or control.gslDealFrame
     if frame then
-        frame:SetHidden(deal == nil)
+        frame:SetHidden(deal == nil and not found)
     end
     if not deal then
         return
@@ -335,9 +395,6 @@ end
 ---@param itemLink string
 ---@return string[]|nil
 function Deals.TooltipLines(itemLink)
-    if S().deals ~= true then
-        return nil
-    end
     local results = Results()
     if not results then
         return nil
@@ -349,9 +406,12 @@ function Deals.TooltipLines(itemLink)
     if selected.sellerName == GetDisplayName() then
         return nil      -- the player's own listing: nothing to buy and sell on
     end
-    -- Green from what makes it a deal: a fast seller's smaller margin where it is one.
-    local _, marginTsc, marginGuild, guildSales, _tier, marginListed, whose = Judge(selected)
-    return DealsUtils.Lines(marginTsc, marginGuild, DealsUtils.Floor(guildSales, Deals.Rule()), marginListed, whose)
+    -- The deals' gold from what makes it a deal on its row: the one verdict (DealsUtils.IsDeal: a fast seller's
+    -- smaller floor where it is one, and how fast it sells), so the tooltip is gold exactly where the row has the
+    -- mark (flowmkt's review, 2026-12-07; through 0.39.0 green by the floor alone).
+    local margin, marginTsc, marginGuild, guildSales, tier, marginListed, whose, marginWent = Judge(selected)
+    local rule = Deals.Rule()
+    return DealsUtils.Lines(marginTsc, marginGuild, DealsUtils.Floor(guildSales, rule), marginListed, whose, marginWent, DealsUtils.IsDeal(margin, guildSales, tier, rule))
 end
 
 ---@return table|nil the listing the cursor is on at the trader's search results, as the game's list holds it
@@ -424,6 +484,11 @@ local function EndTurning(outcome, quiet, complete)
     if not ended then
         return
     end
+    -- The turning that was on its way back to the trader's results is over: nothing is. (From
+    -- 0.32.0 Back out of the table stops the scan in the call that took the table off, before a
+    -- page could turn; left standing, this let the next turning at the trader's own screen run
+    -- on with its results left by Back.)
+    returning = false
     EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
     -- A page asked for and not yet sent (the cooldown held it back) leaves its page number and
     -- "same filters" in the search, where the player's next search would pick them up.
@@ -436,6 +501,13 @@ local function EndTurning(outcome, quiet, complete)
     if ended.reader.plain and ResultsUp() then
         -- The page the turning ended on was not judged: its deals are counted now.
         GSL.SafeCall("TurningJudge", OnFiltered, Results())
+        -- And its rows, set up unjudged while pages turned, drawn again with their marks: until
+        -- 2026-12-06 the page Back stopped a scan on showed no frame until the cursor moved (review
+        -- R1 of 0.33.0, finding 3; ZO_SortFilterList:RefreshVisible runs SetupResultItemRow, so OnRow).
+        local results = Results()
+        if results and type(results.RefreshVisible) == "function" then
+            GSL.SafeCall("TurningRedraw", results.RefreshVisible, results)
+        end
     end
     QueueButtons()
 end
@@ -695,6 +767,10 @@ local function OnDeactivated(results)
         local QUIET = true      -- the player's own doing
         EndTurning("stopped: the results were left", QUIET)
     end
+    -- A handoff from the Market whose results are up (HandoffActions): Back from them returns to the Market.
+    if results == Results() and GSL.Handoff ~= nil then
+        GSL.SafeCall("HandoffResultsLeft", GSL.Handoff.OnResultsDeactivated)
+    end
 end
 
 ---The ledger's table goes up inside the trader's scene, or comes off it (TableActions).
@@ -731,15 +807,16 @@ end
 ---The deals of a page of listings, as the trader's rows are judged (the page's own judging is
 ---left out while pages are turned for a scan): for a scan to say what it passes.
 ---@param list table<integer, table> the results list's item data by slot
+---@param picked table<table, boolean>|nil the rows that may be deals (Finder.PageBound): the others are not judged; nil: every row is
 ---@return table[] deals { data, margin, fast, tier }, the best first: what sells fastest, and among those the highest return
-function Deals.JudgePage(list)
+function Deals.JudgePage(list, picked)
     local found = {}
     local rule = Deals.Rule()
     local me = GetDisplayName()
     for _, itemData in pairs(list) do
-        if itemData.sellerName ~= me and not itemData.isGuildSpecificItem then
+        if (picked == nil or picked[itemData]) and itemData.sellerName ~= me and not itemData.isGuildSpecificItem then
             local margin, _marginTsc, _marginGuild, guildSales, tier = Judge(itemData)
-            if margin and margin >= DealsUtils.Floor(guildSales, rule) and DealsUtils.Sells(tier, rule) then
+            if DealsUtils.IsDeal(margin, guildSales, tier, rule) then
                 found[#found + 1] = { data = itemData, margin = margin, fast = DealsUtils.Fast(guildSales, rule), tier = tier, rank = DealsUtils.Rank(tier, margin, tonumber(itemData.purchasePrice)) }
             end
         end
@@ -789,6 +866,11 @@ function Deals.TurnPages(reader, fromPage)
     return true
 end
 
+---@return integer the links whose averages are kept for the visit (Finder.LogHeld)
+function Deals.AveragesKept()
+    return averagesCount
+end
+
 ---@return boolean pages are being turned, for whichever reader
 function Deals.IsTurning()
     return turning ~= nil
@@ -807,7 +889,7 @@ local findReader = {
         if #page.deals == 0 then
             return nil
         end
-        return GSL.Fmt("%d deal(s) on page %d, the best %s", #page.deals, Search():GetPage() + 1, DealsUtils.Signed(page.deals[1].margin))
+        return GSL.Fmt("%d deal(s) on page %d, the best %s", #page.deals, Search():GetPage() + 1, GSL.QueryUtils.SignedGold(page.deals[1].margin))
     end,
     OnStopped = function()
         local results = Results()
@@ -840,7 +922,7 @@ end
 
 local function CanFind()
     local search = Search()
-    if S().deals ~= true or search == nil then
+    if search == nil then
         return false
     end
     if turning then
@@ -850,7 +932,7 @@ local function CanFind()
 end
 
 local function HasDeals()
-    return S().deals == true and #page.deals > 0
+    return #page.deals > 0
 end
 
 ---The trader was left: nothing of it is kept.
@@ -1010,6 +1092,12 @@ end
 ---@return string
 function Deals.StateText()
     return state
+end
+
+---@param itemData table a search result as the game's list holds it
+---@return number|nil TSC's average the result is judged against (tests, the log)
+function Deals.TscOf(itemData)
+    return AveragesOf(itemData).tsc
 end
 
 GSL.Deals = Deals

@@ -38,11 +38,6 @@ GamepadOptions.PanelIds = {
     XP_TIMERS = 9129,
     GOLD_TRACKER = 9130,
     GOLD_TIMERS = 9131,
-    DUNGEONS = 9132,
-    TRIALS = 9133,
-    ARENAS = 9159,
-    DLC_DUNGEONS = 9160,
-    SOLO_DUNGEONS = 9188,
     FRAME_STYLING = 9134,
     PLAYER_FRAME = 9135,
     PLAYER_FRAME_CLASSIC = 9136,
@@ -63,14 +58,16 @@ GamepadOptions.PanelIds = {
     ULTIMATE_COUNTDOWN_FRONT = 9154,
     ULTIMATE_COUNTDOWN_BACK = 9155,
     ULTIMATE_COUNTDOWN = 9156,
+    POTION_READY = 9198,
+    ULTIMATE_READY = 9199,
+    ULTIMATE_READY_FRONT = 9200,
+    ULTIMATE_READY_BACK = 9201,
     DEBUG = 9158,
     PLAYER_INFO = 9161,
     MINIMAP = 9166,
-    INFINITE_ARCHIVE = 9179,
     INFINITE_ARCHIVE_FRAME = 9180,
     GOLDEN_PURSUIT = 9196,
     HOUSE_TRACKER = 9197,
-    COMBAT_INFINITE_ARCHIVE = 9181,
     COMBAT_MISCELLANEOUS = 9183,
     MAP_OPTIONS = 9184,
     TRIAL_TIMER = 9185,
@@ -125,7 +122,6 @@ local PLAYER_INFO_PANEL_ID = PanelIds.PLAYER_INFO
 local PLAYER_INTERACTION_PANEL_ID = PanelIds.PLAYER_INTERACTION
 local SUBTITLES_PANEL_ID = PanelIds.SUBTITLES
 local COMBAT_PANEL_ID = PanelIds.COMBAT
-local COMBAT_INFINITE_ARCHIVE_PANEL_ID = PanelIds.COMBAT_INFINITE_ARCHIVE
 local COMBAT_MISCELLANEOUS_PANEL_ID = PanelIds.COMBAT_MISCELLANEOUS
 local TRIAL_TIMER_PANEL_ID = PanelIds.TRIAL_TIMER
 local ULTIMATE_COUNTDOWN_PANEL_ID = PanelIds.ULTIMATE_COUNTDOWN
@@ -154,12 +150,6 @@ local XP_TRACKER_PANEL_ID = PanelIds.XP_TRACKER
 local XP_TIMERS_PANEL_ID = PanelIds.XP_TIMERS
 GamepadOptions.GOLD_TRACKER_PANEL_ID = PanelIds.GOLD_TRACKER
 GamepadOptions.GOLD_TIMERS_PANEL_ID = PanelIds.GOLD_TIMERS
-GamepadOptions.DUNGEONS_PANEL_ID = PanelIds.DUNGEONS
-GamepadOptions.DLC_DUNGEONS_PANEL_ID = PanelIds.DLC_DUNGEONS
-GamepadOptions.TRIALS_PANEL_ID = PanelIds.TRIALS
-GamepadOptions.ARENAS_PANEL_ID = PanelIds.ARENAS
-GamepadOptions.SOLO_DUNGEONS_PANEL_ID = PanelIds.SOLO_DUNGEONS
-GamepadOptions.INFINITE_ARCHIVE_PANEL_ID = PanelIds.INFINITE_ARCHIVE
 GamepadOptions.FRAME_STYLING_PANEL_ID = PanelIds.FRAME_STYLING
 GamepadOptions.PLAYER_FRAME_PANEL_ID = PanelIds.PLAYER_FRAME
 GamepadOptions.PLAYER_FRAME_CLASSIC_PANEL_ID = PanelIds.PLAYER_FRAME_CLASSIC
@@ -186,7 +176,6 @@ GamepadOptions.RETICLE_INFO_TOP_LEFT_PANEL_ID = PanelIds.RETICLE_INFO_TOP_LEFT
 GamepadOptions.RETICLE_INFO_TOP_RIGHT_PANEL_ID = PanelIds.RETICLE_INFO_TOP_RIGHT
 GamepadOptions.RETICLE_INFO_BOTTOM_LEFT_PANEL_ID = PanelIds.RETICLE_INFO_BOTTOM_LEFT
 GamepadOptions.RETICLE_INFO_BOTTOM_RIGHT_PANEL_ID = PanelIds.RETICLE_INFO_BOTTOM_RIGHT
-GamepadOptions.COMBAT_INFINITE_ARCHIVE_PANEL_ID = PanelIds.COMBAT_INFINITE_ARCHIVE
 GamepadOptions.COMBAT_MISCELLANEOUS_PANEL_ID = PanelIds.COMBAT_MISCELLANEOUS
 GamepadOptions.TRIAL_TIMER_PANEL_ID = PanelIds.TRIAL_TIMER
 GamepadOptions.ULTIMATE_COUNTDOWN_PANEL_ID = PanelIds.ULTIMATE_COUNTDOWN
@@ -197,13 +186,13 @@ GamepadOptions.SOCIAL_PANEL_ID = PanelIds.SOCIAL
 GamepadOptions.GUILDS_PANEL_ID = PanelIds.GUILDS
 GamepadOptions.FRIENDS_PANEL_ID = PanelIds.FRIENDS
 GamepadOptions.GROUP_FINDER_MONITOR_PANEL_ID = PanelIds.GROUP_FINDER_MONITOR
-local CATEGORY_NAME = "|cff0000N|r|c007fffQOL|r"
 local ADDONS_MENU_ICON = "/esoui/art/options/gamepad/gp_options_addons.dds"
 local ADDON_ENTRY_ICON = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_settings.dds"
 local SHARED_ADDONS_MENU_ENTRY_ID = "LibHarvensAddonSettings"
 -- NGear already uses this fallback ID. Sharing it lets either add-on create
 -- the temporary Add-ons root without producing duplicate top-level entries.
 local FALLBACK_ADDONS_MENU_ENTRY_ID = "NGear_AddonsRoot"
+local EYES_ADDONS_MENU_ENTRY_ID = "EyesOfTheUndauntedAddons"
 local MAIN_MENU_ENTRY_ID = "NQOL_Addons"
 local CLEAR_SAVED_FOOD_DIALOG_NAME = "NQOL_CLEAR_AUTO_FOOD_SAVED_FOOD"
 local CHAT_MISSING_ITEM_WHISPER_MESSAGE_DIALOG_NAME = "NQOL_CHAT_MISSING_ITEM_WHISPER_MESSAGE"
@@ -413,10 +402,13 @@ local SUBPANEL_PARENT_IDS = {
     [AUTO_CHARGE_PANEL_ID] = GEAR_PANEL_ID,
     [AUTO_REPAIR_PANEL_ID] = GEAR_PANEL_ID,
     [COMBAT_PANEL_ID] = ROOT_PANEL_ID,
-    [COMBAT_INFINITE_ARCHIVE_PANEL_ID] = COMBAT_PANEL_ID,
     [COMBAT_MISCELLANEOUS_PANEL_ID] = COMBAT_PANEL_ID,
     [TRIAL_TIMER_PANEL_ID] = COMBAT_PANEL_ID,
     [ULTIMATE_COUNTDOWN_PANEL_ID] = COMBAT_PANEL_ID,
+    [PanelIds.POTION_READY] = COMBAT_PANEL_ID,
+    [PanelIds.ULTIMATE_READY] = COMBAT_PANEL_ID,
+    [PanelIds.ULTIMATE_READY_FRONT] = PanelIds.ULTIMATE_READY,
+    [PanelIds.ULTIMATE_READY_BACK] = PanelIds.ULTIMATE_READY,
     [ULTIMATE_COUNTDOWN_FRONT_PANEL_ID] = ULTIMATE_COUNTDOWN_PANEL_ID,
     [ULTIMATE_COUNTDOWN_BACK_PANEL_ID] = ULTIMATE_COUNTDOWN_PANEL_ID,
     [DEBUG_PANEL_ID] = ROOT_PANEL_ID,
@@ -477,12 +469,6 @@ local SUBPANEL_PARENT_IDS = {
     [XP_TIMERS_PANEL_ID] = XP_TRACKER_PANEL_ID,
     [GamepadOptions.GOLD_TRACKER_PANEL_ID] = PROGRESS_PANEL_ID,
     [GamepadOptions.GOLD_TIMERS_PANEL_ID] = GamepadOptions.GOLD_TRACKER_PANEL_ID,
-    [GamepadOptions.DUNGEONS_PANEL_ID] = PROGRESS_PANEL_ID,
-    [GamepadOptions.DLC_DUNGEONS_PANEL_ID] = PROGRESS_PANEL_ID,
-    [GamepadOptions.TRIALS_PANEL_ID] = PROGRESS_PANEL_ID,
-    [GamepadOptions.ARENAS_PANEL_ID] = PROGRESS_PANEL_ID,
-    [GamepadOptions.SOLO_DUNGEONS_PANEL_ID] = PROGRESS_PANEL_ID,
-    [GamepadOptions.INFINITE_ARCHIVE_PANEL_ID] = PROGRESS_PANEL_ID,
 }
 
 PANEL_RESET_PATHS = {
@@ -493,11 +479,14 @@ PANEL_RESET_PATHS = {
     [AUTO_CHARGE_PANEL_ID] = { { "gear", "autoCharge" }, { "gear", "chargeThreshold" }, { "gear", "logCharge" } },
     [AUTO_REPAIR_PANEL_ID] = { { "gear", "autoRepair" }, { "gear", "repairThreshold" }, { "gear", "repairAllInMerchants" }, { "gear", "logRepair" } },
     [AUTO_BOUND_PANEL_ID] = { { "gear", "autoBound" }, { "gear", "logBind" } },
-    [COMBAT_PANEL_ID] = { { "trialTimer" }, { "ultimateCountdown" }, { "combat", "infiniteArchive" }, { "combat", "miscellaneous" }, { "ui", "combatReticle" } },
-    [COMBAT_INFINITE_ARCHIVE_PANEL_ID] = { { "combat", "infiniteArchive" } },
+    [COMBAT_PANEL_ID] = { { "trialTimer" }, { "ultimateCountdown" }, { "readyAlerts" }, { "combat", "miscellaneous" }, { "ui", "combatReticle" } },
     [COMBAT_MISCELLANEOUS_PANEL_ID] = { { "combat", "miscellaneous" } },
     [TRIAL_TIMER_PANEL_ID] = { { "trialTimer" } },
     [ULTIMATE_COUNTDOWN_PANEL_ID] = { { "ultimateCountdown" } },
+    [PanelIds.POTION_READY] = { { "readyAlerts", "potion" } },
+    [PanelIds.ULTIMATE_READY] = { { "readyAlerts", "ultimateFront" }, { "readyAlerts", "ultimateBack" } },
+    [PanelIds.ULTIMATE_READY_FRONT] = { { "readyAlerts", "ultimateFront" } },
+    [PanelIds.ULTIMATE_READY_BACK] = { { "readyAlerts", "ultimateBack" } },
     [ULTIMATE_COUNTDOWN_FRONT_PANEL_ID] = { { "ultimateCountdown", "frontBar" } },
     [ULTIMATE_COUNTDOWN_BACK_PANEL_ID] = { { "ultimateCountdown", "backBar" } },
     [PROVISIONING_PANEL_ID] = { { "provisioning" } },
@@ -573,39 +562,6 @@ PANEL_RESET_PATHS = {
     [XP_TIMERS_PANEL_ID] = { { "progress", "xp", "timers" } },
     [GamepadOptions.GOLD_TRACKER_PANEL_ID] = { { "progress", "gold" } },
     [GamepadOptions.GOLD_TIMERS_PANEL_ID] = { { "progress", "gold", "timers" } },
-    [GamepadOptions.DUNGEONS_PANEL_ID] = {
-        { "progress", "dungeons", "baseDetailLevel" },
-        { "progress", "dungeons", "baseShowWatermark" },
-        { "progress", "dungeons", "baseHorizontalPosition" },
-        { "progress", "dungeons", "baseVerticalPosition" },
-        { "progress", "dungeons", "baseFont" },
-        { "progress", "dungeons", "baseFontSize" },
-        { "progress", "dungeons", "baseBackgroundOpacity" },
-        { "progress", "dungeons", "fullScrollPositions", "base" },
-    },
-    [GamepadOptions.DLC_DUNGEONS_PANEL_ID] = {
-        { "progress", "dungeons", "dlcDetailLevel" },
-        { "progress", "dungeons", "dlcShowWatermark" },
-        { "progress", "dungeons", "dlcHorizontalPosition" },
-        { "progress", "dungeons", "dlcVerticalPosition" },
-        { "progress", "dungeons", "dlcFont" },
-        { "progress", "dungeons", "dlcFontSize" },
-        { "progress", "dungeons", "dlcBackgroundOpacity" },
-        { "progress", "dungeons", "fullScrollPositions", "dlc" },
-    },
-    [GamepadOptions.TRIALS_PANEL_ID] = { { "progress", "trials" } },
-    [GamepadOptions.ARENAS_PANEL_ID] = { { "progress", "arenas" } },
-    [GamepadOptions.SOLO_DUNGEONS_PANEL_ID] = { { "progress", "soloDungeons" } },
-    [GamepadOptions.INFINITE_ARCHIVE_PANEL_ID] = {
-        { "progress", "infiniteArchive", "detailLevel" },
-        { "progress", "infiniteArchive", "showWatermark" },
-        { "progress", "infiniteArchive", "horizontalPosition" },
-        { "progress", "infiniteArchive", "verticalPosition" },
-        { "progress", "infiniteArchive", "font" },
-        { "progress", "infiniteArchive", "fontSize" },
-        { "progress", "infiniteArchive", "backgroundOpacity" },
-        { "progress", "infiniteArchive", "scrollRatio" },
-    },
 }
 
 function GamepadOptions.IsSubpanel(panelId)
@@ -625,7 +581,7 @@ end
 -- setters reapply the complete runtime state (events, hooks, HUD and caches).
 local RESET_RUNTIME = {
     { "mounts", "Mounts", { "TrainingCheck" } },
-    { "antiquities", "Antiquities", { "ShowMissingActiveLeadsButton", "AutoEye", "VendorLeadIndicators" } },
+    { "antiquities", "Antiquities", { "ShowMissingActiveLeadsButton", "AutoEye", "VendorLeadIndicators", "LeadExpirationReportEnabled" } },
     { "gear.autoCharge", "Gear", { "AutoCharge" } },
     { "gear.autoRepair", "Gear", { "AutoRepair" } },
     { "gear.autoBound", "Gear", { "AutoBound" } },
@@ -669,18 +625,15 @@ local RESET_RUNTIME = {
     { "utility.autoClaimGoldenPursuits", "TomePoints", { "AutoClaimGoldenPursuits" } },
     { "utility.autoClaimVeterancyRewards", "VeterancyRewards", { "Enabled" } },
     { "utility.transmuteWatch", "TransmuteWatch", { "Enabled" } },
-    { "combat.infiniteArchive", "CombatInfiniteArchive", { "TrackProgress" } },
     { "combat.miscellaneous", "CombatMiscellaneous", { "LCCrutchMirrorsRotate" } },
     { "trialTimer", "TrialTimer", { "Font", "Enabled" } },
     { "ultimateCountdown.frontBar", "UltimateCountdown", { "Font", "Enabled" }, "frontBar" },
     { "ultimateCountdown.backBar", "UltimateCountdown", { "Font", "Enabled" }, "backBar" },
+    { "readyAlerts.potion", "ReadyAlerts", { "Enabled" }, "potion" },
+    { "readyAlerts.ultimateFront", "ReadyAlerts", { "Enabled" }, "ultimateFront" },
+    { "readyAlerts.ultimateBack", "ReadyAlerts", { "Enabled" }, "ultimateBack" },
     { "progress.xp", "Progress", { "XpFont", "XpEnabled" } },
     { "progress.gold", "ProgressGold", { "GoldFont", "GoldEnabled" } },
-    { "progress.dungeons", "ProgressDungeons", { "BaseDungeonsFont", "DlcDungeonsFont" } },
-    { "progress.trials", "ProgressTrials", { "TrialsFont" } },
-    { "progress.arenas", "ProgressArenas", { "ArenasFont" } },
-    { "progress.soloDungeons", "ProgressSoloDungeons", { "SoloDungeonsFont" } },
-    { "progress.infiniteArchive", "ProgressInfiniteArchive", { "Font" } },
 }
 
 local function ResetTouchesPath(paths, target)
@@ -710,6 +663,18 @@ function GamepadOptions.ReapplySettingsPaths(paths)
     end
 end
 
+local READY_ALERT_PREVIEW_KEYS = {
+    [PanelIds.POTION_READY] = "potion",
+    [PanelIds.ULTIMATE_READY_FRONT] = "ultimateFront",
+    [PanelIds.ULTIMATE_READY_BACK] = "ultimateBack",
+}
+
+local function SetReadyAlertPreviewPanel(panelId)
+    local alerts = NQOL.Features and NQOL.Features.ReadyAlerts
+    if not alerts then return end
+    alerts.SetSettingsPanelVisible(READY_ALERT_PREVIEW_KEYS[panelId])
+end
+
 local function SetDefaultFramePreviewPanel(panelId)
     if not NQOL.Features or not NQOL.Features.UI then return end
 
@@ -726,38 +691,7 @@ local function SetDefaultFramePreviewPanel(panelId)
     ui.SetSubtitlesSettingsPanelVisible(panelId == SUBTITLES_PANEL_ID)
 end
 
-function GamepadOptions.ShowPanel(panelId, selectedIndex)
-    if not GamepadOptions.EnsurePanelRegistered(panelId) then return end
-    local currentPanelId = GAMEPAD_OPTIONS.currentCategory
-
-    if panelId == GamepadOptions.GROUP_FRAME_PANEL_ID and NQOL.Features and NQOL.Features.PlayerBars then
-        NQOL.Features.PlayerBars.ValidateGroupCustomNamesSetting()
-    end
-
-    if SUBPANEL_PARENT_IDS[panelId] == currentPanelId then
-        local optionsList = GAMEPAD_OPTIONS.optionsList
-        if optionsList and optionsList.GetSelectedIndex then
-            GamepadOptions.parentSelectionByChildPanel[panelId] = optionsList:GetSelectedIndex()
-        end
-    end
-
-    if GAMEPAD_OPTIONS.optionsList and GAMEPAD_OPTIONS.DeactivateSelectedControl then
-        GAMEPAD_OPTIONS:DeactivateSelectedControl()
-    end
-
-    GAMEPAD_OPTIONS.currentCategory = panelId
-    GAMEPAD_OPTIONS:RefreshHeader()
-    GAMEPAD_OPTIONS:RefreshOptionsList()
-
-    local optionsList = GAMEPAD_OPTIONS.optionsList
-    if optionsList and selectedIndex then
-        if optionsList.SetSelectedIndexWithoutAnimation then
-            optionsList:SetSelectedIndexWithoutAnimation(selectedIndex, true)
-        elseif optionsList.SetSelectedIndex then
-            optionsList:SetSelectedIndex(selectedIndex, true)
-        end
-    end
-
+local function UpdateSettingsPreviews(panelId)
     if NQOL.Features and NQOL.Features.UI then
         NQOL.Features.UI.SetCombatReticleSettingsPanelVisible(COMBAT_RETICLE_PREVIEW_PANEL_IDS[panelId] == true)
     end
@@ -813,32 +747,6 @@ function GamepadOptions.ShowPanel(panelId, selectedIndex)
         NQOL.Features.ProgressGold.SetSettingsPanelVisible(panelId == GamepadOptions.GOLD_TRACKER_PANEL_ID or panelId == GamepadOptions.GOLD_TIMERS_PANEL_ID)
     end
 
-    if NQOL.Features and NQOL.Features.ProgressDungeons then
-        if panelId == GamepadOptions.DUNGEONS_PANEL_ID then
-            NQOL.Features.ProgressDungeons.SetSettingsPanelVisible(NQOL.Features.ProgressDungeons.GetBaseGroupKey())
-        elseif panelId == GamepadOptions.DLC_DUNGEONS_PANEL_ID then
-            NQOL.Features.ProgressDungeons.SetSettingsPanelVisible(NQOL.Features.ProgressDungeons.GetDlcGroupKey())
-        else
-            NQOL.Features.ProgressDungeons.SetSettingsPanelVisible(nil)
-        end
-    end
-
-    if NQOL.Features and NQOL.Features.ProgressTrials then
-        NQOL.Features.ProgressTrials.SetSettingsPanelVisible(panelId == GamepadOptions.TRIALS_PANEL_ID)
-    end
-
-    if NQOL.Features and NQOL.Features.ProgressArenas then
-        NQOL.Features.ProgressArenas.SetSettingsPanelVisible(panelId == GamepadOptions.ARENAS_PANEL_ID)
-    end
-
-    if NQOL.Features and NQOL.Features.ProgressSoloDungeons then
-        NQOL.Features.ProgressSoloDungeons.SetSettingsPanelVisible(panelId == GamepadOptions.SOLO_DUNGEONS_PANEL_ID)
-    end
-
-    if NQOL.Features and NQOL.Features.ProgressInfiniteArchive then
-        NQOL.Features.ProgressInfiniteArchive.SetSettingsPanelVisible(panelId == GamepadOptions.INFINITE_ARCHIVE_PANEL_ID)
-    end
-
     if NQOL.Features and NQOL.Features.Fishing then
         NQOL.Features.Fishing.SetSettingsPanelVisible(panelId == FISHING_TRACKER_PANEL_ID)
     end
@@ -853,9 +761,46 @@ function GamepadOptions.ShowPanel(panelId, selectedIndex)
         end
     end
 
+    SetReadyAlertPreviewPanel(panelId)
+
     if NQOL.Features and NQOL.Features.TrialTimer then
         NQOL.Features.TrialTimer.SetSettingsPanelVisible(panelId == TRIAL_TIMER_PANEL_ID)
     end
+end
+
+function GamepadOptions.ShowPanel(panelId, selectedIndex)
+    if not GamepadOptions.EnsurePanelRegistered(panelId) then return end
+    local currentPanelId = GAMEPAD_OPTIONS.currentCategory
+
+    if panelId == GamepadOptions.GROUP_FRAME_PANEL_ID and NQOL.Features and NQOL.Features.PlayerBars then
+        NQOL.Features.PlayerBars.ValidateGroupCustomNamesSetting()
+    end
+
+    if SUBPANEL_PARENT_IDS[panelId] == currentPanelId then
+        local optionsList = GAMEPAD_OPTIONS.optionsList
+        if optionsList and optionsList.GetSelectedIndex then
+            GamepadOptions.parentSelectionByChildPanel[panelId] = optionsList:GetSelectedIndex()
+        end
+    end
+
+    if GAMEPAD_OPTIONS.optionsList and GAMEPAD_OPTIONS.DeactivateSelectedControl then
+        GAMEPAD_OPTIONS:DeactivateSelectedControl()
+    end
+
+    GAMEPAD_OPTIONS.currentCategory = panelId
+    GAMEPAD_OPTIONS:RefreshHeader()
+    GAMEPAD_OPTIONS:RefreshOptionsList()
+
+    local optionsList = GAMEPAD_OPTIONS.optionsList
+    if optionsList and selectedIndex then
+        if optionsList.SetSelectedIndexWithoutAnimation then
+            optionsList:SetSelectedIndexWithoutAnimation(selectedIndex, true)
+        elseif optionsList.SetSelectedIndex then
+            optionsList:SetSelectedIndex(selectedIndex, true)
+        end
+    end
+
+    UpdateSettingsPreviews(panelId)
 
     if GamepadOptions.IsSubpanel(panelId) then
         GamepadOptions.ReplaceSubpanelBackKeybind()
@@ -1775,125 +1720,134 @@ function GamepadOptions.RegisterPanel(panelId, optionsData)
 end
 
 function GamepadOptions.RegisterPanelHeaderStrings()
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ROOT_PANEL_ID, "NQOL")
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ROOT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ROOT, "NQOL")
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ROOT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. MOUNTS_PANEL_ID, NQOL.L("ui.gamepad_options.mounts_9516ba1"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. MOUNTS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.MOUNTS, NQOL.L("ui.gamepad_options.mounts_9516ba1"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.MOUNTS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ANTIQUITIES_PANEL_ID, NQOL.L("ui.gamepad_options.antiquities_20f1518"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ANTIQUITIES_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ANTIQUITIES, NQOL.L("ui.gamepad_options.antiquities_20f1518"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ANTIQUITIES, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GEAR_PANEL_ID, NQOL.L("ui.gamepad_options.gear_def2b5f"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GEAR_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.GEAR, NQOL.L("ui.gamepad_options.gear_def2b5f"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.GEAR, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. COMBAT_PANEL_ID, NQOL.L("ui.gamepad_options.combat_af169bb"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. COMBAT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.COMBAT, NQOL.L("ui.gamepad_options.combat_af169bb"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.COMBAT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. COMBAT_INFINITE_ARCHIVE_PANEL_ID, NQOL.L("ui.gamepad_options.infinite_archive_52c9059"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. COMBAT_INFINITE_ARCHIVE_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.COMBAT_MISCELLANEOUS, NQOL.L("ui.gamepad_options.miscellaneous"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.COMBAT_MISCELLANEOUS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. COMBAT_MISCELLANEOUS_PANEL_ID, NQOL.L("ui.gamepad_options.miscellaneous"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. COMBAT_MISCELLANEOUS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.TRIAL_TIMER, NQOL.L("ui.gamepad_options.trial_timer"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.TRIAL_TIMER, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. TRIAL_TIMER_PANEL_ID, NQOL.L("ui.gamepad_options.trial_timer"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. TRIAL_TIMER_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_COUNTDOWN, NQOL.L("ui.gamepad_options.ultimate_countdown_12344ec"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_COUNTDOWN, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ULTIMATE_COUNTDOWN_PANEL_ID, NQOL.L("ui.gamepad_options.ultimate_countdown_12344ec"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ULTIMATE_COUNTDOWN_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.POTION_READY, NQOL.Features.ReadyAlerts.GetLabel("potion"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.POTION_READY, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ULTIMATE_COUNTDOWN_FRONT_PANEL_ID, NQOL.L("ui.gamepad_options.front_bar_countdown_12c6f81"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ULTIMATE_COUNTDOWN_FRONT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_READY, NQOL.Features.ReadyAlerts.GetLabel("ultimate"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_READY, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ULTIMATE_COUNTDOWN_BACK_PANEL_ID, NQOL.L("ui.gamepad_options.back_bar_countdown_bdfedc4"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ULTIMATE_COUNTDOWN_BACK_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_READY_FRONT, NQOL.Features.ReadyAlerts.GetBarLabel("ultimateFront"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_READY_FRONT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. DEBUG_PANEL_ID, "Debug")
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. DEBUG_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_READY_BACK, NQOL.Features.ReadyAlerts.GetBarLabel("ultimateBack"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_READY_BACK, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PROVISIONING_PANEL_ID, NQOL.L("ui.gamepad_options.provisioning_c9d0ab3"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PROVISIONING_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_COUNTDOWN_FRONT, NQOL.L("ui.gamepad_options.front_bar_countdown_12c6f81"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_COUNTDOWN_FRONT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. MAP_PANEL_ID, NQOL.L("ui.gamepad_options.map_ab478f3"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. MAP_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_COUNTDOWN_BACK, NQOL.L("ui.gamepad_options.back_bar_countdown_bdfedc4"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ULTIMATE_COUNTDOWN_BACK, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. MAP_OPTIONS_PANEL_ID, NQOL.L("ui.gamepad_options.map_ab478f3"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. MAP_OPTIONS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.DEBUG, "Debug")
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.DEBUG, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. MINIMAP_PANEL_ID, NQOL.L("ui.gamepad_options.minimap_03000e5"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. MINIMAP_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.PROVISIONING, NQOL.L("ui.gamepad_options.provisioning_c9d0ab3"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.PROVISIONING, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GPS_PANEL_ID, NQOL.Features.GPS.GetName())
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GPS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.MAP, NQOL.L("ui.gamepad_options.map_ab478f3"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.MAP, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. FISHING_PANEL_ID, NQOL.L("ui.gamepad_options.fishing_cadfb5b"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. FISHING_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.MAP_OPTIONS, NQOL.L("ui.gamepad_options.map_ab478f3"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.MAP_OPTIONS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. FISHING_TRACKER_PANEL_ID, NQOL.L("ui.gamepad_options.fishing_tracker_d082c00"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. FISHING_TRACKER_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.MINIMAP, NQOL.L("ui.gamepad_options.minimap_03000e5"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.MINIMAP, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. UI_PANEL_ID, NQOL.L("ui.gamepad_options.ui_9d57875"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. UI_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.GPS, NQOL.Features.GPS.GetName())
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.GPS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. CAMERA_PANEL_ID, NQOL.Features.Camera.GetName())
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. CAMERA_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.FISHING, NQOL.L("ui.gamepad_options.fishing_cadfb5b"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.FISHING, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. DEFAULT_FRAMES_PANEL_ID, NQOL.L("ui.gamepad_options.default_frames_acdfa98"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. DEFAULT_FRAMES_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.FISHING_TRACKER, NQOL.L("ui.gamepad_options.fishing_tracker_d082c00"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.FISHING_TRACKER, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. COMBAT_RETICLE_PANEL_ID, NQOL.L("ui.gamepad_options.combat_reticle_7a159a7"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. COMBAT_RETICLE_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.UI, NQOL.L("ui.gamepad_options.ui_9d57875"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.UI, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_PANEL_ID, NQOL.L("features.ui_combat_reticle.reticle_info_label"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.CAMERA, NQOL.Features.Camera.GetName())
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.CAMERA, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_TOP_LEFT_PANEL_ID, NQOL.L("features.ui_combat_reticle.top_left_label"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_TOP_LEFT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.DEFAULT_FRAMES, NQOL.L("ui.gamepad_options.default_frames_acdfa98"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.DEFAULT_FRAMES, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_TOP_RIGHT_PANEL_ID, NQOL.L("features.ui_combat_reticle.top_right_label"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_TOP_RIGHT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.COMBAT_RETICLE, NQOL.L("ui.gamepad_options.combat_reticle_7a159a7"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.COMBAT_RETICLE, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_BOTTOM_LEFT_PANEL_ID, NQOL.L("features.ui_combat_reticle.bottom_left_label"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_BOTTOM_LEFT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO, NQOL.L("features.ui_combat_reticle.reticle_info_label"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_BOTTOM_RIGHT_PANEL_ID, NQOL.L("features.ui_combat_reticle.bottom_right_label"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. RETICLE_INFO_BOTTOM_RIGHT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_TOP_LEFT, NQOL.L("features.ui_combat_reticle.top_left_label"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_TOP_LEFT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ACTIVE_QUEST_PANEL_ID, NQOL.L("ui.gamepad_options.active_quest_8036d24"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ACTIVE_QUEST_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_TOP_RIGHT, NQOL.L("features.ui_combat_reticle.top_right_label"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_TOP_RIGHT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ACTIVE_COMBAT_TIPS_PANEL_ID, NQOL.L("ui.gamepad_options.active_combat_tips_6e90fb1"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ACTIVE_COMBAT_TIPS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_BOTTOM_LEFT, NQOL.L("features.ui_combat_reticle.bottom_left_label"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_BOTTOM_LEFT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. SYNERGY_PROMPTS_PANEL_ID, NQOL.L("ui.gamepad_options.synergy_prompts_384f9c9"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. SYNERGY_PROMPTS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_BOTTOM_RIGHT, NQOL.L("features.ui_combat_reticle.bottom_right_label"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.RETICLE_INFO_BOTTOM_RIGHT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. CENTER_SCREEN_ANNOUNCE_PANEL_ID, NQOL.L("ui.gamepad_options.center_screen_announce_9b7d2b5"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. CENTER_SCREEN_ANNOUNCE_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ACTIVE_QUEST, NQOL.L("ui.gamepad_options.active_quest_8036d24"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ACTIVE_QUEST, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. ANNOUNCEMENTS_PANEL_ID, NQOL.L("features.ui.announcements"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. ANNOUNCEMENTS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ACTIVE_COMBAT_TIPS, NQOL.L("ui.gamepad_options.active_combat_tips_6e90fb1"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ACTIVE_COMBAT_TIPS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. INFINITE_ARCHIVE_FRAME_PANEL_ID, NQOL.L("ui.gamepad_options.infinite_archive_52c9059"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. INFINITE_ARCHIVE_FRAME_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.SYNERGY_PROMPTS, NQOL.L("ui.gamepad_options.synergy_prompts_384f9c9"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.SYNERGY_PROMPTS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GOLDEN_PURSUIT_PANEL_ID, NQOL.L("features.ui.golden_pursuit"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GOLDEN_PURSUIT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.CENTER_SCREEN_ANNOUNCE, NQOL.L("ui.gamepad_options.center_screen_announce_9b7d2b5"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.CENTER_SCREEN_ANNOUNCE, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. HOUSE_TRACKER_PANEL_ID, NQOL.L("features.ui.house_tracker"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. HOUSE_TRACKER_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.ANNOUNCEMENTS, NQOL.L("features.ui.announcements"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.ANNOUNCEMENTS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. LOOT_LOG_PANEL_ID, NQOL.L("ui.gamepad_options.loot_log_f30da82"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. LOOT_LOG_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.INFINITE_ARCHIVE_FRAME, NQOL.L("ui.gamepad_options.infinite_archive_52c9059"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.INFINITE_ARCHIVE_FRAME, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PLAYER_INFO_PANEL_ID, NQOL.L("ui.gamepad_options.player_info_f6475d5"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PLAYER_INFO_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.GOLDEN_PURSUIT, NQOL.L("features.ui.golden_pursuit"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.GOLDEN_PURSUIT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PLAYER_INTERACTION_PANEL_ID, NQOL.L("ui.gamepad_options.player_interaction_c4371b1"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PLAYER_INTERACTION_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.HOUSE_TRACKER, NQOL.L("features.ui.house_tracker"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.HOUSE_TRACKER, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. SUBTITLES_PANEL_ID, NQOL.L("ui.gamepad_options.subtitles_1777047"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. SUBTITLES_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.LOOT_LOG, NQOL.L("ui.gamepad_options.loot_log_f30da82"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.LOOT_LOG, 1)
+
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.PLAYER_INFO, NQOL.L("ui.gamepad_options.player_info_f6475d5"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.PLAYER_INFO, 1)
+
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.PLAYER_INTERACTION, NQOL.L("ui.gamepad_options.player_interaction_c4371b1"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.PLAYER_INTERACTION, 1)
+
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.SUBTITLES, NQOL.L("ui.gamepad_options.subtitles_1777047"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.SUBTITLES, 1)
 
     ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.FRAME_STYLING_PANEL_ID, NQOL.L("ui.gamepad_options.custom_frames_80b9e03"))
     SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.FRAME_STYLING_PANEL_ID, 1)
@@ -1922,90 +1876,71 @@ function GamepadOptions.RegisterPanelHeaderStrings()
     ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.GROUP_FRAME_PANEL_ID, NQOL.L("ui.gamepad_options.group_frame_b9dc0c6"))
     SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.GROUP_FRAME_PANEL_ID, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. CHAT_PANEL_ID, NQOL.L("ui.gamepad_options.chat_2ced57f"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. CHAT_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.CHAT, NQOL.L("ui.gamepad_options.chat_2ced57f"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.CHAT, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. CHAT_GUILD_COLORS_PANEL_ID, NQOL.L("ui.gamepad_options.guild_colors_6be2c28"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. CHAT_GUILD_COLORS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.CHAT_GUILD_COLORS, NQOL.L("ui.gamepad_options.guild_colors_6be2c28"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.CHAT_GUILD_COLORS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. CHAT_REMINDERS_PANEL_ID, NQOL.L("ui.gamepad_options.reminders_ae8c393"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. CHAT_REMINDERS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.CHAT_REMINDERS, NQOL.L("ui.gamepad_options.reminders_ae8c393"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.CHAT_REMINDERS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. SOCIAL_PANEL_ID, NQOL.L("ui.gamepad_options.social_41a5750"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. SOCIAL_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.SOCIAL, NQOL.L("ui.gamepad_options.social_41a5750"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.SOCIAL, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GUILDS_PANEL_ID, GetString(SI_MAIN_MENU_GUILDS))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GUILDS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.GUILDS, GetString(SI_MAIN_MENU_GUILDS))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.GUILDS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. FRIENDS_PANEL_ID, NQOL.L("ui.gamepad_options.friends_c11d5e1"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. FRIENDS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.FRIENDS, NQOL.L("ui.gamepad_options.friends_c11d5e1"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.FRIENDS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GROUP_FINDER_MONITOR_PANEL_ID, NQOL.L("features.group_finder_monitor.entry_label"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GROUP_FINDER_MONITOR_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.GROUP_FINDER_MONITOR, NQOL.L("features.group_finder_monitor.entry_label"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.GROUP_FINDER_MONITOR, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. TICKER_PANEL_ID, NQOL.L("ui.gamepad_options.ticker_5586cf3"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. TICKER_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.TICKER, NQOL.L("ui.gamepad_options.ticker_5586cf3"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.TICKER, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. UTILITY_PANEL_ID, NQOL.L("ui.gamepad_options.utility_8918950"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. UTILITY_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.UTILITY, NQOL.L("ui.gamepad_options.utility_8918950"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.UTILITY, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GROUPING_PANEL_ID, NQOL.L("ui.gamepad_options.grouping_2ae6967"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GROUPING_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.GROUPING, NQOL.L("ui.gamepad_options.grouping_2ae6967"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.GROUPING, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. AUTO_INVITE_PANEL_ID, NQOL.L("ui.gamepad_options.auto_invite_da2185d"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. AUTO_INVITE_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_INVITE, NQOL.L("ui.gamepad_options.auto_invite_da2185d"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_INVITE, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. LUA_GC_PANEL_ID, NQOL.L("ui.gamepad_options.lua_gc_be3883a"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. LUA_GC_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.LUA_GC, NQOL.L("ui.gamepad_options.lua_gc_be3883a"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.LUA_GC, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. AUTO_BOUND_PANEL_ID, NQOL.L("ui.gamepad_options.auto_bind_2381c3f"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. AUTO_BOUND_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_BOUND, NQOL.L("ui.gamepad_options.auto_bind_2381c3f"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_BOUND, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. AUTO_CHARGE_PANEL_ID, NQOL.L("ui.gamepad_options.auto_charge_439c4d3"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. AUTO_CHARGE_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_CHARGE, NQOL.L("ui.gamepad_options.auto_charge_439c4d3"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_CHARGE, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. AUTO_REPAIR_PANEL_ID, NQOL.L("ui.gamepad_options.auto_repair_4002023"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. AUTO_REPAIR_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_REPAIR, NQOL.L("ui.gamepad_options.auto_repair_4002023"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.AUTO_REPAIR, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. BUFFS_DEBUFFS_PANEL_ID, NQOL.L("ui.gamepad_options.buffs_debuffs_774d3a3"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. BUFFS_DEBUFFS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.BUFFS_DEBUFFS, NQOL.L("ui.gamepad_options.buffs_debuffs_774d3a3"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.BUFFS_DEBUFFS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. BUFFS_DEBUFFS_TRACKERS_PANEL_ID, NQOL.L("ui.gamepad_options.trackers_4be3b88"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. BUFFS_DEBUFFS_TRACKERS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.BUFFS_DEBUFFS_TRACKERS, NQOL.L("ui.gamepad_options.trackers_4be3b88"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.BUFFS_DEBUFFS_TRACKERS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PROGRESS_PANEL_ID, NQOL.L("ui.gamepad_options.progress_1b90271"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PROGRESS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.PROGRESS, NQOL.L("ui.gamepad_options.progress_1b90271"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.PROGRESS, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. XP_TRACKER_PANEL_ID, NQOL.L("ui.gamepad_options.xp_53af638"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. XP_TRACKER_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.XP_TRACKER, NQOL.L("ui.gamepad_options.xp_53af638"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.XP_TRACKER, 1)
 
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. XP_TIMERS_PANEL_ID, NQOL.L("ui.gamepad_options.timers_841cd03"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. XP_TIMERS_PANEL_ID, 1)
+    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. PanelIds.XP_TIMERS, NQOL.L("ui.gamepad_options.timers_841cd03"))
+    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. PanelIds.XP_TIMERS, 1)
 
     ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.GOLD_TRACKER_PANEL_ID, NQOL.L("ui.gamepad_options.gold_c57604d"))
     SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.GOLD_TRACKER_PANEL_ID, 1)
 
     ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.GOLD_TIMERS_PANEL_ID, NQOL.L("ui.gamepad_options.timers_841cd03"))
     SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.GOLD_TIMERS_PANEL_ID, 1)
-
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.DUNGEONS_PANEL_ID, NQOL.L("ui.gamepad_options.base_dungeons_98c539e"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.DUNGEONS_PANEL_ID, 1)
-
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.DLC_DUNGEONS_PANEL_ID, NQOL.L("ui.gamepad_options.dlc_dungeons_d2c30fd"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.DLC_DUNGEONS_PANEL_ID, 1)
-
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.TRIALS_PANEL_ID, NQOL.L("ui.gamepad_options.trials_3dcdcaf"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.TRIALS_PANEL_ID, 1)
-
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.ARENAS_PANEL_ID, NQOL.L("ui.gamepad_options.arenas_05bb528"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.ARENAS_PANEL_ID, 1)
-
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.SOLO_DUNGEONS_PANEL_ID, NQOL.L("ui.gamepad_options.solo_dungeons"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.SOLO_DUNGEONS_PANEL_ID, 1)
-
-    ZO_CreateStringId("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.INFINITE_ARCHIVE_PANEL_ID, NQOL.L("ui.gamepad_options.infinite_archive_52c9059"))
-    SafeAddVersion("SI_SETTINGSYSTEMPANEL" .. GamepadOptions.INFINITE_ARCHIVE_PANEL_ID, 1)
-
 end
 
 function GamepadOptions.ApplyHeaderVersionSubtitle()
@@ -2052,10 +1987,13 @@ local PANEL_BUILDERS = {
     [AUTO_REPAIR_PANEL_ID] = "BuildAutoRepairOptionsData",
     [AUTO_BOUND_PANEL_ID] = "BuildAutoBoundOptionsData",
     [COMBAT_PANEL_ID] = "BuildCombatOptionsData",
-    [COMBAT_INFINITE_ARCHIVE_PANEL_ID] = "BuildCombatInfiniteArchiveOptionsData",
     [COMBAT_MISCELLANEOUS_PANEL_ID] = "BuildCombatMiscellaneousOptionsData",
     [TRIAL_TIMER_PANEL_ID] = "BuildTrialTimerOptionsData",
     [ULTIMATE_COUNTDOWN_PANEL_ID] = "BuildUltimateCountdownOptionsData",
+    [PanelIds.POTION_READY] = "BuildPotionReadyOptionsData",
+    [PanelIds.ULTIMATE_READY] = "BuildUltimateReadyOptionsData",
+    [PanelIds.ULTIMATE_READY_FRONT] = "BuildUltimateReadyFrontOptionsData",
+    [PanelIds.ULTIMATE_READY_BACK] = "BuildUltimateReadyBackOptionsData",
     [ULTIMATE_COUNTDOWN_FRONT_PANEL_ID] = "BuildUltimateCountdownFrontOptionsData",
     [ULTIMATE_COUNTDOWN_BACK_PANEL_ID] = "BuildUltimateCountdownBackOptionsData",
     [DEBUG_PANEL_ID] = "BuildDebugOptionsData",
@@ -2115,12 +2053,6 @@ local PANEL_BUILDERS = {
     [XP_TIMERS_PANEL_ID] = "BuildXpTimersOptionsData",
     [GamepadOptions.GOLD_TRACKER_PANEL_ID] = "BuildGoldTrackerOptionsData",
     [GamepadOptions.GOLD_TIMERS_PANEL_ID] = "BuildGoldTimersOptionsData",
-    [GamepadOptions.DUNGEONS_PANEL_ID] = "BuildBaseDungeonsOptionsData",
-    [GamepadOptions.DLC_DUNGEONS_PANEL_ID] = "BuildDlcDungeonsOptionsData",
-    [GamepadOptions.TRIALS_PANEL_ID] = "BuildTrialsOptionsData",
-    [GamepadOptions.ARENAS_PANEL_ID] = "BuildArenasOptionsData",
-    [GamepadOptions.SOLO_DUNGEONS_PANEL_ID] = "BuildSoloDungeonsOptionsData",
-    [GamepadOptions.INFINITE_ARCHIVE_PANEL_ID] = "BuildInfiniteArchiveOptionsData",
 }
 
 -- Register each descriptor set only when its panel is first opened. Keep the
@@ -2152,69 +2084,7 @@ local function OpenRootPanel()
     end
 
     GAMEPAD_OPTIONS.currentCategory = ROOT_PANEL_ID
-    if NQOL.Features and NQOL.Features.UI then
-        NQOL.Features.UI.SetCombatReticleSettingsPanelVisible(false)
-    end
-    SetDefaultFramePreviewPanel(nil)
-    if NQOL.Features and NQOL.Features.UIPlayerInfo then
-        NQOL.Features.UIPlayerInfo.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.Minimap then
-        NQOL.Features.Minimap.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.GPS then
-        NQOL.Features.GPS.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.PlayerBars then
-        NQOL.Features.PlayerBars.SetSettingsPanelVisible(false)
-        NQOL.Features.PlayerBars.SetCompanionSettingsPanelVisible(false)
-        NQOL.Features.PlayerBars.SetGroupSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.Chat then
-        NQOL.Features.Chat.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ChatReminders then
-        NQOL.Features.ChatReminders.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.Friends then
-        NQOL.Features.Friends.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.Ticker then
-        NQOL.Features.Ticker.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.BuffsDebuffs then
-        NQOL.Features.BuffsDebuffs.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.Progress then
-        NQOL.Features.Progress.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ProgressGold then
-        NQOL.Features.ProgressGold.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ProgressDungeons then
-        NQOL.Features.ProgressDungeons.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ProgressTrials then
-        NQOL.Features.ProgressTrials.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ProgressArenas then
-        NQOL.Features.ProgressArenas.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ProgressSoloDungeons then
-        NQOL.Features.ProgressSoloDungeons.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.ProgressInfiniteArchive then
-        NQOL.Features.ProgressInfiniteArchive.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.Fishing then
-        NQOL.Features.Fishing.SetSettingsPanelVisible(false)
-    end
-    if NQOL.Features and NQOL.Features.UltimateCountdown then
-        NQOL.Features.UltimateCountdown.SetSettingsPanelVisible(nil)
-    end
-    if NQOL.Features and NQOL.Features.TrialTimer then
-        NQOL.Features.TrialTimer.SetSettingsPanelVisible(false)
-    end
+    UpdateSettingsPreviews(nil)
     SCENE_MANAGER:Push("gamepad_options_panel")
 end
 
@@ -2228,17 +2098,37 @@ local function FindMainMenuEntry(entries, entryId)
     return nil, nil
 end
 
-local function GetMainMenuSubMenu(entry)
-    if not entry then
-        return nil
+local function SyncMainMenuSubMenu(entry)
+    local rows = entry.subMenu or {}
+    local descriptors = entry.data.subMenu
+    local changed = entry.subMenu == nil
+    entry.subMenu = rows
+
+    -- ESO renders the rows and uses the separate descriptors to identify submenus.
+    if type(descriptors) ~= "table" or descriptors == rows then
+        descriptors = {}
+        entry.data.subMenu = descriptors
+        changed = true
     end
 
-    local subMenu = entry.subMenu or (entry.data and entry.data.subMenu) or {}
-    entry.subMenu = subMenu
-    if entry.data then
-        entry.data.subMenu = subMenu
+    -- A descriptor inserted into a legacy shared table has no row data of its own.
+    for index = #rows, 1, -1 do
+        if type(rows[index].data) ~= "table" then
+            table.remove(rows, index)
+            changed = true
+        end
     end
-    return subMenu
+    for index, row in ipairs(rows) do
+        if descriptors[index] ~= row.data then
+            descriptors[index] = row.data
+            changed = true
+        end
+    end
+    for index = #descriptors, #rows + 1, -1 do
+        descriptors[index] = nil
+        changed = true
+    end
+    return changed
 end
 
 local function GetMainMenuSortName(entry)
@@ -2253,7 +2143,8 @@ local function GetMainMenuSortName(entry)
     return NQOL.Util.Lower(name)
 end
 
-local function InsertMainMenuEntry(entries, entry)
+local function InsertMainMenuEntry(parent, entry)
+    local entries = parent.subMenu
     local sortName = GetMainMenuSortName(entry)
     local insertIndex = #entries + 1
     for index, existingEntry in ipairs(entries) do
@@ -2263,6 +2154,7 @@ local function InsertMainMenuEntry(entries, entry)
         end
     end
     table.insert(entries, insertIndex, entry)
+    table.insert(parent.data.subMenu, insertIndex, entry.data)
 end
 
 local function CreateMainMenuEntry(name, icon, entryId, activatedCallback)
@@ -2288,13 +2180,12 @@ local function RefreshMainMenu()
 end
 
 local function AddNQOLMainMenuEntry(addonsEntry)
-    local subMenu = GetMainMenuSubMenu(addonsEntry)
-    if not subMenu or FindMainMenuEntry(subMenu, MAIN_MENU_ENTRY_ID) then
+    if FindMainMenuEntry(addonsEntry.subMenu, MAIN_MENU_ENTRY_ID) then
         return false
     end
 
-    InsertMainMenuEntry(subMenu, CreateMainMenuEntry(
-        CATEGORY_NAME,
+    InsertMainMenuEntry(addonsEntry, CreateMainMenuEntry(
+        NQOL.Util.ColorizeAddonName("NQOL"),
         ADDON_ENTRY_ICON,
         MAIN_MENU_ENTRY_ID,
         OpenRootPanel
@@ -2303,20 +2194,13 @@ local function AddNQOLMainMenuEntry(addonsEntry)
 end
 
 local function MergeFallbackAddonsMenu(fallbackEntry, sharedEntry)
-    local fallbackSubMenu = GetMainMenuSubMenu(fallbackEntry)
-    local sharedSubMenu = GetMainMenuSubMenu(sharedEntry)
-    if not fallbackSubMenu or not sharedSubMenu then
-        return false
-    end
-
-    local changed = false
-    for _, childEntry in ipairs(fallbackSubMenu) do
-        if childEntry.id and not FindMainMenuEntry(sharedSubMenu, childEntry.id) then
-            InsertMainMenuEntry(sharedSubMenu, childEntry)
-            changed = true
+    for _, childEntry in ipairs(fallbackEntry.subMenu or {}) do
+        if childEntry.id and type(childEntry.data) == "table"
+            and not FindMainMenuEntry(sharedEntry.subMenu, childEntry.id)
+        then
+            InsertMainMenuEntry(sharedEntry, childEntry)
         end
     end
-    return changed
 end
 
 function GamepadOptions.EnsureMainMenuEntry(createFallback)
@@ -2326,23 +2210,17 @@ function GamepadOptions.EnsureMainMenuEntry(createFallback)
 
     local sharedEntry = FindMainMenuEntry(ZO_MENU_ENTRIES, SHARED_ADDONS_MENU_ENTRY_ID)
     local fallbackEntry, fallbackIndex = FindMainMenuEntry(ZO_MENU_ENTRIES, FALLBACK_ADDONS_MENU_ENTRY_ID)
+    local existingEntry = sharedEntry or fallbackEntry or FindMainMenuEntry(ZO_MENU_ENTRIES, EYES_ADDONS_MENU_ENTRY_ID)
 
-    if sharedEntry then
-        local changed = false
-        if fallbackEntry then
-            changed = MergeFallbackAddonsMenu(fallbackEntry, sharedEntry) or changed
+    if existingEntry then
+        local changed = SyncMainMenuSubMenu(existingEntry)
+        if sharedEntry and fallbackEntry then
+            MergeFallbackAddonsMenu(fallbackEntry, sharedEntry)
             table.remove(ZO_MENU_ENTRIES, fallbackIndex)
             changed = true
         end
-        changed = AddNQOLMainMenuEntry(sharedEntry) or changed
+        changed = AddNQOLMainMenuEntry(existingEntry) or changed
         if changed then
-            RefreshMainMenu()
-        end
-        return true
-    end
-
-    if fallbackEntry then
-        if AddNQOLMainMenuEntry(fallbackEntry) then
             RefreshMainMenu()
         end
         return true
@@ -2352,19 +2230,18 @@ function GamepadOptions.EnsureMainMenuEntry(createFallback)
         return false
     end
 
-    local subMenu = {}
     local entryData = {
         name = GetString(SI_GAME_MENU_ADDONS),
         icon = ADDONS_MENU_ICON,
         customTemplate = "ZO_GamepadMenuEntryTemplateWithArrow",
-        subMenu = subMenu,
+        subMenu = {},
     }
     local addonsEntry = ZO_GamepadEntryData:New(entryData.name, entryData.icon)
     addonsEntry:SetIconTintOnSelection(true)
     addonsEntry:SetIconDisabledTintOnSelection(true)
     addonsEntry.data = entryData
     addonsEntry.id = FALLBACK_ADDONS_MENU_ENTRY_ID
-    addonsEntry.subMenu = subMenu
+    addonsEntry.subMenu = {}
     AddNQOLMainMenuEntry(addonsEntry)
 
     local _, activityFinderIndex = FindMainMenuEntry(ZO_MENU_ENTRIES, ZO_MENU_MAIN_ENTRIES.ACTIVITY_FINDER)
@@ -2436,68 +2313,12 @@ function GamepadOptions.InstallSubpanelBackOverride()
 
     panelScene:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING or newState == "showing" then
-            if NQOL.Features and NQOL.Features.UI and GAMEPAD_OPTIONS then
-                NQOL.Features.UI.SetCombatReticleSettingsPanelVisible(COMBAT_RETICLE_PREVIEW_PANEL_IDS[GAMEPAD_OPTIONS.currentCategory] == true)
-                SetDefaultFramePreviewPanel(GAMEPAD_OPTIONS.currentCategory)
-            end
+            UpdateSettingsPreviews(GAMEPAD_OPTIONS and GAMEPAD_OPTIONS.currentCategory)
             if GAMEPAD_OPTIONS and GamepadOptions.IsSubpanel(GAMEPAD_OPTIONS.currentCategory) then
                 GamepadOptions.ReplaceSubpanelBackKeybind()
             end
         elseif newState == SCENE_HIDING or newState == SCENE_HIDDEN or newState == "hiding" or newState == "hidden" then
-            if NQOL.Features and NQOL.Features.UI then
-                NQOL.Features.UI.SetCombatReticleSettingsPanelVisible(false)
-            end
-            SetDefaultFramePreviewPanel(nil)
-            if NQOL.Features and NQOL.Features.PlayerBars then
-                NQOL.Features.PlayerBars.SetSettingsPanelVisible(false)
-                NQOL.Features.PlayerBars.SetCompanionSettingsPanelVisible(false)
-                NQOL.Features.PlayerBars.SetGroupSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.Minimap then
-                NQOL.Features.Minimap.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.GPS then
-                NQOL.Features.GPS.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.Chat then
-                NQOL.Features.Chat.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.Ticker then
-                NQOL.Features.Ticker.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.BuffsDebuffs then
-                NQOL.Features.BuffsDebuffs.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.Progress then
-                NQOL.Features.Progress.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.ProgressGold then
-                NQOL.Features.ProgressGold.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.ProgressDungeons then
-                NQOL.Features.ProgressDungeons.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.ProgressTrials then
-                NQOL.Features.ProgressTrials.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.ProgressArenas then
-                NQOL.Features.ProgressArenas.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.ProgressSoloDungeons then
-                NQOL.Features.ProgressSoloDungeons.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.ProgressInfiniteArchive then
-                NQOL.Features.ProgressInfiniteArchive.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.Fishing then
-                NQOL.Features.Fishing.SetSettingsPanelVisible(false)
-            end
-            if NQOL.Features and NQOL.Features.UltimateCountdown then
-                NQOL.Features.UltimateCountdown.SetSettingsPanelVisible(nil)
-            end
-            if NQOL.Features and NQOL.Features.TrialTimer then
-                NQOL.Features.TrialTimer.SetSettingsPanelVisible(false)
-            end
+            UpdateSettingsPreviews(nil)
             if GAMEPAD_OPTIONS then
                 GAMEPAD_OPTIONS:RevertBackKeybind()
             end

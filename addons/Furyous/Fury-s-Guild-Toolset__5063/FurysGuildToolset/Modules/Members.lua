@@ -287,7 +287,12 @@ function Members:SortList(list, filter, multiGuild)
         if sort == "limit" then return m.limitDays or 0 end
         if sort == "guild" then return zo_strlower(U.GuildName(m.guildId)) end
         if sort == "note" then return zo_strlower(m.note or "") end
-        if sort == "status" then local shown = STATUS_SHOWN[m.status]; return shown and shown.order or 9 end
+        -- 1.34.83 (Albert): the status column sorts by how long they have been offline. Online,
+        -- away and do not disturb come first (in that order), then the shortest time offline.
+        if sort == "status" then
+            if m.online then local shown = STATUS_SHOWN[m.status]; return shown and shown.order or 0 end
+            return 10 + (m.offlineSecs or 0)
+        end
         if sort == "alliance" then local shown = ALLIANCE_SHOWN[m.alliance]; return shown and shown.name or "~" end
         if sort == "class" then local shown = CLASS_SHOWN[m.classId]; return shown and shown.name or "~" end
         if sort == "level" then return self:LevelValue(m) end
@@ -475,7 +480,7 @@ function Members:GetColumns()
     local timeWidth = all and 70 or 150
     local columns = {
         { title = "Status", head = Icon("EsoUI/Art/Contacts/social_status_online.dds:inheritcolor", 16), width = 22, sort = "status",
-            tip = "Online, away, do not disturb or offline." },
+            tip = "Online, away, do not disturb or offline. Click to sort by how long they have been offline: online first, then the shortest time offline. Click again to reverse." },
         { title = "Alliance", head = Icon("EsoUI/Art/Guild/tabIcon_heraldry_up.dds:inheritcolor", 20), width = 22, sort = "alliance",
             tip = "The alliance of the character they are on, or were on last." },
         { title = "Member", width = 150, sort = "name" },
@@ -857,8 +862,8 @@ function Members:RegisterTabs()
 
     GT.Report:RegisterTab({
         id = "inactive",
-            GetOffText = function() return GT:FeatureOffText(self:AnyInactiveOn(), "Inactivity alerts (in Rules for each guild)", true) end,
-        tip = "Members who have been offline longer than the limit for their rank, and how many guild slots are open. Limits and ranks are on the Guild rules settings page (Guild Toolset settings > Rules for each guild box > Open Guild rules settings).",
+            GetOffText = function() return GT:FeatureOffText(self:AnyInactiveOn(), "Inactivity alerts (on the Guild rules page)", true) end,
+        tip = "Members who have been offline longer than the limit for their rank, and how many guild slots are open. Limits and ranks are on the Guild rules settings page (Guild Toolset settings > Guild rules > Open Guild rules settings).",
         title = function() return string.format("Inactive (%d)", #self:GetInactive()) end,
         about = {
             "Lists members who have been offline longer than the limit for their rank, so you can free up slots.",
@@ -898,10 +903,10 @@ function Members:BuildSettings(options)
     local controls = {
         { type = "checkbox", name = "Alert at login", tooltip = "Tell me at login how many members are over their limit.",
           getFunc = function() return sv.alertOnLogin end, setFunc = function(v) sv.alertOnLogin = v end, default = defaults.alertOnLogin },
-        { type = "description", text = "Inactivity limits, the limit for each rank and the contact texts are set for each guild under Rules for (guild) on the Guild rules page." },
+        { type = "description", text = "Inactivity limits, the limit for each rank and the contact texts are set for each guild in its own box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where each guild's inactivity limits, the limit for each rank, and the \"we miss you\", kick and blacklist mails are set."),
     }
-    options[#options + 1] = { type = "submenu", name = "Members and inactivity", controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Members and inactivity", state = function() return self:AnyInactiveOn() end, controls = controls }
 end
 
 -- One guild's inactivity settings and rank rules, inside that guild's Rules submenu.

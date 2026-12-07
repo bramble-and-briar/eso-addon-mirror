@@ -3,8 +3,9 @@
 -- =========================================================
 
 if not NecroCat then NecroCat = {} end
-NecroCat.GroupFrames = NecroCat.GroupFrames or {}
-local GF = NecroCat.GroupFrames
+local NC = NecroCat
+NC.GroupFrames = NC.GroupFrames or {}
+local GF = NC.GroupFrames
 
 -- Авторские выверенные стандарты геометрии
 local HEADER_HEIGHT      = 27
@@ -292,7 +293,7 @@ local function RgbToHex(c)
 end
 
 function GF.GetBarColor(role)
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
 
     if role == LFG_ROLE_TANK or role == 2 then
         local c = sv.colorTank or defaultGroupSV.colorTank
@@ -310,7 +311,7 @@ end
 function GF.CreateFramePool()
     if GF.rootFrame then return end
 
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     local styleId = sv.frameStyle or 1
     local style   = GF.STYLES[styleId] or GF.STYLES[1]
 
@@ -329,9 +330,9 @@ function GF.CreateFramePool()
     root:SetHandler("OnMoveStop", function(self)
         self:ClearAnchors()
         self:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, self:GetLeft(), self:GetTop())
-        if NecroCat.savedVars and NecroCat.savedVars.group then
-            NecroCat.savedVars.group.groupLeft = self:GetLeft()
-            NecroCat.savedVars.group.groupTop = self:GetTop()
+        if NC.savedVars and NC.savedVars.group then
+            NC.savedVars.group.groupLeft = self:GetLeft()
+            NC.savedVars.group.groupTop = self:GetTop()
         end
     end)
 
@@ -348,7 +349,7 @@ function GF.CreateFramePool()
         -- Зажатие кнопки мыши: ЛКМ тащит сетку, если снят замок
         frame:SetHandler("OnMouseDown", function(self, button)
             if button == MOUSE_BUTTON_INDEX_LEFT then
-                local sv = NecroCat and NecroCat.savedVars and NecroCat.savedVars.group
+                local sv = NecroCat and NC.savedVars and NC.savedVars.group
                 if sv and not sv.locked and GF.rootFrame then
                     GF.rootFrame:StartMoving()
                 end
@@ -358,7 +359,7 @@ function GF.CreateFramePool()
         -- Отпускание кнопки: ЛКМ фиксирует позицию, ПКМ открывает меню
         frame:SetHandler("OnMouseUp", function(self, button, upInside)
             if button == MOUSE_BUTTON_INDEX_LEFT then
-                local sv = NecroCat and NecroCat.savedVars and NecroCat.savedVars.group
+                local sv = NecroCat and NC.savedVars and NC.savedVars.group
                 if sv and not sv.locked and GF.rootFrame then
                     GF.rootFrame:StopMovingOrResizing()
                     GF.rootFrame:ClearAnchors()
@@ -511,7 +512,7 @@ end
 -- 4. МАТЕМАТИКА УМНОЙ СЕТКИ
 function GF.LayoutGrid(activeCount)
     if not GF.rootFrame then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     local styleId = sv.frameStyle or 1
     local style   = GF.STYLES[styleId] or GF.STYLES[1]
 
@@ -559,12 +560,12 @@ function GF.LayoutGrid(activeCount)
             local nextY = offsetY + totalH + spY
 
             -- Если у этого игрока прикреплен спутник (СТРОГО в режиме «В группе») — сдвигаем
-            local compSV = NecroCat.savedVars and NecroCat.savedVars.companion
+            local compSV = NC.savedVars and NC.savedVars.companion
             local isCompDocked = compSV and (compSV.enabled ~= false) and (compSV.attachMode == 2)
             local tag = frame.unitTag
 
-            if isCompDocked and tag and NecroCat.Companion and NecroCat.Companion.HasCompanionForUnit and NecroCat.Companion.HasCompanionForUnit(tag) then
-                local compH = NecroCat.Companion.GetTotalHeight()
+            if isCompDocked and tag and NC.Companion and NC.Companion.HasCompanionForUnit and NC.Companion.HasCompanionForUnit(tag) then
+                local compH = NC.Companion.GetTotalHeight()
                 local compSpY = (compSV and compSV.spacingY) or 2
                 nextY = nextY + compH + compSpY
             end
@@ -646,7 +647,7 @@ end
 function GF.UpdateUnitFrame(frame, unitTag)
     if not frame or not unitTag then return end
 
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     local textMode = sv.textMode or 1
 
     local inRange = IsUnitInGroupSupportRange(unitTag)
@@ -758,13 +759,9 @@ function GF.UpdateUnitFrame(frame, unitTag)
     local shieldVal = 0
     local traumaVal = 0
     local noHealingVal = 0
-    if GetUnitAttributeVisualizerEffectInfo then
-        shieldVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_POWER_SHIELDING, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
-        traumaVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_TRAUMA, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
-        if ATTRIBUTE_VISUAL_NO_HEALING then
-            noHealingVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_NO_HEALING, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
-        end
-    end
+    shieldVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_POWER_SHIELDING, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
+    traumaVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_TRAUMA, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
+    noHealingVal = GetUnitAttributeVisualizerEffectInfo(unitTag, ATTRIBUTE_VISUAL_NO_HEALING, STAT_MITIGATION, ATTRIBUTE_HEALTH, POWERTYPE_HEALTH) or 0
 
     -- Если на игроке Бледный Орден / Запрет хила — красим в бордовый, иначе по роли
     if noHealingVal > 0 then
@@ -831,7 +828,7 @@ end
 
 -- 7. ЖИВОЕ ПРИМЕНЕНИЕ НАСТРОЕК
 function GF.ApplySettings()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     local styleId = sv.frameStyle or 1
     local style   = GF.STYLES[styleId] or GF.STYLES[1]
 
@@ -1006,7 +1003,7 @@ function GF.UpdateRoster()
     -- Щит от вылета при загрузке: если пула плашек еще нет в памяти — ждем!
     if not GF.rootFrame or not GF.framePool or #GF.framePool == 0 then return end
 
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     if not sv.enabled then
         if GF.rootFrame then GF.rootFrame:SetHidden(true) end
         return
@@ -1232,14 +1229,13 @@ function GF.UpdateRoster()
     end
 
     -- Обновляем позиции прикрепленных спутников следом за группой
-    if NecroCat.Companion and NecroCat.Companion.Update then
-        NecroCat.Companion.Update()
+    if NC.Companion and NC.Companion.Update then
+        NC.Companion.Update()
     end
 end
 
 -- 9. СОБЫТИЯ
 local function OnPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
-    if powerType ~= POWERTYPE_HEALTH then return end
     local frame = GF.unitToFrame[unitTag]
     if frame then GF.UpdateUnitFrame(frame, unitTag) end
 end
@@ -1253,11 +1249,8 @@ local function OnVisualChanged(eventCode, unitTag, unitAttributeVisual, statType
     end
 end
 
-local function OnDeathStateChanged(eventCode, unitTag, isDead)
-    -- Фильтр: реагируем ТОЛЬКО на сопартийцев или себя (игнорируем мобов и прицел reticleover!)
-    local isGroupUnit = (unitTag == "player") or (unitTag and string.match(unitTag, "^group%d+$"))
-
-    if isGroupUnit and DoesUnitExist(unitTag) then
+local function UpdateDeathCounter(unitTag, isDead)
+    if DoesUnitExist(unitTag) then
         local key = GetUnitDisplayName(unitTag) or GetUnitName(unitTag)
         if key and key ~= "" then
             if isDead then
@@ -1272,7 +1265,18 @@ local function OnDeathStateChanged(eventCode, unitTag, isDead)
             end
         end
     end
+end
 
+local function OnPlayerDeathStateChanged(eventCode, unitTag, isDead)
+    UpdateDeathCounter(unitTag, isDead)
+    local frame = GF.unitToFrame[unitTag]
+    if frame then GF.UpdateUnitFrame(frame, unitTag) end
+end
+
+local function OnGroupDeathStateChanged(eventCode, unitTag, isDead)
+    if string.match(unitTag, "^group%d+$") then
+        UpdateDeathCounter(unitTag, isDead)
+    end
     local frame = GF.unitToFrame[unitTag]
     if frame then GF.UpdateUnitFrame(frame, unitTag) end
 end
@@ -1285,48 +1289,40 @@ end
 local function OnSupportRangeChanged(eventCode, unitTag, status)
     local frame = GF.unitToFrame[unitTag]
     if frame then
-        local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+        local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
         frame:SetAlpha(status and 1.0 or (sv.outOfRangeAlpha or defaultGroupSV.outOfRangeAlpha))
     end
 end
 
 -- Управление видимостью стандартных фреймов группы ESO
 function GF.UpdateDefaultGroupBarsVisibility()
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     local shouldHide = (sv.enabled ~= false) and (sv.hideDefaultGroupBars ~= false)
 
-    if ZO_UnitFramesGroups then
-        ZO_UnitFramesGroups:SetHidden(shouldHide)
-    end
-    if ZO_SmallGroupAnchorFrame then
-        ZO_SmallGroupAnchorFrame:SetHidden(shouldHide)
-    end
+    ZO_UnitFramesGroups:SetHidden(shouldHide)
+    ZO_SmallGroupAnchorFrame:SetHidden(shouldHide)
 end
 
 -- Железный перехватчик: блокирует попытки игры включить свои фреймы
 local function HookDefaultGroupBars()
-    if ZO_UnitFramesGroups then
-        ZO_PreHook(ZO_UnitFramesGroups, "SetHidden", function(self, hidden)
-            local sv = NecroCat and NecroCat.savedVars and NecroCat.savedVars.group
-            if sv and sv.enabled and (sv.hideDefaultGroupBars ~= false) and not hidden then
-                return true -- Блокируем появление стандартных полос!
-            end
-        end)
-    end
-    if ZO_SmallGroupAnchorFrame then
-        ZO_PreHook(ZO_SmallGroupAnchorFrame, "SetHidden", function(self, hidden)
-            local sv = NecroCat and NecroCat.savedVars and NecroCat.savedVars.group
-            if sv and sv.enabled and (sv.hideDefaultGroupBars ~= false) and not hidden then
-                return true
-            end
-        end)
-    end
+    ZO_PreHook(ZO_UnitFramesGroups, "SetHidden", function(self, hidden)
+        local sv = NC.savedVars and NC.savedVars.group
+        if sv and sv.enabled and (sv.hideDefaultGroupBars ~= false) and not hidden then
+            return true -- Блокируем появление стандартных полос!
+        end
+    end)
+    ZO_PreHook(ZO_SmallGroupAnchorFrame, "SetHidden", function(self, hidden)
+        local sv = NC.savedVars and NC.savedVars.group
+        if sv and sv.enabled and (sv.hideDefaultGroupBars ~= false) and not hidden then
+            return true
+        end
+    end)
 end
 
 -- Управление видимостью фреймов группы в сценах игры (Инвентарь, Карта, Меню)
 function GF.UpdateVisibility()
     if not GF.GroupFragment then return end
-    local sv = (NecroCat.savedVars and NecroCat.savedVars.group) or defaultGroupSV
+    local sv = (NC.savedVars and NC.savedVars.group) or defaultGroupSV
     local isEnabled = (sv.enabled ~= false)
     local isUnlocked = not sv.locked
     local hasActiveRoster = (sv.testCount and sv.testCount > 0) or (GetGroupSize() > 0)
@@ -1369,7 +1365,7 @@ local function HookEscMenuScene()
     if gameMenuScene and not GF.isEscHooked then
         GF.isEscHooked = true
         gameMenuScene:RegisterCallback("StateChange", function(oldState, newState)
-            local sv = NecroCat and NecroCat.savedVars and NecroCat.savedVars.group
+            local sv = NecroCat and NC.savedVars and NC.savedVars.group
             local isUnlocked = sv and (not sv.locked)
             if newState == SCENE_SHOWING or newState == SCENE_SHOWN then
                 if not isUnlocked and GF.rootFrame then
@@ -1455,7 +1451,7 @@ function GF.ShowUnitContextMenu(frame)
             if IsUnitGroupLeader("player") and not mustVote then
                 GroupKick(unitTag)
             elseif BeginGroupElection and GROUP_ELECTION_TYPE_KICK_MEMBER then
-                BeginGroupElection(GROUP_ELECTION_TYPE_KICK_MEMBER, ZO_GROUP_ELECTION_DESCRIPTORS_NONE, unitTag)
+                BeginGroupElection(GROUP_ELECTION_TYPE_KICK_MEMBER, nil, unitTag)
             else
                 GroupKick(unitTag)
             end
@@ -1478,10 +1474,10 @@ function GF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_GROUP_ENABLE),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.enabled ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.group and NC.savedVars.group.enabled ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.enabled = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.enabled = v
                         GF.UpdateVisibility()
                         GF.UpdateRoster()
                         GF.UpdateDefaultGroupBarsVisibility()
@@ -1491,11 +1487,11 @@ function GF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_HIDE_DEFAULT_GROUP),
-                disabled = function() return not (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.enabled ~= false) end,
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.hideDefaultGroupBars ~= false end,
+                disabled = function() return not (NC.savedVars and NC.savedVars.group and NC.savedVars.group.enabled ~= false) end,
+                getFunc = function() return NC.savedVars and NC.savedVars.group and NC.savedVars.group.hideDefaultGroupBars ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.hideDefaultGroupBars = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.hideDefaultGroupBars = v
                         GF.UpdateDefaultGroupBarsVisibility()
                     end
                 end,
@@ -1503,10 +1499,10 @@ function GF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_GROUP_UNLOCK),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.locked == false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.group and NC.savedVars.group.locked == false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.locked = not v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.locked = not v
                         GF.ApplySettings()
                         GF.UpdateVisibility()
                     end
@@ -1517,10 +1513,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_TEST),
                 choices = { "Выкл (Реальная группа)", "4 игрока", "12 игроков (Триал)", "24 игрока (Рейд)" },
                 choicesValues = { 0, 4, 12, 24 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.testCount) or 0 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.testCount) or 0 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.testCount = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.testCount = v
                         GF.UpdateRoster()
                     end
                 end,
@@ -1530,10 +1526,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_COLUMNS),
                 tooltip = GetString(SI_NC_LAM_GROUP_COLUMNS_TT),
                 min = 1, max = 6, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.numColumns) or 2 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.numColumns) or 2 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.numColumns = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.numColumns = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1543,10 +1539,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_SORT),
                 choices = { GetString(SI_NC_LAM_GROUP_SORT_BALANCE), GetString(SI_NC_LAM_GROUP_SORT_ROLES), GetString(SI_NC_LAM_GROUP_SORT_NONE) },
                 choicesValues = { 3, 2, 1 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.sortMode) or 3 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.sortMode) or 3 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.sortMode = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.sortMode = v
                         GF.UpdateRoster()
                     end
                 end,
@@ -1558,10 +1554,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_STYLE),
                 choices = styleNames,
                 choicesValues = styleIds,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.frameStyle) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.frameStyle) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.frameStyle = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.frameStyle = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1571,10 +1567,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_TEXTURE),
                 choices = { "Стандартная (Гладкая)", "Кровь", "Руны" },
                 choicesValues = { 1, 2, 3 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.barTexture) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.barTexture) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.barTexture = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.barTexture = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1586,10 +1582,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_NAME_MODE),
                 choices = { GetString(SI_NC_LAM_NAME_USERID), GetString(SI_NC_LAM_NAME_CHAR), GetString(SI_NC_LAM_NAME_BOTH), GetString(SI_NC_LAM_NAME_ID_CHAR) },
                 choicesValues = { 1, 2, 3, 4 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.nameMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.nameMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.nameMode = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.nameMode = v
                         GF.UpdateRoster()
                     end
                 end,
@@ -1599,10 +1595,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_TEXT_MODE),
                 choices = { GetString(SI_NC_LAM_TEXT_SPLIT), GetString(SI_NC_LAM_TEXT_CENTER_BOTH), GetString(SI_NC_LAM_TEXT_CENTER_VAL), GetString(SI_NC_LAM_TEXT_CENTER_PCT), GetString(SI_NC_LAM_TEXT_NONE) },
                 choicesValues = { 1, 2, 3, 4, 5 },
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.textMode) or 1 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.textMode) or 1 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.textMode = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.textMode = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1610,10 +1606,10 @@ function GF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_GROUP_SHOW_SHIELD),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.showShieldText ~= false end,
+                getFunc = function() return NC.savedVars and NC.savedVars.group and NC.savedVars.group.showShieldText ~= false end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.showShieldText = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.showShieldText = v
                         GF.UpdateRoster()
                     end
                 end,
@@ -1622,10 +1618,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_LEADER_CROWN_SIZE),
                 min = 14, max = 44, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.leaderCrownSize) or 24 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.leaderCrownSize) or 24 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.leaderCrownSize = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.leaderCrownSize = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1634,10 +1630,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_LEADER_CROWN_ALPHA),
                 min = 10, max = 100, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.leaderCrownAlpha) or 45 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.leaderCrownAlpha) or 45 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.leaderCrownAlpha = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.leaderCrownAlpha = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1646,10 +1642,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_LEADER_CROWN_OFFSET_X),
                 min = -140, max = 140, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.leaderCrownOffsetX) or 0 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.leaderCrownOffsetX) or 0 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.leaderCrownOffsetX = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.leaderCrownOffsetX = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1660,10 +1656,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_SCALE),
                 tooltip = GetString(SI_NC_LAM_GROUP_SCALE_TT),
                 min = 70, max = 150, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.frameScale) or 100 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.frameScale) or 100 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.frameScale = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.frameScale = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1672,23 +1668,23 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_WIDTH),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.group
+                    local sv = NC.savedVars and NC.savedVars.group
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = GF.STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.group
+                    local sv = NC.savedVars and NC.savedVars.group
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = GF.STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 140, max = 320, step = 5,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.frameWidth) or 205 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.frameWidth) or 205 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.frameWidth = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.frameWidth = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1697,23 +1693,23 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_BAR_HEIGHT),
                 tooltip = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.group
+                    local sv = NC.savedVars and NC.savedVars.group
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = GF.STYLES[styleId]
                     if style and style.hasArt then return GetString(SI_NC_LAM_DIMENSIONS_LOCKED_TT) end
                     return nil
                 end,
                 disabled = function()
-                    local sv = NecroCat.savedVars and NecroCat.savedVars.group
+                    local sv = NC.savedVars and NC.savedVars.group
                     local styleId = (sv and sv.frameStyle) or 1
                     local style = GF.STYLES[styleId]
                     return style and style.hasArt
                 end,
                 min = 14, max = 60, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.barHeight) or 29 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.barHeight) or 29 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.barHeight = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.barHeight = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1722,10 +1718,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_CLASS_ICON),
                 min = 12, max = 40, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.classIconSize) or 20 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.classIconSize) or 20 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.classIconSize = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.classIconSize = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1734,10 +1730,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_SPACING_X),
                 min = 0, max = 40, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.spacingX) or 12 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.spacingX) or 12 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.spacingX = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.spacingX = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1746,10 +1742,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_SPACING_Y),
                 min = 0, max = 30, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.spacingY) or 0 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.spacingY) or 0 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.spacingY = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.spacingY = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1759,10 +1755,10 @@ function GF.GetMenuOptions()
                 name = GetString(SI_NC_LAM_GROUP_TEXT_OFFSET_Y),
                 min = -10, max = 10, step = 1,
                 default = 0,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.textOffsetY) or 0 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.textOffsetY) or 0 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.textOffsetY = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.textOffsetY = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1771,10 +1767,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_NAME_FONT),
                 min = 10, max = 28, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.nameFontSize) or 15 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.nameFontSize) or 15 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.nameFontSize = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.nameFontSize = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1783,10 +1779,10 @@ function GF.GetMenuOptions()
                 type = "slider",
                 name = GetString(SI_NC_LAM_GROUP_HP_FONT),
                 min = 10, max = 28, step = 1,
-                getFunc = function() return (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.healthFontSize) or 17 end,
+                getFunc = function() return (NC.savedVars and NC.savedVars.group and NC.savedVars.group.healthFontSize) or 17 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.healthFontSize = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.healthFontSize = v
                         GF.ApplySettings()
                     end
                 end,
@@ -1797,12 +1793,12 @@ function GF.GetMenuOptions()
                 tooltip = "Прозрачность для сопартийцев вне зоны хила (в %)",
                 min = 20, max = 90, step = 5,
                 getFunc = function()
-                    local a = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.outOfRangeAlpha) or 0.60
+                    local a = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.outOfRangeAlpha) or 0.60
                     return math.floor(a * 100 + 0.5)
                 end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.outOfRangeAlpha = v / 100
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.outOfRangeAlpha = v / 100
                         GF.ApplySettings()
                     end
                 end,
@@ -1811,9 +1807,9 @@ function GF.GetMenuOptions()
                 type = "button",
                 name = GetString(SI_NC_LAM_GROUP_RESET_POS),
                 func = function()
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.groupLeft = 100
-                        NecroCat.savedVars.group.groupTop = 250
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.groupLeft = 100
+                        NC.savedVars.group.groupTop = 250
                         if GF.rootFrame then
                             GF.rootFrame:ClearAnchors()
                             GF.rootFrame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 100, 250)
@@ -1827,10 +1823,10 @@ function GF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_GROUP_TEST_SHIELD),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.testShield end,
+                getFunc = function() return NC.savedVars and NC.savedVars.group and NC.savedVars.group.testShield end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.testShield = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.testShield = v
                         GF.UpdateRoster()
                     end
                 end,
@@ -1838,10 +1834,10 @@ function GF.GetMenuOptions()
             {
                 type = "checkbox",
                 name = GetString(SI_NC_LAM_GROUP_TEST_TRAUMA),
-                getFunc = function() return NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.testTrauma end,
+                getFunc = function() return NC.savedVars and NC.savedVars.group and NC.savedVars.group.testTrauma end,
                 setFunc = function(v)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.testTrauma = v
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.testTrauma = v
                         GF.UpdateRoster()
                     end
                 end,
@@ -1852,12 +1848,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет танка",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorTank) or defaultGroupSV.colorTank
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorTank) or defaultGroupSV.colorTank
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorTank = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorTank = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1866,12 +1862,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет целителя",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorHeal) or defaultGroupSV.colorHeal
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorHeal) or defaultGroupSV.colorHeal
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorHeal = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorHeal = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1880,12 +1876,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет бойца (ДД)",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorDamage) or defaultGroupSV.colorDamage
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorDamage) or defaultGroupSV.colorDamage
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorDamage = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorDamage = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1894,12 +1890,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет полосы щита",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.shieldColor) or defaultGroupSV.shieldColor
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.shieldColor) or defaultGroupSV.shieldColor
                     return c[1], c[2], c[3], c[4] or 0.65
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.shieldColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.shieldColor = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1908,12 +1904,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет полосы травмы",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.traumaColor) or defaultGroupSV.traumaColor
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.traumaColor) or defaultGroupSV.traumaColor
                     return c[1], c[2], c[3], c[4] or 0.8
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.traumaColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.traumaColor = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1922,12 +1918,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет запрета хила (Бледный Орден)",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorNoHealing) or defaultGroupSV.colorNoHealing
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorNoHealing) or defaultGroupSV.colorNoHealing
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorNoHealing = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorNoHealing = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1936,12 +1932,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет статуса «Воскрешают»",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorResurrect) or defaultGroupSV.colorResurrect
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorResurrect) or defaultGroupSV.colorResurrect
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorResurrect = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorResurrect = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1950,12 +1946,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет статуса «Отдыхает»",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorResPending) or defaultGroupSV.colorResPending
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorResPending) or defaultGroupSV.colorResPending
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorResPending = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorResPending = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1964,12 +1960,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет статуса «Призрак»",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.colorGhost) or defaultGroupSV.colorGhost
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.colorGhost) or defaultGroupSV.colorGhost
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.colorGhost = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.colorGhost = { r, g, b, a }
                         GF.UpdateRoster()
                     end
                 end,
@@ -1978,12 +1974,12 @@ function GF.GetMenuOptions()
                 type = "colorpicker",
                 name = "Цвет текста",
                 getFunc = function()
-                    local c = (NecroCat.savedVars and NecroCat.savedVars.group and NecroCat.savedVars.group.textColor) or defaultGroupSV.textColor
+                    local c = (NC.savedVars and NC.savedVars.group and NC.savedVars.group.textColor) or defaultGroupSV.textColor
                     return c[1], c[2], c[3], c[4] or 1
                 end,
                 setFunc = function(r, g, b, a)
-                    if NecroCat.savedVars and NecroCat.savedVars.group then
-                        NecroCat.savedVars.group.textColor = { r, g, b, a }
+                    if NC.savedVars and NC.savedVars.group then
+                        NC.savedVars.group.textColor = { r, g, b, a }
                         GF.ApplySettings()
                     end
                 end,
@@ -1994,9 +1990,9 @@ end
 
 -- 11. ИНИЦИАЛИЗАЦИЯ
 local function OnPlayerActivated()
-    if not (NecroCat.savedVars and NecroCat.savedVars.group) then
-        if NecroCat.savedVars then
-            NecroCat.savedVars.group = ZO_ShallowTableCopy(defaultGroupSV)
+    if not (NC.savedVars and NC.savedVars.group) then
+        if NC.savedVars then
+            NC.savedVars.group = ZO_ShallowTableCopy(defaultGroupSV)
         end
     end
 
@@ -2011,8 +2007,6 @@ local function OnPlayerActivated()
     zo_callLater(GF.UpdateRoster, 1500)
 end
 
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-
 local isRosterUpdatePending = false
 local function OnGroupRosterChanged()
     if isRosterUpdatePending then return end
@@ -2023,45 +2017,72 @@ local function OnGroupRosterChanged()
     end, 200)
 end
 
--- Реагируем на появление и исчезновение только членов группы и спутников
-local function OnUnitSpawnOrDespawn(eventCode, unitTag)
-    if unitTag and (string.match(unitTag, "group") or string.match(unitTag, "companion")) then
-        OnGroupRosterChanged()
-    end
+function NC.InitGroupFrames()
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Activated", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_GroupJoin",   EVENT_GROUP_MEMBER_JOINED, OnGroupRosterChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_GroupLeft",   EVENT_GROUP_MEMBER_LEFT,   OnGroupRosterChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_GroupUpd",    EVENT_GROUP_UPDATE,        OnGroupRosterChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_RoleChg",     EVENT_GROUP_MEMBER_ROLE_CHANGED, OnGroupRosterChanged)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_LeaderChg",   EVENT_LEADER_UPDATE,       OnGroupRosterChanged)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_UnitCreatedGroup", EVENT_UNIT_CREATED, OnGroupRosterChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_UnitCreatedGroup", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_UnitCreatedComp", EVENT_UNIT_CREATED, OnGroupRosterChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_UnitCreatedComp", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG, "companion")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_UnitDestrGroup", EVENT_UNIT_DESTROYED, OnGroupRosterChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_UnitDestrGroup", EVENT_UNIT_DESTROYED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_UnitDestrComp", EVENT_UNIT_DESTROYED, OnGroupRosterChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_UnitDestrComp", EVENT_UNIT_DESTROYED, REGISTER_FILTER_UNIT_TAG, "companion")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_PowerPlayer", EVENT_POWER_UPDATE, OnPowerUpdate)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_PowerPlayer", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_PowerGroup", EVENT_POWER_UPDATE, OnPowerUpdate)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_PowerGroup", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "group", REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_DeathPlayer", EVENT_UNIT_DEATH_STATE_CHANGED, OnPlayerDeathStateChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_DeathPlayer", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_DeathGroup", EVENT_UNIT_DEATH_STATE_CHANGED, OnGroupDeathStateChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_DeathGroup", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Range", EVENT_GROUP_SUPPORT_RANGE_UPDATE, OnSupportRangeChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_Range", EVENT_GROUP_SUPPORT_RANGE_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Connected", EVENT_GROUP_MEMBER_CONNECTED_STATUS, OnConnectedStatusChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_Connected", EVENT_GROUP_MEMBER_CONNECTED_STATUS, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Alive", EVENT_PLAYER_ALIVE, function()
+        local frame = GF.unitToFrame["player"]
+        if frame then GF.UpdateUnitFrame(frame, "player") end
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_ResReq", EVENT_RESURRECT_REQUEST, function()
+        zo_callLater(GF.UpdateRoster, 150)
+    end)
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_ResRes", EVENT_RESURRECT_RESULT, function()
+        zo_callLater(GF.UpdateRoster, 150)
+    end)
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisAddPlayer", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_VisAddPlayer", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, "player")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisAddGroup", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_VisAddGroup", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisUpdPlayer", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_VisUpdPlayer", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisUpdGroup", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_VisUpdGroup", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisRemPlayer", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_VisRemPlayer", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG, "player")
+
+    EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisRemGroup", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnVisualChanged)
+    EVENT_MANAGER:AddFilterForEvent("NecroCat_GF_VisRemGroup", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 end
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_GroupJoin",   EVENT_GROUP_MEMBER_JOINED, OnGroupRosterChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_GroupLeft",   EVENT_GROUP_MEMBER_LEFT,   OnGroupRosterChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_GroupUpd",    EVENT_GROUP_UPDATE,        OnGroupRosterChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_UnitCreated",  EVENT_UNIT_CREATED,        OnUnitSpawnOrDespawn)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_UnitDestr",    EVENT_UNIT_DESTROYED,      OnUnitSpawnOrDespawn)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_RoleChg",     EVENT_GROUP_MEMBER_ROLE_CHANGED, OnGroupRosterChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_LeaderChg",   EVENT_LEADER_UPDATE,       OnGroupRosterChanged)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Power",      EVENT_POWER_UPDATE,        OnPowerUpdate)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Death",      EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathStateChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Range",      EVENT_GROUP_SUPPORT_RANGE_UPDATE, OnSupportRangeChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Connected",  EVENT_GROUP_MEMBER_CONNECTED_STATUS, OnConnectedStatusChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Alive",      EVENT_PLAYER_ALIVE, function()
-    local frame = GF.unitToFrame["player"]
-    if frame then GF.UpdateUnitFrame(frame, "player") end
-end)
-
--- Слушаем начало и отмену процесса воскрешения сопартийца или себя:
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_Reviving", EVENT_CORPSE_BEING_REVIVED_STATE_CHANGED, function(eventCode, unitTag, isBeingRevived)
-    local frame = GF.unitToFrame[unitTag] or (AreUnitsEqual(unitTag, "player") and GF.unitToFrame["player"])
-    if frame then
-        GF.UpdateUnitFrame(frame, frame.unitTag or unitTag)
-    end
-end)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_ResReq",     EVENT_RESURRECT_REQUEST, function()
-    zo_callLater(GF.UpdateRoster, 150)
-end)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_ResRes",     EVENT_RESURRECT_RESULT, function()
-    zo_callLater(GF.UpdateRoster, 150)
-end)
-
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisAdd",     EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED,   OnVisualChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisUpd",     EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnVisualChanged)
-EVENT_MANAGER:RegisterForEvent("NecroCat_GF_VisRem",     EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnVisualChanged)

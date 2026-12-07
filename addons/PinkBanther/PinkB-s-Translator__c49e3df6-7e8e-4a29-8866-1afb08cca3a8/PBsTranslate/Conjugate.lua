@@ -202,7 +202,7 @@ function T.Copula(word, kind, form)
 		end
 		return word .. (form.negative and "でいないでください" or "でいてください")
 	end
-	if kind ~= "rel" and (form.mode == "must" or form.mode == "have_to" or form.mode == "should" or form.mode == "need") then
+	if kind ~= "rel" and (form.mode == "must" or form.mode == "have_to" or form.mode == "should" or form.mode == "need" or form.mode == "supposed_to") then
 		local isI = kind == "i"
 		local stem = isI and ((word == "いい" and "よい" or word):sub(1, -4)) or word
 		local plain = isI and word or (word .. "である")
@@ -220,6 +220,12 @@ function T.Copula(word, kind, form)
 				result = (form.negative and (stem .. "くない") or word) .. "ほうがいいです"
 			else
 				result = plain .. (form.negative and "べきではありません" or "べきです")
+			end
+		elseif form.mode == "supposed_to" then
+			if form.past then
+				result = plain .. (form.negative and "はずではありませんでした" or "はずでした")
+			else
+				result = plain .. (form.negative and "はずではありません" or "はずです")
 			end
 		else
 			result = plain .. (form.negative and "必要はありません" or "必要があります")
@@ -300,6 +306,7 @@ local PLAIN_ENDINGS = {
 	{ "ませんでした", "なかった" },
 	{ "ました", "た" },
 	{ "ません", "ない" },
+	{ "します", "する" },
 	{ "ます", "る" },
 	{ "たくなかったです", "たくなかった" },
 	{ "たかったです", "たかった" },
@@ -354,6 +361,10 @@ function T.Predicate(entry, form)
 	end
 
 	if mode == "progressive" then
+		-- State verbs already ending in ている/でいる (e.g. 楽しみにしている) do not double ている.
+		if word:sub(-9) == "ている" or word:sub(-9) == "でいる" then
+			return Masu(Stem(word, class), past, negative)
+		end
 		return Masu(TeForm(word, class) .. "い", past, negative)
 	elseif mode == "want_person" then
 		return TeForm(word, class) .. AdjectiveDesu("ほしい", past, negative)
@@ -394,6 +405,11 @@ function T.Predicate(entry, form)
 		return NaiStem(word, class) .. (past and "なければなりませんでした" or "なければなりません")
 	elseif mode == "should" then
 		return word .. (past and (negative and "べきではありませんでした" or "べきでした") or (negative and "べきではありません" or "べきです"))
+	elseif mode == "supposed_to" then
+		if past then
+			return word .. (negative and "はずではありませんでした" or "はずでした")
+		end
+		return word .. (negative and "はずではありません" or "ことになっています")
 	elseif mode == "need" then
 		return word .. (past and (negative and "必要はありませんでした" or "必要がありました") or (negative and "必要はありません" or "必要があります"))
 	elseif mode == "try_progressive" then

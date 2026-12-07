@@ -35,6 +35,10 @@ local NORMALIZE = {
 	thats = "that is", whats = "what is", wheres = "where is", hows = "how is", whos = "who is",
 	theres = "there is", heres = "here is", lets = "let's",
 	wanna = "want to", gonna = "going to", gotta = "have to", hafta = "have to",
+	imma = "i am going to", ima = "i am going to", finna = "going to", tryna = "trying to",
+	outta = "out of", whatcha = "what are you", ["ya'll"] = "you all",
+	musta = "must have", shoulda = "should have", coulda = "could have", woulda = "would have",
+	lemme = "let me", gimme = "give me", yall = "you all", kinda = "kind of", sorta = "sort of",
 	u = "you", ur = "your", r = "are", ya = "you", yu = "you", pls = "please", plz = "please",
 	pl0x = "please", cuz = "because", coz = "because", bc = "because", cos = "because",
 	tho = "though", thru = "through", abt = "about", w = "with", bout = "about",
@@ -45,6 +49,7 @@ local NORMALIZE = {
 	prob = "probably", probs = "probably", sry = "sorry", soz = "sorry",
 	plsss = "please", pleeease = "please", plss = "please", plzz = "please", plzzz = "please",
 	someone = "someone", sb = "somebody", smth = "something", sth = "something",
+	any1 = "anyone", every1 = "everyone", some1 = "someone", no1 = "no one",
 	["w/o"] = "without", ["b/c"] = "because",
 }
 
@@ -90,6 +95,10 @@ local function PushWord(tokens, orig)
 			PushWords(tokens, "let's", orig)
 			return
 		end
+		if lower == "ya'll" then
+			PushWords(tokens, "y'all", orig)
+			return
+		end
 		if tail == "t" and head:sub(-1) == "n" then
 			local base = head:sub(1, -2)
 			PushWords(tokens, (N_T_BASE[base] or base) .. " not", orig)
@@ -130,10 +139,22 @@ local function PushWord(tokens, orig)
 		orig = lower
 	end
 
+	if T.userLexicon and T.userLexicon[lower] then
+		tokens[#tokens + 1] = { kind = "word", w = lower, orig = orig }
+		return
+	end
 	local expanded = NORMALIZE[lower]
 	if expanded then
 		PushWords(tokens, expanded, orig)
 		return
+	end
+	if T.Typo and T.Typo.enabled and T.Typo.Correct then
+		local corrected = T.Typo.Correct(lower, orig, NORMALIZE)
+		if corrected then
+			local reExpanded = NORMALIZE[corrected]
+			PushWords(tokens, reExpanded or corrected, orig)
+			return
+		end
 	end
 	tokens[#tokens + 1] = { kind = "word", w = lower, orig = orig }
 end
@@ -190,17 +211,23 @@ function T.Tokenize(text)
 				i = i + #word
 			end
 		elseif c:match("[0-9]") then
-			local word = text:match("^[0-9]+[A-Za-z][A-Za-z0-9]*", i)
-			if word then
-				PushWord(tokens, word)
-				i = i + #word
+			local ratio = text:match("^[0-9]+:[0-9]+", i)
+			if ratio then
+				tokens[#tokens + 1] = { kind = "num", v = ratio }
+				i = i + #ratio
 			else
-				local number = text:match("^[0-9]+[%.,]?[0-9]*", i)
-				if number:sub(-1) == "." or number:sub(-1) == "," then
-					number = number:sub(1, -2)
+				local word = text:match("^[0-9]+[A-Za-z][A-Za-z0-9]*", i)
+				if word then
+					PushWord(tokens, word)
+					i = i + #word
+				else
+					local number = text:match("^[0-9]+[%.,]?[0-9]*", i)
+					if number:sub(-1) == "." or number:sub(-1) == "," then
+						number = number:sub(1, -2)
+					end
+					tokens[#tokens + 1] = { kind = "num", v = number }
+					i = i + #number
 				end
-				tokens[#tokens + 1] = { kind = "num", v = number }
-				i = i + #number
 			end
 		elseif PUNCT[c] then
 			-- "..." and "?!" collapse to one mark; a question mark anywhere in the run wins.
@@ -208,6 +235,10 @@ function T.Tokenize(text)
 			local mark = run:find("?", 1, true) and "?" or run:sub(1, 1)
 			tokens[#tokens + 1] = { kind = "punct", v = mark }
 			i = i + #run
+		elseif text:sub(i, i + 1) == "--" then
+			-- A typed double-hyphen separates clauses ("boss is at 15% -- burn it now!").
+			tokens[#tokens + 1] = { kind = "punct", v = ";" }
+			i = i + 2
 		elseif text:sub(i, i + 2) == "—" or text:sub(i, i + 2) == "–" then
 			-- A typed dash separates calls; do not turn it into a noun/object.
 			tokens[#tokens + 1] = { kind = "punct", v = ";" }

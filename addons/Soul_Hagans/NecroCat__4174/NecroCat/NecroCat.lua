@@ -419,7 +419,6 @@ end
 
 -- Авто-зарядка оружия и починка брони ремнаборами
 function NC.OnWornSlotUpdate(eventCode, bagId, slotIndex)
-    if bagId ~= BAG_WORN then return end
     if IsUnitDead("player") then return end
 
     -- 1. АВТО-ЗАРЯДКА ОРУЖИЯ
@@ -2409,7 +2408,7 @@ function NC.UpdateVeterancy()
         if rankObj.statusBar and rankObj.statusBar.GetValue then
             progressVal = rankObj.statusBar:GetValue() or 0
         end
-    elseif ZO_BattlegroundFinder_KeyboardVeterancyRankXPBar and ZO_BattlegroundFinder_KeyboardVeterancyRankXPBar.GetValue then
+    else
         progressVal = ZO_BattlegroundFinder_KeyboardVeterancyRankXPBar:GetValue() or 0
     end
     local pct = progressVal * 100
@@ -4250,17 +4249,12 @@ end
 
 -- Создание переключателя "Автоприем" и кнопки "Кик чужих" в меню группы (P)
 function NC.CreateGroupMenuAutoAcceptUI()
-    local parent = ZO_SearchingForGroupStatus and ZO_SearchingForGroupStatus:GetParent() or ZO_GroupMenu_Keyboard_TopLevel
-    if not parent then return end
+    local parent = ZO_SearchingForGroupStatus:GetParent()
 
     local check = CreateControlFromVirtual("NecroCat_AutoAcceptDungeonCheck", parent, "ZO_CheckButton")
     if check then
         check:ClearAnchors()
-        if ZO_SearchingForGroupStatus then
-            check:SetAnchor(BOTTOMLEFT, ZO_SearchingForGroupStatus, TOPLEFT, 0, -25)
-        else
-            check:SetAnchor(BOTTOMLEFT, parent, BOTTOMLEFT, 20, -90)
-        end
+        check:SetAnchor(BOTTOMLEFT, ZO_SearchingForGroupStatus, TOPLEFT, 0, -25)
 
         check:SetDrawTier(DT_HIGH)
         check:SetHidden(not NC.savedVars.showAutoAcceptButton)
@@ -4552,10 +4546,8 @@ end
 -- Функция копирования через игровой чат
 function NC.ShowCopyDialog(textToCopy)
     StartChatInput(textToCopy) -- Открывает чат и вставляет ник
-    if ZO_ChatWindowTextEntryEditBox then
-        ZO_ChatWindowTextEntryEditBox:SelectAll() -- Выделяет ник синим цветом
-        ZO_ChatWindowTextEntryEditBox:TakeFocus() -- Переводит клавиатуру на чат
-    end
+    ZO_ChatWindowTextEntryEditBox:SelectAll() -- Выделяет ник синим цветом
+    ZO_ChatWindowTextEntryEditBox:TakeFocus() -- Переводит клавиатуру на чат
 end
 
 -- Хук для клика по нику в чате
@@ -4748,59 +4740,65 @@ local function HookFriendsAndGuildMenu()
 end
 
 -- Хук для перекраски пунктов стандартных контекстных меню
+local menuColors = nil
+
+local function GetMenuColors()
+    if not menuColors then
+        menuColors = {
+            -- Золотой: Сделать лидером
+            [GetString(SI_GROUP_LIST_MENU_PROMOTE_TO_LEADER)] = "|cFFD700",
+            ["Сделать лидером"]   = "|cFFD700",
+            ["Promote to Leader"] = "|cFFD700",
+
+            -- Красный: Исключить из группы / Голосование
+            [GetString(SI_GROUP_LIST_MENU_KICK_FROM_GROUP)]      = "|cFF4444",
+            [GetString(SI_GROUP_LIST_MENU_VOTE_KICK_FROM_GROUP)] = "|cFF4444",
+            ["Исключить из группы"]      = "|cFF4444",
+            ["Голосовать за исключение"] = "|cFF4444",
+            ["Remove from Group"]        = "|cFF4444",
+            ["Vote to Kick"]             = "|cFF4444",
+
+            -- Синий: Покинуть / Распустить / Переместиться к согруппнику
+            [GetString(SI_GROUP_LIST_MENU_LEAVE_GROUP)]    = "|c55AAFF",
+            [GetString(SI_GROUP_LIST_MENU_DISBAND_GROUP)]  = "|c55AAFF",
+            [GetString(SI_GROUP_LIST_MENU_JUMP_TO_MEMBER)] = "|c55AAFF",
+            ["Покинуть группу"]   = "|c55AAFF",
+            ["Распустить группу"] = "|c55AAFF",
+            ["Leave Group"]       = "|c55AAFF",
+            ["Disband Group"]     = "|c55AAFF",
+            ["Переместиться к согруппнику"] = "|c55AAFF",
+            ["Переместиться к игроку"]      = "|c55AAFF",
+            ["Travel to Player"]            = "|c55AAFF",
+            ["Jump to Player"]              = "|c55AAFF",
+
+            -- Зеленый: Пригласить в группу
+            [GetString(SI_GROUP_LIST_MENU_INVITE_TO_GROUP)]     = "|c22FF22",
+            [GetString(SI_FRIENDS_LIST_MENU_INVITE_TO_GROUP)]   = "|c22FF22",
+            [GetString(SI_CHAT_PLAYER_CONTEXT_INVITE_TO_GROUP)] = "|c22FF22",
+            ["Пригласить в группу"] = "|c22FF22",
+            ["Invite to Group"]     = "|c22FF22",
+        }
+    end
+    return menuColors
+end
+
 function NC.HookMenuColors()
+    if NC.menuColorsHooked then return end
+    NC.menuColorsHooked = true
+
     local origAddMenuItem = AddMenuItem
     if not origAddMenuItem then return end
 
     AddMenuItem = function(text, callback, itemType, font, normalColor, highlightColor, item)
-        if text and type(text) == "string" and not string.find(text, "^|c") then
-            local inGroupScene = SCENE_MANAGER and (SCENE_MANAGER:IsShowing("groupMenuKeyboard") or SCENE_MANAGER:IsShowing("groupList"))
-
-            -- 1. Золотой: Сделать лидером
-            if (SI_GROUP_LIST_MENU_PROMOTE_TO_LEADER and text == GetString(SI_GROUP_LIST_MENU_PROMOTE_TO_LEADER))
-               or string.find(text, "Сделать лидером")
-               or string.find(text, "Promote to Leader") then
-                text = "|cFFD700" .. text .. "|r"
-
-            -- 2. Красный: Исключить из группы, Голосование за исключение
-            elseif (SI_GROUP_LIST_MENU_KICK_FROM_GROUP and text == GetString(SI_GROUP_LIST_MENU_KICK_FROM_GROUP))
-               or (SI_GROUP_LIST_MENU_VOTE_KICK_FROM_GROUP and text == GetString(SI_GROUP_LIST_MENU_VOTE_KICK_FROM_GROUP))
-               or string.find(text, "Исключить")
-               or string.find(text, "Голосовать за исключение")
-               or string.find(text, "Remove from Group")
-               or string.find(text, "Vote to Kick") then
-                text = "|cFF4444" .. text .. "|r"
-
-            -- 3. Синий: Покинуть группу, Распустить группу
-            elseif (SI_GROUP_LIST_MENU_LEAVE_GROUP and text == GetString(SI_GROUP_LIST_MENU_LEAVE_GROUP))
-               or (SI_GROUP_LIST_MENU_DISBAND_GROUP and text == GetString(SI_GROUP_LIST_MENU_DISBAND_GROUP))
-               or string.find(text, "Покинуть группу")
-               or string.find(text, "Распустить группу")
-               or string.find(text, "Leave Group")
-               or string.find(text, "Disband") then
-                text = "|c55AAFF" .. text .. "|r"
-
-            -- 4. Синий: Переместиться к игроку (ТОЛЬКО в группе / на плашках группы)
-            elseif (SI_GROUP_LIST_MENU_JUMP_TO_MEMBER and text == GetString(SI_GROUP_LIST_MENU_JUMP_TO_MEMBER))
-               or (inGroupScene and (string.find(text, "Переместиться") or string.find(text, "Travel to") or string.find(text, "Jump to")))
-               or string.find(text, "согруппнику")
-               or string.find(text, "Group Member") then
-                text = "|c55AAFF" .. text .. "|r"
-
-            -- 5. Зеленый: Пригласить в группу (везде)
-            elseif (SI_GROUP_LIST_MENU_INVITE_TO_GROUP and text == GetString(SI_GROUP_LIST_MENU_INVITE_TO_GROUP))
-               or (SI_FRIENDS_LIST_MENU_INVITE_TO_GROUP and text == GetString(SI_FRIENDS_LIST_MENU_INVITE_TO_GROUP))
-               or (SI_CHAT_PLAYER_CONTEXT_INVITE_TO_GROUP and text == GetString(SI_CHAT_PLAYER_CONTEXT_INVITE_TO_GROUP))
-               or string.find(text, "Пригласить в группу")
-               or string.find(text, "Invite to Group") then
-                text = "|c22FF22" .. text .. "|r"
+        if text and type(text) == "string" then
+            local colors = GetMenuColors()
+            local color = colors[text]
+            if color then
+                text = color .. text .. "|r"
             end
         end
-
         return origAddMenuItem(text, callback, itemType, font, normalColor, highlightColor, item)
     end
-    
-    ZO_Menu_AddMenuItem = AddMenuItem
 end
 
 ---------------------------------------------------------
@@ -4927,7 +4925,6 @@ end
 
 function NC.OnInventorySlotUpdateForAutoBind(eventCode, bagId, slotIndex, isNewItem)
     if not NC.savedVars.autoBindSetItems then return end
-    if bagId ~= BAG_BACKPACK then return end
 
     local itemLink = GetItemLink(bagId, slotIndex)
     if not itemLink or itemLink == "" then return end
@@ -4962,7 +4959,7 @@ function NC.OnInventorySlotUpdateForAutoBind(eventCode, bagId, slotIndex, isNewI
 end
 
 function NC.OnAddOnLoaded(eventCode, addOnName)
-    if not addOnName or string.lower(addOnName) ~= string.lower(NC.name) then return end
+    if addOnName ~= NC.name then return end
 
     NC.savedVars = ZO_SavedVars:NewAccountWide("NecroCat_SV", 1, nil, {
         vrxCoord        = 136,
@@ -5162,9 +5159,7 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         currencyDailyStarts         = {},
         housePlacedCounts           = {},
     }, GetWorldName())
-    
-    
-    
+
     -- Бесшовная миграция старой настройки банка со слота на ID
     if (not NC.savedVars.guildBankDefaultGuildId or NC.savedVars.guildBankDefaultGuildId == 0) and NC.savedVars.guildBankDefaultIndex and NC.savedVars.guildBankDefaultIndex > 0 then
         NC.savedVars.guildBankDefaultGuildId = GetGuildId(NC.savedVars.guildBankDefaultIndex)
@@ -5249,9 +5244,7 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     NC.isReady = false
     zo_callLater(function() NC.isReady = true end, 5000) 
     
-    if GROUP_LIST then
-        ZO_PostHook(GROUP_LIST, "SetupGroupEntry", NC_GroupEntryHook)
-    end
+    ZO_PostHook(GROUP_LIST, "SetupGroupEntry", NC_GroupEntryHook)
 
     ZO_PreHook(GROUP_FINDER_SEARCH_MANAGER, 'ExecuteSearch', function()
         if NC.savedVars.disableEnforceRole then
@@ -5349,12 +5342,10 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     end)
 
     -- 3. Особый крюк для Нечестивой Могилы (Unhallowed Grave ID 1153)
-    EVENT_MANAGER:RegisterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, function(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId)
-        if abilityId == 131774 and result == ACTION_RESULT_EFFECT_GAINED then
-            StartDungeonTimerIfReady(true)
-        end
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, function()
+        StartDungeonTimerIfReady(true)
     end)
-    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 131774)
+    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 131774, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED)
 
     -- Сброс таймера только при выходе из данжа в другую зону
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_DungeonZoneChange", EVENT_PLAYER_ACTIVATED, function()
@@ -5371,14 +5362,13 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     end)
 
     -- Отслеживание изменений баффов и дебаффов игрока
-    EVENT_MANAGER:RegisterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, function(eventCode, changeType, effectSlot, effectName, unitTag)
-        if unitTag == "player" then
-            if NC.UpdateLongBuffs then NC.UpdateLongBuffs() end
-            if NC.UpdateShortBuffs then NC.UpdateShortBuffs() end
-            if NC.UpdatePlayerDebuffs then NC.UpdatePlayerDebuffs() end
-            if NC.UpdateFoodReminder then NC.UpdateFoodReminder() end
-        end
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, function()
+        if NC.UpdateLongBuffs then NC.UpdateLongBuffs() end
+        if NC.UpdateShortBuffs then NC.UpdateShortBuffs() end
+        if NC.UpdatePlayerDebuffs then NC.UpdatePlayerDebuffs() end
+        if NC.UpdateFoodReminder then NC.UpdateFoodReminder() end
     end)
+    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     EVENT_MANAGER:AddFilterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 
     -- Отслеживание наведения прицела и дебаффов на цели
@@ -5465,18 +5455,25 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
 
     -- Отслеживание изменений сумок и банка для планарных ключей
     local isPlanarThrottled = false
-    EVENT_MANAGER:RegisterForEvent(NC.name .. "_PlanarKeyInv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(eventCode, bagId)
-        if bagId == BAG_BACKPACK or bagId == BAG_BANK or bagId == BAG_SUBSCRIBER_BANK then
-            if not isPlanarThrottled then
-                isPlanarThrottled = true
-                zo_callLater(function()
-                    isPlanarThrottled = false
-                    if NC.UpdatePlanarKeyWidgetDisplay then NC.UpdatePlanarKeyWidgetDisplay() end
-                    if NC.UpdateCurrencyTracker then NC.UpdateCurrencyTracker() end
-                end, 200)
-            end
+    local function OnPlanarKeyBagUpdate()
+        if not isPlanarThrottled then
+            isPlanarThrottled = true
+            zo_callLater(function()
+                isPlanarThrottled = false
+                if NC.UpdatePlanarKeyWidgetDisplay then NC.UpdatePlanarKeyWidgetDisplay() end
+                if NC.UpdateCurrencyTracker then NC.UpdateCurrencyTracker() end
+            end, 200)
         end
-    end)
+    end
+
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_PlanarKeyInvBP", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnPlanarKeyBagUpdate)
+    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_PlanarKeyInvBP", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_PlanarKeyInvBank", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnPlanarKeyBagUpdate)
+    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_PlanarKeyInvBank", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BANK)
+
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_PlanarKeyInvSubBank", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnPlanarKeyBagUpdate)
+    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_PlanarKeyInvSubBank", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_SUBSCRIBER_BANK)
 
 
     EVENT_MANAGER:RegisterForEvent(NC.name, EVENT_CHAT_MESSAGE_CHANNEL, NC.OnChatMessage)
@@ -5539,13 +5536,11 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     NC.InitCharacterGearUI()
 
     -- Авто-обновление при ЛЮБОМ открытии окна персонажа (C)
-    if ZO_Character then
-        ZO_PostHookHandler(ZO_Character, "OnEffectivelyShown", function()
-            if NC.UpdateAllCharacterGear then
-                NC.UpdateAllCharacterGear()
-            end
-        end)
-    end
+    ZO_PostHookHandler(ZO_Character, "OnEffectivelyShown", function()
+        if NC.UpdateAllCharacterGear then
+            NC.UpdateAllCharacterGear()
+        end
+    end)
 
     -- Обновление при смене сборки в оружейной
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_Armory", EVENT_ARMORY_BUILD_RESTORE_RESPONSE, function()
@@ -5581,6 +5576,7 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     HUD_SCENE:RegisterCallback("StateChange", NC.OnCleanScreenHudStateChange)
 
     NecroCat.Follow.Init()
+    NC.RegisterSlashCommands()
     
     EVENT_MANAGER:UnregisterForEvent(NC.name, EVENT_ADD_ON_LOADED)
 end
@@ -5678,13 +5674,8 @@ function NC.HookBattlegroundZoneIcons()
         end
     end
 
-    if FRIENDS_LIST and FRIENDS_LIST.SetupRow then
-        ZO_PostHook(FRIENDS_LIST, "SetupRow", ApplyBgIcon)
-    end
-
-    if GUILD_ROSTER_KEYBOARD and GUILD_ROSTER_KEYBOARD.SetupRow then
-        ZO_PostHook(GUILD_ROSTER_KEYBOARD, "SetupRow", ApplyBgIcon)
-    end
+    ZO_PostHook(FRIENDS_LIST, "SetupRow", ApplyBgIcon)
+    ZO_PostHook(GUILD_ROSTER_KEYBOARD, "SetupRow", ApplyBgIcon)
 end
 
 ---------------------------------------------------------
@@ -5964,246 +5955,255 @@ end
 -- Функция сортировки закреплений (Список друзей + Список гильдии)
 function NC.HookFriendsSorting()
     -- 1. Сортировка списка друзей
-    if FRIENDS_LIST and FRIENDS_LIST.sortFunction then
-        local origFriendsSort = FRIENDS_LIST.sortFunction
-        FRIENDS_LIST.sortFunction = function(listEntry1, listEntry2)
-            if listEntry1 and listEntry2 and listEntry1.data and listEntry2.data then
-                local name1 = listEntry1.data.displayName
-                local name2 = listEntry2.data.displayName
+    local origFriendsSort = FRIENDS_LIST.sortFunction
+    FRIENDS_LIST.sortFunction = function(listEntry1, listEntry2)
+        if listEntry1 and listEntry2 and listEntry1.data and listEntry2.data then
+            local name1 = listEntry1.data.displayName
+            local name2 = listEntry2.data.displayName
 
-                if name1 and name2 and NC.savedVars and NC.savedVars.pinned then
-                    local p1 = NC.savedVars.pinned[name1]
-                    local p2 = NC.savedVars.pinned[name2]
+            if name1 and name2 and NC.savedVars and NC.savedVars.pinned then
+                local p1 = NC.savedVars.pinned[name1]
+                local p2 = NC.savedVars.pinned[name2]
 
-                    if p1 and not p2 then return true
-                    elseif not p1 and p2 then return false
-                    elseif p1 and p2 then
-                        if p1 ~= p2 then return p1 < p2 end
-                        return name1 < name2
-                    end
+                if p1 and not p2 then return true
+                elseif not p1 and p2 then return false
+                elseif p1 and p2 then
+                    if p1 ~= p2 then return p1 < p2 end
+                    return name1 < name2
                 end
             end
-            return origFriendsSort(listEntry1, listEntry2)
         end
+        return origFriendsSort(listEntry1, listEntry2)
     end
 
     -- 2. Сортировка списка участников гильдии
-    if GUILD_ROSTER_KEYBOARD and GUILD_ROSTER_KEYBOARD.sortFunction then
-        local origGuildSort = GUILD_ROSTER_KEYBOARD.sortFunction
-        GUILD_ROSTER_KEYBOARD.sortFunction = function(listEntry1, listEntry2)
-            if listEntry1 and listEntry2 and listEntry1.data and listEntry2.data then
-                local name1 = listEntry1.data.displayName
-                local name2 = listEntry2.data.displayName
+    local origGuildSort = GUILD_ROSTER_KEYBOARD.sortFunction
+    GUILD_ROSTER_KEYBOARD.sortFunction = function(listEntry1, listEntry2)
+        if listEntry1 and listEntry2 and listEntry1.data and listEntry2.data then
+            local name1 = listEntry1.data.displayName
+            local name2 = listEntry2.data.displayName
 
-                if name1 and name2 and NC.savedVars and NC.savedVars.pinned then
-                    local p1 = NC.savedVars.pinned[name1]
-                    local p2 = NC.savedVars.pinned[name2]
+            if name1 and name2 and NC.savedVars and NC.savedVars.pinned then
+                local p1 = NC.savedVars.pinned[name1]
+                local p2 = NC.savedVars.pinned[name2]
 
-                    if p1 and not p2 then return true
-                    elseif not p1 and p2 then return false
-                    elseif p1 and p2 then
-                        if p1 ~= p2 then return p1 < p2 end
-                        return name1 < name2
-                    end
+                if p1 and not p2 then return true
+                elseif not p1 and p2 then return false
+                elseif p1 and p2 then
+                    if p1 ~= p2 then return p1 < p2 end
+                    return name1 < name2
                 end
             end
-            return origGuildSort(listEntry1, listEntry2)
         end
+        return origGuildSort(listEntry1, listEntry2)
     end
 end
 
 -- =========================================================
 -- КОМАНДЫ УПРАВЛЕНИЯ В ЧАТЕ
 -- =========================================================
+function NC.RegisterSlashCommands()
 
-SLASH_COMMANDS["/pinfriend"] = function(argStr)
-    local displayName, priorityStr = string.match(argStr, "^(%S+)%s*(%d*)$")
-    local priority = tonumber(priorityStr) or 1
+    SLASH_COMMANDS["/pinfriend"] = function(argStr)
+        local displayName, priorityStr = string.match(argStr, "^(%S+)%s*(%d*)$")
+        local priority = tonumber(priorityStr) or 1
 
-    if not displayName or displayName == "" then
-        d("[NecroCat] Использование: /pinfriend @ИмяДруга Позиция")
-        return
+        if not displayName or displayName == "" then
+            d("[NecroCat] Использование: /pinfriend @ИмяДруга Позиция")
+            return
+        end
+
+        NC.PinAndShift(displayName, priority)
+        d(string.format("[NecroCat] %s теперь на позиции %d! Остальные сдвинулись.", displayName, priority))
+
+        FRIENDS_LIST:RefreshData()
+        GUILD_ROSTER_KEYBOARD:RefreshData()
     end
 
-    NC.PinAndShift(displayName, priority)
-    d(string.format("[NecroCat] %s теперь на позиции %d! Остальные сдвинулись.", displayName, priority))
+    SLASH_COMMANDS["/unpinfriend"] = function(displayName)
+        displayName = displayName and string.match(displayName, "(%S+)")
+        if not displayName or displayName == "" then
+            d("[NecroCat] Использование: /unpinfriend @ИмяДруга")
+            return
+        end
 
-    if FRIENDS_LIST then FRIENDS_LIST:RefreshData() end
-    if GUILD_ROSTER_KEYBOARD then GUILD_ROSTER_KEYBOARD:RefreshData() end
-end
-
-SLASH_COMMANDS["/unpinfriend"] = function(displayName)
-    displayName = displayName and string.match(displayName, "(%S+)")
-    if not displayName or displayName == "" then
-        d("[NecroCat] Использование: /unpinfriend @ИмяДруга")
-        return
+        if NC.savedVars.pinned[displayName] then
+            NC.UnpinAndNormalize(displayName)
+            d(string.format("[NecroCat] Друг %s удален, позиции остальных скорректированы.", displayName))
+            FRIENDS_LIST:RefreshData()
+            GUILD_ROSTER_KEYBOARD:RefreshData()
+        else
+            d(string.format("[NecroCat] Друг %s не найден в закрепленных.", displayName))
+        end
     end
 
-    if NC.savedVars.pinned[displayName] then
-        NC.UnpinAndNormalize(displayName)
-        d(string.format("[NecroCat] Друг %s удален, позиции остальных скорректированы.", displayName))
-        if FRIENDS_LIST then FRIENDS_LIST:RefreshData() end
-        if GUILD_ROSTER_KEYBOARD then GUILD_ROSTER_KEYBOARD:RefreshData() end
-    else
-        d(string.format("[NecroCat] Друг %s не найден в закрепленных.", displayName))
+    SLASH_COMMANDS["/pinclear"] = function()
+        NC.savedVars.pinned = {}
+        d("[NecroCat] Список закрепленных друзей полностью очищен!")
+        FRIENDS_LIST:RefreshData()
+        GUILD_ROSTER_KEYBOARD:RefreshData()
     end
-end
 
-SLASH_COMMANDS["/pinclear"] = function()
-    NC.savedVars.pinned = {}
-    d("[NecroCat] Список закрепленных друзей полностью очищен!")
-    if FRIENDS_LIST then FRIENDS_LIST:RefreshData() end
-    if GUILD_ROSTER_KEYBOARD then GUILD_ROSTER_KEYBOARD:RefreshData() end
-end
-
-SLASH_COMMANDS["/guildsclear"] = function()
-    NC.savedVars.customGuildOrder = {}
-    d("[NecroCat] Порядок всех гильдий сброшен на стандартный!")
-    if GUILD_SHARED_INFO and GUILD_SHARED_INFO.UpdateGuildSelector then
+    SLASH_COMMANDS["/guildsclear"] = function()
+        NC.savedVars.customGuildOrder = {}
+        d("[NecroCat] Порядок всех гильдий сброшен на стандартный!")
         GUILD_SHARED_INFO:UpdateGuildSelector()
     end
-end
 
-SLASH_COMMANDS["/housepin"] = function(argStr)
-    argStr = argStr or ""
-    local houseId, targetDisplayName, actualOwner, houseName, targetPos
+    SLASH_COMMANDS["/housepin"] = function(argStr)
+        argStr = argStr or ""
+        local houseId, targetDisplayName, actualOwner, houseName, targetPos
 
-    -- 1. Проверяем, указан ли в начале целевой список (@Ник)
-    local leadingName = string.match(argStr, "^(@%S+)%s+")
+        -- 1. Проверяем, указан ли в начале целевой список (@Ник)
+        local leadingName = string.match(argStr, "^(@%S+)%s+")
 
-    -- 2. Ищем ссылку на дом любого вида: |H...:housing:ID:OWNER...|h
-    local linkId, linkOwner = string.match(argStr, "|H%d:housing:(%d+):(@?[^:|]+)")
-    if linkId and linkOwner then
-        houseId = tonumber(linkId)
-        actualOwner = linkOwner
-        targetDisplayName = leadingName or linkOwner -- Если указан @Ник в начале - пишем ему, иначе владельцу ссылки
+        -- 2. Ищем ссылку на дом любого вида: |H...:housing:ID:OWNER...|h
+        local linkId, linkOwner = string.match(argStr, "|H%d:housing:(%d+):(@?[^:|]+)")
+        if linkId and linkOwner then
+            houseId = tonumber(linkId)
+            actualOwner = linkOwner
+            targetDisplayName = leadingName or linkOwner -- Если указан @Ник в начале - пишем ему, иначе владельцу ссылки
 
-        local linkText = string.match(argStr, "|h%[?(.-)%]?|h")
-        if linkText and linkText ~= "" then
-            houseName = linkText
+            local linkText = string.match(argStr, "|h%[?(.-)%]?|h")
+            if linkText and linkText ~= "" then
+                houseName = linkText
+            end
+
+            local afterLink = string.gsub(argStr, "|H.-|h", "")
+            if leadingName then
+                afterLink = string.gsub(afterLink, "^@%S+", "")
+            end
+            targetPos = tonumber(string.match(afterLink, "(%d+)"))
+        else
+            -- 3. Формат без ссылки: @Ник ID_дома [позиция]
+            local nameMatch, idMatch, posMatch = string.match(argStr, "^(@%S+)%s+(%d+)%s*(%d*)$")
+            if nameMatch and idMatch then
+                targetDisplayName = nameMatch
+                actualOwner = nameMatch
+                houseId = tonumber(idMatch)
+                targetPos = tonumber(posMatch)
+            end
         end
 
-        local afterLink = string.gsub(argStr, "|H.-|h", "")
-        if leadingName then
-            afterLink = string.gsub(afterLink, "^@%S+", "")
+        if not targetDisplayName or not houseId or houseId <= 0 then
+            d("|c66f2ff[NecroCat]|r Использование /housepin:")
+            d("  1. Чужой дом себе: |c22ff22/housepin @ТвойНик [Ссылка] [Номер]|r")
+            d("  2. Дом в список друга: |c22ff22/housepin [Ссылка] [Номер]|r")
+            d("  3. По ID дома: |c22ff22/housepin @Ник ID_дома [Номер]|r")
+            return
         end
-        targetPos = tonumber(string.match(afterLink, "(%d+)"))
-    else
-        -- 3. Формат без ссылки: @Ник ID_дома [позиция]
-        local nameMatch, idMatch, posMatch = string.match(argStr, "^(@%S+)%s+(%d+)%s*(%d*)$")
-        if nameMatch and idMatch then
-            targetDisplayName = nameMatch
-            actualOwner = nameMatch
-            houseId = tonumber(idMatch)
-            targetPos = tonumber(posMatch)
+
+        if not string.find(targetDisplayName, "^@") then targetDisplayName = "@" .. targetDisplayName end
+        if actualOwner and not string.find(actualOwner, "^@") then actualOwner = "@" .. actualOwner end
+
+        NC.AddHouseToPlayer(targetDisplayName, houseId, houseName, targetPos, actualOwner)
+    end
+
+    SLASH_COMMANDS["/unhousepin"] = function(argStr)
+        local displayName, pos = string.match(argStr or "", "^(@?%S+)%s*(%d*)$")
+        if not displayName or displayName == "" then
+            d("[NecroCat] Использование: /unhousepin @Ник [Позиция]")
+            return
+        end
+        if not string.find(displayName, "^@") then displayName = "@" .. displayName end
+
+        local list = NC.savedVars.playerHouses and NC.savedVars.playerHouses[displayName]
+        if not list or #list == 0 then
+            d(string.format("[NecroCat] У %s нет сохраненных домов.", displayName))
+            return
+        end
+
+        local targetIndex = tonumber(pos)
+        -- Если номер не указан, но у человека всего 1 дом — удаляем его сразу
+        if not targetIndex and #list == 1 then
+            targetIndex = 1
+        end
+
+        if not targetIndex then
+            d(string.format("[NecroCat] У %s несколько домов. Укажите номер для удаления:", displayName))
+            for i, h in ipairs(list) do
+                d(string.format("  /unhousepin %s %d  (для «%s»)", displayName, i, h.name))
+            end
+            return
+        end
+
+        NC.RemoveHouseFromPlayer(displayName, targetIndex)
+    end
+
+    SLASH_COMMANDS["/listhouses"] = function(displayName)
+        displayName = displayName and string.match(displayName, "(%S+)")
+        if not displayName or displayName == "" then
+            d("[NecroCat] Использование: /listhouses @Ник")
+            return
+        end
+        if not string.find(displayName, "^@") then displayName = "@" .. displayName end
+
+        local list = NC.savedVars.playerHouses and NC.savedVars.playerHouses[displayName]
+        if not list or #list == 0 then
+            d(string.format("[NecroCat] У %s нет сохраненных домов.", displayName))
+            return
+        end
+
+        d(string.format("|c66f2ff[NecroCat]|r Дома игрока |cFFFF22%s|r:", displayName))
+        for i, hData in ipairs(list) do
+            d(string.format("  |c00FF00%d.|r %s (ID: %d)", i, hData.name, hData.houseId))
         end
     end
 
-    if not targetDisplayName or not houseId or houseId <= 0 then
-        d("|c66f2ff[NecroCat]|r Использование /housepin:")
-        d("  1. Чужой дом себе: |c22ff22/housepin @ТвойНик [Ссылка] [Номер]|r")
-        d("  2. Дом в список друга: |c22ff22/housepin [Ссылка] [Номер]|r")
-        d("  3. По ID дома: |c22ff22/housepin @Ник ID_дома [Номер]|r")
-        return
-    end
-
-    if not string.find(targetDisplayName, "^@") then targetDisplayName = "@" .. targetDisplayName end
-    if actualOwner and not string.find(actualOwner, "^@") then actualOwner = "@" .. actualOwner end
-
-    NC.AddHouseToPlayer(targetDisplayName, houseId, houseName, targetPos, actualOwner)
-end
-
-SLASH_COMMANDS["/unhousepin"] = function(argStr)
-    local displayName, pos = string.match(argStr or "", "^(@?%S+)%s*(%d*)$")
-    if not displayName or displayName == "" then
-        d("[NecroCat] Использование: /unhousepin @Ник [Позиция]")
-        return
-    end
-    if not string.find(displayName, "^@") then displayName = "@" .. displayName end
-
-    local list = NC.savedVars.playerHouses and NC.savedVars.playerHouses[displayName]
-    if not list or #list == 0 then
-        d(string.format("[NecroCat] У %s нет сохраненных домов.", displayName))
-        return
-    end
-
-    local targetIndex = tonumber(pos)
-    -- Если номер не указан, но у человека всего 1 дом — удаляем его сразу
-    if not targetIndex and #list == 1 then
-        targetIndex = 1
-    end
-
-    if not targetIndex then
-        d(string.format("[NecroCat] У %s несколько домов. Укажите номер для удаления:", displayName))
-        for i, h in ipairs(list) do
-            d(string.format("  /unhousepin %s %d  (для «%s»)", displayName, i, h.name))
+    SLASH_COMMANDS["/clearhouses"] = function(displayName)
+        displayName = displayName and string.match(displayName, "(%S+)")
+        if not displayName or displayName == "" then
+            d("[NecroCat] Использование: /clearhouses @Ник")
+            return
         end
-        return
+        if not string.find(displayName, "^@") then displayName = "@" .. displayName end
+
+        if NC.savedVars.playerHouses then
+            NC.savedVars.playerHouses[displayName] = nil
+        end
+        d(string.format("[NecroCat] Все сохраненные дома игрока %s удалены.", displayName))
     end
 
-    NC.RemoveHouseFromPlayer(displayName, targetIndex)
-end
+    SLASH_COMMANDS["/necrocat"] = function() NC.OpenSettings() end
+    SLASH_COMMANDS["/nc"]       = function() NC.OpenSettings() end
+    SLASH_COMMANDS["/kickrandoms"] = function() NC.KickNonFavorites() end
+    SLASH_COMMANDS["/nckick"]       = function() NC.KickNonFavorites() end
+    SLASH_COMMANDS["/cs"]          = function() NC.ToggleCleanScreen() end
+    SLASH_COMMANDS["/cleanscreen"]  = function() NC.ToggleCleanScreen() end
+    -- =========================================================
+    -- СПРАВОЧНАЯ КОМАНДА NECROCAT
+    -- =========================================================
 
-SLASH_COMMANDS["/listhouses"] = function(displayName)
-    displayName = displayName and string.match(displayName, "(%S+)")
-    if not displayName or displayName == "" then
-        d("[NecroCat] Использование: /listhouses @Ник")
-        return
+    SLASH_COMMANDS["/necrohelp"] = function()
+        d("|c66f2ff================ [NecroCat Справка] ================|r")
+        d("|cffff22👑 Закрепление друзей (Друзья 'O' и Гильдии 'G'):|r")
+        d("  |c22ff22/pinfriend @Имя [Позиция]|r - Закрепить друга со сдвигом.")
+        d("  |c22ff22/unpinfriend @Имя|r - Убрать друга из закрепленных.")
+        d("  |c22ff22/listpinned|r - Показать список закрепленных.")
+        d("  |c22ff22/pinclear|r - Сбросить все закрепления.")
+        d("|cffff22🏠 Дома игроков (Закладки и Телепорт):|r")
+        d("  |c22ff22/housepin [Ссылка] [Номер]|r - Записать дом в список хозяина.")
+        d("  |c22ff22/housepin @Кому [Ссылка] [Номер]|r - Записать чужой дом себе.")
+        d("  |c22ff22/housepin @Имя ID [Номер]|r - Записать дом по номеру ID.")
+        d("  |c22ff22/unhousepin @Имя [Номер]|r - Удалить дом из списка игрока.")
+        d("  |c22ff22/listhouses @Имя|r - Показать список домов игрока.")
+        d("  |c22ff22/clearhouses @Имя|r - Очистить все дома игрока.")
+        d("|cffff22⚙️ Настройки и Гильдии:|r")
+        d("  |c22ff22/necrocat|r или |c22ff22/nc|r - Меню настроек аддона.")
+        d("  |c22ff22/guildsclear|r - Сбросить порядок гильдий на стандартный.")
+        d("|c66f2ff====================================================|r")
+        end
+
+        -- Инициализация модулей
+        NC.InitHarvestIcons()
+        NC.InitHarvestMap()
+        NC.InitGuildHome()
+        NC.InitFrameBoss()
+        NC.InitFrameTarget()
+        NC.InitCompanionFrames()
+        NC.InitSettings()
+        NC.InitFrames()
+        NC.InitMinimap()
+        NC.InitMinimapPins()
+        NC.InitGroupFrames()
     end
-    if not string.find(displayName, "^@") then displayName = "@" .. displayName end
-
-    local list = NC.savedVars.playerHouses and NC.savedVars.playerHouses[displayName]
-    if not list or #list == 0 then
-        d(string.format("[NecroCat] У %s нет сохраненных домов.", displayName))
-        return
-    end
-
-    d(string.format("|c66f2ff[NecroCat]|r Дома игрока |cFFFF22%s|r:", displayName))
-    for i, hData in ipairs(list) do
-        d(string.format("  |c00FF00%d.|r %s (ID: %d)", i, hData.name, hData.houseId))
-    end
-end
-
-SLASH_COMMANDS["/clearhouses"] = function(displayName)
-    displayName = displayName and string.match(displayName, "(%S+)")
-    if not displayName or displayName == "" then
-        d("[NecroCat] Использование: /clearhouses @Ник")
-        return
-    end
-    if not string.find(displayName, "^@") then displayName = "@" .. displayName end
-
-    if NC.savedVars.playerHouses then
-        NC.savedVars.playerHouses[displayName] = nil
-    end
-    d(string.format("[NecroCat] Все сохраненные дома игрока %s удалены.", displayName))
-end
-
-SLASH_COMMANDS["/necrocat"] = function() NC.OpenSettings() end
-SLASH_COMMANDS["/nc"]       = function() NC.OpenSettings() end
-SLASH_COMMANDS["/kickrandoms"] = function() NC.KickNonFavorites() end
-SLASH_COMMANDS["/nckick"]       = function() NC.KickNonFavorites() end
-SLASH_COMMANDS["/cs"]          = function() NC.ToggleCleanScreen() end
-SLASH_COMMANDS["/cleanscreen"]  = function() NC.ToggleCleanScreen() end
--- =========================================================
--- СПРАВОЧНАЯ КОМАНДА NECROCAT
--- =========================================================
-
-SLASH_COMMANDS["/necrohelp"] = function()
-    d("|c66f2ff================ [NecroCat Справка] ================|r")
-    d("|cffff22👑 Закрепление друзей (Друзья 'O' и Гильдии 'G'):|r")
-    d("  |c22ff22/pinfriend @Имя [Позиция]|r - Закрепить друга со сдвигом.")
-    d("  |c22ff22/unpinfriend @Имя|r - Убрать друга из закрепленных.")
-    d("  |c22ff22/listpinned|r - Показать список закрепленных.")
-    d("  |c22ff22/pinclear|r - Сбросить все закрепления.")
-    d("|cffff22🏠 Дома игроков (Закладки и Телепорт):|r")
-    d("  |c22ff22/housepin [Ссылка] [Номер]|r - Записать дом в список хозяина.")
-    d("  |c22ff22/housepin @Кому [Ссылка] [Номер]|r - Записать чужой дом себе.")
-    d("  |c22ff22/housepin @Имя ID [Номер]|r - Записать дом по номеру ID.")
-    d("  |c22ff22/unhousepin @Имя [Номер]|r - Удалить дом из списка игрока.")
-    d("  |c22ff22/listhouses @Имя|r - Показать список домов игрока.")
-    d("  |c22ff22/clearhouses @Имя|r - Очистить все дома игрока.")
-    d("|cffff22⚙️ Настройки и Гильдии:|r")
-    d("  |c22ff22/necrocat|r или |c22ff22/nc|r - Меню настроек аддона.")
-    d("  |c22ff22/guildsclear|r - Сбросить порядок гильдий на стандартный.")
-    d("|c66f2ff====================================================|r")
-end

@@ -31,7 +31,7 @@ function ZeraUI.RegisterSettings(A)
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.1.96",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.2.0",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
@@ -164,7 +164,7 @@ function ZeraUI.RegisterSettings(A)
     local function visualToggle(label,field)
         return {type="dropdown",name=label,choices={"Global","On","Off"},
             getFunc=function() local v=visual.rule[field]; return v==true and "On" or v==false and "Off" or "Global" end,
-            setFunc=function(v) visual.rule[field]=v=="On" and true or v=="Off" and false or nil end}
+            setFunc=function(v) if v=="On" then visual.rule[field]=true elseif v=="Off" then visual.rule[field]=false else visual.rule[field]=nil end end}
     end
     local function visualNumber(label,field,max,step,tooltip)
         return {type="slider",name=label,min=0,max=max,step=step,decimals=step<1 and 1 or 0,tooltip=tooltip,
@@ -585,7 +585,7 @@ function ZeraUI.RegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.1.96  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.2.0  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 

@@ -63,7 +63,7 @@ local function DecodeSigned(value)
     return math.floor(value / 2)
 end
 
-function Codec.EncodeCounts(counts, buffer, ids)
+function Codec.EncodeCounts(counts, buffer, ids, checkpoint)
     buffer = buffer or {}
     ids = ids or {}
     Clear(buffer)
@@ -75,6 +75,7 @@ function Codec.EncodeCounts(counts, buffer, ids)
         if normalizedId and normalizedId > 0 and normalizedCount and normalizedCount > 0 then
             ids[#ids + 1] = math.floor(normalizedId)
         end
+        if checkpoint then checkpoint() end
     end
     table.sort(ids)
 
@@ -84,6 +85,7 @@ function Codec.EncodeCounts(counts, buffer, ids)
         AppendUnsigned(buffer, catalogId - previousId)
         AppendUnsigned(buffer, math.floor(counts[catalogId]))
         previousId = catalogId
+        if checkpoint then checkpoint() end
     end
 
     return table.concat(buffer)
@@ -100,11 +102,11 @@ function Codec.ChunkString(value, maximumLength)
     return chunks
 end
 
-function Codec.EncodeCountChunks(counts, maximumLength, buffer, ids)
-    return Codec.ChunkString(Codec.EncodeCounts(counts, buffer, ids), maximumLength)
+function Codec.EncodeCountChunks(counts, maximumLength, buffer, ids, checkpoint)
+    return Codec.ChunkString(Codec.EncodeCounts(counts, buffer, ids, checkpoint), maximumLength)
 end
 
-function Codec.DecodeCounts(encoded, output)
+function Codec.DecodeCounts(encoded, output, checkpoint)
     output = output or {}
     Clear(output)
     if type(encoded) == "table" then
@@ -131,6 +133,7 @@ function Codec.DecodeCounts(encoded, output)
         if catalogId <= previousId then return nil, "unordered-id" end
         output[catalogId] = count
         previousId = catalogId
+        if checkpoint then checkpoint() end
     end
 
     return output

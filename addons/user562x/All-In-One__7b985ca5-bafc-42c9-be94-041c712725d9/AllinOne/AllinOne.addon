@@ -1,9 +1,9 @@
 ## Title: |cD65AD6All In One|r
 ## Author: user|cD65AD6562|r
-## Version: 18.8
+## Version: 19
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
-## DependsOn: LibUser562>=32
+## DependsOn: LibUser562>=33
 ## OptionalDependsOn: LibRadialMenu AutoConsume VerticalBuffsDebuffs
 
 AllinOne.xml

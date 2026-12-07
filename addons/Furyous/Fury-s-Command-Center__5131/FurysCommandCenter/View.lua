@@ -469,6 +469,9 @@ local function Build()
     close:SetHandler("OnClicked", function() SCENE_MANAGER:HideTopLevel(win) end)
     T.CloseTip(close)
     T.Gear(win, close, CC.OpenSettings, "Opens Settings > Addons > Fury's Command Center: the strip, the inbox, and which buttons and tiles are on the strip.")
+    -- 1.0.31: Start here, as in every Fury addon: the first-time walkthrough (Settings.lua).
+    T.StartButton(win, function() CC.ShowWalkthrough() end,
+        "New here? A short guide through the first setup: the strip, its tiles and Stealth mode.\n(also /fury start)")
 
     tabBridge = T.Tab("$(parent)TabBridge", win)
     tabBridge:SetDimensions(110, 32)
@@ -533,6 +536,8 @@ function CC.OpenView(which)
     end
     ShowTab(which or current)
     if win:IsHidden() then SCENE_MANAGER:ShowTopLevel(win) end
+    -- 1.0.31: Start here, the first time on a new install
+    if CC.saved.walkthroughPending then zo_callLater(CC.ShowWalkthrough, 200) end
 end
 
 function CC.HideView()

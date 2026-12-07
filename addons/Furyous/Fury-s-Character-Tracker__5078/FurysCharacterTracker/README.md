@@ -10,7 +10,7 @@ the game. A brag card, copy for Discord, export to Excel.
 
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.1 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window: writs open today and daily endeavors left (on at install), and Ready for you (turn it on in the Command Center's settings): characters with a free research slot, riding lessons ready, daily rewards waiting on the character you are on, characters with skill points to spend, and weeklies left, one number with the list when you hover it. With the Command Center's inbox turned on, the research and riding alerts while you play also leave a line there.
 
@@ -20,11 +20,12 @@ the game. A brag card, copy for Discord, export to Excel.
    login, and again by itself whenever you make progress.
 2. Type `/fct` to open the board (or bind a key: Controls > Keybindings > Fury's Character Tracker).
    Characters not read yet are the dim rows at the bottom.
-3. Click **Start here** on the board (or `/fct start`) for one page on how it all works. It opens by
-   itself the first time.
+3. Click **Start here** on the board (or `/fct start`) for a short guide through the first setup,
+   with the real switches in it. It opens by itself the first time. Its last step has **How the board
+   works**, one page on reading the board (also `/fct guide`).
 
 **Everything starts turned off.** The research and riding alerts, the login summary and opening the
-board at login are off on a new install. Turn each on with one click on the Start here page or in
+board at login are off on a new install. Turn each on in the Start here guide or in
 the settings. Updating from an older version keeps your settings as they were.
 
 ## Reading the board
@@ -97,13 +98,14 @@ Let one client log out before the other logs in, or log a character in again on 
 
 A chat line when research finishes or a riding lesson is ready on any character, on any account saved
 on this PC, and one line at login naming what finished while you were away. They start turned off.
-Switch each one on the Start here page or in the settings; `/fct alerts on` | `off` switches the two
+Switch each one in the Start here guide or in the settings; `/fct alerts on` | `off` switches the two
 alerts together.
 
 ## Commands
 
 - `/fct` open the board
-- `/fct start` the Start here page
+- `/fct start` the Start here guide (first setup, one step at a time)
+- `/fct guide` how the board works, in one page
 - `/fct brag` the brag card
 - `/fct timers` the research timers window
 - `/fct research` research slots and timers, in chat

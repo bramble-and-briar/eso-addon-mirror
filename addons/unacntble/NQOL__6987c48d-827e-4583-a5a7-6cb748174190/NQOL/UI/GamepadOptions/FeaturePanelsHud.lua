@@ -243,10 +243,6 @@ function GamepadOptions.BuildChatRemindersClearAllOption()
     }
 end
 
-function GamepadOptions.BuildChatRemindersShowInSettingsOption()
-    local reminders = NQOL.Features.ChatReminders
-    return GamepadOptions.BuildCheckboxOption(CHAT_REMINDERS_PANEL_ID, 4, reminders.GetShowInSettingsLabel(), reminders.GetShowInSettingsTooltip(), reminders.GetShowInSettings, reminders.SetShowInSettings)
-end
 
 function GamepadOptions.BuildChatRemindersShowInGameOption()
     local reminders = NQOL.Features.ChatReminders
@@ -374,10 +370,6 @@ function GamepadOptions.BuildTickerFontSizeOption()
     return GamepadOptions.BuildValueStepSliderOption(TICKER_PANEL_ID, 5, ticker.GetFontSizeLabel(), ticker.GetFontSizeTooltip(), ticker.GetFontSizeMin(), ticker.GetFontSizeMax(), "%.0f", ticker.GetFontSize, ticker.SetFontSize, 1)
 end
 
-function GamepadOptions.BuildTickerShowInSettingsOption()
-    local ticker = NQOL.Features.Ticker
-    return GamepadOptions.BuildCheckboxOption(TICKER_PANEL_ID, 6, ticker.GetShowInSettingsLabel(), ticker.GetShowInSettingsTooltip(), ticker.GetShowInSettings, ticker.SetShowInSettings, nil, ticker.GetShowInSettingsDefault)
-end
 
 function GamepadOptions.BuildTickerColoredIconsOption()
     local ticker = NQOL.Features.Ticker
@@ -399,10 +391,6 @@ function GamepadOptions.BuildXpTrackerEnabledOption()
     return GamepadOptions.BuildCheckboxOption(XP_TRACKER_PANEL_ID, 1, progress.GetXpEnabledLabel(), progress.GetXpEnabledTooltip(), progress.GetXpEnabled, progress.SetXpEnabled)
 end
 
-function GamepadOptions.BuildXpTrackerShowInSettingsOption()
-    local progress = NQOL.Features.Progress
-    return GamepadOptions.BuildCheckboxOption(XP_TRACKER_PANEL_ID, 2, progress.GetXpShowInSettingsLabel(), progress.GetXpShowInSettingsTooltip(), progress.GetXpShowInSettings, progress.SetXpShowInSettings)
-end
 
 function GamepadOptions.BuildXpTrackerHorizontalPositionOption()
     local progress = NQOL.Features.Progress
@@ -498,10 +486,6 @@ function GamepadOptions.BuildBuffsDebuffsVerticalPositionOption()
     return GamepadOptions.BuildPositionSliderOption(BUFFS_DEBUFFS_PANEL_ID, 8, buffsDebuffs.GetVerticalPositionLabel(), buffsDebuffs.GetVerticalPositionTooltip(), 0, 100, "%.0f", buffsDebuffs.GetVerticalPosition, buffsDebuffs.SetVerticalPosition, nil, buffsDebuffs.GetVerticalPositionDefault)
 end
 
-function GamepadOptions.BuildBuffsDebuffsShowInSettingsOption()
-    local buffsDebuffs = NQOL.Features.BuffsDebuffs
-    return GamepadOptions.BuildCheckboxOption(BUFFS_DEBUFFS_PANEL_ID, 2, buffsDebuffs.GetShowInSettingsLabel(), buffsDebuffs.GetShowInSettingsTooltip(), buffsDebuffs.GetShowInSettings, buffsDebuffs.SetShowInSettings)
-end
 
 function GamepadOptions.BuildBuffsDebuffsUseGameIconsOption()
     local buffsDebuffs = NQOL.Features.BuffsDebuffs

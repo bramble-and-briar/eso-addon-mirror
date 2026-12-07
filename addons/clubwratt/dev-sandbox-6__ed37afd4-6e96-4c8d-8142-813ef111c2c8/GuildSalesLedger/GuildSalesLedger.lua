@@ -3,80 +3,28 @@
 GuildSalesLedger = {
     name = "GuildSalesLedger",
     displayName = "Guild Sales Ledger",
-    version = "0.30.0",
+    version = "0.40.2",
     savedVarsName = "GuildSalesLedgerSavedVars",
     savedVarsVersion = 1,
     state = {
         ---@type GuildSalesLedgerSavedVars
         savedVars = {
-            -- Sales older than this many days are dropped. The game hands over 30 days of a guild's
-            -- history; what is older stays only because the ledger kept it, and costs add-on
-            -- memory to keep, so more than 30 is the player's to choose.
-            keepDays = 30,
-            -- The ledger's lines in item tooltips. Their first row covers this many days; a row
-            -- for 30 days and, where Keep is longer, one for everything kept follow where they
-            -- hold more.
-            tooltip = true,
-            tooltipDays = 7,
-            -- The ledger's screen as a table across the screen with the item's tooltip beside it
-            -- (TableActions); off: the narrow list it was before (BrowseActions).
-            wideScreen = true,
-            -- The ledger's average beside TSC Price Fetcher's, where that add-on is installed.
-            compareTsc = true,
-            -- On the guild trader's Create Listing screen: the price for one and how it lies
-            -- against the averages, and buttons that move it a gold for one.
-            listing = true,
-            -- A listing starts this many percent under a base instead of at the game's or TSC's
-            -- price: what the item goes for now (listListed: the cheapest listing of another seller
-            -- at the store, or what a crowd of listings over every trader asks), else the lower of
-            -- TSC Price Fetcher's average and the guilds' own (MarketUtils).
-            listStart = true,
-            listPercent = 3,
-            listListed = true,
+            -- The defaults a new install is given. Two are settings a player has. Every other
+            -- setting is fixed in the code (GSL.Fixed, below) and has no default: a key of one
+            -- saved through 0.37.3 stays in the saved data, read by nothing.
+            --
+            -- Preview on a row of the Market table while it is up inside a guild trader's screen:
+            -- the game's own 3D preview in the trader's scene, no screen opened over it (the
+            -- design of 2026-12-06; off until seen on a console). The settings page's one switch.
+            previewAtTrader = false,
             -- A listing begins at the Quick Sell (the lowest out there); off: at the Fair Price
             -- (what the item goes for). The third button on the Create Listing screen sets it.
             listQuick = false,
-            -- While a guild store is open, an item's tooltip says which of the player's guilds
-            -- hold a listing of it and which do not.
-            listedTooltip = true,
-            -- On a guild trader's search results: listings that would leave at least this many
-            -- thousand gold, bought and sold on at the average, are marked and can be jumped to.
-            deals = true,
-            dealGoldK = 10,
-            -- A fast seller: an item the guilds sold this many times in the Days counted (0: none
-            -- is). A listing of one is a deal from this many thousand gold already.
-            fastSales = 20,
-            quickGoldK = 3,
-            -- When a scan of a trader ends, say what deals that store holds.
-            dealAlert = true,
-            -- Step through Deals, Listings and the market by price band, which the one Market table took the place of.
-            oldViews = false,
-            -- A scan of a trader puts the Market table up inside the trader's screen while its pages turn.
-            scanMarket = true,
-            -- The Market table shows only what a scan this many hours old or newer holds; 0: everything.
-            seenHours = 0,
-            -- At a trader's rows: the Where Listed button (the item's listings over every scan) is
-            -- there; Scan Trader is the third face button pressed and Where Listed the same button
-            -- held, or the other way round.
-            traderLedger = true,
-            traderSwap = false,
-            -- A deal is one only on an item that sells at least this fast (DealsUtils.Tier; 0: any item).
-            dealPace = 1,
-            -- A search at a trader is read against the scan kept of that trader: what is gone leaves it, what is new joins it.
-            searchScans = true,
-            -- A bar along the top edge of the screen while a trader is scanned.
-            scanBar = true,
-            -- On a guild trader's search results: a button that reads the whole search, page by
-            -- page, and keeps every listing.
-            scan = true,
-            -- Ask the game for the guilds' recent trader history instead of waiting for the
-            -- player to page through it, this many days back at most.
-            autoFetch = true,
-            fetchDays = 7,
-            -- One line per capture, fetch and upkeep step to LibConsoleLogger (never to chat).
-            log = true,
-            -- Also every slice read and every request made. Fills the log fast.
-            debug = false,
+            -- (The fixed settings have no default here: every reader reads GSL.Fixed. The last
+            -- five, tooltip, oldViews, scanMarket, log and debug, left this table with their last
+            -- readers of the saved data, TableActions and GoneActions: gsl-close, 2026-12-07;
+            -- tooltipDays and wideScreen with gsl-same. A key a player saved stays in his saved
+            -- data, read by nothing.)
         },
     },
     diagnostics = {
@@ -88,6 +36,61 @@ GuildSalesLedger = {
 }
 
 local GSL = GuildSalesLedger
+
+-- The settings that are fixed (the lean pass, 2026-12-07). The owner, 2026-12-07: "There are also
+-- tons of settings that I don't even mess with. I think we have to stay with the happy path there,
+-- and the stuff that I'm using should just be the default for now unless I ask for it to be
+-- configurable." Each was a row on the settings page through 0.37.3 and stood, in every line of his
+-- log, at the value here: so each left the page, and its readers read this table, the one place
+-- such a value is kept, and never the saved data (a key he saved stays where it is, read by
+-- nothing). A switch fixed on has no entry: its guard went, and the branch that could no longer
+-- run with it (Guild sales in tooltips, Compare with TSC, Price for one when listing, Start price,
+-- Cheapest listing first, Where it is listed, Deals at traders, Scan progress bar, Market in the
+-- main menu, Market button on items, Scan Trader button, View Listings at a trader with Scan
+-- Trader on the press and View Listings on the hold, Fetch history). One is fixed off and has
+-- none either: the Detail log (GSL.Debug writes nothing). The switches that have an entry are
+-- those the checks still turn, for a store scanned on the trader's own screen, a scan no search
+-- changes, the old views' code that stays, the row's own words without the tooltip's lines, and
+-- the log's two checks of a rescan; a reader takes each as it stands when it runs.
+-- To make one a setting again: a default in state.savedVars above, a row in SettingsActions, and
+-- its readers back on the saved key.
+GSL.Fixed = {
+    -- Deal from: a listing is a deal from this many thousand gold of margin. 5 is what his console
+    -- uses (the key reached him at 0.3.0 with 5; the default became 10 at 0.8.1, which a saved key
+    -- never sees: every `finder: N deal(s) of 5000 gold or more` line of his log).
+    dealGoldK = 5,
+    -- Deals: sells at least: a deal is one only on an item with two or more sales known in four
+    -- weeks (DealsUtils.Tier's 1).
+    dealPace = 1,
+    -- Fast seller from: an item the guilds sold this many times in the Days counted.
+    fastSales = 20,
+    -- Fast deal from: a listing of a fast seller is a deal from this many thousand gold.
+    quickGoldK = 3,
+    -- Days counted: the days the guilds' sales are counted over.
+    tooltipDays = 7,
+    -- Percent under: how far under its base a listing starts.
+    listPercent = 3,
+    -- Fetch back: how many days back a fetch of the guilds' history reaches at most.
+    fetchDays = 7,
+    -- Wide screen: the Market as a table across the screen (the narrow list of before stays as
+    -- what is shown where the table cannot be made).
+    wideScreen = true,
+    -- Market during a scan: the Market table is up inside the trader's screen while a scan turns
+    -- its pages, and the scan's pages are judged for deals.
+    scanMarket = true,
+    -- Searches update scans: a search at a trader is read against the scan kept of that trader.
+    searchScans = true,
+    -- (gsl-close, 2026-12-07: the last three readers of a fixed setting's saved key read these.)
+    -- Old views: Deals, Listings and the market by price band stepped through, in place of the one
+    -- table. Off; the old views' code stays, and its checks turn this.
+    oldViews = false,
+    -- Guild sales in tooltips: the ledger's lines are in an item's tooltip, so the words beside a
+    -- row of the table leave them out.
+    tooltip = true,
+    -- Log: the two checks a rescan writes of the player's own guild (GoneActions) read the
+    -- guild's sales for their lines.
+    log = true,
+}
 
 -- LibConsoleLogger is optional: without it the lines are dropped.
 local scopedLogger
@@ -146,6 +149,13 @@ function GSL.MemText()
         okLua and string.format("%.1f", luaKb / 1024) or "?")
 end
 
+---The whole Lua heap, in MB: the game's own UI and every add-on (the pool is the add-ons' share).
+---@return number 0 where the client does not say
+function GSL.HeapMb()
+    local ok, kb = pcall(collectgarbage, "count")
+    return ok and tonumber(kb) and kb / 1024 or 0
+end
+
 ---User-facing chat line (command replies). Always shown.
 ---@param line string
 function GSL.Chat(line)
@@ -154,27 +164,21 @@ function GSL.Chat(line)
     end
 end
 
----One line per step (a capture pass, a fetch, upkeep), while the Log setting is on.
+---One line per step (a capture pass, a fetch, upkeep) to LibConsoleLogger, never to chat. The Log
+---switch is fixed on (the lean pass, 2026-12-07): through 0.37.3 a line was written only while the
+---saved Log or Detail log switch was on.
 function GSL.Log(fmt, ...)
-    local savedVars = GSL.state.savedVars
-    if not (savedVars.log or savedVars.debug) then
-        return
-    end
     local logger = GetLogger()
     if logger then
         logger:Buffer(Fmt(fmt, ...))
     end
 end
 
----Every slice and request, while the Debug setting is on.
-function GSL.Debug(fmt, ...)
-    if not GSL.state.savedVars.debug then
-        return
-    end
-    local logger = GetLogger()
-    if logger then
-        logger:Buffer("debug " .. Fmt(fmt, ...))
-    end
+---The Detail log (every slice and request) reads off (the lean pass, 2026-12-07: never on in the
+---owner's log; its switch left the page): this writes nothing. It stays, empty, until its last
+---callers go: DailyActions' "daily pass: slice" and QueryActions' fold line, in files the lean pass
+---did not hold. Through 0.37.3 it wrote "debug <line>" while the saved Detail log switch was on.
+function GSL.Debug()
 end
 
 ---Bump a named counter (written by /gsl status).

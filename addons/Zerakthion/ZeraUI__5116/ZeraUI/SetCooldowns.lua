@@ -1180,20 +1180,20 @@ function C:Reset()
         if s.rule.power then self:ComputeValue(s) end
     end
 end
-function C:Sync(show)
+function C:Sync(show,initial)
     self.hudShown=show
     local cfg=self.owner.settings
     local enabled=cfg.enabled and cfg.setCooldownEnabled
     local inCombat=IsUnitInCombat and IsUnitInCombat("player")
     local menuDemo=self.menuOpen and self.demo
     local wasVisible=self.visible
-    self.visible=enabled and not self.owner.gamepadSuspended and ((show and (self.demo or self.owner.editing or cfg.setCooldownOutsideCombat~=false or inCombat)) or menuDemo) and true or false
+    self.visible=enabled and ((show and (self.demo or self.owner.editing or cfg.setCooldownOutsideCombat~=false or inCombat)) or menuDemo) and true or false
     if wasVisible and not self.visible then
         for _,s in pairs(self.states) do s.lastDisplayMode=nil; s.wasOnCooldown=false end
         self:StopEffects()
     end
     if enabled and not self.enabled then
-        self.enabled=true; self:Refresh(true); self:Layout()
+        self.enabled=true; self:Refresh(true,initial); self:Layout()
     elseif not enabled and self.enabled then
         self:StopProbe(true)
         for _,s in pairs(self.states) do self:Unwatch(s) end

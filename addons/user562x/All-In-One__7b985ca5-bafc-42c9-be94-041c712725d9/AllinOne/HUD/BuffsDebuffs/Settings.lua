@@ -45,6 +45,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = self.layoutDefaults[shown],
+                tooltip = "Shows your " .. nouns .. " that have a minute or less left on screen, with timers.",
                 getFunc = function() return self.savedVariables[shown] end,
                 setFunc = function(val)
                     self.savedVariables[shown] = val
@@ -76,6 +77,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 name    = "Text",
                 preset  = "SHOW_HIDE",
                 default = self.layoutDefaults[text],
+                tooltip = "Shows each " .. noun .. "'s name next to its icon.",
                 getFunc = function() return self.savedVariables[text] end,
                 setFunc = function(val)
                     self.savedVariables[text] = val
@@ -87,7 +89,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 name    = "Size",
                 min     = Shared.SIZE_MIN, max = Shared.SIZE_MAX, step = 1,
                 default = self.layoutDefaults[size],
-                tooltip = AllinOne:DefaultTip(self.layoutDefaults[size]),
+                tooltip = "How big the icons are.\n\n" .. AllinOne:DefaultTip(self.layoutDefaults[size]),
                 getFunc = function() return self.savedVariables[size] end,
                 setFunc = function(val)
                     self.savedVariables[size] = val

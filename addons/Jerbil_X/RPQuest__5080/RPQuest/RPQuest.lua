@@ -3,6 +3,7 @@
 -- Ref: docs/adr/0003-integracion-nativa-ui-diario-mapa-y-hud.md
 -- Ref: docs/adr/0004-objetivos-multiples-inferidos-por-reticula.md
 -- Ref: docs/adr/0012-savedvars-account-wide-y-migracion-por-personaje.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -21,6 +22,9 @@ function Addon:Initialize()
     Addon.QuestRepository:MigrateCharacterSavedVars(_G[svName], GetDisplayName(), savedVars, GetCurrentCharacterId())
 
     Addon.QuestRepository:Initialize(savedVars)
+    if Addon.CoopTracker then
+        Addon.CoopTracker:Initialize()
+    end
     Addon.CombatTracker:Initialize()
     Addon.DiscoveryTracker:Initialize()
     Addon.DialogueInjector:Initialize()
@@ -38,6 +42,10 @@ end
 
 function Addon:OnToggleJournalKeybind()
     Addon.JournalTab:ToggleTab()
+end
+
+function Addon:OnCycleParchmentsKeybind()
+    return Addon.Announcements:CycleQuestParchments()
 end
 
 local function OnAddOnLoaded(_eventCode, addOnName)

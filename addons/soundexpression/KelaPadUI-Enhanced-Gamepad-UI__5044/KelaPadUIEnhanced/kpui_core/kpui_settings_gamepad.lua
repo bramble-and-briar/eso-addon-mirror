@@ -83,6 +83,10 @@ KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT 		= 7806
 KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW 			= 7807
 KelaPadUI.Setting.PANEL_ACTIONBAR_BAR 					= 7808
 KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE 			= 7809
+KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED 			= 7810
+KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION 		= 7812
+KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH 			= 7813
+KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS 			= 7814
 -- TRADING
 KelaPadUI.Setting.PANEL_TRADE 						= 7500 
 KelaPadUI.Setting.PANEL_TRADE_ENABLED 				= 7501
@@ -105,6 +109,7 @@ local KELA_RETIRED_SETTING_IDS =
 	7300, -- Item sets panel, merged into Journals and Browsers
 	7302, -- Trait research panel, merged into Journals and Browsers
 	7407, -- Extended Journal, replaced by one screen per add-on (7415-7417)
+	7811, -- Global cooldown bar position presets, replaced by Edit HUD (test builds stored it)
 }
 
 -- Other add-ons that settings depend on. `name` is the add-on's own title and
@@ -161,6 +166,11 @@ end
 -- Action bar sub-options show while the master switch is on.
 local function KelaActionBarShown()
 	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED)
+end
+
+-- The global cooldown bar's options show while its own switch is on.
+local function KelaGCDBarShown()
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED)
 end
 
 local function KelaAnyTradeTooltipShown()
@@ -267,6 +277,10 @@ local KELA_SETTINGS_DATA =
         { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS },
         { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT },
         { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH },
+        { panel = KelaPadUI.Setting.PANEL_ACTIONBAR, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS },
     },
 	-- JOURNALS AND BROWSERS
     [KelaPadUI.Setting.PANEL_JOURNALS] =
@@ -838,6 +852,73 @@ local kela_SettingsData =
 				gamepadValueStep = 5,
 				showValue = true,
 			},
+			-- Creates the bar at load, so it needs a reload.
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED,
+				text = KELA_SETTINGS_ACTIONBAR_GCD_ENABLED,
+				tooltipText = KELA_SETTINGS_ACTIONBAR_GCD_ENABLED_TOOLTIP,
+				requiresReload = true,
+			},
+			-- Named choices (codes in kpui_gcd_bar.lua). Edit HUD shows the same two
+			-- choices and writes these settings. Both apply live.
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION] =
+			{
+				controlType = OPTIONS_SLIDER,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION,
+				text = KELA_SETTINGS_ACTIONBAR_GCD_ORIENTATION,
+				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
+				tooltipText = function()
+					return zo_strformat(GetString(KELA_SETTINGS_ACTIONBAR_GCD_ORIENTATION_TOOLTIP), GetString(SI_GAME_MENU_EDIT_HUD))
+				end,
+				valueFormat = "%d",
+				valueStringPrefix = "KELA_GCD_ORIENTATION",
+				minValue = 0,
+				maxValue = 1,
+				gamepadValueStep = 1,
+				showValue = true,
+				visible = KelaGCDBarShown,
+			},
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH] =
+			{
+				controlType = OPTIONS_SLIDER,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH,
+				text = KELA_SETTINGS_ACTIONBAR_GCD_LENGTH,
+				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
+				tooltipText = KELA_SETTINGS_ACTIONBAR_GCD_LENGTH_TOOLTIP,
+				valueFormat = "%d",
+				valueStringPrefix = "KELA_GCD_LENGTH",
+				minValue = 0,
+				maxValue = 3,
+				gamepadValueStep = 1,
+				showValue = true,
+				visible = KelaGCDBarShown,
+			},
+			-- How long before the global cooldown ends the bar turns the light attack colour (ms).
+			[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS] =
+			{
+				controlType = OPTIONS_SLIDER,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_ACTIONBAR,
+				settingId = KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS,
+				text = KELA_SETTINGS_ACTIONBAR_GCD_WEAVE_MS,
+				changedEvent = "KELA_ACTIONBAR_SETTINGS_CHANGED",
+				tooltipText = KELA_SETTINGS_ACTIONBAR_GCD_WEAVE_MS_TOOLTIP,
+				valueFormat = "%d",
+				minValue = 0,
+				maxValue = 1000,
+				-- The same steps as the Edit HUD choices (kpui_gcd_bar.lua).
+				gamepadValueStep = 100,
+				showValue = true,
+				visible = KelaGCDBarShown,
+			},
 		},
 	},
     [KelaPadUI.Setting.PANEL_TRADE] =
@@ -1057,6 +1138,10 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS] 				= "false",
 		[KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT] 		= "0",
 		[KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE] 		= "0",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED] 			= "false",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION] 	= "0",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH] 			= "1",
+		[KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS] 		= "300",
 		-- TRADING
 		[KelaPadUI.Setting.PANEL_TRADE_ENABLED] 				= "true",
 		[KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD] 			= "15",
@@ -1268,6 +1353,17 @@ end
 
 
 -- slider functions
+-- The text shown for a slider's value: the choice's name when the row names its
+-- choices (`valueStringPrefix`, read as GetString(prefix, value)), else the number.
+local function FormatSliderValue(data, valueString)
+    if data.valueStringPrefix then
+        local name = GetString(data.valueStringPrefix, tonumber(valueString) or 0)
+        if name ~= "" then
+            return name
+        end
+    end
+    return tostring(valueString)
+end
 local function GetSliderOptionValues(control, value)
     local data = control.data
     local oldValueString = KelaGetSettingFromControl(control)
@@ -1299,7 +1395,7 @@ local function OptionsSlider_SelectChoice(control, value, eventReason)
 		else
 			text = GetString(data.text)
 		end
-		valueLabelControl:SetText(text.." ("..formattedValueString..")")
+		valueLabelControl:SetText(text.." ("..FormatSliderValue(data, formattedValueString)..")")
 	end
 
 end
@@ -1365,7 +1461,7 @@ local updateControlFromSettings =
 									else
 										text = GetString(data.text)
 									end
-									valueLabelControl:SetText(text.." ("..currentChoice..")")
+									valueLabelControl:SetText(text.." ("..FormatSliderValue(data, currentChoice)..")")
                                 end
 								
                                 return currentChoice
@@ -1572,6 +1668,8 @@ do
             defaultText = GetString(KELA_SETTING_INFO_ON)
         elseif defaultValue == false or defaultValue == "false" then
             defaultText = GetString(KELA_SETTING_INFO_OFF)
+        elseif data.valueStringPrefix then
+            defaultText = FormatSliderValue(data, defaultValue)
         elseif data.valueFormat then
             defaultText = string.format(data.valueFormat, tonumber(defaultValue) or 0)
         else

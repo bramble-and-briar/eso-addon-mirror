@@ -1,0 +1,35 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="DataCollectionJournalViewerTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" virtual="true" hidden="true">
+            <OnInitialized>DataCollectionJournalViewer_OnInitialized(self)</OnInitialized>
+            <Controls>
+                <Control name="$(parent)SectionListPane" inherits="ZO_GamepadGrid_NavQuadrant_1_Anchors">
+                    <Controls/>
+                </Control>
+                <Control name="$(parent)ReportPane" inherits="ZO_GamepadGrid_NavQuadrant_2_3_4_Anchors" hidden="true">
+                    <Controls>
+                        <Label name="$(parent)ReportTitle" font="ZoFontGamepadBold34" verticalAlignment="CENTER">
+                            <Anchor point="TOPLEFT" offsetX="40" offsetY="30"/><Dimensions x="1000" y="50"/>
+                        </Label>
+                        <Control name="$(parent)ReportScroll" inherits="ZO_ScrollContainer_Gamepad">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)ReportTitle" relativePoint="BOTTOMLEFT" offsetY="20"/>
+                            <Anchor point="BOTTOMRIGHT" offsetX="-35" offsetY="-25"/>
+                            <Controls>
+                                <Control name="$(parent)ScrollChild" override="true" resizeToFitConstrains="Y">
+                                    <Dimensions x="100%"/>
+                                    <Controls>
+                                        <Label name="$(parent)ReportText" font="ZoFontGamepad34" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" resizeToFit="true" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                                            <Anchor point="TOPLEFT"/>
+                                            <Anchor point="TOPRIGHT"/>
+                                            <Dimensions x="100%" y="6000"/>
+                                        </Label>
+                                    </Controls>
+                                </Control>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

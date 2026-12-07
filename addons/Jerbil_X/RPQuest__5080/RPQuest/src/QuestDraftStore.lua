@@ -7,12 +7,23 @@
 -- Ref: docs/adr/0014-areas-por-objetivo-mensajes-eliminacion-y-visibilidad-mapa.md
 -- Ref: docs/adr/0016-limites-texto-y-entidades-presupuesto-correo.md
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
+-- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
+-- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
 
 Addon.QuestDraftStore = {}
 local QuestDraftStore = Addon.QuestDraftStore
+
+local function ResolvePoiFingerprint(poiIndex, masterPoiCompleted)
+    local pIdx = math.floor(tonumber(poiIndex) or 0)
+    if pIdx <= 0 then
+        return nil, nil
+    end
+    return pIdx, (masterPoiCompleted == true)
+end
 
 function QuestDraftStore:NormalizeStealthMode(value, legacyBool)
     local modes = Addon.Constants and Addon.Constants.STEALTH_MODE
@@ -60,6 +71,62 @@ function QuestDraftStore:GetQuestIconTexture(iconId)
     return entry and entry.texture or nil
 end
 
+function QuestDraftStore:GetParchmentMediumEntry(mediumId)
+    if type(mediumId) ~= "string" or mediumId == "" then
+        return nil
+    end
+    local catalog = Addon.Constants and Addon.Constants.PARCHMENT_MEDIUMS
+    if type(catalog) ~= "table" then
+        return nil
+    end
+    for _, entry in ipairs(catalog) do
+        if entry.id == mediumId then
+            return entry
+        end
+    end
+    return nil
+end
+
+function QuestDraftStore:NormalizeParchmentMedium(value)
+    local entry = self:GetParchmentMediumEntry(value)
+    if entry then
+        return entry.id
+    end
+    local catalog = Addon.Constants and Addon.Constants.PARCHMENT_MEDIUMS
+    return (catalog and catalog[1] and catalog[1].id) or "scroll"
+end
+
+function QuestDraftStore:GetParchmentMediumWireId(mediumId)
+    local entry = self:GetParchmentMediumEntry(mediumId)
+    if entry and entry.wireId then
+        return entry.wireId
+    end
+    local catalog = Addon.Constants and Addon.Constants.PARCHMENT_MEDIUMS
+    return (catalog and catalog[1] and catalog[1].wireId) or 1
+end
+
+function QuestDraftStore:ResolveParchmentMediumByWireId(wireId)
+    local num = tonumber(wireId)
+    local catalog = Addon.Constants and Addon.Constants.PARCHMENT_MEDIUMS
+    if num and type(catalog) == "table" then
+        for _, entry in ipairs(catalog) do
+            if entry.wireId == num then
+                return entry.id
+            end
+        end
+    end
+    return self:NormalizeParchmentMedium(nil)
+end
+
+function QuestDraftStore:GetParchmentMediumConstant(mediumId)
+    local entry = self:GetParchmentMediumEntry(mediumId)
+    if entry and entry.medium ~= nil then
+        return entry.medium
+    end
+    local catalog = Addon.Constants and Addon.Constants.PARCHMENT_MEDIUMS
+    return (catalog and catalog[1] and catalog[1].medium) or BOOK_MEDIUM_SCROLL
+end
+
 function QuestDraftStore:CreateDefaultDraft()
     return {
         editingQuestId = nil,
@@ -88,6 +155,9 @@ function QuestDraftStore:CreateDefaultDraft()
         areaCenterY = nil,
         areaRadius = Addon.Constants.AREA_RADIUS.MEDIUM,
         recommendHideMapAreas = true,
+        allowCoop = false,
+        parchmentEnabled = false,
+        parchmentMedium = "scroll",
         stealthMode = Addon.Constants.STEALTH_MODE.DISABLED,
     }
 end
@@ -100,6 +170,9 @@ function QuestDraftStore:EnsureDraft(draft)
     draft.discoveries = draft.discoveries or {}
     draft.dialogues = draft.dialogues or {}
     draft.sequentialDiscoveries = (draft.sequentialDiscoveries == true)
+    draft.allowCoop = (draft.allowCoop == true)
+    draft.parchmentEnabled = (draft.parchmentEnabled == true)
+    draft.parchmentMedium = self:NormalizeParchmentMedium(draft.parchmentMedium)
     for _, d in ipairs(draft.discoveries) do
         if type(d) == "table" then
             d.required = (d.required == true)
@@ -109,6 +182,9 @@ function QuestDraftStore:EnsureDraft(draft)
         if type(dlg) == "table" then
             dlg.required = (dlg.required == true)
             dlg.executed = false
+            if type(dlg.announcementMessage) ~= "string" then
+                dlg.announcementMessage = nil
+            end
         end
     end
     if draft.recommendHideMapAreas == nil then
@@ -135,13 +211,22 @@ function QuestDraftStore:CloneDialoguesList(dialogues, fallbackClue, preserveExe
         if type(d) == "table" and type(d.npcName) == "string" and d.npcName ~= "" then
             local cleanName = Addon.QuestRepository:NormalizeName(d.npcName)
             if cleanName ~= "" then
+                local dPoi, dPoiDone = ResolvePoiFingerprint(d.poiIndex, d.masterPoiCompleted)
                 table.insert(out, {
                     npcName = cleanName,
                     zoneId = math.floor(tonumber(d.zoneId) or 0),
                     clue = type(d.clue) == "string" and d.clue or fallback,
                     response = type(d.response) == "string" and d.response or "",
+                    announcementMessage = type(d.announcementMessage) == "string" and d.announcementMessage or nil,
                     required = (d.required == true),
                     executed = preserveExecuted and (d.executed == true) or false,
+                    parchmentEnabled = (d.parchmentEnabled == true),
+                    parchmentTitle = type(d.parchmentTitle) == "string" and d.parchmentTitle or "",
+                    parchmentBody = type(d.parchmentBody) == "string" and d.parchmentBody or "",
+                    parchmentMedium = self:NormalizeParchmentMedium(d.parchmentMedium),
+                    parchmentUnlocked = preserveExecuted and (d.parchmentUnlocked == true) or false,
+                    poiIndex = dPoi,
+                    masterPoiCompleted = dPoiDone,
                 })
             end
         end
@@ -155,6 +240,7 @@ function QuestDraftStore:CloneDiscoveriesList(discoveries, preserveDiscovered)
     local defaultRad = Addon.Constants.DISCOVERY_RADIUS.MEDIUM
     for _, d in ipairs(discoveries) do
         if type(d) == "table" and d.worldX and d.worldZ then
+            local dPoi, dPoiDone = ResolvePoiFingerprint(d.poiIndex, d.masterPoiCompleted)
             table.insert(out, {
                 zoneId = math.floor(tonumber(d.zoneId) or 0),
                 worldX = tonumber(d.worldX) or 0,
@@ -167,6 +253,8 @@ function QuestDraftStore:CloneDiscoveriesList(discoveries, preserveDiscovered)
                 message = type(d.message) == "string" and d.message or "",
                 required = (d.required == true),
                 discovered = preserveDiscovered and (d.discovered == true) or false,
+                poiIndex = dPoi,
+                masterPoiCompleted = dPoiDone,
             })
         end
     end
@@ -186,6 +274,7 @@ function QuestDraftStore:CloneTargetsList(targets, existingTargetsByName)
             end
             local hasLoc = (t.worldX ~= nil and t.worldZ ~= nil)
             local tAreaRad = tonumber(t.areaRadius)
+            local tPoi, tPoiDone = ResolvePoiFingerprint(t.poiIndex, t.masterPoiCompleted)
             table.insert(out, {
                 name = t.name,
                 currentCount = cur,
@@ -204,6 +293,8 @@ function QuestDraftStore:CloneTargetsList(targets, existingTargetsByName)
                 isPlayer = (t.isPlayer == true),
                 customMessage = type(t.customMessage) == "string" and t.customMessage or "",
                 customMessageInLocation = type(t.customMessageInLocation) == "string" and t.customMessageInLocation or "",
+                poiIndex = tPoi,
+                masterPoiCompleted = tPoiDone,
             })
         end
     end
@@ -306,6 +397,11 @@ function QuestDraftStore:AddDraftDiscoveryPoint(repo, data)
         return nil, Addon.Locale:Get("ALERT_DISCOVERY_LIMIT", maxPoints)
     end
     local defaultRad = draft.discoveryRadius or Addon.Constants.DISCOVERY_RADIUS.MEDIUM
+    local pIdx = math.floor(tonumber(data.poiIndex) or 0)
+    local pDone = nil
+    if pIdx > 0 then
+        pDone = (data.masterPoiCompleted == true)
+    end
     local point = {
         zoneId = math.floor(tonumber(data.zoneId) or 0),
         worldX = tonumber(data.worldX) or 0,
@@ -318,6 +414,8 @@ function QuestDraftStore:AddDraftDiscoveryPoint(repo, data)
         message = type(data.message) == "string" and data.message or "",
         required = (data.required == true),
         discovered = false,
+        poiIndex = (pIdx > 0) and pIdx or nil,
+        masterPoiCompleted = pDone,
     }
     table.insert(draft.discoveries, point)
     if (not draft.mapId or draft.mapId == 0) and point.mapId > 0 then
@@ -401,7 +499,7 @@ function QuestDraftStore:MoveDraftDiscoveryPoint(repo, index, delta, silent)
     return draft, targetIndex
 end
 
-function QuestDraftStore:AddDraftDialogue(repo, npcName, zoneId, responseText, clueText, required)
+function QuestDraftStore:AddDraftDialogue(repo, npcName, zoneId, responseText, clueText, required, poiIndex, masterPoiCompleted, announcementMessage)
     local draft = self:GetDraft(repo)
     draft.dialogues = draft.dialogues or {}
     local maxNpcs = (Addon.Constants and Addon.Constants.DIALOGUE and Addon.Constants.DIALOGUE.MAX_NPCS) or 4
@@ -422,13 +520,22 @@ function QuestDraftStore:AddDraftDialogue(repo, npcName, zoneId, responseText, c
         end
     end
 
+    local pIdx, pDone = ResolvePoiFingerprint(poiIndex, masterPoiCompleted)
     table.insert(draft.dialogues, {
         npcName = cleanName,
         zoneId = z,
         clue = type(clueText) == "string" and clueText or "",
         response = type(responseText) == "string" and responseText or "",
+        announcementMessage = type(announcementMessage) == "string" and announcementMessage or nil,
         required = (required == true),
         executed = false,
+        parchmentEnabled = false,
+        parchmentTitle = "",
+        parchmentBody = "",
+        parchmentMedium = self:NormalizeParchmentMedium(nil),
+        parchmentUnlocked = false,
+        poiIndex = pIdx,
+        masterPoiCompleted = pDone,
     })
     repo:NotifyListeners("DRAFT_UPDATED", draft)
     return draft, #draft.dialogues
@@ -439,7 +546,18 @@ function QuestDraftStore:AddDraftDialogueFromLastNpc(repo, responseText, clueTex
     if not lastNpc or not lastNpc.name or lastNpc.name == "" then
         return nil, Addon.Locale:Get("ALERT_DIALOGUE_NO_LAST_NPC")
     end
-    return self:AddDraftDialogue(repo, lastNpc.name, lastNpc.zoneId, responseText, clueText, required)
+    return self:AddDraftDialogue(repo, lastNpc.name, lastNpc.zoneId, responseText, clueText, required, lastNpc.poiIndex, lastNpc.masterPoiCompleted)
+end
+
+function QuestDraftStore:ResolveDialogueAnnouncementInput(npcName, rawText)
+    if type(rawText) ~= "string" then
+        return false
+    end
+    local defaultText = Addon.Locale:Get("CSA_DIALOGUE_PROGRESS", npcName or "")
+    if rawText == defaultText then
+        return false
+    end
+    return rawText
 end
 
 function QuestDraftStore:UpdateDraftDialogue(repo, index, fields, silent)
@@ -454,8 +572,25 @@ function QuestDraftStore:UpdateDraftDialogue(repo, index, fields, silent)
     if fields.response ~= nil then
         entry.response = tostring(fields.response)
     end
+    if fields.announcementMessage == false then
+        entry.announcementMessage = nil
+    elseif fields.announcementMessage ~= nil then
+        entry.announcementMessage = tostring(fields.announcementMessage)
+    end
     if fields.required ~= nil then
         entry.required = (fields.required == true)
+    end
+    if fields.parchmentEnabled ~= nil then
+        entry.parchmentEnabled = (fields.parchmentEnabled == true)
+    end
+    if fields.parchmentTitle ~= nil then
+        entry.parchmentTitle = tostring(fields.parchmentTitle)
+    end
+    if fields.parchmentBody ~= nil then
+        entry.parchmentBody = tostring(fields.parchmentBody)
+    end
+    if fields.parchmentMedium ~= nil then
+        entry.parchmentMedium = self:NormalizeParchmentMedium(fields.parchmentMedium)
     end
     if not silent then
         repo:NotifyListeners("DRAFT_UPDATED", draft)
@@ -520,6 +655,9 @@ function QuestDraftStore:LoadQuestIntoDraft(repo, questId)
         areaCenterY = (quest.targets and quest.targets[1] and quest.targets[1].areaCenterY) or quest.areaCenterY,
         areaRadius = (quest.targets and quest.targets[1] and quest.targets[1].areaRadius) or quest.areaRadius or Addon.Constants.AREA_RADIUS.MEDIUM,
         recommendHideMapAreas = (quest.recommendHideMapAreas ~= nil) and (quest.recommendHideMapAreas == true) or (quest.hideMapArea == true),
+        allowCoop = (quest.allowCoop == true),
+        parchmentEnabled = (quest.parchmentEnabled == true),
+        parchmentMedium = self:NormalizeParchmentMedium(quest.parchmentMedium),
         stealthMode = self:NormalizeStealthMode(quest.stealthMode, quest.requireUndetected),
         icon = self:NormalizeQuestIcon(quest.icon),
     }
@@ -549,6 +687,15 @@ function QuestDraftStore:UpdateDraftFields(repo, fields, silent)
     if fields.discoveryMessage ~= nil then draft.discoveryMessage = tostring(fields.discoveryMessage) end
     if fields.sequentialDiscoveries ~= nil then
         draft.sequentialDiscoveries = (fields.sequentialDiscoveries == true)
+    end
+    if fields.allowCoop ~= nil then
+        draft.allowCoop = (fields.allowCoop == true)
+    end
+    if fields.parchmentEnabled ~= nil then
+        draft.parchmentEnabled = (fields.parchmentEnabled == true)
+    end
+    if fields.parchmentMedium ~= nil then
+        draft.parchmentMedium = self:NormalizeParchmentMedium(fields.parchmentMedium)
     end
     if fields.discoveryRadius ~= nil then
         local newDiscRadius = tonumber(fields.discoveryRadius)
@@ -612,6 +759,7 @@ function QuestDraftStore:SetDraftCapturedTarget(repo, captureData)
     local effectiveTargetRadius = Addon.WorldMapArea:GetEffectiveAreaRadius(radius, captureData.mapType or draft.mapType)
     local tAreaCenterX, tAreaCenterY = repo:ComputeOffsetCenter(tx, ty, effectiveTargetRadius)
 
+    local pIdx, pDone = ResolvePoiFingerprint(captureData.poiIndex, captureData.masterPoiCompleted)
     if matchedEntry then
         matchedEntry.requiredCount = math.min(999, (tonumber(matchedEntry.requiredCount) or 1) + 1)
         matchedEntry.targetX = tx
@@ -621,6 +769,10 @@ function QuestDraftStore:SetDraftCapturedTarget(repo, captureData)
         matchedEntry.areaCenterY = tAreaCenterY
         if captureData.isPlayer ~= nil then
             matchedEntry.isPlayer = (captureData.isPlayer == true)
+        end
+        if pIdx then
+            matchedEntry.poiIndex = pIdx
+            matchedEntry.masterPoiCompleted = pDone
         end
     else
         local maxTargets = (Addon.Constants and Addon.Constants.TARGET and Addon.Constants.TARGET.MAX_TARGETS) or 4
@@ -640,6 +792,8 @@ function QuestDraftStore:SetDraftCapturedTarget(repo, captureData)
             isPlayer = (captureData.isPlayer == true),
             customMessage = "",
             customMessageInLocation = "",
+            poiIndex = pIdx,
+            masterPoiCompleted = pDone,
         }
         table.insert(draft.targets, matchedEntry)
     end
@@ -823,6 +977,9 @@ local function ApplyDraftFieldsToQuest(store, repo, existing, draft, fields)
     existing.areaRadius = nil
     existing.hideMapArea = nil
     existing.recommendHideMapAreas = (draft.recommendHideMapAreas ~= false)
+    existing.allowCoop = (draft.allowCoop == true)
+    existing.parchmentEnabled = (draft.parchmentEnabled == true)
+    existing.parchmentMedium = store:NormalizeParchmentMedium(draft.parchmentMedium)
     local stealthMode = store:NormalizeStealthMode(draft.stealthMode)
     existing.stealthMode = stealthMode
     existing.icon = store:NormalizeQuestIcon(draft.icon)
@@ -918,6 +1075,9 @@ local function CreateQuestFromDraft(store, repo, targetId, draft, fields)
         worldY = draft.worldY,
         worldZ = draft.worldZ,
         recommendHideMapAreas = (draft.recommendHideMapAreas ~= false),
+        allowCoop = (draft.allowCoop == true),
+        parchmentEnabled = (draft.parchmentEnabled == true),
+        parchmentMedium = store:NormalizeParchmentMedium(draft.parchmentMedium),
         stealthMode = store:NormalizeStealthMode(draft.stealthMode),
         icon = store:NormalizeQuestIcon(draft.icon),
     }

@@ -1440,16 +1440,6 @@ function PlayerBars.SetStackVerticalPosition(value)
     PlayerBars.QueueRefresh()
 end
 
-function PlayerBars.GetShowInSettings()
-    return GetSettings().showInSettings
-end
-
-function PlayerBars.SetShowInSettings(value)
-    GetSettings().showInSettings = value == true
-    PlayerBars.Player.RefreshRuntimeState()
-    PlayerBars.QueueRefresh()
-end
-
 function PlayerBars.GetShowTrauma()
     return GetSettings().showTrauma
 end
@@ -1510,16 +1500,6 @@ end
 
 function PlayerBars.SetCompanionShowOnlyInCombat(value)
     GetCompanionSettings().showOnlyInCombat = value == true
-    COMPANION.QueueRefresh()
-end
-
-function PlayerBars.GetCompanionShowInSettings()
-    return GetCompanionSettings().showInSettings
-end
-
-function PlayerBars.SetCompanionShowInSettings(value)
-    GetCompanionSettings().showInSettings = value == true
-    COMPANION.RefreshRuntimeState()
     COMPANION.QueueRefresh()
 end
 
@@ -1840,16 +1820,6 @@ end
 
 function PlayerBars.GetGroupShowCustomNamesDefault()
     return defaults.ui.customFrames.groupFrame.showCustomNames
-end
-
-function PlayerBars.GetGroupShowInSettings()
-    return PlayerBars.Group.GetSettings().showInSettings
-end
-
-function PlayerBars.SetGroupShowInSettings(value)
-    PlayerBars.Group.GetSettings().showInSettings = value == true
-    PlayerBars.Group.RefreshRuntimeState()
-    PlayerBars.Group.QueueRefresh()
 end
 
 function PlayerBars.GetGroupShowShield()

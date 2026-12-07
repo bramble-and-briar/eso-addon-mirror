@@ -1,0 +1,26 @@
+## Title: Houser's Ephemera
+## Description: Leave letters, notes, posters and books in your homes for visitors to find, read and collect. Glows, 61 papers, seals, guild "Apply to join" and AO3 story links.
+## Author: Guardianwulf & Claude
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: HousersEphemera_SV
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+
+Reader.lua
+Styles.lua
+Demos.lua
+Library.lua
+HousersEphemera.lua
+Editor.lua
+Share.lua
+Collection.lua
+Button.lua
+Web.lua
+Planes.lua
+Flies.lua
+Crawlers.lua
+Bindings.xml
